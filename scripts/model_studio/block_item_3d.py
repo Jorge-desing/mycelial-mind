@@ -384,6 +384,16 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
         "elements": [
             _tbox((3, 0, 3), (13, 2.5, 13), _faces(H_OBS, up=H_INDIGO_RUNE)),
             _tbox((5, 2.5, 5), (11, 10.5, 11), _faces(H_INDIGO_PLATE, north=H_INDIGO_RUNE, south=H_INDIGO_RUNE)),
+            # Four anchored chitin ribs give the watch column a readable silhouette.
+            _tbox((4, 2.5, 5.5), (5, 9.5, 7), H_VIOLET_SCALE),
+            _tbox((11, 2.5, 9), (12, 9.5, 10.5), H_VIOLET_SCALE),
+            _tbox((8.5, 2.5, 4), (10, 9.5, 5), H_VIOLET_SCALE),
+            _tbox((6, 2.5, 11), (7.5, 9.5, 12), H_VIOLET_SCALE),
+            # Small cyan sensor slits complement the main band on all four faces.
+            _tbox((6.4, 6, 4.4), (8.0, 8.2, 5), H_CYAN_CRYSTAL, shade=False),
+            _tbox((8, 6, 11), (9.6, 8.2, 11.6), H_CYAN_CRYSTAL, shade=False),
+            _tbox((4.4, 6, 8), (5, 8.2, 9.6), H_CYAN_CRYSTAL, shade=False),
+            _tbox((11, 6, 6.4), (11.6, 8.2, 8), H_CYAN_CRYSTAL, shade=False),
             _tbox((4.8, 10.5, 4.8), (11.2, 12.2, 11.2), H_CYAN_CRYSTAL, shade=False),
             _tbox((4.5, 12.2, 4.5), (11.5, 13.4, 11.5), _faces(H_OBS, up=H_BRASS_RUNE)),
             _tbox((5, 13.4, 5), (11, 14.8, 11), H_INDIGO_PLATE),
@@ -560,8 +570,16 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
         "elements": [
             _tbox((1, 0, 1), (15, 3.5, 15), _faces(H_OBS, up=H_INDIGO_PLATE)),
             _tbox((3, 3.5, 2.5), (13.5, 7, 13), _faces(H_INDIGO_PLATE, north=H_VENT, south=H_VENT)),
+            # Uneven mineral ribs bridge the skirt and throat without masking the vents.
+            _tbox((1.8, 3.5, 4.0), (3, 6.0, 7.0), _faces(H_OBS, up=H_VIOLET_SCALE)),
+            _tbox((13.5, 3.5, 8.0), (14.3, 5.4, 11.0), _faces(H_INDIGO_PLATE, up=H_VIOLET_SCALE)),
+            _tbox((6.0, 3.5, 1.4), (9.0, 5.2, 2.5), _faces(H_OBS, up=H_VIOLET_SCALE)),
             _tbox((5, 7, 4), (12, 10.5, 11), _faces(H_VIOLET_SCALE, up=H_OBS)),
             _tbox((6.2, 10.5, 5.2), (10.8, 11.5, 9.8), H_EMBER, shade=False),
+            # Three broken lips frame the exposed luminous mouth asymmetrically.
+            _tbox((5.0, 10.5, 4.0), (6.2, 11.4, 10.8), H_OBS),
+            _tbox((6.2, 10.5, 4.0), (11.3, 11.2, 5.2), H_INDIGO_PLATE),
+            _tbox((10.8, 10.5, 5.2), (12.0, 11.1, 9.0), H_VIOLET_SCALE),
         ],
     }
 
@@ -1124,7 +1142,7 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
     models["chitin_helmet"] = {
         "textures": _atlas_textures("atlas_items_armor_relics", "mycelialmind:item/chitin_helmet"),
         "elements": [
-            _tbox((3.6, 4.5, 3.6), (12.4, 10.5, 12.4), _faces(R_OBS_SCALE, north=R_OBS_RUNE, down=R_INDIGO)),
+            _tbox((3.6, 4.5, 3.6), (12.4, 10.5, 12.4), _faces(R_OBS_SCALE, north=R_OBS_RUNE, east=R_BONE_SCALE, west=R_BONE_SCALE, down=R_INDIGO)),
             _tbox((4.2, 5.4, 2.9), (11.8, 7.2, 3.6), R_AMETHYST, shade=False),
             _tbox((3.6, 3.2, 3.6), (5.6, 4.5, 6.2), _faces(R_BONE_SCALE, east=R_INDIGO)),
             _tbox((10.4, 3.2, 3.6), (12.4, 4.5, 6.2), _faces(R_BONE_SCALE, west=R_INDIGO)),
@@ -1141,7 +1159,7 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
         "elements": [
             _tbox((4.8, 1.8, 5.0), (11.2, 3.6, 11.0), _faces(R_INDIGO, north=R_OBS_RUNE)),
             _tbox((6.8, 2.0, 4.4), (9.2, 3.4, 5.0), R_BONE_SCALE),
-            _tbox((4.0, 3.6, 5.0), (12.0, 10.8, 11.0), _faces(R_OBS_SCALE, north=R_OBS_RUNE, south=R_INDIGO)),
+            _tbox((4.0, 3.6, 5.0), (12.0, 10.8, 11.0), _faces(R_OBS_SCALE, north=R_OBS_RUNE, south=R_INDIGO, east=R_BONE_SCALE, west=R_BONE_SCALE)),
             _tbox((5.8, 6.2, 4.3), (10.2, 9.8, 5.0), R_AMETHYST, shade=False),
             _tbox((7.2, 4.4, 11.0), (8.8, 10.4, 11.8), R_BONE_SCALE),
             _tbox((3.8, 10.8, 5.0), (12.2, 12.6, 11.0), _faces(R_INDIGO, up=R_OBS_RUNE)),
@@ -1156,8 +1174,8 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
         "elements": [
             _tbox((4.0, 10.6, 5.2), (12.0, 13.2, 10.8), _faces(R_OBS_RUNE, up=R_INDIGO)),
             _tbox((6.8, 11.0, 4.6), (9.2, 12.8, 5.2), R_BONE_SCALE),
-            _tbox((4.3, 2.0, 5.5), (7.3, 10.6, 10.5), _faces(R_OBS_SCALE, east=R_INDIGO)),
-            _tbox((8.7, 2.0, 5.5), (11.7, 10.6, 10.5), _faces(R_OBS_SCALE, west=R_INDIGO)),
+            _tbox((4.3, 2.0, 5.5), (7.3, 10.6, 10.5), _faces(R_OBS_SCALE, east=R_INDIGO, west=R_BONE_SCALE)),
+            _tbox((8.7, 2.0, 5.5), (11.7, 10.6, 10.5), _faces(R_OBS_SCALE, west=R_INDIGO, east=R_BONE_SCALE)),
             _tbox((4.3, 5.4, 4.7), (7.3, 8.0, 5.5), R_BONE_SCALE),
             _tbox((8.7, 5.4, 4.7), (11.7, 8.0, 5.5), R_BONE_SCALE),
         ],
@@ -1167,8 +1185,8 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
     models["chitin_boots"] = {
         "textures": _atlas_textures("atlas_items_armor_relics", "mycelialmind:item/chitin_boots"),
         "elements": [
-            _tbox((3.3, 2.0, 4.2), (7.1, 7.6, 11.4), _faces(R_OBS_SCALE, down=R_INDIGO)),
-            _tbox((8.9, 2.0, 4.2), (12.7, 7.6, 11.4), _faces(R_OBS_SCALE, down=R_INDIGO)),
+            _tbox((3.3, 2.0, 4.2), (7.1, 7.6, 11.4), _faces(R_OBS_SCALE, west=R_BONE_SCALE, down=R_INDIGO)),
+            _tbox((8.9, 2.0, 4.2), (12.7, 7.6, 11.4), _faces(R_OBS_SCALE, east=R_BONE_SCALE, down=R_INDIGO)),
             # heel strap bridging left & right boots for a connected pair display
             _tbox((7.1, 6.2, 7.2), (8.9, 7.2, 8.8), R_BONE_SCALE),
             _tbox((3.1, 2.0, 2.6), (7.3, 4.4, 4.2), R_BONE_SCALE),
