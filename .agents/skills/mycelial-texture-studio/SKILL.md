@@ -16,6 +16,9 @@ python -m unittest discover -s scripts/texture_studio/tests -v
 Incluye `tests/test_entity_skins.py` (cobertura de perfiles, islas/alfa, caras no planas ni *pillow*, emisivos, rangos, variantes de casta de `colony_symbiont`, PBR y determinismo), `tests/test_block_textures.py` (familias, opacidad/cutout, riqueza, PBR, `.mcmeta`, determinismo y cero texturas vanilla de bloque), `tests/test_reclaimed_blooms.py` (atlas 3D `reclaimed_bloom*`, variantes cromáticas, modelos block/item y mapas LabPBR `_n`/`_s`), `tests/test_entity_evolution.py` (bevel, firmas, ojos y determinismo) y `tests/test_icon_language.py` (union de silueta, zonas de material LabPBR, metal/SSS/emisivo, contorno y margen, mascaras booleanas, determinismo y contrato de los iconos: cobertura, margen, contraste e IoU <= 0.95).
 
 ## 2. Regeneración y Validación de Activos
+
+Las castas de `colony_symbiont` comparten quitina y tonos miceliales oscuros, con acentos verdes, ámbar, aguamarina, violeta y carmesí que conservan su identidad visual.
+
 ```powershell
 python scripts/texture_studio/build_textures.py --all --export-extras --check
 ```

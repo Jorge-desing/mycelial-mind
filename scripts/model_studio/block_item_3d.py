@@ -1512,7 +1512,7 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
         "textures": _atlas_textures("atlas_items_armor_relics", "mycelialmind:item/chitin_plate"),
         "elements": [
             _tbox((3.0, 2.2, 7.0), (12.5, 5.0, 9.0), _faces(R_OBS_SCALE, north=R_BONE_SCALE, south=R_INDIGO)),
-            _tbox((3.8, 5.0, 6.7), (11.8, 8.2, 9.3), _faces(R_OBS_SCALE, north=R_OBS_RUNE)),
+            _tbox((3.8, 5.0, 6.7), (11.8, 8.2, 9.3), _faces(R_OBS_SCALE, north=R_VIOLET_VEIN, south=R_VIOLET_VEIN)),
             _tbox((4.8, 8.2, 7.0), (10.8, 11.0, 9.0), _faces(R_OBS_SCALE, up=R_BONE_SCALE)),
             _tbox((7.0, 3.0, 6.0), (9.0, 10.8, 6.7), R_BONE_SCALE),
             _tbox((2.2, 2.2, 7.5), (3.0, 4.2, 8.5), R_BONE_SCALE),
