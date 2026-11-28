@@ -15442,8 +15442,8 @@
       "glow_core": "spore_chartreuse"
     },
     "metrics": {
-      "cube_count": 22,
-      "base_cube_count": 22,
+      "cube_count": 25,
+      "base_cube_count": 25,
       "mutated_cube_count": 0,
       "elite_cube_count": 0,
       "phase2_cube_count": 0,
@@ -15458,10 +15458,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 250.0,
+        "used_width": 249.0,
         "used_height": 21.0,
         "height_fraction": 0.082,
-        "area_fraction": 0.037
+        "area_fraction": 0.04
       }
     },
     "cubes": [
@@ -15482,7 +15482,7 @@
       },
       {
         "name": "symbiont_sternum",
-        "u": 0,
+        "u": 33,
         "v": 16,
         "w": 4,
         "h": 4,
@@ -15509,6 +15509,51 @@
         "detail_tags": []
       },
       {
+        "name": "hyphal_neck",
+        "u": 235,
+        "v": 0,
+        "w": 4,
+        "h": 2,
+        "d": 3,
+        "role": "skin",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "neural_veins"
+        ]
+      },
+      {
+        "name": "dorsal_upper",
+        "u": 218,
+        "v": 0,
+        "w": 6,
+        "h": 3,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "dorsal_lower",
+        "u": 69,
+        "v": 16,
+        "w": 5,
+        "h": 3,
+        "d": 1,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "head",
         "u": 49,
         "v": 0,
@@ -15525,7 +15570,7 @@
       },
       {
         "name": "visor_brow",
-        "u": 36,
+        "u": 82,
         "v": 16,
         "w": 6,
         "h": 2,
@@ -15538,7 +15583,7 @@
       },
       {
         "name": "antenna_crest",
-        "u": 11,
+        "u": 44,
         "v": 16,
         "w": 2,
         "h": 3,
@@ -15568,8 +15613,8 @@
       },
       {
         "name": "pack_core",
-        "u": 240,
-        "v": 0,
+        "u": 22,
+        "v": 16,
         "w": 4,
         "h": 4,
         "d": 1,
@@ -15607,7 +15652,7 @@
       },
       {
         "name": "scythe_blade",
-        "u": 29,
+        "u": 62,
         "v": 16,
         "w": 1,
         "h": 3,
@@ -15646,8 +15691,8 @@
       },
       {
         "name": "hammer_haft",
-        "u": 218,
-        "v": 0,
+        "u": 0,
+        "v": 16,
         "w": 1,
         "h": 1,
         "d": 4,
@@ -15659,8 +15704,8 @@
       },
       {
         "name": "hammer_head",
-        "u": 229,
-        "v": 0,
+        "u": 11,
+        "v": 16,
         "w": 3,
         "h": 3,
         "d": 2,
@@ -15698,7 +15743,7 @@
       },
       {
         "name": "shield_boss_s",
-        "u": 20,
+        "u": 53,
         "v": 16,
         "w": 1,
         "h": 2,

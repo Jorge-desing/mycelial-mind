@@ -1149,6 +1149,9 @@ def build_all_models() -> List[ModelDef]:
                 CubeSpec("torso", (-3.5, -10, -2), (7, 10, 4), role="armor", detail_tags=("chitin_plates",)),
                 CubeSpec("symbiont_sternum", (-2, -8, -2.5), (4, 4, 1), role="glow_core", emissive=True, detail_tags=("neural_veins",)),
                 CubeSpec("symbiont_collar", (-2.5, -11, -2), (5, 2, 4), role="bone"),
+                CubeSpec("hyphal_neck", (-2, -12, -1.5), (4, 2, 3), role="skin", detail_tags=("neural_veins",)),
+                CubeSpec("dorsal_upper", (-3, -9, 2), (6, 3, 2), role="bone", detail_tags=("chitin_plates",)),
+                CubeSpec("dorsal_lower", (-2.5, -6, 2), (5, 3, 1), role="armor", detail_tags=("chitin_plates",)),
             ), children=(
                 PartNode("head", pivot=(0.0, -10.5, 0.0), anim_role="head", cubes=(
                     CubeSpec("head", (-3, -6, -3), (6, 6, 6), role="skin", eye_pattern="three_eyes", detail_tags=("neural_veins",)),

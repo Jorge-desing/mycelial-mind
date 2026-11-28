@@ -57,19 +57,22 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_body_8_0 = root.addOrReplaceChild("body",
                 CubeListBuilder.create()
                 .texOffs(26, 0).addBox(-3.5F, -10.0F, -2.0F, 7.0F, 10.0F, 4.0F)
-                .texOffs(0, 16).addBox(-2.0F, -8.0F, -2.5F, 4.0F, 4.0F, 1.0F)
-                .texOffs(173, 0).addBox(-2.5F, -11.0F, -2.0F, 5.0F, 2.0F, 4.0F),
+                .texOffs(33, 16).addBox(-2.0F, -8.0F, -2.5F, 4.0F, 4.0F, 1.0F)
+                .texOffs(173, 0).addBox(-2.5F, -11.0F, -2.0F, 5.0F, 2.0F, 4.0F)
+                .texOffs(235, 0).addBox(-2.0F, -12.0F, -1.5F, 4.0F, 2.0F, 3.0F)
+                .texOffs(218, 0).addBox(-3.0F, -9.0F, 2.0F, 6.0F, 3.0F, 2.0F)
+                .texOffs(69, 16).addBox(-2.5F, -6.0F, 2.0F, 5.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 12.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("head",
                 CubeListBuilder.create()
                 .texOffs(49, 0).addBox(-3.0F, -6.0F, -3.0F, 6.0F, 6.0F, 6.0F)
-                .texOffs(36, 16).addBox(-3.0F, -5.0F, -3.5F, 6.0F, 2.0F, 1.0F)
-                .texOffs(11, 16).addBox(-1.0F, -9.0F, -1.0F, 2.0F, 3.0F, 2.0F),
+                .texOffs(82, 16).addBox(-3.0F, -5.0F, -3.5F, 6.0F, 2.0F, 1.0F)
+                .texOffs(44, 16).addBox(-1.0F, -9.0F, -1.0F, 2.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         part_body_8_0.addOrReplaceChild("caste_courier_pack",
                 CubeListBuilder.create()
                 .texOffs(113, 0).addBox(-3.0F, -4.0F, 0.0F, 6.0F, 7.0F, 3.0F)
-                .texOffs(240, 0).addBox(-2.0F, -3.0F, 2.5F, 4.0F, 4.0F, 1.0F),
+                .texOffs(22, 16).addBox(-2.0F, -3.0F, 2.5F, 4.0F, 4.0F, 1.0F),
                 PartPose.offset(0.0F, -5.5F, 2.0F));
         PartDefinition part_armR_8_2 = part_body_8_0.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
@@ -78,7 +81,7 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
         part_armR_8_2.addOrReplaceChild("caste_harvester_scythe",
                 CubeListBuilder.create()
                 .texOffs(205, 0).addBox(-0.5F, 0.0F, -4.0F, 1.0F, 1.0F, 5.0F)
-                .texOffs(29, 16).addBox(-0.5F, 0.0F, -6.0F, 1.0F, 3.0F, 2.0F),
+                .texOffs(62, 16).addBox(-0.5F, 0.0F, -6.0F, 1.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 7.0F, 0.0F));
         part_armR_8_2.addOrReplaceChild("caste_excavator_pick",
                 CubeListBuilder.create()
@@ -87,8 +90,8 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, 7.0F, 0.0F));
         part_armR_8_2.addOrReplaceChild("caste_architect_hammer",
                 CubeListBuilder.create()
-                .texOffs(218, 0).addBox(-0.5F, 0.0F, -3.5F, 1.0F, 1.0F, 4.0F)
-                .texOffs(229, 0).addBox(-1.5F, -1.5F, -5.0F, 3.0F, 3.0F, 2.0F),
+                .texOffs(0, 16).addBox(-0.5F, 0.0F, -3.5F, 1.0F, 1.0F, 4.0F)
+                .texOffs(11, 16).addBox(-1.5F, -1.5F, -5.0F, 3.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 7.0F, 0.0F));
         PartDefinition part_armL_8_3 = part_body_8_0.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
@@ -97,7 +100,7 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
         part_armL_8_3.addOrReplaceChild("caste_sentinel_shield",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(100, 0).addBox(-0.5F, -3.0F, -2.5F, 1.0F, 6.0F, 5.0F)
-                .texOffs(20, 16).addBox(0.0F, -1.0F, -1.5F, 1.0F, 2.0F, 3.0F),
+                .texOffs(53, 16).addBox(0.0F, -1.0F, -1.5F, 1.0F, 2.0F, 3.0F),
                 PartPose.offset(1.5F, 4.0F, 0.0F));
         root.addOrReplaceChild("right_leg",
                 CubeListBuilder.create()
