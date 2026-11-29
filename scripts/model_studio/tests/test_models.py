@@ -47,6 +47,17 @@ class TestModelStudio(unittest.TestCase):
             head_bottom = head.pivot[1] + radius
             self.assertGreater(min(piece.pivot[1] + c.origin[1] for c in piece.cubes), head_bottom)
 
+    def test_warden_banner_wings_touch_crossbar(self):
+        warden = next(m for m in build_all_models() if m.registry_id == "colony_warden")
+        torso = next(p for p in warden.parts if p.name == "torso")
+        cubes = {c.name: c for c in torso.cubes}
+        crossbar = cubes["banner_crossbar"]
+        for name in ("banner_wing_r", "banner_wing_l"):
+            wing = cubes[name]
+            self.assertTrue(all(crossbar.origin[i] <= wing.origin[i] + wing.size[i]
+                                and wing.origin[i] <= crossbar.origin[i] + crossbar.size[i]
+                                for i in range(3)), name)
+
     def test_replaced_backpieces_touch_anatomy(self):
         models = {m.registry_id: m for m in build_all_models()}
         for registry, name in (("colony_warden", "elite_halo"),

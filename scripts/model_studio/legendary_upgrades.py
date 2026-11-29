@@ -565,7 +565,7 @@ def _upgrade_colony_warden(model: ModelDef) -> None:
         _c("tasset_skirt_f", -5, -1, -3.5, 10, 3, 1, role="armor", tags=TAG_CHITIN),
         _c("tasset_skirt_b", -5, -1, 2.5, 10, 3, 1, role="armor", tags=TAG_CHITIN),
         _c("banner_pole_tall", -0.5, -29, 3, 1, 16, 1, role="bone", tags=TAG_RUNE),
-        _c("banner_crossbar", -7, -27, 3, 14, 1, 1, role="bone", tags=TAG_RUNE),
+        _c("banner_crossbar", -8, -27, 3, 16, 1, 1, role="bone", tags=TAG_RUNE),
         _c("banner_wing_r", 8, -26, 3, 5, 2, 1, role="bone", tags=TAG_RUNE),
         _c("banner_wing_l", -13, -26, 3, 5, 2, 1, role="bone", mirror=True, tags=TAG_RUNE),
     ))
