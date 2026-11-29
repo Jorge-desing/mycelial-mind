@@ -23,9 +23,9 @@ class HiveAlgorithmsUnitTest {
     @Test
     void particleQuadSizeIsCappedWithoutInflatingSmallParticles() {
         assertEquals(0.065F, ParticleSpec.limitQuadSize(0.065F));
-        assertEquals(0.30F, ParticleSpec.limitQuadSize(0.30F));
-        assertEquals(0.30F, ParticleSpec.limitQuadSize(1.04F));
-        assertEquals(0.30F, ParticleSpec.limitQuadSize(2.16F));
+        assertEquals(0.25F, ParticleSpec.limitQuadSize(0.25F));
+        assertEquals(0.25F, ParticleSpec.limitQuadSize(1.04F));
+        assertEquals(0.25F, ParticleSpec.limitQuadSize(2.16F));
     }
 
     @Test
