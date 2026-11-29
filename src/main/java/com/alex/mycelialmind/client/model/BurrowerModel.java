@@ -185,7 +185,7 @@ public class BurrowerModel<T extends Entity> extends EntityModel<T> {
         this.body.xScale = br_body;
         this.body.zScale = br_body;
         this.body.xRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.03F;
-        this.drillHead.zRot = (ageInTicks * 0.45F + limbSwing * 0.35F) * 1.0F + 0.0F;
+        this.drillHead.zRot = 0.0F + Mth.sin(ageInTicks * 0.45F + limbSwing * 0.35F + 0.0F) * 0.7853982F * 1.0F;
         this.eliteDrillCrown.visible = isEliteRank;
         this.mutatedSideDrills.visible = isMutatedOrHigher;
         this.abdomen.xRot = 0.0F + Mth.sin(ageInTicks * 0.14F + 0.8F) * 0.18F * 1.0F + jiggle * 0.20F;

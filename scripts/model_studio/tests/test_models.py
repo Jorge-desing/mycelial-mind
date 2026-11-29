@@ -147,7 +147,7 @@ class TestModelStudio(unittest.TestCase):
         burrower = models["burrower"]
         pack_model_uvs(burrower)
         java = emit_java_model(burrower)
-        self.assertIn("this.drillHead.zRot = (ageInTicks * 0.45F + limbSwing * 0.35F)", java)
+        self.assertIn("this.drillHead.zRot = 0.0F + Mth.sin(ageInTicks * 0.45F + limbSwing * 0.35F + 0.0F) * 0.7853982F * 1.0F;", java)
         stalker = models["mycelial_stalker"]
         pack_model_uvs(stalker)
         java = emit_java_model(stalker)

@@ -260,7 +260,7 @@ def emit_java_model(model: ModelDef) -> str:
         elif role == "rotor_spin":
             anim_lines.append(f"        this.{var}.yRot = ageInTicks * 0.65F * {amp} + {ph};")
         elif role == "drill_spin":
-            anim_lines.append(f"        this.{var}.zRot = (ageInTicks * 0.45F + limbSwing * 0.35F) * {amp} + {ph};")
+            anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} + Mth.sin(ageInTicks * 0.45F + limbSwing * 0.35F + {ph}) * 0.7853982F * {amp};")
         elif role == "tendril_sway":
             anim_lines.append(f"        this.{var}.xRot = {_fmt_f(p.rotation[0])} + Mth.sin(ageInTicks * 0.12F + {ph}) * 0.25F * {amp} + jiggle * 0.25F;")
             anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} + Mth.cos(ageInTicks * 0.10F + {ph}) * 0.15F * {amp} - jiggle * 0.20F;")
