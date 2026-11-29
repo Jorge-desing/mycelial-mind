@@ -21,11 +21,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HiveAlgorithmsUnitTest {
     @Test
-    void particleQuadSizeIsCappedWithoutInflatingSmallParticles() {
-        assertEquals(0.065F, ParticleSpec.limitQuadSize(0.065F));
-        assertEquals(0.25F, ParticleSpec.limitQuadSize(0.25F));
-        assertEquals(0.25F, ParticleSpec.limitQuadSize(1.04F));
-        assertEquals(0.25F, ParticleSpec.limitQuadSize(2.16F));
+    void particleQuadSizeStaysWithinRequestedBounds() {
+        assertEquals(0.09F, ParticleSpec.limitQuadSize(0.01F));
+        assertEquals(0.09F, ParticleSpec.limitQuadSize(0.065F * 0.35F));
+        assertEquals(0.09F, ParticleSpec.limitQuadSize(0.065F));
+        assertEquals(0.12F, ParticleSpec.limitQuadSize(0.12F));
+        assertEquals(0.19F, ParticleSpec.limitQuadSize(0.19F));
+        assertEquals(0.19F, ParticleSpec.limitQuadSize(1.04F));
+        assertEquals(0.19F, ParticleSpec.limitQuadSize(2.16F));
+        assertEquals(1.0F, ParticleSpec.proximityScale(2.25D));
+        assertEquals(0.04F, ParticleSpec.proximityScale(0.09D), 0.0001F);
+        assertTrue(ParticleSpec.limitQuadSize(1.04F) * ParticleSpec.proximityScale(0.09D) < 0.01F);
     }
 
     @Test

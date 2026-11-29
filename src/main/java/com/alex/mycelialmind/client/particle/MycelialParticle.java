@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
  * Spec-driven particle used by every Mycelial Mind silhouette.
  *
  * <p>Movement, sprite animation, size curve, tint and light behaviour all come
- * from a {@link ParticleSpec}. The rendered quad has a fixed maximum size,
+ * from a {@link ParticleSpec}. The rendered quad has minimum and maximum sizes,
  * and the near-camera factor can only decrease over its lifetime.</p>
  */
 public class MycelialParticle extends TextureSheetParticle {
@@ -103,7 +103,7 @@ public class MycelialParticle extends TextureSheetParticle {
         }
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
         double distance = camera.distanceToSqr(this.x, this.y, this.z);
-        float current = (float) Mth.clamp(distance / 2.25D, 0.35F, 1.0F);
+        float current = ParticleSpec.proximityScale(distance);
         this.proximityScale = Math.min(this.proximityScale, current);
         return cappedSize * this.proximityScale;
     }
