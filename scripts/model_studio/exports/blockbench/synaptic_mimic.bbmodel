@@ -320,6 +320,146 @@
       "uuid": "c2e741d5-deca-5c63-8cc2-cddf9262ffd5"
     },
     {
+      "name": "echo_pylon_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.0,
+        31.0,
+        -0.5
+      ],
+      "to": [
+        -2.0,
+        33.0,
+        0.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        5,
+        26
+      ],
+      "origin": [
+        0.0,
+        33.0,
+        0.0
+      ],
+      "uuid": "8ac907fa-eae0-5264-a9ca-51f1a7a2e16e"
+    },
+    {
+      "name": "echo_pylon_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        2.0,
+        31.0,
+        -0.5
+      ],
+      "to": [
+        3.0,
+        33.0,
+        0.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        0,
+        26
+      ],
+      "origin": [
+        0.0,
+        33.0,
+        0.0
+      ],
+      "uuid": "e0b056d6-b4b8-547e-a44e-0976da8b67a4"
+    },
+    {
+      "name": "e_halo_top",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.0,
+        33.0,
+        -3.0
+      ],
+      "to": [
+        3.0,
+        34.0,
+        3.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        14,
+        17
+      ],
+      "origin": [
+        0.0,
+        33.0,
+        0.0
+      ],
+      "uuid": "18aa840d-d705-5106-b404-ea2a28628a21"
+    },
+    {
+      "name": "echo_halo_2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.0,
+        34.0,
+        -3.0
+      ],
+      "to": [
+        3.0,
+        35.0,
+        3.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        39,
+        17
+      ],
+      "origin": [
+        0.0,
+        33.0,
+        0.0
+      ],
+      "uuid": "c797a871-768c-57cd-a2b4-472e5de0ea57"
+    },
+    {
+      "name": "echo_halo_3",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -2.0,
+        35.0,
+        -2.0
+      ],
+      "to": [
+        2.0,
+        36.0,
+        2.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        156,
+        17
+      ],
+      "origin": [
+        0.0,
+        33.0,
+        0.0
+      ],
+      "uuid": "24d999e8-c7fc-5bd4-8c7c-bd0113a120c2"
+    },
+    {
       "name": "mask_spike_r",
       "box_uv": true,
       "rescale": false,
@@ -824,146 +964,6 @@
       "uuid": "43c60796-e480-5585-80c0-3ea283d96061"
     },
     {
-      "name": "echo_pylon_r",
-      "box_uv": true,
-      "rescale": false,
-      "locked": false,
-      "from": [
-        -3.0,
-        31.0,
-        -0.5
-      ],
-      "to": [
-        -2.0,
-        33.0,
-        0.5
-      ],
-      "inflate": 0.0,
-      "mirror_uv": false,
-      "uv_offset": [
-        5,
-        26
-      ],
-      "origin": [
-        0.0,
-        33.0,
-        0.0
-      ],
-      "uuid": "8ac907fa-eae0-5264-a9ca-51f1a7a2e16e"
-    },
-    {
-      "name": "echo_pylon_l",
-      "box_uv": true,
-      "rescale": false,
-      "locked": false,
-      "from": [
-        2.0,
-        31.0,
-        -0.5
-      ],
-      "to": [
-        3.0,
-        33.0,
-        0.5
-      ],
-      "inflate": 0.0,
-      "mirror_uv": true,
-      "uv_offset": [
-        0,
-        26
-      ],
-      "origin": [
-        0.0,
-        33.0,
-        0.0
-      ],
-      "uuid": "e0b056d6-b4b8-547e-a44e-0976da8b67a4"
-    },
-    {
-      "name": "e_halo_top",
-      "box_uv": true,
-      "rescale": false,
-      "locked": false,
-      "from": [
-        -3.0,
-        33.0,
-        -3.0
-      ],
-      "to": [
-        3.0,
-        34.0,
-        3.0
-      ],
-      "inflate": 0.0,
-      "mirror_uv": false,
-      "uv_offset": [
-        14,
-        17
-      ],
-      "origin": [
-        0.0,
-        33.0,
-        0.0
-      ],
-      "uuid": "18aa840d-d705-5106-b404-ea2a28628a21"
-    },
-    {
-      "name": "echo_halo_2",
-      "box_uv": true,
-      "rescale": false,
-      "locked": false,
-      "from": [
-        -3.0,
-        34.0,
-        -3.0
-      ],
-      "to": [
-        3.0,
-        35.0,
-        3.0
-      ],
-      "inflate": 0.0,
-      "mirror_uv": false,
-      "uv_offset": [
-        39,
-        17
-      ],
-      "origin": [
-        0.0,
-        33.0,
-        0.0
-      ],
-      "uuid": "c797a871-768c-57cd-a2b4-472e5de0ea57"
-    },
-    {
-      "name": "echo_halo_3",
-      "box_uv": true,
-      "rescale": false,
-      "locked": false,
-      "from": [
-        -2.0,
-        35.0,
-        -2.0
-      ],
-      "to": [
-        2.0,
-        36.0,
-        2.0
-      ],
-      "inflate": 0.0,
-      "mirror_uv": false,
-      "uv_offset": [
-        156,
-        17
-      ],
-      "origin": [
-        0.0,
-        33.0,
-        0.0
-      ],
-      "uuid": "24d999e8-c7fc-5bd4-8c7c-bd0113a120c2"
-    },
-    {
       "name": "echo_tendril_r",
       "box_uv": true,
       "rescale": false,
@@ -1179,6 +1179,30 @@
             "6d2e1446-36f3-515e-87fa-bee87f687629",
             "c2e741d5-deca-5c63-8cc2-cddf9262ffd5",
             {
+              "name": "elite_echo_halo",
+              "origin": [
+                0.0,
+                33.0,
+                0.0
+              ],
+              "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+              ],
+              "uuid": "d79f1b9a-f87d-54e7-a7b2-091b9eae1ce6",
+              "export": true,
+              "isOpen": true,
+              "visibility": true,
+              "children": [
+                "8ac907fa-eae0-5264-a9ca-51f1a7a2e16e",
+                "e0b056d6-b4b8-547e-a44e-0976da8b67a4",
+                "18aa840d-d705-5106-b404-ea2a28628a21",
+                "c797a871-768c-57cd-a2b4-472e5de0ea57",
+                "24d999e8-c7fc-5bd4-8c7c-bd0113a120c2"
+              ]
+            },
+            {
               "name": "mutated_mask_spikes",
               "origin": [
                 0.0,
@@ -1329,30 +1353,6 @@
             "d7141505-084d-5c20-8dbe-16f220199e63",
             "33ff64a9-30eb-5652-a41b-b29e1721ab10",
             "43c60796-e480-5585-80c0-3ea283d96061"
-          ]
-        },
-        {
-          "name": "elite_echo_halo",
-          "origin": [
-            0.0,
-            33.0,
-            0.0
-          ],
-          "rotation": [
-            -0.0,
-            -0.0,
-            0.0
-          ],
-          "uuid": "d79f1b9a-f87d-54e7-a7b2-091b9eae1ce6",
-          "export": true,
-          "isOpen": true,
-          "visibility": true,
-          "children": [
-            "8ac907fa-eae0-5264-a9ca-51f1a7a2e16e",
-            "e0b056d6-b4b8-547e-a44e-0976da8b67a4",
-            "18aa840d-d705-5106-b404-ea2a28628a21",
-            "c797a871-768c-57cd-a2b4-472e5de0ea57",
-            "24d999e8-c7fc-5bd4-8c7c-bd0113a120c2"
           ]
         },
         {

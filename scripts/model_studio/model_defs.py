@@ -1047,6 +1047,13 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("split_mask_l", (0.5, -7, -4.5), (4, 6, 2), role="spore_sac", emissive=True),
                     CubeSpec("mimic_crest_r", (-3, -12, -1), (1, 4, 2), role="glow_core", emissive=True),
                     CubeSpec("mimic_crest_l", (2, -12, -1), (1, 4, 2), role="glow_core", emissive=True, mirror=True),
+                ), children=(
+                    # The crown shares the head pivot, so it stays attached as the mimic looks around.
+                    PartNode("elite_echo_halo", pivot=(0.0, -9.0, 0.0), rank_min="ELITE", cubes=(
+                        CubeSpec("echo_pylon_r", (-3, 0, -0.5), (1, 2, 1), role="bone"),
+                        CubeSpec("echo_pylon_l", (2, 0, -0.5), (1, 2, 1), role="bone", mirror=True),
+                        CubeSpec("e_halo_top", (-3, -1, -3), (6, 1, 6), role="glow_eye", emissive=True),
+                    )),
                 )),
                 PartNode("arm_r", pivot=(-5.5, -10.0, 0.0), anim_role="combat_arm_r", cubes=(
                     CubeSpec("arm_r_upper", (-2, -2, -2), (4, 10, 4), role="armor"),
@@ -1059,11 +1066,6 @@ def build_all_models() -> List[ModelDef]:
                 PartNode("mutated_echo_fins", pivot=(0.0, -9.0, 3.0), rank_min="MUTATED", cubes=(
                     CubeSpec("m_fin_r", (-4, -3, 0), (1, 6, 3), role="glow_core", emissive=True),
                     CubeSpec("m_fin_l", (3, -3, 0), (1, 6, 3), role="glow_core", emissive=True, mirror=True),
-                )),
-                PartNode("elite_echo_halo", pivot=(0.0, -21.0, 0.0), rank_min="ELITE", cubes=(
-                    CubeSpec("echo_pylon_r", (-3, 0, -0.5), (1, 2, 1), role="bone"),
-                    CubeSpec("echo_pylon_l", (2, 0, -0.5), (1, 2, 1), role="bone", mirror=True),
-                    CubeSpec("e_halo_top", (-3, -1, -3), (6, 1, 6), role="glow_eye", emissive=True),
                 )),
             )),
             *_biped_legs(y_hip=12.0, x_off=2.2, w=4, h=12, d=4, role="armor", knee_guard=True),

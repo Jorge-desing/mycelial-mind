@@ -13874,6 +13874,73 @@
         "detail_tags": []
       },
       {
+        "name": "echo_pylon_r",
+        "u": 5,
+        "v": 26,
+        "w": 1,
+        "h": 2,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "echo_pylon_l",
+        "u": 0,
+        "v": 26,
+        "w": 1,
+        "h": 2,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "e_halo_top",
+        "u": 14,
+        "v": 17,
+        "w": 6,
+        "h": 1,
+        "d": 6,
+        "role": "glow_eye",
+        "emissive": true,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "echo_halo_2",
+        "u": 39,
+        "v": 17,
+        "w": 6,
+        "h": 1,
+        "d": 6,
+        "role": "glow_eye",
+        "emissive": true,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "echo_halo_3",
+        "u": 156,
+        "v": 17,
+        "w": 4,
+        "h": 1,
+        "d": 4,
+        "role": "glow_eye",
+        "emissive": true,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "runic_band"
+        ]
+      },
+      {
         "name": "mask_spike_r",
         "u": 219,
         "v": 17,
@@ -14108,73 +14175,6 @@
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
-      },
-      {
-        "name": "echo_pylon_r",
-        "u": 5,
-        "v": 26,
-        "w": 1,
-        "h": 2,
-        "d": 1,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "echo_pylon_l",
-        "u": 0,
-        "v": 26,
-        "w": 1,
-        "h": 2,
-        "d": 1,
-        "role": "bone",
-        "emissive": false,
-        "mirror": true,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "e_halo_top",
-        "u": 14,
-        "v": 17,
-        "w": 6,
-        "h": 1,
-        "d": 6,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "echo_halo_2",
-        "u": 39,
-        "v": 17,
-        "w": 6,
-        "h": 1,
-        "d": 6,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "echo_halo_3",
-        "u": 156,
-        "v": 17,
-        "w": 4,
-        "h": 1,
-        "d": 4,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
       },
       {
         "name": "echo_tendril_r",

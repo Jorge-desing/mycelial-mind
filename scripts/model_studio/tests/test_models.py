@@ -47,6 +47,20 @@ class TestModelStudio(unittest.TestCase):
             head_bottom = head.pivot[1] + radius
             self.assertGreater(min(piece.pivot[1] + c.origin[1] for c in piece.cubes), head_bottom)
 
+    def test_mimic_elite_crown_follows_head(self):
+        mimic = next(m for m in build_all_models() if m.registry_id == "synaptic_mimic")
+        body = next(p for p in mimic.parts if p.name == "body")
+        head = next(p for p in body.children if p.name == "head")
+        crown = next(p for p in head.children if p.name == "elite_echo_halo")
+        self.assertEqual("ELITE", crown.rank_min)
+        self.assertIsNone(crown.anim_role)
+        self.assertFalse(any(p.name == "elite_echo_halo" for p in body.children))
+        head_box = next(c for c in head.cubes if c.name == "head")
+        for pylon in (c for c in crown.cubes if c.name.startswith("echo_pylon_")):
+            self.assertTrue(all(head_box.origin[i] <= crown.pivot[i] + pylon.origin[i] + pylon.size[i]
+                                and crown.pivot[i] + pylon.origin[i] <= head_box.origin[i] + head_box.size[i]
+                                for i in range(3)), pylon.name)
+
     def test_warden_banner_wings_touch_crossbar(self):
         warden = next(m for m in build_all_models() if m.registry_id == "colony_warden")
         torso = next(p for p in warden.parts if p.name == "torso")

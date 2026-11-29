@@ -27,6 +27,7 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
 
     private final ModelPart body;
     private final ModelPart head;
+    private final ModelPart eliteEchoHalo;
     private final ModelPart mutatedMaskSpikes;
     private final ModelPart eliteMaskCrown;
     private final ModelPart armR;
@@ -34,7 +35,6 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
     private final ModelPart armL;
     private final ModelPart mutatedGauntletSpike;
     private final ModelPart mutatedEchoFins;
-    private final ModelPart eliteEchoHalo;
     private final ModelPart echoTendrilR;
     private final ModelPart echoTendrilL;
     private final ModelPart rightLeg;
@@ -45,6 +45,7 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
     public SynapticMimicModel(ModelPart root) {
         this.body = root.getChild("body");
         this.head = this.body.getChild("head");
+        this.eliteEchoHalo = this.head.getChild("elite_echo_halo");
         this.mutatedMaskSpikes = this.head.getChild("mutated_mask_spikes");
         this.eliteMaskCrown = this.head.getChild("elite_mask_crown");
         this.armR = this.body.getChild("arm_r");
@@ -52,7 +53,6 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
         this.armL = this.body.getChild("arm_l");
         this.mutatedGauntletSpike = this.armL.getChild("mutated_gauntlet_spike");
         this.mutatedEchoFins = this.body.getChild("mutated_echo_fins");
-        this.eliteEchoHalo = this.body.getChild("elite_echo_halo");
         this.echoTendrilR = this.body.getChild("echo_tendril_r");
         this.echoTendrilL = this.body.getChild("echo_tendril_l");
         this.rightLeg = root.getChild("right_leg");
@@ -80,6 +80,14 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
                 .mirror(true).texOffs(142, 17).addBox(2.0F, -12.0F, -1.0F, 1.0F, 4.0F, 2.0F)
                 .mirror(false).texOffs(248, 17).addBox(-3.0F, -9.0F, -4.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -12.0F, 0.0F));
+        part_head_8_0.addOrReplaceChild("elite_echo_halo",
+                CubeListBuilder.create()
+                .texOffs(5, 26).addBox(-3.0F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F)
+                .mirror(true).texOffs(0, 26).addBox(2.0F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F)
+                .mirror(false).texOffs(14, 17).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 1.0F, 6.0F)
+                .texOffs(39, 17).addBox(-3.0F, -2.0F, -3.0F, 6.0F, 1.0F, 6.0F)
+                .texOffs(156, 17).addBox(-2.0F, -3.0F, -2.0F, 4.0F, 1.0F, 4.0F),
+                PartPose.offset(0.0F, -9.0F, 0.0F));
         part_head_8_0.addOrReplaceChild("mutated_mask_spikes",
                 CubeListBuilder.create()
                 .texOffs(219, 17).addBox(-4.5F, -4.0F, -1.0F, 1.0F, 3.0F, 2.0F)
@@ -119,14 +127,6 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
                 .mirror(true).texOffs(167, 0).addBox(3.0F, -3.0F, 0.0F, 1.0F, 6.0F, 3.0F)
                 .mirror(false).texOffs(233, 17).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 1.0F, 3.0F),
                 PartPose.offset(0.0F, -9.0F, 3.0F));
-        part_body_8_0.addOrReplaceChild("elite_echo_halo",
-                CubeListBuilder.create()
-                .texOffs(5, 26).addBox(-3.0F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F)
-                .mirror(true).texOffs(0, 26).addBox(2.0F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F)
-                .mirror(false).texOffs(14, 17).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 1.0F, 6.0F)
-                .texOffs(39, 17).addBox(-3.0F, -2.0F, -3.0F, 6.0F, 1.0F, 6.0F)
-                .texOffs(156, 17).addBox(-2.0F, -3.0F, -2.0F, 4.0F, 1.0F, 4.0F),
-                PartPose.offset(0.0F, -21.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("echo_tendril_r",
                 CubeListBuilder.create()
                 .texOffs(7, 17).addBox(-1.0F, 0.0F, 0.0F, 1.0F, 6.0F, 2.0F),
@@ -182,6 +182,7 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
         this.body.xRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.03F;
         this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
+        this.eliteEchoHalo.visible = isEliteRank;
         this.mutatedMaskSpikes.visible = isMutatedOrHigher;
         this.eliteMaskCrown.visible = isEliteRank;
         this.armR.xRot = 0.0F - aggro * 0.35F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 0.65F * limbSwingAmount + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.07F - attackSwing * 1.35F;
@@ -191,7 +192,6 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
         this.armL.yRot = 0.0F;
         this.mutatedGauntletSpike.visible = isMutatedOrHigher;
         this.mutatedEchoFins.visible = isMutatedOrHigher;
-        this.eliteEchoHalo.visible = isEliteRank;
         this.echoTendrilR.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.4F) * 0.25F * 1.0F + jiggle * 0.25F;
         this.echoTendrilR.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 0.4F) * 0.15F * 1.0F - jiggle * 0.20F;
         this.echoTendrilL.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 1.4F) * 0.25F * 1.0F + jiggle * 0.25F;
