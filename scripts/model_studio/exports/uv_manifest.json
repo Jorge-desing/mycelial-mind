@@ -15831,8 +15831,8 @@
       "glow_core": "mutant_amber"
     },
     "metrics": {
-      "cube_count": 33,
-      "base_cube_count": 16,
+      "cube_count": 38,
+      "base_cube_count": 21,
       "mutated_cube_count": 7,
       "elite_cube_count": 10,
       "phase2_cube_count": 0,
@@ -15850,7 +15850,7 @@
         "used_width": 252.0,
         "used_height": 34.0,
         "height_fraction": 0.1328,
-        "area_fraction": 0.0763
+        "area_fraction": 0.0799
       }
     },
     "cubes": [
@@ -15871,13 +15871,58 @@
       },
       {
         "name": "root_heart_core",
-        "u": 164,
+        "u": 196,
         "v": 20,
         "w": 5,
         "h": 5,
         "d": 1,
         "role": "glow_core",
         "emissive": true,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "neural_veins"
+        ]
+      },
+      {
+        "name": "root_rib_r",
+        "u": 140,
+        "v": 20,
+        "w": 2,
+        "h": 7,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "root_rib_l",
+        "u": 133,
+        "v": 20,
+        "w": 2,
+        "h": 7,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "root_lower_bark",
+        "u": 53,
+        "v": 30,
+        "w": 4,
+        "h": 2,
+        "d": 1,
+        "role": "armor",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": [
@@ -15927,7 +15972,7 @@
       },
       {
         "name": "root_dorsal_tip",
-        "u": 151,
+        "u": 183,
         "v": 20,
         "w": 3,
         "h": 3,
@@ -15972,7 +16017,7 @@
       },
       {
         "name": "antler_spike_r",
-        "u": 142,
+        "u": 156,
         "v": 20,
         "w": 2,
         "h": 5,
@@ -15985,7 +16030,7 @@
       },
       {
         "name": "antler_spike_l",
-        "u": 133,
+        "u": 147,
         "v": 20,
         "w": 2,
         "h": 5,
@@ -15998,7 +16043,7 @@
       },
       {
         "name": "antler_tip_r",
-        "u": 0,
+        "u": 35,
         "v": 30,
         "w": 2,
         "h": 2,
@@ -16011,8 +16056,8 @@
       },
       {
         "name": "antler_tip_l",
-        "u": 241,
-        "v": 20,
+        "u": 26,
+        "v": 30,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -16034,6 +16079,21 @@
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
+      },
+      {
+        "name": "root_arm_ridge_r",
+        "u": 174,
+        "v": 20,
+        "w": 3,
+        "h": 6,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
       },
       {
         "name": "root_maul_r",
@@ -16065,7 +16125,7 @@
       },
       {
         "name": "mut_maul_glow_r",
-        "u": 27,
+        "u": 73,
         "v": 30,
         "w": 3,
         "h": 2,
@@ -16088,6 +16148,21 @@
         "mirror": true,
         "eye_pattern": null,
         "detail_tags": []
+      },
+      {
+        "name": "root_arm_ridge_l",
+        "u": 165,
+        "v": 20,
+        "w": 3,
+        "h": 6,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
       },
       {
         "name": "root_maul_l",
@@ -16119,7 +16194,7 @@
       },
       {
         "name": "mut_maul_glow_l",
-        "u": 18,
+        "u": 64,
         "v": 30,
         "w": 3,
         "h": 2,
@@ -16158,7 +16233,7 @@
       },
       {
         "name": "mut_amber_node",
-        "u": 177,
+        "u": 209,
         "v": 20,
         "w": 3,
         "h": 4,
@@ -16171,7 +16246,7 @@
       },
       {
         "name": "keeper_halo_n",
-        "u": 206,
+        "u": 238,
         "v": 20,
         "w": 2,
         "h": 3,
@@ -16184,8 +16259,8 @@
       },
       {
         "name": "keeper_halo_s",
-        "u": 228,
-        "v": 20,
+        "u": 13,
+        "v": 30,
         "w": 4,
         "h": 2,
         "d": 2,
@@ -16197,8 +16272,8 @@
       },
       {
         "name": "keeper_halo_e",
-        "u": 215,
-        "v": 20,
+        "u": 0,
+        "v": 30,
         "w": 4,
         "h": 2,
         "d": 2,
@@ -16210,7 +16285,7 @@
       },
       {
         "name": "keeper_halo_w",
-        "u": 9,
+        "u": 44,
         "v": 30,
         "w": 2,
         "h": 2,
@@ -16223,7 +16298,7 @@
       },
       {
         "name": "crest_crystal_r",
-        "u": 197,
+        "u": 229,
         "v": 20,
         "w": 2,
         "h": 4,
@@ -16238,7 +16313,7 @@
       },
       {
         "name": "crest_crystal_l",
-        "u": 188,
+        "u": 220,
         "v": 20,
         "w": 2,
         "h": 4,

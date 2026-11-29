@@ -1285,6 +1285,9 @@ def build_all_models() -> List[ModelDef]:
             PartNode("torso", pivot=(0.0, 10.0, 0.0), anim_role="breath_chest", cubes=(
                 CubeSpec("torso", (-5, -12, -3.5), (10, 12, 7), role="armor", detail_tags=("chitin_plates",)),
                 CubeSpec("root_heart_core", (-2.5, -9, -4.2), (5, 5, 1), role="glow_core", emissive=True, detail_tags=("neural_veins",)),
+                CubeSpec("root_rib_r", (-4.8, -10, -4.0), (2, 7, 1), role="bone", detail_tags=("chitin_plates",)),
+                CubeSpec("root_rib_l", (2.8, -10, -4.0), (2, 7, 1), role="bone", mirror=True, detail_tags=("chitin_plates",)),
+                CubeSpec("root_lower_bark", (-2, -2.5, -4.0), (4, 2, 1), role="armor", detail_tags=("neural_veins",)),
                 CubeSpec("root_mantle", (-6, -13, -3), (12, 3, 6), role="bone"),
                 CubeSpec("root_skirt", (-4.5, -1, -3), (9, 2, 6), role="armor"),
                 # A descending root ridge gives the guardian a readable profile.
@@ -1304,6 +1307,7 @@ def build_all_models() -> List[ModelDef]:
                 )),
                 PartNode("arm_r", pivot=(-7.0, -10.0, 0.0), anim_role="combat_arm_r", cubes=(
                     CubeSpec("arm_r", (-2, 0, -2), (4, 12, 4), role="armor"),
+                    CubeSpec("root_arm_ridge_r", (-1.5, 2, -2.5), (3, 6, 1), role="bone", detail_tags=("chitin_plates",)),
                     CubeSpec("root_maul_r", (-2.5, 10, -4), (5, 4, 6), role="bone", detail_tags=("chitin_plates",)),
                 ), children=(
                     PartNode("mutated_gauntlet_r", pivot=(0.0, 0.0, 0.0), rank_min="MUTATED", cubes=(
@@ -1313,6 +1317,7 @@ def build_all_models() -> List[ModelDef]:
                 )),
                 PartNode("arm_l", pivot=(7.0, -10.0, 0.0), anim_role="combat_arm_l", cubes=(
                     CubeSpec("arm_l", (-2, 0, -2), (4, 12, 4), role="armor", mirror=True),
+                    CubeSpec("root_arm_ridge_l", (-1.5, 2, -2.5), (3, 6, 1), role="bone", mirror=True, detail_tags=("chitin_plates",)),
                     CubeSpec("root_maul_l", (-2.5, 10, -4), (5, 4, 6), role="bone", mirror=True, detail_tags=("chitin_plates",)),
                 ), children=(
                     PartNode("mutated_gauntlet_l", pivot=(0.0, 0.0, 0.0), rank_min="MUTATED", cubes=(

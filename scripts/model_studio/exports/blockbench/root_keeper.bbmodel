@@ -57,7 +57,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        164,
+        196,
         20
       ],
       "origin": [
@@ -66,6 +66,90 @@
         0.0
       ],
       "uuid": "e702a8c1-9a14-5371-afc4-20b0ea50fd93"
+    },
+    {
+      "name": "root_rib_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -4.8,
+        17.0,
+        -4.0
+      ],
+      "to": [
+        -2.8,
+        24.0,
+        -3.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        140,
+        20
+      ],
+      "origin": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "uuid": "3a1bf808-fd5b-5ff3-be69-2a73bddd127b"
+    },
+    {
+      "name": "root_rib_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        2.8,
+        17.0,
+        -4.0
+      ],
+      "to": [
+        4.8,
+        24.0,
+        -3.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        133,
+        20
+      ],
+      "origin": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "uuid": "0212c9dd-4b8f-50db-b63b-8011cfd07db1"
+    },
+    {
+      "name": "root_lower_bark",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -2.0,
+        14.5,
+        -4.0
+      ],
+      "to": [
+        2.0,
+        16.5,
+        -3.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        53,
+        30
+      ],
+      "origin": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "uuid": "0721bfe1-317d-5f5a-9bb3-eca1d040a70d"
     },
     {
       "name": "root_mantle",
@@ -169,7 +253,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        151,
+        183,
         20
       ],
       "origin": [
@@ -253,7 +337,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        142,
+        156,
         20
       ],
       "origin": [
@@ -281,7 +365,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        133,
+        147,
         20
       ],
       "origin": [
@@ -309,7 +393,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        0,
+        35,
         30
       ],
       "origin": [
@@ -337,8 +421,8 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        241,
-        20
+        26,
+        30
       ],
       "origin": [
         0.0,
@@ -374,6 +458,34 @@
         0.0
       ],
       "uuid": "c030da09-2c54-55c2-aa08-d0e8e033796d"
+    },
+    {
+      "name": "root_arm_ridge_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -8.5,
+        16.0,
+        -2.5
+      ],
+      "to": [
+        -5.5,
+        22.0,
+        -1.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        174,
+        20
+      ],
+      "origin": [
+        -7.0,
+        24.0,
+        0.0
+      ],
+      "uuid": "470c9013-acb9-55ec-8672-5b682e22ee30"
     },
     {
       "name": "root_maul_r",
@@ -449,7 +561,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        27,
+        73,
         30
       ],
       "origin": [
@@ -486,6 +598,34 @@
         0.0
       ],
       "uuid": "92068621-bb76-5881-9c7c-490ffbcace01"
+    },
+    {
+      "name": "root_arm_ridge_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        5.5,
+        16.0,
+        -2.5
+      ],
+      "to": [
+        8.5,
+        22.0,
+        -1.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        165,
+        20
+      ],
+      "origin": [
+        7.0,
+        24.0,
+        0.0
+      ],
+      "uuid": "f992b48b-c665-5e5e-a9dd-f0924ed339cc"
     },
     {
       "name": "root_maul_l",
@@ -561,7 +701,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        18,
+        64,
         30
       ],
       "origin": [
@@ -645,7 +785,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        177,
+        209,
         20
       ],
       "origin": [
@@ -673,7 +813,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        206,
+        238,
         20
       ],
       "origin": [
@@ -701,8 +841,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        228,
-        20
+        13,
+        30
       ],
       "origin": [
         0.0,
@@ -729,8 +869,8 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        215,
-        20
+        0,
+        30
       ],
       "origin": [
         0.0,
@@ -757,7 +897,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        9,
+        44,
         30
       ],
       "origin": [
@@ -785,7 +925,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        197,
+        229,
         20
       ],
       "origin": [
@@ -813,7 +953,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        188,
+        220,
         20
       ],
       "origin": [
@@ -956,6 +1096,9 @@
       "children": [
         "78909849-a108-5ba7-865b-76b3f1cf6295",
         "e702a8c1-9a14-5371-afc4-20b0ea50fd93",
+        "3a1bf808-fd5b-5ff3-be69-2a73bddd127b",
+        "0212c9dd-4b8f-50db-b63b-8011cfd07db1",
+        "0721bfe1-317d-5f5a-9bb3-eca1d040a70d",
         "edf5b256-7413-57d6-aa92-37dc53561c61",
         "7c9866c5-ac46-5e22-a729-7dd1ec984e67",
         "e275bc63-5a08-59fb-a244-f7b664784656",
@@ -1022,6 +1165,7 @@
           "visibility": true,
           "children": [
             "c030da09-2c54-55c2-aa08-d0e8e033796d",
+            "470c9013-acb9-55ec-8672-5b682e22ee30",
             "5bc8640a-ea23-5c60-92bf-7a1fe0914429",
             {
               "name": "mutated_gauntlet_r",
@@ -1064,6 +1208,7 @@
           "visibility": true,
           "children": [
             "92068621-bb76-5881-9c7c-490ffbcace01",
+            "f992b48b-c665-5e5e-a9dd-f0924ed339cc",
             "734e8e7c-caf1-57ef-aa43-7dbda38c2236",
             {
               "name": "mutated_gauntlet_l",
