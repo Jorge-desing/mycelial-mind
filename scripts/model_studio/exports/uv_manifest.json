@@ -7113,8 +7113,8 @@
       "glow_core": "mycelial_violet"
     },
     "metrics": {
-      "cube_count": 34,
-      "base_cube_count": 17,
+      "cube_count": 37,
+      "base_cube_count": 20,
       "mutated_cube_count": 9,
       "elite_cube_count": 8,
       "phase2_cube_count": 0,
@@ -7129,10 +7129,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 255.0,
-        "used_height": 22.0,
-        "height_fraction": 0.0859,
-        "area_fraction": 0.0507
+        "used_width": 245.0,
+        "used_height": 23.0,
+        "height_fraction": 0.0898,
+        "area_fraction": 0.0519
       }
     },
     "cubes": [
@@ -7148,6 +7148,51 @@
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
+      },
+      {
+        "name": "architect_rib_r",
+        "u": 207,
+        "v": 0,
+        "w": 1,
+        "h": 6,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "architect_rib_l",
+        "u": 202,
+        "v": 0,
+        "w": 1,
+        "h": 6,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "architect_sternum",
+        "u": 181,
+        "v": 17,
+        "w": 3,
+        "h": 2,
+        "d": 1,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "neural_veins"
+        ]
       },
       {
         "name": "tank_pack",
@@ -7177,8 +7222,8 @@
       },
       {
         "name": "tank_hose",
-        "u": 236,
-        "v": 0,
+        "u": 0,
+        "v": 17,
         "w": 2,
         "h": 2,
         "d": 4,
@@ -7190,7 +7235,7 @@
       },
       {
         "name": "tank_valve",
-        "u": 154,
+        "u": 174,
         "v": 17,
         "w": 1,
         "h": 2,
@@ -7203,7 +7248,7 @@
       },
       {
         "name": "blueprint_prism",
-        "u": 124,
+        "u": 144,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -7218,8 +7263,8 @@
       },
       {
         "name": "tool_holster",
-        "u": 249,
-        "v": 0,
+        "u": 13,
+        "v": 17,
         "w": 1,
         "h": 4,
         "d": 2,
@@ -7244,7 +7289,7 @@
       },
       {
         "name": "lens_rim",
-        "u": 51,
+        "u": 71,
         "v": 17,
         "w": 5,
         "h": 4,
@@ -7257,7 +7302,7 @@
       },
       {
         "name": "antenna_tech",
-        "u": 86,
+        "u": 106,
         "v": 17,
         "w": 1,
         "h": 4,
@@ -7270,7 +7315,7 @@
       },
       {
         "name": "architect_crown_1",
-        "u": 77,
+        "u": 97,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -7283,7 +7328,7 @@
       },
       {
         "name": "architect_crown_2",
-        "u": 133,
+        "u": 153,
         "v": 17,
         "w": 1,
         "h": 2,
@@ -7296,7 +7341,7 @@
       },
       {
         "name": "architect_crown_3",
-        "u": 140,
+        "u": 160,
         "v": 17,
         "w": 1,
         "h": 2,
@@ -7309,7 +7354,7 @@
       },
       {
         "name": "sat_dish",
-        "u": 34,
+        "u": 54,
         "v": 17,
         "w": 6,
         "h": 3,
@@ -7322,7 +7367,7 @@
       },
       {
         "name": "elite_satellite_dish",
-        "u": 0,
+        "u": 20,
         "v": 17,
         "w": 4,
         "h": 1,
@@ -7361,7 +7406,7 @@
       },
       {
         "name": "elite_arm_plate_r",
-        "u": 102,
+        "u": 122,
         "v": 17,
         "w": 4,
         "h": 3,
@@ -7387,7 +7432,7 @@
       },
       {
         "name": "elite_arm_plate_l",
-        "u": 91,
+        "u": 111,
         "v": 17,
         "w": 4,
         "h": 3,
@@ -7400,7 +7445,7 @@
       },
       {
         "name": "servo_boom",
-        "u": 113,
+        "u": 133,
         "v": 17,
         "w": 3,
         "h": 2,
@@ -7426,7 +7471,7 @@
       },
       {
         "name": "servo_tip",
-        "u": 64,
+        "u": 84,
         "v": 17,
         "w": 3,
         "h": 2,
@@ -7439,7 +7484,7 @@
       },
       {
         "name": "servo_elbow",
-        "u": 147,
+        "u": 167,
         "v": 17,
         "w": 1,
         "h": 2,
@@ -7452,7 +7497,7 @@
       },
       {
         "name": "mutated_tank_pod",
-        "u": 17,
+        "u": 37,
         "v": 17,
         "w": 6,
         "h": 3,
@@ -7495,7 +7540,7 @@
       },
       {
         "name": "mutated_tank_lens",
-        "u": 175,
+        "u": 204,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -7508,7 +7553,7 @@
       },
       {
         "name": "mutated_blueprint_prism",
-        "u": 168,
+        "u": 197,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -7523,7 +7568,7 @@
       },
       {
         "name": "elite_drone_orb",
-        "u": 161,
+        "u": 190,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -7549,7 +7594,7 @@
       },
       {
         "name": "boot_plate_r",
-        "u": 219,
+        "u": 229,
         "v": 0,
         "w": 4,
         "h": 2,
@@ -7575,7 +7620,7 @@
       },
       {
         "name": "boot_plate_l",
-        "u": 202,
+        "u": 212,
         "v": 0,
         "w": 4,
         "h": 2,

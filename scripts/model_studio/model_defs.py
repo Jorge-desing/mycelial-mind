@@ -613,6 +613,9 @@ def build_all_models() -> List[ModelDef]:
         parts=(
             PartNode("torso", pivot=(0.0, 12.0, 0.0), anim_role="breath_chest", cubes=(
                 CubeSpec("torso", (-4, -11, -2.5), (8, 11, 5), role="armor"),
+                CubeSpec("architect_rib_r", (-3.5, -8, -3), (1, 6, 1), role="bone", detail_tags=("chitin_plates",)),
+                CubeSpec("architect_rib_l", (2.5, -8, -3), (1, 6, 1), role="bone", mirror=True, detail_tags=("chitin_plates",)),
+                CubeSpec("architect_sternum", (-1.5, -5, -3), (3, 2, 1), role="armor", detail_tags=("neural_veins",)),
                 CubeSpec("tank_pack", (-3.5, -10, 2.5), (7, 12, 4), role="spore_sac", emissive=True),
                 CubeSpec("tank_cap", (-4, -11, 2), (8, 2, 5), role="bone"),
                 CubeSpec("tank_hose", (-5.5, -9.6, 0), (2, 2, 4), role="glow_core", emissive=True),
