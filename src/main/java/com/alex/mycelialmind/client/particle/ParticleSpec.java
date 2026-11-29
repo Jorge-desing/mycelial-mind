@@ -22,11 +22,16 @@ public record ParticleSpec(
         float tintGreen,
         float tintBlue
 ) {
-    /** Maximum billboard half-size in world units, before the proximity adjustment. */
-    public static final float MAX_QUAD_SIZE = 0.25F;
+    /** Billboard half-size limits in world units. */
+    public static final float MIN_QUAD_SIZE = 0.09F;
+    public static final float MAX_QUAD_SIZE = 0.19F;
 
     public static float limitQuadSize(float size) {
-        return Math.min(size, MAX_QUAD_SIZE);
+        return Math.max(MIN_QUAD_SIZE, Math.min(size, MAX_QUAD_SIZE));
+    }
+
+    public static float proximityScale(double distanceSquared) {
+        return (float) Math.max(0.0D, Math.min(1.0D, distanceSquared / 2.25D));
     }
 
     public enum Style {
