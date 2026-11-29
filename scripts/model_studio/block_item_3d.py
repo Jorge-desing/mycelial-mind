@@ -1407,7 +1407,7 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
             _tbox((6.4, 2.8, 6.4), (9.6, 5.2, 9.6), B_OBS_COIL),
             _tbox((5.2, 5.2, 5.2), (10.8, 10.0, 10.8), _faces(B_PLAT, east=B_VENT, west=B_VENT)),
             _tbox((6.2, 6.2, 4.6), (9.8, 9.0, 5.2), B_AQUA, shade=False),
-            _tbox((6.0, 10.0, 6.0), (10.0, 11.0, 10.0), B_BRASS_COIL),
+            _tbox((5.2, 10.0, 6.0), (10.8, 11.0, 10.0), B_BRASS_COIL),
             _tbox((5.2, 11.0, 7.3), (6.4, 14.8, 8.7), B_VENOM, rotation=_rot((5.2, 11.0, 8.0), "z", 22.5), shade=False),
             _tbox((9.6, 11.0, 7.3), (10.8, 14.8, 8.7), B_VENOM, rotation=_rot((10.8, 11.0, 8.0), "z", -22.5), shade=False),
             _tbox((7.3, 11.0, 5.2), (8.7, 14.4, 6.4), B_AQUA, shade=False),

@@ -553,7 +553,10 @@ class TestModelStudio(unittest.TestCase):
                         obb_overlap(obbs[i], obbs[j], -0.02),
                         f"3D model '{name}' elements {i} and {j} interpenetrate!",
                     )
-                    if obb_overlap(obbs[i], obbs[j], 0.15):
+                    # Graft tendrils must touch their cap even without the
+                    # general tolerance used by other rotated assemblies.
+                    contact_margin = 0.00001 if name == "synaptic_graft" else 0.15
+                    if obb_overlap(obbs[i], obbs[j], contact_margin):
                         adj[i].add(j)
                         adj[j].add(i)
             seen = {0}
