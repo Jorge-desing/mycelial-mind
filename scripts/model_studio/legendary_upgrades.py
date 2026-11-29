@@ -383,8 +383,8 @@ def _upgrade_apex_matriarch(model: ModelDef) -> None:
     from .model_defs import _arachnid_leg
 
     _add_roots(model, (
-        _arachnid_leg("m_leg_r4", (-7.0, 15.0, 11.0), 0.48, "r", 0.0, coxa_len=10, tibia_len=11, thick=3),
-        _arachnid_leg("m_leg_l4", (7.0, 15.0, 11.0), -0.48, "l", 1.5, coxa_len=10, tibia_len=11, thick=3),
+        _arachnid_leg("m_leg_r4", (-7.0, 15.0, 11.0), 0.48, "r", 0.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+        _arachnid_leg("m_leg_l4", (7.0, 15.0, 11.0), -0.48, "l", 1.5, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
     ))
     abdomen = _require(model, "abdomen")
     abdomen.cubes = tuple(abdomen.cubes) + (

@@ -25,6 +25,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "apex_matriarch"), "main");
 
+    private static final float IK_REST_BEND = ModelAnimationMath.solveFabrikChainAngles(6.2F, -1.5F, new float[]{4.5F, 5.5F}, 4)[1];
     private final ModelPart body;
     private final ModelPart head;
     private final ModelPart mMandibleR;
@@ -403,7 +404,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(311, 87).addBox(-10.0F, -1.0F, -1.0F, 10.0F, 2.0F, 2.0F)
                 .texOffs(504, 87).addBox(-10.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(-9.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.72F));
+                PartPose.offsetAndRotation(-9.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_mLegR2_8_2 = root.addOrReplaceChild("m_leg_r2",
                 CubeListBuilder.create()
                 .texOffs(0, 87).addBox(-9.0F, -1.5F, -1.5F, 9.0F, 3.0F, 3.0F),
@@ -412,7 +413,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(336, 87).addBox(-10.0F, -1.0F, -1.0F, 10.0F, 2.0F, 2.0F)
                 .texOffs(0, 94).addBox(-10.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(-9.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.72F));
+                PartPose.offsetAndRotation(-9.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_mLegR3_8_3 = root.addOrReplaceChild("m_leg_r3",
                 CubeListBuilder.create()
                 .texOffs(25, 87).addBox(-9.0F, -1.5F, -1.5F, 9.0F, 3.0F, 3.0F),
@@ -421,7 +422,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(361, 87).addBox(-10.0F, -1.0F, -1.0F, 10.0F, 2.0F, 2.0F)
                 .texOffs(7, 94).addBox(-10.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(-9.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.72F));
+                PartPose.offsetAndRotation(-9.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_mLegL1_8_4 = root.addOrReplaceChild("m_leg_l1",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(393, 77).addBox(0.0F, -1.5F, -1.5F, 9.0F, 3.0F, 3.0F),
@@ -430,7 +431,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .mirror(true).texOffs(236, 87).addBox(0.0F, -1.0F, -1.0F, 10.0F, 2.0F, 2.0F)
                 .texOffs(476, 87).addBox(8.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(9.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.72F));
+                PartPose.offsetAndRotation(9.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
         PartDefinition part_mLegL2_8_5 = root.addOrReplaceChild("m_leg_l2",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(418, 77).addBox(0.0F, -1.5F, -1.5F, 9.0F, 3.0F, 3.0F),
@@ -439,7 +440,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .mirror(true).texOffs(261, 87).addBox(0.0F, -1.0F, -1.0F, 10.0F, 2.0F, 2.0F)
                 .texOffs(483, 87).addBox(8.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(9.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.72F));
+                PartPose.offsetAndRotation(9.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
         PartDefinition part_mLegL3_8_6 = root.addOrReplaceChild("m_leg_l3",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(443, 77).addBox(0.0F, -1.5F, -1.5F, 9.0F, 3.0F, 3.0F),
@@ -448,7 +449,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .mirror(true).texOffs(286, 87).addBox(0.0F, -1.0F, -1.0F, 10.0F, 2.0F, 2.0F)
                 .texOffs(490, 87).addBox(8.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(9.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.72F));
+                PartPose.offsetAndRotation(9.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
         PartDefinition part_mLegR4_8_7 = root.addOrReplaceChild("m_leg_r4",
                 CubeListBuilder.create()
                 .texOffs(366, 77).addBox(-10.0F, -1.5F, -1.5F, 10.0F, 3.0F, 3.0F),
@@ -457,7 +458,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(209, 87).addBox(-11.0F, -1.0F, -1.0F, 11.0F, 2.0F, 2.0F)
                 .texOffs(14, 94).addBox(-11.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(-10.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.72F));
+                PartPose.offsetAndRotation(-10.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_mLegL4_8_8 = root.addOrReplaceChild("m_leg_l4",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(339, 77).addBox(0.0F, -1.5F, -1.5F, 10.0F, 3.0F, 3.0F),
@@ -466,7 +467,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .mirror(true).texOffs(182, 87).addBox(0.0F, -1.0F, -1.0F, 11.0F, 2.0F, 2.0F)
                 .texOffs(497, 87).addBox(9.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(10.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.72F));
+                PartPose.offsetAndRotation(10.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
 
         return LayerDefinition.create(mesh, 512, 512);
     }
@@ -556,66 +557,58 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
         this.mLegR1.yRot = 0.48F + gait_mLegR1 * 0.38F * limbSwingAmount;
         this.mLegR1.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
         float stepLift_mLegR1Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_mLegR1Tibia = Mth.sin(ageInTicks * 0.08F + 0.0F) * 0.35F;
-        float ikReach_mLegR1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount + idleFlex_mLegR1Tibia;
+        float ikReach_mLegR1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_mLegR1Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_mLegR1Tibia, -1.5F + stepLift_mLegR1Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.mLegR1Tibia.zRot = -0.72F + (fabrik_mLegR1Tibia[1] - 1.15F) * 0.38F;
+        this.mLegR1Tibia.zRot = -1.35F - (fabrik_mLegR1Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_mLegR2 = Mth.cos(limbSwing * 0.85F + 1.5F);
         this.mLegR2.yRot = 0.0F + gait_mLegR2 * 0.38F * limbSwingAmount;
         this.mLegR2.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
         float stepLift_mLegR2Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float idleFlex_mLegR2Tibia = Mth.sin(ageInTicks * 0.08F + 1.5F) * 0.35F;
-        float ikReach_mLegR2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount + idleFlex_mLegR2Tibia;
+        float ikReach_mLegR2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
         float[] fabrik_mLegR2Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_mLegR2Tibia, -1.5F + stepLift_mLegR2Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.mLegR2Tibia.zRot = -0.72F + (fabrik_mLegR2Tibia[1] - 1.15F) * 0.38F;
+        this.mLegR2Tibia.zRot = -1.35F - (fabrik_mLegR2Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_mLegR3 = Mth.cos(limbSwing * 0.85F + 3.0F);
         this.mLegR3.yRot = -0.48F + gait_mLegR3 * 0.38F * limbSwingAmount;
         this.mLegR3.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 0.24F * limbSwingAmount;
         float stepLift_mLegR3Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_mLegR3Tibia = Mth.sin(ageInTicks * 0.08F + 3.0F) * 0.35F;
-        float ikReach_mLegR3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount + idleFlex_mLegR3Tibia;
+        float ikReach_mLegR3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_mLegR3Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_mLegR3Tibia, -1.5F + stepLift_mLegR3Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.mLegR3Tibia.zRot = -0.72F + (fabrik_mLegR3Tibia[1] - 1.15F) * 0.38F;
+        this.mLegR3Tibia.zRot = -1.35F - (fabrik_mLegR3Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_mLegL1 = Mth.cos(limbSwing * 0.85F + 1.5F);
         this.mLegL1.yRot = -0.48F - gait_mLegL1 * 0.38F * limbSwingAmount;
         this.mLegL1.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
         float stepLift_mLegL1Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float idleFlex_mLegL1Tibia = Mth.sin(ageInTicks * 0.08F + 1.5F) * 0.35F;
-        float ikReach_mLegL1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount + idleFlex_mLegL1Tibia;
+        float ikReach_mLegL1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
         float[] fabrik_mLegL1Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_mLegL1Tibia, -1.5F + stepLift_mLegL1Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.mLegL1Tibia.zRot = 0.72F + (fabrik_mLegL1Tibia[1] - 1.15F) * 0.38F;
+        this.mLegL1Tibia.zRot = 1.35F + (fabrik_mLegL1Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_mLegL2 = Mth.cos(limbSwing * 0.85F + 3.0F);
         this.mLegL2.yRot = 0.0F - gait_mLegL2 * 0.38F * limbSwingAmount;
         this.mLegL2.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 0.24F * limbSwingAmount;
         float stepLift_mLegL2Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_mLegL2Tibia = Mth.sin(ageInTicks * 0.08F + 3.0F) * 0.35F;
-        float ikReach_mLegL2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount + idleFlex_mLegL2Tibia;
+        float ikReach_mLegL2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_mLegL2Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_mLegL2Tibia, -1.5F + stepLift_mLegL2Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.mLegL2Tibia.zRot = 0.72F + (fabrik_mLegL2Tibia[1] - 1.15F) * 0.38F;
+        this.mLegL2Tibia.zRot = 1.35F + (fabrik_mLegL2Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_mLegL3 = Mth.cos(limbSwing * 0.85F + 0.0F);
         this.mLegL3.yRot = 0.48F - gait_mLegL3 * 0.38F * limbSwingAmount;
         this.mLegL3.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
         float stepLift_mLegL3Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_mLegL3Tibia = Mth.sin(ageInTicks * 0.08F + 0.0F) * 0.35F;
-        float ikReach_mLegL3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount + idleFlex_mLegL3Tibia;
+        float ikReach_mLegL3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_mLegL3Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_mLegL3Tibia, -1.5F + stepLift_mLegL3Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.mLegL3Tibia.zRot = 0.72F + (fabrik_mLegL3Tibia[1] - 1.15F) * 0.38F;
+        this.mLegL3Tibia.zRot = 1.35F + (fabrik_mLegL3Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_mLegR4 = Mth.cos(limbSwing * 0.85F + 0.0F);
         this.mLegR4.yRot = 0.48F + gait_mLegR4 * 0.38F * limbSwingAmount;
         this.mLegR4.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
         float stepLift_mLegR4Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_mLegR4Tibia = Mth.sin(ageInTicks * 0.08F + 0.0F) * 0.35F;
-        float ikReach_mLegR4Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount + idleFlex_mLegR4Tibia;
+        float ikReach_mLegR4Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_mLegR4Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_mLegR4Tibia, -1.5F + stepLift_mLegR4Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.mLegR4Tibia.zRot = -0.72F + (fabrik_mLegR4Tibia[1] - 1.15F) * 0.38F;
+        this.mLegR4Tibia.zRot = -1.35F - (fabrik_mLegR4Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_mLegL4 = Mth.cos(limbSwing * 0.85F + 1.5F);
         this.mLegL4.yRot = -0.48F - gait_mLegL4 * 0.38F * limbSwingAmount;
         this.mLegL4.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
         float stepLift_mLegL4Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float idleFlex_mLegL4Tibia = Mth.sin(ageInTicks * 0.08F + 1.5F) * 0.35F;
-        float ikReach_mLegL4Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount + idleFlex_mLegL4Tibia;
+        float ikReach_mLegL4Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
         float[] fabrik_mLegL4Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_mLegL4Tibia, -1.5F + stepLift_mLegL4Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.mLegL4Tibia.zRot = 0.72F + (fabrik_mLegL4Tibia[1] - 1.15F) * 0.38F;
+        this.mLegL4Tibia.zRot = 1.35F + (fabrik_mLegL4Tibia[1] - IK_REST_BEND) * 0.38F;
         if (entity instanceof com.alex.mycelialmind.entity.MycelialBossMob boss) {
             float bossProg = boss.getStateProgress();
             switch (boss.getCombatState()) {

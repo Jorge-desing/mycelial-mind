@@ -36,6 +36,7 @@ def _arachnid_leg(
     tibia_len: int = 6,
     role: str = "armor",
     thick: int = 2,
+    bend: float = 0.72,
 ) -> PartNode:
     sign = -1.0 if side == "r" else 1.0
     coxa_ox = -coxa_len if side == "r" else 0
@@ -55,7 +56,7 @@ def _arachnid_leg(
             PartNode(
                 f"{name}_tibia",
                 pivot=(tibia_px, 0.0, 0.0),
-                rotation=(0.0, 0.0, sign * 0.72),
+                rotation=(0.0, 0.0, sign * bend),
                 anim_role="arachnid_tibia",
                 anim_phase=phase,
                 cubes=(
@@ -198,12 +199,12 @@ def build_all_models() -> List[ModelDef]:
                     )),
                 )),
             )),
-            _arachnid_leg("leg_r1", (-3.5, 18.0, -3.0), 0.45, "r", 0.0),
-            _arachnid_leg("leg_r2", (-3.5, 18.0, 0.0), 0.0, "r", 1.5),
-            _arachnid_leg("leg_r3", (-3.5, 18.0, 3.0), -0.45, "r", 3.0),
-            _arachnid_leg("leg_l1", (3.5, 18.0, -3.0), -0.45, "l", 1.5),
-            _arachnid_leg("leg_l2", (3.5, 18.0, 0.0), 0.0, "l", 3.0),
-            _arachnid_leg("leg_l3", (3.5, 18.0, 3.0), 0.45, "l", 0.0),
+            _arachnid_leg("leg_r1", (-3.5, 18.0, -3.0), 0.45, "r", 0.0, bend=1.35),
+            _arachnid_leg("leg_r2", (-3.5, 18.0, 0.0), 0.0, "r", 1.5, bend=1.35),
+            _arachnid_leg("leg_r3", (-3.5, 18.0, 3.0), -0.45, "r", 3.0, bend=1.35),
+            _arachnid_leg("leg_l1", (3.5, 18.0, -3.0), -0.45, "l", 1.5, bend=1.35),
+            _arachnid_leg("leg_l2", (3.5, 18.0, 0.0), 0.0, "l", 3.0, bend=1.35),
+            _arachnid_leg("leg_l3", (3.5, 18.0, 3.0), 0.45, "l", 0.0, bend=1.35),
         ),
     ))
 
@@ -1011,12 +1012,12 @@ def build_all_models() -> List[ModelDef]:
                     )),
                 )),
             )),
-            _arachnid_leg("m_leg_r1", (-7.0, 15.0, -4.0), 0.48, "r", 0.0, coxa_len=9, tibia_len=10, thick=3),
-            _arachnid_leg("m_leg_r2", (-7.0, 15.0, 1.0), 0.0, "r", 1.5, coxa_len=9, tibia_len=10, thick=3),
-            _arachnid_leg("m_leg_r3", (-7.0, 15.0, 6.0), -0.48, "r", 3.0, coxa_len=9, tibia_len=10, thick=3),
-            _arachnid_leg("m_leg_l1", (7.0, 15.0, -4.0), -0.48, "l", 1.5, coxa_len=9, tibia_len=10, thick=3),
-            _arachnid_leg("m_leg_l2", (7.0, 15.0, 1.0), 0.0, "l", 3.0, coxa_len=9, tibia_len=10, thick=3),
-            _arachnid_leg("m_leg_l3", (7.0, 15.0, 6.0), 0.48, "l", 0.0, coxa_len=9, tibia_len=10, thick=3),
+            _arachnid_leg("m_leg_r1", (-7.0, 15.0, -4.0), 0.48, "r", 0.0, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_r2", (-7.0, 15.0, 1.0), 0.0, "r", 1.5, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_r3", (-7.0, 15.0, 6.0), -0.48, "r", 3.0, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l1", (7.0, 15.0, -4.0), -0.48, "l", 1.5, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l2", (7.0, 15.0, 1.0), 0.0, "l", 3.0, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l3", (7.0, 15.0, 6.0), 0.48, "l", 0.0, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
         ),
     ))
 

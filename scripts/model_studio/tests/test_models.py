@@ -47,6 +47,17 @@ class TestModelStudio(unittest.TestCase):
             head_bottom = head.pivot[1] + radius
             self.assertGreater(min(piece.pivot[1] + c.origin[1] for c in piece.cubes), head_bottom)
 
+    def test_arachnid_leg_ik_uses_mirrored_rest_and_motion(self):
+        models = {m.registry_id: m for m in build_all_models()}
+        for species, right, left, bend in (("acid_spitter", "legR1Tibia", "legL1Tibia", "1.35"), ("apex_matriarch", "mLegR1Tibia", "mLegL1Tibia", "1.35"), ("mycelial_chimera", "cLegFrTibia", "cLegFlTibia", "0.72")):
+            model = models[species]
+            pack_model_uvs(model)
+            java = emit_java_model(model)
+            self.assertIn("private static final float IK_REST_BEND = ModelAnimationMath.solveFabrikChainAngles(6.2F, -1.5F", java)
+            self.assertIn(f"this.{right}.zRot = -{bend}F - (fabrik_{right}[1] - IK_REST_BEND)", java)
+            self.assertIn(f"this.{left}.zRot = {bend}F + (fabrik_{left}[1] - IK_REST_BEND)", java)
+            self.assertNotIn("idleFlex_", java)
+
     def test_burrower_drill_clears_stationary_side_drills(self):
         burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
         body = next(p for p in burrower.parts if p.name == "body")

@@ -162,6 +162,9 @@ def emit_java_model(model: ModelDef) -> str:
         anim_lines.append("        ModelAnimationMath.stepSpringDamperExact(sp, 3, pitchGoal, 0.22F, dt);")
         anim_lines.append("        float jiggle = ModelAnimationMath.damperExact(sp[0] + sp[3] * 0.6F, sp[0] + sp[3] * 0.6F, 0.08F, dt);")
 
+    if uses_ik:
+        field_decls.insert(0, "    private static final float IK_REST_BEND = ModelAnimationMath.solveFabrikChainAngles(6.2F, -1.5F, new float[]{4.5F, 5.5F}, 4)[1];")
+
     for var, p, _ in nodes:
         if p.rank_min == "MUTATED":
             anim_lines.append(f"        this.{var}.visible = isMutatedOrHigher;")
@@ -228,10 +231,10 @@ def emit_java_model(model: ModelDef) -> str:
             anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + {ph})) * 0.24F * limbSwingAmount;")
         elif role == "arachnid_tibia":
             anim_lines.append(f"        float stepLift_{var} = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + {ph})) * 1.45F * limbSwingAmount;")
-            anim_lines.append(f"        float idleFlex_{var} = Mth.sin(ageInTicks * 0.08F + {ph}) * 0.35F;")
-            anim_lines.append(f"        float ikReach_{var} = 6.2F + Mth.cos(limbSwing * 0.85F + {ph}) * 1.10F * limbSwingAmount + idleFlex_{var};")
+            anim_lines.append(f"        float ikReach_{var} = 6.2F + Mth.cos(limbSwing * 0.85F + {ph}) * 1.10F * limbSwingAmount;")
             anim_lines.append(f"        float[] fabrik_{var} = ModelAnimationMath.solveFabrikChainAngles(ikReach_{var}, -1.5F + stepLift_{var}, new float[]{{4.5F, 5.5F}}, 4);")
-            anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} + (fabrik_{var}[1] - 1.15F) * 0.38F;")
+            side = "-" if p.rotation[2] < 0 else "+"
+            anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} {side} (fabrik_{var}[1] - IK_REST_BEND) * 0.38F;")
         elif role == "piston_pump":
             anim_lines.append(f"        float piston_{var} = Mth.sin(ageInTicks * 0.22F + {ph}) * 0.06F * {amp};")
             anim_lines.append(f"        this.{var}.xScale = 1.0F + piston_{var} + attackSwing * 0.22F;")

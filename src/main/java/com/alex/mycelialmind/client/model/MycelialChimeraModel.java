@@ -25,6 +25,7 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "mycelial_chimera"), "main");
 
+    private static final float IK_REST_BEND = ModelAnimationMath.solveFabrikChainAngles(6.2F, -1.5F, new float[]{4.5F, 5.5F}, 4)[1];
     private final ModelPart body;
     private final ModelPart head;
     private final ModelPart cMandibleR;
@@ -264,34 +265,30 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
         this.cLegFr.yRot = 0.35F + gait_cLegFr * 0.38F * limbSwingAmount;
         this.cLegFr.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
         float stepLift_cLegFrTibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_cLegFrTibia = Mth.sin(ageInTicks * 0.08F + 0.0F) * 0.35F;
-        float ikReach_cLegFrTibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount + idleFlex_cLegFrTibia;
+        float ikReach_cLegFrTibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_cLegFrTibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_cLegFrTibia, -1.5F + stepLift_cLegFrTibia, new float[]{4.5F, 5.5F}, 4);
-        this.cLegFrTibia.zRot = -0.72F + (fabrik_cLegFrTibia[1] - 1.15F) * 0.38F;
+        this.cLegFrTibia.zRot = -0.72F - (fabrik_cLegFrTibia[1] - IK_REST_BEND) * 0.38F;
         float gait_cLegFl = Mth.cos(limbSwing * 0.85F + 1.5F);
         this.cLegFl.yRot = -0.35F - gait_cLegFl * 0.38F * limbSwingAmount;
         this.cLegFl.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
         float stepLift_cLegFlTibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float idleFlex_cLegFlTibia = Mth.sin(ageInTicks * 0.08F + 1.5F) * 0.35F;
-        float ikReach_cLegFlTibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount + idleFlex_cLegFlTibia;
+        float ikReach_cLegFlTibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
         float[] fabrik_cLegFlTibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_cLegFlTibia, -1.5F + stepLift_cLegFlTibia, new float[]{4.5F, 5.5F}, 4);
-        this.cLegFlTibia.zRot = 0.72F + (fabrik_cLegFlTibia[1] - 1.15F) * 0.38F;
+        this.cLegFlTibia.zRot = 0.72F + (fabrik_cLegFlTibia[1] - IK_REST_BEND) * 0.38F;
         float gait_cLegBr = Mth.cos(limbSwing * 0.85F + 1.5F);
         this.cLegBr.yRot = -0.35F + gait_cLegBr * 0.38F * limbSwingAmount;
         this.cLegBr.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
         float stepLift_cLegBrTibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float idleFlex_cLegBrTibia = Mth.sin(ageInTicks * 0.08F + 1.5F) * 0.35F;
-        float ikReach_cLegBrTibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount + idleFlex_cLegBrTibia;
+        float ikReach_cLegBrTibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
         float[] fabrik_cLegBrTibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_cLegBrTibia, -1.5F + stepLift_cLegBrTibia, new float[]{4.5F, 5.5F}, 4);
-        this.cLegBrTibia.zRot = -0.72F + (fabrik_cLegBrTibia[1] - 1.15F) * 0.38F;
+        this.cLegBrTibia.zRot = -0.72F - (fabrik_cLegBrTibia[1] - IK_REST_BEND) * 0.38F;
         float gait_cLegBl = Mth.cos(limbSwing * 0.85F + 0.0F);
         this.cLegBl.yRot = 0.35F - gait_cLegBl * 0.38F * limbSwingAmount;
         this.cLegBl.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
         float stepLift_cLegBlTibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_cLegBlTibia = Mth.sin(ageInTicks * 0.08F + 0.0F) * 0.35F;
-        float ikReach_cLegBlTibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount + idleFlex_cLegBlTibia;
+        float ikReach_cLegBlTibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_cLegBlTibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_cLegBlTibia, -1.5F + stepLift_cLegBlTibia, new float[]{4.5F, 5.5F}, 4);
-        this.cLegBlTibia.zRot = 0.72F + (fabrik_cLegBlTibia[1] - 1.15F) * 0.38F;
+        this.cLegBlTibia.zRot = 0.72F + (fabrik_cLegBlTibia[1] - IK_REST_BEND) * 0.38F;
     }
 
     @Override

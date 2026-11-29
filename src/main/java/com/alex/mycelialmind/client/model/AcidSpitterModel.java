@@ -25,6 +25,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "acid_spitter"), "main");
 
+    private static final float IK_REST_BEND = ModelAnimationMath.solveFabrikChainAngles(6.2F, -1.5F, new float[]{4.5F, 5.5F}, 4)[1];
     private final ModelPart thorax;
     private final ModelPart head;
     private final ModelPart cheliceraR;
@@ -155,7 +156,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(193, 17).addBox(-6.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
                 .texOffs(221, 24).addBox(-6.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.72F));
+                PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_legR2_8_2 = root.addOrReplaceChild("leg_r2",
                 CubeListBuilder.create()
                 .texOffs(60, 24).addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
@@ -164,7 +165,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(210, 17).addBox(-6.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
                 .texOffs(228, 24).addBox(-6.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.72F));
+                PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_legR3_8_3 = root.addOrReplaceChild("leg_r3",
                 CubeListBuilder.create()
                 .texOffs(75, 24).addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
@@ -173,7 +174,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(227, 17).addBox(-6.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
                 .texOffs(235, 24).addBox(-6.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.72F));
+                PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_legL1_8_4 = root.addOrReplaceChild("leg_l1",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(0, 24).addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
@@ -182,7 +183,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .mirror(true).texOffs(142, 17).addBox(0.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
                 .texOffs(200, 24).addBox(4.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.72F));
+                PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
         PartDefinition part_legL2_8_5 = root.addOrReplaceChild("leg_l2",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(15, 24).addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
@@ -191,7 +192,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .mirror(true).texOffs(159, 17).addBox(0.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
                 .texOffs(207, 24).addBox(4.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.72F));
+                PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
         PartDefinition part_legL3_8_6 = root.addOrReplaceChild("leg_l3",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(30, 24).addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
@@ -200,7 +201,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .mirror(true).texOffs(176, 17).addBox(0.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
                 .texOffs(214, 24).addBox(4.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
-                PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.72F));
+                PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
 
         return LayerDefinition.create(mesh, 256, 256);
     }
@@ -260,50 +261,44 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
         this.legR1.yRot = 0.45F + gait_legR1 * 0.38F * limbSwingAmount;
         this.legR1.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
         float stepLift_legR1Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_legR1Tibia = Mth.sin(ageInTicks * 0.08F + 0.0F) * 0.35F;
-        float ikReach_legR1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount + idleFlex_legR1Tibia;
+        float ikReach_legR1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_legR1Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_legR1Tibia, -1.5F + stepLift_legR1Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.legR1Tibia.zRot = -0.72F + (fabrik_legR1Tibia[1] - 1.15F) * 0.38F;
+        this.legR1Tibia.zRot = -1.35F - (fabrik_legR1Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_legR2 = Mth.cos(limbSwing * 0.85F + 1.5F);
         this.legR2.yRot = 0.0F + gait_legR2 * 0.38F * limbSwingAmount;
         this.legR2.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
         float stepLift_legR2Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float idleFlex_legR2Tibia = Mth.sin(ageInTicks * 0.08F + 1.5F) * 0.35F;
-        float ikReach_legR2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount + idleFlex_legR2Tibia;
+        float ikReach_legR2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
         float[] fabrik_legR2Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_legR2Tibia, -1.5F + stepLift_legR2Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.legR2Tibia.zRot = -0.72F + (fabrik_legR2Tibia[1] - 1.15F) * 0.38F;
+        this.legR2Tibia.zRot = -1.35F - (fabrik_legR2Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_legR3 = Mth.cos(limbSwing * 0.85F + 3.0F);
         this.legR3.yRot = -0.45F + gait_legR3 * 0.38F * limbSwingAmount;
         this.legR3.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 0.24F * limbSwingAmount;
         float stepLift_legR3Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_legR3Tibia = Mth.sin(ageInTicks * 0.08F + 3.0F) * 0.35F;
-        float ikReach_legR3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount + idleFlex_legR3Tibia;
+        float ikReach_legR3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_legR3Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_legR3Tibia, -1.5F + stepLift_legR3Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.legR3Tibia.zRot = -0.72F + (fabrik_legR3Tibia[1] - 1.15F) * 0.38F;
+        this.legR3Tibia.zRot = -1.35F - (fabrik_legR3Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_legL1 = Mth.cos(limbSwing * 0.85F + 1.5F);
         this.legL1.yRot = -0.45F - gait_legL1 * 0.38F * limbSwingAmount;
         this.legL1.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
         float stepLift_legL1Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float idleFlex_legL1Tibia = Mth.sin(ageInTicks * 0.08F + 1.5F) * 0.35F;
-        float ikReach_legL1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount + idleFlex_legL1Tibia;
+        float ikReach_legL1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
         float[] fabrik_legL1Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_legL1Tibia, -1.5F + stepLift_legL1Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.legL1Tibia.zRot = 0.72F + (fabrik_legL1Tibia[1] - 1.15F) * 0.38F;
+        this.legL1Tibia.zRot = 1.35F + (fabrik_legL1Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_legL2 = Mth.cos(limbSwing * 0.85F + 3.0F);
         this.legL2.yRot = 0.0F - gait_legL2 * 0.38F * limbSwingAmount;
         this.legL2.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 0.24F * limbSwingAmount;
         float stepLift_legL2Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_legL2Tibia = Mth.sin(ageInTicks * 0.08F + 3.0F) * 0.35F;
-        float ikReach_legL2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount + idleFlex_legL2Tibia;
+        float ikReach_legL2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_legL2Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_legL2Tibia, -1.5F + stepLift_legL2Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.legL2Tibia.zRot = 0.72F + (fabrik_legL2Tibia[1] - 1.15F) * 0.38F;
+        this.legL2Tibia.zRot = 1.35F + (fabrik_legL2Tibia[1] - IK_REST_BEND) * 0.38F;
         float gait_legL3 = Mth.cos(limbSwing * 0.85F + 0.0F);
         this.legL3.yRot = 0.45F - gait_legL3 * 0.38F * limbSwingAmount;
         this.legL3.zRot = -0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
         float stepLift_legL3Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
-        float idleFlex_legL3Tibia = Mth.sin(ageInTicks * 0.08F + 0.0F) * 0.35F;
-        float ikReach_legL3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount + idleFlex_legL3Tibia;
+        float ikReach_legL3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_legL3Tibia = ModelAnimationMath.solveFabrikChainAngles(ikReach_legL3Tibia, -1.5F + stepLift_legL3Tibia, new float[]{4.5F, 5.5F}, 4);
-        this.legL3Tibia.zRot = 0.72F + (fabrik_legL3Tibia[1] - 1.15F) * 0.38F;
+        this.legL3Tibia.zRot = 1.35F + (fabrik_legL3Tibia[1] - IK_REST_BEND) * 0.38F;
     }
 
     @Override
