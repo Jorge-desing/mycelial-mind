@@ -68,6 +68,118 @@
       "uuid": "e30eab26-3d01-5450-9c3a-69da1c00eb0a"
     },
     {
+      "name": "hip_socket_fr",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.5,
+        10.0,
+        -6.5
+      ],
+      "to": [
+        -2.5,
+        12.0,
+        -3.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        0,
+        33
+      ],
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uuid": "3b80f4c3-bb4e-5b0b-b40b-203afc25ebdf"
+    },
+    {
+      "name": "hip_socket_fl",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        2.5,
+        10.0,
+        -6.5
+      ],
+      "to": [
+        5.5,
+        12.0,
+        -3.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        234,
+        25
+      ],
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uuid": "33dd0f8a-faeb-5a8a-b544-4f9f1805b92e"
+    },
+    {
+      "name": "hip_socket_br",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.5,
+        10.0,
+        3.5
+      ],
+      "to": [
+        -2.5,
+        12.0,
+        6.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        221,
+        25
+      ],
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uuid": "33c2bd93-da57-5449-a183-e05b8aa8be6e"
+    },
+    {
+      "name": "hip_socket_bl",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        2.5,
+        10.0,
+        3.5
+      ],
+      "to": [
+        5.5,
+        12.0,
+        6.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        208,
+        25
+      ],
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uuid": "5bb33c22-6586-5077-a1fa-43634e198609"
+    },
+    {
       "name": "symbiotic_saddle",
       "box_uv": true,
       "rescale": false,
@@ -141,7 +253,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        62,
+        117,
         33
       ],
       "origin": [
@@ -169,7 +281,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        55,
+        110,
         33
       ],
       "origin": [
@@ -225,8 +337,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        167,
-        33
+        0,
+        39
       ],
       "origin": [
         0.0,
@@ -253,7 +365,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        18,
+        73,
         33
       ],
       "origin": [
@@ -337,8 +449,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        219,
-        25
+        24,
+        33
       ],
       "origin": [
         -3.0,
@@ -365,8 +477,8 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        208,
-        25
+        13,
+        33
       ],
       "origin": [
         3.0,
@@ -617,7 +729,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        41,
+        96,
         33
       ],
       "origin": [
@@ -645,7 +757,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        27,
+        82,
         33
       ],
       "origin": [
@@ -673,7 +785,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        48,
+        103,
         33
       ],
       "origin": [
@@ -701,7 +813,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        34,
+        89,
         33
       ],
       "origin": [
@@ -729,7 +841,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        160,
+        239,
         33
       ],
       "origin": [
@@ -757,7 +869,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        153,
+        232,
         33
       ],
       "origin": [
@@ -813,8 +925,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        241,
-        25
+        46,
+        33
       ],
       "origin": [
         0.0,
@@ -841,7 +953,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        146,
+        225,
         33
       ],
       "origin": [
@@ -869,7 +981,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        9,
+        64,
         33
       ],
       "origin": [
@@ -897,7 +1009,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        0,
+        55,
         33
       ],
       "origin": [
@@ -925,8 +1037,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        230,
-        25
+        35,
+        33
       ],
       "origin": [
         0.0,
@@ -953,7 +1065,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        137,
+        216,
         33
       ],
       "origin": [
@@ -981,8 +1093,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        228,
-        33
+        61,
+        39
       ],
       "origin": [
         0.0,
@@ -1009,8 +1121,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        233,
-        33
+        66,
+        39
       ],
       "origin": [
         0.0,
@@ -1037,8 +1149,8 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        218,
-        33
+        51,
+        39
       ],
       "origin": [
         0.0,
@@ -1065,8 +1177,8 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        223,
-        33
+        56,
+        39
       ],
       "origin": [
         0.0,
@@ -1149,8 +1261,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        238,
-        33
+        71,
+        39
       ],
       "origin": [
         0.0,
@@ -1166,12 +1278,12 @@
       "locked": false,
       "from": [
         -9.0,
-        8.5,
+        7.5,
         -6.5
       ],
       "to": [
         -5.0,
-        11.5,
+        10.5,
         -3.5
       ],
       "inflate": 0.0,
@@ -1182,7 +1294,7 @@
       ],
       "origin": [
         -5.0,
-        10.0,
+        9.0,
         -5.0
       ],
       "uuid": "b2ae15c6-a78a-5697-be9d-3f9c52faefaf"
@@ -1193,24 +1305,24 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -15.0,
-        9.0,
+        -18.0,
+        8.0,
         -6.0
       ],
       "to": [
         -9.0,
-        11.0,
+        10.0,
         -4.0
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        120,
+        193,
         33
       ],
       "origin": [
         -9.0,
-        10.0,
+        9.0,
         -5.0
       ],
       "uuid": "d8eba690-a507-568e-8aef-247a5dc114dc"
@@ -1221,24 +1333,24 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -15.0,
-        7.5,
+        -18.0,
+        6.5,
         -5.5
       ],
       "to": [
-        -13.0,
-        9.5,
+        -16.0,
+        8.5,
         -4.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        211,
-        33
+        44,
+        39
       ],
       "origin": [
         -9.0,
-        10.0,
+        9.0,
         -5.0
       ],
       "uuid": "68208c01-ffa9-5328-87b0-caf78a711e8f"
@@ -1250,12 +1362,12 @@
       "locked": false,
       "from": [
         5.0,
-        8.5,
+        7.5,
         -6.5
       ],
       "to": [
         9.0,
-        11.5,
+        10.5,
         -3.5
       ],
       "inflate": 0.0,
@@ -1266,7 +1378,7 @@
       ],
       "origin": [
         5.0,
-        10.0,
+        9.0,
         -5.0
       ],
       "uuid": "f1641a6f-cf8f-51c6-b4b0-943420ccd17f"
@@ -1278,23 +1390,23 @@
       "locked": false,
       "from": [
         9.0,
-        9.0,
+        8.0,
         -6.0
       ],
       "to": [
-        15.0,
-        11.0,
+        18.0,
+        10.0,
         -4.0
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        103,
+        170,
         33
       ],
       "origin": [
         9.0,
-        10.0,
+        9.0,
         -5.0
       ],
       "uuid": "4231aedb-22be-57dd-987b-7c61f9d183e9"
@@ -1305,24 +1417,24 @@
       "rescale": false,
       "locked": false,
       "from": [
-        13.0,
-        7.5,
+        16.0,
+        6.5,
         -5.5
       ],
       "to": [
-        15.0,
-        9.5,
+        18.0,
+        8.5,
         -4.5
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        204,
-        33
+        37,
+        39
       ],
       "origin": [
         9.0,
-        10.0,
+        9.0,
         -5.0
       ],
       "uuid": "fdc694c7-5b1a-5c0a-a6c3-f278bd0be1e1"
@@ -1334,12 +1446,12 @@
       "locked": false,
       "from": [
         -9.0,
-        8.5,
+        7.5,
         3.5
       ],
       "to": [
         -5.0,
-        11.5,
+        10.5,
         6.5
       ],
       "inflate": 0.0,
@@ -1350,7 +1462,7 @@
       ],
       "origin": [
         -5.0,
-        10.0,
+        9.0,
         5.0
       ],
       "uuid": "da8c0ea7-c464-5186-a640-b5d86ff4eed4"
@@ -1361,24 +1473,24 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -15.0,
-        9.0,
+        -18.0,
+        8.0,
         4.0
       ],
       "to": [
         -9.0,
-        11.0,
+        10.0,
         6.0
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        86,
+        147,
         33
       ],
       "origin": [
         -9.0,
-        10.0,
+        9.0,
         5.0
       ],
       "uuid": "fe31e9aa-65a5-5b4e-9307-c550a51255fc"
@@ -1389,24 +1501,24 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -15.0,
-        7.5,
+        -18.0,
+        6.5,
         4.5
       ],
       "to": [
-        -13.0,
-        9.5,
+        -16.0,
+        8.5,
         5.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        197,
-        33
+        30,
+        39
       ],
       "origin": [
         -9.0,
-        10.0,
+        9.0,
         5.0
       ],
       "uuid": "c6a5767d-a246-59f0-8c4d-4f6d73ff3685"
@@ -1418,12 +1530,12 @@
       "locked": false,
       "from": [
         5.0,
-        8.5,
+        7.5,
         3.5
       ],
       "to": [
         9.0,
-        11.5,
+        10.5,
         6.5
       ],
       "inflate": 0.0,
@@ -1434,7 +1546,7 @@
       ],
       "origin": [
         5.0,
-        10.0,
+        9.0,
         5.0
       ],
       "uuid": "c99dfb69-8414-54a5-a427-d93c8fdfe958"
@@ -1446,23 +1558,23 @@
       "locked": false,
       "from": [
         9.0,
-        9.0,
+        8.0,
         4.0
       ],
       "to": [
-        15.0,
-        11.0,
+        18.0,
+        10.0,
         6.0
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        69,
+        124,
         33
       ],
       "origin": [
         9.0,
-        10.0,
+        9.0,
         5.0
       ],
       "uuid": "f46f0700-6cc4-5408-a9df-7add8bc1a910"
@@ -1473,24 +1585,24 @@
       "rescale": false,
       "locked": false,
       "from": [
-        13.0,
-        7.5,
+        16.0,
+        6.5,
         4.5
       ],
       "to": [
-        15.0,
-        9.5,
+        18.0,
+        8.5,
         5.5
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        190,
-        33
+        23,
+        39
       ],
       "origin": [
         9.0,
-        10.0,
+        9.0,
         5.0
       ],
       "uuid": "032dc5e5-f168-59ea-aed6-49edc3a93bc1"
@@ -1516,6 +1628,10 @@
       "children": [
         "f172782a-aee0-50aa-ac89-5c7cb23141c0",
         "e30eab26-3d01-5450-9c3a-69da1c00eb0a",
+        "3b80f4c3-bb4e-5b0b-b40b-203afc25ebdf",
+        "33dd0f8a-faeb-5a8a-b544-4f9f1805b92e",
+        "33c2bd93-da57-5449-a183-e05b8aa8be6e",
+        "5bb33c22-6586-5077-a1fa-43634e198609",
         "aac571b4-d64c-56b9-a80a-12be4289b3dd",
         "a96719c0-3817-59ad-b883-f897a05ef232",
         "ff301cb2-bd5a-500f-9fde-5293d2a08b83",
@@ -1827,7 +1943,7 @@
       "name": "c_leg_fr",
       "origin": [
         -5.0,
-        10.0,
+        9.0,
         -5.0
       ],
       "rotation": [
@@ -1845,13 +1961,13 @@
           "name": "c_leg_fr_tibia",
           "origin": [
             -9.0,
-            10.0,
+            9.0,
             -5.0
           ],
           "rotation": [
             -0.0,
             -0.0,
-            -41.253
+            -77.349
           ],
           "uuid": "a9f9b869-07d8-5c01-9e53-c4d6e81fe9c8",
           "export": true,
@@ -1868,7 +1984,7 @@
       "name": "c_leg_fl",
       "origin": [
         5.0,
-        10.0,
+        9.0,
         -5.0
       ],
       "rotation": [
@@ -1886,13 +2002,13 @@
           "name": "c_leg_fl_tibia",
           "origin": [
             9.0,
-            10.0,
+            9.0,
             -5.0
           ],
           "rotation": [
             -0.0,
             -0.0,
-            41.253
+            77.349
           ],
           "uuid": "6aad56c5-59c0-5243-a342-5b637339de69",
           "export": true,
@@ -1909,7 +2025,7 @@
       "name": "c_leg_br",
       "origin": [
         -5.0,
-        10.0,
+        9.0,
         5.0
       ],
       "rotation": [
@@ -1927,13 +2043,13 @@
           "name": "c_leg_br_tibia",
           "origin": [
             -9.0,
-            10.0,
+            9.0,
             5.0
           ],
           "rotation": [
             -0.0,
             -0.0,
-            -41.253
+            -77.349
           ],
           "uuid": "52cb22a9-e6bd-5685-a3c5-f27564d290d0",
           "export": true,
@@ -1950,7 +2066,7 @@
       "name": "c_leg_bl",
       "origin": [
         5.0,
-        10.0,
+        9.0,
         5.0
       ],
       "rotation": [
@@ -1968,13 +2084,13 @@
           "name": "c_leg_bl_tibia",
           "origin": [
             9.0,
-            10.0,
+            9.0,
             5.0
           ],
           "rotation": [
             -0.0,
             -0.0,
-            41.253
+            77.349
           ],
           "uuid": "658d3e9d-127f-593c-a274-3b955e2b6191",
           "export": true,

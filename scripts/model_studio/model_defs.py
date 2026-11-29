@@ -1092,6 +1092,10 @@ def build_all_models() -> List[ModelDef]:
             PartNode("body", pivot=(0.0, 12.0, 0.0), anim_role="breath_chest", cubes=(
                 CubeSpec("chimera_torso", (-5, -7, -8), (10, 8, 16), role="armor", detail_tags=("chitin_plates",)),
                 CubeSpec("chimera_neck", (-3.5, -6, -9.5), (7, 5, 3), role="armor"),
+                CubeSpec("hip_socket_fr", (-5.5, 0, -6.5), (3, 2, 3), role="bone"),
+                CubeSpec("hip_socket_fl", (2.5, 0, -6.5), (3, 2, 3), role="bone", mirror=True),
+                CubeSpec("hip_socket_br", (-5.5, 0, 3.5), (3, 2, 3), role="bone"),
+                CubeSpec("hip_socket_bl", (2.5, 0, 3.5), (3, 2, 3), role="bone", mirror=True),
                 CubeSpec("symbiotic_saddle", (-4, -8, -3), (8, 1, 7), role="bone", inflation=0.1),
                 CubeSpec("chest_core", (-2.5, -5, -8.5), (5, 4, 1), role="glow_core", emissive=True, detail_tags=("neural_veins",)),
             ), children=(
@@ -1136,10 +1140,10 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("c_elite_halo", (-3, -2, -3), (6, 1, 6), role="glow_eye", emissive=True),
                 )),
             )),
-            _arachnid_leg("c_leg_fr", (-5.0, 14.0, -5.0), 0.35, "r", 0.0, coxa_len=4, tibia_len=6, thick=3),
-            _arachnid_leg("c_leg_fl", (5.0, 14.0, -5.0), -0.35, "l", 1.5, coxa_len=4, tibia_len=6, thick=3),
-            _arachnid_leg("c_leg_br", (-5.0, 14.0, 5.0), -0.35, "r", 1.5, coxa_len=4, tibia_len=6, thick=3),
-            _arachnid_leg("c_leg_bl", (5.0, 14.0, 5.0), 0.35, "l", 0.0, coxa_len=4, tibia_len=6, thick=3),
+            _arachnid_leg("c_leg_fr", (-5.0, 15.0, -5.0), 0.35, "r", 0.0, coxa_len=4, tibia_len=9, thick=3, bend=1.35),
+            _arachnid_leg("c_leg_fl", (5.0, 15.0, -5.0), -0.35, "l", 1.5, coxa_len=4, tibia_len=9, thick=3, bend=1.35),
+            _arachnid_leg("c_leg_br", (-5.0, 15.0, 5.0), -0.35, "r", 1.5, coxa_len=4, tibia_len=9, thick=3, bend=1.35),
+            _arachnid_leg("c_leg_bl", (5.0, 15.0, 5.0), 0.35, "l", 0.0, coxa_len=4, tibia_len=9, thick=3, bend=1.35),
         ),
     ))
 

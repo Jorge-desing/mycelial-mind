@@ -49,7 +49,7 @@ class TestModelStudio(unittest.TestCase):
 
     def test_arachnid_leg_ik_uses_mirrored_rest_and_motion(self):
         models = {m.registry_id: m for m in build_all_models()}
-        for species, right, left, bend in (("acid_spitter", "legR1Tibia", "legL1Tibia", "1.35"), ("apex_matriarch", "mLegR1Tibia", "mLegL1Tibia", "1.35"), ("mycelial_chimera", "cLegFrTibia", "cLegFlTibia", "0.72")):
+        for species, right, left, bend in (("acid_spitter", "legR1Tibia", "legL1Tibia", "1.35"), ("apex_matriarch", "mLegR1Tibia", "mLegL1Tibia", "1.35"), ("mycelial_chimera", "cLegFrTibia", "cLegFlTibia", "1.35")):
             model = models[species]
             pack_model_uvs(model)
             java = emit_java_model(model)
@@ -57,6 +57,22 @@ class TestModelStudio(unittest.TestCase):
             self.assertIn(f"this.{right}.zRot = -{bend}F - (fabrik_{right}[1] - IK_REST_BEND)", java)
             self.assertIn(f"this.{left}.zRot = {bend}F + (fabrik_{left}[1] - IK_REST_BEND)", java)
             self.assertNotIn("idleFlex_", java)
+
+    def test_chimera_feet_reach_ground_in_rest_pose(self):
+        model = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
+        legs = [p for p in model.parts if p.name.startswith("c_leg_")]
+        self.assertEqual(4, len(legs))
+        for leg in legs:
+            tibia = leg.children[0]
+            claw = next(c for c in tibia.cubes if c.name.endswith("_claw"))
+            # Lower edge at the outer end, transformed by both Z rotations.
+            outer_x = claw.origin[0] if leg.pivot[0] < 0 else claw.origin[0] + claw.size[0]
+            total_z = leg.rotation[2] + tibia.rotation[2]
+            ground_y = (leg.pivot[1] + tibia.pivot[0] * math.sin(leg.rotation[2])
+                        + outer_x * math.sin(total_z)
+                        + (claw.origin[1] + claw.size[1]) * math.cos(total_z))
+            self.assertGreaterEqual(ground_y, 23.0, leg.name)
+            self.assertLessEqual(ground_y, 25.0, leg.name)
 
     def test_burrower_drill_clears_stationary_side_drills(self):
         burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
