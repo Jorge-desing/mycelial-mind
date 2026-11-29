@@ -47,6 +47,37 @@ class TestModelStudio(unittest.TestCase):
             head_bottom = head.pivot[1] + radius
             self.assertGreater(min(piece.pivot[1] + c.origin[1] for c in piece.cubes), head_bottom)
 
+    def test_burrower_drill_clears_stationary_side_drills(self):
+        burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
+        body = next(p for p in burrower.parts if p.name == "body")
+        drill = next(p for p in body.children if p.name == "drill_head")
+        sides = next(p for p in body.children if p.name == "mutated_side_drills")
+        axle = next(c for c in body.cubes if c.name == "drill_axle")
+        self.assertAlmostEqual(drill.pivot[2], axle.origin[2])
+        hull = next(c for c in body.cubes if c.name == "body")
+        self.assertAlmostEqual(axle.origin[2] + axle.size[2], hull.origin[2])
+        # A spinning rectangle stays inside the circle through its furthest
+        # corner. For every overlapping z interval, side pieces must clear it.
+        rotating = [(c, drill.pivot) for c in drill.cubes]
+        for child in drill.children:
+            rotating += [(c, tuple(drill.pivot[i] + child.pivot[i] for i in range(3))) for c in child.cubes]
+        for moving, pivot in rotating:
+            z0, z1 = pivot[2] + moving.origin[2], pivot[2] + moving.origin[2] + moving.size[2]
+            # Every rotating element must stay in front of the fixed body;
+            # the axle meets the drill only at its rear face.
+            for fixed in body.cubes:
+                self.assertLessEqual(z1, fixed.origin[2], f"{moving.name} crosses {fixed.name}")
+            radius = max(math.hypot(x, y) for x in (moving.origin[0] + pivot[0], moving.origin[0] + pivot[0] + moving.size[0])
+                         for y in (moving.origin[1] + pivot[1], moving.origin[1] + pivot[1] + moving.size[1]))
+            for fixed in sides.cubes:
+                fz0 = sides.pivot[2] + fixed.origin[2]
+                fz1 = fz0 + fixed.size[2]
+                if min(z1, fz1) <= max(z0, fz0):
+                    continue
+                x0 = sides.pivot[0] + fixed.origin[0]
+                x1 = x0 + fixed.size[0]
+                self.assertTrue(x0 >= radius or x1 <= -radius, f"{moving.name} intersects {fixed.name} during rotation")
+
     def test_mimic_elite_crown_follows_head(self):
         mimic = next(m for m in build_all_models() if m.registry_id == "synaptic_mimic")
         body = next(p for p in mimic.parts if p.name == "body")

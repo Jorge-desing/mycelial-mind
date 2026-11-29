@@ -678,8 +678,8 @@ def _upgrade_standard_mobs(model: ModelDef) -> None:
         ))
     elif reg == "burrower":
         _add_cubes(model, "drill_head", (
-            _c("helix_fin_r", -3.5, -1, -4, 1, 3, 5, role="bone"),
-            _c("helix_fin_l", 2.5, -1, -4, 1, 3, 5, role="bone", mirror=True),
+            _c("helix_fin_r", -3.5, -1, -4, 1, 3, 4, role="bone"),
+            _c("helix_fin_l", 2.5, -1, -4, 1, 3, 4, role="bone", mirror=True),
         ))
         _add_cubes(model, "body", (
             _c("mud_skirt_r", -4.5, -3, -1, 1, 2, 8, role="armor"),
@@ -898,10 +898,11 @@ def _rank_layers(model: ModelDef) -> None:
             _c("elite_carapace_2", -2, -2, 3, 4, 2, 4, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
         ))
         _add_children(model, "drill_head", (
-            _n("elite_drill_crown", (0, -3, -3), (
+            _n("elite_drill_crown", (0, -3, -5), (
                 _c("drill_crown_1", -1, -4, -2, 2, 4, 2, role="bone"),
                 _c("drill_crown_2", -3, -3, 0, 1, 3, 2, role="bone"),
                 _c("drill_crown_3", 2, -3, 0, 1, 3, 2, role="bone", mirror=True),
+                _c("drill_crown_bridge", -3, 0, 0, 6, 1, 2, role="bone"),
             ), rank_min="ELITE"),
         ))
         _add_children(model, "body", (

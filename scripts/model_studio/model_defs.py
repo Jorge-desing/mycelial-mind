@@ -220,9 +220,10 @@ def build_all_models() -> List[ModelDef]:
                 CubeSpec("dorsal_rib_1", (-4.5, -3.5, -3), (9, 2, 2), role="bone"),
                 CubeSpec("dorsal_rib_2", (-4.5, -3.5, 1), (9, 2, 2), role="bone"),
                 CubeSpec("drill_collar", (-3.5, -3, -5.5), (7, 6, 2), role="bone"),
+                CubeSpec("drill_axle", (-1.5, -1.5, -6), (3, 3, 1), role="bone"),
                 CubeSpec("tail_hinge", (-3, -2, 4.5), (6, 4, 2), role="bone"),
             ), children=(
-                PartNode("drill_head", pivot=(0.0, 0.0, -5.0), anim_role="drill_spin", cubes=(
+                PartNode("drill_head", pivot=(0.0, 0.0, -6.0), anim_role="drill_spin", cubes=(
                     CubeSpec("drill_base", (-3, -3, -3), (6, 6, 3), role="bone"),
                     CubeSpec("drill_mid", (-2, -2, -6), (4, 4, 3), role="armor"),
                     CubeSpec("drill_tip", (-1, -1, -9), (2, 2, 3), role="glow_core", emissive=True),
@@ -230,8 +231,8 @@ def build_all_models() -> List[ModelDef]:
                 PartNode("mutated_side_drills", pivot=(0.0, 0.5, -4.0), rank_min="MUTATED", cubes=(
                     CubeSpec("drill_mount_r", (-4.5, -1.5, -2), (2, 3, 3), role="armor"),
                     CubeSpec("drill_mount_l", (2.5, -1.5, -2), (2, 3, 3), role="armor", mirror=True),
-                    CubeSpec("side_drill_r", (-6, -1, -4), (2, 2, 4), role="bone"),
-                    CubeSpec("side_drill_l", (4, -1, -4), (2, 2, 4), role="bone", mirror=True),
+                    CubeSpec("side_drill_r", (-6.5, -1, -4), (2, 2, 4), role="bone"),
+                    CubeSpec("side_drill_l", (4.5, -1, -4), (2, 2, 4), role="bone", mirror=True),
                 )),
                 PartNode("abdomen", pivot=(0.0, 0.5, 5.0), anim_role="tail_chain", anim_phase=0.8, cubes=(
                     CubeSpec("abdomen", (-3, -2.5, 0), (6, 5, 6), role="skin"),
