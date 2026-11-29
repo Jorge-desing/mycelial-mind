@@ -16064,26 +16064,26 @@
       "glow_core": "mutant_amber"
     },
     "metrics": {
-      "cube_count": 31,
-      "base_cube_count": 14,
+      "cube_count": 33,
+      "base_cube_count": 16,
       "mutated_cube_count": 7,
       "elite_cube_count": 10,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 13,
+      "emissive_count": 10,
       "base_height_px": 36.0,
       "base_width_px": 19.0,
-      "base_depth_px": 8.2,
+      "base_depth_px": 10.7,
       "full_height_px": 41.0,
       "atlas": [
         256,
         256
       ],
       "atlas_usage": {
-        "used_width": 250.0,
+        "used_width": 252.0,
         "used_height": 34.0,
         "height_fraction": 0.1328,
-        "area_fraction": 0.0797
+        "area_fraction": 0.0769
       }
     },
     "cubes": [
@@ -16104,7 +16104,7 @@
       },
       {
         "name": "root_heart_core",
-        "u": 209,
+        "u": 185,
         "v": 20,
         "w": 5,
         "h": 5,
@@ -16119,8 +16119,8 @@
       },
       {
         "name": "root_mantle",
-        "u": 0,
-        "v": 20,
+        "u": 204,
+        "v": 0,
         "w": 12,
         "h": 3,
         "d": 6,
@@ -16132,7 +16132,7 @@
       },
       {
         "name": "root_skirt",
-        "u": 79,
+        "u": 42,
         "v": 20,
         "w": 9,
         "h": 2,
@@ -16142,6 +16142,36 @@
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
+      },
+      {
+        "name": "root_dorsal_ridge",
+        "u": 182,
+        "v": 0,
+        "w": 4,
+        "h": 8,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "root_dorsal_tip",
+        "u": 172,
+        "v": 20,
+        "w": 3,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "neural_veins"
+        ]
       },
       {
         "name": "head",
@@ -16160,7 +16190,7 @@
       },
       {
         "name": "amber_crown",
-        "u": 110,
+        "u": 73,
         "v": 20,
         "w": 5,
         "h": 3,
@@ -16175,7 +16205,7 @@
       },
       {
         "name": "antler_spike_r",
-        "u": 200,
+        "u": 163,
         "v": 20,
         "w": 2,
         "h": 5,
@@ -16188,7 +16218,7 @@
       },
       {
         "name": "antler_spike_l",
-        "u": 191,
+        "u": 154,
         "v": 20,
         "w": 2,
         "h": 5,
@@ -16240,7 +16270,7 @@
       },
       {
         "name": "root_maul_r",
-        "u": 205,
+        "u": 159,
         "v": 0,
         "w": 5,
         "h": 4,
@@ -16255,7 +16285,7 @@
       },
       {
         "name": "mut_pauldron_r",
-        "u": 58,
+        "u": 21,
         "v": 20,
         "w": 5,
         "h": 4,
@@ -16268,7 +16298,7 @@
       },
       {
         "name": "mut_maul_glow_r",
-        "u": 27,
+        "u": 36,
         "v": 30,
         "w": 3,
         "h": 2,
@@ -16294,7 +16324,7 @@
       },
       {
         "name": "root_maul_l",
-        "u": 182,
+        "u": 136,
         "v": 0,
         "w": 5,
         "h": 4,
@@ -16309,7 +16339,7 @@
       },
       {
         "name": "mut_pauldron_l",
-        "u": 37,
+        "u": 0,
         "v": 20,
         "w": 5,
         "h": 4,
@@ -16322,7 +16352,7 @@
       },
       {
         "name": "mut_maul_glow_l",
-        "u": 18,
+        "u": 27,
         "v": 30,
         "w": 3,
         "h": 2,
@@ -16335,7 +16365,7 @@
       },
       {
         "name": "mut_spine_r",
-        "u": 182,
+        "u": 145,
         "v": 20,
         "w": 2,
         "h": 6,
@@ -16348,7 +16378,7 @@
       },
       {
         "name": "mut_spine_l",
-        "u": 173,
+        "u": 136,
         "v": 20,
         "w": 2,
         "h": 6,
@@ -16361,7 +16391,7 @@
       },
       {
         "name": "mut_amber_node",
-        "u": 222,
+        "u": 198,
         "v": 20,
         "w": 3,
         "h": 4,
@@ -16374,37 +16404,50 @@
       },
       {
         "name": "keeper_halo_n",
-        "u": 36,
-        "v": 30,
-        "w": 12,
-        "h": 1,
-        "d": 1,
-        "role": "glow_core",
-        "emissive": true,
+        "u": 195,
+        "v": 0,
+        "w": 2,
+        "h": 8,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
       },
       {
         "name": "keeper_halo_s",
-        "u": 63,
-        "v": 30,
-        "w": 12,
-        "h": 1,
-        "d": 1,
-        "role": "glow_core",
-        "emissive": true,
+        "u": 240,
+        "v": 20,
+        "w": 4,
+        "h": 2,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
       },
       {
         "name": "keeper_halo_e",
-        "u": 136,
-        "v": 0,
-        "w": 1,
-        "h": 1,
-        "d": 10,
+        "u": 227,
+        "v": 20,
+        "w": 4,
+        "h": 2,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "keeper_halo_w",
+        "u": 18,
+        "v": 30,
+        "w": 2,
+        "h": 2,
+        "d": 2,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -16412,21 +16455,8 @@
         "detail_tags": []
       },
       {
-        "name": "keeper_halo_w",
-        "u": 159,
-        "v": 0,
-        "w": 1,
-        "h": 1,
-        "d": 10,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": true,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
         "name": "crest_crystal_r",
-        "u": 242,
+        "u": 218,
         "v": 20,
         "w": 2,
         "h": 4,
@@ -16441,7 +16471,7 @@
       },
       {
         "name": "crest_crystal_l",
-        "u": 233,
+        "u": 209,
         "v": 20,
         "w": 2,
         "h": 4,
@@ -16469,7 +16499,7 @@
       },
       {
         "name": "right_knee",
-        "u": 152,
+        "u": 115,
         "v": 20,
         "w": 5,
         "h": 3,
@@ -16495,7 +16525,7 @@
       },
       {
         "name": "left_knee",
-        "u": 131,
+        "u": 94,
         "v": 20,
         "w": 5,
         "h": 3,

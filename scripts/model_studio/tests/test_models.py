@@ -1,6 +1,7 @@
 """Automated unit tests for model_studio UV packing, hierarchies, and Java emission."""
 
 import os
+import math
 import sys
 import unittest
 
@@ -14,6 +15,18 @@ from scripts.model_studio.uv_packer import pack_model_uvs
 
 
 class TestModelStudio(unittest.TestCase):
+    def test_root_keeper_elite_crest_clears_head(self):
+        keeper = next(m for m in build_all_models() if m.registry_id == "root_keeper")
+        torso = next(p for p in keeper.parts if p.name == "torso")
+        halo = next(p for p in torso.children if p.name == "elite_root_halo")
+        head = next(p for p in torso.children if p.name == "head")
+        head_back = head.pivot[2] + max(math.hypot(x, z)
+                                       for c in head.cubes
+                                       for x in (c.origin[0], c.origin[0] + c.size[0])
+                                       for z in (c.origin[2], c.origin[2] + c.size[2]))
+        self.assertIsNone(halo.anim_role)
+        self.assertGreater(min(halo.pivot[2] + c.origin[2] for c in halo.cubes), head_back)
+
     def test_stalker_preserves_rest_pose_and_springs_do_not_advance_without_time(self):
         models = build_all_models()
         stalker = next(m for m in models if m.registry_id == "mycelial_stalker")

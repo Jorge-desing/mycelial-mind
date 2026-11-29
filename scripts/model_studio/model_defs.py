@@ -1261,6 +1261,9 @@ def build_all_models() -> List[ModelDef]:
                 CubeSpec("root_heart_core", (-2.5, -9, -4.2), (5, 5, 1), role="glow_core", emissive=True, detail_tags=("neural_veins",)),
                 CubeSpec("root_mantle", (-6, -13, -3), (12, 3, 6), role="bone"),
                 CubeSpec("root_skirt", (-4.5, -1, -3), (9, 2, 6), role="armor"),
+                # A descending root ridge gives the guardian a readable profile.
+                CubeSpec("root_dorsal_ridge", (-2, -11, 3.5), (4, 8, 2), role="bone", detail_tags=("chitin_plates",)),
+                CubeSpec("root_dorsal_tip", (-1.5, -3, 3.5), (3, 3, 3), role="armor", detail_tags=("neural_veins",)),
             ), children=(
                 PartNode("head", pivot=(0.0, -12.0, 0.0), anim_role="head", cubes=(
                     CubeSpec("head", (-4, -7, -4), (8, 7, 8), role="skin", eye_pattern="three_eyes", detail_tags=("neural_veins",)),
@@ -1296,11 +1299,12 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("mut_spine_l", (2, -3, 0), (2, 6, 2), role="bone", mirror=True),
                     CubeSpec("mut_amber_node", (-1.5, -2, 1), (3, 4, 2), role="glow_core", emissive=True),
                 )),
-                PartNode("elite_root_halo", pivot=(0.0, -14.0, 3.5), rank_min="ELITE", anim_role="orbit_ring_a", cubes=(
-                    CubeSpec("keeper_halo_n", (-6, -1, -6), (12, 1, 1), role="glow_core", emissive=True),
-                    CubeSpec("keeper_halo_s", (-6, -1, 5), (12, 1, 1), role="glow_core", emissive=True),
-                    CubeSpec("keeper_halo_e", (5, -1, -5), (1, 1, 10), role="glow_eye", emissive=True),
-                    CubeSpec("keeper_halo_w", (-6, -1, -5), (1, 1, 10), role="glow_eye", emissive=True, mirror=True),
+                # A rooted elite crest replaces the orbit that crossed the head.
+                PartNode("elite_root_halo", pivot=(0.0, -10.0, 6.5), rank_min="ELITE", cubes=(
+                    CubeSpec("keeper_halo_n", (-1, -7, 0), (2, 8, 2), role="bone"),
+                    CubeSpec("keeper_halo_s", (-5, -7, 0), (4, 2, 2), role="bone"),
+                    CubeSpec("keeper_halo_e", (1, -7, 0), (4, 2, 2), role="bone", mirror=True),
+                    CubeSpec("keeper_halo_w", (-1, -9, 0), (2, 2, 2), role="glow_eye", emissive=True),
                 )),
                 PartNode("elite_shoulder_crests", pivot=(0.0, -13.0, 0.0), rank_min="ELITE", cubes=(
                     CubeSpec("crest_crystal_r", (-7.5, -3, -1), (2, 4, 2), role="glow_eye", emissive=True, detail_tags=("crystal_facets",)),
