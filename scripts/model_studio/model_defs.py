@@ -97,9 +97,10 @@ def build_all_models() -> List[ModelDef]:
                         CubeSpec("spore_lump_r", (-6, -1, -1), (2, 2, 2), role="glow_core", emissive=True),
                         CubeSpec("spore_lump_l", (4, -1, 1), (2, 2, 2), role="glow_core", emissive=True, mirror=True),
                     )),
-                    PartNode("elite_crown", pivot=(0.0, -9.0, 0.0), rank_min="ELITE", anim_role="orbit_ring_a", cubes=(
+                    PartNode("elite_crown", pivot=(0.0, -9.0, 0.0), rank_min="ELITE", cubes=(
                         CubeSpec("crown_shard_f", (-1, -3, -3), (2, 3, 1), role="glow_eye", emissive=True, detail_tags=("crystal_facets",)),
                         CubeSpec("crown_shard_b", (-1, -3, 2), (2, 3, 1), role="glow_eye", emissive=True, detail_tags=("crystal_facets",)),
+                        CubeSpec("crown_mount", (-3, -1, -3), (6, 1, 6), role="bone"),
                     )),
                 )),
                 PartNode("antenna_r", pivot=(-2.0, -4.0, -4.0), rotation=(-0.45, 0.25, 0.0), anim_role="tendril_sway", anim_phase=0.0, cubes=(
@@ -463,13 +464,13 @@ def build_all_models() -> List[ModelDef]:
                 PartNode("arm_l", pivot=(5.0, -6.5, 0.0), anim_role="combat_arm_l", anim_phase=1.0, cubes=(
                     CubeSpec("arm_l", (-1.5, 0, -1.5), (3, 9, 3), role="bone", mirror=True),
                 )),
-                PartNode("mutated_ring", pivot=(0.0, -3.0, 0.0), rank_min="MUTATED", anim_role="orbit_ring_a", cubes=(
-                    CubeSpec("mut_ring_a", (-8, -0.5, -8), (16, 1, 1), role="glow_core", emissive=True),
-                    CubeSpec("mut_ring_b", (-8, -0.5, 7), (16, 1, 1), role="glow_core", emissive=True),
+                PartNode("mutated_ring", pivot=(0.0, -3.0, 0.0), rank_min="MUTATED", cubes=(
+                    CubeSpec("mut_ring_a", (-4, -2, -3.5), (8, 1, 1), role="glow_core", emissive=True),
+                    CubeSpec("mut_ring_b", (-4, 0, -3.5), (8, 1, 1), role="glow_core", emissive=True),
                 )),
-                PartNode("orb_1", pivot=(-7.0, -4.0, -4.0), anim_role="orbit_orb", anim_phase=0.0, cubes=(CubeSpec("orb_1", (-1, -1, -1), (2, 3, 2), role="glow_eye", emissive=True),)),
-                PartNode("orb_2", pivot=(7.0, -4.0, -4.0), anim_role="orbit_orb", anim_phase=2.1, cubes=(CubeSpec("orb_2", (-1, -1, -1), (2, 3, 2), role="glow_core", emissive=True),)),
-                PartNode("orb_3", pivot=(0.0, -4.0, 7.0), anim_role="orbit_orb", anim_phase=4.2, cubes=(CubeSpec("orb_3", (-1, -1, -1), (2, 3, 2), role="glow_eye", emissive=True),)),
+                PartNode("orb_1", pivot=(-4.0, -4.0, 0.0), cubes=(CubeSpec("orb_1", (-2, -1, -1), (2, 3, 2), role="glow_eye", emissive=True),)),
+                PartNode("orb_2", pivot=(4.0, -4.0, 0.0), cubes=(CubeSpec("orb_2", (0, -1, -1), (2, 3, 2), role="glow_core", emissive=True),)),
+                PartNode("orb_3", pivot=(0.0, -4.0, 2.5), cubes=(CubeSpec("orb_3", (-1, -1, 0), (2, 3, 2), role="glow_eye", emissive=True),)),
             )),
         ),
     ))
@@ -566,10 +567,11 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("mantle_banner_r", (-5.5, 2, 0.5), (2, 14, 1), role="glow_core", emissive=True),
                     CubeSpec("mantle_banner_l", (3.5, 2, 0.5), (2, 14, 1), role="glow_core", emissive=True, mirror=True),
                 )),
-                PartNode("elite_halo", pivot=(0.0, -15.0, 3.0), rank_min="ELITE", anim_role="orbit_ring_a", cubes=(
-                    CubeSpec("halo_top", (-6, -2, -0.5), (12, 2, 1), role="glow_core", emissive=True),
-                    CubeSpec("halo_l", (-6, 0, -0.5), (2, 8, 1), role="glow_core", emissive=True),
-                    CubeSpec("halo_r", (4, 0, -0.5), (2, 8, 1), role="glow_core", emissive=True, mirror=True),
+                # The elite mantle remains below the helmet instead of orbiting through it.
+                PartNode("elite_halo", pivot=(0.0, 2.0, 3.0), rank_min="ELITE", cubes=(
+                    CubeSpec("halo_top", (-6, 0, 0), (12, 2, 1), role="glow_core", emissive=True),
+                    CubeSpec("halo_l", (-6, 2, 0), (2, 6, 1), role="glow_core", emissive=True),
+                    CubeSpec("halo_r", (4, 2, 0), (2, 6, 1), role="glow_core", emissive=True, mirror=True),
                 )),
                 PartNode("arm_r", pivot=(-6.5, -10.0, 0.0), anim_role="combat_arm_r", cubes=(
                     CubeSpec("pauldron_r", (-3.55, -2, -3), (5, 5, 6), role="bone"),
@@ -609,7 +611,7 @@ def build_all_models() -> List[ModelDef]:
         parts=(
             PartNode("torso", pivot=(0.0, 12.0, 0.0), anim_role="breath_chest", cubes=(
                 CubeSpec("torso", (-4, -11, -2.5), (8, 11, 5), role="armor"),
-                CubeSpec("tank_pack", (-3.5, -10, 2.5), (7, 9, 4), role="spore_sac", emissive=True),
+                CubeSpec("tank_pack", (-3.5, -10, 2.5), (7, 12, 4), role="spore_sac", emissive=True),
                 CubeSpec("tank_cap", (-4, -11, 2), (8, 2, 5), role="bone"),
                 CubeSpec("tank_hose", (-5.5, -9.6, 0), (2, 2, 4), role="glow_core", emissive=True),
             ), children=(
@@ -618,8 +620,9 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("lens_rim", (-2.5, -5.5, -4.2), (5, 4, 1), role="bone"),
                     CubeSpec("antenna_tech", (2.5, -11, 0), (1, 4, 1), role="glow_core", emissive=True),
                 )),
-                PartNode("elite_satellite", pivot=(0.0, -13.0, 4.5), rank_min="ELITE", anim_role="orbit_ring_a", cubes=(
-                    CubeSpec("sat_dish", (-3, -2, -1), (6, 4, 2), role="glow_core", emissive=True),
+                # A fixed resonator mounts to the tank, below and behind the head.
+                PartNode("elite_satellite", pivot=(0.0, 2.0, 6.5), rank_min="ELITE", cubes=(
+                    CubeSpec("sat_dish", (-3, 0, 0), (6, 3, 2), role="glow_core", emissive=True),
                 )),
                 PartNode("arm_r", pivot=(-5.6, -9.5, 0.0), anim_role="combat_arm_r", cubes=(
                     CubeSpec("arm_r", (-1.5, 0, -1.5), (3, 9, 3), role="armor"),
@@ -906,6 +909,10 @@ def build_all_models() -> List[ModelDef]:
                 CubeSpec("sternum_gem", (-3.5, -12, -6.8), (7, 9, 2), role="glow_core", emissive=True, eye_pattern="core_heart", detail_tags=("crystal_facets",)),
                 CubeSpec("dorsal_crest_1", (-2, -14, 5.5), (4, 6, 3), role="glow_eye", emissive=True),
                 CubeSpec("dorsal_crest_2", (-2, -7, 5.5), (4, 5, 3), role="bone"),
+                # Layered exposed hyphae break up the ceremonial breastplate.
+                CubeSpec("mutant_rib_r", (-7.5, -12, -7), (2, 8, 2), role="skin", detail_tags=("neural_veins",)),
+                CubeSpec("mutant_rib_l", (5.5, -10, -7), (2, 7, 2), role="skin", mirror=True, detail_tags=("neural_veins",)),
+                CubeSpec("mutant_sternum_growth", (-1.5, -4, -7.5), (3, 4, 2), role="spore_sac", detail_tags=("neural_veins",)),
             ), children=(
                 PartNode("head", pivot=(0.0, -15.5, -2.5), anim_role="head", cubes=(
                     CubeSpec("head", (-5, -9, -5), (10, 9, 10), role="skin", eye_pattern="three_eyes", detail_tags=("neural_veins",)),
@@ -963,6 +970,8 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("abdomen_glow", (-6, -7, 2), (12, 10, 14), role="spore_sac", emissive=True, inflation=0.15),
                     CubeSpec("dorsal_egg_sac_r", (-6.5, -9, 4), (4, 4, 8), role="glow_core", emissive=True, detail_tags=("brood_egg",)),
                     CubeSpec("dorsal_egg_sac_l", (2.5, -9, 4), (4, 4, 8), role="glow_core", emissive=True, detail_tags=("brood_egg",), mirror=True),
+                    CubeSpec("mutant_shelf_r", (-9, -8, 5), (3, 3, 6), role="spore_sac", detail_tags=("chitin_plates",)),
+                    CubeSpec("mutant_shelf_l", (6, -7, 9), (3, 2, 6), role="spore_sac", mirror=True, detail_tags=("chitin_plates",)),
                 ), children=(
                     PartNode("stinger_base", pivot=(0.0, -2.0, 17.5), rotation=(0.45, 0.0, 0.0), anim_role="tail_chain", anim_phase=0.2, cubes=(
                         CubeSpec("stinger_base", (-2, -2, 0), (4, 4, 7), role="armor", detail_tags=("chitin_plates",)),
@@ -988,16 +997,16 @@ def build_all_models() -> List[ModelDef]:
                     PartNode("petal_low_l", pivot=(7.5, -1.0, 11.0), rotation=(0.15, 0.0, 0.72), anim_role="mantle_wing_l", anim_phase=1.2, cubes=(
                         CubeSpec("petal_low_l", (-1, -10, -3), (2, 11, 7), role="bone", mirror=True),
                     )),
-                    PartNode("phase2_aura", pivot=(0.0, -8.0, 8.0), phase_min=2, anim_role="orbit_ring_a", cubes=(
-                        CubeSpec("p2_ring_a", (-12, -1.5, -12), (24, 3, 2), role="glow_core", emissive=True, detail_tags=("runic_band",)),
-                        CubeSpec("p2_ring_b", (-12, -1.5, 10), (24, 3, 2), role="glow_core", emissive=True, detail_tags=("runic_band",)),
-                        CubeSpec("p2_ring_w", (-12, -1.5, -10), (2, 3, 20), role="glow_eye", emissive=True),
-                        CubeSpec("p2_ring_e", (10, -1.5, -10), (2, 3, 20), role="glow_eye", emissive=True),
+                    PartNode("phase2_aura", pivot=(0.0, -9.0, 0.0), phase_min=2, cubes=(
+                        CubeSpec("p2_ring_a", (-6, -1, 4), (4, 1, 8), role="glow_core", emissive=True, detail_tags=("runic_band",)),
+                        CubeSpec("p2_ring_b", (2, -1, 4), (4, 1, 8), role="glow_core", emissive=True, detail_tags=("runic_band",)),
+                        CubeSpec("p2_ring_w", (-8, 3, 2), (1, 3, 6), role="glow_eye", emissive=True),
+                        CubeSpec("p2_ring_e", (7, 3, 2), (1, 3, 6), role="glow_eye", emissive=True),
                     )),
-                    PartNode("phase3_spire", pivot=(0.0, -12.0, 9.0), phase_min=3, anim_role="orbit_ring_b", cubes=(
-                        CubeSpec("p3_crown", (-5, -11, -5), (10, 11, 10), role="glow_eye", emissive=True, detail_tags=("crystal_facets",)),
-                        CubeSpec("p3_wing_r", (-14, -9, -1), (9, 7, 2), role="glow_core", emissive=True),
-                        CubeSpec("p3_wing_l", (5, -9, -1), (9, 7, 2), role="glow_core", emissive=True, mirror=True),
+                    PartNode("phase3_spire", pivot=(0.0, -9.0, 8.0), phase_min=3, cubes=(
+                        CubeSpec("p3_crown", (-3, -8, -3), (6, 8, 6), role="glow_eye", emissive=True, detail_tags=("crystal_facets",)),
+                        CubeSpec("p3_wing_r", (-7, -5, -1), (4, 5, 2), role="glow_core", emissive=True),
+                        CubeSpec("p3_wing_l", (3, -5, -1), (4, 5, 2), role="glow_core", emissive=True, mirror=True),
                     )),
                 )),
             )),
@@ -1300,11 +1309,11 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("mut_amber_node", (-1.5, -2, 1), (3, 4, 2), role="glow_core", emissive=True),
                 )),
                 # A rooted elite crest replaces the orbit that crossed the head.
-                PartNode("elite_root_halo", pivot=(0.0, -10.0, 6.5), rank_min="ELITE", cubes=(
-                    CubeSpec("keeper_halo_n", (-1, -7, 0), (2, 8, 2), role="bone"),
-                    CubeSpec("keeper_halo_s", (-5, -7, 0), (4, 2, 2), role="bone"),
-                    CubeSpec("keeper_halo_e", (1, -7, 0), (4, 2, 2), role="bone", mirror=True),
-                    CubeSpec("keeper_halo_w", (-1, -9, 0), (2, 2, 2), role="glow_eye", emissive=True),
+                PartNode("elite_root_halo", pivot=(0.0, 0.0, 6.5), rank_min="ELITE", cubes=(
+                    CubeSpec("keeper_halo_n", (-1, 0, 0), (2, 3, 2), role="bone"),
+                    CubeSpec("keeper_halo_s", (-5, 0, 0), (4, 2, 2), role="bone"),
+                    CubeSpec("keeper_halo_e", (1, 0, 0), (4, 2, 2), role="bone", mirror=True),
+                    CubeSpec("keeper_halo_w", (-1, 3, 0), (2, 2, 2), role="glow_eye", emissive=True),
                 )),
                 PartNode("elite_shoulder_crests", pivot=(0.0, -13.0, 0.0), rank_min="ELITE", cubes=(
                     CubeSpec("crest_crystal_r", (-7.5, -3, -1), (2, 4, 2), role="glow_eye", emissive=True, detail_tags=("crystal_facets",)),
@@ -1318,4 +1327,18 @@ def build_all_models() -> List[ModelDef]:
     from .legendary_upgrades import apply_legendary_upgrades
 
     apply_legendary_upgrades(models)
+    # Grounded bosses must not carry detached orbiting rings or satellites.
+    # Preserve their articulated armor and phase-specific mounted structures.
+    def without_detached_orbits(parts):
+        kept = []
+        for part in parts:
+            if part.anim_role in {"orbit_ring_a", "orbit_ring_b", "orbit_orb"}:
+                continue
+            part.children = without_detached_orbits(part.children)
+            kept.append(part)
+        return tuple(kept)
+
+    for model in models:
+        if model.registry_id in {"hive_core", "apex_matriarch"}:
+            model.parts = without_detached_orbits(model.parts)
     return models

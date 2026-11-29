@@ -14,10 +14,10 @@
       "glow_core": "chitin_bone"
     },
     "metrics": {
-      "cube_count": 38,
+      "cube_count": 39,
       "base_cube_count": 25,
       "mutated_cube_count": 5,
-      "elite_cube_count": 8,
+      "elite_cube_count": 9,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
       "emissive_count": 16,
@@ -30,10 +30,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 249.0,
-        "used_height": 18.0,
-        "height_fraction": 0.0703,
-        "area_fraction": 0.0406
+        "used_width": 253.0,
+        "used_height": 20.0,
+        "height_fraction": 0.0781,
+        "area_fraction": 0.0429
       }
     },
     "cubes": [
@@ -67,7 +67,7 @@
       },
       {
         "name": "cap_stalk",
-        "u": 149,
+        "u": 174,
         "v": 0,
         "w": 4,
         "h": 2,
@@ -80,7 +80,7 @@
       },
       {
         "name": "hip_fl",
-        "u": 18,
+        "u": 39,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -93,7 +93,7 @@
       },
       {
         "name": "hip_fr",
-        "u": 27,
+        "u": 48,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -106,7 +106,7 @@
       },
       {
         "name": "hip_bl",
-        "u": 0,
+        "u": 21,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -119,7 +119,7 @@
       },
       {
         "name": "hip_br",
-        "u": 9,
+        "u": 30,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -132,7 +132,7 @@
       },
       {
         "name": "mandible_nib_r",
-        "u": 131,
+        "u": 152,
         "v": 14,
         "w": 1,
         "h": 1,
@@ -145,7 +145,7 @@
       },
       {
         "name": "mandible_nib_l",
-        "u": 124,
+        "u": 145,
         "v": 14,
         "w": 1,
         "h": 1,
@@ -158,7 +158,7 @@
       },
       {
         "name": "spore_pouch_r",
-        "u": 63,
+        "u": 84,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -171,7 +171,7 @@
       },
       {
         "name": "spore_pouch_l",
-        "u": 54,
+        "u": 75,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -223,8 +223,8 @@
       },
       {
         "name": "cap_spire",
-        "u": 241,
-        "v": 0,
+        "u": 12,
+        "v": 14,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -238,7 +238,7 @@
       },
       {
         "name": "cap_rib_f",
-        "u": 117,
+        "u": 138,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -251,7 +251,7 @@
       },
       {
         "name": "cap_rib_b",
-        "u": 110,
+        "u": 131,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -264,7 +264,7 @@
       },
       {
         "name": "cap_rib_l",
-        "u": 72,
+        "u": 93,
         "v": 14,
         "w": 1,
         "h": 2,
@@ -277,7 +277,7 @@
       },
       {
         "name": "cap_rib_r",
-        "u": 79,
+        "u": 100,
         "v": 14,
         "w": 1,
         "h": 2,
@@ -290,7 +290,7 @@
       },
       {
         "name": "spore_lump_r",
-        "u": 45,
+        "u": 66,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -303,7 +303,7 @@
       },
       {
         "name": "spore_lump_l",
-        "u": 36,
+        "u": 57,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -316,7 +316,7 @@
       },
       {
         "name": "crown_shard_f",
-        "u": 93,
+        "u": 114,
         "v": 14,
         "w": 2,
         "h": 3,
@@ -331,7 +331,7 @@
       },
       {
         "name": "crown_shard_b",
-        "u": 86,
+        "u": 107,
         "v": 14,
         "w": 2,
         "h": 3,
@@ -345,8 +345,21 @@
         ]
       },
       {
+        "name": "crown_mount",
+        "u": 149,
+        "v": 0,
+        "w": 6,
+        "h": 1,
+        "d": 6,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "crown_shard_r",
-        "u": 105,
+        "u": 126,
         "v": 14,
         "w": 1,
         "h": 3,
@@ -361,7 +374,7 @@
       },
       {
         "name": "crown_shard_l",
-        "u": 100,
+        "u": 121,
         "v": 14,
         "w": 1,
         "h": 3,
@@ -376,8 +389,8 @@
       },
       {
         "name": "crown_shard_c",
-        "u": 234,
-        "v": 0,
+        "u": 5,
+        "v": 14,
         "w": 2,
         "h": 4,
         "d": 1,
@@ -391,7 +404,7 @@
       },
       {
         "name": "mut_cap_lobe_r",
-        "u": 177,
+        "u": 202,
         "v": 0,
         "w": 2,
         "h": 3,
@@ -406,7 +419,7 @@
       },
       {
         "name": "mut_cap_lobe_l",
-        "u": 166,
+        "u": 191,
         "v": 0,
         "w": 2,
         "h": 3,
@@ -421,7 +434,7 @@
       },
       {
         "name": "mut_spore_vent",
-        "u": 138,
+        "u": 159,
         "v": 14,
         "w": 2,
         "h": 2,
@@ -434,9 +447,9 @@
       },
       {
         "name": "elite_halo_n",
-        "u": 145,
+        "u": 166,
         "v": 14,
-        "w": 10,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "glow_core",
@@ -449,9 +462,9 @@
       },
       {
         "name": "elite_halo_s",
-        "u": 168,
+        "u": 185,
         "v": 14,
-        "w": 10,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "glow_core",
@@ -464,7 +477,7 @@
       },
       {
         "name": "elite_halo_gem",
-        "u": 191,
+        "u": 204,
         "v": 14,
         "w": 2,
         "h": 1,
@@ -477,8 +490,8 @@
       },
       {
         "name": "antenna_r",
-        "u": 229,
-        "v": 0,
+        "u": 0,
+        "v": 14,
         "w": 1,
         "h": 5,
         "d": 1,
@@ -490,7 +503,7 @@
       },
       {
         "name": "antenna_l",
-        "u": 224,
+        "u": 249,
         "v": 0,
         "w": 1,
         "h": 5,
@@ -503,7 +516,7 @@
       },
       {
         "name": "leg_fl",
-        "u": 206,
+        "u": 231,
         "v": 0,
         "w": 2,
         "h": 4,
@@ -516,7 +529,7 @@
       },
       {
         "name": "leg_fr",
-        "u": 215,
+        "u": 240,
         "v": 0,
         "w": 2,
         "h": 4,
@@ -529,7 +542,7 @@
       },
       {
         "name": "leg_bl",
-        "u": 188,
+        "u": 213,
         "v": 0,
         "w": 2,
         "h": 4,
@@ -542,7 +555,7 @@
       },
       {
         "name": "leg_br",
-        "u": 197,
+        "u": 222,
         "v": 0,
         "w": 2,
         "h": 4,
@@ -1840,13 +1853,13 @@
       "glow_core": "mycelial_violet"
     },
     "metrics": {
-      "cube_count": 41,
+      "cube_count": 43,
       "base_cube_count": 22,
-      "mutated_cube_count": 11,
+      "mutated_cube_count": 13,
       "elite_cube_count": 8,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 8,
+      "emissive_count": 6,
       "base_height_px": 8.5,
       "base_width_px": 12.0,
       "base_depth_px": 27.0,
@@ -1856,10 +1869,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 254.0,
-        "used_height": 28.0,
-        "height_fraction": 0.1094,
-        "area_fraction": 0.0592
+        "used_width": 256.0,
+        "used_height": 30.0,
+        "height_fraction": 0.1172,
+        "area_fraction": 0.0656
       }
     },
     "cubes": [
@@ -1878,8 +1891,8 @@
       },
       {
         "name": "dorsal_rib_1",
-        "u": 216,
-        "v": 17,
+        "u": 25,
+        "v": 25,
         "w": 9,
         "h": 2,
         "d": 2,
@@ -1891,8 +1904,8 @@
       },
       {
         "name": "dorsal_rib_2",
-        "u": 0,
-        "v": 24,
+        "u": 48,
+        "v": 25,
         "w": 9,
         "h": 2,
         "d": 2,
@@ -1904,7 +1917,7 @@
       },
       {
         "name": "drill_collar",
-        "u": 148,
+        "u": 186,
         "v": 0,
         "w": 7,
         "h": 6,
@@ -1917,8 +1930,8 @@
       },
       {
         "name": "tail_hinge",
-        "u": 225,
-        "v": 0,
+        "u": 32,
+        "v": 17,
         "w": 6,
         "h": 4,
         "d": 2,
@@ -1956,8 +1969,8 @@
       },
       {
         "name": "sensor_whisker_1",
-        "u": 23,
-        "v": 24,
+        "u": 71,
+        "v": 25,
         "w": 1,
         "h": 1,
         "d": 3,
@@ -1969,8 +1982,8 @@
       },
       {
         "name": "sensor_whisker_2",
-        "u": 32,
-        "v": 24,
+        "u": 80,
+        "v": 25,
         "w": 1,
         "h": 1,
         "d": 3,
@@ -1982,7 +1995,7 @@
       },
       {
         "name": "drill_base",
-        "u": 129,
+        "u": 167,
         "v": 0,
         "w": 6,
         "h": 6,
@@ -1995,8 +2008,8 @@
       },
       {
         "name": "drill_mid",
-        "u": 193,
-        "v": 0,
+        "u": 0,
+        "v": 17,
         "w": 4,
         "h": 4,
         "d": 3,
@@ -2008,8 +2021,8 @@
       },
       {
         "name": "drill_tip",
-        "u": 191,
-        "v": 17,
+        "u": 0,
+        "v": 25,
         "w": 2,
         "h": 2,
         "d": 3,
@@ -2021,7 +2034,7 @@
       },
       {
         "name": "helix_fin_r",
-        "u": 180,
+        "u": 218,
         "v": 0,
         "w": 1,
         "h": 3,
@@ -2034,7 +2047,7 @@
       },
       {
         "name": "helix_fin_l",
-        "u": 167,
+        "u": 205,
         "v": 0,
         "w": 1,
         "h": 3,
@@ -2047,7 +2060,7 @@
       },
       {
         "name": "drill_crown_1",
-        "u": 61,
+        "u": 123,
         "v": 17,
         "w": 2,
         "h": 4,
@@ -2060,8 +2073,8 @@
       },
       {
         "name": "drill_crown_2",
-        "u": 202,
-        "v": 17,
+        "u": 11,
+        "v": 25,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -2073,8 +2086,8 @@
       },
       {
         "name": "drill_crown_3",
-        "u": 209,
-        "v": 17,
+        "u": 18,
+        "v": 25,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -2086,7 +2099,7 @@
       },
       {
         "name": "drill_mount_r",
-        "u": 50,
+        "u": 112,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -2099,7 +2112,7 @@
       },
       {
         "name": "drill_mount_l",
-        "u": 39,
+        "u": 101,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -2112,7 +2125,7 @@
       },
       {
         "name": "side_drill_r",
-        "u": 13,
+        "u": 75,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -2125,8 +2138,8 @@
       },
       {
         "name": "side_drill_l",
-        "u": 242,
-        "v": 0,
+        "u": 49,
+        "v": 17,
         "w": 2,
         "h": 2,
         "d": 4,
@@ -2138,7 +2151,7 @@
       },
       {
         "name": "side_drill_r_2",
-        "u": 26,
+        "u": 88,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -2151,7 +2164,7 @@
       },
       {
         "name": "side_drill_l_2",
-        "u": 0,
+        "u": 62,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -2177,7 +2190,7 @@
       },
       {
         "name": "tail_glow",
-        "u": 178,
+        "u": 240,
         "v": 17,
         "w": 4,
         "h": 3,
@@ -2190,8 +2203,8 @@
       },
       {
         "name": "tail_spike_1",
-        "u": 41,
-        "v": 24,
+        "u": 89,
+        "v": 25,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -2203,8 +2216,8 @@
       },
       {
         "name": "tail_spike_2",
-        "u": 50,
-        "v": 24,
+        "u": 98,
+        "v": 25,
         "w": 1,
         "h": 2,
         "d": 2,
@@ -2229,8 +2242,8 @@
       },
       {
         "name": "elite_carapace_2",
-        "u": 208,
-        "v": 0,
+        "u": 15,
+        "v": 17,
         "w": 4,
         "h": 2,
         "d": 4,
@@ -2244,7 +2257,7 @@
       },
       {
         "name": "mut_carapace_1",
-        "u": 124,
+        "u": 186,
         "v": 17,
         "w": 9,
         "h": 1,
@@ -2259,7 +2272,7 @@
       },
       {
         "name": "mut_carapace_2",
-        "u": 151,
+        "u": 213,
         "v": 17,
         "w": 9,
         "h": 1,
@@ -2274,8 +2287,8 @@
       },
       {
         "name": "mut_carapace_vent",
-        "u": 57,
-        "v": 24,
+        "u": 114,
+        "v": 25,
         "w": 2,
         "h": 1,
         "d": 2,
@@ -2286,42 +2299,72 @@
         "detail_tags": []
       },
       {
-        "name": "burrower_aura_n",
-        "u": 66,
-        "v": 24,
-        "w": 12,
-        "h": 1,
-        "d": 1,
-        "role": "glow_core",
-        "emissive": true,
+        "name": "mut_carapace_fin_r",
+        "u": 244,
+        "v": 0,
+        "w": 1,
+        "h": 3,
+        "d": 5,
+        "role": "bone",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": [
-          "runic_band"
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "mut_carapace_fin_l",
+        "u": 231,
+        "v": 0,
+        "w": 1,
+        "h": 3,
+        "d": 5,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "burrower_aura_n",
+        "u": 129,
+        "v": 0,
+        "w": 2,
+        "h": 2,
+        "d": 7,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
         ]
       },
       {
         "name": "burrower_aura_s",
-        "u": 93,
-        "v": 24,
-        "w": 12,
-        "h": 1,
-        "d": 1,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
+        "u": 148,
+        "v": 0,
+        "w": 2,
+        "h": 2,
+        "d": 7,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
         "eye_pattern": null,
         "detail_tags": [
-          "runic_band"
+          "chitin_plates"
         ]
       },
       {
         "name": "burrower_aura_gem",
-        "u": 120,
-        "v": 24,
+        "u": 105,
+        "v": 25,
         "w": 2,
         "h": 1,
-        "d": 1,
+        "d": 2,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -2330,7 +2373,7 @@
       },
       {
         "name": "leg_r1",
-        "u": 97,
+        "u": 159,
         "v": 17,
         "w": 2,
         "h": 4,
@@ -2343,7 +2386,7 @@
       },
       {
         "name": "leg_r2",
-        "u": 106,
+        "u": 168,
         "v": 17,
         "w": 2,
         "h": 4,
@@ -2356,7 +2399,7 @@
       },
       {
         "name": "leg_r3",
-        "u": 115,
+        "u": 177,
         "v": 17,
         "w": 2,
         "h": 4,
@@ -2369,7 +2412,7 @@
       },
       {
         "name": "leg_l1",
-        "u": 70,
+        "u": 132,
         "v": 17,
         "w": 2,
         "h": 4,
@@ -2382,7 +2425,7 @@
       },
       {
         "name": "leg_l2",
-        "u": 79,
+        "u": 141,
         "v": 17,
         "w": 2,
         "h": 4,
@@ -2395,7 +2438,7 @@
       },
       {
         "name": "leg_l3",
-        "u": 88,
+        "u": 150,
         "v": 17,
         "w": 2,
         "h": 4,
@@ -2440,10 +2483,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 254.0,
+        "used_width": 245.0,
         "used_height": 18.0,
         "height_fraction": 0.0703,
-        "area_fraction": 0.0352
+        "area_fraction": 0.0369
       }
     },
     "cubes": [
@@ -2464,7 +2507,7 @@
       },
       {
         "name": "horn_r",
-        "u": 59,
+        "u": 98,
         "v": 13,
         "w": 1,
         "h": 2,
@@ -2477,7 +2520,7 @@
       },
       {
         "name": "horn_l",
-        "u": 52,
+        "u": 91,
         "v": 13,
         "w": 1,
         "h": 2,
@@ -2490,7 +2533,7 @@
       },
       {
         "name": "horn_tip_r",
-        "u": 85,
+        "u": 124,
         "v": 13,
         "w": 1,
         "h": 2,
@@ -2503,7 +2546,7 @@
       },
       {
         "name": "horn_tip_l",
-        "u": 80,
+        "u": 119,
         "v": 13,
         "w": 1,
         "h": 2,
@@ -2516,7 +2559,7 @@
       },
       {
         "name": "mut_horn_r",
-        "u": 36,
+        "u": 75,
         "v": 13,
         "w": 1,
         "h": 3,
@@ -2529,7 +2572,7 @@
       },
       {
         "name": "mut_horn_l",
-        "u": 29,
+        "u": 68,
         "v": 13,
         "w": 1,
         "h": 3,
@@ -2542,7 +2585,7 @@
       },
       {
         "name": "pyro_crown_1",
-        "u": 20,
+        "u": 59,
         "v": 13,
         "w": 2,
         "h": 3,
@@ -2555,7 +2598,7 @@
       },
       {
         "name": "pyro_crown_2",
-        "u": 66,
+        "u": 105,
         "v": 13,
         "w": 1,
         "h": 2,
@@ -2568,7 +2611,7 @@
       },
       {
         "name": "pyro_crown_3",
-        "u": 73,
+        "u": 112,
         "v": 13,
         "w": 1,
         "h": 2,
@@ -2596,8 +2639,8 @@
       },
       {
         "name": "thorax_joint",
-        "u": 216,
-        "v": 0,
+        "u": 0,
+        "v": 13,
         "w": 5,
         "h": 3,
         "d": 2,
@@ -2609,7 +2652,7 @@
       },
       {
         "name": "tail_joint",
-        "u": 201,
+        "u": 231,
         "v": 0,
         "w": 5,
         "h": 3,
@@ -2637,7 +2680,7 @@
       },
       {
         "name": "dome_ridge",
-        "u": 122,
+        "u": 152,
         "v": 0,
         "w": 4,
         "h": 2,
@@ -2650,7 +2693,7 @@
       },
       {
         "name": "ember_grill_1",
-        "u": 136,
+        "u": 129,
         "v": 13,
         "w": 6,
         "h": 1,
@@ -2663,7 +2706,7 @@
       },
       {
         "name": "ember_grill_2",
-        "u": 151,
+        "u": 144,
         "v": 13,
         "w": 6,
         "h": 1,
@@ -2676,7 +2719,7 @@
       },
       {
         "name": "ember_grill_3",
-        "u": 166,
+        "u": 159,
         "v": 13,
         "w": 6,
         "h": 1,
@@ -2689,7 +2732,7 @@
       },
       {
         "name": "ember_grill_4",
-        "u": 181,
+        "u": 174,
         "v": 13,
         "w": 6,
         "h": 1,
@@ -2702,7 +2745,7 @@
       },
       {
         "name": "mut_vent_c",
-        "u": 152,
+        "u": 182,
         "v": 0,
         "w": 3,
         "h": 3,
@@ -2715,7 +2758,7 @@
       },
       {
         "name": "mut_vent_ember",
-        "u": 43,
+        "u": 82,
         "v": 13,
         "w": 2,
         "h": 2,
@@ -2728,11 +2771,11 @@
       },
       {
         "name": "flame_halo_n",
-        "u": 90,
-        "v": 13,
-        "w": 10,
-        "h": 1,
-        "d": 1,
+        "u": 96,
+        "v": 0,
+        "w": 2,
+        "h": 2,
+        "d": 5,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -2741,14 +2784,14 @@
       },
       {
         "name": "flame_halo_s",
-        "u": 113,
-        "v": 13,
-        "w": 10,
-        "h": 1,
-        "d": 1,
+        "u": 111,
+        "v": 0,
+        "w": 2,
+        "h": 2,
+        "d": 5,
         "role": "glow_core",
         "emissive": true,
-        "mirror": false,
+        "mirror": true,
         "eye_pattern": null,
         "detail_tags": []
       },
@@ -2767,8 +2810,8 @@
       },
       {
         "name": "tail_ember",
-        "u": 231,
-        "v": 0,
+        "u": 15,
+        "v": 13,
         "w": 3,
         "h": 2,
         "d": 3,
@@ -2780,7 +2823,7 @@
       },
       {
         "name": "ash_stack",
-        "u": 11,
+        "u": 50,
         "v": 13,
         "w": 2,
         "h": 3,
@@ -2793,7 +2836,7 @@
       },
       {
         "name": "elite_plate_r",
-        "u": 109,
+        "u": 139,
         "v": 0,
         "w": 2,
         "h": 3,
@@ -2806,7 +2849,7 @@
       },
       {
         "name": "elite_plate_l",
-        "u": 96,
+        "u": 126,
         "v": 0,
         "w": 2,
         "h": 3,
@@ -2819,7 +2862,7 @@
       },
       {
         "name": "elite_plate_top_r",
-        "u": 0,
+        "u": 39,
         "v": 13,
         "w": 2,
         "h": 2,
@@ -2834,8 +2877,8 @@
       },
       {
         "name": "elite_plate_top_l",
-        "u": 244,
-        "v": 0,
+        "u": 28,
+        "v": 13,
         "w": 2,
         "h": 2,
         "d": 3,
@@ -2849,7 +2892,7 @@
       },
       {
         "name": "ash_stack_mut",
-        "u": 139,
+        "u": 169,
         "v": 0,
         "w": 3,
         "h": 3,
@@ -2862,7 +2905,7 @@
       },
       {
         "name": "p_leg_fl",
-        "u": 183,
+        "u": 213,
         "v": 0,
         "w": 2,
         "h": 4,
@@ -2875,7 +2918,7 @@
       },
       {
         "name": "p_leg_fr",
-        "u": 192,
+        "u": 222,
         "v": 0,
         "w": 2,
         "h": 4,
@@ -2888,7 +2931,7 @@
       },
       {
         "name": "p_leg_bl",
-        "u": 165,
+        "u": 195,
         "v": 0,
         "w": 2,
         "h": 4,
@@ -2901,7 +2944,7 @@
       },
       {
         "name": "p_leg_br",
-        "u": 174,
+        "u": 204,
         "v": 0,
         "w": 2,
         "h": 4,
@@ -3686,7 +3729,7 @@
       "elite_cube_count": 12,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 14,
+      "emissive_count": 12,
       "base_height_px": 33.0,
       "base_width_px": 13.0,
       "base_depth_px": 23.5,
@@ -3696,10 +3739,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 250.0,
+        "used_width": 255.0,
         "used_height": 31.0,
         "height_fraction": 0.1211,
-        "area_fraction": 0.0741
+        "area_fraction": 0.0734
       }
     },
     "cubes": [
@@ -3802,7 +3845,7 @@
       },
       {
         "name": "neck_vertebra_1",
-        "u": 33,
+        "u": 42,
         "v": 26,
         "w": 4,
         "h": 1,
@@ -3815,7 +3858,7 @@
       },
       {
         "name": "neck_vertebra_2",
-        "u": 48,
+        "u": 57,
         "v": 26,
         "w": 4,
         "h": 1,
@@ -3936,7 +3979,7 @@
       },
       {
         "name": "antler_r_2",
-        "u": 28,
+        "u": 37,
         "v": 26,
         "w": 1,
         "h": 4,
@@ -3949,7 +3992,7 @@
       },
       {
         "name": "antler_l_2",
-        "u": 23,
+        "u": 32,
         "v": 26,
         "w": 1,
         "h": 4,
@@ -3975,7 +4018,7 @@
       },
       {
         "name": "hood_crown_2",
-        "u": 9,
+        "u": 18,
         "v": 26,
         "w": 1,
         "h": 3,
@@ -3988,7 +4031,7 @@
       },
       {
         "name": "hood_crown_3",
-        "u": 16,
+        "u": 25,
         "v": 26,
         "w": 1,
         "h": 3,
@@ -4087,7 +4130,7 @@
       },
       {
         "name": "tail_3",
-        "u": 213,
+        "u": 227,
         "v": 16,
         "w": 1,
         "h": 1,
@@ -4100,7 +4143,7 @@
       },
       {
         "name": "tail_barb_r",
-        "u": 72,
+        "u": 81,
         "v": 26,
         "w": 1,
         "h": 1,
@@ -4113,7 +4156,7 @@
       },
       {
         "name": "tail_barb_l",
-        "u": 63,
+        "u": 72,
         "v": 26,
         "w": 1,
         "h": 1,
@@ -4126,7 +4169,7 @@
       },
       {
         "name": "tail_fan_r",
-        "u": 233,
+        "u": 247,
         "v": 16,
         "w": 1,
         "h": 2,
@@ -4139,7 +4182,7 @@
       },
       {
         "name": "tail_fan_l",
-        "u": 224,
+        "u": 238,
         "v": 16,
         "w": 1,
         "h": 2,
@@ -4195,7 +4238,7 @@
       },
       {
         "name": "mutated_claw_spur_r",
-        "u": 202,
+        "u": 216,
         "v": 16,
         "w": 2,
         "h": 2,
@@ -4251,7 +4294,7 @@
       },
       {
         "name": "mutated_claw_spur_l",
-        "u": 191,
+        "u": 205,
         "v": 16,
         "w": 2,
         "h": 2,
@@ -4264,7 +4307,7 @@
       },
       {
         "name": "mutated_neck_frill_1",
-        "u": 81,
+        "u": 90,
         "v": 26,
         "w": 6,
         "h": 1,
@@ -4277,7 +4320,7 @@
       },
       {
         "name": "mutated_neck_frill_2",
-        "u": 98,
+        "u": 107,
         "v": 26,
         "w": 5,
         "h": 1,
@@ -4290,7 +4333,7 @@
       },
       {
         "name": "mutated_neck_glow",
-        "u": 175,
+        "u": 129,
         "v": 26,
         "w": 2,
         "h": 1,
@@ -4303,36 +4346,36 @@
       },
       {
         "name": "stalker_aura_n",
-        "u": 113,
-        "v": 26,
-        "w": 14,
-        "h": 1,
+        "u": 191,
+        "v": 16,
+        "w": 2,
+        "h": 5,
         "d": 1,
-        "role": "glow_core",
-        "emissive": true,
+        "role": "bone",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
       },
       {
         "name": "stalker_aura_s",
-        "u": 144,
-        "v": 26,
-        "w": 14,
-        "h": 1,
+        "u": 198,
+        "v": 16,
+        "w": 2,
+        "h": 5,
         "d": 1,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
         "eye_pattern": null,
         "detail_tags": []
       },
       {
         "name": "stalker_aura_gem",
-        "u": 182,
+        "u": 122,
         "v": 26,
         "w": 2,
-        "h": 1,
+        "h": 2,
         "d": 1,
         "role": "glow_eye",
         "emissive": true,
@@ -4370,8 +4413,8 @@
       },
       {
         "name": "talon_spur_1",
-        "u": 242,
-        "v": 16,
+        "u": 0,
+        "v": 26,
         "w": 1,
         "h": 2,
         "d": 3,
@@ -4411,7 +4454,7 @@
       },
       {
         "name": "talon_spur_2",
-        "u": 0,
+        "u": 9,
         "v": 26,
         "w": 1,
         "h": 2,
@@ -4447,18 +4490,18 @@
       "phase3_cube_count": 0,
       "emissive_count": 26,
       "base_height_px": 32.5,
-      "base_width_px": 16.0,
-      "base_depth_px": 14.0,
+      "base_width_px": 13.0,
+      "base_depth_px": 8.5,
       "full_height_px": 35.5,
       "atlas": [
         256,
         256
       ],
       "atlas_usage": {
-        "used_width": 251.0,
-        "used_height": 27.0,
-        "height_fraction": 0.1055,
-        "area_fraction": 0.0629
+        "used_width": 252.0,
+        "used_height": 26.0,
+        "height_fraction": 0.1016,
+        "area_fraction": 0.0559
       }
     },
     "cubes": [
@@ -4479,7 +4522,7 @@
       },
       {
         "name": "weaver_neck",
-        "u": 56,
+        "u": 26,
         "v": 17,
         "w": 4,
         "h": 2,
@@ -4492,7 +4535,7 @@
       },
       {
         "name": "weaver_pelvis",
-        "u": 227,
+        "u": 200,
         "v": 0,
         "w": 7,
         "h": 3,
@@ -4505,8 +4548,8 @@
       },
       {
         "name": "weaver_shoulder_r",
-        "u": 15,
-        "v": 17,
+        "u": 238,
+        "v": 0,
         "w": 3,
         "h": 3,
         "d": 4,
@@ -4518,8 +4561,8 @@
       },
       {
         "name": "weaver_shoulder_l",
-        "u": 0,
-        "v": 17,
+        "u": 223,
+        "v": 0,
         "w": 3,
         "h": 3,
         "d": 4,
@@ -4531,7 +4574,7 @@
       },
       {
         "name": "neural_heart",
-        "u": 30,
+        "u": 0,
         "v": 17,
         "w": 4,
         "h": 4,
@@ -4546,7 +4589,7 @@
       },
       {
         "name": "veil_1",
-        "u": 212,
+        "u": 185,
         "v": 0,
         "w": 6,
         "h": 8,
@@ -4559,7 +4602,7 @@
       },
       {
         "name": "veil_2",
-        "u": 134,
+        "u": 107,
         "v": 0,
         "w": 1,
         "h": 7,
@@ -4572,7 +4615,7 @@
       },
       {
         "name": "veil_3",
-        "u": 147,
+        "u": 120,
         "v": 0,
         "w": 1,
         "h": 7,
@@ -4600,7 +4643,7 @@
       },
       {
         "name": "halo",
-        "u": 83,
+        "u": 56,
         "v": 0,
         "w": 11,
         "h": 11,
@@ -4615,7 +4658,7 @@
       },
       {
         "name": "mind_lens",
-        "u": 175,
+        "u": 163,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -4628,8 +4671,8 @@
       },
       {
         "name": "crown_rune_m",
-        "u": 151,
-        "v": 25,
+        "u": 57,
+        "v": 24,
         "w": 5,
         "h": 1,
         "d": 1,
@@ -4643,7 +4686,7 @@
       },
       {
         "name": "crown_f",
-        "u": 71,
+        "u": 41,
         "v": 17,
         "w": 4,
         "h": 4,
@@ -4656,7 +4699,7 @@
       },
       {
         "name": "crown_r",
-        "u": 116,
+        "u": 97,
         "v": 17,
         "w": 1,
         "h": 3,
@@ -4669,7 +4712,7 @@
       },
       {
         "name": "crown_l",
-        "u": 109,
+        "u": 90,
         "v": 17,
         "w": 1,
         "h": 3,
@@ -4682,7 +4725,7 @@
       },
       {
         "name": "weaver_crown_back",
-        "u": 123,
+        "u": 104,
         "v": 17,
         "w": 3,
         "h": 2,
@@ -4697,9 +4740,9 @@
       },
       {
         "name": "halo_t2_n",
-        "u": 35,
-        "v": 25,
-        "w": 14,
+        "u": 208,
+        "v": 17,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "glow_core",
@@ -4712,9 +4755,9 @@
       },
       {
         "name": "halo_t2_s",
-        "u": 66,
-        "v": 25,
-        "w": 14,
+        "u": 227,
+        "v": 17,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "glow_core",
@@ -4727,11 +4770,11 @@
       },
       {
         "name": "halo_t2_w",
-        "u": 56,
-        "v": 0,
+        "u": 52,
+        "v": 17,
         "w": 1,
         "h": 1,
-        "d": 12,
+        "d": 4,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -4740,8 +4783,8 @@
       },
       {
         "name": "halo_t2_gem",
-        "u": 182,
-        "v": 25,
+        "u": 81,
+        "v": 24,
         "w": 2,
         "h": 1,
         "d": 1,
@@ -4753,7 +4796,7 @@
       },
       {
         "name": "robe_f",
-        "u": 197,
+        "u": 170,
         "v": 0,
         "w": 6,
         "h": 8,
@@ -4766,7 +4809,7 @@
       },
       {
         "name": "mut_robe_tendril_1",
-        "u": 161,
+        "u": 142,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -4779,7 +4822,7 @@
       },
       {
         "name": "robe_b",
-        "u": 182,
+        "u": 155,
         "v": 0,
         "w": 6,
         "h": 8,
@@ -4792,7 +4835,7 @@
       },
       {
         "name": "mut_robe_tendril_2",
-        "u": 168,
+        "u": 149,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -4805,7 +4848,7 @@
       },
       {
         "name": "robe_r",
-        "u": 171,
+        "u": 144,
         "v": 0,
         "w": 1,
         "h": 8,
@@ -4818,7 +4861,7 @@
       },
       {
         "name": "robe_l",
-        "u": 160,
+        "u": 133,
         "v": 0,
         "w": 1,
         "h": 8,
@@ -4831,7 +4874,7 @@
       },
       {
         "name": "arm_r",
-        "u": 121,
+        "u": 94,
         "v": 0,
         "w": 3,
         "h": 9,
@@ -4844,7 +4887,7 @@
       },
       {
         "name": "staff_orb_r",
-        "u": 43,
+        "u": 13,
         "v": 17,
         "w": 3,
         "h": 3,
@@ -4857,7 +4900,7 @@
       },
       {
         "name": "arm_l",
-        "u": 108,
+        "u": 81,
         "v": 0,
         "w": 3,
         "h": 9,
@@ -4870,9 +4913,9 @@
       },
       {
         "name": "mut_ring_a",
-        "u": 182,
-        "v": 17,
-        "w": 16,
+        "u": 0,
+        "v": 24,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "glow_core",
@@ -4883,9 +4926,9 @@
       },
       {
         "name": "mut_ring_b",
-        "u": 217,
-        "v": 17,
-        "w": 16,
+        "u": 19,
+        "v": 24,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "glow_core",
@@ -4896,9 +4939,9 @@
       },
       {
         "name": "mut_ring_c",
-        "u": 0,
-        "v": 25,
-        "w": 16,
+        "u": 38,
+        "v": 24,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "glow_core",
@@ -4909,7 +4952,7 @@
       },
       {
         "name": "orb_1",
-        "u": 82,
+        "u": 63,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -4922,7 +4965,7 @@
       },
       {
         "name": "orb_2",
-        "u": 91,
+        "u": 72,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -4935,7 +4978,7 @@
       },
       {
         "name": "orb_3",
-        "u": 100,
+        "u": 81,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -4948,9 +4991,9 @@
       },
       {
         "name": "focus_ring_n",
-        "u": 97,
-        "v": 25,
-        "w": 12,
+        "u": 170,
+        "v": 17,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "armor",
@@ -4963,9 +5006,9 @@
       },
       {
         "name": "focus_ring_s",
-        "u": 124,
-        "v": 25,
-        "w": 12,
+        "u": 189,
+        "v": 17,
+        "w": 8,
         "h": 1,
         "d": 1,
         "role": "armor",
@@ -4978,10 +5021,10 @@
       },
       {
         "name": "focus_ring_gem",
-        "u": 175,
-        "v": 25,
+        "u": 156,
+        "v": 17,
         "w": 2,
-        "h": 1,
+        "h": 2,
         "d": 1,
         "role": "glow_eye",
         "emissive": true,
@@ -4991,7 +5034,7 @@
       },
       {
         "name": "mut_orb",
-        "u": 152,
+        "u": 133,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -5004,7 +5047,7 @@
       },
       {
         "name": "elite_orb_1",
-        "u": 134,
+        "u": 115,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -5017,7 +5060,7 @@
       },
       {
         "name": "elite_orb_2",
-        "u": 143,
+        "u": 124,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -5030,8 +5073,8 @@
       },
       {
         "name": "elite_shoulder_rune",
-        "u": 164,
-        "v": 25,
+        "u": 70,
+        "v": 24,
         "w": 4,
         "h": 1,
         "d": 1,
@@ -5066,7 +5109,7 @@
       "elite_cube_count": 11,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 25,
+      "emissive_count": 23,
       "base_height_px": 36.0,
       "base_width_px": 27.0,
       "base_depth_px": 27.5,
@@ -5079,7 +5122,7 @@
         "used_width": 254.0,
         "used_height": 87.0,
         "height_fraction": 0.3398,
-        "area_fraction": 0.2447
+        "area_fraction": 0.2446
       }
     },
     "cubes": [
@@ -5846,12 +5889,12 @@
         "w": 14,
         "h": 2,
         "d": 2,
-        "role": "glow_core",
-        "emissive": true,
+        "role": "bone",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": [
-          "runic_band"
+          "chitin_plates"
         ]
       },
       {
@@ -5861,12 +5904,12 @@
         "w": 14,
         "h": 2,
         "d": 2,
-        "role": "glow_core",
-        "emissive": true,
+        "role": "bone",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": [
-          "runic_band"
+          "chitin_plates"
         ]
       },
       {
@@ -5874,7 +5917,7 @@
         "u": 66,
         "v": 83,
         "w": 2,
-        "h": 2,
+        "h": 1,
         "d": 1,
         "role": "glow_eye",
         "emissive": true,
@@ -6093,13 +6136,13 @@
       "glow_core": "predator_amethyst"
     },
     "metrics": {
-      "cube_count": 63,
+      "cube_count": 67,
       "base_cube_count": 46,
-      "mutated_cube_count": 6,
+      "mutated_cube_count": 10,
       "elite_cube_count": 11,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 23,
+      "emissive_count": 25,
       "base_height_px": 42.0,
       "base_width_px": 26.0,
       "base_depth_px": 25.0,
@@ -6110,9 +6153,9 @@
       ],
       "atlas_usage": {
         "used_width": 256.0,
-        "used_height": 48.0,
-        "height_fraction": 0.1875,
-        "area_fraction": 0.1295
+        "used_height": 49.0,
+        "height_fraction": 0.1914,
+        "area_fraction": 0.1326
       }
     },
     "cubes": [
@@ -6161,7 +6204,7 @@
       },
       {
         "name": "chest_crest",
-        "u": 152,
+        "u": 166,
         "v": 34,
         "w": 6,
         "h": 5,
@@ -6249,7 +6292,7 @@
       },
       {
         "name": "banner_top_spike",
-        "u": 53,
+        "u": 69,
         "v": 43,
         "w": 2,
         "h": 2,
@@ -6262,7 +6305,7 @@
       },
       {
         "name": "tasset_skirt_f",
-        "u": 30,
+        "u": 46,
         "v": 43,
         "w": 10,
         "h": 3,
@@ -6277,7 +6320,7 @@
       },
       {
         "name": "tasset_skirt_b",
-        "u": 7,
+        "u": 23,
         "v": 43,
         "w": 10,
         "h": 3,
@@ -6307,7 +6350,7 @@
       },
       {
         "name": "banner_crossbar",
-        "u": 124,
+        "u": 154,
         "v": 43,
         "w": 14,
         "h": 1,
@@ -6322,7 +6365,7 @@
       },
       {
         "name": "banner_wing_r",
-        "u": 111,
+        "u": 141,
         "v": 43,
         "w": 5,
         "h": 2,
@@ -6337,7 +6380,7 @@
       },
       {
         "name": "banner_wing_l",
-        "u": 98,
+        "u": 128,
         "v": 43,
         "w": 5,
         "h": 2,
@@ -6438,7 +6481,7 @@
       },
       {
         "name": "visor_rune",
-        "u": 155,
+        "u": 185,
         "v": 43,
         "w": 5,
         "h": 1,
@@ -6453,7 +6496,7 @@
       },
       {
         "name": "mutated_helm_spike_r",
-        "u": 0,
+        "u": 16,
         "v": 43,
         "w": 1,
         "h": 3,
@@ -6466,8 +6509,8 @@
       },
       {
         "name": "mutated_helm_spike_l",
-        "u": 244,
-        "v": 34,
+        "u": 9,
+        "v": 43,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -6492,7 +6535,7 @@
       },
       {
         "name": "warden_crown_2",
-        "u": 226,
+        "u": 240,
         "v": 34,
         "w": 2,
         "h": 4,
@@ -6505,8 +6548,8 @@
       },
       {
         "name": "warden_crown_3",
-        "u": 235,
-        "v": 34,
+        "u": 0,
+        "v": 43,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -6583,7 +6626,7 @@
       },
       {
         "name": "elite_cloak_rune_1",
-        "u": 168,
+        "u": 198,
         "v": 43,
         "w": 1,
         "h": 1,
@@ -6596,7 +6639,7 @@
       },
       {
         "name": "elite_cloak_rune_2",
-        "u": 173,
+        "u": 203,
         "v": 43,
         "w": 1,
         "h": 1,
@@ -6609,7 +6652,7 @@
       },
       {
         "name": "halo_top",
-        "u": 71,
+        "u": 101,
         "v": 43,
         "w": 12,
         "h": 2,
@@ -6622,10 +6665,10 @@
       },
       {
         "name": "halo_l",
-        "u": 216,
-        "v": 21,
+        "u": 152,
+        "v": 34,
         "w": 2,
-        "h": 8,
+        "h": 6,
         "d": 1,
         "role": "glow_core",
         "emissive": true,
@@ -6635,10 +6678,10 @@
       },
       {
         "name": "halo_r",
-        "u": 223,
-        "v": 21,
+        "u": 159,
+        "v": 34,
         "w": 2,
-        "h": 8,
+        "h": 6,
         "d": 1,
         "role": "glow_core",
         "emissive": true,
@@ -6648,7 +6691,7 @@
       },
       {
         "name": "halo_gem_l",
-        "u": 183,
+        "u": 213,
         "v": 43,
         "w": 1,
         "h": 1,
@@ -6661,7 +6704,7 @@
       },
       {
         "name": "halo_gem_r",
-        "u": 188,
+        "u": 218,
         "v": 43,
         "w": 1,
         "h": 1,
@@ -6739,7 +6782,7 @@
       },
       {
         "name": "halberd_back_spike",
-        "u": 197,
+        "u": 211,
         "v": 34,
         "w": 2,
         "h": 3,
@@ -6765,10 +6808,38 @@
       },
       {
         "name": "p_spike_r",
-        "u": 217,
+        "u": 231,
         "v": 34,
         "w": 2,
         "h": 4,
+        "d": 2,
+        "role": "glow_core",
+        "emissive": true,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "mutated_warden_ridge_r",
+        "u": 227,
+        "v": 21,
+        "w": 1,
+        "h": 5,
+        "d": 4,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "mutated_warden_tip_r",
+        "u": 94,
+        "v": 43,
+        "w": 1,
+        "h": 2,
         "d": 2,
         "role": "glow_core",
         "emissive": true,
@@ -6830,7 +6901,7 @@
       },
       {
         "name": "shield_boss_spike",
-        "u": 62,
+        "u": 78,
         "v": 43,
         "w": 2,
         "h": 2,
@@ -6869,7 +6940,7 @@
       },
       {
         "name": "p_spike_l",
-        "u": 208,
+        "u": 222,
         "v": 34,
         "w": 2,
         "h": 4,
@@ -6881,8 +6952,36 @@
         "detail_tags": []
       },
       {
+        "name": "mutated_warden_ridge_l",
+        "u": 216,
+        "v": 21,
+        "w": 1,
+        "h": 5,
+        "d": 4,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "mutated_warden_tip_l",
+        "u": 87,
+        "v": 43,
+        "w": 1,
+        "h": 2,
+        "d": 2,
+        "role": "glow_core",
+        "emissive": true,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "elite_shield_gem",
-        "u": 178,
+        "u": 208,
         "v": 43,
         "w": 1,
         "h": 1,
@@ -6921,7 +7020,7 @@
       },
       {
         "name": "warden_spur_heel_r",
-        "u": 182,
+        "u": 196,
         "v": 34,
         "w": 4,
         "h": 3,
@@ -6960,7 +7059,7 @@
       },
       {
         "name": "warden_spur_heel_l",
-        "u": 167,
+        "u": 181,
         "v": 34,
         "w": 4,
         "h": 3,
@@ -6988,13 +7087,13 @@
       "glow_core": "mycelial_violet"
     },
     "metrics": {
-      "cube_count": 31,
+      "cube_count": 34,
       "base_cube_count": 17,
-      "mutated_cube_count": 6,
+      "mutated_cube_count": 9,
       "elite_cube_count": 8,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 11,
+      "emissive_count": 12,
       "base_height_px": 34.0,
       "base_width_px": 14.2,
       "base_depth_px": 11.5,
@@ -7004,10 +7103,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 254.0,
+        "used_width": 255.0,
         "used_height": 22.0,
         "height_fraction": 0.0859,
-        "area_fraction": 0.0479
+        "area_fraction": 0.0507
       }
     },
     "cubes": [
@@ -7026,10 +7125,10 @@
       },
       {
         "name": "tank_pack",
-        "u": 82,
+        "u": 27,
         "v": 0,
         "w": 7,
-        "h": 9,
+        "h": 12,
         "d": 4,
         "role": "spore_sac",
         "emissive": true,
@@ -7039,7 +7138,7 @@
       },
       {
         "name": "tank_cap",
-        "u": 131,
+        "u": 149,
         "v": 0,
         "w": 8,
         "h": 2,
@@ -7052,7 +7151,7 @@
       },
       {
         "name": "tank_hose",
-        "u": 235,
+        "u": 236,
         "v": 0,
         "w": 2,
         "h": 2,
@@ -7065,7 +7164,7 @@
       },
       {
         "name": "tank_valve",
-        "u": 146,
+        "u": 154,
         "v": 17,
         "w": 1,
         "h": 2,
@@ -7078,7 +7177,7 @@
       },
       {
         "name": "blueprint_prism",
-        "u": 107,
+        "u": 124,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -7093,7 +7192,7 @@
       },
       {
         "name": "tool_holster",
-        "u": 248,
+        "u": 249,
         "v": 0,
         "w": 1,
         "h": 4,
@@ -7106,7 +7205,7 @@
       },
       {
         "name": "head",
-        "u": 53,
+        "u": 76,
         "v": 0,
         "w": 7,
         "h": 7,
@@ -7119,7 +7218,7 @@
       },
       {
         "name": "lens_rim",
-        "u": 34,
+        "u": 51,
         "v": 17,
         "w": 5,
         "h": 4,
@@ -7132,7 +7231,7 @@
       },
       {
         "name": "antenna_tech",
-        "u": 69,
+        "u": 86,
         "v": 17,
         "w": 1,
         "h": 4,
@@ -7145,7 +7244,7 @@
       },
       {
         "name": "architect_crown_1",
-        "u": 60,
+        "u": 77,
         "v": 17,
         "w": 2,
         "h": 3,
@@ -7158,7 +7257,7 @@
       },
       {
         "name": "architect_crown_2",
-        "u": 125,
+        "u": 133,
         "v": 17,
         "w": 1,
         "h": 2,
@@ -7171,7 +7270,7 @@
       },
       {
         "name": "architect_crown_3",
-        "u": 132,
+        "u": 140,
         "v": 17,
         "w": 1,
         "h": 2,
@@ -7184,10 +7283,10 @@
       },
       {
         "name": "sat_dish",
-        "u": 218,
-        "v": 0,
+        "u": 34,
+        "v": 17,
         "w": 6,
-        "h": 4,
+        "h": 3,
         "d": 2,
         "role": "glow_core",
         "emissive": true,
@@ -7223,7 +7322,7 @@
       },
       {
         "name": "injector_claw",
-        "u": 158,
+        "u": 176,
         "v": 0,
         "w": 3,
         "h": 2,
@@ -7236,7 +7335,7 @@
       },
       {
         "name": "elite_arm_plate_r",
-        "u": 85,
+        "u": 102,
         "v": 17,
         "w": 4,
         "h": 3,
@@ -7262,7 +7361,7 @@
       },
       {
         "name": "elite_arm_plate_l",
-        "u": 74,
+        "u": 91,
         "v": 17,
         "w": 4,
         "h": 3,
@@ -7275,7 +7374,7 @@
       },
       {
         "name": "servo_boom",
-        "u": 96,
+        "u": 113,
         "v": 17,
         "w": 3,
         "h": 2,
@@ -7288,7 +7387,7 @@
       },
       {
         "name": "servo_arm",
-        "u": 175,
+        "u": 193,
         "v": 0,
         "w": 2,
         "h": 5,
@@ -7301,7 +7400,7 @@
       },
       {
         "name": "servo_tip",
-        "u": 47,
+        "u": 64,
         "v": 17,
         "w": 3,
         "h": 2,
@@ -7314,7 +7413,7 @@
       },
       {
         "name": "servo_elbow",
-        "u": 139,
+        "u": 147,
         "v": 17,
         "w": 1,
         "h": 2,
@@ -7339,8 +7438,51 @@
         "detail_tags": []
       },
       {
+        "name": "mutated_tank_rib_r",
+        "u": 140,
+        "v": 0,
+        "w": 2,
+        "h": 6,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "mutated_tank_rib_l",
+        "u": 131,
+        "v": 0,
+        "w": 2,
+        "h": 6,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "mutated_tank_lens",
+        "u": 175,
+        "v": 17,
+        "w": 2,
+        "h": 2,
+        "d": 1,
+        "role": "glow_core",
+        "emissive": true,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "mutated_blueprint_prism",
-        "u": 153,
+        "u": 168,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -7355,11 +7497,11 @@
       },
       {
         "name": "elite_drone_orb",
-        "u": 116,
+        "u": 161,
         "v": 17,
         "w": 2,
         "h": 2,
-        "d": 2,
+        "d": 1,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -7368,7 +7510,7 @@
       },
       {
         "name": "right_leg",
-        "u": 40,
+        "u": 63,
         "v": 0,
         "w": 3,
         "h": 12,
@@ -7381,7 +7523,7 @@
       },
       {
         "name": "boot_plate_r",
-        "u": 201,
+        "u": 219,
         "v": 0,
         "w": 4,
         "h": 2,
@@ -7394,7 +7536,7 @@
       },
       {
         "name": "left_leg",
-        "u": 27,
+        "u": 50,
         "v": 0,
         "w": 3,
         "h": 12,
@@ -7407,7 +7549,7 @@
       },
       {
         "name": "boot_plate_l",
-        "u": 184,
+        "u": 202,
         "v": 0,
         "w": 4,
         "h": 2,
@@ -9509,26 +9651,26 @@
       "glow_core": "imperial_brass"
     },
     "metrics": {
-      "cube_count": 160,
-      "base_cube_count": 138,
+      "cube_count": 121,
+      "base_cube_count": 104,
       "mutated_cube_count": 0,
       "elite_cube_count": 0,
-      "phase2_cube_count": 22,
+      "phase2_cube_count": 17,
       "phase3_cube_count": 0,
-      "emissive_count": 71,
+      "emissive_count": 45,
       "base_height_px": 52.0,
       "base_width_px": 46.0,
-      "base_depth_px": 37.0,
+      "base_depth_px": 20.0,
       "full_height_px": 52.0,
       "atlas": [
         512,
         512
       ],
       "atlas_usage": {
-        "used_width": 509.0,
-        "used_height": 85.0,
-        "height_fraction": 0.166,
-        "area_fraction": 0.1184
+        "used_width": 507.0,
+        "used_height": 60.0,
+        "height_fraction": 0.1172,
+        "area_fraction": 0.0714
       }
     },
     "cubes": [
@@ -9549,8 +9691,8 @@
       },
       {
         "name": "inner_cage_n",
-        "u": 237,
-        "v": 48,
+        "u": 294,
+        "v": 29,
         "w": 13,
         "h": 10,
         "d": 2,
@@ -9564,8 +9706,8 @@
       },
       {
         "name": "inner_cage_s",
-        "u": 268,
-        "v": 48,
+        "u": 325,
+        "v": 29,
         "w": 13,
         "h": 10,
         "d": 2,
@@ -9579,8 +9721,8 @@
       },
       {
         "name": "core_crown_neck",
-        "u": 7,
-        "v": 63,
+        "u": 0,
+        "v": 44,
         "w": 8,
         "h": 2,
         "d": 8,
@@ -9592,8 +9734,8 @@
       },
       {
         "name": "upper_crown",
-        "u": 182,
-        "v": 29,
+        "u": 344,
+        "v": 0,
         "w": 10,
         "h": 5,
         "d": 10,
@@ -9607,8 +9749,8 @@
       },
       {
         "name": "crown_spire_c",
-        "u": 178,
-        "v": 48,
+        "u": 235,
+        "v": 29,
         "w": 5,
         "h": 8,
         "d": 5,
@@ -9622,8 +9764,8 @@
       },
       {
         "name": "crown_prong_n",
-        "u": 280,
-        "v": 63,
+        "u": 248,
+        "v": 44,
         "w": 3,
         "h": 5,
         "d": 2,
@@ -9635,8 +9777,8 @@
       },
       {
         "name": "crown_prong_s",
-        "u": 291,
-        "v": 63,
+        "u": 259,
+        "v": 44,
         "w": 3,
         "h": 5,
         "d": 2,
@@ -9648,8 +9790,8 @@
       },
       {
         "name": "crown_prong_e",
-        "u": 158,
-        "v": 63,
+        "u": 126,
+        "v": 44,
         "w": 2,
         "h": 5,
         "d": 3,
@@ -9661,8 +9803,8 @@
       },
       {
         "name": "crown_prong_w",
-        "u": 169,
-        "v": 63,
+        "u": 137,
+        "v": 44,
         "w": 2,
         "h": 5,
         "d": 3,
@@ -9674,8 +9816,8 @@
       },
       {
         "name": "lower_calyx",
-        "u": 337,
-        "v": 29,
+        "u": 437,
+        "v": 0,
         "w": 10,
         "h": 4,
         "d": 10,
@@ -9689,8 +9831,8 @@
       },
       {
         "name": "tendril_collar",
-        "u": 137,
-        "v": 48,
+        "u": 194,
+        "v": 29,
         "w": 9,
         "h": 2,
         "d": 11,
@@ -9702,8 +9844,8 @@
       },
       {
         "name": "rib_strut_n",
-        "u": 125,
-        "v": 75,
+        "u": 493,
+        "v": 44,
         "w": 4,
         "h": 2,
         "d": 3,
@@ -9715,8 +9857,8 @@
       },
       {
         "name": "rib_strut_s",
-        "u": 140,
-        "v": 75,
+        "u": 0,
+        "v": 55,
         "w": 4,
         "h": 2,
         "d": 3,
@@ -9728,8 +9870,8 @@
       },
       {
         "name": "rib_strut_e",
-        "u": 370,
-        "v": 63,
+        "u": 338,
+        "v": 44,
         "w": 3,
         "h": 2,
         "d": 4,
@@ -9741,8 +9883,8 @@
       },
       {
         "name": "rib_strut_w",
-        "u": 385,
-        "v": 63,
+        "u": 353,
+        "v": 44,
         "w": 3,
         "h": 2,
         "d": 4,
@@ -9754,8 +9896,8 @@
       },
       {
         "name": "nether_spire",
-        "u": 65,
-        "v": 63,
+        "u": 33,
+        "v": 44,
         "w": 4,
         "h": 6,
         "d": 4,
@@ -9769,8 +9911,8 @@
       },
       {
         "name": "conduit_ne",
-        "u": 47,
-        "v": 48,
+        "u": 104,
+        "v": 29,
         "w": 2,
         "h": 12,
         "d": 2,
@@ -9782,8 +9924,8 @@
       },
       {
         "name": "conduit_nw",
-        "u": 56,
-        "v": 48,
+        "u": 113,
+        "v": 29,
         "w": 2,
         "h": 12,
         "d": 2,
@@ -9795,8 +9937,8 @@
       },
       {
         "name": "conduit_se",
-        "u": 65,
-        "v": 48,
+        "u": 122,
+        "v": 29,
         "w": 2,
         "h": 12,
         "d": 2,
@@ -9808,8 +9950,8 @@
       },
       {
         "name": "conduit_sw",
-        "u": 74,
-        "v": 48,
+        "u": 131,
+        "v": 29,
         "w": 2,
         "h": 12,
         "d": 2,
@@ -9821,7 +9963,7 @@
       },
       {
         "name": "core_shell_rib_nw",
-        "u": 371,
+        "u": 175,
         "v": 0,
         "w": 1,
         "h": 18,
@@ -9836,7 +9978,7 @@
       },
       {
         "name": "core_shell_rib_ne",
-        "u": 366,
+        "u": 170,
         "v": 0,
         "w": 1,
         "h": 18,
@@ -9851,7 +9993,7 @@
       },
       {
         "name": "core_shell_rib_sw",
-        "u": 381,
+        "u": 185,
         "v": 0,
         "w": 1,
         "h": 18,
@@ -9866,7 +10008,7 @@
       },
       {
         "name": "core_shell_rib_se",
-        "u": 376,
+        "u": 180,
         "v": 0,
         "w": 1,
         "h": 18,
@@ -9881,8 +10023,8 @@
       },
       {
         "name": "core_eye",
-        "u": 269,
-        "v": 63,
+        "u": 237,
+        "v": 44,
         "w": 4,
         "h": 6,
         "d": 1,
@@ -9896,8 +10038,8 @@
       },
       {
         "name": "core_vein_n",
-        "u": 503,
-        "v": 48,
+        "u": 474,
+        "v": 29,
         "w": 2,
         "h": 10,
         "d": 1,
@@ -9909,8 +10051,8 @@
       },
       {
         "name": "core_vein_s",
-        "u": 0,
-        "v": 63,
+        "u": 481,
+        "v": 29,
         "w": 2,
         "h": 10,
         "d": 1,
@@ -9922,8 +10064,8 @@
       },
       {
         "name": "core_vein_e",
-        "u": 367,
-        "v": 48,
+        "u": 424,
+        "v": 29,
         "w": 1,
         "h": 10,
         "d": 2,
@@ -9935,8 +10077,8 @@
       },
       {
         "name": "core_vein_w",
-        "u": 374,
-        "v": 48,
+        "u": 431,
+        "v": 29,
         "w": 1,
         "h": 10,
         "d": 2,
@@ -9948,8 +10090,8 @@
       },
       {
         "name": "crown_spire_n",
-        "u": 302,
-        "v": 63,
+        "u": 270,
+        "v": 44,
         "w": 3,
         "h": 5,
         "d": 2,
@@ -9961,8 +10103,8 @@
       },
       {
         "name": "crown_spire_s",
-        "u": 313,
-        "v": 63,
+        "u": 281,
+        "v": 44,
         "w": 3,
         "h": 5,
         "d": 2,
@@ -9974,8 +10116,8 @@
       },
       {
         "name": "crown_spire_e",
-        "u": 180,
-        "v": 63,
+        "u": 148,
+        "v": 44,
         "w": 2,
         "h": 5,
         "d": 3,
@@ -9987,8 +10129,8 @@
       },
       {
         "name": "crown_spire_w",
-        "u": 191,
-        "v": 63,
+        "u": 159,
+        "v": 44,
         "w": 2,
         "h": 5,
         "d": 3,
@@ -10000,8 +10142,8 @@
       },
       {
         "name": "crown_spire_ne",
-        "u": 413,
-        "v": 63,
+        "u": 381,
+        "v": 44,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -10013,8 +10155,8 @@
       },
       {
         "name": "crown_spire_nw",
-        "u": 422,
-        "v": 63,
+        "u": 390,
+        "v": 44,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -10026,8 +10168,8 @@
       },
       {
         "name": "crown_spire_se",
-        "u": 431,
-        "v": 63,
+        "u": 399,
+        "v": 44,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -10039,8 +10181,8 @@
       },
       {
         "name": "crown_spire_sw",
-        "u": 440,
-        "v": 63,
+        "u": 408,
+        "v": 44,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -10052,8 +10194,8 @@
       },
       {
         "name": "nether_spire_tip",
-        "u": 256,
-        "v": 63,
+        "u": 224,
+        "v": 44,
         "w": 3,
         "h": 4,
         "d": 3,
@@ -10067,8 +10209,8 @@
       },
       {
         "name": "root_crown_n",
-        "u": 333,
-        "v": 63,
+        "u": 301,
+        "v": 44,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -10080,8 +10222,8 @@
       },
       {
         "name": "root_crown_s",
-        "u": 342,
-        "v": 63,
+        "u": 310,
+        "v": 44,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -10093,8 +10235,8 @@
       },
       {
         "name": "root_crown_e",
-        "u": 324,
-        "v": 63,
+        "u": 292,
+        "v": 44,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -10106,8 +10248,8 @@
       },
       {
         "name": "root_crown_w",
-        "u": 351,
-        "v": 63,
+        "u": 319,
+        "v": 44,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -10119,8 +10261,8 @@
       },
       {
         "name": "conduit_bridge_ne",
-        "u": 124,
-        "v": 81,
+        "u": 80,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -10132,8 +10274,8 @@
       },
       {
         "name": "conduit_bridge_nw",
-        "u": 133,
-        "v": 81,
+        "u": 89,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -10145,8 +10287,8 @@
       },
       {
         "name": "conduit_bridge_se",
-        "u": 142,
-        "v": 81,
+        "u": 98,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -10158,8 +10300,8 @@
       },
       {
         "name": "conduit_bridge_sw",
-        "u": 151,
-        "v": 81,
+        "u": 107,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -10171,7 +10313,7 @@
       },
       {
         "name": "crown_spire_crown",
-        "u": 155,
+        "u": 49,
         "v": 0,
         "w": 5,
         "h": 21,
@@ -10186,8 +10328,8 @@
       },
       {
         "name": "crown_spire_crown_gem",
-        "u": 160,
-        "v": 81,
+        "u": 116,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -10201,8 +10343,8 @@
       },
       {
         "name": "crown_spire_crown_collar",
-        "u": 112,
-        "v": 63,
+        "u": 80,
+        "v": 44,
         "w": 7,
         "h": 1,
         "d": 7,
@@ -10216,8 +10358,8 @@
       },
       {
         "name": "outer_rib_w",
-        "u": 141,
-        "v": 29,
+        "u": 303,
+        "v": 0,
         "w": 16,
         "h": 12,
         "d": 4,
@@ -10231,8 +10373,8 @@
       },
       {
         "name": "outer_rib_e",
-        "u": 100,
-        "v": 29,
+        "u": 262,
+        "v": 0,
         "w": 16,
         "h": 12,
         "d": 4,
@@ -10246,7 +10388,7 @@
       },
       {
         "name": "rib_n",
-        "u": 460,
+        "u": 190,
         "v": 0,
         "w": 7,
         "h": 15,
@@ -10261,8 +10403,8 @@
       },
       {
         "name": "rib_n_trim",
-        "u": 349,
-        "v": 48,
+        "u": 406,
+        "v": 29,
         "w": 3,
         "h": 11,
         "d": 1,
@@ -10274,8 +10416,8 @@
       },
       {
         "name": "rib_n_gem",
-        "u": 255,
-        "v": 81,
+        "u": 130,
+        "v": 55,
         "w": 1,
         "h": 3,
         "d": 1,
@@ -10287,8 +10429,8 @@
       },
       {
         "name": "rib_collar_n",
-        "u": 68,
-        "v": 75,
+        "u": 436,
+        "v": 44,
         "w": 5,
         "h": 1,
         "d": 4,
@@ -10300,7 +10442,7 @@
       },
       {
         "name": "rib_s",
-        "u": 481,
+        "u": 211,
         "v": 0,
         "w": 7,
         "h": 15,
@@ -10315,8 +10457,8 @@
       },
       {
         "name": "rib_s_trim",
-        "u": 358,
-        "v": 48,
+        "u": 415,
+        "v": 29,
         "w": 3,
         "h": 11,
         "d": 1,
@@ -10328,8 +10470,8 @@
       },
       {
         "name": "rib_s_gem",
-        "u": 260,
-        "v": 81,
+        "u": 135,
+        "v": 55,
         "w": 1,
         "h": 3,
         "d": 1,
@@ -10341,8 +10483,8 @@
       },
       {
         "name": "rib_collar_s",
-        "u": 87,
-        "v": 75,
+        "u": 455,
+        "v": 44,
         "w": 5,
         "h": 1,
         "d": 4,
@@ -10354,7 +10496,7 @@
       },
       {
         "name": "rib_e",
-        "u": 324,
+        "u": 128,
         "v": 0,
         "w": 3,
         "h": 15,
@@ -10369,8 +10511,8 @@
       },
       {
         "name": "rib_e_trim",
-        "u": 83,
-        "v": 48,
+        "u": 140,
+        "v": 29,
         "w": 1,
         "h": 11,
         "d": 3,
@@ -10382,8 +10524,8 @@
       },
       {
         "name": "rib_e_eye",
-        "u": 250,
-        "v": 81,
+        "u": 125,
+        "v": 55,
         "w": 1,
         "h": 3,
         "d": 1,
@@ -10395,8 +10537,8 @@
       },
       {
         "name": "rib_collar_e",
-        "u": 49,
-        "v": 75,
+        "u": 417,
+        "v": 44,
         "w": 5,
         "h": 1,
         "d": 4,
@@ -10408,7 +10550,7 @@
       },
       {
         "name": "rib_w",
-        "u": 345,
+        "u": 149,
         "v": 0,
         "w": 3,
         "h": 15,
@@ -10423,8 +10565,8 @@
       },
       {
         "name": "rib_w_trim",
-        "u": 92,
-        "v": 48,
+        "u": 149,
+        "v": 29,
         "w": 1,
         "h": 11,
         "d": 3,
@@ -10436,8 +10578,8 @@
       },
       {
         "name": "rib_w_eye",
-        "u": 265,
-        "v": 81,
+        "u": 140,
+        "v": 55,
         "w": 1,
         "h": 3,
         "d": 1,
@@ -10449,8 +10591,8 @@
       },
       {
         "name": "rib_collar_w",
-        "u": 106,
-        "v": 75,
+        "u": 474,
+        "v": 44,
         "w": 5,
         "h": 1,
         "d": 4,
@@ -10462,8 +10604,8 @@
       },
       {
         "name": "rib_ne",
-        "u": 285,
-        "v": 29,
+        "u": 385,
+        "v": 0,
         "w": 4,
         "h": 13,
         "d": 2,
@@ -10475,8 +10617,8 @@
       },
       {
         "name": "rib_ne_gem",
-        "u": 202,
-        "v": 63,
+        "u": 170,
+        "v": 44,
         "w": 2,
         "h": 7,
         "d": 1,
@@ -10488,8 +10630,8 @@
       },
       {
         "name": "rib_nw",
-        "u": 298,
-        "v": 29,
+        "u": 398,
+        "v": 0,
         "w": 4,
         "h": 13,
         "d": 2,
@@ -10501,8 +10643,8 @@
       },
       {
         "name": "rib_nw_gem",
-        "u": 209,
-        "v": 63,
+        "u": 177,
+        "v": 44,
         "w": 2,
         "h": 7,
         "d": 1,
@@ -10514,8 +10656,8 @@
       },
       {
         "name": "rib_se",
-        "u": 311,
-        "v": 29,
+        "u": 411,
+        "v": 0,
         "w": 4,
         "h": 13,
         "d": 2,
@@ -10527,8 +10669,8 @@
       },
       {
         "name": "rib_sw",
-        "u": 324,
-        "v": 29,
+        "u": 424,
+        "v": 0,
         "w": 4,
         "h": 13,
         "d": 2,
@@ -10539,424 +10681,9 @@
         "detail_tags": []
       },
       {
-        "name": "ring_a_n",
-        "u": 449,
-        "v": 63,
-        "w": 22,
-        "h": 3,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
-      },
-      {
-        "name": "ring_a_s",
-        "u": 0,
-        "v": 75,
-        "w": 22,
-        "h": 3,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
-      },
-      {
-        "name": "ring_a_w",
-        "u": 279,
-        "v": 0,
-        "w": 2,
-        "h": 3,
-        "d": 20,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
-      },
-      {
-        "name": "ring_a_e",
-        "u": 234,
-        "v": 0,
-        "w": 2,
-        "h": 3,
-        "d": 20,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
-      },
-      {
-        "name": "shard_1",
-        "u": 452,
-        "v": 29,
-        "w": 4,
-        "h": 10,
-        "d": 4,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_2",
-        "u": 469,
-        "v": 29,
-        "w": 4,
-        "h": 10,
-        "d": 4,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_3",
-        "u": 486,
-        "v": 29,
-        "w": 4,
-        "h": 10,
-        "d": 4,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_4",
-        "u": 0,
-        "v": 48,
-        "w": 4,
-        "h": 10,
-        "d": 4,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_5",
-        "u": 420,
-        "v": 48,
-        "w": 3,
-        "h": 8,
-        "d": 3,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_6",
-        "u": 433,
-        "v": 48,
-        "w": 3,
-        "h": 8,
-        "d": 3,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_7",
-        "u": 446,
-        "v": 48,
-        "w": 3,
-        "h": 8,
-        "d": 3,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_7_cap",
-        "u": 223,
-        "v": 81,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "shard_8",
-        "u": 459,
-        "v": 48,
-        "w": 3,
-        "h": 8,
-        "d": 3,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_8_cap",
-        "u": 232,
-        "v": 81,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "u_halo_n",
-        "u": 433,
-        "v": 75,
-        "w": 16,
-        "h": 2,
-        "d": 2,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
-      },
-      {
-        "name": "u_halo_s",
-        "u": 470,
-        "v": 75,
-        "w": 16,
-        "h": 2,
-        "d": 2,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
-      },
-      {
-        "name": "u_halo_w",
-        "u": 65,
-        "v": 29,
-        "w": 2,
-        "h": 2,
-        "d": 15,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "u_halo_e",
-        "u": 30,
-        "v": 29,
-        "w": 2,
-        "h": 2,
-        "d": 15,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "l_halo_n",
-        "u": 0,
-        "v": 81,
-        "w": 14,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
-      },
-      {
-        "name": "l_halo_s",
-        "u": 33,
-        "v": 81,
-        "w": 14,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "runic_band"
-        ]
-      },
-      {
-        "name": "l_halo_w",
-        "u": 254,
-        "v": 29,
-        "w": 2,
-        "h": 2,
-        "d": 13,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "l_halo_e",
-        "u": 223,
-        "v": 29,
-        "w": 2,
-        "h": 2,
-        "d": 13,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "ring_b_n",
-        "u": 155,
-        "v": 75,
-        "w": 26,
-        "h": 2,
-        "d": 2,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "ring_b_s",
-        "u": 212,
-        "v": 75,
-        "w": 26,
-        "h": 2,
-        "d": 2,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "ring_b_w",
-        "u": 102,
-        "v": 0,
-        "w": 2,
-        "h": 2,
-        "d": 24,
-        "role": "armor",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "chitin_plates"
-        ]
-      },
-      {
-        "name": "ring_b_e",
-        "u": 49,
-        "v": 0,
-        "w": 2,
-        "h": 2,
-        "d": 24,
-        "role": "armor",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "chitin_plates"
-        ]
-      },
-      {
-        "name": "p2_halo_n",
-        "u": 351,
-        "v": 75,
-        "w": 18,
-        "h": 2,
-        "d": 2,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "p2_halo_s",
-        "u": 392,
-        "v": 75,
-        "w": 18,
-        "h": 2,
-        "d": 2,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "p2_halo_star",
-        "u": 40,
-        "v": 63,
-        "w": 6,
-        "h": 4,
-        "d": 6,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
         "name": "tendril_1",
-        "u": 101,
-        "v": 48,
+        "u": 158,
+        "v": 29,
         "w": 2,
         "h": 12,
         "d": 2,
@@ -10970,8 +10697,8 @@
       },
       {
         "name": "tendril_1_tip",
-        "u": 221,
-        "v": 63,
+        "u": 189,
+        "v": 44,
         "w": 1,
         "h": 7,
         "d": 1,
@@ -10983,8 +10710,8 @@
       },
       {
         "name": "tendril_2",
-        "u": 110,
-        "v": 48,
+        "u": 167,
+        "v": 29,
         "w": 2,
         "h": 12,
         "d": 2,
@@ -10998,8 +10725,8 @@
       },
       {
         "name": "tendril_2_tip",
-        "u": 226,
-        "v": 63,
+        "u": 194,
+        "v": 44,
         "w": 1,
         "h": 7,
         "d": 1,
@@ -11011,8 +10738,8 @@
       },
       {
         "name": "tendril_3",
-        "u": 119,
-        "v": 48,
+        "u": 176,
+        "v": 29,
         "w": 2,
         "h": 12,
         "d": 2,
@@ -11024,8 +10751,8 @@
       },
       {
         "name": "tendril_3_tip",
-        "u": 231,
-        "v": 63,
+        "u": 199,
+        "v": 44,
         "w": 1,
         "h": 7,
         "d": 1,
@@ -11037,8 +10764,8 @@
       },
       {
         "name": "tendril_4",
-        "u": 128,
-        "v": 48,
+        "u": 185,
+        "v": 29,
         "w": 2,
         "h": 12,
         "d": 2,
@@ -11050,8 +10777,8 @@
       },
       {
         "name": "tendril_4_tip",
-        "u": 236,
-        "v": 63,
+        "u": 204,
+        "v": 44,
         "w": 1,
         "h": 7,
         "d": 1,
@@ -11063,8 +10790,8 @@
       },
       {
         "name": "tendril_5",
-        "u": 199,
-        "v": 48,
+        "u": 256,
+        "v": 29,
         "w": 2,
         "h": 11,
         "d": 2,
@@ -11076,8 +10803,8 @@
       },
       {
         "name": "tendril_5_tip",
-        "u": 360,
-        "v": 63,
+        "u": 328,
+        "v": 44,
         "w": 1,
         "h": 6,
         "d": 1,
@@ -11089,8 +10816,8 @@
       },
       {
         "name": "tendril_6",
-        "u": 208,
-        "v": 48,
+        "u": 265,
+        "v": 29,
         "w": 2,
         "h": 11,
         "d": 2,
@@ -11102,8 +10829,8 @@
       },
       {
         "name": "tendril_6_tip",
-        "u": 365,
-        "v": 63,
+        "u": 333,
+        "v": 44,
         "w": 1,
         "h": 6,
         "d": 1,
@@ -11115,8 +10842,8 @@
       },
       {
         "name": "chandelier_n",
-        "u": 66,
-        "v": 81,
+        "u": 22,
+        "v": 55,
         "w": 12,
         "h": 2,
         "d": 2,
@@ -11130,8 +10857,8 @@
       },
       {
         "name": "chandelier_s",
-        "u": 95,
-        "v": 81,
+        "u": 51,
+        "v": 55,
         "w": 12,
         "h": 2,
         "d": 2,
@@ -11145,8 +10872,8 @@
       },
       {
         "name": "chandelier_w",
-        "u": 324,
-        "v": 48,
+        "u": 381,
+        "v": 29,
         "w": 2,
         "h": 2,
         "d": 10,
@@ -11158,8 +10885,8 @@
       },
       {
         "name": "chandelier_e",
-        "u": 299,
-        "v": 48,
+        "u": 356,
+        "v": 29,
         "w": 2,
         "h": 2,
         "d": 10,
@@ -11171,8 +10898,8 @@
       },
       {
         "name": "chandelier_gem_n",
-        "u": 270,
-        "v": 81,
+        "u": 199,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -11186,8 +10913,8 @@
       },
       {
         "name": "chandelier_gem_s",
-        "u": 277,
-        "v": 81,
+        "u": 206,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -11201,8 +10928,8 @@
       },
       {
         "name": "calyx_petal_n",
-        "u": 82,
-        "v": 63,
+        "u": 50,
+        "v": 44,
         "w": 6,
         "h": 8,
         "d": 1,
@@ -11216,8 +10943,8 @@
       },
       {
         "name": "calyx_petal_s",
-        "u": 97,
-        "v": 63,
+        "u": 65,
+        "v": 44,
         "w": 6,
         "h": 8,
         "d": 1,
@@ -11231,8 +10958,8 @@
       },
       {
         "name": "calyx_petal_e",
-        "u": 17,
-        "v": 48,
+        "u": 74,
+        "v": 29,
         "w": 1,
         "h": 8,
         "d": 6,
@@ -11246,8 +10973,8 @@
       },
       {
         "name": "calyx_petal_w",
-        "u": 32,
-        "v": 48,
+        "u": 89,
+        "v": 29,
         "w": 1,
         "h": 8,
         "d": 6,
@@ -11261,8 +10988,8 @@
       },
       {
         "name": "tendril_7",
-        "u": 222,
-        "v": 48,
+        "u": 279,
+        "v": 29,
         "w": 1,
         "h": 12,
         "d": 1,
@@ -11276,8 +11003,8 @@
       },
       {
         "name": "tendril_7_tip",
-        "u": 241,
-        "v": 63,
+        "u": 209,
+        "v": 44,
         "w": 1,
         "h": 7,
         "d": 1,
@@ -11289,8 +11016,8 @@
       },
       {
         "name": "tendril_8",
-        "u": 227,
-        "v": 48,
+        "u": 284,
+        "v": 29,
         "w": 1,
         "h": 12,
         "d": 1,
@@ -11304,8 +11031,8 @@
       },
       {
         "name": "tendril_8_tip",
-        "u": 246,
-        "v": 63,
+        "u": 214,
+        "v": 44,
         "w": 1,
         "h": 7,
         "d": 1,
@@ -11317,8 +11044,8 @@
       },
       {
         "name": "tendril_9",
-        "u": 232,
-        "v": 48,
+        "u": 289,
+        "v": 29,
         "w": 1,
         "h": 12,
         "d": 1,
@@ -11332,8 +11059,8 @@
       },
       {
         "name": "tendril_9_tip",
-        "u": 251,
-        "v": 63,
+        "u": 219,
+        "v": 44,
         "w": 1,
         "h": 7,
         "d": 1,
@@ -11345,8 +11072,8 @@
       },
       {
         "name": "tendril_10",
-        "u": 217,
-        "v": 48,
+        "u": 274,
+        "v": 29,
         "w": 1,
         "h": 12,
         "d": 1,
@@ -11360,8 +11087,8 @@
       },
       {
         "name": "tendril_10_tip",
-        "u": 216,
-        "v": 63,
+        "u": 184,
+        "v": 44,
         "w": 1,
         "h": 7,
         "d": 1,
@@ -11373,7 +11100,7 @@
       },
       {
         "name": "p2_shell_n",
-        "u": 378,
+        "u": 0,
         "v": 29,
         "w": 16,
         "h": 12,
@@ -11388,7 +11115,7 @@
       },
       {
         "name": "p2_shell_s",
-        "u": 415,
+        "u": 37,
         "v": 29,
         "w": 16,
         "h": 12,
@@ -11403,7 +11130,7 @@
       },
       {
         "name": "p2_shell_e",
-        "u": 176,
+        "u": 70,
         "v": 0,
         "w": 2,
         "h": 12,
@@ -11418,7 +11145,7 @@
       },
       {
         "name": "p2_shell_w",
-        "u": 205,
+        "u": 99,
         "v": 0,
         "w": 2,
         "h": 12,
@@ -11433,8 +11160,8 @@
       },
       {
         "name": "p2_wing_r",
-        "u": 15,
-        "v": 29,
+        "u": 247,
+        "v": 0,
         "w": 1,
         "h": 12,
         "d": 6,
@@ -11448,8 +11175,8 @@
       },
       {
         "name": "p2_wing_r_vein",
-        "u": 494,
-        "v": 48,
+        "u": 465,
+        "v": 29,
         "w": 1,
         "h": 8,
         "d": 3,
@@ -11461,8 +11188,8 @@
       },
       {
         "name": "p2_wing_l",
-        "u": 0,
-        "v": 29,
+        "u": 232,
+        "v": 0,
         "w": 1,
         "h": 12,
         "d": 6,
@@ -11476,8 +11203,8 @@
       },
       {
         "name": "p2_wing_l_vein",
-        "u": 485,
-        "v": 48,
+        "u": 456,
+        "v": 29,
         "w": 1,
         "h": 8,
         "d": 3,
@@ -11489,11 +11216,11 @@
       },
       {
         "name": "p2_bastion_n",
-        "u": 269,
-        "v": 75,
-        "w": 18,
+        "u": 145,
+        "v": 55,
+        "w": 12,
         "h": 2,
-        "d": 2,
+        "d": 1,
         "role": "armor",
         "emissive": false,
         "mirror": false,
@@ -11502,11 +11229,11 @@
       },
       {
         "name": "p2_bastion_s",
-        "u": 310,
-        "v": 75,
-        "w": 18,
+        "u": 172,
+        "v": 55,
+        "w": 12,
         "h": 2,
-        "d": 2,
+        "d": 1,
         "role": "armor",
         "emissive": false,
         "mirror": false,
@@ -11515,11 +11242,11 @@
       },
       {
         "name": "p2_bastion_w",
-        "u": 423,
-        "v": 0,
-        "w": 2,
-        "h": 2,
-        "d": 16,
+        "u": 447,
+        "v": 29,
+        "w": 1,
+        "h": 8,
+        "d": 3,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -11528,11 +11255,11 @@
       },
       {
         "name": "p2_bastion_e",
-        "u": 386,
-        "v": 0,
-        "w": 2,
-        "h": 2,
-        "d": 16,
+        "u": 438,
+        "v": 29,
+        "w": 1,
+        "h": 8,
+        "d": 3,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -11541,8 +11268,8 @@
       },
       {
         "name": "p2_bastion_gem_n",
-        "u": 284,
-        "v": 81,
+        "u": 213,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -11554,8 +11281,8 @@
       },
       {
         "name": "p2_bastion_gem_s",
-        "u": 291,
-        "v": 81,
+        "u": 220,
+        "v": 55,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -11566,54 +11293,24 @@
         "detail_tags": []
       },
       {
-        "name": "phase2_eye_1",
-        "u": 169,
-        "v": 81,
+        "name": "p2_bastion_central_ridge",
+        "u": 15,
+        "v": 55,
         "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_eye",
-        "emissive": true,
+        "h": 4,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "phase2_eye_2",
-        "u": 178,
-        "v": 81,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "phase2_eye_3",
-        "u": 187,
-        "v": 81,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
+          "chitin_plates"
         ]
       },
       {
         "name": "p2_lance_shaft",
-        "u": 141,
-        "v": 63,
+        "u": 109,
+        "v": 44,
         "w": 2,
         "h": 2,
         "d": 6,
@@ -11625,8 +11322,8 @@
       },
       {
         "name": "p2_lance_tip",
-        "u": 400,
-        "v": 63,
+        "u": 368,
+        "v": 44,
         "w": 3,
         "h": 3,
         "d": 3,
@@ -11637,118 +11334,6 @@
         "detail_tags": [
           "crystal_facets"
         ]
-      },
-      {
-        "name": "shard_9",
-        "u": 472,
-        "v": 48,
-        "w": 3,
-        "h": 8,
-        "d": 3,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_9_cap",
-        "u": 241,
-        "v": 81,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "shard_10",
-        "u": 381,
-        "v": 48,
-        "w": 3,
-        "h": 8,
-        "d": 3,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_10_cap",
-        "u": 196,
-        "v": 81,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "shard_11",
-        "u": 394,
-        "v": 48,
-        "w": 3,
-        "h": 8,
-        "d": 3,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_11_cap",
-        "u": 205,
-        "v": 81,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "shard_12",
-        "u": 407,
-        "v": 48,
-        "w": 3,
-        "h": 8,
-        "d": 3,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "shard_12_cap",
-        "u": 214,
-        "v": 81,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
       }
     ]
   },
@@ -11767,13 +11352,13 @@
       "glow_core": "royal_gold"
     },
     "metrics": {
-      "cube_count": 168,
-      "base_cube_count": 131,
+      "cube_count": 167,
+      "base_cube_count": 136,
       "mutated_cube_count": 0,
       "elite_cube_count": 0,
-      "phase2_cube_count": 17,
-      "phase3_cube_count": 20,
-      "emissive_count": 75,
+      "phase2_cube_count": 14,
+      "phase3_cube_count": 17,
+      "emissive_count": 69,
       "base_height_px": 68.5,
       "base_width_px": 64.0,
       "base_depth_px": 50.0,
@@ -11783,10 +11368,10 @@
         512
       ],
       "atlas_usage": {
-        "used_width": 511.0,
-        "used_height": 103.0,
-        "height_fraction": 0.2012,
-        "area_fraction": 0.1504
+        "used_width": 510.0,
+        "used_height": 97.0,
+        "height_fraction": 0.1895,
+        "area_fraction": 0.132
       }
     },
     "cubes": [
@@ -11807,8 +11392,8 @@
       },
       {
         "name": "pelvis_core",
-        "u": 30,
-        "v": 31,
+        "u": 318,
+        "v": 0,
         "w": 13,
         "h": 8,
         "d": 11,
@@ -11822,8 +11407,8 @@
       },
       {
         "name": "hip_rail_r",
-        "u": 174,
-        "v": 52,
+        "u": 411,
+        "v": 31,
         "w": 3,
         "h": 3,
         "d": 12,
@@ -11835,8 +11420,8 @@
       },
       {
         "name": "hip_rail_l",
-        "u": 143,
-        "v": 52,
+        "u": 380,
+        "v": 31,
         "w": 3,
         "h": 3,
         "d": 12,
@@ -11848,8 +11433,8 @@
       },
       {
         "name": "shoulder_socket_r",
-        "u": 222,
-        "v": 82,
+        "u": 178,
+        "v": 77,
         "w": 3,
         "h": 4,
         "d": 4,
@@ -11861,8 +11446,8 @@
       },
       {
         "name": "shoulder_socket_l",
-        "u": 207,
-        "v": 82,
+        "u": 163,
+        "v": 77,
         "w": 3,
         "h": 4,
         "d": 4,
@@ -11874,8 +11459,8 @@
       },
       {
         "name": "matriarch_petiole",
-        "u": 184,
-        "v": 69,
+        "u": 450,
+        "v": 50,
         "w": 8,
         "h": 6,
         "d": 4,
@@ -11887,8 +11472,8 @@
       },
       {
         "name": "royal_collar_r",
-        "u": 29,
-        "v": 52,
+        "u": 266,
+        "v": 31,
         "w": 4,
         "h": 6,
         "d": 10,
@@ -11902,8 +11487,8 @@
       },
       {
         "name": "royal_collar_l",
-        "u": 0,
-        "v": 52,
+        "u": 237,
+        "v": 31,
         "w": 4,
         "h": 6,
         "d": 10,
@@ -11917,8 +11502,8 @@
       },
       {
         "name": "royal_plastron",
-        "u": 209,
-        "v": 69,
+        "u": 475,
+        "v": 50,
         "w": 10,
         "h": 8,
         "d": 2,
@@ -11932,8 +11517,8 @@
       },
       {
         "name": "sternum_gem",
-        "u": 127,
-        "v": 69,
+        "u": 393,
+        "v": 50,
         "w": 7,
         "h": 9,
         "d": 2,
@@ -11947,8 +11532,8 @@
       },
       {
         "name": "dorsal_crest_1",
-        "u": 0,
-        "v": 82,
+        "u": 303,
+        "v": 66,
         "w": 4,
         "h": 6,
         "d": 3,
@@ -11960,8 +11545,8 @@
       },
       {
         "name": "dorsal_crest_2",
-        "u": 162,
-        "v": 82,
+        "u": 118,
+        "v": 77,
         "w": 4,
         "h": 5,
         "d": 3,
@@ -11972,9 +11557,54 @@
         "detail_tags": []
       },
       {
+        "name": "mutant_rib_r",
+        "u": 111,
+        "v": 66,
+        "w": 2,
+        "h": 8,
+        "d": 2,
+        "role": "skin",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "neural_veins"
+        ]
+      },
+      {
+        "name": "mutant_rib_l",
+        "u": 500,
+        "v": 66,
+        "w": 2,
+        "h": 7,
+        "d": 2,
+        "role": "skin",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "neural_veins"
+        ]
+      },
+      {
+        "name": "mutant_sternum_growth",
+        "u": 127,
+        "v": 87,
+        "w": 3,
+        "h": 4,
+        "d": 2,
+        "role": "spore_sac",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "neural_veins"
+        ]
+      },
+      {
         "name": "royal_gorget",
-        "u": 88,
-        "v": 52,
+        "u": 325,
+        "v": 31,
         "w": 15,
         "h": 3,
         "d": 12,
@@ -11988,8 +11618,8 @@
       },
       {
         "name": "sternum_reliquary",
-        "u": 109,
-        "v": 82,
+        "u": 65,
+        "v": 77,
         "w": 8,
         "h": 7,
         "d": 1,
@@ -12004,7 +11634,7 @@
       {
         "name": "sternum_reliquary_gem",
         "u": 114,
-        "v": 92,
+        "v": 87,
         "w": 5,
         "h": 5,
         "d": 1,
@@ -12018,7 +11648,7 @@
       },
       {
         "name": "rib_filigree_r",
-        "u": 205,
+        "u": 0,
         "v": 31,
         "w": 1,
         "h": 8,
@@ -12033,8 +11663,8 @@
       },
       {
         "name": "rib_filigree_l",
-        "u": 182,
-        "v": 31,
+        "u": 470,
+        "v": 0,
         "w": 1,
         "h": 8,
         "d": 10,
@@ -12048,8 +11678,8 @@
       },
       {
         "name": "pelvis_plate_r",
-        "u": 234,
-        "v": 52,
+        "u": 471,
+        "v": 31,
         "w": 3,
         "h": 4,
         "d": 11,
@@ -12061,8 +11691,8 @@
       },
       {
         "name": "pelvis_plate_l",
-        "u": 205,
-        "v": 52,
+        "u": 442,
+        "v": 31,
         "w": 3,
         "h": 4,
         "d": 11,
@@ -12074,8 +11704,8 @@
       },
       {
         "name": "hip_rail_2_r",
-        "u": 427,
-        "v": 52,
+        "u": 189,
+        "v": 50,
         "w": 3,
         "h": 2,
         "d": 10,
@@ -12087,8 +11717,8 @@
       },
       {
         "name": "hip_rail_2_l",
-        "u": 400,
-        "v": 52,
+        "u": 162,
+        "v": 50,
         "w": 3,
         "h": 2,
         "d": 10,
@@ -12100,8 +11730,8 @@
       },
       {
         "name": "head",
-        "u": 79,
-        "v": 31,
+        "u": 367,
+        "v": 0,
         "w": 10,
         "h": 9,
         "d": 10,
@@ -12115,8 +11745,8 @@
       },
       {
         "name": "crown_base",
-        "u": 359,
-        "v": 52,
+        "u": 121,
+        "v": 50,
         "w": 11,
         "h": 3,
         "d": 9,
@@ -12130,8 +11760,8 @@
       },
       {
         "name": "horn_c",
-        "u": 346,
-        "v": 52,
+        "u": 108,
+        "v": 50,
         "w": 3,
         "h": 10,
         "d": 3,
@@ -12145,8 +11775,8 @@
       },
       {
         "name": "horn_mr",
-        "u": 54,
-        "v": 82,
+        "u": 491,
+        "v": 66,
         "w": 2,
         "h": 7,
         "d": 2,
@@ -12158,8 +11788,8 @@
       },
       {
         "name": "horn_ml",
-        "u": 45,
-        "v": 82,
+        "u": 482,
+        "v": 66,
         "w": 2,
         "h": 7,
         "d": 2,
@@ -12171,8 +11801,8 @@
       },
       {
         "name": "horn_or",
-        "u": 334,
-        "v": 69,
+        "u": 100,
+        "v": 66,
         "w": 2,
         "h": 7,
         "d": 3,
@@ -12184,8 +11814,8 @@
       },
       {
         "name": "horn_ol",
-        "u": 323,
-        "v": 69,
+        "u": 89,
+        "v": 66,
         "w": 2,
         "h": 7,
         "d": 3,
@@ -12197,8 +11827,8 @@
       },
       {
         "name": "crown_wing_r",
-        "u": 310,
-        "v": 69,
+        "u": 76,
+        "v": 66,
         "w": 2,
         "h": 6,
         "d": 4,
@@ -12210,8 +11840,8 @@
       },
       {
         "name": "crown_wing_l",
-        "u": 297,
-        "v": 69,
+        "u": 63,
+        "v": 66,
         "w": 2,
         "h": 6,
         "d": 4,
@@ -12223,8 +11853,8 @@
       },
       {
         "name": "crown_gem_c",
-        "u": 159,
-        "v": 99,
+        "u": 395,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12236,8 +11866,8 @@
       },
       {
         "name": "crown_gem_r",
-        "u": 177,
-        "v": 99,
+        "u": 413,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12249,8 +11879,8 @@
       },
       {
         "name": "crown_gem_l",
-        "u": 168,
-        "v": 99,
+        "u": 404,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12262,8 +11892,8 @@
       },
       {
         "name": "horn_ir",
-        "u": 348,
-        "v": 82,
+        "u": 330,
+        "v": 77,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -12275,8 +11905,8 @@
       },
       {
         "name": "horn_il",
-        "u": 339,
-        "v": 82,
+        "u": 321,
+        "v": 77,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -12288,8 +11918,8 @@
       },
       {
         "name": "horn_crown_rear",
-        "u": 330,
-        "v": 82,
+        "u": 312,
+        "v": 77,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -12301,8 +11931,8 @@
       },
       {
         "name": "crown_wing_tier2_r",
-        "u": 274,
-        "v": 82,
+        "u": 230,
+        "v": 77,
         "w": 2,
         "h": 5,
         "d": 3,
@@ -12316,8 +11946,8 @@
       },
       {
         "name": "crown_wing_tier2_l",
-        "u": 263,
-        "v": 82,
+        "u": 219,
+        "v": 77,
         "w": 2,
         "h": 5,
         "d": 3,
@@ -12331,8 +11961,8 @@
       },
       {
         "name": "crown_veil",
-        "u": 285,
-        "v": 82,
+        "u": 241,
+        "v": 77,
         "w": 6,
         "h": 6,
         "d": 1,
@@ -12344,7 +11974,7 @@
       },
       {
         "name": "crown_apex_spire",
-        "u": 315,
+        "u": 225,
         "v": 0,
         "w": 5,
         "h": 17,
@@ -12359,8 +11989,8 @@
       },
       {
         "name": "crown_apex_gem",
-        "u": 150,
-        "v": 99,
+        "u": 386,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12374,8 +12004,8 @@
       },
       {
         "name": "crown_apex_collar",
-        "u": 363,
-        "v": 69,
+        "u": 138,
+        "v": 66,
         "w": 8,
         "h": 1,
         "d": 8,
@@ -12389,8 +12019,8 @@
       },
       {
         "name": "m_mand_r",
-        "u": 315,
-        "v": 82,
+        "u": 271,
+        "v": 77,
         "w": 3,
         "h": 3,
         "d": 4,
@@ -12402,8 +12032,8 @@
       },
       {
         "name": "m_mand_l",
-        "u": 300,
-        "v": 82,
+        "u": 256,
+        "v": 77,
         "w": 3,
         "h": 3,
         "d": 4,
@@ -12415,8 +12045,8 @@
       },
       {
         "name": "u_pauldron_r",
-        "u": 25,
-        "v": 69,
+        "u": 291,
+        "v": 50,
         "w": 6,
         "h": 6,
         "d": 6,
@@ -12430,7 +12060,7 @@
       },
       {
         "name": "u_arm_r",
-        "u": 398,
+        "u": 123,
         "v": 31,
         "w": 5,
         "h": 12,
@@ -12445,8 +12075,8 @@
       },
       {
         "name": "u_forearm_r",
-        "u": 165,
-        "v": 69,
+        "u": 431,
+        "v": 50,
         "w": 4,
         "h": 6,
         "d": 5,
@@ -12458,8 +12088,8 @@
       },
       {
         "name": "scythe_guard_r",
-        "u": 30,
-        "v": 82,
+        "u": 363,
+        "v": 66,
         "w": 5,
         "h": 7,
         "d": 2,
@@ -12471,8 +12101,8 @@
       },
       {
         "name": "u_scythe_r",
-        "u": 151,
-        "v": 31,
+        "u": 439,
+        "v": 0,
         "w": 2,
         "h": 5,
         "d": 13,
@@ -12486,8 +12116,8 @@
       },
       {
         "name": "scythe_fan_blade_1",
-        "u": 237,
-        "v": 82,
+        "u": 193,
+        "v": 77,
         "w": 1,
         "h": 3,
         "d": 5,
@@ -12501,8 +12131,8 @@
       },
       {
         "name": "scythe_fan_blade_2",
-        "u": 127,
-        "v": 92,
+        "u": 138,
+        "v": 87,
         "w": 1,
         "h": 2,
         "d": 4,
@@ -12514,8 +12144,8 @@
       },
       {
         "name": "scythe_fan_blade_3",
-        "u": 149,
-        "v": 92,
+        "u": 160,
+        "v": 87,
         "w": 1,
         "h": 2,
         "d": 4,
@@ -12527,8 +12157,8 @@
       },
       {
         "name": "u_pauldron_l",
-        "u": 0,
-        "v": 69,
+        "u": 266,
+        "v": 50,
         "w": 6,
         "h": 6,
         "d": 6,
@@ -12542,7 +12172,7 @@
       },
       {
         "name": "u_arm_l",
-        "u": 377,
+        "u": 102,
         "v": 31,
         "w": 5,
         "h": 12,
@@ -12557,8 +12187,8 @@
       },
       {
         "name": "u_forearm_l",
-        "u": 146,
-        "v": 69,
+        "u": 412,
+        "v": 50,
         "w": 4,
         "h": 6,
         "d": 5,
@@ -12570,8 +12200,8 @@
       },
       {
         "name": "scythe_guard_l",
-        "u": 15,
-        "v": 82,
+        "u": 348,
+        "v": 66,
         "w": 5,
         "h": 7,
         "d": 2,
@@ -12583,8 +12213,8 @@
       },
       {
         "name": "u_scythe_l",
-        "u": 120,
-        "v": 31,
+        "u": 408,
+        "v": 0,
         "w": 2,
         "h": 5,
         "d": 13,
@@ -12598,8 +12228,8 @@
       },
       {
         "name": "scythe_fan_blade_1_l",
-        "u": 250,
-        "v": 82,
+        "u": 206,
+        "v": 77,
         "w": 1,
         "h": 3,
         "d": 5,
@@ -12613,8 +12243,8 @@
       },
       {
         "name": "scythe_fan_blade_2_l",
-        "u": 138,
-        "v": 92,
+        "u": 149,
+        "v": 87,
         "w": 1,
         "h": 2,
         "d": 4,
@@ -12626,8 +12256,8 @@
       },
       {
         "name": "scythe_fan_blade_3_l",
-        "u": 160,
-        "v": 92,
+        "u": 171,
+        "v": 87,
         "w": 1,
         "h": 2,
         "d": 4,
@@ -12639,8 +12269,8 @@
       },
       {
         "name": "l_arm_r",
-        "u": 280,
-        "v": 52,
+        "u": 17,
+        "v": 50,
         "w": 4,
         "h": 11,
         "d": 4,
@@ -12654,8 +12284,8 @@
       },
       {
         "name": "l_claw_r",
-        "u": 486,
-        "v": 69,
+        "u": 265,
+        "v": 66,
         "w": 3,
         "h": 3,
         "d": 6,
@@ -12668,7 +12298,7 @@
       {
         "name": "lower_claw_finger_r",
         "u": 101,
-        "v": 92,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 4,
@@ -12681,7 +12311,7 @@
       {
         "name": "lower_arm_joint_r",
         "u": 69,
-        "v": 92,
+        "v": 87,
         "w": 5,
         "h": 2,
         "d": 4,
@@ -12693,8 +12323,8 @@
       },
       {
         "name": "l_arm_l",
-        "u": 263,
-        "v": 52,
+        "u": 0,
+        "v": 50,
         "w": 4,
         "h": 11,
         "d": 4,
@@ -12708,8 +12338,8 @@
       },
       {
         "name": "l_claw_l",
-        "u": 467,
-        "v": 69,
+        "u": 246,
+        "v": 66,
         "w": 3,
         "h": 3,
         "d": 6,
@@ -12722,7 +12352,7 @@
       {
         "name": "lower_claw_finger_l",
         "u": 88,
-        "v": 92,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 4,
@@ -12735,7 +12365,7 @@
       {
         "name": "lower_arm_joint_l",
         "u": 50,
-        "v": 92,
+        "v": 87,
         "w": 5,
         "h": 2,
         "d": 4,
@@ -12775,8 +12405,8 @@
       },
       {
         "name": "dorsal_egg_sac_r",
-        "u": 479,
-        "v": 52,
+        "u": 241,
+        "v": 50,
         "w": 4,
         "h": 4,
         "d": 8,
@@ -12790,8 +12420,8 @@
       },
       {
         "name": "dorsal_egg_sac_l",
-        "u": 454,
-        "v": 52,
+        "u": 216,
+        "v": 50,
         "w": 4,
         "h": 4,
         "d": 8,
@@ -12804,8 +12434,38 @@
         ]
       },
       {
+        "name": "mutant_shelf_r",
+        "u": 284,
+        "v": 66,
+        "w": 3,
+        "h": 3,
+        "d": 6,
+        "role": "spore_sac",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "mutant_shelf_l",
+        "u": 46,
+        "v": 77,
+        "w": 3,
+        "h": 2,
+        "d": 6,
+        "role": "spore_sac",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "brood_chamber",
-        "u": 266,
+        "u": 61,
         "v": 31,
         "w": 12,
         "h": 9,
@@ -12820,8 +12480,8 @@
       },
       {
         "name": "egg_sac_1",
-        "u": 186,
-        "v": 99,
+        "u": 422,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12835,8 +12495,8 @@
       },
       {
         "name": "egg_sac_2",
-        "u": 195,
-        "v": 99,
+        "u": 431,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12850,8 +12510,8 @@
       },
       {
         "name": "egg_sac_3",
-        "u": 204,
-        "v": 99,
+        "u": 440,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12865,8 +12525,8 @@
       },
       {
         "name": "egg_sac_4",
-        "u": 213,
-        "v": 99,
+        "u": 449,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12880,8 +12540,8 @@
       },
       {
         "name": "dorsal_egg_sac_2_r",
-        "u": 145,
-        "v": 82,
+        "u": 101,
+        "v": 77,
         "w": 3,
         "h": 3,
         "d": 5,
@@ -12895,8 +12555,8 @@
       },
       {
         "name": "dorsal_egg_sac_2_l",
-        "u": 128,
-        "v": 82,
+        "u": 84,
+        "v": 77,
         "w": 3,
         "h": 3,
         "d": 5,
@@ -12910,8 +12570,8 @@
       },
       {
         "name": "royal_outrider_rail_r",
-        "u": 405,
-        "v": 99,
+        "u": 68,
+        "v": 94,
         "w": 12,
         "h": 1,
         "d": 1,
@@ -12923,8 +12583,8 @@
       },
       {
         "name": "royal_outrider_rail_r2",
-        "u": 457,
-        "v": 99,
+        "u": 120,
+        "v": 94,
         "w": 11,
         "h": 1,
         "d": 1,
@@ -12936,8 +12596,8 @@
       },
       {
         "name": "royal_outrider_r",
-        "u": 192,
-        "v": 82,
+        "u": 148,
+        "v": 77,
         "w": 3,
         "h": 4,
         "d": 4,
@@ -12951,8 +12611,8 @@
       },
       {
         "name": "royal_outrider_rail_l",
-        "u": 378,
-        "v": 99,
+        "u": 41,
+        "v": 94,
         "w": 12,
         "h": 1,
         "d": 1,
@@ -12964,8 +12624,8 @@
       },
       {
         "name": "royal_outrider_rail_l2",
-        "u": 432,
-        "v": 99,
+        "u": 95,
+        "v": 94,
         "w": 11,
         "h": 1,
         "d": 1,
@@ -12977,8 +12637,8 @@
       },
       {
         "name": "royal_outrider_l",
-        "u": 177,
-        "v": 82,
+        "u": 133,
+        "v": 77,
         "w": 3,
         "h": 4,
         "d": 4,
@@ -12992,8 +12652,8 @@
       },
       {
         "name": "p2_carapace_a",
-        "u": 297,
-        "v": 52,
+        "u": 59,
+        "v": 50,
         "w": 14,
         "h": 3,
         "d": 10,
@@ -13007,8 +12667,8 @@
       },
       {
         "name": "p2_carapace_b",
-        "u": 72,
-        "v": 82,
+        "u": 9,
+        "v": 77,
         "w": 12,
         "h": 2,
         "d": 6,
@@ -13022,8 +12682,8 @@
       },
       {
         "name": "stinger_base",
-        "u": 104,
-        "v": 69,
+        "u": 370,
+        "v": 50,
         "w": 4,
         "h": 4,
         "d": 7,
@@ -13037,8 +12697,8 @@
       },
       {
         "name": "stinger_tip",
-        "u": 276,
-        "v": 69,
+        "u": 42,
+        "v": 66,
         "w": 3,
         "h": 3,
         "d": 7,
@@ -13052,7 +12712,7 @@
       },
       {
         "name": "petal_top",
-        "u": 483,
+        "u": 208,
         "v": 31,
         "w": 12,
         "h": 14,
@@ -13082,8 +12742,8 @@
       },
       {
         "name": "petal_r_vein",
-        "u": 73,
-        "v": 52,
+        "u": 310,
+        "v": 31,
         "w": 1,
         "h": 10,
         "d": 6,
@@ -13110,8 +12770,8 @@
       },
       {
         "name": "petal_l_vein",
-        "u": 58,
-        "v": 52,
+        "u": 295,
+        "v": 31,
         "w": 1,
         "h": 10,
         "d": 6,
@@ -13123,7 +12783,7 @@
       },
       {
         "name": "petal_low_r",
-        "u": 247,
+        "u": 42,
         "v": 31,
         "w": 2,
         "h": 11,
@@ -13136,7 +12796,7 @@
       },
       {
         "name": "petal_low_l",
-        "u": 228,
+        "u": 23,
         "v": 31,
         "w": 2,
         "h": 11,
@@ -13150,10 +12810,10 @@
       {
         "name": "p2_ring_a",
         "u": 171,
-        "v": 92,
-        "w": 24,
-        "h": 3,
-        "d": 2,
+        "v": 66,
+        "w": 4,
+        "h": 1,
+        "d": 8,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -13164,11 +12824,11 @@
       },
       {
         "name": "p2_ring_b",
-        "u": 224,
-        "v": 92,
-        "w": 24,
-        "h": 3,
-        "d": 2,
+        "u": 196,
+        "v": 66,
+        "w": 4,
+        "h": 1,
+        "d": 8,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -13179,11 +12839,11 @@
       },
       {
         "name": "p2_ring_w",
-        "u": 270,
-        "v": 0,
-        "w": 2,
+        "u": 333,
+        "v": 66,
+        "w": 1,
         "h": 3,
-        "d": 20,
+        "d": 6,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -13192,11 +12852,11 @@
       },
       {
         "name": "p2_ring_e",
-        "u": 225,
-        "v": 0,
-        "w": 2,
+        "u": 318,
+        "v": 66,
+        "w": 1,
         "h": 3,
-        "d": 20,
+        "d": 6,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -13205,11 +12865,11 @@
       },
       {
         "name": "p3_crown",
-        "u": 336,
-        "v": 0,
-        "w": 10,
-        "h": 11,
-        "d": 10,
+        "u": 34,
+        "v": 50,
+        "w": 6,
+        "h": 8,
+        "d": 6,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -13220,10 +12880,10 @@
       },
       {
         "name": "p3_wing_r",
-        "u": 444,
-        "v": 69,
-        "w": 9,
-        "h": 7,
+        "u": 299,
+        "v": 77,
+        "w": 4,
+        "h": 5,
         "d": 2,
         "role": "glow_core",
         "emissive": true,
@@ -13233,10 +12893,10 @@
       },
       {
         "name": "p3_wing_l",
-        "u": 421,
-        "v": 69,
-        "w": 9,
-        "h": 7,
+        "u": 286,
+        "v": 77,
+        "w": 4,
+        "h": 5,
         "d": 2,
         "role": "glow_core",
         "emissive": true,
@@ -13246,8 +12906,8 @@
       },
       {
         "name": "ovipositor_shaft",
-        "u": 234,
-        "v": 69,
+        "u": 0,
+        "v": 66,
         "w": 2,
         "h": 2,
         "d": 8,
@@ -13259,8 +12919,8 @@
       },
       {
         "name": "ovipositor_tip",
-        "u": 222,
-        "v": 99,
+        "u": 458,
+        "v": 87,
         "w": 1,
         "h": 1,
         "d": 3,
@@ -13272,7 +12932,7 @@
       },
       {
         "name": "petal_upper_r",
-        "u": 480,
+        "u": 267,
         "v": 0,
         "w": 2,
         "h": 12,
@@ -13287,8 +12947,8 @@
       },
       {
         "name": "petal_upper_r_vein",
-        "u": 61,
-        "v": 69,
+        "u": 327,
+        "v": 50,
         "w": 1,
         "h": 8,
         "d": 4,
@@ -13300,7 +12960,7 @@
       },
       {
         "name": "petal_upper_l",
-        "u": 459,
+        "u": 246,
         "v": 0,
         "w": 2,
         "h": 12,
@@ -13315,8 +12975,8 @@
       },
       {
         "name": "petal_upper_l_vein",
-        "u": 50,
-        "v": 69,
+        "u": 316,
+        "v": 50,
         "w": 1,
         "h": 8,
         "d": 4,
@@ -13328,8 +12988,8 @@
       },
       {
         "name": "mantle_membrane_r",
-        "u": 97,
-        "v": 69,
+        "u": 363,
+        "v": 50,
         "w": 1,
         "h": 10,
         "d": 2,
@@ -13341,8 +13001,8 @@
       },
       {
         "name": "mantle_membrane_l",
-        "u": 90,
-        "v": 69,
+        "u": 356,
+        "v": 50,
         "w": 1,
         "h": 10,
         "d": 2,
@@ -13354,7 +13014,7 @@
       },
       {
         "name": "p2_wing_upper_r",
-        "u": 436,
+        "u": 161,
         "v": 31,
         "w": 2,
         "h": 11,
@@ -13369,8 +13029,8 @@
       },
       {
         "name": "p2_wing_upper_r_vein",
-        "u": 354,
-        "v": 69,
+        "u": 129,
+        "v": 66,
         "w": 1,
         "h": 7,
         "d": 3,
@@ -13382,7 +13042,7 @@
       },
       {
         "name": "p2_wing_upper_l",
-        "u": 419,
+        "u": 144,
         "v": 31,
         "w": 2,
         "h": 11,
@@ -13397,8 +13057,8 @@
       },
       {
         "name": "p2_wing_upper_l_vein",
-        "u": 345,
-        "v": 69,
+        "u": 120,
+        "v": 66,
         "w": 1,
         "h": 7,
         "d": 3,
@@ -13410,11 +13070,11 @@
       },
       {
         "name": "p2_bastion_n",
-        "u": 277,
-        "v": 92,
-        "w": 20,
-        "h": 2,
-        "d": 2,
+        "u": 391,
+        "v": 66,
+        "w": 1,
+        "h": 4,
+        "d": 5,
         "role": "armor",
         "emissive": false,
         "mirror": false,
@@ -13425,11 +13085,11 @@
       },
       {
         "name": "p2_bastion_s",
-        "u": 322,
-        "v": 92,
-        "w": 20,
-        "h": 2,
-        "d": 2,
+        "u": 404,
+        "v": 66,
+        "w": 1,
+        "h": 4,
+        "d": 5,
         "role": "armor",
         "emissive": false,
         "mirror": false,
@@ -13440,11 +13100,11 @@
       },
       {
         "name": "p2_bastion_w",
-        "u": 418,
-        "v": 0,
-        "w": 2,
-        "h": 2,
-        "d": 18,
+        "u": 417,
+        "v": 66,
+        "w": 1,
+        "h": 4,
+        "d": 5,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -13453,11 +13113,11 @@
       },
       {
         "name": "p2_bastion_e",
-        "u": 377,
-        "v": 0,
-        "w": 2,
-        "h": 2,
-        "d": 18,
+        "u": 378,
+        "v": 66,
+        "w": 1,
+        "h": 4,
+        "d": 5,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -13466,9 +13126,9 @@
       },
       {
         "name": "p2_bastion_gem_n",
-        "u": 350,
-        "v": 99,
-        "w": 2,
+        "u": 21,
+        "v": 94,
+        "w": 1,
         "h": 2,
         "d": 1,
         "role": "glow_eye",
@@ -13479,9 +13139,9 @@
       },
       {
         "name": "p2_bastion_gem_s",
-        "u": 357,
-        "v": 99,
-        "w": 2,
+        "u": 26,
+        "v": 94,
+        "w": 1,
         "h": 2,
         "d": 1,
         "role": "glow_eye",
@@ -13491,53 +13151,8 @@
         "detail_tags": []
       },
       {
-        "name": "p2_gem_orb_1",
-        "u": 231,
-        "v": 99,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "p2_gem_orb_2",
-        "u": 240,
-        "v": 99,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "p2_gem_orb_3",
-        "u": 249,
-        "v": 99,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_eye",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
         "name": "p3_wing_r_a",
-        "u": 468,
+        "u": 193,
         "v": 31,
         "w": 2,
         "h": 12,
@@ -13552,8 +13167,8 @@
       },
       {
         "name": "p3_wing_r_b",
-        "u": 81,
-        "v": 69,
+        "u": 347,
+        "v": 50,
         "w": 1,
         "h": 9,
         "d": 3,
@@ -13565,7 +13180,7 @@
       },
       {
         "name": "p3_wing_l_a",
-        "u": 453,
+        "u": 178,
         "v": 31,
         "w": 2,
         "h": 12,
@@ -13580,8 +13195,8 @@
       },
       {
         "name": "p3_wing_l_b",
-        "u": 72,
-        "v": 69,
+        "u": 338,
+        "v": 50,
         "w": 1,
         "h": 9,
         "d": 3,
@@ -13593,11 +13208,11 @@
       },
       {
         "name": "p3_halo_n",
-        "u": 367,
-        "v": 92,
-        "w": 16,
-        "h": 2,
-        "d": 2,
+        "u": 443,
+        "v": 66,
+        "w": 1,
+        "h": 4,
+        "d": 5,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -13608,11 +13223,11 @@
       },
       {
         "name": "p3_halo_s",
-        "u": 404,
-        "v": 92,
-        "w": 16,
-        "h": 2,
-        "d": 2,
+        "u": 456,
+        "v": 66,
+        "w": 1,
+        "h": 4,
+        "d": 5,
         "role": "glow_core",
         "emissive": true,
         "mirror": false,
@@ -13623,11 +13238,11 @@
       },
       {
         "name": "p3_halo_w",
-        "u": 342,
-        "v": 31,
-        "w": 2,
-        "h": 2,
-        "d": 15,
+        "u": 469,
+        "v": 66,
+        "w": 1,
+        "h": 4,
+        "d": 5,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -13636,11 +13251,11 @@
       },
       {
         "name": "p3_halo_e",
-        "u": 307,
-        "v": 31,
-        "w": 2,
-        "h": 2,
-        "d": 15,
+        "u": 430,
+        "v": 66,
+        "w": 1,
+        "h": 4,
+        "d": 5,
         "role": "glow_eye",
         "emissive": true,
         "mirror": false,
@@ -13649,9 +13264,9 @@
       },
       {
         "name": "p3_halo_gem_n",
-        "u": 364,
-        "v": 99,
-        "w": 2,
+        "u": 31,
+        "v": 94,
+        "w": 1,
         "h": 2,
         "d": 1,
         "role": "glow_core",
@@ -13662,9 +13277,9 @@
       },
       {
         "name": "p3_halo_gem_s",
-        "u": 371,
-        "v": 99,
-        "w": 2,
+        "u": 36,
+        "v": 94,
+        "w": 1,
         "h": 2,
         "d": 1,
         "role": "glow_core",
@@ -13675,8 +13290,8 @@
       },
       {
         "name": "p3_crown_rear",
-        "u": 63,
-        "v": 82,
+        "u": 0,
+        "v": 77,
         "w": 2,
         "h": 7,
         "d": 2,
@@ -13688,8 +13303,8 @@
       },
       {
         "name": "p3_crown_rear_gem",
-        "u": 285,
-        "v": 99,
+        "u": 467,
+        "v": 87,
         "w": 3,
         "h": 2,
         "d": 1,
@@ -13701,8 +13316,8 @@
       },
       {
         "name": "p3_core",
-        "u": 255,
-        "v": 69,
+        "u": 21,
+        "v": 66,
         "w": 5,
         "h": 5,
         "d": 5,
@@ -13716,8 +13331,8 @@
       },
       {
         "name": "p3_core_shell",
-        "u": 396,
-        "v": 69,
+        "u": 221,
+        "v": 66,
         "w": 6,
         "h": 3,
         "d": 6,
@@ -13728,54 +13343,9 @@
         "detail_tags": []
       },
       {
-        "name": "p3_choir_1",
-        "u": 258,
-        "v": 99,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "p3_choir_2",
-        "u": 267,
-        "v": 99,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
-        "name": "p3_choir_3",
-        "u": 276,
-        "v": 99,
-        "w": 2,
-        "h": 2,
-        "d": 2,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "crystal_facets"
-        ]
-      },
-      {
         "name": "royal_cloak_r",
-        "u": 15,
-        "v": 31,
+        "u": 303,
+        "v": 0,
         "w": 1,
         "h": 14,
         "d": 6,
@@ -13789,8 +13359,8 @@
       },
       {
         "name": "royal_cloak_l",
-        "u": 0,
-        "v": 31,
+        "u": 288,
+        "v": 0,
         "w": 1,
         "h": 14,
         "d": 6,
@@ -13804,8 +13374,8 @@
       },
       {
         "name": "m_leg_r1_coxa",
-        "u": 486,
-        "v": 82,
+        "u": 468,
+        "v": 77,
         "w": 9,
         "h": 3,
         "d": 3,
@@ -13817,8 +13387,8 @@
       },
       {
         "name": "m_leg_r1_tibia",
-        "u": 75,
-        "v": 99,
+        "u": 311,
+        "v": 87,
         "w": 10,
         "h": 2,
         "d": 2,
@@ -13830,8 +13400,8 @@
       },
       {
         "name": "m_leg_r1_claw",
-        "u": 322,
-        "v": 99,
+        "u": 504,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -13844,7 +13414,7 @@
       {
         "name": "m_leg_r2_coxa",
         "u": 0,
-        "v": 92,
+        "v": 87,
         "w": 9,
         "h": 3,
         "d": 3,
@@ -13856,8 +13426,8 @@
       },
       {
         "name": "m_leg_r2_tibia",
-        "u": 100,
-        "v": 99,
+        "u": 336,
+        "v": 87,
         "w": 10,
         "h": 2,
         "d": 2,
@@ -13869,8 +13439,8 @@
       },
       {
         "name": "m_leg_r2_claw",
-        "u": 329,
-        "v": 99,
+        "u": 0,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -13883,7 +13453,7 @@
       {
         "name": "m_leg_r3_coxa",
         "u": 25,
-        "v": 92,
+        "v": 87,
         "w": 9,
         "h": 3,
         "d": 3,
@@ -13895,8 +13465,8 @@
       },
       {
         "name": "m_leg_r3_tibia",
-        "u": 125,
-        "v": 99,
+        "u": 361,
+        "v": 87,
         "w": 10,
         "h": 2,
         "d": 2,
@@ -13908,8 +13478,8 @@
       },
       {
         "name": "m_leg_r3_claw",
-        "u": 336,
-        "v": 99,
+        "u": 7,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -13921,8 +13491,8 @@
       },
       {
         "name": "m_leg_l1_coxa",
-        "u": 411,
-        "v": 82,
+        "u": 393,
+        "v": 77,
         "w": 9,
         "h": 3,
         "d": 3,
@@ -13934,8 +13504,8 @@
       },
       {
         "name": "m_leg_l1_tibia",
-        "u": 0,
-        "v": 99,
+        "u": 236,
+        "v": 87,
         "w": 10,
         "h": 2,
         "d": 2,
@@ -13947,8 +13517,8 @@
       },
       {
         "name": "m_leg_l1_claw",
-        "u": 294,
-        "v": 99,
+        "u": 476,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -13960,8 +13530,8 @@
       },
       {
         "name": "m_leg_l2_coxa",
-        "u": 436,
-        "v": 82,
+        "u": 418,
+        "v": 77,
         "w": 9,
         "h": 3,
         "d": 3,
@@ -13973,8 +13543,8 @@
       },
       {
         "name": "m_leg_l2_tibia",
-        "u": 25,
-        "v": 99,
+        "u": 261,
+        "v": 87,
         "w": 10,
         "h": 2,
         "d": 2,
@@ -13986,8 +13556,8 @@
       },
       {
         "name": "m_leg_l2_claw",
-        "u": 301,
-        "v": 99,
+        "u": 483,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -13999,8 +13569,8 @@
       },
       {
         "name": "m_leg_l3_coxa",
-        "u": 461,
-        "v": 82,
+        "u": 443,
+        "v": 77,
         "w": 9,
         "h": 3,
         "d": 3,
@@ -14012,8 +13582,8 @@
       },
       {
         "name": "m_leg_l3_tibia",
-        "u": 50,
-        "v": 99,
+        "u": 286,
+        "v": 87,
         "w": 10,
         "h": 2,
         "d": 2,
@@ -14025,8 +13595,8 @@
       },
       {
         "name": "m_leg_l3_claw",
-        "u": 308,
-        "v": 99,
+        "u": 490,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14038,8 +13608,8 @@
       },
       {
         "name": "m_leg_r4_coxa",
-        "u": 384,
-        "v": 82,
+        "u": 366,
+        "v": 77,
         "w": 10,
         "h": 3,
         "d": 3,
@@ -14051,8 +13621,8 @@
       },
       {
         "name": "m_leg_r4_tibia",
-        "u": 468,
-        "v": 92,
+        "u": 209,
+        "v": 87,
         "w": 11,
         "h": 2,
         "d": 2,
@@ -14064,8 +13634,8 @@
       },
       {
         "name": "m_leg_r4_claw",
-        "u": 343,
-        "v": 99,
+        "u": 14,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14077,8 +13647,8 @@
       },
       {
         "name": "m_leg_l4_coxa",
-        "u": 357,
-        "v": 82,
+        "u": 339,
+        "v": 77,
         "w": 10,
         "h": 3,
         "d": 3,
@@ -14090,8 +13660,8 @@
       },
       {
         "name": "m_leg_l4_tibia",
-        "u": 441,
-        "v": 92,
+        "u": 182,
+        "v": 87,
         "w": 11,
         "h": 2,
         "d": 2,
@@ -14103,8 +13673,8 @@
       },
       {
         "name": "m_leg_l4_claw",
-        "u": 315,
-        "v": 99,
+        "u": 497,
+        "v": 87,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14707,7 +14277,7 @@
       "elite_cube_count": 12,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 26,
+      "emissive_count": 24,
       "base_height_px": 29.0,
       "base_width_px": 30.0,
       "base_depth_px": 28.5,
@@ -14717,10 +14287,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 253.0,
-        "used_height": 41.0,
-        "height_fraction": 0.1602,
-        "area_fraction": 0.0851
+        "used_width": 249.0,
+        "used_height": 38.0,
+        "height_fraction": 0.1484,
+        "area_fraction": 0.0865
       }
     },
     "cubes": [
@@ -14767,7 +14337,7 @@
       },
       {
         "name": "chest_core",
-        "u": 165,
+        "u": 195,
         "v": 25,
         "w": 5,
         "h": 4,
@@ -14782,7 +14352,7 @@
       },
       {
         "name": "saddle_stirrup_r",
-        "u": 28,
+        "u": 62,
         "v": 33,
         "w": 1,
         "h": 3,
@@ -14795,7 +14365,7 @@
       },
       {
         "name": "saddle_stirrup_l",
-        "u": 21,
+        "u": 55,
         "v": 33,
         "w": 1,
         "h": 3,
@@ -14808,7 +14378,7 @@
       },
       {
         "name": "tail_fan",
-        "u": 132,
+        "u": 162,
         "v": 25,
         "w": 3,
         "h": 2,
@@ -14821,7 +14391,7 @@
       },
       {
         "name": "mane_ring",
-        "u": 133,
+        "u": 167,
         "v": 33,
         "w": 9,
         "h": 1,
@@ -14834,8 +14404,8 @@
       },
       {
         "name": "saddle_horn",
-        "u": 238,
-        "v": 25,
+        "u": 18,
+        "v": 33,
         "w": 2,
         "h": 3,
         "d": 2,
@@ -14862,7 +14432,7 @@
       },
       {
         "name": "jaw_plate",
-        "u": 51,
+        "u": 81,
         "v": 25,
         "w": 6,
         "h": 2,
@@ -14875,7 +14445,7 @@
       },
       {
         "name": "c_mand_r",
-        "u": 189,
+        "u": 219,
         "v": 25,
         "w": 2,
         "h": 2,
@@ -14888,7 +14458,7 @@
       },
       {
         "name": "c_mand_l",
-        "u": 178,
+        "u": 208,
         "v": 25,
         "w": 2,
         "h": 2,
@@ -14914,7 +14484,7 @@
       },
       {
         "name": "stinger_tip",
-        "u": 40,
+        "u": 70,
         "v": 25,
         "w": 2,
         "h": 4,
@@ -14953,7 +14523,7 @@
       },
       {
         "name": "vent_r",
-        "u": 156,
+        "u": 186,
         "v": 25,
         "w": 2,
         "h": 4,
@@ -14966,7 +14536,7 @@
       },
       {
         "name": "vent_l",
-        "u": 147,
+        "u": 177,
         "v": 25,
         "w": 2,
         "h": 4,
@@ -15009,7 +14579,7 @@
       },
       {
         "name": "c_horn_r",
-        "u": 7,
+        "u": 41,
         "v": 33,
         "w": 1,
         "h": 3,
@@ -15022,8 +14592,8 @@
       },
       {
         "name": "c_horn_l",
-        "u": 247,
-        "v": 25,
+        "u": 27,
+        "v": 33,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -15035,7 +14605,7 @@
       },
       {
         "name": "c_horn_r_2",
-        "u": 14,
+        "u": 48,
         "v": 33,
         "w": 1,
         "h": 3,
@@ -15048,7 +14618,7 @@
       },
       {
         "name": "c_horn_l_2",
-        "u": 0,
+        "u": 34,
         "v": 33,
         "w": 1,
         "h": 3,
@@ -15061,7 +14631,7 @@
       },
       {
         "name": "c_crown_strut_r",
-        "u": 126,
+        "u": 160,
         "v": 33,
         "w": 1,
         "h": 2,
@@ -15074,7 +14644,7 @@
       },
       {
         "name": "c_crown_strut_l",
-        "u": 119,
+        "u": 153,
         "v": 33,
         "w": 1,
         "h": 2,
@@ -15100,7 +14670,7 @@
       },
       {
         "name": "c_crown_spike_1",
-        "u": 211,
+        "u": 241,
         "v": 25,
         "w": 2,
         "h": 3,
@@ -15115,7 +14685,7 @@
       },
       {
         "name": "c_crown_spike_2",
-        "u": 112,
+        "u": 146,
         "v": 33,
         "w": 1,
         "h": 2,
@@ -15128,8 +14698,8 @@
       },
       {
         "name": "mutated_saddle_spike_r",
-        "u": 229,
-        "v": 25,
+        "u": 9,
+        "v": 33,
         "w": 1,
         "h": 2,
         "d": 3,
@@ -15141,8 +14711,8 @@
       },
       {
         "name": "mutated_saddle_spike_l",
-        "u": 220,
-        "v": 25,
+        "u": 0,
+        "v": 33,
         "w": 1,
         "h": 2,
         "d": 3,
@@ -15154,7 +14724,7 @@
       },
       {
         "name": "mutated_tail_barb_1",
-        "u": 200,
+        "u": 230,
         "v": 25,
         "w": 2,
         "h": 2,
@@ -15167,7 +14737,7 @@
       },
       {
         "name": "mutated_tail_barb_2",
-        "u": 103,
+        "u": 137,
         "v": 33,
         "w": 2,
         "h": 2,
@@ -15180,7 +14750,7 @@
       },
       {
         "name": "gene_socket_r1",
-        "u": 194,
+        "u": 228,
         "v": 33,
         "w": 1,
         "h": 2,
@@ -15193,7 +14763,7 @@
       },
       {
         "name": "gene_socket_r2",
-        "u": 199,
+        "u": 233,
         "v": 33,
         "w": 1,
         "h": 2,
@@ -15206,7 +14776,7 @@
       },
       {
         "name": "gene_socket_l1",
-        "u": 184,
+        "u": 218,
         "v": 33,
         "w": 1,
         "h": 2,
@@ -15219,7 +14789,7 @@
       },
       {
         "name": "gene_socket_l2",
-        "u": 189,
+        "u": 223,
         "v": 33,
         "w": 1,
         "h": 2,
@@ -15232,34 +14802,34 @@
       },
       {
         "name": "chimera_halo_n",
-        "u": 204,
-        "v": 33,
-        "w": 12,
-        "h": 1,
-        "d": 1,
-        "role": "glow_core",
-        "emissive": true,
+        "u": 40,
+        "v": 25,
+        "w": 2,
+        "h": 2,
+        "d": 5,
+        "role": "bone",
+        "emissive": false,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
       },
       {
         "name": "chimera_halo_s",
-        "u": 0,
-        "v": 39,
-        "w": 12,
-        "h": 1,
-        "d": 1,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
+        "u": 55,
+        "v": 25,
+        "w": 2,
+        "h": 2,
+        "d": 5,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
         "eye_pattern": null,
         "detail_tags": []
       },
       {
         "name": "chimera_halo_gem",
-        "u": 27,
-        "v": 39,
+        "u": 238,
+        "v": 33,
         "w": 2,
         "h": 1,
         "d": 1,
@@ -15271,7 +14841,7 @@
       },
       {
         "name": "c_leg_fr_coxa",
-        "u": 117,
+        "u": 147,
         "v": 25,
         "w": 4,
         "h": 3,
@@ -15284,7 +14854,7 @@
       },
       {
         "name": "c_leg_fr_tibia",
-        "u": 86,
+        "u": 120,
         "v": 33,
         "w": 6,
         "h": 2,
@@ -15297,7 +14867,7 @@
       },
       {
         "name": "c_leg_fr_claw",
-        "u": 177,
+        "u": 211,
         "v": 33,
         "w": 2,
         "h": 2,
@@ -15310,7 +14880,7 @@
       },
       {
         "name": "c_leg_fl_coxa",
-        "u": 102,
+        "u": 132,
         "v": 25,
         "w": 4,
         "h": 3,
@@ -15323,7 +14893,7 @@
       },
       {
         "name": "c_leg_fl_tibia",
-        "u": 69,
+        "u": 103,
         "v": 33,
         "w": 6,
         "h": 2,
@@ -15336,7 +14906,7 @@
       },
       {
         "name": "c_leg_fl_claw",
-        "u": 170,
+        "u": 204,
         "v": 33,
         "w": 2,
         "h": 2,
@@ -15349,7 +14919,7 @@
       },
       {
         "name": "c_leg_br_coxa",
-        "u": 87,
+        "u": 117,
         "v": 25,
         "w": 4,
         "h": 3,
@@ -15362,7 +14932,7 @@
       },
       {
         "name": "c_leg_br_tibia",
-        "u": 52,
+        "u": 86,
         "v": 33,
         "w": 6,
         "h": 2,
@@ -15375,7 +14945,7 @@
       },
       {
         "name": "c_leg_br_claw",
-        "u": 163,
+        "u": 197,
         "v": 33,
         "w": 2,
         "h": 2,
@@ -15388,7 +14958,7 @@
       },
       {
         "name": "c_leg_bl_coxa",
-        "u": 72,
+        "u": 102,
         "v": 25,
         "w": 4,
         "h": 3,
@@ -15401,7 +14971,7 @@
       },
       {
         "name": "c_leg_bl_tibia",
-        "u": 35,
+        "u": 69,
         "v": 33,
         "w": 6,
         "h": 2,
@@ -15414,7 +14984,7 @@
       },
       {
         "name": "c_leg_bl_claw",
-        "u": 156,
+        "u": 190,
         "v": 33,
         "w": 2,
         "h": 2,
@@ -16083,7 +15653,7 @@
         "used_width": 252.0,
         "used_height": 34.0,
         "height_fraction": 0.1328,
-        "area_fraction": 0.0769
+        "area_fraction": 0.0763
       }
     },
     "cubes": [
@@ -16104,7 +15674,7 @@
       },
       {
         "name": "root_heart_core",
-        "u": 185,
+        "u": 164,
         "v": 20,
         "w": 5,
         "h": 5,
@@ -16119,7 +15689,7 @@
       },
       {
         "name": "root_mantle",
-        "u": 204,
+        "u": 195,
         "v": 0,
         "w": 12,
         "h": 3,
@@ -16132,7 +15702,7 @@
       },
       {
         "name": "root_skirt",
-        "u": 42,
+        "u": 21,
         "v": 20,
         "w": 9,
         "h": 2,
@@ -16160,7 +15730,7 @@
       },
       {
         "name": "root_dorsal_tip",
-        "u": 172,
+        "u": 151,
         "v": 20,
         "w": 3,
         "h": 3,
@@ -16190,7 +15760,7 @@
       },
       {
         "name": "amber_crown",
-        "u": 73,
+        "u": 52,
         "v": 20,
         "w": 5,
         "h": 3,
@@ -16205,7 +15775,7 @@
       },
       {
         "name": "antler_spike_r",
-        "u": 163,
+        "u": 142,
         "v": 20,
         "w": 2,
         "h": 5,
@@ -16218,7 +15788,7 @@
       },
       {
         "name": "antler_spike_l",
-        "u": 154,
+        "u": 133,
         "v": 20,
         "w": 2,
         "h": 5,
@@ -16231,7 +15801,7 @@
       },
       {
         "name": "antler_tip_r",
-        "u": 9,
+        "u": 0,
         "v": 30,
         "w": 2,
         "h": 2,
@@ -16244,8 +15814,8 @@
       },
       {
         "name": "antler_tip_l",
-        "u": 0,
-        "v": 30,
+        "u": 241,
+        "v": 20,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -16285,7 +15855,7 @@
       },
       {
         "name": "mut_pauldron_r",
-        "u": 21,
+        "u": 0,
         "v": 20,
         "w": 5,
         "h": 4,
@@ -16298,7 +15868,7 @@
       },
       {
         "name": "mut_maul_glow_r",
-        "u": 36,
+        "u": 27,
         "v": 30,
         "w": 3,
         "h": 2,
@@ -16339,8 +15909,8 @@
       },
       {
         "name": "mut_pauldron_l",
-        "u": 0,
-        "v": 20,
+        "u": 232,
+        "v": 0,
         "w": 5,
         "h": 4,
         "d": 5,
@@ -16352,7 +15922,7 @@
       },
       {
         "name": "mut_maul_glow_l",
-        "u": 27,
+        "u": 18,
         "v": 30,
         "w": 3,
         "h": 2,
@@ -16365,7 +15935,7 @@
       },
       {
         "name": "mut_spine_r",
-        "u": 145,
+        "u": 124,
         "v": 20,
         "w": 2,
         "h": 6,
@@ -16378,7 +15948,7 @@
       },
       {
         "name": "mut_spine_l",
-        "u": 136,
+        "u": 115,
         "v": 20,
         "w": 2,
         "h": 6,
@@ -16391,7 +15961,7 @@
       },
       {
         "name": "mut_amber_node",
-        "u": 198,
+        "u": 177,
         "v": 20,
         "w": 3,
         "h": 4,
@@ -16404,10 +15974,10 @@
       },
       {
         "name": "keeper_halo_n",
-        "u": 195,
-        "v": 0,
+        "u": 206,
+        "v": 20,
         "w": 2,
-        "h": 8,
+        "h": 3,
         "d": 2,
         "role": "bone",
         "emissive": false,
@@ -16417,7 +15987,7 @@
       },
       {
         "name": "keeper_halo_s",
-        "u": 240,
+        "u": 228,
         "v": 20,
         "w": 4,
         "h": 2,
@@ -16430,7 +16000,7 @@
       },
       {
         "name": "keeper_halo_e",
-        "u": 227,
+        "u": 215,
         "v": 20,
         "w": 4,
         "h": 2,
@@ -16443,7 +16013,7 @@
       },
       {
         "name": "keeper_halo_w",
-        "u": 18,
+        "u": 9,
         "v": 30,
         "w": 2,
         "h": 2,
@@ -16456,7 +16026,7 @@
       },
       {
         "name": "crest_crystal_r",
-        "u": 218,
+        "u": 197,
         "v": 20,
         "w": 2,
         "h": 4,
@@ -16471,7 +16041,7 @@
       },
       {
         "name": "crest_crystal_l",
-        "u": 209,
+        "u": 188,
         "v": 20,
         "w": 2,
         "h": 4,
@@ -16499,7 +16069,7 @@
       },
       {
         "name": "right_knee",
-        "u": 115,
+        "u": 94,
         "v": 20,
         "w": 5,
         "h": 3,
@@ -16525,7 +16095,7 @@
       },
       {
         "name": "left_knee",
-        "u": 94,
+        "u": 73,
         "v": 20,
         "w": 5,
         "h": 3,

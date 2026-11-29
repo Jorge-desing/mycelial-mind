@@ -306,8 +306,6 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
         this.armL.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F) * 0.85F * limbSwingAmount * 1.0F - attackSwing * 0.65F;
         this.clawForearm.xRot = 0.0F - 0.35F + Mth.sin(ageInTicks * 0.10F + 1.2F) * 0.12F + attackSwing * 0.55F;
         this.eliteSiegeCrown.visible = isEliteRank;
-        this.eliteSiegeCrown.yRot = -ageInTicks * 0.07F * -1.0F;
-        this.eliteSiegeCrown.zRot = 0.45F + Mth.cos(ageInTicks * 0.05F + 0.0F) * 0.15F;
         this.rightLeg.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F) * 1.1F * limbSwingAmount * 1.0F;
         this.leftLeg.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.1F * limbSwingAmount * 1.0F;
         if (entity instanceof com.alex.mycelialmind.entity.MycelialBossMob boss) {

@@ -914,12 +914,12 @@
       "locked": false,
       "from": [
         -4.0,
-        16.0,
+        13.0,
         5.0
       ],
       "to": [
         -3.0,
-        17.0,
+        14.0,
         6.0
       ],
       "inflate": 0.0,
@@ -930,7 +930,7 @@
       ],
       "origin": [
         0.0,
-        16.0,
+        13.0,
         6.0
       ],
       "uuid": "6a7eaeb3-3cf2-5106-ad20-db1c28eb90c9"
@@ -942,12 +942,12 @@
       "locked": false,
       "from": [
         3.0,
-        16.0,
+        13.0,
         5.0
       ],
       "to": [
         4.0,
-        17.0,
+        14.0,
         6.0
       ],
       "inflate": 0.0,
@@ -958,7 +958,7 @@
       ],
       "origin": [
         0.0,
-        16.0,
+        13.0,
         6.0
       ],
       "uuid": "e9d01e22-610e-51ff-8873-8169c7fd74ae"
@@ -1691,7 +1691,7 @@
               "name": "elite_gem_orbs",
               "origin": [
                 0.0,
-                16.0,
+                13.0,
                 6.0
               ],
               "rotation": [
@@ -2112,51 +2112,6 @@
               "time": 2.0,
               "interpolation": "smooth",
               "uuid": "6db6e217-b0f1-5f6c-b154-78a9107bdcd5"
-            }
-          ]
-        },
-        "f8cb5154-bbf7-568e-a7fa-6d41ca9245e4": {
-          "name": "elite_gem_orbs",
-          "type": "bone",
-          "keyframes": [
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "time": 0.0,
-              "interpolation": "smooth",
-              "uuid": "c99f31ca-0c16-5e90-9d59-567531f24a4e"
-            },
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "4",
-                  "y": "0",
-                  "z": "2"
-                }
-              ],
-              "time": 1.0,
-              "interpolation": "smooth",
-              "uuid": "2d5912bc-64b8-5187-b311-9eae57abdb80"
-            },
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "time": 2.0,
-              "interpolation": "smooth",
-              "uuid": "91969ccc-4aef-5bc9-8676-d703dc559ad8"
             }
           ]
         }

@@ -34,6 +34,7 @@ public class SporeArchitectModel<T extends Entity> extends EntityModel<T> {
     private final ModelPart eliteArmPlateL;
     private final ModelPart mutatedServo;
     private final ModelPart mutatedTankPod;
+    private final ModelPart mutatedTankRibs;
     private final ModelPart mutatedBlueprintPrism;
     private final ModelPart eliteDroneOrb;
     private final ModelPart rightLeg;
@@ -52,6 +53,7 @@ public class SporeArchitectModel<T extends Entity> extends EntityModel<T> {
         this.eliteArmPlateL = this.armL.getChild("elite_arm_plate_l");
         this.mutatedServo = this.torso.getChild("mutated_servo");
         this.mutatedTankPod = this.torso.getChild("mutated_tank_pod");
+        this.mutatedTankRibs = this.torso.getChild("mutated_tank_ribs");
         this.mutatedBlueprintPrism = this.torso.getChild("mutated_blueprint_prism");
         this.eliteDroneOrb = this.torso.getChild("elite_drone_orb");
         this.rightLeg = root.getChild("right_leg");
@@ -65,38 +67,38 @@ public class SporeArchitectModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_torso_8_0 = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -11.0F, -2.5F, 8.0F, 11.0F, 5.0F)
-                .texOffs(82, 0).addBox(-3.5F, -10.0F, 2.5F, 7.0F, 9.0F, 4.0F)
-                .texOffs(131, 0).addBox(-4.0F, -11.0F, 2.0F, 8.0F, 2.0F, 5.0F)
-                .texOffs(235, 0).addBox(-5.5F, -9.6F, 0.0F, 2.0F, 2.0F, 4.0F)
-                .texOffs(146, 17).addBox(-3.5F, -11.0F, 2.0F, 1.0F, 2.0F, 2.0F)
-                .texOffs(107, 17).addBox(1.0F, -10.0F, 3.0F, 2.0F, 2.0F, 2.0F)
-                .texOffs(248, 0).addBox(-4.0F, -6.0F, 1.0F, 1.0F, 4.0F, 2.0F),
+                .texOffs(27, 0).addBox(-3.5F, -10.0F, 2.5F, 7.0F, 12.0F, 4.0F)
+                .texOffs(149, 0).addBox(-4.0F, -11.0F, 2.0F, 8.0F, 2.0F, 5.0F)
+                .texOffs(236, 0).addBox(-5.5F, -9.6F, 0.0F, 2.0F, 2.0F, 4.0F)
+                .texOffs(154, 17).addBox(-3.5F, -11.0F, 2.0F, 1.0F, 2.0F, 2.0F)
+                .texOffs(124, 17).addBox(1.0F, -10.0F, 3.0F, 2.0F, 2.0F, 2.0F)
+                .texOffs(249, 0).addBox(-4.0F, -6.0F, 1.0F, 1.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, 12.0F, 0.0F));
         PartDefinition part_head_8_0 = part_torso_8_0.addOrReplaceChild("head",
                 CubeListBuilder.create()
-                .texOffs(53, 0).addBox(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 7.0F)
-                .texOffs(34, 17).addBox(-2.5F, -5.5F, -4.2F, 5.0F, 4.0F, 1.0F)
-                .texOffs(69, 17).addBox(2.5F, -11.0F, 0.0F, 1.0F, 4.0F, 1.0F),
+                .texOffs(76, 0).addBox(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 7.0F)
+                .texOffs(51, 17).addBox(-2.5F, -5.5F, -4.2F, 5.0F, 4.0F, 1.0F)
+                .texOffs(86, 17).addBox(2.5F, -11.0F, 0.0F, 1.0F, 4.0F, 1.0F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         part_head_8_0.addOrReplaceChild("elite_crown",
                 CubeListBuilder.create()
-                .texOffs(60, 17).addBox(-1.0F, -4.0F, -2.0F, 2.0F, 3.0F, 2.0F)
-                .texOffs(125, 17).addBox(-3.5F, -3.0F, 0.0F, 1.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(132, 17).addBox(2.5F, -3.0F, 0.0F, 1.0F, 2.0F, 2.0F),
+                .texOffs(77, 17).addBox(-1.0F, -4.0F, -2.0F, 2.0F, 3.0F, 2.0F)
+                .texOffs(133, 17).addBox(-3.5F, -3.0F, 0.0F, 1.0F, 2.0F, 2.0F)
+                .mirror(true).texOffs(140, 17).addBox(2.5F, -3.0F, 0.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -7.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("elite_satellite",
                 CubeListBuilder.create()
-                .texOffs(218, 0).addBox(-3.0F, -2.0F, -1.0F, 6.0F, 4.0F, 2.0F)
+                .texOffs(34, 17).addBox(-3.0F, 0.0F, 0.0F, 6.0F, 3.0F, 2.0F)
                 .texOffs(0, 17).addBox(-2.0F, -1.0F, -2.0F, 4.0F, 1.0F, 4.0F),
-                PartPose.offset(0.0F, -13.0F, 4.5F));
+                PartPose.offset(0.0F, 2.0F, 6.5F));
         PartDefinition part_armR_8_2 = part_torso_8_0.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
                 .texOffs(118, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F)
-                .texOffs(158, 0).addBox(-1.5F, 9.05F, -4.5F, 3.0F, 2.0F, 5.0F),
+                .texOffs(176, 0).addBox(-1.5F, 9.05F, -4.5F, 3.0F, 2.0F, 5.0F),
                 PartPose.offset(-5.6F, -9.5F, 0.0F));
         part_armR_8_2.addOrReplaceChild("elite_arm_plate_r",
                 CubeListBuilder.create()
-                .texOffs(85, 17).addBox(-2.0F, 0.0F, -2.5F, 4.0F, 3.0F, 1.0F),
+                .texOffs(102, 17).addBox(-2.0F, 0.0F, -2.5F, 4.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition part_armL_8_3 = part_torso_8_0.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
@@ -104,36 +106,42 @@ public class SporeArchitectModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(5.6F, -9.5F, 0.0F));
         part_armL_8_3.addOrReplaceChild("elite_arm_plate_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(74, 17).addBox(-2.0F, 0.0F, -2.5F, 4.0F, 3.0F, 1.0F),
+                .mirror(true).texOffs(91, 17).addBox(-2.0F, 0.0F, -2.5F, 4.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("mutated_servo",
                 CubeListBuilder.create()
-                .texOffs(96, 17).addBox(-1.5F, -1.0F, -1.0F, 3.0F, 2.0F, 2.0F)
-                .texOffs(175, 0).addBox(-3.0F, -4.0F, 0.0F, 2.0F, 5.0F, 2.0F)
-                .texOffs(47, 17).addBox(-3.5F, -6.0F, -1.0F, 3.0F, 2.0F, 3.0F)
-                .texOffs(139, 17).addBox(-2.0F, -2.0F, 1.0F, 1.0F, 2.0F, 2.0F),
+                .texOffs(113, 17).addBox(-1.5F, -1.0F, -1.0F, 3.0F, 2.0F, 2.0F)
+                .texOffs(193, 0).addBox(-3.0F, -4.0F, 0.0F, 2.0F, 5.0F, 2.0F)
+                .texOffs(64, 17).addBox(-3.5F, -6.0F, -1.0F, 3.0F, 2.0F, 3.0F)
+                .texOffs(147, 17).addBox(-2.0F, -2.0F, 1.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offset(-4.5F, -6.0F, 3.0F));
         part_torso_8_0.addOrReplaceChild("mutated_tank_pod",
                 CubeListBuilder.create()
                 .texOffs(17, 17).addBox(-3.0F, -3.0F, 4.0F, 6.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
+        part_torso_8_0.addOrReplaceChild("mutated_tank_ribs",
+                CubeListBuilder.create()
+                .texOffs(140, 0).addBox(-5.0F, -9.0F, 3.0F, 2.0F, 6.0F, 2.0F)
+                .mirror(true).texOffs(131, 0).addBox(3.0F, -9.0F, 3.0F, 2.0F, 6.0F, 2.0F)
+                .mirror(false).texOffs(175, 17).addBox(-1.0F, -7.0F, 6.5F, 2.0F, 2.0F, 1.0F),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("mutated_blueprint_prism",
                 CubeListBuilder.create()
-                .texOffs(153, 17).addBox(-1.0F, -10.0F, 3.0F, 2.0F, 2.0F, 1.0F),
+                .texOffs(168, 17).addBox(-1.0F, -10.0F, 3.0F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("elite_drone_orb",
                 CubeListBuilder.create()
-                .texOffs(116, 17).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F),
-                PartPose.offset(0.0F, -6.0F, -5.0F));
+                .texOffs(161, 17).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 1.0F),
+                PartPose.offset(0.0F, -6.0F, -2.5F));
         root.addOrReplaceChild("right_leg",
                 CubeListBuilder.create()
-                .texOffs(40, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F)
-                .texOffs(201, 0).addBox(-2.0F, 10.0F, -2.0F, 4.0F, 2.0F, 4.0F),
+                .texOffs(63, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F)
+                .texOffs(219, 0).addBox(-2.0F, 10.0F, -2.0F, 4.0F, 2.0F, 4.0F),
                 PartPose.offset(-2.2F, 12.0F, 0.0F));
         root.addOrReplaceChild("left_leg",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(27, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F)
-                .texOffs(184, 0).addBox(-2.0F, 10.0F, -2.0F, 4.0F, 2.0F, 4.0F),
+                .mirror(true).texOffs(50, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F)
+                .texOffs(202, 0).addBox(-2.0F, 10.0F, -2.0F, 4.0F, 2.0F, 4.0F),
                 PartPose.offset(2.2F, 12.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 256, 256);
@@ -174,8 +182,6 @@ public class SporeArchitectModel<T extends Entity> extends EntityModel<T> {
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
         this.eliteCrown.visible = isEliteRank;
         this.eliteSatellite.visible = isEliteRank;
-        this.eliteSatellite.yRot = ageInTicks * 0.08F * 1.0F;
-        this.eliteSatellite.xRot = 0.35F + Mth.sin(ageInTicks * 0.05F + 0.0F) * 0.15F;
         this.armR.xRot = 0.0F - aggro * 0.35F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 0.65F * limbSwingAmount + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.07F - attackSwing * 1.35F;
         this.eliteArmPlateR.visible = isEliteRank;
         this.armL.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F) * 0.85F * limbSwingAmount * 1.0F - attackSwing * 0.65F;
@@ -189,10 +195,9 @@ public class SporeArchitectModel<T extends Entity> extends EntityModel<T> {
         this.mutatedTankPod.yScale = pulse_mutatedTankPod;
         this.mutatedTankPod.zScale = pulse_mutatedTankPod;
         this.mutatedTankPod.zRot = 0.0F + jiggle * 0.18F;
+        this.mutatedTankRibs.visible = isMutatedOrHigher;
         this.mutatedBlueprintPrism.visible = isMutatedOrHigher;
         this.eliteDroneOrb.visible = isEliteRank;
-        this.eliteDroneOrb.y = -6.0F + Mth.sin(ageInTicks * 0.16F + 0.0F) * 1.4F * 1.0F + jiggle * 1.2F;
-        this.eliteDroneOrb.yRot = ageInTicks * 0.12F + 0.0F;
         this.rightLeg.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F) * 1.1F * limbSwingAmount * 1.0F;
         this.leftLeg.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.1F * limbSwingAmount * 1.0F;
     }

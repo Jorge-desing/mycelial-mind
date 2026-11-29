@@ -77,105 +77,105 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_body_8_0 = root.addOrReplaceChild("body",
                 CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -2.5F, 8.0F, 11.0F, 5.0F)
-                .texOffs(56, 17).addBox(-2.0F, -9.0F, -1.5F, 4.0F, 2.0F, 3.0F)
-                .texOffs(227, 0).addBox(-3.5F, 2.0F, -2.0F, 7.0F, 3.0F, 4.0F)
-                .texOffs(15, 17).addBox(-6.0F, -8.0F, -2.0F, 3.0F, 3.0F, 4.0F)
-                .mirror(true).texOffs(0, 17).addBox(3.0F, -8.0F, -2.0F, 3.0F, 3.0F, 4.0F)
-                .mirror(false).texOffs(30, 17).addBox(-2.0F, -5.0F, -3.0F, 4.0F, 4.0F, 2.0F)
-                .texOffs(212, 0).addBox(-3.0F, -1.0F, 2.5F, 6.0F, 8.0F, 1.0F)
-                .texOffs(134, 0).addBox(-4.0F, -1.0F, -2.0F, 1.0F, 7.0F, 5.0F)
-                .mirror(true).texOffs(147, 0).addBox(3.0F, -1.0F, -2.0F, 1.0F, 7.0F, 5.0F),
+                .texOffs(26, 17).addBox(-2.0F, -9.0F, -1.5F, 4.0F, 2.0F, 3.0F)
+                .texOffs(200, 0).addBox(-3.5F, 2.0F, -2.0F, 7.0F, 3.0F, 4.0F)
+                .texOffs(238, 0).addBox(-6.0F, -8.0F, -2.0F, 3.0F, 3.0F, 4.0F)
+                .mirror(true).texOffs(223, 0).addBox(3.0F, -8.0F, -2.0F, 3.0F, 3.0F, 4.0F)
+                .mirror(false).texOffs(0, 17).addBox(-2.0F, -5.0F, -3.0F, 4.0F, 4.0F, 2.0F)
+                .texOffs(185, 0).addBox(-3.0F, -1.0F, 2.5F, 6.0F, 8.0F, 1.0F)
+                .texOffs(107, 0).addBox(-4.0F, -1.0F, -2.0F, 1.0F, 7.0F, 5.0F)
+                .mirror(true).texOffs(120, 0).addBox(3.0F, -1.0F, -2.0F, 1.0F, 7.0F, 5.0F),
                 PartPose.offset(0.0F, 9.0F, 0.0F));
         PartDefinition part_head_8_0 = part_body_8_0.addOrReplaceChild("head",
                 CubeListBuilder.create()
                 .texOffs(27, 0).addBox(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 7.0F)
-                .texOffs(83, 0).addBox(-5.5F, -9.0F, 1.5F, 11.0F, 11.0F, 1.0F)
-                .texOffs(175, 17).addBox(-1.0F, -4.0F, -4.0F, 2.0F, 2.0F, 1.0F)
-                .texOffs(151, 25).addBox(-2.5F, -9.0F, 1.0F, 5.0F, 1.0F, 1.0F),
+                .texOffs(56, 0).addBox(-5.5F, -9.0F, 1.5F, 11.0F, 11.0F, 1.0F)
+                .texOffs(163, 17).addBox(-1.0F, -4.0F, -4.0F, 2.0F, 2.0F, 1.0F)
+                .texOffs(57, 24).addBox(-2.5F, -9.0F, 1.0F, 5.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -8.5F, 0.0F));
         part_head_8_0.addOrReplaceChild("elite_crown",
                 CubeListBuilder.create()
-                .texOffs(71, 17).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 4.0F, 1.0F)
-                .texOffs(116, 17).addBox(-4.0F, -3.0F, -1.0F, 1.0F, 3.0F, 2.0F)
-                .mirror(true).texOffs(109, 17).addBox(3.0F, -3.0F, -1.0F, 1.0F, 3.0F, 2.0F)
-                .mirror(false).texOffs(123, 17).addBox(-1.5F, -3.0F, 2.0F, 3.0F, 2.0F, 2.0F),
+                .texOffs(41, 17).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 4.0F, 1.0F)
+                .texOffs(97, 17).addBox(-4.0F, -3.0F, -1.0F, 1.0F, 3.0F, 2.0F)
+                .mirror(true).texOffs(90, 17).addBox(3.0F, -3.0F, -1.0F, 1.0F, 3.0F, 2.0F)
+                .mirror(false).texOffs(104, 17).addBox(-1.5F, -3.0F, 2.0F, 3.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -8.0F, 0.0F));
         part_head_8_0.addOrReplaceChild("elite_halo_tier2",
                 CubeListBuilder.create()
-                .texOffs(35, 25).addBox(-7.0F, -1.0F, -7.0F, 14.0F, 1.0F, 1.0F)
-                .texOffs(66, 25).addBox(-7.0F, -1.0F, 6.0F, 14.0F, 1.0F, 1.0F)
-                .texOffs(56, 0).addBox(-7.0F, -1.0F, -6.0F, 1.0F, 1.0F, 12.0F)
-                .texOffs(182, 25).addBox(-1.0F, -2.0F, -7.0F, 2.0F, 1.0F, 1.0F),
-                PartPose.offset(0.0F, -9.0F, 0.0F));
+                .texOffs(208, 17).addBox(-4.0F, -1.0F, -3.0F, 8.0F, 1.0F, 1.0F)
+                .texOffs(227, 17).addBox(-4.0F, -1.0F, 2.0F, 8.0F, 1.0F, 1.0F)
+                .texOffs(52, 17).addBox(-4.0F, -1.0F, -2.0F, 1.0F, 1.0F, 4.0F)
+                .texOffs(81, 24).addBox(-1.0F, -2.0F, -3.0F, 2.0F, 1.0F, 1.0F),
+                PartPose.offset(0.0F, -7.0F, 0.0F));
         PartDefinition part_robeF_8_1 = part_body_8_0.addOrReplaceChild("robe_f",
                 CubeListBuilder.create()
-                .texOffs(197, 0).addBox(-3.0F, 0.0F, -0.5F, 6.0F, 8.0F, 1.0F),
+                .texOffs(170, 0).addBox(-3.0F, 0.0F, -0.5F, 6.0F, 8.0F, 1.0F),
                 PartPose.offset(0.0F, 3.0F, -2.0F));
         part_robeF_8_1.addOrReplaceChild("mutated_robe_tendril_1",
                 CubeListBuilder.create()
-                .texOffs(161, 17).addBox(-2.5F, 7.0F, -0.5F, 2.0F, 3.0F, 1.0F),
+                .texOffs(142, 17).addBox(-2.5F, 7.0F, -0.5F, 2.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition part_robeB_8_2 = part_body_8_0.addOrReplaceChild("robe_b",
                 CubeListBuilder.create()
-                .texOffs(182, 0).addBox(-3.0F, 0.0F, -0.5F, 6.0F, 8.0F, 1.0F),
+                .texOffs(155, 0).addBox(-3.0F, 0.0F, -0.5F, 6.0F, 8.0F, 1.0F),
                 PartPose.offset(0.0F, 3.0F, 2.0F));
         part_robeB_8_2.addOrReplaceChild("mutated_robe_tendril_2",
                 CubeListBuilder.create()
-                .texOffs(168, 17).addBox(0.5F, 7.0F, -0.5F, 2.0F, 3.0F, 1.0F),
+                .texOffs(149, 17).addBox(0.5F, 7.0F, -0.5F, 2.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("robe_r",
                 CubeListBuilder.create()
-                .texOffs(171, 0).addBox(-0.5F, 0.0F, -2.0F, 1.0F, 8.0F, 4.0F),
+                .texOffs(144, 0).addBox(-0.5F, 0.0F, -2.0F, 1.0F, 8.0F, 4.0F),
                 PartPose.offset(-3.5F, 3.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("robe_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(160, 0).addBox(-0.5F, 0.0F, -2.0F, 1.0F, 8.0F, 4.0F),
+                .mirror(true).texOffs(133, 0).addBox(-0.5F, 0.0F, -2.0F, 1.0F, 8.0F, 4.0F),
                 PartPose.offset(3.5F, 3.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
-                .texOffs(121, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F)
-                .texOffs(43, 17).addBox(-1.5F, 9.0F, -2.5F, 3.0F, 3.0F, 3.0F),
+                .texOffs(94, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F)
+                .texOffs(13, 17).addBox(-1.5F, 9.0F, -2.5F, 3.0F, 3.0F, 3.0F),
                 PartPose.offset(-5.0F, -6.5F, 0.0F));
         part_body_8_0.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(108, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F),
+                .mirror(true).texOffs(81, 0).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 9.0F, 3.0F),
                 PartPose.offset(5.0F, -6.5F, 0.0F));
         part_body_8_0.addOrReplaceChild("mutated_ring",
                 CubeListBuilder.create()
-                .texOffs(182, 17).addBox(-8.0F, -0.5F, -8.0F, 16.0F, 1.0F, 1.0F)
-                .texOffs(217, 17).addBox(-8.0F, -0.5F, 7.0F, 16.0F, 1.0F, 1.0F)
-                .texOffs(0, 25).addBox(-8.0F, -0.5F, 0.0F, 16.0F, 1.0F, 1.0F),
+                .texOffs(0, 24).addBox(-4.0F, -2.0F, -3.5F, 8.0F, 1.0F, 1.0F)
+                .texOffs(19, 24).addBox(-4.0F, 0.0F, -3.5F, 8.0F, 1.0F, 1.0F)
+                .texOffs(38, 24).addBox(-4.0F, 2.0F, -3.5F, 8.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -3.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("orb_1",
                 CubeListBuilder.create()
-                .texOffs(82, 17).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 3.0F, 2.0F),
-                PartPose.offset(-7.0F, -4.0F, -4.0F));
+                .texOffs(63, 17).addBox(-2.0F, -1.0F, -1.0F, 2.0F, 3.0F, 2.0F),
+                PartPose.offset(-4.0F, -4.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("orb_2",
                 CubeListBuilder.create()
-                .texOffs(91, 17).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 3.0F, 2.0F),
-                PartPose.offset(7.0F, -4.0F, -4.0F));
+                .texOffs(72, 17).addBox(0.0F, -1.0F, -1.0F, 2.0F, 3.0F, 2.0F),
+                PartPose.offset(4.0F, -4.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("orb_3",
                 CubeListBuilder.create()
-                .texOffs(100, 17).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 3.0F, 2.0F),
-                PartPose.offset(0.0F, -4.0F, 7.0F));
+                .texOffs(81, 17).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 3.0F, 2.0F),
+                PartPose.offset(0.0F, -4.0F, 2.5F));
         part_body_8_0.addOrReplaceChild("focus_ring",
                 CubeListBuilder.create()
-                .texOffs(97, 25).addBox(-6.0F, -1.0F, -6.0F, 12.0F, 1.0F, 1.0F)
-                .texOffs(124, 25).addBox(-6.0F, -1.0F, 5.0F, 12.0F, 1.0F, 1.0F)
-                .texOffs(175, 25).addBox(-1.0F, -2.0F, -6.0F, 2.0F, 1.0F, 1.0F),
+                .texOffs(170, 17).addBox(-4.0F, -2.0F, -3.5F, 8.0F, 1.0F, 1.0F)
+                .texOffs(189, 17).addBox(-4.0F, 1.0F, -3.5F, 8.0F, 1.0F, 1.0F)
+                .texOffs(156, 17).addBox(-1.0F, -1.0F, -3.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -4.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("mutated_orb",
                 CubeListBuilder.create()
-                .texOffs(152, 17).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F),
-                PartPose.offset(7.0F, -4.0F, 4.0F));
+                .texOffs(133, 17).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 2.0F),
+                PartPose.offset(0.0F, -4.0F, 2.5F));
         part_body_8_0.addOrReplaceChild("elite_orbs",
                 CubeListBuilder.create()
-                .texOffs(134, 17).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(143, 17).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F),
-                PartPose.offset(0.0F, -3.0F, 0.0F));
+                .texOffs(115, 17).addBox(-6.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F)
+                .mirror(true).texOffs(124, 17).addBox(4.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                PartPose.offset(0.0F, -6.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("elite_shoulder_runes",
                 CubeListBuilder.create()
-                .texOffs(164, 25).addBox(-2.0F, -7.0F, -3.0F, 4.0F, 1.0F, 1.0F),
+                .texOffs(70, 24).addBox(-2.0F, -7.0F, -3.0F, 4.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 256, 256);
@@ -213,8 +213,6 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
         this.eliteCrown.visible = isEliteRank;
         this.eliteHaloTier2.visible = isEliteRank;
-        this.eliteHaloTier2.yRot = ageInTicks * 0.08F * 1.0F;
-        this.eliteHaloTier2.xRot = 0.35F + Mth.sin(ageInTicks * 0.05F + 0.0F) * 0.15F;
         this.robeF.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.0F) * 0.25F * 1.0F + jiggle * 0.25F;
         this.robeF.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 0.0F) * 0.15F * 1.0F - jiggle * 0.20F;
         this.mutatedRobeTendril1.visible = isMutatedOrHigher;
@@ -233,22 +231,8 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
         this.armL.xRot = 0.0F - aggro * 0.25F + Mth.cos(limbSwing * 0.6662F) * 0.55F * limbSwingAmount - Mth.sin(ageInTicks * 0.09F + 1.0F) * 0.07F;
         this.armL.yRot = 0.0F;
         this.mutatedRing.visible = isMutatedOrHigher;
-        this.mutatedRing.yRot = ageInTicks * 0.08F * 1.0F;
-        this.mutatedRing.xRot = 0.35F + Mth.sin(ageInTicks * 0.05F + 0.0F) * 0.15F;
-        this.orb1.y = -4.0F + Mth.sin(ageInTicks * 0.16F + 0.0F) * 1.4F * 1.0F + jiggle * 1.2F;
-        this.orb1.yRot = ageInTicks * 0.12F + 0.0F;
-        this.orb2.y = -4.0F + Mth.sin(ageInTicks * 0.16F + 2.1F) * 1.4F * 1.0F + jiggle * 1.2F;
-        this.orb2.yRot = ageInTicks * 0.12F + 2.1F;
-        this.orb3.y = -4.0F + Mth.sin(ageInTicks * 0.16F + 4.2F) * 1.4F * 1.0F + jiggle * 1.2F;
-        this.orb3.yRot = ageInTicks * 0.12F + 4.2F;
-        this.focusRing.yRot = -ageInTicks * 0.07F * 1.0F;
-        this.focusRing.zRot = 0.45F + Mth.cos(ageInTicks * 0.05F + 0.0F) * 0.15F;
         this.mutatedOrb.visible = isMutatedOrHigher;
-        this.mutatedOrb.y = -4.0F + Mth.sin(ageInTicks * 0.16F + 0.6F) * 1.4F * 1.0F + jiggle * 1.2F;
-        this.mutatedOrb.yRot = ageInTicks * 0.12F + 0.6F;
         this.eliteOrbs.visible = isEliteRank;
-        this.eliteOrbs.y = -3.0F + Mth.sin(ageInTicks * 0.16F + 2.0F) * 1.4F * 1.0F + jiggle * 1.2F;
-        this.eliteOrbs.yRot = ageInTicks * 0.12F + 2.0F;
         this.eliteShoulderRunes.visible = isEliteRank;
     }
 

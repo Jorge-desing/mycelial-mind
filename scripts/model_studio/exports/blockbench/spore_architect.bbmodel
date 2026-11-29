@@ -46,7 +46,7 @@
       "locked": false,
       "from": [
         -3.5,
-        13.0,
+        10.0,
         2.5
       ],
       "to": [
@@ -57,7 +57,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        82,
+        27,
         0
       ],
       "origin": [
@@ -85,7 +85,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        131,
+        149,
         0
       ],
       "origin": [
@@ -113,7 +113,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        235,
+        236,
         0
       ],
       "origin": [
@@ -141,7 +141,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        146,
+        154,
         17
       ],
       "origin": [
@@ -169,7 +169,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        107,
+        124,
         17
       ],
       "origin": [
@@ -197,7 +197,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        248,
+        249,
         0
       ],
       "origin": [
@@ -225,7 +225,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        53,
+        76,
         0
       ],
       "origin": [
@@ -253,7 +253,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        34,
+        51,
         17
       ],
       "origin": [
@@ -281,7 +281,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        69,
+        86,
         17
       ],
       "origin": [
@@ -309,7 +309,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        60,
+        77,
         17
       ],
       "origin": [
@@ -337,7 +337,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        125,
+        133,
         17
       ],
       "origin": [
@@ -365,7 +365,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        132,
+        140,
         17
       ],
       "origin": [
@@ -382,24 +382,24 @@
       "locked": false,
       "from": [
         -3.0,
-        23.0,
-        3.5
+        7.0,
+        6.5
       ],
       "to": [
         3.0,
-        27.0,
-        5.5
+        10.0,
+        8.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        218,
-        0
+        34,
+        17
       ],
       "origin": [
         0.0,
-        25.0,
-        4.5
+        10.0,
+        6.5
       ],
       "uuid": "3c09c862-5a36-5b7e-bf3e-c2fcbc9e9621"
     },
@@ -410,13 +410,13 @@
       "locked": false,
       "from": [
         -2.0,
-        25.0,
-        2.5
+        10.0,
+        4.5
       ],
       "to": [
         2.0,
-        26.0,
-        6.5
+        11.0,
+        8.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
@@ -426,8 +426,8 @@
       ],
       "origin": [
         0.0,
-        25.0,
-        4.5
+        10.0,
+        6.5
       ],
       "uuid": "f3daaa23-1fcf-565f-b35b-9f37e208f1a4"
     },
@@ -477,7 +477,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        158,
+        176,
         0
       ],
       "origin": [
@@ -505,7 +505,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        85,
+        102,
         17
       ],
       "origin": [
@@ -561,7 +561,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        74,
+        91,
         17
       ],
       "origin": [
@@ -589,7 +589,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        96,
+        113,
         17
       ],
       "origin": [
@@ -617,7 +617,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        175,
+        193,
         0
       ],
       "origin": [
@@ -645,7 +645,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        47,
+        64,
         17
       ],
       "origin": [
@@ -673,7 +673,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        139,
+        147,
         17
       ],
       "origin": [
@@ -712,6 +712,90 @@
       "uuid": "2dd74cf9-f1f4-505b-85e0-99da1988123e"
     },
     {
+      "name": "mutated_tank_rib_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -5.0,
+        15.0,
+        3.0
+      ],
+      "to": [
+        -3.0,
+        21.0,
+        5.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        140,
+        0
+      ],
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uuid": "b201e172-3f63-58c8-92e3-5e9a0fab899d"
+    },
+    {
+      "name": "mutated_tank_rib_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        3.0,
+        15.0,
+        3.0
+      ],
+      "to": [
+        5.0,
+        21.0,
+        5.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        131,
+        0
+      ],
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uuid": "4c61c1cf-8788-52b9-867a-b19a49d1ddac"
+    },
+    {
+      "name": "mutated_tank_lens",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -1.0,
+        17.0,
+        6.5
+      ],
+      "to": [
+        1.0,
+        19.0,
+        7.5
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        175,
+        17
+      ],
+      "origin": [
+        0.0,
+        12.0,
+        0.0
+      ],
+      "uuid": "cf1d34e1-ffed-529e-b4e0-6de7cbb0f9ea"
+    },
+    {
       "name": "mutated_blueprint_prism",
       "box_uv": true,
       "rescale": false,
@@ -729,7 +813,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        153,
+        168,
         17
       ],
       "origin": [
@@ -747,23 +831,23 @@
       "from": [
         -1.0,
         17.0,
-        -6.0
+        -3.5
       ],
       "to": [
         1.0,
         19.0,
-        -4.0
+        -2.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        116,
+        161,
         17
       ],
       "origin": [
         0.0,
         18.0,
-        -5.0
+        -2.5
       ],
       "uuid": "5b929772-00c1-5766-b6c5-2fe8e88ed81b"
     },
@@ -785,7 +869,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        40,
+        63,
         0
       ],
       "origin": [
@@ -813,7 +897,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        201,
+        219,
         0
       ],
       "origin": [
@@ -841,7 +925,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        27,
+        50,
         0
       ],
       "origin": [
@@ -869,7 +953,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        184,
+        202,
         0
       ],
       "origin": [
@@ -953,8 +1037,8 @@
           "name": "elite_satellite",
           "origin": [
             0.0,
-            25.0,
-            4.5
+            10.0,
+            6.5
           ],
           "rotation": [
             -0.0,
@@ -1095,6 +1179,28 @@
           ]
         },
         {
+          "name": "mutated_tank_ribs",
+          "origin": [
+            0.0,
+            12.0,
+            0.0
+          ],
+          "rotation": [
+            -0.0,
+            -0.0,
+            0.0
+          ],
+          "uuid": "50bed791-3ce8-5330-ab3d-3a514610edfc",
+          "export": true,
+          "isOpen": true,
+          "visibility": true,
+          "children": [
+            "b201e172-3f63-58c8-92e3-5e9a0fab899d",
+            "4c61c1cf-8788-52b9-867a-b19a49d1ddac",
+            "cf1d34e1-ffed-529e-b4e0-6de7cbb0f9ea"
+          ]
+        },
+        {
           "name": "mutated_blueprint_prism",
           "origin": [
             0.0,
@@ -1119,7 +1225,7 @@
           "origin": [
             0.0,
             18.0,
-            -5.0
+            -2.5
           ],
           "rotation": [
             -0.0,
@@ -1332,51 +1438,6 @@
               "time": 2.0,
               "interpolation": "smooth",
               "uuid": "484fbd7b-7ce9-5239-ac83-300ea694b613"
-            }
-          ]
-        },
-        "dde05f6a-40fa-5642-b2d2-c00b407f4a97": {
-          "name": "elite_drone_orb",
-          "type": "bone",
-          "keyframes": [
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "time": 0.0,
-              "interpolation": "smooth",
-              "uuid": "808c258a-c7b7-5a97-a3cf-8b5a2fff9822"
-            },
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "4",
-                  "y": "0",
-                  "z": "2"
-                }
-              ],
-              "time": 1.0,
-              "interpolation": "smooth",
-              "uuid": "39250280-397a-514d-ab99-f797ea2555f9"
-            },
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "time": 2.0,
-              "interpolation": "smooth",
-              "uuid": "6b95b34b-d0d2-5fe3-87d5-c03556a7fdaf"
             }
           ]
         }

@@ -35,8 +35,10 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
     private final ModelPart eliteHalo;
     private final ModelPart armR;
     private final ModelPart mutatedSpikeR;
+    private final ModelPart mutatedWardenRidgeR;
     private final ModelPart armL;
     private final ModelPart mutatedSpikeL;
+    private final ModelPart mutatedWardenRidgeL;
     private final ModelPart eliteShieldGem;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
@@ -54,8 +56,10 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
         this.eliteHalo = this.torso.getChild("elite_halo");
         this.armR = this.torso.getChild("arm_r");
         this.mutatedSpikeR = this.armR.getChild("mutated_spike_r");
+        this.mutatedWardenRidgeR = this.armR.getChild("mutated_warden_ridge_r");
         this.armL = this.torso.getChild("arm_l");
         this.mutatedSpikeL = this.armL.getChild("mutated_spike_l");
+        this.mutatedWardenRidgeL = this.armL.getChild("mutated_warden_ridge_l");
         this.eliteShieldGem = this.armL.getChild("elite_shield_gem");
         this.rightLeg = root.getChild("right_leg");
         this.leftLeg = root.getChild("left_leg");
@@ -70,19 +74,19 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(64, 0).addBox(-4.5F, -12.0F, -2.5F, 9.0F, 12.0F, 5.0F)
                 .texOffs(159, 21).addBox(-5.0F, -13.0F, -3.5F, 10.0F, 2.0F, 7.0F)
                 .texOffs(0, 34).addBox(-5.0F, -1.5F, -3.1F, 10.0F, 2.0F, 6.0F)
-                .texOffs(152, 34).addBox(-3.0F, -10.0F, -3.0F, 6.0F, 5.0F, 1.0F)
+                .texOffs(166, 34).addBox(-3.0F, -10.0F, -3.0F, 6.0F, 5.0F, 1.0F)
                 .texOffs(78, 21).addBox(-5.5F, -1.0F, -3.0F, 3.0F, 5.0F, 6.0F)
                 .mirror(true).texOffs(59, 21).addBox(2.5F, -1.0F, -3.0F, 3.0F, 5.0F, 6.0F)
                 .mirror(false).texOffs(128, 21).addBox(-0.5F, -18.0F, 3.0F, 1.0F, 10.0F, 1.0F)
                 .texOffs(194, 21).addBox(-5.0F, -26.0F, 3.2F, 4.0F, 8.0F, 1.0F)
                 .mirror(true).texOffs(205, 21).addBox(1.0F, -26.0F, 3.2F, 4.0F, 8.0F, 1.0F)
-                .mirror(false).texOffs(53, 43).addBox(-1.0F, -19.0F, 3.0F, 2.0F, 2.0F, 2.0F)
-                .texOffs(30, 43).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 3.0F, 1.0F)
-                .texOffs(7, 43).addBox(-5.0F, -1.0F, 2.5F, 10.0F, 3.0F, 1.0F)
+                .mirror(false).texOffs(69, 43).addBox(-1.0F, -19.0F, 3.0F, 2.0F, 2.0F, 2.0F)
+                .texOffs(46, 43).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 3.0F, 1.0F)
+                .texOffs(23, 43).addBox(-5.0F, -1.0F, 2.5F, 10.0F, 3.0F, 1.0F)
                 .texOffs(150, 0).addBox(-0.5F, -29.0F, 3.0F, 1.0F, 16.0F, 1.0F)
-                .texOffs(124, 43).addBox(-7.0F, -27.0F, 3.0F, 14.0F, 1.0F, 1.0F)
-                .texOffs(111, 43).addBox(8.0F, -26.0F, 3.0F, 5.0F, 2.0F, 1.0F)
-                .mirror(true).texOffs(98, 43).addBox(-13.0F, -26.0F, 3.0F, 5.0F, 2.0F, 1.0F),
+                .texOffs(154, 43).addBox(-7.0F, -27.0F, 3.0F, 14.0F, 1.0F, 1.0F)
+                .texOffs(141, 43).addBox(8.0F, -26.0F, 3.0F, 5.0F, 2.0F, 1.0F)
+                .mirror(true).texOffs(128, 43).addBox(-13.0F, -26.0F, 3.0F, 5.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, 11.0F, 0.0F));
         PartDefinition part_head_8_0 = part_torso_8_0.addOrReplaceChild("head",
                 CubeListBuilder.create()
@@ -92,18 +96,18 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
                 .mirror(true).texOffs(133, 21).addBox(4.0F, -11.0F, -1.0F, 1.0F, 5.0F, 5.0F)
                 .mirror(false).texOffs(86, 34).addBox(-4.5F, -7.5F, -4.5F, 1.0F, 4.0F, 4.0F)
                 .mirror(true).texOffs(75, 34).addBox(3.5F, -7.5F, -4.5F, 1.0F, 4.0F, 4.0F)
-                .mirror(false).texOffs(155, 43).addBox(-2.5F, -3.0F, -4.6F, 5.0F, 1.0F, 1.0F),
+                .mirror(false).texOffs(185, 43).addBox(-2.5F, -3.0F, -4.6F, 5.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -12.0F, 0.0F));
         part_head_8_0.addOrReplaceChild("mutated_helm_spikes",
                 CubeListBuilder.create()
-                .texOffs(0, 43).addBox(-4.0F, -11.0F, -1.0F, 1.0F, 3.0F, 2.0F)
-                .mirror(true).texOffs(244, 34).addBox(3.0F, -11.0F, -1.0F, 1.0F, 3.0F, 2.0F),
+                .texOffs(16, 43).addBox(-4.0F, -11.0F, -1.0F, 1.0F, 3.0F, 2.0F)
+                .mirror(true).texOffs(9, 43).addBox(3.0F, -11.0F, -1.0F, 1.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_head_8_0.addOrReplaceChild("elite_crown",
                 CubeListBuilder.create()
                 .texOffs(143, 34).addBox(-1.0F, -5.0F, -3.0F, 2.0F, 5.0F, 2.0F)
-                .texOffs(226, 34).addBox(-4.0F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F)
-                .mirror(true).texOffs(235, 34).addBox(2.0F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F),
+                .texOffs(240, 34).addBox(-4.0F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F)
+                .mirror(true).texOffs(0, 43).addBox(2.0F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -8.0F, 0.0F));
         PartDefinition part_cloak_8_1 = part_torso_8_0.addOrReplaceChild("cloak",
                 CubeListBuilder.create()
@@ -118,17 +122,17 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_cloak_8_1.addOrReplaceChild("elite_cloak_runes",
                 CubeListBuilder.create()
-                .texOffs(168, 43).addBox(-4.0F, 6.5F, 1.2F, 1.0F, 1.0F, 1.0F)
-                .mirror(true).texOffs(173, 43).addBox(3.0F, 6.5F, 1.2F, 1.0F, 1.0F, 1.0F),
+                .texOffs(198, 43).addBox(-4.0F, 6.5F, 1.2F, 1.0F, 1.0F, 1.0F)
+                .mirror(true).texOffs(203, 43).addBox(3.0F, 6.5F, 1.2F, 1.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("elite_halo",
                 CubeListBuilder.create()
-                .texOffs(71, 43).addBox(-6.0F, -2.0F, -0.5F, 12.0F, 2.0F, 1.0F)
-                .texOffs(216, 21).addBox(-6.0F, 0.0F, -0.5F, 2.0F, 8.0F, 1.0F)
-                .mirror(true).texOffs(223, 21).addBox(4.0F, 0.0F, -0.5F, 2.0F, 8.0F, 1.0F)
-                .mirror(false).texOffs(183, 43).addBox(-2.0F, 1.0F, -0.5F, 1.0F, 1.0F, 1.0F)
-                .mirror(true).texOffs(188, 43).addBox(1.0F, 1.0F, -0.5F, 1.0F, 1.0F, 1.0F),
-                PartPose.offset(0.0F, -15.0F, 3.0F));
+                .texOffs(101, 43).addBox(-6.0F, 0.0F, 0.0F, 12.0F, 2.0F, 1.0F)
+                .texOffs(152, 34).addBox(-6.0F, 2.0F, 0.0F, 2.0F, 6.0F, 1.0F)
+                .mirror(true).texOffs(159, 34).addBox(4.0F, 2.0F, 0.0F, 2.0F, 6.0F, 1.0F)
+                .mirror(false).texOffs(213, 43).addBox(-2.0F, 1.0F, -0.5F, 1.0F, 1.0F, 1.0F)
+                .mirror(true).texOffs(218, 43).addBox(1.0F, 1.0F, -0.5F, 1.0F, 1.0F, 1.0F),
+                PartPose.offset(0.0F, 2.0F, 3.0F));
         PartDefinition part_armR_8_3 = part_torso_8_0.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
                 .texOffs(36, 21).addBox(-3.55F, -2.0F, -3.0F, 5.0F, 5.0F, 6.0F)
@@ -136,42 +140,52 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(0, 0).addBox(-1.0F, 12.05F, -10.0F, 2.0F, 2.0F, 18.0F)
                 .texOffs(97, 21).addBox(-1.5F, 6.0F, -13.0F, 3.0F, 6.0F, 5.0F)
                 .texOffs(130, 34).addBox(-1.0F, 8.0F, -16.0F, 2.0F, 3.0F, 4.0F)
-                .texOffs(197, 34).addBox(-1.0F, 9.0F, 6.0F, 2.0F, 3.0F, 3.0F)
+                .texOffs(211, 34).addBox(-1.0F, 9.0F, 6.0F, 2.0F, 3.0F, 3.0F)
                 .texOffs(108, 34).addBox(-3.5F, -4.0F, -3.0F, 1.0F, 4.0F, 4.0F),
                 PartPose.offset(-6.5F, -10.0F, 0.0F));
         part_armR_8_3.addOrReplaceChild("mutated_spike_r",
                 CubeListBuilder.create()
-                .texOffs(217, 34).addBox(-2.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                .texOffs(231, 34).addBox(-2.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(-3.0F, -2.0F, 0.0F));
+        part_armR_8_3.addOrReplaceChild("mutated_warden_ridge_r",
+                CubeListBuilder.create()
+                .texOffs(227, 21).addBox(-4.3F, -3.0F, -2.0F, 1.0F, 5.0F, 4.0F)
+                .texOffs(94, 43).addBox(-4.3F, -5.0F, -1.0F, 1.0F, 2.0F, 2.0F),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition part_armL_8_4 = part_torso_8_0.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(13, 21).addBox(-1.45F, -2.0F, -3.0F, 5.0F, 5.0F, 6.0F)
                 .texOffs(202, 0).addBox(-1.95F, 2.0F, -2.0F, 4.0F, 10.0F, 4.0F)
                 .mirror(false).texOffs(41, 0).addBox(2.0F, 2.0F, -5.0F, 2.0F, 11.0F, 9.0F)
                 .texOffs(0, 21).addBox(3.5F, 4.0F, -3.0F, 1.0F, 7.0F, 5.0F)
-                .texOffs(62, 43).addBox(4.5F, 6.5F, -1.5F, 2.0F, 2.0F, 2.0F)
+                .texOffs(78, 43).addBox(4.5F, 6.5F, -1.5F, 2.0F, 2.0F, 2.0F)
                 .mirror(true).texOffs(97, 34).addBox(2.5F, -4.0F, -3.0F, 1.0F, 4.0F, 4.0F)
                 .mirror(false).texOffs(119, 34).addBox(3.5F, 5.0F, -5.5F, 1.0F, 4.0F, 4.0F),
                 PartPose.offset(6.5F, -10.0F, 0.0F));
         part_armL_8_4.addOrReplaceChild("mutated_spike_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(208, 34).addBox(0.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                .mirror(true).texOffs(222, 34).addBox(0.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(3.0F, -2.0F, 0.0F));
+        part_armL_8_4.addOrReplaceChild("mutated_warden_ridge_l",
+                CubeListBuilder.create()
+                .mirror(true).texOffs(216, 21).addBox(3.3F, -3.0F, -2.0F, 1.0F, 5.0F, 4.0F)
+                .texOffs(87, 43).addBox(3.3F, -5.0F, -1.0F, 1.0F, 2.0F, 2.0F),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
         part_armL_8_4.addOrReplaceChild("elite_shield_gem",
                 CubeListBuilder.create()
-                .texOffs(178, 43).addBox(4.0F, 6.0F, -3.0F, 1.0F, 1.0F, 1.0F),
+                .texOffs(208, 43).addBox(4.0F, 6.0F, -3.0F, 1.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         root.addOrReplaceChild("right_leg",
                 CubeListBuilder.create()
                 .texOffs(133, 0).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 13.0F, 4.0F)
                 .texOffs(54, 34).addBox(-2.5F, 4.55F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(0.1F))
-                .texOffs(182, 34).addBox(-2.0F, 10.0F, 2.0F, 4.0F, 3.0F, 3.0F),
+                .texOffs(196, 34).addBox(-2.0F, 10.0F, 2.0F, 4.0F, 3.0F, 3.0F),
                 PartPose.offset(-2.5F, 11.0F, 0.0F));
         root.addOrReplaceChild("left_leg",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(116, 0).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 13.0F, 4.0F)
                 .texOffs(33, 34).addBox(-2.5F, 4.55F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(0.1F))
-                .texOffs(167, 34).addBox(-2.0F, 10.0F, 2.0F, 4.0F, 3.0F, 3.0F),
+                .texOffs(181, 34).addBox(-2.0F, 10.0F, 2.0F, 4.0F, 3.0F, 3.0F),
                 PartPose.offset(2.5F, 11.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 256, 256);
@@ -219,13 +233,13 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
         this.mutatedBannerStrips.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 0.0F) * 0.15F * 1.0F - jiggle * 0.20F;
         this.eliteCloakRunes.visible = isEliteRank;
         this.eliteHalo.visible = isEliteRank;
-        this.eliteHalo.yRot = ageInTicks * 0.08F * 1.0F;
-        this.eliteHalo.xRot = 0.35F + Mth.sin(ageInTicks * 0.05F + 0.0F) * 0.15F;
         this.armR.xRot = 0.0F - aggro * 0.35F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 0.65F * limbSwingAmount + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.07F - attackSwing * 1.35F;
         this.mutatedSpikeR.visible = isMutatedOrHigher;
+        this.mutatedWardenRidgeR.visible = isMutatedOrHigher;
         this.armL.xRot = 0.0F - aggro * 0.25F + Mth.cos(limbSwing * 0.6662F) * 0.55F * limbSwingAmount - Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.07F;
         this.armL.yRot = 0.0F;
         this.mutatedSpikeL.visible = isMutatedOrHigher;
+        this.mutatedWardenRidgeL.visible = isMutatedOrHigher;
         this.eliteShieldGem.visible = isEliteRank;
         this.rightLeg.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F) * 1.1F * limbSwingAmount * 1.0F;
         this.leftLeg.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.1F * limbSwingAmount * 1.0F;

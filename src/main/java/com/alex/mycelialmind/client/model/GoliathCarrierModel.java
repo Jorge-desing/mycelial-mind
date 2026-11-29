@@ -173,10 +173,10 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("elite_halo",
                 CubeListBuilder.create()
-                .texOffs(0, 83).addBox(-7.0F, -1.0F, -8.0F, 14.0F, 2.0F, 2.0F)
-                .texOffs(33, 83).addBox(-7.0F, -1.0F, 6.0F, 14.0F, 2.0F, 2.0F)
-                .texOffs(66, 83).addBox(-1.0F, -2.0F, -8.0F, 2.0F, 2.0F, 1.0F),
-                PartPose.offset(0.0F, -14.0F, 0.0F));
+                .texOffs(0, 83).addBox(-7.0F, -2.0F, -5.0F, 14.0F, 2.0F, 2.0F)
+                .texOffs(33, 83).addBox(-7.0F, -2.0F, 0.0F, 14.0F, 2.0F, 2.0F)
+                .texOffs(66, 83).addBox(-1.0F, -3.0F, -4.0F, 2.0F, 1.0F, 1.0F),
+                PartPose.offset(0.0F, -12.0F, 0.0F));
         PartDefinition part_legFl_8_1 = root.addOrReplaceChild("leg_fl",
                 CubeListBuilder.create()
                 .texOffs(234, 26).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 8.0F, 5.0F)
@@ -276,8 +276,6 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
         this.eliteBroodBeacon.zScale = pulse_eliteBroodBeacon;
         this.eliteBroodBeacon.zRot = 0.0F + jiggle * 0.18F;
         this.eliteHalo.visible = isEliteRank;
-        this.eliteHalo.yRot = ageInTicks * 0.08F * 1.0F;
-        this.eliteHalo.xRot = 0.35F + Mth.sin(ageInTicks * 0.05F + 0.0F) * 0.15F;
         this.legFl.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F + 0.0F) * 0.9F * limbSwingAmount * 1.0F;
         this.mutatedLegPlateR.visible = isMutatedOrHigher;
         this.legFr.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI + 0.0F) * 0.9F * limbSwingAmount * 1.0F;

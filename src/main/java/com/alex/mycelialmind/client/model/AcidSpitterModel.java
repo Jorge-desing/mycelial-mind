@@ -146,7 +146,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(16, 29).addBox(-4.0F, -1.0F, -1.0F, 1.0F, 1.0F, 1.0F)
                 .mirror(true).texOffs(11, 29).addBox(3.0F, -1.0F, -1.0F, 1.0F, 1.0F, 1.0F),
-                PartPose.offset(0.0F, -8.0F, 3.0F));
+                PartPose.offset(0.0F, -5.0F, 3.0F));
         PartDefinition part_legR1_8_1 = root.addOrReplaceChild("leg_r1",
                 CubeListBuilder.create()
                 .texOffs(45, 24).addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
@@ -256,8 +256,6 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
         this.mutatedLegSpurs.visible = isMutatedOrHigher;
         this.eliteAbdomenPlates.visible = isEliteRank;
         this.eliteGemOrbs.visible = isEliteRank;
-        this.eliteGemOrbs.y = -8.0F + Mth.sin(ageInTicks * 0.16F + 0.0F) * 1.4F * 1.0F + jiggle * 1.2F;
-        this.eliteGemOrbs.yRot = ageInTicks * 0.12F + 0.0F;
         float gait_legR1 = Mth.cos(limbSwing * 0.85F + 0.0F);
         this.legR1.yRot = 0.45F + gait_legR1 * 0.38F * limbSwingAmount;
         this.legR1.zRot = 0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;

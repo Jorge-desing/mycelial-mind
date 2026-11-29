@@ -17,6 +17,8 @@ Incluye `tests/test_entity_skins.py` (cobertura de perfiles, islas/alfa, caras n
 
 ## 2. Regeneración y Validación de Activos
 
+La Matriarca usa obsidiana y pizarra oscuras con acentos de micelio verde, violeta y ámbar localizado; revisar el efecto emisivo y la iluminación en cliente al modificar su paleta.
+
 Las castas de `colony_symbiont` comparten quitina y tonos miceliales oscuros, con acentos verdes, ámbar, aguamarina, violeta y carmesí que conservan su identidad visual.
 
 ```powershell

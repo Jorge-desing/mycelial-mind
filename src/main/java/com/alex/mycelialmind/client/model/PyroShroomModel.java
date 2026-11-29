@@ -63,76 +63,76 @@ public class PyroShroomModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_headSeg_8_0 = root.addOrReplaceChild("head_seg",
                 CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-3.0F, -2.5F, -3.0F, 6.0F, 5.0F, 4.0F)
-                .texOffs(59, 13).addBox(-3.0F, -4.0F, -3.5F, 1.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(52, 13).addBox(2.0F, -4.0F, -3.5F, 1.0F, 2.0F, 2.0F)
-                .mirror(false).texOffs(85, 13).addBox(-3.0F, -6.0F, -3.5F, 1.0F, 2.0F, 1.0F)
-                .mirror(true).texOffs(80, 13).addBox(2.0F, -6.0F, -3.5F, 1.0F, 2.0F, 1.0F),
+                .texOffs(98, 13).addBox(-3.0F, -4.0F, -3.5F, 1.0F, 2.0F, 2.0F)
+                .mirror(true).texOffs(91, 13).addBox(2.0F, -4.0F, -3.5F, 1.0F, 2.0F, 2.0F)
+                .mirror(false).texOffs(124, 13).addBox(-3.0F, -6.0F, -3.5F, 1.0F, 2.0F, 1.0F)
+                .mirror(true).texOffs(119, 13).addBox(2.0F, -6.0F, -3.5F, 1.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, 18.5F, -5.0F));
         part_headSeg_8_0.addOrReplaceChild("mutated_ember_horns",
                 CubeListBuilder.create()
-                .texOffs(36, 13).addBox(-3.5F, -3.0F, -3.0F, 1.0F, 3.0F, 2.0F)
-                .mirror(true).texOffs(29, 13).addBox(2.5F, -3.0F, -3.0F, 1.0F, 3.0F, 2.0F),
+                .texOffs(75, 13).addBox(-3.5F, -3.0F, -3.0F, 1.0F, 3.0F, 2.0F)
+                .mirror(true).texOffs(68, 13).addBox(2.5F, -3.0F, -3.0F, 1.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, -2.5F, -2.0F));
         part_headSeg_8_0.addOrReplaceChild("elite_crown",
                 CubeListBuilder.create()
-                .texOffs(20, 13).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 3.0F, 2.0F)
-                .texOffs(66, 13).addBox(-4.0F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(73, 13).addBox(3.0F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F),
+                .texOffs(59, 13).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 3.0F, 2.0F)
+                .texOffs(105, 13).addBox(-4.0F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F)
+                .mirror(true).texOffs(112, 13).addBox(3.0F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -2.5F, -2.0F));
         PartDefinition part_midSeg_8_1 = root.addOrReplaceChild("mid_seg",
                 CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -3.0F, -3.0F, 8.0F, 5.0F, 7.0F)
-                .texOffs(216, 0).addBox(-2.5F, -1.5F, -4.5F, 5.0F, 3.0F, 2.0F)
-                .texOffs(201, 0).addBox(-2.5F, -1.5F, 3.5F, 5.0F, 3.0F, 2.0F)
+                .texOffs(0, 13).addBox(-2.5F, -1.5F, -4.5F, 5.0F, 3.0F, 2.0F)
+                .texOffs(231, 0).addBox(-2.5F, -1.5F, 3.5F, 5.0F, 3.0F, 2.0F)
                 .texOffs(31, 0).addBox(-3.0F, -4.0F, -2.0F, 6.0F, 4.0F, 5.0F, new CubeDeformation(0.1F))
-                .texOffs(122, 0).addBox(-2.0F, -5.0F, -1.0F, 4.0F, 2.0F, 4.0F)
-                .texOffs(136, 13).addBox(-3.0F, -4.5F, -2.0F, 6.0F, 1.0F, 1.0F)
-                .texOffs(151, 13).addBox(-3.0F, -4.5F, -0.5F, 6.0F, 1.0F, 1.0F)
-                .texOffs(166, 13).addBox(-3.0F, -4.5F, 1.0F, 6.0F, 1.0F, 1.0F)
-                .texOffs(181, 13).addBox(-3.0F, -4.5F, 2.5F, 6.0F, 1.0F, 1.0F),
+                .texOffs(152, 0).addBox(-2.0F, -5.0F, -1.0F, 4.0F, 2.0F, 4.0F)
+                .texOffs(129, 13).addBox(-3.0F, -4.5F, -2.0F, 6.0F, 1.0F, 1.0F)
+                .texOffs(144, 13).addBox(-3.0F, -4.5F, -0.5F, 6.0F, 1.0F, 1.0F)
+                .texOffs(159, 13).addBox(-3.0F, -4.5F, 1.0F, 6.0F, 1.0F, 1.0F)
+                .texOffs(174, 13).addBox(-3.0F, -4.5F, 2.5F, 6.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 18.0F, 0.0F));
         part_midSeg_8_1.addOrReplaceChild("mutated_vents",
                 CubeListBuilder.create()
-                .texOffs(152, 0).addBox(-1.5F, -3.0F, -1.5F, 3.0F, 3.0F, 3.0F)
-                .texOffs(43, 13).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                .texOffs(182, 0).addBox(-1.5F, -3.0F, -1.5F, 3.0F, 3.0F, 3.0F)
+                .texOffs(82, 13).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -4.5F, 1.0F));
         part_midSeg_8_1.addOrReplaceChild("elite_flame_halo",
                 CubeListBuilder.create()
-                .texOffs(90, 13).addBox(-5.0F, -1.0F, -5.0F, 10.0F, 1.0F, 1.0F)
-                .texOffs(113, 13).addBox(-5.0F, -1.0F, 4.0F, 10.0F, 1.0F, 1.0F),
-                PartPose.offset(0.0F, -5.0F, 0.0F));
+                .texOffs(96, 0).addBox(-3.0F, -2.0F, -3.0F, 2.0F, 2.0F, 5.0F)
+                .mirror(true).texOffs(111, 0).addBox(1.0F, -2.0F, -3.0F, 2.0F, 2.0F, 5.0F),
+                PartPose.offset(0.0F, -3.0F, 0.0F));
         PartDefinition part_tailSeg_8_2 = root.addOrReplaceChild("tail_seg",
                 CubeListBuilder.create()
                 .texOffs(75, 0).addBox(-2.5F, -2.0F, -1.0F, 5.0F, 4.0F, 5.0F)
-                .texOffs(231, 0).addBox(-1.5F, -2.5F, 1.0F, 3.0F, 2.0F, 3.0F)
-                .texOffs(11, 13).addBox(-1.0F, -4.0F, 0.0F, 2.0F, 3.0F, 2.0F),
+                .texOffs(15, 13).addBox(-1.5F, -2.5F, 1.0F, 3.0F, 2.0F, 3.0F)
+                .texOffs(50, 13).addBox(-1.0F, -4.0F, 0.0F, 2.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 19.0F, 5.5F));
         part_tailSeg_8_2.addOrReplaceChild("elite_plates",
                 CubeListBuilder.create()
-                .texOffs(109, 0).addBox(-3.5F, -2.0F, -1.0F, 2.0F, 3.0F, 4.0F)
-                .mirror(true).texOffs(96, 0).addBox(1.5F, -2.0F, -1.0F, 2.0F, 3.0F, 4.0F)
-                .mirror(false).texOffs(0, 13).addBox(-2.0F, -4.0F, -1.0F, 2.0F, 2.0F, 3.0F)
-                .mirror(true).texOffs(244, 0).addBox(0.0F, -4.0F, -1.0F, 2.0F, 2.0F, 3.0F),
+                .texOffs(139, 0).addBox(-3.5F, -2.0F, -1.0F, 2.0F, 3.0F, 4.0F)
+                .mirror(true).texOffs(126, 0).addBox(1.5F, -2.0F, -1.0F, 2.0F, 3.0F, 4.0F)
+                .mirror(false).texOffs(39, 13).addBox(-2.0F, -4.0F, -1.0F, 2.0F, 2.0F, 3.0F)
+                .mirror(true).texOffs(28, 13).addBox(0.0F, -4.0F, -1.0F, 2.0F, 2.0F, 3.0F),
                 PartPose.offset(0.0F, -2.5F, 0.0F));
         part_tailSeg_8_2.addOrReplaceChild("mutated_ash_stack",
                 CubeListBuilder.create()
-                .texOffs(139, 0).addBox(-1.5F, -2.0F, -1.0F, 3.0F, 3.0F, 3.0F),
+                .texOffs(169, 0).addBox(-1.5F, -2.0F, -1.0F, 3.0F, 3.0F, 3.0F),
                 PartPose.offset(0.0F, -2.0F, 0.0F));
         root.addOrReplaceChild("p_leg_fl",
                 CubeListBuilder.create()
-                .texOffs(183, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                .texOffs(213, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(-3.5F, 20.0F, -2.5F));
         root.addOrReplaceChild("p_leg_fr",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(192, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                .mirror(true).texOffs(222, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(3.5F, 20.0F, -2.5F));
         root.addOrReplaceChild("p_leg_bl",
                 CubeListBuilder.create()
-                .texOffs(165, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                .texOffs(195, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(-3.5F, 20.0F, 2.5F));
         root.addOrReplaceChild("p_leg_br",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(174, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                .mirror(true).texOffs(204, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(3.5F, 20.0F, 2.5F));
 
         return LayerDefinition.create(mesh, 256, 256);
@@ -173,8 +173,6 @@ public class PyroShroomModel<T extends Entity> extends EntityModel<T> {
         this.midSeg.zRot = 0.0F + jiggle * 0.18F;
         this.mutatedVents.visible = isMutatedOrHigher;
         this.eliteFlameHalo.visible = isEliteRank;
-        this.eliteFlameHalo.yRot = ageInTicks * 0.08F * 1.0F;
-        this.eliteFlameHalo.xRot = 0.35F + Mth.sin(ageInTicks * 0.05F + 0.0F) * 0.15F;
         this.tailSeg.yRot = Mth.sin(ageInTicks * 0.18F + limbSwing * 0.7F + 1.2F) * 0.22F * 1.0F;
         this.elitePlates.visible = isEliteRank;
         this.mutatedAshStack.visible = isMutatedOrHigher;

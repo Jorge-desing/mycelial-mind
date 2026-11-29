@@ -15,6 +15,51 @@ from scripts.model_studio.uv_packer import pack_model_uvs
 
 
 class TestModelStudio(unittest.TestCase):
+    def test_grounded_models_have_no_orbiting_parts(self):
+        # Flying entities may gain a proven-clear orbit in future; every other
+        # model must keep rank and phase ornaments mounted to its anatomy.
+        flying = {"purifier_drone", "spore_glider"}
+        orbit_roles = {"orbit_ring_a", "orbit_ring_b", "orbit_orb"}
+
+        def walk(parts):
+            for part in parts:
+                yield part
+                yield from walk(part.children)
+
+        for model in build_all_models():
+            if model.registry_id not in flying:
+                offenders = [p.name for p in walk(model.parts) if p.anim_role in orbit_roles]
+                self.assertEqual([], offenders, model.registry_id)
+
+    def test_warden_and_architect_elite_backpieces_clear_head(self):
+        models = {m.registry_id: m for m in build_all_models()}
+        for registry, name in (("colony_warden", "elite_halo"), ("spore_architect", "elite_satellite"), ("root_keeper", "elite_root_halo")):
+            torso = next(p for p in models[registry].parts if p.name == "torso")
+            head = next(p for p in torso.children if p.name == "head")
+            piece = next(p for p in torso.children if p.name == name)
+            self.assertIsNone(piece.anim_role)
+            # The enclosing sphere covers all head yaw and pitch combinations.
+            radius = max(math.sqrt(x*x + y*y + z*z)
+                         for c in head.cubes
+                         for x in (c.origin[0], c.origin[0] + c.size[0])
+                         for y in (c.origin[1], c.origin[1] + c.size[1])
+                         for z in (c.origin[2], c.origin[2] + c.size[2]))
+            head_bottom = head.pivot[1] + radius
+            self.assertGreater(min(piece.pivot[1] + c.origin[1] for c in piece.cubes), head_bottom)
+
+    def test_replaced_backpieces_touch_anatomy(self):
+        models = {m.registry_id: m for m in build_all_models()}
+        for registry, name in (("colony_warden", "elite_halo"),
+                               ("spore_architect", "elite_satellite"),
+                               ("root_keeper", "elite_root_halo")):
+            torso = next(p for p in models[registry].parts if p.name == "torso")
+            piece = next(p for p in torso.children if p.name == name)
+            def touching(a, b):
+                return all(a.origin[i] <= piece.pivot[i] + b.origin[i] + b.size[i]
+                           and piece.pivot[i] + b.origin[i] <= a.origin[i] + a.size[i]
+                           for i in range(3))
+            self.assertTrue(any(touching(a, b) for a in torso.cubes for b in piece.cubes), registry)
+
     def test_root_keeper_elite_crest_clears_head(self):
         keeper = next(m for m in build_all_models() if m.registry_id == "root_keeper")
         torso = next(p for p in keeper.parts if p.name == "torso")
