@@ -28,7 +28,7 @@ python -m unittest discover -s scripts/particle_studio/tests -v
 
 - Silueta reconocible a 1 bloque y en escala de grises; cada familia con firma de movimiento propia (`ParticleArchetype`).
 - Máximo **24** partículas por emisión y **48** por escena (64 solo jefes); ≤3 subpartículas; vida 10–40 ticks.
-- Escala: `quadSize` 0.065–0.2 en motas y 0.35–2.4 en anillos; tamaño 100 %→80 %; proximidad monótona hasta 0.35; **nunca** crecer al alejarse.
+- Escala: el `quadSize` renderizado tiene un máximo global de 0.30 antes del ajuste de proximidad; las partículas pequeñas conservan su tamaño y la proximidad monótona llega hasta 0.35.
 - Presupuestos ya acordados que deben conservarse: antídoto 20 (2 arcos de 10), purga 24 (16 cian + 8 verde), escáner 12+12 con eco de 4 ticks, sueros 10 (5 pares), engrama 3, impacto 12.
 - Sprite HD `32×32` (64 px solo anillos/brumas) con núcleo emisivo y 3–5 niveles de luminancia; animación por **lista de frames** en el JSON (sin `.mcmeta`).
 - Todo glow usa el **único** `ParticleRenderType` aditivo; si `enableAdditiveParticleGlow=false` cae a `PARTICLE_SHEET_TRANSLUCENT`.
