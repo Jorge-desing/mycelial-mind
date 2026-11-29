@@ -1,6 +1,7 @@
 package com.alex.mycelialmind;
 
 import com.alex.mycelialmind.block.MyceliumSpreadPolicy;
+import com.alex.mycelialmind.client.particle.ParticleSpec;
 import com.alex.mycelialmind.entity.ai.HiveAiBlackboard;
 import com.alex.mycelialmind.entity.ai.HiveTacticalTree;
 import com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator;
@@ -19,6 +20,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HiveAlgorithmsUnitTest {
+    @Test
+    void particleQuadSizeIsCappedWithoutInflatingSmallParticles() {
+        assertEquals(0.065F, ParticleSpec.limitQuadSize(0.065F));
+        assertEquals(0.25F, ParticleSpec.limitQuadSize(0.25F));
+        assertEquals(0.25F, ParticleSpec.limitQuadSize(1.04F));
+        assertEquals(0.25F, ParticleSpec.limitQuadSize(2.16F));
+    }
+
     @Test
     void particleEmissionBudgetsClampAndScaleMonotonically() {
         assertEquals(0, ParticleEmissionBudget.clamp(-8));
