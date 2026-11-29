@@ -1227,24 +1227,33 @@ def build_all_models() -> List[ModelDef]:
                 CubeSpec("body", (-3, -2, -5), (6, 4, 10), role="armor", detail_tags=("chitin_plates",)),
                 CubeSpec("belly_sac", (-2, 1, -3), (4, 2, 6), role="spore_sac"),
                 CubeSpec("dorsal_spine", (-1, -3, -4), (2, 1, 8), role="bone"),
+                CubeSpec("pollen_ridge", (-2, -4, 0), (4, 1, 3), role="spore_sac", detail_tags=("chitin_plates",)),
+                CubeSpec("thorax_band_r", (-3.5, -2, -1), (1, 4, 3), role="bone"),
+                CubeSpec("thorax_band_l", (2.5, -2, -1), (1, 4, 3), role="bone", mirror=True),
             ), children=(
                 PartNode("head", pivot=(0.0, -0.5, -5.0), anim_role="head", cubes=(
                     CubeSpec("head", (-2.5, -2.5, -4), (5, 4, 4), role="skin", eye_pattern="two_eyes", detail_tags=("neural_veins",)),
                     CubeSpec("glider_crest", (-1.5, -4, -3), (3, 2, 3), role="glow_core", emissive=True, detail_tags=("crystal_facets",)),
+                    CubeSpec("feeler_r", (-2, -4, -3.5), (1, 2, 1), role="bone"),
+                    CubeSpec("feeler_l", (1, -4, -3.5), (1, 2, 1), role="bone", mirror=True),
                 )),
                 PartNode("wing_fore_r", pivot=(-3.0, -1.0, -2.0), anim_role="mantle_wing_r", cubes=(
                     CubeSpec("fore_membrane_r", (-9, -0.5, -3), (9, 1, 6), role="spore_sac"),
                     CubeSpec("fore_rib_r", (-9, -1.0, -3), (9, 1, 1), role="bone"),
+                    CubeSpec("fore_vein_r", (-7, -1.0, -2), (1, 1, 5), role="glow_core", emissive=True),
                 )),
                 PartNode("wing_fore_l", pivot=(3.0, -1.0, -2.0), anim_role="mantle_wing_l", cubes=(
                     CubeSpec("fore_membrane_l", (0, -0.5, -3), (9, 1, 6), role="spore_sac", mirror=True),
                     CubeSpec("fore_rib_l", (0, -1.0, -3), (9, 1, 1), role="bone", mirror=True),
+                    CubeSpec("fore_vein_l", (6, -1.0, -2), (1, 1, 5), role="glow_core", emissive=True, mirror=True),
                 )),
                 PartNode("wing_aft_r", pivot=(-2.5, 0.0, 3.0), anim_role="mantle_wing_r", anim_phase=0.8, cubes=(
                     CubeSpec("aft_membrane_r", (-6, -0.5, -1), (6, 1, 4), role="spore_sac"),
+                    CubeSpec("aft_vein_r", (-5, -1, -1), (1, 1, 4), role="bone"),
                 )),
                 PartNode("wing_aft_l", pivot=(2.5, 0.0, 3.0), anim_role="mantle_wing_l", anim_phase=0.8, cubes=(
                     CubeSpec("aft_membrane_l", (0, -0.5, -1), (6, 1, 4), role="spore_sac", mirror=True),
+                    CubeSpec("aft_vein_l", (4, -1, -1), (1, 1, 4), role="bone", mirror=True),
                 )),
                 PartNode("pollen_tail_r", pivot=(-1.5, 0.5, 5.0), anim_role="tendril_sway", anim_phase=0.0, cubes=(
                     CubeSpec("pollen_tail_r", (-0.5, -0.5, 0), (1, 1, 6), role="bone"),

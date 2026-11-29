@@ -15471,13 +15471,13 @@
       "glow_core": "spore_chartreuse"
     },
     "metrics": {
-      "cube_count": 15,
-      "base_cube_count": 15,
+      "cube_count": 24,
+      "base_cube_count": 24,
       "mutated_cube_count": 0,
       "elite_cube_count": 0,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 3,
+      "emissive_count": 5,
       "base_height_px": 13.5,
       "base_width_px": 24.0,
       "base_depth_px": 21.0,
@@ -15487,10 +15487,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 249.0,
-        "used_height": 19.0,
-        "height_fraction": 0.0742,
-        "area_fraction": 0.0298
+        "used_width": 250.0,
+        "used_height": 20.0,
+        "height_fraction": 0.0781,
+        "area_fraction": 0.0364
       }
     },
     "cubes": [
@@ -15536,6 +15536,47 @@
         "detail_tags": []
       },
       {
+        "name": "pollen_ridge",
+        "u": 56,
+        "v": 15,
+        "w": 4,
+        "h": 1,
+        "d": 3,
+        "role": "spore_sac",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "thorax_band_r",
+        "u": 195,
+        "v": 0,
+        "w": 1,
+        "h": 4,
+        "d": 3,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "thorax_band_l",
+        "u": 186,
+        "v": 0,
+        "w": 1,
+        "h": 4,
+        "d": 3,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "head",
         "u": 75,
         "v": 0,
@@ -15552,8 +15593,8 @@
       },
       {
         "name": "glider_crest",
-        "u": 228,
-        "v": 0,
+        "u": 21,
+        "v": 15,
         "w": 3,
         "h": 2,
         "d": 3,
@@ -15564,6 +15605,32 @@
         "detail_tags": [
           "crystal_facets"
         ]
+      },
+      {
+        "name": "feeler_r",
+        "u": 94,
+        "v": 15,
+        "w": 1,
+        "h": 2,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "feeler_l",
+        "u": 89,
+        "v": 15,
+        "w": 1,
+        "h": 2,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
       },
       {
         "name": "fore_membrane_r",
@@ -15580,13 +15647,26 @@
       },
       {
         "name": "fore_rib_r",
-        "u": 30,
+        "u": 120,
         "v": 15,
         "w": 9,
         "h": 1,
         "d": 1,
         "role": "bone",
         "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "fore_vein_r",
+        "u": 217,
+        "v": 0,
+        "w": 1,
+        "h": 1,
+        "d": 5,
+        "role": "glow_core",
+        "emissive": true,
         "mirror": false,
         "eye_pattern": null,
         "detail_tags": []
@@ -15606,7 +15686,7 @@
       },
       {
         "name": "fore_rib_l",
-        "u": 9,
+        "u": 99,
         "v": 15,
         "w": 9,
         "h": 1,
@@ -15618,9 +15698,22 @@
         "detail_tags": []
       },
       {
-        "name": "aft_membrane_r",
-        "u": 207,
+        "name": "fore_vein_l",
+        "u": 204,
         "v": 0,
+        "w": 1,
+        "h": 1,
+        "d": 5,
+        "role": "glow_core",
+        "emissive": true,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "aft_membrane_r",
+        "u": 0,
+        "v": 15,
         "w": 6,
         "h": 1,
         "d": 4,
@@ -15631,13 +15724,39 @@
         "detail_tags": []
       },
       {
+        "name": "aft_vein_r",
+        "u": 45,
+        "v": 15,
+        "w": 1,
+        "h": 1,
+        "d": 4,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "aft_membrane_l",
-        "u": 186,
+        "u": 230,
         "v": 0,
         "w": 6,
         "h": 1,
         "d": 4,
         "role": "spore_sac",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "aft_vein_l",
+        "u": 34,
+        "v": 15,
+        "w": 1,
+        "h": 1,
+        "d": 4,
+        "role": "bone",
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
@@ -15658,7 +15777,7 @@
       },
       {
         "name": "pollen_pod_r",
-        "u": 0,
+        "u": 80,
         "v": 15,
         "w": 2,
         "h": 2,
@@ -15684,8 +15803,8 @@
       },
       {
         "name": "pollen_pod_l",
-        "u": 241,
-        "v": 0,
+        "u": 71,
+        "v": 15,
         "w": 2,
         "h": 2,
         "d": 2,
