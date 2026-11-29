@@ -589,7 +589,7 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
         "textures": _atlas_textures("atlas_blocks_hive", "mycelialmind:block/bioluminescent_mycelial_cap"),
         "elements": [
             _tbox((6.5, 0, 6.5), (9.5, 5.2, 9.5), H_IVORY_SCALE),
-            _tbox((6.8, 5.2, 6.8), (9.2, 8.75, 9.2), H_IVORY_SCALE, rotation=_rot((8, 5.2, 6.8), "x", -22.5)),
+            _tbox((6.8, 5.2, 6.8), (9.2, 8.8, 9.2), H_IVORY_SCALE, rotation=_rot((8, 5.2, 6.8), "x", -22.5)),
             _tbox((4, 9.42, 3.5), (12, 10.6, 11.5), H_CYAN_CRYSTAL, shade=False),
             _tbox((3, 10.6, 2.5), (13, 12.6, 12.5), _faces(H_VIOLET_SCALE, down=H_CYAN_CRYSTAL, up=H_AMETHYST)),
             _tbox((4.5, 12.6, 4), (11.5, 14.1, 11), H_AMETHYST, shade=False),

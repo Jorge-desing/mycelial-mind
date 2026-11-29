@@ -566,6 +566,26 @@ class TestModelStudio(unittest.TestCase):
                         q.append(nxt)
             self.assertEqual(len(seen), n, f"3D model '{name}' has disconnected floating parts! Connected {sorted(seen)} of {n}")
 
+    def test_bioluminescent_cap_stalk_reaches_gills(self):
+        import math
+        from scripts.model_studio.block_item_3d import build_3d_block_models
+
+        elements = build_3d_block_models()["bioluminescent_mycelial_cap"]["elements"]
+        stalk, gills = elements[1], elements[2]
+        rotation = stalk["rotation"]
+        self.assertEqual(rotation["axis"], "x")
+        angle = math.radians(rotation["angle"])
+        _, oy, oz = rotation["origin"]
+        # Check actual rotated corners, not the generous connectivity tolerance.
+        corners = [(oy + (y - oy) * math.cos(angle) - (z - oz) * math.sin(angle),
+                    oz + (y - oy) * math.sin(angle) + (z - oz) * math.cos(angle))
+                   for y in (stalk["from"][1], stalk["to"][1])
+                   for z in (stalk["from"][2], stalk["to"][2])]
+        top_y, top_z = max(corners)
+        self.assertGreater(top_y, gills["from"][1])
+        self.assertLess(top_y - gills["from"][1], 0.04)
+        self.assertTrue(gills["from"][2] < top_z < gills["to"][2])
+
     def test_mob_skeleton_continuity_and_proportions(self):
         from scripts.model_studio.block_item_3d import build_3d_block_models, build_3d_item_models
 
