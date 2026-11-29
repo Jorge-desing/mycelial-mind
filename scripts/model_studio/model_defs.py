@@ -659,13 +659,13 @@ def build_all_models() -> List[ModelDef]:
                 CubeSpec("chassis_boom_r", (-6, -2.5, -1), (3, 1, 2), role="armor"),
                 CubeSpec("chassis_boom_l", (3, -2.5, -1), (3, 1, 2), role="armor", mirror=True),
             ), children=(
-                PartNode("rotor_r", pivot=(-5.5, -3.5, 0.0), anim_role="rotor_spin", anim_phase=0.0, cubes=(
-                    CubeSpec("arm_strut_r", (-0.5, 0, -0.5), (1, 2, 1), role="armor"),
+                PartNode("rotor_r", pivot=(-5.5, -5.25, 0.0), anim_role="rotor_spin", anim_phase=0.0, cubes=(
+                    CubeSpec("arm_strut_r", (-0.5, 0, -0.5), (1, 3, 1), role="armor"),
                     CubeSpec("blade_rx", (-4, -0.5, -0.5), (8, 1, 1), role="glow_eye", emissive=True),
                     CubeSpec("blade_rz", (-0.5, -0.5, -4), (1, 1, 8), role="glow_eye", emissive=True),
                 )),
-                PartNode("rotor_l", pivot=(5.5, -3.5, 0.0), anim_role="rotor_spin", anim_phase=1.57, anim_amp=-1.0, cubes=(
-                    CubeSpec("arm_strut_l", (-0.5, 0, -0.5), (1, 2, 1), role="armor", mirror=True),
+                PartNode("rotor_l", pivot=(5.5, -5.25, 0.0), anim_role="rotor_spin", anim_phase=1.57, anim_amp=-1.0, cubes=(
+                    CubeSpec("arm_strut_l", (-0.5, 0, -0.5), (1, 3, 1), role="armor", mirror=True),
                     CubeSpec("blade_lx", (-4, -0.5, -0.5), (8, 1, 1), role="glow_eye", emissive=True, mirror=True),
                     CubeSpec("blade_lz", (-0.5, -0.5, -4), (1, 1, 8), role="glow_eye", emissive=True, mirror=True),
                 )),

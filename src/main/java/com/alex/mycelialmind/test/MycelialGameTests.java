@@ -3922,39 +3922,53 @@ public final class MycelialGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "defaultBatch")
+    @GameTest(template = "empty", batch = "chimera_evolution", timeoutTicks = 200)
     public static void chimeraGeneRerollRankEvolutionAndAutonomousMutation(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos targetPos = helper.absolutePos(new BlockPos(6, 1, 3));
-        level.getChunk(targetPos);
-        var chimera = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_CHIMERA.get(), 3, 1, 3);
-        chimera.setGenes(AdaptationTrait.BLAST_SHIELDED, AdaptationTrait.PROJECTILE_DEFLECT);
-        double hpBefore = chimera.getMaxHealth();
+        BlockPos center = helper.absolutePos(new BlockPos(3, 1, 3));
+        List<ChunkPos> forced = forceArenaChunks(helper, -9, 15, -9, 15);
+        MycelialChimeraEntity[] chimera = new MycelialChimeraEntity[1];
+        SporelingEntity[] hostile = new SporelingEntity[1];
+        double[] health = new double[3];
+        boolean[] distinct = new boolean[1];
 
-        chimera.promoteRank(EvolutionRank.MUTATED);
-        double hpMutated = chimera.getMaxHealth();
-        chimera.promoteRank(EvolutionRank.ELITE);
-        double hpElite = chimera.getMaxHealth();
-
-        chimera.randomizeGenes(level.getRandom());
-        boolean twoDistinct = chimera.getChassisGene() != chimera.getMutationGene();
-
-        // Test autonomous mutation trigger against hostile target
-        var hostile = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 6, 1, 3);
-        chimera.setGenes(AdaptationTrait.MELEE_THORNS, AdaptationTrait.BLAST_SHIELDED);
-        helper.runAfterDelay(2, () -> {
-            boolean indexed = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, hostile.getBoundingBox().inflate(1.0D))
-                    .contains(hostile);
-            boolean firedAbility = chimera.tickAutonomousMutationAbility(level);
-            hostile.discard();
-            chimera.discard();
-            if (hpMutated <= hpBefore || hpElite <= hpMutated || !twoDistinct || !indexed || !firedAbility) {
-                helper.fail(String.format("Chimera evolution/ability failed: hp0=%.1f hpM=%.1f hpE=%.1f distinct=%s indexed=%s fired=%s",
-                        hpBefore, hpMutated, hpElite, twoDistinct, indexed, firedAbility));
-                return;
-            }
-            helper.succeed();
-        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(entityChunksReady(level, center, 12),
+                        "Chimera arena chunks must be entity-ticking"))
+                .thenExecute(() -> {
+                    chimera[0] = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_CHIMERA.get(), 3, 1, 3);
+                    chimera[0].setNoGravity(true);
+                    chimera[0].setGenes(AdaptationTrait.BLAST_SHIELDED, AdaptationTrait.PROJECTILE_DEFLECT);
+                    health[0] = chimera[0].getMaxHealth();
+                    chimera[0].promoteRank(EvolutionRank.MUTATED);
+                    health[1] = chimera[0].getMaxHealth();
+                    chimera[0].promoteRank(EvolutionRank.ELITE);
+                    health[2] = chimera[0].getMaxHealth();
+                    chimera[0].randomizeGenes(level.getRandom());
+                    distinct[0] = chimera[0].getChassisGene() != chimera[0].getMutationGene();
+                    hostile[0] = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 6, 1, 3);
+                    hostile[0].setNoGravity(true);
+                    hostile[0].setInvulnerable(true);
+                    chimera[0].setGenes(AdaptationTrait.MELEE_THORNS, AdaptationTrait.BLAST_SHIELDED);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(
+                        level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,
+                                hostile[0].getBoundingBox().inflate(1.0D)).contains(hostile[0]),
+                        "Chimera target must be indexed before testing its ability"))
+                .thenExecute(() -> {
+                    try {
+                        boolean firedAbility = chimera[0].tickAutonomousMutationAbility(level);
+                        helper.assertTrue(health[1] > health[0] && health[2] > health[1]
+                                        && distinct[0] && firedAbility,
+                                String.format("Chimera evolution/ability failed: hp0=%.1f hpM=%.1f hpE=%.1f distinct=%s fired=%s",
+                                        health[0], health[1], health[2], distinct[0], firedAbility));
+                    } finally {
+                        hostile[0].discard();
+                        chimera[0].discard();
+                        releaseArenaChunks(level, forced);
+                    }
+                })
+                .thenSucceed();
     }
 
     @GameTest(template = "empty", batch = "defaultBatch")

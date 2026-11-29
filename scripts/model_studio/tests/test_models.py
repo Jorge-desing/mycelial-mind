@@ -58,6 +58,31 @@ class TestModelStudio(unittest.TestCase):
             self.assertIn(f"this.{left}.zRot = {bend}F + (fabrik_{left}[1] - IK_REST_BEND)", java)
             self.assertNotIn("idleFlex_", java)
 
+    def test_drone_rotor_sweep_clears_chassis(self):
+        drone = next(m for m in build_all_models() if m.registry_id == "purifier_drone")
+        chassis = next(p for p in drone.parts if p.name == "chassis")
+        rotors = [p for p in chassis.children if p.name in ("rotor_r", "rotor_l")]
+        self.assertEqual(2, len(rotors))
+        for rotor in rotors:
+            support = next(c for c in rotor.cubes if c.name.startswith("arm_strut_"))
+            boom = next(c for c in chassis.cubes if c.name == "chassis_boom_" + rotor.name[-1])
+            self.assertLessEqual(rotor.pivot[1] + support.origin[1], boom.origin[1] + boom.size[1])
+            self.assertGreaterEqual(rotor.pivot[1] + support.origin[1] + support.size[1], boom.origin[1])
+            for i in (0, 2):
+                self.assertLessEqual(rotor.pivot[i] + support.origin[i], boom.origin[i] + boom.size[i])
+                self.assertGreaterEqual(rotor.pivot[i] + support.origin[i] + support.size[i], boom.origin[i])
+            for blade in (c for c in rotor.cubes if c.name.startswith("blade_")):
+                y0 = rotor.pivot[1] + blade.origin[1]
+                y1 = y0 + blade.size[1]
+                radius = max(math.hypot(x, z) for x in (blade.origin[0], blade.origin[0] + blade.size[0])
+                             for z in (blade.origin[2], blade.origin[2] + blade.size[2]))
+                for fixed in chassis.cubes:
+                    if min(y1, fixed.origin[1] + fixed.size[1]) <= max(y0, fixed.origin[1]):
+                        continue
+                    dx = max(0.0, fixed.origin[0] - rotor.pivot[0], rotor.pivot[0] - fixed.origin[0] - fixed.size[0])
+                    dz = max(0.0, fixed.origin[2] - rotor.pivot[2], rotor.pivot[2] - fixed.origin[2] - fixed.size[2])
+                    self.assertGreaterEqual(math.hypot(dx, dz), radius, f"{blade.name} can cross {fixed.name}")
+
     def test_chimera_feet_reach_ground_in_rest_pose(self):
         model = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
         legs = [p for p in model.parts if p.name.startswith("c_leg_")]

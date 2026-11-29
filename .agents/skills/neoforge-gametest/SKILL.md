@@ -73,4 +73,5 @@ Para pruebas interactivas con un bot en el servidor dev (`localhost:25565`), usa
 
 - Al validar geometría de flanqueo, aísla el batch y limpia `HiveBlackboard`: el radio base de 4.5 bloques se combina con steering acotado a 1.1 y ruido orgánico acotado a `1.15 * sqrt(2)`, por lo que exigir una distancia mínima de 2 bloques falla para valores válidos. Usa un límite inferior coherente con esas contribuciones y evita convertir la variación prevista en un fallo de CI.
 
+- `chimeraGeneRerollRankEvolutionAndAutonomousMutation` usa un batch aislado y espera a que los chunks de la arena estén en estado entity-ticking y a que el objetivo aparezca en el índice antes de comprobar la habilidad; libera los tickets tras la prueba.
 - `neoforgeIntegrationGlmDataMapsCapabilitiesBossPartsAndCuresWork` usa un batch dedicado y espera a que los chunks del área del dispensador estén listos antes de crear y localizar al aldeano; comprueba su indexación antes de accionar el antídoto.

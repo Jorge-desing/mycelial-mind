@@ -45,8 +45,8 @@ public class PurifierDroneModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(71, 0).addBox(-3.0F, -4.5F, -3.0F, 6.0F, 2.0F, 6.0F)
                 .texOffs(96, 0).addBox(-2.5F, 2.0F, -2.5F, 5.0F, 2.0F, 5.0F)
                 .texOffs(117, 0).addBox(-0.5F, -3.0F, 4.0F, 1.0F, 4.0F, 3.0F)
-                .texOffs(68, 14).addBox(-6.0F, -2.5F, -1.0F, 3.0F, 1.0F, 2.0F)
-                .mirror(true).texOffs(57, 14).addBox(3.0F, -2.5F, -1.0F, 3.0F, 1.0F, 2.0F)
+                .texOffs(78, 14).addBox(-6.0F, -2.5F, -1.0F, 3.0F, 1.0F, 2.0F)
+                .mirror(true).texOffs(67, 14).addBox(3.0F, -2.5F, -1.0F, 3.0F, 1.0F, 2.0F)
                 .mirror(false).texOffs(30, 14).addBox(-0.5F, -8.0F, -1.0F, 1.0F, 4.0F, 1.0F)
                 .texOffs(46, 14).addBox(-4.5F, -2.5F, 2.0F, 2.0F, 1.0F, 3.0F)
                 .mirror(true).texOffs(35, 14).addBox(2.5F, -2.5F, 2.0F, 2.0F, 1.0F, 3.0F)
@@ -55,16 +55,16 @@ public class PurifierDroneModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, 14.0F, 0.0F));
         part_chassis_8_0.addOrReplaceChild("rotor_r",
                 CubeListBuilder.create()
-                .texOffs(84, 14).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F)
+                .texOffs(62, 14).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
                 .texOffs(108, 14).addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F)
                 .texOffs(52, 0).addBox(-0.5F, -0.5F, -4.0F, 1.0F, 1.0F, 8.0F),
-                PartPose.offset(-5.5F, -3.5F, 0.0F));
+                PartPose.offset(-5.5F, -5.25F, 0.0F));
         part_chassis_8_0.addOrReplaceChild("rotor_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(79, 14).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F)
+                .mirror(true).texOffs(57, 14).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
                 .texOffs(89, 14).addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F)
                 .texOffs(33, 0).addBox(-0.5F, -0.5F, -4.0F, 1.0F, 1.0F, 8.0F),
-                PartPose.offset(5.5F, -3.5F, 0.0F));
+                PartPose.offset(5.5F, -5.25F, 0.0F));
 
         return LayerDefinition.create(mesh, 128, 64);
     }

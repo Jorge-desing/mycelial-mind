@@ -7623,7 +7623,7 @@
         "used_width": 126.0,
         "used_height": 20.0,
         "height_fraction": 0.3125,
-        "area_fraction": 0.1895
+        "area_fraction": 0.1904
       }
     },
     "cubes": [
@@ -7689,7 +7689,7 @@
       },
       {
         "name": "chassis_boom_r",
-        "u": 68,
+        "u": 78,
         "v": 14,
         "w": 3,
         "h": 1,
@@ -7702,7 +7702,7 @@
       },
       {
         "name": "chassis_boom_l",
-        "u": 57,
+        "u": 67,
         "v": 14,
         "w": 3,
         "h": 1,
@@ -7780,10 +7780,10 @@
       },
       {
         "name": "arm_strut_r",
-        "u": 84,
+        "u": 62,
         "v": 14,
         "w": 1,
-        "h": 2,
+        "h": 3,
         "d": 1,
         "role": "armor",
         "emissive": false,
@@ -7819,10 +7819,10 @@
       },
       {
         "name": "arm_strut_l",
-        "u": 79,
+        "u": 57,
         "v": 14,
         "w": 1,
-        "h": 2,
+        "h": 3,
         "d": 1,
         "role": "armor",
         "emissive": false,
