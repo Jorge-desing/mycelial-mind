@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "type": "immersiveengineering:cloche",
+  "results": [
+    {
+      "chance": 1.0,
+      "count": 1,
+      "id": "mycelialmind:bioluminescent_mycelial_cap"
+    },
+    {
+      "chance": 0.35,
+      "count": 1,
+      "id": "mycelialmind:latent_spore"
+    }
+  ],
+  "input": {
+    "item": "mycelialmind:bioluminescent_mycelial_cap"
+  },
+  "soil": {
+    "item": "mycelialmind:creeping_mycelium"
+  },
+  "time": 640,
+  "render": {
+    "type": "immersiveengineering:crop",
+    "block": "mycelialmind:bioluminescent_mycelial_cap"
+  }
+}

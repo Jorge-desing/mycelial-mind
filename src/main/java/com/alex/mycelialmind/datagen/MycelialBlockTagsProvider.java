@@ -23,6 +23,12 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
             BlockTags.create(ResourceLocation.fromNamespaceAndPath("carryon", "block_blacklist"));
     private static final TagKey<Block> AE2_SPATIAL_BLACKLIST =
             BlockTags.create(ResourceLocation.fromNamespaceAndPath("ae2", "spatial_blacklist"));
+    private static final TagKey<Block> CREATE_NON_MOVABLE =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable"));
+    private static final TagKey<Block> SUPPLEMENTARIES_UN_ROTATABLE =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("supplementaries", "un_rotatable"));
+    private static final TagKey<Block> QUARK_NON_MOVEABLE =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("quark", "non_moveable"));
     private static final TagKey<Block> COMMON_BRICKS =
             BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", "bricks"));
     private static final TagKey<Block> SERENE_SPRING_CROPS =
@@ -125,8 +131,12 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
         tag(Tags.Blocks.RELOCATION_NOT_SUPPORTED).add(immovableBlocks);
         tag(CARRYON_BLOCK_BLACKLIST).add(immovableBlocks);
         tag(AE2_SPATIAL_BLACKLIST).add(immovableBlocks);
+        tag(CREATE_NON_MOVABLE).add(immovableBlocks);
+        tag(SUPPLEMENTARIES_UN_ROTATABLE).add(immovableBlocks);
+        tag(QUARK_NON_MOVEABLE).add(immovableBlocks);
 
         tag(Tags.Blocks.STONES).add(ModBlocks.MYCELIAL_STONE.get());
+        tag(Tags.Blocks.ORES).add(ModBlocks.LUMINESCENT_AMBER_VEIN.get());
         tag(COMMON_BRICKS).add(ModBlocks.MYCELIAL_ARCH_BRICK.get());
 
         Block[] fungalFlora = {

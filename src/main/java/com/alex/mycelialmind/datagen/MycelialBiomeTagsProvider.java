@@ -8,6 +8,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.BiomeTagsProvider;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biomes;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,6 +57,35 @@ public final class MycelialBiomeTagsProvider extends BiomeTagsProvider {
                 .add(
                         Biomes.END_HIGHLANDS,
                         Biomes.END_MIDLANDS
+                );
+
+        tag(Tags.Biomes.IS_UNDERGROUND)
+                .add(
+                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
+                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
+                        ModWorldgenKeys.LATENT_SPORE_FOREST
+                );
+        tag(Tags.Biomes.IS_CAVE)
+                .add(
+                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
+                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
+                        ModWorldgenKeys.LATENT_SPORE_FOREST
+                );
+        tag(Tags.Biomes.IS_MUSHROOM)
+                .add(
+                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
+                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
+                        ModWorldgenKeys.LATENT_SPORE_FOREST
+                );
+        tag(Tags.Biomes.IS_MAGICAL)
+                .add(
+                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
+                        ModWorldgenKeys.LATENT_SPORE_FOREST
+                );
+        tag(Tags.Biomes.IS_SPOOKY)
+                .add(
+                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
+                        ModWorldgenKeys.HIVE_HEART_SANCTUM
                 );
     }
 }

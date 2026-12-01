@@ -26,6 +26,16 @@ public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider
             TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("industrialforegoing", "mob_imprisonment_tool_blacklist"));
     private static final TagKey<EntityType<?>> IF_MOB_DUPLICATOR_BLACKLIST =
             TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("industrialforegoing", "mob_duplicator_blacklist"));
+    private static final TagKey<EntityType<?>> APOTHIC_SPAWNERS_BLACKLIST =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("apothic_spawners", "blacklisted_from_spawners"));
+    private static final TagKey<EntityType<?>> ARS_NOUVEAU_DRYGMY_BLACKLIST =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("ars_nouveau", "drygmy_blacklist"));
+    private static final TagKey<EntityType<?>> ARS_NOUVEAU_JAR_BLACKLIST =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("ars_nouveau", "jar_blacklist"));
+    private static final TagKey<EntityType<?>> MGU_NO_SWAB =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("mob_grinding_utils", "no_swab"));
+    private static final TagKey<EntityType<?>> MGU_NO_SPAWN =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("mob_grinding_utils", "no_spawn"));
 
     public MycelialEntityTypeTagsProvider(
             PackOutput output,
@@ -75,6 +85,25 @@ public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider
         );
         tag(IF_MOB_IMPRISONMENT_BLACKLIST).add(protectedEntities);
         tag(IF_MOB_DUPLICATOR_BLACKLIST).add(protectedEntities);
+
+        EntityType<?>[] antiFarmEntities = {
+                ModEntities.HIVE_CORE.get(),
+                ModEntities.APEX_MATRIARCH.get(),
+                ModEntities.SPORE_BEHEMOTH.get(),
+                ModEntities.PURIFIER_DRONE.get(),
+                ModEntities.MYCELIAL_CHIMERA.get(),
+                ModEntities.COLONY_SYMBIONT.get(),
+                ModEntities.SYNAPTIC_MIMIC.get(),
+                ModEntities.SPORE_ARCHITECT.get(),
+                ModEntities.GOLIATH_CARRIER.get(),
+                ModEntities.COLONY_WARDEN.get(),
+                ModEntities.ROOT_KEEPER.get()
+        };
+        tag(APOTHIC_SPAWNERS_BLACKLIST).add(antiFarmEntities);
+        tag(ARS_NOUVEAU_DRYGMY_BLACKLIST).add(antiFarmEntities);
+        tag(ARS_NOUVEAU_JAR_BLACKLIST).add(antiFarmEntities);
+        tag(MGU_NO_SWAB).add(antiFarmEntities);
+        tag(MGU_NO_SPAWN).add(antiFarmEntities);
 
         tag(ModEntities.MYCELIAL_MOBS).add(
                 ModEntities.SPORELING.get(),

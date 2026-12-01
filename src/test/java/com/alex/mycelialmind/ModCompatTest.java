@@ -158,7 +158,7 @@ class ModCompatTest {
                     .filter(p -> p.getFileName().toString().endsWith(".json"))
                     .toList();
         }
-        assertTrue(recipeFiles.size() >= 25, "Expected >= 25 compat recipe JSON files, found " + recipeFiles.size());
+        assertTrue(recipeFiles.size() >= 34, "Expected >= 34 compat recipe JSON files, found " + recipeFiles.size());
 
         for (Path recipeFile : recipeFiles) {
             String expectedModId = compatRoot.relativize(recipeFile).getName(0).toString();
@@ -198,6 +198,31 @@ class ModCompatTest {
             JsonObject obj = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             String parent = obj.get("parent").getAsString();
             assertTrue(parent.startsWith("bettercombat:"), "Expected bettercombat parent in " + file);
+        }
+    }
+
+    @Test
+    void epicFightCapabilitiesParseCleanly() throws IOException {
+        Path weaponsDir = MAIN_DATA.resolve("capabilities/weapons");
+        for (String weapon : List.of("enzyme_lance.json", "symbiotic_blade.json")) {
+            Path file = weaponsDir.resolve(weapon);
+            assertTrue(Files.isRegularFile(file), "Missing Epic Fight weapon capability: " + file);
+            JsonObject obj = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+            assertTrue(obj.get("type").getAsString().startsWith("epicfight:"), "Expected epicfight type in " + file);
+            JsonObject common = obj.getAsJsonObject("attributes").getAsJsonObject("common");
+            assertNotNull(common, "Missing attributes.common in " + file);
+            assertTrue(common.get("impact").getAsDouble() > 0.0D);
+        }
+
+        Path armorsDir = MAIN_DATA.resolve("capabilities/armors");
+        for (String armor : List.of("chitin_helmet.json", "chitin_chestplate.json", "chitin_leggings.json", "chitin_boots.json")) {
+            Path file = armorsDir.resolve(armor);
+            assertTrue(Files.isRegularFile(file), "Missing Epic Fight armor capability: " + file);
+            JsonObject obj = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject attrs = obj.getAsJsonObject("attributes");
+            assertNotNull(attrs, "Missing attributes in " + file);
+            assertTrue(attrs.get("stun_armor").getAsDouble() > 0.0D);
+            assertTrue(attrs.get("weight").getAsDouble() > 0.0D);
         }
     }
 

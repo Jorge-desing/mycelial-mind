@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`216` JUnit, `220` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`217` JUnit, `220` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -19,7 +19,7 @@ Mapa canónico de las suites actuales del repositorio (`216` JUnit, `220` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**216** tests en **22** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**217** tests en **22** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -36,7 +36,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `OpenAlEfxLoopbackTest` | 12 | Audio OpenAL `ALC_SOFT_loopback` + `ALC_EXT_EFX` real + Hann/FFT radix-2 (`4` slots `EAXReverb`, `16` LPF, inmersión, sin Minecraft) |
 | `MigratedGameTestLogicTest` | 11 | Serialización NBT de `HiveMindSavedData`, snapshots de reconstrucción, lógica pura migrada desde `@GameTest` |
 | `HyphalPhysicsTest` | 10 | Física Verlet 3D (`HyphalVerletRope`), arrastre/turgencia, ondas sísmicas, raycast de corte diagonal, retroceso y marchitamiento |
-| `ModCompatTest` | 8 | `ClaimProtectionCompat` (FTB Chunks/OPAC), `ModdedDamageClassifier` (Ars Nouveau/Iron's Spells), `11` recetas `recipe/compat/`, Better Combat, EMI |
+| `ModCompatTest` | 9 | `ClaimProtectionCompat` (FTB Chunks/OPAC), `ModdedDamageClassifier`, `MycelialCuriosCompat`, `34` recetas `recipe/compat/`, Better Combat, Epic Fight capabilities (`weapons`/`armors`), EMI |
 | `ColonyDialectLessonTest` | 7 | Lecciones origen→destino, protagonista maestro, colisiones/variantes de secuencia, limpieza |
 | `ColonyReconstructionTest` | 7 | Recuerdos de ruta/patrulla/hábito por testigo, estados bloqueados y abandono |
 | `DataGenIntegrityTest` | 7 | Paridad dual-root `src/main/resources` vs `src/generated/resources` (`0` solapamientos, `28` bloques, `96` ítems, `176` JSON generados, `31` logros, `15` recetas `synaptic_synthesis`, `4` DataMaps, EN/ES) |

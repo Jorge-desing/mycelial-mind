@@ -31,6 +31,8 @@ public final class MycelialItemTagsProvider extends ItemTagsProvider {
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "drinks"));
     private static final TagKey<Item> COMMON_RANGED_WEAPONS =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "tools/ranged_weapon"));
+    private static final TagKey<Item> COMMON_PLATES =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "plates"));
     private static final TagKey<Item> SERENE_SPRING_CROPS =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("sereneseasons", "spring_crops"));
     private static final TagKey<Item> SERENE_SUMMER_CROPS =
@@ -90,6 +92,9 @@ public final class MycelialItemTagsProvider extends ItemTagsProvider {
         );
 
         tag(Tags.Items.STONES).add(ModBlocks.MYCELIAL_STONE.asItem());
+        tag(Tags.Items.ORES).add(ModBlocks.LUMINESCENT_AMBER_VEIN.asItem());
+        tag(Tags.Items.GEMS).add(ModItems.ROOT_HEART_RESIN.get());
+        tag(COMMON_PLATES).add(ModItems.CHITIN_PLATE.get());
 
         tag(Tags.Items.MELEE_WEAPON_TOOLS).add(
                 ModItems.SYMBIOTIC_BLADE.get(),

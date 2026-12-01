@@ -5990,3 +5990,25 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
   - Filtros `-PgameTestFilter=homeostasis` (`15/15` en `1.698 s`) y `-PgameTestFilter=weaverSupportCoversSeparatedSquad` (`1/1` en `674.6 ms`): **`BUILD SUCCESSFUL`**.
   - 3 corridas consecutivas completas `.\gradlew.bat runGameTestServer -PisolatedGameTests=true --offline --no-daemon`: **`220/220 PASS`** en las 3 (`11.76 s`, `10.80 s`, `10.87 s`), `0` flakes.
   - CodeMode (`mycelial-mind-dev`): `run_bridge_self_tests` (**`35/35 OK`**), `audit_codemode_sync(strict_tests=True)` (**`ok=True`**), `validate_skills` (**`8/8 OK`**).
+
+
+## [2026-12-01 12:38] — Compatibilidad Wave 3 sin dependencias extra (`Epic Fight`, `Apothic Spawners`, `Ars Nouveau Drygmy/Jar`, `Mob Grinding Utils`, `Immersive Engineering`, `Integrated Dynamics`, `Create`/`Supplementaries`/`Quark`, tags `c:is_*` y `c:ores`/`c:gems`/`c:plates`)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN` | `ACTUALIZACIÓN DE SKILLS`
+- **Resumen:** Implementada la Wave 3 de compatibilidad manteniendo **cero nuevas dependencias `compileOnly`** en `build.gradle` (preservando `.codex/` intacto):
+  1. **Epic Fight (`data/mycelialmind/capabilities/{weapons,armors}/*.json`):** Perfiles JSON para `enzyme_lance` (`epicfight:spear`, `armor_negation=15.0`, `impact=1.6`, `max_strikes=2`), `symbiotic_blade` (`epicfight:sword`, `armor_negation=10.0`, `impact=1.3`, `max_strikes=2`) y las 4 piezas de `chitin_{helmet,chestplate,leggings,boots}` (`stun_armor` y `weight` ligeros/medios).
+  2. **Blacklists Anti-Duplicación/Granja (`MycelialEntityTypeTagsProvider.java`):** Protegidos jefes, aliados del jugador y mobs especiales/raros (`HIVE_CORE`, `APEX_MATRIARCH`, `SPORE_BEHEMOTH`, `PURIFIER_DRONE`, `MYCELIAL_CHIMERA`, `COLONY_SYMBIONT`, `SYNAPTIC_MIMIC`, `SPORE_ARCHITECT`, `GOLIATH_CARRIER`, `COLONY_WARDEN`, `ROOT_KEEPER`) en `apothic_spawners:blacklisted_from_spawners`, `ars_nouveau:drygmy_blacklist`, `ars_nouveau:jar_blacklist`, `mob_grinding_utils:no_swab` y `mob_grinding_utils:no_spawn`.
+  3. **9 Nuevas Recetas Condicionales Data-Driven (`recipe/compat/`, `34` totales, sin drops de jefes):** Añadidas con `neoforge:mod_loaded` para **Immersive Engineering** (`cloche_mycelial_cap`, `cloche_spore_bulb`, `cloche_mycelial_tendrils`, `crusher_mycelial_cap`, `crusher_creeping_mycelium`) e **Integrated Dynamics** (`squeezer_mycelial_cap`, `mechanical_squeezer_mycelial_cap`, `squeezer_spore_bulb`, `drying_basin_creeping_mycelium`).
+  4. **Biomas `c:is_*` y QoL Bloques/Ítems (`Mycelial{Biome,Block,Item}TagsProvider.java`):** Añadidos `c:is_underground`, `c:is_cave`, `c:is_mushroom`, `c:is_magical` y `c:is_spooky` a los biomas de `deep_mycelium`; `create:non_movable`, `supplementaries:un_rotatable` y `quark:non_moveable` sobre los 11 bloques críticos; `c:ores` en `LUMINESCENT_AMBER_VEIN` (bloque e ítem), `c:gems` en `ROOT_HEART_RESIN` y `c:plates` en `CHITIN_PLATE`.
+  5. **Pruebas (`ModCompatTest`, `9` pruebas JUnit 5):** Ampliado el conteo esperado de recetas (`>= 34`) y añadida `epicFightCapabilitiesParseCleanly()`.
+- **Archivos / Símbolos:**
+  - `src/main/resources/data/mycelialmind/capabilities/{weapons,armors}/*.json`
+  - `src/main/resources/data/mycelialmind/recipe/compat/{immersiveengineering,integrateddynamics}/*.json`
+  - `src/main/java/com/alex/mycelialmind/datagen/Mycelial{Biome,Block,EntityType,Item}TagsProvider.java`
+  - `src/generated/resources/data/**`, `src/test/java/com/alex/mycelialmind/ModCompatTest.java`
+  - `.agents/skills/{neoforge-gametest/SKILL.md,mycelial-ai-hive/references/world-ecosystems-and-integration.md,mycelial-codemode/{SKILL.md,references/{test-matrix,audit-playbooks}.md}}`, `scripts/mcp/README.md`, `MEMORY.md`
+- **Skills revisadas y actualizadas:**
+  - Actualizadas `neoforge-gametest/SKILL.md`, `mycelial-ai-hive/references/world-ecosystems-and-integration.md` y `mycelial-codemode` (`SKILL.md`, `references/{test-matrix,audit-playbooks}.md`) + `scripts/mcp/README.md` (`217` JUnit); las otras `5` skills (`mycelial-diagnostics`, `mycelial-model-studio`, `mycelial-particle-studio`, `mycelial-sound-studio`, `mycelial-texture-studio`) fueron revisadas sin requerir cambios (`validate_skills` = `8/8 OK`, `audit_codemode_sync` = `ok: true`).
+- **Verificación (`CodeMode` `mycelial-mind-dev`):**
+  - `run_gradle_task(["runData", "test", "build", "runGameTestServer"], isolated_gametests=True, no_daemon=True, max_workers=1)`: **`BUILD SUCCESSFUL` (`69.81s`)**, **`217/217` JUnit** en **`22` suites** (`3.315s`, `0` fallos/omisiones), **`220/220` `@GameTest`s PASS** en **`11.70s`** (`All 220 required tests passed :)`).
+  - `audit_mod_assets` (`ok=true`, `2377/2377` EN/ES, `0` claves faltantes) y `validate_skills` (`8/8 OK`, `0` advertencias tras sincronizar `217` JUnit).
+- **Estado / Siguiente paso:** Commit selectivo en `main` (sin `.codex/`), `git push origin main` y verificación en vivo de GitHub Actions CI.
