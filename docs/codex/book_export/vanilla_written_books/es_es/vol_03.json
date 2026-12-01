@@ -3,7 +3,7 @@
   "chapters": [
     "economia_datos"
   ],
-  "page_count": 90,
+  "page_count": 91,
   "component": {
     "title": {
       "raw": "Códice Micelial Vol.III"
@@ -223,7 +223,10 @@
         "raw": "lial_cap,\nM=canopy_membrane)\n-> 2x root_cap_shelf\nElevador de columna\ntérmica\n(`canopy_membrane` +\n`root_heart_resin` +\n`spore_vent`) y\nrepisa elástica\n(`root_cap_shelf` x2)."
       },
       {
-        "raw": "Antídoto Concentrado\npor Savia Raíz\n[crafting_shapeless]\nroot_sap_vial +\nlatent_spore +\nmycelial_biomass -> 1x\nconcentrated_antidote\nSíntesis sin mesa\nusando\n`root_sap_vial`\nembotellado de\n`root_sap_moss`,\n`latent_spore` y\n`mycelial_biomass`."
+        "raw": "Antídoto Concentrado\npor Savia Raíz\n[crafting_shapeless]\nroot_sap_vial +\nlatent_spore +\nmycelial_biomass -> 1x\nconcentrated_antidote\n[crafting_shapeless]\nspore_antidote +  ->\n1x\nconcentrated_antidote\nSíntesis sin mesa\nusando\n`root_sap_vial`"
+      },
+      {
+        "raw": "embotellado de\n`root_sap_moss`,\n`latent_spore` y\n`mycelial_biomass`."
       },
       {
         "raw": "Cap.9: Alambique,\nCompostaje y\nComercio\nIntegración Económica\nVanilla+ (1/4)\n• Alambique\n(`onRegisterBrewingRe\ncipes`): Poción Rara\n(`Awkward`) +\n`latent_spore` ->\n`spore_antidote`;\nluego + Amatista o\n`Awkward +\nroot_sap_vial` ->"

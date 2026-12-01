@@ -195,8 +195,8 @@ class DataGenIntegrityTest {
             }
         }
 
-        assertEquals(175, parsedFiles,
-                "Expected 175 generated JSON files across recipes/loot/worldgen/dimension/damage_type/enchantment/neoforge");
+        assertEquals(176, parsedFiles,
+                "Expected 176 generated JSON files across recipes/loot/worldgen/dimension/damage_type/enchantment/neoforge");
 
         Path synapticRecipesDir = genModData.resolve("recipe/synaptic_synthesis");
         assertTrue(Files.isDirectory(synapticRecipesDir), "Missing generated recipe/synaptic_synthesis directory");

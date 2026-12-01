@@ -2362,5 +2362,18 @@
   "journeymap.mycelialmind.pylon_active": "Purification Pylon (%dm)",
   "journeymap.mycelialmind.pylon_smothered": "Smothered Pylon (%dm)",
   "journeymap.mycelialmind.node": "Synaptic Node: %s",
-  "journeymap.mycelialmind.inflamed_chunk": "Inflamed Chunk (%d%%)"
+  "journeymap.mycelialmind.inflamed_chunk": "Inflamed Chunk (%d%%)",
+  "message.mycelialmind.scanner_chunk_epigenetics": "Chunk Epigenetics: Spore=%s%% | Purification Trauma=%s%% | Spread=%sx",
+  "permission.mycelialmind.command.status": "Mycelial Status Command",
+  "permission.mycelialmind.command.status.desc": "Allows inspecting Hive Threat, active traits, Preset, and Chunk Epigenetics with /mycelial status.",
+  "permission.mycelialmind.command.admin": "Mycelial Admin Commands",
+  "permission.mycelialmind.command.admin.desc": "Allows modifying Hive state, cycles, diplomacy, symbiosis, homeostasis, and colonies via /mycelial.",
+  "permission.mycelialmind.command.debug": "Mycelial Debug & Verification Commands",
+  "permission.mycelialmind.command.debug.desc": "Allows running /mycelial verify, worldgen, audio, habits, routes, and ai telemetry commands.",
+  "mycelialmind.configuration.neoforge_integration": "NeoForge Native Integrations",
+  "mycelialmind.configuration.feIntegrationEnabled": "Forge Energy Integration",
+  "mycelialmind.configuration.fePerPylonEnergy": "FE Per Pylon Charge",
+  "mycelialmind.configuration.fePerTurretAmmo": "FE Per Turret Ammo",
+  "mycelialmind.configuration.chunkEpigeneticsEnabled": "Chunk Epigenetic Memory",
+  "mycelialmind.configuration.commandStatusPublic": "Public /mycelial status Command"
 }

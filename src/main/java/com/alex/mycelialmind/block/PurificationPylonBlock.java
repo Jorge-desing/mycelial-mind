@@ -339,6 +339,7 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
         }
         if (purifiedAny) {
             level.playSound(null, pos, ModSounds.PURIFICATION_PYLON_PULSE.get(), SoundSource.BLOCKS, 0.6F, 1.05F);
+            com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(level, pos, 6.0F);
         }
         if (focus != null) {
             int drain = AcquisitionDifficultyEngine.computePylonDrain(

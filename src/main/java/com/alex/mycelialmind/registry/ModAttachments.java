@@ -4,6 +4,7 @@ import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.diplomacy.PlayerDiplomacyData;
 import com.alex.mycelialmind.hive.PlayerDiscoveryData;
 import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -26,6 +27,9 @@ public final class ModAttachments {
 
     public static final Supplier<AttachmentType<PlayerDiscoveryData>> DISCOVERY =
             ATTACHMENT_TYPES.register("discovery", () -> AttachmentType.serializable(PlayerDiscoveryData::new).copyOnDeath().build());
+
+    public static final Supplier<AttachmentType<ChunkEpigeneticsData>> CHUNK_EPIGENETICS =
+            ATTACHMENT_TYPES.register("chunk_epigenetics", () -> AttachmentType.serializable(ChunkEpigeneticsData::new).build());
 
     private ModAttachments() {
     }

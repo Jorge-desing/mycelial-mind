@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`214` JUnit, `219` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`215` JUnit, `221` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -19,7 +19,7 @@ Mapa canónico de las suites actuales del repositorio (`214` JUnit, `219` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**214** tests en **22** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**215** tests en **22** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -39,7 +39,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `ModCompatTest` | 8 | `ClaimProtectionCompat` (FTB Chunks/OPAC), `ModdedDamageClassifier` (Ars Nouveau/Iron's Spells), `11` recetas `recipe/compat/`, Better Combat, EMI |
 | `ColonyDialectLessonTest` | 7 | Lecciones origen→destino, protagonista maestro, colisiones/variantes de secuencia, limpieza |
 | `ColonyReconstructionTest` | 7 | Recuerdos de ruta/patrulla/hábito por testigo, estados bloqueados y abandono |
-| `DataGenIntegrityTest` | 7 | Paridad dual-root `src/main/resources` vs `src/generated/resources` (`0` solapamientos, `28` bloques, `96` ítems, `175` JSON generados, `31` logros, `15` recetas `synaptic_synthesis`, `4` DataMaps, EN/ES) |
+| `DataGenIntegrityTest` | 7 | Paridad dual-root `src/main/resources` vs `src/generated/resources` (`0` solapamientos, `28` bloques, `96` ítems, `176` JSON generados, `31` logros, `15` recetas `synaptic_synthesis`, `4` DataMaps, EN/ES) |
 | `SovereignColonyUnitTest` | 7 | Cola `ColonyOrderBoard`, arrendamientos TTL, fatiga/moral, rasgos `SovereignTrait` T1–T3 |
 | `CodexBookScreenLogicTest` | 6 | Parser Markdown del Códice, tintes hex, latido por Amenaza, selección de atlas por Acto I–IV |
 | `NeoForgeNativeIntegrationTest` | 5 | Codecs custom de DataMaps, `DeepMyceliumSpecialEffects` (niebla/lightmap acotados), `ItemDecorator`, atributos/tooltips/milestones nativos, encantamientos Ola 3 y packs built-in |
@@ -56,19 +56,19 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 ---
 
-## 2. `@GameTest` NeoForge (**219** tests en **64** batches, ~6–11 s)
+## 2. `@GameTest` NeoForge (**221** tests en **65** batches, ~6–11 s)
 
 - **Ejecución aislada canónica:** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "no_daemon": True, "max_workers": 1})` (usa `artifacts/diagnostics/isolated-gametest-server` sin contaminar mundos del usuario).
 - **Inspección por batch:** `await call_tool("list_gametests", {"batch_filter": "hive_brain"})`.
 
-| Categoría | Batches registrados (`64` totales) | Cobertura / Tests destacados |
+| Categoría | Batches registrados (`65` totales) | Cobertura / Tests destacados |
 | --- | --- | --- |
 | Núcleo e IA `HiveBrain` | `hive_brain_clean_room` (7), `hive_brain_clean_room_core` (1), `chimera_evolution` (1), `entity_ai_weaver_window` (1), `entity_ai_weaver_control` (1), `entity_ai_weaver_support` (1), `entity_ai_stalker_combat` (1), `entity_ai_stalker_leap` (1), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `swarm_steering` (1), `weaver_support` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0/3.0, evolución/mutación de quimera aislada, `UtilitySelectorBehaviour`, 20/20 entidades `HiveBrainOwner`, BTree/Steering/LOD nativos |
 | Hifas Verlet 3D y Acústica | `hyphal_route_veins` (8), `hyphal_verlet_filament` (1) | Física Verlet, crecimiento en rastro, ondas sísmicas, corte con división y latigazo, spray presurizado, acústica micorrízica |
 | Colonia Soberana y Dialectos | `colony_integration` (1), `colony_dialect_integration` (1), `colony_dialect_journey` (1), `colony_creative_override` (1), `colony_progression_gate` (1), `colony_symbiont_incubation` (1), `dialect_live_navigation` (1), `sovereign_colony_sync` (1), `sovereign_nexus_hopper` (1), `sovereign_nexus_upgrade` (1), `sovereign_rival_raid` (1) | Incubación, tolvas, mejoras T1–T3, bloqueo Post-Matriarca, navegación real de aprendiz y conflictos de dialecto |
 | Ecosistema, Progresión y UX | `acquisition_difficulty` (1), `ecosystem_purpose` (1), `first_outbreak_research` (1), `full_endgame_integration` (2), `homeostasis` (6), `symbiotic_blade_arc` (1), `ux_juice` (1), `general_polish` (1), `purge_volatile_buffer` (1) | 4 capas funcionales, mantenimiento/cargas de estaciones, viñetas/sync UX, homeostasis, remisión y limpieza de búfer volátil |
 | Worldgen y Estructuras | `sinkhole_ecosystem` (1), `worldgen_terrain_balance` (3), `structures` (5), `structures_surface_hive` (1), `architectural_reflection` (1), `voxel_connectivity` (1), `outbreak_and_hive_fixes` (1), `outbreak_fissure_terrain` (1), `outbreak_grown_sinkhole` (1), `outbreak_grown_surface` (1), `outbreak_growth_corridors` (1), `outbreak_growth_to_surface` (1), `outbreak_natural_growth` (1), `outbreak_surface_source` (1), `outbreak_surface_structures` (1), `outbreak_vertical_taproot` (1), `surface_hive_feature` (1), `blind_spot_outbreak` (1) | Topografía `deep_mycelium` `0..192`, conectividad `LongOpenHashSet` de vóxeles, Sima Micelial de 3 estratos, pilares/meteorización multi-pieza (`hive_sanctum`, Nether/End) |
-| Integración, Mixins y Generales | `default` (52), `defaultBatch` (70), `mixin_infrastructure` (3), `open_source_apis` (1), `java_core_libraries` (1), `neoforge_integration_cures` (1), `cross_system_integration` (1) | Mecánicas base, curas e integración transversal, compatibilidad, librerías core y mixins common/anti-cheese/accessors |
+| Integración, Mixins y Generales | `default` (52), `defaultBatch` (70), `mixin_infrastructure` (3), `open_source_apis` (1), `java_core_libraries` (1), `neoforge_integration_cures` (1), `neoforge_wave4_integration` (1), `cross_system_integration` (1) | Mecánicas base, curas, Ola 4 NeoForge (`ChunkEpigeneticsData`, FE capabilities, `DataMapEntryIngredient`, `MycelialConfigCondition`, `AnvilUpdateEvent`/`ItemAttributeModifierEvent`), librerías core y mixins |
 
 ---
 

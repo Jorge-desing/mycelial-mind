@@ -114,12 +114,14 @@ public final class MycelialCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("mycelial")
-                .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("status")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_STATUS))
                         .executes(ctx -> reportStatus(ctx.getSource())))
                 .then(Commands.literal("reset")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .executes(ctx -> resetHive(ctx.getSource())))
                 .then(Commands.literal("stimulus")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("type", StringArgumentType.word())
                                 .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.1, 500.0))
                                         .executes(ctx -> addStimulus(
@@ -127,6 +129,7 @@ public final class MycelialCommands {
                                                 StringArgumentType.getString(ctx, "type"),
                                                 DoubleArgumentType.getDouble(ctx, "amount"))))))
                 .then(Commands.literal("verify")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_DEBUG))
                         .then(Commands.literal("projectile_adaptation")
                                 .executes(ctx -> verifyProjectileAdaptation(ctx.getSource())))
                         .then(Commands.literal("pylon_containment")
@@ -182,6 +185,7 @@ public final class MycelialCommands {
                         .then(Commands.literal("all")
                                 .executes(ctx -> verifyAll(ctx.getSource()))))
                 .then(Commands.literal("filament")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("anchorA", BlockPosArgument.blockPos())
                                 .then(Commands.argument("anchorB", BlockPosArgument.blockPos())
                                         .executes(ctx -> spawnFilamentCmd(
@@ -189,6 +193,7 @@ public final class MycelialCommands {
                                                 BlockPosArgument.getLoadedBlockPos(ctx, "anchorA"),
                                                 BlockPosArgument.getLoadedBlockPos(ctx, "anchorB"))))))
                 .then(Commands.literal("cycle")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.literal("status")
                                 .executes(ctx -> reportCycleStatus(ctx.getSource())))
                         .then(Commands.literal("abort")
@@ -201,6 +206,7 @@ public final class MycelialCommands {
                                                 ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "mutators"))))))
                 .then(Commands.literal("homeostasis")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.literal("status")
                                 .executes(ctx -> reportHomeostasisStatus(ctx.getSource())))
                         .then(Commands.literal("stress")
@@ -211,6 +217,7 @@ public final class MycelialCommands {
                         .then(Commands.literal("sedate")
                                 .executes(ctx -> sedateHomeostasis(ctx.getSource()))))
                 .then(Commands.literal("audio")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_DEBUG))
                         .executes(ctx -> reportAudioStatus(ctx.getSource()))
                         .then(Commands.literal("status")
                                 .executes(ctx -> reportAudioStatus(ctx.getSource())))
@@ -226,6 +233,7 @@ public final class MycelialCommands {
                                                 ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "sound_id"))))))
                 .then(Commands.literal("worldgen")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_DEBUG))
                         .then(Commands.literal("audit")
                                 .executes(ctx -> runWorldgenAudit(ctx.getSource(), 8, 64))
                                 .then(Commands.argument("radiusChunks", IntegerArgumentType.integer(1, 24))
@@ -239,6 +247,7 @@ public final class MycelialCommands {
                                                         IntegerArgumentType.getInteger(ctx, "radiusChunks"),
                                                         IntegerArgumentType.getInteger(ctx, "sanctumGridChunks")))))))
                 .then(Commands.literal("symbiosis")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.literal("status")
                                 .executes(ctx -> reportSymbiosis(ctx.getSource())))
                         .then(Commands.literal("clear")
@@ -247,6 +256,7 @@ public final class MycelialCommands {
                                 .then(Commands.argument("mutagen", StringArgumentType.word())
                                         .executes(ctx -> grantMutagen(ctx.getSource(), StringArgumentType.getString(ctx, "mutagen"))))))
                 .then(Commands.literal("diplomacy")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("strain", StringArgumentType.word())
                                 .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
                                         .executes(ctx -> setDiplomacyRep(
@@ -254,15 +264,19 @@ public final class MycelialCommands {
                                                 StringArgumentType.getString(ctx, "strain"),
                                                 IntegerArgumentType.getInteger(ctx, "value"))))))
                 .then(Commands.literal("schism")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("strain", StringArgumentType.word())
                                 .executes(ctx -> triggerSchismCommand(
                                         ctx.getSource(),
                                         StringArgumentType.getString(ctx, "strain")))))
                 .then(Commands.literal("habits")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_DEBUG))
                         .executes(ctx -> reportHabits(ctx.getSource())))
                 .then(Commands.literal("routes")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_DEBUG))
                         .executes(ctx -> reportRoutesAndArchitecture(ctx.getSource())))
                 .then(Commands.literal("ai")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_DEBUG))
                         .executes(ctx -> reportAiDiagnostics(ctx.getSource(), 24))
                         .then(Commands.literal("trace")
                                 .executes(ctx -> reportAiTrace(ctx.getSource(), 24))
@@ -308,6 +322,7 @@ public final class MycelialCommands {
                                         ctx.getSource(),
                                         IntegerArgumentType.getInteger(ctx, "radius")))))
                 .then(Commands.literal("colony")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.literal("status")
                                 .executes(ctx -> reportColonyStatus(ctx.getSource())))
                         .then(Commands.literal("spawn")
@@ -358,8 +373,10 @@ public final class MycelialCommands {
 
         var topology = tracker.getNetworkTopologySummary();
         long spikeCount = HiveCombatTelemetryStats.forLevel(level).getTotalSpikeCount();
+        var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, origin);
+        epigenetics.applyPassiveDecay(level.getGameTime());
         source.sendSuccess(() -> Component.literal(String.format(
-                "[Mycelial] Threat: %.1f%% [%s] | Milestone: %d%% | Protected: %s | Traits: %s | Tier2: %s | Synergies: %s | Links: %d | Suppressed: %ds | NearestNode: %s | Breached: %s | MatriarchDefeated: %s | Remission: %ds | Preset: %s | Clusters: %d | CriticalNodes: %d | Spikes: %d",
+                "[Mycelial] Threat: %.1f%% [%s] | Milestone: %d%% | Protected: %s | Traits: %s | Tier2: %s | Synergies: %s | Links: %d | Suppressed: %ds | NearestNode: %s | Breached: %s | MatriarchDefeated: %s | Remission: %ds | Preset: %s | ChunkEpigenetics: spore=%.0f trauma=%.0f | Clusters: %d | CriticalNodes: %d | Spikes: %d",
                 hive.getThreatLevel(),
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(hive.getThreatLevel()).displayTag(),
                 hive.getLastWaveMilestone(),
@@ -374,6 +391,8 @@ public final class MycelialCommands {
                 hive.isMatriarchDefeated(),
                 hive.getMatriarchRemissionRemainingSeconds(level.getGameTime()),
                 com.alex.mycelialmind.registry.MycelialBuiltInPacks.detectActivePreset().name(),
+                epigenetics.getSporeSaturation(),
+                epigenetics.getPurificationTrauma(),
                 topology.clusterCount(),
                 topology.criticalNodes().size(),
                 spikeCount

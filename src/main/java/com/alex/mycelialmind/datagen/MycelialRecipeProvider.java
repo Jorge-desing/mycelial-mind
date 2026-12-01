@@ -2,6 +2,8 @@ package com.alex.mycelialmind.datagen;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
+import com.alex.mycelialmind.recipe.DataMapEntryIngredient;
+import com.alex.mycelialmind.recipe.MycelialConfigCondition;
 import com.alex.mycelialmind.recipe.SynapticSynthesisRecipe;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModItems;
@@ -113,6 +115,13 @@ public final class MycelialRecipeProvider extends RecipeProvider implements ICon
                 .requires(ModItems.MYCELIAL_BIOMASS.get())
                 .unlockedBy(getHasName(ModItems.ROOT_SAP_VIAL.get()), has(ModItems.ROOT_SAP_VIAL.get()))
                 .save(output, modId("spore_antidote_from_root_sap"));
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CONCENTRATED_ANTIDOTE.get())
+                .requires(ModItems.SPORE_ANTIDOTE.get())
+                .requires(new DataMapEntryIngredient(DataMapEntryIngredient.MAP_PYLON_FUEL, 20).toVanilla())
+                .unlockedBy(getHasName(ModItems.SPORE_ANTIDOTE.get()), has(ModItems.SPORE_ANTIDOTE.get()))
+                .save(output.withConditions(new MycelialConfigCondition("fe_integration")),
+                        modId("concentrated_antidote_from_pylon_fuel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.PURIFIER_GRENADE.get())
                 .pattern(" A ")

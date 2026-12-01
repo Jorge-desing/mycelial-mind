@@ -1304,6 +1304,16 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                     && !(this instanceof AcidSpitterEntity)) {
                 resolveThreatTableTarget(serverLevel);
             }
+            if (this.tickCount % 100 == 0 && this.isAlive() && this.getHealth() < this.getMaxHealth()
+                    && com.alex.mycelialmind.config.MycelialConfig.readBooleanSafe(
+                            com.alex.mycelialmind.config.MycelialConfig.CHUNK_EPIGENETICS_ENABLED)) {
+                var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(serverLevel, this.blockPosition());
+                epigenetics.applyPassiveDecay(serverLevel.getGameTime());
+                float regenBonus = epigenetics.computeMobRegenBonusPerPulse();
+                if (regenBonus > 0.0F) {
+                    this.heal(regenBonus);
+                }
+            }
         }
         tickBrain(this);
     }

@@ -39,9 +39,11 @@ import java.util.List;
  * at nearby MycelialMobs (prioritizing Burrowers and Colony Wardens).
  */
 public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
+    public static final int MAX_FE_BUFFER = 16000;
     private static final String TAG_TIER = "TurretTier";
     private static final String TAG_JAMMED_TICKS = "JammedTicks";
     private static final String TAG_AMMO = "TurretAmmo";
+    private static final String TAG_FE_BUFFER = "FeBuffer";
 
     private int tickCounter = 0;
     private int fireCooldownTicks = -1;
@@ -49,6 +51,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
     private int tier = 1;
     private int jammedTicks = 0;
     private int ammo = AcquisitionDifficultyEngine.TURRET_INITIAL_AMMO;
+    private int feBuffer = 0;
     public float clientAimYaw = 0.0F;
     public float clientAimTargetYaw = 0.0F;
     public long clientAimTargetUpdateTick = Long.MIN_VALUE;
@@ -364,6 +367,39 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         }
     }
 
+    public int getFeBuffer() {
+        return this.feBuffer;
+    }
+
+    public int getMaxFeBuffer() {
+        return MAX_FE_BUFFER;
+    }
+
+    public int receiveFe(int maxReceive, boolean simulate) {
+        if (maxReceive <= 0
+                || isJammed()
+                || !com.alex.mycelialmind.config.MycelialConfig.readBooleanSafe(
+                        com.alex.mycelialmind.config.MycelialConfig.FE_INTEGRATION_ENABLED)) {
+            return 0;
+        }
+        if (this.ammo >= AcquisitionDifficultyEngine.TURRET_MAX_AMMO && this.feBuffer >= MAX_FE_BUFFER) {
+            return 0;
+        }
+        int accepted = Math.min(maxReceive, MAX_FE_BUFFER - this.feBuffer);
+        if (accepted <= 0 || simulate) {
+            return Math.max(0, accepted);
+        }
+        this.feBuffer += accepted;
+        int fePerAmmo = Math.max(500, com.alex.mycelialmind.config.MycelialConfig.readIntSafe(
+                com.alex.mycelialmind.config.MycelialConfig.FE_PER_TURRET_AMMO));
+        while (this.feBuffer >= fePerAmmo && this.ammo < AcquisitionDifficultyEngine.TURRET_MAX_AMMO) {
+            this.feBuffer -= fePerAmmo;
+            setAmmo(this.ammo + 1);
+        }
+        setChanged();
+        return accepted;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -372,6 +408,9 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             tag.putInt(TAG_JAMMED_TICKS, this.jammedTicks);
         }
         tag.putInt(TAG_AMMO, this.ammo);
+        if (this.feBuffer > 0) {
+            tag.putInt(TAG_FE_BUFFER, this.feBuffer);
+        }
     }
 
     @Override
@@ -388,6 +427,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         } else {
             this.ammo = AcquisitionDifficultyEngine.TURRET_INITIAL_AMMO;
         }
+        this.feBuffer = Math.max(0, Math.min(MAX_FE_BUFFER, tag.getInt(TAG_FE_BUFFER)));
     }
 
     public static boolean isEligibleTarget(MycelialMob mob, List<? extends Player> nearbyPlayers) {

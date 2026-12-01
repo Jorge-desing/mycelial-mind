@@ -1,0 +1,148 @@
+package com.alex.mycelialmind.world;
+
+import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.registry.ModAttachments;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+
+/**
+ * Chunk-level bidirectional epigenetic memory persisted as a NeoForge {@code AttachmentType}
+ * on {@link LevelChunk}.
+ * <ul>
+ *   <li>High {@code sporeSaturation} (0..100) accelerates local {@code creeping_mycelium} spread and grants
+ *       subtle tissue regeneration to nearby {@code MycelialMob}s.</li>
+ *   <li>High {@code purificationTrauma} (0..100) scars cleared terrain, slowing local re-colonization
+ *       while dampening local spore saturation.</li>
+ * </ul>
+ */
+public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
+    public static final float MAX_LEVEL = 100.0F;
+    public static final long DECAY_INTERVAL_TICKS = 1200L;
+    private static final String TAG_SPORE_SATURATION = "SporeSaturation";
+    private static final String TAG_PURIFICATION_TRAUMA = "PurificationTrauma";
+    private static final String TAG_LAST_UPDATED_TICK = "LastUpdatedTick";
+
+    private float sporeSaturation = 0.0F;
+    private float purificationTrauma = 0.0F;
+    private long lastUpdatedTick = 0L;
+
+    public float getSporeSaturation() {
+        return sporeSaturation;
+    }
+
+    public float getPurificationTrauma() {
+        return purificationTrauma;
+    }
+
+    public long getLastUpdatedTick() {
+        return lastUpdatedTick;
+    }
+
+    public void recordSporeActivity(float delta, long gameTick) {
+        if (delta <= 0.0F) {
+            return;
+        }
+        applyPassiveDecay(gameTick);
+        this.sporeSaturation = clamp(this.sporeSaturation + delta);
+        this.purificationTrauma = clamp(this.purificationTrauma - delta * 0.25F);
+        this.lastUpdatedTick = Math.max(this.lastUpdatedTick, gameTick);
+    }
+
+    public void recordPurificationTrauma(float delta, long gameTick) {
+        if (delta <= 0.0F) {
+            return;
+        }
+        applyPassiveDecay(gameTick);
+        this.purificationTrauma = clamp(this.purificationTrauma + delta);
+        this.sporeSaturation = clamp(this.sporeSaturation - delta * 0.60F);
+        this.lastUpdatedTick = Math.max(this.lastUpdatedTick, gameTick);
+    }
+
+    public void applyPassiveDecay(long currentTick) {
+        if (this.lastUpdatedTick <= 0L) {
+            this.lastUpdatedTick = Math.max(0L, currentTick);
+            return;
+        }
+        long elapsed = currentTick - this.lastUpdatedTick;
+        if (elapsed < DECAY_INTERVAL_TICKS) {
+            return;
+        }
+        long intervals = elapsed / DECAY_INTERVAL_TICKS;
+        float decay = intervals * 1.0F;
+        this.sporeSaturation = Math.max(0.0F, this.sporeSaturation - decay);
+        this.purificationTrauma = Math.max(0.0F, this.purificationTrauma - decay);
+        this.lastUpdatedTick += intervals * DECAY_INTERVAL_TICKS;
+    }
+
+    /**
+     * Computes the local {@code creeping_mycelium} spread multiplier for this chunk.
+     * High purification trauma scars terrain down to 0.25x, while heavy spore saturation boosts up to 1.60x.
+     */
+    public double computeSpreadMultiplier() {
+        double raw = 1.0D + (this.sporeSaturation * 0.006D) - (this.purificationTrauma * 0.008D);
+        if (this.purificationTrauma >= 50.0F) {
+            raw = Math.min(raw, Math.max(0.25D, 0.70D - (this.purificationTrauma - 50.0F) * 0.009D));
+        }
+        return Math.max(0.25D, Math.min(1.60D, raw));
+    }
+
+    /**
+     * Computes periodic healing bonus (HP per 100-tick pulse) for {@code MycelialMob}s inside saturated chunks.
+     */
+    public float computeMobRegenBonusPerPulse() {
+        if (this.sporeSaturation < 40.0F || this.purificationTrauma >= 25.0F) {
+            return 0.0F;
+        }
+        float normalized = Math.min(1.0F, (this.sporeSaturation - 40.0F) / 60.0F);
+        return 0.25F + normalized * 0.75F;
+    }
+
+    private static float clamp(float value) {
+        return Math.max(0.0F, Math.min(MAX_LEVEL, value));
+    }
+
+    public static ChunkEpigeneticsData get(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        return chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+    }
+
+    public static void recordSporeActivity(ServerLevel level, BlockPos pos, float delta) {
+        if (!MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED) || !level.hasChunkAt(pos)) {
+            return;
+        }
+        LevelChunk chunk = level.getChunkAt(pos);
+        ChunkEpigeneticsData data = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+        data.recordSporeActivity(delta, level.getGameTime());
+        chunk.setUnsaved(true);
+    }
+
+    public static void recordPurificationTrauma(ServerLevel level, BlockPos pos, float delta) {
+        if (!MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED) || !level.hasChunkAt(pos)) {
+            return;
+        }
+        LevelChunk chunk = level.getChunkAt(pos);
+        ChunkEpigeneticsData data = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+        data.recordPurificationTrauma(delta, level.getGameTime());
+        chunk.setUnsaved(true);
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.putFloat(TAG_SPORE_SATURATION, this.sporeSaturation);
+        tag.putFloat(TAG_PURIFICATION_TRAUMA, this.purificationTrauma);
+        tag.putLong(TAG_LAST_UPDATED_TICK, this.lastUpdatedTick);
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
+        this.sporeSaturation = clamp(nbt.getFloat(TAG_SPORE_SATURATION));
+        this.purificationTrauma = clamp(nbt.getFloat(TAG_PURIFICATION_TRAUMA));
+        this.lastUpdatedTick = Math.max(0L, nbt.getLong(TAG_LAST_UPDATED_TICK));
+    }
+}

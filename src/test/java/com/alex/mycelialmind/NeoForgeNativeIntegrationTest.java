@@ -237,4 +237,49 @@ class NeoForgeNativeIntegrationTest {
             }
         }
     }
+
+    @Test
+    void chunkEpigeneticsConfigFlagsPermissionsAndGeneratedCustomRecipeWork() throws IOException {
+        var epigenetics = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        assertEquals(1.0D, epigenetics.computeSpreadMultiplier(), 1.0e-6);
+        assertEquals(0.0F, epigenetics.computeMobRegenBonusPerPulse(), 1.0e-6F);
+
+        epigenetics.recordSporeActivity(60.0F, 100L);
+        assertTrue(epigenetics.computeSpreadMultiplier() > 1.2D);
+        assertTrue(epigenetics.computeMobRegenBonusPerPulse() > 0.25F);
+
+        epigenetics.recordPurificationTrauma(80.0F, 200L);
+        assertTrue(epigenetics.getSporeSaturation() < 20.0F);
+        assertTrue(epigenetics.computeSpreadMultiplier() < 0.60D);
+        assertEquals(0.0F, epigenetics.computeMobRegenBonusPerPulse(), 1.0e-6F);
+
+        epigenetics.applyPassiveDecay(200L + com.alex.mycelialmind.world.ChunkEpigeneticsData.DECAY_INTERVAL_TICKS * 5);
+        assertEquals(75.0F, epigenetics.getPurificationTrauma(), 1.0e-4F);
+
+        var restored = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        restored.deserializeNBT(null, epigenetics.serializeNBT(null));
+        assertEquals(epigenetics.getSporeSaturation(), restored.getSporeSaturation(), 1.0e-4F);
+        assertEquals(epigenetics.getPurificationTrauma(), restored.getPurificationTrauma(), 1.0e-4F);
+
+        assertTrue(com.alex.mycelialmind.config.MycelialConfig.evaluateConfigFlag("fe_integration"));
+        assertTrue(com.alex.mycelialmind.config.MycelialConfig.evaluateConfigFlag("chunk_epigenetics"));
+        assertFalse(com.alex.mycelialmind.config.MycelialConfig.evaluateConfigFlag("nonexistent_flag"));
+        assertTrue(new com.alex.mycelialmind.recipe.MycelialConfigCondition("fe_integration").test(null));
+
+        assertEquals("mycelialmind.command.status",
+                com.alex.mycelialmind.command.MycelialPermissions.COMMAND_STATUS.getNodeName());
+        assertEquals("mycelialmind.command.admin",
+                com.alex.mycelialmind.command.MycelialPermissions.COMMAND_ADMIN.getNodeName());
+        assertEquals("mycelialmind.command.debug",
+                com.alex.mycelialmind.command.MycelialPermissions.COMMAND_DEBUG.getNodeName());
+
+        Path repoRoot = TestRepoPaths.resolveRepoRoot();
+        Path recipePath = repoRoot.resolve(
+                "src/generated/resources/data/mycelialmind/recipe/concentrated_antidote_from_pylon_fuel.json");
+        assertTrue(Files.isRegularFile(recipePath), "Missing generated custom-ingredient recipe: " + recipePath);
+        String recipeJson = Files.readString(recipePath, StandardCharsets.UTF_8);
+        assertTrue(recipeJson.contains("mycelialmind:data_map_entry"));
+        assertTrue(recipeJson.contains("mycelialmind:config_flag"));
+        assertTrue(recipeJson.contains("fe_integration"));
+    }
 }

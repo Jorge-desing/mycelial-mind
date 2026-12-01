@@ -67,10 +67,10 @@
         "raw": "Clinical Effects\n(ModEffects) (4/4)\n• `synaptic_vision`\n(#00F5D4, Beneficial):\nthrough-wall thermal\noverlay (32m entities,\n36m\nnodes/pylons/turrets\n/cysts/vaults) with\ncyan HUD border."
       },
       {
-        "raw": "Cap.1: Particle Atlas\n(34)\nCustom Particles (34)\n(1/6)\n• Clinical states:\n`infection` (violet\nciliated cluster), `rot`\n(umber necrotic\ndroplet), `insight`\n(emerald crystal),\n`vision` (thermal iris),\n`recovery` (lime\narcs), `purge` (clinical"
+        "raw": "Cap.1: Particle Atlas\n(34)\nCustom Particles (34)\n(1/6)\n• Clinical states:\n`infection` (violet\nciliated cluster), `rot`\n(umber necrotic\ndroplet), `insight`\n(emerald crystal),\n`vision` (thermal iris),\n`recovery` (rotating\nlime hearts), `purge`"
       },
       {
-        "raw": "cross) and `scan`\n(sweep chevron)."
+        "raw": "(clinical cross) and\n`scan` (sweep\nchevron)."
       },
       {
         "raw": "Custom Particles (34)\n(2/6)\n• Serums & telemetry:\n`serum_melee`,\n`serum_projectile`,\n`serum_fire`,\n`serum_explosion`,\n`serum_magic` (slash,\ndart, ember, wave,\nglyph); `engram`\n(amber hexagon),\n`impact` (mint star)\nand `trail` (spiral)."

@@ -55,6 +55,13 @@
       "use_markdown_title": true,
       "show_title_separator": true,
       "text": "book.mycelialmind.mycelial_codex.secretos_logros.redstone_y_ecosistema_mods.page6.text"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mycelialmind.mycelial_codex.secretos_logros.redstone_y_ecosistema_mods.page7.title",
+      "use_markdown_title": true,
+      "show_title_separator": true,
+      "text": "book.mycelialmind.mycelial_codex.secretos_logros.redstone_y_ecosistema_mods.page7.text"
     }
   ]
 }

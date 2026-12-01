@@ -79,6 +79,7 @@ public class MycelialMind {
         modEventBus.addListener(com.alex.mycelialmind.registry.MycelialBuiltInPacks::onAddPackFinders);
         modEventBus.addListener(com.alex.mycelialmind.world.MycelialChunkTicketManager::onRegisterTicketControllers);
         modEventBus.addListener(com.alex.mycelialmind.compat.top.MycelialTopCompat::enqueueImc);
+        modEventBus.addListener(com.alex.mycelialmind.test.MycelialGameTestRegistry::onRegisterGameTests);
 
         modContainer.registerConfig(ModConfig.Type.SERVER, MycelialConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, MycelialClientConfig.SPEC);
@@ -97,6 +98,7 @@ public class MycelialMind {
         NeoForge.EVENT_BUS.register(DimensionalHomeostasisDirector.class);
         NeoForge.EVENT_BUS.register(SovereignColonyDirector.class);
         NeoForge.EVENT_BUS.register(com.alex.mycelialmind.colony.ColonyDialectCallDirector.class);
+        NeoForge.EVENT_BUS.register(com.alex.mycelialmind.command.MycelialPermissions.class);
         NeoForge.EVENT_BUS.register(MycelialCommands.class);
         NeoForge.EVENT_BUS.addListener(com.alex.mycelialmind.data.CodexReloadListener::onAddReloadListeners);
         LOGGER.info("Mycelial Mind initialized.");

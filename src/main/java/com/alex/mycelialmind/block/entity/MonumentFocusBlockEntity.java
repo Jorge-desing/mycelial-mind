@@ -36,11 +36,14 @@ import javax.annotation.Nullable;
  * on Purification Pylons (T1-T3) and Ritual Altars.
  */
 public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
+    public static final int MAX_FE_BUFFER = 16000;
     private static final String TAG_PYLON_TIER = "PylonTier";
     private static final String TAG_PURIFICATION_CHARGE = "PurificationCharge";
+    private static final String TAG_FE_BUFFER = "FeBuffer";
 
     private int tier = 1;
     private int purificationCharge = AcquisitionDifficultyEngine.PYLON_INITIAL_CHARGE;
+    private int feBuffer = 0;
 
     public MonumentFocusBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MONUMENT_FOCUS.get(), pos, state);
@@ -205,6 +208,39 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
         return true;
     }
 
+    public int getFeBuffer() {
+        return this.feBuffer;
+    }
+
+    public int getMaxFeBuffer() {
+        return MAX_FE_BUFFER;
+    }
+
+    public int receiveFe(int maxReceive, boolean simulate) {
+        if (maxReceive <= 0
+                || !getBlockState().is(ModBlocks.PURIFICATION_PYLON.get())
+                || !MycelialConfig.readBooleanSafe(MycelialConfig.FE_INTEGRATION_ENABLED)) {
+            return 0;
+        }
+        if (this.purificationCharge >= AcquisitionDifficultyEngine.PYLON_MAX_CHARGE
+                && this.feBuffer >= MAX_FE_BUFFER) {
+            return 0;
+        }
+        int accepted = Math.min(maxReceive, MAX_FE_BUFFER - this.feBuffer);
+        if (accepted <= 0 || simulate) {
+            return Math.max(0, accepted);
+        }
+        this.feBuffer += accepted;
+        int fePerUnit = Math.max(200, MycelialConfig.readIntSafe(MycelialConfig.FE_PER_PYLON_ENERGY));
+        while (this.feBuffer >= fePerUnit
+                && this.purificationCharge < AcquisitionDifficultyEngine.PYLON_MAX_CHARGE) {
+            this.feBuffer -= fePerUnit;
+            setPurificationCharge(this.purificationCharge + 1);
+        }
+        setChanged();
+        return accepted;
+    }
+
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
@@ -212,6 +248,9 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
             tag.putInt(TAG_PYLON_TIER, this.tier);
         }
         tag.putInt(TAG_PURIFICATION_CHARGE, this.purificationCharge);
+        if (this.feBuffer > 0) {
+            tag.putInt(TAG_FE_BUFFER, this.feBuffer);
+        }
     }
 
     @Override
@@ -229,5 +268,6 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
         } else {
             this.purificationCharge = AcquisitionDifficultyEngine.PYLON_INITIAL_CHARGE;
         }
+        this.feBuffer = Math.max(0, Math.min(MAX_FE_BUFFER, tag.getInt(TAG_FE_BUFFER)));
     }
 }

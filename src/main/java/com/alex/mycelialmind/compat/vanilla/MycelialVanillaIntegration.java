@@ -136,10 +136,90 @@ public final class MycelialVanillaIntegration {
         event.setFinalState(Blocks.DIRT.defaultBlockState());
         if (!event.isSimulated() && event.getLevel() instanceof ServerLevel serverLevel) {
             BlockPos pos = event.getPos();
+            com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(serverLevel, pos, 4.0F);
             serverLevel.sendParticles(ModParticles.SPORE_MOTE.get(),
                     pos.getX() + 0.5D, pos.getY() + 1.02D, pos.getZ() + 0.5D,
                     8, 0.30D, 0.08D, 0.30D, 0.02D);
         }
+    }
+
+    @SubscribeEvent
+    public static void onItemAttributeModifiers(net.neoforged.neoforge.event.ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof com.alex.mycelialmind.item.ChitinArmorItem armor)) {
+            return;
+        }
+        com.alex.mycelialmind.hive.EvolutionRank rank = com.alex.mycelialmind.item.ChitinArmorItem.getArmorRank(stack);
+        double bonus = switch (rank) {
+            case MUTATED -> 0.05D;
+            case ELITE -> 0.10D;
+            default -> 0.0D;
+        };
+        if (bonus <= 0.0D) {
+            return;
+        }
+        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                com.alex.mycelialmind.MycelialMind.MODID,
+                "chitin_rank_infection_bonus_" + armor.getType().getName());
+        event.replaceModifier(
+                com.alex.mycelialmind.registry.ModAttributes.INFECTION_RESISTANCE,
+                new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        id, bonus, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                net.minecraft.world.entity.EquipmentSlotGroup.bySlot(armor.getEquipmentSlot()));
+    }
+
+    @SubscribeEvent
+    public static void onAnvilUpdate(net.neoforged.neoforge.event.AnvilUpdateEvent event) {
+        ItemStack left = event.getLeft();
+        ItemStack right = event.getRight();
+        if (!(left.getItem() instanceof com.alex.mycelialmind.item.ChitinArmorItem) || right.isEmpty()) {
+            return;
+        }
+        com.alex.mycelialmind.hive.EvolutionRank current = com.alex.mycelialmind.item.ChitinArmorItem.getArmorRank(left);
+        ItemStack output = ItemStack.EMPTY;
+        long cost = 0L;
+        int materialCost = 0;
+
+        if (current == com.alex.mycelialmind.hive.EvolutionRank.BASE && right.is(ModItems.SYNAPTIC_CORE.get())) {
+            output = left.copy();
+            output.setCount(1);
+            com.alex.mycelialmind.item.ChitinArmorItem.setArmorRank(output, com.alex.mycelialmind.hive.EvolutionRank.MUTATED);
+            cost = 6L;
+            materialCost = 1;
+        } else if (current == com.alex.mycelialmind.hive.EvolutionRank.MUTATED
+                && (right.is(ModItems.OVERMIND_ESSENCE.get()) || right.is(ModItems.TIDE_BEACON.get()))) {
+            output = left.copy();
+            output.setCount(1);
+            com.alex.mycelialmind.item.ChitinArmorItem.setArmorRank(output, com.alex.mycelialmind.hive.EvolutionRank.ELITE);
+            cost = 12L;
+            materialCost = 1;
+        } else if (left.isDamaged() && right.is(ModItems.CHITIN_PLATE.get())) {
+            int repairPerPlate = Math.max(1, Math.round(left.getMaxDamage() * 0.35F));
+            int needed = Math.min(right.getCount(), (int) Math.ceil((double) left.getDamageValue() / repairPerPlate));
+            if (needed > 0) {
+                output = left.copy();
+                output.setCount(1);
+                output.setDamageValue(Math.max(0, left.getDamageValue() - needed * repairPerPlate));
+                cost = Math.max(1L, needed * 2L);
+                materialCost = needed;
+            }
+        }
+
+        if (output.isEmpty()) {
+            return;
+        }
+        String customName = event.getName();
+        if (customName != null && !customName.isBlank()) {
+            output.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                    net.minecraft.network.chat.Component.literal(customName));
+            cost += 1L;
+        } else if (customName != null && customName.isEmpty()
+                && output.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            output.remove(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+        }
+        event.setOutput(output);
+        event.setCost(cost);
+        event.setMaterialCost(materialCost);
     }
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {
@@ -244,6 +324,18 @@ public final class MycelialVanillaIntegration {
                 Capabilities.ItemHandler.BLOCK,
                 ModBlockEntities.SOVEREIGN_NEXUS.get(),
                 (nexus, side) -> new SovereignNexusItemHandler(nexus)
+        );
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                ModBlockEntities.MONUMENT_FOCUS.get(),
+                (focus, side) -> focus.getBlockState().is(ModBlocks.PURIFICATION_PYLON.get())
+                        ? new MonumentFocusEnergyStorage(focus)
+                        : null
+        );
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                ModBlockEntities.PURIFICATION_TURRET.get(),
+                (turret, side) -> new PurificationTurretEnergyStorage(turret)
         );
     }
 
@@ -604,6 +696,84 @@ public final class MycelialVanillaIntegration {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return slot == 0 && stack.is(ModItems.MYCELIAL_BIOMASS.get());
+        }
+    }
+
+    private static final class MonumentFocusEnergyStorage implements net.neoforged.neoforge.energy.IEnergyStorage {
+        private final MonumentFocusBlockEntity focus;
+
+        private MonumentFocusEnergyStorage(MonumentFocusBlockEntity focus) {
+            this.focus = focus;
+        }
+
+        @Override
+        public int receiveEnergy(int maxReceive, boolean simulate) {
+            return focus.receiveFe(maxReceive, simulate);
+        }
+
+        @Override
+        public int extractEnergy(int maxExtract, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return focus.getFeBuffer();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return focus.getMaxFeBuffer();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return false;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return focus.getBlockState().is(ModBlocks.PURIFICATION_PYLON.get())
+                    && MycelialConfig.readBooleanSafe(MycelialConfig.FE_INTEGRATION_ENABLED);
+        }
+    }
+
+    private static final class PurificationTurretEnergyStorage implements net.neoforged.neoforge.energy.IEnergyStorage {
+        private final PurificationTurretBlockEntity turret;
+
+        private PurificationTurretEnergyStorage(PurificationTurretBlockEntity turret) {
+            this.turret = turret;
+        }
+
+        @Override
+        public int receiveEnergy(int maxReceive, boolean simulate) {
+            return turret.receiveFe(maxReceive, simulate);
+        }
+
+        @Override
+        public int extractEnergy(int maxExtract, boolean simulate) {
+            return 0;
+        }
+
+        @Override
+        public int getEnergyStored() {
+            return turret.getFeBuffer();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+            return turret.getMaxFeBuffer();
+        }
+
+        @Override
+        public boolean canExtract() {
+            return false;
+        }
+
+        @Override
+        public boolean canReceive() {
+            return !turret.isJammed()
+                    && MycelialConfig.readBooleanSafe(MycelialConfig.FE_INTEGRATION_ENABLED);
         }
     }
 }

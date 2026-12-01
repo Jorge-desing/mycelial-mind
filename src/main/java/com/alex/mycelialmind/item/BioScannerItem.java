@@ -699,6 +699,15 @@ public class BioScannerItem extends Item {
                 ).withStyle(ChatFormatting.AQUA));
             }
 
+            var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(serverLevel, player.blockPosition());
+            epigenetics.applyPassiveDecay(serverLevel.getGameTime());
+            player.sendSystemMessage(Component.translatable(
+                    "message.mycelialmind.scanner_chunk_epigenetics",
+                    String.format("%.0f", epigenetics.getSporeSaturation()),
+                    String.format("%.0f", epigenetics.getPurificationTrauma()),
+                    String.format("%.2f", epigenetics.computeSpreadMultiplier())
+            ).withStyle(ChatFormatting.GREEN));
+
             var accent = hive.getArchitecturalAccent();
             String accentBlock = accent.hasCustomAccent() ? accent.primaryBlockId() : "default";
             player.sendSystemMessage(Component.translatable(

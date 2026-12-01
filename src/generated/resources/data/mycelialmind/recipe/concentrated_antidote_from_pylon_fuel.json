@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "mycelialmind:config_flag",
+      "flag": "fe_integration"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mycelialmind:spore_antidote"
+    },
+    {
+      "type": "mycelialmind:data_map_entry",
+      "map": "pylon_fuel",
+      "min_value": 20
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mycelialmind:concentrated_antidote"
+  }
+}

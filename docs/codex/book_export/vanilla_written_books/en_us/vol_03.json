@@ -3,7 +3,7 @@
   "chapters": [
     "economia_datos"
   ],
-  "page_count": 90,
+  "page_count": 91,
   "component": {
     "title": {
       "raw": "Mycelial Codex Vol.III"
@@ -223,7 +223,10 @@
         "raw": "M=canopy_membrane)\n-> 2x root_cap_shelf\nVertical sinkhole\nelevator\n(`canopy_membrane` +\n`root_heart_resin` +\n`spore_vent`) and\nelastic bounce shelf\n(`root_cap_shelf` 2x)."
       },
       {
-        "raw": "Concentrated Antidote\nvia Root Sap\n[crafting_shapeless]\nroot_sap_vial +\nlatent_spore +\nmycelial_biomass -> 1x\nconcentrated_antidote\nShapeless synthesis\nfrom `root_sap_vial`\nbottled off\n`root_sap_moss`,\n`latent_spore`, and\n`mycelial_biomass`."
+        "raw": "Concentrated Antidote\nvia Root Sap\n[crafting_shapeless]\nroot_sap_vial +\nlatent_spore +\nmycelial_biomass -> 1x\nconcentrated_antidote\n[crafting_shapeless]\nspore_antidote +  ->\n1x\nconcentrated_antidote\nShapeless synthesis\nfrom `root_sap_vial`"
+      },
+      {
+        "raw": "bottled off\n`root_sap_moss`,\n`latent_spore`, and\n`mycelial_biomass`."
       },
       {
         "raw": "Cap.9: Brewing,\nCompost & Trades\nVanilla+ Economy\nIntegration (1/4)\n• Brewing Stand\n(`onRegisterBrewingRe\ncipes`): `Awkward\nPotion` +\n`latent_spore` ->\n`spore_antidote`; +\nAmethyst Shard or\n`Awkward +\nroot_sap_vial` ->\n`concentrated_antidot"

@@ -113,6 +113,7 @@ public class PurifierGrenadeProjectile extends ThrowableProjectile {
                 }
             }
             HiveBlackboard.purgeCarrionWithin(serverLevel, Vec3.atCenterOf(center), 5.0D);
+            com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(serverLevel, center, 18.0F);
             serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
                     this.getX(), this.getY() + 0.3, this.getZ(),
                     24, 1.5, 0.8, 1.5, 0.05);

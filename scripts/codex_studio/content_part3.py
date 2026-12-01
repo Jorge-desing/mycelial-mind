@@ -383,6 +383,9 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
             "Concentrated Antidote via Root Sap",
             "Síntesis sin mesa usando `root_sap_vial` embotellado de `root_sap_moss`, `latent_spore` y `mycelial_biomass`.",
             "Shapeless synthesis from `root_sap_vial` bottled off `root_sap_moss`, `latent_spore`, and `mycelial_biomass`.",
+            recipe_id_2="mycelialmind:concentrated_antidote_from_pylon_fuel",
+            title2_es="Antídoto Concentrado (Combustible DataMap)",
+            title2_en="Concentrated Antidote (DataMap Fuel)",
         ),
     )
 
@@ -1320,6 +1323,11 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                 "ModDataMaps",
                 "MycelialBuiltInPacks",
                 "MycelialClientCommands",
+                "ChunkEpigeneticsData",
+                "DataMapEntryIngredient",
+                "MycelialConfigCondition",
+                "MycelialPermissions",
+                "mycelialmind:chunk_epigenetics",
             ),
             pages=tuple(
                 chunk_paired_blocks(
@@ -1352,16 +1360,22 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "**Iris** (`MycelialIrisCompat` PBR), **Modonomicon** (`MycelialModonomiconCompat`) & **AzureLib**.",
                         ),
                         (
-                            "• **NeoForge Nativo 1/2:** `ModEnchantments` tesoro (`antimycotic`, `bio_ward`, `synaptic_harvest`) "
-                            "y `ModDataMaps` sincronizados (`pylon_fuel`, `turret_ammo`, `symbiotic_nutrient`).",
-                            "• **Native NeoForge 1/2:** Treasure `ModEnchantments` (`antimycotic`, `bio_ward`, `synaptic_harvest`) "
-                            "& synced `ModDataMaps` (`pylon_fuel`, `turret_ammo`, `symbiotic_nutrient`).",
+                            "• **NeoForge Nativo 1/3:** `ModEnchantments` tesoro (`antimycotic`, `bio_ward`, `synaptic_harvest`) "
+                            "y `ModDataMaps` sincronizados (`pylon_fuel`, `turret_ammo`, `symbiotic_nutrient`, `damage_stimulus`).",
+                            "• **Native NeoForge 1/3:** Treasure `ModEnchantments` (`antimycotic`, `bio_ward`, `synaptic_harvest`) "
+                            "& synced `ModDataMaps` (`pylon_fuel`, `turret_ammo`, `symbiotic_nutrient`, `damage_stimulus`).",
                         ),
                         (
-                            "• **NeoForge Nativo 2/2:** `damage_stimulus`, datapacks embebidos `MycelialBuiltInPacks` "
-                            "(`hardcore_overmind`, `relaxed_research`) y `/mycelialclient` (`MycelialClientCommands`).",
-                            "• **Native NeoForge 2/2:** `damage_stimulus`, built-in `MycelialBuiltInPacks` "
-                            "(`hardcore_overmind`, `relaxed_research`) & `/mycelialclient` (`MycelialClientCommands`).",
+                            "• **NeoForge Nativo 2/3:** Memoria epigenética `chunk_epigenetics` (`ChunkEpigeneticsData`), "
+                            "`Capabilities.EnergyStorage.BLOCK` conservadora en Pilón/Torreta y eventos `ItemAttributeModifierEvent`/`AnvilUpdateEvent`.",
+                            "• **Native NeoForge 2/3:** Chunk epigenetic memory `chunk_epigenetics` (`ChunkEpigeneticsData`), "
+                            "conservative Pylon/Turret `Capabilities.EnergyStorage.BLOCK` & `ItemAttributeModifierEvent`/`AnvilUpdateEvent`.",
+                        ),
+                        (
+                            "• **NeoForge Nativo 3/3:** `DataMapEntryIngredient`, `MycelialConfigCondition` (`config_flag`), "
+                            "`MycelialPermissions` (`PermissionAPI`), `MycelialBuiltInPacks` y `/mycelialclient` (`MycelialClientCommands`).",
+                            "• **Native NeoForge 3/3:** `DataMapEntryIngredient`, `MycelialConfigCondition` (`config_flag`), "
+                            "`MycelialPermissions` (`PermissionAPI`), `MycelialBuiltInPacks` & `/mycelialclient` (`MycelialClientCommands`).",
                         ),
                     ],
                 )
@@ -1859,13 +1873,15 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
          "• `[dimensional_homeostasis]` `homeostasisAntibodyEncapsulationEnabled`=`true`, `homeostasisMaxCystsPerChunk`=`64` (`8..256`)."),
         ("• `[hyphal_network]` `rootTraversalThreshold`=`5` (`2..32`), `growthIntervalTicks`=`10` (`1..100`), `maxTrailPointsPerChunk`=`64` (`16..256`).",
          "• `[hyphal_network]` `rootTraversalThreshold`=`5` (`2..32`), `growthIntervalTicks`=`10` (`1..100`), `maxTrailPointsPerChunk`=`64` (`16..256`)."),
+        ("• `[neoforge_integration]` `feIntegrationEnabled`=`true`, `fePerPylonEnergy`=`2000`, `fePerTurretAmmo`=`4000`, `chunkEpigeneticsEnabled`=`true`, `commandStatusPublic`=`false`.",
+         "• `[neoforge_integration]` `feIntegrationEnabled`=`true`, `fePerPylonEnergy`=`2000`, `fePerTurretAmmo`=`4000`, `chunkEpigeneticsEnabled`=`true`, `commandStatusPublic`=`false`."),
     ]
 
     ch12_entries = (
         CodexEntry(
             id="configuracion_cliente_servidor",
             order=1,
-            title=lt("Configuraciones (13 Cliente / 44 Servidor)", "Config Catalog (13 Client / 44 Server)"),
+            title=lt("Configuraciones (13 Cliente / 49 Servidor)", "Config Catalog (13 Client / 49 Server)"),
             subtitle=lt(
                 "MycelialClientConfig, KeyBindings y MycelialConfig TOML completo",
                 "MycelialClientConfig, KeyBindings & full MycelialConfig TOML",

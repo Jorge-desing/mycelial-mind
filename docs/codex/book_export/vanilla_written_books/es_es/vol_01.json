@@ -70,10 +70,10 @@
         "raw": "Efectos Clínicos\n(ModEffects) (4/4)\n• `synaptic_vision`\n(#00F5D4,\nBeneficioso): visión\ntérmica por paredes\n(32m entidades, 36m\nnodos/pilones/torret\nas/quistes/bóvedas)\ncon borde HUD cian."
       },
       {
-        "raw": "Cap.1: Atlas de\nPartículas (34)\nPartículas\nPersonalizadas (34)\n(1/6)\n• Estados clínicos:\n`infection` (racimo\nvioleta con cilios),\n`rot` (gota necrótica\number), `insight`\n(cristal esmeralda),\n`vision` (iris térmico),\n`recovery` (arcos"
+        "raw": "Cap.1: Atlas de\nPartículas (34)\nPartículas\nPersonalizadas (34)\n(1/6)\n• Estados clínicos:\n`infection` (racimo\nvioleta con cilios),\n`rot` (gota necrótica\number), `insight`\n(cristal esmeralda),\n`vision` (iris térmico),\n`recovery`\n(corazones"
       },
       {
-        "raw": "verde-lima), `purge`\n(cruz clínica) y\n`scan` (chevrón de\nbarrido)."
+        "raw": "verde-lima giratorios),\n`purge` (cruz clínica)\ny `scan` (chevrón de\nbarrido)."
       },
       {
         "raw": "Partículas\nPersonalizadas (34)\n(2/6)\n• Sueros y\ntelemetría:\n`serum_melee`,\n`serum_projectile`,\n`serum_fire`,\n`serum_explosion` y\n`serum_magic` (tajo,\ndardo, ascua, onda y\nglifo); `engram`\n(hexágono ámbar),\n`impact` (estrella"

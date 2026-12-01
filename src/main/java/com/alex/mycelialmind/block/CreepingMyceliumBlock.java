@@ -111,8 +111,11 @@ public class CreepingMyceliumBlock extends Block {
         if (!MycelialConfig.MYCELIUM_SPREAD_ENABLED.get()) {
             return;
         }
-        if (!MyceliumSpreadPolicy.shouldAttempt(
-                random.nextDouble(), MycelialConfig.MYCELIUM_SPREAD_CHANCE.get())) {
+        var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
+        epigenetics.applyPassiveDecay(level.getGameTime());
+        double effectiveChance = Math.max(0.0D, Math.min(1.0D,
+                MycelialConfig.MYCELIUM_SPREAD_CHANCE.get() * epigenetics.computeSpreadMultiplier()));
+        if (!MyceliumSpreadPolicy.shouldAttempt(random.nextDouble(), effectiveChance)) {
             return;
         }
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
@@ -144,6 +147,7 @@ public class CreepingMyceliumBlock extends Block {
                             target.getX(), target.getZ()) - 6;
             if (canInfect(level, target, targetState) || caveFloor) {
                 level.setBlockAndUpdate(target, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                com.alex.mycelialmind.world.ChunkEpigeneticsData.recordSporeActivity(level, target, 2.5F);
                 return;
             }
         }

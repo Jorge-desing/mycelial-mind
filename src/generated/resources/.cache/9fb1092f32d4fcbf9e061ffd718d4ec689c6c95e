@@ -1,4 +1,4 @@
-// 1.21.1	2026-11-26T17:20:28.554615	Recipes
+// 1.21.1	2026-12-01T11:38:42.8035701	Recipes
 972d22e8c825e2bb0ff594e727847f3a4f703f0e data/mycelialmind/advancement/recipes/building_blocks/luminescent_amber_vein.json
 26af517989c502729e17193adabbe091cb489641 data/mycelialmind/advancement/recipes/building_blocks/reinforced_bio_barrier.json
 d2330e319b09704bda9df911a728686a6030d267 data/mycelialmind/advancement/recipes/building_blocks/root_cap_shelf.json
@@ -18,6 +18,7 @@ fc7697be56a8a1ede8553546823acb83ff02144e data/mycelialmind/advancement/recipes/c
 fce9bdeb3af17709a5e47e8df5890bfbf7136d16 data/mycelialmind/advancement/recipes/misc/blast_cyst_to_chitin_plate.json
 b5eef95c98633dc4ec25aee9b85da88e1dce5afc data/mycelialmind/advancement/recipes/misc/chimera_ovum.json
 e375143b869aa6740aa33edcbb36a38ce4a218ce data/mycelialmind/advancement/recipes/misc/concentrated_antidote.json
+69ec0b21d7ac3007a05c45c4b6d24fd1d9d53912 data/mycelialmind/advancement/recipes/misc/concentrated_antidote_from_pylon_fuel.json
 0db1dcde90bb6c6f9cdaf0ad08526e52b54d30a7 data/mycelialmind/advancement/recipes/misc/mycelial_codex.json
 59d5235889e3b1687b777da44c433ca88ab71b27 data/mycelialmind/advancement/recipes/misc/neural_echo_decoy.json
 031963b7fd48dacd7df53c98cd25c72554501bc5 data/mycelialmind/advancement/recipes/misc/purification_pylon.json
@@ -51,6 +52,7 @@ a71a652f3365fe2b0a6a5b50232b5bcb4c0034b3 data/mycelialmind/recipe/chitin_chestpl
 201bb81e64053b3fbef272eeb3894c39fdc12036 data/mycelialmind/recipe/chitin_helmet.json
 a798261974402207bfbd9062bc8c5e9a4921541f data/mycelialmind/recipe/chitin_leggings.json
 2309c2c4962b4957462e95095f7322cb28cebf57 data/mycelialmind/recipe/concentrated_antidote.json
+1eb6f34bdf30d66110adc325b5efca4ed2b35b0f data/mycelialmind/recipe/concentrated_antidote_from_pylon_fuel.json
 3f4544525d1babea57ed95ed51d1591c25b4c16f data/mycelialmind/recipe/enzyme_lance.json
 03fe6319c48194c015e9db825e7ff79fd0c38739 data/mycelialmind/recipe/false_engram_injector.json
 9ccc799dc5daa354e887e331441a7fb700d829d7 data/mycelialmind/recipe/luminescent_amber_vein.json

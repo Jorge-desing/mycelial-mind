@@ -2362,5 +2362,18 @@
   "journeymap.mycelialmind.pylon_active": "Pilón de Purificación (%dm)",
   "journeymap.mycelialmind.pylon_smothered": "Pilón Ahogado (%dm)",
   "journeymap.mycelialmind.node": "Nodo Sináptico: %s",
-  "journeymap.mycelialmind.inflamed_chunk": "Chunk Inflamado (%d%%)"
+  "journeymap.mycelialmind.inflamed_chunk": "Chunk Inflamado (%d%%)",
+  "message.mycelialmind.scanner_chunk_epigenetics": "Epigenética del Chunk: Esporas=%s%% | Trauma Purificación=%s%% | Propagación=%sx",
+  "permission.mycelialmind.command.status": "Comando /mycelial status",
+  "permission.mycelialmind.command.status.desc": "Permite consultar Amenaza de la Colmena, rasgos activos, Preset y Epigenética del Chunk con /mycelial status.",
+  "permission.mycelialmind.command.admin": "Comandos Administrativos de Mycelial",
+  "permission.mycelialmind.command.admin.desc": "Permite modificar el estado de la Colmena, ciclos, diplomacia, simbiosis, homeostasis y colonias con /mycelial.",
+  "permission.mycelialmind.command.debug": "Comandos de Depuración y Verificación",
+  "permission.mycelialmind.command.debug.desc": "Permite ejecutar /mycelial verify, worldgen, audio, habits, routes y telemetría ai.",
+  "mycelialmind.configuration.neoforge_integration": "Integraciones Nativas de NeoForge",
+  "mycelialmind.configuration.feIntegrationEnabled": "Integración Forge Energy (FE)",
+  "mycelialmind.configuration.fePerPylonEnergy": "FE por Carga de Pilón",
+  "mycelialmind.configuration.fePerTurretAmmo": "FE por Munición de Torreta",
+  "mycelialmind.configuration.chunkEpigeneticsEnabled": "Memoria Epigenética por Chunk",
+  "mycelialmind.configuration.commandStatusPublic": "Comando /mycelial status Público"
 }

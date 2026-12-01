@@ -57,6 +57,12 @@ public final class MycelialConfig {
     public static final ModConfigSpec.IntValue GROWTH_INTERVAL_TICKS;
     public static final ModConfigSpec.IntValue MAX_TRAIL_POINTS_PER_CHUNK;
 
+    public static final ModConfigSpec.BooleanValue FE_INTEGRATION_ENABLED;
+    public static final ModConfigSpec.IntValue FE_PER_PYLON_ENERGY;
+    public static final ModConfigSpec.IntValue FE_PER_TURRET_AMMO;
+    public static final ModConfigSpec.BooleanValue CHUNK_EPIGENETICS_ENABLED;
+    public static final ModConfigSpec.BooleanValue COMMAND_STATUS_PUBLIC;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -244,10 +250,66 @@ public final class MycelialConfig {
                 .defineInRange("maxTrailPointsPerChunk", 64, 16, 256);
         builder.pop();
 
+        builder.push("neoforge_integration");
+        FE_INTEGRATION_ENABLED = builder
+                .comment("Whether Purification Pylons and Purification Turrets accept external Forge Energy (Capabilities.EnergyStorage.BLOCK).")
+                .define("feIntegrationEnabled", true);
+
+        FE_PER_PYLON_ENERGY = builder
+                .comment("Forge Energy required to synthesize +1 purification charge inside a Purification Pylon.")
+                .defineInRange("fePerPylonEnergy", 2000, 200, 50000);
+
+        FE_PER_TURRET_AMMO = builder
+                .comment("Forge Energy required to synthesize +1 spore charge inside an unjammed Purification Turret.")
+                .defineInRange("fePerTurretAmmo", 4000, 500, 100000);
+
+        CHUNK_EPIGENETICS_ENABLED = builder
+                .comment("Whether LevelChunks persist bidirectional mycelial spore saturation and purification trauma.")
+                .define("chunkEpigeneticsEnabled", true);
+
+        COMMAND_STATUS_PUBLIC = builder
+                .comment("Whether non-OP players are allowed to run '/mycelial status' via the default PermissionAPI handler.")
+                .define("commandStatusPublic", false);
+        builder.pop();
+
         SPEC = builder.build();
     }
 
     private MycelialConfig() {
+    }
+
+    /**
+     * Evaluates a named boolean config flag for data-driven {@code mycelialmind:config_flag} recipe conditions.
+     */
+    public static boolean evaluateConfigFlag(String flagName) {
+        if (flagName == null || flagName.isBlank()) {
+            return false;
+        }
+        return switch (flagName) {
+            case "fe_integration" -> readBooleanSafe(FE_INTEGRATION_ENABLED);
+            case "chunk_epigenetics" -> readBooleanSafe(CHUNK_EPIGENETICS_ENABLED);
+            case "mycelium_spread" -> readBooleanSafe(MYCELIUM_SPREAD_ENABLED);
+            case "homeostasis" -> readBooleanSafe(HOMEOSTASIS_ENABLED);
+            case "progressive_threat_scaling" -> readBooleanSafe(PROGRESSIVE_THREAT_SCALING);
+            case "command_status_public" -> readBooleanSafe(COMMAND_STATUS_PUBLIC);
+            default -> false;
+        };
+    }
+
+    public static boolean readBooleanSafe(ModConfigSpec.BooleanValue value) {
+        try {
+            return value.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return value.getDefault();
+        }
+    }
+
+    public static int readIntSafe(ModConfigSpec.IntValue value) {
+        try {
+            return value.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return value.getDefault();
+        }
     }
 
     /**

@@ -1,7 +1,7 @@
 # Códice de la Colmena Viva
 
 > **Versión:** `Mycelial Mind v2.0.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.176`  
-> **Cobertura Auditada:** `12` capítulos, `62` entradas y `256` páginas de libro validadas al **100%** contra el código fuente.
+> **Cobertura Auditada:** `12` capítulos, `62` entradas y `259` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
@@ -77,7 +77,7 @@
   - [Engrama IX: Réquiem Matriarcal](#cap11-engram_matriarch_requiem) — _Remisión dimensional y protocolo de enclave_
   - [Engrama X: Ciclo de la Supramente](#cap11-engram_overmind_cycle) — _Maestría post-Matriarca con mutadores activos_
 - **Capítulo 12 — Técnica, Config y Comandos** (`tecnica_comandos`): 226 Sonidos, OpenAL EFX en Vivo, 56 Configs, Red v23, /mycelial y 24 Verify
-  - [Configuraciones (13 Cliente / 44 Servidor)](#cap12-configuracion_cliente_servidor) — _MycelialClientConfig, KeyBindings y MycelialConfig TOML completo_
+  - [Configuraciones (13 Cliente / 49 Servidor)](#cap12-configuracion_cliente_servidor) — _MycelialClientConfig, KeyBindings y MycelialConfig TOML completo_
   - [Red v23, `/mycelial` y Verify](#cap12-comandos_red_y_verificacion) — _Payloads v23, /mycelial colony, field_engram y 24 verify_
 
 ---
@@ -179,7 +179,7 @@ Pulsa **K** (`open_codex`) para abrir las **5 pestañas** y radar `±128m`.
 
 #### [Libro: Cap.1 / atlas_particulas / Pág.1] Partículas Personalizadas (34) (1/6)
 
-• **Estados clínicos:** `infection` (racimo violeta con cilios), `rot` (gota necrótica umber), `insight` (cristal esmeralda), `vision` (iris térmico), `recovery` (arcos verde-lima), `purge` (cruz clínica) y `scan` (chevrón de barrido).
+• **Estados clínicos:** `infection` (racimo violeta con cilios), `rot` (gota necrótica umber), `insight` (cristal esmeralda), `vision` (iris térmico), `recovery` (corazones verde-lima giratorios), `purge` (cruz clínica) y `scan` (chevrón de barrido).
 
 #### [Libro: Cap.1 / atlas_particulas / Pág.2] Partículas Personalizadas (34) (2/6)
 
@@ -1198,6 +1198,7 @@ Elevador de columna térmica (`canopy_membrane` + `root_heart_resin` + `spore_ve
 #### [Libro: Cap.9 / recetas_36_datapack / Pág.24] Antídoto Concentrado por Savia Raíz
 
 > **[Receta 1]** `[crafting_shapeless] root_sap_vial + latent_spore + mycelial_biomass -> 1x concentrated_antidote`
+> **[Receta 2]** `[crafting_shapeless] spore_antidote +  -> 1x concentrated_antidote`
 
 Síntesis sin mesa usando `root_sap_vial` embotellado de `root_sap_moss`, `latent_spore` y `mycelial_biomass`.
 
@@ -1500,29 +1501,33 @@ _8 Secretos (Pistas + Spoilers), 32 Logros, 7 Redstone y 9 Compat_ | Puerta reco
 - **ID de Entrada:** `secretos_logros/redstone_y_ecosistema_mods` | **Ícono:** `mycelialmind:purification_turret` | **Unlock:** `always`
 - **Resumen:** MycelialRedstoneTelemetry + HiveBrain, gdx-AI, Jade, JEI, EMI, Iris, Modonomicon
 
-#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.1] Telemetría Redstone y Compatibilidad (1/6)
+#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.1] Telemetría Redstone y Compatibilidad (1/7)
 
 • **Comparadores Redstone 1/2:** `antibody_cyst` (estrés chunk 1–15), `bioluminescent_mycelial_cap`, `mycelial_tendrils` y `reclaimed_bloom` (`MATURE`), `mycelial_node`/`symbiotic_node`.
 
-#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.2] Telemetría Redstone y Compatibilidad (2/6)
+#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.2] Telemetría Redstone y Compatibilidad (2/7)
 
 • **Comparadores Redstone 2/2 (`MycelialRedstoneTelemetry`):** `purification_pylon` (estado/sofoco), `purification_turret` (tier/atasco), `synaptic_research_bench` (entradas/salida) y `sovereign_nexus` (nivel/simbiontes/biomasa).
 
-#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.3] Telemetría Redstone y Compatibilidad (3/6)
+#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.3] Telemetría Redstone y Compatibilidad (3/7)
 
 • **Compat IA/Mundo:** **Vanilla+** (Trades/Brew/Compost/Loot), **HiveBrain** (`HiveBrainBridge`), **HiveBehaviorTree / HiveSteeringEngine** (`HiveTacticalTree`) y **Jade** (`MycelialJadePlugin`).
 
-#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.4] Telemetría Redstone y Compatibilidad (4/6)
+#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.4] Telemetría Redstone y Compatibilidad (4/7)
 
 • **Compat UI/Render:** **JEI** (`MycelialJeiPlugin`), **EMI** (`MycelialEmiPlugin`), **Iris** (`MycelialIrisCompat` PBR), **Modonomicon** (`MycelialModonomiconCompat`) y **AzureLib**.
 
-#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.5] Telemetría Redstone y Compatibilidad (5/6)
+#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.5] Telemetría Redstone y Compatibilidad (5/7)
 
-• **NeoForge Nativo 1/2:** `ModEnchantments` tesoro (`antimycotic`, `bio_ward`, `synaptic_harvest`) y `ModDataMaps` sincronizados (`pylon_fuel`, `turret_ammo`, `symbiotic_nutrient`).
+• **NeoForge Nativo 1/3:** `ModEnchantments` tesoro (`antimycotic`, `bio_ward`, `synaptic_harvest`) y `ModDataMaps` sincronizados (`pylon_fuel`, `turret_ammo`, `symbiotic_nutrient`, `damage_stimulus`).
 
-#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.6] Telemetría Redstone y Compatibilidad (6/6)
+#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.6] Telemetría Redstone y Compatibilidad (6/7)
 
-• **NeoForge Nativo 2/2:** `damage_stimulus`, datapacks embebidos `MycelialBuiltInPacks` (`hardcore_overmind`, `relaxed_research`) y `/mycelialclient` (`MycelialClientCommands`).
+• **NeoForge Nativo 2/3:** Memoria epigenética `chunk_epigenetics` (`ChunkEpigeneticsData`), `Capabilities.EnergyStorage.BLOCK` conservadora en Pilón/Torreta y eventos `ItemAttributeModifierEvent`/`AnvilUpdateEvent`.
+
+#### [Libro: Cap.11 / redstone_y_ecosistema_mods / Pág.7] Telemetría Redstone y Compatibilidad (7/7)
+
+• **NeoForge Nativo 3/3:** `DataMapEntryIngredient`, `MycelialConfigCondition` (`config_flag`), `MycelialPermissions` (`PermissionAPI`), `MycelialBuiltInPacks` y `/mycelialclient` (`MycelialClientCommands`).
 
 <a id="cap11-engram_outbreak_signal"></a>
 ### 5. Engrama I: Señal de Brote
@@ -1659,82 +1664,91 @@ _8 Secretos (Pistas + Spoilers), 32 Logros, 7 Redstone y 9 Compat_ | Puerta reco
 _226 Sonidos, OpenAL EFX en Vivo, 56 Configs, Red v23, /mycelial y 24 Verify_ | Puerta recomendada: `always` | Ícono: `mycelialmind:bio_scanner`
 
 <a id="cap12-configuracion_cliente_servidor"></a>
-### 1. Configuraciones (13 Cliente / 44 Servidor)
+### 1. Configuraciones (13 Cliente / 49 Servidor)
 
 - **ID de Entrada:** `tecnica_comandos/configuracion_cliente_servidor` | **Ícono:** `mycelialmind:synaptic_research_bench` | **Unlock:** `always`
 - **Resumen:** MycelialClientConfig, KeyBindings y MycelialConfig TOML completo
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.1] Claves de Configuración TOML (1/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.1] Claves de Configuración TOML (1/18)
 
 • `[hud] hudAnchor` = `TOP_LEFT` (`TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`).
 • `[hud] hudOffsetX` = `0` (`-200..200`); `hudOffsetY` = `0` (`-200..200`).
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.2] Claves de Configuración TOML (2/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.2] Claves de Configuración TOML (2/18)
 
 • `[hud] hudCompactMode` = `false`; `hudContextualCombat` = `true`; `hudRequireHeld` = `true`; `showSynapticVisionBorder` = `true`.
 • `[atmosphere] sporeFogDensityScale` = `1.0` (`0.25..1.0`).
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.3] Claves de Configuración TOML (3/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.3] Claves de Configuración TOML (3/18)
 
 • `[audio]` `ambientSoundscapeVolume` = `1.0` (`0..1`); `hiveAdaptationAudioAlerts` = `true`; `caveSoundOcclusion` = `true`; `dynamicAudioDucking` = `true`; `bossTensionBedEnabled` = `true`.
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.4] Claves de Configuración TOML (4/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.4] Claves de Configuración TOML (4/18)
 
 • `[audio] (v4)` `openAlEfxAcousticsEnabled` = `true`; `openAlEfxVanillaInMycelialZones` = `true`; `swarmVoiceLimitingEnabled` = `true`; `sinkholeUpdraftBedEnabled` = `true`.
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.5] Claves de Configuración TOML (5/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.5] Claves de Configuración TOML (5/18)
 
 • `[audio] (v5)` `openAlEfxDynamicTrackingEnabled` = `true`; `adaptiveAmbientLayersEnabled` = `true`; `spatialMicroAmbienceEnabled` = `true`.
+• `[audio]` `openAlEfxReverbScale` = `1.0` y `openAlEfxOcclusionScale` = `1.0` (`0..1.5`).
+
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.6] Claves de Configuración TOML (6/18)
+
+• `[integrations]` `journeymapOverlaysEnabled` = `true` muestra zonas y nodos en JourneyMap.
 • `[particles]` `particleDensityScale` = `1.0` (`0.25..1.5`); `enableAdditiveParticleGlow` = `true`.
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.6] Claves de Configuración TOML (6/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.7] Claves de Configuración TOML (7/18)
 
 • `[juice]` `screenShakeScale` = `0.65` (`0..1.5`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`.
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.7] Claves de Configuración TOML (7/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.8] Claves de Configuración TOML (8/18)
 
 • `[hive_memory]` `learningMultiplier`=`1.0` (`0.1..10`), `decayPerMinute`=`2.0` (`0..50`), `traitActivationThreshold`=`70.0` (`5..500`).
 • `[hive_memory]` `tier2ActivationThreshold`=`200.0` (`25..500`), `tier2DecayMultiplier`=`1.75` (`1..5`), `synergiesEnabled`=`true`.
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.8] Claves de Configuración TOML (8/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.9] Claves de Configuración TOML (9/18)
 
 • `[hive_memory]` `suppressorCooldownSeconds`=`120` (`15..600`), `projectileDeflectChance`=`0.30` (`0..0.95`), `symbiosisThreatMultiplierPerSlot`=`0.15` (`0..1`).
 • `[hive_memory]` `maxMutagenSlots`=`2` (`1..5`), `counterSerumBleedRatio`=`0.50` (`0.1..0.95`).
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.9] Claves de Configuración TOML (9/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.10] Claves de Configuración TOML (10/18)
 
 • `[territory]` `myceliumSpreadEnabled`=`true`, `myceliumSpreadChance`=`0.12` (`0..1`), `pylonPurificationRadius`=`24` (`4..64`), `pylonTier3ChunkLoadingEnabled`=`true`.
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.10] Claves de Configuración TOML (10/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.11] Claves de Configuración TOML (11/18)
 
 • `[territory]` `synapticNodeLinkRadius`=`28` (`8..64`), `nodeDestructionStimulusBleed`=`18.0` (`0..100`), `burrowerBlockBreaking`=`true`, `respectClaimedChunks`=`true`.
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.11] Claves de Configuración TOML (11/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.12] Claves de Configuración TOML (12/18)
 
 • `[territory]` `playerCountScaling`=`0.15` (`0..1`), `wavesEnabled`=`true`, `waveCooldownTicks`=`3600` (`200..72000`).
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.12] Claves de Configuración TOML (12/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.13] Claves de Configuración TOML (13/18)
 
 • `[territory]` `autonomousExpansionEnabled`=`true`, `aggressiveVillageAssimilation`=`true`, `maxAutonomousNodes`=`32` (`4..128`), `minNodeSpacing`=`18` (`8..48`).
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.13] Claves de Configuración TOML (13/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.14] Claves de Configuración TOML (14/18)
 
 • `[territory]` `infectionConversionEnabled`=`true`, `fungalTideEnabled`=`true`, `fungalTideDurationTicks`=`6000` (`600..24000`).
 • `[territory]` `fungalTideCooldownTicks`=`24000` (`1200..72000`), `mycorrhizalAcousticsEnabled`=`true`, `maxSymbioticNodes`=`4` (`1..16`).
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.14] Claves de Configuración TOML (14/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.15] Claves de Configuración TOML (15/18)
 
 • `[territory]` `mycorrhizalTravelRange`=`96` (`16..256`), `mycorrhizalTravelCooldownTicks`=`1500` (`100..6000`).
 • `[territory]` `progressiveThreatScaling`=`true`, `deathThreatPenalty`=`5.0` (`0..25`).
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.15] Claves de Configuración TOML (15/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.16] Claves de Configuración TOML (16/18)
 
 • `[dimensional_homeostasis]` `homeostasisEnabled`=`true`, `homeostasisExplosionStressScale`=`1.0` (`0.1..5`), `homeostasisAcidRainDamage`=`2.0` (`0.5..10`).
 
-#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.16] Claves de Configuración TOML (16/16)
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.17] Claves de Configuración TOML (17/18)
 
 • `[dimensional_homeostasis]` `homeostasisAntibodyEncapsulationEnabled`=`true`, `homeostasisMaxCystsPerChunk`=`64` (`8..256`).
 • `[hyphal_network]` `rootTraversalThreshold`=`5` (`2..32`), `growthIntervalTicks`=`10` (`1..100`), `maxTrailPointsPerChunk`=`64` (`16..256`).
+
+#### [Libro: Cap.12 / configuracion_cliente_servidor / Pág.18] Claves de Configuración TOML (18/18)
+
+• `[neoforge_integration]` `feIntegrationEnabled`=`true`, `fePerPylonEnergy`=`2000`, `fePerTurretAmmo`=`4000`, `chunkEpigeneticsEnabled`=`true`, `commandStatusPublic`=`false`.
 
 <a id="cap12-comandos_red_y_verificacion"></a>
 ### 2. Red v23, `/mycelial` y Verify

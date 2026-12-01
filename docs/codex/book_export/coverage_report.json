@@ -3,7 +3,7 @@
   "stats": {
     "chapters": 12,
     "entries": 62,
-    "pages": 256
+    "pages": 259
   },
   "summary": {
     "blocks": {
@@ -32,8 +32,8 @@
       "missing": 0
     },
     "attachments": {
-      "expected": 3,
-      "covered": 3,
+      "expected": 4,
+      "covered": 4,
       "missing": 0
     },
     "data_components": {
@@ -72,8 +72,8 @@
       "missing": 0
     },
     "recipes": {
-      "expected": 43,
-      "covered": 43,
+      "expected": 44,
+      "covered": 44,
       "missing": 0
     },
     "advancements": {
@@ -102,13 +102,13 @@
       "missing": 0
     },
     "server_configs": {
-      "expected": 44,
-      "covered": 44,
+      "expected": 49,
+      "covered": 49,
       "missing": 0
     },
     "client_configs": {
-      "expected": 26,
-      "covered": 26,
+      "expected": 29,
+      "covered": 29,
       "missing": 0
     },
     "keybindings": {
@@ -192,8 +192,8 @@
       "missing": 0
     },
     "recipe_widgets": {
-      "expected": 43,
-      "covered": 43,
+      "expected": 44,
+      "covered": 44,
       "missing": 0
     },
     "entity_widgets": {
