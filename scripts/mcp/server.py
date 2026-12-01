@@ -44,6 +44,7 @@ if str(REPO_ROOT) not in sys.path:
 if str(MCP_DIR) not in sys.path:
     sys.path.insert(0, str(MCP_DIR))
 
+from codemode_sync import audit_codemode_sync as _audit_codemode_sync  # noqa: E402
 from gradle_support import (  # noqa: E402
     _ALLOWED_GRADLE_TASKS,
     _ANIMATION_PAIR_RE,
@@ -262,11 +263,11 @@ mcp = FastMCP(
         "use `asyncio.gather(...)` for parallel checks and return a compact summary dict). "
         "Tool domains (see `list_tool_tags()`): "
         "(1) Meta/Observability: get_bridge_health, get_bridge_metrics, get_repo_status, "
-        "run_bridge_self_tests, list_tool_tags, clear_bridge_cache, capture_audit_snapshot, diff_audit_snapshots; "
+        "run_bridge_self_tests, run_preflight_audit, list_tool_tags, clear_bridge_cache, capture_audit_snapshot, diff_audit_snapshots; "
         "(2) Code/Registry/Hive AI/Skills: list_mod_sources, search_mod_code, read_mod_file, "
         "get_registered_content, get_hive_ai_overview, get_mixin_overview, list_gametests, list_unit_tests, list_jmh_benchmarks, "
         "list_datapack_content, get_gradle_config, list_skills, get_skill_guide('mycelial-codemode'), "
-        "validate_skills; "
+        "validate_skills, audit_codemode_sync; "
         "(3) Studios & Visual QA: run_model_studio, run_texture_studio, run_particle_studio, run_sound_studio, "
         "inspect_sound_event, audit_sound_masking, run_codex_studio, run_structure_studio, get_uv_manifest, audit_mod_assets, check_visual_regression, "
         "check_structure_visual_regression, get_latest_structure_visual_smoke; "
@@ -752,6 +753,169 @@ async def validate_skills() -> dict[str, Any]:
         "stderr_tail": stderr_tail,
     }
     return _cache_set("validate_skills", res)
+
+
+_PREFLIGHT_ROUTE_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    (("scripts/model_studio/", "assets/mycelialmind/models/", "entity/model/"), ("model_studio",)),
+    (("scripts/texture_studio/", "assets/mycelialmind/textures/"), ("texture_studio",)),
+    (("scripts/particle_studio/", "assets/mycelialmind/particles/", "client/particle/"), ("particle_studio",)),
+    (("scripts/sound_studio/", "assets/mycelialmind/sounds"), ("sound_studio", "sound_masking")),
+    (("scripts/codex_studio/", "modonomicon"), ("codex_studio",)),
+    (("scripts/build_structures.py", "data/mycelialmind/structure"), ("structure_studio",)),
+    (("mixin/", "mycelialmind.mixins.json"), ("mixins",)),
+    (("scripts/mcp/", "scripts/validate_agent_skills.py", ".agents/skills/"), ("bridge_self_tests",)),
+    (("src/main/resources/", "src/generated/resources/"), ("assets",)),
+)
+
+
+def _extract_dirty_rel_path(porcelain_line: str) -> str:
+    """Extract normalized relative path from git status --porcelain or bare path string."""
+    rel = porcelain_line[3:].strip() if len(porcelain_line) > 3 and porcelain_line[2] == " " else porcelain_line.strip()
+    if " -> " in rel:
+        rel = rel.split(" -> ", 1)[1].strip()
+    return rel.replace("\\", "/")
+
+
+async def _invoke_preflight_check(fn: Callable[[], Any]) -> dict[str, Any]:
+    """Run a sync or async bridge check uniformly inside asyncio.gather."""
+    out = fn()
+    if inspect.isawaitable(out):
+        out = await out
+    return out if isinstance(out, dict) else {"ok": bool(out), "value": out}
+
+
+def _compact_preflight_result(res: dict[str, Any]) -> dict[str, Any]:
+    """Keep check verdict and small diagnostic fields so preflight replies stay compact."""
+    keep_keys = (
+        "ok",
+        "error",
+        "tool_count",
+        "contract_ok",
+        "tests_ok",
+        "contract_errors",
+        "test_warnings",
+        "exit_code",
+        "tests_run",
+        "total_count",
+        "missing_files",
+        "unlisted_files",
+        "high_risk_count",
+        "differences",
+        "error_lines",
+        "summary_markers",
+        "gradle_home_fallback",
+    )
+    compact = {k: res[k] for k in keep_keys if k in res}
+    if "ok" not in compact:
+        compact["ok"] = bool(res.get("ok", True))
+    return compact
+
+
+@_tool(tags={"meta", "skills", "diagnostics"})
+def audit_codemode_sync(strict_tests: bool = False) -> dict[str, Any]:
+    """Audit drift between scripts/mcp/server.py, Java suites, and /mycelial-codemode docs."""
+    return _audit_codemode_sync(REPO_ROOT, strict_tests=strict_tests)
+
+
+@_tool(tags={"meta", "diagnostics"})
+async def run_preflight_audit(
+    mode: str = "changed",
+    include_gradle: bool = False,
+    test_filter: str = "",
+    timeout_secs: int = 300,
+) -> dict[str, Any]:
+    """Run parallel preflight checks routed by git diff (mode='changed'|'fast'|'full') plus optional Gradle test."""
+    mode_norm = mode.strip().lower()
+    if mode_norm not in {"changed", "fast", "full"}:
+        return {"ok": False, "error": f"Invalid mode '{mode}'. Expected 'changed', 'fast', or 'full'."}
+
+    t0 = time.monotonic()
+    dirty_paths: list[str] = []
+    domain_checks: list[str] = []
+
+    if mode_norm == "changed":
+        repo_stat = await get_repo_status(include_worktrees=False, max_dirty_files=100)
+        dirty_paths = [_extract_dirty_rel_path(line) for line in repo_stat.get("dirty_files", [])]
+        for rel in dirty_paths:
+            for prefixes, checks in _PREFLIGHT_ROUTE_RULES:
+                if any(prefix in rel for prefix in prefixes):
+                    for chk in checks:
+                        if chk not in domain_checks:
+                            domain_checks.append(chk)
+        if domain_checks:
+            effective_mode = "changed"
+        else:
+            effective_mode = "fast"
+            domain_checks = ["mixins", "assets"]
+    elif mode_norm == "fast":
+        effective_mode = "fast"
+        domain_checks = ["mixins", "assets"]
+    else:
+        effective_mode = "full"
+        domain_checks = [
+            "mixins",
+            "assets",
+            "model_studio",
+            "texture_studio",
+            "particle_studio",
+            "sound_studio",
+            "sound_masking",
+            "codex_studio",
+            "structure_studio",
+        ]
+
+    selected_checks: list[str] = []
+    for chk in ("health", "skills", "codemode_sync", *domain_checks):
+        if chk not in selected_checks:
+            selected_checks.append(chk)
+
+    dispatch: dict[str, Callable[[], Any]] = {
+        "health": lambda: get_bridge_health(),
+        "skills": lambda: validate_skills(),
+        "codemode_sync": lambda: audit_codemode_sync(strict_tests=False),
+        "mixins": lambda: get_mixin_overview(),
+        "assets": lambda: audit_mod_assets(),
+        "model_studio": lambda: run_model_studio(check_only=True, run_tests=True),
+        "texture_studio": lambda: run_texture_studio(check_only=True, pbr=True, run_tests=True),
+        "particle_studio": lambda: run_particle_studio(check_only=True, run_tests=True),
+        "sound_studio": lambda: run_sound_studio(check_only=True, run_tests=True),
+        "sound_masking": lambda: audit_sound_masking(top_n=8),
+        "codex_studio": lambda: run_codex_studio(check_only=True, run_tests=True),
+        "structure_studio": lambda: run_structure_studio(check_only=True),
+        "bridge_self_tests": lambda: run_bridge_self_tests(include_py_compile=True),
+    }
+
+    raw_results = await asyncio.gather(*(_invoke_preflight_check(dispatch[name]) for name in selected_checks))
+    results: dict[str, Any] = {}
+    failed_checks: list[str] = []
+    for name, raw in zip(selected_checks, raw_results):
+        compact = _compact_preflight_result(raw)
+        results[name] = compact
+        if not compact.get("ok", False):
+            failed_checks.append(name)
+
+    if include_gradle:
+        gradle_tasks = ["test"] if test_filter.strip() else ["test", "classes"]
+        gradle_res = await run_gradle_task(
+            gradle_tasks,
+            test_filter=test_filter,
+            timeout_secs=timeout_secs,
+        )
+        selected_checks.append("gradle")
+        results["gradle"] = _compact_preflight_result(gradle_res)
+        if not gradle_res.get("ok", False):
+            failed_checks.append("gradle")
+
+    return {
+        "ok": len(failed_checks) == 0,
+        "mode": mode_norm,
+        "effective_mode": effective_mode,
+        "dirty_files_count": len(dirty_paths),
+        "selected_checks": selected_checks,
+        "failed_checks": failed_checks,
+        "results": results,
+        "duration_secs": round(time.monotonic() - t0, 3),
+    }
 
 
 async def _run_studio_with_tests(
@@ -1329,13 +1493,37 @@ async def run_verify_mod(
         cmd.append("-ForceRegenerate")
     if no_daemon:
         cmd.append("-NoDaemon")
+    env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
+    using_local_home = env_gradle_home.endswith(".gradle-user-home")
+    fallback_applied = False
+    used_gradle_home = env_gradle_home or None
+    local_gradle_home = REPO_ROOT / ".gradle-user-home"
     try:
         async with _acquire_gradle_lock("run_verify_mod", wait_secs=lock_wait_secs):
             res = await _run_subprocess_async(cmd, env=_build_gradle_env(REPO_ROOT), timeout_secs=timeout_secs, tail_lines=80)
+            if (
+                not res.get("ok")
+                and not using_local_home
+                and local_gradle_home.is_dir()
+                and _is_gradle_wrapper_lock_error(res)
+            ):
+                fallback_env = _build_gradle_env(REPO_ROOT, force_local_home=True)
+                res = await _run_subprocess_async(
+                    cmd,
+                    env=fallback_env,
+                    timeout_secs=timeout_secs,
+                    tail_lines=80,
+                )
+                fallback_applied = True
+                used_gradle_home = fallback_env.get("GRADLE_USER_HOME")
     except _GradleLockBusyError as exc:
         return {"ok": False, "stage": "gradle_lock", "error": str(exc), "lock_owner": exc.owner}
     _invalidate_cache()
-    return _annotate_gradle_result(res)
+    annotated = _annotate_gradle_result(res)
+    annotated["gradle_home_fallback"] = fallback_applied
+    if used_gradle_home:
+        annotated["gradle_user_home"] = used_gradle_home
+    return annotated
 
 
 @_tool(tags={"gradle", "meta"})
@@ -1461,7 +1649,7 @@ def _get_host_env_snapshot() -> dict[str, Any]:
     global _HOST_ENV_CACHE
     if _HOST_ENV_CACHE is not None:
         return _HOST_ENV_CACHE
-    env = _build_gradle_env()
+    env = _build_gradle_env(REPO_ROOT)
     try:
         jcmd_path = str(_find_jdk21_tool("jcmd.exe"))
     except FileNotFoundError:
@@ -1611,6 +1799,7 @@ async def run_bridge_self_tests(include_py_compile: bool = True, timeout_secs: i
         "scripts/mcp/server.py",
         "scripts/mcp/parsers.py",
         "scripts/mcp/gradle_support.py",
+        "scripts/mcp/codemode_sync.py",
         "scripts/mcp/test_server.py",
         "scripts/mcp/test_live_lifecycle.py",
         "scripts/mcp/test_bridge_unit.py",
@@ -1668,7 +1857,7 @@ async def _run_ps1_async(
 ) -> dict[str, Any]:
     """Run a repository PowerShell script asynchronously with JDK 21 env and optional MCT_HOME."""
     _resolve_repo_path(script_rel_path)
-    env = _build_gradle_env()
+    env = _build_gradle_env(REPO_ROOT)
     if mct_home:
         env["MCT_HOME"] = (
             str(_resolve_repo_path(mct_home)) if not Path(mct_home).is_absolute() else mct_home
@@ -3173,63 +3362,103 @@ async def start_smoke_server(
 
     log_file = run_dir / "bridge-server.log"
     log_fh = log_file.open("w+b")
-    cmd = [
-        "cmd.exe",
-        "/c",
-        "gradlew.bat",
-        "runSmokeServer",
-        f"-PsmokeRunDirectory={run_dir}",
-        "--max-workers=1",
-    ]
-    if enable_diagnostics:
-        cmd.append("-Pdiagnostics")
-    try:
-        proc = subprocess.Popen(
-            cmd,
-            cwd=str(REPO_ROOT),
-            env=_build_gradle_env(),
-            stdin=subprocess.DEVNULL,
-            stdout=log_fh,
-            stderr=subprocess.STDOUT,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-    except OSError as exc:
-        log_fh.close()
-        return {"ok": False, "session_id": session_id, "stage": "launch", "log_path": log_file.relative_to(REPO_ROOT).as_posix(), "log_tail": "", "error": f"Failed to launch smoke server: {exc}"}
-    sess = {
-        "session_id": session_id,
-        "server_proc": proc,
-        "log_fh": log_fh,
-        "log_path": log_file.relative_to(REPO_ROOT).as_posix(),
-        "run_dir": run_dir,
-        "rcon_port": r_port,
-        "server_port": s_port,
-        "rcon_password": password,
-        "started_at": time.monotonic(),
-        "client_name": None,
-        "mct_home": "",
-    }
-    _LIVE_SESSIONS[session_id] = sess
+    env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
+    using_local_home = env_gradle_home.endswith(".gradle-user-home")
+    local_gradle_home = REPO_ROOT / ".gradle-user-home"
 
+    def _build_smoke_cmd(force_offline: bool) -> list[str]:
+        smoke_cmd = [
+            "cmd.exe",
+            "/c",
+            "gradlew.bat",
+            "runSmokeServer",
+            f"-PsmokeRunDirectory={run_dir}",
+            "--max-workers=1",
+        ]
+        if force_offline or using_local_home:
+            smoke_cmd.append("--offline")
+        if enable_diagnostics:
+            smoke_cmd.append("-Pdiagnostics")
+        return smoke_cmd
+
+    fallback_applied = False
+    used_gradle_home = env_gradle_home or None
     deadline = time.monotonic() + timeout_secs
     ready = False
+    proc: subprocess.Popen[bytes] | None = None
+    sess: dict[str, Any] = {}
     try:
-        while time.monotonic() < deadline:
-            if proc.poll() is not None:
+        for attempt in range(2):
+            attempt_cmd = _build_smoke_cmd(force_offline=(attempt == 1))
+            attempt_env = _build_gradle_env(REPO_ROOT, force_local_home=(attempt == 1))
+            try:
+                proc = subprocess.Popen(
+                    attempt_cmd,
+                    cwd=str(REPO_ROOT),
+                    env=attempt_env,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log_fh,
+                    stderr=subprocess.STDOUT,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+            except OSError as exc:
+                log_fh.close()
+                if attempt > 0:
+                    _LIVE_SESSIONS.pop(session_id, None)
+                return {"ok": False, "session_id": session_id, "stage": "launch", "log_path": log_file.relative_to(REPO_ROOT).as_posix(), "log_tail": "", "error": f"Failed to launch smoke server: {exc}"}
+
+            if attempt == 0:
+                sess = {
+                    "session_id": session_id,
+                    "server_proc": proc,
+                    "log_fh": log_fh,
+                    "log_path": log_file.relative_to(REPO_ROOT).as_posix(),
+                    "run_dir": run_dir,
+                    "rcon_port": r_port,
+                    "server_port": s_port,
+                    "rcon_password": password,
+                    "started_at": time.monotonic(),
+                    "client_name": None,
+                    "mct_home": "",
+                }
+                _LIVE_SESSIONS[session_id] = sess
+            else:
+                sess["server_proc"] = proc
+                fallback_applied = True
+                used_gradle_home = attempt_env.get("GRADLE_USER_HOME")
+
+            while time.monotonic() < deadline:
+                if proc.poll() is not None:
+                    break
+                text = log_file.read_text(encoding="utf-8", errors="replace")
+                if "RCON running on" in text:
+                    remaining = deadline - time.monotonic()
+                    if remaining > 0:
+                        result = await asyncio.to_thread(_rcon_command_sync, "list", "127.0.0.1", r_port, password, min(remaining, 2.0))
+                        if result.get("ok"):
+                            ready = True
+                            break
+                await asyncio.sleep(min(0.5, max(0, deadline - time.monotonic())))
+
+            if ready:
                 break
             text = log_file.read_text(encoding="utf-8", errors="replace")
-            if "RCON running on" in text:
-                remaining = deadline - time.monotonic()
-                if remaining > 0:
-                    result = await asyncio.to_thread(_rcon_command_sync, "list", "127.0.0.1", r_port, password, min(remaining, 2.0))
-                    if result.get("ok"):
-                        ready = True
-                        break
-            await asyncio.sleep(min(0.5, max(0, deadline - time.monotonic())))
+            should_retry_fallback = (
+                attempt == 0
+                and proc.poll() is not None
+                and not using_local_home
+                and local_gradle_home.is_dir()
+                and _is_gradle_wrapper_lock_error({"ok": False, "stdout_tail": text, "stderr_tail": ""})
+            )
+            if not should_retry_fallback:
+                break
+            log_fh.write(b"\n[bridge] Retrying runSmokeServer with local .gradle-user-home --offline\n")
+            log_fh.flush()
     except asyncio.CancelledError:
         await asyncio.shield(stop_smoke_server(session_id=session_id))
         raise
 
+    assert proc is not None
     if not ready:
         if proc.poll() is None:
             await asyncio.to_thread(_kill_process_tree, proc)
@@ -3239,7 +3468,7 @@ async def start_smoke_server(
         tail = "\n".join(log_file.read_text(encoding="utf-8", errors="replace").splitlines()[-40:]).replace(password, "[redacted]")[-8192:]
         return {"ok": False, "session_id": session_id, "stage": "readiness", "error": "Smoke server failed to reach RCON ready", "log_path": sess["log_path"], "log_tail": tail, "running": proc.poll() is None}
 
-    return {
+    out: dict[str, Any] = {
         "ok": True,
         "session_id": session_id,
         "server_pid": proc.pid,
@@ -3247,7 +3476,11 @@ async def start_smoke_server(
         "rcon_port": r_port,
         "rcon_password": password,
         "log_path": sess["log_path"],
+        "gradle_home_fallback": fallback_applied,
     }
+    if used_gradle_home:
+        out["gradle_user_home"] = used_gradle_home
+    return out
 
 
 @_tool(tags={"lifecycle", "diagnostics"})

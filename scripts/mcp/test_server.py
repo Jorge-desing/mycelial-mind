@@ -529,7 +529,7 @@ import asyncio
     call_tool("run_sound_studio", {{"check_only": True, "run_tests": True}}),
     call_tool("run_codex_studio", {{"check_only": True, "run_tests": True}}),
 )
-latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, diag_colony, unit_efx, jmh_list, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin = await asyncio.gather(
+latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, diag_colony, unit_efx, jmh_list, sync_audit, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin = await asyncio.gather(
     call_tool("get_latest_live_report", {{}}),
     call_tool("collect_diagnostic_bundle", {{"log_tail_lines": 20, "max_artifacts": 5}}),
     call_tool("list_diagnostic_artifacts", {{"subdir": "nonexistent_subdir_12345"}}),
@@ -539,6 +539,7 @@ latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_
     call_tool("diagnose_symptom", {{"symptom": "dialecto", "include_live_state": False}}),
     call_tool("list_unit_tests", {{"suite_filter": "OpenAlEfxLoopbackTest"}}),
     call_tool("list_jmh_benchmarks", {{}}),
+    call_tool("audit_codemode_sync", {{"strict_tests": False}}),
     call_tool("diagnose_symptom", {{"symptom": "openal", "include_live_state": False}}),
     call_tool("get_skill_guide", {{"skill_name": "mycelial-codemode", "doc": "references/test-matrix.md"}}),
     call_tool("get_skill_guide", {{"skill_name": "mycelial-ai-hive", "doc": "references/hive-brain-engine.md"}}),
@@ -601,6 +602,11 @@ return {{
         and {{"HomeostasisMapBenchmark", "VoxelVisitedBenchmark"}}.issubset(
             {{b["class"] for b in jmh_list.get("benchmarks", [])}}
         )
+    ),
+    "sync_audit_ok": (
+        sync_audit.get("ok") is True
+        and sync_audit.get("contract_ok") is True
+        and sync_audit.get("contract_errors") == []
     ),
     "diag_audio_ok": diag_audio.get("ok") is True and diag_audio.get("symptom") == "audio_efx",
     "ref_matrix_ok": ref_matrix.get("ok") is True and "OpenAlEfxLoopbackTest" in ref_matrix.get("content", ""),
@@ -680,6 +686,7 @@ return {{
             assert payload["diag_colony_ok"] is True
             assert payload["unit_efx_ok"] is True
             assert payload["jmh_ok"] is True
+            assert payload["sync_audit_ok"] is True
             assert payload["diag_audio_ok"] is True
             assert payload["ai_refs_ok"] is True
             assert payload["entities_without_uv"] == []
@@ -734,7 +741,7 @@ return {{
             assert payload["rcon_closed_ok"] is False
             assert payload["struct_studio_ok"] is True
             assert payload["tags_ok"] is True
-            assert payload["tagged_tools_count"] >= 71
+            assert payload["tagged_tools_count"] >= 73
             assert payload["metrics_tracked_tools"] >= 20
             assert payload["cache_hits"] >= 1
             assert payload["cleared_ok"] is True

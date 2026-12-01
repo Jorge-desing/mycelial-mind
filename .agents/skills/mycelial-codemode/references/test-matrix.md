@@ -15,7 +15,7 @@ Mapa canónico de las suites actuales del repositorio (`214` JUnit, `219` `@Game
 | `scripts/{model,texture,particle,codex}_studio/` | Estudio correspondiente (`check_only=True, run_tests=True`) + `runVisualSmoke` (`visual_smoke_mode="default"` o `"particle"`) + `check_visual_regression()` |
 | `worldgen/` / `structure/` / `scripts/build_structures.py` | `run_structure_studio()` + `runStructureVisualSmoke` + `check_structure_visual_regression()` + preset `sinkhole_and_worldgen` |
 | Pantallas UI / Dialectos / Reliquias / Expediciones | `run_gradle_task(["runVisualSmoke"], visual_smoke_mode="dialect\|relic\|expedition")` + `test_filter="CodexBookScreenLogicTest"` / `"PostMatriarchExpeditionRulesTest"` |
-| `scripts/mcp/` / `.agents/skills/` | `validate_skills()` + `get_bridge_health()` + `run_bridge_self_tests()` (`test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) y `test_server.py` en host |
+| `scripts/mcp/` / `.agents/skills/` | `run_preflight_audit(mode="changed")` / `validate_skills()` + `audit_codemode_sync()` + `get_bridge_health()` + `run_bridge_self_tests()` (`test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) y `test_server.py` en host |
 
 ---
 
@@ -106,5 +106,5 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | Codex Studio | `run_codex_studio(check_only=True, run_tests=True)` | 5 | `12` capítulos / `62` entradas / `256` páginas, paridad EN/ES + Modonomicon |
 | Structure Studio | `run_structure_studio(check_only=True)` | — | Comparación temporal de inventario y NBT descomprimido (`30` `.nbt` en `4` grupos) |
 | JMH Benchmarks | `list_jmh_benchmarks()` + `run_gradle_task(["jmhClasses"])` / `["runJmh"]` / `["runVoxelJmh"]` | 9 `@Benchmark` | `HomeostasisMapBenchmark` (`7` métodos, `@Param({"256","4096"})`) + `VoxelVisitedBenchmark` (`2` métodos, `@Param({"16","32"}) × {"compact","sparse"}`) |
-| FastMCP Bridge (Unit & Lifecycle) | `run_bridge_self_tests()` (`unittest` `test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) | suite unit | Puertos, cierres concurrentes, Mixins, `get_repo_status`, `animation_pair`, fallback `.gradle-user-home`, `gradle_lock`, `list_jmh_benchmarks`, recarga `validate_skills` y snapshots |
-| FastMCP Bridge (E2E) | `python scripts/mcp/test_server.py` (en host fuera de sandbox `.pyd`) | suite e2e | Handshake `CodeMode`, 71 tools, RCON mock, validadores de parámetros |
+| FastMCP Bridge (Unit & Lifecycle) | `run_bridge_self_tests()` (`unittest` `test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) + `audit_codemode_sync()` | suite unit | Puertos, cierres concurrentes, Mixins, `get_repo_status`, `animation_pair`, fallback `.gradle-user-home` (Gradle/Verify-Mod/SmokeServer), `gradle_lock`, `list_jmh_benchmarks`, `run_preflight_audit`, anti-drift `codemode_sync` y snapshots |
+| FastMCP Bridge (E2E) | `python scripts/mcp/test_server.py` (en host fuera de sandbox `.pyd`) | suite e2e | Handshake `CodeMode`, 73 tools, RCON mock, validadores de parámetros |

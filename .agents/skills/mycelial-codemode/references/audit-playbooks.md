@@ -164,8 +164,9 @@ return {
 Catálogo completo de suites JUnit (`214` en `22` suites), batches `@GameTest` (`219` en `64` batches), benchmarks JMH y modos visuales: [test-matrix.md](test-matrix.md).
 
 ### Alternativas Reproducibles (`Taskfile.yml` + `uv`) y Fallback Gradle Offline
-- **Aliases locales (`Taskfile.yml` / CI GitHub Actions):** `task verify:assets` (usa `uv` para modelos/texturas/partículas), `task verify`, `task verify:server`, `task verify:visual`, `task verify:renovate`, `task release:dry-run`.
-- **Fallback si falla el lock del wrapper global (`C:\Users\Alex\.gradle`):** ejecuta Gradle directamente en modo offline apuntando a `.gradle-user-home` local y JDK 21 (`$env:GRADLE_USER_HOME="$PWD\.gradle-user-home"; $env:JAVA_HOME="C:\Program Files\Java\jdk-21"; .\gradlew.bat --offline --no-daemon test runGameTestServer -PisolatedGameTests=true`).
+- **Atajo único en `execute`:** `await call_tool("run_preflight_audit", {"mode": "changed"})` detecta los archivos modificados vía `git status`, ejecuta en paralelo salud + skills + `audit_codemode_sync` + estudios/auditorías relevantes (`mode="fast"` o `"full"` si quieres cobertura explícita) y acepta `include_gradle=True`.
+- **Aliases locales (`Taskfile.yml` / CI GitHub Actions):** `task verify:assets` (usa `uv` para modelos/texturas/partículas), `task skills:check`, `task mcp:check`, `task mcp:sync`, `task mcp:test`, `task verify`, `task verify:server`, `task verify:visual`, `task verify:renovate`, `task release:dry-run`.
+- **Fallback automático y manual con `.gradle-user-home`:** `run_gradle_task`, `run_verify_mod` y `start_smoke_server` reintentan automáticamente con `REPO_ROOT/.gradle-user-home` (y `--offline` en Gradle/smoke) si detectan bloqueo del wrapper global (`zip.lck` / `AccessDeniedException`); como fallback manual de consola: `$env:GRADLE_USER_HOME="$PWD\.gradle-user-home"; $env:JAVA_HOME="C:\Program Files\Java\jdk-21"; .\gradlew.bat --offline --no-daemon test runGameTestServer -PisolatedGameTests=true`.
 
 ## Anti-Patrones a Evitar
 1. **Devolver logs crudos enteros:** filtra siempre con `read_diagnostic_logs(..., filter_pattern="ERROR|WARN|FAIL|Exception")` o usa `error_lines`.
