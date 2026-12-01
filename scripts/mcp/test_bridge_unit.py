@@ -17,6 +17,7 @@ if str(MCP_DIR) not in sys.path:
 
 import gradle_support
 import parsers
+import codemode_sync
 import server
 
 
@@ -29,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_71_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_73_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 71)
+        self.assertEqual(health["tool_count"], 73)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -40,6 +41,15 @@ class BridgeUpgradeTests(unittest.TestCase):
         self.assertIn("server_file_modified", health)
         self.assertIn("restart_recommended", health)
         self.assertEqual(health["server_file_modified"], health["restart_recommended"])
+
+    def test_audit_codemode_sync_and_dry_run_sync(self) -> None:
+        report = server.audit_codemode_sync(strict_tests=True)
+        self.assertTrue(report["ok"], report)
+        self.assertEqual(report["contract_errors"], [])
+        self.assertEqual(report["test_warnings"], [])
+        sync_dry = codemode_sync.sync_codemode_docs(server.REPO_ROOT, dry_run=True)
+        self.assertTrue(sync_dry["ok"])
+        self.assertEqual(sync_dry["changed_files"], [])
 
     def test_reexports_from_parsers_and_gradle_support(self) -> None:
         self.assertIs(server._annotate_gradle_result, parsers._annotate_gradle_result)
@@ -307,6 +317,92 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(res["ok"])
         self.assertFalse(res["gradle_home_fallback"])
         self.assertEqual(mock_run.call_count, 1)
+
+    async def test_run_verify_mod_wrapper_lock_falls_back_to_local_gradle_home(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo_tmp = Path(tmp)
+            local_home = repo_tmp / ".gradle-user-home"
+            local_home.mkdir()
+            calls: list[dict[str, str]] = []
+
+            async def fake_subproc(cmd, **kwargs):
+                calls.append(dict(kwargs.get("env") or {}))
+                if len(calls) == 1:
+                    return {
+                        "ok": False,
+                        "exit_code": 1,
+                        "timed_out": False,
+                        "duration_secs": 0.02,
+                        "stdout_tail": "",
+                        "stderr_tail": "Could not create parent directory for lock file C:\\Users\\test\\.gradle\\wrapper\\dists\\gradle.zip.lck",
+                    }
+                return {
+                    "ok": True,
+                    "exit_code": 0,
+                    "timed_out": False,
+                    "duration_secs": 0.03,
+                    "stdout_tail": "ALL VERIFICATION STEPS COMPLETED",
+                    "stderr_tail": "",
+                }
+
+            clean_env = {k: v for k, v in os.environ.items() if k != "GRADLE_USER_HOME"}
+            with (
+                patch.dict(os.environ, clean_env, clear=True),
+                patch.object(server, "REPO_ROOT", repo_tmp),
+                patch.object(server, "_run_subprocess_async", side_effect=fake_subproc),
+            ):
+                res = await server.run_verify_mod(no_daemon=True)
+
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(res["gradle_home_fallback"])
+        self.assertEqual(res["gradle_user_home"], str(local_home))
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[1].get("GRADLE_USER_HOME"), str(local_home))
+
+    async def test_run_preflight_audit_routes_changed_fast_and_rejects_invalid(self) -> None:
+        bad = await server.run_preflight_audit(mode="bogus")
+        self.assertFalse(bad["ok"])
+        self.assertIn("Invalid mode", bad["error"])
+
+        with (
+            patch.object(
+                server,
+                "get_repo_status",
+                new=AsyncMock(return_value={"ok": True, "dirty_files": [" M scripts/sound_studio/build_sounds.py", " M src/main/java/com/alex/mycelialmind/mixin/MinecraftMixin.java"]}),
+            ),
+            patch.object(server, "get_bridge_health", return_value={"ok": True, "tool_count": 73}),
+            patch.object(server, "validate_skills", new=AsyncMock(return_value={"ok": True, "exit_code": 0})),
+            patch.object(server, "audit_codemode_sync", return_value={"ok": True, "contract_ok": True, "tests_ok": True, "contract_errors": [], "test_warnings": []}),
+            patch.object(server, "get_mixin_overview", return_value={"ok": True, "total_count": 16}),
+            patch.object(server, "run_sound_studio", new=AsyncMock(return_value={"ok": True})) as sound_mock,
+            patch.object(server, "audit_sound_masking", return_value={"ok": True, "high_risk_count": 0}) as mask_mock,
+            patch.object(server, "run_model_studio", new=AsyncMock(return_value={"ok": True})) as model_mock,
+        ):
+            changed_res = await server.run_preflight_audit(mode="changed")
+
+        self.assertTrue(changed_res["ok"], changed_res)
+        self.assertEqual(changed_res["effective_mode"], "changed")
+        self.assertIn("sound_studio", changed_res["selected_checks"])
+        self.assertIn("sound_masking", changed_res["selected_checks"])
+        self.assertIn("mixins", changed_res["selected_checks"])
+        self.assertNotIn("model_studio", changed_res["selected_checks"])
+        sound_mock.assert_awaited_once()
+        mask_mock.assert_called_once()
+        model_mock.assert_not_awaited()
+
+        with (
+            patch.object(server, "get_repo_status", new=AsyncMock(return_value={"ok": True, "dirty_files": []})),
+            patch.object(server, "get_bridge_health", return_value={"ok": True, "tool_count": 73}),
+            patch.object(server, "validate_skills", new=AsyncMock(return_value={"ok": True, "exit_code": 0})),
+            patch.object(server, "audit_codemode_sync", return_value={"ok": True, "contract_ok": True, "tests_ok": True, "contract_errors": [], "test_warnings": []}),
+            patch.object(server, "get_mixin_overview", return_value={"ok": True, "total_count": 16}),
+            patch.object(server, "audit_mod_assets", return_value={"ok": True}),
+        ):
+            fast_res = await server.run_preflight_audit(mode="changed")
+
+        self.assertTrue(fast_res["ok"], fast_res)
+        self.assertEqual(fast_res["effective_mode"], "fast")
+        self.assertEqual(fast_res["selected_checks"], ["health", "skills", "codemode_sync", "mixins", "assets"])
 
 
 if __name__ == "__main__":

@@ -5,8 +5,15 @@ from __future__ import annotations
 import os
 import re
 import sys
+from pathlib import Path
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+MCP_SCRIPTS_DIR = os.path.join(REPO_ROOT, "scripts", "mcp")
+if MCP_SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, MCP_SCRIPTS_DIR)
+
+from codemode_sync import audit_codemode_sync  # noqa: E402
+
 SKILLS_DIR = os.path.join(REPO_ROOT, ".agents", "skills")
 MAX_SKILL_MD_BYTES = 32_768
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -105,6 +112,19 @@ def validate_all() -> int:
         total_links += links
         print(f"OK: .agents/skills/{folder}/SKILL.md (name={name}, bytes={size_bytes}, links={links})")
     print(f"Validated {len(entries)} Open Agent Skills ({total_links} links) successfully.")
+
+    sync_report = audit_codemode_sync(Path(REPO_ROOT), strict_tests=False)
+    for warn in sync_report["test_warnings"]:
+        print(f"WARN: {warn}")
+    if sync_report["contract_errors"]:
+        for err in sync_report["contract_errors"]:
+            print(f"ERROR: {err}")
+        return 1
+    facts = sync_report["facts"]
+    print(
+        f"OK: CodeMode bridge contract synced "
+        f"({facts['tool_count']} tools, {facts['tag_count']} tags, {facts['resource_count']} resources)."
+    )
     return 0
 
 
