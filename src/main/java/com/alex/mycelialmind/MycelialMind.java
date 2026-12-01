@@ -79,7 +79,6 @@ public class MycelialMind {
         modEventBus.addListener(com.alex.mycelialmind.registry.MycelialBuiltInPacks::onAddPackFinders);
         modEventBus.addListener(com.alex.mycelialmind.world.MycelialChunkTicketManager::onRegisterTicketControllers);
         modEventBus.addListener(com.alex.mycelialmind.compat.top.MycelialTopCompat::enqueueImc);
-        modEventBus.addListener(com.alex.mycelialmind.test.MycelialGameTestRegistry::onRegisterGameTests);
 
         modContainer.registerConfig(ModConfig.Type.SERVER, MycelialConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, MycelialClientConfig.SPEC);

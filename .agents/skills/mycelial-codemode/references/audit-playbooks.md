@@ -161,7 +161,7 @@ return {
 }
 ```
 
-Catálogo completo de suites JUnit (`215` en `22` suites), batches `@GameTest` (`221` en `65` batches), benchmarks JMH y modos visuales: [test-matrix.md](test-matrix.md).
+Catálogo completo de suites JUnit (`215` en `22` suites), batches `@GameTest` (`220` en `65` batches), benchmarks JMH y modos visuales: [test-matrix.md](test-matrix.md).
 
 ### Alternativas Reproducibles (`Taskfile.yml` + `uv`) y Fallback Gradle Offline
 - **Atajo único en `execute`:** `await call_tool("run_preflight_audit", {"mode": "changed"})` detecta los archivos modificados vía `git status`, ejecuta en paralelo salud + skills + `audit_codemode_sync` + estudios/auditorías relevantes (`mode="fast"` o `"full"` si quieres cobertura explícita) y acepta `include_gradle=True`.
