@@ -2,8 +2,8 @@
 
 ## 0. Identidad y nombres
 
-- El bridge registra **70 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
-- `get_schema` resuelve las 70 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
+- El bridge registra **71 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
+- `get_schema` resuelve las 71 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
 - `list_tool_tags()` devuelve `{"ok", "tags", "tagged_tools"}`; un tool puede pertenecer a varias etiquetas.
 
 ## 1. Etiquetas semánticas (miembros reales)
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `meta` | 11 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `run_bridge_self_tests`, `list_tool_tags`, `clear_bridge_cache`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_memory_tail`, `diagnose_symptom`, `manage_verify_cache` |
 | `observability` | 6 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `list_tool_tags`, `clear_bridge_cache`, `collect_diagnostic_bundle` |
-| `code` | 11 | `list_mod_sources`, `search_mod_code`, `read_mod_file`, `get_registered_content`, `get_hive_ai_overview`, `get_mixin_overview`, `get_memory_tail`, `list_gametests`, `list_unit_tests`, `list_datapack_content`, `get_gradle_config` |
+| `code` | 12 | `list_mod_sources`, `search_mod_code`, `read_mod_file`, `get_registered_content`, `get_hive_ai_overview`, `get_mixin_overview`, `get_memory_tail`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `list_datapack_content`, `get_gradle_config` |
 | `registry` | 2 | `get_registered_content`, `list_datapack_content` |
 | `hive` | 3 | `get_hive_ai_overview`, `get_live_hive_status`, `get_live_colony_status` |
 | `skills` | 5 | `list_skills`, `get_skill_guide`, `validate_skills`, `diagnose_symptom`, `get_diagnostics_guide` |
@@ -20,7 +20,7 @@
 | `assets` | 2 | `inspect_sound_event`, `audit_sound_masking` |
 | `structures` | 3 | `run_structure_studio`, `check_structure_visual_regression`, `get_latest_structure_visual_smoke` |
 | `visual` | 4 | `check_visual_regression`, `check_structure_visual_regression`, `get_latest_structure_visual_smoke`, `capture_mcpilot_screenshot` |
-| `gradle` | 8 | `run_gradle_task`, `run_verify_mod`, `manage_verify_cache`, `get_latest_junit_report`, `get_latest_pitest_report`, `list_gametests`, `list_unit_tests`, `get_gradle_config` |
+| `gradle` | 9 | `run_gradle_task`, `run_verify_mod`, `manage_verify_cache`, `get_latest_junit_report`, `get_latest_pitest_report`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `get_gradle_config` |
 | `reports` | 6 | `get_latest_junit_report`, `get_latest_pitest_report`, `get_latest_worldgen_audit`, `get_latest_live_report`, `compare_live_reports`, `collect_diagnostic_bundle` |
 | `lifecycle` | 14 | `start_smoke_server`, `smoke_server_status`, `stop_smoke_server`, `start_live_session`, `stop_live_session`, `run_live_scenario`, `run_live_verify_scenario`, `get_live_hive_status`, `get_live_colony_status`, `collect_spark_tps`, `capture_mcpilot_screenshot`, `prepare_mcpilot_client`, `mcpilot_command`, `stop_mcpilot_client` |
 | `rcon` | 11 | `rcon_command`, `run_rcon_batch`, `run_rcon_verify_suite`, `get_live_hive_status`, `get_live_colony_status`, `run_live_verify_scenario`, `run_live_scenario`, `start_smoke_server`, `start_live_session`, `stop_smoke_server`, `stop_live_session` |
@@ -36,7 +36,8 @@
 | `search_mod_code` | `scope="src"`, `file_ext=".java"`, `max_results=50`, `ignore_case=false` (regex). |
 | `list_gametests` | `batch_filter=""` filtra por batch. |
 | `list_unit_tests` | `suite_filter=""` filtra por clase/archivo JUnit 6 (ej. `OpenAlEfxLoopbackTest`); devuelve `count`, `suites` y `tests`. |
-| `run_gradle_task` | `tasks` obligatorio; `timeout_secs=300`, `max_workers=2`, `no_daemon=false`, `offline=None` (auto `--offline` con `.gradle-user-home`), **`isolated_gametests=false`** (`-PisolatedGameTests=true` si `runGameTestServer` está en `tasks`), **`test_filter=""`** (`--tests <filter>` si `test` está en `tasks`), **`visual_smoke_mode=""`** (`default\|dialect\|relic\|particle\|expedition` → `-P<mode>VisualSmoke=true` si `runVisualSmoke` está en `tasks`), **`animation_pair=""`** (`-PanimationPair=<pair>` si `runAnimationVisualSmoke` está en `tasks`), **`lock_wait_secs=30.0`** (serialización en proceso + `gradle.lock`). `publishMods` solo corre en dry-run estricto y rechaza filtros/banderas extra. Devuelve `ok`, `error_lines`, `summary_markers`. |
+| `list_jmh_benchmarks` | Sin args; lista los benchmarks JMH en `src/jmh/**/*.java` (`class`, `file`, `methods`, `params`, `method_count`). |
+| `run_gradle_task` | `tasks` obligatorio (incluye `jmhClasses`, `runJmh`, `runVoxelJmh`); `timeout_secs=300`, `max_workers=2`, `no_daemon=false`, `offline=None` (auto `--offline` con `.gradle-user-home`), **`isolated_gametests=false`** (`-PisolatedGameTests=true` si `runGameTestServer` está en `tasks`), **`test_filter=""`** (`--tests <filter>` si `test` está en `tasks`), **`visual_smoke_mode=""`** (`default\|dialect\|relic\|particle\|expedition` → `-P<mode>VisualSmoke=true` si `runVisualSmoke` está en `tasks`), **`animation_pair=""`** (`-PanimationPair=<pair>` si `runAnimationVisualSmoke` está en `tasks`), **`lock_wait_secs=30.0`** (serialización en proceso + `gradle.lock`). Si falla por lock del wrapper global (`zip.lck` / `AccessDeniedException`) y existe `.gradle-user-home`, reintenta automáticamente con `.gradle-user-home` + `--offline` (`gradle_home_fallback=True`). `publishMods` solo corre en dry-run estricto y rechaza filtros/banderas extra. Devuelve `ok`, `error_lines`, `summary_markers`. |
 | `run_verify_mod` | `timeout_secs=540`, `lock_wait_secs=30.0`; flags `include_server_smoke`, `include_visual_smoke`, `include_structure_visual_smoke`, `include_worldgen_audit`, `worldgen_audit_radius=8`, `force_regenerate`, `no_daemon`. |
 | `manage_verify_cache` | `action="status"\|"clear"`, `scope="all"\|"gradle"\|"studios"` sobre `build/.verify-stamps/`. |
 | `run_model_studio` | `check_only=true`, `run_tests=true`. |
@@ -63,10 +64,10 @@
 
 ## 3. Caché TTL (30 s) y métricas
 
-- Se cachean **9** herramientas (`TTL = 30 s`): `validate_skills`, `get_registered_content`, `list_gametests`, `list_unit_tests`, `get_hive_ai_overview`, `get_mixin_overview`, `audit_mod_assets`, `list_datapack_content`, `get_gradle_config`. Además, `get_bridge_health()` cachea la detección estática del host (`JAVA_HOME`, `jcmd_available`, `temp_dir`).
+- Se cachean **10** herramientas (`TTL = 30 s`): `validate_skills`, `get_registered_content`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `get_hive_ai_overview`, `get_mixin_overview`, `audit_mod_assets`, `list_datapack_content`, `get_gradle_config`. Además, `get_bridge_health()` cachea la detección estática del host (`JAVA_HOME`, `jcmd_available`, `temp_dir`).
 - Las mutantes invalidan toda la caché (incluida la del entorno host): `run_model_studio`/`run_texture_studio`/`run_particle_studio`/`run_sound_studio`/`run_codex_studio` con `check_only=false`, `run_structure_studio`, `run_gradle_task`, `run_verify_mod`.
 - Tras editar Java/JSON por fuera del bridge: `clear_bridge_cache()` antes de leer o de capturar el snapshot `after`.
-- `get_bridge_metrics()` da llamadas/errores/latencia por herramienta y `hits`/`misses`; `get_bridge_health()` da `tool_count`, `cache_entries`, `active_live_sessions`, `jdk21`/`jcmd` y `server_file_modified`/`restart_recommended`.
+- `get_bridge_metrics()` da llamadas/errores/latencia por herramienta y `hits`/`misses`; `get_bridge_health()` da `tool_count`, `cache_entries`, `active_live_sessions`, `jdk21`/`jcmd`, `gradle_user_home`, `local_gradle_home_available`, `gradle_lock` y `server_file_modified`/`restart_recommended`.
 
 ## 4. Comparativa entre corridas
 
@@ -93,8 +94,8 @@ return await call_tool("diff_audit_snapshots", {"before_label": "before", "after
 
 | Recurso | Tipo | Contenido |
 | --- | --- | --- |
-| `mycelial://bridge/health` | JSON | `get_bridge_health()` (incluye `instance_id`/`pid`/uptime y aviso de reinicio) |
-| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 70 herramientas |
+| `mycelial://bridge/health` | JSON | `get_bridge_health()` (incluye `instance_id`/`pid`/uptime, `gradle_lock` y aviso de reinicio) |
+| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 71 herramientas |
 | `mycelial://bridge/tags` | JSON | `list_tool_tags()` |
 | `mycelial://repo/status` | JSON | `await get_repo_status(include_worktrees=False)` (rama, HEAD, dirty) |
 | `mycelial://mixins/overview` | JSON | `get_mixin_overview()` (paridad JSON ↔ `mixin/**/*.java` y `neoforge.mods.toml`) |

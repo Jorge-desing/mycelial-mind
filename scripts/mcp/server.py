@@ -38,18 +38,49 @@ from fastmcp import FastMCP
 from fastmcp.experimental.transforms.code_mode import CodeMode, MontySandboxProvider
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+MCP_DIR = Path(__file__).resolve().parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+if str(MCP_DIR) not in sys.path:
+    sys.path.insert(0, str(MCP_DIR))
+
+from gradle_support import (  # noqa: E402
+    _ALLOWED_GRADLE_TASKS,
+    _ANIMATION_PAIR_RE,
+    _PREFERRED_JAVA_HOMES,
+    _TEST_FILTER_RE,
+    _VISUAL_SMOKE_MODE_PROPS,
+    _WRAPPER_LOCK_ERROR_MARKERS,
+    _GradleLockBusyError,
+    _build_gradle_env,
+    _build_gradle_task_command,
+    _get_gradle_async_lock,
+    _get_gradle_lock_status,
+    _is_gradle_wrapper_lock_error,
+    _is_pid_alive,
+    acquire_gradle_lock,
+)
+from parsers import (  # noqa: E402
+    _ENUM_CONST_RE,
+    _ERR_LINE_RE,
+    _GT_MARKER_RE,
+    _IGNORED_JVM_MARKERS,
+    _MINECRAFT_JVM_MARKERS,
+    _annotate_gradle_result,
+    _parse_bool_field,
+    _parse_colony_status_output,
+    _parse_csv_tags,
+    _parse_cycle_status_output,
+    _parse_hive_status_output,
+    _parse_java_enum_constants,
+    _parse_spark_tps_output,
+    _pick_minecraft_jvm_pid,
+)
 
 JAVA_SRC_ROOT = REPO_ROOT / "src" / "main" / "java" / "com" / "alex" / "mycelialmind"
 RESOURCES_ROOT = REPO_ROOT / "src" / "main" / "resources"
 GENERATED_ROOT = REPO_ROOT / "src" / "generated" / "resources"
 REGISTRY_DIR = JAVA_SRC_ROOT / "registry"
-
-_PREFERRED_JAVA_HOMES = (
-    Path(r"C:\Program Files\Java\jdk-21"),
-    Path(r"C:\Program Files\Java\graalvm-jdk-21.0.7+8.1"),
-)
 
 _SKIP_SEARCH_DIRS = frozenset({
     ".git",
@@ -73,12 +104,17 @@ _TMPL_RE = re.compile(r'template\s*=\s*"([^"]+)"')
 _GAMETEST_METHOD_RE = re.compile(r"public\s+static\s+void\s+([A-Za-z0-9_]+)\s*\(")
 _UNIT_ANN_RE = re.compile(r"@Test\b")
 _UNIT_METHOD_RE = re.compile(r"(?:public\s+|protected\s+|private\s+)?(?:static\s+)?void\s+([A-Za-z0-9_]+)\s*\(")
-_ERR_LINE_RE = re.compile(r"(?:\berror:|FAILURE:|Execution failed|FAILED\b)")
-_GT_MARKER_RE = re.compile(r"(?:All \d+ required tests passed|Failed required tests:|\d+/\d+ GameTests|ALL VERIFICATION STEPS COMPLETED)")
+_JMH_ANN_RE = re.compile(r"@Benchmark\b")
+_JMH_PARAM_RE = re.compile(
+    r"@Param\s*\(\s*\{([^}]*)\}\s*\)\s*(?:public|protected|private|\s)+(?:[A-Za-z0-9_<>\[\]]+\s+)+([A-Za-z0-9_]+)\s*;",
+    re.DOTALL,
+)
+_JMH_METHOD_RE = re.compile(
+    r"^\s*(?:(?:public|protected|private|static|final)\s+)*(?!(?:return|new|throw|if|for|while|switch)\b)(?:[A-Za-z0-9_<>\[\]]+\s+)+([A-Za-z0-9_]+)\s*\("
+)
 _REG_ID_RE = re.compile(
     r'(?:registerBlock|registerItem|registerComponentType|registerStringComponent|registerColorable|register|\.\s*register)\(\s*"([a-z0-9_]+)"'
 )
-_ENUM_CONST_RE = re.compile(r"^\s*([A-Z][A-Z0-9_]+)\s*(?:\(|,|;|$)")
 
 
 def _iter_scandir_files(
@@ -228,13 +264,13 @@ mcp = FastMCP(
         "(1) Meta/Observability: get_bridge_health, get_bridge_metrics, get_repo_status, "
         "run_bridge_self_tests, list_tool_tags, clear_bridge_cache, capture_audit_snapshot, diff_audit_snapshots; "
         "(2) Code/Registry/Hive AI/Skills: list_mod_sources, search_mod_code, read_mod_file, "
-        "get_registered_content, get_hive_ai_overview, get_mixin_overview, list_gametests, list_unit_tests, "
+        "get_registered_content, get_hive_ai_overview, get_mixin_overview, list_gametests, list_unit_tests, list_jmh_benchmarks, "
         "list_datapack_content, get_gradle_config, list_skills, get_skill_guide('mycelial-codemode'), "
         "validate_skills; "
         "(3) Studios & Visual QA: run_model_studio, run_texture_studio, run_particle_studio, run_sound_studio, "
         "inspect_sound_event, audit_sound_masking, run_codex_studio, run_structure_studio, get_uv_manifest, audit_mod_assets, check_visual_regression, "
         "check_structure_visual_regression, get_latest_structure_visual_smoke; "
-        "(4) Build/Suites/Cache/Reports: manage_verify_cache, run_gradle_task, run_verify_mod, "
+        "(4) Build/Suites/Cache/Reports: manage_verify_cache, run_gradle_task (incl. jmhClasses/runJmh/runVoxelJmh + .gradle-user-home lock fallback), run_verify_mod, "
         "get_latest_junit_report, get_latest_pitest_report, get_latest_worldgen_audit; "
         "(5) Unified Live Game Control (Server + RCON + MC Pilot + JFR): start_smoke_server, "
         "smoke_server_status, stop_smoke_server, start_live_session, stop_live_session, "
@@ -408,17 +444,6 @@ def _resolve_repo_path(relative_path: str) -> Path:
     if candidate != REPO_ROOT and REPO_ROOT not in candidate.parents:
         raise ValueError(f"Path escapes repository root: {relative_path}")
     return candidate
-
-
-def _build_gradle_env() -> dict[str, str]:
-    """Build subprocess environment matching Verify-Mod.ps1 (JDK 21 + Windows truststore)."""
-    env = os.environ.copy()
-    for java_home in _PREFERRED_JAVA_HOMES:
-        if java_home.is_dir():
-            env["JAVA_HOME"] = str(java_home)
-            break
-    env.setdefault("GRADLE_OPTS", "-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT")
-    return env
 
 
 def _kill_process_tree(proc: subprocess.Popen[bytes]) -> None:
@@ -1168,215 +1193,19 @@ def get_latest_structure_visual_smoke() -> dict[str, Any]:
     return {"exists": True, "ok": bool(data.get("ok", True)), "path": "artifacts/diagnostics/structures/structure-visual-smoke-latest.json", "report": data}
 
 
-def _annotate_gradle_result(res: dict[str, Any]) -> dict[str, Any]:
-    """Attach extracted error_lines and GameTest summary markers to Gradle/Verify-Mod results."""
-    combined_lines = (res.get("stdout_tail", "") + "\n" + res.get("stderr_tail", "")).splitlines()
-    if not res["ok"]:
-        res["error_lines"] = [line.strip() for line in combined_lines if _ERR_LINE_RE.search(line)][:20]
-    gt_matches = [line.strip() for line in combined_lines if _GT_MARKER_RE.search(line)]
-    if gt_matches:
-        res["summary_markers"] = gt_matches[-5:]
-    return res
-
-
-_ALLOWED_GRADLE_TASKS = {
-    "build",
-    "clean",
-    "classes",
-    "compileJava",
-    "runData",
-    "runGameTestServer",
-    "runHiveLifecycleSmoke",
-    "runVisualSmoke",
-    "runAnimationVisualSmoke",
-    "runStructureVisualSmoke",
-    "stageMcPilotDependency",
-    "publishMods",
-    "test",
-    "testClasses",
-    "pitest",
-}
-
-
-_VISUAL_SMOKE_MODE_PROPS: dict[str, str] = {
-    "dialect": "-PdialectVisualSmoke=true",
-    "relic": "-PrelicVisualSmoke=true",
-    "particle": "-PparticleVisualSmoke=true",
-    "expedition": "-PexpeditionVisualSmoke=true",
-}
-_TEST_FILTER_RE = re.compile(r"^[A-Za-z0-9_.*$]+$")
-_ANIMATION_PAIR_RE = re.compile(r"^[A-Za-z0-9_]+$")
-
-
-def _build_gradle_task_command(
-    tasks: list[str],
-    max_workers: int,
-    no_daemon: bool,
-    use_offline: bool,
-    isolated_gametests: bool = False,
-    test_filter: str = "",
-    visual_smoke_mode: str = "",
-    animation_pair: str = "",
-) -> list[str]:
-    """Build a safe Gradle command; CodeMode can only run publishMods in dry-run mode."""
-    publish_dry_run = "publishMods" in tasks
-    if publish_dry_run:
-        safe_publish_args = {"publishMods", "--offline", "--refresh-dependencies"}
-        unsafe_publish_args = [t for t in tasks if t not in safe_publish_args]
-        if unsafe_publish_args:
-            raise ValueError(
-                "publishMods is available through CodeMode only as a forced dry-run; "
-                f"remove project/system properties and unsupported flags: {unsafe_publish_args}"
-            )
-        if test_filter or animation_pair or (visual_smoke_mode and visual_smoke_mode.strip().lower() not in {"", "default"}):
-            raise ValueError("test_filter, visual_smoke_mode, and animation_pair cannot be combined with publishMods")
-
-    for t in tasks:
-        if t not in _ALLOWED_GRADLE_TASKS and not t.startswith(("--", "-P", "-D")):
-            raise ValueError(f"Task '{t}' is not in allowed Gradle tasks: {sorted(_ALLOWED_GRADLE_TASKS)}")
-
-    cmd = ["cmd.exe", "/c", "gradlew.bat", *tasks]
-    cleaned_filter = test_filter.strip()
-    if cleaned_filter:
-        if "test" not in tasks:
-            raise ValueError("test_filter requires 'test' in tasks")
-        if not _TEST_FILTER_RE.fullmatch(cleaned_filter):
-            raise ValueError(f"Invalid test_filter '{cleaned_filter}': allowed characters [A-Za-z0-9_.*$]")
-        cmd.extend(["--tests", cleaned_filter])
-
-    mode_key = visual_smoke_mode.strip().lower()
-    if mode_key and mode_key != "default":
-        if "runVisualSmoke" not in tasks:
-            raise ValueError("visual_smoke_mode requires 'runVisualSmoke' in tasks")
-        if mode_key not in _VISUAL_SMOKE_MODE_PROPS:
-            raise ValueError(
-                f"Invalid visual_smoke_mode '{visual_smoke_mode}'. Expected 'default' or one of: {sorted(_VISUAL_SMOKE_MODE_PROPS)}"
-            )
-        mode_prop = _VISUAL_SMOKE_MODE_PROPS[mode_key]
-        if mode_prop not in tasks:
-            cmd.append(mode_prop)
-
-    cleaned_pair = animation_pair.strip()
-    if cleaned_pair:
-        if "runAnimationVisualSmoke" not in tasks:
-            raise ValueError("animation_pair requires 'runAnimationVisualSmoke' in tasks")
-        if not _ANIMATION_PAIR_RE.fullmatch(cleaned_pair):
-            raise ValueError(f"Invalid animation_pair '{cleaned_pair}': allowed characters [A-Za-z0-9_]")
-        if not any(t == "-PanimationPair" or t.startswith("-PanimationPair=") for t in tasks):
-            cmd.append(f"-PanimationPair={cleaned_pair}")
-
-    if isolated_gametests and "runGameTestServer" in tasks and not publish_dry_run and "-PisolatedGameTests=true" not in tasks:
-        cmd.append("-PisolatedGameTests=true")
-    if publish_dry_run:
-        # Never allow the MCP route to publish remotely, even if user Gradle properties differ.
-        cmd.append("-PpublishDryRun=true")
-    cmd.append(f"--max-workers={max_workers}")
-    if no_daemon:
-        cmd.append("--no-daemon")
-    if use_offline and "--offline" not in tasks:
-        cmd.append("--offline")
-    return cmd
-
-
 _GRADLE_LOCK_PATH = REPO_ROOT / "artifacts" / "diagnostics" / ".tmp" / "gradle.lock"
-_GRADLE_LOOP_LOCKS: dict[int, asyncio.Lock] = {}
-
-
-class _GradleLockBusyError(RuntimeError):
-    def __init__(self, owner: dict[str, Any]):
-        self.owner = owner
-        super().__init__(
-            f"Gradle lock is held by pid={owner.get('pid')} operation={owner.get('operation')}"
-        )
-
-
-def _is_pid_alive(pid: int) -> bool:
-    """Check whether a local OS process PID is still running."""
-    if pid <= 0:
-        return False
-    if os.name == "nt":
-        try:
-            import ctypes
-
-            k32 = ctypes.windll.kernel32
-            handle = k32.OpenProcess(0x1000, False, int(pid))
-            if not handle:
-                return False
-            try:
-                exit_code = ctypes.c_uint()
-                if not k32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
-                    return False
-                return exit_code.value == 259  # STILL_ACTIVE
-            finally:
-                k32.CloseHandle(handle)
-        except (ImportError, OSError, AttributeError):
-            pass
-    try:
-        os.kill(int(pid), 0)
-        return True
-    except PermissionError:
-        return True
-    except (ProcessLookupError, OSError, SystemError):
-        return False
-
-
-def _get_gradle_async_lock() -> asyncio.Lock:
-    loop = asyncio.get_running_loop()
-    loop_id = id(loop)
-    lock = _GRADLE_LOOP_LOCKS.get(loop_id)
-    if lock is None:
-        lock = asyncio.Lock()
-        _GRADLE_LOOP_LOCKS[loop_id] = lock
-    return lock
 
 
 @contextlib.asynccontextmanager
 async def _acquire_gradle_lock(operation: str, wait_secs: float = 30.0):
-    async_lock = _get_gradle_async_lock()
-    async with async_lock:
-        _GRADLE_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
-        deadline = time.monotonic() + max(0.0, float(wait_secs))
-        payload = json.dumps(
-            {
-                "pid": os.getpid(),
-                "instance_id": _INSTANCE_ID,
-                "operation": operation,
-                "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            }
-        ).encode("utf-8")
-        while True:
-            try:
-                fd = os.open(str(_GRADLE_LOCK_PATH), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                try:
-                    os.write(fd, payload)
-                finally:
-                    os.close(fd)
-                break
-            except FileExistsError:
-                owner: dict[str, Any] = {}
-                try:
-                    owner = json.loads(_GRADLE_LOCK_PATH.read_text(encoding="utf-8"))
-                except (OSError, json.JSONDecodeError):
-                    owner = {}
-                owner_pid = owner.get("pid")
-                if isinstance(owner_pid, int) and owner_pid != os.getpid() and not _is_pid_alive(owner_pid):
-                    try:
-                        _GRADLE_LOCK_PATH.unlink()
-                    except OSError:
-                        pass
-                    continue
-                if time.monotonic() >= deadline:
-                    raise _GradleLockBusyError(owner)
-                await asyncio.sleep(min(0.5, max(0.02, deadline - time.monotonic())))
-        try:
-            yield
-        finally:
-            try:
-                current = json.loads(_GRADLE_LOCK_PATH.read_text(encoding="utf-8"))
-                if current.get("pid") == os.getpid() and current.get("instance_id") == _INSTANCE_ID:
-                    _GRADLE_LOCK_PATH.unlink(missing_ok=True)
-            except (OSError, json.JSONDecodeError):
-                pass
+    async with acquire_gradle_lock(
+        operation,
+        lock_path=_GRADLE_LOCK_PATH,
+        instance_id=_INSTANCE_ID,
+        wait_secs=wait_secs,
+        is_pid_alive_fn=_is_pid_alive,
+    ):
+        yield
 
 
 @_tool(tags={"gradle"})
@@ -1394,20 +1223,21 @@ async def run_gradle_task(
 ) -> dict[str, Any]:
     """Run allowlisted Gradle tasks; publishMods is restricted to a forced local dry-run.
 
-    Uses JDK 21 and Windows root truststore automatically. Defaults to max_workers=2 for
-    parallel task execution and auto-enables --offline when GRADLE_USER_HOME uses .gradle-user-home.
-    Pass isolated_gametests=True with runGameTestServer to inject -PisolatedGameTests=true,
-    test_filter='OpenAlEfxLoopbackTest' with 'test' to run a focused JUnit class/method pattern,
-    visual_smoke_mode in {'default','dialect','relic','particle','expedition'} with 'runVisualSmoke',
-    or animation_pair='brute_warden' with 'runAnimationVisualSmoke'. Serialized via Gradle lock.
+    Uses JDK 21 and Windows root truststore automatically. Supports jmhClasses, runJmh,
+    and runVoxelJmh alongside build/test/smoke tasks. Defaults to max_workers=2, auto-enables
+    --offline when GRADLE_USER_HOME uses .gradle-user-home, and retries automatically with
+    REPO_ROOT/.gradle-user-home + --offline on global wrapper lock errors (zip.lck /
+    AccessDeniedException). Pass isolated_gametests=True with runGameTestServer,
+    test_filter='OpenAlEfxLoopbackTest' with 'test', visual_smoke_mode in
+    {'default','dialect','relic','particle','expedition'} with 'runVisualSmoke', or
+    animation_pair='brute_warden' with 'runAnimationVisualSmoke'. Serialized via Gradle lock.
     """
+    env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
+    using_local_home = env_gradle_home.endswith(".gradle-user-home")
     use_offline = (
         offline
         if offline is not None
-        else (
-            os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/").endswith(".gradle-user-home")
-            and "--refresh-dependencies" not in tasks
-        )
+        else (using_local_home and "--refresh-dependencies" not in tasks)
     )
     cmd = _build_gradle_task_command(
         tasks,
@@ -1419,13 +1249,51 @@ async def run_gradle_task(
         visual_smoke_mode=visual_smoke_mode,
         animation_pair=animation_pair,
     )
+    fallback_applied = False
+    used_gradle_home = env_gradle_home or None
+    local_gradle_home = REPO_ROOT / ".gradle-user-home"
     try:
         async with _acquire_gradle_lock(f"run_gradle_task:{','.join(tasks)}", wait_secs=lock_wait_secs):
-            res = await _run_subprocess_async(cmd, env=_build_gradle_env(), timeout_secs=timeout_secs, tail_lines=60)
+            res = await _run_subprocess_async(
+                cmd,
+                env=_build_gradle_env(REPO_ROOT),
+                timeout_secs=timeout_secs,
+                tail_lines=60,
+            )
+            if (
+                not res.get("ok")
+                and not using_local_home
+                and local_gradle_home.is_dir()
+                and _is_gradle_wrapper_lock_error(res)
+            ):
+                fallback_offline = "--refresh-dependencies" not in tasks
+                fallback_cmd = _build_gradle_task_command(
+                    tasks,
+                    max_workers,
+                    no_daemon,
+                    fallback_offline,
+                    isolated_gametests=isolated_gametests,
+                    test_filter=test_filter,
+                    visual_smoke_mode=visual_smoke_mode,
+                    animation_pair=animation_pair,
+                )
+                fallback_env = _build_gradle_env(REPO_ROOT, force_local_home=True)
+                res = await _run_subprocess_async(
+                    fallback_cmd,
+                    env=fallback_env,
+                    timeout_secs=timeout_secs,
+                    tail_lines=60,
+                )
+                fallback_applied = True
+                used_gradle_home = fallback_env.get("GRADLE_USER_HOME")
     except _GradleLockBusyError as exc:
         return {"ok": False, "stage": "gradle_lock", "error": str(exc), "lock_owner": exc.owner}
     _invalidate_cache()
-    return _annotate_gradle_result(res)
+    annotated = _annotate_gradle_result(res)
+    annotated["gradle_home_fallback"] = fallback_applied
+    if used_gradle_home:
+        annotated["gradle_user_home"] = used_gradle_home
+    return annotated
 
 
 @_tool(tags={"gradle", "diagnostics"})
@@ -1463,7 +1331,7 @@ async def run_verify_mod(
         cmd.append("-NoDaemon")
     try:
         async with _acquire_gradle_lock("run_verify_mod", wait_secs=lock_wait_secs):
-            res = await _run_subprocess_async(cmd, env=_build_gradle_env(), timeout_secs=timeout_secs, tail_lines=80)
+            res = await _run_subprocess_async(cmd, env=_build_gradle_env(REPO_ROOT), timeout_secs=timeout_secs, tail_lines=80)
     except _GradleLockBusyError as exc:
         return {"ok": False, "stage": "gradle_lock", "error": str(exc), "lock_owner": exc.owner}
     _invalidate_cache()
@@ -1608,10 +1476,12 @@ def _get_host_env_snapshot() -> dict[str, Any]:
 
 @_tool(tags={"meta", "observability"})
 def get_bridge_health() -> dict[str, Any]:
-    """Return instant MCP bridge runtime diagnostics (FastMCP version, Python, JDK 21 detection)."""
+    """Return instant MCP bridge runtime diagnostics (FastMCP version, Python, JDK 21 detection, and Gradle lock state)."""
     import fastmcp
 
     host_env = _get_host_env_snapshot()
+    local_gradle_home = REPO_ROOT / ".gradle-user-home"
+    configured_gradle_home = os.environ.get("GRADLE_USER_HOME", "").strip()
     try:
         server_file_modified = _SERVER_FILE_PATH.stat().st_mtime > (_SERVER_STARTED_MTIME + 1e-6)
     except OSError:
@@ -1628,6 +1498,9 @@ def get_bridge_health() -> dict[str, Any]:
         "java_home_detected": host_env["java_home_detected"],
         "jcmd_available": host_env["jcmd_available"],
         "temp_dir": host_env["temp_dir"],
+        "gradle_user_home": configured_gradle_home or None,
+        "local_gradle_home_available": local_gradle_home.is_dir(),
+        "gradle_lock": _get_gradle_lock_status(_GRADLE_LOCK_PATH, is_pid_alive_fn=_is_pid_alive),
         "server_file_modified": server_file_modified,
         "restart_recommended": server_file_modified,
         "instance_id": _INSTANCE_ID,
@@ -1736,6 +1609,8 @@ async def run_bridge_self_tests(include_py_compile: bool = True, timeout_secs: i
     """Run MCP bridge py_compile checks and unittest suites (test_live_lifecycle.py + test_bridge_unit.py)."""
     compile_candidates = [
         "scripts/mcp/server.py",
+        "scripts/mcp/parsers.py",
+        "scripts/mcp/gradle_support.py",
         "scripts/mcp/test_server.py",
         "scripts/mcp/test_live_lifecycle.py",
         "scripts/mcp/test_bridge_unit.py",
@@ -2427,27 +2302,6 @@ def get_uv_manifest(model_id: str = "") -> dict[str, Any]:
     return {"exists": True, "ok": True, "count": len(summary), "models": summary}
 
 
-def _parse_java_enum_constants(path: Path, enum_name: str) -> list[str]:
-    """Extract enum constant names from a Java enum source file."""
-    consts: list[str] = []
-    in_enum = False
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        if f"enum {enum_name}" in line:
-            in_enum = True
-            continue
-        if in_enum:
-            if line.strip().startswith("}"):
-                break
-            if ";" in line and not _ENUM_CONST_RE.match(line):
-                break
-            m = _ENUM_CONST_RE.match(line)
-            if m:
-                consts.append(m.group(1))
-            if ";" in line:
-                break
-    return consts
-
-
 @_tool(tags={"code", "hive"})
 def get_hive_ai_overview() -> dict[str, Any]:
     """Summarize Mycelial Mind Hive AI and Sovereign Colony subsystems, enum constants, and HiveBrain memory types."""
@@ -2923,6 +2777,68 @@ def list_unit_tests(suite_filter: str = "") -> dict[str, Any]:
     return cached
 
 
+@_tool(tags={"code", "gradle"})
+def list_jmh_benchmarks() -> dict[str, Any]:
+    """List JMH @Benchmark methods and @Param dimensions under src/jmh/java/**/*.java."""
+    cached = _cache_get("jmh_benchmarks")
+    if cached is not None:
+        return cached
+    jmh_root = REPO_ROOT / "src" / "jmh" / "java"
+    benchmarks: list[dict[str, Any]] = []
+    total_methods = 0
+    if jmh_root.is_dir():
+        for java_file in sorted(_iter_scandir_files(jmh_root, suffix=".java")):
+            text = java_file.read_text(encoding="utf-8", errors="replace")
+            if "@Benchmark" not in text:
+                continue
+            rel = java_file.relative_to(REPO_ROOT).as_posix()
+            cls_match = re.search(r"\bclass\s+([A-Za-z0-9_]+)", text)
+            cls_name = cls_match.group(1) if cls_match else java_file.stem
+            params: list[dict[str, Any]] = []
+            for raw_vals, field_name in _JMH_PARAM_RE.findall(text):
+                vals = re.findall(r'"([^"]*)"', raw_vals)
+                if not vals:
+                    vals = [item.strip() for item in raw_vals.split(",") if item.strip()]
+                params.append({"name": field_name, "values": vals})
+            methods: list[dict[str, Any]] = []
+            pending = False
+            for idx, line in enumerate(text.splitlines(), start=1):
+                stripped = line.strip()
+                if stripped.startswith(("//", "/*", "*")):
+                    continue
+                ann_match = _JMH_ANN_RE.search(line)
+                candidate = line
+                if ann_match:
+                    pending = True
+                    candidate = line[ann_match.end():]
+                if pending:
+                    if not ann_match and stripped.startswith("@"):
+                        continue
+                    m = _JMH_METHOD_RE.search(candidate)
+                    if m:
+                        methods.append({"name": m.group(1), "line": idx})
+                        pending = False
+            total_methods += len(methods)
+            benchmarks.append(
+                {
+                    "class": cls_name,
+                    "file": rel,
+                    "method_count": len(methods),
+                    "methods": methods,
+                    "params": params,
+                }
+            )
+    return _cache_set(
+        "jmh_benchmarks",
+        {
+            "ok": True,
+            "count": total_methods,
+            "benchmarks_count": len(benchmarks),
+            "benchmarks": benchmarks,
+        },
+    )
+
+
 @_tool(tags={"gradle", "reports"})
 def get_latest_pitest_report(max_survived: int = 20) -> dict[str, Any]:
     """Summarize build/reports/pitest/mutations.csv (status counts, mutation score, and survived sample)."""
@@ -3154,45 +3070,6 @@ def diff_audit_snapshots(before_label: str, after_label: str) -> dict[str, Any]:
     }
 
 
-def _parse_csv_tags(match: re.Match[str] | None) -> list[str]:
-    if not match:
-        return []
-    return [item.strip() for item in match.group(1).split(",") if item.strip() and item.strip().lower() != "none"]
-
-
-def _parse_bool_field(pattern: str, raw: str) -> bool | None:
-    match = re.search(pattern, raw, re.IGNORECASE)
-    return (match.group(1).lower() == "true") if match else None
-
-
-def _parse_hive_status_output(raw: str) -> dict[str, Any]:
-    """Parse '/mycelial status' output from MycelialCommands.java into structured fields."""
-    threat_m = re.search(r"Threat:\s*([0-9]+(?:[.,][0-9]+)?)%", raw)
-    tier_m = re.search(r"Threat:\s*[0-9]+(?:[.,][0-9]+)?%\s*\[([A-Z_]+)\]", raw) or re.search(r"Tier:\s*([A-Z_]+)", raw)
-    milestone_m = re.search(r"Milestone:\s*([0-9]+)%", raw)
-    links_m = re.search(r"Links:\s*([0-9]+)", raw)
-    sup_m = re.search(r"Suppressed:\s*([0-9]+)s", raw)
-    rem_m = re.search(r"Remission:\s*([0-9]+)s", raw)
-    nearest_m = re.search(r"NearestNode:\s*([^|\n]+)", raw)
-    nearest_raw = nearest_m.group(1).strip() if nearest_m else ""
-    return {
-        "threat_pct": float(threat_m.group(1).replace(",", ".")) if threat_m else None,
-        "tier": tier_m.group(1) if tier_m else None,
-        "milestone_pct": int(milestone_m.group(1)) if milestone_m else None,
-        "protected": _parse_bool_field(r"Protected:\s*(true|false)", raw),
-        "traits": _parse_csv_tags(re.search(r"Traits:\s*([^|\n]+)", raw)),
-        "tier2_traits": _parse_csv_tags(re.search(r"Tier2:\s*([^|\n]+)", raw)),
-        "synergies": _parse_csv_tags(re.search(r"Synergies:\s*([^|\n]+)", raw)),
-        "links": int(links_m.group(1)) if links_m else None,
-        "suppressed_secs": int(sup_m.group(1)) if sup_m else None,
-        "nearest_node": nearest_raw if nearest_raw and nearest_raw.lower() != "none" else None,
-        "breached": _parse_bool_field(r"Breached:\s*(true|false)", raw),
-        "matriarch_defeated": _parse_bool_field(r"MatriarchDefeated:\s*(true|false)", raw),
-        "remission_secs": int(rem_m.group(1)) if rem_m else None,
-        "raw": raw,
-    }
-
-
 @_tool(tags={"rcon", "hive", "lifecycle"})
 async def get_live_hive_status(
     host: str = "127.0.0.1",
@@ -3204,63 +3081,6 @@ async def get_live_hive_status(
     if not res.get("ok"):
         return res
     return {"ok": True, **_parse_hive_status_output(str(res.get("response", "")))}
-
-
-def _parse_colony_status_output(raw: str) -> dict[str, Any]:
-    """Parse '/mycelial colony status' output from MycelialCommands.java into structured fields."""
-    empty_m = re.search(r"No Sovereign Colony found within \d+ blocks\. Total in dim:\s*([0-9]+)", raw)
-    if empty_m:
-        return {
-            "found": False,
-            "total_in_dim": int(empty_m.group(1)),
-            "raw": raw,
-        }
-    nexus_m = re.search(r"Nexus=\s*([^|\n]+)", raw)
-    tier_m = re.search(r"Tier=\s*([0-9]+)", raw)
-    radius_m = re.search(r"Radius=\s*([0-9]+)m", raw)
-    pop_m = re.search(r"Pop=\s*([0-9]+)/([0-9]+)", raw)
-    bio_m = re.search(r"Biomass=\s*([0-9]+)", raw)
-    morale_m = re.search(r"Morale=\s*([0-9]+(?:[.,][0-9]+)?)%", raw)
-    xp_m = re.search(r"DomainXP=\s*([0-9]+)", raw)
-    traits_m = re.search(r"Traits=\s*(0x[0-9A-Fa-f]+)", raw)
-    outposts_m = re.search(r"Outposts=\s*([0-9]+)", raw)
-    orders_m = re.search(r"Orders=\s*([0-9]+)", raw)
-    return {
-        "found": nexus_m is not None,
-        "nexus": nexus_m.group(1).strip() if nexus_m else None,
-        "tier": int(tier_m.group(1)) if tier_m else None,
-        "radius_m": int(radius_m.group(1)) if radius_m else None,
-        "population": int(pop_m.group(1)) if pop_m else None,
-        "population_cap": int(pop_m.group(2)) if pop_m else None,
-        "biomass": int(bio_m.group(1)) if bio_m else None,
-        "morale_pct": float(morale_m.group(1).replace(",", ".")) if morale_m else None,
-        "domain_xp": int(xp_m.group(1)) if xp_m else None,
-        "trait_mask_hex": traits_m.group(1) if traits_m else None,
-        "outposts": int(outposts_m.group(1)) if outposts_m else None,
-        "orders": int(orders_m.group(1)) if orders_m else None,
-        "raw": raw,
-    }
-
-
-def _parse_cycle_status_output(raw: str) -> dict[str, Any]:
-    """Parse '/mycelial cycle status' output from MycelialCommands.java into structured fields."""
-    cycle_m = re.search(r"Cycle=\s*([0-9]+)", raw)
-    mut_m = re.search(r"Mutators=\[([^\]]*)\]", raw)
-    comp_m = re.search(r"Completed=\s*([0-9]+)", raw)
-    best_m = re.search(r"BestScore=\s*([0-9]+)\s*\(Cycle\s+([0-9]+),\s*Last=\s*([0-9]+)\s+([^\)\s]+)\)", raw)
-    mutators = _parse_csv_tags(mut_m) if mut_m else []
-    return {
-        "unlocked": _parse_bool_field(r"Unlocked=\s*(true|false)", raw),
-        "active": _parse_bool_field(r"Active=\s*(true|false)", raw),
-        "cycle_number": int(cycle_m.group(1)) if cycle_m else None,
-        "mutators": mutators,
-        "completed_cycles": int(comp_m.group(1)) if comp_m else None,
-        "best_score": int(best_m.group(1)) if best_m else None,
-        "best_cycle": int(best_m.group(2)) if best_m else None,
-        "last_score": int(best_m.group(3)) if best_m else None,
-        "last_grade": best_m.group(4) if best_m else None,
-        "raw": raw,
-    }
 
 
 @_tool(tags={"rcon", "hive", "lifecycle"})
@@ -3601,72 +3421,6 @@ async def _stop_live_session(sid: str, sess: dict[str, Any], cleanup_dir: bool) 
     }
 
 
-def _parse_spark_tps_output(text: str) -> dict[str, Any]:
-    """Parse spark '/spark tps' chat history output into structured TPS, MSPT, and CPU metrics."""
-    parsed: dict[str, Any] = {"ok": False}
-    # MC Pilot returns chat history as JSON objects with a `plain` field. Its
-    # stdout can be truncated at the end, so extract complete `plain` values
-    # from the response instead of requiring the entire JSON document to parse.
-    plain_messages: list[str] = []
-    for match in re.finditer(r'"plain"\s*:\s*("(?:\\.|[^"\\])*")', text):
-        try:
-            plain_messages.append(json.loads(match.group(1)))
-        except json.JSONDecodeError:
-            continue
-    if plain_messages:
-        text = "\n".join(
-            re.sub(r"^\s*\[[^\]]+\]\s*", "", message)
-            for message in plain_messages
-        )
-
-    tps_m = re.search(
-        r"TPS from last 5s, 10s, 1m[^:]*:\s*\*?([0-9.]+),\s*\*?([0-9.]+),\s*\*?([0-9.]+)",
-        text,
-        re.IGNORECASE,
-    )
-    if tps_m:
-        parsed["tps_5s"] = float(tps_m.group(1))
-        parsed["tps_10s"] = float(tps_m.group(2))
-        parsed["tps_1m"] = float(tps_m.group(3))
-        parsed["ok"] = True
-    mspt_m = re.search(
-        r"Tick durations \(min/med/95%ile/max\s*ms\)[^:]*:\s*([0-9.]+)/([0-9.]+)/([0-9.]+)/([0-9.]+)",
-        text,
-        re.IGNORECASE,
-    )
-    if mspt_m:
-        parsed["mspt_min"] = float(mspt_m.group(1))
-        parsed["mspt_med"] = float(mspt_m.group(2))
-        parsed["mspt_p95"] = float(mspt_m.group(3))
-        parsed["mspt_max"] = float(mspt_m.group(4))
-        parsed["ok"] = True
-    def cpu_percent_for(label: str) -> float | None:
-        target = f"({label})"
-        for line in text.splitlines():
-            if target not in line.lower():
-                continue
-            values = re.findall(r"([0-9.]+)%", line)
-            if not values:
-                continue
-            # Older spark output placed process and system on one line; use
-            # the percentage immediately before each label in that format.
-            if "(process)" in line.lower() and "(system)" in line.lower():
-                label_match = re.search(rf"([0-9.]+)%\s*\({label}\)", line, re.IGNORECASE)
-                if label_match:
-                    return float(label_match.group(1))
-            # Current spark output lists 5s/1m/15m values on one labeled line.
-            return float(values[0])
-        return None
-
-    cpu_process = cpu_percent_for("process")
-    cpu_system = cpu_percent_for("system")
-    if cpu_process is not None:
-        parsed["cpu_process_pct"] = cpu_process
-    if cpu_system is not None:
-        parsed["cpu_system_pct"] = cpu_system
-    return parsed
-
-
 @_tool(tags={"diagnostics", "mcpilot", "lifecycle"})
 async def collect_spark_tps(
     client_name: str = "mycelial-1211",
@@ -3778,26 +3532,6 @@ _LIVE_SCENARIO_PRESETS: dict[str, list[str]] = {
         "mycelial status",
     ],
 }
-
-
-_IGNORED_JVM_MARKERS = ("GradleDaemon", "GradleWrapperMain", "jdk.jcmd", "JCmd", "KotlinCompileDaemon")
-_MINECRAFT_JVM_MARKERS = ("BootstrapLauncher", "ServerMain", "cpw.mods", "net.minecraft", "net.neoforged")
-
-
-def _pick_minecraft_jvm_pid(processes: list[dict[str, Any]]) -> int | None:
-    """Pick the live Minecraft/NeoForge JVM PID from jcmd -l output, filtering Gradle and jcmd itself."""
-    candidates: list[tuple[int, str]] = []
-    for proc in processes:
-        pid = proc.get("pid")
-        main_class = str(proc.get("main_class", "") or "").strip()
-        if not isinstance(pid, int) or not main_class:
-            continue
-        if any(marker in main_class for marker in _IGNORED_JVM_MARKERS):
-            continue
-        if any(marker in main_class for marker in _MINECRAFT_JVM_MARKERS):
-            return pid
-        candidates.append((pid, main_class))
-    return candidates[0][0] if candidates else None
 
 
 @_tool(tags={"lifecycle", "rcon", "diagnostics"})

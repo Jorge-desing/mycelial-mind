@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`207` JUnit, `218` `@GameTest`, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`214` JUnit, `219` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -11,7 +11,7 @@ Mapa canónico de las suites actuales del repositorio (`207` JUnit, `218` `@Game
 | `hive/` / `colony/` / `entity/ai/` | `run_gradle_task(["test"], test_filter="HiveBrainEngineUnitTest")` + `run_gradle_task(["runGameTestServer"], isolated_gametests=True)` + preset `colony_and_dialects` / `audio_and_ai` |
 | `hyphal/` / `audio/` / `scripts/sound_studio/` | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking()` + `test_filter="OpenAlEfxLoopbackTest"` / `"HyphalPhysicsTest"` / `"AcousticPhysicsEngineTest"` |
 | `mixin/` / `MycelialMixinPolicy` / `MycelialClientMixinPolicy` | `run_gradle_task(["test"], test_filter="MixinInfrastructureTest")` + `run_gradle_task(["runGameTestServer"], isolated_gametests=True)` (batch `mixin_infrastructure`) |
-| `datagen/` / `compat/` / librerías core / NeoForge nativo / `lang/` | `run_gradle_task(["runData", "test"], test_filter="DataGenIntegrityTest")` + `test_filter="ModCompatTest"` / `"NeoForgeNativeIntegrationTest"` / `"OpenSourceApisIntegrationTest"` / `"JavaCoreLibrariesIntegrationTest"` + `audit_mod_assets()` |
+| `datagen/` / `compat/` / librerías core / NeoForge nativo / JMH / `lang/` | `run_gradle_task(["runData", "test"], test_filter="DataGenIntegrityTest")` + `test_filter="ModCompatTest"` / `"NeoForgeNativeIntegrationTest"` / `"HomeostasisPersistenceTest"` + `list_jmh_benchmarks()` + `audit_mod_assets()` |
 | `scripts/{model,texture,particle,codex}_studio/` | Estudio correspondiente (`check_only=True, run_tests=True`) + `runVisualSmoke` (`visual_smoke_mode="default"` o `"particle"`) + `check_visual_regression()` |
 | `worldgen/` / `structure/` / `scripts/build_structures.py` | `run_structure_studio()` + `runStructureVisualSmoke` + `check_structure_visual_regression()` + preset `sinkhole_and_worldgen` |
 | Pantallas UI / Dialectos / Reliquias / Expediciones | `run_gradle_task(["runVisualSmoke"], visual_smoke_mode="dialect\|relic\|expedition")` + `test_filter="CodexBookScreenLogicTest"` / `"PostMatriarchExpeditionRulesTest"` |
@@ -19,7 +19,7 @@ Mapa canónico de las suites actuales del repositorio (`207` JUnit, `218` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**207** tests en **21** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**214** tests en **22** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -29,13 +29,13 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 | Suite JUnit 6 (`src/test/java/com/alex/mycelialmind/`) | Tests | Cobertura principal |
 | --- | --- | --- |
-| `HiveAlgorithmsUnitTest` | 58 | Amenaza, N1/N2, sinergias, hábitos, arquitectura hifal, `EcosystemPurposeEngine`, `AcquisitionDifficultyEngine`, `BossCombatArchitectureEngine`, `UxJuiceEngine`, sondeo `TerrainPlacementPolicy` |
+| `HiveAlgorithmsUnitTest` | 59 | Amenaza, N1/N2, sinergias, hábitos, arquitectura hifal, `EcosystemPurposeEngine`, `AcquisitionDifficultyEngine`, `BossCombatArchitectureEngine`, `UxJuiceEngine`, sondeo `TerrainPlacementPolicy` |
 | `MixinInfrastructureTest` | 20 | Configuración `mycelialmind.mixins.json` (common + 10 entradas `client.*`: `MinecraftMixin`, `LightTextureMixin`, `GuiHeartTypeMixin`, `GuiFoodMixin`, `EntityColorMixin`, `LivingEntityRendererMixin`, `MusicManagerMixin`, `ChannelAccessor`, `SoundManagerAccessor`, `SoundEngineAccessor`), Mixin/MixinExtras (`@ModifyReturnValue`/`@WrapOperation`), accessors tipados, ParchmentMC `2024.11.17` y políticas puras `MycelialMixinPolicy` / `MycelialClientMixinPolicy` |
 | `HiveBrainEngineUnitTest` | 16 | Motor nativo clean-room `HiveBrain` 2.0/3.0 (`HiveBrainSignal`, `HiveBrainBlackboard`, `HiveResourceArbiter`, `HiveBrainTrace`, `HiveBrainModule`, `HiveBrainProfile`, `HiveBrainSchedule`, `UtilitySelectorBehaviour`, `HiveBehaviorTree`, `HiveSteeringEngine`, LOD adaptativo) |
 | `AcousticPhysicsEngineTest` | 14 | Absorción por material (`MaterialAbsorption`), oclusión multi-bloque, `SubmersionState`, `SwarmVoiceBudget`, capas EFX |
 | `OpenAlEfxLoopbackTest` | 12 | Audio OpenAL `ALC_SOFT_loopback` + `ALC_EXT_EFX` real + Hann/FFT radix-2 (`4` slots `EAXReverb`, `16` LPF, inmersión, sin Minecraft) |
+| `MigratedGameTestLogicTest` | 11 | Serialización NBT de `HiveMindSavedData`, snapshots de reconstrucción, lógica pura migrada desde `@GameTest` |
 | `HyphalPhysicsTest` | 10 | Física Verlet 3D (`HyphalVerletRope`), arrastre/turgencia, ondas sísmicas, raycast de corte diagonal, retroceso y marchitamiento |
-| `MigratedGameTestLogicTest` | 8 | Serialización NBT de `HiveMindSavedData`, snapshots de reconstrucción, lógica pura migrada desde `@GameTest` |
 | `ModCompatTest` | 8 | `ClaimProtectionCompat` (FTB Chunks/OPAC), `ModdedDamageClassifier` (Ars Nouveau/Iron's Spells), `11` recetas `recipe/compat/`, Better Combat, EMI |
 | `ColonyDialectLessonTest` | 7 | Lecciones origen→destino, protagonista maestro, colisiones/variantes de secuencia, limpieza |
 | `ColonyReconstructionTest` | 7 | Recuerdos de ruta/patrulla/hábito por testigo, estados bloqueados y abandono |
@@ -47,6 +47,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `HiveCycleAndEngramUnitTest` | 4 | Mutadores de Ciclo Post-Matriarca, puntuación/grados y reglas de `FieldEngramId` |
 | `JavaCoreLibrariesIntegrationTest` | 4 | Topología `JGraphT` (`SynapticNetworkTopology`), bitsets `RoaringBitmap` (`MycelialSpatialBitset`), estadística/picos `Commons Statistics` y `Bucket4j` determinista |
 | `OpenSourceApisIntegrationTest` | 4 | Cachés `Caffeine` en `PurificationZoneTracker`, geometría de overlays JourneyMap, listeners `ClientHiveCache`, validación de bindings KubeJS y guarda opcional TOP |
+| `HomeostasisPersistenceTest` | 3 | Carga NBT histórica, preservación del orden de chunks activos `fastutil`/`HashMap` tras inserción/eliminación y regresión de expiración |
 | `PostMatriarchExpeditionRulesTest` | 3 | Reglas de ruta/jardín, recuperación y desbloqueo de expediciones |
 | `CombatPoseTransitionTest` | 2 | Transiciones de poses de combate y suavizado en modelos |
 | `SpringAnimationTest` | 1 | Amortiguación armónica/spring de extremidades en `ModelStudio` |
@@ -55,19 +56,19 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 ---
 
-## 2. `@GameTest` NeoForge (**218** tests en **62** batches, ~6–11 s)
+## 2. `@GameTest` NeoForge (**219** tests en **64** batches, ~6–11 s)
 
 - **Ejecución aislada canónica:** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "no_daemon": True, "max_workers": 1})` (usa `artifacts/diagnostics/isolated-gametest-server` sin contaminar mundos del usuario).
 - **Inspección por batch:** `await call_tool("list_gametests", {"batch_filter": "hive_brain"})`.
 
-| Categoría | Batches registrados (`62` totales) | Cobertura / Tests destacados |
+| Categoría | Batches registrados (`64` totales) | Cobertura / Tests destacados |
 | --- | --- | --- |
-| Núcleo e IA `HiveBrain` | `hive_brain_clean_room` (7), `hive_brain_clean_room_core` (1), `entity_ai_weaver_window` (1), `entity_ai_weaver_control` (1), `entity_ai_weaver_support` (1), `entity_ai_stalker_combat` (1), `entity_ai_stalker_leap` (1), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `swarm_steering` (1), `weaver_support` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0/3.0, `UtilitySelectorBehaviour`, 20/20 entidades `HiveBrainOwner`, BTree/Steering/LOD nativos, detección de proyectiles |
+| Núcleo e IA `HiveBrain` | `hive_brain_clean_room` (7), `hive_brain_clean_room_core` (1), `chimera_evolution` (1), `entity_ai_weaver_window` (1), `entity_ai_weaver_control` (1), `entity_ai_weaver_support` (1), `entity_ai_stalker_combat` (1), `entity_ai_stalker_leap` (1), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `swarm_steering` (1), `weaver_support` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0/3.0, evolución/mutación de quimera aislada, `UtilitySelectorBehaviour`, 20/20 entidades `HiveBrainOwner`, BTree/Steering/LOD nativos |
 | Hifas Verlet 3D y Acústica | `hyphal_route_veins` (8), `hyphal_verlet_filament` (1) | Física Verlet, crecimiento en rastro, ondas sísmicas, corte con división y latigazo, spray presurizado, acústica micorrízica |
 | Colonia Soberana y Dialectos | `colony_integration` (1), `colony_dialect_integration` (1), `colony_dialect_journey` (1), `colony_creative_override` (1), `colony_progression_gate` (1), `colony_symbiont_incubation` (1), `dialect_live_navigation` (1), `sovereign_colony_sync` (1), `sovereign_nexus_hopper` (1), `sovereign_nexus_upgrade` (1), `sovereign_rival_raid` (1) | Incubación, tolvas, mejoras T1–T3, bloqueo Post-Matriarca, navegación real de aprendiz y conflictos de dialecto |
 | Ecosistema, Progresión y UX | `acquisition_difficulty` (1), `ecosystem_purpose` (1), `first_outbreak_research` (1), `full_endgame_integration` (2), `homeostasis` (6), `symbiotic_blade_arc` (1), `ux_juice` (1), `general_polish` (1), `purge_volatile_buffer` (1) | 4 capas funcionales, mantenimiento/cargas de estaciones, viñetas/sync UX, homeostasis, remisión y limpieza de búfer volátil |
-| Worldgen y Estructuras | `sinkhole_ecosystem` (1), `worldgen_terrain_balance` (3), `structures` (5), `structures_surface_hive` (1), `architectural_reflection` (1), `outbreak_and_hive_fixes` (1), `outbreak_fissure_terrain` (1), `outbreak_grown_sinkhole` (1), `outbreak_grown_surface` (1), `outbreak_growth_corridors` (1), `outbreak_growth_to_surface` (1), `outbreak_natural_growth` (1), `outbreak_surface_source` (1), `outbreak_surface_structures` (1), `outbreak_vertical_taproot` (1), `surface_hive_feature` (1), `blind_spot_outbreak` (1) | Topografía `deep_mycelium` `0..192`, Sima Micelial de 3 estratos, pilares/meteorización multi-pieza (`hive_sanctum`, Nether/End) y brotes aislados por batch |
-| Integración, Mixins y Generales | `default` (52), `defaultBatch` (71), `mixin_infrastructure` (3), `open_source_apis` (1), `java_core_libraries` (1), `neoforge_integration_cures` (1), `cross_system_integration` (1) | Mecánicas base, curas e integración transversal, compatibilidad, librerías core y mixins common/anti-cheese/accessors |
+| Worldgen y Estructuras | `sinkhole_ecosystem` (1), `worldgen_terrain_balance` (3), `structures` (5), `structures_surface_hive` (1), `architectural_reflection` (1), `voxel_connectivity` (1), `outbreak_and_hive_fixes` (1), `outbreak_fissure_terrain` (1), `outbreak_grown_sinkhole` (1), `outbreak_grown_surface` (1), `outbreak_growth_corridors` (1), `outbreak_growth_to_surface` (1), `outbreak_natural_growth` (1), `outbreak_surface_source` (1), `outbreak_surface_structures` (1), `outbreak_vertical_taproot` (1), `surface_hive_feature` (1), `blind_spot_outbreak` (1) | Topografía `deep_mycelium` `0..192`, conectividad `LongOpenHashSet` de vóxeles, Sima Micelial de 3 estratos, pilares/meteorización multi-pieza (`hive_sanctum`, Nether/End) |
+| Integración, Mixins y Generales | `default` (52), `defaultBatch` (70), `mixin_infrastructure` (3), `open_source_apis` (1), `java_core_libraries` (1), `neoforge_integration_cures` (1), `cross_system_integration` (1) | Mecánicas base, curas e integración transversal, compatibilidad, librerías core y mixins common/anti-cheese/accessors |
 
 ---
 
@@ -98,11 +99,12 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 | Estudio / Puente | Herramienta / Comando | Tests | Alcance |
 | --- | --- | --- | --- |
-| Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 28 | `test_entity_specs.py` (`8`), `test_models.py` (`14`), `test_visual_regression.py` (`6`), `18` EntityModels, UV manifests, geometría 3D |
+| Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 39 | `test_entity_specs.py`, `test_models.py`, `test_visual_regression.py` (`39` pruebas en conjunto; `18` EntityModels, UV manifests, geometría 3D) |
 | Texture Studio | `run_texture_studio(check_only=True, pbr=True, run_tests=True)` | 41 | Oklab/SDF/LabPBR `_n`/`_s`, dual-root `ReclaimedBloom`, atlas GUI I–IV |
 | Particle Studio | `run_particle_studio(check_only=True, run_tests=True)` | 6 | `34` partículas procedurales y `particles/*.json` |
 | Sound Studio v9 | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking` + `inspect_sound_event` | 25 | `226` eventos / `596` `.ogg`, `95` stems RTX, True-Peak 4x, costuras `11` loops, matriz Bark `11×20` (`220` pares) GPU/CPU |
 | Codex Studio | `run_codex_studio(check_only=True, run_tests=True)` | 5 | `12` capítulos / `62` entradas / `256` páginas, paridad EN/ES + Modonomicon |
 | Structure Studio | `run_structure_studio(check_only=True)` | — | Comparación temporal de inventario y NBT descomprimido (`30` `.nbt` en `4` grupos) |
-| FastMCP Bridge (Unit & Lifecycle) | `run_bridge_self_tests()` (`unittest` `test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) | suite unit | Puertos, cierres concurrentes, Mixins, `get_repo_status`, `animation_pair`, recarga `validate_skills` y snapshots |
-| FastMCP Bridge (E2E) | `python scripts/mcp/test_server.py` (en host fuera de sandbox `.pyd`) | suite e2e | Handshake `CodeMode`, 70 tools, RCON mock, validadores de parámetros |
+| JMH Benchmarks | `list_jmh_benchmarks()` + `run_gradle_task(["jmhClasses"])` / `["runJmh"]` / `["runVoxelJmh"]` | 9 `@Benchmark` | `HomeostasisMapBenchmark` (`7` métodos, `@Param({"256","4096"})`) + `VoxelVisitedBenchmark` (`2` métodos, `@Param({"16","32"}) × {"compact","sparse"}`) |
+| FastMCP Bridge (Unit & Lifecycle) | `run_bridge_self_tests()` (`unittest` `test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) | suite unit | Puertos, cierres concurrentes, Mixins, `get_repo_status`, `animation_pair`, fallback `.gradle-user-home`, `gradle_lock`, `list_jmh_benchmarks`, recarga `validate_skills` y snapshots |
+| FastMCP Bridge (E2E) | `python scripts/mcp/test_server.py` (en host fuera de sandbox `.pyd`) | suite e2e | Handshake `CodeMode`, 71 tools, RCON mock, validadores de parámetros |

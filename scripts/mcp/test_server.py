@@ -230,6 +230,8 @@ async def verify_code_mode() -> None:
     assert "-PdialectVisualSmoke=true" in vis_cmd, vis_cmd
     anim_cmd = _build_gradle_task_command(["runAnimationVisualSmoke"], 2, False, True, animation_pair="brute_warden")
     assert "-PanimationPair=brute_warden" in anim_cmd, anim_cmd
+    jmh_cmd = _build_gradle_task_command(["jmhClasses", "runJmh", "runVoxelJmh"], 2, False, True)
+    assert jmh_cmd[3:6] == ["jmhClasses", "runJmh", "runVoxelJmh"] and "--offline" in jmh_cmd, jmh_cmd
     for bad_kwargs in (
         {"tasks": ["publishMods"], "test_filter": "OpenAlEfxLoopbackTest"},
         {"tasks": ["test"], "test_filter": "bad;cmd"},
@@ -527,7 +529,7 @@ import asyncio
     call_tool("run_sound_studio", {{"check_only": True, "run_tests": True}}),
     call_tool("run_codex_studio", {{"check_only": True, "run_tests": True}}),
 )
-latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, diag_colony, unit_efx, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin = await asyncio.gather(
+latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, diag_colony, unit_efx, jmh_list, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin = await asyncio.gather(
     call_tool("get_latest_live_report", {{}}),
     call_tool("collect_diagnostic_bundle", {{"log_tail_lines": 20, "max_artifacts": 5}}),
     call_tool("list_diagnostic_artifacts", {{"subdir": "nonexistent_subdir_12345"}}),
@@ -536,6 +538,7 @@ latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_
     call_tool("get_live_colony_status", {{"port": {rcon_port}, "password": "secret"}}),
     call_tool("diagnose_symptom", {{"symptom": "dialecto", "include_live_state": False}}),
     call_tool("list_unit_tests", {{"suite_filter": "OpenAlEfxLoopbackTest"}}),
+    call_tool("list_jmh_benchmarks", {{}}),
     call_tool("diagnose_symptom", {{"symptom": "openal", "include_live_state": False}}),
     call_tool("get_skill_guide", {{"skill_name": "mycelial-codemode", "doc": "references/test-matrix.md"}}),
     call_tool("get_skill_guide", {{"skill_name": "mycelial-ai-hive", "doc": "references/hive-brain-engine.md"}}),
@@ -591,6 +594,14 @@ return {{
     ),
     "diag_colony_ok": diag_colony.get("ok") is True and diag_colony.get("symptom") == "colony_dialects",
     "unit_efx_ok": unit_efx.get("ok") is True and unit_efx.get("count", 0) >= 10,
+    "jmh_ok": (
+        jmh_list.get("ok") is True
+        and jmh_list.get("benchmarks_count", 0) >= 2
+        and jmh_list.get("count", 0) >= 9
+        and {{"HomeostasisMapBenchmark", "VoxelVisitedBenchmark"}}.issubset(
+            {{b["class"] for b in jmh_list.get("benchmarks", [])}}
+        )
+    ),
     "diag_audio_ok": diag_audio.get("ok") is True and diag_audio.get("symptom") == "audio_efx",
     "ref_matrix_ok": ref_matrix.get("ok") is True and "OpenAlEfxLoopbackTest" in ref_matrix.get("content", ""),
     "ai_refs_ok": (
@@ -623,10 +634,14 @@ return {{
             assert payload["ai_guide_ok"] is True
             assert payload["codemode_guide_ok"] is True
             assert payload["diag_guide_ok"] is True
-            assert payload["gametests_count"] >= 218, f"Expected >= 218 GameTests, got {payload['gametests_count']}"
+            assert payload["gametests_count"] >= 219, f"Expected >= 219 GameTests, got {payload['gametests_count']}"
             assert payload["gametest_sample"] and "batch" in payload["gametest_sample"]
-            assert payload["unit_tests_count"] >= 207, f"Expected >= 207 JUnit tests, got {payload['unit_tests_count']}"
-            assert {"MixinInfrastructureTest.java", "NeoForgeNativeIntegrationTest.java"}.issubset(set(payload["unit_suites"]))
+            assert payload["unit_tests_count"] >= 214, f"Expected >= 214 JUnit tests, got {payload['unit_tests_count']}"
+            assert {
+                "MixinInfrastructureTest.java",
+                "NeoForgeNativeIntegrationTest.java",
+                "HomeostasisPersistenceTest.java",
+            }.issubset(set(payload["unit_suites"]))
             assert payload["junit_checked"] is True
             assert payload["pitest_checked"] is True
             assert payload["model_atlas_count"] >= 7
@@ -664,6 +679,7 @@ return {{
             assert payload["live_colony_ok"] is True
             assert payload["diag_colony_ok"] is True
             assert payload["unit_efx_ok"] is True
+            assert payload["jmh_ok"] is True
             assert payload["diag_audio_ok"] is True
             assert payload["ai_refs_ok"] is True
             assert payload["entities_without_uv"] == []
@@ -718,7 +734,7 @@ return {{
             assert payload["rcon_closed_ok"] is False
             assert payload["struct_studio_ok"] is True
             assert payload["tags_ok"] is True
-            assert payload["tagged_tools_count"] >= 70
+            assert payload["tagged_tools_count"] >= 71
             assert payload["metrics_tracked_tools"] >= 20
             assert payload["cache_hits"] >= 1
             assert payload["cleared_ok"] is True
