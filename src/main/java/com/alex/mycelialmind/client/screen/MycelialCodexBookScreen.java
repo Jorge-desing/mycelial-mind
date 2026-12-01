@@ -109,6 +109,7 @@ public class MycelialCodexBookScreen extends Screen {
     private final Map<String, LivingEntity> entityPreviewCache = new HashMap<>();
     private final List<ChapterTabHitbox> chapterTabs = new ArrayList<>();
     private final List<EntryCardHitbox> entryCards = new ArrayList<>();
+    private boolean loggedPreviewError = false;
     @Nullable
     private ItemStack hoveredRecipeOrSpotlightStack = null;
     @Nullable
@@ -309,7 +310,7 @@ public class MycelialCodexBookScreen extends Screen {
 
         // Live Search EditBox inside top of left index vellum
         this.searchBox = new EditBox(this.font, left + INDEX_X_OFFSET + 4, top + 47, INDEX_W - 8, 13,
-                Component.literal("Search"));
+                Component.translatable("gui.mycelialmind.codex.search_placeholder"));
         this.searchBox.setMaxLength(40);
         this.searchBox.setBordered(false);
         this.searchBox.setTextColor(0xFFEDE7F6);
@@ -1239,7 +1240,11 @@ public class MycelialCodexBookScreen extends Screen {
                         angleY,
                         living
                 );
-            } catch (Exception ignored) {
+            } catch (Exception ex) {
+                if (!this.loggedPreviewError) {
+                    this.loggedPreviewError = true;
+                    MycelialMind.LOGGER.debug("Failed to render Codex 3D entity preview for {}", page.entityId(), ex);
+                }
                 ItemStack egg = resolveSpawnEggOrFallback(page.entityId());
                 graphics.renderItem(egg, contentX + boxW / 2 - 8, y + boxH / 2 - 8);
             }
@@ -1305,7 +1310,11 @@ public class MycelialCodexBookScreen extends Screen {
                     this.entityPreviewCache.put(entityId, living);
                     return living;
                 }
-            } catch (Exception ignored) {
+            } catch (Exception ex) {
+                if (!this.loggedPreviewError) {
+                    this.loggedPreviewError = true;
+                    MycelialMind.LOGGER.debug("Failed to instantiate Codex preview entity {}", entityId, ex);
+                }
             }
         }
         this.entityPreviewCache.put(entityId, null);

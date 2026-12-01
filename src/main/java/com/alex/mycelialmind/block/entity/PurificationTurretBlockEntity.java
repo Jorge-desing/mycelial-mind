@@ -12,9 +12,10 @@ import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModBlockEntities;
 import com.alex.mycelialmind.registry.ModDataMaps;
 import com.alex.mycelialmind.registry.ModEntities;
+import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.registry.ModItems;
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -239,7 +240,14 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
     }
 
     public int getFireInterval(ServerLevel level) {
-        return getFireInterval(PurificationZoneTracker.get(level));
+        int base = getFireInterval(PurificationZoneTracker.get(level));
+        if (MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED)) {
+            float mult = ChunkEpigeneticsData.get(level, this.worldPosition).computeTurretCadenceMultiplier();
+            if (mult < 0.999F) {
+                return Math.max(8, Math.round(base * mult));
+            }
+        }
+        return base;
     }
 
     public int getFireInterval(PurificationZoneTracker tracker) {

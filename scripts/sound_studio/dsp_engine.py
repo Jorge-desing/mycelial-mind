@@ -1566,8 +1566,14 @@ def encode_ogg_vorbis_mono(pcm16_bytes: bytes, out_path: Path, ffmpeg_exe: str |
                 continue
             edges_ok = is_loop or (np.max(np.abs(samples[:4])) <= 0.019 and np.max(np.abs(samples[-4:])) <= 0.019)
             if peak <= TRUE_PEAK_CEILING and edges_ok:
-                os.replace(tmp_path, out_path)
-                return
+                for rep_try in range(6):
+                    try:
+                        os.replace(tmp_path, out_path)
+                        return
+                    except PermissionError:
+                        if rep_try == 5:
+                            raise
+                        time.sleep(0.05 * (rep_try + 1))
             # Re-encode from the original PCM, never from a lossy decoded copy.
             if peak > TRUE_PEAK_CEILING:
                 gain *= (TRUE_PEAK_CEILING * 0.98) / peak

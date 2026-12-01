@@ -1,4 +1,4 @@
-"""Codex Studio for Mycelial Mind (v2.0.0) — Canonical encyclopedia & in-game book generator."""
+"""Codex Studio for Mycelial Mind (v2.1.0) — Canonical encyclopedia & in-game book generator."""
 
 from .schema import (
     BOOK_MOD_VERSION,

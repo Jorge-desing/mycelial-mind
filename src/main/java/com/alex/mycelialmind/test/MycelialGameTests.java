@@ -3381,6 +3381,7 @@ public final class MycelialGameTests {
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void wholeModDiplomacyEscortProtectionAndCompanionSafetyWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -1, 3, -1, 3);
         HiveMindSavedData.get(level).resetAll();
         HiveBlackboard.clear(level);
 
@@ -3417,7 +3418,7 @@ public final class MycelialGameTests {
                     && !chimera.isValidChimeraHostile(escort)
                     && chimera.isValidChimeraHostile(hostile);
 
-            hostile.moveTo(base.getX() + 40.0, base.getY() + 1.0, base.getZ() + 40.0);
+            hostile.moveTo(base.getX() + 24.0, base.getY() + 1.0, base.getZ() + 24.0);
             var nearbyNonEscortMobs = level.getEntitiesOfClass(
                             MycelialMob.class, drone.getBoundingBox().inflate(20.0D))
                     .stream()
@@ -3532,6 +3533,7 @@ public final class MycelialGameTests {
             if (freshChimera != null) freshChimera.discard();
             HiveBlackboard.clear(level);
             HiveMindSavedData.get(level).resetAll();
+            releaseArenaChunks(level, forcedChunks);
         }
     }
 
@@ -4335,7 +4337,7 @@ public final class MycelialGameTests {
         }
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "four_act_progression")
     public static void fourActProgressionIntegratesVaultsExperimentsPrimordialsAndRemission(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, -2, 8, -2, 8);

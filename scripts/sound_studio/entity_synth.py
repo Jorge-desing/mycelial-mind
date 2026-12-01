@@ -797,16 +797,16 @@ def synthesize_entity_sound(
     if sound_id.startswith("spore_glider_"):
         action = sound_id.removeprefix("spore_glider_")
         if action == "ambient":
-            s0 = int(rng.uniform(0.01, 0.06) * n)
+            s0 = int(rng.uniform(0.01, 0.04) * n)
             rt = t[s0:] - t[s0]
-            flutter_hz = rng.uniform(14.0, 24.0)
-            wing = _swept_resonant_filter(pink[s0:], rng.uniform(460.0, 780.0), rng.uniform(1400.0, 2500.0), q=2.8)
-            wing *= (0.68 + 0.32 * np.sin(2.0 * np.pi * flutter_hz * rt + pjit)) * 1.10
-            cap = fungal_cap_resonance(len(rt), bf * rng.uniform(0.75, 0.98), rng, decay=0.20, sponginess=0.72) * 0.72
-            sac = spore_sac_burst(len(rt), rng, base_freq=bf * 0.85, pressure=0.45, duration_frac=0.75) * 0.35
+            flutter_hz = rng.uniform(15.0, 23.0)
+            wing = _swept_resonant_filter(pink[s0:], rng.uniform(950.0, 1450.0), rng.uniform(2100.0, 3400.0), q=2.6)
+            wing *= (0.72 + 0.28 * np.sin(2.0 * np.pi * flutter_hz * rt + pjit)) * 1.35
+            cap = fungal_cap_resonance(len(rt), bf * rng.uniform(1.05, 1.32), rng, decay=0.22, sponginess=0.68) * 0.62
+            sac = spore_sac_burst(len(rt), rng, base_freq=bf * 1.15, pressure=0.42, duration_frac=0.82) * 0.30
             wave = np.zeros(n, dtype=np.float64)
-            wave[s0:] = (wing * 0.55 + cap + sac) * adsr_envelope(len(rt), 0.08, 0.22, 0.50, 0.36)
-            return _cavern_reverb(_sos_highpass(wave, 160.0), rng, wet=0.22, rt60=0.45, lp_hz=6400.0)
+            wave[s0:] = (wing * 0.72 + cap + sac) * adsr_envelope(len(rt), 0.03, 0.14, 0.74, 0.18)
+            return _cavern_reverb(_sos_highpass(wave, 320.0), rng, wet=0.18, rt60=0.40, lp_hz=6800.0)
         if action == "hurt":
             s0 = int(rng.uniform(0.0, 0.08) * n)
             rt = t[s0:] - t[s0]

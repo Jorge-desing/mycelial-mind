@@ -55,6 +55,13 @@
       "use_markdown_title": true,
       "show_title_separator": true,
       "text": "book.mycelialmind.mycelial_codex.memoria_colmena.estimulos_y_rasgos.page5.text"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mycelialmind.mycelial_codex.memoria_colmena.estimulos_y_rasgos.page6.title",
+      "use_markdown_title": true,
+      "show_title_separator": true,
+      "text": "book.mycelialmind.mycelial_codex.memoria_colmena.estimulos_y_rasgos.page6.text"
     }
   ]
 }

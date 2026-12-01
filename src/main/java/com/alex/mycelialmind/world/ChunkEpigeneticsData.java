@@ -22,6 +22,10 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
     public static final float MAX_LEVEL = 100.0F;
     public static final long DECAY_INTERVAL_TICKS = 1200L;
+    public static final float CAUTERIZED_SCAR_TRAUMA_THRESHOLD = 50.0F;
+    public static final float CAUTERIZED_SCAR_MAX_SPORE = 35.0F;
+    public static final float HYPER_SATURATED_SPORE_THRESHOLD = 65.0F;
+    public static final float HYPER_SATURATED_MAX_TRAUMA = 25.0F;
     private static final String TAG_SPORE_SATURATION = "SporeSaturation";
     private static final String TAG_PURIFICATION_TRAUMA = "PurificationTrauma";
     private static final String TAG_LAST_UPDATED_TICK = "LastUpdatedTick";
@@ -99,6 +103,36 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         }
         float normalized = Math.min(1.0F, (this.sporeSaturation - 40.0F) / 60.0F);
         return 0.25F + normalized * 0.75F;
+    }
+
+    /**
+     * Returns true when purification trauma dominates this chunk, creating a cauterized epigenetic scar.
+     */
+    public boolean isCauterizedScar() {
+        return this.purificationTrauma >= CAUTERIZED_SCAR_TRAUMA_THRESHOLD
+                && this.sporeSaturation < CAUTERIZED_SCAR_MAX_SPORE;
+    }
+
+    /**
+     * Returns true when spore saturation dominates this chunk without recent purification trauma.
+     */
+    public boolean isHyperSaturated() {
+        return this.sporeSaturation >= HYPER_SATURATED_SPORE_THRESHOLD
+                && this.purificationTrauma < HYPER_SATURATED_MAX_TRAUMA;
+    }
+
+    /**
+     * Turret fire-interval multiplier: cauterized scars resonate with residual enzymes (+15% cadence).
+     */
+    public float computeTurretCadenceMultiplier() {
+        return isCauterizedScar() ? 0.85F : 1.0F;
+    }
+
+    /**
+     * Transient movement speed multiplier for non-boss mobs traversing a cauterized scar.
+     */
+    public float computeMobScarSpeedMultiplier() {
+        return isCauterizedScar() ? 0.90F : 1.0F;
     }
 
     private static float clamp(float value) {

@@ -267,6 +267,12 @@ def _profile_params(sound_id: str, species: str, loudness_group: str, ir_space: 
         peak_hz, peak_db, peak_q = 2400.0, 1.2, 1.0
         high_db = 0.6
         comp_thresh, comp_ratio = -18.5, 2.2
+    elif sound_id == "spore_glider_ambient":
+        hp_hz = 280.0
+        low_db = -3.0
+        peak_hz, peak_db, peak_q = 1650.0, 2.2, 0.9
+        high_db = 1.0
+        comp_thresh, comp_ratio = -19.5, 2.4
     elif ir_space == "spore_canopy":
         hp_hz = 36.0
         low_db = 0.4
@@ -463,7 +469,7 @@ def master_with_pedalboard(
         win_seam = min(len(processed) // 4, int(SAMPLE_RATE * 0.050))
         rms_h = float(np.sqrt(np.mean(processed[:win_seam] * processed[:win_seam])))
         rms_t = float(np.sqrt(np.mean(processed[-win_seam:] * processed[-win_seam:])))
-        if abs(rms_h - rms_t) > 0.010 and rms_h > 1e-5 and rms_t > 1e-5:
+        if abs(rms_h - rms_t) > 0.004 and rms_h > 1e-5 and rms_t > 1e-5:
             mid = 0.5 * (rms_h + rms_t)
             gh = float(np.clip(mid / rms_h, 0.72, 1.38))
             gt = float(np.clip(mid / rms_t, 0.72, 1.38))

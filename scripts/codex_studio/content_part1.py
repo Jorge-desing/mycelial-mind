@@ -16,8 +16,8 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
             order=1,
             title=lt("El Organismo Adaptativo", "The Adaptive Organism"),
             subtitle=lt(
-                "Filosofía y arquitectura de Mycelial Mind v2.0.0",
-                "Philosophy & architecture of Mycelial Mind v2.0.0",
+                "Filosofía y arquitectura de Mycelial Mind v2.1.0",
+                "Philosophy & architecture of Mycelial Mind v2.1.0",
             ),
             icon_item="mycelialmind:hive_heart",
             x=grid_xy(0, 3)[0],
@@ -31,13 +31,13 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
                     "Una Mente Única y Evolutiva",
                     "One Living, Evolving Mind",
                     (
-                        "**Mycelial Mind v2.0.0** (MC **1.21.1**, NeoForge **21.1.176**, Java **21**) sustituye "
+                        "**Mycelial Mind v2.1.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) sustituye "
                         "la dificultad estática por una colmena con memoria persistente (`HiveMindSavedData`).\n"
                         "Cada daño (`StimulusType`) y hábito (`PlayerHabit`) recalibran sus rasgos "
                         "(`AdaptationTrait`), sinergias, oleadas y red subterránea."
                     ),
                     (
-                        "**Mycelial Mind v2.0.0** (MC **1.21.1**, NeoForge **21.1.176**, Java **21**) replaces "
+                        "**Mycelial Mind v2.1.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) replaces "
                         "static difficulty with a persistent-memory hive (`HiveMindSavedData`).\n"
                         "Every damage stimulus (`StimulusType`) and tactical habit (`PlayerHabit`) recalibrates "
                         "traits (`AdaptationTrait`), synergies, raids, and subterranean nodes."
@@ -664,6 +664,14 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
                             "• **MAGIC -> `MAGIC_CARAPACE`** (T2 `psychic_disrupt`): dampens magic/potion bursts "
                             "and disrupts casters. Decay: **2.0/min** (x**1.75** in Tier 2).",
                         ),
+                        (
+                            "• **Sobrecarga Adaptativa (3s / `60t`):** cuando un rasgo bloquea o mitiga un golpe, "
+                            "expone el caparazón (`SYNAPSE_SPARK`). Golpear con otro `StimulusType` ejecuta **Ruptura** "
+                            "(**1.35x** daño, `1.20x` jefes, **40t** `desync` y **-2.5** estímulo).",
+                            "• **Counter-Adaptation Window (3s / `60t`):** when a trait blocks or dampens a strike, "
+                            "the carapace overloads (`SYNAPSE_SPARK`). Hitting with another `StimulusType` triggers a "
+                            "**Break** (**1.35x** dmg, `1.20x` bosses, **40t** `desync`, **-2.5** stimulus).",
+                        ),
                     ],
                 )
             ),
@@ -854,8 +862,8 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
             order=1,
             title=lt("Arquitectura Nativa HiveBrain", "Native HiveBrain Architecture"),
             subtitle=lt(
-                "HiveBrain, HiveBehaviorTree, HiveSteeringEngine y 11 ModMemoryTypes",
-                "HiveBrain, HiveBehaviorTree, HiveSteeringEngine & 11 ModMemoryTypes",
+                "HiveBrain, HiveBehaviorTree, HiveSteeringEngine, 11 MemoryTypes y Sensor",
+                "HiveBrain, HiveBehaviorTree, HiveSteeringEngine, 11 MemoryTypes & Sensor",
             ),
             icon_item="mycelialmind:neural_echo_core",
             x=grid_xy(0, 3)[0],
@@ -911,12 +919,16 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
                         (
                             "• **11 `ModMemoryTypes`:** `shared_target_pos`, `hive_alert_level`, "
                             "`nearest_node_pos`, `stalker_flank_pos`, `weaver_support_pos`, "
-                            "`nearest_pylon_pos`, `hive_order`, `mob_combat_xp`, `last_attack_stimulus`, "
-                            "`nearby_ally_count`, `incoming_projectile_pos`, `hive_mind_sensor`.",
+                            "`nearest_pylon_pos`, `hive_order`, `mob_combat_xp`.",
                             "• **11 `ModMemoryTypes`:** `shared_target_pos`, `hive_alert_level`, "
                             "`nearest_node_pos`, `stalker_flank_pos`, `weaver_support_pos`, "
-                            "`nearest_pylon_pos`, `hive_order`, `mob_combat_xp`, `last_attack_stimulus`, "
-                            "`nearby_ally_count`, `incoming_projectile_pos`, `hive_mind_sensor`.",
+                            "`nearest_pylon_pos`, `hive_order`, `mob_combat_xp`.",
+                        ),
+                        (
+                            "• **Módulos + Sensor:** `last_attack_stimulus`, `nearby_ally_count`, "
+                            "`incoming_projectile_pos` y el sensor `hive_mind_sensor`.",
+                            "• **Modules + Sensor:** `last_attack_stimulus`, `nearby_ally_count`, "
+                            "`incoming_projectile_pos` & sensor `hive_mind_sensor`.",
                         ),
                         (
                             "• **Motor Táctico Clean-Room:** `HiveBehaviorTree` (`HiveTacticalTree`) + "

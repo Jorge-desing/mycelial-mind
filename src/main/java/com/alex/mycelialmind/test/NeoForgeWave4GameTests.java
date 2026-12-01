@@ -3,12 +3,18 @@ package com.alex.mycelialmind.test;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
+import com.alex.mycelialmind.entity.SporelingEntity;
+import com.alex.mycelialmind.hive.AdaptationCounterWindow;
+import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
+import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.item.ChitinArmorItem;
 import com.alex.mycelialmind.recipe.DataMapEntryIngredient;
 import com.alex.mycelialmind.recipe.MycelialConfigCondition;
 import com.alex.mycelialmind.registry.ModAttributes;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import net.minecraft.core.BlockPos;
@@ -18,6 +24,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -124,6 +131,74 @@ public final class NeoForgeWave4GameTests {
         helper.assertTrue(mutatedInfectionRes >= 0.249D,
                 "ItemAttributeModifierEvent must stack +0.05 dynamic infection resistance onto MUTATED Chitin armor (found "
                         + mutatedInfectionRes + ").");
+
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    public static void adaptationExposureTriggersCounterBreakAndBleedsStimulus(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        hive.resetAll();
+        long now = level.getGameTime();
+        hive.recordStimulus(StimulusType.FIRE, 90.0D, now);
+        double scoreBefore = hive.getStimulusScore(StimulusType.FIRE);
+
+        SporelingEntity mob = ModEntities.SPORELING.get().create(level);
+        helper.assertTrue(mob != null, "Failed to spawn SporelingEntity for counter-adaptation test.");
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+        mob.setTraitMask(1 << AdaptationTrait.FIRE_RESISTANT.ordinal());
+        mob.setHealth(mob.getMaxHealth());
+        level.addFreshEntity(mob);
+
+        // 1. Fire damage is negated by FIRE_RESISTANT and opens a 60-tick Counter-Adaptation Window
+        mob.hurt(level.damageSources().inFire(), 4.0F);
+        helper.assertTrue(mob.isAdaptationExposed() && mob.getExposedStimulus() == StimulusType.FIRE,
+                "Mitigated fire strike must open a Synaptic Counter-Adaptation Window for FIRE.");
+
+        // 2. Follow-up MELEE strike triggers Counter-Adaptation Break (+35% dmg, desync, -2.5 FIRE bleed)
+        Player attacker = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        float hpBefore = mob.getHealth();
+        mob.hurt(level.damageSources().playerAttack(attacker), 4.0F);
+        float dealt = hpBefore - mob.getHealth();
+        helper.assertTrue(dealt >= 5.3F,
+                "Counter-Adaptation Break must amplify follow-up off-type damage by 1.35x (dealt=" + dealt + ").");
+        helper.assertTrue(!mob.isAdaptationExposed(),
+                "Counter-Adaptation Break must consume the exposure window.");
+        helper.assertTrue(mob.getDesyncTicks() >= AdaptationCounterWindow.COUNTER_BREAK_DESYNC_TICKS - 2,
+                "Counter-Adaptation Break must desync the exposed mob.");
+        helper.assertTrue(hive.getStimulusScore(StimulusType.FIRE) <= scoreBefore - AdaptationCounterWindow.COUNTER_BREAK_STIMULUS_BLEED + 0.01D,
+                "Counter-Adaptation Break must bleed the exposed stimulus in HiveMindSavedData.");
+
+        mob.discard();
+        hive.resetAll();
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    public static void nodeDestructionAppliesEpigeneticScarAndBoostsTurretCadence(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos turretRel = new BlockPos(2, 1, 2);
+        helper.setBlock(turretRel, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
+        BlockPos turretPos = helper.absolutePos(turretRel);
+
+        if (!(level.getBlockEntity(turretPos) instanceof PurificationTurretBlockEntity turret)) {
+            helper.fail("Missing PurificationTurretBlockEntity for epigenetic scar test.");
+            return;
+        }
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, turretPos);
+        epigenetics.recordSporeActivity(80.0F, level.getGameTime());
+        int baselineInterval = turret.getFireInterval(level);
+
+        // Cauterize chunk beyond scar threshold (purificationTrauma >= 50, sporeSaturation < 35)
+        ChunkEpigeneticsData.recordPurificationTrauma(level, turretPos, 90.0F);
+        helper.assertTrue(epigenetics.isCauterizedScar(),
+                "Heavy purification trauma must cauterize the chunk.");
+        int scarInterval = turret.getFireInterval(level);
+        helper.assertTrue(scarInterval < baselineInterval && scarInterval >= 8,
+                "Cauterized epigenetic scar must accelerate Purification Turret cadence ("
+                        + baselineInterval + " -> " + scarInterval + ").");
 
         helper.succeed();
     }

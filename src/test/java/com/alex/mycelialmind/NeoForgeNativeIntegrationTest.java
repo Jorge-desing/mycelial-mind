@@ -255,6 +255,26 @@ class NeoForgeNativeIntegrationTest {
 
         epigenetics.applyPassiveDecay(200L + com.alex.mycelialmind.world.ChunkEpigeneticsData.DECAY_INTERVAL_TICKS * 5);
         assertEquals(75.0F, epigenetics.getPurificationTrauma(), 1.0e-4F);
+        assertTrue(epigenetics.isCauterizedScar());
+        assertFalse(epigenetics.isHyperSaturated());
+        assertEquals(0.85F, epigenetics.computeTurretCadenceMultiplier(), 1.0e-5F);
+        assertEquals(0.90F, epigenetics.computeMobScarSpeedMultiplier(), 1.0e-5F);
+
+        var hotChunk = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        hotChunk.recordSporeActivity(70.0F, 100L);
+        assertTrue(hotChunk.isHyperSaturated());
+        assertFalse(hotChunk.isCauterizedScar());
+        assertEquals(1.0F, hotChunk.computeTurretCadenceMultiplier(), 1.0e-5F);
+        assertEquals(1.0F, hotChunk.computeMobScarSpeedMultiplier(), 1.0e-5F);
+
+        // Counter-Adaptation Window pure rules
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(null, 60, StimulusType.MELEE));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 0, StimulusType.MELEE));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, StimulusType.PROJECTILE));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, null));
+        assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, StimulusType.MELEE));
+        assertEquals(1.35F, com.alex.mycelialmind.hive.AdaptationCounterWindow.computeBreakMultiplier(false), 1.0e-5F);
+        assertEquals(1.20F, com.alex.mycelialmind.hive.AdaptationCounterWindow.computeBreakMultiplier(true), 1.0e-5F);
 
         var restored = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
         restored.deserializeNBT(null, epigenetics.serializeNBT(null));

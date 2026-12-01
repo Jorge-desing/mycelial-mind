@@ -29,6 +29,7 @@ import com.alex.mycelialmind.symbiosis.SymbiosisAttributeSync;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.util.MycelialRateLimiter;
 import com.alex.mycelialmind.util.MycelialText;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import net.minecraft.ChatFormatting;
@@ -167,10 +168,30 @@ public final class DamageTelemetryTracker {
             }
         }
 
+        if (mob.isAdaptationExposed() && mob.level() instanceof ServerLevel sl) {
+            StimulusType incomingType = classifyDamage(source);
+            StimulusType exposedType = mob.getExposedStimulus();
+            boolean fireImmuneStrike = incomingType == StimulusType.FIRE && mob.hasTrait(AdaptationTrait.FIRE_RESISTANT);
+            if (!fireImmuneStrike
+                    && AdaptationCounterWindow.isCounterBreak(exposedType, mob.getAdaptationExposureTicks(), incomingType)) {
+                event.setAmount(event.getAmount() * AdaptationCounterWindow.computeBreakMultiplier(mob.isBossMob()));
+                mob.clearAdaptationExposure();
+                mob.triggerDesync(AdaptationCounterWindow.COUNTER_BREAK_DESYNC_TICKS);
+                HiveMindSavedData.get(sl).bleedStimulusAmount(
+                        exposedType, AdaptationCounterWindow.COUNTER_BREAK_STIMULUS_BLEED, sl.getGameTime());
+                sl.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                        mob.getX(), mob.getY(0.55D), mob.getZ(),
+                        10, 0.30D, 0.35D, 0.30D, 0.06D);
+                sl.playSound(null, mob.blockPosition(), ModSounds.BOSS_STAGGER_BREAK.get(),
+                        SoundSource.PLAYERS, 0.70F, 1.28F);
+            }
+        }
+
         if (mob.hasTrait(AdaptationTrait.FIRE_RESISTANT) && source.is(DamageTypeTags.IS_FIRE)) {
             mob.clearFire();
             if (mob.level() instanceof ServerLevel sl) {
                 HiveMindSavedData.get(sl).reinforceTraitMastery(AdaptationTrait.FIRE_RESISTANT, 0.05);
+                triggerExposureIfFresh(mob, sl, StimulusType.FIRE);
             }
             if (mob.hasTier2Trait(AdaptationTrait.FIRE_RESISTANT)) {
                 mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, 1, false, false));
@@ -189,6 +210,7 @@ public final class DamageTelemetryTracker {
                     : 0.0;
             if (mob.level() instanceof ServerLevel sl) {
                 HiveMindSavedData.get(sl).reinforceTraitMastery(AdaptationTrait.PROJECTILE_DEFLECT, 0.05);
+                triggerExposureIfFresh(mob, sl, StimulusType.PROJECTILE);
             }
             double chance = Math.min(0.75, MycelialConfig.PROJECTILE_DEFLECT_CHANCE.get() + mastery * 0.12);
             if (mob.getRandom().nextDouble() < chance) {
@@ -210,6 +232,7 @@ public final class DamageTelemetryTracker {
                 HiveMindSavedData h = HiveMindSavedData.get(sl);
                 mastery = h.getTraitMastery(AdaptationTrait.BLAST_SHIELDED);
                 h.reinforceTraitMastery(AdaptationTrait.BLAST_SHIELDED, 0.05);
+                triggerExposureIfFresh(mob, sl, StimulusType.EXPLOSION);
             }
             event.setAmount(event.getAmount() * (0.65F - 0.12F * (float) mastery));
             if (mob.hasSynergy(HiveSynergy.PYROLYTIC_SHELL) && mob.level() instanceof ServerLevel serverLevel) {
@@ -223,6 +246,7 @@ public final class DamageTelemetryTracker {
                 HiveMindSavedData h = HiveMindSavedData.get(sl);
                 mastery = h.getTraitMastery(AdaptationTrait.MAGIC_CARAPACE);
                 h.reinforceTraitMastery(AdaptationTrait.MAGIC_CARAPACE, 0.05);
+                triggerExposureIfFresh(mob, sl, StimulusType.MAGIC);
             }
             float rawAmount = event.getAmount();
             event.setAmount(rawAmount * (0.68F - 0.12F * (float) mastery));
@@ -359,6 +383,7 @@ public final class DamageTelemetryTracker {
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
             double mastery = hive.getTraitMastery(AdaptationTrait.MELEE_THORNS);
             hive.reinforceTraitMastery(AdaptationTrait.MELEE_THORNS, 0.05);
+            triggerExposureIfFresh(mob, serverLevel, StimulusType.MELEE);
             if (source.getEntity() instanceof LivingEntity attacker && attacker != mob) {
                 attacker.hurt(mob.damageSources().thorns(mob),
                         Math.max(1.0F, dealt * 0.25F * (1.0F + 0.15F * (float) mastery)));
@@ -636,6 +661,10 @@ public final class DamageTelemetryTracker {
             serverLevel.sendParticles(ModParticles.HIVE_EMBER.get(),
                     pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                     16, 0.4, 0.4, 0.4, 0.04);
+            ChunkEpigeneticsData.recordPurificationTrauma(serverLevel, pos, 22.0F);
+            serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                    pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
+                    12, 0.45, 0.35, 0.45, 0.05);
         } else if (state.is(ModBlocks.SPORE_VENT.get())) {
             hive.recordStimulus(StimulusType.MELEE, 4.0, serverLevel.getGameTime());
         } else if (state.is(ModBlocks.CREEPING_MYCELIUM.get())) {
@@ -887,6 +916,18 @@ public final class DamageTelemetryTracker {
             return StimulusType.MELEE;
         }
         return null;
+    }
+
+    private static void triggerExposureIfFresh(MycelialMob mob, ServerLevel level, StimulusType stimulus) {
+        if (stimulus == null || !mob.isAlive()) {
+            return;
+        }
+        boolean alreadySame = mob.isAdaptationExposed() && mob.getExposedStimulus() == stimulus;
+        mob.triggerAdaptationExposure(stimulus, AdaptationCounterWindow.EXPOSURE_WINDOW_TICKS);
+        if (!alreadySame) {
+            level.playSound(null, mob.blockPosition(), ModSounds.BIO_SCANNER_PING.get(),
+                    SoundSource.HOSTILE, 0.42F, 1.35F);
+        }
     }
 
     public static float resolveStimulusWeightMultiplier(DamageSource source) {

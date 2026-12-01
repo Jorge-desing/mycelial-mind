@@ -702,6 +702,25 @@ public class HiveMindSavedData extends SavedData {
         return current - remaining;
     }
 
+    /**
+     * Drains a fixed non-negative amount of stimulus from one {@link StimulusType},
+     * clamping at 0.0 and refreshing active adaptation traits.
+     */
+    public double bleedStimulusAmount(StimulusType type, double amount, long currentGameTime) {
+        if (type == null || amount <= 0.0 || Double.isNaN(amount) || Double.isInfinite(amount)) {
+            return 0.0;
+        }
+        double current = stimulusScores.getOrDefault(type, 0.0);
+        if (current <= 0.0) {
+            return 0.0;
+        }
+        double remaining = Math.max(0.0, current - amount);
+        stimulusScores.put(type, remaining);
+        recomputeActiveTraits(currentGameTime);
+        setDirty();
+        return current - remaining;
+    }
+
     public void reduceThreat(double amount) {
         if (amount <= 0.0) {
             return;

@@ -7,9 +7,9 @@ import re
 from typing import Dict, List, Optional, Tuple
 
 BOOK_MOD_ID = "mycelialmind"
-BOOK_MOD_VERSION = "2.0.0"
+BOOK_MOD_VERSION = "2.1.0"
 BOOK_MC_VERSION = "1.21.1"
-BOOK_NEOFORGE_VERSION = "21.1.176"
+BOOK_NEOFORGE_VERSION = "21.1.267"
 
 VALID_PAGE_TYPES = ("text", "spotlight", "recipe", "entity", "callout")
 

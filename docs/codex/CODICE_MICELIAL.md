@@ -1,12 +1,12 @@
 # Códice de la Colmena Viva
 
-> **Versión:** `Mycelial Mind v2.0.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.176`  
-> **Cobertura Auditada:** `12` capítulos, `62` entradas y `259` páginas de libro validadas al **100%** contra el código fuente.
+> **Versión:** `Mycelial Mind v2.1.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
+> **Cobertura Auditada:** `12` capítulos, `62` entradas y `262` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
 - **Capítulo 1 — Fundamentos y Día 1** (`fundamentos`): Inicio de partida, Bio-Escáner, 4 efectos y 34 partículas
-  - [El Organismo Adaptativo](#cap1-identidad_organismica) — _Filosofía y arquitectura de Mycelial Mind v2.0.0_
+  - [El Organismo Adaptativo](#cap1-identidad_organismica) — _Filosofía y arquitectura de Mycelial Mind v2.1.0_
   - [Manual de Día 1](#cap1-supervivencia_dia_uno) — _Del primer brote de micelio a la Mesa Sináptica_
   - [Bio-Escáner y Visión Térmica](#cap1-bio_scanner_telemetria) — _Tecla K, 5 pestañas, radar ±128m y códigos RGB_
   - [Efectos de Estado (4)](#cap1-efectos_clinicos) — _Los 4 ModEffects: infección, podredumbre, perspicacia y visión_
@@ -22,7 +22,7 @@
   - [Los 4 Hábitos del Jugador](#cap3-habitos_telemetria) — _HabitTelemetryTracker: contra-adaptaciones desde 60.0_
   - [Engaño Pavloviano y Contramedidas](#cap3-engano_pavloviano) — _FalseEngramInjector, CounterSerum y SynapticSuppressor_
 - **Capítulo 4 — IA Táctica y Campo Vivo** (`ia_tactica`): HiveBrain, gdx-AI, Escuadrones, Trauma, Carroña y Goals
-  - [Arquitectura Nativa HiveBrain](#cap4-arquitectura_hivebrain) — _HiveBrain, HiveBehaviorTree, HiveSteeringEngine y 11 ModMemoryTypes_
+  - [Arquitectura Nativa HiveBrain](#cap4-arquitectura_hivebrain) — _HiveBrain, HiveBehaviorTree, HiveSteeringEngine, 11 MemoryTypes y Sensor_
   - [Doctrinas, Escuadrones y Pacing](#cap4-doctrina_escuadron_pacing) — _HiveDoctrine, HiveOrder, SwarmRole, Frenesí y Desync (5s)_
   - [IA de Campo Vivo y Goals](#cap4-campo_batalla_vivo) — _Trauma, Carroña, Quitina Efímera, Atascos y Goals personalizados_
 - **Capítulo 5 — Bestiario y Quimeras** (`bestiario`): 20 especies HiveBrain, 3 proyectiles, 20 huevos y genes 5x5
@@ -90,11 +90,11 @@ _Inicio de partida, Bio-Escáner, 4 efectos y 34 partículas_ | Puerta recomenda
 ### 1. El Organismo Adaptativo
 
 - **ID de Entrada:** `fundamentos/identidad_organismica` | **Ícono:** `mycelialmind:hive_heart` | **Unlock:** `always`
-- **Resumen:** Filosofía y arquitectura de Mycelial Mind v2.0.0
+- **Resumen:** Filosofía y arquitectura de Mycelial Mind v2.1.0
 
 #### [Libro: Cap.1 / identidad_organismica / Pág.1] Una Mente Única y Evolutiva
 
-**Mycelial Mind v2.0.0** (MC **1.21.1**, NeoForge **21.1.176**, Java **21**) sustituye la dificultad estática por una colmena con memoria persistente (`HiveMindSavedData`).
+**Mycelial Mind v2.1.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) sustituye la dificultad estática por una colmena con memoria persistente (`HiveMindSavedData`).
 Cada daño (`StimulusType`) y hábito (`PlayerHabit`) recalibran sus rasgos (`AdaptationTrait`), sinergias, oleadas y red subterránea.
 
 #### [Libro: Cap.1 / identidad_organismica / Pág.2] Regla de Oro: Varía tu Arsenal
@@ -289,25 +289,29 @@ _Router 40/60, 5 Rasgos, 5 Sinergias, 4 Hábitos y Engaño_ | Puerta recomendada
 - **ID de Entrada:** `memoria_colmena/estimulos_y_rasgos` | **Ícono:** `mycelialmind:genetic_sample` | **Unlock:** `always`
 - **Resumen:** StimulusType -> AdaptationTrait Nivel 1 (70) y Nivel 2 (200)
 
-#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.1] 5 Estímulos y 5 Rasgos (1/5)
+#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.1] 5 Estímulos y 5 Rasgos (1/6)
 
 • **MELEE -> `MELEE_THORNS`** (N1 >= **70**, N2 `flanking_swarm` >= **200**): refleja castigo cuerpo a cuerpo y coordina flanqueos en masa.
 
-#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.2] 5 Estímulos y 5 Rasgos (2/5)
+#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.2] 5 Estímulos y 5 Rasgos (2/6)
 
 • **PROJECTILE -> `PROJECTILE_DEFLECT`** (N2 `evasive_strafe`): prob. de desvío (`projectileDeflectChance = 0.30`) y maniobras laterales evasivas.
 
-#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.3] 5 Estímulos y 5 Rasgos (3/5)
+#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.3] 5 Estímulos y 5 Rasgos (3/6)
 
 • **FIRE -> `FIRE_RESISTANT`** (N2 `pyro_surge`): inmunidad/mitigación térmica y asaltos agresivos a través de fuego.
 
-#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.4] 5 Estímulos y 5 Rasgos (4/5)
+#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.4] 5 Estímulos y 5 Rasgos (4/6)
 
 • **EXPLOSION -> `BLAST_SHIELDED`** (N2 `phalanx_breach`): eleva armadura base mínima a **8.0** y acelera la brecha de muros (`Burrower` cada **18t**).
 
-#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.5] 5 Estímulos y 5 Rasgos (5/5)
+#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.5] 5 Estímulos y 5 Rasgos (5/6)
 
 • **MAGIC -> `MAGIC_CARAPACE`** (N2 `psychic_disrupt`): amortigua daño arcano/veneno y disrumpe al conjurador. Decaimiento: **2.0/min** (x**1.75** en N2).
+
+#### [Libro: Cap.3 / estimulos_y_rasgos / Pág.6] 5 Estímulos y 5 Rasgos (6/6)
+
+• **Sobrecarga Adaptativa (3s / `60t`):** cuando un rasgo bloquea o mitiga un golpe, expone el caparazón (`SYNAPSE_SPARK`). Golpear con otro `StimulusType` ejecuta **Ruptura** (**1.35x** daño, `1.20x` jefes, **40t** `desync` y **-2.5** estímulo).
 
 <a id="cap3-sinergias_evolutivas"></a>
 ### 3. Las 5 Sinergias (`HiveSynergy`)
@@ -379,25 +383,29 @@ _HiveBrain, gdx-AI, Escuadrones, Trauma, Carroña y Goals_ | Puerta recomendada:
 ### 1. Arquitectura Nativa HiveBrain
 
 - **ID de Entrada:** `ia_tactica/arquitectura_hivebrain` | **Ícono:** `mycelialmind:neural_echo_core` | **Unlock:** `always`
-- **Resumen:** HiveBrain, HiveBehaviorTree, HiveSteeringEngine y 11 ModMemoryTypes
+- **Resumen:** HiveBrain, HiveBehaviorTree, HiveSteeringEngine, 11 MemoryTypes y Sensor
 
-#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.1] HiveBrain Nativo, Memorias y Steering (1/5)
+#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.1] HiveBrain Nativo, Memorias y Steering (1/6)
 
 • **Motor `HiveBrain`:** `HiveBrain` + `HiveBrainSchedule` + `UtilitySelectorBehaviour` (con histéresis) + LOD adaptativo e inspección `/mycelial ai`.
 
-#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.2] HiveBrain Nativo, Memorias y Steering (2/5)
+#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.2] HiveBrain Nativo, Memorias y Steering (2/6)
 
 • **Sensores y Conductas (`HiveBrainBridge`):** `HiveMindSensor` + `HiveNodeRegenBehaviour`, `HiveHotspotPatrolBehaviour`, `AcidSpitterCombatBehaviour`, `StalkerFlankBehaviour`, `WeaverSupportBehaviour`.
 
-#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.3] HiveBrain Nativo, Memorias y Steering (3/5)
+#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.3] HiveBrain Nativo, Memorias y Steering (3/6)
 
-• **11 `ModMemoryTypes`:** `shared_target_pos`, `hive_alert_level`, `nearest_node_pos`, `stalker_flank_pos`, `weaver_support_pos`, `nearest_pylon_pos`, `hive_order`, `mob_combat_xp`, `last_attack_stimulus`, `nearby_ally_count`, `incoming_projectile_pos`, `hive_mind_sensor`.
+• **11 `ModMemoryTypes`:** `shared_target_pos`, `hive_alert_level`, `nearest_node_pos`, `stalker_flank_pos`, `weaver_support_pos`, `nearest_pylon_pos`, `hive_order`, `mob_combat_xp`.
 
-#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.4] HiveBrain Nativo, Memorias y Steering (4/5)
+#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.4] HiveBrain Nativo, Memorias y Steering (4/6)
+
+• **Módulos + Sensor:** `last_attack_stimulus`, `nearby_ally_count`, `incoming_projectile_pos` y el sensor `hive_mind_sensor`.
+
+#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.5] HiveBrain Nativo, Memorias y Steering (5/6)
 
 • **Motor Táctico Clean-Room:** `HiveBehaviorTree` (`HiveTacticalTree`) + `HiveUtilityEvaluator` + `HiveAiBlackboard` (Doctrina, Trauma y Memoria Episódica).
 
-#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.5] HiveBrain Nativo, Memorias y Steering (5/5)
+#### [Libro: Cap.4 / arquitectura_hivebrain / Pág.6] HiveBrain Nativo, Memorias y Steering (6/6)
 
 • **Steering Nativo:** `HiveSteeringEngine` zero-alloc (slots angulares + repulsión de Pilones) y campos `FastNoiseLite`.
 
@@ -1352,13 +1360,17 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Homeostasis_ | P
 - **ID de Entrada:** `mundo_dimension/homeostasis_dimensional` | **Ícono:** `mycelialmind:antibody_cyst` | **Unlock:** `deep_mycelium`
 - **Resumen:** 3 etapas STABLE/IRRITATED/IMMUNE_RESPONSE, Lluvia Ácida y Quistes
 
-#### [Libro: Cap.10 / homeostasis_dimensional / Pág.1] Sistema Inmune de la Dimensión (1/2)
+#### [Libro: Cap.10 / homeostasis_dimensional / Pág.1] Sistema Inmune de la Dimensión (1/3)
 
 • **3 Etapas (`HomeostasisStage`):** `STABLE` (<40), `IRRITATED` (>=40) e `IMMUNE_RESPONSE` (>=70; tormenta >=85). Explosiones, abuso de Pilones y Fase 2 Matriarca (+20) sensibilizan cada chunk (`homeostasisSensitization` 0–3).
 
-#### [Libro: Cap.10 / homeostasis_dimensional / Pág.2] Sistema Inmune de la Dimensión (2/2)
+#### [Libro: Cap.10 / homeostasis_dimensional / Pág.2] Sistema Inmune de la Dimensión (2/3)
 
 • **Lluvia Ácida y `antibody_cyst`:** en `IMMUNE_RESPONSE` bajo cielo abierto cae lluvia corrosiva (`homeostasisAcidRainDamage = 2.0`). Brotan quistes (máx. `64`/chunk); si cubren **>=4 caras** (`SMOTHER_FACE_THRESHOLD`) sofocan Pilones hasta cosecharlos.
+
+#### [Libro: Cap.10 / homeostasis_dimensional / Pág.3] Sistema Inmune de la Dimensión (3/3)
+
+• **Cicatriz Epigenética:** arar suelo, detonar granadas o romper Nodos hostiles (**+22** trauma) cauteriza el chunk (`>=50`), acelerando Torretas (**+15%**) y frenando mobs (**-10%**).
 
 <a id="cap10-ciclos_de_la_colmena"></a>
 ### 5. Protocolo de Ciclos y Mutadores

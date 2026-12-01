@@ -989,6 +989,12 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "rain deals `2.0` dmg. Cysts grow (cap `64`/chunk); covering **>=4 faces** "
                             "(`SMOTHER_FACE_THRESHOLD`) smothers Pylons until harvested/sedated.",
                         ),
+                        (
+                            "• **Cicatriz Epigenética:** arar suelo, detonar granadas o romper Nodos hostiles (**+22** "
+                            "trauma) cauteriza el chunk (`>=50`), acelerando Torretas (**+15%**) y frenando mobs (**-10%**).",
+                            "• **Epigenetic Scar Resonance:** tilling, purifier grenades, or breaking hostile Nodes "
+                            "(**+22** trauma) cauterizes chunks (`>=50`), boosting Turret cadence (**+15%**) and slowing mobs (**-10%**).",
+                        ),
                     ],
                 )
             ),

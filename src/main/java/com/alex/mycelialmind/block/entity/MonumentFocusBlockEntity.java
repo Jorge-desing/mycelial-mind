@@ -12,7 +12,6 @@ import com.alex.mycelialmind.registry.ModBlockEntities;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataMaps;
 import com.alex.mycelialmind.registry.ModItems;
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.MycelialChunkTicketManager;
 import com.alex.mycelialmind.world.PurificationZoneTracker;

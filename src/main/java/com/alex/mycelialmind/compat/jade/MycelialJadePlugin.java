@@ -182,6 +182,12 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                     tooltip.add(Component.translatable("jade.mycelialmind.frenzy",
                             (int) Math.ceil(mob.getFrenzyTicks() / 20.0)));
                 }
+                var exposedStimulus = mob.getExposedStimulus();
+                if (exposedStimulus != null && mob.isAdaptationExposed()) {
+                    tooltip.add(Component.translatable("jade.mycelialmind.adaptation_exposed",
+                            MycelialText.stimulus(exposedStimulus),
+                            Math.max(1, (int) Math.ceil(mob.getAdaptationExposureTicks() / 20.0))));
+                }
                 if (mob.isPrimordialVariant()) {
                     tooltip.add(Component.translatable("jade.mycelialmind.primordial"));
                 }
@@ -283,6 +289,10 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                 tooltip.add(Component.translatable("jade.mycelialmind.turret_ammo",
                         turret.getAmmo(),
                         com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.TURRET_MAX_AMMO));
+                if (turret.getFeBuffer() > 0) {
+                    tooltip.add(Component.translatable("jade.mycelialmind.fe_buffer",
+                            turret.getFeBuffer(), turret.getMaxFeBuffer()));
+                }
                 if (turret.isJammed()) {
                     tooltip.add(Component.translatable("jade.mycelialmind.turret_jammed",
                             (int) Math.ceil(turret.getJammedTicks() / 20.0)));
@@ -306,6 +316,10 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                 tooltip.add(Component.translatable("jade.mycelialmind.pylon_charge",
                         charge,
                         com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE));
+                if (focus != null && focus.getFeBuffer() > 0) {
+                    tooltip.add(Component.translatable("jade.mycelialmind.fe_buffer",
+                            focus.getFeBuffer(), focus.getMaxFeBuffer()));
+                }
             } else if (accessor.getBlock() instanceof AntibodyCystBlock) {
                 boolean active = accessor.getBlockState().hasProperty(AntibodyCystBlock.ACTIVE)
                         && accessor.getBlockState().getValue(AntibodyCystBlock.ACTIVE);

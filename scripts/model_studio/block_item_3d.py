@@ -345,7 +345,7 @@ def _atlas_textures(atlas_name: str, particle: str, with_flow: bool = False) -> 
 def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
     models: Dict[str, Dict[str, Any]] = {}
 
-    # 1. mycelial_node: low organic root-mound with asymmetrical synaptic ganglion & 3 flush floor roots
+    # 1. mycelial_node: low organic root-mound with asymmetrical synaptic ganglion, 4 ribs, 4 orbs & 3 floor roots
     models["mycelial_node"] = {
         "parent": "minecraft:block/block",
         "textures": _atlas_textures("atlas_blocks_hive", "mycelialmind:block/mycelial_node"),
@@ -355,6 +355,13 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
             _tbox((5, 5.5, 5), (11, 10.5, 11), _faces(H_VIOLET_SCALE, up=H_AMETHYST)),
             _tbox((6, 6.5, 4.3), (10, 9.5, 5.0), H_AMETHYST, shade=False),
             _tbox((6, 6.5, 11.0), (10, 9.5, 11.7), H_AMETHYST, shade=False),
+            _tbox((4.3, 6.5, 6.0), (5.0, 9.5, 10.0), H_AMETHYST, shade=False),
+            _tbox((11.0, 6.5, 6.0), (11.7, 9.5, 10.0), H_AMETHYST, shade=False),
+            # 4 corner synaptic ribs anchored to collar & ganglion
+            _tbox((4.2, 5.5, 5.0), (5.0, 9.8, 5.9), H_INDIGO_RUNE),
+            _tbox((4.2, 5.5, 10.1), (5.0, 9.8, 11.0), H_INDIGO_RUNE),
+            _tbox((11.0, 5.5, 5.0), (11.8, 9.8, 5.9), H_INDIGO_RUNE),
+            _tbox((11.0, 5.5, 10.1), (11.8, 9.8, 11.0), H_INDIGO_RUNE),
             # 3 asymmetrical floor roots flush to base faces
             _tbox((0.5, 0, 6.5), (2.0, 2.5, 9.5), H_VEIN),
             _tbox((14.0, 0, 4.0), (15.5, 2.0, 7.0), H_VEIN),
@@ -362,7 +369,7 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
         ],
     }
 
-    # 2. incubator_node: squat horizontal cocoon vat with 3 notched cradle straps & split amber brood sac
+    # 2. incubator_node: horizontal cocoon vat with 3 cradle straps, 4 side ribs, 2 dorsal vents & ember sacs
     models["incubator_node"] = {
         "parent": "minecraft:block/block",
         "textures": _atlas_textures("atlas_blocks_hive", "mycelialmind:block/incubator_node"),
@@ -374,6 +381,13 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
             _tbox((8.8, 3, 3.5), (12.2, 10.5, 12.5), H_EMBER, shade=False),
             _tbox((12.2, 3, 3.2), (13.8, 11.5, 12.8), _faces(H_BONE, up=H_BRASS_RUNE)),
             _tbox((3.6, 11.5, 5.5), (12.4, 12.8, 10.5), _faces(H_INDIGO_PLATE, up=H_BRASS_RUNE, north=H_VENT, south=H_VENT)),
+            # 4 side containment ribs & 2 dorsal ember vents
+            _tbox((4.8, 3.0, 2.4), (6.2, 9.6, 3.5), H_INDIGO_PLATE),
+            _tbox((9.8, 3.0, 2.4), (11.2, 9.6, 3.5), H_INDIGO_PLATE),
+            _tbox((4.8, 3.0, 12.5), (6.2, 9.6, 13.6), H_INDIGO_PLATE),
+            _tbox((9.8, 3.0, 12.5), (11.2, 9.6, 13.6), H_INDIGO_PLATE),
+            _tbox((4.5, 12.8, 6.8), (6.5, 14.3, 9.2), _faces(H_BRASS_COIL, up=H_EMBER)),
+            _tbox((9.5, 12.8, 6.8), (11.5, 14.3, 9.2), _faces(H_BRASS_COIL, up=H_EMBER)),
         ],
     }
 
@@ -1178,6 +1192,11 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
             _tbox((8.7, 2.0, 5.5), (11.7, 10.6, 10.5), _faces(R_OBS_SCALE, west=R_INDIGO, east=R_BONE_SCALE)),
             _tbox((4.3, 5.4, 4.7), (7.3, 8.0, 5.5), R_BONE_SCALE),
             _tbox((8.7, 5.4, 4.7), (11.7, 8.0, 5.5), R_BONE_SCALE),
+            # 2 lateral thigh armor plates & 2 lower shin greaves
+            _tbox((3.5, 6.2, 6.0), (4.3, 10.0, 10.0), R_BONE_SCALE),
+            _tbox((11.7, 6.2, 6.0), (12.5, 10.0, 10.0), R_BONE_SCALE),
+            _tbox((4.5, 2.4, 4.8), (7.1, 4.9, 5.5), _faces(R_OBS_RUNE, north=R_BONE_SCALE)),
+            _tbox((8.9, 2.4, 4.8), (11.5, 4.9, 5.5), _faces(R_OBS_RUNE, north=R_BONE_SCALE)),
         ],
         "display": _RELIC_DISPLAY,
     }

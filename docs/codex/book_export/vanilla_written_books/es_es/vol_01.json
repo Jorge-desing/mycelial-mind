@@ -6,17 +6,17 @@
     "memoria_colmena",
     "ia_tactica"
   ],
-  "page_count": 79,
+  "page_count": 81,
   "component": {
     "title": {
       "raw": "Códice Micelial Vol.I"
     },
-    "author": "Mycelial Mind v2.0.0",
+    "author": "Mycelial Mind v2.1.0",
     "generation": 0,
     "resolved": true,
     "pages": [
       {
-        "raw": "Cap.1: El Organismo\nAdaptativo\nUna Mente Única y\nEvolutiva\nMycelial Mind v2.0.0\n(MC 1.21.1, NeoForge\n21.1.176, Java 21)\nsustituye la dificultad\nestática por una\ncolmena con memoria\npersistente\n(`HiveMindSavedData`).\nCada daño\n(`StimulusType`) y"
+        "raw": "Cap.1: El Organismo\nAdaptativo\nUna Mente Única y\nEvolutiva\nMycelial Mind v2.1.0\n(MC 1.21.1, NeoForge\n21.1.267, Java 21)\nsustituye la dificultad\nestática por una\ncolmena con memoria\npersistente\n(`HiveMindSavedData`).\nCada daño\n(`StimulusType`) y"
       },
       {
         "raw": "hábito (`PlayerHabit`)\nrecalibran sus\nrasgos\n(`AdaptationTrait`),\nsinergias, oleadas y\nred subterránea."
@@ -145,19 +145,25 @@
         "raw": "Enrutamiento Sináptico\n(2/2)\n• Consolidación vs\nPurga: tras 600 ticks\n(30s) el búfer se\nconsolida en la red.\nRomper o purgar el\nNodo antes disipa el\nbúfer sin consolidar,\ndropea\n`volatile_engram` y\nsangra\n`nodeDestructionStimul\nusBleed` (18.0)."
       },
       {
-        "raw": "Cap.3: Estímulos (5) y\nRasgos (5)\n5 Estímulos y 5\nRasgos (1/5)\n• MELEE ->\n`MELEE_THORNS` (N1 >=\n70, N2\n`flanking_swarm` >=\n200): refleja castigo\ncuerpo a cuerpo y\ncoordina flanqueos en\nmasa."
+        "raw": "Cap.3: Estímulos (5) y\nRasgos (5)\n5 Estímulos y 5\nRasgos (1/6)\n• MELEE ->\n`MELEE_THORNS` (N1 >=\n70, N2\n`flanking_swarm` >=\n200): refleja castigo\ncuerpo a cuerpo y\ncoordina flanqueos en\nmasa."
       },
       {
-        "raw": "5 Estímulos y 5\nRasgos (2/5)\n• PROJECTILE ->\n`PROJECTILE_DEFLECT`\n(N2 `evasive_strafe`):\nprob. de desvío\n(`projectileDeflectCha\nnce = 0.30`) y\nmaniobras laterales\nevasivas."
+        "raw": "5 Estímulos y 5\nRasgos (2/6)\n• PROJECTILE ->\n`PROJECTILE_DEFLECT`\n(N2 `evasive_strafe`):\nprob. de desvío\n(`projectileDeflectCha\nnce = 0.30`) y\nmaniobras laterales\nevasivas."
       },
       {
-        "raw": "5 Estímulos y 5\nRasgos (3/5)\n• FIRE ->\n`FIRE_RESISTANT` (N2\n`pyro_surge`):\ninmunidad/mitigación\ntérmica y asaltos\nagresivos a través de\nfuego."
+        "raw": "5 Estímulos y 5\nRasgos (3/6)\n• FIRE ->\n`FIRE_RESISTANT` (N2\n`pyro_surge`):\ninmunidad/mitigación\ntérmica y asaltos\nagresivos a través de\nfuego."
       },
       {
-        "raw": "5 Estímulos y 5\nRasgos (4/5)\n• EXPLOSION ->\n`BLAST_SHIELDED` (N2\n`phalanx_breach`):\neleva armadura base\nmínima a 8.0 y acelera\nla brecha de muros\n(`Burrower` cada 18t)."
+        "raw": "5 Estímulos y 5\nRasgos (4/6)\n• EXPLOSION ->\n`BLAST_SHIELDED` (N2\n`phalanx_breach`):\neleva armadura base\nmínima a 8.0 y acelera\nla brecha de muros\n(`Burrower` cada 18t)."
       },
       {
-        "raw": "5 Estímulos y 5\nRasgos (5/5)\n• MAGIC ->\n`MAGIC_CARAPACE` (N2\n`psychic_disrupt`):\namortigua daño\narcano/veneno y\ndisrumpe al\nconjurador.\nDecaimiento: 2.0/min\n(x1.75 en N2)."
+        "raw": "5 Estímulos y 5\nRasgos (5/6)\n• MAGIC ->\n`MAGIC_CARAPACE` (N2\n`psychic_disrupt`):\namortigua daño\narcano/veneno y\ndisrumpe al\nconjurador.\nDecaimiento: 2.0/min\n(x1.75 en N2)."
+      },
+      {
+        "raw": "5 Estímulos y 5\nRasgos (6/6)\n• Sobrecarga\nAdaptativa (3s /\n`60t`): cuando un\nrasgo bloquea o mitiga\nun golpe, expone el\ncaparazón\n(`SYNAPSE_SPARK`).\nGolpear con otro\n`StimulusType` ejecuta\nRuptura (1.35x daño,\n`1.20x` jefes, 40t\n`desync` y -2.5"
+      },
+      {
+        "raw": "estímulo)."
       },
       {
         "raw": "Cap.3: Las 5 Sinergias\n(`HiveSynergy`)\nSinergias Compuestas\n(5) (1/5)\n• `PYROLYTIC_SHELL`\n(`FIRE_RESISTANT` +\n`BLAST_SHIELDED`):\ncaparazón pirolítico\nque emite pulsos\nígneos reactivos al\nrecibir presión\nsostenida."
@@ -199,25 +205,25 @@
         "raw": "Seconds = 120s`)."
       },
       {
-        "raw": "Cap.4: Arquitectura\nNativa HiveBrain\nHiveBrain Nativo,\nMemorias y Steering\n(1/5)\n• Motor `HiveBrain`:\n`HiveBrain` +\n`HiveBrainSchedule` +\n`UtilitySelectorBehavio\nur` (con histéresis) +\nLOD adaptativo e\ninspección `/mycelial\nai`."
+        "raw": "Cap.4: Arquitectura\nNativa HiveBrain\nHiveBrain Nativo,\nMemorias y Steering\n(1/6)\n• Motor `HiveBrain`:\n`HiveBrain` +\n`HiveBrainSchedule` +\n`UtilitySelectorBehavio\nur` (con histéresis) +\nLOD adaptativo e\ninspección `/mycelial\nai`."
       },
       {
-        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(2/5)\n• Sensores y\nConductas\n(`HiveBrainBridge`):\n`HiveMindSensor` +\n`HiveNodeRegenBehavi\nour`,\n`HiveHotspotPatrolBeh\naviour`,\n`AcidSpitterCombatBeh\naviour`,\n`StalkerFlankBehaviou"
+        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(2/6)\n• Sensores y\nConductas\n(`HiveBrainBridge`):\n`HiveMindSensor` +\n`HiveNodeRegenBehavi\nour`,\n`HiveHotspotPatrolBeh\naviour`,\n`AcidSpitterCombatBeh\naviour`,\n`StalkerFlankBehaviou"
       },
       {
         "raw": "r`,\n`WeaverSupportBehavi\nour`."
       },
       {
-        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(3/5)\n• 11\n`ModMemoryTypes`:\n`shared_target_pos`,\n`hive_alert_level`,\n`nearest_node_pos`,\n`stalker_flank_pos`,\n`weaver_support_pos`,\n`nearest_pylon_pos`,\n`hive_order`,\n`mob_combat_xp`,\n`last_attack_stimulus`,"
+        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(3/6)\n• 11\n`ModMemoryTypes`:\n`shared_target_pos`,\n`hive_alert_level`,\n`nearest_node_pos`,\n`stalker_flank_pos`,\n`weaver_support_pos`,\n`nearest_pylon_pos`,\n`hive_order`,\n`mob_combat_xp`."
       },
       {
-        "raw": "`nearby_ally_count`,\n`incoming_projectile_p\nos`,\n`hive_mind_sensor`."
+        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(4/6)\n• Módulos + Sensor:\n`last_attack_stimulus`,\n`nearby_ally_count`,\n`incoming_projectile_p\nos` y el sensor\n`hive_mind_sensor`."
       },
       {
-        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(4/5)\n• Motor Táctico\nClean-Room:\n`HiveBehaviorTree`\n(`HiveTacticalTree`) +\n`HiveUtilityEvaluator` +\n`HiveAiBlackboard`\n(Doctrina, Trauma y\nMemoria Episódica)."
+        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(5/6)\n• Motor Táctico\nClean-Room:\n`HiveBehaviorTree`\n(`HiveTacticalTree`) +\n`HiveUtilityEvaluator` +\n`HiveAiBlackboard`\n(Doctrina, Trauma y\nMemoria Episódica)."
       },
       {
-        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(5/5)\n• Steering Nativo:\n`HiveSteeringEngine`\nzero-alloc (slots\nangulares + repulsión\nde Pilones) y campos\n`FastNoiseLite`."
+        "raw": "HiveBrain Nativo,\nMemorias y Steering\n(6/6)\n• Steering Nativo:\n`HiveSteeringEngine`\nzero-alloc (slots\nangulares + repulsión\nde Pilones) y campos\n`FastNoiseLite`."
       },
       {
         "raw": "Cap.4: Doctrinas,\nEscuadrones y Pacing\nMando Táctico e\nInfluencia (1/4)\n• 5 Doctrinas\n(`HiveDoctrine`) y 4\nÓrdenes (`HiveOrder`):\n`DORMANT`->`NONE`,\n`FORAGING`->`FLANK_PE\nRIMETER`,\n`ADAPTIVE_HUNT`->`FLA\nNK_PERIMETER`,\n`SIEGE_ASSAULT`->`PRE"

@@ -36,6 +36,7 @@ import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine;
 import com.alex.mycelialmind.hive.MobEpisodicMemory;
 import com.alex.mycelialmind.hive.MobThreatTable;
+import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine;
 import com.alex.mycelialmind.registry.ModAttachments;
@@ -123,9 +124,15 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             SynchedEntityData.defineId(MycelialMob.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_PRIMORDIAL_VARIANT =
             SynchedEntityData.defineId(MycelialMob.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_EXPOSURE_TICKS =
+            SynchedEntityData.defineId(MycelialMob.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_EXPOSED_STIMULUS =
+            SynchedEntityData.defineId(MycelialMob.class, EntityDataSerializers.INT);
 
     private static final ResourceLocation PRIMORDIAL_HEALTH_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "primordial_variant_health");
+    private static final ResourceLocation EPIGENETIC_SCAR_SPEED_MODIFIER_ID =
+            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "epigenetic_scar_speed");
 
     private static final ResourceLocation FRENZY_SPEED_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "swarm_frenzy_speed");
@@ -240,6 +247,36 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         builder.define(DATA_PHALANX_ACTIVE, false);
         builder.define(DATA_COMMAND_ROLE, SynapticCommandSystem.CommandRole.NONE.id());
         builder.define(DATA_PRIMORDIAL_VARIANT, false);
+        builder.define(DATA_EXPOSURE_TICKS, 0);
+        builder.define(DATA_EXPOSED_STIMULUS, -1);
+    }
+
+    public int getAdaptationExposureTicks() {
+        return this.entityData.get(DATA_EXPOSURE_TICKS);
+    }
+
+    public boolean isAdaptationExposed() {
+        return getAdaptationExposureTicks() > 0 && getExposedStimulus() != null;
+    }
+
+    @Nullable
+    public StimulusType getExposedStimulus() {
+        int ordinal = this.entityData.get(DATA_EXPOSED_STIMULUS);
+        StimulusType[] values = StimulusType.values();
+        return ordinal >= 0 && ordinal < values.length ? values[ordinal] : null;
+    }
+
+    public void triggerAdaptationExposure(@Nullable StimulusType blockedStimulus, int ticks) {
+        if (blockedStimulus == null || ticks <= 0) {
+            return;
+        }
+        this.entityData.set(DATA_EXPOSED_STIMULUS, blockedStimulus.ordinal());
+        this.entityData.set(DATA_EXPOSURE_TICKS, Math.max(getAdaptationExposureTicks(), ticks));
+    }
+
+    public void clearAdaptationExposure() {
+        this.entityData.set(DATA_EXPOSURE_TICKS, 0);
+        this.entityData.set(DATA_EXPOSED_STIMULUS, -1);
     }
 
     public boolean isPrimordialVariant() {
@@ -311,6 +348,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         }
         boolean wasActive = isFrenzyActive();
         setFrenzyTicks(Math.max(getFrenzyTicks(), ticks));
+        AttributeInstance moveAttr = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (moveAttr != null) {
+            moveAttr.removeModifier(EPIGENETIC_SCAR_SPEED_MODIFIER_ID);
+        }
         if (this.level() instanceof ServerLevel serverLevel) {
             applyBrainProfile(serverLevel, this, "frenzy");
             if (!wasActive) {
@@ -726,6 +767,14 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             if (schism > 0) {
                 setSchismTicks(schism - 1);
             }
+            int exposure = getAdaptationExposureTicks();
+            if (exposure > 0) {
+                if (exposure == 1) {
+                    clearAdaptationExposure();
+                } else {
+                    this.entityData.set(DATA_EXPOSURE_TICKS, exposure - 1);
+                }
+            }
             if (this.escortExpiryTick > 0L && getEscortClock() >= this.escortExpiryTick) {
                 if (this.level() instanceof ServerLevel sl) {
                     sl.sendParticles(ModParticles.SPORE_CLOUD.get(), this.getX(), this.getY() + 0.5, this.getZ(), 10, 0.25, 0.25, 0.25, 0.03);
@@ -733,6 +782,12 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                 this.discard();
                 return;
             }
+        } else if (isAdaptationExposed() && (this.tickCount + this.getId()) % 8 == 0) {
+            this.level().addParticle(ModParticles.SYNAPSE_SPARK.get(),
+                    this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                    this.getY(0.55) + (this.random.nextDouble() - 0.5) * 0.3,
+                    this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                    0.0, 0.03, 0.0);
         }
         if (getEvolutionRank() == EvolutionRank.ELITE && this.tickCount % 12 == 0) {
             if (this.level().isClientSide()) {
@@ -1304,14 +1359,30 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                     && !(this instanceof AcidSpitterEntity)) {
                 resolveThreatTableTarget(serverLevel);
             }
-            if (this.tickCount % 100 == 0 && this.isAlive() && this.getHealth() < this.getMaxHealth()
+            if (this.tickCount % 100 == 0 && this.isAlive()
                     && com.alex.mycelialmind.config.MycelialConfig.readBooleanSafe(
                             com.alex.mycelialmind.config.MycelialConfig.CHUNK_EPIGENETICS_ENABLED)) {
                 var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(serverLevel, this.blockPosition());
                 epigenetics.applyPassiveDecay(serverLevel.getGameTime());
-                float regenBonus = epigenetics.computeMobRegenBonusPerPulse();
-                if (regenBonus > 0.0F) {
-                    this.heal(regenBonus);
+                if (this.getHealth() < this.getMaxHealth()) {
+                    float regenBonus = epigenetics.computeMobRegenBonusPerPulse();
+                    if (regenBonus > 0.0F) {
+                        this.heal(regenBonus);
+                    }
+                }
+                AttributeInstance moveAttr = this.getAttribute(Attributes.MOVEMENT_SPEED);
+                if (moveAttr != null) {
+                    boolean applyScarSlow = !isBossMob() && !isFrenzyActive() && epigenetics.isCauterizedScar();
+                    if (applyScarSlow) {
+                        if (moveAttr.getModifier(EPIGENETIC_SCAR_SPEED_MODIFIER_ID) == null) {
+                            moveAttr.addTransientModifier(new AttributeModifier(
+                                    EPIGENETIC_SCAR_SPEED_MODIFIER_ID,
+                                    epigenetics.computeMobScarSpeedMultiplier() - 1.0D,
+                                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                        }
+                    } else {
+                        moveAttr.removeModifier(EPIGENETIC_SCAR_SPEED_MODIFIER_ID);
+                    }
                 }
             }
         }

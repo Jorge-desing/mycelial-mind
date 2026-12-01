@@ -9,8 +9,8 @@
   "cached_events": 0,
   "max_correlation_threshold": 0.85,
   "worst_correlation": 0.4439,
-  "mean_timbral_diversity": 0.7664,
-  "mean_organic_index": 0.5117,
+  "mean_timbral_diversity": 0.7658,
+  "mean_organic_index": 0.5118,
   "max_true_peak_dbfs": -0.58,
   "loop_seam_ok": true,
   "loop_seam_failures": [],
@@ -26,44 +26,12 @@
     "beds_checked": 11,
     "foregrounds_checked": 20,
     "pairs_evaluated": 220,
-    "mean_bark_overlap": 0.3715,
-    "mean_headroom_db": 5.29,
-    "max_masking_risk": 0.7078,
+    "mean_bark_overlap": 0.3684,
+    "mean_headroom_db": 5.42,
+    "max_masking_risk": 0.559,
     "high_risk_count": 0,
     "high_risk_pairs": [],
     "top_overlap_pairs": [
-      {
-        "bed_id": "mycelial_rift_hum",
-        "foreground_id": "spore_glider_ambient",
-        "layer": "entity_vocals",
-        "bark_overlap": 0.7331,
-        "headroom_db": -1.52,
-        "masking_risk": 0.7078
-      },
-      {
-        "bed_id": "sovereign_nexus_hum",
-        "foreground_id": "spore_glider_ambient",
-        "layer": "entity_vocals",
-        "bark_overlap": 0.695,
-        "headroom_db": -2.08,
-        "masking_risk": 0.695
-      },
-      {
-        "bed_id": "purification_pylon_hum",
-        "foreground_id": "spore_glider_ambient",
-        "layer": "entity_vocals",
-        "bark_overlap": 0.6248,
-        "headroom_db": -2.22,
-        "masking_risk": 0.6248
-      },
-      {
-        "bed_id": "sinkhole_updraft_loop",
-        "foreground_id": "spore_glider_ambient",
-        "layer": "entity_vocals",
-        "bark_overlap": 0.6036,
-        "headroom_db": -2.36,
-        "masking_risk": 0.6036
-      },
       {
         "bed_id": "boss_combat_tension_bed",
         "foreground_id": "hive_trait_adapt",
@@ -97,20 +65,20 @@
         "masking_risk": 0.5183
       },
       {
-        "bed_id": "boss_combat_tension_bed",
+        "bed_id": "mycelial_rift_hum",
         "foreground_id": "spore_glider_ambient",
         "layer": "entity_vocals",
-        "bark_overlap": 0.51,
-        "headroom_db": -1.48,
-        "masking_risk": 0.491
+        "bark_overlap": 0.6613,
+        "headroom_db": 1.2,
+        "masking_risk": 0.5101
       },
       {
         "bed_id": "biome_forest_loop",
         "foreground_id": "spore_glider_ambient",
         "layer": "entity_vocals",
-        "bark_overlap": 0.4774,
-        "headroom_db": -2.67,
-        "masking_risk": 0.4774
+        "bark_overlap": 0.5784,
+        "headroom_db": 0.05,
+        "masking_risk": 0.4936
       },
       {
         "bed_id": "sovereign_nexus_hum",
@@ -126,7 +94,39 @@
         "layer": "boss_tactical",
         "bark_overlap": 0.7216,
         "headroom_db": 2.92,
-        "masking_risk": 0.4678
+        "masking_risk": 0.4677
+      },
+      {
+        "bed_id": "hive_tension_bed_low",
+        "foreground_id": "boss_weakpoint_crit",
+        "layer": "boss_tactical",
+        "bark_overlap": 0.9212,
+        "headroom_db": 4.91,
+        "masking_risk": 0.4668
+      },
+      {
+        "bed_id": "boss_combat_tension_bed",
+        "foreground_id": "hive_synergy_unlock",
+        "layer": "alerts_ui",
+        "bark_overlap": 0.9121,
+        "headroom_db": 4.92,
+        "masking_risk": 0.4616
+      },
+      {
+        "bed_id": "hive_tension_bed_low",
+        "foreground_id": "hive_trait_adapt",
+        "layer": "alerts_ui",
+        "bark_overlap": 0.8895,
+        "headroom_db": 4.75,
+        "masking_risk": 0.4606
+      },
+      {
+        "bed_id": "hive_tension_bed_low",
+        "foreground_id": "root_keeper_slam",
+        "layer": "entity_vocals",
+        "bark_overlap": 0.9298,
+        "headroom_db": 5.07,
+        "masking_risk": 0.4603
       }
     ],
     "bark_centers_hz": [
@@ -240,34 +240,34 @@
         0.0
       ],
       "entity_vocals": [
-        0.1541,
-        0.1497,
-        0.1451,
-        0.032,
-        0.037,
-        0.0392,
-        0.0401,
+        0.154,
+        0.1357,
+        0.1287,
+        0.0308,
+        0.0226,
+        0.0418,
+        0.0416,
+        0.0257,
+        0.0168,
+        0.0256,
         0.0282,
-        0.0163,
-        0.0214,
-        0.0204,
-        0.0191,
-        0.0166,
-        0.0138,
-        0.0135,
-        0.0102,
-        0.0115,
+        0.0307,
+        0.0252,
+        0.0202,
+        0.0177,
+        0.0126,
+        0.0125,
         0.0862,
-        0.0237,
-        0.0551,
-        0.0471,
-        0.0144,
+        0.0229,
+        0.054,
+        0.0468,
+        0.0145,
         0.0034,
         0.0017
       ]
     }
   },
-  "build_duration_secs": 94.88,
+  "build_duration_secs": 86.65,
   "acceleration_backend": "CUDA: NVIDIA GeForce RTX 4060",
   "failed_files": [],
   "failed_correlation_events": [],
@@ -275,10 +275,10 @@
     "ambient": {
       "count": 48,
       "target_dbfs": -16.5,
-      "mean_active_rms_dbfs": -16.78,
+      "mean_active_rms_dbfs": -16.79,
       "max_peak_dbfs": -0.67,
       "max_true_peak_dbfs": -0.64,
-      "mean_centroid_hz": 1176.9
+      "mean_centroid_hz": 1184.6
     },
     "block_heavy": {
       "count": 15,
@@ -414,7 +414,7 @@
     "mycelial_chimera_death": 0.1136,
     "chimera_roar": 0.0915,
     "mycelial_chimera_strike": 0.0205,
-    "spore_glider_ambient": 0.037,
+    "spore_glider_ambient": 0.0578,
     "spore_glider_hurt": 0.1629,
     "spore_glider_death": 0.0879,
     "root_keeper_ambient": 0.122,
@@ -550,14 +550,14 @@
     "biome_forest_loop": 0.0127,
     "biome_forest_mood": 0.1143,
     "biome_forest_additions": 0.0527,
-    "fungal_tide_ambience": 0.0494,
+    "fungal_tide_ambience": 0.0496,
     "purification_pylon_hum": 0.0376,
     "hive_trait_adapt": 0.0573,
     "hive_synergy_unlock": 0.0441,
     "hive_threat_milestone": 0.0327,
     "sovereign_nexus_hum": 0.1033,
     "boss_combat_tension_bed": 0.0457,
-    "sinkhole_updraft_loop": 0.1594,
+    "sinkhole_updraft_loop": 0.1595,
     "hive_tension_bed_low": 0.0856,
     "hive_swarm_combat_bed": 0.0727,
     "cavern_spore_drip": 0.0383,
