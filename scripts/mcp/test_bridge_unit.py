@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_73_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_74_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 73)
+        self.assertEqual(health["tool_count"], 74)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -403,6 +403,30 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(fast_res["ok"], fast_res)
         self.assertEqual(fast_res["effective_mode"], "fast")
         self.assertEqual(fast_res["selected_checks"], ["health", "skills", "codemode_sync", "mixins", "assets"])
+
+    def test_gametest_filter_and_timings_parser(self) -> None:
+        cmd = gradle_support._build_gradle_task_command(
+            ["runGameTestServer"], 2, False, True, isolated_gametests=True, gametest_filter="homeostasis,entity_ai_*"
+        )
+        self.assertIn("-PgameTestFilter=homeostasis,entity_ai_*", cmd)
+        self.assertIn("-PisolatedGameTests=true", cmd)
+        with self.assertRaises(ValueError):
+            gradle_support._build_gradle_task_command(["test"], 2, False, True, gametest_filter="homeostasis")
+        with self.assertRaises(ValueError):
+            gradle_support._build_gradle_task_command(["runGameTestServer"], 2, False, True, gametest_filter="bad;cmd")
+
+        parsed = server._parse_gametest_timings_text(
+            "[01dic2026 11:47:08.000] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestRunner/]: Running test batch 'fast_b:0' (2 tests)...\n"
+            "[01dic2026 11:47:08.150] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestRunner/]: Running test batch 'slow_b:0' (4 tests)...\n"
+            "[01dic2026 11:47:08.900] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: ========= 6 GAME TESTS COMPLETE IN 0.900 s ======================\n"
+            "[01dic2026 11:47:08.901] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: All 6 required tests passed :)\n",
+            "artifacts/diagnostics/isolated-gametest-server/logs/latest.log",
+        )
+        self.assertTrue(parsed["ok"])
+        self.assertEqual(parsed["total_tests"], 6)
+        self.assertEqual(parsed["batch_count"], 2)
+        self.assertEqual(parsed["top_slowest"][0]["batch"], "slow_b:0")
+        self.assertEqual(parsed["top_slowest"][0]["seconds"], 0.75)
 
 
 if __name__ == "__main__":

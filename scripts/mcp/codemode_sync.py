@@ -98,7 +98,7 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
             gametest_count += 1
             args_str = match.group(1) or ""
             bm = _BATCH_ARG_RE.search(args_str)
-            gametest_batches.add(bm.group(1) if bm else "default")
+            gametest_batches.add(bm.group(1) if bm else "defaultBatch")
 
     # Scan JMH @Benchmark methods
     jmh_count = 0

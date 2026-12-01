@@ -1381,6 +1381,7 @@ async def run_gradle_task(
     offline: bool | None = None,
     isolated_gametests: bool = False,
     test_filter: str = "",
+    gametest_filter: str = "",
     visual_smoke_mode: str = "",
     animation_pair: str = "",
     lock_wait_secs: float = 30.0,
@@ -1391,8 +1392,8 @@ async def run_gradle_task(
     and runVoxelJmh alongside build/test/smoke tasks. Defaults to max_workers=2, auto-enables
     --offline when GRADLE_USER_HOME uses .gradle-user-home, and retries automatically with
     REPO_ROOT/.gradle-user-home + --offline on global wrapper lock errors (zip.lck /
-    AccessDeniedException). Pass isolated_gametests=True with runGameTestServer,
-    test_filter='OpenAlEfxLoopbackTest' with 'test', visual_smoke_mode in
+    AccessDeniedException). Pass isolated_gametests=True and optional gametest_filter='homeostasis'
+    with runGameTestServer, test_filter='OpenAlEfxLoopbackTest' with 'test', visual_smoke_mode in
     {'default','dialect','relic','particle','expedition'} with 'runVisualSmoke', or
     animation_pair='brute_warden' with 'runAnimationVisualSmoke'. Serialized via Gradle lock.
     """
@@ -1410,6 +1411,7 @@ async def run_gradle_task(
         use_offline,
         isolated_gametests=isolated_gametests,
         test_filter=test_filter,
+        gametest_filter=gametest_filter,
         visual_smoke_mode=visual_smoke_mode,
         animation_pair=animation_pair,
     )
@@ -1438,6 +1440,7 @@ async def run_gradle_task(
                     fallback_offline,
                     isolated_gametests=isolated_gametests,
                     test_filter=test_filter,
+                    gametest_filter=gametest_filter,
                     visual_smoke_mode=visual_smoke_mode,
                     animation_pair=animation_pair,
                 )
@@ -2426,18 +2429,20 @@ def get_skill_guide(skill_name: str, doc: str = "SKILL.md") -> dict[str, Any]:
 
 @_tool(tags={"code", "gradle"})
 def list_gametests(batch_filter: str = "") -> dict[str, Any]:
-    """List @GameTest methods in src/main/java/**/*.java with file, line, batch, and template."""
+    """List @GameTest methods in src/main/java/**/*.java with class, file, line, batch, and template."""
     cache_key = f"gametests:{batch_filter}"
     cached = _cache_get(cache_key)
     if cached is not None:
         return cached
     tests: list[dict[str, Any]] = []
+    batches: set[str] = set()
     for java_file in _iter_scandir_files(JAVA_SRC_ROOT, suffix=".java"):
         text = java_file.read_text(encoding="utf-8", errors="replace")
         if "@GameTest" not in text:
             continue
         lines = text.splitlines()
         rel = java_file.relative_to(REPO_ROOT).as_posix()
+        class_name = java_file.stem
         pending_meta: dict[str, str] | None = None
         for idx, line in enumerate(lines, start=1):
             ann = _GAMETEST_RE.search(line)
@@ -2446,7 +2451,7 @@ def list_gametests(batch_filter: str = "") -> dict[str, Any]:
                 b_m = _BATCH_RE.search(args_str)
                 t_m = _TMPL_RE.search(args_str)
                 pending_meta = {
-                    "batch": b_m.group(1) if b_m else "default",
+                    "batch": b_m.group(1) if b_m else "defaultBatch",
                     "template": t_m.group(1) if t_m else "",
                 }
                 continue
@@ -2455,14 +2460,16 @@ def list_gametests(batch_filter: str = "") -> dict[str, Any]:
                 if m:
                     entry = {
                         "name": m.group(1),
+                        "class": class_name,
                         "file": rel,
                         "line": idx,
                         **pending_meta,
                     }
                     if not batch_filter or entry["batch"] == batch_filter:
                         tests.append(entry)
+                        batches.add(entry["batch"])
                     pending_meta = None
-    return _cache_set(cache_key, {"count": len(tests), "tests": tests})
+    return _cache_set(cache_key, {"count": len(tests), "batch_count": len(batches), "tests": tests})
 
 
 @_tool(tags={"studios"})
@@ -3112,6 +3119,100 @@ def get_latest_junit_report() -> dict[str, Any]:
         "time_secs": round(time_secs, 3),
         "failures": failures[:20],
     }
+
+
+def _parse_gametest_timings_text(text: str, log_path: str) -> dict[str, Any]:
+    """Parse GameTest batch timestamps and summary from latest.log text."""
+    from datetime import datetime
+
+    month_map = {
+        "jan": 1, "ene": 1,
+        "feb": 2,
+        "mar": 3,
+        "apr": 4, "abr": 4,
+        "may": 5,
+        "jun": 6,
+        "jul": 7,
+        "aug": 8, "ago": 8,
+        "sep": 9, "set": 9,
+        "oct": 10,
+        "nov": 11,
+        "dec": 12, "dic": 12,
+    }
+
+    def _parse_ts(raw: str) -> datetime:
+        m_ts = re.fullmatch(r"(\d{2})([A-Za-z]{3})(\d{4}) (\d{2}):(\d{2}):(\d{2})\.(\d{3})", raw)
+        if not m_ts:
+            return datetime.strptime(raw, "%d%b%Y %H:%M:%S.%f")
+        day, mon_s, year, hour, minute, sec, ms = m_ts.groups()
+        month = month_map.get(mon_s.lower())
+        if month is None:
+            return datetime.strptime(raw, "%d%b%Y %H:%M:%S.%f")
+        return datetime(int(year), month, int(day), int(hour), int(minute), int(sec), int(ms) * 1000)
+
+    batch_events: list[tuple[datetime, str, int]] = []
+    total_tests = 0
+    total_seconds: float | None = None
+    all_passed = False
+
+    for line in text.splitlines():
+        m_batch = re.match(
+            r"\[(\d+\w+\d+ \d+:\d+:\d+\.\d+)\].*Running test batch '([^']+)' \((\d+) tests\)",
+            line,
+        )
+        if m_batch:
+            batch_events.append((_parse_ts(m_batch.group(1)), m_batch.group(2), int(m_batch.group(3))))
+            continue
+        m_done = re.match(
+            r"\[(\d+\w+\d+ \d+:\d+:\d+\.\d+)\].*=+\s+(\d+)\s+GAME TESTS COMPLETE IN\s+([0-9.]+)\s+s",
+            line,
+        )
+        if m_done:
+            total_tests = int(m_done.group(2))
+            total_seconds = float(m_done.group(3))
+            batch_events.append((_parse_ts(m_done.group(1)), "__END__", 0))
+            continue
+        if "required tests passed" in line:
+            all_passed = True
+
+    batches: list[dict[str, Any]] = []
+    for idx in range(len(batch_events) - 1):
+        ts_start, batch_name, count = batch_events[idx]
+        if batch_name == "__END__":
+            continue
+        ts_end = batch_events[idx + 1][0]
+        secs = max(0.0, (ts_end - ts_start).total_seconds())
+        batches.append({
+            "batch": batch_name,
+            "tests": count,
+            "seconds": round(secs, 3),
+        })
+
+    batches.sort(key=lambda item: (-item["seconds"], item["batch"]))
+    return {
+        "exists": True,
+        "ok": all_passed and total_tests > 0,
+        "log_path": log_path,
+        "total_tests": total_tests,
+        "total_seconds": total_seconds,
+        "batch_count": len(batches),
+        "batches": batches,
+        "top_slowest": batches[:10],
+    }
+
+
+@_tool(tags={"gradle", "diagnostics", "reports"})
+def get_latest_gametest_timings(isolated: bool = True) -> dict[str, Any]:
+    """Summarize GameTest batch timings from isolated-gametest-server or run/logs/latest.log."""
+    rel = (
+        "artifacts/diagnostics/isolated-gametest-server/logs/latest.log"
+        if isolated
+        else "run/logs/latest.log"
+    )
+    log_file = REPO_ROOT / rel
+    if not log_file.is_file():
+        return {"exists": False, "ok": False, "log_path": rel}
+    return _parse_gametest_timings_text(log_file.read_text(encoding="utf-8", errors="replace"), rel)
 
 
 @_tool(tags={"code", "gradle"})

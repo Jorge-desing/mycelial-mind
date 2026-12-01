@@ -44,6 +44,7 @@ _VISUAL_SMOKE_MODE_PROPS: dict[str, str] = {
     "expedition": "-PexpeditionVisualSmoke=true",
 }
 _TEST_FILTER_RE = re.compile(r"^[A-Za-z0-9_.*$]+$")
+_GAMETEST_FILTER_RE = re.compile(r"^[A-Za-z0-9_,.*:-]+$")
 _ANIMATION_PAIR_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
 _WRAPPER_LOCK_ERROR_MARKERS = (
@@ -216,6 +217,7 @@ def _build_gradle_task_command(
     use_offline: bool,
     isolated_gametests: bool = False,
     test_filter: str = "",
+    gametest_filter: str = "",
     visual_smoke_mode: str = "",
     animation_pair: str = "",
 ) -> list[str]:
@@ -229,8 +231,15 @@ def _build_gradle_task_command(
                 "publishMods is available through CodeMode only as a forced dry-run; "
                 f"remove project/system properties and unsupported flags: {unsafe_publish_args}"
             )
-        if test_filter or animation_pair or (visual_smoke_mode and visual_smoke_mode.strip().lower() not in {"", "default"}):
-            raise ValueError("test_filter, visual_smoke_mode, and animation_pair cannot be combined with publishMods")
+        if (
+            test_filter
+            or gametest_filter
+            or animation_pair
+            or (visual_smoke_mode and visual_smoke_mode.strip().lower() not in {"", "default"})
+        ):
+            raise ValueError(
+                "test_filter, gametest_filter, visual_smoke_mode, and animation_pair cannot be combined with publishMods"
+            )
 
     for t in tasks:
         if t not in _ALLOWED_GRADLE_TASKS and not t.startswith(("--", "-P", "-D")):
@@ -244,6 +253,17 @@ def _build_gradle_task_command(
         if not _TEST_FILTER_RE.fullmatch(cleaned_filter):
             raise ValueError(f"Invalid test_filter '{cleaned_filter}': allowed characters [A-Za-z0-9_.*$]")
         cmd.extend(["--tests", cleaned_filter])
+
+    cleaned_gt_filter = gametest_filter.strip()
+    if cleaned_gt_filter:
+        if "runGameTestServer" not in tasks:
+            raise ValueError("gametest_filter requires 'runGameTestServer' in tasks")
+        if not _GAMETEST_FILTER_RE.fullmatch(cleaned_gt_filter):
+            raise ValueError(
+                f"Invalid gametest_filter '{cleaned_gt_filter}': allowed characters [A-Za-z0-9_,.*:-]"
+            )
+        if not any(t == "-PgameTestFilter" or t.startswith("-PgameTestFilter=") for t in tasks):
+            cmd.append(f"-PgameTestFilter={cleaned_gt_filter}")
 
     mode_key = visual_smoke_mode.strip().lower()
     if mode_key and mode_key != "default":

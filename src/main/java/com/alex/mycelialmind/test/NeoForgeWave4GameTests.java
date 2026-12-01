@@ -25,7 +25,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
-import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
@@ -33,13 +32,12 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  * LevelChunk epigenetic memory, Forge Energy station capabilities, custom ICustomIngredient/ICondition recipes,
  * ItemAttributeModifierEvent scaling, and AnvilUpdateEvent armor progression.
  */
-@GameTestHolder(MycelialMind.MODID)
 @PrefixGameTestTemplate(false)
 public final class NeoForgeWave4GameTests {
     private NeoForgeWave4GameTests() {
     }
 
-    @GameTest(template = "empty", batch = "neoforge_wave4_integration:0", timeoutTicks = 120)
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
     public static void chunkEpigeneticsFeCapabilitiesCustomRecipesAndArmorEventsWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));

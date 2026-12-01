@@ -4,19 +4,20 @@ import com.alex.mycelialmind.colony.ColonySiteHabit;
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.colony.SymbiontRank;
 import com.alex.mycelialmind.colony.SymbiontTemperament;
-import com.alex.mycelialmind.hive.HiveMindSavedData;
-import com.alex.mycelialmind.hive.HiveSynergy;
-import com.alex.mycelialmind.hive.StimulusType;
-import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.network.ClientColonyCache;
 import com.alex.mycelialmind.hive.AdaptationTrait;
+import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
+import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.network.DiscoverySyncPayload;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.network.PinExpeditionGoalPayload;
 import com.alex.mycelialmind.network.SovereignColonySyncPayload;
 import com.alex.mycelialmind.network.SymbiosisSyncPayload;
+import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
+import com.alex.mycelialmind.test.MycelialGameTestRegistry;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.alex.mycelialmind.world.WorldgenAuditEngine;
 import io.netty.buffer.ByteBuf;
@@ -372,5 +373,25 @@ class MigratedGameTestLogicTest {
         } finally {
             pinBuf.release();
         }
+    }
+
+    @Test
+    void gameTestRegistryFilterMatchesBatchClassMethodAndGlobs() {
+        assertTrue(MycelialGameTestRegistry.matchesFilter(
+                "", "MycelialGameTests", "anyTest", "defaultBatch"));
+        assertTrue(MycelialGameTestRegistry.matchesFilter(
+                "homeostasis", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
+        assertTrue(MycelialGameTestRegistry.matchesFilter(
+                "HomeostasisAndHyphalGameTests", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
+        assertTrue(MycelialGameTestRegistry.matchesFilter(
+                "acidRainTest", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
+        assertTrue(MycelialGameTestRegistry.matchesFilter(
+                "HomeostasisAndHyphalGameTests.acidRainTest", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
+        assertTrue(MycelialGameTestRegistry.matchesFilter(
+                "other,*Rain*,nope", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
+        assertTrue(MycelialGameTestRegistry.matchesFilter(
+                "HOMEOSTASIS", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
+        assertFalse(MycelialGameTestRegistry.matchesFilter(
+                "structures,colony", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
     }
 }

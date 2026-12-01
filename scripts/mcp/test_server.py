@@ -23,6 +23,7 @@ from server import (
     _build_gradle_task_command,
     _parse_colony_status_output,
     _parse_cycle_status_output,
+    _parse_gametest_timings_text,
     _parse_hive_status_output,
     _parse_java_enum_constants,
     _parse_spark_tps_output,
@@ -226,6 +227,19 @@ async def verify_code_mode() -> None:
     assert "-PpublishDryRun=true" in pub_cmd and "-PisolatedGameTests=true" not in pub_cmd, pub_cmd
     flt_cmd = _build_gradle_task_command(["test"], 2, False, True, test_filter="OpenAlEfxLoopbackTest")
     assert "--tests" in flt_cmd and "OpenAlEfxLoopbackTest" in flt_cmd, flt_cmd
+    gt_flt_cmd = _build_gradle_task_command(
+        ["runGameTestServer"], 2, False, True, isolated_gametests=True, gametest_filter="homeostasis,entity_ai_*"
+    )
+    assert "-PgameTestFilter=homeostasis,entity_ai_*" in gt_flt_cmd and "-PisolatedGameTests=true" in gt_flt_cmd, gt_flt_cmd
+    timings_sample = _parse_gametest_timings_text(
+        "[01dic2026 11:47:08.000] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestRunner/]: Running test batch 'fast_b:0' (2 tests)...\n"
+        "[01dic2026 11:47:08.150] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestRunner/]: Running test batch 'slow_b:0' (4 tests)...\n"
+        "[01dic2026 11:47:08.900] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: ========= 6 GAME TESTS COMPLETE IN 0.900 s ======================\n"
+        "[01dic2026 11:47:08.901] [Server thread/INFO] [net.minecraft.gametest.framework.GameTestServer/]: All 6 required tests passed :)\n",
+        "artifacts/diagnostics/isolated-gametest-server/logs/latest.log",
+    )
+    assert timings_sample["ok"] is True and timings_sample["total_tests"] == 6 and timings_sample["batch_count"] == 2, timings_sample
+    assert timings_sample["top_slowest"][0]["batch"] == "slow_b:0" and timings_sample["top_slowest"][0]["seconds"] == 0.75, timings_sample
     vis_cmd = _build_gradle_task_command(["runVisualSmoke"], 2, False, True, visual_smoke_mode="dialect")
     assert "-PdialectVisualSmoke=true" in vis_cmd, vis_cmd
     anim_cmd = _build_gradle_task_command(["runAnimationVisualSmoke"], 2, False, True, animation_pair="brute_warden")
@@ -234,7 +248,10 @@ async def verify_code_mode() -> None:
     assert jmh_cmd[3:6] == ["jmhClasses", "runJmh", "runVoxelJmh"] and "--offline" in jmh_cmd, jmh_cmd
     for bad_kwargs in (
         {"tasks": ["publishMods"], "test_filter": "OpenAlEfxLoopbackTest"},
+        {"tasks": ["publishMods"], "gametest_filter": "homeostasis"},
         {"tasks": ["test"], "test_filter": "bad;cmd"},
+        {"tasks": ["test"], "gametest_filter": "homeostasis"},
+        {"tasks": ["runGameTestServer"], "gametest_filter": "bad;cmd"},
         {"tasks": ["runVisualSmoke"], "visual_smoke_mode": "invalid_mode"},
         {"tasks": ["test"], "animation_pair": "brute_warden"},
         {"tasks": ["publishMods"], "animation_pair": "brute_warden"},
@@ -642,7 +659,7 @@ return {{
             assert payload["diag_guide_ok"] is True
             assert payload["gametests_count"] >= 219, f"Expected >= 219 GameTests, got {payload['gametests_count']}"
             assert payload["gametest_sample"] and "batch" in payload["gametest_sample"]
-            assert payload["unit_tests_count"] >= 214, f"Expected >= 214 JUnit tests, got {payload['unit_tests_count']}"
+            assert payload["unit_tests_count"] >= 215, f"Expected >= 215 JUnit tests, got {payload['unit_tests_count']}"
             assert {
                 "MixinInfrastructureTest.java",
                 "NeoForgeNativeIntegrationTest.java",

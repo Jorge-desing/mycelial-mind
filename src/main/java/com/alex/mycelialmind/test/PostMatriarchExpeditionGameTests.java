@@ -18,18 +18,16 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.List;
 import java.util.UUID;
 
-@GameTestHolder(MycelialMind.MODID)
 @PrefixGameTestTemplate(false)
 public final class PostMatriarchExpeditionGameTests {
     private PostMatriarchExpeditionGameTests() {
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void expeditionClientCacheClearsBetweenWorlds(GameTestHelper helper) {
         var pos = new BlockPos(12, 50, -32);
         com.alex.mycelialmind.network.ClientExpeditionCache.update(new PostMatriarchExpeditionSyncPayload(
@@ -47,7 +45,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void personalDestinationsAndDirectoryPacketSurviveReload(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         BlockPos first = new BlockPos(-1234, -24, 7654);
@@ -76,7 +74,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void benchKeepsPartialOutputWhenInputsAreRefilled(GameTestHelper helper) {
         BlockPos local = new BlockPos(1, 1, 1);
         helper.setBlock(local, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get());
@@ -101,7 +99,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void expeditionTelemetryPacketPreservesSiteConditions(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         var marker = new PostMatriarchExpeditionSyncPayload.Marker(pos, 1, 2, 0, true);
@@ -119,7 +117,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void abandonedExpeditionCanBeReplacedWithoutStaleState(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.load(new CompoundTag(), registries);
@@ -137,7 +135,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void enclaveDirectoryPreservesMoreThanOneNetworkPage(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         CompoundTag saved = new CompoundTag();
@@ -161,7 +159,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void benchReproducesAllBloomColorsThroughAutomation(GameTestHelper helper) {
         BlockPos local = new BlockPos(1, 1, 1);
         helper.setBlock(local, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get());
@@ -197,7 +195,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void pulseSurvivesReloadAndRequiresEveryAttacker(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.load(new CompoundTag(), level.registryAccess());
@@ -228,7 +226,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void interruptedPulseKeepsOnlyDefendedProgress(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.load(new CompoundTag(), registries);
@@ -250,7 +248,7 @@ public final class PostMatriarchExpeditionGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void expeditionProgressAndRecoveredEnclavesSurviveSaveReload(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.load(new CompoundTag(), level.registryAccess());

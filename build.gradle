@@ -197,6 +197,7 @@ neoForge {
                 gameDirectory = project.file('artifacts/diagnostics/isolated-gametest-server')
             }
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'mycelialmind.gameTestFilter', providers.gradleProperty('gameTestFilter').getOrElse('')
             jvmArguments.addAll '-XX:TieredStopAtLevel=1', '-Xms512m', '-Xmx2G', '-XX:+UseParallelGC'
             logLevel = org.slf4j.event.Level.INFO
         }

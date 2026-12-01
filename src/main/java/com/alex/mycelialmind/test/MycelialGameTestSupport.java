@@ -9,7 +9,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -127,5 +132,61 @@ final class MycelialGameTestSupport {
         // Keep each scenario's live blocks in a separate chunk strip (3 chunks / 48 blocks apart along X).
         int separation = slot * 48;
         return helper.absolutePos(relativePos).offset(separation, 0, 0);
+    }
+
+    static void fillBlocks(ServerLevel level, BlockPos from, BlockPos to, BlockState state) {
+        int minX = Math.min(from.getX(), to.getX());
+        int maxX = Math.max(from.getX(), to.getX());
+        int minY = Math.min(from.getY(), to.getY());
+        int maxY = Math.max(from.getY(), to.getY());
+        int minZ = Math.min(from.getZ(), to.getZ());
+        int maxZ = Math.max(from.getZ(), to.getZ());
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                for (int y = minY; y <= maxY; y++) {
+                    cursor.set(x, y, z);
+                    if (!level.getBlockState(cursor).equals(state)) {
+                        level.setBlock(cursor, state, flags);
+                    }
+                }
+            }
+        }
+    }
+
+    static void fillPlatform(ServerLevel level, BlockPos origin, int minX, int maxX, int minZ, int maxZ,
+                             int yOffset, BlockState state) {
+        fillBlocks(level, origin.offset(minX, yOffset, minZ), origin.offset(maxX, yOffset, maxZ), state);
+    }
+
+    static void clearAirBox(ServerLevel level, BlockPos from, BlockPos to) {
+        fillBlocks(level, from, to, Blocks.AIR.defaultBlockState());
+    }
+
+    static void fillBoxByYOffset(ServerLevel level, BlockPos origin, int minX, int maxX, int minZ, int maxZ,
+                                 int minY, int maxY, int splitY, BlockState belowState, BlockState aboveOrEqualState) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        for (int dx = minX; dx <= maxX; dx++) {
+            int wx = origin.getX() + dx;
+            for (int dz = minZ; dz <= maxZ; dz++) {
+                int wz = origin.getZ() + dz;
+                for (int dy = minY; dy <= maxY; dy++) {
+                    int wy = origin.getY() + dy;
+                    cursor.set(wx, wy, wz);
+                    BlockState target = dy < splitY ? belowState : aboveOrEqualState;
+                    if (!level.getBlockState(cursor).equals(target)) {
+                        level.setBlock(cursor, target, flags);
+                    }
+                }
+            }
+        }
+    }
+
+    static <T extends Entity> void discardEntities(ServerLevel level, Class<T> entityClass, AABB area) {
+        for (T entity : level.getEntitiesOfClass(entityClass, area)) {
+            entity.discard();
+        }
     }
 }
