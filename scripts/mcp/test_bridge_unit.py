@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
@@ -14,6 +15,8 @@ MCP_DIR = Path(__file__).resolve().parent
 if str(MCP_DIR) not in sys.path:
     sys.path.insert(0, str(MCP_DIR))
 
+import gradle_support
+import parsers
 import server
 
 
@@ -26,13 +29,43 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_70_tools_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_71_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 70)
+        self.assertEqual(health["tool_count"], 71)
+        self.assertIn("gradle_user_home", health)
+        self.assertIn("local_gradle_home_available", health)
+        self.assertIn("gradle_lock", health)
+        self.assertFalse(health["gradle_lock"]["active"])
         self.assertIn("server_file_modified", health)
         self.assertIn("restart_recommended", health)
         self.assertEqual(health["server_file_modified"], health["restart_recommended"])
+
+    def test_reexports_from_parsers_and_gradle_support(self) -> None:
+        self.assertIs(server._annotate_gradle_result, parsers._annotate_gradle_result)
+        self.assertIs(server._parse_hive_status_output, parsers._parse_hive_status_output)
+        self.assertIs(server._parse_spark_tps_output, parsers._parse_spark_tps_output)
+        self.assertIs(server._pick_minecraft_jvm_pid, parsers._pick_minecraft_jvm_pid)
+        self.assertIs(server._build_gradle_task_command, gradle_support._build_gradle_task_command)
+        self.assertIs(server._build_gradle_env, gradle_support._build_gradle_env)
+        self.assertIs(server._is_gradle_wrapper_lock_error, gradle_support._is_gradle_wrapper_lock_error)
+
+    def test_list_jmh_benchmarks_discovers_jmh_suites(self) -> None:
+        jmh = server.list_jmh_benchmarks()
+        self.assertTrue(jmh["ok"], jmh)
+        self.assertGreaterEqual(jmh["benchmarks_count"], 2)
+        self.assertGreaterEqual(jmh["count"], 9)
+        by_class = {entry["class"]: entry for entry in jmh["benchmarks"]}
+        self.assertIn("HomeostasisMapBenchmark", by_class)
+        self.assertIn("VoxelVisitedBenchmark", by_class)
+        self.assertGreaterEqual(by_class["HomeostasisMapBenchmark"]["method_count"], 7)
+        self.assertGreaterEqual(by_class["VoxelVisitedBenchmark"]["method_count"], 2)
+
+    def test_jmh_tasks_allowed_in_gradle_command_builder(self) -> None:
+        cmd = server._build_gradle_task_command(["jmhClasses", "runJmh", "runVoxelJmh"], 2, False, True)
+        self.assertEqual(cmd[:3], ["cmd.exe", "/c", "gradlew.bat"])
+        self.assertEqual(cmd[3:6], ["jmhClasses", "runJmh", "runVoxelJmh"])
+        self.assertIn("--offline", cmd)
 
     def test_get_mixin_overview_matches_repo_config(self) -> None:
         mx = server.get_mixin_overview()
@@ -194,11 +227,86 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             encoding="utf-8",
         )
         with patch.object(server, "_is_pid_alive", return_value=True):
+            health = server.get_bridge_health()
+            self.assertTrue(health["gradle_lock"]["active"])
+            self.assertEqual(health["gradle_lock"]["owner"]["pid"], 424242)
             res = await server.run_gradle_task(["compileJava"], lock_wait_secs=0.05)
         self.assertFalse(res["ok"])
         self.assertEqual(res["stage"], "gradle_lock")
         self.assertEqual(res["lock_owner"]["pid"], 424242)
         self.assertEqual(res["lock_owner"]["operation"], "runVerifyMod")
+
+    async def test_gradle_wrapper_lock_falls_back_to_local_gradle_home(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo_tmp = Path(tmp)
+            local_home = repo_tmp / ".gradle-user-home"
+            local_home.mkdir()
+            calls: list[tuple[list[str], dict[str, str]]] = []
+
+            async def fake_subproc(cmd, **kwargs):
+                calls.append((list(cmd), dict(kwargs.get("env") or {})))
+                if len(calls) == 1:
+                    return {
+                        "ok": False,
+                        "exit_code": 1,
+                        "timed_out": False,
+                        "duration_secs": 0.02,
+                        "stdout_tail": "",
+                        "stderr_tail": "java.nio.file.AccessDeniedException: C:\\Users\\test\\.gradle\\wrapper\\dists\\gradle.zip.lck",
+                    }
+                return {
+                    "ok": True,
+                    "exit_code": 0,
+                    "timed_out": False,
+                    "duration_secs": 0.03,
+                    "stdout_tail": "BUILD SUCCESSFUL",
+                    "stderr_tail": "",
+                }
+
+            clean_env = {k: v for k, v in os.environ.items() if k != "GRADLE_USER_HOME"}
+            with (
+                patch.dict(os.environ, clean_env, clear=True),
+                patch.object(server, "REPO_ROOT", repo_tmp),
+                patch.object(server, "_run_subprocess_async", side_effect=fake_subproc),
+            ):
+                res = await server.run_gradle_task(["test"], test_filter="HomeostasisPersistenceTest")
+
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(res["gradle_home_fallback"])
+        self.assertEqual(res["gradle_user_home"], str(local_home))
+        self.assertEqual(len(calls), 2)
+        self.assertNotIn("--offline", calls[0][0])
+        self.assertIn("--offline", calls[1][0])
+        self.assertEqual(calls[1][1].get("GRADLE_USER_HOME"), str(local_home))
+
+    async def test_gradle_non_lock_failure_does_not_retry_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo_tmp = Path(tmp)
+            (repo_tmp / ".gradle-user-home").mkdir()
+            clean_env = {k: v for k, v in os.environ.items() if k != "GRADLE_USER_HOME"}
+            with (
+                patch.dict(os.environ, clean_env, clear=True),
+                patch.object(server, "REPO_ROOT", repo_tmp),
+                patch.object(
+                    server,
+                    "_run_subprocess_async",
+                    new=AsyncMock(
+                        return_value={
+                            "ok": False,
+                            "exit_code": 1,
+                            "timed_out": False,
+                            "duration_secs": 0.02,
+                            "stdout_tail": "",
+                            "stderr_tail": "error: cannot find symbol",
+                        }
+                    ),
+                ) as mock_run,
+            ):
+                res = await server.run_gradle_task(["compileJava"])
+
+        self.assertFalse(res["ok"])
+        self.assertFalse(res["gradle_home_fallback"])
+        self.assertEqual(mock_run.call_count, 1)
 
 
 if __name__ == "__main__":
