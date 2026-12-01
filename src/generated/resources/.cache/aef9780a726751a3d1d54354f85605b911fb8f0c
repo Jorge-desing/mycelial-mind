@@ -1,11 +1,16 @@
-// 1.21.1	2026-12-01T12:37:23.2713053	Tags for minecraft:block mod id mycelialmind
+// 1.21.1	2026-12-01T12:49:24.8592474	Tags for minecraft:block mod id mycelialmind
+853ce5558a102423a9fcb5c1d165f87af2933bb9 data/ae2/tags/block/growth_acceleratable.json
 c59930297c5efdc490d1a8b6d5683b251229b6bb data/ae2/tags/block/spatial_blacklist.json
+c59930297c5efdc490d1a8b6d5683b251229b6bb data/buildinggadgets2/tags/block/deny.json
 c59930297c5efdc490d1a8b6d5683b251229b6bb data/carryon/tags/block/block_blacklist.json
 c59930297c5efdc490d1a8b6d5683b251229b6bb data/create/tags/block/non_movable.json
 44934b3c6c2e80f5f3a9af50ae835deb56b7febd data/c/tags/block/bricks.json
 baef660bd9a47ec3ed305f0f6c6a6d350b037771 data/c/tags/block/ores.json
 c59930297c5efdc490d1a8b6d5683b251229b6bb data/c/tags/block/relocation_not_supported.json
 c594a81cd16b0e1be0e819ab3b075b196637ff48 data/c/tags/block/stones.json
+c59930297c5efdc490d1a8b6d5683b251229b6bb data/ftbultimine/tags/block/excluded_blocks.json
+c59930297c5efdc490d1a8b6d5683b251229b6bb data/justdirethings/tags/block/paradox_deny.json
+c59930297c5efdc490d1a8b6d5683b251229b6bb data/mekanism/tags/block/cardboard_blacklist.json
 c738a2711793889dbe18e671a634076fc22886cc data/minecraft/tags/block/dragon_immune.json
 533d12b13479ac6820bb5b94bd4ae514c8d99875 data/minecraft/tags/block/mineable/hoe.json
 4c659bb3725a7cdb9258c7e198932a050a71bccf data/minecraft/tags/block/mineable/pickaxe.json
@@ -19,4 +24,5 @@ c59930297c5efdc490d1a8b6d5683b251229b6bb data/quark/tags/block/non_moveable.json
 853ce5558a102423a9fcb5c1d165f87af2933bb9 data/sereneseasons/tags/block/spring_crops.json
 853ce5558a102423a9fcb5c1d165f87af2933bb9 data/sereneseasons/tags/block/summer_crops.json
 853ce5558a102423a9fcb5c1d165f87af2933bb9 data/sereneseasons/tags/block/winter_crops.json
+19ed92acfb9b9411d5a85de8c3766701c3400ae4 data/supplementaries/tags/block/flower_box_plantable.json
 c59930297c5efdc490d1a8b6d5683b251229b6bb data/supplementaries/tags/block/un_rotatable.json

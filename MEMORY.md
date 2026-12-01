@@ -6012,3 +6012,24 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
   - `run_gradle_task(["runData", "test", "build", "runGameTestServer"], isolated_gametests=True, no_daemon=True, max_workers=1)`: **`BUILD SUCCESSFUL` (`69.81s`)**, **`217/217` JUnit** en **`22` suites** (`3.315s`, `0` fallos/omisiones), **`220/220` `@GameTest`s PASS** en **`11.70s`** (`All 220 required tests passed :)`).
   - `audit_mod_assets` (`ok=true`, `2377/2377` EN/ES, `0` claves faltantes) y `validate_skills` (`8/8 OK`, `0` advertencias tras sincronizar `217` JUnit).
 - **Estado / Siguiente paso:** Commit selectivo en `main` (sin `.codex/`), `git push origin main` y verificación en vivo de GitHub Actions CI.
+
+
+## [2026-12-01 12:50] — Compatibilidad Wave 4 sin dependencias extra (`PneumaticCraft`, `Actually Additions`, `Silent Gear`, `Cold Sweat`, `AE2`, `Mekanism`, `Building Gadgets 2`, `FTB Ultimine`, `Just Dire Things`, `Supplementaries`, `c:flowers`, `c:is_lush`/`c:is_wet`)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN` | `ACTUALIZACIÓN DE SKILLS`
+- **Resumen:** Implementada la Wave 4 de compatibilidad manteniendo **cero nuevas dependencias `compileOnly`** en `build.gradle` (preservando `.codex/` intacto):
+  1. **5 Nuevas Recetas Condicionales Data-Driven (`recipe/compat/`, `39` totales, sin drops de jefes):** Añadidas con `neoforge:mod_loaded` para **PneumaticCraft** (`pressure_chamber_chitin_plate`, `thermo_plant_concentrated_antidote`) y **Actually Additions** (`crushing_mycelial_cap`, `crushing_spore_bulb`, `crushing_creeping_mycelium`).
+  2. **Material Silent Gear & Aislamiento Cold Sweat:** Añadido `silentgear_materials/chitin_plate.json` (perfil orgánico Vanilla+ Tier 3 entre Hierro y Diamante con `silentgear:malleable` Nv.2) y `cold_sweat/item/insulator/chitin_armor.json` (aislamiento térmico moderado dual `cold: 2.5`, `hot: 2.5` en las 4 piezas `chitin_*`).
+  3. **Tags Cross-Mod (DataGen):** Ampliados `MycelialBlockTagsProvider` (`ae2:growth_acceleratable` en flora fúngica, `mekanism:cardboard_blacklist`/`buildinggadgets2:deny`/`ftbultimine:excluded_blocks`/`justdirethings:paradox_deny` en los 11 bloques críticos, `supplementaries:flower_box_plantable` en `reclaimed_bloom` y `bioluminescent_mycelial_cap`), `MycelialItemTagsProvider` (`c:flowers` en las 6 variantes de `reclaimed_bloom`), `MycelialEntityTypeTagsProvider` (`justdirethings:paradox_deny` y `justdirethings:polymorphic_target_deny` en jefes/aliados/especiales) y `MycelialBiomeTagsProvider` (`c:is_lush` y `c:is_wet` en `latent_spore_forest`).
+  4. **Pruebas (`ModCompatTest`, `10` pruebas JUnit 5):** Ampliado el conteo esperado de recetas (`>= 39`) y añadida `silentGearAndColdSweatDataFilesParseCleanly()`.
+- **Archivos / Símbolos:**
+  - `src/main/resources/data/mycelialmind/recipe/compat/{pneumaticcraft,actuallyadditions}/*.json`
+  - `src/main/resources/data/mycelialmind/silentgear_materials/chitin_plate.json`, `src/main/resources/data/mycelialmind/cold_sweat/item/insulator/chitin_armor.json`
+  - `src/main/java/com/alex/mycelialmind/datagen/Mycelial{Biome,Block,EntityType,Item}TagsProvider.java`
+  - `src/generated/resources/data/**`, `src/test/java/com/alex/mycelialmind/ModCompatTest.java`
+  - `.agents/skills/{neoforge-gametest/SKILL.md,mycelial-ai-hive/references/world-ecosystems-and-integration.md,mycelial-codemode/{SKILL.md,references/{test-matrix,audit-playbooks}.md}}`, `scripts/mcp/README.md`, `MEMORY.md`
+- **Skills revisadas y actualizadas:**
+  - Actualizadas `neoforge-gametest/SKILL.md`, `mycelial-ai-hive/references/world-ecosystems-and-integration.md` y `mycelial-codemode` (`SKILL.md`, `references/{test-matrix,audit-playbooks}.md`) + `scripts/mcp/README.md` (`218` JUnit); las otras `5` skills (`mycelial-diagnostics`, `mycelial-model-studio`, `mycelial-particle-studio`, `mycelial-sound-studio`, `mycelial-texture-studio`) fueron revisadas sin requerir cambios (`validate_skills` = `8/8 OK`, `audit_codemode_sync` = `ok: true`).
+- **Verificación (`CodeMode` `mycelial-mind-dev`):**
+  - `run_gradle_task(["runData", "test", "build", "runGameTestServer"], isolated_gametests=True, no_daemon=True, max_workers=1)`: **`BUILD SUCCESSFUL` (`79.3s`)**, **`218/218` JUnit** en **`22` suites** (`3.148s`, `0` fallos/omisiones), **`220/220` `@GameTest`s PASS** (`All 220 required tests passed :)`).
+  - `audit_mod_assets` (`ok=true`, `2377/2377` EN/ES, `0` claves faltantes), `validate_skills` (`8/8 OK`, `0` advertencias) y `audit_codemode_sync` (`ok=true`, `test_warnings=[]`).
+- **Estado / Siguiente paso:** Commit selectivo en `main` (sin `.codex/`), `git push origin main` y verificación en vivo de GitHub Actions CI.

@@ -33,6 +33,8 @@ public final class MycelialItemTagsProvider extends ItemTagsProvider {
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "tools/ranged_weapon"));
     private static final TagKey<Item> COMMON_PLATES =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "plates"));
+    private static final TagKey<Item> COMMON_FLOWERS =
+            ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "flowers"));
     private static final TagKey<Item> SERENE_SPRING_CROPS =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("sereneseasons", "spring_crops"));
     private static final TagKey<Item> SERENE_SUMMER_CROPS =
@@ -138,5 +140,14 @@ public final class MycelialItemTagsProvider extends ItemTagsProvider {
         tag(SERENE_WINTER_CROPS).add(fungalFloraItems);
 
         tag(ModItems.BIO_EXTRACTOR_ENCHANTABLE).add(ModItems.BIO_EXTRACTOR.get());
+
+        tag(COMMON_FLOWERS).add(
+                ModBlocks.RECLAIMED_BLOOM.asItem(),
+                ModItems.RECLAIMED_BLOOM_MELEE.get(),
+                ModItems.RECLAIMED_BLOOM_PROJECTILE.get(),
+                ModItems.RECLAIMED_BLOOM_FIRE.get(),
+                ModItems.RECLAIMED_BLOOM_EXPLOSION.get(),
+                ModItems.RECLAIMED_BLOOM_MAGIC.get()
+        );
     }
 }

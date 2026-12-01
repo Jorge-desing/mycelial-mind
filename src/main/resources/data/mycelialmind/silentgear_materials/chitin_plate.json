@@ -1,0 +1,62 @@
+{
+  "type": "silentgear:simple",
+  "parent": "silentgear:empty",
+  "crafting": {
+    "can_salvage": true,
+    "categories": [
+      "organic",
+      "chitin"
+    ],
+    "ingredient": {
+      "item": "mycelialmind:chitin_plate"
+    }
+  },
+  "display": {
+    "color": "#4C3566",
+    "name": {
+      "translate": "item.mycelialmind.chitin_plate"
+    }
+  },
+  "properties": {
+    "silentgear:all": {
+      "durability": {
+        "value": 620.0,
+        "op": "ADD"
+      },
+      "armor_durability": {
+        "value": 24.0,
+        "op": "ADD"
+      },
+      "armor": {
+        "value": 17.0,
+        "op": "ADD"
+      },
+      "armor_toughness": {
+        "value": 1.5,
+        "op": "ADD"
+      },
+      "harvest_speed": {
+        "value": 7.0,
+        "op": "ADD"
+      },
+      "attack_damage": {
+        "value": 2.5,
+        "op": "ADD"
+      },
+      "magic_damage": {
+        "value": 2.0,
+        "op": "ADD"
+      },
+      "enchantment_value": {
+        "value": 14.0,
+        "op": "ADD"
+      },
+      "traits": [
+        {
+          "trait": "silentgear:malleable",
+          "level": 2
+        }
+      ]
+    }
+  }
+}

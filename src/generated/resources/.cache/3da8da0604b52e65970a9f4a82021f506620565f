@@ -1,9 +1,10 @@
-// 1.21.1	2026-12-01T12:37:23.2713053	Tags for minecraft:item mod id mycelialmind
+// 1.21.1	2026-12-01T12:49:24.8602797	Tags for minecraft:item mod id mycelialmind
 6b2c4fe2025d16849eb4e23380ec8f84089cdfa6 data/curios/tags/item/belt.json
 240c5d4638505985bff5aa764ea3d962afa2a088 data/curios/tags/item/charm.json
 0c47816fccb790d9569bf4f4befce1e04a953b5d data/curios/tags/item/head.json
 53ce6862c0adc1c9c63840e573d68cf1fd0afb63 data/c/tags/item/armors.json
 26c995de610e36ad42101f4b5b0b615d6c17d87b data/c/tags/item/drinks.json
+3400ded682098ef3a627a8a08e0ad692ef45c586 data/c/tags/item/flowers.json
 d3a2e8c98b5cd699a18b74102f5b791aa285320f data/c/tags/item/gems.json
 56deaace843431c62da2d65d3364df906a4be4ea data/c/tags/item/mushrooms.json
 baef660bd9a47ec3ed305f0f6c6a6d350b037771 data/c/tags/item/ores.json

@@ -158,7 +158,7 @@ class ModCompatTest {
                     .filter(p -> p.getFileName().toString().endsWith(".json"))
                     .toList();
         }
-        assertTrue(recipeFiles.size() >= 34, "Expected >= 34 compat recipe JSON files, found " + recipeFiles.size());
+        assertTrue(recipeFiles.size() >= 39, "Expected >= 39 compat recipe JSON files, found " + recipeFiles.size());
 
         for (Path recipeFile : recipeFiles) {
             String expectedModId = compatRoot.relativize(recipeFile).getName(0).toString();
@@ -224,6 +224,26 @@ class ModCompatTest {
             assertTrue(attrs.get("stun_armor").getAsDouble() > 0.0D);
             assertTrue(attrs.get("weight").getAsDouble() > 0.0D);
         }
+    }
+
+    @Test
+    void silentGearAndColdSweatDataFilesParseCleanly() throws IOException {
+        Path sgFile = MAIN_DATA.resolve("silentgear_materials/chitin_plate.json");
+        assertTrue(Files.isRegularFile(sgFile), "Missing Silent Gear material file: " + sgFile);
+        JsonObject sgObj = JsonParser.parseString(Files.readString(sgFile, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals("silentgear:simple", sgObj.get("type").getAsString());
+        assertEquals("mycelialmind:chitin_plate",
+                sgObj.getAsJsonObject("crafting").getAsJsonObject("ingredient").get("item").getAsString());
+        JsonObject sgProps = sgObj.getAsJsonObject("properties").getAsJsonObject("silentgear:all");
+        assertTrue(sgProps.getAsJsonObject("durability").get("value").getAsDouble() > 0.0D);
+
+        Path csFile = MAIN_DATA.resolve("cold_sweat/item/insulator/chitin_armor.json");
+        assertTrue(Files.isRegularFile(csFile), "Missing Cold Sweat insulator file: " + csFile);
+        JsonObject csObj = JsonParser.parseString(Files.readString(csFile, StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(4, csObj.getAsJsonArray("items").size());
+        JsonObject ins = csObj.getAsJsonArray("insulation").get(0).getAsJsonObject();
+        assertEquals(2.5D, ins.get("cold").getAsDouble());
+        assertEquals(2.5D, ins.get("hot").getAsDouble());
     }
 
     private static Set<String> extractMatches(Path sourceFile, Pattern pattern) throws IOException {

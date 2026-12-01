@@ -87,5 +87,9 @@ public final class MycelialBiomeTagsProvider extends BiomeTagsProvider {
                         ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
                         ModWorldgenKeys.HIVE_HEART_SANCTUM
                 );
+        tag(Tags.Biomes.IS_LUSH)
+                .add(ModWorldgenKeys.LATENT_SPORE_FOREST);
+        tag(Tags.Biomes.IS_WET)
+                .add(ModWorldgenKeys.LATENT_SPORE_FOREST);
     }
 }

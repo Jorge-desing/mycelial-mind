@@ -23,10 +23,22 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
             BlockTags.create(ResourceLocation.fromNamespaceAndPath("carryon", "block_blacklist"));
     private static final TagKey<Block> AE2_SPATIAL_BLACKLIST =
             BlockTags.create(ResourceLocation.fromNamespaceAndPath("ae2", "spatial_blacklist"));
+    private static final TagKey<Block> AE2_GROWTH_ACCELERATABLE =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("ae2", "growth_acceleratable"));
+    private static final TagKey<Block> MEKANISM_CARDBOARD_BLACKLIST =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("mekanism", "cardboard_blacklist"));
+    private static final TagKey<Block> BUILDING_GADGETS_DENY =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("buildinggadgets2", "deny"));
+    private static final TagKey<Block> FTB_ULTIMINE_EXCLUDED =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("ftbultimine", "excluded_blocks"));
+    private static final TagKey<Block> JUST_DIRE_PARADOX_DENY =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("justdirethings", "paradox_deny"));
     private static final TagKey<Block> CREATE_NON_MOVABLE =
             BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable"));
     private static final TagKey<Block> SUPPLEMENTARIES_UN_ROTATABLE =
             BlockTags.create(ResourceLocation.fromNamespaceAndPath("supplementaries", "un_rotatable"));
+    private static final TagKey<Block> SUPPLEMENTARIES_FLOWER_BOX_PLANTABLE =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("supplementaries", "flower_box_plantable"));
     private static final TagKey<Block> QUARK_NON_MOVEABLE =
             BlockTags.create(ResourceLocation.fromNamespaceAndPath("quark", "non_moveable"));
     private static final TagKey<Block> COMMON_BRICKS =
@@ -131,6 +143,10 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
         tag(Tags.Blocks.RELOCATION_NOT_SUPPORTED).add(immovableBlocks);
         tag(CARRYON_BLOCK_BLACKLIST).add(immovableBlocks);
         tag(AE2_SPATIAL_BLACKLIST).add(immovableBlocks);
+        tag(MEKANISM_CARDBOARD_BLACKLIST).add(immovableBlocks);
+        tag(BUILDING_GADGETS_DENY).add(immovableBlocks);
+        tag(FTB_ULTIMINE_EXCLUDED).add(immovableBlocks);
+        tag(JUST_DIRE_PARADOX_DENY).add(immovableBlocks);
         tag(CREATE_NON_MOVABLE).add(immovableBlocks);
         tag(SUPPLEMENTARIES_UN_ROTATABLE).add(immovableBlocks);
         tag(QUARK_NON_MOVEABLE).add(immovableBlocks);
@@ -150,6 +166,11 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
         tag(SERENE_SUMMER_CROPS).add(fungalFlora);
         tag(SERENE_AUTUMN_CROPS).add(fungalFlora);
         tag(SERENE_WINTER_CROPS).add(fungalFlora);
+        tag(AE2_GROWTH_ACCELERATABLE).add(fungalFlora);
+        tag(SUPPLEMENTARIES_FLOWER_BOX_PLANTABLE).add(
+                ModBlocks.RECLAIMED_BLOOM.get(),
+                ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()
+        );
 
         var protectedBlocks = tag(ModBlocks.HIVE_PROTECTED_BLOCKS)
                 .addOptionalTag(ResourceLocation.fromNamespaceAndPath("waystones", "waystones"));

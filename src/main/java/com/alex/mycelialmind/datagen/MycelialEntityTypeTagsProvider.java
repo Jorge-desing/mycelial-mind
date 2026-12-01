@@ -36,6 +36,10 @@ public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider
             TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("mob_grinding_utils", "no_swab"));
     private static final TagKey<EntityType<?>> MGU_NO_SPAWN =
             TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("mob_grinding_utils", "no_spawn"));
+    private static final TagKey<EntityType<?>> JUST_DIRE_PARADOX_DENY =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("justdirethings", "paradox_deny"));
+    private static final TagKey<EntityType<?>> JUST_DIRE_POLYMORPHIC_DENY =
+            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("justdirethings", "polymorphic_target_deny"));
 
     public MycelialEntityTypeTagsProvider(
             PackOutput output,
@@ -104,6 +108,8 @@ public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider
         tag(ARS_NOUVEAU_JAR_BLACKLIST).add(antiFarmEntities);
         tag(MGU_NO_SWAB).add(antiFarmEntities);
         tag(MGU_NO_SPAWN).add(antiFarmEntities);
+        tag(JUST_DIRE_PARADOX_DENY).add(antiFarmEntities);
+        tag(JUST_DIRE_POLYMORPHIC_DENY).add(antiFarmEntities);
 
         tag(ModEntities.MYCELIAL_MOBS).add(
                 ModEntities.SPORELING.get(),
