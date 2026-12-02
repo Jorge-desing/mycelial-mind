@@ -618,6 +618,9 @@ ATLAS_SPECS["atlas_weapon_spore_launcher"][6] = (
 ATLAS_SPECS["atlas_weapon_purifier_grenade"][9] = (
     "warm_ivory", "beveled_plate", 1810, {"smooth": 0.45, "porosity_sss": 0.2}
 )
+ATLAS_SPECS["atlas_weapon_purifier_grenade"][5] = (
+    "histamine_rose", "beveled_plate", 1806, {"smooth": 0.55, "porosity_sss": 0.2}
+)
 
 
 def generate_3d_atlases(out_dir: str, emit_pbr: bool = True) -> List[str]:
