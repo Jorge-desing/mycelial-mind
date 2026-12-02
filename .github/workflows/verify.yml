@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           python3 scripts/validate_agent_skills.py
           python3 scripts/mcp/codemode_sync.py --check
-          python3 -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/clean_diagnostics.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py
+          python3 -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/clean_diagnostics.py scripts/git_hook_runner.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py
           PYTHONPATH="scripts/mcp:." uv run --python 3.12 --with-requirements scripts/mcp/requirements.txt python -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py
 
   assets:

@@ -32,7 +32,7 @@ import unicodedata
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from fastmcp import FastMCP
 from fastmcp.experimental.transforms.code_mode import CodeMode, MontySandboxProvider
@@ -48,6 +48,7 @@ from codemode_sync import audit_codemode_sync as _audit_codemode_sync  # noqa: E
 from gradle_support import (  # noqa: E402
     _ALLOWED_GRADLE_TASKS,
     _ANIMATION_PAIR_RE,
+    _GAMETEST_FILTER_RE,
     _PREFERRED_JAVA_HOMES,
     _TEST_FILTER_RE,
     _TLS_TRUSTSTORE_ERROR_MARKERS,
@@ -483,6 +484,41 @@ def _resolve_temp_dir() -> str:
         return str(fallback)
 
 
+def _sanitize_subprocess_env(base_env: Mapping[str, str]) -> tuple[dict[str, str], bool]:
+    """Strip broken GIT_CONFIG_* tuples (e.g., Windows dropping empty GIT_CONFIG_VALUE_<i>)."""
+    has_git_cfg_pairs = any(
+        k.startswith("GIT_CONFIG_KEY_") or k.startswith("GIT_CONFIG_VALUE_")
+        for k in base_env
+    )
+    raw_count = base_env.get("GIT_CONFIG_COUNT")
+    broken = False
+    if raw_count is not None:
+        try:
+            count = int(raw_count)
+        except ValueError:
+            broken = True
+        else:
+            if count < 0 or any(
+                f"GIT_CONFIG_KEY_{idx}" not in base_env or f"GIT_CONFIG_VALUE_{idx}" not in base_env
+                for idx in range(count)
+            ):
+                broken = True
+    elif has_git_cfg_pairs:
+        broken = True
+
+    if not broken:
+        return dict(base_env), False
+
+    cleaned = {
+        k: v
+        for k, v in base_env.items()
+        if k != "GIT_CONFIG_COUNT"
+        and not k.startswith("GIT_CONFIG_KEY_")
+        and not k.startswith("GIT_CONFIG_VALUE_")
+    }
+    return cleaned, True
+
+
 def _run_subprocess(
     cmd: list[str],
     *,
@@ -499,16 +535,18 @@ def _run_subprocess(
     start = time.monotonic()
     tmp_dir = _resolve_temp_dir()
     base_env = env if env is not None else os.environ
+    sanitized_env, env_sanitized = _sanitize_subprocess_env(base_env)
     fallback_tmp = str(REPO_ROOT / "artifacts" / "diagnostics" / ".tmp")
     needs_tmp_override = (
         tmp_dir == fallback_tmp
         or not os.path.isdir(base_env.get("TEMP", ""))
         or not os.path.isdir(base_env.get("TMP", ""))
     )
-    if needs_tmp_override:
-        child_env: dict[str, str] | None = dict(base_env)
-        child_env["TEMP"] = tmp_dir
-        child_env["TMP"] = tmp_dir
+    if needs_tmp_override or env_sanitized:
+        child_env: dict[str, str] | None = dict(sanitized_env if env_sanitized else base_env)
+        if needs_tmp_override:
+            child_env["TEMP"] = tmp_dir
+            child_env["TMP"] = tmp_dir
     else:
         child_env = env
     with (
@@ -1585,10 +1623,21 @@ async def run_verify_mod(
     worldgen_audit_radius: int = 8,
     force_regenerate: bool = False,
     no_daemon: bool = False,
+    game_test_filter: str = "",
+    isolated_gametests: bool = False,
+    skip_studios: bool = False,
     timeout_secs: int = 540,
     lock_wait_secs: float = 30.0,
 ) -> dict[str, Any]:
-    """Run scripts/Verify-Mod.ps1 full validation pipeline (serialized via Gradle lock)."""
+    """Run scripts/Verify-Mod.ps1 full validation pipeline (serialized via Gradle lock).
+
+    Supports optional `game_test_filter` (passed as `-GameTestFilter`), `isolated_gametests`
+    (`-IsolatedGameTests`), and `skip_studios` (`-SkipStudios`) for fast targeted runs.
+    """
+    clean_gt_filter = game_test_filter.strip()
+    if clean_gt_filter and not _GAMETEST_FILTER_RE.match(clean_gt_filter):
+        return {"ok": False, "error": f"Invalid game_test_filter: {game_test_filter!r}"}
+
     cmd = [
         "powershell.exe",
         "-NoProfile",
@@ -1609,6 +1658,12 @@ async def run_verify_mod(
         cmd.append("-ForceRegenerate")
     if no_daemon:
         cmd.append("-NoDaemon")
+    if isolated_gametests:
+        cmd.append("-IsolatedGameTests")
+    if clean_gt_filter:
+        cmd.extend(["-GameTestFilter", clean_gt_filter])
+    if skip_studios:
+        cmd.append("-SkipStudios")
     env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
     using_local_home = env_gradle_home.endswith(".gradle-user-home")
     fallback_applied = False

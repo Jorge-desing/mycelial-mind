@@ -21,16 +21,26 @@ Estas tareas usan el entorno local que ya requiere `scripts/Verify-Mod.ps1`: Jav
 | `task mcp:check` | Audita estrictamente sincronía de tools, tags, recursos, caché y conteos de suites JUnit/GameTest/JMH/Studios. |
 | `task mcp:sync` | Sincroniza automáticamente contadores y tablas de tags en `/mycelial-codemode` y `scripts/mcp/README.md`. |
 | `task mcp:test` | Ejecuta `py_compile` y las suites unitarias del puente MCP `mycelial-mind-dev`. |
+| `task hooks:install` | Activa los Git hooks opt-in de `.githooks/` (`git config core.hooksPath .githooks`). |
+| `task hooks:uninstall` | Restaura `.git/hooks` desactivando `core.hooksPath` del repo. |
+| `task hooks:status` | Muestra la configuración activa de `core.hooksPath`. |
 | `task verify:unit` | Ejecuta la suite headless JUnit 6 en modo offline (~3 s). |
 | `task verify:gametest` | Ejecuta los `@GameTest` aislados (opcional `$env:FILTER='...'` → `-PgameTestFilter=...`). |
 | `task verify:jmh` | Ejecuta benchmarks JMH (`TASK=runJmh` o `runVoxelJmh`). |
-| `task verify` | Estudios de recursos, compilación y GameTests. |
+| `task verify` | Estudios de recursos (incl. Codex y MCP Bridge), compilación y GameTests (admite `-GameTestFilter`, `-IsolatedGameTests`, `-SkipStudios` y fallback automático de lock/TLS). |
 | `task verify:server` | Verificación completa y escenarios en servidor dedicado mediante RCON. |
 | `task verify:visual` | Verificación completa y comparaciones visuales de entidades y estructuras. Requiere una sesión gráfica de Windows. |
 | `task clean:diagnostics` | Simula limpieza conservadora de sesiones `live-smoke-*` cerradas, `.log.gz` >7d y reportes antiguos (`--apply` vía `clean:diagnostics:apply`). |
 | `task dist:package` | Genera `dist/mycelialmind-<ver>-mc1.21.1-neoforge/` + `.zip` y valida SHA-256 bit a bit (borrando paquetes `dist/` previos). |
 
-Para agentes conectados al bridge del proyecto, `run_preflight_audit(mode="changed")` en CodeMode enruta automáticamente estudios/auditorías (y filtros JUnit/`@GameTest` opcionales) según `git status`; además disponen de `audit_codemode_sync`, `cleanup_diagnostics`, `package_dist` y `run_verify_mod`. Las capturas se comparan con las referencias del proyecto.
+Para agentes conectados al bridge del proyecto, `run_preflight_audit(mode="changed")` en CodeMode enruta automáticamente estudios/auditorías (y filtros JUnit/`@GameTest` opcionales) según `git status`; además disponen de `audit_codemode_sync`, `cleanup_diagnostics`, `package_dist` y `run_verify_mod` (con `game_test_filter`, `isolated_gametests` y `skip_studios`). Las capturas se comparan con las referencias del proyecto.
+
+### Git hooks opt-in (`.githooks/`)
+
+Con `task hooks:install`, `.githooks/pre-commit` y `.githooks/pre-push` delegan en `scripts/git_hook_runner.py`:
+
+- **`pre-commit` (selectivo, `<2 s`):** bloquea cualquier archivo staged bajo `.agent-tmp/`, ejecuta `scripts/validate_agent_skills.py` si se tocan `.agents/`, `scripts/mcp/`, `Taskfile.yml` o `.githooks/`, y corre `py_compile` + suite unitaria MCP si cambian `scripts/mcp/` o `scripts/git_hook_runner.py`.
+- **`pre-push` (`<3 s`):** ejecuta `python scripts/mcp/codemode_sync.py --check --strict` y las pruebas unitarias del puente MCP antes de publicar.
 
 Si LWJGL o JNA no pueden extraer sus DLL en el directorio temporal predeterminado, configura uno escribible para esa sesión de PowerShell y vuelve a ejecutar la tarea visual.
 
@@ -78,7 +88,7 @@ Toda la operativa diaria con GitHub está disponible en `Taskfile.yml` mediante 
 
 Ejecuta `task verify:renovate` para validar la configuración de forma estricta antes de hacer commit. La app hospedada Mend Renovate ya está instalada y activa en `Jorge-desing/mycelial-mind` (Issue `#3` Dependency Dashboard).
 
-CI valida la configuración de Renovate y ejecuta `publishMods` con `publishDryRun=true` como parte de la verificación Gradle, comprobando que el release plugin prepara la vista previa sin publicar. Las releases locales también usan simulación por defecto. Consulta [Preparar una release](releasing.md) para generar una release sin subirla y para ver los requisitos de una publicación aprobada.
+CI valida la configuración de Renovate y ejecuta `publishMods` con `publishDryRun=true` como parte de la verificación Gradle, comprobando que el release plugin prepara la vista previa sin publicar. El workflow `.github/workflows/release.yml` exige que el tag coincida con `v<mod_version>` de `gradle.properties`, valida `validate_agent_skills.py` y `codemode_sync.py --check --strict` antes de compilar, y adjunta el paquete standalone generado con `scripts/Package-Dist.ps1` (`.zip` + `.sha256`) junto al JAR y su checksum. Las releases locales también usan simulación por defecto. Consulta [Preparar una release](releasing.md) para generar una release sin subirla y para ver los requisitos de una publicación aprobada.
 
 ## Actualizar las dependencias de los estudios
 

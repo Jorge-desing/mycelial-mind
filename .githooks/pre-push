@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+set -eu
+
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+if command -v python3 >/dev/null 2>&1; then
+  PY_BIN=python3
+elif command -v python >/dev/null 2>&1; then
+  PY_BIN=python
+else
+  echo "[mycelial-hooks] Python 3 not found in PATH." >&2
+  exit 1
+fi
+
+exec "$PY_BIN" "$REPO_ROOT/scripts/git_hook_runner.py" pre-push

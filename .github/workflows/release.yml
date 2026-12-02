@@ -48,6 +48,27 @@ jobs:
         with:
           cache-provider: basic
 
+      - name: Validate release tag and automation contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          mod_version=$(grep -E '^mod_version=' gradle.properties | cut -d'=' -f2 | tr -d '\r')
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="${{ inputs.tag }}"
+            if [ -z "${tag}" ]; then
+              tag="v${mod_version}"
+            fi
+          fi
+          expected_tag="v${mod_version}"
+          if [ "${tag}" != "${expected_tag}" ]; then
+            echo "::error::Release tag '${tag}' does not match gradle.properties mod_version '${mod_version}' (expected '${expected_tag}')." >&2
+            exit 1
+          fi
+          python3 scripts/validate_agent_skills.py
+          python3 scripts/mcp/codemode_sync.py --check --strict
+
       - name: Run verification and build mod JAR
         shell: bash
         run: |
@@ -55,6 +76,13 @@ jobs:
           chmod +x ./gradlew
           ./gradlew --console=plain --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2G test build runGameTestServer 2>&1 | tee gradle-release.log
           grep -Eq 'All [1-9][0-9]* required tests passed' gradle-release.log
+
+      - name: Build and verify standalone dist ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          pwsh -NoProfile -File scripts/Package-Dist.ps1
+          pwsh -NoProfile -File scripts/Package-Dist.ps1 -VerifyOnly
 
       - name: Prepare release metadata and checksums
         id: meta
@@ -87,13 +115,22 @@ jobs:
             exit 1
           fi
 
+          zip_path="dist/mycelialmind-${mod_version}-mc${mc_version}-neoforge.zip"
+          if [ ! -f "${zip_path}" ]; then
+            echo "Standalone dist ZIP not found at ${zip_path}" >&2
+            exit 1
+          fi
+
           sha256sum "${jar_path}" > "${jar_path}.sha256"
+          sha256sum "${zip_path}" > "${zip_path}.sha256"
 
           {
             echo "tag=${tag}"
             echo "title=Mycelial Mind ${tag} (MC ${mc_version} / NeoForge ${neo_version})"
             echo "jar_path=${jar_path}"
             echo "sha_path=${jar_path}.sha256"
+            echo "zip_path=${zip_path}"
+            echo "zip_sha_path=${zip_path}.sha256"
             echo "draft=${draft}"
             echo "prerelease=${prerelease}"
           } >> "${GITHUB_OUTPUT}"
@@ -108,6 +145,8 @@ jobs:
             release create "${{ steps.meta.outputs.tag }}"
             "${{ steps.meta.outputs.jar_path }}"
             "${{ steps.meta.outputs.sha_path }}"
+            "${{ steps.meta.outputs.zip_path }}"
+            "${{ steps.meta.outputs.zip_sha_path }}"
             --title "${{ steps.meta.outputs.title }}"
             --generate-notes
             --target "${GITHUB_SHA}"

@@ -35,8 +35,26 @@ tasks:
     desc: Ejecuta py_compile y suites unitarias del puente MCP mycelial-mind-dev
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - python -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py
+      - python -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py scripts/git_hook_runner.py
       - scripts/mcp/.venv/Scripts/python.exe -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py
+
+  hooks:install:
+    desc: Activa los Git hooks opt-in del repo (.githooks via core.hooksPath)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - git config core.hooksPath .githooks
+
+  hooks:uninstall:
+    desc: Desactiva los Git hooks del repo restaurando .git/hooks por defecto
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "git config --unset core.hooksPath; if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 5) { exit $LASTEXITCODE }"
+
+  hooks:status:
+    desc: Muestra la ruta actual de core.hooksPath configurada en Git
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$v = git config --get core.hooksPath; if ($LASTEXITCODE -eq 0) { Write-Host $v } else { Write-Host '(default .git/hooks)' }"
 
   verify:
     desc: Ejecuta la verificación completa local

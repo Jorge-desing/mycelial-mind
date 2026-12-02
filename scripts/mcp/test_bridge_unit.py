@@ -571,6 +571,97 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             tail_lines=40,
         )
 
+    def test_sanitize_subprocess_env_strips_broken_git_config_and_keeps_valid(self) -> None:
+        cleaned_missing_val, changed_missing_val = server._sanitize_subprocess_env(
+            {"PATH": "C:/Windows", "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.extraheader"}
+        )
+        self.assertTrue(changed_missing_val)
+        self.assertEqual(cleaned_missing_val, {"PATH": "C:/Windows"})
+
+        cleaned_bad_count, changed_bad_count = server._sanitize_subprocess_env(
+            {"PATH": "C:/Windows", "GIT_CONFIG_COUNT": "nan", "GIT_CONFIG_VALUE_0": "v"}
+        )
+        self.assertTrue(changed_bad_count)
+        self.assertEqual(cleaned_bad_count, {"PATH": "C:/Windows"})
+
+        cleaned_orphan, changed_orphan = server._sanitize_subprocess_env(
+            {"PATH": "C:/Windows", "GIT_CONFIG_KEY_0": "user.name"}
+        )
+        self.assertTrue(changed_orphan)
+        self.assertEqual(cleaned_orphan, {"PATH": "C:/Windows"})
+
+        preserved, changed_valid = server._sanitize_subprocess_env(
+            {
+                "PATH": "C:/Windows",
+                "GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": "user.name",
+                "GIT_CONFIG_VALUE_0": "",
+            }
+        )
+        self.assertFalse(changed_valid)
+        self.assertEqual(preserved["GIT_CONFIG_COUNT"], "1")
+        self.assertEqual(preserved["GIT_CONFIG_VALUE_0"], "")
+
+    async def test_run_verify_mod_forwards_filters_and_rejects_unsafe_filter(self) -> None:
+        with patch.object(
+            server,
+            "_run_subprocess_async",
+            new=AsyncMock(return_value={"ok": True, "exit_code": 0, "stdout_tail": "ALL VERIFICATION STEPS COMPLETED SUCCESSFULLY", "stderr_tail": ""}),
+        ) as sub_mock:
+            ok_res = await server.run_verify_mod(
+                game_test_filter="homeostasis,colony*",
+                isolated_gametests=True,
+                skip_studios=True,
+            )
+
+        self.assertTrue(ok_res["ok"])
+        invoked_cmd = sub_mock.await_args.args[0]
+        self.assertIn("-IsolatedGameTests", invoked_cmd)
+        self.assertIn("-SkipStudios", invoked_cmd)
+        idx = invoked_cmd.index("-GameTestFilter")
+        self.assertEqual(invoked_cmd[idx + 1], "homeostasis,colony*")
+
+        with patch.object(server, "_run_subprocess_async", new=AsyncMock()) as bad_sub_mock:
+            bad_res = await server.run_verify_mod(game_test_filter="bad;whoami")
+
+        self.assertFalse(bad_res["ok"])
+        self.assertIn("Invalid game_test_filter", bad_res["error"])
+        bad_sub_mock.assert_not_called()
+
+    def test_git_hook_runner_blocks_tmp_routes_selective_checks_and_runs_pre_push(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        from scripts import git_hook_runner
+
+        unrelated = git_hook_runner.plan_pre_commit_checks(["README.md", "src/main/java/Foo.java"])
+        self.assertEqual(unrelated["blocked_tmp"], [])
+        self.assertFalse(unrelated["run_skills_check"])
+        self.assertFalse(unrelated["run_mcp_unit_tests"])
+        self.assertEqual(unrelated["py_compile_targets"], [])
+
+        skill_only = git_hook_runner.plan_pre_commit_checks([".agents/skills/mycelial-codemode/SKILL.md"])
+        self.assertTrue(skill_only["run_skills_check"])
+        self.assertFalse(skill_only["run_mcp_unit_tests"])
+
+        mcp_edit = git_hook_runner.plan_pre_commit_checks(["scripts/mcp/server.py", "scripts/git_hook_runner.py"])
+        self.assertTrue(mcp_edit["run_skills_check"])
+        self.assertTrue(mcp_edit["run_mcp_unit_tests"])
+        self.assertEqual(
+            mcp_edit["py_compile_targets"],
+            ["scripts/mcp/server.py", "scripts/git_hook_runner.py"],
+        )
+
+        self.assertEqual(git_hook_runner.run_pre_commit(staged_files=[".agent-tmp/scratch.py"]), 1)
+
+        with patch.object(git_hook_runner, "_execute_step", return_value=True) as exec_mock:
+            push_rc = git_hook_runner.run_pre_push(repo_root=repo_root)
+
+        self.assertEqual(push_rc, 0)
+        step_names = [call.args[0] for call in exec_mock.call_args_list]
+        self.assertEqual(step_names, ["codemode_sync", "mcp_unit_tests"])
+        self.assertIn("--strict", exec_mock.call_args_list[0].args[1])
+
 
 if __name__ == "__main__":
     unittest.main()
