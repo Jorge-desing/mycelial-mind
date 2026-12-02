@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "atlas": "mycelialmind:model_atlas/atlas_blocks_purification",
-    "particle": "mycelialmind:block/purification_pylon_side"
+    "particle": "mycelialmind:block/purification_pylon_side",
+    "purification_pylon_top": "mycelialmind:block/purification_pylon_top"
   },
   "elements": [
     {
@@ -671,12 +672,12 @@
         },
         "up": {
           "uv": [
-            5.3,
-            13.3,
-            6.7,
-            14.7
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
-          "texture": "#atlas"
+          "texture": "#purification_pylon_top"
         },
         "down": {
           "uv": [

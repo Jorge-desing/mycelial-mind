@@ -431,6 +431,23 @@ class TestModelStudio(unittest.TestCase):
             self.assertEqual(geo["format_version"], "1.12.0")
             self.assertGreater(len(geo["minecraft:geometry"][0]["bones"]), 0)
 
+    def test_block_surface_textures_are_applied_to_exposed_faces(self):
+        from scripts.model_studio.block_item_3d import build_3d_block_models
+
+        models = build_3d_block_models()
+        expected = {
+            "chitin_pillar": [(0, "down", "chitin_pillar_top"), (2, "up", "chitin_pillar_top")],
+            "matriarch_altar": [(14, "up", "matriarch_altar_top")],
+            "purification_pylon": [(9, "up", "purification_pylon_top")],
+            "spore_vent": [(0, "down", "spore_vent_bottom"), (6, "up", "spore_vent_top")],
+        }
+        for name, faces in expected.items():
+            for index, side, texture in faces:
+                with self.subTest(model=name, side=side, texture=texture):
+                    self.assertEqual(models[name]["textures"][texture], "mycelialmind:block/" + texture)
+                    self.assertEqual(models[name]["elements"][index]["faces"][side]["texture"], "#" + texture)
+                    self.assertEqual(models[name]["elements"][index]["faces"][side]["uv"], [0.0, 0.0, 16.0, 16.0])
+
     def test_3d_block_and_item_models_valid(self):
         from scripts.model_studio.block_item_3d import build_3d_block_models, build_3d_item_models
 

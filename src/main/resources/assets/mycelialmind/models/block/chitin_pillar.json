@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "atlas": "mycelialmind:model_atlas/atlas_blocks_hive",
-    "particle": "mycelialmind:block/chitin_pillar_side"
+    "particle": "mycelialmind:block/chitin_pillar_side",
+    "chitin_pillar_top": "mycelialmind:block/chitin_pillar_top"
   },
   "elements": [
     {
@@ -64,12 +65,12 @@
         },
         "down": {
           "uv": [
-            0.25,
-            0.25,
-            3.75,
-            3.75
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
-          "texture": "#atlas"
+          "texture": "#chitin_pillar_top"
         }
       }
     },
@@ -191,12 +192,12 @@
         },
         "up": {
           "uv": [
-            0.25,
-            0.25,
-            3.75,
-            3.75
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
-          "texture": "#atlas"
+          "texture": "#chitin_pillar_top"
         },
         "down": {
           "uv": [

@@ -752,6 +752,21 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
     models["reclaimed_bloom"] = build_reclaimed_bloom_model()
     for kind in ("melee", "projectile", "fire", "explosion", "magic"):
         models["reclaimed_bloom_" + kind] = build_reclaimed_bloom_variant(kind)
+    # Apply the dedicated surface textures to exposed faces of the 3D geometry.
+    surface_faces = {
+        "chitin_pillar": [(0, "down", "chitin_pillar_top"), (2, "up", "chitin_pillar_top")],
+        "matriarch_altar": [(14, "up", "matriarch_altar_top")],
+        "purification_pylon": [(9, "up", "purification_pylon_top")],
+        "spore_vent": [(0, "down", "spore_vent_bottom"), (6, "up", "spore_vent_top")],
+    }
+    for model_name, faces in surface_faces.items():
+        model = models[model_name]
+        for element_index, face_name, texture_name in faces:
+            model["textures"][texture_name] = "mycelialmind:block/" + texture_name
+            face = model["elements"][element_index]["faces"][face_name]
+            face["texture"] = "#" + texture_name
+            face["uv"] = [0.0, 0.0, 16.0, 16.0]
+
     return models
 
 

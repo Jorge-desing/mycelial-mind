@@ -2,7 +2,9 @@
   "parent": "minecraft:block/block",
   "textures": {
     "atlas": "mycelialmind:model_atlas/atlas_blocks_hive",
-    "particle": "mycelialmind:block/spore_vent_side"
+    "particle": "mycelialmind:block/spore_vent_side",
+    "spore_vent_bottom": "mycelialmind:block/spore_vent_bottom",
+    "spore_vent_top": "mycelialmind:block/spore_vent_top"
   },
   "elements": [
     {
@@ -64,12 +66,12 @@
         },
         "down": {
           "uv": [
-            0.25,
-            0.25,
-            3.75,
-            3.75
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
-          "texture": "#atlas"
+          "texture": "#spore_vent_bottom"
         }
       }
     },
@@ -463,12 +465,12 @@
         },
         "up": {
           "uv": [
-            9.425,
-            5.425,
-            10.575,
-            6.575
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
-          "texture": "#atlas"
+          "texture": "#spore_vent_top"
         },
         "down": {
           "uv": [

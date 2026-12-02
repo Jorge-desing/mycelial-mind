@@ -2,7 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "atlas": "mycelialmind:model_atlas/atlas_blocks_altars",
-    "particle": "mycelialmind:block/matriarch_altar_side"
+    "particle": "mycelialmind:block/matriarch_altar_side",
+    "matriarch_altar_top": "mycelialmind:block/matriarch_altar_top"
   },
   "elements": [
     {
@@ -1008,12 +1009,12 @@
         },
         "up": {
           "uv": [
-            13.2,
-            1.325,
-            14.8,
-            2.675
+            0.0,
+            0.0,
+            16.0,
+            16.0
           ],
-          "texture": "#atlas"
+          "texture": "#matriarch_altar_top"
         },
         "down": {
           "uv": [
