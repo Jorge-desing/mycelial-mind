@@ -25,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.UUID;
@@ -68,30 +69,17 @@ public record SovereignColonyActionPayload(
     public static final Type<SovereignColonyActionPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "sovereign_colony_action"));
 
-    public static final StreamCodec<ByteBuf, SovereignColonyActionPayload> STREAM_CODEC = new StreamCodec<>() {
-        @Override
-        public SovereignColonyActionPayload decode(ByteBuf buf) {
-            int action = ByteBufCodecs.VAR_INT.decode(buf);
-            BlockPos pos = BlockPos.of(buf.readLong());
-            int param = ByteBufCodecs.VAR_INT.decode(buf);
-            UUID workerId = NetworkCodecSupport.readUuid(buf);
-            BlockPos sourceSite = BlockPos.of(buf.readLong());
-            BlockPos targetSite = BlockPos.of(buf.readLong());
-            UUID teacher = NetworkCodecSupport.readUuid(buf);
-            return new SovereignColonyActionPayload(action, pos, param, workerId, sourceSite, targetSite, teacher);
-        }
-
-        @Override
-        public void encode(ByteBuf buf, SovereignColonyActionPayload payload) {
-            ByteBufCodecs.VAR_INT.encode(buf, payload.action());
-            buf.writeLong(payload.nexusPos().asLong());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.param());
-            NetworkCodecSupport.writeUuid(buf, payload.targetWorkerId());
-            buf.writeLong(payload.sourceSitePos().asLong());
-            buf.writeLong(payload.targetSitePos().asLong());
-            NetworkCodecSupport.writeUuid(buf, payload.teacherId());
-        }
-    };
+    public static final StreamCodec<ByteBuf, SovereignColonyActionPayload> STREAM_CODEC =
+            NeoForgeStreamCodecs.composite(
+                    ByteBufCodecs.VAR_INT, SovereignColonyActionPayload::action,
+                    BlockPos.STREAM_CODEC, SovereignColonyActionPayload::nexusPos,
+                    ByteBufCodecs.VAR_INT, SovereignColonyActionPayload::param,
+                    NetworkCodecSupport.UUID_CODEC, SovereignColonyActionPayload::targetWorkerId,
+                    BlockPos.STREAM_CODEC, SovereignColonyActionPayload::sourceSitePos,
+                    BlockPos.STREAM_CODEC, SovereignColonyActionPayload::targetSitePos,
+                    NetworkCodecSupport.UUID_CODEC, SovereignColonyActionPayload::teacherId,
+                    SovereignColonyActionPayload::new
+            );
 
     public static void sendToServer(int action, BlockPos nexusPos, int param, UUID workerId) {
         PacketDistributor.sendToServer(new SovereignColonyActionPayload(

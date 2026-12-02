@@ -5,6 +5,7 @@ import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -18,8 +19,20 @@ import java.util.function.Function;
  */
 final class NetworkCodecSupport {
     private static final UUID ZERO_UUID = new UUID(0L, 0L);
+    static final StreamCodec<ByteBuf, UUID> UUID_CODEC =
+            StreamCodec.of(NetworkCodecSupport::writeUuid, NetworkCodecSupport::readUuid);
+    static final StreamCodec<ByteBuf, BlockPos> OPTIONAL_BLOCK_POS_CODEC =
+            StreamCodec.of(NetworkCodecSupport::writeOptionalBlockPos, NetworkCodecSupport::readOptionalBlockPos);
 
     private NetworkCodecSupport() {
+    }
+
+    static <T> StreamCodec<ByteBuf, List<T>> strictBoundedListCodec(
+            int max, String fieldName, StreamCodec<ByteBuf, T> elementCodec) {
+        return StreamCodec.of(
+                (buf, list) -> encodeStrictBoundedList(buf, list, max, fieldName, elementCodec::encode),
+                buf -> decodeBoundedList(buf, max, fieldName, elementCodec::decode)
+        );
     }
 
     static int decodeBoundedCount(ByteBuf buf, int max, String fieldName) {

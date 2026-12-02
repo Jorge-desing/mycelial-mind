@@ -6103,3 +6103,15 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Archivos / Símbolos:** `.agents/rules/mixins-and-datagen.md` (nuevo, `trigger: always_on`), `GEMINI.md`, `AGENTS.md` (sección 11).
 - **Skills revisadas:** Revisadas las 8 skills del proyecto (`validate_skills` = `8/8 OK`, `audit_codemode_sync` = `ok: true`); no requirieron cambios adicionales.
 - **Estado / Siguiente paso:** Commit selectivo en `main` (preservando `.codex/`), `git push origin main` y verificación del workflow en GitHub Actions.
+
+
+## [2026-12-01 23:28] — Auditoría de CustomPacketPayload, DataComponentType, StreamCodecs y limpieza de log en BioScannerItem
+- **Tipo:** `CORRECCIÓN` | `VERIFICACIÓN`
+- **Resumen:** Auditoría integral de los `13` `CustomPacketPayload` en `network/` y los `4` `DataComponentType` en `ModDataComponents.java`:
+  1. **Payloads y DataComponents activos:** Confirmado que los `13` payloads están registrados en `ModNetworking.onRegisterPayloads` (`versioned("27")`) y enviados activamente vía `PacketDistributor`/`ModNetworking.sendTo*`, y que los `4` componentes (`TRAIT_ID`, `ARMOR_RANK`, `ENGRAM_ID`, `STAFF_MODE`) tienen IDs intactos y uso activo con codecs concisos.
+  2. **Consolidación de `StreamCodec`s:** Añadidos `UUID_CODEC`, `OPTIONAL_BLOCK_POS_CODEC` y `strictBoundedListCodec(...)` en `NetworkCodecSupport.java`; simplificados `EnclaveDirectoryPayload` (`Entry.STREAM_CODEC` + `StreamCodec.composite` + `ENTRIES_CODEC`), `SovereignColonyActionPayload` (`NeoForgeStreamCodecs.composite` de 7 campos) y `PostMatriarchExpeditionSyncPayload.MARKERS_CODEC` preservando exactamente el formato binario. Los payloads de 12–44 campos superan el límite de 7 campos de `composite`.
+  3. **Limpieza de logs de depuración:** Verificado `0` `System.out`/`System.err` y `0` `LOGGER` en `network/`; eliminado el bloque residual `mycelialmind.traceExpeditionScans` (`MycelialMind.LOGGER.info`) en `BioScannerItem.java`.
+- **Archivos / Símbolos:** `NetworkCodecSupport.java`, `EnclaveDirectoryPayload.java`, `SovereignColonyActionPayload.java`, `PostMatriarchExpeditionSyncPayload.java`, `BioScannerItem.java`.
+- **Skills revisadas:** Revisadas las 8 skills del proyecto (`validate_skills` = `8/8 OK`, `audit_codemode_sync` = `ok: true`); no requirieron cambios.
+- **Verificación:** `.\gradlew.bat test build runGameTestServer -PisolatedGameTests=true --offline --no-daemon --max-workers=1` (`BUILD SUCCESSFUL`, `220/220` JUnit PASS, `226/226` `@GameTest`s PASS en `9.991 s`; nota: una corrida previa aislada registró un flake preexistente en `neuroEpigeneticColonyAssimilationAndTacticalEchoImprint` por compartir chunk aleatorio con `cauterizationEchoPropagatesBoundedAndBlocksRecursion` dentro de `neoforge_wave4_integration`).
+- **Estado / Siguiente paso:** Commit selectivo en `main`, `git push origin main` y verificación de GitHub Actions CI.

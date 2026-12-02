@@ -29,34 +29,25 @@ public record EnclaveDirectoryPayload(int page, int total, List<Entry> entries, 
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "enclave_directory"));
 
     public record Entry(BlockPos pos, int outcome, int palette, String name) {
+        public static final StreamCodec<ByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, Entry::pos,
+                ByteBufCodecs.VAR_INT, Entry::outcome,
+                ByteBufCodecs.VAR_INT, Entry::palette,
+                ByteBufCodecs.STRING_UTF8, Entry::name,
+                Entry::new
+        );
     }
 
-    public static final StreamCodec<ByteBuf, EnclaveDirectoryPayload> STREAM_CODEC = new StreamCodec<>() {
-        @Override
-        public EnclaveDirectoryPayload decode(ByteBuf buf) {
-            int page = ByteBufCodecs.VAR_INT.decode(buf);
-            int total = ByteBufCodecs.VAR_INT.decode(buf);
-            List<Entry> entries = NetworkCodecSupport.decodeBoundedList(buf, PAGE_SIZE, "enclave page size",
-                    b -> new Entry(BlockPos.STREAM_CODEC.decode(b), ByteBufCodecs.VAR_INT.decode(b),
-                            ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.STRING_UTF8.decode(b)));
-            BlockPos pinned = NetworkCodecSupport.readOptionalBlockPos(buf);
-            return new EnclaveDirectoryPayload(page, total, entries, pinned);
-        }
+    private static final StreamCodec<ByteBuf, List<Entry>> ENTRIES_CODEC =
+            NetworkCodecSupport.strictBoundedListCodec(PAGE_SIZE, "enclave page size", Entry.STREAM_CODEC);
 
-        @Override
-        public void encode(ByteBuf buf, EnclaveDirectoryPayload payload) {
-            ByteBufCodecs.VAR_INT.encode(buf, payload.page);
-            ByteBufCodecs.VAR_INT.encode(buf, payload.total);
-            NetworkCodecSupport.encodeStrictBoundedList(buf, payload.entries, PAGE_SIZE, "enclave page size",
-                    (b, entry) -> {
-                        BlockPos.STREAM_CODEC.encode(b, entry.pos());
-                        ByteBufCodecs.VAR_INT.encode(b, entry.outcome());
-                        ByteBufCodecs.VAR_INT.encode(b, entry.palette());
-                        ByteBufCodecs.STRING_UTF8.encode(b, entry.name());
-                    });
-            NetworkCodecSupport.writeOptionalBlockPos(buf, payload.pinned);
-        }
-    };
+    public static final StreamCodec<ByteBuf, EnclaveDirectoryPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, EnclaveDirectoryPayload::page,
+            ByteBufCodecs.VAR_INT, EnclaveDirectoryPayload::total,
+            ENTRIES_CODEC, EnclaveDirectoryPayload::entries,
+            NetworkCodecSupport.OPTIONAL_BLOCK_POS_CODEC, EnclaveDirectoryPayload::pinned,
+            EnclaveDirectoryPayload::new
+    );
 
     public static void sendPage(ServerPlayer player, int requestedPage) {
         ServerLevel level = player.server.getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);

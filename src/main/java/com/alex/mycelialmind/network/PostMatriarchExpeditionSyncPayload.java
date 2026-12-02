@@ -48,19 +48,9 @@ public record PostMatriarchExpeditionSyncPayload(
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "post_matriarch_expedition_sync"));
 
     private static final int MAX_ENCLAVE_MARKERS = 128;
-    private static final StreamCodec<ByteBuf, List<Marker>> MARKERS_CODEC = new StreamCodec<>() {
-        @Override
-        public List<Marker> decode(ByteBuf buffer) {
-            return NetworkCodecSupport.decodeBoundedList(buffer, MAX_ENCLAVE_MARKERS,
-                    "recovered enclave marker", Marker.STREAM_CODEC::decode);
-        }
-
-        @Override
-        public void encode(ByteBuf buffer, List<Marker> markers) {
-            NetworkCodecSupport.encodeStrictBoundedList(buffer, markers, MAX_ENCLAVE_MARKERS,
-                    "recovered enclave markers", Marker.STREAM_CODEC::encode);
-        }
-    };
+    private static final StreamCodec<ByteBuf, List<Marker>> MARKERS_CODEC =
+            NetworkCodecSupport.strictBoundedListCodec(
+                    MAX_ENCLAVE_MARKERS, "recovered enclave markers", Marker.STREAM_CODEC);
 
     public static final StreamCodec<ByteBuf, PostMatriarchExpeditionSyncPayload> STREAM_CODEC =
             new StreamCodec<>() {
