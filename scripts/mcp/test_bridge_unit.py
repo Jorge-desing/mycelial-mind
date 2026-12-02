@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_74_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_76_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 74)
+        self.assertEqual(health["tool_count"], 76)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -47,6 +47,7 @@ class BridgeUpgradeTests(unittest.TestCase):
         self.assertTrue(report["ok"], report)
         self.assertEqual(report["contract_errors"], [])
         self.assertEqual(report["test_warnings"], [])
+        self.assertIn("model_studio", report["facts"]["studio_test_counts"])
         sync_dry = codemode_sync.sync_codemode_docs(server.REPO_ROOT, dry_run=True)
         self.assertTrue(sync_dry["ok"])
         self.assertEqual(sync_dry["changed_files"], [])
@@ -59,6 +60,7 @@ class BridgeUpgradeTests(unittest.TestCase):
         self.assertIs(server._build_gradle_task_command, gradle_support._build_gradle_task_command)
         self.assertIs(server._build_gradle_env, gradle_support._build_gradle_env)
         self.assertIs(server._is_gradle_wrapper_lock_error, gradle_support._is_gradle_wrapper_lock_error)
+        self.assertIs(server._is_gradle_tls_truststore_error, gradle_support._is_gradle_tls_truststore_error)
 
     def test_list_jmh_benchmarks_discovers_jmh_suites(self) -> None:
         jmh = server.list_jmh_benchmarks()
@@ -427,6 +429,147 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(parsed["batch_count"], 2)
         self.assertEqual(parsed["top_slowest"][0]["batch"], "slow_b:0")
         self.assertEqual(parsed["top_slowest"][0]["seconds"], 0.75)
+
+    async def test_gradle_tls_windows_root_falls_back_to_jks(self) -> None:
+        calls: list[tuple[list[str], dict[str, str]]] = []
+
+        async def fake_subproc(cmd, **kwargs):
+            calls.append((list(cmd), dict(kwargs.get("env") or {})))
+            if len(calls) == 1:
+                return {
+                    "ok": False,
+                    "exit_code": 1,
+                    "timed_out": False,
+                    "duration_secs": 0.02,
+                    "stdout_tail": "",
+                    "stderr_tail": "java.security.KeyManagementException: unable to load WINDOWS-ROOT trustStore",
+                }
+            return {
+                "ok": True,
+                "exit_code": 0,
+                "timed_out": False,
+                "duration_secs": 0.03,
+                "stdout_tail": "BUILD SUCCESSFUL",
+                "stderr_tail": "",
+            }
+
+        with patch.object(server, "_run_subprocess_async", side_effect=fake_subproc):
+            res = await server.run_gradle_task(["compileJava"])
+
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(res["gradle_tls_fallback"])
+        self.assertFalse(res["gradle_home_fallback"])
+        self.assertEqual(len(calls), 2)
+        self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[1][0])
+        self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[1][1].get("GRADLE_OPTS", ""))
+
+    async def test_preflight_audit_infers_java_filters_for_gradle_and_gametests(self) -> None:
+        with (
+            patch.object(
+                server,
+                "get_repo_status",
+                new=AsyncMock(
+                    return_value={
+                        "ok": True,
+                        "dirty_files": [
+                            " M src/main/java/com/alex/mycelialmind/hive/HiveMindSavedData.java",
+                            " M src/main/java/com/alex/mycelialmind/colony/SovereignColonyDirector.java",
+                        ],
+                    }
+                ),
+            ),
+            patch.object(server, "get_bridge_health", return_value={"ok": True, "tool_count": 76}),
+            patch.object(server, "validate_skills", new=AsyncMock(return_value={"ok": True, "exit_code": 0})),
+            patch.object(server, "audit_codemode_sync", return_value={"ok": True, "contract_ok": True, "tests_ok": True}),
+            patch.object(server, "get_mixin_overview", return_value={"ok": True}),
+            patch.object(server, "audit_mod_assets", return_value={"ok": True}),
+            patch.object(server, "run_gradle_task", new=AsyncMock(return_value={"ok": True, "summary_markers": ["PASS"]})) as gradle_mock,
+        ):
+            res = await server.run_preflight_audit(mode="changed", include_gradle=True, include_gametests=True)
+
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["inferred_test_filter"], "")
+        self.assertEqual(res["inferred_gametest_filter"], "hive,colony")
+        gradle_mock.assert_awaited_once_with(
+            ["test", "runGameTestServer"],
+            isolated_gametests=True,
+            test_filter="",
+            gametest_filter="hive,colony",
+            timeout_secs=300,
+        )
+
+    def test_cleanup_diagnostics_preserves_protected_and_active_sessions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            diag = root / "artifacts" / "diagnostics"
+            (diag / "live-smoke-active1").mkdir(parents=True)
+            (diag / "live-smoke-active1" / "server.log").write_bytes(b"a" * 50)
+            (diag / "live-smoke-closed1").mkdir(parents=True)
+            (diag / "live-smoke-closed1" / "server.log").write_bytes(b"b" * 100)
+            (diag / "isolated-gametest-server").mkdir(parents=True)
+            (diag / "isolated-gametest-server" / "keep.txt").write_bytes(b"c" * 20)
+            reports = diag / "live-reports"
+            reports.mkdir(parents=True)
+            (reports / "live-report-latest.json").write_text("{}", encoding="utf-8")
+            for idx in range(12):
+                p = reports / f"run-{idx:02d}.json"
+                p.write_text("{}", encoding="utf-8")
+                os.utime(p, (1000 + idx, 1000 + idx))
+            logs_dir = root / "logs"
+            logs_dir.mkdir(parents=True)
+            old_gz = logs_dir / "old.log.gz"
+            old_gz.write_bytes(b"d" * 30)
+            os.utime(old_gz, (1000, 1000))
+            fresh_gz = logs_dir / "fresh.log.gz"
+            fresh_gz.write_bytes(b"e" * 30)
+
+            try:
+                server._LIVE_SESSIONS["active1"] = {"server_proc": None}
+                with patch.object(server, "REPO_ROOT", root):
+                    dry = server.cleanup_diagnostics(dry_run=True, keep_days=7, keep_latest_reports=10)
+                    self.assertTrue(dry["ok"])
+                    self.assertTrue(dry["dry_run"])
+                    self.assertEqual(dry["candidates_count"], 4)  # 1 closed smoke + 1 old.log.gz + 2 excess live-reports
+                    self.assertEqual(dry["deleted_count"], 0)
+                    self.assertEqual(dry["skipped_active"], ["artifacts/diagnostics/live-smoke-active1"])
+
+                    applied = server.cleanup_diagnostics(dry_run=False, keep_days=7, keep_latest_reports=10)
+                    self.assertTrue(applied["ok"])
+                    self.assertEqual(applied["deleted_count"], 4)
+            finally:
+                server._LIVE_SESSIONS.pop("active1", None)
+
+            self.assertTrue((diag / "live-smoke-active1").exists())
+            self.assertFalse((diag / "live-smoke-closed1").exists())
+            self.assertTrue((diag / "isolated-gametest-server" / "keep.txt").exists())
+            self.assertTrue((reports / "live-report-latest.json").exists())
+            self.assertFalse(old_gz.exists())
+            self.assertTrue(fresh_gz.exists())
+
+    async def test_package_dist_parses_script_json_output(self) -> None:
+        mock_payload = {"ok": True, "version": "2.3.0", "jar_sha256": "ABC123", "verified": True}
+        with patch.object(
+            server,
+            "_run_ps1_async",
+            new=AsyncMock(
+                return_value={
+                    "ok": True,
+                    "exit_code": 0,
+                    "stdout_tail": json.dumps(mock_payload),
+                    "stderr_tail": "",
+                }
+            ),
+        ) as ps_mock:
+            res = await server.package_dist(verify_only=True, keep_old=True)
+
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["jar_sha256"], "ABC123")
+        ps_mock.assert_awaited_once_with(
+            "scripts/Package-Dist.ps1",
+            ["-Json", "-VerifyOnly", "-KeepOld"],
+            timeout_secs=120,
+            tail_lines=40,
+        )
 
 
 if __name__ == "__main__":

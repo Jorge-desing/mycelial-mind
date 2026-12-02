@@ -16,6 +16,14 @@ _BATCH_ARG_RE = re.compile(r'batch\s*=\s*"([^"]+)"')
 _JUNIT_ANN_RE = re.compile(r"@Test\b")
 _JMH_ANN_RE = re.compile(r"@Benchmark\b")
 
+_STUDIO_TEST_LABELS: tuple[tuple[str, str], ...] = (
+    ("model_studio", "Model Studio"),
+    ("texture_studio", "Texture Studio"),
+    ("particle_studio", "Particle Studio"),
+    ("sound_studio", "Sound Studio v9"),
+    ("codex_studio", "Codex Studio"),
+)
+
 
 def _iter_java_files(root: Path) -> list[Path]:
     if not root.is_dir():
@@ -111,6 +119,22 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
             cls_m = re.search(r"\bclass\s+([A-Za-z0-9_]+)", text)
             jmh_classes.append(cls_m.group(1) if cls_m else java_file.stem)
 
+    # Scan Python Studio unittest methods via pure AST (avoids importing numpy/PIL/scipy)
+    studio_test_counts: dict[str, int] = {}
+    for studio_key, _ in _STUDIO_TEST_LABELS:
+        studio_dir = repo_root / "scripts" / studio_key
+        count = 0
+        if studio_dir.is_dir():
+            for test_file in sorted(studio_dir.rglob("test_*.py")):
+                try:
+                    mod_tree = ast.parse(test_file.read_text(encoding="utf-8", errors="replace"), filename=str(test_file))
+                except SyntaxError:
+                    continue
+                for node in ast.walk(mod_tree):
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                        count += 1
+        studio_test_counts[studio_key] = count
+
     return {
         "tool_count": len(tools),
         "tools": sorted(tools),
@@ -129,6 +153,7 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
         "jmh_count": jmh_count,
         "jmh_class_count": len(jmh_classes),
         "jmh_classes": sorted(jmh_classes),
+        "studio_test_counts": studio_test_counts,
     }
 
 
@@ -140,7 +165,7 @@ def _check_int_match(
     expected: int,
     label: str,
 ) -> None:
-    match = re.search(pattern, text)
+    match = re.search(pattern, text, re.MULTILINE)
     if not match:
         errors.append(f"{rel_path}: missing expected pattern for {label} ({pattern})")
         return
@@ -314,6 +339,15 @@ def audit_codemode_sync(repo_root: Path, strict_tests: bool = False) -> dict[str
             facts["jmh_count"],
             "test-matrix JMH @Benchmark count",
         )
+        for studio_key, studio_label in _STUDIO_TEST_LABELS:
+            _check_int_match(
+                test_warnings,
+                rel_matrix,
+                matrix_text,
+                rf"^\|\s*{re.escape(studio_label)}\s*\|[^|\n]+\|\s*(\d+)\s*\|",
+                facts["studio_test_counts"][studio_key],
+                f"test-matrix {studio_label} tests",
+            )
 
     if playbooks_text:
         _check_pair_match(
@@ -471,6 +505,19 @@ def sync_codemode_docs(repo_root: Path, dry_run: bool = False) -> dict[str, Any]
         )
         text = _sub_n(text, r"Batches registrados \(`\d+` totales\)", f"Batches registrados (`{gt_batches}` totales)")
         text = _sub_n(text, r"\|\s*\d+\s*`@Benchmark`", f"| {jmh_count} `@Benchmark`")
+        studio_counts = facts.get("studio_test_counts", {})
+        for studio_key, studio_label in _STUDIO_TEST_LABELS:
+            if studio_key in studio_counts:
+                cnt = studio_counts[studio_key]
+                text = re.sub(
+                    rf"^(\|\s*{re.escape(studio_label)}\s*\|[^|\n]+\|\s*)\d+(\s*\|)",
+                    rf"\g<1>{cnt}\g<2>",
+                    text,
+                    count=1,
+                    flags=re.MULTILINE,
+                )
+                if studio_key == "model_studio":
+                    text = _sub_n(text, r"\(`\d+`\s+pruebas en conjunto;", f"(`{cnt}` pruebas en conjunto;")
         return _sub_n(text, r"Handshake `CodeMode`,\s*\d+\s+tools", f"Handshake `CodeMode`, {tool_count} tools")
 
     def sync_playbooks(text: str) -> str:
