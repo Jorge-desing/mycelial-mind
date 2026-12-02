@@ -14,6 +14,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -21,25 +22,29 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider {
     private static final TagKey<EntityType<?>> CARRYON_ENTITY_BLACKLIST =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carryon", "entity_blacklist"));
+            externalTag("carryon", "entity_blacklist");
     private static final TagKey<EntityType<?>> IF_MOB_IMPRISONMENT_BLACKLIST =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("industrialforegoing", "mob_imprisonment_tool_blacklist"));
+            externalTag("industrialforegoing", "mob_imprisonment_tool_blacklist");
     private static final TagKey<EntityType<?>> IF_MOB_DUPLICATOR_BLACKLIST =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("industrialforegoing", "mob_duplicator_blacklist"));
+            externalTag("industrialforegoing", "mob_duplicator_blacklist");
     private static final TagKey<EntityType<?>> APOTHIC_SPAWNERS_BLACKLIST =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("apothic_spawners", "blacklisted_from_spawners"));
+            externalTag("apothic_spawners", "blacklisted_from_spawners");
     private static final TagKey<EntityType<?>> ARS_NOUVEAU_DRYGMY_BLACKLIST =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("ars_nouveau", "drygmy_blacklist"));
+            externalTag("ars_nouveau", "drygmy_blacklist");
     private static final TagKey<EntityType<?>> ARS_NOUVEAU_JAR_BLACKLIST =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("ars_nouveau", "jar_blacklist"));
+            externalTag("ars_nouveau", "jar_blacklist");
     private static final TagKey<EntityType<?>> MGU_NO_SWAB =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("mob_grinding_utils", "no_swab"));
+            externalTag("mob_grinding_utils", "no_swab");
     private static final TagKey<EntityType<?>> MGU_NO_SPAWN =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("mob_grinding_utils", "no_spawn"));
+            externalTag("mob_grinding_utils", "no_spawn");
     private static final TagKey<EntityType<?>> JUST_DIRE_PARADOX_DENY =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("justdirethings", "paradox_deny"));
+            externalTag("justdirethings", "paradox_deny");
     private static final TagKey<EntityType<?>> JUST_DIRE_POLYMORPHIC_DENY =
-            TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("justdirethings", "polymorphic_target_deny"));
+            externalTag("justdirethings", "polymorphic_target_deny");
+
+    private static TagKey<EntityType<?>> externalTag(String namespace, String path) {
+        return TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(namespace, path));
+    }
 
     public MycelialEntityTypeTagsProvider(
             PackOutput output,
@@ -51,24 +56,15 @@ public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        tag(Tags.EntityTypes.BOSSES).add(
-                ModEntities.HIVE_CORE.get(),
-                ModEntities.APEX_MATRIARCH.get(),
-                ModEntities.SPORE_BEHEMOTH.get()
-        );
-
-        tag(EntityTypeTags.FALL_DAMAGE_IMMUNE).add(
-                ModEntities.HIVE_CORE.get(),
-                ModEntities.APEX_MATRIARCH.get(),
-                ModEntities.SPORE_BEHEMOTH.get(),
-                ModEntities.PURIFIER_DRONE.get()
-        );
-
         EntityType<?>[] bossEntities = {
                 ModEntities.HIVE_CORE.get(),
                 ModEntities.APEX_MATRIARCH.get(),
                 ModEntities.SPORE_BEHEMOTH.get()
         };
+        tag(Tags.EntityTypes.BOSSES).add(bossEntities);
+        tag(EntityTypeTags.FALL_DAMAGE_IMMUNE)
+                .add(bossEntities)
+                .add(ModEntities.PURIFIER_DRONE.get());
         tag(Tags.EntityTypes.CAPTURING_NOT_SUPPORTED).add(bossEntities);
         tag(Tags.EntityTypes.TELEPORTING_NOT_SUPPORTED).add(bossEntities);
 
@@ -103,13 +99,17 @@ public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider
                 ModEntities.COLONY_WARDEN.get(),
                 ModEntities.ROOT_KEEPER.get()
         };
-        tag(APOTHIC_SPAWNERS_BLACKLIST).add(antiFarmEntities);
-        tag(ARS_NOUVEAU_DRYGMY_BLACKLIST).add(antiFarmEntities);
-        tag(ARS_NOUVEAU_JAR_BLACKLIST).add(antiFarmEntities);
-        tag(MGU_NO_SWAB).add(antiFarmEntities);
-        tag(MGU_NO_SPAWN).add(antiFarmEntities);
-        tag(JUST_DIRE_PARADOX_DENY).add(antiFarmEntities);
-        tag(JUST_DIRE_POLYMORPHIC_DENY).add(antiFarmEntities);
+        for (TagKey<EntityType<?>> tagKey : List.of(
+                APOTHIC_SPAWNERS_BLACKLIST,
+                ARS_NOUVEAU_DRYGMY_BLACKLIST,
+                ARS_NOUVEAU_JAR_BLACKLIST,
+                MGU_NO_SWAB,
+                MGU_NO_SPAWN,
+                JUST_DIRE_PARADOX_DENY,
+                JUST_DIRE_POLYMORPHIC_DENY
+        )) {
+            tag(tagKey).add(antiFarmEntities);
+        }
 
         tag(ModEntities.MYCELIAL_MOBS).add(
                 ModEntities.SPORELING.get(),

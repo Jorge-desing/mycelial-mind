@@ -3,7 +3,6 @@ package com.alex.mycelialmind.datagen;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataComponents;
-import com.alex.mycelialmind.registry.ModEnchantments;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import net.minecraft.core.Holder;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
-import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
 import net.minecraft.world.level.storage.loot.functions.EnchantedCountIncreaseFunction;
 import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
@@ -34,6 +32,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.List;
 import java.util.stream.Stream;
+
+import static com.alex.mycelialmind.datagen.MycelialLootHelpers.entry;
 
 /**
  * Generates entity loot tables for all 19 Mycelial Mind mobs, allies, and bosses with drop tables.
@@ -337,20 +337,7 @@ public final class MycelialEntityLootSubProvider extends EntityLootSubProvider {
     }
 
     private LootPool.Builder treasureBookPool(float chance) {
-        var enchLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-        return LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0F))
-                .when(LootItemKilledByPlayerCondition.killedByPlayer())
-                .when(LootItemRandomChanceCondition.randomChance(chance))
-                .add(LootItem.lootTableItem(Items.BOOK)
-                        .apply(EnchantRandomlyFunction.randomEnchantment()
-                                .withEnchantment(enchLookup.getOrThrow(ModEnchantments.ANTIMYCOTIC))))
-                .add(LootItem.lootTableItem(Items.BOOK)
-                        .apply(EnchantRandomlyFunction.randomEnchantment()
-                                .withEnchantment(enchLookup.getOrThrow(ModEnchantments.BIO_WARD))))
-                .add(LootItem.lootTableItem(Items.BOOK)
-                        .apply(EnchantRandomlyFunction.randomEnchantment()
-                                .withEnchantment(enchLookup.getOrThrow(ModEnchantments.SYNAPTIC_HARVEST))));
+        return MycelialLootHelpers.treasureBookPool(this.registries, chance, true);
     }
 
     private static LootItemCondition.Builder lootingChance(
@@ -378,16 +365,6 @@ public final class MycelialEntityLootSubProvider extends EntityLootSubProvider {
         return LootItem.lootTableItem(item)
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
                 .apply(lootingBonus());
-    }
-
-    private static LootPoolSingletonContainer.Builder<?> entry(ItemLike item, int weight) {
-        return LootItem.lootTableItem(item).setWeight(weight);
-    }
-
-    private static LootPoolSingletonContainer.Builder<?> entry(ItemLike item, int weight, float min, float max) {
-        return LootItem.lootTableItem(item)
-                .setWeight(weight)
-                .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)));
     }
 
     private static LootPool.Builder playerLootingPool(

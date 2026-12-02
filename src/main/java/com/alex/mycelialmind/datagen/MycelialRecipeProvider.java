@@ -20,13 +20,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.conditions.IConditionBuilder;
 
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Generates all 43 Mycelial Mind crafting, smelting, smoking, blasting, and stonecutting recipes
- * along with standard recipe-book unlock advancements.
+ * Generates all 59 Mycelial Mind recipes (44 crafting, smelting, smoking, blasting, and
+ * stonecutting recipes plus 15 synaptic synthesis recipes) along with standard recipe-book
+ * unlock advancements.
  * <p>
  * Note: optional Farmer's Delight integration ({@code compat/farmersdelight/cutting_tendrils.json})
  * remains in static resources because its third-party {@code farmersdelight:cutting} serializer
@@ -420,79 +424,72 @@ public final class MycelialRecipeProvider extends RecipeProvider implements ICon
     }
 
     private static void buildCookingAndStonecuttingRecipes(RecipeOutput output) {
-        SimpleCookingRecipeBuilder.smelting(
+        saveCooking(output, SimpleCookingRecipeBuilder.smelting(
                         Ingredient.of(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()),
                         RecipeCategory.MISC,
                         ModItems.LATENT_SPORE.get(),
                         0.15F,
                         200
-                )
-                .unlockedBy(getHasName(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()), has(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()))
-                .save(output, modId("smelt_cap_to_latent_spore"));
+                ), ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get(), "smelt_cap_to_latent_spore");
 
-        SimpleCookingRecipeBuilder.smoking(
+        saveCooking(output, SimpleCookingRecipeBuilder.smoking(
                         Ingredient.of(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()),
                         RecipeCategory.MISC,
                         ModItems.LATENT_SPORE.get(),
                         0.15F,
                         100
-                )
-                .unlockedBy(getHasName(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()), has(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()))
-                .save(output, modId("smoke_cap_to_latent_spore"));
+                ), ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get(), "smoke_cap_to_latent_spore");
 
-        SimpleCookingRecipeBuilder.smelting(
+        saveCooking(output, SimpleCookingRecipeBuilder.smelting(
                         Ingredient.of(ModBlocks.CREEPING_MYCELIUM.get()),
                         RecipeCategory.BUILDING_BLOCKS,
                         ModBlocks.MYCELIAL_STONE.get(),
                         0.10F,
                         200
-                )
-                .unlockedBy(getHasName(ModBlocks.CREEPING_MYCELIUM.get()), has(ModBlocks.CREEPING_MYCELIUM.get()))
-                .save(output, modId("smelt_creeping_mycelium_to_stone"));
+                ), ModBlocks.CREEPING_MYCELIUM.get(), "smelt_creeping_mycelium_to_stone");
 
-        SimpleCookingRecipeBuilder.smelting(
+        saveCooking(output, SimpleCookingRecipeBuilder.smelting(
                         Ingredient.of(ModBlocks.ANTIBODY_CYST.get()),
                         RecipeCategory.MISC,
                         ModItems.CHITIN_PLATE.get(),
                         0.20F,
                         200
-                )
-                .unlockedBy(getHasName(ModBlocks.ANTIBODY_CYST.get()), has(ModBlocks.ANTIBODY_CYST.get()))
-                .save(output, modId("smelt_cyst_to_chitin_plate"));
+                ), ModBlocks.ANTIBODY_CYST.get(), "smelt_cyst_to_chitin_plate");
 
-        SimpleCookingRecipeBuilder.blasting(
+        saveCooking(output, SimpleCookingRecipeBuilder.blasting(
                         Ingredient.of(ModBlocks.ANTIBODY_CYST.get()),
                         RecipeCategory.MISC,
                         ModItems.CHITIN_PLATE.get(),
                         0.20F,
                         100
-                )
-                .unlockedBy(getHasName(ModBlocks.ANTIBODY_CYST.get()), has(ModBlocks.ANTIBODY_CYST.get()))
-                .save(output, modId("blast_cyst_to_chitin_plate"));
+                ), ModBlocks.ANTIBODY_CYST.get(), "blast_cyst_to_chitin_plate");
 
-        SingleItemRecipeBuilder.stonecutting(
-                        Ingredient.of(ModBlocks.MYCELIAL_STONE.get()),
-                        RecipeCategory.BUILDING_BLOCKS,
-                        ModBlocks.MYCELIAL_ARCH_BRICK.get()
-                )
-                .unlockedBy(getHasName(ModBlocks.MYCELIAL_STONE.get()), has(ModBlocks.MYCELIAL_STONE.get()))
-                .save(output, modId("stonecut_mycelial_stone_to_arch_brick"));
+        saveStonecutting(output, ModBlocks.MYCELIAL_STONE.get(), ModBlocks.MYCELIAL_ARCH_BRICK.get(),
+                "stonecut_mycelial_stone_to_arch_brick");
+        saveStonecutting(output, ModBlocks.REINFORCED_BIO_BARRIER.get(), ModBlocks.CHITIN_PILLAR.get(),
+                "stonecut_arch_brick_to_chitin_pillar");
+        saveStonecutting(output, ModItems.CHITIN_PLATE.get(), ModBlocks.BIO_CHITIN_LATTICE.get(),
+                "stonecut_chitin_plate_to_lattice");
+    }
 
-        SingleItemRecipeBuilder.stonecutting(
-                        Ingredient.of(ModBlocks.REINFORCED_BIO_BARRIER.get()),
-                        RecipeCategory.BUILDING_BLOCKS,
-                        ModBlocks.CHITIN_PILLAR.get()
-                )
-                .unlockedBy(getHasName(ModBlocks.REINFORCED_BIO_BARRIER.get()), has(ModBlocks.REINFORCED_BIO_BARRIER.get()))
-                .save(output, modId("stonecut_arch_brick_to_chitin_pillar"));
+    private static void saveCooking(
+            RecipeOutput output,
+            SimpleCookingRecipeBuilder builder,
+            ItemLike unlockItem,
+            String id
+    ) {
+        builder.unlockedBy(getHasName(unlockItem), has(unlockItem)).save(output, modId(id));
+    }
 
-        SingleItemRecipeBuilder.stonecutting(
-                        Ingredient.of(ModItems.CHITIN_PLATE.get()),
-                        RecipeCategory.BUILDING_BLOCKS,
-                        ModBlocks.BIO_CHITIN_LATTICE.get()
-                )
-                .unlockedBy(getHasName(ModItems.CHITIN_PLATE.get()), has(ModItems.CHITIN_PLATE.get()))
-                .save(output, modId("stonecut_chitin_plate_to_lattice"));
+    private static void saveStonecutting(
+            RecipeOutput output,
+            ItemLike input,
+            ItemLike result,
+            String id
+    ) {
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.BUILDING_BLOCKS, result)
+                .unlockedBy(getHasName(input), has(input))
+                .save(output, modId(id));
     }
 
     private static void buildSynapticSynthesisRecipes(RecipeOutput output) {
@@ -572,18 +569,22 @@ public final class MycelialRecipeProvider extends RecipeProvider implements ICon
                 SynapticSynthesisRecipe.GATING_ACT_OR_LAB, "adaptive", 3,
                 ProgressionGoalEngine.SECRET_EXP_NEURAL_ECHO);
 
-        saveBloomDuplication(output, "bloom_duplication_base", ModBlocks.RECLAIMED_BLOOM.get());
-        saveBloomDuplication(output, "bloom_duplication_melee", ModItems.RECLAIMED_BLOOM_MELEE.get());
-        saveBloomDuplication(output, "bloom_duplication_projectile", ModItems.RECLAIMED_BLOOM_PROJECTILE.get());
-        saveBloomDuplication(output, "bloom_duplication_fire", ModItems.RECLAIMED_BLOOM_FIRE.get());
-        saveBloomDuplication(output, "bloom_duplication_explosion", ModItems.RECLAIMED_BLOOM_EXPLOSION.get());
-        saveBloomDuplication(output, "bloom_duplication_magic", ModItems.RECLAIMED_BLOOM_MAGIC.get());
+        for (Map.Entry<String, ? extends ItemLike> bloom : List.of(
+                Map.entry("bloom_duplication_base", ModBlocks.RECLAIMED_BLOOM.get()),
+                Map.entry("bloom_duplication_melee", ModItems.RECLAIMED_BLOOM_MELEE.get()),
+                Map.entry("bloom_duplication_projectile", ModItems.RECLAIMED_BLOOM_PROJECTILE.get()),
+                Map.entry("bloom_duplication_fire", ModItems.RECLAIMED_BLOOM_FIRE.get()),
+                Map.entry("bloom_duplication_explosion", ModItems.RECLAIMED_BLOOM_EXPLOSION.get()),
+                Map.entry("bloom_duplication_magic", ModItems.RECLAIMED_BLOOM_MAGIC.get())
+        )) {
+            saveBloomDuplication(output, bloom.getKey(), bloom.getValue());
+        }
     }
 
     private static void saveBloomDuplication(
             RecipeOutput output,
             String name,
-            net.minecraft.world.level.ItemLike bloomItem
+            ItemLike bloomItem
     ) {
         saveSynaptic(output, name,
                 Ingredient.of(bloomItem),

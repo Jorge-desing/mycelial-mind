@@ -6,12 +6,16 @@ import com.alex.mycelialmind.world.TerrainPlacementPolicy;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.BiomeTagsProvider;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -43,13 +47,6 @@ public final class MycelialBiomeTagsProvider extends BiomeTagsProvider {
         tag(ModWorldgenKeys.HAS_MATRIARCH_CITADEL)
                 .add(ModWorldgenKeys.HIVE_HEART_SANCTUM);
 
-        tag(ModWorldgenKeys.HAS_TWISTED_CITADEL)
-                .add(
-                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
-                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
-                        ModWorldgenKeys.LATENT_SPORE_FOREST
-                );
-
         tag(ModWorldgenKeys.HAS_NETHER_BREACH)
                 .addTag(BiomeTags.IS_NETHER);
 
@@ -59,24 +56,21 @@ public final class MycelialBiomeTagsProvider extends BiomeTagsProvider {
                         Biomes.END_MIDLANDS
                 );
 
-        tag(Tags.Biomes.IS_UNDERGROUND)
-                .add(
-                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
-                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
-                        ModWorldgenKeys.LATENT_SPORE_FOREST
-                );
-        tag(Tags.Biomes.IS_CAVE)
-                .add(
-                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
-                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
-                        ModWorldgenKeys.LATENT_SPORE_FOREST
-                );
-        tag(Tags.Biomes.IS_MUSHROOM)
-                .add(
-                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
-                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
-                        ModWorldgenKeys.LATENT_SPORE_FOREST
-                );
+        List<ResourceKey<Biome>> allDeepMyceliumBiomes = List.of(
+                ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
+                ModWorldgenKeys.HIVE_HEART_SANCTUM,
+                ModWorldgenKeys.LATENT_SPORE_FOREST
+        );
+        for (TagKey<Biome> biomeTag : List.of(
+                ModWorldgenKeys.HAS_TWISTED_CITADEL,
+                Tags.Biomes.IS_UNDERGROUND,
+                Tags.Biomes.IS_CAVE,
+                Tags.Biomes.IS_MUSHROOM
+        )) {
+            var builder = tag(biomeTag);
+            allDeepMyceliumBiomes.forEach(builder::add);
+        }
+
         tag(Tags.Biomes.IS_MAGICAL)
                 .add(
                         ModWorldgenKeys.HIVE_HEART_SANCTUM,

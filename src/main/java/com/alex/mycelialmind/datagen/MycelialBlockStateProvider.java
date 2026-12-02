@@ -22,10 +22,33 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import java.util.List;
 
 /**
- * Generates all 29 blockstates under {@code assets/mycelialmind/blockstates/*.json}, referencing
+ * Generates all 28 blockstates under {@code assets/mycelialmind/blockstates/*.json}, referencing
  * the curated static/3D block models preserved in {@code src/main/resources/assets/mycelialmind/models/block/}.
  */
 public final class MycelialBlockStateProvider extends BlockStateProvider {
+    private static final List<DeferredBlock<?>> SIMPLE_EXISTING_BLOCKS = List.of(
+            ModBlocks.BIO_CHITIN_LATTICE,
+            ModBlocks.CREEPING_MYCELIUM,
+            ModBlocks.EPHEMERAL_CHITIN,
+            ModBlocks.HIVE_ALTAR,
+            ModBlocks.INCUBATOR_NODE,
+            ModBlocks.LUMINESCENT_AMBER_VEIN,
+            ModBlocks.MATRIARCH_ALTAR,
+            ModBlocks.MYCELIAL_ARCH_BRICK,
+            ModBlocks.MYCELIAL_NODE,
+            ModBlocks.MYCELIAL_RIFT,
+            ModBlocks.MYCELIAL_STONE,
+            ModBlocks.PURIFICATION_PYLON,
+            ModBlocks.PURIFICATION_TURRET,
+            ModBlocks.REINFORCED_BIO_BARRIER,
+            ModBlocks.SENTINEL_NODE,
+            ModBlocks.SOVEREIGN_NEXUS,
+            ModBlocks.SPORE_BULB,
+            ModBlocks.SPORE_VENT,
+            ModBlocks.SYMBIOTIC_NODE,
+            ModBlocks.SYNAPTIC_RESEARCH_BENCH
+    );
+
     private static final List<String> RECLAIMED_BLOOM_MODELS = List.of(
             "reclaimed_bloom",
             "reclaimed_bloom_melee",
@@ -41,26 +64,7 @@ public final class MycelialBlockStateProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        registerSimpleExistingBlock(ModBlocks.BIO_CHITIN_LATTICE);
-        registerSimpleExistingBlock(ModBlocks.CREEPING_MYCELIUM);
-        registerSimpleExistingBlock(ModBlocks.EPHEMERAL_CHITIN);
-        registerSimpleExistingBlock(ModBlocks.HIVE_ALTAR);
-        registerSimpleExistingBlock(ModBlocks.INCUBATOR_NODE);
-        registerSimpleExistingBlock(ModBlocks.LUMINESCENT_AMBER_VEIN);
-        registerSimpleExistingBlock(ModBlocks.MATRIARCH_ALTAR);
-        registerSimpleExistingBlock(ModBlocks.MYCELIAL_ARCH_BRICK);
-        registerSimpleExistingBlock(ModBlocks.MYCELIAL_NODE);
-        registerSimpleExistingBlock(ModBlocks.MYCELIAL_RIFT);
-        registerSimpleExistingBlock(ModBlocks.MYCELIAL_STONE);
-        registerSimpleExistingBlock(ModBlocks.PURIFICATION_PYLON);
-        registerSimpleExistingBlock(ModBlocks.PURIFICATION_TURRET);
-        registerSimpleExistingBlock(ModBlocks.REINFORCED_BIO_BARRIER);
-        registerSimpleExistingBlock(ModBlocks.SENTINEL_NODE);
-        registerSimpleExistingBlock(ModBlocks.SOVEREIGN_NEXUS);
-        registerSimpleExistingBlock(ModBlocks.SPORE_BULB);
-        registerSimpleExistingBlock(ModBlocks.SPORE_VENT);
-        registerSimpleExistingBlock(ModBlocks.SYMBIOTIC_NODE);
-        registerSimpleExistingBlock(ModBlocks.SYNAPTIC_RESEARCH_BENCH);
+        SIMPLE_EXISTING_BLOCKS.forEach(this::registerSimpleExistingBlock);
 
         registerBooleanVariant(ModBlocks.ANTIBODY_CYST, AntibodyCystBlock.ACTIVE, "_withered");
         registerBooleanVariant(ModBlocks.ROOT_SAP_MOSS, RootSapMossBlock.SAP_READY, "_depleted");
@@ -113,10 +117,10 @@ public final class MycelialBlockStateProvider extends BlockStateProvider {
     private void registerRootCapShelf() {
         ModelFile shelf = existingBlockModel("root_cap_shelf");
         VariantBlockStateBuilder builder = getVariantBuilder(ModBlocks.ROOT_CAP_SHELF.get());
-        addHorizontalFacing(builder, Direction.NORTH, shelf, 0);
-        addHorizontalFacing(builder, Direction.EAST, shelf, 90);
-        addHorizontalFacing(builder, Direction.SOUTH, shelf, 180);
-        addHorizontalFacing(builder, Direction.WEST, shelf, 270);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            int rotationY = Math.floorMod((int) facing.toYRot() + 180, 360);
+            addHorizontalFacing(builder, facing, shelf, rotationY);
+        }
     }
 
     private static void addHorizontalFacing(

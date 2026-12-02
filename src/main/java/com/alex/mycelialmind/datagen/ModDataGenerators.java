@@ -134,7 +134,7 @@ public final class ModDataGenerators {
 
         @Override
         protected void gather(HolderLookup.Provider provider) {
-            builder(NeoForgeDataMaps.COMPOSTABLES)
+            var compostables = builder(NeoForgeDataMaps.COMPOSTABLES)
                     .add(ModItems.MYCELIAL_BIOMASS.getId(), new Compostable(0.65F), false)
                     .add(ModItems.LATENT_SPORE.getId(), new Compostable(0.50F), false)
                     .add(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.getId(), new Compostable(0.65F), false)
@@ -144,13 +144,17 @@ public final class ModDataGenerators {
                     .add(ModBlocks.ANTIBODY_CYST.getId(), new Compostable(0.50F), false)
                     .add(ModBlocks.ROOT_SAP_MOSS.getId(), new Compostable(0.65F), false)
                     .add(ModBlocks.ROOT_CAP_SHELF.getId(), new Compostable(0.50F), false)
-                    .add(ModItems.CANOPY_MEMBRANE.getId(), new Compostable(0.65F), false)
-                    .add(ModBlocks.RECLAIMED_BLOOM.getId(), new Compostable(0.65F), false)
-                    .add(ModItems.RECLAIMED_BLOOM_MELEE.getId(), new Compostable(0.65F), false)
-                    .add(ModItems.RECLAIMED_BLOOM_PROJECTILE.getId(), new Compostable(0.65F), false)
-                    .add(ModItems.RECLAIMED_BLOOM_FIRE.getId(), new Compostable(0.65F), false)
-                    .add(ModItems.RECLAIMED_BLOOM_EXPLOSION.getId(), new Compostable(0.65F), false)
-                    .add(ModItems.RECLAIMED_BLOOM_MAGIC.getId(), new Compostable(0.65F), false);
+                    .add(ModItems.CANOPY_MEMBRANE.getId(), new Compostable(0.65F), false);
+            for (ResourceLocation bloomId : List.of(
+                    ModBlocks.RECLAIMED_BLOOM.getId(),
+                    ModItems.RECLAIMED_BLOOM_MELEE.getId(),
+                    ModItems.RECLAIMED_BLOOM_PROJECTILE.getId(),
+                    ModItems.RECLAIMED_BLOOM_FIRE.getId(),
+                    ModItems.RECLAIMED_BLOOM_EXPLOSION.getId(),
+                    ModItems.RECLAIMED_BLOOM_MAGIC.getId()
+            )) {
+                compostables.add(bloomId, new Compostable(0.65F), false);
+            }
 
             builder(NeoForgeDataMaps.FURNACE_FUELS)
                     .add(ModItems.MYCELIAL_BIOMASS.getId(), new FurnaceFuel(400), false)
@@ -198,26 +202,18 @@ public final class ModDataGenerators {
 
         @Override
         protected void start() {
-            add("mineshaft_underground_traces", new MycelialTraceLootModifier(
+            addTraceModifier("mineshaft_underground_traces", "chests/abandoned_mineshaft", "underground_traces", 0.20F);
+            addTraceModifier("dungeon_underground_traces", "chests/simple_dungeon", "underground_traces", 0.20F);
+            addTraceModifier("ancient_city_deep_traces", "chests/ancient_city", "deep_traces", 0.25F);
+        }
+
+        private void addTraceModifier(String name, String vanillaChestPath, String pool, float chance) {
+            add(name, new MycelialTraceLootModifier(
                     new LootItemCondition[]{
-                            LootTableIdCondition.builder(ResourceLocation.withDefaultNamespace("chests/abandoned_mineshaft")).build()
+                            LootTableIdCondition.builder(ResourceLocation.withDefaultNamespace(vanillaChestPath)).build()
                     },
-                    "underground_traces",
-                    0.20F
-            ));
-            add("dungeon_underground_traces", new MycelialTraceLootModifier(
-                    new LootItemCondition[]{
-                            LootTableIdCondition.builder(ResourceLocation.withDefaultNamespace("chests/simple_dungeon")).build()
-                    },
-                    "underground_traces",
-                    0.20F
-            ));
-            add("ancient_city_deep_traces", new MycelialTraceLootModifier(
-                    new LootItemCondition[]{
-                            LootTableIdCondition.builder(ResourceLocation.withDefaultNamespace("chests/ancient_city")).build()
-                    },
-                    "deep_traces",
-                    0.25F
+                    pool,
+                    chance
             ));
         }
     }

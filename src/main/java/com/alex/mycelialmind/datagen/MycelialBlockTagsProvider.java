@@ -13,44 +13,34 @@ import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
  * Generates block tags (boss immunities, tool tier requirements, and mineable tools).
  */
 public final class MycelialBlockTagsProvider extends BlockTagsProvider {
-    private static final TagKey<Block> CARRYON_BLOCK_BLACKLIST =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("carryon", "block_blacklist"));
-    private static final TagKey<Block> AE2_SPATIAL_BLACKLIST =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("ae2", "spatial_blacklist"));
-    private static final TagKey<Block> AE2_GROWTH_ACCELERATABLE =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("ae2", "growth_acceleratable"));
-    private static final TagKey<Block> MEKANISM_CARDBOARD_BLACKLIST =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("mekanism", "cardboard_blacklist"));
-    private static final TagKey<Block> BUILDING_GADGETS_DENY =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("buildinggadgets2", "deny"));
-    private static final TagKey<Block> FTB_ULTIMINE_EXCLUDED =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("ftbultimine", "excluded_blocks"));
-    private static final TagKey<Block> JUST_DIRE_PARADOX_DENY =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("justdirethings", "paradox_deny"));
-    private static final TagKey<Block> CREATE_NON_MOVABLE =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("create", "non_movable"));
-    private static final TagKey<Block> SUPPLEMENTARIES_UN_ROTATABLE =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("supplementaries", "un_rotatable"));
+    private static final TagKey<Block> CARRYON_BLOCK_BLACKLIST = externalTag("carryon", "block_blacklist");
+    private static final TagKey<Block> AE2_SPATIAL_BLACKLIST = externalTag("ae2", "spatial_blacklist");
+    private static final TagKey<Block> AE2_GROWTH_ACCELERATABLE = externalTag("ae2", "growth_acceleratable");
+    private static final TagKey<Block> MEKANISM_CARDBOARD_BLACKLIST = externalTag("mekanism", "cardboard_blacklist");
+    private static final TagKey<Block> BUILDING_GADGETS_DENY = externalTag("buildinggadgets2", "deny");
+    private static final TagKey<Block> FTB_ULTIMINE_EXCLUDED = externalTag("ftbultimine", "excluded_blocks");
+    private static final TagKey<Block> JUST_DIRE_PARADOX_DENY = externalTag("justdirethings", "paradox_deny");
+    private static final TagKey<Block> CREATE_NON_MOVABLE = externalTag("create", "non_movable");
+    private static final TagKey<Block> SUPPLEMENTARIES_UN_ROTATABLE = externalTag("supplementaries", "un_rotatable");
     private static final TagKey<Block> SUPPLEMENTARIES_FLOWER_BOX_PLANTABLE =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("supplementaries", "flower_box_plantable"));
-    private static final TagKey<Block> QUARK_NON_MOVEABLE =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("quark", "non_moveable"));
-    private static final TagKey<Block> COMMON_BRICKS =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", "bricks"));
-    private static final TagKey<Block> SERENE_SPRING_CROPS =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("sereneseasons", "spring_crops"));
-    private static final TagKey<Block> SERENE_SUMMER_CROPS =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("sereneseasons", "summer_crops"));
-    private static final TagKey<Block> SERENE_AUTUMN_CROPS =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("sereneseasons", "autumn_crops"));
-    private static final TagKey<Block> SERENE_WINTER_CROPS =
-            BlockTags.create(ResourceLocation.fromNamespaceAndPath("sereneseasons", "winter_crops"));
+            externalTag("supplementaries", "flower_box_plantable");
+    private static final TagKey<Block> QUARK_NON_MOVEABLE = externalTag("quark", "non_moveable");
+    private static final TagKey<Block> COMMON_BRICKS = externalTag("c", "bricks");
+    private static final TagKey<Block> SERENE_SPRING_CROPS = externalTag("sereneseasons", "spring_crops");
+    private static final TagKey<Block> SERENE_SUMMER_CROPS = externalTag("sereneseasons", "summer_crops");
+    private static final TagKey<Block> SERENE_AUTUMN_CROPS = externalTag("sereneseasons", "autumn_crops");
+    private static final TagKey<Block> SERENE_WINTER_CROPS = externalTag("sereneseasons", "winter_crops");
+
+    private static TagKey<Block> externalTag(String namespace, String path) {
+        return BlockTags.create(ResourceLocation.fromNamespaceAndPath(namespace, path));
+    }
 
     public MycelialBlockTagsProvider(
             PackOutput output,
@@ -62,23 +52,18 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
-        tag(BlockTags.DRAGON_IMMUNE).add(
+        Block[] bossImmuneAndDiamond = {
                 ModBlocks.REINFORCED_BIO_BARRIER.get(),
                 ModBlocks.MATRIARCH_ALTAR.get(),
                 ModBlocks.HIVE_ALTAR.get()
-        );
-
-        tag(BlockTags.WITHER_IMMUNE).add(
-                ModBlocks.REINFORCED_BIO_BARRIER.get(),
-                ModBlocks.MATRIARCH_ALTAR.get(),
-                ModBlocks.HIVE_ALTAR.get()
-        );
-
-        tag(BlockTags.NEEDS_DIAMOND_TOOL).add(
-                ModBlocks.REINFORCED_BIO_BARRIER.get(),
-                ModBlocks.MATRIARCH_ALTAR.get(),
-                ModBlocks.HIVE_ALTAR.get()
-        );
+        };
+        for (TagKey<Block> tagKey : List.of(
+                BlockTags.DRAGON_IMMUNE,
+                BlockTags.WITHER_IMMUNE,
+                BlockTags.NEEDS_DIAMOND_TOOL
+        )) {
+            tag(tagKey).add(bossImmuneAndDiamond);
+        }
 
         tag(BlockTags.NEEDS_IRON_TOOL).add(
                 ModBlocks.PURIFICATION_PYLON.get(),
@@ -140,16 +125,20 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.MATRIARCH_ALTAR.get(),
                 ModBlocks.MYCELIAL_RIFT.get()
         };
-        tag(Tags.Blocks.RELOCATION_NOT_SUPPORTED).add(immovableBlocks);
-        tag(CARRYON_BLOCK_BLACKLIST).add(immovableBlocks);
-        tag(AE2_SPATIAL_BLACKLIST).add(immovableBlocks);
-        tag(MEKANISM_CARDBOARD_BLACKLIST).add(immovableBlocks);
-        tag(BUILDING_GADGETS_DENY).add(immovableBlocks);
-        tag(FTB_ULTIMINE_EXCLUDED).add(immovableBlocks);
-        tag(JUST_DIRE_PARADOX_DENY).add(immovableBlocks);
-        tag(CREATE_NON_MOVABLE).add(immovableBlocks);
-        tag(SUPPLEMENTARIES_UN_ROTATABLE).add(immovableBlocks);
-        tag(QUARK_NON_MOVEABLE).add(immovableBlocks);
+        for (TagKey<Block> tagKey : List.of(
+                Tags.Blocks.RELOCATION_NOT_SUPPORTED,
+                CARRYON_BLOCK_BLACKLIST,
+                AE2_SPATIAL_BLACKLIST,
+                MEKANISM_CARDBOARD_BLACKLIST,
+                BUILDING_GADGETS_DENY,
+                FTB_ULTIMINE_EXCLUDED,
+                JUST_DIRE_PARADOX_DENY,
+                CREATE_NON_MOVABLE,
+                SUPPLEMENTARIES_UN_ROTATABLE,
+                QUARK_NON_MOVEABLE
+        )) {
+            tag(tagKey).add(immovableBlocks);
+        }
 
         tag(Tags.Blocks.STONES).add(ModBlocks.MYCELIAL_STONE.get());
         tag(Tags.Blocks.ORES).add(ModBlocks.LUMINESCENT_AMBER_VEIN.get());
@@ -162,11 +151,15 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.ROOT_SAP_MOSS.get(),
                 ModBlocks.RECLAIMED_BLOOM.get()
         };
-        tag(SERENE_SPRING_CROPS).add(fungalFlora);
-        tag(SERENE_SUMMER_CROPS).add(fungalFlora);
-        tag(SERENE_AUTUMN_CROPS).add(fungalFlora);
-        tag(SERENE_WINTER_CROPS).add(fungalFlora);
-        tag(AE2_GROWTH_ACCELERATABLE).add(fungalFlora);
+        for (TagKey<Block> tagKey : List.of(
+                SERENE_SPRING_CROPS,
+                SERENE_SUMMER_CROPS,
+                SERENE_AUTUMN_CROPS,
+                SERENE_WINTER_CROPS,
+                AE2_GROWTH_ACCELERATABLE
+        )) {
+            tag(tagKey).add(fungalFlora);
+        }
         tag(SUPPLEMENTARIES_FLOWER_BOX_PLANTABLE).add(
                 ModBlocks.RECLAIMED_BLOOM.get(),
                 ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()

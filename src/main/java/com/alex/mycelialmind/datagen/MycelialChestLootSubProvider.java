@@ -5,7 +5,6 @@ import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.FieldEngramId;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataComponents;
-import com.alex.mycelialmind.registry.ModEnchantments;
 import com.alex.mycelialmind.registry.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -13,12 +12,10 @@ import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
-import net.minecraft.world.level.storage.loot.functions.EnchantRandomlyFunction;
 import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
@@ -27,8 +24,10 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 import java.util.function.BiConsumer;
 
+import static com.alex.mycelialmind.datagen.MycelialLootHelpers.entry;
+
 /**
- * Generates all 11 structure, vault, and surface-hive chest loot tables.
+ * Generates all 14 structure, vault, and surface-hive chest loot tables.
  */
 public final class MycelialChestLootSubProvider implements LootTableSubProvider {
     private final HolderLookup.Provider registries;
@@ -38,19 +37,7 @@ public final class MycelialChestLootSubProvider implements LootTableSubProvider 
     }
 
     private LootPool.Builder treasureBookPool(float chance) {
-        var enchLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-        return LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0F))
-                .when(LootItemRandomChanceCondition.randomChance(chance))
-                .add(LootItem.lootTableItem(Items.BOOK)
-                        .apply(EnchantRandomlyFunction.randomEnchantment()
-                                .withEnchantment(enchLookup.getOrThrow(ModEnchantments.ANTIMYCOTIC))))
-                .add(LootItem.lootTableItem(Items.BOOK)
-                        .apply(EnchantRandomlyFunction.randomEnchantment()
-                                .withEnchantment(enchLookup.getOrThrow(ModEnchantments.BIO_WARD))))
-                .add(LootItem.lootTableItem(Items.BOOK)
-                        .apply(EnchantRandomlyFunction.randomEnchantment()
-                                .withEnchantment(enchLookup.getOrThrow(ModEnchantments.SYNAPTIC_HARVEST))));
+        return MycelialLootHelpers.treasureBookPool(this.registries, chance, false);
     }
 
     private static ResourceKey<LootTable> chest(String name) {
@@ -58,16 +45,6 @@ public final class MycelialChestLootSubProvider implements LootTableSubProvider 
                 Registries.LOOT_TABLE,
                 ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "chests/" + name)
         );
-    }
-
-    private static LootPoolSingletonContainer.Builder<?> entry(ItemLike item, int weight) {
-        return LootItem.lootTableItem(item).setWeight(weight);
-    }
-
-    private static LootPoolSingletonContainer.Builder<?> entry(ItemLike item, int weight, float min, float max) {
-        return LootItem.lootTableItem(item)
-                .setWeight(weight)
-                .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)));
     }
 
     private static LootPoolSingletonContainer.Builder<?> traitSample(int weight, AdaptationTrait trait) {

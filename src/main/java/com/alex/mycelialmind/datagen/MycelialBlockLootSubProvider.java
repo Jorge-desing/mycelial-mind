@@ -36,8 +36,10 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePrope
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
@@ -50,6 +52,21 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
             ModBlocks.RECLAIMED_BLOOM.get(),
             ModBlocks.EPHEMERAL_CHITIN.get(),
             ModBlocks.MYCELIAL_RIFT.get()
+    );
+
+    private static final List<DeferredBlock<?>> SELF_DROP_BLOCKS = List.of(
+            ModBlocks.BIO_CHITIN_LATTICE,
+            ModBlocks.CHITIN_PILLAR,
+            ModBlocks.MATRIARCH_ALTAR,
+            ModBlocks.MYCELIAL_ARCH_BRICK,
+            ModBlocks.MYCELIAL_STONE,
+            ModBlocks.PURIFICATION_PYLON,
+            ModBlocks.PURIFICATION_TURRET,
+            ModBlocks.REINFORCED_BIO_BARRIER,
+            ModBlocks.ROOT_CAP_SHELF,
+            ModBlocks.SOVEREIGN_NEXUS,
+            ModBlocks.SPORE_UPDRAFT_VENT,
+            ModBlocks.SYNAPTIC_RESEARCH_BENCH
     );
 
     public MycelialBlockLootSubProvider(HolderLookup.Provider registries) {
@@ -77,42 +94,15 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
         Holder<Enchantment> fortune = fortuneHolder();
 
         // Simple self-drops (12 blocks)
-        dropSelf(ModBlocks.BIO_CHITIN_LATTICE.get());
-        dropSelf(ModBlocks.CHITIN_PILLAR.get());
-        dropSelf(ModBlocks.MATRIARCH_ALTAR.get());
-        dropSelf(ModBlocks.MYCELIAL_ARCH_BRICK.get());
-        dropSelf(ModBlocks.MYCELIAL_STONE.get());
-        dropSelf(ModBlocks.PURIFICATION_PYLON.get());
-        dropSelf(ModBlocks.PURIFICATION_TURRET.get());
-        dropSelf(ModBlocks.REINFORCED_BIO_BARRIER.get());
-        dropSelf(ModBlocks.ROOT_CAP_SHELF.get());
-        dropSelf(ModBlocks.SOVEREIGN_NEXUS.get());
-        dropSelf(ModBlocks.SPORE_UPDRAFT_VENT.get());
-        dropSelf(ModBlocks.SYNAPTIC_RESEARCH_BENCH.get());
+        SELF_DROP_BLOCKS.forEach(block -> dropSelf(block.get()));
 
         // Fixed replacement drops (2 blocks)
         dropOther(ModBlocks.HIVE_ALTAR.get(), ModItems.SYNAPTIC_CORE.get());
         dropOther(ModBlocks.SYMBIOTIC_NODE.get(), ModItems.SYNAPTIC_CORE.get());
 
-        // Silk-touch terrain / vein drops (3 blocks)
-        add(ModBlocks.CREEPING_MYCELIUM.get(), block -> LootTable.lootTable()
-                .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
-                        .when(ExplosionCondition.survivesExplosion())
-                        .add(LootItem.lootTableItem(block)
-                                .when(hasSilkTouch())
-                                .otherwise(LootItem.lootTableItem(ModItems.MYCELIAL_BIOMASS.get())
-                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))))));
-
-        add(ModBlocks.ROOT_SAP_MOSS.get(), block -> LootTable.lootTable()
-                .withPool(LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
-                        .when(ExplosionCondition.survivesExplosion())
-                        .add(LootItem.lootTableItem(block)
-                                .when(hasSilkTouch())
-                                .otherwise(LootItem.lootTableItem(ModItems.MYCELIAL_BIOMASS.get())
-                                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
-                                        .apply(ApplyExplosionDecay.explosionDecay())))));
+        // Silk-touch terrain / vein drops (2 blocks)
+        addSilkTouchOrBiomass(ModBlocks.CREEPING_MYCELIUM.get(), false);
+        addSilkTouchOrBiomass(ModBlocks.ROOT_SAP_MOSS.get(), true);
 
         // Silk-touch flora & veins with Fortune + rare bonus pool (5 blocks)
         addFloraWithBonus(
@@ -236,6 +226,21 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
 
     private Holder<Enchantment> fortuneHolder() {
         return registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+    }
+
+    private void addSilkTouchOrBiomass(Block block, boolean explosionDecay) {
+        var nonSilkDrop = LootItem.lootTableItem(ModItems.MYCELIAL_BIOMASS.get())
+                .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)));
+        if (explosionDecay) {
+            nonSilkDrop.apply(ApplyExplosionDecay.explosionDecay());
+        }
+        add(block, b -> LootTable.lootTable()
+                .withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .when(ExplosionCondition.survivesExplosion())
+                        .add(LootItem.lootTableItem(b)
+                                .when(hasSilkTouch())
+                                .otherwise(nonSilkDrop))));
     }
 
     private LootPoolSingletonContainer.Builder<?> fortuneDrop(ItemLike item, float min, float max, Holder<Enchantment> fortune) {
