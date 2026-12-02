@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Fast, selective Git hook runner for Mycelial Mind (.githooks/pre-commit & pre-push)."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+_AGENT_TMP_RE = re.compile(r"^(?:.*/)?\.agent-tmp(?:/|$)")
+_SKILL_OR_AUTOMATION_PREFIXES = (".agents/", "scripts/mcp/", ".githooks/")
+_SKILL_OR_AUTOMATION_EXACT = frozenset({
+    "scripts/validate_agent_skills.py",
+    "scripts/git_hook_runner.py",
+    "Taskfile.yml",
+    "docs/development-automation.md",
+})
+_MCP_BRIDGE_UNIT_TESTS = (
+    "scripts/mcp/test_bridge_unit.py",
+    "scripts/mcp/test_live_lifecycle.py",
+)
+
+
+def sanitize_subprocess_env(base_env: Mapping[str, str]) -> tuple[dict[str, str], bool]:
+    """Strip broken GIT_CONFIG_* tuples (e.g. empty GIT_CONFIG_VALUE_<i> dropped on Windows)."""
+    has_git_cfg_pairs = any(
+        k.startswith("GIT_CONFIG_KEY_") or k.startswith("GIT_CONFIG_VALUE_")
+        for k in base_env
+    )
+    raw_count = base_env.get("GIT_CONFIG_COUNT")
+    broken = False
+    if raw_count is not None:
+        try:
+            count = int(raw_count)
+        except ValueError:
+            broken = True
+        else:
+            if count < 0 or any(
+                f"GIT_CONFIG_KEY_{idx}" not in base_env or f"GIT_CONFIG_VALUE_{idx}" not in base_env
+                for idx in range(count)
+            ):
+                broken = True
+    elif has_git_cfg_pairs:
+        broken = True
+
+    if not broken:
+        return dict(base_env), False
+
+    cleaned = {
+        k: v
+        for k, v in base_env.items()
+        if k != "GIT_CONFIG_COUNT"
+        and not k.startswith("GIT_CONFIG_KEY_")
+        and not k.startswith("GIT_CONFIG_VALUE_")
+    }
+    return cleaned, True
+
+
+def _resolve_mcp_python(repo_root: Path = REPO_ROOT) -> str:
+    """Prefer the project MCP venv Python when present (including parent checkout of a worktree)."""
+    roots = [repo_root]
+    res = _run_cmd(["git", "rev-parse", "--git-common-dir"], repo_root=repo_root)
+    if res.returncode == 0 and res.stdout.strip():
+        common_dir = Path(res.stdout.strip())
+        if not common_dir.is_absolute():
+            common_dir = (repo_root / common_dir).resolve()
+        common_parent = common_dir.parent
+        if common_parent != repo_root:
+            roots.append(common_parent)
+
+    for root in roots:
+        for rel in (
+            Path("scripts") / "mcp" / ".venv" / "Scripts" / "python.exe",
+            Path("scripts") / "mcp" / ".venv" / "bin" / "python",
+        ):
+            candidate = root / rel
+            if candidate.is_file():
+                return str(candidate)
+    return sys.executable
+
+
+def _run_cmd(
+    cmd: list[str],
+    *,
+    repo_root: Path = REPO_ROOT,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    clean_env, _ = sanitize_subprocess_env(env if env is not None else os.environ)
+    mcp_path = str(repo_root / "scripts" / "mcp")
+    existing_pp = clean_env.get("PYTHONPATH", "")
+    pp_parts = [p for p in existing_pp.split(os.pathsep) if p]
+    if str(repo_root) not in pp_parts:
+        pp_parts.insert(0, str(repo_root))
+    if mcp_path not in pp_parts:
+        pp_parts.insert(0, mcp_path)
+    clean_env["PYTHONPATH"] = os.pathsep.join(pp_parts)
+    return subprocess.run(
+        cmd,
+        cwd=str(repo_root),
+        env=clean_env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+
+
+def get_staged_files(repo_root: Path = REPO_ROOT) -> list[str]:
+    """Return staged paths (Add/Copy/Modify/Rename) normalized with forward slashes."""
+    res = _run_cmd(
+        ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+        repo_root=repo_root,
+    )
+    if res.returncode != 0:
+        raise RuntimeError(
+            f"git diff --cached failed ({res.returncode}): {(res.stderr or res.stdout).strip()}"
+        )
+    return [line.strip().replace("\\", "/") for line in res.stdout.splitlines() if line.strip()]
+
+
+def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
+    """Determine blocked `.agent-tmp/` paths and selective checks for staged files."""
+    normalized = [p.strip().replace("\\", "/") for p in staged_files if p.strip()]
+    blocked_tmp = [p for p in normalized if _AGENT_TMP_RE.match(p)]
+
+    touches_skills_or_automation = any(
+        p in _SKILL_OR_AUTOMATION_EXACT
+        or any(p.startswith(prefix) for prefix in _SKILL_OR_AUTOMATION_PREFIXES)
+        for p in normalized
+    )
+    mcp_or_hook_py = [
+        p
+        for p in normalized
+        if p.endswith(".py")
+        and (p.startswith("scripts/mcp/") or p == "scripts/git_hook_runner.py")
+    ]
+    touches_mcp_or_hook = any(
+        p.startswith("scripts/mcp/") or p == "scripts/git_hook_runner.py"
+        for p in normalized
+    )
+
+    return {
+        "blocked_tmp": blocked_tmp,
+        "run_skills_check": touches_skills_or_automation,
+        "py_compile_targets": mcp_or_hook_py,
+        "run_mcp_unit_tests": touches_mcp_or_hook,
+    }
+
+
+def _execute_step(name: str, cmd: list[str], *, repo_root: Path = REPO_ROOT) -> bool:
+    res = _run_cmd(cmd, repo_root=repo_root)
+    if res.returncode == 0:
+        print(f"[git-hook] OK: {name}")
+        return True
+    print(f"[git-hook] FAIL: {name} (exit {res.returncode})", file=sys.stderr)
+    if res.stdout.strip():
+        print(res.stdout.strip(), file=sys.stderr)
+    if res.stderr.strip():
+        print(res.stderr.strip(), file=sys.stderr)
+    return False
+
+
+def run_pre_commit(
+    staged_files: Sequence[str] | None = None,
+    *,
+    repo_root: Path = REPO_ROOT,
+) -> int:
+    """Execute pre-commit hygiene block and selective validation checks."""
+    files = list(staged_files) if staged_files is not None else get_staged_files(repo_root=repo_root)
+    plan = plan_pre_commit_checks(files)
+
+    if plan["blocked_tmp"]:
+        print(
+            "[git-hook] BLOCKED: staged files inside .agent-tmp/ are not allowed:\n  - "
+            + "\n  - ".join(plan["blocked_tmp"]),
+            file=sys.stderr,
+        )
+        return 1
+
+    steps: list[tuple[str, list[str]]] = []
+    if plan["run_skills_check"]:
+        steps.append(("validate_agent_skills", [sys.executable, "scripts/validate_agent_skills.py"]))
+    if plan["py_compile_targets"]:
+        steps.append(("py_compile", [sys.executable, "-m", "py_compile", *plan["py_compile_targets"]]))
+    if plan["run_mcp_unit_tests"]:
+        mcp_py = _resolve_mcp_python(repo_root=repo_root)
+        steps.append(("mcp_unit_tests", [mcp_py, "-m", "unittest", *_MCP_BRIDGE_UNIT_TESTS]))
+
+    if not steps:
+        print("[git-hook] pre-commit: no matching automation/skill changes staged; skipping heavy checks.")
+        return 0
+
+    for name, cmd in steps:
+        if not _execute_step(name, cmd, repo_root=repo_root):
+            return 1
+    return 0
+
+
+def run_pre_push(*, repo_root: Path = REPO_ROOT) -> int:
+    """Execute pre-push CodeMode anti-drift and MCP bridge unit tests (<3s)."""
+    mcp_py = _resolve_mcp_python(repo_root=repo_root)
+    steps: list[tuple[str, list[str]]] = [
+        ("codemode_sync", [sys.executable, "scripts/mcp/codemode_sync.py", "--check", "--strict"]),
+        ("mcp_unit_tests", [mcp_py, "-m", "unittest", *_MCP_BRIDGE_UNIT_TESTS]),
+    ]
+    for name, cmd in steps:
+        if not _execute_step(name, cmd, repo_root=repo_root):
+            return 1
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Mycelial Mind opt-in Git hook runner")
+    parser.add_argument("hook", choices=("pre-commit", "pre-push"), help="Git hook stage to execute")
+    parser.add_argument(
+        "--staged-files",
+        nargs="*",
+        default=None,
+        help="Optional staged file paths override for deterministic testing",
+    )
+    args = parser.parse_args(argv)
+    if args.hook == "pre-commit":
+        return run_pre_commit(staged_files=args.staged_files)
+    return run_pre_push()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

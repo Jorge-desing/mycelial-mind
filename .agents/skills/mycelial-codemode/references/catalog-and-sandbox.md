@@ -91,7 +91,7 @@ return await call_tool("diff_audit_snapshots", {"before_label": "before", "after
 - Máximo **50 `call_tool()`** por `execute()`, `max_feed_duration_secs=600`, `max_memory=100 MB`.
 - Sin acceso al host: nada de `open()`, `pathlib`, `requests` ni `subprocess`; usa `read_mod_file`/`search_mod_code`/`read_diagnostic_logs`.
 - Devuelve un `dict` compacto; para listas largas devuelve conteos, rutas y los primeros N elementos.
-- En el servidor MCP (`_run_subprocess`), si `%TEMP%` del host no es utilizable, hace fallback automático a `artifacts/diagnostics/.tmp` y propaga `TEMP`/`TMP` a los subprocesos.
+- En el servidor MCP (`_run_subprocess`), si `%TEMP%` del host no es utilizable, hace fallback automático a `artifacts/diagnostics/.tmp` y propaga `TEMP`/`TMP` a los subprocesos; además `_sanitize_subprocess_env` limpia tuplas `GIT_CONFIG_*` rotas heredadas en Windows.
 
 ## 6. Recursos MCP publicados (solo lectura)
 

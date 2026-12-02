@@ -26,7 +26,7 @@ if (-not $modVersion -or -not $mcVersion -or -not $neoVersion) {
 }
 
 $jarName = "mycelialmind-$modVersion.jar"
-$sourceJar = Join-Path $repoRoot "build\libs\$jarName"
+$sourceJar = Join-Path (Join-Path (Join-Path $repoRoot "build") "libs") $jarName
 $bundleName = "mycelialmind-$modVersion-mc$mcVersion-neoforge"
 $distRoot = Join-Path $repoRoot "dist"
 $distDir = Join-Path $distRoot $bundleName
