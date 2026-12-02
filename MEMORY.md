@@ -6095,3 +6095,11 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Skills revisadas:** Actualizada `.agents/skills/mycelial-ai-hive/SKILL.md` (`2386/2386` claves EN/ES); las 7 skills restantes (`mycelial-codemode`, `mycelial-diagnostics`, `mycelial-model-studio`, `mycelial-particle-studio`, `mycelial-sound-studio`, `mycelial-texture-studio`, `neoforge-gametest`) fueron revisadas sin requerir cambios (`validate_skills` = `8/8 OK`).
 - **Verificación:** `.\gradlew.bat test build runGameTestServer -PisolatedGameTests=true --offline --no-daemon --max-workers=1` (`BUILD SUCCESSFUL in 47s`, `220/220` JUnit en `22` suites, `226/226` `@GameTest`s en `10.28 s`), `audit_mod_assets` (`ok=true`, `2386/2386` EN/ES, `missing_referenced_keys=[]`), `validate_skills` (`8/8 OK`), `audit_codemode_sync(strict_tests=True)` (`ok=true`).
 - **Estado / Siguiente paso:** Commit selectivo en `main` (preservando `.codex/`), `git push origin main` y verificación de GitHub Actions CI.
+
+
+## [2026-12-01 23:07] — Reglas estrictas de Mixins y DataGen (NeoForge 1.21.1)
+- **Tipo:** `DECISIÓN`
+- **Resumen:** Se incorporaron las reglas estrictas permanentes sobre integridad de IDs, separación cliente/servidor (`Dist.DEDICATED_SERVER`), flujo DataGen primero sin edición manual de `src/generated/resources`, inmutabilidad de firmas `@Inject`, aislamiento `@Unique` en `@Mixin` y validación obligatoria (`compileJava` / `runData`) en todas las rutas de reglas del proyecto y de los agentes.
+- **Archivos / Símbolos:** `.agents/rules/mixins-and-datagen.md` (nuevo, `trigger: always_on`), `GEMINI.md`, `AGENTS.md` (sección 11).
+- **Skills revisadas:** Revisadas las 8 skills del proyecto (`validate_skills` = `8/8 OK`, `audit_codemode_sync` = `ok: true`); no requirieron cambios adicionales.
+- **Estado / Siguiente paso:** Commit selectivo en `main` (preservando `.codex/`), `git push origin main` y verificación del workflow en GitHub Actions.
