@@ -110,6 +110,23 @@ class HiveCycleAndEngramUnitTest {
 
         int flooredScore = HiveCycleEngine.computeCycleScore(1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask(), 50_000L, 20);
         assertEquals(HiveCycleEngine.MIN_CYCLE_SCORE, flooredScore);
+
+        assertEquals(1.0D, HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                false, 4, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()), 1.0E-6);
+        assertEquals(1.25D, HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                true, 1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()), 1.0E-6);
+        assertEquals(1.40D, HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                true, 1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask() | HiveCycleMutator.ACUTE_HOMEOSTASIS.bitMask()), 1.0E-6);
+        assertEquals(1.50D, HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                true, 10, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask() | HiveCycleMutator.ACUTE_HOMEOSTASIS.bitMask()), 1.0E-6);
+
+        assertEquals(0, HiveCycleEngine.computeEndgameSynthesisBonus(true, 199L, true, true, 5));
+        assertEquals(0, HiveCycleEngine.computeEndgameSynthesisBonus(false, 600L, true, true, 5));
+        assertEquals(200, HiveCycleEngine.computeEndgameSynthesisBonus(true, 200L, true, true, 10));
+        assertEquals(80, HiveCycleEngine.computeEndgameSynthesisBonus(true, 400L, false, true, 1));
+        assertEquals(1000 + 500 + 200,
+                HiveCycleEngine.computeCycleScore(1, HiveCycleMutator.HYPER_ADAPTATION.bitMask(), 0L, 0, 999)
+                        - (int) Math.round(HiveCycleEngine.BASE_CYCLE_SCORE * 0.35D));
     }
 
     @Test

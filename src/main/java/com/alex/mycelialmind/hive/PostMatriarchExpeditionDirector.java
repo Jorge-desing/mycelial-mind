@@ -13,6 +13,8 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
 import com.alex.mycelialmind.registry.ModAdvancements;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
+import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
@@ -27,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -250,7 +253,7 @@ public final class PostMatriarchExpeditionDirector {
             return;
         }
         int pulse = data.getPulsesCompleted() + 1;
-        WaveSpawnResult wave = spawnPulseWave(level, pylon, pulse);
+        WaveSpawnResult wave = spawnPulseWave(level, pylon, pos, pulse);
         List<UUID> attackers = wave.attackers();
         if (attackers.isEmpty()) {
             String reason = !wave.foundSpace() ? "message.mycelialmind.expedition_no_space"
@@ -267,6 +270,7 @@ public final class PostMatriarchExpeditionDirector {
             }
             return;
         }
+        applyPulseEpigeneticEffects(player, level, pos, attackers, wave.cauterizedScar(), wave.hyperSaturated(), now);
         level.sendParticles(ModParticles.SPORE_MOTE.get(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 24, 0.9, 0.8, 0.9, 0.03);
         level.playSound(null, pos, ModSounds.HIVE_THREAT_MILESTONE.get(), SoundSource.BLOCKS, 0.9F, 0.75F + pulse * 0.12F);
@@ -275,25 +279,42 @@ public final class PostMatriarchExpeditionDirector {
         sync(level);
     }
 
-    private record WaveSpawnResult(List<UUID> attackers, boolean foundSpace, boolean foundTarget) { }
+    private record WaveSpawnResult(
+            List<UUID> attackers,
+            boolean foundSpace,
+            boolean foundTarget,
+            boolean cauterizedScar,
+            boolean hyperSaturated
+    ) { }
 
-    private static WaveSpawnResult spawnPulseWave(ServerLevel level, BlockPos center, int pulse) {
+    private static WaveSpawnResult spawnPulseWave(ServerLevel level, BlockPos center, BlockPos enclavePos, int pulse) {
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, enclavePos);
+        epigenetics.applyPassiveDecay(level.getGameTime());
+        boolean cauterizedScar = epigenetics.isCauterizedScar();
+        boolean hyperSaturated = epigenetics.isHyperSaturated();
+        boolean hyphalOverload = HiveCycleDirector.isHyphalOverloadActive(level);
+
         List<EntityType<? extends MycelialMob>> squad = new ArrayList<>(HiveSquadComposer.composeWaveSquad(
                 hive, HiveBlackboard.getDoctrine(level), pulse * 25, level.random,
                 HiveBlackboard.getPacingPhase(level), tracker.countSymbioticNodes(),
                 hive.isFungalTideActive(level.getGameTime())));
-        int extraAttackers = HiveCycleDirector.getActiveExpeditionExtraAttackers(level);
+        int extraAttackers = PostMatriarchExpeditionRules.computePulseExtraAttackers(
+                HiveCycleDirector.getActiveExpeditionExtraAttackers(level),
+                hyperSaturated,
+                hyphalOverload);
         for (int i = 0; i < extraAttackers && !squad.isEmpty(); i++) {
             squad.add(squad.get(i % squad.size()));
         }
         List<UUID> attackers = new ArrayList<>();
         boolean foundSpace = false;
         boolean foundTarget = false;
-        double promotionChance = hive.getEffectivenessPressure()
+        double rawPromotionChance = hive.getEffectivenessPressure()
                 + HiveProgressionTier.fromThreat(hive.getThreatLevel()).wavePromotionBonus()
                 + HiveCycleDirector.getActiveExpeditionEliteBonus(level);
+        double promotionChance = PostMatriarchExpeditionRules.computePulsePromotionChance(
+                rawPromotionChance, cauterizedScar, hyperSaturated);
         for (EntityType<? extends MycelialMob> type : squad) {
             MycelialMob mob = type.create(level);
             if (mob == null) continue;
@@ -330,7 +351,51 @@ public final class PostMatriarchExpeditionDirector {
                 }
             }
         }
-        return new WaveSpawnResult(attackers, foundSpace, foundTarget);
+        return new WaveSpawnResult(attackers, foundSpace, foundTarget, cauterizedScar, hyperSaturated);
+    }
+
+    private static void applyPulseEpigeneticEffects(
+            ServerPlayer player,
+            ServerLevel level,
+            BlockPos enclavePos,
+            List<UUID> attackers,
+            boolean cauterizedScar,
+            boolean hyperSaturated,
+            long now
+    ) {
+        if (cauterizedScar) {
+            HiveMindSavedData hive = HiveMindSavedData.get(level);
+            StimulusType dominant = PostMatriarchExpeditionRules.dominantStimulus(hive.getStimulusScores());
+            StimulusType exposureStimulus = dominant != null ? dominant : StimulusType.MELEE;
+            int cap = PostMatriarchExpeditionRules.computeEpigeneticCounterTargetCap(true);
+            int exposed = 0;
+            for (UUID attackerId : attackers) {
+                if (exposed >= cap) {
+                    break;
+                }
+                if (level.getEntity(attackerId) instanceof MycelialMob mob
+                        && mob.applyCauterizationEchoExposure(exposureStimulus, now)) {
+                    exposed++;
+                }
+            }
+            if (exposed > 0) {
+                ChunkEpigeneticsData.consumePurificationTrauma(
+                        level, enclavePos, PostMatriarchExpeditionRules.EPIGENETIC_PULSE_TRAUMA_COST);
+                level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
+                        enclavePos.getX() + 0.5, enclavePos.getY() + 1.0, enclavePos.getZ() + 0.5,
+                        14, 0.6, 0.5, 0.6, 0.03);
+                player.sendSystemMessage(Component.translatable(
+                        "message.mycelialmind.expedition_epigenetic_counter_pulse", exposed)
+                        .withStyle(ChatFormatting.AQUA));
+            }
+            return;
+        }
+        if (hyperSaturated) {
+            float sporeDelta = (float) (4.0D * HiveCycleDirector.getActiveEpigeneticSporePressureMultiplier(level));
+            ChunkEpigeneticsData.recordSporeActivity(level, enclavePos, sporeDelta);
+            player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_epigenetic_overpressure")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
     }
 
     private static boolean linkGardenFocus(ServerPlayer player, ServerLevel level, PostMatriarchExpeditionData data, BlockPos focusPos) {
@@ -361,12 +426,34 @@ public final class PostMatriarchExpeditionDirector {
         player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_focus_linked",
                 data.getLinkedFlora().size(), PostMatriarchExpeditionRules.REQUIRED_GARDEN_FOCI)
                 .withStyle(ChatFormatting.GREEN));
+        double homeostasisCalm = applyGardenFocusEpigenetics(level, focusPos);
+        if (homeostasisCalm > 0.0D) {
+            player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_garden_epigenetic_calm",
+                    String.format("%.1f", homeostasisCalm)).withStyle(ChatFormatting.AQUA));
+        }
         if (PostMatriarchExpeditionRules.gardenIsComplete(data.getLinkedFlora().size())) {
             completeEnclave(level, data, false);
         } else {
             sync(level);
         }
         return true;
+    }
+
+    /**
+     * Metabolizes local chunk spore saturation when a Garden flora focus links, calming dimensional homeostasis
+     * stress only when real spores were consumed (anti-cheese against zero-spore farming).
+     */
+    public static double applyGardenFocusEpigenetics(ServerLevel level, BlockPos focusPos) {
+        if (level == null || focusPos == null) {
+            return 0.0D;
+        }
+        float drained = ChunkEpigeneticsData.assimilateSporeSaturation(
+                level, focusPos, PostMatriarchExpeditionRules.GARDEN_FOCUS_SPORE_DRAIN);
+        double calm = PostMatriarchExpeditionRules.computeGardenHomeostasisRelief(drained);
+        if (calm > 0.0D) {
+            DimensionalHomeostasisSavedData.get(level).addStress(new ChunkPos(focusPos), -calm, level.getGameTime());
+        }
+        return calm;
     }
 
     private static void showGardenStatus(ServerPlayer player, PostMatriarchExpeditionData data, BlockPos pos) {
@@ -546,6 +633,19 @@ public final class PostMatriarchExpeditionDirector {
         if (shutDownNode && outcome == PostMatriarchExpeditionData.Outcome.ROUTE) {
             level.setBlockAndUpdate(pos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
             PurificationZoneTracker.get(level).removeNode(pos);
+        }
+        if (outcome == PostMatriarchExpeditionData.Outcome.ROUTE) {
+            ChunkEpigeneticsData.recordPurificationTrauma(
+                    level, pos, PostMatriarchExpeditionRules.EPIGENETIC_ROUTE_COMPLETE_TRAUMA);
+        } else {
+            float drained = ChunkEpigeneticsData.assimilateSporeSaturation(
+                    level, pos, PostMatriarchExpeditionRules.EPIGENETIC_GARDEN_COMPLETE_SPORE_DRAIN);
+            if (drained >= PostMatriarchExpeditionRules.GARDEN_FOCUS_MIN_REAL_DRAIN) {
+                DimensionalHomeostasisSavedData.get(level).addStress(
+                        new ChunkPos(pos),
+                        -PostMatriarchExpeditionRules.EPIGENETIC_GARDEN_COMPLETE_HOMEOSTASIS_CALM,
+                        level.getGameTime());
+            }
         }
         PostMatriarchExpeditionData.Enclave enclave = data.complete();
         if (enclave == null) {

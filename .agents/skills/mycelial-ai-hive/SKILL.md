@@ -9,9 +9,9 @@ description: >-
 
 # Mycelial Hive AI & `HiveBrain 3.0` — Router Maestro
 
-Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subsistemas de IA, Colmena, Colonia y ecosistemas de **Mycelial Mind** (`2.4.0`, Minecraft `1.21.1`, NeoForge `21.1.267`, Java `21`, `ModNetworking v"27"`).
+Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subsistemas de IA, Colmena, Colonia y ecosistemas de **Mycelial Mind** (`2.5.0`, Minecraft `1.21.1`, NeoForge `21.1.267`, Java `21`, `ModNetworking v"27"`).
 
-> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`63` clases en `entity/ai/brain/`, `88` en `entity/ai/`, `49` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `221` tests JUnit (`22` suites), `227` `@GameTest`s (`59` batches), `2391/2391` claves EN/ES, `226` eventos de sonido / `596` `.ogg`.
+> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`63` clases en `entity/ai/brain/`, `88` en `entity/ai/`, `49` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `223` tests JUnit (`22` suites), `228` `@GameTest`s (`60` batches), `2397/2397` claves EN/ES, `226` eventos de sonido / `596` `.ogg`.
 
 ---
 

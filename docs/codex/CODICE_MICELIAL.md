@@ -1,7 +1,7 @@
 # Códice de la Colmena Viva
 
 > **Versión:** `Mycelial Mind v2.2.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
-> **Cobertura Auditada:** `12` capítulos, `62` entradas y `266` páginas de libro validadas al **100%** contra el código fuente.
+> **Cobertura Auditada:** `12` capítulos, `62` entradas y `268` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
@@ -1394,21 +1394,29 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Homeostasis_ | P
 - **ID de Entrada:** `mundo_dimension/ciclos_de_la_colmena` | **Ícono:** `mycelialmind:matriarch_altar` | **Unlock:** `post_matriarch`
 - **Resumen:** Rejugabilidad post-Matriarca con 1–3 mutadores y rango S+..C
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.1] Protocolo de Ciclos y Mutadores (1/4)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.1] Protocolo de Ciclos y Mutadores (1/6)
 
 • **Activación Post-Matriarca:** Tras derrotar a `apex_matriarch`, usa `matriarch_altar` sin ofrenda válida para abrir `CycleProtocolScreen`, elegir **1–3** de los **6 mutadores** e iniciar el **Ciclo N** (limpia remisión).
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.2] Protocolo de Ciclos y Mutadores (2/4)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.2] Protocolo de Ciclos y Mutadores (2/6)
 
 • **Mutadores I–III:** `hyper_adaptation` (+45% aprendizaje, umbrales x0.85, +35% pts), `perpetual_tide` (+50% marea y menor umbral final, +40% pts) y `acute_homeostasis` (+40% estrés inmune, +35% pts).
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.3] Protocolo de Ciclos y Mutadores (3/4)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.3] Protocolo de Ciclos y Mutadores (3/6)
 
 • **Mutadores IV–VI:** `synaptic_swarm` (+atacantes y élite en oleadas/escuadrones, +40% pts), `primordial_apex` (+25% HP/+15% daño de jefes y cooldown menor, +50% pts) y `hyphal_overload` (+35% presión hifal, +30% pts).
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.4] Protocolo de Ciclos y Mutadores (4/4)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.4] Protocolo de Ciclos y Mutadores (4/6)
 
 • **Cierre y Récords:** Al derrotar a `apex_matriarch` durante el Ciclo se calcula `1000 * mult + velocidad(<=500) - muertes*120` (mín. `250`) otorgando rango **S+**..**C**, récord y el engrama `overmind_cycle`.
+
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.5] Protocolo de Ciclos y Mutadores (5/6)
+
+• **Endgame Integrado I (`v2.5.0`):** `cauterized_scar` descarga **Contra-Pulso** (`<=2` expuestos, `-6` trauma); `hyper_saturated` + `hyphal_overload` añade presión.
+
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.6] Protocolo de Ciclos y Mutadores (6/6)
+
+• **Endgame Integrado II (`v2.5.0`):** Los focos de Jardín metabolizan esporas (`>=1` real -> calma); Ciclos tras `>=200t` suman hasta `+200` pts de Síntesis.
 
 ---
 

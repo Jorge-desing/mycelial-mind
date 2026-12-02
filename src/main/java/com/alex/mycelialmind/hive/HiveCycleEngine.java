@@ -9,6 +9,8 @@ public final class HiveCycleEngine {
     public static final long SPEED_BONUS_WINDOW_TICKS = 24_000L;
     public static final int DEATH_PENALTY = 120;
     public static final int MIN_CYCLE_SCORE = 250;
+    public static final int MAX_SYNTHESIS_SCORE_BONUS = 200;
+    public static final long MIN_SYNTHESIS_ELAPSED_TICKS = 200L;
 
     private HiveCycleEngine() {
     }
@@ -104,6 +106,40 @@ public final class HiveCycleEngine {
         return (active && HiveCycleMutator.PERPETUAL_TIDE.isActiveIn(mutatorMask)) ? 1.50D : 1.0D;
     }
 
+    /**
+     * Scales epigenetic spore pressure across HYPHAL_OVERLOAD and ACUTE_HOMEOSTASIS cycles, capped at 1.50x.
+     */
+    public static double computeEpigeneticSporePressureMultiplier(boolean active, int cycleNumber, int mutatorMask) {
+        if (!active) {
+            return 1.0D;
+        }
+        int extraCycles = Math.max(0, cycleNumber - 1);
+        double overload = HiveCycleMutator.HYPHAL_OVERLOAD.isActiveIn(mutatorMask) ? 0.25D : 0.0D;
+        double homeostasis = HiveCycleMutator.ACUTE_HOMEOSTASIS.isActiveIn(mutatorMask) ? 0.15D : 0.0D;
+        double cycleScale = Math.min(0.15D, extraCycles * 0.03D);
+        return Math.min(1.50D, 1.0D + overload + homeostasis + cycleScale);
+    }
+
+    /**
+     * Computes the bounded Endgame Synthesis bonus at Cycle completion, requiring real elapsed duration
+     * ({@link #MIN_SYNTHESIS_ELAPSED_TICKS}) to block instant kill-cheese farming.
+     */
+    public static int computeEndgameSynthesisBonus(
+            boolean cycleActive,
+            long elapsedTicks,
+            boolean cauterizedScar,
+            boolean tacticalEchoActive,
+            int completedEnclaves
+    ) {
+        if (!cycleActive || elapsedTicks < MIN_SYNTHESIS_ELAPSED_TICKS) {
+            return 0;
+        }
+        int enclavePts = Math.min(3, Math.max(0, completedEnclaves)) * 40;
+        int scarPts = cauterizedScar ? 40 : 0;
+        int echoPts = tacticalEchoActive ? 40 : 0;
+        return Math.min(MAX_SYNTHESIS_SCORE_BONUS, enclavePts + scarPts + echoPts);
+    }
+
     public static double computeScoreMultiplier(int cycleNumber, int mutatorMask) {
         int extraCycles = Math.max(0, cycleNumber - 1);
         double mult = 1.0D + extraCycles * 0.25D;
@@ -116,14 +152,25 @@ public final class HiveCycleEngine {
     }
 
     public static int computeCycleScore(int cycleNumber, int mutatorMask, long elapsedTicks, int deathsDuringCycle) {
+        return computeCycleScore(cycleNumber, mutatorMask, elapsedTicks, deathsDuringCycle, 0);
+    }
+
+    public static int computeCycleScore(
+            int cycleNumber,
+            int mutatorMask,
+            long elapsedTicks,
+            int deathsDuringCycle,
+            int synthesisBonus
+    ) {
         double mult = computeScoreMultiplier(cycleNumber, mutatorMask);
         int base = (int) Math.round(BASE_CYCLE_SCORE * mult);
         long safeElapsed = Math.max(0L, elapsedTicks);
         int speedBonus = safeElapsed < SPEED_BONUS_WINDOW_TICKS
                 ? (int) Math.round(MAX_SPEED_BONUS * (1.0D - (double) safeElapsed / (double) SPEED_BONUS_WINDOW_TICKS))
                 : 0;
+        int clampedSynthesis = Math.max(0, Math.min(MAX_SYNTHESIS_SCORE_BONUS, synthesisBonus));
         int penalty = Math.max(0, deathsDuringCycle) * DEATH_PENALTY;
-        return Math.max(MIN_CYCLE_SCORE, base + speedBonus - penalty);
+        return Math.max(MIN_CYCLE_SCORE, base + speedBonus + clampedSynthesis - penalty);
     }
 
     public static String resolveRankGrade(int score) {

@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`222` JUnit, `227` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`223` JUnit, `228` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -19,7 +19,7 @@ Mapa canónico de las suites actuales del repositorio (`222` JUnit, `227` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**222** tests en **22** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**223** tests en **22** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -56,13 +56,13 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 ---
 
-## 2. `@GameTest` NeoForge (**227** tests en **59** batches, ~6–11 s)
+## 2. `@GameTest` NeoForge (**228** tests en **60** batches, ~6–11 s)
 
 - **Ejecución aislada canónica:** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "no_daemon": True, "max_workers": 1})` (usa `artifacts/diagnostics/isolated-gametest-server` sin contaminar mundos del usuario).
 - **Ejecución filtrada (`gametest_filter`) y tiempos por batch (`get_latest_gametest_timings`):** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "gametest_filter": "homeostasis,entity_ai_*"})` y `await call_tool("get_latest_gametest_timings", {"isolated": True})`.
 - **Inspección por batch:** `await call_tool("list_gametests", {"batch_filter": "hive_brain"})`.
 
-| Categoría | Batches registrados (`59` totales) | Cobertura / Tests destacados |
+| Categoría | Batches registrados (`60` totales) | Cobertura / Tests destacados |
 | --- | --- | --- |
 | Núcleo e IA `HiveBrain` | `hive_brain_clean_room` (7), `hive_brain_clean_room_core` (1), `chimera_evolution` (1), `entity_ai_weaver` (4), `entity_ai_stalker_combat` (1), `entity_ai_stalker_leap` (1), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `swarm_steering` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0/3.0, evolución/mutación de quimera aislada, `UtilitySelectorBehaviour`, 20/20 entidades `HiveBrainOwner`, BTree/Steering/LOD nativos |
 | Hifas Verlet 3D y Acústica | `hyphal_route_veins` (8), `hyphal_verlet_filament` (1) | Física Verlet, crecimiento en rastro, ondas sísmicas, corte con división y latigazo, spray presurizado, acústica micorrízica |

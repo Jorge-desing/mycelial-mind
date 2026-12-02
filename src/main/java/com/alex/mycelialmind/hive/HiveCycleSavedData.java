@@ -138,13 +138,17 @@ public class HiveCycleSavedData extends SavedData {
     }
 
     public synchronized CycleCompletionResult completeCycle(long gameTime) {
+        return completeCycle(gameTime, 0);
+    }
+
+    public synchronized CycleCompletionResult completeCycle(long gameTime, int synthesisBonus) {
         if (!this.cycleActive) {
             return null;
         }
         int cycleNum = Math.max(1, this.activeCycleNumber);
         int mask = this.activeMutatorMask & HiveCycleMutator.ALL_MASK;
         long duration = Math.max(1L, Math.max(0L, gameTime) - this.cycleStartGameTime);
-        int score = HiveCycleEngine.computeCycleScore(cycleNum, mask, duration, this.cycleDeaths);
+        int score = HiveCycleEngine.computeCycleScore(cycleNum, mask, duration, this.cycleDeaths, synthesisBonus);
         String grade = HiveCycleEngine.resolveRankGrade(score);
 
         this.completedCycles++;

@@ -79,10 +79,13 @@ public final class MycelialJadePlugin implements IWailaPlugin {
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "block_info");
     public static final ResourceLocation NEXUS_DATA_UID =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "nexus_data");
+    public static final ResourceLocation EPIGENETICS_DATA_UID =
+            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "epigenetics_data");
 
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(NexusServerDataProvider.INSTANCE, SovereignNexusBlockEntity.class);
+        registration.registerBlockDataProvider(EpigeneticsServerDataProvider.INSTANCE, SynapticNodeBlockEntity.class);
     }
 
     @Override
@@ -448,6 +451,14 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                         tooltip.add(Component.translatable("jade.mycelialmind.expedition_attackers", ClientExpeditionCache.getAttackersRemaining()));
                     }
                 }
+                CompoundTag expServerData = accessor.getServerData();
+                if ((pos.equals(ClientExpeditionCache.getActivePos()) || pos.equals(ClientExpeditionCache.getDefensePylon()))
+                        && expServerData.contains("EpigeneticState")) {
+                    tooltip.add(Component.translatable("jade.mycelialmind.expedition_epigenetic_soil",
+                            Component.translatable("mycelialmind.epigenetic_state." + expServerData.getString("EpigeneticState")),
+                            expServerData.getInt("ChunkSpore"),
+                            expServerData.getInt("ChunkTrauma")));
+                }
             }
         }
 
@@ -489,6 +500,27 @@ public final class MycelialJadePlugin implements IWailaPlugin {
         @Override
         public ResourceLocation getUid() {
             return NEXUS_DATA_UID;
+        }
+    }
+
+    public enum EpigeneticsServerDataProvider implements IServerDataProvider<BlockAccessor> {
+        INSTANCE;
+
+        @Override
+        public void appendServerData(CompoundTag data, BlockAccessor accessor) {
+            if (!(accessor.getLevel() instanceof ServerLevel serverLevel)) {
+                return;
+            }
+            ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(serverLevel, accessor.getPosition());
+            epigenetics.applyPassiveDecay(serverLevel.getGameTime());
+            data.putInt("ChunkSpore", Math.round(epigenetics.getSporeSaturation()));
+            data.putInt("ChunkTrauma", Math.round(epigenetics.getPurificationTrauma()));
+            data.putString("EpigeneticState", epigenetics.getEpigeneticStateId());
+        }
+
+        @Override
+        public ResourceLocation getUid() {
+            return EPIGENETICS_DATA_UID;
         }
     }
 }

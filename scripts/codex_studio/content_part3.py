@@ -1064,6 +1064,18 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "`1000 * mult + speed(<=500) - deaths*120` (min `250`), awarding rank "
                             "**S+**..**C**, high scores, and the `overmind_cycle` engram.",
                         ),
+                        (
+                            "• **Endgame Integrado I (`v2.5.0`):** `cauterized_scar` descarga **Contra-Pulso** "
+                            "(`<=2` expuestos, `-6` trauma); `hyper_saturated` + `hyphal_overload` añade presión.",
+                            "• **Integrated Endgame I (`v2.5.0`):** `cauterized_scar` fires a **Counter-Pulse** "
+                            "(`<=2` exposed, `-6` trauma); `hyper_saturated` + `hyphal_overload` boosts pressure.",
+                        ),
+                        (
+                            "• **Endgame Integrado II (`v2.5.0`):** Los focos de Jardín metabolizan esporas "
+                            "(`>=1` real -> calma); Ciclos tras `>=200t` suman hasta `+200` pts de Síntesis.",
+                            "• **Integrated Endgame II (`v2.5.0`):** Garden foci drain real spores (`>=1` -> calm); "
+                            "Cycles cleared after `>=200t` award up to `+200` Synthesis pts.",
+                        ),
                     ],
                 )
             ),

@@ -303,4 +303,68 @@ public final class PostMatriarchExpeditionGameTests {
                 "Recovered positions should remain reserved as enclave markers.");
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "expedition_epigenetic_endgame")
+    public static void endgameEpigeneticCircuitCalmsHomeostasisAndBoundsSynthesis(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos anchor = helper.absolutePos(new BlockPos(2, 2, 2));
+        net.minecraft.world.level.ChunkPos chunkPos = new net.minecraft.world.level.ChunkPos(anchor);
+        var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, anchor);
+        var homeostasis = com.alex.mycelialmind.world.DimensionalHomeostasisSavedData.get(level);
+        var cycles = com.alex.mycelialmind.hive.HiveCycleSavedData.get(level);
+
+        long now = level.getGameTime();
+        float prevSpore = epigenetics.getSporeSaturation();
+        float prevTrauma = epigenetics.getPurificationTrauma();
+        double prevStress = homeostasis.getStress(chunkPos);
+        boolean hadActiveCycle = cycles.isCycleActive();
+
+        try {
+            epigenetics.consumePurificationTrauma(100.0F, now);
+            epigenetics.assimilateSporeSaturation(100.0F, now);
+            homeostasis.setStress(chunkPos, 30.0D, now);
+
+            double zeroSporeCalm = com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                    .applyGardenFocusEpigenetics(level, anchor);
+            helper.assertTrue(zeroSporeCalm == 0.0D && Math.abs(homeostasis.getStress(chunkPos) - 30.0D) < 1.0E-6,
+                    "Garden focus must not calm homeostasis without real chunk spores (anti-cheese).");
+
+            epigenetics.recordSporeActivity(20.0F, now);
+            double calmApplied = com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                    .applyGardenFocusEpigenetics(level, anchor);
+            helper.assertTrue(calmApplied >= PostMatriarchExpeditionRules.GARDEN_FOCUS_HOMEOSTASIS_CALM - 1.0E-6
+                            && homeostasis.getStress(chunkPos) < 30.0D,
+                    "Garden focus must metabolize real spores and reduce chunk homeostasis stress.");
+
+            epigenetics.recordPurificationTrauma(60.0F, now);
+            float traumaDrained = com.alex.mycelialmind.world.ChunkEpigeneticsData
+                    .consumePurificationTrauma(level, anchor, PostMatriarchExpeditionRules.EPIGENETIC_PULSE_TRAUMA_COST);
+            helper.assertTrue(Math.abs(traumaDrained - PostMatriarchExpeditionRules.EPIGENETIC_PULSE_TRAUMA_COST) < 1.0E-3,
+                    "Epigenetic Counter-Pulse must consume bounded purification trauma.");
+
+            if (!hadActiveCycle) {
+                helper.assertTrue(cycles.startCycle(com.alex.mycelialmind.hive.HiveCycleMutator.HYPHAL_OVERLOAD.bitMask(), now),
+                        "Cycle start must succeed in isolated endgame test.");
+                int bonus = com.alex.mycelialmind.hive.HiveCycleEngine.computeEndgameSynthesisBonus(
+                        true, 250L, epigenetics.isCauterizedScar(), true, 3);
+                var result = cycles.completeCycle(now + 250L, bonus);
+                helper.assertTrue(result != null && result.score() > 1000,
+                        "Cycle completion must include bounded Endgame Synthesis bonus.");
+            }
+            helper.succeed();
+        } finally {
+            epigenetics.consumePurificationTrauma(100.0F, now);
+            epigenetics.assimilateSporeSaturation(100.0F, now);
+            if (prevSpore > 0.0F) {
+                epigenetics.recordSporeActivity(prevSpore, now);
+            }
+            if (prevTrauma > 0.0F) {
+                epigenetics.recordPurificationTrauma(prevTrauma, now);
+            }
+            homeostasis.setStress(chunkPos, prevStress, now);
+            if (!hadActiveCycle && cycles.isCycleActive()) {
+                cycles.abortCycle();
+            }
+        }
+    }
 }

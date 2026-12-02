@@ -3135,6 +3135,22 @@
               "title_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.4.title",
               "text_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.4.text",
               "is_spoiler": false
+            },
+            {
+              "page_number": 5,
+              "id": "ciclos_colmena_p5",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.5.title",
+              "text_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.5.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 6,
+              "id": "ciclos_colmena_p6",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.6.title",
+              "text_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.6.text",
+              "is_spoiler": false
             }
           ]
         }

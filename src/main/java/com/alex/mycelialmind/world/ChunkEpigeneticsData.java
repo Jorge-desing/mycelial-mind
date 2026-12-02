@@ -86,6 +86,24 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         return drained;
     }
 
+    /**
+     * Consumes local purification trauma (e.g. when discharging an Epigenetic Counter-Pulse)
+     * and returns the actual trauma drained.
+     */
+    public float consumePurificationTrauma(float amount, long gameTick) {
+        if (amount <= 0.0F) {
+            return 0.0F;
+        }
+        applyPassiveDecay(gameTick);
+        if (this.purificationTrauma <= 0.0F) {
+            return 0.0F;
+        }
+        float consumed = Math.min(this.purificationTrauma, amount);
+        this.purificationTrauma = clamp(this.purificationTrauma - consumed);
+        this.lastUpdatedTick = Math.max(this.lastUpdatedTick, gameTick);
+        return consumed;
+    }
+
     public void recordSporeActivity(float delta, long gameTick) {
         if (delta <= 0.0F) {
             return;
@@ -243,6 +261,21 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
             chunk.setUnsaved(true);
         }
         return drained;
+    }
+
+    public static float consumePurificationTrauma(ServerLevel level, BlockPos pos, float amount) {
+        if (!MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED)
+                || amount <= 0.0F
+                || !level.hasChunkAt(pos)) {
+            return 0.0F;
+        }
+        LevelChunk chunk = level.getChunkAt(pos);
+        ChunkEpigeneticsData data = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+        float consumed = data.consumePurificationTrauma(amount, level.getGameTime());
+        if (consumed > 0.0F) {
+            chunk.setUnsaved(true);
+        }
+        return consumed;
     }
 
     @Override

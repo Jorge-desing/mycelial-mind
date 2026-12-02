@@ -716,6 +716,17 @@ public class BioScannerItem extends Item {
                         echoSecs > 0 ? (echoSecs + "s") : "Inactive"
                 ).withStyle(ChatFormatting.LIGHT_PURPLE));
             }
+            var cycles = com.alex.mycelialmind.hive.HiveCycleSavedData.get(serverLevel);
+            if (DimensionalHomeostasisDirector.isHomeostasisDimension(serverLevel) || cycles.isCycleActive()) {
+                double pressureMult = com.alex.mycelialmind.hive.HiveCycleDirector
+                        .getActiveEpigeneticSporePressureMultiplier(serverLevel);
+                player.sendSystemMessage(Component.translatable(
+                        "message.mycelialmind.scanner_endgame_epigenetics",
+                        cycles.isCycleActive() ? ("Cycle " + cycles.getActiveCycleNumber()) : "Inactive",
+                        String.format("%.2f", pressureMult),
+                        Component.translatable("mycelialmind.epigenetic_state." + epigenetics.getEpigeneticStateId())
+                ).withStyle(ChatFormatting.AQUA));
+            }
 
             var accent = hive.getArchitecturalAccent();
             String accentBlock = accent.hasCustomAccent() ? accent.primaryBlockId() : "default";

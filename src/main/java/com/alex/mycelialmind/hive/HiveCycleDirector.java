@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.MycelialMind;
+import com.alex.mycelialmind.colony.ColonySymbioticResonance;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.entity.MycelialBossMob;
@@ -9,6 +10,7 @@ import com.alex.mycelialmind.network.CycleProtocolSyncPayload;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.ModDimensions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -136,7 +138,23 @@ public final class HiveCycleDirector {
             CycleProtocolSyncPayload.syncToAll(sourceLevel);
             return;
         }
-        HiveCycleSavedData.CycleCompletionResult result = cycles.completeCycle(overworld.getGameTime());
+        long nowOverworld = overworld.getGameTime();
+        long elapsed = Math.max(1L, nowOverworld - cycles.getCycleStartGameTime());
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(sourceLevel, pos);
+        epigenetics.applyPassiveDecay(sourceLevel.getGameTime());
+        SovereignColonyData nearestColony = SovereignColonySavedData.get(sourceLevel)
+                .findNearestColony(pos, null, 128.0D);
+        boolean tacticalEchoActive = nearestColony != null
+                && ColonySymbioticResonance.isTacticalEchoImprintActive(
+                        sourceLevel, nearestColony, sourceLevel.getGameTime());
+        ServerLevel deep = sourceLevel.getServer().getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);
+        int completedEnclaves = deep != null
+                ? PostMatriarchExpeditionData.get(deep).getEnclaves().size()
+                : 0;
+        int synthesisBonus = HiveCycleEngine.computeEndgameSynthesisBonus(
+                true, elapsed, epigenetics.isCauterizedScar(), tacticalEchoActive, completedEnclaves);
+
+        HiveCycleSavedData.CycleCompletionResult result = cycles.completeCycle(nowOverworld, synthesisBonus);
         syncHiveModifiersAcrossDimensions(sourceLevel);
         if (result == null) {
             return;
@@ -171,6 +189,10 @@ public final class HiveCycleDirector {
                     result.score(),
                     result.grade()
             ).withStyle(result.newRecord() ? ChatFormatting.GOLD : ChatFormatting.GREEN, ChatFormatting.BOLD));
+            if (synthesisBonus > 0) {
+                sp.sendSystemMessage(Component.translatable("message.mycelialmind.cycle_synthesis_bonus", synthesisBonus)
+                        .withStyle(ChatFormatting.AQUA));
+            }
             sp.serverLevel().playSound(null, sp.blockPosition(), ModSounds.HIVE_SYNERGY_UNLOCK.get(),
                     SoundSource.PLAYERS, 1.0F, 1.15F);
         }
@@ -262,6 +284,23 @@ public final class HiveCycleDirector {
         HiveCycleSavedData cycles = HiveCycleSavedData.get(level);
         return HiveCycleEngine.computeExpeditionEliteBonus(
                 cycles.isCycleActive(), cycles.getActiveCycleNumber(), cycles.getActiveMutatorMask());
+    }
+
+    public static double getActiveEpigeneticSporePressureMultiplier(ServerLevel level) {
+        if (level == null || level.getServer() == null) {
+            return 1.0D;
+        }
+        HiveCycleSavedData cycles = HiveCycleSavedData.get(level);
+        return HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                cycles.isCycleActive(), cycles.getActiveCycleNumber(), cycles.getActiveMutatorMask());
+    }
+
+    public static boolean isHyphalOverloadActive(ServerLevel level) {
+        if (level == null || level.getServer() == null) {
+            return false;
+        }
+        HiveCycleSavedData cycles = HiveCycleSavedData.get(level);
+        return cycles.isCycleActive() && HiveCycleMutator.HYPHAL_OVERLOAD.isActiveIn(cycles.getActiveMutatorMask());
     }
 
     public static void syncHiveModifiersAcrossDimensions(ServerLevel sourceLevel) {
