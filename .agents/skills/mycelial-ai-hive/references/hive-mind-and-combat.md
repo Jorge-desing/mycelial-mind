@@ -23,7 +23,7 @@ Subsistemas de memoria global (`hive/`), progresión en 4 Actos, combate de enja
   - En superficie del Overworld (`< 50%`), spawn solo nocturno con retirada al amanecer (`tryDawnSurfaceRetreat`); Incubadoras despiertan de día en `>= 25%` (o en alerta); con `>= 50%` o `FungalTide` hay resistencia solar y spawn diurno sobre micelio/sombra. Cuevas y `deep_mycelium` activos 24/7.
 - **Descubrimiento y Gancho Inicial (`ProgressionGoalEngine`, `PlayerDiscoveryData`):**
   - Adquirir `latent_spore` desbloquea `bio_scanner` y marca `RESEARCH_BIT_SPORE_FOUND`; escanear evalúa `resolveCreatureObservation`; `Guide` (`Ongoing Research`) y `PinExpeditionGoalPayload` fijan `USE_TO_ADVANTAGE` o `RECLAIM_CAVE`.
-  - `PlayerDiscoveryData` (`ModAttachments.DISCOVERY`, `copyOnDeath`) persiste Bestiario (`17` especies), `5` rasgos, `3` cepas, `8` secretos, score `0–100` de Bastión Perfecto, `10` Engramas (`discoveredEngramsMask`) e Investigación en Curso sincronizados por `DiscoverySyncPayload` (`15` campos, `ModNetworking` v`"28"`).
+  - `PlayerDiscoveryData` (`ModAttachments.DISCOVERY`, `copyOnDeath`) persiste Bestiario (`17` especies), `5` rasgos, `3` cepas, `8` secretos, score `0–100` de Bastión Perfecto, `10` Engramas (`discoveredEngramsMask`) e Investigación en Curso sincronizados por `DiscoverySyncPayload` (`15` campos, `ModNetworking` v`"29"`).
 
 ---
 

@@ -124,6 +124,9 @@ class HiveCycleAndEngramUnitTest {
         assertEquals(0, HiveCycleEngine.computeEndgameSynthesisBonus(false, 600L, true, true, 5));
         assertEquals(200, HiveCycleEngine.computeEndgameSynthesisBonus(true, 200L, true, true, 10));
         assertEquals(80, HiveCycleEngine.computeEndgameSynthesisBonus(true, 400L, false, true, 1));
+        // Triad (+60) + resolved countermeasures (+15 each, up to 3) add bounded bonus without exceeding 200
+        assertEquals(155, HiveCycleEngine.computeEndgameSynthesisBonus(true, 300L, false, true, 1, true, 1));
+        assertEquals(200, HiveCycleEngine.computeEndgameSynthesisBonus(true, 300L, true, true, 3, true, 5));
         assertEquals(1000 + 500 + 200,
                 HiveCycleEngine.computeCycleScore(1, HiveCycleMutator.HYPER_ADAPTATION.bitMask(), 0L, 0, 999)
                         - (int) Math.round(HiveCycleEngine.BASE_CYCLE_SCORE * 0.35D));

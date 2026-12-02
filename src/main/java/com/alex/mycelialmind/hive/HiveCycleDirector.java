@@ -148,11 +148,13 @@ public final class HiveCycleDirector {
                 && ColonySymbioticResonance.isTacticalEchoImprintActive(
                         sourceLevel, nearestColony, sourceLevel.getGameTime());
         ServerLevel deep = sourceLevel.getServer().getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);
-        int completedEnclaves = deep != null
-                ? PostMatriarchExpeditionData.get(deep).getEnclaves().size()
-                : 0;
+        PostMatriarchExpeditionData expeditionData = deep != null ? PostMatriarchExpeditionData.get(deep) : null;
+        int completedEnclaves = expeditionData != null ? expeditionData.getEnclaves().size() : 0;
+        boolean triadActive = expeditionData != null && expeditionData.hasResonantTriad();
+        int counterMeasuresResolved = expeditionData != null ? expeditionData.getTotalCounterMeasuresResolved() : 0;
         int synthesisBonus = HiveCycleEngine.computeEndgameSynthesisBonus(
-                true, elapsed, epigenetics.isCauterizedScar(), tacticalEchoActive, completedEnclaves);
+                true, elapsed, epigenetics.isCauterizedScar(), tacticalEchoActive, completedEnclaves,
+                triadActive, counterMeasuresResolved);
 
         HiveCycleSavedData.CycleCompletionResult result = cycles.completeCycle(nowOverworld, synthesisBonus);
         syncHiveModifiersAcrossDimensions(sourceLevel);

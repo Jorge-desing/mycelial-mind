@@ -76,4 +76,58 @@ class PostMatriarchExpeditionRulesTest {
         assertEquals(PostMatriarchExpeditionRules.GARDEN_FOCUS_HOMEOSTASIS_CALM,
                 PostMatriarchExpeditionRules.computeGardenHomeostasisRelief(4.5F), 1.0E-6);
     }
+
+    @Test
+    void synapseCounterMeasuresTriadAndStabilityEnforceAntiCheese() {
+        // SYNAPSE anti-cheese: Peaceful or FakePlayer rejected; valid stages 0..2 accepted up to 3 samples
+        assertFalse(PostMatriarchExpeditionRules.canRecordSynapseSample(true, false, 0, true));
+        assertFalse(PostMatriarchExpeditionRules.canRecordSynapseSample(false, true, 0, true));
+        assertFalse(PostMatriarchExpeditionRules.canRecordSynapseSample(false, false, 3, true));
+        assertTrue(PostMatriarchExpeditionRules.canRecordSynapseSample(false, false, 1, true));
+        assertFalse(PostMatriarchExpeditionRules.synapseIsComplete(3, 1));
+        assertTrue(PostMatriarchExpeditionRules.synapseIsComplete(3, 0));
+
+        // Adaptive countermeasures: choice & bounded cooldown/cap
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.PYLON_SIPHON,
+                PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(true, true, true, 0));
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN,
+                PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(false, true, false, 1));
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE,
+                PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(true, true, true, 2));
+        assertTrue(PostMatriarchExpeditionRules.canTriggerCounterMeasure(0, 10L, 0L));
+        assertFalse(PostMatriarchExpeditionRules.canTriggerCounterMeasure(1, 100L, 0L));
+        assertTrue(PostMatriarchExpeditionRules.canTriggerCounterMeasure(
+                1, PostMatriarchExpeditionRules.COUNTER_MEASURE_COOLDOWN_TICKS, 0L));
+        assertFalse(PostMatriarchExpeditionRules.canTriggerCounterMeasure(
+                PostMatriarchExpeditionRules.MAX_COUNTER_MEASURES_PER_EXPEDITION, 1000L, 0L));
+
+        // Resonant Triad requires all 3 outcomes, >= 50 stability, and >= 32m separation pairwise
+        var stacked = java.util.List.of(
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(1, 0, 0, 100),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(2, 10, 0, 100),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(3, 40, 0, 100));
+        assertFalse(PostMatriarchExpeditionRules.hasResonantTriad(stacked));
+
+        var lowStability = java.util.List.of(
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(1, 0, 0, 100),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(2, 40, 0, 40),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(3, 0, 40, 100));
+        assertFalse(PostMatriarchExpeditionRules.hasResonantTriad(lowStability));
+
+        var validTriad = java.util.List.of(
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(1, 0, 0, 80),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(2, 32, 0, 70),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(3, 0, 32, 50));
+        assertTrue(PostMatriarchExpeditionRules.hasResonantTriad(validTriad));
+
+        // Enclave stability & SYNAPSE stimulus decay bonus
+        assertEquals(-4, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(true, false, false));
+        assertEquals(5, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(false, true, true));
+        assertEquals(PostMatriarchExpeditionRules.SYNAPSE_STIMULUS_DECAY_BONUS,
+                PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(1), 1.0E-6);
+        assertEquals(0.0D, PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(0), 1.0E-6);
+    }
 }

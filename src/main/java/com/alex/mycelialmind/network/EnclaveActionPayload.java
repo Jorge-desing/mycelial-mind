@@ -22,6 +22,7 @@ public record EnclaveActionPayload(int action, BlockPos pos, String name, int pa
     public static final int PIN = 0;
     public static final int RENAME = 1;
     public static final int ABANDON = 2;
+    public static final int DISPATCH_COLONY = 3;
     public static final Type<EnclaveActionPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "enclave_action"));
     public static final StreamCodec<ByteBuf, EnclaveActionPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, EnclaveActionPayload::action, BlockPos.STREAM_CODEC, EnclaveActionPayload::pos,
@@ -62,6 +63,9 @@ public record EnclaveActionPayload(int action, BlockPos pos, String name, int pa
                     if (viewer == player) EnclaveDirectoryPayload.sendPage(viewer, payload.page());
                     else EnclaveDirectoryPayload.refreshPage(viewer);
                 }
+            } else if (payload.action() == DISPATCH_COLONY
+                    && PostMatriarchExpeditionDirector.dispatchColonyToEnclave(player, level, payload.pos())) {
+                EnclaveDirectoryPayload.sendPage(player, payload.page());
             }
         });
     }

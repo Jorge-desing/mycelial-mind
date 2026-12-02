@@ -7,12 +7,16 @@ import com.alex.mycelialmind.block.ReclaimedBloomBlock;
 import com.alex.mycelialmind.block.SentinelNodeBlock;
 import com.alex.mycelialmind.block.SporeBulbBlock;
 import com.alex.mycelialmind.block.SymbioticNodeBlock;
+import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
+import com.alex.mycelialmind.colony.ColonyOrder;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.entity.MycelialMob;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
 import com.alex.mycelialmind.registry.ModAdvancements;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.ModDimensions;
@@ -27,11 +31,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -55,8 +62,28 @@ public final class PostMatriarchExpeditionDirector {
         }
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
         BlockState state = level.getBlockState(pos);
+        if (!sneaking && data.hasActiveExpedition()
+                && data.getActiveCounterMeasure() == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN
+                && data.getActivePos() != null
+                && pos.distSqr(data.getActivePos()) <= 64.0D
+                && !(player instanceof FakePlayer)
+                && level.getDifficulty() != Difficulty.PEACEFUL) {
+            resolveOverpressureVein(player, level, data, data.getActivePos());
+            return true;
+        }
         if (state.is(ModBlocks.PURIFICATION_PYLON.get())) {
             BlockPos target = data.getActivePos();
+            if (!sneaking && data.hasActiveExpedition()
+                    && data.getActiveCounterMeasure() == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.PYLON_SIPHON
+                    && target != null && target.distSqr(pos) <= (double) PYLON_RANGE * PYLON_RANGE
+                    && isActivePylon(level, pos)) {
+                if (level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity mf) {
+                    mf.setPurificationCharge(mf.getPurificationCharge() + 3);
+                }
+                resolveAndNotifyCounterMeasure(level, data, pos);
+                sync(level);
+                return true;
+            }
             if (data.hasActiveExpedition() && data.getActiveOutcome() == PostMatriarchExpeditionData.Outcome.ROUTE
                     && target != null && target.distSqr(pos) <= (double) PYLON_RANGE * PYLON_RANGE) {
                 if (!isActivePylon(level, pos)) {
@@ -145,15 +172,20 @@ public final class PostMatriarchExpeditionDirector {
         }
         showAdaptationBriefing(player, hive);
         if (sneaking) {
-            PostMatriarchExpeditionData.Outcome next = data.getActiveOutcome() == PostMatriarchExpeditionData.Outcome.ROUTE
-                    ? PostMatriarchExpeditionData.Outcome.GARDEN
-                    : PostMatriarchExpeditionData.Outcome.ROUTE;
+            PostMatriarchExpeditionData.Outcome next = switch (data.getActiveOutcome()) {
+                case ROUTE -> PostMatriarchExpeditionData.Outcome.GARDEN;
+                case GARDEN -> PostMatriarchExpeditionData.Outcome.SYNAPSE;
+                default -> PostMatriarchExpeditionData.Outcome.ROUTE;
+            };
             if (data.switchOutcome(next)) {
                 player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_outcome_selected",
                         Component.translatable(outcomeTranslationKey(next))).withStyle(ChatFormatting.GOLD), true);
                 if (next == PostMatriarchExpeditionData.Outcome.GARDEN) {
                     player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_graft_warning")
                             .withStyle(ChatFormatting.YELLOW), true);
+                } else if (next == PostMatriarchExpeditionData.Outcome.SYNAPSE) {
+                    player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_synapse_hint")
+                            .withStyle(ChatFormatting.AQUA), true);
                 }
                 sync(level);
             } else {
@@ -166,6 +198,9 @@ public final class PostMatriarchExpeditionDirector {
             player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_use_graft")
                     .withStyle(ChatFormatting.AQUA), true);
             return true;
+        }
+        if (data.getActiveOutcome() == PostMatriarchExpeditionData.Outcome.SYNAPSE) {
+            return handleSynapseScan(player, level, data, hive, pos);
         }
         player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_route_needs_pylon", PYLON_RANGE)
                 .withStyle(ChatFormatting.YELLOW), true);
@@ -271,6 +306,7 @@ public final class PostMatriarchExpeditionDirector {
             return;
         }
         applyPulseEpigeneticEffects(player, level, pos, attackers, wave.cauterizedScar(), wave.hyperSaturated(), now);
+        maybeTriggerAdaptiveCounterMeasure(player, level, data, HiveMindSavedData.get(level), pos, pulse - 1);
         level.sendParticles(ModParticles.SPORE_MOTE.get(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 24, 0.9, 0.8, 0.9, 0.03);
         level.playSound(null, pos, ModSounds.HIVE_THREAT_MILESTONE.get(), SoundSource.BLOCKS, 0.9F, 0.75F + pulse * 0.12F);
@@ -432,8 +468,11 @@ public final class PostMatriarchExpeditionDirector {
                     String.format("%.1f", homeostasisCalm)).withStyle(ChatFormatting.AQUA));
         }
         if (PostMatriarchExpeditionRules.gardenIsComplete(data.getLinkedFlora().size())) {
+            resolveActiveCounterMeasureQuietly(level, data, focusPos);
             completeEnclave(level, data, false);
         } else {
+            maybeTriggerAdaptiveCounterMeasure(
+                    player, level, data, HiveMindSavedData.get(level), nodePos, data.getLinkedFlora().size());
             sync(level);
         }
         return true;
@@ -488,6 +527,9 @@ public final class PostMatriarchExpeditionDirector {
             return;
         }
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
+        if (level.getGameTime() % 600L == 0L && !data.getEnclaves().isEmpty()) {
+            maintainEnclaveEcosystem(level, data);
+        }
         if (level.getGameTime() % 100L == 0L && (data.hasActiveExpedition() || !data.getEnclaves().isEmpty())) {
             for (ServerPlayer player : level.players()) {
                 PostMatriarchExpeditionSyncPayload.syncSummaryToPlayer(player);
@@ -534,6 +576,7 @@ public final class PostMatriarchExpeditionDirector {
         if (resolvedEscort) sync(level);
         if (data.isPulseInProgress() && data.getPulseAttackers().isEmpty()) {
             if (data.finishPulse(level.getGameTime())) {
+                resolveActiveCounterMeasureQuietly(level, data, pylon);
                 level.playSound(null, pylon, ModSounds.PURIFICATION_PYLON_PULSE.get(),
                         SoundSource.BLOCKS, 0.85F, 1.25F);
                 level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
@@ -571,7 +614,27 @@ public final class PostMatriarchExpeditionDirector {
         if (level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
             var data = PostMatriarchExpeditionData.get(level);
             data.consumeRetiredAttacker(attacker);
-            if (data.resolveAttacker(attacker)) sync(level);
+            if (data.resolveAttacker(attacker)) {
+                if (data.getActiveCounterMeasure() == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE
+                        && data.getPulseAttackers().isEmpty()) {
+                    resolveAndNotifyCounterMeasure(level, data, data.getActivePos());
+                }
+                if (data.getActiveOutcome() == PostMatriarchExpeditionData.Outcome.SYNAPSE) {
+                    BlockPos nodePos = data.getActivePos();
+                    if (data.hasSynapseStage(0) && !data.hasSynapseStage(1) && nodePos != null
+                            && level.getDifficulty() != Difficulty.PEACEFUL) {
+                        boolean realWitness = level.players().stream()
+                                .anyMatch(sp -> !(sp instanceof FakePlayer) && !sp.isSpectator()
+                                        && sp.distanceToSqr(nodePos.getX() + 0.5, nodePos.getY() + 0.5, nodePos.getZ() + 0.5) <= 32.0D * 32.0D);
+                        if (realWitness && data.recordSynapseSample(1)) {
+                            JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(nodePos), 24.0D,
+                                    UxJuiceEngine.JuiceCueType.WEAKPOINT_CRIT, 0.85F, Vec3.atCenterOf(nodePos));
+                        }
+                    }
+                    data.clearFinishedSynapseGuardiansIfEmpty();
+                }
+                sync(level);
+            }
         }
     }
 
@@ -633,10 +696,17 @@ public final class PostMatriarchExpeditionDirector {
         if (shutDownNode && outcome == PostMatriarchExpeditionData.Outcome.ROUTE) {
             level.setBlockAndUpdate(pos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
             PurificationZoneTracker.get(level).removeNode(pos);
+        } else if (outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE && level.isLoaded(pos)) {
+            level.setBlockAndUpdate(pos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
+            PurificationZoneTracker.get(level).addNode(pos, com.alex.mycelialmind.world.SynapticNodeType.SYMBIOTIC);
         }
         if (outcome == PostMatriarchExpeditionData.Outcome.ROUTE) {
             ChunkEpigeneticsData.recordPurificationTrauma(
                     level, pos, PostMatriarchExpeditionRules.EPIGENETIC_ROUTE_COMPLETE_TRAUMA);
+        } else if (outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE) {
+            ChunkEpigeneticsData.recordPurificationTrauma(level, pos, 10.0F);
+            HiveMindSavedData hive = HiveMindSavedData.get(level);
+            hive.reduceThreat(8.0D);
         } else {
             float drained = ChunkEpigeneticsData.assimilateSporeSaturation(
                     level, pos, PostMatriarchExpeditionRules.EPIGENETIC_GARDEN_COMPLETE_SPORE_DRAIN);
@@ -651,11 +721,13 @@ public final class PostMatriarchExpeditionDirector {
         if (enclave == null) {
             return;
         }
+        int xpReward = outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE ? 35 : 25;
+        int biomassReward = outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE ? 15 : 10;
         SovereignColonySavedData colonySaved = SovereignColonySavedData.get(level);
         SovereignColonyData rewardColony = colonySaved.findNearestColony(pos, null, 128.0D);
         if (rewardColony != null) {
-            rewardColony.addDomainXp(25);
-            rewardColony.addBiomass(10);
+            rewardColony.addDomainXp(xpReward);
+            rewardColony.addBiomass(biomassReward);
             rewardColony.recalculateMorale();
             colonySaved.setDirty();
         } else {
@@ -663,8 +735,8 @@ public final class PostMatriarchExpeditionDirector {
             SovereignColonySavedData overworldSaved = SovereignColonySavedData.get(overworld);
             SovereignColonyData primary = overworldSaved.getAllColonies().stream().findFirst().orElse(null);
             if (primary != null) {
-                primary.addDomainXp(25);
-                primary.addBiomass(10);
+                primary.addDomainXp(xpReward);
+                primary.addBiomass(biomassReward);
                 primary.recalculateMorale();
                 overworldSaved.setDirty();
             }
@@ -677,6 +749,8 @@ public final class PostMatriarchExpeditionDirector {
                 ModAdvancements.award(participant, targetAdvancement);
             }
         }
+        JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(pos), 40.0D,
+                UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, Vec3.atCenterOf(pos));
         level.sendParticles(ModParticles.SPORE_MOTE.get(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 48, 1.6, 1.4, 1.6, 0.04);
         level.playSound(null, pos, ModSounds.HIVE_THREAT_MILESTONE.get(), SoundSource.BLOCKS, 1.0F, 1.15F);
@@ -729,10 +803,274 @@ public final class PostMatriarchExpeditionDirector {
                 || state.getBlock() instanceof com.alex.mycelialmind.block.MycelialTendrilsBlock;
     }
 
+    private static boolean handleSynapseScan(
+            ServerPlayer player,
+            ServerLevel level,
+            PostMatriarchExpeditionData data,
+            HiveMindSavedData hive,
+            BlockPos pos
+    ) {
+        boolean peaceful = level.getDifficulty() == Difficulty.PEACEFUL;
+        boolean fake = player instanceof FakePlayer;
+        if (!data.hasSynapseStage(0)) {
+            if (!PostMatriarchExpeditionRules.canRecordSynapseSample(peaceful, fake, data.getSynapseSamples(), true)) {
+                player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_synapse_blocked")
+                        .withStyle(ChatFormatting.RED), true);
+                return true;
+            }
+            WaveSpawnResult guardians = spawnPulseWave(level, pos, pos, 1);
+            if (!guardians.attackers().isEmpty()) {
+                data.beginSynapseGuardians(guardians.attackers());
+            }
+            data.recordSynapseSample(0);
+            maybeTriggerAdaptiveCounterMeasure(player, level, data, hive, pos, 0);
+            level.sendParticles(ModParticles.BIO_LUME.get(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
+                    18, 0.6, 0.5, 0.6, 0.04);
+            level.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.9F, 1.35F);
+            JuiceCuePayload.sendToPlayer(player, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 0.85F, Vec3.atCenterOf(pos));
+            player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_synapse_stage",
+                    data.getSynapseSamples(), PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES)
+                    .withStyle(ChatFormatting.AQUA));
+            sync(level);
+            return true;
+        }
+        if (!data.hasSynapseStage(1)) {
+            player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_synapse_need_sample")
+                    .withStyle(ChatFormatting.YELLOW), true);
+            return true;
+        }
+        if (!data.getPulseAttackers().isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_clear_hostiles",
+                    data.getPulseAttackers().size()).withStyle(ChatFormatting.YELLOW), true);
+            return true;
+        }
+        if (!PostMatriarchExpeditionRules.canRecordSynapseSample(peaceful, fake, data.getSynapseSamples(), true)) {
+            player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_synapse_blocked")
+                    .withStyle(ChatFormatting.RED), true);
+            return true;
+        }
+        data.recordSynapseSample(2);
+        resolveActiveCounterMeasureQuietly(level, data, pos);
+        completeEnclave(level, data, false);
+        return true;
+    }
+
+    public static void onSynapseBiopsySample(ServerPlayer player, ServerLevel level, MycelialMob target) {
+        if (player == null || level == null || target == null
+                || !level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
+                || player instanceof FakePlayer
+                || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return;
+        }
+        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
+        if (!data.hasActiveExpedition()
+                || data.getActiveOutcome() != PostMatriarchExpeditionData.Outcome.SYNAPSE
+                || !data.hasSynapseStage(0)
+                || data.hasSynapseStage(1)) {
+            return;
+        }
+        BlockPos nodePos = data.getActivePos();
+        if (nodePos == null) {
+            return;
+        }
+        boolean isTracked = data.getPulseAttackers().contains(target.getUUID());
+        boolean inRange = target.distanceToSqr(nodePos.getX() + 0.5, nodePos.getY() + 0.5, nodePos.getZ() + 0.5)
+                <= 32.0D * 32.0D;
+        if (!isTracked && !inRange) {
+            return;
+        }
+        if (!data.recordSynapseSample(1)) {
+            return;
+        }
+        JuiceCuePayload.sendToPlayer(player, UxJuiceEngine.JuiceCueType.WEAKPOINT_CRIT, 0.9F, target.position());
+        player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_synapse_stage",
+                data.getSynapseSamples(), PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES)
+                .withStyle(ChatFormatting.GREEN));
+        maybeTriggerAdaptiveCounterMeasure(player, level, data, HiveMindSavedData.get(level), nodePos, 1);
+        sync(level);
+    }
+
+    private static void maybeTriggerAdaptiveCounterMeasure(
+            ServerPlayer player,
+            ServerLevel level,
+            PostMatriarchExpeditionData data,
+            HiveMindSavedData hive,
+            BlockPos enclavePos,
+            int phaseIndex
+    ) {
+        if (!data.hasActiveExpedition()
+                || data.getActiveCounterMeasure() != PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE
+                || enclavePos == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        if (!PostMatriarchExpeditionRules.canTriggerCounterMeasure(
+                data.getCounterMeasuresTriggered(), now, data.getLastCounterMeasureGameTime())) {
+            return;
+        }
+        boolean bastionDominant = hive.getHabitScore(PlayerHabit.BASTION_BUILDER) >= 20.0D
+                || PostMatriarchExpeditionRules.dominantStimulus(hive.getStimulusScores()) == StimulusType.EXPLOSION;
+        ChunkEpigeneticsData epi = ChunkEpigeneticsData.get(level, enclavePos);
+        boolean hyperSaturated = epi.isHyperSaturated();
+        BlockPos pylon = data.getDefensePylon();
+        boolean hasPylon = pylon != null && isActivePylon(level, pylon);
+        var measure = PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(
+                bastionDominant, hyperSaturated, hasPylon, phaseIndex);
+        if (!data.triggerCounterMeasure(measure, now)) {
+            return;
+        }
+        switch (measure) {
+            case PYLON_SIPHON -> {
+                if (pylon != null && level.getBlockEntity(pylon) instanceof MonumentFocusBlockEntity mf) {
+                    mf.setPurificationCharge(Math.max(1,
+                            mf.getPurificationCharge() - PostMatriarchExpeditionRules.PYLON_SIPHON_DRAIN));
+                }
+                BlockPos cuePos = pylon != null ? pylon : enclavePos;
+                level.sendParticles(ModParticles.DESYNC_FRAGMENT.get(),
+                        cuePos.getX() + 0.5, cuePos.getY() + 0.9, cuePos.getZ() + 0.5,
+                        18, 0.5, 0.4, 0.5, 0.04);
+                JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(cuePos), 32.0D,
+                        UxJuiceEngine.JuiceCueType.AMBUSH_ALERT, 0.9F, Vec3.atCenterOf(cuePos));
+            }
+            case SYNAPTIC_INTERFERENCE -> {
+                BlockPos spawnAt = enclavePos.offset(
+                        level.random.nextIntBetweenInclusive(-4, 4), 1, level.random.nextIntBetweenInclusive(-4, 4));
+                MycelialMob mimic = ModEntities.SYNAPTIC_MIMIC.get().create(level);
+                if (mimic != null) {
+                    mimic.moveTo(spawnAt.getX() + 0.5, spawnAt.getY(), spawnAt.getZ() + 0.5, 0.0F, 0.0F);
+                    mimic.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnAt), MobSpawnType.EVENT, null);
+                    mimic.applyGlobalHiveState(level, hive);
+                    if (player != null) {
+                        mimic.setTarget(player);
+                    }
+                    if (level.addFreshEntity(mimic)) {
+                        if (data.getActiveOutcome() == PostMatriarchExpeditionData.Outcome.SYNAPSE) {
+                            data.beginSynapseGuardians(List.of(mimic.getUUID()));
+                        }
+                    }
+                }
+                level.playSound(null, enclavePos, ModSounds.SWARM_FLANK_CALL.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
+                JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(spawnAt), 32.0D,
+                        UxJuiceEngine.JuiceCueType.AMBUSH_ALERT, 0.95F, Vec3.atCenterOf(spawnAt));
+            }
+            case OVERPRESSURE_VEIN -> {
+                ChunkEpigeneticsData.recordSporeActivity(
+                        level, enclavePos, PostMatriarchExpeditionRules.OVERPRESSURE_VEIN_SPORE_DELTA);
+                level.sendParticles(ModParticles.SPORE_CLOUD.get(),
+                        enclavePos.getX() + 0.5, enclavePos.getY() + 0.8, enclavePos.getZ() + 0.5,
+                        20, 0.8, 0.5, 0.8, 0.03);
+                JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(enclavePos), 32.0D,
+                        UxJuiceEngine.JuiceCueType.BOSS_TELEGRAPH, 0.9F, Vec3.atCenterOf(enclavePos));
+            }
+            default -> {
+            }
+        }
+        if (player != null) {
+            player.sendSystemMessage(Component.translatable(
+                    "message.mycelialmind.expedition_countermeasure_active",
+                    Component.translatable("codex.mycelialmind.expedition.countermeasure." + measure.key()))
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+    }
+
+    private static void resolveOverpressureVein(
+            ServerPlayer player,
+            ServerLevel level,
+            PostMatriarchExpeditionData data,
+            BlockPos sitePos
+    ) {
+        ChunkEpigeneticsData.recordPurificationTrauma(
+                level, sitePos, PostMatriarchExpeditionRules.OVERPRESSURE_COUNTER_TRAUMA);
+        level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
+                sitePos.getX() + 0.5, sitePos.getY() + 1.0, sitePos.getZ() + 0.5,
+                16, 0.5, 0.4, 0.5, 0.04);
+        JuiceCuePayload.sendToPlayer(player, UxJuiceEngine.JuiceCueType.WEAKPOINT_CRIT, 0.85F, Vec3.atCenterOf(sitePos));
+        resolveAndNotifyCounterMeasure(level, data, sitePos);
+        sync(level);
+    }
+
+    private static void resolveActiveCounterMeasureQuietly(ServerLevel level, PostMatriarchExpeditionData data, BlockPos pos) {
+        if (data.getActiveCounterMeasure() != PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE) {
+            resolveAndNotifyCounterMeasure(level, data, pos);
+        }
+    }
+
+    private static void resolveAndNotifyCounterMeasure(ServerLevel level, PostMatriarchExpeditionData data, @javax.annotation.Nullable BlockPos pos) {
+        var resolved = data.resolveCounterMeasure();
+        if (resolved == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE) {
+            return;
+        }
+        BlockPos effectPos = pos != null ? pos : data.getActivePos();
+        if (effectPos != null) {
+            level.playSound(null, effectPos, ModSounds.PURIFICATION_PYLON_PULSE.get(), SoundSource.BLOCKS, 0.8F, 1.3F);
+            JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(effectPos), 28.0D,
+                    UxJuiceEngine.JuiceCueType.RELIC_PULSE, 0.75F, Vec3.atCenterOf(effectPos));
+        }
+    }
+
+    private static void maintainEnclaveEcosystem(ServerLevel level, PostMatriarchExpeditionData data) {
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        boolean underTide = hive.isFungalTideActive(level.getGameTime());
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        SovereignColonySavedData colonySaved = SovereignColonySavedData.get(level);
+        boolean anyChanged = false;
+        long now = level.getGameTime();
+        for (PostMatriarchExpeditionData.Enclave enclave : data.getEnclaves()) {
+            boolean protectedZone = tracker.isProtected(enclave.pos());
+            SovereignColonyData colony = colonySaved.findNearestColony(enclave.pos(), null, 128.0D);
+            boolean patrolled = colony != null && colony.getOrderBoard().getOrdersSnapshot().stream()
+                    .anyMatch(o -> o.getType() == ColonyOrder.OrderType.DEFEND_THREAT
+                            && o.getTargetPos().equals(enclave.pos()));
+            int delta = PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(underTide, protectedZone, patrolled);
+            if (delta != 0) {
+                anyChanged |= data.adjustEnclaveStability(enclave.pos(), delta);
+            }
+            if (colony != null && !patrolled
+                    && enclave.stability() < 60) {
+                colony.getOrderBoard().postOrRefreshOrder(ColonyOrder.OrderType.DEFEND_THREAT, enclave.pos(), 75, now);
+                colonySaved.setDirty();
+            }
+        }
+        if (anyChanged) {
+            sync(level);
+        }
+    }
+
+    public static boolean dispatchColonyToEnclave(ServerPlayer player, ServerLevel deepLevel, BlockPos enclavePos) {
+        if (player == null || deepLevel == null || enclavePos == null || player instanceof FakePlayer) {
+            return false;
+        }
+        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(deepLevel);
+        if (!data.hasCompletedEnclave(enclavePos)) {
+            return false;
+        }
+        SovereignColonySavedData colonySaved = SovereignColonySavedData.get(deepLevel);
+        SovereignColonyData colony = colonySaved.findNearestColony(enclavePos, player.getUUID(), 192.0D);
+        if (colony == null) {
+            colony = colonySaved.getAllColonies().stream().findFirst().orElse(null);
+        }
+        if (colony == null) {
+            player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_no_colony_nearby")
+                    .withStyle(ChatFormatting.YELLOW), true);
+            return false;
+        }
+        colony.getOrderBoard().postOrRefreshOrder(
+                ColonyOrder.OrderType.DEFEND_THREAT, enclavePos, 85, deepLevel.getGameTime());
+        colonySaved.setDirty();
+        data.adjustEnclaveStability(enclavePos, 12);
+        JuiceCuePayload.sendToPlayer(player, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 0.75F, Vec3.atCenterOf(enclavePos));
+        player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_colony_dispatched",
+                enclavePos.getX(), enclavePos.getY(), enclavePos.getZ()).withStyle(ChatFormatting.AQUA));
+        sync(deepLevel);
+        return true;
+    }
+
     private static String outcomeTranslationKey(PostMatriarchExpeditionData.Outcome outcome) {
-        return outcome == PostMatriarchExpeditionData.Outcome.GARDEN
-                ? "codex.mycelialmind.expedition.outcome.garden"
-                : "codex.mycelialmind.expedition.outcome.route";
+        return switch (outcome) {
+            case GARDEN -> "codex.mycelialmind.expedition.outcome.garden";
+            case SYNAPSE -> "codex.mycelialmind.expedition.outcome.synapse";
+            default -> "codex.mycelialmind.expedition.outcome.route";
+        };
     }
 
     private static void sync(ServerLevel level) {

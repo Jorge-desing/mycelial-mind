@@ -2,9 +2,12 @@ package com.alex.mycelialmind.compat.journeymap;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.config.MycelialClientConfig;
+import com.alex.mycelialmind.network.ClientExpeditionCache;
 import com.alex.mycelialmind.network.ClientHiveCache;
 import com.alex.mycelialmind.network.HiveSyncPayload;
+import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
 import com.alex.mycelialmind.util.MycelialText;
+import com.alex.mycelialmind.world.ModDimensions;
 import journeymap.api.v2.client.IClientAPI;
 import journeymap.api.v2.client.IClientPlugin;
 import journeymap.api.v2.common.JourneyMapPlugin;
@@ -127,6 +130,33 @@ public final class MycelialJourneyMapPlugin implements IClientPlugin {
                     "journeymap.mycelialmind.inflamed_chunk",
                     chunk.stressPercent()).getString();
             showPolygon(dimension, groupName, label, shape, points, color, 0);
+        }
+
+        if (dimension.equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
+            for (PostMatriarchExpeditionSyncPayload.Marker enclave : ClientExpeditionCache.getEnclaves()) {
+                int color = switch (enclave.outcomeId()) {
+                    case 2 -> 0x56E39F;
+                    case 3 -> 0x9D4EDD;
+                    default -> enclave.protectedZone() ? 0x4CC9F0 : 0xFF6B6B;
+                };
+                String outcomeKey = switch (enclave.outcomeId()) {
+                    case 2 -> "codex.mycelialmind.expedition.outcome.garden";
+                    case 3 -> "codex.mycelialmind.expedition.outcome.synapse";
+                    default -> "codex.mycelialmind.expedition.outcome.route";
+                };
+                List<BlockPos> points = MycelialMapOverlayGeometry.buildNodeDiamondPolygon(enclave.pos(), 4);
+                ShapeProperties shape = new ShapeProperties()
+                        .setFillColor(color)
+                        .setFillOpacity(0.50F)
+                        .setStrokeColor(0xFFFFFF)
+                        .setStrokeOpacity(0.9F)
+                        .setStrokeWidth(2.0F);
+                String label = Component.translatable(
+                        "journeymap.mycelialmind.enclave",
+                        Component.translatable(outcomeKey),
+                        enclave.stability()).getString();
+                showPolygon(dimension, groupName, label, shape, points, color, 3);
+            }
         }
     }
 

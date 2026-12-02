@@ -131,13 +131,29 @@ public final class HiveCycleEngine {
             boolean tacticalEchoActive,
             int completedEnclaves
     ) {
+        return computeEndgameSynthesisBonus(
+                cycleActive, elapsedTicks, cauterizedScar, tacticalEchoActive, completedEnclaves, false, 0);
+    }
+
+    public static int computeEndgameSynthesisBonus(
+            boolean cycleActive,
+            long elapsedTicks,
+            boolean cauterizedScar,
+            boolean tacticalEchoActive,
+            int completedEnclaves,
+            boolean resonantTriadActive,
+            int counterMeasuresResolved
+    ) {
         if (!cycleActive || elapsedTicks < MIN_SYNTHESIS_ELAPSED_TICKS) {
             return 0;
         }
         int enclavePts = Math.min(3, Math.max(0, completedEnclaves)) * 40;
         int scarPts = cauterizedScar ? 40 : 0;
         int echoPts = tacticalEchoActive ? 40 : 0;
-        return Math.min(MAX_SYNTHESIS_SCORE_BONUS, enclavePts + scarPts + echoPts);
+        int triadPts = resonantTriadActive ? PostMatriarchExpeditionRules.TRIAD_CYCLE_SYNTHESIS_BONUS : 0;
+        int counterPts = Math.min(3, Math.max(0, counterMeasuresResolved))
+                * PostMatriarchExpeditionRules.COUNTER_MEASURE_SYNTHESIS_BONUS;
+        return Math.min(MAX_SYNTHESIS_SCORE_BONUS, enclavePts + scarPts + echoPts + triadPts + counterPts);
     }
 
     public static double computeScoreMultiplier(int cycleNumber, int mutatorMask) {

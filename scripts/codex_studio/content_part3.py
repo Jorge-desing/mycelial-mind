@@ -1076,6 +1076,12 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "• **Integrated Endgame II (`v2.5.0`):** Garden foci drain real spores (`>=1` -> calm); "
                             "Cycles cleared after `>=200t` award up to `+200` Synthesis pts.",
                         ),
+                        (
+                            "• **Enclaves en Red & Biopsia:** Desenlace `SYNAPSE` (3 muestras reales, +25% "
+                            "decaimiento), contramedidas adaptativas y Tríada Resonante (`>=32m`, +60 pts).",
+                            "• **Living Enclave Network:** 3rd `SYNAPSE` biopsy outcome (+25% stimulus decay), "
+                            "adaptive countermeasures, and Resonant Triad (`>=32m` apart, +60 pts).",
+                        ),
                     ],
                 )
             ),
@@ -1865,8 +1871,8 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
          "• `[integrations]` `journeymapOverlaysEnabled` = `true` shows zones and nodes on JourneyMap."),
         ("• `[particles]` `particleDensityScale` = `1.0` (`0.25..1.5`); `enableAdditiveParticleGlow` = `true`.",
          "• `[particles]` `particleDensityScale` = `1.0` (`0.25..1.5`); `enableAdditiveParticleGlow` = `true`."),
-        ("• `[juice]` `screenShakeScale` = `0.65` (`0..1.5`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`.",
-         "• `[juice]` `screenShakeScale` = `0.65` (`0..1.5`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`."),
+        ("• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`.",
+         "• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`."),
     ]
     server_cfg_blocks = [
         ("• `[hive_memory]` `learningMultiplier`=`1.0` (`0.1..10`), `decayPerMinute`=`2.0` (`0..50`), `traitActivationThreshold`=`70.0` (`5..500`).",

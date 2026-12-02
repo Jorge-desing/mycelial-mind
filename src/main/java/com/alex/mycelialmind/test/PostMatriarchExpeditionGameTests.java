@@ -367,4 +367,80 @@ public final class PostMatriarchExpeditionGameTests {
             }
         }
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "expedition_epigenetic_endgame")
+    public static void synapseBiopsyCounterMeasuresAndResonantTriadSurviveReload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.load(new CompoundTag(), registries);
+
+        BlockPos routePos = helper.absolutePos(new BlockPos(0, 2, 0));
+        BlockPos gardenPos = routePos.offset(36, 0, 0);
+        BlockPos synapsePos = routePos.offset(0, 0, 36);
+
+        helper.assertTrue(data.start(routePos, PostMatriarchExpeditionData.Outcome.ROUTE, 0), "Start route enclave");
+        data.recordPulse(100L);
+        data.recordPulse(250L);
+        data.recordPulse(400L);
+        helper.assertTrue(data.complete() != null, "Complete route enclave");
+
+        helper.assertTrue(data.start(gardenPos, PostMatriarchExpeditionData.Outcome.GARDEN, 1), "Start garden enclave");
+        data.addFlora(gardenPos.east());
+        data.addFlora(gardenPos.west());
+        data.addFlora(gardenPos.north());
+        helper.assertTrue(data.complete() != null, "Complete garden enclave");
+
+        helper.assertTrue(data.start(synapsePos, PostMatriarchExpeditionData.Outcome.SYNAPSE, 2), "Start synapse enclave");
+        helper.assertTrue(data.switchOutcome(PostMatriarchExpeditionData.Outcome.ROUTE), "Can switch before progress");
+        helper.assertTrue(data.switchOutcome(PostMatriarchExpeditionData.Outcome.SYNAPSE), "Can cycle back to SYNAPSE");
+
+        helper.assertTrue(data.recordSynapseSample(0), "Stage 0 sample recorded");
+        helper.assertTrue(!data.switchOutcome(PostMatriarchExpeditionData.Outcome.ROUTE), "Locked after SYNAPSE sample");
+        helper.assertTrue(data.triggerCounterMeasure(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN, 500L),
+                "Trigger adaptive countermeasure");
+        helper.assertTrue(!data.triggerCounterMeasure(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.PYLON_SIPHON, 520L),
+                "Active countermeasure blocks duplicate trigger");
+        helper.assertTrue(data.resolveCounterMeasure() == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN,
+                "Resolve active countermeasure");
+
+        java.util.UUID guardian = java.util.UUID.randomUUID();
+        helper.assertTrue(data.beginSynapseGuardians(List.of(guardian)), "Track biopsy guardian");
+        helper.assertTrue(data.recordSynapseSample(1), "Stage 1 combat biopsy sample recorded");
+        helper.assertTrue(data.recordSynapseSample(2), "Stage 2 final attunement recorded");
+        helper.assertTrue(data.complete() == null, "Cannot complete SYNAPSE while guardian remains");
+        helper.assertTrue(data.resolveAttacker(guardian), "Clear guardian");
+        data.clearFinishedSynapseGuardiansIfEmpty();
+
+        PostMatriarchExpeditionData reloaded = PostMatriarchExpeditionData.load(
+                data.save(new CompoundTag(), registries), registries);
+        helper.assertTrue(reloaded.getSynapseSamples() == 3 && reloaded.getTotalCounterMeasuresResolved() == 1,
+                "Synapse progress & countermeasure counts survive reload");
+        helper.assertTrue(reloaded.complete() != null, "SYNAPSE completes once guardian is cleared");
+
+        PostMatriarchExpeditionData finalReload = PostMatriarchExpeditionData.load(
+                reloaded.save(new CompoundTag(), registries), registries);
+        helper.assertTrue(finalReload.getEnclaves().size() == 3
+                        && finalReload.hasResonantTriad()
+                        && finalReload.countStableSynapseEnclaves() == 1,
+                "Three separated enclaves form a Resonant Triad that survives save/reload");
+
+        // Packet codec round-trip with new fields
+        var marker = new PostMatriarchExpeditionSyncPayload.Marker(synapsePos, 3, 2, 0, true, 85);
+        var pkt = new PostMatriarchExpeditionSyncPayload(
+                true, true, synapsePos.asLong(), 3, 2, 0, 0, 42, 0,
+                null, false, 0, List.of(marker), 2,
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE.id(), true);
+        var buf = Unpooled.buffer();
+        try {
+            PostMatriarchExpeditionSyncPayload.STREAM_CODEC.encode(buf, pkt);
+            var decoded = PostMatriarchExpeditionSyncPayload.STREAM_CODEC.decode(buf);
+            helper.assertTrue(decoded.equals(pkt) && decoded.triadActive() && decoded.synapseSamples() == 2,
+                    "Updated PostMatriarchExpeditionSyncPayload preserves SYNAPSE, countermeasure, stability, and triad state");
+        } finally {
+            buf.release();
+        }
+        helper.succeed();
+    }
 }

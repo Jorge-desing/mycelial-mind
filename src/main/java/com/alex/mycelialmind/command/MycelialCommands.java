@@ -375,8 +375,19 @@ public final class MycelialCommands {
         long spikeCount = HiveCombatTelemetryStats.forLevel(level).getTotalSpikeCount();
         var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, origin);
         epigenetics.applyPassiveDecay(level.getGameTime());
+        ServerLevel deep = level.getServer() != null
+                ? level.getServer().getLevel(com.alex.mycelialmind.world.ModDimensions.DEEP_MYCELIUM_LEVEL)
+                : null;
+        var expData = deep != null ? com.alex.mycelialmind.hive.PostMatriarchExpeditionData.get(deep) : null;
+        String expeditionSummary = expData == null
+                ? "None"
+                : String.format("%s(enclaves=%d,triad=%s,cm=%s)",
+                        expData.hasActiveExpedition() ? expData.getActiveOutcome().name() : "IDLE",
+                        expData.getEnclaves().size(),
+                        expData.hasResonantTriad(),
+                        expData.getActiveCounterMeasure().key());
         source.sendSuccess(() -> Component.literal(String.format(
-                "[Mycelial] Threat: %.1f%% [%s] | Milestone: %d%% | Protected: %s | Traits: %s | Tier2: %s | Synergies: %s | Links: %d | Suppressed: %ds | NearestNode: %s | Breached: %s | MatriarchDefeated: %s | Remission: %ds | Preset: %s | ChunkEpigenetics: spore=%.0f trauma=%.0f state=%s | Clusters: %d | CriticalNodes: %d | Spikes: %d",
+                "[Mycelial] Threat: %.1f%% [%s] | Milestone: %d%% | Protected: %s | Traits: %s | Tier2: %s | Synergies: %s | Links: %d | Suppressed: %ds | NearestNode: %s | Breached: %s | MatriarchDefeated: %s | Remission: %ds | Preset: %s | ChunkEpigenetics: spore=%.0f trauma=%.0f state=%s | Clusters: %d | CriticalNodes: %d | Spikes: %d | Expedition: %s",
                 hive.getThreatLevel(),
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(hive.getThreatLevel()).displayTag(),
                 hive.getLastWaveMilestone(),
@@ -396,7 +407,8 @@ public final class MycelialCommands {
                 epigenetics.getEpigeneticStateId(),
                 topology.clusterCount(),
                 topology.criticalNodes().size(),
-                spikeCount
+                spikeCount,
+                expeditionSummary
         )).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         return 1;
     }

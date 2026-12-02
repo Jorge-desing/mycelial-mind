@@ -377,15 +377,15 @@ public final class NeoForgeWave4GameTests {
 
         // Prepare cauterized scar + player Counter-Adaptation Break to imprint Tactical Echo on colony
         ColonySymbioticResonance.clearLevel(level);
-        ChunkEpigeneticsData.recordPurificationTrauma(level, nexusPos, 95.0F);
-        helper.assertTrue(epigenetics.isCauterizedScar(), "Chunk must enter cauterized_scar state after heavy trauma.");
-
         SporelingEntity target = ModEntities.SPORELING.get().create(level);
         if (target == null) {
             helper.fail("Failed to create SporelingEntity for Tactical Echo imprint test.");
             return;
         }
         target.moveTo(nexusPos.getX() + 1.5D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
+        ChunkEpigeneticsData.recordPurificationTrauma(level, target.blockPosition(), 95.0F);
+        helper.assertTrue(ChunkEpigeneticsData.get(level, target.blockPosition()).isCauterizedScar(),
+                "Chunk must enter cauterized_scar state after heavy trauma.");
         level.addFreshEntity(target);
         target.setTraitMask(1 << AdaptationTrait.FIRE_RESISTANT.ordinal());
         target.triggerAdaptationExposure(StimulusType.FIRE, AdaptationCounterWindow.EXPOSURE_WINDOW_TICKS);
@@ -421,10 +421,12 @@ public final class NeoForgeWave4GameTests {
                 "Allied drone must deal Tactical Echo bonus damage vs Exposed targets ("
                         + exposedLoss + " vs " + controlLoss + ").");
 
+        BlockPos targetCleanupPos = target.blockPosition();
         target.discard();
         exposedTarget.discard();
         controlTarget.discard();
         drone.discard();
+        ChunkEpigeneticsData.consumePurificationTrauma(level, targetCleanupPos, 100.0F);
         hive.resetAll();
         ColonySymbioticResonance.clearLevel(level);
         colonyStore.resetAll();

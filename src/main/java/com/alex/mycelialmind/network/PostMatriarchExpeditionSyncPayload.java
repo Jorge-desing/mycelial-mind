@@ -3,6 +3,7 @@ package com.alex.mycelialmind.network;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.PostMatriarchExpeditionData;
+import com.alex.mycelialmind.hive.PostMatriarchExpeditionRules;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
@@ -37,8 +38,30 @@ public record PostMatriarchExpeditionSyncPayload(
         BlockPos defensePylon,
         boolean pulseInProgress,
         int attackersRemaining,
-        List<Marker> enclaves
+        List<Marker> enclaves,
+        int synapseSamples,
+        int counterMeasureId,
+        boolean triadActive
 ) implements CustomPacketPayload {
+    public PostMatriarchExpeditionSyncPayload(
+            boolean unlocked,
+            boolean active,
+            long activePos,
+            int outcomeId,
+            int palette,
+            int progress,
+            int linkedFlora,
+            int siteStress,
+            int siteFlags,
+            BlockPos defensePylon,
+            boolean pulseInProgress,
+            int attackersRemaining,
+            List<Marker> enclaves
+    ) {
+        this(unlocked, active, activePos, outcomeId, palette, progress, linkedFlora,
+                siteStress, siteFlags, defensePylon, pulseInProgress, attackersRemaining, enclaves,
+                0, 0, false);
+    }
     public static final int TIDE = 1;
     public static final int ACID = 2;
     public static final int PYLON_SMOTHERED = 4;
@@ -69,7 +92,10 @@ public record PostMatriarchExpeditionSyncPayload(
                             NetworkCodecSupport.readOptionalBlockPos(buffer),
                             ByteBufCodecs.BOOL.decode(buffer),
                             ByteBufCodecs.VAR_INT.decode(buffer),
-                            MARKERS_CODEC.decode(buffer)
+                            MARKERS_CODEC.decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            ByteBufCodecs.BOOL.decode(buffer)
                     );
                 }
 
@@ -88,16 +114,24 @@ public record PostMatriarchExpeditionSyncPayload(
                     ByteBufCodecs.BOOL.encode(buffer, payload.pulseInProgress());
                     ByteBufCodecs.VAR_INT.encode(buffer, payload.attackersRemaining());
                     MARKERS_CODEC.encode(buffer, payload.enclaves());
+                    ByteBufCodecs.VAR_INT.encode(buffer, payload.synapseSamples());
+                    ByteBufCodecs.VAR_INT.encode(buffer, payload.counterMeasureId());
+                    ByteBufCodecs.BOOL.encode(buffer, payload.triadActive());
                 }
             };
 
-    public record Marker(BlockPos pos, int outcomeId, int palette, int floraCount, boolean protectedZone) {
+    public record Marker(BlockPos pos, int outcomeId, int palette, int floraCount, boolean protectedZone, int stability) {
+        public Marker(BlockPos pos, int outcomeId, int palette, int floraCount, boolean protectedZone) {
+            this(pos, outcomeId, palette, floraCount, protectedZone, PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY);
+        }
+
         public static final StreamCodec<ByteBuf, Marker> STREAM_CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, Marker::pos,
                 ByteBufCodecs.VAR_INT, Marker::outcomeId,
                 ByteBufCodecs.VAR_INT, Marker::palette,
                 ByteBufCodecs.VAR_INT, Marker::floraCount,
                 ByteBufCodecs.BOOL, Marker::protectedZone,
+                ByteBufCodecs.VAR_INT, Marker::stability,
                 Marker::new
         );
     }
@@ -133,7 +167,8 @@ public record PostMatriarchExpeditionSyncPayload(
                 .sorted(Comparator.comparingDouble(enclave -> enclave.pos().distSqr(origin)))
                 .limit(MAX_ENCLAVE_MARKERS)
                 .map(enclave -> new Marker(enclave.pos(), enclave.outcome().id(), enclave.palette(),
-                        enclave.floraPositions().size(), PurificationZoneTracker.get(deepLevel).isProtected(enclave.pos())))
+                        enclave.floraPositions().size(), PurificationZoneTracker.get(deepLevel).isProtected(enclave.pos()),
+                        enclave.stability()))
                 .toList();
         return new PostMatriarchExpeditionSyncPayload(
                 hive.isMatriarchDefeated(),
@@ -148,7 +183,10 @@ public record PostMatriarchExpeditionSyncPayload(
                 data.getDefensePylon(),
                 data.isPulseInProgress(),
                 data.getPulseAttackers().size(),
-                markers
+                markers,
+                data.getSynapseSamples(),
+                data.getActiveCounterMeasure().id(),
+                data.hasResonantTriad()
         );
     }
 

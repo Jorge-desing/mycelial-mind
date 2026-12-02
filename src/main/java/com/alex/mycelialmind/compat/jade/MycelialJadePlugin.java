@@ -439,10 +439,16 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                     && ClientExpeditionCache.hasActiveExpedition()) {
                 var pos = accessor.getPosition();
                 if (pos.equals(ClientExpeditionCache.getActivePos())) {
-                    if (ClientExpeditionCache.getOutcomeId() == 2) {
-                        tooltip.add(Component.translatable("jade.mycelialmind.expedition_garden", ClientExpeditionCache.getLinkedFlora(), 3));
-                    } else {
-                        tooltip.add(Component.translatable("jade.mycelialmind.expedition_route", ClientExpeditionCache.getProgress(), 3));
+                    switch (ClientExpeditionCache.getOutcomeId()) {
+                        case 2 -> tooltip.add(Component.translatable("jade.mycelialmind.expedition_garden", ClientExpeditionCache.getLinkedFlora(), 3));
+                        case 3 -> tooltip.add(Component.translatable("jade.mycelialmind.expedition_synapse", ClientExpeditionCache.getSynapseSamples(), 3));
+                        default -> tooltip.add(Component.translatable("jade.mycelialmind.expedition_route", ClientExpeditionCache.getProgress(), 3));
+                    }
+                    int cmId = ClientExpeditionCache.getCounterMeasureId();
+                    if (cmId > 0) {
+                        var cm = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionCounterMeasure.byId(cmId);
+                        tooltip.add(Component.translatable("jade.mycelialmind.expedition_countermeasure",
+                                Component.translatable("codex.mycelialmind.expedition.countermeasure." + cm.key())));
                     }
                 }
                 if (pos.equals(ClientExpeditionCache.getDefensePylon())) {

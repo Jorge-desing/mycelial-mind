@@ -7,7 +7,7 @@ import java.util.List;
 /** Client snapshot of the shared post-Matriarch expedition state. */
 public final class ClientExpeditionCache {
     private static final PostMatriarchExpeditionSyncPayload EMPTY = new PostMatriarchExpeditionSyncPayload(
-            false, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of());
+            false, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of(), 0, 0, false);
 
     private static PostMatriarchExpeditionSyncPayload state = EMPTY;
     private static EnclaveDirectoryPayload directory = new EnclaveDirectoryPayload(0, 0, List.of(), null);
@@ -34,7 +34,10 @@ public final class ClientExpeditionCache {
                 payload.defensePylon(),
                 payload.pulseInProgress(),
                 payload.attackersRemaining(),
-                List.copyOf(payload.enclaves())
+                List.copyOf(payload.enclaves()),
+                payload.synapseSamples(),
+                payload.counterMeasureId(),
+                payload.triadActive()
         );
     }
 
@@ -88,6 +91,18 @@ public final class ClientExpeditionCache {
 
     public static List<PostMatriarchExpeditionSyncPayload.Marker> getEnclaves() {
         return state.enclaves();
+    }
+
+    public static int getSynapseSamples() {
+        return state.synapseSamples();
+    }
+
+    public static int getCounterMeasureId() {
+        return state.counterMeasureId();
+    }
+
+    public static boolean isTriadActive() {
+        return state.triadActive();
     }
 
     public static void updateDirectory(EnclaveDirectoryPayload page) {

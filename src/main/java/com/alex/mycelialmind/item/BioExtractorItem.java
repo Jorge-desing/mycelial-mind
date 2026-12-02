@@ -118,6 +118,10 @@ public class BioExtractorItem extends Item {
                 }
             }
             triggerExtractionBacklash(serverLevel, mob.blockPosition(), player, mob);
+            if (player instanceof ServerPlayer serverPlayer) {
+                com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.onSynapseBiopsySample(
+                        serverPlayer, serverLevel, mob);
+            }
             serverLevel.sendParticles(ModParticles.NECROTIC_MIST.get(), mob.getX(), mob.getY(0.5), mob.getZ(),
                     12, 0.3, 0.4, 0.3, 0.04);
             serverLevel.playSound(null, mob.blockPosition(), ModSounds.BIO_EXTRACTOR_DRAW.get(), SoundSource.PLAYERS, 0.9F, 1.2F);

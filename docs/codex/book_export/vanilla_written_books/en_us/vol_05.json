@@ -3,7 +3,7 @@
   "chapters": [
     "tecnica_comandos"
   ],
-  "page_count": 36,
+  "page_count": 37,
   "component": {
     "title": {
       "raw": "Mycelial Codex Vol.V"
@@ -37,7 +37,10 @@
         "raw": "TOML Configuration\nKeys (6/18)\n• `[integrations]`\n`journeymapOverlaysE\nnabled` = `true` shows\nzones and nodes on\nJourneyMap.\n• `[particles]`\n`particleDensityScale`\n= `1.0` (`0.25..1.5`);\n`enableAdditiveParticle\nGlow` = `true`."
       },
       {
-        "raw": "TOML Configuration\nKeys (7/18)\n• `[juice]`\n`screenShakeScale` =\n`0.65` (`0..1.5`);\n`statusVignetteEnabled\n` = `true`;\n`uiAudioFeedbackEnabl\ned` = `true`;\n`smoothHudBarsEnable\nd` = `true`."
+        "raw": "TOML Configuration\nKeys (7/18)\n• `[juice]`\n`screenShakeScale` =\n`0.65` (`0..1.0`);\n`statusVignetteEnabled\n` = `true`;\n`uiAudioFeedbackEnabl\ned` = `true`;\n`smoothHudBarsEnable\nd` = `true`;\n`fovPulseScale` =\n`0.55` (`0..1.0`);\n`reticleCuesEnabled` ="
+      },
+      {
+        "raw": "`true`."
       },
       {
         "raw": "TOML Configuration\nKeys (8/18)\n• `[hive_memory]`\n`learningMultiplier`=`1.0\n` (`0.1..10`),\n`decayPerMinute`=`2.0`\n(`0..50`),\n`traitActivationThresh\nold`=`70.0` (`5..500`).\n• `[hive_memory]`\n`tier2ActivationThresh\nold`=`200.0` (`25..500`),"

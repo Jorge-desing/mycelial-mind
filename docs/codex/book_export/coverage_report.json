@@ -3,7 +3,7 @@
   "stats": {
     "chapters": 12,
     "entries": 62,
-    "pages": 268
+    "pages": 269
   },
   "summary": {
     "blocks": {
@@ -107,8 +107,8 @@
       "missing": 0
     },
     "client_configs": {
-      "expected": 29,
-      "covered": 29,
+      "expected": 31,
+      "covered": 31,
       "missing": 0
     },
     "keybindings": {
