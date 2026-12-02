@@ -894,6 +894,14 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
                             "your Symbiosis threat excess (`1.30x -> 1.15x`, floor `1.0x`), while breaking nodes or "
                             "Counter-Adaptation Breaks inside trigger **Acoustic Caution** (`240t`).",
                         ),
+                        (
+                            "• **Circuito Neuro-Epigenético (`v2.3.0`):** sin Cautela Acústica, la Colonia asimila "
+                            "esporas (`>= 15%`) en biomasa y moral y calma **Homeostasis**; detonar un **Eco de "
+                            "Cauterización** imprime **Eco Táctico** (`400t`, aliados **1.25x** vs Expuestos).",
+                            "• **Neuro-Epigenetic Circuit (`v2.3.0`):** without Acoustic Caution, the Colony converts "
+                            "spores (`>= 15%`) into biomass/morale and calms **Homeostasis**; a **Cauterization "
+                            "Echo** imprints **Tactical Echo** (`400t`, allies deal **1.25x** vs Exposed foes).",
+                        ),
                     ],
                 )
             ),

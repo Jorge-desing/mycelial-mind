@@ -45,6 +45,7 @@ import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.network.ClientDiscoveryCache;
 import com.alex.mycelialmind.network.ClientExpeditionCache;
 import com.alex.mycelialmind.registry.ModEffects;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.alex.mycelialmind.util.MycelialText;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
@@ -412,6 +413,16 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                     } else if (serverData.getBoolean("ColonyActive")) {
                         tooltip.add(Component.translatable("jade.mycelialmind.colony_resonance_active"));
                     }
+                    int tacticalEchoSecs = serverData.getInt("TacticalEchoSecs");
+                    if (tacticalEchoSecs > 0) {
+                        tooltip.add(Component.translatable("jade.mycelialmind.colony_tactical_echo", tacticalEchoSecs));
+                    }
+                    if (serverData.contains("EpigeneticState")) {
+                        tooltip.add(Component.translatable("jade.mycelialmind.colony_epigenetic_soil",
+                                Component.translatable("mycelialmind.epigenetic_state." + serverData.getString("EpigeneticState")),
+                                serverData.getInt("ChunkSpore"),
+                                serverData.getInt("ChunkTrauma")));
+                    }
                 } else {
                     tooltip.add(Component.translatable("jade.mycelialmind.sovereign_nexus_dormant"));
                 }
@@ -461,6 +472,13 @@ public final class MycelialJadePlugin implements IWailaPlugin {
             data.putBoolean("ColonyActive", SovereignNexusBlockEntity.isColonyActive(serverLevel, colony.getNexusPos()));
             data.putInt("CautionSecs", ColonySymbioticResonance.getCautionRemainingSeconds(
                     serverLevel, colony, serverLevel.getGameTime()));
+            data.putInt("TacticalEchoSecs", ColonySymbioticResonance.getTacticalEchoRemainingSeconds(
+                    serverLevel, colony, serverLevel.getGameTime()));
+            ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(serverLevel, accessor.getPosition());
+            epigenetics.applyPassiveDecay(serverLevel.getGameTime());
+            data.putInt("ChunkSpore", Math.round(epigenetics.getSporeSaturation()));
+            data.putInt("ChunkTrauma", Math.round(epigenetics.getPurificationTrauma()));
+            data.putString("EpigeneticState", epigenetics.getEpigeneticStateId());
         }
 
         @Override

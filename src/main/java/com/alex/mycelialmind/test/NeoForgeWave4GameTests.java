@@ -6,7 +6,9 @@ import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
 import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
 import com.alex.mycelialmind.colony.ColonySymbioticResonance;
 import com.alex.mycelialmind.colony.SovereignColonyData;
+import com.alex.mycelialmind.colony.SovereignColonyDirector;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
+import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.SporelingEntity;
 import com.alex.mycelialmind.hive.AdaptationCounterWindow;
 import com.alex.mycelialmind.hive.AdaptationTrait;
@@ -24,6 +26,7 @@ import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
+import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -321,6 +324,122 @@ public final class NeoForgeWave4GameTests {
         symbiosis.clearMutagens();
         ColonySymbioticResonance.clearLevel(level);
         colonyStore.resetAll();
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    public static void neuroEpigeneticColonyAssimilationAndTacticalEchoImprint(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ColonySymbioticResonance.clearLevel(level);
+        SovereignColonySavedData colonyStore = SovereignColonySavedData.get(level);
+        colonyStore.resetAll();
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        hive.resetAll();
+
+        BlockPos nexusRel = new BlockPos(2, 1, 2);
+        helper.setBlock(nexusRel, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+        BlockPos nexusPos = helper.absolutePos(nexusRel);
+        if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
+            helper.fail("Missing SovereignNexusBlockEntity for neuro-epigenetic assimilation test.");
+            return;
+        }
+        nexus.enableAdministrativeOverride(level);
+        SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
+        helper.assertTrue(colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
+                "Sovereign colony must be active inside test bounds.");
+
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, nexusPos);
+        epigenetics.recordSporeActivity(40.0F, level.getGameTime());
+        float sporeBefore = epigenetics.getSporeSaturation();
+        int biomassBefore = colony.getBiomassStored();
+        double moraleBefore = colony.getColonyMorale();
+        colony.setColonyMorale(60.0D);
+        moraleBefore = 60.0D;
+
+        boolean assimilated = SovereignColonyDirector.stepEpigeneticAssimilation(
+                level, colony, colonyStore, level.getGameTime());
+        helper.assertTrue(assimilated, "Resonant active colony must assimilate saturated chunk spores.");
+        helper.assertTrue(epigenetics.getSporeSaturation() < sporeBefore,
+                "Epigenetic assimilation must drain chunk spore saturation.");
+        helper.assertTrue(colony.getBiomassStored() > biomassBefore,
+                "Epigenetic assimilation must grant colony biomass.");
+        helper.assertTrue(colony.getColonyMorale() > moraleBefore,
+                "Epigenetic assimilation must raise colony morale.");
+
+        // Acoustic Caution must suspend assimilation
+        ColonySymbioticResonance.recordAcousticCaution(level, colony, level.getGameTime());
+        helper.assertTrue(!SovereignColonyDirector.stepEpigeneticAssimilation(
+                        level, colony, colonyStore, level.getGameTime()),
+                "Acoustic Caution must suspend colony epigenetic assimilation.");
+
+        // Prepare cauterized scar + player Counter-Adaptation Break to imprint Tactical Echo on colony
+        ColonySymbioticResonance.clearLevel(level);
+        ChunkEpigeneticsData.recordPurificationTrauma(level, nexusPos, 95.0F);
+        helper.assertTrue(epigenetics.isCauterizedScar(), "Chunk must enter cauterized_scar state after heavy trauma.");
+
+        SporelingEntity target = ModEntities.SPORELING.get().create(level);
+        if (target == null) {
+            helper.fail("Failed to create SporelingEntity for Tactical Echo imprint test.");
+            return;
+        }
+        target.moveTo(nexusPos.getX() + 1.5D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(target);
+        target.setTraitMask(1 << AdaptationTrait.FIRE_RESISTANT.ordinal());
+        target.triggerAdaptationExposure(StimulusType.FIRE, AdaptationCounterWindow.EXPOSURE_WINDOW_TICKS);
+
+        Player attacker = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        target.hurt(level.damageSources().playerAttack(attacker), 3.0F);
+        helper.assertTrue(ColonySymbioticResonance.isTacticalEchoImprintActive(level, colony, level.getGameTime()),
+                "Cauterization Echo triggered inside a colony must imprint Tactical Echo.");
+
+        // Allied PurifierDrone hitting an Adaptation-Exposed host receives 1.25x bonus during Tactical Echo
+        SporelingEntity exposedTarget = ModEntities.SPORELING.get().create(level);
+        SporelingEntity controlTarget = ModEntities.SPORELING.get().create(level);
+        PurifierDroneEntity drone = ModEntities.PURIFIER_DRONE.get().create(level);
+        if (exposedTarget == null || controlTarget == null || drone == null) {
+            helper.fail("Failed to create entities for Tactical Echo ally damage check.");
+            return;
+        }
+        exposedTarget.moveTo(nexusPos.getX() + 2.5D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
+        controlTarget.moveTo(nexusPos.getX() + 3.5D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
+        drone.moveTo(nexusPos.getX() + 2.0D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
+        exposedTarget.triggerAdaptationExposure(StimulusType.PROJECTILE, AdaptationCounterWindow.EXPOSURE_WINDOW_TICKS);
+        level.addFreshEntity(exposedTarget);
+        level.addFreshEntity(controlTarget);
+        level.addFreshEntity(drone);
+
+        float exposedHpBefore = exposedTarget.getHealth();
+        float controlHpBefore = controlTarget.getHealth();
+        exposedTarget.hurt(level.damageSources().mobAttack(drone), 4.0F);
+        controlTarget.hurt(level.damageSources().mobAttack(drone), 4.0F);
+        float exposedLoss = exposedHpBefore - exposedTarget.getHealth();
+        float controlLoss = controlHpBefore - controlTarget.getHealth();
+        helper.assertTrue(exposedLoss > controlLoss + 0.5F,
+                "Allied drone must deal Tactical Echo bonus damage vs Exposed targets ("
+                        + exposedLoss + " vs " + controlLoss + ").");
+
+        target.discard();
+        exposedTarget.discard();
+        controlTarget.discard();
+        drone.discard();
+        hive.resetAll();
+        ColonySymbioticResonance.clearLevel(level);
+        colonyStore.resetAll();
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 60)
+    public static void epigeneticHomeostasisDeltaRespectsScarAndResonance(GameTestHelper helper) {
+        double scarOnly = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(10.0F, 90.0F, false);
+        double scarBuffered = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(10.0F, 90.0F, true);
+        double hyperSaturatedResonant = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(80.0F, 0.0F, true);
+
+        helper.assertTrue(scarOnly > 1.0D,
+                "Cauterized epigenetic scars must irritate Deep Mycelium homeostasis (" + scarOnly + ").");
+        helper.assertTrue(scarBuffered < scarOnly,
+                "Resonant Sovereign Colony must buffer epigenetic scar irritation (" + scarBuffered + " vs " + scarOnly + ").");
+        helper.assertTrue(hyperSaturatedResonant < -1.0D,
+                "Hyper-saturated soil inside a resonant colony must cool homeostasis stress (" + hyperSaturatedResonant + ").");
         helper.succeed();
     }
 }

@@ -160,6 +160,32 @@ public final class DimensionalHomeostasisEngine {
         return Math.min(rawTransfer, Math.max(0.0, STRESS_MAX - safeNeighbor));
     }
 
+    /**
+     * Pure epigenetic soil stress modifier for a chunk inside Deep Mycelium:
+     * cauterized scars irritate dimensional tissue, hyper-saturated soil relaxes stress slightly,
+     * and an active resonant Sovereign Colony adds a steady calming buffer.
+     */
+    public static double computeEpigeneticHomeostasisDelta(
+            float sporeSaturation,
+            float purificationTrauma,
+            boolean inResonantColony
+    ) {
+        double safeSpore = Float.isFinite(sporeSaturation) ? Math.max(0.0D, sporeSaturation) : 0.0D;
+        double safeTrauma = Float.isFinite(purificationTrauma) ? Math.max(0.0D, purificationTrauma) : 0.0D;
+        double base = 0.0D;
+        if (safeTrauma >= ChunkEpigeneticsData.CAUTERIZED_SCAR_TRAUMA_THRESHOLD
+                && safeSpore < ChunkEpigeneticsData.CAUTERIZED_SCAR_MAX_SPORE) {
+            base = 0.6D + 1.2D * Math.min(1.0D, (safeTrauma - 50.0D) / 50.0D);
+        } else if (safeSpore >= ChunkEpigeneticsData.HYPER_SATURATED_SPORE_THRESHOLD
+                && safeTrauma < ChunkEpigeneticsData.HYPER_SATURATED_MAX_TRAUMA) {
+            base = -0.4D;
+        }
+        if (inResonantColony) {
+            base -= 0.8D;
+        }
+        return base;
+    }
+
     public static HomeostasisStage stageForStress(double stress) {
         double clamped = clampStress(stress);
         if (clamped >= IMMUNE_THRESHOLD) {

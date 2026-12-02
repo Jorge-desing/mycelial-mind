@@ -33,6 +33,8 @@ import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.util.MycelialRateLimiter;
 import com.alex.mycelialmind.util.MycelialText;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
+import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
+import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import net.minecraft.ChatFormatting;
@@ -58,6 +60,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
@@ -175,6 +178,17 @@ public final class DamageTelemetryTracker {
         }
 
         if (mob.isAdaptationExposed() && mob.level() instanceof ServerLevel sl) {
+            if (isColonyAlliedAttacker(source)) {
+                SovereignColonyData allyColony = SovereignColonySavedData.get(sl).findContainingColony(mob.blockPosition());
+                if (allyColony != null
+                        && ColonySymbioticResonance.isTacticalEchoImprintActive(sl, allyColony, sl.getGameTime())) {
+                    event.setAmount(event.getAmount()
+                            * ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, true));
+                    sl.sendParticles(ModParticles.BIO_LUME.get(),
+                            mob.getX(), mob.getY(0.55D), mob.getZ(),
+                            6, 0.25D, 0.30D, 0.25D, 0.03D);
+                }
+            }
             StimulusType incomingType = classifyDamage(source);
             StimulusType exposedType = mob.getExposedStimulus();
             boolean fireImmuneStrike = incomingType == StimulusType.FIRE && mob.hasTrait(AdaptationTrait.FIRE_RESISTANT);
@@ -192,10 +206,20 @@ public final class DamageTelemetryTracker {
                 sl.playSound(null, mob.blockPosition(), ModSounds.BOSS_STAGGER_BREAK.get(),
                         SoundSource.PLAYERS, 0.70F, 1.28F);
                 if (source.getEntity() instanceof Player) {
-                    if (!wasEchoExposure && ChunkEpigeneticsData.tryTriggerCauterizationEcho(sl, mob.blockPosition())) {
-                        propagateCauterizationEcho(sl, mob, exposedType);
-                    }
                     SovereignColonyData colony = SovereignColonySavedData.get(sl).findContainingColony(mob.blockPosition());
+                    boolean triggeredEcho = !wasEchoExposure && ChunkEpigeneticsData.tryTriggerCauterizationEcho(sl, mob.blockPosition());
+                    if (triggeredEcho) {
+                        propagateCauterizationEcho(sl, mob, exposedType);
+                        if (colony != null) {
+                            ColonySymbioticResonance.recordTacticalEchoImprint(sl, colony, sl.getGameTime());
+                        }
+                        if (DimensionalHomeostasisDirector.isHomeostasisDimension(sl)) {
+                            DimensionalHomeostasisSavedData.get(sl).addStress(
+                                    new ChunkPos(mob.blockPosition()),
+                                    -ColonySymbioticResonance.CAUTERIZATION_ECHO_HOMEOSTASIS_RELIEF,
+                                    sl.getGameTime());
+                        }
+                    }
                     if (colony != null) {
                         ColonySymbioticResonance.recordAcousticCaution(sl, colony, sl.getGameTime());
                     }
@@ -996,5 +1020,12 @@ public final class DamageTelemetryTracker {
     public static float resolveStimulusWeightMultiplier(DamageSource source) {
         ModDataMaps.DamageStimulusData dataMapEntry = source.typeHolder().getData(ModDataMaps.DAMAGE_STIMULUS);
         return dataMapEntry != null ? dataMapEntry.weightMultiplier() : 1.0F;
+    }
+
+    private static boolean isColonyAlliedAttacker(DamageSource source) {
+        return source != null
+                && (source.getEntity() instanceof ColonySymbiontEntity
+                || source.getEntity() instanceof MycelialChimeraEntity
+                || source.getEntity() instanceof PurifierDroneEntity);
     }
 }

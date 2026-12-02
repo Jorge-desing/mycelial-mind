@@ -376,7 +376,7 @@ public final class MycelialCommands {
         var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, origin);
         epigenetics.applyPassiveDecay(level.getGameTime());
         source.sendSuccess(() -> Component.literal(String.format(
-                "[Mycelial] Threat: %.1f%% [%s] | Milestone: %d%% | Protected: %s | Traits: %s | Tier2: %s | Synergies: %s | Links: %d | Suppressed: %ds | NearestNode: %s | Breached: %s | MatriarchDefeated: %s | Remission: %ds | Preset: %s | ChunkEpigenetics: spore=%.0f trauma=%.0f | Clusters: %d | CriticalNodes: %d | Spikes: %d",
+                "[Mycelial] Threat: %.1f%% [%s] | Milestone: %d%% | Protected: %s | Traits: %s | Tier2: %s | Synergies: %s | Links: %d | Suppressed: %ds | NearestNode: %s | Breached: %s | MatriarchDefeated: %s | Remission: %ds | Preset: %s | ChunkEpigenetics: spore=%.0f trauma=%.0f state=%s | Clusters: %d | CriticalNodes: %d | Spikes: %d",
                 hive.getThreatLevel(),
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(hive.getThreatLevel()).displayTag(),
                 hive.getLastWaveMilestone(),
@@ -393,6 +393,7 @@ public final class MycelialCommands {
                 com.alex.mycelialmind.registry.MycelialBuiltInPacks.detectActivePreset().name(),
                 epigenetics.getSporeSaturation(),
                 epigenetics.getPurificationTrauma(),
+                epigenetics.getEpigeneticStateId(),
                 topology.clusterCount(),
                 topology.criticalNodes().size(),
                 spikeCount

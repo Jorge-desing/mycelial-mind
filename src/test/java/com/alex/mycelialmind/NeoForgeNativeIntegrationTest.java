@@ -322,4 +322,38 @@ class NeoForgeNativeIntegrationTest {
         assertTrue(recipeJson.contains("mycelialmind:config_flag"));
         assertTrue(recipeJson.contains("fe_integration"));
     }
+
+    @Test
+    void neuroEpigeneticCircuitPureCalculationsWorkEndToEnd() {
+        var chunk = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        assertEquals("balanced", chunk.getEpigeneticStateId());
+        assertEquals(0.0F, chunk.assimilateSporeSaturation(10.0F, 10L), 1.0e-5F);
+
+        chunk.recordSporeActivity(70.0F, 100L);
+        assertEquals("hyper_saturated", chunk.getEpigeneticStateId());
+        float drained = chunk.assimilateSporeSaturation(12.0F, 120L);
+        assertEquals(12.0F, drained, 1.0e-5F);
+        assertEquals(58.0F, chunk.getSporeSaturation(), 1.0e-4F);
+        assertEquals(0.0F, chunk.getPurificationTrauma(), 1.0e-5F);
+
+        var scar = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        scar.recordPurificationTrauma(80.0F, 50L);
+        assertEquals("cauterized_scar", scar.getEpigeneticStateId());
+
+        assertEquals(0, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeEpigeneticAssimilationBiomass(0.0F, 2));
+        assertEquals(12, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeEpigeneticAssimilationBiomass(12.0F, 2));
+        assertEquals(1.25F, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, true), 1.0e-5F);
+        assertEquals(1.0F, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, false), 1.0e-5F);
+        assertEquals(1.0F, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(false, true), 1.0e-5F);
+
+        double scarStress = com.alex.mycelialmind.world.DimensionalHomeostasisEngine
+                .computeEpigeneticHomeostasisDelta(10.0F, 100.0F, false);
+        assertEquals(1.8D, scarStress, 1.0e-6D);
+        double scarBuffered = com.alex.mycelialmind.world.DimensionalHomeostasisEngine
+                .computeEpigeneticHomeostasisDelta(10.0F, 100.0F, true);
+        assertEquals(1.0D, scarBuffered, 1.0e-6D);
+        double hyperResonant = com.alex.mycelialmind.world.DimensionalHomeostasisEngine
+                .computeEpigeneticHomeostasisDelta(75.0F, 0.0F, true);
+        assertEquals(-1.2D, hyperResonant, 1.0e-6D);
+    }
 }

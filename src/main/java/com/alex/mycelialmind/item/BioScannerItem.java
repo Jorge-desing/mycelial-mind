@@ -707,6 +707,22 @@ public class BioScannerItem extends Item {
                     String.format("%.0f", epigenetics.getPurificationTrauma()),
                     String.format("%.2f", epigenetics.computeSpreadMultiplier())
             ).withStyle(ChatFormatting.GREEN));
+            var colony = com.alex.mycelialmind.colony.SovereignColonySavedData.get(serverLevel)
+                    .findContainingColony(player.blockPosition());
+            if (colony != null && com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(
+                    serverLevel, colony.getNexusPos())) {
+                long now = serverLevel.getGameTime();
+                int cautionSecs = com.alex.mycelialmind.colony.ColonySymbioticResonance
+                        .getCautionRemainingSeconds(serverLevel, colony, now);
+                int echoSecs = com.alex.mycelialmind.colony.ColonySymbioticResonance
+                        .getTacticalEchoRemainingSeconds(serverLevel, colony, now);
+                player.sendSystemMessage(Component.translatable(
+                        "message.mycelialmind.scanner_neuro_epigenetic_circuit",
+                        Component.translatable("mycelialmind.epigenetic_state." + epigenetics.getEpigeneticStateId()),
+                        cautionSecs > 0 ? ("Caution " + cautionSecs + "s") : "Resonance",
+                        echoSecs > 0 ? (echoSecs + "s") : "Inactive"
+                ).withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
 
             var accent = hive.getArchitecturalAccent();
             String accentBlock = accent.hasCustomAccent() ? accent.primaryBlockId() : "default";

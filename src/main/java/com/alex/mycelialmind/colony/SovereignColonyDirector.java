@@ -10,6 +10,9 @@ import com.alex.mycelialmind.network.SovereignColonySyncPayload;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
+import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
+import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -21,6 +24,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -64,6 +68,7 @@ public final class SovereignColonyDirector {
                 continue;
             }
             applyGuardianAura(level, colony);
+            stepEpigeneticAssimilation(level, colony, saved, now);
 
             // Check raid timeout
             if (colony.getActiveRaidRemaining() > 0 && now >= colony.getActiveRaidUntilTick()) {
@@ -108,6 +113,48 @@ public final class SovereignColonyDirector {
                 }
             }
         }
+    }
+
+    /**
+     * Metabolizes ambient hostile chunk spore saturation into colony biomass/morale
+     * while easing dimensional stress when Acoustic Caution is inactive.
+     */
+    public static boolean stepEpigeneticAssimilation(
+            ServerLevel level,
+            SovereignColonyData colony,
+            SovereignColonySavedData saved,
+            long now
+    ) {
+        if (level == null || colony == null || saved == null
+                || ColonySymbioticResonance.isAcousticCautionActive(level, colony, now)) {
+            return false;
+        }
+        BlockPos nexusPos = colony.getNexusPos();
+        if (!level.hasChunkAt(nexusPos)) {
+            return false;
+        }
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, nexusPos);
+        epigenetics.applyPassiveDecay(now);
+        if (epigenetics.getSporeSaturation() < ColonySymbioticResonance.ASSIMILATION_MIN_SPORE_THRESHOLD) {
+            return false;
+        }
+        float maxDrain = ColonySymbioticResonance.ASSIMILATION_SPORE_DRAIN_PER_TIER * Math.max(1, colony.getTier());
+        float drained = ChunkEpigeneticsData.assimilateSporeSaturation(level, nexusPos, maxDrain);
+        if (drained <= 0.0F) {
+            return false;
+        }
+        int gainedBiomass = ColonySymbioticResonance.computeEpigeneticAssimilationBiomass(drained, colony.getTier());
+        colony.addBiomass(gainedBiomass);
+        colony.setColonyMorale(Math.min(100.0D, colony.getColonyMorale() + ColonySymbioticResonance.ASSIMILATION_MORALE_BONUS));
+        saved.setDirty();
+        level.sendParticles(ModParticles.BIO_LUME.get(),
+                nexusPos.getX() + 0.5D, nexusPos.getY() + 1.15D, nexusPos.getZ() + 0.5D,
+                6, 0.45D, 0.30D, 0.45D, 0.02D);
+        if (DimensionalHomeostasisDirector.isHomeostasisDimension(level)) {
+            DimensionalHomeostasisSavedData.get(level).addStress(
+                    new ChunkPos(nexusPos), -ColonySymbioticResonance.ASSIMILATION_HOMEOSTASIS_CALM, now);
+        }
+        return true;
     }
 
     public static int triggerRivalRaid(ServerLevel level, SovereignColonyData colony, int activeCycle) {

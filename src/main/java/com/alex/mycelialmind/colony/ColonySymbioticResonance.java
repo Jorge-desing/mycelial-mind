@@ -24,8 +24,16 @@ public final class ColonySymbioticResonance {
     public static final double SYMBIOTIC_DAMPEN_FACTOR = 0.50D;
     public static final int ACOUSTIC_CAUTION_TICKS = 240;
     public static final int RESONANCE_CUE_COOLDOWN_TICKS = 100;
+    public static final int TACTICAL_ECHO_IMPRINT_TICKS = 400;
+    public static final float TACTICAL_ECHO_ALLY_BONUS_MULTIPLIER = 1.25F;
+    public static final float ASSIMILATION_SPORE_DRAIN_PER_TIER = 4.0F;
+    public static final float ASSIMILATION_MIN_SPORE_THRESHOLD = 15.0F;
+    public static final double ASSIMILATION_MORALE_BONUS = 1.5D;
+    public static final double ASSIMILATION_HOMEOSTASIS_CALM = 1.2D;
+    public static final double CAUTERIZATION_ECHO_HOMEOSTASIS_RELIEF = 6.0D;
 
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> CAUTION_UNTIL = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, Map<UUID, Long>> TACTICAL_ECHO_UNTIL = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_CUE_TICK = new ConcurrentHashMap<>();
 
     private ColonySymbioticResonance() {
@@ -89,6 +97,66 @@ public final class ColonySymbioticResonance {
         return (int) Math.max(1L, (until - nowTick + 19L) / 20L);
     }
 
+    public static void recordTacticalEchoImprint(ServerLevel level, SovereignColonyData colony, long nowTick) {
+        if (level == null || colony == null) {
+            return;
+        }
+        TACTICAL_ECHO_UNTIL
+                .computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>())
+                .put(colony.getColonyId(), nowTick + TACTICAL_ECHO_IMPRINT_TICKS);
+    }
+
+    public static boolean isTacticalEchoImprintActive(ServerLevel level, SovereignColonyData colony, long nowTick) {
+        if (level == null || colony == null) {
+            return false;
+        }
+        Map<UUID, Long> perDim = TACTICAL_ECHO_UNTIL.get(level.dimension());
+        if (perDim == null) {
+            return false;
+        }
+        Long until = perDim.get(colony.getColonyId());
+        if (until == null) {
+            return false;
+        }
+        if (nowTick >= until) {
+            perDim.remove(colony.getColonyId(), until);
+            return false;
+        }
+        return true;
+    }
+
+    public static int getTacticalEchoRemainingSeconds(ServerLevel level, SovereignColonyData colony, long nowTick) {
+        if (level == null || colony == null) {
+            return 0;
+        }
+        Map<UUID, Long> perDim = TACTICAL_ECHO_UNTIL.get(level.dimension());
+        if (perDim == null) {
+            return 0;
+        }
+        Long until = perDim.get(colony.getColonyId());
+        if (until == null || nowTick >= until) {
+            return 0;
+        }
+        return (int) Math.max(1L, (until - nowTick + 19L) / 20L);
+    }
+
+    /**
+     * Pure conversion from metabolized chunk spore saturation into colony biomass.
+     */
+    public static int computeEpigeneticAssimilationBiomass(float drainedSpore, int colonyTier) {
+        if (!Float.isFinite(drainedSpore) || drainedSpore <= 0.0F) {
+            return 0;
+        }
+        return Math.max(1, Math.round(drainedSpore * (0.5F + 0.25F * Math.max(1, colonyTier))));
+    }
+
+    /**
+     * Pure damage multiplier for colony allies hitting an Adaptation-Exposed target during a Tactical Echo Imprint.
+     */
+    public static float computeAllyCounterStrikeMultiplier(boolean targetExposed, boolean tacticalEchoActive) {
+        return (targetExposed && tacticalEchoActive) ? TACTICAL_ECHO_ALLY_BONUS_MULTIPLIER : 1.0F;
+    }
+
     /**
      * Resolves the effective Symbiosis threat multiplier for a player acting at {@code actionPos}.
      */
@@ -125,6 +193,7 @@ public final class ColonySymbioticResonance {
             return;
         }
         CAUTION_UNTIL.remove(level.dimension());
+        TACTICAL_ECHO_UNTIL.remove(level.dimension());
         LAST_CUE_TICK.remove(level.dimension());
     }
 }

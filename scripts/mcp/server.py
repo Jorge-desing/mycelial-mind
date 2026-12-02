@@ -1319,7 +1319,9 @@ async def run_structure_studio(timeout_secs: int = 120, check_only: bool = False
     if not check_only:
         _invalidate_cache()
         return await _run_subprocess_async([sys.executable, "scripts/build_structures.py"], timeout_secs=timeout_secs)
-    with tempfile.TemporaryDirectory(prefix="mycelial-structures-") as temp_dir:
+    tmp_root = REPO_ROOT / "artifacts" / "diagnostics" / ".tmp"
+    tmp_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="mycelial-structures-", dir=str(tmp_root)) as temp_dir:
         generated = Path(temp_dir)
         result = await _run_subprocess_async(
             [sys.executable, "scripts/build_structures.py", "--output-dir", temp_dir], timeout_secs=timeout_secs

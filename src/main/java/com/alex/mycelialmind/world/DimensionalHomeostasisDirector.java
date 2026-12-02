@@ -6,6 +6,8 @@ import com.alex.mycelialmind.block.PurificationPylonBlock;
 import com.alex.mycelialmind.block.PurificationTurretBlock;
 import com.alex.mycelialmind.block.SymbioticNodeBlock;
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
+import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
+import com.alex.mycelialmind.colony.ColonySymbioticResonance;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.colony.SovereignTrait;
@@ -318,8 +320,21 @@ public final class DimensionalHomeostasisDirector {
                 DimensionalHomeostasisEngine.computePeriodicStressDelta(
                         activePylons, maxPylonTier, nearbyTurrets, nearbySymbiotic));
         SovereignColonyData nearbyColony = SovereignColonySavedData.get(level).findNearestColony(anchor, null, 24.0D);
-        if (nearbyColony != null && level.getBlockState(nearbyColony.getNexusPos()).is(ModBlocks.SOVEREIGN_NEXUS.get())) {
+        boolean activeColony = nearbyColony != null
+                && SovereignNexusBlockEntity.isColonyActive(level, nearbyColony.getNexusPos());
+        if (activeColony) {
             delta -= 1.5D * nearbyColony.getTier();
+        }
+        if (MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED) && level.hasChunkAt(anchor)) {
+            ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, anchor);
+            epigenetics.applyPassiveDecay(level.getGameTime());
+            boolean resonantColony = activeColony
+                    && !ColonySymbioticResonance.isAcousticCautionActive(level, nearbyColony, level.getGameTime());
+            delta += applyProgressionStressScaling(level,
+                    DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(
+                            epigenetics.getSporeSaturation(),
+                            epigenetics.getPurificationTrauma(),
+                            resonantColony));
         }
         double currentStress = data.getStress(chunkPos);
         if (currentStress <= 0.0 && delta <= 0.0) {

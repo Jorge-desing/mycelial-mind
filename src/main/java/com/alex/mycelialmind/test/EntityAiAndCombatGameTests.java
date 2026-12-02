@@ -93,26 +93,39 @@ public final class EntityAiAndCombatGameTests {
     private EntityAiAndCombatGameTests() {
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_weaver", template = "empty", timeoutTicks = 120)
+    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_weaver", template = "empty", timeoutTicks = 300)
     public static void weaverSupportWindowTracksCoverage(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 14);
         int arenaY = 165;
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         fillPlatform(level, origin, -4, 21, -4, 13, arenaY, Blocks.STONE.defaultBlockState());
-        var weaver = helper.spawn(ModEntities.SYNAPSE_WEAVER.get(), 2, arenaY + 1, 2);
-        var ally = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 15, arenaY + 1, 2);
-        var enemy = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 2, arenaY + 1, 12);
-        weaver.setHiveStrain(HiveStrain.AMBER);
-        ally.setHiveStrain(HiveStrain.AMBER);
-        enemy.setHiveStrain(HiveStrain.CRIMSON);
-        weaver.setSchismTicks(1000);
-        enemy.setSchismTicks(1000);
-        weaver.setTarget(enemy);
+        clearAirBox(level, origin.offset(-4, arenaY + 1, -4), origin.offset(21, arenaY + 4, 13));
+        final MycelialMob[] actors = new MycelialMob[3];
         int[] coveredTicks = {0};
         boolean[] closedGap = {false};
         helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, helper.absolutePos(new BlockPos(8, arenaY + 1, 6)), 9),
+                        "Weaver window arena chunks must be entity-ticking"))
+                .thenExecute(() -> {
+                    var weaver = helper.spawn(ModEntities.SYNAPSE_WEAVER.get(), 2, arenaY + 1, 2);
+                    var ally = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 15, arenaY + 1, 2);
+                    var enemy = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 2, arenaY + 1, 12);
+                    weaver.setHiveStrain(HiveStrain.AMBER);
+                    ally.setHiveStrain(HiveStrain.AMBER);
+                    enemy.setHiveStrain(HiveStrain.CRIMSON);
+                    weaver.setSchismTicks(1000);
+                    enemy.setSchismTicks(1000);
+                    weaver.setTarget(enemy);
+                    actors[0] = weaver;
+                    actors[1] = ally;
+                    actors[2] = enemy;
+                })
                 .thenWaitUntil(() -> {
+                    var weaver = actors[0];
+                    var ally = actors[1];
+                    helper.assertTrue(weaver != null && ally != null, "Weaver and ally must be spawned");
                     if (ally.hasEffect(MobEffects.REGENERATION)) {
                         coveredTicks[0]++;
                     }
@@ -123,9 +136,11 @@ public final class EntityAiAndCombatGameTests {
                     helper.assertTrue(closedGap[0], "Weaver must close the gap during the window");
                 })
                 .thenExecute(() -> {
-                    weaver.discard();
-                    ally.discard();
-                    enemy.discard();
+                    for (MycelialMob actor : actors) {
+                        if (actor != null) {
+                            actor.discard();
+                        }
+                    }
                     releaseArenaChunks(level, forced);
                 })
                 .thenSucceed();

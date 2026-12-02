@@ -67,6 +67,25 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         return true;
     }
 
+    /**
+     * Metabolizes ambient spore saturation into usable colony biomass without adding purification trauma.
+     *
+     * @return actual spore saturation drained (0.0F when unavailable)
+     */
+    public float assimilateSporeSaturation(float maxDrain, long gameTick) {
+        if (maxDrain <= 0.0F) {
+            return 0.0F;
+        }
+        applyPassiveDecay(gameTick);
+        if (this.sporeSaturation <= 0.0F) {
+            return 0.0F;
+        }
+        float drained = Math.min(this.sporeSaturation, maxDrain);
+        this.sporeSaturation = clamp(this.sporeSaturation - drained);
+        this.lastUpdatedTick = Math.max(this.lastUpdatedTick, gameTick);
+        return drained;
+    }
+
     public void recordSporeActivity(float delta, long gameTick) {
         if (delta <= 0.0F) {
             return;
@@ -156,6 +175,19 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         return isCauterizedScar() ? 0.90F : 1.0F;
     }
 
+    /**
+     * Canonical epigenetic state identifier for telemetry, Jade, Bio-Scanner, and diagnostics.
+     */
+    public String getEpigeneticStateId() {
+        if (isCauterizedScar()) {
+            return "cauterized_scar";
+        }
+        if (isHyperSaturated()) {
+            return "hyper_saturated";
+        }
+        return "balanced";
+    }
+
     private static float clamp(float value) {
         return Math.max(0.0F, Math.min(MAX_LEVEL, value));
     }
@@ -196,6 +228,21 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         }
         chunk.setUnsaved(true);
         return true;
+    }
+
+    public static float assimilateSporeSaturation(ServerLevel level, BlockPos pos, float maxDrain) {
+        if (!MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED)
+                || maxDrain <= 0.0F
+                || !level.hasChunkAt(pos)) {
+            return 0.0F;
+        }
+        LevelChunk chunk = level.getChunkAt(pos);
+        ChunkEpigeneticsData data = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+        float drained = data.assimilateSporeSaturation(maxDrain, level.getGameTime());
+        if (drained > 0.0F) {
+            chunk.setUnsaved(true);
+        }
+        return drained;
     }
 
     @Override

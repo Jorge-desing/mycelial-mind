@@ -33,7 +33,7 @@ public final class WeaverSupportBehaviour extends HiveBehaviour<MycelialMob> {
             mob.getBrain().eraseMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get());
             return;
         }
-        if ((mob.tickCount + mob.getId()) % 20 != 0) {
+        if (mob.tickCount > 1 && (mob.tickCount + mob.getId()) % 20 != 0) {
             return;
         }
         level.getEntitiesOfClass(MycelialMob.class, mob.getBoundingBox().inflate(24),
