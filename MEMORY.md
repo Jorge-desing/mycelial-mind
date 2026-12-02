@@ -6223,3 +6223,10 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Archivos / Símbolos:** `scripts/git_hook_runner.py` (`_is_windows`), `scripts/mcp/test_bridge_unit.py` (`test_git_hook_runner_resolves_pyvenv_base_python_and_fallback`).
 - **Skills revisadas:** Sin cambios adicionales requeridos en `.agents/skills/`.
 - **Estado / Siguiente paso:** Commit y push sin `--no-verify` y revalidación de GitHub Actions CI.
+
+## [2026-12-02 13:22] — Corrección determinista de frontera de chunk en `NeoForgeWave4GameTests`
+- **Tipo:** `CORRECCIÓN`
+- **Resumen:** El run `46961938265` dejó en verde `Validate automation config` (`44/44`) y `Asset checks`, pero detectó un flake 1-en-16 en `Build and GameTests` (`hyphalsignalwarfaredialectdisruptiondeceptionandcolonyharvest` en `(3569678, -60, -7278461)`): `nexusPos` y `rootAnchor` caían en chunks distintos, y el test sembraba saturación de esporas en `nexusPos` mientras `HyphalSiegeDirector.trySeverHyphalVein` drena `ChunkEpigeneticsData.get(level, rootAnchor)`. Se actualizó el test para sembrar la actividad de esporas en `rootAnchor` y se verificó en `CodeMode` (`run_gradle_task` `neoforge_wave4_signal_warfare`, 1/1 OK).
+- **Archivos / Símbolos:** `src/main/java/com/alex/mycelialmind/test/NeoForgeWave4GameTests.java` (`hyphalSignalWarfareDialectDisruptionDeceptionAndColonyHarvest`).
+- **Skills revisadas:** Se revisó `.agents/skills/neoforge-gametest/SKILL.md` y `.agents/skills/mycelial-codemode/SKILL.md`; sin cambios requeridos.
+- **Estado / Siguiente paso:** Commit y push sin `--no-verify` y validación final de los 3 jobs de GitHub Actions CI.

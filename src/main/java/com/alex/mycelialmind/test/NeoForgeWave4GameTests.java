@@ -525,8 +525,8 @@ public final class NeoForgeWave4GameTests {
                 "Exceeding max ambush hijacks per Deception window must saturate and expose Pavlovian Deception.");
 
         // 3. Anti-cheese checks on sever harvest: FakePlayer & unrooted strands cannot farm biomass
-        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, nexusPos);
-        ChunkEpigeneticsData.recordSporeActivity(level, nexusPos, 30.0F);
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, rootAnchor);
+        ChunkEpigeneticsData.recordSporeActivity(level, rootAnchor, 30.0F);
         ItemStack shears = new ItemStack(Items.SHEARS);
 
         strand.discard();
