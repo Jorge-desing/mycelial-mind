@@ -233,6 +233,26 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, horns.pivot, horn, horns.pivot))
             self.assertTrue(touches(horn, horns.pivot, outer, horns.pivot))
 
+    def test_burrower_elite_dorsal_plates_attach_to_elite_shell(self):
+        burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
+        body = next(p for p in burrower.parts if p.name == "body")
+        shell = next(p for p in body.children if p.name == "elite_shell")
+        plates = next(p for p in body.children if p.name == "elite_aura")
+        self.assertEqual(shell.rank_min, "ELITE")
+        self.assertEqual(plates.rank_min, "ELITE")
+        self.assertIsNone(plates.anim_role)
+        shell_cube = next(c for c in shell.cubes if c.name == "elite_carapace")
+        cubes = {c.name: c for c in plates.cubes}
+        def touches(a, ap, b, bp):
+            return all(ap[i] + a.origin[i] <= bp[i] + b.origin[i] + b.size[i]
+                       and bp[i] + b.origin[i] <= ap[i] + a.origin[i] + a.size[i]
+                       for i in range(3))
+        gem = cubes["burrower_aura_gem"]
+        for name in ("burrower_aura_n", "burrower_aura_s"):
+            plate = cubes[name]
+            self.assertTrue(touches(plate, plates.pivot, shell_cube, shell.pivot))
+            self.assertTrue(touches(plate, plates.pivot, gem, plates.pivot))
+
     def test_stalker_preserves_rest_pose_and_springs_do_not_advance_without_time(self):
         models = build_all_models()
         stalker = next(m for m in models if m.registry_id == "mycelial_stalker")
