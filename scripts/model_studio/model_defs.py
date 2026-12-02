@@ -1071,6 +1071,8 @@ def build_all_models() -> List[ModelDef]:
                 PartNode("mutated_echo_fins", pivot=(0.0, -9.0, 3.0), rank_min="MUTATED", cubes=(
                     CubeSpec("m_fin_r", (-4, -3, 0), (1, 6, 3), role="glow_core", emissive=True),
                     CubeSpec("m_fin_l", (3, -3, 0), (1, 6, 3), role="glow_core", emissive=True, mirror=True),
+                    CubeSpec("m_fin_root_r", (-3, 0, -1), (2, 1, 1), role="bone"),
+                    CubeSpec("m_fin_root_l", (1, 0, -1), (2, 1, 1), role="bone", mirror=True),
                 )),
             )),
             *_biped_legs(y_hip=12.0, x_off=2.2, w=4, h=12, d=4, role="armor", knee_guard=True),

@@ -13772,9 +13772,9 @@
       "glow_core": "spore_chartreuse"
     },
     "metrics": {
-      "cube_count": 40,
+      "cube_count": 42,
       "base_cube_count": 23,
-      "mutated_cube_count": 6,
+      "mutated_cube_count": 8,
       "elite_cube_count": 11,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
@@ -13791,7 +13791,7 @@
         "used_width": 254.0,
         "used_height": 29.0,
         "height_fraction": 0.1133,
-        "area_fraction": 0.0654
+        "area_fraction": 0.0657
       }
     },
     "cubes": [
@@ -14230,6 +14230,32 @@
         "d": 3,
         "role": "glow_core",
         "emissive": true,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_fin_root_r",
+        "u": 17,
+        "v": 26,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_fin_root_l",
+        "u": 10,
+        "v": 26,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
         "mirror": true,
         "eye_pattern": null,
         "detail_tags": []

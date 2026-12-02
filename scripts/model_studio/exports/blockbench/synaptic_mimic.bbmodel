@@ -936,6 +936,62 @@
       "uuid": "33ff64a9-30eb-5652-a41b-b29e1721ab10"
     },
     {
+      "name": "m_fin_root_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.0,
+        20.0,
+        2.0
+      ],
+      "to": [
+        -1.0,
+        21.0,
+        3.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        17,
+        26
+      ],
+      "origin": [
+        0.0,
+        21.0,
+        3.0
+      ],
+      "uuid": "01401541-220a-5fa2-8291-2c696241b0d5"
+    },
+    {
+      "name": "m_fin_root_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        1.0,
+        20.0,
+        2.0
+      ],
+      "to": [
+        3.0,
+        21.0,
+        3.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        10,
+        26
+      ],
+      "origin": [
+        0.0,
+        21.0,
+        3.0
+      ],
+      "uuid": "dc70f2d7-ef6c-55ca-8a85-815dd68e2592"
+    },
+    {
       "name": "m_fin_c",
       "box_uv": true,
       "rescale": false,
@@ -1352,6 +1408,8 @@
           "children": [
             "d7141505-084d-5c20-8dbe-16f220199e63",
             "33ff64a9-30eb-5652-a41b-b29e1721ab10",
+            "01401541-220a-5fa2-8291-2c696241b0d5",
+            "dc70f2d7-ef6c-55ca-8a85-815dd68e2592",
             "43c60796-e480-5585-80c0-3ea283d96061"
           ]
         },

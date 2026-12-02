@@ -197,6 +197,22 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, antlers.pivot, crown, (0, 0, 0)))
             self.assertTrue(touches(root, antlers.pivot, parts["antler_spike_" + side], antlers.pivot))
 
+    def test_mimic_mutated_fins_attach_to_dorsal_spine(self):
+        mimic = next(m for m in build_all_models() if m.registry_id == "synaptic_mimic")
+        body = next(p for p in mimic.parts if p.name == "body")
+        spine = next(c for c in body.cubes if c.name == "dorsal_spine")
+        fins = next(p for p in body.children if p.name == "mutated_echo_fins")
+        self.assertEqual(fins.rank_min, "MUTATED")
+        cubes = {c.name: c for c in fins.cubes}
+        def touches(a, ap, b, bp):
+            return all(ap[i] + a.origin[i] <= bp[i] + b.origin[i] + b.size[i]
+                       and bp[i] + b.origin[i] <= ap[i] + a.origin[i] + a.size[i]
+                       for i in range(3))
+        for side in ("r", "l"):
+            root = cubes["m_fin_root_" + side]
+            self.assertTrue(touches(root, fins.pivot, spine, (0, 0, 0)))
+            self.assertTrue(touches(root, fins.pivot, cubes["m_fin_" + side], fins.pivot))
+
     def test_stalker_preserves_rest_pose_and_springs_do_not_advance_without_time(self):
         models = build_all_models()
         stalker = next(m for m in models if m.registry_id == "mycelial_stalker")

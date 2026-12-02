@@ -125,6 +125,8 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(176, 0).addBox(-4.0F, -3.0F, 0.0F, 1.0F, 6.0F, 3.0F)
                 .mirror(true).texOffs(167, 0).addBox(3.0F, -3.0F, 0.0F, 1.0F, 6.0F, 3.0F)
+                .mirror(false).texOffs(17, 26).addBox(-3.0F, 0.0F, -1.0F, 2.0F, 1.0F, 1.0F)
+                .mirror(true).texOffs(10, 26).addBox(1.0F, 0.0F, -1.0F, 2.0F, 1.0F, 1.0F)
                 .mirror(false).texOffs(233, 17).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 1.0F, 3.0F),
                 PartPose.offset(0.0F, -9.0F, 3.0F));
         part_body_8_0.addOrReplaceChild("echo_tendril_r",
