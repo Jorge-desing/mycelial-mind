@@ -2,12 +2,55 @@
 set -eu
 
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+cd "$REPO_ROOT"
+
+resolve_pyvenv_base_python() {
+  cfg="$1"
+  [ -f "$cfg" ] || return 1
+  raw=$(awk -F= '/^[[:space:]]*executable[[:space:]]*=/{sub(/^[[:space:]]+/, "", $2); sub(/[[:space:]]+$/, "", $2); print $2; exit}' "$cfg" | tr -d '\r')
+  if [ -z "$raw" ]; then
+    home=$(awk -F= '/^[[:space:]]*home[[:space:]]*=/{sub(/^[[:space:]]+/, "", $2); sub(/[[:space:]]+$/, "", $2); print $2; exit}' "$cfg" | tr -d '\r')
+    if [ -n "$home" ]; then
+      raw="$home/python.exe"
+    fi
+  fi
+  [ -n "$raw" ] || return 1
+  if command -v cygpath >/dev/null 2>&1; then
+    candidate=$(cygpath -u "$raw" 2>/dev/null || printf '%s' "$raw")
+  else
+    candidate="$raw"
+  fi
+  if [ -x "$candidate" ]; then
+    printf '%s' "$candidate"
+    return 0
+  fi
+  return 1
+}
+
 PY_BIN=""
-if [ -x "$REPO_ROOT/scripts/mcp/.venv/Scripts/python.exe" ]; then
-  PY_BIN="$REPO_ROOT/scripts/mcp/.venv/Scripts/python.exe"
-elif [ -x "$REPO_ROOT/scripts/mcp/.venv/bin/python" ]; then
-  PY_BIN="$REPO_ROOT/scripts/mcp/.venv/bin/python"
-else
+COMMON_DIR=$(git rev-parse --git-common-dir 2>/dev/null || true)
+COMMON_ROOT=""
+if [ -n "$COMMON_DIR" ]; then
+  COMMON_ROOT=$(cd "$COMMON_DIR/.." 2>/dev/null && pwd || true)
+fi
+
+for venv_root in "$REPO_ROOT/scripts/mcp/.venv" ${COMMON_ROOT:+"$COMMON_ROOT/scripts/mcp/.venv"}; do
+  if [ -x "$venv_root/Scripts/python.exe" ] && [ -f "$venv_root/pyvenv.cfg" ]; then
+    if BASE_PY=$(resolve_pyvenv_base_python "$venv_root/pyvenv.cfg"); then
+      PY_BIN="$BASE_PY"
+      break
+    fi
+  fi
+  if [ -x "$venv_root/Scripts/python.exe" ]; then
+    PY_BIN="$venv_root/Scripts/python.exe"
+    break
+  elif [ -x "$venv_root/bin/python" ]; then
+    PY_BIN="$venv_root/bin/python"
+    break
+  fi
+done
+
+if [ -z "$PY_BIN" ]; then
   for candidate in python python3; do
     if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >/dev/null 2>&1; then
       PY_BIN="$candidate"
@@ -15,10 +58,10 @@ else
     fi
   done
   if [ -z "$PY_BIN" ]; then
-    if command -v python >/dev/null 2>&1; then
-      PY_BIN=python
-    elif command -v python3 >/dev/null 2>&1; then
+    if command -v python3 >/dev/null 2>&1; then
       PY_BIN=python3
+    elif command -v python >/dev/null 2>&1; then
+      PY_BIN=python
     else
       echo "[mycelial-hooks] Python 3 not found in PATH." >&2
       exit 1

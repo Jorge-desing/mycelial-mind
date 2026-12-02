@@ -41,6 +41,7 @@ Con `task hooks:install`, `.githooks/pre-commit` y `.githooks/pre-push` delegan 
 
 - **`pre-commit` (selectivo, `<2 s`):** bloquea cualquier archivo staged bajo `.agent-tmp/`, ejecuta `scripts/validate_agent_skills.py` si se tocan `.agents/`, `scripts/mcp/`, `Taskfile.yml` o `.githooks/`, y corre `py_compile` + suite unitaria MCP si cambian `scripts/mcp/` o `scripts/git_hook_runner.py`.
 - **`pre-push` (`<3 s`):** ejecuta `python scripts/mcp/codemode_sync.py --check --strict` y las pruebas unitarias del puente MCP antes de publicar.
+- En Windows, los hooks y `scripts/git_hook_runner.py` (`_run-venv-unittest` con `site.addsitedir`) resuelven el intérprete base registrado en `scripts/mcp/.venv/pyvenv.cfg` para evitar fallos `0xC0000142` / `_rust.pyd` de `venvlauncher.exe` bajo shells restringidos.
 
 Si LWJGL o JNA no pueden extraer sus DLL en el directorio temporal predeterminado, configura uno escribible para esa sesión de PowerShell y vuelve a ejecutar la tarea visual.
 

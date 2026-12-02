@@ -6,8 +6,10 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import site
 import subprocess
 import sys
+import unittest
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -62,8 +64,8 @@ def sanitize_subprocess_env(base_env: Mapping[str, str]) -> tuple[dict[str, str]
     return cleaned, True
 
 
-def _resolve_mcp_python(repo_root: Path = REPO_ROOT) -> str:
-    """Prefer the project MCP venv Python when present (including parent checkout of a worktree)."""
+def _candidate_repo_roots(repo_root: Path = REPO_ROOT) -> list[Path]:
+    """Return repo_root and (if inside a git worktree) its common checkout root."""
     roots = [repo_root]
     res = _run_cmd(["git", "rev-parse", "--git-common-dir"], repo_root=repo_root)
     if res.returncode == 0 and res.stdout.strip():
@@ -73,8 +75,49 @@ def _resolve_mcp_python(repo_root: Path = REPO_ROOT) -> str:
         common_parent = common_dir.parent
         if common_parent != repo_root:
             roots.append(common_parent)
+    return roots
 
-    for root in roots:
+
+def _resolve_mcp_venv_dir(repo_root: Path = REPO_ROOT) -> Path | None:
+    """Locate `scripts/mcp/.venv` in repo_root or the parent checkout of a worktree."""
+    for root in _candidate_repo_roots(repo_root=repo_root):
+        candidate = root / "scripts" / "mcp" / ".venv"
+        if candidate.is_dir():
+            return candidate
+    return None
+
+
+def _parse_pyvenv_base_python(venv_dir: Path) -> tuple[str, Path] | None:
+    """Resolve `(base_python_exe, site_packages_dir)` from a venv's `pyvenv.cfg`."""
+    cfg_path = venv_dir / "pyvenv.cfg"
+    if not cfg_path.is_file():
+        return None
+    site_packages = venv_dir / "Lib" / "site-packages"
+    if not site_packages.is_dir():
+        return None
+
+    entries: dict[str, str] = {}
+    for line in cfg_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        entries[key.strip().lower()] = val.strip()
+
+    base_exe: Path | None = None
+    if entries.get("executable"):
+        base_exe = Path(entries["executable"])
+    elif entries.get("home"):
+        exe_name = "python.exe" if os.name == "nt" else "python"
+        base_exe = Path(entries["home"]) / exe_name
+
+    if base_exe is None or not base_exe.is_file():
+        return None
+    return str(base_exe), site_packages
+
+
+def _resolve_mcp_python(repo_root: Path = REPO_ROOT) -> str:
+    """Prefer the project MCP venv Python when present (including parent checkout of a worktree)."""
+    for root in _candidate_repo_roots(repo_root=repo_root):
         for rel in (
             Path("scripts") / "mcp" / ".venv" / "Scripts" / "python.exe",
             Path("scripts") / "mcp" / ".venv" / "bin" / "python",
@@ -83,6 +126,29 @@ def _resolve_mcp_python(repo_root: Path = REPO_ROOT) -> str:
             if candidate.is_file():
                 return str(candidate)
     return sys.executable
+
+
+def _resolve_mcp_unittest_command(
+    repo_root: Path = REPO_ROOT,
+    test_targets: Sequence[str] = _MCP_BRIDGE_UNIT_TESTS,
+) -> list[str]:
+    """Build the unittest invocation, avoiding Windows `venvlauncher.exe` DLL sandbox blocks."""
+    if os.name == "nt":
+        venv_dir = _resolve_mcp_venv_dir(repo_root=repo_root)
+        if venv_dir is not None:
+            resolved = _parse_pyvenv_base_python(venv_dir)
+            if resolved is not None:
+                base_py, site_packages = resolved
+                return [
+                    base_py,
+                    str(Path(__file__).resolve()),
+                    "_run-venv-unittest",
+                    "--site-packages",
+                    str(site_packages),
+                    *test_targets,
+                ]
+    mcp_py = _resolve_mcp_python(repo_root=repo_root)
+    return [mcp_py, "-m", "unittest", *test_targets]
 
 
 def _run_cmd(
@@ -190,8 +256,7 @@ def run_pre_commit(
     if plan["py_compile_targets"]:
         steps.append(("py_compile", [sys.executable, "-m", "py_compile", *plan["py_compile_targets"]]))
     if plan["run_mcp_unit_tests"]:
-        mcp_py = _resolve_mcp_python(repo_root=repo_root)
-        steps.append(("mcp_unit_tests", [mcp_py, "-m", "unittest", *_MCP_BRIDGE_UNIT_TESTS]))
+        steps.append(("mcp_unit_tests", _resolve_mcp_unittest_command(repo_root=repo_root)))
 
     if not steps:
         print("[git-hook] pre-commit: no matching automation/skill changes staged; skipping heavy checks.")
@@ -205,10 +270,9 @@ def run_pre_commit(
 
 def run_pre_push(*, repo_root: Path = REPO_ROOT) -> int:
     """Execute pre-push CodeMode anti-drift and MCP bridge unit tests (<3s)."""
-    mcp_py = _resolve_mcp_python(repo_root=repo_root)
     steps: list[tuple[str, list[str]]] = [
         ("codemode_sync", [sys.executable, "scripts/mcp/codemode_sync.py", "--check", "--strict"]),
-        ("mcp_unit_tests", [mcp_py, "-m", "unittest", *_MCP_BRIDGE_UNIT_TESTS]),
+        ("mcp_unit_tests", _resolve_mcp_unittest_command(repo_root=repo_root)),
     ]
     for name, cmd in steps:
         if not _execute_step(name, cmd, repo_root=repo_root):
@@ -216,18 +280,53 @@ def run_pre_push(*, repo_root: Path = REPO_ROOT) -> int:
     return 0
 
 
+def _run_venv_unittest(
+    site_packages: Path,
+    tests: Sequence[str],
+    *,
+    repo_root: Path = REPO_ROOT,
+) -> int:
+    """Attach venv site-packages via `site.addsitedir` (`.pth` aware) and run unittest."""
+    site.addsitedir(str(site_packages))
+    mcp_path = str(repo_root / "scripts" / "mcp")
+    for path_entry in (mcp_path, str(repo_root)):
+        if path_entry not in sys.path:
+            sys.path.insert(0, path_entry)
+    targets = list(tests) if tests else list(_MCP_BRIDGE_UNIT_TESTS)
+    program = unittest.main(module=None, argv=["unittest", *targets], exit=False)
+    return 0 if program.result.wasSuccessful() else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Mycelial Mind opt-in Git hook runner")
-    parser.add_argument("hook", choices=("pre-commit", "pre-push"), help="Git hook stage to execute")
+    parser.add_argument(
+        "hook",
+        choices=("pre-commit", "pre-push", "_run-venv-unittest"),
+        help="Git hook stage to execute",
+    )
     parser.add_argument(
         "--staged-files",
         nargs="*",
         default=None,
         help="Optional staged file paths override for deterministic testing",
     )
+    parser.add_argument(
+        "--site-packages",
+        default=None,
+        help="Venv site-packages directory for `_run-venv-unittest`",
+    )
+    parser.add_argument(
+        "tests",
+        nargs="*",
+        help="Test targets for `_run-venv-unittest`",
+    )
     args = parser.parse_args(argv)
     if args.hook == "pre-commit":
         return run_pre_commit(staged_files=args.staged_files)
+    if args.hook == "_run-venv-unittest":
+        if not args.site_packages:
+            parser.error("--site-packages is required with _run-venv-unittest")
+        return _run_venv_unittest(Path(args.site_packages), args.tests)
     return run_pre_push()
 
 

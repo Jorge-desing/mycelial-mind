@@ -662,6 +662,68 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(step_names, ["codemode_sync", "mcp_unit_tests"])
         self.assertIn("--strict", exec_mock.call_args_list[0].args[1])
 
+    def test_git_hook_runner_resolves_pyvenv_base_python_and_fallback(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        if str(repo_root) not in sys.path:
+            sys.path.insert(0, str(repo_root))
+        from scripts import git_hook_runner
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            venv_dir = root / "scripts" / "mcp" / ".venv"
+            site_pkgs = venv_dir / "Lib" / "site-packages"
+            base_dir = root / "base_py"
+            site_pkgs.mkdir(parents=True)
+            base_dir.mkdir(parents=True)
+            exe_win = base_dir / "python.exe"
+            exe_posix = base_dir / "python"
+            exe_win.write_text("", encoding="utf-8")
+            exe_posix.write_text("", encoding="utf-8")
+
+            # 1) Explicit `executable = ...` in pyvenv.cfg
+            (venv_dir / "pyvenv.cfg").write_text(
+                f"home = {base_dir}\nexecutable = {exe_win}\n",
+                encoding="utf-8",
+            )
+            parsed = git_hook_runner._parse_pyvenv_base_python(venv_dir)
+            self.assertEqual(parsed, (str(exe_win), site_pkgs))
+
+            # 2) Fallback to `home` when `executable` is omitted
+            (venv_dir / "pyvenv.cfg").write_text(
+                f"home = {base_dir}\n",
+                encoding="utf-8",
+            )
+            with patch.object(git_hook_runner.os, "name", "nt"):
+                fallback_parsed = git_hook_runner._parse_pyvenv_base_python(venv_dir)
+                self.assertEqual(fallback_parsed, (str(exe_win), site_pkgs))
+
+            # Restore `executable` for clean cross-platform command checks
+            (venv_dir / "pyvenv.cfg").write_text(
+                f"home = {base_dir}\nexecutable = {exe_win}\n",
+                encoding="utf-8",
+            )
+            with (
+                patch.object(git_hook_runner, "_resolve_mcp_venv_dir", return_value=venv_dir),
+                patch.object(git_hook_runner.os, "name", "nt"),
+            ):
+                win_cmd = git_hook_runner._resolve_mcp_unittest_command(
+                    repo_root=root,
+                    test_targets=("t1.py", "t2.py"),
+                )
+            self.assertEqual(win_cmd[0], str(exe_win))
+            self.assertEqual(win_cmd[2:5], ["_run-venv-unittest", "--site-packages", str(site_pkgs)])
+            self.assertEqual(win_cmd[5:], ["t1.py", "t2.py"])
+
+            with (
+                patch.object(git_hook_runner, "_resolve_mcp_python", return_value="/usr/bin/python3"),
+                patch.object(git_hook_runner.os, "name", "posix"),
+            ):
+                posix_cmd = git_hook_runner._resolve_mcp_unittest_command(
+                    repo_root=root,
+                    test_targets=("t1.py",),
+                )
+            self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
+
 
 if __name__ == "__main__":
     unittest.main()
