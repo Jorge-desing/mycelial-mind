@@ -126,8 +126,52 @@ class PostMatriarchExpeditionRulesTest {
         // Enclave stability & SYNAPSE stimulus decay bonus
         assertEquals(-4, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(true, false, false));
         assertEquals(5, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(false, true, true));
+        assertEquals(7, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(false, true, true, true));
         assertEquals(PostMatriarchExpeditionRules.SYNAPSE_STIMULUS_DECAY_BONUS,
                 PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(1), 1.0E-6);
         assertEquals(0.0D, PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(0), 1.0E-6);
+    }
+
+    @Test
+    void corridorsDirectivesAndLiveSiegeRulesEnforceAntiCheese() {
+        var net = java.util.List.of(
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(1, 0, 0, 80),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(2, 48, 0, 50),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(3, 24, 0, 90),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(3, 96, 0, 35),
+                new PostMatriarchExpeditionRules.EnclaveSnapshot(2, 350, 0, 95));
+        var links = PostMatriarchExpeditionRules.computeActiveCorridors(net);
+        assertEquals(1, links.size());
+        assertEquals(0, links.get(0).indexA());
+        assertEquals(1, links.get(0).indexB());
+        assertEquals(48, links.get(0).distanceBlocks());
+        assertFalse(PostMatriarchExpeditionRules.hasStrongCorridorNeighbor(net, 0));
+        assertTrue(PostMatriarchExpeditionRules.hasStrongCorridorNeighbor(net, 1));
+
+        assertTrue(PostMatriarchExpeditionRules.canSelectDirective(true, 0, false, 0, 0));
+        assertFalse(PostMatriarchExpeditionRules.canSelectDirective(false, 0, false, 0, 0));
+        assertFalse(PostMatriarchExpeditionRules.canSelectDirective(true, 1, false, 0, 0));
+        assertFalse(PostMatriarchExpeditionRules.canSelectDirective(true, 0, true, 0, 0));
+        assertFalse(PostMatriarchExpeditionRules.canSelectDirective(true, 0, false, 1, 0));
+        assertFalse(PostMatriarchExpeditionRules.canSelectDirective(true, 0, false, 0, 1));
+
+        assertEquals(160L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                PostMatriarchExpeditionRules.ExpeditionDirective.NONE));
+        assertEquals(112L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE));
+        assertEquals(120L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                PostMatriarchExpeditionRules.ExpeditionDirective.EPIGENETIC_OVERDRIVE));
+        assertTrue(PostMatriarchExpeditionRules.canTriggerCounterMeasure(
+                1, 112L, 0L, PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE));
+
+        assertTrue(PostMatriarchExpeditionRules.isTidalExtractionWithinWindow(1000L, 7000L));
+        assertFalse(PostMatriarchExpeditionRules.isTidalExtractionWithinWindow(1000L, 7001L));
+
+        assertFalse(PostMatriarchExpeditionRules.canStartEnclaveSiege(true, false, 5000L, 0L, 0L, 20, false, false));
+        assertFalse(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, true, 5000L, 0L, 0L, 20, false, false));
+        assertFalse(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 3000L, 0L, 4000L, 20, false, false));
+        assertFalse(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 2000L, 1000L, 0L, 20, false, false));
+        assertTrue(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 5000L, 1000L, 0L, 45, false, false));
+        assertTrue(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 5000L, 1000L, 0L, 90, true, true));
     }
 }

@@ -41,7 +41,14 @@ public record PostMatriarchExpeditionSyncPayload(
         List<Marker> enclaves,
         int synapseSamples,
         int counterMeasureId,
-        boolean triadActive
+        boolean triadActive,
+        int directiveId,
+        boolean directiveFailed,
+        int directiveRemainingSeconds,
+        int corridorCount,
+        boolean siegeActive,
+        BlockPos siegePos,
+        int siegeAttackersRemaining
 ) implements CustomPacketPayload {
     public PostMatriarchExpeditionSyncPayload(
             boolean unlocked,
@@ -60,7 +67,30 @@ public record PostMatriarchExpeditionSyncPayload(
     ) {
         this(unlocked, active, activePos, outcomeId, palette, progress, linkedFlora,
                 siteStress, siteFlags, defensePylon, pulseInProgress, attackersRemaining, enclaves,
-                0, 0, false);
+                0, 0, false, 0, false, 0, 0, false, null, 0);
+    }
+
+    public PostMatriarchExpeditionSyncPayload(
+            boolean unlocked,
+            boolean active,
+            long activePos,
+            int outcomeId,
+            int palette,
+            int progress,
+            int linkedFlora,
+            int siteStress,
+            int siteFlags,
+            BlockPos defensePylon,
+            boolean pulseInProgress,
+            int attackersRemaining,
+            List<Marker> enclaves,
+            int synapseSamples,
+            int counterMeasureId,
+            boolean triadActive
+    ) {
+        this(unlocked, active, activePos, outcomeId, palette, progress, linkedFlora,
+                siteStress, siteFlags, defensePylon, pulseInProgress, attackersRemaining, enclaves,
+                synapseSamples, counterMeasureId, triadActive, 0, false, 0, 0, false, null, 0);
     }
     public static final int TIDE = 1;
     public static final int ACID = 2;
@@ -95,7 +125,14 @@ public record PostMatriarchExpeditionSyncPayload(
                             MARKERS_CODEC.decode(buffer),
                             ByteBufCodecs.VAR_INT.decode(buffer),
                             ByteBufCodecs.VAR_INT.decode(buffer),
-                            ByteBufCodecs.BOOL.decode(buffer)
+                            ByteBufCodecs.BOOL.decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            ByteBufCodecs.BOOL.decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            ByteBufCodecs.BOOL.decode(buffer),
+                            NetworkCodecSupport.readOptionalBlockPos(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer)
                     );
                 }
 
@@ -117,6 +154,13 @@ public record PostMatriarchExpeditionSyncPayload(
                     ByteBufCodecs.VAR_INT.encode(buffer, payload.synapseSamples());
                     ByteBufCodecs.VAR_INT.encode(buffer, payload.counterMeasureId());
                     ByteBufCodecs.BOOL.encode(buffer, payload.triadActive());
+                    ByteBufCodecs.VAR_INT.encode(buffer, payload.directiveId());
+                    ByteBufCodecs.BOOL.encode(buffer, payload.directiveFailed());
+                    ByteBufCodecs.VAR_INT.encode(buffer, payload.directiveRemainingSeconds());
+                    ByteBufCodecs.VAR_INT.encode(buffer, payload.corridorCount());
+                    ByteBufCodecs.BOOL.encode(buffer, payload.siegeActive());
+                    NetworkCodecSupport.writeOptionalBlockPos(buffer, payload.siegePos());
+                    ByteBufCodecs.VAR_INT.encode(buffer, payload.siegeAttackersRemaining());
                 }
             };
 
@@ -170,6 +214,14 @@ public record PostMatriarchExpeditionSyncPayload(
                         enclave.floraPositions().size(), PurificationZoneTracker.get(deepLevel).isProtected(enclave.pos()),
                         enclave.stability()))
                 .toList();
+        int directiveRemSec = 0;
+        if (data.hasActiveExpedition()
+                && data.getActiveDirective() == PostMatriarchExpeditionRules.ExpeditionDirective.TIDAL_EXTRACTION
+                && !data.isDirectiveFailed()) {
+            long elapsed = Math.max(0L, deepLevel.getGameTime() - data.getExpeditionStartedGameTime());
+            long remTicks = Math.max(0L, PostMatriarchExpeditionRules.TIDAL_EXTRACTION_WINDOW_TICKS - elapsed);
+            directiveRemSec = (int) ((remTicks + 19L) / 20L);
+        }
         return new PostMatriarchExpeditionSyncPayload(
                 hive.isMatriarchDefeated(),
                 data.hasActiveExpedition(),
@@ -186,7 +238,14 @@ public record PostMatriarchExpeditionSyncPayload(
                 markers,
                 data.getSynapseSamples(),
                 data.getActiveCounterMeasure().id(),
-                data.hasResonantTriad()
+                data.hasResonantTriad(),
+                data.getActiveDirective().id(),
+                data.isDirectiveFailed(),
+                directiveRemSec,
+                data.getActiveCorridorCount(),
+                data.isSiegeActive(),
+                data.getSiegeTargetPos(),
+                data.getSiegeAttackers().size()
         );
     }
 

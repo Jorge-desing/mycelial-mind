@@ -106,6 +106,18 @@ public final class PostMatriarchExpeditionData extends SavedData {
     private int counterMeasuresResolved;
     private int totalCounterMeasuresResolved;
     private long lastCounterMeasureGameTime;
+    private PostMatriarchExpeditionRules.ExpeditionDirective activeDirective =
+            PostMatriarchExpeditionRules.ExpeditionDirective.NONE;
+    private long expeditionStartedGameTime;
+    private boolean directiveFailed;
+    private int totalDirectivesCompleted;
+    private boolean siegeActive;
+    private BlockPos siegeTargetPos;
+    private long siegeStartedGameTime;
+    private long lastSiegeEndGameTime;
+    private long siegeImmunityUntilGameTime;
+    private final List<UUID> siegeAttackers = new ArrayList<>();
+    private int totalSiegesRepelled;
 
     public static PostMatriarchExpeditionData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
@@ -136,6 +148,9 @@ public final class PostMatriarchExpeditionData extends SavedData {
         counterMeasuresTriggered = 0;
         counterMeasuresResolved = 0;
         lastCounterMeasureGameTime = 0L;
+        activeDirective = PostMatriarchExpeditionRules.ExpeditionDirective.NONE;
+        expeditionStartedGameTime = 0L;
+        directiveFailed = false;
         setDirty();
         return true;
     }
@@ -291,7 +306,7 @@ public final class PostMatriarchExpeditionData extends SavedData {
         return false;
     }
 
-    public synchronized boolean hasResonantTriad() {
+    public synchronized List<PostMatriarchExpeditionRules.EnclaveSnapshot> getEnclaveSnapshots() {
         List<PostMatriarchExpeditionRules.EnclaveSnapshot> snapshots = new ArrayList<>(enclaves.size());
         for (Enclave enclave : enclaves) {
             snapshots.add(new PostMatriarchExpeditionRules.EnclaveSnapshot(
@@ -300,7 +315,58 @@ public final class PostMatriarchExpeditionData extends SavedData {
                     enclave.pos().getZ(),
                     enclave.stability()));
         }
-        return PostMatriarchExpeditionRules.hasResonantTriad(snapshots);
+        return snapshots;
+    }
+
+    public synchronized boolean hasResonantTriad() {
+        return PostMatriarchExpeditionRules.hasResonantTriad(getEnclaveSnapshots());
+    }
+
+    public synchronized List<PostMatriarchExpeditionRules.CorridorLink> getActiveCorridors() {
+        return PostMatriarchExpeditionRules.computeActiveCorridors(getEnclaveSnapshots());
+    }
+
+    public synchronized int getActiveCorridorCount() {
+        return getActiveCorridors().size();
+    }
+
+    public synchronized int countCorridorsForEnclave(BlockPos pos) {
+        if (pos == null) {
+            return 0;
+        }
+        int idx = -1;
+        for (int i = 0; i < enclaves.size(); i++) {
+            if (enclaves.get(i).pos().equals(pos)) {
+                idx = i;
+                break;
+            }
+        }
+        return idx >= 0 ? PostMatriarchExpeditionRules.countCorridorsForIndex(getEnclaveSnapshots(), idx) : 0;
+    }
+
+    public synchronized List<BlockPos> getConnectedEnclavePositions(BlockPos pos) {
+        if (pos == null) {
+            return List.of();
+        }
+        int idx = -1;
+        for (int i = 0; i < enclaves.size(); i++) {
+            if (enclaves.get(i).pos().equals(pos)) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx < 0) {
+            return List.of();
+        }
+        List<BlockPos> connected = new ArrayList<>();
+        for (PostMatriarchExpeditionRules.CorridorLink link : getActiveCorridors()) {
+            if (link.indexA() == idx) {
+                connected.add(enclaves.get(link.indexB()).pos());
+            } else if (link.indexB() == idx) {
+                connected.add(enclaves.get(link.indexA()).pos());
+            }
+        }
+        return List.copyOf(connected);
     }
 
     public synchronized int countStableSynapseEnclaves() {
@@ -321,6 +387,10 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized boolean start(BlockPos pos, Outcome outcome, int palette) {
+        return start(pos, outcome, palette, 0L);
+    }
+
+    public synchronized boolean start(BlockPos pos, Outcome outcome, int palette, long gameTime) {
         if (active || outcome == null || outcome == Outcome.NONE || hasCompletedEnclave(pos)) {
             return false;
         }
@@ -342,8 +412,144 @@ public final class PostMatriarchExpeditionData extends SavedData {
         counterMeasuresTriggered = 0;
         counterMeasuresResolved = 0;
         lastCounterMeasureGameTime = 0L;
+        activeDirective = PostMatriarchExpeditionRules.ExpeditionDirective.NONE;
+        expeditionStartedGameTime = Math.max(0L, gameTime);
+        directiveFailed = false;
         setDirty();
         return true;
+    }
+
+    public synchronized PostMatriarchExpeditionRules.ExpeditionDirective getActiveDirective() {
+        return activeDirective;
+    }
+
+    public synchronized long getExpeditionStartedGameTime() {
+        return expeditionStartedGameTime;
+    }
+
+    public synchronized boolean isDirectiveFailed() {
+        return directiveFailed;
+    }
+
+    public synchronized int getTotalDirectivesCompleted() {
+        return totalDirectivesCompleted;
+    }
+
+    public synchronized boolean setActiveDirective(PostMatriarchExpeditionRules.ExpeditionDirective directive, long now) {
+        if (directive == null
+                || !PostMatriarchExpeditionRules.canSelectDirective(
+                        active, pulsesCompleted, pulseInProgress, linkedFlora.size(), synapseSamples)) {
+            return false;
+        }
+        if (activeDirective == directive && !directiveFailed) {
+            return false;
+        }
+        activeDirective = directive;
+        expeditionStartedGameTime = Math.max(0L, now);
+        directiveFailed = false;
+        setDirty();
+        return true;
+    }
+
+    public synchronized boolean markDirectiveFailed() {
+        if (!active || activeDirective == PostMatriarchExpeditionRules.ExpeditionDirective.NONE || directiveFailed) {
+            return false;
+        }
+        directiveFailed = true;
+        setDirty();
+        return true;
+    }
+
+    public synchronized void recordDirectiveCompleted() {
+        totalDirectivesCompleted++;
+        setDirty();
+    }
+
+    public synchronized void addCounterMeasuresResolvedCredit(int bonus) {
+        if (bonus > 0) {
+            totalCounterMeasuresResolved += bonus;
+            setDirty();
+        }
+    }
+
+    public synchronized boolean isSiegeActive() {
+        return siegeActive;
+    }
+
+    public synchronized BlockPos getSiegeTargetPos() {
+        return siegeTargetPos;
+    }
+
+    public synchronized long getSiegeStartedGameTime() {
+        return siegeStartedGameTime;
+    }
+
+    public synchronized long getLastSiegeEndGameTime() {
+        return lastSiegeEndGameTime;
+    }
+
+    public synchronized long getSiegeImmunityUntilGameTime() {
+        return siegeImmunityUntilGameTime;
+    }
+
+    public synchronized List<UUID> getSiegeAttackers() {
+        return List.copyOf(siegeAttackers);
+    }
+
+    public synchronized int getTotalSiegesRepelled() {
+        return totalSiegesRepelled;
+    }
+
+    public synchronized boolean beginSiege(BlockPos enclavePos, List<UUID> attackers, long now) {
+        if (siegeActive || enclavePos == null || !hasCompletedEnclave(enclavePos)
+                || attackers == null || attackers.isEmpty()) {
+            return false;
+        }
+        siegeActive = true;
+        siegeTargetPos = enclavePos.immutable();
+        siegeStartedGameTime = Math.max(0L, now);
+        siegeAttackers.clear();
+        siegeAttackers.addAll(attackers);
+        setDirty();
+        return true;
+    }
+
+    public synchronized boolean resolveSiegeAttacker(UUID attacker) {
+        if (!siegeActive || attacker == null || !siegeAttackers.remove(attacker)) {
+            return false;
+        }
+        setDirty();
+        return true;
+    }
+
+    public synchronized BlockPos finishSiegeRepelled(long now) {
+        if (!siegeActive || !siegeAttackers.isEmpty()) {
+            return null;
+        }
+        BlockPos defended = siegeTargetPos;
+        siegeActive = false;
+        siegeTargetPos = null;
+        siegeStartedGameTime = 0L;
+        lastSiegeEndGameTime = Math.max(0L, now);
+        siegeImmunityUntilGameTime = lastSiegeEndGameTime + PostMatriarchExpeditionRules.SIEGE_IMMUNITY_TICKS;
+        totalSiegesRepelled++;
+        setDirty();
+        return defended;
+    }
+
+    public synchronized List<UUID> abortOrExpireSiege(long now) {
+        if (!siegeActive) {
+            return List.of();
+        }
+        List<UUID> remaining = List.copyOf(siegeAttackers);
+        retiredAttackers.addAll(siegeAttackers);
+        siegeAttackers.clear();
+        siegeActive = false;
+        siegeTargetPos = null;
+        siegeStartedGameTime = 0L;
+        lastSiegeEndGameTime = Math.max(0L, now);
+        setDirty();
+        return remaining;
     }
 
     public synchronized boolean switchOutcome(Outcome outcome) {
@@ -432,7 +638,7 @@ public final class PostMatriarchExpeditionData extends SavedData {
         if (!active || measure == null || measure == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE
                 || activeCounterMeasure != PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE
                 || !PostMatriarchExpeditionRules.canTriggerCounterMeasure(
-                        counterMeasuresTriggered, gameTime, lastCounterMeasureGameTime)) {
+                        counterMeasuresTriggered, gameTime, lastCounterMeasureGameTime, activeDirective)) {
             return false;
         }
         activeCounterMeasure = measure;
@@ -506,6 +712,9 @@ public final class PostMatriarchExpeditionData extends SavedData {
         counterMeasuresTriggered = 0;
         counterMeasuresResolved = 0;
         lastCounterMeasureGameTime = 0L;
+        activeDirective = PostMatriarchExpeditionRules.ExpeditionDirective.NONE;
+        expeditionStartedGameTime = 0L;
+        directiveFailed = false;
         setDirty();
         return enclave;
     }
@@ -513,6 +722,24 @@ public final class PostMatriarchExpeditionData extends SavedData {
     public synchronized CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean(ACTIVE, active);
         tag.putInt("TotalCounterMeasuresResolved", totalCounterMeasuresResolved);
+        tag.putInt("TotalDirectivesCompleted", totalDirectivesCompleted);
+        tag.putInt("TotalSiegesRepelled", totalSiegesRepelled);
+        tag.putLong("LastSiegeEndGameTime", lastSiegeEndGameTime);
+        tag.putLong("SiegeImmunityUntilGameTime", siegeImmunityUntilGameTime);
+        tag.putBoolean("SiegeActive", siegeActive);
+        if (siegeActive) {
+            if (siegeTargetPos != null) {
+                tag.putLong("SiegeTargetPos", siegeTargetPos.asLong());
+            }
+            tag.putLong("SiegeStartedGameTime", siegeStartedGameTime);
+            ListTag siegeList = new ListTag();
+            for (UUID id : siegeAttackers) {
+                CompoundTag entry = new CompoundTag();
+                entry.putUUID("Id", id);
+                siegeList.add(entry);
+            }
+            tag.put("SiegeAttackers", siegeList);
+        }
         if (active) {
             tag.putLong(ACTIVE_POS, activePos);
             tag.putInt(OUTCOME, activeOutcome.id());
@@ -525,6 +752,9 @@ public final class PostMatriarchExpeditionData extends SavedData {
             tag.putInt("CounterMeasuresTriggered", counterMeasuresTriggered);
             tag.putInt("CounterMeasuresResolved", counterMeasuresResolved);
             tag.putLong("LastCounterMeasureGameTime", lastCounterMeasureGameTime);
+            tag.putInt("DirectiveId", activeDirective.id());
+            tag.putLong("ExpeditionStartedGameTime", expeditionStartedGameTime);
+            tag.putBoolean("DirectiveFailed", directiveFailed);
             if (defensePylon != null) {
                 tag.putLong("DefensePylon", defensePylon.asLong());
             }
@@ -573,6 +803,27 @@ public final class PostMatriarchExpeditionData extends SavedData {
     public static PostMatriarchExpeditionData load(CompoundTag tag, HolderLookup.Provider registries) {
         PostMatriarchExpeditionData data = new PostMatriarchExpeditionData();
         data.totalCounterMeasuresResolved = Math.max(0, tag.getInt("TotalCounterMeasuresResolved"));
+        data.totalDirectivesCompleted = Math.max(0, tag.getInt("TotalDirectivesCompleted"));
+        data.totalSiegesRepelled = Math.max(0, tag.getInt("TotalSiegesRepelled"));
+        data.lastSiegeEndGameTime = Math.max(0L, tag.getLong("LastSiegeEndGameTime"));
+        data.siegeImmunityUntilGameTime = Math.max(0L, tag.getLong("SiegeImmunityUntilGameTime"));
+        data.siegeActive = tag.getBoolean("SiegeActive");
+        if (data.siegeActive) {
+            if (tag.contains("SiegeTargetPos", Tag.TAG_LONG)) {
+                data.siegeTargetPos = BlockPos.of(tag.getLong("SiegeTargetPos"));
+            }
+            data.siegeStartedGameTime = Math.max(0L, tag.getLong("SiegeStartedGameTime"));
+            ListTag siegeList = tag.getList("SiegeAttackers", Tag.TAG_COMPOUND);
+            for (int i = 0; i < siegeList.size(); i++) {
+                CompoundTag entry = siegeList.getCompound(i);
+                if (entry.hasUUID("Id")) {
+                    data.siegeAttackers.add(entry.getUUID("Id"));
+                }
+            }
+            if (data.siegeTargetPos == null) {
+                data.siegeActive = false;
+            }
+        }
         ListTag retired = tag.getList("RetiredAttackers", Tag.TAG_COMPOUND);
         for (int i = 0; i < retired.size(); i++) {
             CompoundTag entry = retired.getCompound(i);
@@ -596,6 +847,10 @@ public final class PostMatriarchExpeditionData extends SavedData {
                     tag.getInt("CounterMeasuresTriggered")));
             data.counterMeasuresResolved = Math.max(0, tag.getInt("CounterMeasuresResolved"));
             data.lastCounterMeasureGameTime = Math.max(0L, tag.getLong("LastCounterMeasureGameTime"));
+            data.activeDirective = PostMatriarchExpeditionRules.ExpeditionDirective.byId(
+                    tag.getInt("DirectiveId"));
+            data.expeditionStartedGameTime = Math.max(0L, tag.getLong("ExpeditionStartedGameTime"));
+            data.directiveFailed = tag.getBoolean("DirectiveFailed");
             if (tag.contains("DefensePylon", Tag.TAG_LONG)) {
                 data.defensePylon = BlockPos.of(tag.getLong("DefensePylon"));
             }

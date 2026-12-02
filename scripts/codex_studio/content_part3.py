@@ -1082,6 +1082,14 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "• **Living Enclave Network:** 3rd `SYNAPSE` biopsy outcome (+25% stimulus decay), "
                             "adaptive countermeasures, and Resonant Triad (`>=32m` apart, +60 pts).",
                         ),
+                        (
+                            "• **Corredores, Asedios y Directivas:** Enlaces `32..256m` (`+15` pts/corredor), "
+                            "Asedios Vivos defendibles (`+20` pts + inmunidad `3m`) y 3 Directivas Tácticas "
+                            "bloqueables antes del 1.º hito (`+25` pts).",
+                            "• **Corridors, Sieges & Directives:** `32..256m` enclave links (`+15` pts each), "
+                            "live defendable Sieges (`+20` pts + `3m` immunity), and 3 anti-cheese Tactical "
+                            "Directives locked before the 1st milestone (`+25` pts).",
+                        ),
                     ],
                 )
             ),

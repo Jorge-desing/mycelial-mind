@@ -431,16 +431,88 @@ public final class PostMatriarchExpeditionGameTests {
         var pkt = new PostMatriarchExpeditionSyncPayload(
                 true, true, synapsePos.asLong(), 3, 2, 0, 0, 42, 0,
                 null, false, 0, List.of(marker), 2,
-                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE.id(), true);
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE.id(), true,
+                PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE.id(), false, 0,
+                2, true, routePos, 3);
         var buf = Unpooled.buffer();
         try {
             PostMatriarchExpeditionSyncPayload.STREAM_CODEC.encode(buf, pkt);
             var decoded = PostMatriarchExpeditionSyncPayload.STREAM_CODEC.decode(buf);
-            helper.assertTrue(decoded.equals(pkt) && decoded.triadActive() && decoded.synapseSamples() == 2,
-                    "Updated PostMatriarchExpeditionSyncPayload preserves SYNAPSE, countermeasure, stability, and triad state");
+            helper.assertTrue(decoded.equals(pkt)
+                            && decoded.triadActive()
+                            && decoded.synapseSamples() == 2
+                            && decoded.directiveId() == PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE.id()
+                            && decoded.corridorCount() == 2
+                            && decoded.siegeActive()
+                            && routePos.equals(decoded.siegePos())
+                            && decoded.siegeAttackersRemaining() == 3,
+                    "Updated PostMatriarchExpeditionSyncPayload preserves SYNAPSE, directive, corridors, siege, and triad state");
         } finally {
             buf.release();
         }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "expedition_epigenetic_endgame")
+    public static void expeditionDirectivesCorridorsAndLiveSiegeSurviveReload(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.load(new CompoundTag(), registries);
+
+        BlockPos enclaveA = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos enclaveB = enclaveA.offset(48, 0, 0);
+
+        helper.assertTrue(data.start(enclaveA, PostMatriarchExpeditionData.Outcome.SYNAPSE, 1, 100L), "Start enclave A");
+        helper.assertTrue(data.setActiveDirective(PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE, 120L),
+                "Directive selectable before first milestone");
+        helper.assertTrue(data.recordSynapseSample(0), "Stage 0 sample recorded");
+        helper.assertTrue(!data.setActiveDirective(PostMatriarchExpeditionRules.ExpeditionDirective.EPIGENETIC_OVERDRIVE, 130L),
+                "Anti-cheese blocks switching directive after first milestone");
+        helper.assertTrue(data.triggerCounterMeasure(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE, 140L),
+                "Trigger countermeasure");
+        helper.assertTrue(data.resolveCounterMeasure() == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE,
+                "Resolve countermeasure");
+        data.recordSynapseSample(1);
+        data.recordSynapseSample(2);
+        helper.assertTrue(data.complete() != null, "Complete enclave A");
+        data.recordDirectiveCompleted();
+        data.addCounterMeasuresResolvedCredit(1);
+
+        helper.assertTrue(data.start(enclaveB, PostMatriarchExpeditionData.Outcome.GARDEN, 2, 200L), "Start enclave B");
+        data.addFlora(enclaveB.east());
+        data.addFlora(enclaveB.west());
+        data.addFlora(enclaveB.north());
+        helper.assertTrue(data.complete() != null, "Complete enclave B");
+        helper.assertTrue(data.getActiveCorridorCount() == 1
+                        && data.countCorridorsForEnclave(enclaveA) == 1
+                        && data.getConnectedEnclavePositions(enclaveA).contains(enclaveB),
+                "Two stable enclaves 48 blocks apart form a live Mycorrhizal Corridor");
+
+        UUID siegeMobA = UUID.randomUUID();
+        UUID siegeMobB = UUID.randomUUID();
+        helper.assertTrue(data.beginSiege(enclaveA, List.of(siegeMobA, siegeMobB), 500L), "Begin live siege");
+        helper.assertTrue(!data.beginSiege(enclaveB, List.of(UUID.randomUUID()), 510L),
+                "Concurrent sieges are blocked");
+        PostMatriarchExpeditionData savedSiege = PostMatriarchExpeditionData.load(
+                data.save(new CompoundTag(), registries), registries);
+        helper.assertTrue(savedSiege.isSiegeActive()
+                        && enclaveA.equals(savedSiege.getSiegeTargetPos())
+                        && savedSiege.getSiegeAttackers().size() == 2,
+                "Active siege state persists across save/load");
+        helper.assertTrue(savedSiege.resolveSiegeAttacker(siegeMobA) && savedSiege.finishSiegeRepelled(520L) == null,
+                "Siege stays active while attackers remain");
+        helper.assertTrue(savedSiege.resolveSiegeAttacker(siegeMobB)
+                        && enclaveA.equals(savedSiege.finishSiegeRepelled(540L)),
+                "Clearing final attacker repels siege");
+        PostMatriarchExpeditionData restoredFinal = PostMatriarchExpeditionData.load(
+                savedSiege.save(new CompoundTag(), registries), registries);
+        helper.assertTrue(!restoredFinal.isSiegeActive()
+                        && restoredFinal.getTotalSiegesRepelled() == 1
+                        && restoredFinal.getTotalDirectivesCompleted() == 1
+                        && restoredFinal.getTotalCounterMeasuresResolved() == 2
+                        && restoredFinal.getSiegeImmunityUntilGameTime() == 540L + PostMatriarchExpeditionRules.SIEGE_IMMUNITY_TICKS,
+                "Repelled siege count, immunity window, directive count, and corridor state persist across reload");
         helper.succeed();
     }
 }

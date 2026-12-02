@@ -152,9 +152,12 @@ public final class HiveCycleDirector {
         int completedEnclaves = expeditionData != null ? expeditionData.getEnclaves().size() : 0;
         boolean triadActive = expeditionData != null && expeditionData.hasResonantTriad();
         int counterMeasuresResolved = expeditionData != null ? expeditionData.getTotalCounterMeasuresResolved() : 0;
+        int activeCorridors = expeditionData != null ? expeditionData.getActiveCorridorCount() : 0;
+        int siegesRepelled = expeditionData != null ? expeditionData.getTotalSiegesRepelled() : 0;
+        int directivesCompleted = expeditionData != null ? expeditionData.getTotalDirectivesCompleted() : 0;
         int synthesisBonus = HiveCycleEngine.computeEndgameSynthesisBonus(
                 true, elapsed, epigenetics.isCauterizedScar(), tacticalEchoActive, completedEnclaves,
-                triadActive, counterMeasuresResolved);
+                triadActive, counterMeasuresResolved, activeCorridors, siegesRepelled, directivesCompleted);
 
         HiveCycleSavedData.CycleCompletionResult result = cycles.completeCycle(nowOverworld, synthesisBonus);
         syncHiveModifiersAcrossDimensions(sourceLevel);

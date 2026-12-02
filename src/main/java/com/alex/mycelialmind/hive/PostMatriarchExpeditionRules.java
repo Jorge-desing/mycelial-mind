@@ -40,6 +40,32 @@ public final class PostMatriarchExpeditionRules {
     public static final int PYLON_SIPHON_DRAIN = 6;
     public static final float OVERPRESSURE_VEIN_SPORE_DELTA = 12.0F;
     public static final float OVERPRESSURE_COUNTER_TRAUMA = 6.0F;
+    public static final int CORRIDOR_MIN_DISTANCE_BLOCKS = 32;
+    public static final long CORRIDOR_MIN_DISTANCE_SQ =
+            (long) CORRIDOR_MIN_DISTANCE_BLOCKS * CORRIDOR_MIN_DISTANCE_BLOCKS;
+    public static final int CORRIDOR_MAX_DISTANCE_BLOCKS = 256;
+    public static final long CORRIDOR_MAX_DISTANCE_SQ =
+            (long) CORRIDOR_MAX_DISTANCE_BLOCKS * CORRIDOR_MAX_DISTANCE_BLOCKS;
+    public static final int CORRIDOR_MIN_ENDPOINT_STABILITY = 40;
+    public static final int CORRIDOR_STRONG_NEIGHBOR_STABILITY = 70;
+    public static final int CORRIDOR_STABILITY_SHARE_BONUS = 2;
+    public static final int CORRIDOR_CYCLE_SYNTHESIS_BONUS = 15;
+    public static final int SIEGE_TRIGGER_STABILITY_THRESHOLD = 45;
+    public static final long SIEGE_COOLDOWN_TICKS = 2400L;
+    public static final long SIEGE_IMMUNITY_TICKS = 3600L;
+    public static final long SIEGE_MAX_DURATION_TICKS = 2400L;
+    public static final int SIEGE_REPEL_STABILITY_BONUS = 20;
+    public static final int SIEGE_REPEL_NEIGHBOR_BONUS = 6;
+    public static final int SIEGE_TIMEOUT_STABILITY_PENALTY = -18;
+    public static final int SIEGE_SYNTHESIS_BONUS = 20;
+    public static final long TIDAL_EXTRACTION_WINDOW_TICKS = 6000L;
+    public static final double THERMAL_SILENCE_COOLDOWN_SCALE = 0.70D;
+    public static final double EPIGENETIC_OVERDRIVE_COOLDOWN_SCALE = 0.75D;
+    public static final int DIRECTIVE_CYCLE_SYNTHESIS_BONUS = 25;
+    public static final int THERMAL_SILENCE_STABILITY_BONUS = 15;
+    public static final float EPIGENETIC_OVERDRIVE_SPORE_SURGE = 10.0F;
+    public static final float EPIGENETIC_OVERDRIVE_TRAUMA_REWARD = 10.0F;
+    public static final double EPIGENETIC_OVERDRIVE_THREAT_RELIEF = 6.0D;
 
     public enum ExpeditionCounterMeasure {
         NONE(0, "none"),
@@ -73,7 +99,55 @@ public final class PostMatriarchExpeditionRules {
         }
     }
 
+    public enum ExpeditionDirective {
+        NONE(0, "none"),
+        THERMAL_SILENCE(1, "thermal_silence"),
+        TIDAL_EXTRACTION(2, "tidal_extraction"),
+        EPIGENETIC_OVERDRIVE(3, "epigenetic_overdrive");
+
+        private final int id;
+        private final String key;
+
+        ExpeditionDirective(int id, String key) {
+            this.id = id;
+            this.key = key;
+        }
+
+        public int id() {
+            return id;
+        }
+
+        public String key() {
+            return key;
+        }
+
+        public static ExpeditionDirective byId(int id) {
+            for (ExpeditionDirective value : values()) {
+                if (value.id == id) {
+                    return value;
+                }
+            }
+            return NONE;
+        }
+
+        public static ExpeditionDirective byKey(String raw) {
+            if (raw == null || raw.isBlank()) {
+                return null;
+            }
+            String normalized = raw.strip().toLowerCase(java.util.Locale.ROOT);
+            for (ExpeditionDirective value : values()) {
+                if (value.key.equals(normalized)) {
+                    return value;
+                }
+            }
+            return null;
+        }
+    }
+
     public record EnclaveSnapshot(int outcomeId, int x, int z, int stability) {
+    }
+
+    public record CorridorLink(int indexA, int indexB, int outcomeA, int outcomeB, int distanceBlocks) {
     }
 
     private PostMatriarchExpeditionRules() {
@@ -196,10 +270,131 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static boolean canTriggerCounterMeasure(int triggeredCount, long gameTime, long lastTriggerGameTime) {
+        return canTriggerCounterMeasure(triggeredCount, gameTime, lastTriggerGameTime, ExpeditionDirective.NONE);
+    }
+
+    public static long computeEffectiveCounterMeasureCooldownTicks(ExpeditionDirective directive) {
+        if (directive == ExpeditionDirective.THERMAL_SILENCE) {
+            return Math.round(COUNTER_MEASURE_COOLDOWN_TICKS * THERMAL_SILENCE_COOLDOWN_SCALE);
+        }
+        if (directive == ExpeditionDirective.EPIGENETIC_OVERDRIVE) {
+            return Math.round(COUNTER_MEASURE_COOLDOWN_TICKS * EPIGENETIC_OVERDRIVE_COOLDOWN_SCALE);
+        }
+        return COUNTER_MEASURE_COOLDOWN_TICKS;
+    }
+
+    public static boolean canTriggerCounterMeasure(
+            int triggeredCount,
+            long gameTime,
+            long lastTriggerGameTime,
+            ExpeditionDirective directive
+    ) {
         if (triggeredCount < 0 || triggeredCount >= MAX_COUNTER_MEASURES_PER_EXPEDITION) {
             return false;
         }
-        return triggeredCount == 0 || gameTime - lastTriggerGameTime >= COUNTER_MEASURE_COOLDOWN_TICKS;
+        long cooldown = computeEffectiveCounterMeasureCooldownTicks(directive);
+        return triggeredCount == 0 || gameTime - lastTriggerGameTime >= cooldown;
+    }
+
+    public static boolean canSelectDirective(
+            boolean hasActiveExpedition,
+            int pulsesCompleted,
+            boolean pulseInProgress,
+            int linkedFloraCount,
+            int synapseSamples
+    ) {
+        return hasActiveExpedition
+                && pulsesCompleted <= 0
+                && !pulseInProgress
+                && linkedFloraCount <= 0
+                && synapseSamples <= 0;
+    }
+
+    public static boolean isTidalExtractionWithinWindow(long startedGameTime, long completedGameTime) {
+        return completedGameTime >= startedGameTime
+                && (completedGameTime - startedGameTime) <= TIDAL_EXTRACTION_WINDOW_TICKS;
+    }
+
+    public static List<CorridorLink> computeActiveCorridors(List<EnclaveSnapshot> enclaves) {
+        if (enclaves == null || enclaves.size() < 2) {
+            return List.of();
+        }
+        List<CorridorLink> links = new ArrayList<>();
+        for (int i = 0; i < enclaves.size(); i++) {
+            EnclaveSnapshot a = enclaves.get(i);
+            if (a == null || a.stability() < CORRIDOR_MIN_ENDPOINT_STABILITY) {
+                continue;
+            }
+            for (int j = i + 1; j < enclaves.size(); j++) {
+                EnclaveSnapshot b = enclaves.get(j);
+                if (b == null || b.stability() < CORRIDOR_MIN_ENDPOINT_STABILITY) {
+                    continue;
+                }
+                long distSq = distSq2D(a, b);
+                if (distSq >= CORRIDOR_MIN_DISTANCE_SQ && distSq <= CORRIDOR_MAX_DISTANCE_SQ) {
+                    int distBlocks = (int) Math.round(Math.sqrt(distSq));
+                    links.add(new CorridorLink(i, j, a.outcomeId(), b.outcomeId(), distBlocks));
+                }
+            }
+        }
+        return List.copyOf(links);
+    }
+
+    public static int countActiveCorridors(List<EnclaveSnapshot> enclaves) {
+        return computeActiveCorridors(enclaves).size();
+    }
+
+    public static int countCorridorsForIndex(List<EnclaveSnapshot> enclaves, int index) {
+        if (enclaves == null || index < 0 || index >= enclaves.size()) {
+            return 0;
+        }
+        int count = 0;
+        for (CorridorLink link : computeActiveCorridors(enclaves)) {
+            if (link.indexA() == index || link.indexB() == index) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static boolean hasStrongCorridorNeighbor(List<EnclaveSnapshot> enclaves, int index) {
+        if (enclaves == null || index < 0 || index >= enclaves.size()) {
+            return false;
+        }
+        for (CorridorLink link : computeActiveCorridors(enclaves)) {
+            int neighborIdx = -1;
+            if (link.indexA() == index) {
+                neighborIdx = link.indexB();
+            } else if (link.indexB() == index) {
+                neighborIdx = link.indexA();
+            }
+            if (neighborIdx >= 0) {
+                EnclaveSnapshot neighbor = enclaves.get(neighborIdx);
+                if (neighbor != null && neighbor.stability() >= CORRIDOR_STRONG_NEIGHBOR_STABILITY) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static boolean canStartEnclaveSiege(
+            boolean peaceful,
+            boolean hasActiveSiege,
+            long now,
+            long lastSiegeEndGameTime,
+            long immunityUntilGameTime,
+            int enclaveStability,
+            boolean underFungalTide,
+            boolean triadActive
+    ) {
+        if (peaceful || hasActiveSiege || now < immunityUntilGameTime) {
+            return false;
+        }
+        if (lastSiegeEndGameTime > 0L && now - lastSiegeEndGameTime < SIEGE_COOLDOWN_TICKS) {
+            return false;
+        }
+        return enclaveStability <= SIEGE_TRIGGER_STABILITY_THRESHOLD || (underFungalTide && triadActive);
     }
 
     public static boolean canRecordSynapseSample(
@@ -281,6 +476,16 @@ public final class PostMatriarchExpeditionRules {
             return 2;
         }
         return 0;
+    }
+
+    public static int computeEnclaveStabilityDelta(
+            boolean underFungalTide,
+            boolean pylonProtected,
+            boolean colonyPatrolled,
+            boolean strongCorridorNeighbor
+    ) {
+        int base = computeEnclaveStabilityDelta(underFungalTide, pylonProtected, colonyPatrolled);
+        return strongCorridorNeighbor ? base + CORRIDOR_STABILITY_SHARE_BONUS : base;
     }
 
     public static double computeSynapseStimulusDecayBonus(int stableSynapseEnclaves) {

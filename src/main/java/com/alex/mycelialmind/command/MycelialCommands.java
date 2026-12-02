@@ -340,7 +340,24 @@ public final class MycelialCommands {
                         .then(Commands.literal("raid")
                                 .executes(ctx -> triggerColonyRaidCmd(ctx.getSource())))
                         .then(Commands.literal("reset")
-                                .executes(ctx -> resetColonyCmd(ctx.getSource())))));
+                                .executes(ctx -> resetColonyCmd(ctx.getSource()))))
+                .then(Commands.literal("expedition")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
+                        .then(Commands.literal("status")
+                                .executes(ctx -> reportExpeditionStatusCmd(ctx.getSource())))
+                        .then(Commands.literal("directive")
+                                .then(Commands.argument("directive", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> {
+                                            for (var d : com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDirective.values()) {
+                                                builder.suggest(d.key());
+                                            }
+                                            return builder.buildFuture();
+                                        })
+                                        .executes(ctx -> setExpeditionDirectiveCmd(
+                                                ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "directive")))))
+                        .then(Commands.literal("siege")
+                                .executes(ctx -> triggerExpeditionSiegeCmd(ctx.getSource())))));
     }
 
     private static int spawnFilamentCmd(CommandSourceStack source, BlockPos anchorA, BlockPos anchorB) {
@@ -381,11 +398,14 @@ public final class MycelialCommands {
         var expData = deep != null ? com.alex.mycelialmind.hive.PostMatriarchExpeditionData.get(deep) : null;
         String expeditionSummary = expData == null
                 ? "None"
-                : String.format("%s(enclaves=%d,triad=%s,cm=%s)",
+                : String.format("%s(enclaves=%d,corridors=%d,triad=%s,cm=%s,dir=%s,siege=%s)",
                         expData.hasActiveExpedition() ? expData.getActiveOutcome().name() : "IDLE",
                         expData.getEnclaves().size(),
+                        expData.getActiveCorridorCount(),
                         expData.hasResonantTriad(),
-                        expData.getActiveCounterMeasure().key());
+                        expData.getActiveCounterMeasure().key(),
+                        expData.getActiveDirective().key(),
+                        expData.isSiegeActive());
         source.sendSuccess(() -> Component.literal(String.format(
                 "[Mycelial] Threat: %.1f%% [%s] | Milestone: %d%% | Protected: %s | Traits: %s | Tier2: %s | Synergies: %s | Links: %d | Suppressed: %ds | NearestNode: %s | Breached: %s | MatriarchDefeated: %s | Remission: %ds | Preset: %s | ChunkEpigenetics: spore=%.0f trauma=%.0f state=%s | Clusters: %d | CriticalNodes: %d | Spikes: %d | Expedition: %s",
                 hive.getThreatLevel(),
@@ -2381,5 +2401,76 @@ public final class MycelialCommands {
         final String playedPath = normalized;
         return pass(source, "[Mycelial Audio] Played mycelialmind:" + playedPath
                 + " @ " + pos.toShortString());
+    }
+
+    private static int reportExpeditionStatusCmd(CommandSourceStack source) {
+        ServerLevel deep = source.getServer().getLevel(com.alex.mycelialmind.world.ModDimensions.DEEP_MYCELIUM_LEVEL);
+        if (deep == null) {
+            return fail(source, "[Mycelial Expedition] deep_mycelium dimension unavailable.");
+        }
+        var expData = com.alex.mycelialmind.hive.PostMatriarchExpeditionData.get(deep);
+        String msg = String.format(
+                "[Mycelial Expedition] Active=%s(%s) | Pos=%s | Directive=%s(failed=%s,done=%d) | Counter=%s(res=%d) | Enclaves=%d | Corridors=%d | Triad=%s | Siege=%s(pos=%s,rem=%d,repelled=%d)",
+                expData.hasActiveExpedition(),
+                expData.getActiveOutcome().name(),
+                expData.getActivePos() != null ? expData.getActivePos().toShortString() : "None",
+                expData.getActiveDirective().key(),
+                expData.isDirectiveFailed(),
+                expData.getTotalDirectivesCompleted(),
+                expData.getActiveCounterMeasure().key(),
+                expData.getTotalCounterMeasuresResolved(),
+                expData.getEnclaves().size(),
+                expData.getActiveCorridorCount(),
+                expData.hasResonantTriad(),
+                expData.isSiegeActive(),
+                expData.getSiegeTargetPos() != null ? expData.getSiegeTargetPos().toShortString() : "None",
+                expData.getSiegeAttackers().size(),
+                expData.getTotalSiegesRepelled());
+        source.sendSuccess(() -> Component.literal(msg).withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
+    private static int setExpeditionDirectiveCmd(CommandSourceStack source, String rawDirective) {
+        ServerLevel deep = source.getServer().getLevel(com.alex.mycelialmind.world.ModDimensions.DEEP_MYCELIUM_LEVEL);
+        if (deep == null) {
+            return fail(source, "[Mycelial Expedition] deep_mycelium dimension unavailable.");
+        }
+        var directive = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDirective.byKey(rawDirective);
+        if (directive == null) {
+            return fail(source, "[Mycelial Expedition] Unknown directive: " + rawDirective
+                    + ". Valid: none, thermal_silence, tidal_extraction, epigenetic_overdrive");
+        }
+        ServerPlayer player = source.getPlayer();
+        if (!com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.selectDirective(player, deep, directive)) {
+            return fail(source, "[Mycelial Expedition] Cannot set directive '" + directive.key()
+                    + "' (requires active expedition before first milestone and valid difficulty).");
+        }
+        return pass(source, "[Mycelial Expedition] Active directive set to " + directive.key());
+    }
+
+    private static int triggerExpeditionSiegeCmd(CommandSourceStack source) {
+        ServerLevel deep = source.getServer().getLevel(com.alex.mycelialmind.world.ModDimensions.DEEP_MYCELIUM_LEVEL);
+        if (deep == null) {
+            return fail(source, "[Mycelial Expedition] deep_mycelium dimension unavailable.");
+        }
+        var expData = com.alex.mycelialmind.hive.PostMatriarchExpeditionData.get(deep);
+        if (expData.getEnclaves().isEmpty()) {
+            return fail(source, "[Mycelial Expedition] No recovered enclaves exist to besiege.");
+        }
+        if (expData.isSiegeActive()) {
+            return fail(source, "[Mycelial Expedition] An enclave siege is already active at "
+                    + (expData.getSiegeTargetPos() != null ? expData.getSiegeTargetPos().toShortString() : "Unknown"));
+        }
+        BlockPos origin = BlockPos.containing(source.getPosition());
+        var target = expData.getEnclaves().stream()
+                .min(java.util.Comparator.<com.alex.mycelialmind.hive.PostMatriarchExpeditionData.Enclave>comparingInt(
+                        com.alex.mycelialmind.hive.PostMatriarchExpeditionData.Enclave::stability)
+                        .thenComparingDouble(e -> e.pos().distSqr(origin)))
+                .orElse(null);
+        if (target == null || !com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                .triggerEnclaveSiege(deep, expData, target.pos(), true)) {
+            return fail(source, "[Mycelial Expedition] Failed to spawn enclave siege.");
+        }
+        return pass(source, "[Mycelial Expedition] Triggered live enclave siege at " + target.pos().toShortString());
     }
 }

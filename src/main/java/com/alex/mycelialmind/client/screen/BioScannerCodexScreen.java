@@ -62,6 +62,7 @@ public class BioScannerCodexScreen extends Screen {
     private Button enclavePinButton;
     private Button enclaveRenameButton;
     private Button enclaveDispatchButton;
+    private Button directiveButton;
     private Button abandonButton;
     private boolean abandonConfirmation;
 
@@ -89,13 +90,19 @@ public class BioScannerCodexScreen extends Screen {
             directoryOpen = !directoryOpen;
             if (directoryOpen) EnclaveDirectoryRequestPayload.request(0);
             updateResearchButtonsVisibility();
-        }).bounds(left + 76, top + PANEL_H - 22, 100, 16).build());
+        }).bounds(left + 70, top + PANEL_H - 22, 86, 16).build());
         directoryPageButton = this.addRenderableWidget(Button.builder(Component.translatable("codex.mycelialmind.expedition.next_page"), btn -> {
             var page = ClientExpeditionCache.getDirectory();
             int pages = Math.max(1, (page.total() + EnclaveDirectoryPayload.PAGE_SIZE - 1) / EnclaveDirectoryPayload.PAGE_SIZE);
             selectedEnclave = null;
             EnclaveDirectoryRequestPayload.request((page.page() + 1) % pages);
-        }).bounds(left + 182, top + PANEL_H - 22, 120, 16).build());
+        }).bounds(left + 160, top + PANEL_H - 22, 144, 16).build());
+        directiveButton = this.addRenderableWidget(Button.builder(directiveButtonLabel(), btn -> {
+            BlockPos target = ClientExpeditionCache.getActivePos();
+            if (target == null) return;
+            int nextDirective = (ClientExpeditionCache.getDirectiveId() + 1) % 4;
+            EnclaveActionPayload.send(EnclaveActionPayload.SET_DIRECTIVE, target, "", nextDirective);
+        }).bounds(left + 160, top + PANEL_H - 22, 80, 16).build());
         abandonButton = this.addRenderableWidget(Button.builder(Component.translatable("codex.mycelialmind.expedition.abandon"), btn -> {
             BlockPos target = ClientExpeditionCache.getActivePos();
             if (target == null) return;
@@ -107,7 +114,7 @@ public class BioScannerCodexScreen extends Screen {
                 abandonConfirmation = false;
                 btn.setMessage(Component.translatable("codex.mycelialmind.expedition.abandon"));
             }
-        }).bounds(left + 182, top + PANEL_H - 22, 120, 16).build());
+        }).bounds(left + 244, top + PANEL_H - 22, 60, 16).build());
         enclaveName = this.addRenderableWidget(new EditBox(font, left + 12, top + 171, 112, 16,
                 Component.translatable("codex.mycelialmind.expedition.name")));
         enclaveName.setMaxLength(32);
@@ -172,6 +179,17 @@ public class BioScannerCodexScreen extends Screen {
                     ? "codex.mycelialmind.expedition.radar_button" : "codex.mycelialmind.expedition.directory"));
         }
         if (directoryPageButton != null) directoryPageButton.visible = this.activeTab == 2 && directoryOpen;
+        if (directiveButton != null) {
+            boolean showDirective = this.activeTab == 2 && !directoryOpen && ClientExpeditionCache.hasActiveExpedition();
+            directiveButton.visible = showDirective;
+            directiveButton.active = showDirective && com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.canSelectDirective(
+                    true,
+                    ClientExpeditionCache.getProgress(),
+                    ClientExpeditionCache.isPulseInProgress(),
+                    ClientExpeditionCache.getLinkedFlora(),
+                    ClientExpeditionCache.getSynapseSamples());
+            directiveButton.setMessage(directiveButtonLabel());
+        }
         if (abandonButton != null) {
             abandonButton.visible = this.activeTab == 2 && !directoryOpen && ClientExpeditionCache.hasActiveExpedition();
         }
@@ -550,7 +568,25 @@ public class BioScannerCodexScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         boolean viewingDeepMycelium = mc.level != null && mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL);
         if (viewingDeepMycelium) {
-            for (PostMatriarchExpeditionSyncPayload.Marker marker : ClientExpeditionCache.getEnclaves()) {
+            List<PostMatriarchExpeditionSyncPayload.Marker> enclaveMarkers = ClientExpeditionCache.getEnclaves();
+            List<com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot> enclaveSnapshots = new ArrayList<>(enclaveMarkers.size());
+            for (var m : enclaveMarkers) {
+                enclaveSnapshots.add(new com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot(
+                        m.outcomeId(), m.pos().getX(), m.pos().getZ(), m.stability()));
+            }
+            for (var link : com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.computeActiveCorridors(enclaveSnapshots)) {
+                BlockPos pa = enclaveMarkers.get(link.indexA()).pos();
+                BlockPos pb = enclaveMarkers.get(link.indexB()).pos();
+                int ax = cx + (int) Math.round((pa.getX() - anchor.getX()) * scale);
+                int ay = cy + (int) Math.round((pa.getZ() - anchor.getZ()) * scale);
+                int bx = cx + (int) Math.round((pb.getX() - anchor.getX()) * scale);
+                int by = cy + (int) Math.round((pb.getZ() - anchor.getZ()) * scale);
+                if (inBox(ax, ay, x, y, radarSize) && inBox(bx, by, x, y, radarSize)) {
+                    drawLine(graphics, ax, ay, bx, by, 0x8872EFDD);
+                }
+            }
+            BlockPos siegePos = ClientExpeditionCache.isSiegeActive() ? ClientExpeditionCache.getSiegePos() : null;
+            for (PostMatriarchExpeditionSyncPayload.Marker marker : enclaveMarkers) {
                 int mx = cx + (int) Math.round((marker.pos().getX() - anchor.getX()) * scale);
                 int my = cy + (int) Math.round((marker.pos().getZ() - anchor.getZ()) * scale);
                 if (!inBox(mx, my, x, y, radarSize)) {
@@ -571,8 +607,15 @@ public class BioScannerCodexScreen extends Screen {
                     graphics.fill(mx - 4, my - 1, mx + 5, my + 2, color);
                     graphics.fill(mx - 1, my - 1, mx + 2, my + 2, 0xFFFFFFFF);
                 }
+                boolean underSiege = siegePos != null && siegePos.equals(marker.pos());
+                if (underSiege) {
+                    graphics.renderOutline(mx - 5, my - 5, 11, 11, 0xFFFF3366);
+                }
                 if (Math.abs(mouseX - mx) <= 5 && Math.abs(mouseY - my) <= 5) {
-                    if (marker.outcomeId() == 1) {
+                    if (underSiege) {
+                        hoveredTooltip = Component.translatable("codex.mycelialmind.expedition.marker.siege",
+                                ClientExpeditionCache.getSiegeAttackersRemaining());
+                    } else if (marker.outcomeId() == 1) {
                         hoveredTooltip = Component.translatable(marker.protectedZone()
                                 ? "codex.mycelialmind.expedition.marker.route_protected"
                                 : "codex.mycelialmind.expedition.marker.route_unprotected");
@@ -669,18 +712,43 @@ public class BioScannerCodexScreen extends Screen {
             if ((flags & PostMatriarchExpeditionSyncPayload.SITE_UNLOADED) != 0) conditions.append(Component.translatable("codex.mycelialmind.expedition.condition.unloaded"));
             drawScaledText(graphics, Component.translatable("codex.mycelialmind.expedition.site_conditions",
                     ClientExpeditionCache.getSiteStress(), conditions), rx, y + 140, 150, 0xFFFFD166);
+            updateResearchButtonsVisibility();
         } else {
             Component triad = Component.translatable(ClientExpeditionCache.isTriadActive()
                     ? "codex.mycelialmind.expedition.triad_active"
                     : "codex.mycelialmind.expedition.triad_inactive");
             drawScaledText(graphics, Component.translatable("codex.mycelialmind.expedition.completed_count",
                     ClientExpeditionCache.getEnclaves().size()).append(" · ").append(triad),
-                    rx, y + 140, 150, ClientExpeditionCache.isTriadActive() ? 0xFF72EFDD : 0xFFADB5BD);
+                    rx, y + 130, 150, ClientExpeditionCache.isTriadActive() ? 0xFF72EFDD : 0xFFADB5BD);
+            if (ClientExpeditionCache.isSiegeActive() && ClientExpeditionCache.getSiegePos() != null) {
+                BlockPos sp = ClientExpeditionCache.getSiegePos();
+                drawScaledText(graphics, Component.translatable("codex.mycelialmind.expedition.siege_alert",
+                        sp.getX(), sp.getZ(), ClientExpeditionCache.getSiegeAttackersRemaining()),
+                        rx, y + 140, 150, 0xFFFF4D8D);
+            } else {
+                drawScaledText(graphics, Component.translatable("codex.mycelialmind.expedition.corridors",
+                        ClientExpeditionCache.getCorridorCount()),
+                        rx, y + 140, 150, 0xFF72EFDD);
+            }
         }
 
         if (hoveredTooltip != null) {
             graphics.renderTooltip(this.font, hoveredTooltip, mouseX, mouseY);
         }
+    }
+
+    private static Component directiveButtonLabel() {
+        var directive = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDirective.byId(
+                ClientExpeditionCache.getDirectiveId());
+        Component name = Component.translatable("codex.mycelialmind.expedition.directive." + directive.key());
+        if (ClientExpeditionCache.isDirectiveFailed()) {
+            return Component.translatable("codex.mycelialmind.expedition.directive_btn_failed", name);
+        }
+        int rem = ClientExpeditionCache.getDirectiveRemainingSeconds();
+        if (rem > 0) {
+            return Component.translatable("codex.mycelialmind.expedition.directive_btn_timed", name, rem);
+        }
+        return Component.translatable("codex.mycelialmind.expedition.directive_btn", name);
     }
 
     private static Component outcomeComponent(int outcomeId) {

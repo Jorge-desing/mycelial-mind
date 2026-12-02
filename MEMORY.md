@@ -6283,3 +6283,34 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Archivos / Símbolos:** `PostMatriarchExpeditionRules.java`, `PostMatriarchExpeditionData.java`, `PostMatriarchExpeditionDirector.java`, `HiveCycleEngine.java`, `HiveCycleDirector.java`, `DamageTelemetryTracker.java`, `BioExtractorItem.java`, `ModNetworking.java`, `PostMatriarchExpeditionSyncPayload.java`, `ClientExpeditionCache.java`, `EnclaveActionPayload.java`, `BioScannerCodexScreen.java`, `MycelialJadePlugin.java`, `MycelialJourneyMapPlugin.java`, `MycelialCommands.java`, `en_us.json`, `es_es.json`, `scripts/codex_studio/content_part3.py`, `docs/codex/*`, `PostMatriarchExpeditionRulesTest.java`, `HiveCycleAndEngramUnitTest.java`, `PostMatriarchExpeditionGameTests.java`, `NeoForgeWave4GameTests.java`.
 - **Skills revisadas y actualizadas:** `.agents/skills/mycelial-ai-hive/{SKILL.md,references/sovereign-colony-and-endgame.md,references/hive-mind-and-combat.md,references/world-ecosystems-and-integration.md}`, `.agents/skills/mycelial-codemode/{SKILL.md,references/test-matrix.md,references/audit-playbooks.md}`, `.agents/skills/neoforge-gametest/SKILL.md`, `scripts/mcp/README.md`.
 - **Estado / Siguiente paso:** Commit y push a `origin/main` pasando `.githooks/` y vigilancia de GitHub Actions CI hasta verde.
+
+## [2026-12-02] — Rediseño de armas en curso
+- Rama de trabajo codex/weapon-redesign en C:/Users/Alex/Documents/mycelial-weapon-redesign. Hay cambios preliminares de geometría y cuatro atlas con PBR. Los 30 tests de modelos pasan. Quedan por completar el diseño, revisión visual en juego y publicación.
+
+## [2026-12-02] — Armas, continuación
+- Se añadió guarda a la hoja y se ajustaron las costillas y cierre de la granada. Los 30 tests de modelos y build_models.py --check pasan. Pendiente revisión visual y finalizar rediseño en codex/weapon-redesign.
+
+## [2026-12-02] — Escena visual de armas
+- Se añadió el modo weaponVisualSmoke y se ejecutó runVisualSmoke -PweaponVisualSmoke=true correctamente. Hay capturas de inventario y primera/tercera persona en el directorio relic-visual-client. Falta revisar las vistas, las dos manos y las animaciones, y completar el diseño acordado.
+
+## [2026-12-02] — Corrección de captura de armas
+- Las primeras capturas ocurrían durante el cambio de ítem y mostraban manos vacías. Se amplió el intervalo y se volvió a ejecutar runVisualSmoke -PweaponVisualSmoke=true correctamente; las cuatro armas se ven en primera persona. Pendiente diseño completo y comprobación de manos/acciones.
+
+## [2026-12-02] — Vista de mano secundaria
+- Se amplió weaponVisualSmoke para capturar cada arma en mano secundaria. La ejecución terminó correctamente y las cuatro capturas muestran los ítems. Pendiente rediseño completo, acciones y revisión del agarre en tercera persona.
+
+## [2026-12-02] — Punta y cámara de armas
+- La lanza usa punta marfil y la cámara del lanzador se construyó con tres volúmenes escalonados. Los 30 tests de modelos pasan; falta validar estos cambios en cliente y completar acciones y diseño.
+
+## [2026-12-02] — Comprobación de cambios de lanza y lanzador
+- Se volvió a ejecutar weaponVisualSmoke con los modelos modificados. La punta clara de la lanza se observa en primera persona; la cámara del lanzador queda parcialmente oculta desde ese ángulo. Pendiente inspección desde otros ángulos, combate y terminación del diseño.
+
+## [2026-12-02 16:44] — Evolución de Expediciones Ola 2: Corredores Micorrízicos, Asedios Vivos, Directivas Tácticas e Integración 360°
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:** Implementada e integrada la Ola 2 del sistema de expediciones post-Matriarca sin añadir texto extra en HUD: **Corredores Micorrízicos** (`32..256` bloques con `stability >= 40`, partículas bio-sensoriales 3D cada `60t`, transferencia `+2` de estabilidad compartida y `+15` pts c/u hasta `3` en síntesis de Ciclo), **Asedios Vivos adaptativos** sobre enclaves debilitados (`<= 45`) o Tríadas bajo Marea Fúngica en `!PEACEFUL` (`2..3` atacantes, orden automática `DEFEND_THREAT` prio `95`, inmunidad `3600t`, `+20` estabilidad/`+6` vecinos al repeler y `+20` pts c/u hasta `2` en síntesis), y **3 Directivas Tácticas voluntarias con bloqueo anti-cheese al primer hito** (`THERMAL_SILENCE`, `TIDAL_EXTRACTION`, `EPIGENETIC_OVERDRIVE`, `+25` pts c/u hasta `2` en síntesis) vía `ModNetworking v"30"`, `BioScannerCodexScreen`, `MycelialJadePlugin`, `MycelialJourneyMapPlugin`, `/mycelial expedition` y `codex_studio`.
+- **Archivos / Símbolos:** `PostMatriarchExpeditionRules.java` (`ExpeditionDirective`, `CorridorLink`, `computeActiveCorridors`, `canSelectDirective`, `canStartEnclaveSiege`), `PostMatriarchExpeditionData.java`, `PostMatriarchExpeditionDirector.java`, `HiveCycleEngine.java`, `HiveCycleDirector.java`, `ModNetworking.java` (`v"30"`), `PostMatriarchExpeditionSyncPayload.java`, `ClientExpeditionCache.java`, `EnclaveActionPayload.java` (`SET_DIRECTIVE = 4`), `BioScannerCodexScreen.java`, `MycelialJadePlugin.java`, `MycelialJourneyMapPlugin.java`, `MycelialCommands.java`, `en_us.json` / `es_es.json`, `scripts/codex_studio/content_part3.py`, `PostMatriarchExpeditionRulesTest.java`, `HiveCycleAndEngramUnitTest.java`, `PostMatriarchExpeditionGameTests.java`.
+- **Skills sincronizadas:** `.agents/skills/mycelial-ai-hive/{SKILL.md,references/sovereign-colony-and-endgame.md}`, `.agents/skills/mycelial-codemode/{SKILL.md,references/test-matrix.md,references/audit-playbooks.md}`, `.agents/skills/neoforge-gametest/SKILL.md` y `scripts/mcp/README.md`.
+- **Estado / Verificación:** Verificado en verde vía `mycelial-mind-dev` CodeMode (`run_codex_studio` `12/62/270` `5/5`, `audit_mod_assets` `2444/2444` EN/ES `0` faltantes, `validate_skills` `8/8` + `audit_codemode_sync` `0` warnings) y Gradle JDK 21 (`test` `226/226` en `22` suites, `build` OK, `runGameTestServer -PisolatedGameTests=true` `230/230` en `60` batches). Pendiente vigilancia final de CI en GitHub tras `git push`.
+
+## [2026-12-02] — Siluetas de hoja y granada
+- La hoja recibió perfil escalonado curvo y filo de quitina; la granada recibió extremos escalonados de cerámica. 30 tests de modelos pasan. Pendiente revisión visual y acciones de combate.

@@ -23,6 +23,7 @@ public record EnclaveActionPayload(int action, BlockPos pos, String name, int pa
     public static final int RENAME = 1;
     public static final int ABANDON = 2;
     public static final int DISPATCH_COLONY = 3;
+    public static final int SET_DIRECTIVE = 4;
     public static final Type<EnclaveActionPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "enclave_action"));
     public static final StreamCodec<ByteBuf, EnclaveActionPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, EnclaveActionPayload::action, BlockPos.STREAM_CODEC, EnclaveActionPayload::pos,
@@ -51,6 +52,11 @@ public record EnclaveActionPayload(int action, BlockPos pos, String name, int pa
                     player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_abandoned"));
                     PostMatriarchExpeditionSyncPayload.syncToAll(level);
                 }
+                return;
+            }
+            if (payload.action() == SET_DIRECTIVE) {
+                var directive = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDirective.byId(payload.page());
+                PostMatriarchExpeditionDirector.selectDirective(player, level, directive);
                 return;
             }
             if (!data.hasCompletedEnclave(payload.pos())) return;

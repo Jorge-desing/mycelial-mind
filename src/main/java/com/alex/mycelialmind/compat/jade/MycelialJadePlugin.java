@@ -450,6 +450,15 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                         tooltip.add(Component.translatable("jade.mycelialmind.expedition_countermeasure",
                                 Component.translatable("codex.mycelialmind.expedition.countermeasure." + cm.key())));
                     }
+                    int dirId = ClientExpeditionCache.getDirectiveId();
+                    if (dirId > 0) {
+                        var dir = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDirective.byId(dirId);
+                        tooltip.add(Component.translatable(
+                                ClientExpeditionCache.isDirectiveFailed()
+                                        ? "jade.mycelialmind.expedition_directive_failed"
+                                        : "jade.mycelialmind.expedition_directive",
+                                Component.translatable("codex.mycelialmind.expedition.directive." + dir.key())));
+                    }
                 }
                 if (pos.equals(ClientExpeditionCache.getDefensePylon())) {
                     tooltip.add(Component.translatable("jade.mycelialmind.expedition_pylon", ClientExpeditionCache.getProgress(), 3));
@@ -464,6 +473,32 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                             Component.translatable("mycelialmind.epigenetic_state." + expServerData.getString("EpigeneticState")),
                             expServerData.getInt("ChunkSpore"),
                             expServerData.getInt("ChunkTrauma")));
+                }
+            }
+            if (accessor.getLevel().dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
+                    && !ClientExpeditionCache.getEnclaves().isEmpty()) {
+                var pos = accessor.getPosition();
+                var markers = ClientExpeditionCache.getEnclaves();
+                int foundIdx = -1;
+                for (int i = 0; i < markers.size(); i++) {
+                    if (markers.get(i).pos().equals(pos)) {
+                        foundIdx = i;
+                        break;
+                    }
+                }
+                if (foundIdx >= 0) {
+                    var snapshots = new java.util.ArrayList<com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot>(markers.size());
+                    for (var m : markers) {
+                        snapshots.add(new com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot(
+                                m.outcomeId(), m.pos().getX(), m.pos().getZ(), m.stability()));
+                    }
+                    int corridors = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.countCorridorsForIndex(snapshots, foundIdx);
+                    tooltip.add(Component.translatable("jade.mycelialmind.expedition_enclave_network",
+                            markers.get(foundIdx).stability(), corridors));
+                    if (ClientExpeditionCache.isSiegeActive() && pos.equals(ClientExpeditionCache.getSiegePos())) {
+                        tooltip.add(Component.translatable("jade.mycelialmind.expedition_enclave_siege",
+                                ClientExpeditionCache.getSiegeAttackersRemaining()));
+                    }
                 }
             }
         }

@@ -4,7 +4,7 @@
     "mundo_dimension",
     "secretos_logros"
   ],
-  "page_count": 78,
+  "page_count": 79,
   "component": {
     "title": {
       "raw": "Mycelial Codex Vol.IV"
@@ -77,31 +77,34 @@
         "raw": "Dimension Immune\nSystem (4/4)\n• Cauterization Echo:\ntriggering a\nCounter-Adaptation\nBreak inside a\nCauterized Scar\nexposes up to 3\nnearby mobs within `6`\nblocks (`35t`,\nnon-recursive) and\npurges -6 spore\nsaturation (`120t`\nchunk CD)."
       },
       {
-        "raw": "Cap.10: Hive Cycle\nProtocol & Mutators\nHive Cycle Protocol &\nMutators (1/7)\n• Post-Matriarch\nActivation: After\ndefeating\n`apex_matriarch`,\ninteract with\n`matriarch_altar`\nwithout a valid\noffering to open\n`CycleProtocolScreen`,\npick 1–3 of 6"
+        "raw": "Cap.10: Hive Cycle\nProtocol & Mutators\nHive Cycle Protocol &\nMutators (1/8)\n• Post-Matriarch\nActivation: After\ndefeating\n`apex_matriarch`,\ninteract with\n`matriarch_altar`\nwithout a valid\noffering to open\n`CycleProtocolScreen`,\npick 1–3 of 6"
       },
       {
         "raw": "mutators, and launch\nCycle N (clears\nremission)."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (2/7)\n• Mutators I–III:\n`hyper_adaptation`\n(+45% learning, x0.85\nthresholds, +35% pts),\n`perpetual_tide` (+50%\ntide duration & lower\nend threshold, +40%\npts), and\n`acute_homeostasis`\n(+40% immune stress,\n+35% pts)."
+        "raw": "Hive Cycle Protocol &\nMutators (2/8)\n• Mutators I–III:\n`hyper_adaptation`\n(+45% learning, x0.85\nthresholds, +35% pts),\n`perpetual_tide` (+50%\ntide duration & lower\nend threshold, +40%\npts), and\n`acute_homeostasis`\n(+40% immune stress,\n+35% pts)."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (3/7)\n• Mutators IV–VI:\n`synaptic_swarm`\n(+wave/expedition\nattackers & elite rate,\n+40% pts),\n`primordial_apex`\n(+25% boss HP/+15%\nDMG & faster\ncooldowns, +50% pts),\nand `hyphal_overload`\n(+35% hyphal"
+        "raw": "Hive Cycle Protocol &\nMutators (3/8)\n• Mutators IV–VI:\n`synaptic_swarm`\n(+wave/expedition\nattackers & elite rate,\n+40% pts),\n`primordial_apex`\n(+25% boss HP/+15%\nDMG & faster\ncooldowns, +50% pts),\nand `hyphal_overload`\n(+35% hyphal"
       },
       {
         "raw": "pressure, +30% pts)."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (4/7)\n• Completion &\nRecords: Defeating\n`apex_matriarch`\nduring an active Cycle\nscores `1000 * mult +\nspeed(<=500) -\ndeaths*120` (min\n`250`), awarding rank\nS+..C, high scores, and\nthe `overmind_cycle`\nengram."
+        "raw": "Hive Cycle Protocol &\nMutators (4/8)\n• Completion &\nRecords: Defeating\n`apex_matriarch`\nduring an active Cycle\nscores `1000 * mult +\nspeed(<=500) -\ndeaths*120` (min\n`250`), awarding rank\nS+..C, high scores, and\nthe `overmind_cycle`\nengram."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (5/7)\n• Integrated Endgame\nI (`v2.5.0`):\n`cauterized_scar`\nfires a Counter-Pulse\n(`<=2` exposed, `-6`\ntrauma);\n`hyper_saturated` +\n`hyphal_overload`\nboosts pressure."
+        "raw": "Hive Cycle Protocol &\nMutators (5/8)\n• Integrated Endgame\nI (`v2.5.0`):\n`cauterized_scar`\nfires a Counter-Pulse\n(`<=2` exposed, `-6`\ntrauma);\n`hyper_saturated` +\n`hyphal_overload`\nboosts pressure."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (6/7)\n• Integrated Endgame\nII (`v2.5.0`): Garden\nfoci drain real spores\n(`>=1` -> calm); Cycles\ncleared after `>=200t`\naward up to `+200`\nSynthesis pts."
+        "raw": "Hive Cycle Protocol &\nMutators (6/8)\n• Integrated Endgame\nII (`v2.5.0`): Garden\nfoci drain real spores\n(`>=1` -> calm); Cycles\ncleared after `>=200t`\naward up to `+200`\nSynthesis pts."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (7/7)\n• Living Enclave\nNetwork: 3rd\n`SYNAPSE` biopsy\noutcome (+25%\nstimulus decay),\nadaptive\ncountermeasures, and\nResonant Triad\n(`>=32m` apart, +60\npts)."
+        "raw": "Hive Cycle Protocol &\nMutators (7/8)\n• Living Enclave\nNetwork: 3rd\n`SYNAPSE` biopsy\noutcome (+25%\nstimulus decay),\nadaptive\ncountermeasures, and\nResonant Triad\n(`>=32m` apart, +60\npts)."
+      },
+      {
+        "raw": "Hive Cycle Protocol &\nMutators (8/8)\n• Corridors, Sieges &\nDirectives: `32..256m`\nenclave links (`+15`\npts each), live\ndefendable Sieges\n(`+20` pts + `3m`\nimmunity), and 3\nanti-cheese Tactical\nDirectives locked\nbefore the 1st\nmilestone (`+25` pts)."
       },
       {
         "raw": "Cap.11: The 8 Secrets:\nSpoiler-Free Hints\nDiscovery Hints (1–8)\n(1/3)\n• Secret 1 (Act II /\nLab T2): test\ncombining Genetic\nSample, Biomass &\nAmethyst.\n• Secret 2 (Lab):\nexperiment with Spore\nAntidote, Biomass &\nAmethyst Shard.\n• Secret 3 (Act II /"

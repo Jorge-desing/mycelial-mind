@@ -7,7 +7,8 @@ import java.util.List;
 /** Client snapshot of the shared post-Matriarch expedition state. */
 public final class ClientExpeditionCache {
     private static final PostMatriarchExpeditionSyncPayload EMPTY = new PostMatriarchExpeditionSyncPayload(
-            false, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of(), 0, 0, false);
+            false, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of(), 0, 0, false,
+            0, false, 0, 0, false, null, 0);
 
     private static PostMatriarchExpeditionSyncPayload state = EMPTY;
     private static EnclaveDirectoryPayload directory = new EnclaveDirectoryPayload(0, 0, List.of(), null);
@@ -37,7 +38,14 @@ public final class ClientExpeditionCache {
                 List.copyOf(payload.enclaves()),
                 payload.synapseSamples(),
                 payload.counterMeasureId(),
-                payload.triadActive()
+                payload.triadActive(),
+                payload.directiveId(),
+                payload.directiveFailed(),
+                payload.directiveRemainingSeconds(),
+                payload.corridorCount(),
+                payload.siegeActive(),
+                payload.siegePos(),
+                payload.siegeAttackersRemaining()
         );
     }
 
@@ -103,6 +111,34 @@ public final class ClientExpeditionCache {
 
     public static boolean isTriadActive() {
         return state.triadActive();
+    }
+
+    public static int getDirectiveId() {
+        return state.directiveId();
+    }
+
+    public static boolean isDirectiveFailed() {
+        return state.directiveFailed();
+    }
+
+    public static int getDirectiveRemainingSeconds() {
+        return state.directiveRemainingSeconds();
+    }
+
+    public static int getCorridorCount() {
+        return state.corridorCount();
+    }
+
+    public static boolean isSiegeActive() {
+        return state.siegeActive();
+    }
+
+    public static BlockPos getSiegePos() {
+        return state.siegePos();
+    }
+
+    public static int getSiegeAttackersRemaining() {
+        return state.siegeAttackersRemaining();
     }
 
     public static void updateDirectory(EnclaveDirectoryPayload page) {

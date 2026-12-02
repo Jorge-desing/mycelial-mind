@@ -133,8 +133,18 @@ public final class MycelialJourneyMapPlugin implements IClientPlugin {
         }
 
         if (dimension.equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
-            for (PostMatriarchExpeditionSyncPayload.Marker enclave : ClientExpeditionCache.getEnclaves()) {
-                int color = switch (enclave.outcomeId()) {
+            List<PostMatriarchExpeditionSyncPayload.Marker> markers = ClientExpeditionCache.getEnclaves();
+            List<com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot> snapshots = new java.util.ArrayList<>(markers.size());
+            for (var m : markers) {
+                snapshots.add(new com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot(
+                        m.outcomeId(), m.pos().getX(), m.pos().getZ(), m.stability()));
+            }
+            BlockPos siegePos = ClientExpeditionCache.isSiegeActive() ? ClientExpeditionCache.getSiegePos() : null;
+            for (int i = 0; i < markers.size(); i++) {
+                PostMatriarchExpeditionSyncPayload.Marker enclave = markers.get(i);
+                boolean underSiege = siegePos != null && siegePos.equals(enclave.pos());
+                int corridors = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.countCorridorsForIndex(snapshots, i);
+                int color = underSiege ? 0xFF3366 : switch (enclave.outcomeId()) {
                     case 2 -> 0x56E39F;
                     case 3 -> 0x9D4EDD;
                     default -> enclave.protectedZone() ? 0x4CC9F0 : 0xFF6B6B;
@@ -144,18 +154,24 @@ public final class MycelialJourneyMapPlugin implements IClientPlugin {
                     case 3 -> "codex.mycelialmind.expedition.outcome.synapse";
                     default -> "codex.mycelialmind.expedition.outcome.route";
                 };
-                List<BlockPos> points = MycelialMapOverlayGeometry.buildNodeDiamondPolygon(enclave.pos(), 4);
+                List<BlockPos> points = MycelialMapOverlayGeometry.buildNodeDiamondPolygon(enclave.pos(), underSiege ? 7 : 4);
                 ShapeProperties shape = new ShapeProperties()
                         .setFillColor(color)
-                        .setFillOpacity(0.50F)
-                        .setStrokeColor(0xFFFFFF)
-                        .setStrokeOpacity(0.9F)
-                        .setStrokeWidth(2.0F);
-                String label = Component.translatable(
-                        "journeymap.mycelialmind.enclave",
-                        Component.translatable(outcomeKey),
-                        enclave.stability()).getString();
-                showPolygon(dimension, groupName, label, shape, points, color, 3);
+                        .setFillOpacity(underSiege ? 0.65F : 0.50F)
+                        .setStrokeColor(underSiege ? 0xFFD166 : 0xFFFFFF)
+                        .setStrokeOpacity(0.95F)
+                        .setStrokeWidth(underSiege ? 3.0F : 2.0F);
+                String label = underSiege
+                        ? Component.translatable("journeymap.mycelialmind.enclave_siege",
+                                Component.translatable(outcomeKey),
+                                enclave.stability(),
+                                ClientExpeditionCache.getSiegeAttackersRemaining()).getString()
+                        : Component.translatable(
+                                corridors > 0 ? "journeymap.mycelialmind.enclave_linked" : "journeymap.mycelialmind.enclave",
+                                Component.translatable(outcomeKey),
+                                enclave.stability(),
+                                corridors).getString();
+                showPolygon(dimension, groupName, label, shape, points, color, underSiege ? 4 : 3);
             }
         }
     }
