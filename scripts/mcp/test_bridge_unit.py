@@ -693,7 +693,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 f"home = {base_dir}\n",
                 encoding="utf-8",
             )
-            with patch.object(git_hook_runner.os, "name", "nt"):
+            with patch.object(git_hook_runner, "_is_windows", return_value=True):
                 fallback_parsed = git_hook_runner._parse_pyvenv_base_python(venv_dir)
                 self.assertEqual(fallback_parsed, (str(exe_win), site_pkgs))
 
@@ -704,7 +704,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             )
             with (
                 patch.object(git_hook_runner, "_resolve_mcp_venv_dir", return_value=venv_dir),
-                patch.object(git_hook_runner.os, "name", "nt"),
+                patch.object(git_hook_runner, "_is_windows", return_value=True),
             ):
                 win_cmd = git_hook_runner._resolve_mcp_unittest_command(
                     repo_root=root,
@@ -716,7 +716,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
 
             with (
                 patch.object(git_hook_runner, "_resolve_mcp_python", return_value="/usr/bin/python3"),
-                patch.object(git_hook_runner.os, "name", "posix"),
+                patch.object(git_hook_runner, "_is_windows", return_value=False),
             ):
                 posix_cmd = git_hook_runner._resolve_mcp_unittest_command(
                     repo_root=root,

@@ -6216,3 +6216,10 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Archivos / Símbolos:** `.githooks/pre-commit`, `.githooks/pre-push`, `scripts/git_hook_runner.py` (`_candidate_repo_roots`, `_resolve_mcp_venv_dir`, `_parse_pyvenv_base_python`, `_resolve_mcp_unittest_command`, `_run_venv_unittest`), `scripts/mcp/test_bridge_unit.py` (`test_git_hook_runner_resolves_pyvenv_base_python_and_fallback`), `docs/development-automation.md`.
 - **Skills revisadas:** Se revisó `.agents/skills/mycelial-codemode/SKILL.md` (pertinencia confirmada; sin cambios necesarios). `validate_skills`, `audit_codemode_sync(strict_tests=True)` y `run_bridge_self_tests` (`44/44` tests) pasaron en `CodeMode`, además de la ejecución directa vía `sh.exe` de `.githooks/pre-commit` y `.githooks/pre-push`.
 - **Estado / Siguiente paso:** Listo para `git commit` y `git push origin main` reales (sin `--no-verify`) y verificación de CI en GitHub Actions.
+
+## [2026-12-02 13:18] — Corrección Linux/CI en test unitario de `git_hook_runner.py`
+- **Tipo:** `CORRECCIÓN`
+- **Resumen:** El run `46961482440` falló en `ubuntu-latest` (`Validate automation config`) porque `test_git_hook_runner_resolves_pyvenv_base_python_and_fallback` parcheaba `os.name = "nt"`, rompiendo `pathlib.Path` en Linux (`NotImplementedError: cannot instantiate 'WindowsPath' on your system`). Se añadió `_is_windows()` en `scripts/git_hook_runner.py` y se actualizó el test en `scripts/mcp/test_bridge_unit.py` para parchear `_is_windows` sin mutar `os.name`.
+- **Archivos / Símbolos:** `scripts/git_hook_runner.py` (`_is_windows`), `scripts/mcp/test_bridge_unit.py` (`test_git_hook_runner_resolves_pyvenv_base_python_and_fallback`).
+- **Skills revisadas:** Sin cambios adicionales requeridos en `.agents/skills/`.
+- **Estado / Siguiente paso:** Commit y push sin `--no-verify` y revalidación de GitHub Actions CI.

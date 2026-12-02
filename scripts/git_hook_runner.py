@@ -87,6 +87,11 @@ def _resolve_mcp_venv_dir(repo_root: Path = REPO_ROOT) -> Path | None:
     return None
 
 
+def _is_windows() -> bool:
+    """Return True when running on native Windows (test-patchable without mutating os.name)."""
+    return os.name == "nt"
+
+
 def _parse_pyvenv_base_python(venv_dir: Path) -> tuple[str, Path] | None:
     """Resolve `(base_python_exe, site_packages_dir)` from a venv's `pyvenv.cfg`."""
     cfg_path = venv_dir / "pyvenv.cfg"
@@ -107,7 +112,7 @@ def _parse_pyvenv_base_python(venv_dir: Path) -> tuple[str, Path] | None:
     if entries.get("executable"):
         base_exe = Path(entries["executable"])
     elif entries.get("home"):
-        exe_name = "python.exe" if os.name == "nt" else "python"
+        exe_name = "python.exe" if _is_windows() else "python"
         base_exe = Path(entries["home"]) / exe_name
 
     if base_exe is None or not base_exe.is_file():
@@ -133,7 +138,7 @@ def _resolve_mcp_unittest_command(
     test_targets: Sequence[str] = _MCP_BRIDGE_UNIT_TESTS,
 ) -> list[str]:
     """Build the unittest invocation, avoiding Windows `venvlauncher.exe` DLL sandbox blocks."""
-    if os.name == "nt":
+    if _is_windows():
         venv_dir = _resolve_mcp_venv_dir(repo_root=repo_root)
         if venv_dir is not None:
             resolved = _parse_pyvenv_base_python(venv_dir)
