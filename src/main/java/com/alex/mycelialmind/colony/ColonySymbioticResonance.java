@@ -32,14 +32,39 @@ public final class ColonySymbioticResonance {
     public static final double ASSIMILATION_HOMEOSTASIS_CALM = 1.2D;
     public static final double CAUTERIZATION_ECHO_HOMEOSTASIS_RELIEF = 6.0D;
     public static final double DIALECT_HYPHAL_DISRUPTION_RADIUS = 16.0D;
+    public static final int DIALECT_DISRUPTION_COOLDOWN_TICKS = 300;
+    public static final int MAX_DECEPTION_AMBUSH_HIJACKS = 2;
+    public static final int DECEPTION_HIJACK_COOLDOWN_TICKS = 160;
     public static final int HYPHAL_HARVEST_COOLDOWN_TICKS = 200;
     public static final int HYPHAL_HARVEST_BIOMASS_GAIN = 2;
     public static final float HYPHAL_HARVEST_SPORE_DRAIN = 4.0F;
+    public static final float MIN_HARVEST_SPORE_DRAIN = 1.0F;
+    public static final int MIN_HARVEST_STRAND_NUTRIENT = 3;
     public static final double HYPHAL_DECEPTION_INTERCEPT_DENSITY_DROP = 10.0D;
+
+    public enum DeceptionHijackOutcome {
+        SUPPRESSED,
+        COOLDOWN,
+        EXPOSED_BY_SATURATION
+    }
+
+    private static final class DeceptionHijackState {
+        long windowKey;
+        int count;
+        long lastHijackTick;
+
+        DeceptionHijackState(long windowKey) {
+            this.windowKey = windowKey;
+            this.count = 0;
+            this.lastHijackTick = Long.MIN_VALUE / 4L;
+        }
+    }
 
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> CAUTION_UNTIL = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> TACTICAL_ECHO_UNTIL = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_HYPHAL_HARVEST_TICK = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_DIALECT_DISRUPTION_TICK = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, DeceptionHijackState> DECEPTION_HIJACK_STATES = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_CUE_TICK = new ConcurrentHashMap<>();
 
     private ColonySymbioticResonance() {
@@ -181,6 +206,82 @@ public final class ColonySymbioticResonance {
     }
 
     /**
+     * Pure anti-cheese rule bounding ambush hijacks per Deception window and cooldown interval.
+     */
+    public static boolean shouldSuppressHyphalAmbushUnderDeception(
+            boolean deceptionActive,
+            int hijacksInWindow,
+            boolean cooldownReady
+    ) {
+        return deceptionActive && cooldownReady && hijacksInWindow < MAX_DECEPTION_AMBUSH_HIJACKS;
+    }
+
+    /**
+     * Pure eligibility check for harvesting colony biomass from a severed Hyphal Vein.
+     */
+    public static boolean canHarvestSeveredHypha(
+            boolean hasRootedLiveStrand,
+            boolean hasCuttingTool,
+            boolean isRealPlayer,
+            float chunkSporeSaturation
+    ) {
+        return hasRootedLiveStrand
+                && hasCuttingTool
+                && isRealPlayer
+                && Float.isFinite(chunkSporeSaturation)
+                && chunkSporeSaturation >= MIN_HARVEST_SPORE_DRAIN;
+    }
+
+    /**
+     * Anti-cheese per-colony cooldown preventing multi-outpost rotation spam of Dialect hyphal disruption.
+     */
+    public static boolean tryConsumeDialectDisruptionCooldown(ServerLevel level, SovereignColonyData colony, long nowTick) {
+        if (level == null || colony == null) {
+            return false;
+        }
+        Map<UUID, Long> perDim = LAST_DIALECT_DISRUPTION_TICK.computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>());
+        Long last = perDim.get(colony.getColonyId());
+        if (last != null && (nowTick - last) < DIALECT_DISRUPTION_COOLDOWN_TICKS) {
+            return false;
+        }
+        perDim.put(colony.getColonyId(), nowTick);
+        return true;
+    }
+
+    /**
+     * Evaluates bounded ambush suppression under one Pavlovian Deception window:
+     * allows up to {@link #MAX_DECEPTION_AMBUSH_HIJACKS} spaced hijacks before signal saturation exposes the ruse.
+     */
+    public static DeceptionHijackOutcome tryConsumeDeceptionAmbushHijack(
+            ServerLevel level,
+            long windowKey,
+            long nowTick
+    ) {
+        if (level == null) {
+            return DeceptionHijackOutcome.COOLDOWN;
+        }
+        DeceptionHijackState state = DECEPTION_HIJACK_STATES.computeIfAbsent(
+                level.dimension(), ignored -> new DeceptionHijackState(windowKey));
+        synchronized (state) {
+            if (state.windowKey != windowKey) {
+                state.windowKey = windowKey;
+                state.count = 0;
+                state.lastHijackTick = Long.MIN_VALUE / 4L;
+            }
+            if (state.count >= MAX_DECEPTION_AMBUSH_HIJACKS) {
+                DECEPTION_HIJACK_STATES.remove(level.dimension());
+                return DeceptionHijackOutcome.EXPOSED_BY_SATURATION;
+            }
+            if ((nowTick - state.lastHijackTick) < DECEPTION_HIJACK_COOLDOWN_TICKS) {
+                return DeceptionHijackOutcome.COOLDOWN;
+            }
+            state.count++;
+            state.lastHijackTick = nowTick;
+            return DeceptionHijackOutcome.SUPPRESSED;
+        }
+    }
+
+    /**
      * Anti-cheese per-colony cooldown for harvesting biomass/spore drain when severing Hyphal Veins inside a resonant colony.
      */
     public static boolean tryConsumeHyphalHarvestCooldown(ServerLevel level, SovereignColonyData colony, long nowTick) {
@@ -234,6 +335,8 @@ public final class ColonySymbioticResonance {
         CAUTION_UNTIL.remove(level.dimension());
         TACTICAL_ECHO_UNTIL.remove(level.dimension());
         LAST_HYPHAL_HARVEST_TICK.remove(level.dimension());
+        LAST_DIALECT_DISRUPTION_TICK.remove(level.dimension());
+        DECEPTION_HIJACK_STATES.remove(level.dimension());
         LAST_CUE_TICK.remove(level.dimension());
     }
 }

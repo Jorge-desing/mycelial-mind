@@ -370,5 +370,13 @@ class NeoForgeNativeIntegrationTest {
                 1.0e-6D);
         assertTrue(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true));
         assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(false));
+        assertTrue(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true, 1, true));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true, 2, true));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true, 0, false));
+        assertTrue(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, true, 5.0F));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(false, true, true, 5.0F));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, false, true, 5.0F));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, false, 5.0F));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, true, 0.5F));
     }
 }

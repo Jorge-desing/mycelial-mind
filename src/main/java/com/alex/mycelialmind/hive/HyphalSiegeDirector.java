@@ -611,18 +611,30 @@ public final class HyphalSiegeDirector {
             return false;
         }
         long now = level.getGameTime();
-        if (ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(hive.isDeceptionActive(now))) {
-            hive.severHyphalVein(origin, ColonySymbioticResonance.HYPHAL_DECEPTION_INTERCEPT_DENSITY_DROP, now);
-            hive.markRouteAmbushTriggered(new ChunkPos(origin), now);
-            level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                    origin.getX() + 0.5D, origin.getY() + 0.6D, origin.getZ() + 0.5D,
-                    10, 0.45D, 0.30D, 0.45D, 0.04D);
-            level.playSound(null, origin, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.70F, 1.35F);
-            if (player != null) {
-                player.displayClientMessage(Component.translatable("message.mycelialmind.hyphal_ambush_hijacked_by_deception")
-                        .withStyle(ChatFormatting.GOLD), true);
+        if (hive.isDeceptionActive(now)) {
+            ColonySymbioticResonance.DeceptionHijackOutcome hijack =
+                    ColonySymbioticResonance.tryConsumeDeceptionAmbushHijack(level, hive.getDeceptionUntilGameTime(), now);
+            if (hijack == ColonySymbioticResonance.DeceptionHijackOutcome.SUPPRESSED) {
+                hive.severHyphalVein(origin, ColonySymbioticResonance.HYPHAL_DECEPTION_INTERCEPT_DENSITY_DROP, now);
+                hive.markRouteAmbushTriggered(new ChunkPos(origin), now);
+                level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                        origin.getX() + 0.5D, origin.getY() + 0.6D, origin.getZ() + 0.5D,
+                        10, 0.45D, 0.30D, 0.45D, 0.04D);
+                level.playSound(null, origin, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.70F, 1.35F);
+                if (player != null) {
+                    player.displayClientMessage(Component.translatable("message.mycelialmind.hyphal_ambush_hijacked_by_deception")
+                            .withStyle(ChatFormatting.GOLD), true);
+                }
+                return false;
             }
-            return false;
+            if (hijack == ColonySymbioticResonance.DeceptionHijackOutcome.EXPOSED_BY_SATURATION) {
+                hive.revealDeception(now);
+                level.playSound(null, origin, ModSounds.BIO_SCANNER_PING.get(), SoundSource.HOSTILE, 0.75F, 0.75F);
+                if (player != null) {
+                    player.displayClientMessage(Component.translatable("message.mycelialmind.hyphal_deception_exposed")
+                            .withStyle(ChatFormatting.RED), true);
+                }
+            }
         }
         BlockPos spawnPos = findAmbushSpawnPos(level, tracker, origin);
         if (spawnPos == null) {
@@ -732,18 +744,25 @@ public final class HyphalSiegeDirector {
         int severedCount = 0;
         int severedStrandCount = 0;
         boolean hadChargedStrand = false;
+        boolean hadRootedLiveStrand = false;
         Vec3 hitCenter = Vec3.atCenterOf(pos);
         List<HyphalVeinEntity> strands = level.getEntitiesOfClass(
                 HyphalVeinEntity.class, new AABB(pos).inflate(2.2D));
         for (HyphalVeinEntity strand : strands) {
             if (!strand.isRemoved() && strand.touchesBlockPos(pos, 2.2D)) {
                 boolean wasCharged = strand.isCharged();
+                boolean wasRootedLive = strand.hasRoot()
+                        && strand.getWitherProgress() <= 0.01F
+                        && strand.getNutrient() >= ColonySymbioticResonance.MIN_HARVEST_STRAND_NUTRIENT;
                 int severedHere = strand.severAt(hitCenter, player, tool);
                 if (severedHere > 0) {
                     severedCount += severedHere;
                     severedStrandCount++;
                     if (wasCharged) {
                         hadChargedStrand = true;
+                    }
+                    if (wasRootedLive) {
+                        hadRootedLiveStrand = true;
                     }
                 }
             }
@@ -787,25 +806,35 @@ public final class HyphalSiegeDirector {
             SovereignColonyData colony = SovereignColonySavedData.get(level).findContainingColony(pos);
             if (colony != null && SovereignNexusBlockEntity.isColonyActive(level, colony.getNexusPos())) {
                 if (!ColonySymbioticResonance.isAcousticCautionActive(level, colony, now)) {
-                    if (ColonySymbioticResonance.tryConsumeHyphalHarvestCooldown(level, colony, now)) {
-                        colony.addBiomass(ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN);
-                        SovereignColonySavedData.get(level).setDirty();
-                        ChunkEpigeneticsData.assimilateSporeSaturation(
+                    boolean isRealPlayer = player != null
+                            && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer);
+                    ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, pos);
+                    epigenetics.applyPassiveDecay(now);
+                    float sporeBefore = epigenetics.getSporeSaturation();
+                    if (ColonySymbioticResonance.canHarvestSeveredHypha(
+                            hadRootedLiveStrand, cutting || specialized, isRealPlayer, sporeBefore)
+                            && ColonySymbioticResonance.tryConsumeHyphalHarvestCooldown(level, colony, now)) {
+                        float actualDrained = ChunkEpigeneticsData.assimilateSporeSaturation(
                                 level, pos, ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN);
-                        level.sendParticles(ModParticles.BIO_LUME.get(),
-                                pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D,
-                                8, 0.35D, 0.25D, 0.35D, 0.03D);
-                        harvestedByColony = true;
-                        if (player != null) {
-                            player.displayClientMessage(Component.translatable(
-                                    "message.mycelialmind.hyphal_colony_harvest",
-                                    ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
-                                    String.format("%.0f", ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN)
-                            ).withStyle(ChatFormatting.GREEN), true);
+                        if (actualDrained >= ColonySymbioticResonance.MIN_HARVEST_SPORE_DRAIN) {
+                            colony.addBiomass(ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN);
+                            SovereignColonySavedData.get(level).setDirty();
+                            level.sendParticles(ModParticles.BIO_LUME.get(),
+                                    pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D,
+                                    8, 0.35D, 0.25D, 0.35D, 0.03D);
+                            harvestedByColony = true;
+                            if (player != null) {
+                                player.displayClientMessage(Component.translatable(
+                                        "message.mycelialmind.hyphal_colony_harvest",
+                                        ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
+                                        String.format("%.0f", actualDrained)
+                                ).withStyle(ChatFormatting.GREEN), true);
+                            }
                         }
                     }
                 } else if (hadChargedStrand) {
                     HiveBlackboard.reportTarget(level, pos);
+                    ColonySymbioticResonance.recordAcousticCaution(level, colony, now);
                 }
             }
         }
@@ -829,6 +858,11 @@ public final class HyphalSiegeDirector {
             BlockPos targetPos
     ) {
         if (level == null || colony == null || targetPos == null || !level.isLoaded(targetPos)) {
+            return 0;
+        }
+        long now = level.getGameTime();
+        if (ColonySymbioticResonance.isAcousticCautionActive(level, colony, now)
+                || !ColonySymbioticResonance.tryConsumeDialectDisruptionCooldown(level, colony, now)) {
             return 0;
         }
         List<HyphalVeinEntity> nearby = level.getEntitiesOfClass(

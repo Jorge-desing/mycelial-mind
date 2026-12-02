@@ -1521,6 +1521,7 @@
   "message.mycelialmind.hyphal_route_ambush": "Hyphal route ambush! The Mind erupts along your familiar trail with your own tactics!",
   "message.mycelialmind.hyphal_ambush_hijacked_by_deception": "False Engram hijacked the hyphal pulse — tactical ambush suppressed!",
   "message.mycelialmind.hyphal_colony_harvest": "Colony harvested severed hypha (+%d Biomass, -%s%% Spore Saturation).",
+  "message.mycelialmind.hyphal_deception_exposed": "Hyphal network saturated — your Pavlovian Deception was exposed!",
   "message.mycelialmind.hyphal_vein_severed": "Severed %d hyphal vein blocks (Chunk density: %s%%).",
   "message.mycelialmind.latent_spore_compass_hint": "[Latent Spore] It vibrates faintly when held near a compass... (Bio-Scanner recipe unlocked)",
   "message.mycelialmind.matriarch_already_active": "The Apex Matriarch already reigns in this Citadel!",

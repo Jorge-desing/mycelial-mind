@@ -1293,6 +1293,10 @@ public class HiveMindSavedData extends SavedData {
         return falseStimulus;
     }
 
+    public long getDeceptionUntilGameTime() {
+        return deceptionUntilGameTime;
+    }
+
     public int getDeceptionRemainingSeconds(long currentGameTime) {
         if (!isDeceptionActive(currentGameTime)) {
             return 0;

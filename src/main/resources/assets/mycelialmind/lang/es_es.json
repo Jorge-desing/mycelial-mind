@@ -1521,6 +1521,7 @@
   "message.mycelialmind.hyphal_route_ambush": "¡Emboscada en la ruta de hifas! ¡La Mente brota sobre tu camino habitual con tus propias tácticas!",
   "message.mycelialmind.hyphal_ambush_hijacked_by_deception": "¡El Engrama Falso secuestró el pulso hifal — emboscada táctica suprimida!",
   "message.mycelialmind.hyphal_colony_harvest": "La Colonia cosechó hifa cortada (+%d Biomasa, -%s%% Saturación de Esporas).",
+  "message.mycelialmind.hyphal_deception_exposed": "¡Red hifal saturada — tu Engaño Pavloviano fue descubierto!",
   "message.mycelialmind.hyphal_vein_severed": "Cortados %d bloques de vena de hifas (Densidad del chunk: %s%%).",
   "message.mycelialmind.latent_spore_compass_hint": "[Espora Latente] Vibra suavemente al acercarla a una brújula... (Receta del Bio-Escáner revelada)",
   "message.mycelialmind.matriarch_already_active": "¡La Matriarca Ápice ya reina en esta Ciudadela!",

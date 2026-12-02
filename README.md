@@ -29,7 +29,7 @@ A diferencia de los enemigos estáticos tradicionales, la **Mente Colmena** (*Hi
   - **Análisis y Códice:** Usa el **Bio-Escáner** (`bio_scanner`, con visión sináptica 3D) para consultar el HUD, inspeccionar bloques/entidades y abrir el Códice con radar territorial 2D, mapa de calor homeostático y compatibilidad opcional JEI/EMI/Jade/The One Probe/JourneyMap/Create/Farmer's Delight/Curios/KubeJS/Epic Fight/PneumaticCraft/Actually Additions/Silent Gear/Cold Sweat/AE2/Mekanism/Integrated Dynamics/Immersive Engineering.
   - **Arsenal evolutivo:** Extrae muestras genéticas con `bio_extractor`, sintetiza en la **Mesa de Investigación Sináptica** (`synaptic_research_bench`, vía `DataMapEntryIngredient` e `ICondition`), evoluciona la **Armadura de Quitina** (`BASE -> MUTATED -> ELITE` en yunque y con atributos dinámicos `ModAttributes`) y empuña `symbiotic_blade`, `enzyme_lance`, `neutralizing_spore_launcher`, `purifier_grenade` y `synaptic_suppressor`.
 - **Exploración y Homeostasis Dimensional (`mycelialmind:deep_mycelium`):** Descubre brotes miceliales, colmenas de superficie y el santuario `hive_sanctum` en el Overworld, y cruza mediante `mycelial_rift` a `deep_mycelium`, una dimensión viva con homeostasis por chunk (`STABLE`/`IRRITATED`/`IMMUNE_RESPONSE`), sensibilización antigénica, difusión inflamatoria, lluvia ácida enzimática, `AntibodyCystBlock` y patrullas leucocitarias.
-- **Idiomas:** Localización completa bilingüe (`en_us` / `es_es`, 2390 claves sincronizadas por idioma), logros, `PermissionAPI` para `/mycelial` y recetas integradas.
+- **Idiomas:** Localización completa bilingüe (`en_us` / `es_es`, 2391 claves sincronizadas por idioma), logros, `PermissionAPI` para `/mycelial` y recetas integradas.
 
 ---
 

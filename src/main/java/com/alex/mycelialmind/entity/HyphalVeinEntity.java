@@ -98,11 +98,14 @@ public class HyphalVeinEntity extends Entity {
     private static final String TAG_VERSION = "Ver";
 
     public static final double PICK_TOLERANCE = 0.45D;
+    public static final int DIALECT_STRAND_IMMUNITY_TICKS = 200;
+    public static final int MIN_DIALECT_DAMPENED_NUTRIENT = 2;
 
     private Vec3[] verletPos = new Vec3[0];
     private Vec3[] verletPrevPos = new Vec3[0];
     private Vec3[] renderPrevPos = new Vec3[0];
     private int localNodeVersion = -1;
+    private long lastDialectDisruptedTick = -1000L;
     private int trailIndex = -1;
     private int freeFallTicks = 0;
     private int waveDirection = 1;
@@ -527,9 +530,14 @@ public class HyphalVeinEntity extends Entity {
     }
 
     /**
-     * Dampens seismic wave amplitude and drains nutrient reserves (e.g. via Colony Dialect calls).
+     * Dampens seismic wave amplitude and drains nutrient reserves (e.g. via Colony Dialect calls),
+     * subject to per-strand cooldown immunity and a grounded nutrient floor.
      */
     public boolean dampenWaveAndNutrient(float waveScale, int nutrientDrain) {
+        long now = level().getGameTime();
+        if ((now - lastDialectDisruptedTick) < DIALECT_STRAND_IMMUNITY_TICKS) {
+            return false;
+        }
         float safeScale = Math.max(0.0F, Math.min(1.0F, waveScale));
         float currentAmp = getWaveAmp();
         float nextAmp = currentAmp * safeScale;
@@ -537,11 +545,18 @@ public class HyphalVeinEntity extends Entity {
             nextAmp = 0.0F;
         }
         int currentNutrient = getNutrient();
-        int nextNutrient = Math.max(0, currentNutrient - Math.max(0, nutrientDrain));
+        int floor = hasRoot() ? MIN_DIALECT_DAMPENED_NUTRIENT : 0;
+        int nextNutrient = currentNutrient <= floor
+                ? currentNutrient
+                : Math.max(floor, currentNutrient - Math.max(0, nutrientDrain));
         boolean changed = (nextAmp != currentAmp) || (nextNutrient != currentNutrient);
+        if (!changed) {
+            return false;
+        }
         entityData.set(DATA_WAVE_AMP, nextAmp);
         setNutrient(nextNutrient);
-        return changed;
+        lastDialectDisruptedTick = now;
+        return true;
     }
 
     public void interactWithEntity(Entity entity) {
