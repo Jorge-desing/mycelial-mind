@@ -34,7 +34,7 @@ Para una escena visual actual, ejecutar `.\gradlew.bat runVisualSmoke`, verifica
 
 Para visualizar las estructuras del mod (`MycelialOutbreakFeature`, `SurfaceHiveFeature`, `hive_sanctum/sanctum_atrium` exterior e interior, y `MatriarchCitadelPiece` frontal e interior), usar `run_gradle_task(["runStructureVisualSmoke"])` o `run_verify_mod(include_structure_visual_smoke=True)` (en PowerShell: `.\gradlew.bat runStructureVisualSmoke --max-workers=1 --no-daemon` o `.\scripts\Verify-Mod.ps1 -IncludeStructureVisualSmoke`). Captura 5 pantallas en `artifacts/diagnostics/structure-visual-client/screenshots/structure_*.png` + `structure_smoke_meta.json`, verifica frescura/primer plano/regresión `SSIM`+`pHash`+`LPIPS` contra `scripts/model_studio/exports/structure_baselines/` (actualizar referencias tras inspección visual con `python scripts/structure_visual_check.py --update-baseline`) y genera la hoja de contacto 3x2 etiquetada `artifacts/diagnostics/structures/structures_contact_sheet.png` + manifiesto `structure-visual-smoke-latest.json` vía `check_structure_visual_regression` (`scripts/structure_visual_check.py`).
 
-`scripts/Start-Mcpmc.ps1` y `.agents/mcpmc.json` preparan un bot para servidor; requieren un servidor compatible y no sustituyen el render del cliente. Para GameTest y convenciones de plantillas y estado compartido, usar `neoforge-gametest`.
+Para GameTest y convenciones de plantillas y estado compartido, usar `neoforge-gametest`.
 
 ## MC Pilot: interacción en cliente
 

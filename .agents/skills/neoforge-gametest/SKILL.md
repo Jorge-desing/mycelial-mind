@@ -3,7 +3,7 @@ name: neoforge-gametest
 description: >-
   Workflow y convenciones para escribir, depurar y ejecutar pruebas automatizadas
   @GameTest en Mycelial Mind (NeoForge 21.1.267 / Minecraft 1.21.1) con JDK 21,
-  batches en MycelialGameTests.java y smoke tests RCON/MCPMC.
+  batches en MycelialGameTestRegistry y smoke tests RCON / MC Pilot.
 ---
 
 # NeoForge GameTest & Runtime Verification Workflow
@@ -60,9 +60,6 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 .\gradlew.bat build --offline --no-daemon
 .\scripts\Verify-Mod.ps1 -IncludeServerSmoke
 ```
-
-## 3. Smoke Testing Autónomo con MCPMC
-Para pruebas interactivas con un bot en el servidor dev (`localhost:25565`), usar la configuración `.agents/mcpmc.json` o `.\scripts\Start-Mcpmc.ps1`.
 
 ## Pruebas con cliente real y perfiles de rendimiento
 - MC Pilot 0.20.2: instalar localmente con `npm install --prefix .tools/mc-pilot --no-audit --no-fund --ignore-scripts @kzheart_/mc-pilot@0.20.2`; ejecutar `./scripts/Invoke-McPilot.ps1 --help`. Crear el cliente NeoForge 1.21.1 con `client create mycelial-1211 --version 1.21.1 --loader neoforge --java "C:\Program Files\Java\jdk-21\bin\java.exe"`. Preparar una instancia aislada con el JAR del mod y sus dependencias antes de conectar al servidor de prueba; no asumir que una captura prueba el estado del servidor. Consultar `client launch --help` y `schema` para acciones y aserciones.
