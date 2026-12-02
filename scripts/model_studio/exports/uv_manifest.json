@@ -14368,9 +14368,9 @@
       "glow_core": "spore_chartreuse"
     },
     "metrics": {
-      "cube_count": 57,
+      "cube_count": 59,
       "base_cube_count": 37,
-      "mutated_cube_count": 8,
+      "mutated_cube_count": 10,
       "elite_cube_count": 12,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
@@ -14384,10 +14384,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 246.0,
-        "used_height": 42.0,
-        "height_fraction": 0.1641,
-        "area_fraction": 0.0916
+        "used_width": 252.0,
+        "used_height": 43.0,
+        "height_fraction": 0.168,
+        "area_fraction": 0.0923
       }
     },
     "cubes": [
@@ -14540,7 +14540,7 @@
       },
       {
         "name": "mane_ring",
-        "u": 0,
+        "u": 7,
         "v": 39,
         "w": 9,
         "h": 1,
@@ -14753,6 +14753,32 @@
         "detail_tags": []
       },
       {
+        "name": "c_horn_root_r",
+        "u": 0,
+        "v": 39,
+        "w": 1,
+        "h": 2,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "c_horn_root_l",
+        "u": 246,
+        "v": 33,
+        "w": 1,
+        "h": 2,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "c_horn_r_2",
         "u": 103,
         "v": 33,
@@ -14899,7 +14925,7 @@
       },
       {
         "name": "gene_socket_r1",
-        "u": 61,
+        "u": 68,
         "v": 39,
         "w": 1,
         "h": 2,
@@ -14912,7 +14938,7 @@
       },
       {
         "name": "gene_socket_r2",
-        "u": 66,
+        "u": 73,
         "v": 39,
         "w": 1,
         "h": 2,
@@ -14925,7 +14951,7 @@
       },
       {
         "name": "gene_socket_l1",
-        "u": 51,
+        "u": 58,
         "v": 39,
         "w": 1,
         "h": 2,
@@ -14938,7 +14964,7 @@
       },
       {
         "name": "gene_socket_l2",
-        "u": 56,
+        "u": 63,
         "v": 39,
         "w": 1,
         "h": 2,
@@ -14977,7 +15003,7 @@
       },
       {
         "name": "chimera_halo_gem",
-        "u": 71,
+        "u": 78,
         "v": 39,
         "w": 2,
         "h": 1,
@@ -15016,7 +15042,7 @@
       },
       {
         "name": "c_leg_fr_claw",
-        "u": 44,
+        "u": 51,
         "v": 39,
         "w": 2,
         "h": 2,
@@ -15055,7 +15081,7 @@
       },
       {
         "name": "c_leg_fl_claw",
-        "u": 37,
+        "u": 44,
         "v": 39,
         "w": 2,
         "h": 2,
@@ -15094,7 +15120,7 @@
       },
       {
         "name": "c_leg_br_claw",
-        "u": 30,
+        "u": 37,
         "v": 39,
         "w": 2,
         "h": 2,
@@ -15133,7 +15159,7 @@
       },
       {
         "name": "c_leg_bl_claw",
-        "u": 23,
+        "u": 30,
         "v": 39,
         "w": 2,
         "h": 2,

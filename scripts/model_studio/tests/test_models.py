@@ -213,6 +213,26 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, fins.pivot, spine, (0, 0, 0)))
             self.assertTrue(touches(root, fins.pivot, cubes["m_fin_" + side], fins.pivot))
 
+    def test_chimera_mutated_horns_attach_without_optional_genes(self):
+        chimera = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
+        body = next(p for p in chimera.parts if p.name == "body")
+        torso = next(c for c in body.cubes if c.name == "chimera_torso")
+        horns = next(p for p in body.children if p.name == "mutated_chimera_horns")
+        self.assertEqual(horns.rank_min, "MUTATED")
+        self.assertIsNone(horns.gene_match)
+        cubes = {c.name: c for c in horns.cubes}
+        def touches(a, ap, b, bp):
+            return all(ap[i] + a.origin[i] <= bp[i] + b.origin[i] + b.size[i]
+                       and bp[i] + b.origin[i] <= ap[i] + a.origin[i] + a.size[i]
+                       for i in range(3))
+        for side in ("r", "l"):
+            root = cubes["c_horn_root_" + side]
+            horn = cubes["c_horn_" + side]
+            outer = cubes["c_horn_" + side + "_2"]
+            self.assertTrue(touches(root, horns.pivot, torso, (0, 0, 0)))
+            self.assertTrue(touches(root, horns.pivot, horn, horns.pivot))
+            self.assertTrue(touches(horn, horns.pivot, outer, horns.pivot))
+
     def test_stalker_preserves_rest_pose_and_springs_do_not_advance_without_time(self):
         models = build_all_models()
         stalker = next(m for m in models if m.registry_id == "mycelial_stalker")

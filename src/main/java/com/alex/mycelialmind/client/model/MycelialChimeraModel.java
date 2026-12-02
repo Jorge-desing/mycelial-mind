@@ -94,7 +94,7 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(117, 33).addBox(-6.0F, -3.0F, -2.0F, 1.0F, 3.0F, 2.0F)
                 .mirror(true).texOffs(110, 33).addBox(5.0F, -3.0F, -2.0F, 1.0F, 3.0F, 2.0F)
                 .mirror(false).texOffs(162, 25).addBox(-1.5F, -6.0F, 8.0F, 3.0F, 2.0F, 4.0F)
-                .texOffs(0, 39).addBox(-4.5F, -8.0F, -3.0F, 9.0F, 1.0F, 2.0F)
+                .texOffs(7, 39).addBox(-4.5F, -8.0F, -3.0F, 9.0F, 1.0F, 2.0F)
                 .texOffs(73, 33).addBox(-1.0F, -9.0F, -4.0F, 2.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 12.0F, 0.0F));
         PartDefinition part_head_8_0 = part_body_8_0.addOrReplaceChild("head",
@@ -137,6 +137,8 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(96, 33).addBox(-4.0F, -3.0F, 0.0F, 1.0F, 3.0F, 2.0F)
                 .mirror(true).texOffs(82, 33).addBox(3.0F, -3.0F, 0.0F, 1.0F, 3.0F, 2.0F)
+                .mirror(false).texOffs(0, 39).addBox(-4.0F, 0.0F, 0.0F, 1.0F, 2.0F, 2.0F)
+                .mirror(true).texOffs(246, 33).addBox(3.0F, 0.0F, 0.0F, 1.0F, 2.0F, 2.0F)
                 .mirror(false).texOffs(103, 33).addBox(-5.0F, -4.0F, 1.0F, 1.0F, 3.0F, 2.0F)
                 .mirror(true).texOffs(89, 33).addBox(4.0F, -4.0F, 1.0F, 1.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, -8.5F, -6.0F));
@@ -160,16 +162,16 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("elite_gene_sockets",
                 CubeListBuilder.create()
-                .texOffs(61, 39).addBox(-5.5F, -1.0F, -4.0F, 1.0F, 2.0F, 1.0F)
-                .texOffs(66, 39).addBox(-5.5F, -1.0F, 0.0F, 1.0F, 2.0F, 1.0F)
-                .mirror(true).texOffs(51, 39).addBox(4.5F, -1.0F, -4.0F, 1.0F, 2.0F, 1.0F)
-                .texOffs(56, 39).addBox(4.5F, -1.0F, 0.0F, 1.0F, 2.0F, 1.0F),
+                .texOffs(68, 39).addBox(-5.5F, -1.0F, -4.0F, 1.0F, 2.0F, 1.0F)
+                .texOffs(73, 39).addBox(-5.5F, -1.0F, 0.0F, 1.0F, 2.0F, 1.0F)
+                .mirror(true).texOffs(58, 39).addBox(4.5F, -1.0F, -4.0F, 1.0F, 2.0F, 1.0F)
+                .texOffs(63, 39).addBox(4.5F, -1.0F, 0.0F, 1.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -9.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("elite_halo",
                 CubeListBuilder.create()
                 .texOffs(40, 25).addBox(-5.0F, -2.0F, -7.0F, 2.0F, 2.0F, 5.0F)
                 .mirror(true).texOffs(55, 25).addBox(3.0F, -2.0F, -7.0F, 2.0F, 2.0F, 5.0F)
-                .mirror(false).texOffs(71, 39).addBox(-1.0F, -1.0F, -7.0F, 2.0F, 1.0F, 1.0F),
+                .mirror(false).texOffs(78, 39).addBox(-1.0F, -1.0F, -7.0F, 2.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -7.0F, 0.0F));
         PartDefinition part_cLegFr_8_1 = root.addOrReplaceChild("c_leg_fr",
                 CubeListBuilder.create()
@@ -178,7 +180,7 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
         part_cLegFr_8_1.addOrReplaceChild("c_leg_fr_tibia",
                 CubeListBuilder.create()
                 .texOffs(193, 33).addBox(-9.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F)
-                .texOffs(44, 39).addBox(-9.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                .texOffs(51, 39).addBox(-9.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(-4.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_cLegFl_8_2 = root.addOrReplaceChild("c_leg_fl",
                 CubeListBuilder.create()
@@ -187,7 +189,7 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
         part_cLegFl_8_2.addOrReplaceChild("c_leg_fl_tibia",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(170, 33).addBox(0.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F)
-                .texOffs(37, 39).addBox(7.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                .texOffs(44, 39).addBox(7.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(4.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
         PartDefinition part_cLegBr_8_3 = root.addOrReplaceChild("c_leg_br",
                 CubeListBuilder.create()
@@ -196,7 +198,7 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
         part_cLegBr_8_3.addOrReplaceChild("c_leg_br_tibia",
                 CubeListBuilder.create()
                 .texOffs(147, 33).addBox(-9.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F)
-                .texOffs(30, 39).addBox(-9.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                .texOffs(37, 39).addBox(-9.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(-4.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_cLegBl_8_4 = root.addOrReplaceChild("c_leg_bl",
                 CubeListBuilder.create()
@@ -205,7 +207,7 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
         part_cLegBl_8_4.addOrReplaceChild("c_leg_bl_tibia",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(124, 33).addBox(0.0F, -1.0F, -1.0F, 9.0F, 2.0F, 2.0F)
-                .texOffs(23, 39).addBox(7.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                .texOffs(30, 39).addBox(7.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(4.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
 
         return LayerDefinition.create(mesh, 256, 256);
