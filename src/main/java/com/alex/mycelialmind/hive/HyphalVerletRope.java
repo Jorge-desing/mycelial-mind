@@ -297,6 +297,20 @@ public final class HyphalVerletRope {
         return new StrandRgba(r, g, b, Math.max(40, Math.min(255, a)));
     }
 
+    public static float visualNutrition(int nutrient) {
+        return Mth.clamp(nutrient / (float) HyphalPhysics.MAX_NUTRIENT, 0.0F, 1.0F);
+    }
+
+    public static float visualHalfWidth(int nutrient, float progress, float turgor) {
+        float baseWidth = Mth.lerp(progress, 0.035F, 0.016F);
+        float nourishedWidth = Mth.lerp(progress, 0.10F, 0.055F) + turgor * 0.018F;
+        return Mth.lerp(visualNutrition(nutrient), baseWidth, nourishedWidth);
+    }
+
+    public static float visualNutrientOpacity(int nutrient) {
+        return Mth.lerp(visualNutrition(nutrient), 0.15F, 1.0F);
+    }
+
     public static int strengthForLength(int nodeCount) {
         if (nodeCount <= 4) {
             return 0;

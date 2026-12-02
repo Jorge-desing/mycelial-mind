@@ -27,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
 public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
     private static final ResourceLocation VEIN_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "textures/block/hyphal_vein_line.png");
+    private static final ResourceLocation CLIMB_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "textures/block/hyphal_vein_climb.png");
     private static final ResourceLocation ROOT_DOT_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "textures/block/hyphal_vein_dot.png");
 
@@ -71,6 +73,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
         HyphalVerletRope.StrandRgba tintedBase = HyphalVerletRope.applyWitherTint(baseRgba, witherProgress);
 
         float turgor = entity.getTurgor();
+        int nutrient = entity.getNutrient();
+        float nutrientOpacity = HyphalVerletRope.visualNutrientOpacity(nutrient);
         float wavePos = entity.getWavePos();
         float waveAmp = entity.getWaveAmp();
 
@@ -113,10 +117,9 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             unitB[i] = sB;
 
             float nodeProgress = i / (float) Math.max(1, n - 1);
-            halfWidths[i] = Mth.lerp(nodeProgress, 0.055F, 0.024F) + turgor * 0.018F;
+            halfWidths[i] = HyphalVerletRope.visualHalfWidth(nutrient, nodeProgress, turgor);
         }
 
-        VertexConsumer vc = bufferSource.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
         PoseStack.Pose pose = poseStack.last();
 
         float accV = 0.0F;
@@ -145,7 +148,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             int r = Math.min(255, Math.round(tintedBase.r() + pulse * 175.0F));
             int g = Math.min(255, Math.round(tintedBase.g() + pulse * 95.0F));
             int b = Math.min(255, Math.round(tintedBase.b() + pulse * 195.0F));
-            int a = Math.max(24, Math.min(255, Math.round(tintedBase.a() + pulse * 75.0F)));
+            int a = Math.min(255, Math.round(tintedBase.a() * nutrientOpacity + pulse * 75.0F));
 
             Vec3 midWorld = nodes[i].add(nodes[i + 1]).scale(0.5D);
             int segLight = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(midWorld));
@@ -160,6 +163,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             Vec3 off0B = unitB[i].scale(halfWidths[i]);
             Vec3 off1B = unitB[i + 1].scale(halfWidths[i + 1]);
 
+            ResourceLocation texture = Math.abs(dir.y) / segLen > 0.75D ? CLIMB_TEXTURE : VEIN_TEXTURE;
+            VertexConsumer vc = bufferSource.getBuffer(RenderType.entityTranslucent(texture));
             Vec3 normA = unitB[i];
             Vec3 normB = unitA[i];
             emitRibbonQuad(vc, pose, p0, p1, off0A, off1A, normA, v0, v1, r, g, b, a, segLight);
@@ -171,7 +176,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             Vec3 rootLocal = nodes[0].subtract(origin);
             float knotRadius = halfWidths[0] * 1.45F;
             int knotLight = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(nodes[0]));
-            int ka = Math.max(40, Math.round(tintedBase.a() * 0.92F));
+            int ka = Math.round(tintedBase.a() * nutrientOpacity * 0.92F);
             int kr = Math.min(255, tintedBase.r() + 45);
             int kg = Math.min(255, tintedBase.g() + 18);
             int kb = Math.min(255, tintedBase.b() + 65);

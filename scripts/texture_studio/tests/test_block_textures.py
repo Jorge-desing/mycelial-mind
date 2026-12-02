@@ -49,6 +49,13 @@ def _block_names() -> list[str]:
 
 
 class TestBlockTextures(unittest.TestCase):
+    def test_hyphal_ribbon_textures_remain_continuous_when_tiled(self):
+        for name in ("hyphal_vein_line", "hyphal_vein_climb"):
+            with self.subTest(texture=name), Image.open(os.path.join(BLOCK_DIR, name + ".png")) as image:
+                alpha = np.asarray(image.convert("RGBA"))[..., 3] > 0
+                self.assertTrue(np.all(np.any(alpha, axis=1)))
+                self.assertTrue(np.any(alpha[0] & alpha[-1]))
+
     def test_families_are_complete_and_rich(self):
         names = _block_names()
         self.assertGreaterEqual(len(names), 31)

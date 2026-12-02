@@ -13,6 +13,22 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class HyphalPhysicsTest {
     @Test
+    void visualWidthAndOpacityIncreaseWithNutrients() {
+        float previousWidth = 0.0F;
+        float previousOpacity = 0.0F;
+        for (int nutrient = 0; nutrient <= HyphalPhysics.MAX_NUTRIENT; nutrient++) {
+            float width = HyphalVerletRope.visualHalfWidth(nutrient, 0.5F, 0.5F);
+            float opacity = HyphalVerletRope.visualNutrientOpacity(nutrient);
+            assertTrue(width > previousWidth);
+            assertTrue(opacity > previousOpacity);
+            previousWidth = width;
+            previousOpacity = opacity;
+        }
+        assertEquals(0.15F, HyphalVerletRope.visualNutrientOpacity(0), 1.0E-5F);
+        assertEquals(1.0F, HyphalVerletRope.visualNutrientOpacity(HyphalPhysics.MAX_NUTRIENT), 1.0E-5F);
+    }
+
+    @Test
     void entityDragSlowsNonMycelialBoostsMycelialAndMitigatesBootsOrSneak() {
         assertEquals(1.10F,
                 HyphalPhysics.computeEntityDragFactor(3, 1.0F, true, false, false), 1.0E-4F);
