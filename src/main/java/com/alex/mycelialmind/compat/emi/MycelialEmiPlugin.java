@@ -29,6 +29,7 @@ public final class MycelialEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
+        CreateSawEmiCompat.register(registry);
         registry.addCategory(SYNAPTIC_CATEGORY);
         registry.addWorkstation(SYNAPTIC_CATEGORY, EmiStack.of(ModBlocks.SYNAPTIC_RESEARCH_BENCH.get()));
 

@@ -246,6 +246,37 @@ class ModCompatTest {
         assertEquals(2.5D, ins.get("hot").getAsDouble());
     }
 
+    @Test
+    void createSawEmiCompatCoversAllGeneratedStonecuttingRecipesAndLangKeys() throws IOException {
+        Path generatedRecipeDir = REPO_ROOT.resolve("src/generated/resources/data/mycelialmind/recipe");
+        Set<String> generatedStonecutIds = new TreeSet<>();
+        try (Stream<Path> stream = Files.list(generatedRecipeDir)) {
+            stream.filter(Files::isRegularFile)
+                    .map(path -> path.getFileName().toString())
+                    .filter(name -> name.startsWith("stonecut_") && name.endsWith(".json"))
+                    .map(name -> name.substring(0, name.length() - ".json".length()))
+                    .forEach(generatedStonecutIds::add);
+        }
+        assertFalse(generatedStonecutIds.isEmpty(), "Expected generated stonecut_*.json recipes");
+
+        Path compatFile = REPO_ROOT.resolve("src/main/java/com/alex/mycelialmind/compat/emi/CreateSawEmiCompat.java");
+        assertTrue(Files.isRegularFile(compatFile), "Missing CreateSawEmiCompat.java");
+        String compatSource = Files.readString(compatFile, StandardCharsets.UTF_8);
+        for (String recipeId : generatedStonecutIds) {
+            assertTrue(compatSource.contains("\"" + recipeId + "\""),
+                    "CreateSawEmiCompat must include generated stonecutting recipe " + recipeId);
+        }
+
+        for (String locale : List.of("en_us.json", "es_es.json")) {
+            Path langPath = REPO_ROOT.resolve("src/main/resources/assets/mycelialmind/lang").resolve(locale);
+            JsonObject langObj = JsonParser.parseString(Files.readString(langPath, StandardCharsets.UTF_8)).getAsJsonObject();
+            assertTrue(langObj.has("emi.category.mycelialmind.create_saw"),
+                    "Missing emi.category.mycelialmind.create_saw in " + locale);
+            assertFalse(langObj.get("emi.category.mycelialmind.create_saw").getAsString().isBlank(),
+                    "Blank emi.category.mycelialmind.create_saw in " + locale);
+        }
+    }
+
     private static Set<String> extractMatches(Path sourceFile, Pattern pattern) throws IOException {
         Matcher matcher = pattern.matcher(Files.readString(sourceFile, StandardCharsets.UTF_8));
         Set<String> matches = new TreeSet<>();
