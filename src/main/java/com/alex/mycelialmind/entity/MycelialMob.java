@@ -26,6 +26,7 @@ import com.alex.mycelialmind.entity.ai.HiveAiBlackboard;
 import com.alex.mycelialmind.entity.ai.HiveTacticalTree;
 import com.alex.mycelialmind.entity.ai.ImminentHazardEvadeGoal;
 import com.alex.mycelialmind.entity.ai.TacticalShelterGoal;
+import com.alex.mycelialmind.hive.AdaptationCounterWindow;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveBlackboard;
@@ -193,6 +194,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     private int nextTacticalTreeTick = 0;
     private int lastDesyncTicks = 0;
     private String lastLeaderOrderBroadcast = "";
+    private boolean exposureFromCauterizationEcho = false;
+    private long cauterizationEchoImmuneUntilTick = 0L;
     @Nullable
     private HiveBehaviorTree<HiveAiBlackboard> tacticalTree;
     @Nullable
@@ -270,11 +273,32 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         if (blockedStimulus == null || ticks <= 0) {
             return;
         }
+        this.exposureFromCauterizationEcho = false;
         this.entityData.set(DATA_EXPOSED_STIMULUS, blockedStimulus.ordinal());
         this.entityData.set(DATA_EXPOSURE_TICKS, Math.max(getAdaptationExposureTicks(), ticks));
     }
 
+    public boolean isExposureFromCauterizationEcho() {
+        return this.exposureFromCauterizationEcho && isAdaptationExposed();
+    }
+
+    public boolean isCauterizationEchoImmune(long nowTick) {
+        return nowTick < this.cauterizationEchoImmuneUntilTick;
+    }
+
+    public boolean applyCauterizationEchoExposure(@Nullable StimulusType blockedStimulus, long nowTick) {
+        if (blockedStimulus == null || isBossMob() || isAdaptationExposed() || isCauterizationEchoImmune(nowTick)) {
+            return false;
+        }
+        this.entityData.set(DATA_EXPOSED_STIMULUS, blockedStimulus.ordinal());
+        this.entityData.set(DATA_EXPOSURE_TICKS, AdaptationCounterWindow.CAUTERIZATION_ECHO_EXPOSURE_TICKS);
+        this.exposureFromCauterizationEcho = true;
+        this.cauterizationEchoImmuneUntilTick = nowTick + AdaptationCounterWindow.CAUTERIZATION_ECHO_MOB_IMMUNITY_TICKS;
+        return true;
+    }
+
     public void clearAdaptationExposure() {
+        this.exposureFromCauterizationEcho = false;
         this.entityData.set(DATA_EXPOSURE_TICKS, 0);
         this.entityData.set(DATA_EXPOSED_STIMULUS, -1);
     }

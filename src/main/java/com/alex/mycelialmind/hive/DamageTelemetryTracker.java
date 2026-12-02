@@ -1,6 +1,9 @@
 package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.colony.ColonySymbioticResonance;
+import com.alex.mycelialmind.colony.SovereignColonyData;
+import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.compat.combat.ModdedDamageClassifier;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.diplomacy.PlayerDiplomacyData;
@@ -71,8 +74,10 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.time.Duration;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -95,6 +100,7 @@ public final class DamageTelemetryTracker {
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel serverLevel) {
             HiveCombatTelemetryStats.clearLevel(serverLevel);
+            ColonySymbioticResonance.clearLevel(serverLevel);
         }
     }
 
@@ -174,6 +180,7 @@ public final class DamageTelemetryTracker {
             boolean fireImmuneStrike = incomingType == StimulusType.FIRE && mob.hasTrait(AdaptationTrait.FIRE_RESISTANT);
             if (!fireImmuneStrike
                     && AdaptationCounterWindow.isCounterBreak(exposedType, mob.getAdaptationExposureTicks(), incomingType)) {
+                boolean wasEchoExposure = mob.isExposureFromCauterizationEcho();
                 event.setAmount(event.getAmount() * AdaptationCounterWindow.computeBreakMultiplier(mob.isBossMob()));
                 mob.clearAdaptationExposure();
                 mob.triggerDesync(AdaptationCounterWindow.COUNTER_BREAK_DESYNC_TICKS);
@@ -184,6 +191,15 @@ public final class DamageTelemetryTracker {
                         10, 0.30D, 0.35D, 0.30D, 0.06D);
                 sl.playSound(null, mob.blockPosition(), ModSounds.BOSS_STAGGER_BREAK.get(),
                         SoundSource.PLAYERS, 0.70F, 1.28F);
+                if (source.getEntity() instanceof Player) {
+                    if (!wasEchoExposure && ChunkEpigeneticsData.tryTriggerCauterizationEcho(sl, mob.blockPosition())) {
+                        propagateCauterizationEcho(sl, mob, exposedType);
+                    }
+                    SovereignColonyData colony = SovereignColonySavedData.get(sl).findContainingColony(mob.blockPosition());
+                    if (colony != null) {
+                        ColonySymbioticResonance.recordAcousticCaution(sl, colony, sl.getGameTime());
+                    }
+                }
             }
         }
 
@@ -353,7 +369,7 @@ public final class DamageTelemetryTracker {
             double relayMult = PurificationZoneTracker.get(serverLevel)
                     .hasNearbyUnprotectedNode(mob.blockPosition(), SynapticNodeType.RELAY, 24) ? 1.5 : 1.0;
             double symbiosisMult = source.getEntity() instanceof Player attacker
-                    ? attacker.getData(ModAttachments.SYMBIOSIS).getThreatAmplifier()
+                    ? ColonySymbioticResonance.resolveEffectiveThreatAmplifier(serverLevel, attacker, mob.blockPosition())
                     : 1.0;
             double stimulusWeight = resolveStimulusWeightMultiplier(source);
             boolean damageSpike = HiveCombatTelemetryStats.forLevel(serverLevel).recordDamage(stimulus, dealt);
@@ -665,6 +681,20 @@ public final class DamageTelemetryTracker {
             serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
                     pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
                     12, 0.45, 0.35, 0.45, 0.05);
+            SovereignColonyData colony = SovereignColonySavedData.get(serverLevel).findContainingColony(pos);
+            if (colony != null) {
+                long now = serverLevel.getGameTime();
+                boolean wasCautious = ColonySymbioticResonance.isAcousticCautionActive(serverLevel, colony, now);
+                ColonySymbioticResonance.recordAcousticCaution(serverLevel, colony, now);
+                if (!wasCautious && event.getPlayer() instanceof ServerPlayer serverPlayer) {
+                    serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(),
+                            SoundSource.PLAYERS, 0.40F, 0.72F);
+                    serverPlayer.displayClientMessage(Component.translatable(
+                            "message.mycelialmind.colony_acoustic_caution",
+                            ColonySymbioticResonance.ACOUSTIC_CAUTION_TICKS / 20
+                    ).withStyle(ChatFormatting.YELLOW), true);
+                }
+            }
         } else if (state.is(ModBlocks.SPORE_VENT.get())) {
             hive.recordStimulus(StimulusType.MELEE, 4.0, serverLevel.getGameTime());
         } else if (state.is(ModBlocks.CREEPING_MYCELIUM.get())) {
@@ -927,6 +957,39 @@ public final class DamageTelemetryTracker {
         if (!alreadySame) {
             level.playSound(null, mob.blockPosition(), ModSounds.BIO_SCANNER_PING.get(),
                     SoundSource.HOSTILE, 0.42F, 1.35F);
+        }
+    }
+
+    private static void propagateCauterizationEcho(ServerLevel level, MycelialMob originMob, StimulusType exposedType) {
+        if (exposedType == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        List<MycelialMob> nearby = level.getEntitiesOfClass(
+                MycelialMob.class,
+                originMob.getBoundingBox().inflate(AdaptationCounterWindow.CAUTERIZATION_ECHO_RADIUS),
+                other -> other != originMob && other.isAlive() && !other.isBossMob()
+                        && !other.isAdaptationExposed() && !other.isCauterizationEchoImmune(now)
+        );
+        nearby.sort(Comparator.comparingDouble(other -> other.distanceToSqr(originMob)));
+        int propagated = 0;
+        for (MycelialMob other : nearby) {
+            if (other.applyCauterizationEchoExposure(exposedType, now)) {
+                level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                        other.getX(), other.getY(0.60D), other.getZ(),
+                        8, 0.25D, 0.30D, 0.25D, 0.04D);
+                propagated++;
+                if (propagated >= AdaptationCounterWindow.CAUTERIZATION_ECHO_MAX_TARGETS) {
+                    break;
+                }
+            }
+        }
+        if (propagated > 0) {
+            level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                    originMob.getX(), originMob.getY(0.35D), originMob.getZ(),
+                    14, 1.15D, 0.20D, 1.15D, 0.04D);
+            level.playSound(null, originMob.blockPosition(), ModSounds.BIO_SCANNER_PING.get(),
+                    SoundSource.PLAYERS, 0.55F, 1.45F);
         }
     }
 

@@ -11,12 +11,12 @@
     "title": {
       "raw": "Códice Micelial Vol.I"
     },
-    "author": "Mycelial Mind v2.1.0",
+    "author": "Mycelial Mind v2.2.0",
     "generation": 0,
     "resolved": true,
     "pages": [
       {
-        "raw": "Cap.1: El Organismo\nAdaptativo\nUna Mente Única y\nEvolutiva\nMycelial Mind v2.1.0\n(MC 1.21.1, NeoForge\n21.1.267, Java 21)\nsustituye la dificultad\nestática por una\ncolmena con memoria\npersistente\n(`HiveMindSavedData`).\nCada daño\n(`StimulusType`) y"
+        "raw": "Cap.1: El Organismo\nAdaptativo\nUna Mente Única y\nEvolutiva\nMycelial Mind v2.2.0\n(MC 1.21.1, NeoForge\n21.1.267, Java 21)\nsustituye la dificultad\nestática por una\ncolmena con memoria\npersistente\n(`HiveMindSavedData`).\nCada daño\n(`StimulusType`) y"
       },
       {
         "raw": "hábito (`PlayerHabit`)\nrecalibran sus\nrasgos\n(`AdaptationTrait`),\nsinergias, oleadas y\nred subterránea."

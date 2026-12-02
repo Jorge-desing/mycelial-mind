@@ -4,12 +4,12 @@
     "mundo_dimension",
     "secretos_logros"
   ],
-  "page_count": 74,
+  "page_count": 75,
   "component": {
     "title": {
       "raw": "Mycelial Codex Vol.IV"
     },
-    "author": "Mycelial Mind v2.1.0",
+    "author": "Mycelial Mind v2.2.0",
     "generation": 0,
     "resolved": true,
     "pages": [
@@ -62,16 +62,19 @@
         "raw": "loot)."
       },
       {
-        "raw": "Cap.10: Dimensional\nHomeostasis & Cysts\nDimension Immune\nSystem (1/3)\n• 3 Stages\n(`HomeostasisStage`):\n`STABLE` (<40),\n`IRRITATED` (>=40) &\n`IMMUNE_RESPONSE`\n(>=70; cytokine >=85).\nBlasts, Pylon spam &\nMatriarch P2 (+20)\nraise chunk"
+        "raw": "Cap.10: Dimensional\nHomeostasis & Cysts\nDimension Immune\nSystem (1/4)\n• 3 Stages\n(`HomeostasisStage`):\n`STABLE` (<40),\n`IRRITATED` (>=40) &\n`IMMUNE_RESPONSE`\n(>=70; cytokine >=85).\nBlasts, Pylon spam &\nMatriarch P2 (+20)\nraise chunk"
       },
       {
         "raw": "`homeostasisSensitizati\non` (0–3)."
       },
       {
-        "raw": "Dimension Immune\nSystem (2/3)\n• Acid Rain &\n`antibody_cyst`: under\nopen sky during\n`IMMUNE_RESPONSE`,\nacid rain deals `2.0`\ndmg. Cysts grow (cap\n`64`/chunk); covering\n>=4 faces\n(`SMOTHER_FACE_THRE\nSHOLD`) smothers\nPylons until\nharvested/sedated."
+        "raw": "Dimension Immune\nSystem (2/4)\n• Acid Rain &\n`antibody_cyst`: under\nopen sky during\n`IMMUNE_RESPONSE`,\nacid rain deals `2.0`\ndmg. Cysts grow (cap\n`64`/chunk); covering\n>=4 faces\n(`SMOTHER_FACE_THRE\nSHOLD`) smothers\nPylons until\nharvested/sedated."
       },
       {
-        "raw": "Dimension Immune\nSystem (3/3)\n• Epigenetic Scar\nResonance: tilling,\npurifier grenades, or\nbreaking hostile Nodes\n(+22 trauma)\ncauterizes chunks\n(`>=50`), boosting\nTurret cadence\n(+15%) and slowing\nmobs (-10%)."
+        "raw": "Dimension Immune\nSystem (3/4)\n• Epigenetic Scar\nResonance: tilling,\npurifier grenades, or\nbreaking hostile Nodes\n(+22 trauma)\ncauterizes chunks\n(`>=50`), boosting\nTurret cadence\n(+15%) and slowing\nmobs (-10%)."
+      },
+      {
+        "raw": "Dimension Immune\nSystem (4/4)\n• Cauterization Echo:\ntriggering a\nCounter-Adaptation\nBreak inside a\nCauterized Scar\nexposes up to 3\nnearby mobs within `6`\nblocks (`35t`,\nnon-recursive) and\npurges -6 spore\nsaturation (`120t`\nchunk CD)."
       },
       {
         "raw": "Cap.10: Hive Cycle\nProtocol & Mutators\nHive Cycle Protocol &\nMutators (1/4)\n• Post-Matriarch\nActivation: After\ndefeating\n`apex_matriarch`,\ninteract with\n`matriarch_altar`\nwithout a valid\noffering to open\n`CycleProtocolScreen`,\npick 1–3 of 6"

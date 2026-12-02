@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.hive.AdaptationCounterWindow;
 import com.alex.mycelialmind.registry.ModAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -33,6 +34,7 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
     private float sporeSaturation = 0.0F;
     private float purificationTrauma = 0.0F;
     private long lastUpdatedTick = 0L;
+    private long lastCauterizationEchoTick = -1L;
 
     public float getSporeSaturation() {
         return sporeSaturation;
@@ -44,6 +46,25 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
 
     public long getLastUpdatedTick() {
         return lastUpdatedTick;
+    }
+
+    public long getLastCauterizationEchoTick() {
+        return lastCauterizationEchoTick;
+    }
+
+    /**
+     * Attempts to consume this chunk's Cauterization Echo cooldown when a Counter-Adaptation Break occurs inside a cauterized scar.
+     * Purges residual spore saturation by {@link AdaptationCounterWindow#CAUTERIZATION_ECHO_SPORE_PURGE} when triggered.
+     */
+    public boolean tryConsumeCauterizationEcho(long gameTick) {
+        if (!AdaptationCounterWindow.canTriggerCauterizationEcho(
+                isCauterizedScar(), false, gameTick, this.lastCauterizationEchoTick)) {
+            return false;
+        }
+        this.lastCauterizationEchoTick = gameTick;
+        this.sporeSaturation = clamp(this.sporeSaturation - AdaptationCounterWindow.CAUTERIZATION_ECHO_SPORE_PURGE);
+        this.lastUpdatedTick = Math.max(this.lastUpdatedTick, gameTick);
+        return true;
     }
 
     public void recordSporeActivity(float delta, long gameTick) {
@@ -162,6 +183,19 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         ChunkEpigeneticsData data = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
         data.recordPurificationTrauma(delta, level.getGameTime());
         chunk.setUnsaved(true);
+    }
+
+    public static boolean tryTriggerCauterizationEcho(ServerLevel level, BlockPos pos) {
+        if (!MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED) || !level.hasChunkAt(pos)) {
+            return false;
+        }
+        LevelChunk chunk = level.getChunkAt(pos);
+        ChunkEpigeneticsData data = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+        if (!data.tryConsumeCauterizationEcho(level.getGameTime())) {
+            return false;
+        }
+        chunk.setUnsaved(true);
+        return true;
     }
 
     @Override

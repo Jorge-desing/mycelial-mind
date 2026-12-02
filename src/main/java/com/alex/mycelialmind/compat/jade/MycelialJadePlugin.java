@@ -27,6 +27,7 @@ import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
 import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
 import com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
+import com.alex.mycelialmind.colony.ColonySymbioticResonance;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.config.MycelialConfig;
@@ -405,6 +406,12 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                             serverData.getInt("Biomass")));
                     tooltip.add(Component.translatable("jade.mycelialmind.sovereign_nexus_morale",
                             serverData.getInt("Morale")));
+                    int cautionSecs = serverData.getInt("CautionSecs");
+                    if (cautionSecs > 0) {
+                        tooltip.add(Component.translatable("jade.mycelialmind.colony_caution", cautionSecs));
+                    } else if (serverData.getBoolean("ColonyActive")) {
+                        tooltip.add(Component.translatable("jade.mycelialmind.colony_resonance_active"));
+                    }
                 } else {
                     tooltip.add(Component.translatable("jade.mycelialmind.sovereign_nexus_dormant"));
                 }
@@ -451,6 +458,9 @@ public final class MycelialJadePlugin implements IWailaPlugin {
             data.putInt("PopCap", colony.getPopulationCap());
             data.putInt("Biomass", colony.getBiomassStored());
             data.putInt("Morale", (int) Math.round(colony.getColonyMorale()));
+            data.putBoolean("ColonyActive", SovereignNexusBlockEntity.isColonyActive(serverLevel, colony.getNexusPos()));
+            data.putInt("CautionSecs", ColonySymbioticResonance.getCautionRemainingSeconds(
+                    serverLevel, colony, serverLevel.getGameTime()));
         }
 
         @Override

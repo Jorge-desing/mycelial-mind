@@ -995,6 +995,14 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "• **Epigenetic Scar Resonance:** tilling, purifier grenades, or breaking hostile Nodes "
                             "(**+22** trauma) cauterizes chunks (`>=50`), boosting Turret cadence (**+15%**) and slowing mobs (**-10%**).",
                         ),
+                        (
+                            "• **Eco de Cauterización:** ejecutar una Ruptura de Contra-Adaptación en una Cicatriz "
+                            "Cauterizada expone hasta **3** mobs cercanos en `6` bloques (`35t`, no recursivo) y "
+                            "purga **-6** de saturación de esporas (`120t` CD/chunk).",
+                            "• **Cauterization Echo:** triggering a Counter-Adaptation Break inside a Cauterized Scar "
+                            "exposes up to **3** nearby mobs within `6` blocks (`35t`, non-recursive) and purges "
+                            "**-6** spore saturation (`120t` chunk CD).",
+                        ),
                     ],
                 )
             ),

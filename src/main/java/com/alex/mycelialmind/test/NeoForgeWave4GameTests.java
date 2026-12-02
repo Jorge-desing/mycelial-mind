@@ -3,6 +3,10 @@ package com.alex.mycelialmind.test;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
+import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
+import com.alex.mycelialmind.colony.ColonySymbioticResonance;
+import com.alex.mycelialmind.colony.SovereignColonyData;
+import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.entity.SporelingEntity;
 import com.alex.mycelialmind.hive.AdaptationCounterWindow;
 import com.alex.mycelialmind.hive.AdaptationTrait;
@@ -12,11 +16,16 @@ import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.item.ChitinArmorItem;
 import com.alex.mycelialmind.recipe.DataMapEntryIngredient;
 import com.alex.mycelialmind.recipe.MycelialConfigCondition;
+import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModAttributes;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
+import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -200,6 +209,118 @@ public final class NeoForgeWave4GameTests {
                 "Cauterized epigenetic scar must accelerate Purification Turret cadence ("
                         + baselineInterval + " -> " + scarInterval + ").");
 
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    public static void cauterizationEchoPropagatesBoundedAndBlocksRecursion(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        hive.resetAll();
+
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, origin);
+        ChunkEpigeneticsData.recordPurificationTrauma(level, origin, 95.0F);
+        ChunkEpigeneticsData.recordSporeActivity(level, origin, 20.0F);
+        float sporeBefore = epigenetics.getSporeSaturation();
+        helper.assertTrue(epigenetics.isCauterizedScar() && sporeBefore >= 18.0F,
+                "Setup must establish a cauterized scar with measurable spore saturation (" + sporeBefore + ").");
+
+        SporelingEntity primary = ModEntities.SPORELING.get().create(level);
+        helper.assertTrue(primary != null, "Failed to create primary SporelingEntity.");
+        primary.moveTo(origin.getX() + 0.5D, origin.getY(), origin.getZ() + 0.5D, 0.0F, 0.0F);
+        primary.setHealth(primary.getMaxHealth());
+        level.addFreshEntity(primary);
+        primary.setTraitMask(1 << AdaptationTrait.FIRE_RESISTANT.ordinal());
+
+        List<SporelingEntity> neighbors = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            SporelingEntity n = ModEntities.SPORELING.get().create(level);
+            helper.assertTrue(n != null, "Failed to create neighbor SporelingEntity " + i);
+            n.moveTo(origin.getX() + 1.5D + (i * 0.6D), origin.getY(), origin.getZ() + 0.5D, 0.0F, 0.0F);
+            n.setHealth(n.getMaxHealth());
+            level.addFreshEntity(n);
+            neighbors.add(n);
+        }
+
+        // Open direct Counter-Adaptation Window on primary via mitigated FIRE strike
+        primary.hurt(level.damageSources().inFire(), 4.0F);
+        helper.assertTrue(primary.isAdaptationExposed() && !primary.isExposureFromCauterizationEcho(),
+                "Direct blocked strike must open a non-echo Counter-Adaptation Window.");
+
+        // Break primary with MELEE -> triggers Cauterization Echo (max 3 neighbors + spore purge)
+        Player attacker = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        primary.hurt(level.damageSources().playerAttack(attacker), 3.0F);
+
+        int echoExposedCount = 0;
+        SporelingEntity firstEchoExposed = null;
+        for (SporelingEntity n : neighbors) {
+            if (n.isAdaptationExposed() && n.isExposureFromCauterizationEcho() && n.getExposedStimulus() == StimulusType.FIRE) {
+                echoExposedCount++;
+                if (firstEchoExposed == null) {
+                    firstEchoExposed = n;
+                }
+            }
+        }
+        helper.assertTrue(echoExposedCount == AdaptationCounterWindow.CAUTERIZATION_ECHO_MAX_TARGETS,
+                "Cauterization Echo must expose at most 3 nearby hosts (got " + echoExposedCount + ").");
+        float sporeAfterEcho = epigenetics.getSporeSaturation();
+        helper.assertTrue(sporeAfterEcho <= sporeBefore - AdaptationCounterWindow.CAUTERIZATION_ECHO_SPORE_PURGE + 0.01F,
+                "Cauterization Echo must purge 6.0 spore saturation (" + sporeBefore + " -> " + sporeAfterEcho + ").");
+
+        // Anti-cheese check: breaking an echo-exposed neighbor must deal bonus damage without chaining a second echo
+        float hpBefore = firstEchoExposed.getHealth();
+        firstEchoExposed.hurt(level.damageSources().playerAttack(attacker), 3.0F);
+        helper.assertTrue(hpBefore - firstEchoExposed.getHealth() >= 4.0F,
+                "Echo-exposed neighbor must still take Counter-Adaptation Break bonus damage.");
+        helper.assertTrue(Math.abs(epigenetics.getSporeSaturation() - sporeAfterEcho) < 0.01F,
+                "Breaking an echo-exposed target must not trigger a recursive Cauterization Echo.");
+
+        primary.discard();
+        neighbors.forEach(SporelingEntity::discard);
+        hive.resetAll();
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    public static void colonySymbioticResonanceDampensThreatAndSuspendsOnCaution(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ColonySymbioticResonance.clearLevel(level);
+        SovereignColonySavedData colonyStore = SovereignColonySavedData.get(level);
+        colonyStore.resetAll();
+
+        BlockPos nexusRel = new BlockPos(2, 1, 2);
+        helper.setBlock(nexusRel, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+        BlockPos nexusPos = helper.absolutePos(nexusRel);
+        if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
+            helper.fail("Missing SovereignNexusBlockEntity for resonance test.");
+            return;
+        }
+        nexus.enableAdministrativeOverride(level);
+        SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
+        helper.assertTrue(colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
+                "Sovereign colony must be active inside test bounds.");
+
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.moveTo(nexusPos.getX() + 0.5D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
+        PlayerSymbiosisData symbiosis = player.getData(ModAttachments.SYMBIOSIS);
+        symbiosis.clearMutagens();
+        symbiosis.equipMutagen(SymbioticMutagen.CHITIN_THORNS);
+        symbiosis.equipMutagen(SymbioticMutagen.ARCANE_SYNAPSE);
+
+        double rawAmp = symbiosis.getThreatAmplifier();
+        double resonantAmp = ColonySymbioticResonance.resolveEffectiveThreatAmplifier(level, player, nexusPos);
+        helper.assertTrue(rawAmp > 1.25D && Math.abs(resonantAmp - (1.0D + (rawAmp - 1.0D) * 0.5D)) < 0.001D,
+                "Active Sovereign Colony must halve Symbiosis excess threat amplifier (raw=" + rawAmp + ", resonant=" + resonantAmp + ").");
+
+        ColonySymbioticResonance.recordAcousticCaution(level, colony, level.getGameTime());
+        double cautiousAmp = ColonySymbioticResonance.resolveEffectiveThreatAmplifier(level, player, nexusPos);
+        helper.assertTrue(Math.abs(cautiousAmp - rawAmp) < 0.001D,
+                "Acoustic Caution must suspend Colony Symbiotic Resonance immediately (got=" + cautiousAmp + ").");
+
+        symbiosis.clearMutagens();
+        ColonySymbioticResonance.clearLevel(level);
+        colonyStore.resetAll();
         helper.succeed();
     }
 }

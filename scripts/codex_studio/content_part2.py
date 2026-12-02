@@ -886,6 +886,14 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
                             "• `ARCANE_SYNAPSE` (`arcane_synapse`, `MAGIC`): permanent Night Vision and magic "
                             "damage reduced to **60%** (**-40%**).",
                         ),
+                        (
+                            "• **Resonancia Simbiótica de Colonia:** combatir dentro de una Colonia Soberana activa "
+                            "reduce a la mitad el exceso de Amenaza simbiótica (`1.30x -> 1.15x`, mínimo `1.0x`), pero "
+                            "romper nodos o usar Contra-Adaptación allí activa **Cautela Acústica** (`240t`).",
+                            "• **Colony Symbiotic Resonance:** fighting inside an active Sovereign Colony halves "
+                            "your Symbiosis threat excess (`1.30x -> 1.15x`, floor `1.0x`), while breaking nodes or "
+                            "Counter-Adaptation Breaks inside trigger **Acoustic Caution** (`240t`).",
+                        ),
                     ],
                 )
             ),

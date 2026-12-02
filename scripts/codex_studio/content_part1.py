@@ -16,8 +16,8 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
             order=1,
             title=lt("El Organismo Adaptativo", "The Adaptive Organism"),
             subtitle=lt(
-                "Filosofía y arquitectura de Mycelial Mind v2.1.0",
-                "Philosophy & architecture of Mycelial Mind v2.1.0",
+                "Filosofía y arquitectura de Mycelial Mind v2.2.0",
+                "Philosophy & architecture of Mycelial Mind v2.2.0",
             ),
             icon_item="mycelialmind:hive_heart",
             x=grid_xy(0, 3)[0],
@@ -31,13 +31,13 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
                     "Una Mente Única y Evolutiva",
                     "One Living, Evolving Mind",
                     (
-                        "**Mycelial Mind v2.1.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) sustituye "
+                        "**Mycelial Mind v2.2.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) sustituye "
                         "la dificultad estática por una colmena con memoria persistente (`HiveMindSavedData`).\n"
                         "Cada daño (`StimulusType`) y hábito (`PlayerHabit`) recalibran sus rasgos "
                         "(`AdaptationTrait`), sinergias, oleadas y red subterránea."
                     ),
                     (
-                        "**Mycelial Mind v2.1.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) replaces "
+                        "**Mycelial Mind v2.2.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) replaces "
                         "static difficulty with a persistent-memory hive (`HiveMindSavedData`).\n"
                         "Every damage stimulus (`StimulusType`) and tactical habit (`PlayerHabit`) recalibrates "
                         "traits (`AdaptationTrait`), synergies, raids, and subterranean nodes."

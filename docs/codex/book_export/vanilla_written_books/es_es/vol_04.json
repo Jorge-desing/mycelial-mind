@@ -4,12 +4,12 @@
     "mundo_dimension",
     "secretos_logros"
   ],
-  "page_count": 83,
+  "page_count": 85,
   "component": {
     "title": {
       "raw": "Códice Micelial Vol.IV"
     },
-    "author": "Mycelial Mind v2.1.0",
+    "author": "Mycelial Mind v2.2.0",
     "generation": 0,
     "resolved": true,
     "pages": [
@@ -80,19 +80,25 @@
         "raw": "`end_spire_vault`)."
       },
       {
-        "raw": "Cap.10: Homeostasis\nDimensional y Quistes\nSistema Inmune de la\nDimensión (1/3)\n• 3 Etapas\n(`HomeostasisStage`):\n`STABLE` (<40),\n`IRRITATED` (>=40) e\n`IMMUNE_RESPONSE`\n(>=70; tormenta >=85).\nExplosiones, abuso de\nPilones y Fase 2\nMatriarca (+20)"
+        "raw": "Cap.10: Homeostasis\nDimensional y Quistes\nSistema Inmune de la\nDimensión (1/4)\n• 3 Etapas\n(`HomeostasisStage`):\n`STABLE` (<40),\n`IRRITATED` (>=40) e\n`IMMUNE_RESPONSE`\n(>=70; tormenta >=85).\nExplosiones, abuso de\nPilones y Fase 2\nMatriarca (+20)"
       },
       {
         "raw": "sensibilizan cada\nchunk\n(`homeostasisSensitiza\ntion` 0–3)."
       },
       {
-        "raw": "Sistema Inmune de la\nDimensión (2/3)\n• Lluvia Ácida y\n`antibody_cyst`: en\n`IMMUNE_RESPONSE`\nbajo cielo abierto cae\nlluvia corrosiva\n(`homeostasisAcidRainD\namage = 2.0`). Brotan\nquistes (máx.\n`64`/chunk); si cubren\n>=4 caras\n(`SMOTHER_FACE_THRE"
+        "raw": "Sistema Inmune de la\nDimensión (2/4)\n• Lluvia Ácida y\n`antibody_cyst`: en\n`IMMUNE_RESPONSE`\nbajo cielo abierto cae\nlluvia corrosiva\n(`homeostasisAcidRainD\namage = 2.0`). Brotan\nquistes (máx.\n`64`/chunk); si cubren\n>=4 caras\n(`SMOTHER_FACE_THRE"
       },
       {
         "raw": "SHOLD`) sofocan\nPilones hasta\ncosecharlos."
       },
       {
-        "raw": "Sistema Inmune de la\nDimensión (3/3)\n• Cicatriz Epigenética:\narar suelo, detonar\ngranadas o romper\nNodos hostiles (+22\ntrauma) cauteriza el\nchunk (`>=50`),\nacelerando Torretas\n(+15%) y frenando\nmobs (-10%)."
+        "raw": "Sistema Inmune de la\nDimensión (3/4)\n• Cicatriz Epigenética:\narar suelo, detonar\ngranadas o romper\nNodos hostiles (+22\ntrauma) cauteriza el\nchunk (`>=50`),\nacelerando Torretas\n(+15%) y frenando\nmobs (-10%)."
+      },
+      {
+        "raw": "Sistema Inmune de la\nDimensión (4/4)\n• Eco de\nCauterización:\nejecutar una Ruptura\nde Contra-Adaptación\nen una Cicatriz\nCauterizada expone\nhasta 3 mobs\ncercanos en `6`\nbloques (`35t`, no\nrecursivo) y purga\n-6 de saturación de\nesporas (`120t`"
+      },
+      {
+        "raw": "CD/chunk)."
       },
       {
         "raw": "Cap.10: Protocolo de\nCiclos y Mutadores\nProtocolo de Ciclos y\nMutadores (1/4)\n• Activación\nPost-Matriarca: Tras\nderrotar a\n`apex_matriarch`, usa\n`matriarch_altar` sin\nofrenda válida para\nabrir\n`CycleProtocolScreen`,\nelegir 1–3 de los 6"

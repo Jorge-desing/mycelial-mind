@@ -6,12 +6,12 @@
     "biotecnologia",
     "arsenal_defensa"
   ],
-  "page_count": 82,
+  "page_count": 84,
   "component": {
     "title": {
       "raw": "Códice Micelial Vol.II"
     },
-    "author": "Mycelial Mind v2.1.0",
+    "author": "Mycelial Mind v2.2.0",
     "generation": 0,
     "resolved": true,
     "pages": [
@@ -187,22 +187,28 @@
         "raw": "Las 5 Síntesis\nOficiales (3/3)\n•\n`resonant_sap_elixir`:\n`RootSapVial` +\n`MycelialBiomass` +\n`RootHeartResin` -> x1\n(x2 en N3) para\nexploración\nsubterránea y\nprotección frente a\nesporas."
       },
       {
-        "raw": "Cap.7: Simbiosis y los 5\nMutágenos\nLos 5 Mutágenos\nSimbióticos (1/4)\n• Reglas (`symbiosis`):\nmáx. `maxMutagenSlots\n= 2`, añade +15%\nAmenaza/slot (`1.0 +\n0.15*n`), aplica\n`mycelial_infection`\n(`120t`) cada `60t`\nsobre micelio sin"
+        "raw": "Cap.7: Simbiosis y los 5\nMutágenos\nLos 5 Mutágenos\nSimbióticos (1/5)\n• Reglas (`symbiosis`):\nmáx. `maxMutagenSlots\n= 2`, añade +15%\nAmenaza/slot (`1.0 +\n0.15*n`), aplica\n`mycelial_infection`\n(`120t`) cada `60t`\nsobre micelio sin"
       },
       {
         "raw": "proteger y se limpia al\nmorir."
       },
       {
-        "raw": "Los 5 Mutágenos\nSimbióticos (2/4)\n• `CHITIN_THORNS`\n(`chitin_thorns`,\n`MELEE`): +2.0\nArmadura y refleja\n25% del daño melee\nrecibido (mín. `1.0F`)\ncomo espinas.\n• `KINETIC_STRAFE`\n(`kinetic_strafe`,\n`PROJECTILE`): 30%\nprob. de esquivar\nproyectiles"
+        "raw": "Los 5 Mutágenos\nSimbióticos (2/5)\n• `CHITIN_THORNS`\n(`chitin_thorns`,\n`MELEE`): +2.0\nArmadura y refleja\n25% del daño melee\nrecibido (mín. `1.0F`)\ncomo espinas.\n• `KINETIC_STRAFE`\n(`kinetic_strafe`,\n`PROJECTILE`): 30%\nprob. de esquivar\nproyectiles"
       },
       {
         "raw": "cancelando el golpe y\nganar Velocidad I\n(`60t`)."
       },
       {
-        "raw": "Los 5 Mutágenos\nSimbióticos (3/4)\n• `PYRO_GLAND`\n(`pyro_gland`, `FIRE`):\ninmunidad total al\nfuego (cancela\n`IS_FIRE` y apaga\nllamas) + ataques\ncuerpo a cuerpo\nprenden `3s`."
+        "raw": "Los 5 Mutágenos\nSimbióticos (3/5)\n• `PYRO_GLAND`\n(`pyro_gland`, `FIRE`):\ninmunidad total al\nfuego (cancela\n`IS_FIRE` y apaga\nllamas) + ataques\ncuerpo a cuerpo\nprenden `3s`."
       },
       {
-        "raw": "Los 5 Mutágenos\nSimbióticos (4/4)\n• `BLAST_CARAPACE`\n(`blast_carapace`,\n`EXPLOSION`): +0.5\nEmpuje Res. y reduce\ndaño explosivo al 55%\n(-45%).\n• `ARCANE_SYNAPSE`\n(`arcane_synapse`,\n`MAGIC`): Visión\nNocturna continua y\ndaño mágico al 60%\n(-40%)."
+        "raw": "Los 5 Mutágenos\nSimbióticos (4/5)\n• `BLAST_CARAPACE`\n(`blast_carapace`,\n`EXPLOSION`): +0.5\nEmpuje Res. y reduce\ndaño explosivo al 55%\n(-45%).\n• `ARCANE_SYNAPSE`\n(`arcane_synapse`,\n`MAGIC`): Visión\nNocturna continua y\ndaño mágico al 60%\n(-40%)."
+      },
+      {
+        "raw": "Los 5 Mutágenos\nSimbióticos (5/5)\n• Resonancia\nSimbiótica de Colonia:\ncombatir dentro de\nuna Colonia Soberana\nactiva reduce a la\nmitad el exceso de\nAmenaza simbiótica\n(`1.30x -> 1.15x`,\nmínimo `1.0x`), pero\nromper nodos o usar\nContra-Adaptación"
+      },
+      {
+        "raw": "allí activa Cautela\nAcústica (`240t`)."
       },
       {
         "raw": "Cap.7: Cismas y\nDiplomacia Química\nGuerra Civil de Cepas\nÍtem:\nmycelialmind:schism_inj\nector\nUsa `schism_injector`\nen un nodo/mob:\n`ORTHODOX` (#9B4DFF,\n-100) vs `AMBER`\n(#F2A93B) vs\n`CRIMSON` (#E03C5C).\nLuchan entre sí."

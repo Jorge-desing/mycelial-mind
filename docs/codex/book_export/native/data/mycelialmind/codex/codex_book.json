@@ -1,6 +1,6 @@
 {
   "book_id": "mycelialmind:mycelial_codex",
-  "mod_version": "2.1.0",
+  "mod_version": "2.2.0",
   "mc_version": "1.21.1",
   "neoforge_version": "21.1.267",
   "title_key": "book.mycelialmind.mycelial_codex.name",
@@ -1754,6 +1754,14 @@
               "title_key": "codex.mycelialmind.entry.biotecnologia.simbiosis_mutagenos.page.4.title",
               "text_key": "codex.mycelialmind.entry.biotecnologia.simbiosis_mutagenos.page.4.text",
               "is_spoiler": false
+            },
+            {
+              "page_number": 5,
+              "id": "mutagens_p5",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.biotecnologia.simbiosis_mutagenos.page.5.title",
+              "text_key": "codex.mycelialmind.entry.biotecnologia.simbiosis_mutagenos.page.5.text",
+              "is_spoiler": false
             }
           ]
         },
@@ -3049,6 +3057,14 @@
               "type": "text",
               "title_key": "codex.mycelialmind.entry.mundo_dimension.homeostasis_dimensional.page.3.title",
               "text_key": "codex.mycelialmind.entry.mundo_dimension.homeostasis_dimensional.page.3.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 4,
+              "id": "homeostasis_p4",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.mundo_dimension.homeostasis_dimensional.page.4.title",
+              "text_key": "codex.mycelialmind.entry.mundo_dimension.homeostasis_dimensional.page.4.text",
               "is_spoiler": false
             }
           ]

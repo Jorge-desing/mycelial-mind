@@ -255,7 +255,43 @@ def _profile_params(sound_id: str, species: str, loudness_group: str, ir_space: 
     sp = species.lower()
     is_boss = loudness_group == "boss_cinematic"
 
-    if is_boss or sp == "colossal_organic":
+    if sound_id == "boss_combat_tension_bed":
+        hp_hz = 24.0
+        low_db = 3.8
+        peak_hz, peak_db, peak_q = 540.0, -5.2, 0.75
+        high_db = -5.8
+        comp_thresh, comp_ratio = -17.5, 2.6
+    elif sound_id == "mycelial_rift_hum":
+        hp_hz = 26.0
+        low_db = 3.0
+        peak_hz, peak_db, peak_q = 900.0, -4.8, 0.80
+        high_db = -5.2
+        comp_thresh, comp_ratio = -18.5, 2.3
+    elif sound_id == "hive_trait_adapt":
+        hp_hz = 280.0
+        low_db = -3.8
+        peak_hz, peak_db, peak_q = 2300.0, 2.8, 1.0
+        high_db = 2.0
+        comp_thresh, comp_ratio = -18.5, 2.2
+    elif sound_id == "stalker_hiss":
+        hp_hz = 400.0
+        low_db = -3.8
+        peak_hz, peak_db, peak_q = 3000.0, 2.8, 1.0
+        high_db = 2.2
+        comp_thresh, comp_ratio = -19.0, 2.3
+    elif sound_id == "root_keeper_slam":
+        hp_hz = 72.0
+        low_db = -1.5
+        peak_hz, peak_db, peak_q = 2100.0, 3.6, 0.95
+        high_db = 2.0
+        comp_thresh, comp_ratio = -17.0, 2.7
+    elif sound_id == "boss_weakpoint_crit":
+        hp_hz = 300.0
+        low_db = -3.2
+        peak_hz, peak_db, peak_q = 2600.0, 3.6, 1.0
+        high_db = 2.4
+        comp_thresh, comp_ratio = -17.5, 2.6
+    elif is_boss or sp == "colossal_organic":
         hp_hz = 24.0 if is_boss else 26.0
         low_db = 2.8 if is_boss else 2.4
         peak_hz, peak_db, peak_q = (380.0, 1.1, 0.85) if is_boss else (420.0, 0.8, 0.9)
@@ -268,10 +304,10 @@ def _profile_params(sound_id: str, species: str, loudness_group: str, ir_space: 
         high_db = 0.6
         comp_thresh, comp_ratio = -18.5, 2.2
     elif sound_id == "spore_glider_ambient":
-        hp_hz = 280.0
-        low_db = -3.0
-        peak_hz, peak_db, peak_q = 1650.0, 2.2, 0.9
-        high_db = 1.0
+        hp_hz = 360.0
+        low_db = -3.8
+        peak_hz, peak_db, peak_q = 2200.0, 2.8, 0.95
+        high_db = 1.6
         comp_thresh, comp_ratio = -19.5, 2.4
     elif ir_space == "spore_canopy":
         hp_hz = 36.0

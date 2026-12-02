@@ -597,7 +597,7 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
         ],
     }
 
-    # 11. bioluminescent_mycelial_cap (flora): curved stalk, glowing gills & stepped cap
+    # 11. bioluminescent_mycelial_cap (flora): curved stalk, glowing gills & stepped cap w/ basal roots & apical nodules
     models["bioluminescent_mycelial_cap"] = {
         "parent": "minecraft:block/block",
         "textures": _atlas_textures("atlas_blocks_hive", "mycelialmind:block/bioluminescent_mycelial_cap"),
@@ -608,15 +608,23 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
             _tbox((3, 10.6, 2.5), (13, 12.6, 12.5), _faces(H_VIOLET_SCALE, down=H_CYAN_CRYSTAL, up=H_AMETHYST)),
             _tbox((4.5, 12.6, 4), (11.5, 14.1, 11), H_AMETHYST, shade=False),
             _tbox((6, 14.1, 5.5), (10, 15.3, 9.5), H_CYAN_CRYSTAL, shade=False),
+            _tbox((5.4, 0.0, 6.8), (6.5, 1.4, 9.2), H_OBS),
+            _tbox((9.5, 0.0, 6.8), (10.6, 1.4, 9.2), H_OBS),
+            _tbox((4.8, 14.1, 6.5), (5.9, 14.9, 9.5), H_CYAN_CRYSTAL, shade=False),
+            _tbox((10.1, 14.1, 6.5), (11.2, 14.9, 9.5), H_CYAN_CRYSTAL, shade=False),
         ],
     }
 
-    # 12. spore_bulb (flora): calyx + 4 angled petals + glowing chartreuse bulb
+    # 12. spore_bulb (flora): calyx + 4 basal sepals + 4 angled petals + glowing chartreuse bulb
     models["spore_bulb"] = {
         "parent": "minecraft:block/block",
         "textures": _atlas_textures("atlas_blocks_hive", "mycelialmind:block/spore_bulb"),
         "elements": [
             _tbox((5.0, 0, 5.0), (11.0, 2.5, 11.0), _faces(H_OBS, up=H_CHARTREUSE)),
+            _tbox((3.8, 0.2, 4.8), (5.0, 2.4, 6.2), H_OBS),
+            _tbox((11.0, 0.2, 4.8), (12.2, 2.4, 6.2), H_OBS),
+            _tbox((3.8, 0.2, 9.8), (5.0, 2.4, 11.2), H_OBS),
+            _tbox((11.0, 0.2, 9.8), (12.2, 2.4, 11.2), H_OBS),
             _tbox((5.2, 2.5, 5.2), (10.8, 8.5, 10.8), H_CHARTREUSE, shade=False),
             _tbox((6, 8.5, 6), (10, 11, 10), H_GOLD_CRYSTAL, shade=False),
             _tbox((3.6, 2.5, 6.5), (5.0, 9.0, 9.5), H_VIOLET_SCALE, rotation=_rot((5.0, 2.5, 8), "z", 22.5)),
@@ -657,7 +665,7 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
         ],
     }
 
-    # 14. mycelial_rift (Dimensional Portal): threshold, jambs, flush crystal inlays, flow sheet & crown keystone
+    # 14. mycelial_rift (Dimensional Portal): threshold, jambs, buttresses, flush crystal inlays, flow sheet & dual keystones
     models["mycelial_rift"] = {
         "parent": "minecraft:block/block",
         "textures": _atlas_textures("atlas_blocks_altars", "mycelialmind:block/mycelial_rift", with_flow=True),
@@ -665,15 +673,19 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
             _tbox((1.0, 0, 5.0), (15.0, 2.5, 11.0), _faces(A_OBS_RUNE, up=A_AMETHYST_RUNE)),
             _tbox((1.5, 2.5, 6.0), (3.5, 13.5, 10.0), A_AMETHYST_RUNE),
             _tbox((12.5, 2.5, 6.0), (14.5, 13.5, 10.0), A_AMETHYST_RUNE),
+            _tbox((1.5, 2.5, 5.2), (3.2, 6.5, 6.0), A_OBS_RUNE),
+            _tbox((12.8, 2.5, 5.2), (14.5, 6.5, 6.0), A_OBS_RUNE),
             _tbox((0.8, 7.0, 6.5), (1.5, 9.0, 9.5), A_AMETHYST_CRYSTAL, shade=False),
             _tbox((14.5, 7.0, 6.5), (15.2, 9.0, 9.5), A_AMETHYST_CRYSTAL, shade=False),
             _flow_box((3.5, 2.5, 7.2), (12.5, 13.5, 8.8)),
             _tbox((1.5, 13.5, 5.5), (14.5, 15.6, 10.5), _faces(A_OBS_RUNE, north=A_GOLD_RUNE, south=A_GOLD_RUNE)),
             _tbox((6.5, 13.5, 4.9), (9.5, 15.8, 5.5), A_GOLD_RUNE),
+            _tbox((6.5, 13.5, 10.5), (9.5, 15.8, 11.1), A_GOLD_RUNE),
+            _tbox((5.5, 15.6, 6.8), (10.5, 16.0, 9.2), A_AMETHYST_CRYSTAL, shade=False),
         ],
     }
 
-    # 15. chitin_pillar (+ chitin_pillar_horizontal): fluted column with flush external ribs
+    # 15. chitin_pillar (+ chitin_pillar_horizontal): fluted column with flush external ribs & corner brackets
     models["chitin_pillar"] = {
         "parent": "minecraft:block/block",
         "textures": _atlas_textures("atlas_blocks_hive", "mycelialmind:block/chitin_pillar_side"),
@@ -686,6 +698,11 @@ def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
             _tbox((13.5, 2.5, 6), (14.5, 13.5, 10), H_OBS),
             _tbox((6, 2.5, 1.5), (10, 13.5, 2.5), H_OBS),
             _tbox((6, 2.5, 13.5), (10, 13.5, 14.5), H_OBS),
+            # 4 flush corner bracket ribs between capitals
+            _tbox((1.8, 2.5, 2.5), (2.5, 13.5, 3.8), H_IVORY_SCALE),
+            _tbox((13.5, 2.5, 2.5), (14.2, 13.5, 3.8), H_IVORY_SCALE),
+            _tbox((1.8, 2.5, 12.2), (2.5, 13.5, 13.5), H_IVORY_SCALE),
+            _tbox((13.5, 2.5, 12.2), (14.2, 13.5, 13.5), H_IVORY_SCALE),
         ],
     }
     models["chitin_pillar_horizontal"] = {
@@ -1011,13 +1028,17 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
     models["bio_scanner"] = {
         "textures": _atlas_textures("atlas_items_biotech", "mycelialmind:item/bio_scanner"),
         "elements": [
-            # Ergonomic lower handle grip + brass collar + slimmer upper reader head
+            # Ergonomic lower handle grip + pommel + brass collar + slimmer upper reader head + emitter & secondary lens
+            _tbox((6.1, 0.3, 6.7), (9.9, 1.2, 9.3), B_BRASS_COIL),
             _tbox((6.5, 1.2, 7.0), (9.5, 4.8, 9.0), _faces(B_OBS_COIL, south=B_VENT)),
             _tbox((6.1, 4.8, 6.7), (9.9, 5.6, 9.3), B_BRASS_COIL),
             _tbox((4.8, 5.6, 6.6), (11.2, 11.2, 9.4), _faces(B_OBS_COIL, up=B_PLAT, south=B_VENT)),
             _tbox((5.4, 6.6, 6.1), (10.6, 10.5, 6.6), B_GLASS_CYAN, shade=False),
             _tbox((5.4, 5.7, 6.1), (10.6, 6.4, 6.6), _faces(B_VENT, north=B_BRASS_COIL)),
+            _tbox((4.1, 6.6, 7.2), (4.8, 10.2, 8.8), B_PLAT),
             _tbox((11.2, 6.2, 7.1), (12.3, 10.2, 8.9), _faces(B_BRASS_COIL, east=B_GOLD_RUNE)),
+            _tbox((5.6, 6.4, 9.4), (10.4, 10.2, 10.2), _faces(B_OBS_COIL, south=B_VENT)),
+            _tbox((7.0, 11.2, 7.2), (9.0, 12.2, 8.8), B_GLASS_CYAN, shade=False),
             _tbox((5.3, 11.2, 7.4), (6.4, 15.2, 8.6), B_PLAT, rotation=_rot((5.3, 11.2, 8.0), "z", 22.5)),
             _tbox((9.6, 11.2, 7.4), (10.7, 14.4, 8.6), B_AQUA, rotation=_rot((10.7, 11.2, 8.0), "z", -22.5), shade=False),
         ],
@@ -1077,16 +1098,20 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
         "display": _individual_relic_display(22, 0.72),
     }
 
-    # 8. neural_echo_decoy: central emitter stem & flush base collar connecting orb & antennae
+    # 8. neural_echo_decoy: central emitter stem, flush base plinth & anchor feet connecting orb & 4 antennae
     models["neural_echo_decoy"] = {
         "textures": _atlas_textures("atlas_items_armor_relics", "mycelialmind:item/neural_echo_decoy"),
         "elements": [
+            _tbox((5.2, 0.2, 5.2), (10.8, 1.0, 10.8), R_BRASS),
             _tbox((4.5, 1.0, 4.5), (11.5, 3.2, 11.5), R_OBS_RUNE),
+            _tbox((3.6, 1.0, 6.5), (4.5, 2.5, 9.5), R_BRASS),
+            _tbox((11.5, 1.0, 6.5), (12.4, 2.5, 9.5), R_BRASS),
             _tbox((6.0, 3.2, 6.0), (10.0, 8.0, 10.0), R_INDIGO),
             _tbox((7.2, 8.0, 7.2), (8.8, 9.5, 8.8), R_BRASS),
             _tbox((6.5, 9.5, 6.5), (9.5, 12.8, 9.5), R_AMETHYST, shade=False),
             _tbox((4.5, 3.2, 7.3), (5.7, 11.8, 8.7), R_PLAT, rotation=_rot((4.5, 3.2, 8.0), "z", 22.5)),
             _tbox((10.3, 3.2, 7.3), (11.5, 11.8, 8.7), R_PLAT, rotation=_rot((11.5, 3.2, 8.0), "z", -22.5)),
+            _tbox((7.3, 3.2, 4.5), (8.7, 11.8, 5.7), R_PLAT, rotation=_rot((8.0, 3.2, 4.5), "x", -22.5)),
             _tbox((7.3, 3.2, 10.3), (8.7, 11.8, 11.5), R_PLAT, rotation=_rot((8.0, 3.2, 11.5), "x", 22.5)),
         ],
         "display": _RELIC_DISPLAY,

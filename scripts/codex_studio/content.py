@@ -1,4 +1,4 @@
-"""Root assembler for the complete Mycelial Mind (v2.1.0) Codex."""
+"""Root assembler for the complete Mycelial Mind (v2.2.0) Codex."""
 
 from __future__ import annotations
 
@@ -20,8 +20,8 @@ def build_codex_book() -> CodexBook:
         id="mycelial_codex",
         title=lt("Códice de la Colmena Viva", "Codex of the Living Hive"),
         subtitle=lt(
-            "Enciclopedia completa de Mycelial Mind v2.1.0 (NeoForge 21.1.267)",
-            "Complete Encyclopedia of Mycelial Mind v2.1.0 (NeoForge 21.1.267)",
+            "Enciclopedia completa de Mycelial Mind v2.2.0 (NeoForge 21.1.267)",
+            "Complete Encyclopedia of Mycelial Mind v2.2.0 (NeoForge 21.1.267)",
         ),
         tooltip=lt(
             "Manual integral de evolución colmena, IA táctica, bestiario, biotecnología, Homeostasis y comandos.",

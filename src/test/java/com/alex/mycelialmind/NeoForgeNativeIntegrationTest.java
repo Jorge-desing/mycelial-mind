@@ -267,7 +267,7 @@ class NeoForgeNativeIntegrationTest {
         assertEquals(1.0F, hotChunk.computeTurretCadenceMultiplier(), 1.0e-5F);
         assertEquals(1.0F, hotChunk.computeMobScarSpeedMultiplier(), 1.0e-5F);
 
-        // Counter-Adaptation Window pure rules
+        // Counter-Adaptation Window & Cauterization Echo pure rules
         assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(null, 60, StimulusType.MELEE));
         assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 0, StimulusType.MELEE));
         assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, StimulusType.PROJECTILE));
@@ -275,6 +275,26 @@ class NeoForgeNativeIntegrationTest {
         assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, StimulusType.MELEE));
         assertEquals(1.35F, com.alex.mycelialmind.hive.AdaptationCounterWindow.computeBreakMultiplier(false), 1.0e-5F);
         assertEquals(1.20F, com.alex.mycelialmind.hive.AdaptationCounterWindow.computeBreakMultiplier(true), 1.0e-5F);
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(false, false, 200L, -1L));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, true, 200L, -1L));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, false, 200L, 120L));
+        assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, false, 200L, -1L));
+        assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, false, 240L, 120L));
+
+        assertFalse(hotChunk.tryConsumeCauterizationEcho(300L));
+        assertTrue(epigenetics.tryConsumeCauterizationEcho(500L));
+        assertFalse(epigenetics.tryConsumeCauterizationEcho(550L));
+        assertTrue(epigenetics.tryConsumeCauterizationEcho(620L));
+
+        // Colony Symbiotic Resonance pure math (>= 1.0 floor always)
+        assertEquals(1.15D, com.alex.mycelialmind.colony.ColonySymbioticResonance
+                .computeResonantThreatAmplifier(1.30D, true, false), 1.0e-6D);
+        assertEquals(1.30D, com.alex.mycelialmind.colony.ColonySymbioticResonance
+                .computeResonantThreatAmplifier(1.30D, false, false), 1.0e-6D);
+        assertEquals(1.30D, com.alex.mycelialmind.colony.ColonySymbioticResonance
+                .computeResonantThreatAmplifier(1.30D, true, true), 1.0e-6D);
+        assertEquals(1.0D, com.alex.mycelialmind.colony.ColonySymbioticResonance
+                .computeResonantThreatAmplifier(0.75D, true, false), 1.0e-6D);
 
         var restored = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
         restored.deserializeNBT(null, epigenetics.serializeNBT(null));

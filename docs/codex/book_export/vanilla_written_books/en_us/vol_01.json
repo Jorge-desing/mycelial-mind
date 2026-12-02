@@ -11,12 +11,12 @@
     "title": {
       "raw": "Mycelial Codex Vol.I"
     },
-    "author": "Mycelial Mind v2.1.0",
+    "author": "Mycelial Mind v2.2.0",
     "generation": 0,
     "resolved": true,
     "pages": [
       {
-        "raw": "Cap.1: The Adaptive\nOrganism\nOne Living, Evolving\nMind\nMycelial Mind v2.1.0\n(MC 1.21.1, NeoForge\n21.1.267, Java 21)\nreplaces static\ndifficulty with a\npersistent-memory\nhive\n(`HiveMindSavedData`).\nEvery damage stimulus\n(`StimulusType`) and"
+        "raw": "Cap.1: The Adaptive\nOrganism\nOne Living, Evolving\nMind\nMycelial Mind v2.2.0\n(MC 1.21.1, NeoForge\n21.1.267, Java 21)\nreplaces static\ndifficulty with a\npersistent-memory\nhive\n(`HiveMindSavedData`).\nEvery damage stimulus\n(`StimulusType`) and"
       },
       {
         "raw": "tactical habit\n(`PlayerHabit`)\nrecalibrates traits\n(`AdaptationTrait`),\nsynergies, raids, and\nsubterranean nodes."

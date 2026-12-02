@@ -1,12 +1,12 @@
 # Códice de la Colmena Viva
 
-> **Versión:** `Mycelial Mind v2.1.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
-> **Cobertura Auditada:** `12` capítulos, `62` entradas y `262` páginas de libro validadas al **100%** contra el código fuente.
+> **Versión:** `Mycelial Mind v2.2.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
+> **Cobertura Auditada:** `12` capítulos, `62` entradas y `264` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
 - **Capítulo 1 — Fundamentos y Día 1** (`fundamentos`): Inicio de partida, Bio-Escáner, 4 efectos y 34 partículas
-  - [El Organismo Adaptativo](#cap1-identidad_organismica) — _Filosofía y arquitectura de Mycelial Mind v2.1.0_
+  - [El Organismo Adaptativo](#cap1-identidad_organismica) — _Filosofía y arquitectura de Mycelial Mind v2.2.0_
   - [Manual de Día 1](#cap1-supervivencia_dia_uno) — _Del primer brote de micelio a la Mesa Sináptica_
   - [Bio-Escáner y Visión Térmica](#cap1-bio_scanner_telemetria) — _Tecla K, 5 pestañas, radar ±128m y códigos RGB_
   - [Efectos de Estado (4)](#cap1-efectos_clinicos) — _Los 4 ModEffects: infección, podredumbre, perspicacia y visión_
@@ -90,11 +90,11 @@ _Inicio de partida, Bio-Escáner, 4 efectos y 34 partículas_ | Puerta recomenda
 ### 1. El Organismo Adaptativo
 
 - **ID de Entrada:** `fundamentos/identidad_organismica` | **Ícono:** `mycelialmind:hive_heart` | **Unlock:** `always`
-- **Resumen:** Filosofía y arquitectura de Mycelial Mind v2.1.0
+- **Resumen:** Filosofía y arquitectura de Mycelial Mind v2.2.0
 
 #### [Libro: Cap.1 / identidad_organismica / Pág.1] Una Mente Única y Evolutiva
 
-**Mycelial Mind v2.1.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) sustituye la dificultad estática por una colmena con memoria persistente (`HiveMindSavedData`).
+**Mycelial Mind v2.2.0** (MC **1.21.1**, NeoForge **21.1.267**, Java **21**) sustituye la dificultad estática por una colmena con memoria persistente (`HiveMindSavedData`).
 Cada daño (`StimulusType`) y hábito (`PlayerHabit`) recalibran sus rasgos (`AdaptationTrait`), sinergias, oleadas y red subterránea.
 
 #### [Libro: Cap.1 / identidad_organismica / Pág.2] Regla de Oro: Varía tu Arsenal
@@ -815,23 +815,27 @@ _Mesa Sináptica N1–N3, 5 Mutágenos, Cismas y Diplomacia Química_ | Puerta r
 - **ID de Entrada:** `biotecnologia/simbiosis_mutagenos` | **Ícono:** `mycelialmind:symbiotic_mutagen` | **Unlock:** `act_2`
 - **Resumen:** SymbioticMutagen: injertos corporales, límites y riesgos
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.1] Los 5 Mutágenos Simbióticos (1/4)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.1] Los 5 Mutágenos Simbióticos (1/5)
 
 • **Reglas (`symbiosis`):** máx. `maxMutagenSlots = 2`, añade **+15%** Amenaza/slot (`1.0 + 0.15*n`), aplica `mycelial_infection` (`120t`) cada `60t` sobre micelio sin proteger y se limpia al morir.
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.2] Los 5 Mutágenos Simbióticos (2/4)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.2] Los 5 Mutágenos Simbióticos (2/5)
 
 • `CHITIN_THORNS` (`chitin_thorns`, `MELEE`): **+2.0** Armadura y refleja **25%** del daño melee recibido (mín. `1.0F`) como espinas.
 • `KINETIC_STRAFE` (`kinetic_strafe`, `PROJECTILE`): **30%** prob. de esquivar proyectiles cancelando el golpe y ganar Velocidad I (`60t`).
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.3] Los 5 Mutágenos Simbióticos (3/4)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.3] Los 5 Mutágenos Simbióticos (3/5)
 
 • `PYRO_GLAND` (`pyro_gland`, `FIRE`): inmunidad total al fuego (cancela `IS_FIRE` y apaga llamas) + ataques cuerpo a cuerpo prenden `3s`.
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.4] Los 5 Mutágenos Simbióticos (4/4)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.4] Los 5 Mutágenos Simbióticos (4/5)
 
 • `BLAST_CARAPACE` (`blast_carapace`, `EXPLOSION`): **+0.5** Empuje Res. y reduce daño explosivo al **55%** (**-45%**).
 • `ARCANE_SYNAPSE` (`arcane_synapse`, `MAGIC`): Visión Nocturna continua y daño mágico al **60%** (**-40%**).
+
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.5] Los 5 Mutágenos Simbióticos (5/5)
+
+• **Resonancia Simbiótica de Colonia:** combatir dentro de una Colonia Soberana activa reduce a la mitad el exceso de Amenaza simbiótica (`1.30x -> 1.15x`, mínimo `1.0x`), pero romper nodos o usar Contra-Adaptación allí activa **Cautela Acústica** (`240t`).
 
 <a id="cap7-cisma_y_diplomacia_quimica"></a>
 ### 3. Cismas y Diplomacia Química
@@ -1360,17 +1364,21 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Homeostasis_ | P
 - **ID de Entrada:** `mundo_dimension/homeostasis_dimensional` | **Ícono:** `mycelialmind:antibody_cyst` | **Unlock:** `deep_mycelium`
 - **Resumen:** 3 etapas STABLE/IRRITATED/IMMUNE_RESPONSE, Lluvia Ácida y Quistes
 
-#### [Libro: Cap.10 / homeostasis_dimensional / Pág.1] Sistema Inmune de la Dimensión (1/3)
+#### [Libro: Cap.10 / homeostasis_dimensional / Pág.1] Sistema Inmune de la Dimensión (1/4)
 
 • **3 Etapas (`HomeostasisStage`):** `STABLE` (<40), `IRRITATED` (>=40) e `IMMUNE_RESPONSE` (>=70; tormenta >=85). Explosiones, abuso de Pilones y Fase 2 Matriarca (+20) sensibilizan cada chunk (`homeostasisSensitization` 0–3).
 
-#### [Libro: Cap.10 / homeostasis_dimensional / Pág.2] Sistema Inmune de la Dimensión (2/3)
+#### [Libro: Cap.10 / homeostasis_dimensional / Pág.2] Sistema Inmune de la Dimensión (2/4)
 
 • **Lluvia Ácida y `antibody_cyst`:** en `IMMUNE_RESPONSE` bajo cielo abierto cae lluvia corrosiva (`homeostasisAcidRainDamage = 2.0`). Brotan quistes (máx. `64`/chunk); si cubren **>=4 caras** (`SMOTHER_FACE_THRESHOLD`) sofocan Pilones hasta cosecharlos.
 
-#### [Libro: Cap.10 / homeostasis_dimensional / Pág.3] Sistema Inmune de la Dimensión (3/3)
+#### [Libro: Cap.10 / homeostasis_dimensional / Pág.3] Sistema Inmune de la Dimensión (3/4)
 
 • **Cicatriz Epigenética:** arar suelo, detonar granadas o romper Nodos hostiles (**+22** trauma) cauteriza el chunk (`>=50`), acelerando Torretas (**+15%**) y frenando mobs (**-10%**).
+
+#### [Libro: Cap.10 / homeostasis_dimensional / Pág.4] Sistema Inmune de la Dimensión (4/4)
+
+• **Eco de Cauterización:** ejecutar una Ruptura de Contra-Adaptación en una Cicatriz Cauterizada expone hasta **3** mobs cercanos en `6` bloques (`35t`, no recursivo) y purga **-6** de saturación de esporas (`120t` CD/chunk).
 
 <a id="cap10-ciclos_de_la_colmena"></a>
 ### 5. Protocolo de Ciclos y Mutadores
