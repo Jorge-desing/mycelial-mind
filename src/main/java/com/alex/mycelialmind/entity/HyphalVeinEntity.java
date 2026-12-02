@@ -526,6 +526,24 @@ public class HyphalVeinEntity extends Entity {
         return idx >= 0 && injectWave(idx, amplitude);
     }
 
+    /**
+     * Dampens seismic wave amplitude and drains nutrient reserves (e.g. via Colony Dialect calls).
+     */
+    public boolean dampenWaveAndNutrient(float waveScale, int nutrientDrain) {
+        float safeScale = Math.max(0.0F, Math.min(1.0F, waveScale));
+        float currentAmp = getWaveAmp();
+        float nextAmp = currentAmp * safeScale;
+        if (nextAmp < 0.05F) {
+            nextAmp = 0.0F;
+        }
+        int currentNutrient = getNutrient();
+        int nextNutrient = Math.max(0, currentNutrient - Math.max(0, nutrientDrain));
+        boolean changed = (nextAmp != currentAmp) || (nextNutrient != currentNutrient);
+        entityData.set(DATA_WAVE_AMP, nextAmp);
+        setNutrient(nextNutrient);
+        return changed;
+    }
+
     public void interactWithEntity(Entity entity) {
         if (entity == this
                 || entity instanceof HyphalVeinEntity

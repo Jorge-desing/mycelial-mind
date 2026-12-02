@@ -31,9 +31,15 @@ public final class ColonySymbioticResonance {
     public static final double ASSIMILATION_MORALE_BONUS = 1.5D;
     public static final double ASSIMILATION_HOMEOSTASIS_CALM = 1.2D;
     public static final double CAUTERIZATION_ECHO_HOMEOSTASIS_RELIEF = 6.0D;
+    public static final double DIALECT_HYPHAL_DISRUPTION_RADIUS = 16.0D;
+    public static final int HYPHAL_HARVEST_COOLDOWN_TICKS = 200;
+    public static final int HYPHAL_HARVEST_BIOMASS_GAIN = 2;
+    public static final float HYPHAL_HARVEST_SPORE_DRAIN = 4.0F;
+    public static final double HYPHAL_DECEPTION_INTERCEPT_DENSITY_DROP = 10.0D;
 
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> CAUTION_UNTIL = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> TACTICAL_ECHO_UNTIL = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_HYPHAL_HARVEST_TICK = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_CUE_TICK = new ConcurrentHashMap<>();
 
     private ColonySymbioticResonance() {
@@ -158,6 +164,39 @@ public final class ColonySymbioticResonance {
     }
 
     /**
+     * Pure density drop applied when a Sovereign Colony Dialect call disrupts nearby Hyphal Veins.
+     */
+    public static double computeDialectHyphalDisruptionDrop(int strandsDampened, int colonyTier) {
+        if (strandsDampened <= 0) {
+            return 0.0D;
+        }
+        return Math.min(24.0D, 3.5D * strandsDampened + 1.5D * Math.max(1, colonyTier));
+    }
+
+    /**
+     * Pure rule determining whether active Pavlovian Deception hijacks and suppresses a hyphal route ambush.
+     */
+    public static boolean shouldSuppressHyphalAmbushUnderDeception(boolean deceptionActive) {
+        return deceptionActive;
+    }
+
+    /**
+     * Anti-cheese per-colony cooldown for harvesting biomass/spore drain when severing Hyphal Veins inside a resonant colony.
+     */
+    public static boolean tryConsumeHyphalHarvestCooldown(ServerLevel level, SovereignColonyData colony, long nowTick) {
+        if (level == null || colony == null) {
+            return false;
+        }
+        Map<UUID, Long> perDim = LAST_HYPHAL_HARVEST_TICK.computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>());
+        Long lastHarvest = perDim.get(colony.getColonyId());
+        if (lastHarvest != null && (nowTick - lastHarvest) < HYPHAL_HARVEST_COOLDOWN_TICKS) {
+            return false;
+        }
+        perDim.put(colony.getColonyId(), nowTick);
+        return true;
+    }
+
+    /**
      * Resolves the effective Symbiosis threat multiplier for a player acting at {@code actionPos}.
      */
     public static double resolveEffectiveThreatAmplifier(ServerLevel level, Player player, BlockPos actionPos) {
@@ -194,6 +233,7 @@ public final class ColonySymbioticResonance {
         }
         CAUTION_UNTIL.remove(level.dimension());
         TACTICAL_ECHO_UNTIL.remove(level.dimension());
+        LAST_HYPHAL_HARVEST_TICK.remove(level.dimension());
         LAST_CUE_TICK.remove(level.dimension());
     }
 }

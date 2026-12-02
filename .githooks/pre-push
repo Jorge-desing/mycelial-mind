@@ -2,13 +2,28 @@
 set -eu
 
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-if command -v python3 >/dev/null 2>&1; then
-  PY_BIN=python3
-elif command -v python >/dev/null 2>&1; then
-  PY_BIN=python
+PY_BIN=""
+if [ -x "$REPO_ROOT/scripts/mcp/.venv/Scripts/python.exe" ]; then
+  PY_BIN="$REPO_ROOT/scripts/mcp/.venv/Scripts/python.exe"
+elif [ -x "$REPO_ROOT/scripts/mcp/.venv/bin/python" ]; then
+  PY_BIN="$REPO_ROOT/scripts/mcp/.venv/bin/python"
 else
-  echo "[mycelial-hooks] Python 3 not found in PATH." >&2
-  exit 1
+  for candidate in python python3; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >/dev/null 2>&1; then
+      PY_BIN="$candidate"
+      break
+    fi
+  done
+  if [ -z "$PY_BIN" ]; then
+    if command -v python >/dev/null 2>&1; then
+      PY_BIN=python
+    elif command -v python3 >/dev/null 2>&1; then
+      PY_BIN=python3
+    else
+      echo "[mycelial-hooks] Python 3 not found in PATH." >&2
+      exit 1
+    fi
+  fi
 fi
 
 exec "$PY_BIN" "$REPO_ROOT/scripts/git_hook_runner.py" pre-push

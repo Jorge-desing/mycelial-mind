@@ -8,12 +8,14 @@ import com.alex.mycelialmind.colony.ColonySymbioticResonance;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonyDirector;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
+import com.alex.mycelialmind.entity.HyphalVeinEntity;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.SporelingEntity;
 import com.alex.mycelialmind.hive.AdaptationCounterWindow;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HyphalSiegeDirector;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.item.ChitinArmorItem;
 import com.alex.mycelialmind.recipe.DataMapEntryIngredient;
@@ -39,6 +41,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -327,7 +330,7 @@ public final class NeoForgeWave4GameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_neuro_epigenetic", timeoutTicks = 120)
     public static void neuroEpigeneticColonyAssimilationAndTacticalEchoImprint(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ColonySymbioticResonance.clearLevel(level);
@@ -440,6 +443,96 @@ public final class NeoForgeWave4GameTests {
                 "Resonant Sovereign Colony must buffer epigenetic scar irritation (" + scarBuffered + " vs " + scarOnly + ").");
         helper.assertTrue(hyperSaturatedResonant < -1.0D,
                 "Hyper-saturated soil inside a resonant colony must cool homeostasis stress (" + hyperSaturatedResonant + ").");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_signal_warfare", timeoutTicks = 120)
+    public static void hyphalSignalWarfareDialectDisruptionDeceptionAndColonyHarvest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ColonySymbioticResonance.clearLevel(level);
+        SovereignColonySavedData colonyStore = SovereignColonySavedData.get(level);
+        colonyStore.resetAll();
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        hive.resetAll();
+
+        BlockPos nexusRel = new BlockPos(2, 1, 2);
+        helper.setBlock(nexusRel, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+        BlockPos nexusPos = helper.absolutePos(nexusRel);
+        if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
+            helper.fail("Missing SovereignNexusBlockEntity for signal warfare test.");
+            return;
+        }
+        nexus.enableAdministrativeOverride(level);
+        SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
+        helper.assertTrue(colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
+                "Sovereign colony must be active inside signal warfare test bounds.");
+
+        // 1. Dialect harmonic disruption dampens 3D HyphalVein wave/nutrient & reduces chunk density
+        BlockPos rootAnchor = helper.absolutePos(new BlockPos(1, 1, 2));
+        BlockPos tipAnchor = helper.absolutePos(new BlockPos(3, 1, 2));
+        helper.setBlock(new BlockPos(1, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        helper.setBlock(new BlockPos(3, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+
+        HyphalVeinEntity strand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
+        strand.injectWave(0, 0.80F);
+        level.addFreshEntity(strand);
+        ChunkPos nexusChunk = new ChunkPos(nexusPos);
+        for (int i = 0; i < 6; i++) {
+            hive.recordRouteStep(nexusChunk, nexusPos, true, false, false, false, level.getGameTime() + i);
+        }
+        double densityBeforeDialect = hive.getHyphalDensityAt(nexusPos);
+        int nutrientBefore = strand.getNutrient();
+        float ampBefore = strand.getWaveAmp();
+
+        int dampened = HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, nexusPos);
+        helper.assertTrue(dampened == 1, "Dialect call must disrupt 1 nearby HyphalVein strand (got=" + dampened + ").");
+        helper.assertTrue(strand.getWaveAmp() < ampBefore && strand.getNutrient() < nutrientBefore,
+                "Dialect disruption must dampen wave amplitude and drain nutrient.");
+        helper.assertTrue(hive.getHyphalDensityAt(nexusPos) < densityBeforeDialect,
+                "Dialect disruption must reduce local hyphal density.");
+
+        // 2. Pavlovian Deception hijacks and suppresses route ambush outside Pylon protection
+        BlockPos ambushOrigin = nexusPos.offset(48, 0, 0);
+        ChunkPos ambushChunk = new ChunkPos(ambushOrigin);
+        for (int i = 0; i < 8; i++) {
+            hive.recordRouteStep(ambushChunk, ambushOrigin, true, false, false, false, level.getGameTime() + i);
+        }
+        double densityBeforeDeception = hive.getHyphalDensityAt(ambushOrigin);
+        hive.startDeception(StimulusType.FIRE, level.getGameTime());
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        boolean ambushed = HyphalSiegeDirector.spawnRouteTacticalAmbush(level, hive, player, ambushOrigin);
+        helper.assertTrue(!ambushed, "Active Pavlovian Deception must hijack and suppress route ambush.");
+        helper.assertTrue(hive.getHyphalDensityAt(ambushOrigin) < densityBeforeDeception,
+                "Deception ambush hijack must reduce chunk hyphal density.");
+
+        // 3. Severing a HyphalVein inside a resonant colony harvests biomass & drains spore, guarded by cooldown
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, nexusPos);
+        ChunkEpigeneticsData.recordSporeActivity(level, nexusPos, 30.0F);
+        float sporeBeforeHarvest = epigenetics.getSporeSaturation();
+        int biomassBeforeHarvest = colony.getBiomassStored();
+
+        ItemStack shears = new ItemStack(Items.SHEARS);
+        int severed1 = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
+        helper.assertTrue(severed1 > 0, "Severing hyphal strand with shears must succeed.");
+        helper.assertTrue(colony.getBiomassStored() == biomassBeforeHarvest + ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
+                "Resonant colony severing must grant harvest biomass.");
+        helper.assertTrue(epigenetics.getSporeSaturation() <= sporeBeforeHarvest - ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN + 0.01F,
+                "Resonant colony severing must drain chunk spore saturation.");
+
+        // Immediate second sever inside cooldown must NOT grant infinite biomass (anti-cheese)
+        HyphalVeinEntity strand2 = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
+        level.addFreshEntity(strand2);
+        int biomassAfterFirst = colony.getBiomassStored();
+        int severed2 = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
+        helper.assertTrue(severed2 > 0, "Second hyphal strand sever must still remove strand.");
+        helper.assertTrue(colony.getBiomassStored() == biomassAfterFirst,
+                "Anti-cheese harvest cooldown must block immediate repeat biomass harvesting.");
+
+        strand.discard();
+        strand2.discard();
+        hive.resetAll();
+        ColonySymbioticResonance.clearLevel(level);
+        colonyStore.resetAll();
         helper.succeed();
     }
 }

@@ -1,7 +1,7 @@
 # Códice de la Colmena Viva
 
 > **Versión:** `Mycelial Mind v2.2.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
-> **Cobertura Auditada:** `12` capítulos, `62` entradas y `265` páginas de libro validadas al **100%** contra el código fuente.
+> **Cobertura Auditada:** `12` capítulos, `62` entradas y `266` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
@@ -815,31 +815,35 @@ _Mesa Sináptica N1–N3, 5 Mutágenos, Cismas y Diplomacia Química_ | Puerta r
 - **ID de Entrada:** `biotecnologia/simbiosis_mutagenos` | **Ícono:** `mycelialmind:symbiotic_mutagen` | **Unlock:** `act_2`
 - **Resumen:** SymbioticMutagen: injertos corporales, límites y riesgos
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.1] Los 5 Mutágenos Simbióticos (1/6)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.1] Los 5 Mutágenos Simbióticos (1/7)
 
 • **Reglas (`symbiosis`):** máx. `maxMutagenSlots = 2`, añade **+15%** Amenaza/slot (`1.0 + 0.15*n`), aplica `mycelial_infection` (`120t`) cada `60t` sobre micelio sin proteger y se limpia al morir.
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.2] Los 5 Mutágenos Simbióticos (2/6)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.2] Los 5 Mutágenos Simbióticos (2/7)
 
 • `CHITIN_THORNS` (`chitin_thorns`, `MELEE`): **+2.0** Armadura y refleja **25%** del daño melee recibido (mín. `1.0F`) como espinas.
 • `KINETIC_STRAFE` (`kinetic_strafe`, `PROJECTILE`): **30%** prob. de esquivar proyectiles cancelando el golpe y ganar Velocidad I (`60t`).
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.3] Los 5 Mutágenos Simbióticos (3/6)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.3] Los 5 Mutágenos Simbióticos (3/7)
 
 • `PYRO_GLAND` (`pyro_gland`, `FIRE`): inmunidad total al fuego (cancela `IS_FIRE` y apaga llamas) + ataques cuerpo a cuerpo prenden `3s`.
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.4] Los 5 Mutágenos Simbióticos (4/6)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.4] Los 5 Mutágenos Simbióticos (4/7)
 
 • `BLAST_CARAPACE` (`blast_carapace`, `EXPLOSION`): **+0.5** Empuje Res. y reduce daño explosivo al **55%** (**-45%**).
 • `ARCANE_SYNAPSE` (`arcane_synapse`, `MAGIC`): Visión Nocturna continua y daño mágico al **60%** (**-40%**).
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.5] Los 5 Mutágenos Simbióticos (5/6)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.5] Los 5 Mutágenos Simbióticos (5/7)
 
 • **Resonancia Simbiótica de Colonia:** combatir dentro de una Colonia Soberana activa reduce a la mitad el exceso de Amenaza simbiótica (`1.30x -> 1.15x`, mínimo `1.0x`), pero romper nodos o usar Contra-Adaptación allí activa **Cautela Acústica** (`240t`).
 
-#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.6] Los 5 Mutágenos Simbióticos (6/6)
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.6] Los 5 Mutágenos Simbióticos (6/7)
 
 • **Circuito Neuro-Epigenético (`v2.3.0`):** sin Cautela Acústica, la Colonia asimila esporas (`>= 15%`) en biomasa y moral y calma **Homeostasis**; detonar un **Eco de Cauterización** imprime **Eco Táctico** (`400t`, aliados **1.25x** vs Expuestos).
+
+#### [Libro: Cap.7 / simbiosis_mutagenos / Pág.7] Los 5 Mutágenos Simbióticos (7/7)
+
+• **Guerra de Señales Hifales (`v2.4.0`):** dialectos amortiguan hebras en `16m`; cortar hebras en colonia cosecha biomasa (`CD 200t`) o alerta si hay Cautela; **Engaño** suprime emboscadas.
 
 <a id="cap7-cisma_y_diplomacia_quimica"></a>
 ### 3. Cismas y Diplomacia Química

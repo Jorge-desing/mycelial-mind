@@ -1770,6 +1770,14 @@
               "title_key": "codex.mycelialmind.entry.biotecnologia.simbiosis_mutagenos.page.6.title",
               "text_key": "codex.mycelialmind.entry.biotecnologia.simbiosis_mutagenos.page.6.text",
               "is_spoiler": false
+            },
+            {
+              "page_number": 7,
+              "id": "mutagens_p7",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.biotecnologia.simbiosis_mutagenos.page.7.title",
+              "text_key": "codex.mycelialmind.entry.biotecnologia.simbiosis_mutagenos.page.7.text",
+              "is_spoiler": false
             }
           ]
         },

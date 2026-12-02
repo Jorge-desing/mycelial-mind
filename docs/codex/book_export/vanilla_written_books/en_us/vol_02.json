@@ -6,7 +6,7 @@
     "biotecnologia",
     "arsenal_defensa"
   ],
-  "page_count": 81,
+  "page_count": 82,
   "component": {
     "title": {
       "raw": "Mycelial Codex Vol.II"
@@ -178,31 +178,34 @@
         "raw": "The 5 Official\nSyntheses (3/3)\n•\n`resonant_sap_elixir`:\n`RootSapVial` +\n`MycelialBiomass` +\n`RootHeartResin` -> 1x\n(2x at T3) for\nspelunking & spore\nshielding."
       },
       {
-        "raw": "Cap.7: Symbiosis & The\n5 Mutagens\nThe 5 Symbiotic\nMutagens (1/6)\n• Rules (`symbiosis`):\nmax `maxMutagenSlots\n= 2`, adds +15%\nThreat/slot (`1.0 +\n0.15*n`), inflicts\n`mycelial_infection`\n(`120t`) every `60t` on\nbare mycelium, and\nclears upon death."
+        "raw": "Cap.7: Symbiosis & The\n5 Mutagens\nThe 5 Symbiotic\nMutagens (1/7)\n• Rules (`symbiosis`):\nmax `maxMutagenSlots\n= 2`, adds +15%\nThreat/slot (`1.0 +\n0.15*n`), inflicts\n`mycelial_infection`\n(`120t`) every `60t` on\nbare mycelium, and\nclears upon death."
       },
       {
-        "raw": "The 5 Symbiotic\nMutagens (2/6)\n• `CHITIN_THORNS`\n(`chitin_thorns`,\n`MELEE`): +2.0 Armor\nand reflects 25%\nmelee damage back as\nthorns (min `1.0F`).\n• `KINETIC_STRAFE`\n(`kinetic_strafe`,\n`PROJECTILE`): 30%\nchance to dodge\nprojectiles completely"
+        "raw": "The 5 Symbiotic\nMutagens (2/7)\n• `CHITIN_THORNS`\n(`chitin_thorns`,\n`MELEE`): +2.0 Armor\nand reflects 25%\nmelee damage back as\nthorns (min `1.0F`).\n• `KINETIC_STRAFE`\n(`kinetic_strafe`,\n`PROJECTILE`): 30%\nchance to dodge\nprojectiles completely"
       },
       {
         "raw": "and burst Speed I\n(`60t`)."
       },
       {
-        "raw": "The 5 Symbiotic\nMutagens (3/6)\n• `PYRO_GLAND`\n(`pyro_gland`, `FIRE`):\nfull fire immunity\n(cancels `IS_FIRE` &\ndouses flames) +\nmelee strikes ignite\nattackers for `3s`."
+        "raw": "The 5 Symbiotic\nMutagens (3/7)\n• `PYRO_GLAND`\n(`pyro_gland`, `FIRE`):\nfull fire immunity\n(cancels `IS_FIRE` &\ndouses flames) +\nmelee strikes ignite\nattackers for `3s`."
       },
       {
-        "raw": "The 5 Symbiotic\nMutagens (4/6)\n• `BLAST_CARAPACE`\n(`blast_carapace`,\n`EXPLOSION`): +0.5 KB\nRes. and cuts blast\ndamage to 55% (-45%).\n• `ARCANE_SYNAPSE`\n(`arcane_synapse`,\n`MAGIC`): permanent\nNight Vision and magic\ndamage reduced to\n60% (-40%)."
+        "raw": "The 5 Symbiotic\nMutagens (4/7)\n• `BLAST_CARAPACE`\n(`blast_carapace`,\n`EXPLOSION`): +0.5 KB\nRes. and cuts blast\ndamage to 55% (-45%).\n• `ARCANE_SYNAPSE`\n(`arcane_synapse`,\n`MAGIC`): permanent\nNight Vision and magic\ndamage reduced to\n60% (-40%)."
       },
       {
-        "raw": "The 5 Symbiotic\nMutagens (5/6)\n• Colony Symbiotic\nResonance: fighting\ninside an active\nSovereign Colony\nhalves your Symbiosis\nthreat excess (`1.30x\n-> 1.15x`, floor `1.0x`),\nwhile breaking nodes\nor Counter-Adaptation\nBreaks inside trigger"
+        "raw": "The 5 Symbiotic\nMutagens (5/7)\n• Colony Symbiotic\nResonance: fighting\ninside an active\nSovereign Colony\nhalves your Symbiosis\nthreat excess (`1.30x\n-> 1.15x`, floor `1.0x`),\nwhile breaking nodes\nor Counter-Adaptation\nBreaks inside trigger"
       },
       {
         "raw": "Acoustic Caution\n(`240t`)."
       },
       {
-        "raw": "The 5 Symbiotic\nMutagens (6/6)\n• Neuro-Epigenetic\nCircuit (`v2.3.0`):\nwithout Acoustic\nCaution, the Colony\nconverts spores (`>=\n15%`) into\nbiomass/morale and\ncalms Homeostasis; a\nCauterization Echo\nimprints Tactical Echo\n(`400t`, allies deal"
+        "raw": "The 5 Symbiotic\nMutagens (6/7)\n• Neuro-Epigenetic\nCircuit (`v2.3.0`):\nwithout Acoustic\nCaution, the Colony\nconverts spores (`>=\n15%`) into\nbiomass/morale and\ncalms Homeostasis; a\nCauterization Echo\nimprints Tactical Echo\n(`400t`, allies deal"
       },
       {
         "raw": "1.25x vs Exposed\nfoes)."
+      },
+      {
+        "raw": "The 5 Symbiotic\nMutagens (7/7)\n• Hyphal Signal\nWarfare (`v2.4.0`):\ndialects dampen\nstrands in `16m`;\nsevering in colony\nharvests biomass\n(`200t CD`) or alerts\nunder Caution;\nDeception hijacks\nambushes."
       },
       {
         "raw": "Cap.7: Strain Schisms &\nDiplomacy\nStrain Civil War\nItem:\nmycelialmind:schism_inj\nector\nInject a node/mob\nwith `schism_injector`:\n`ORTHODOX` (#9B4DFF,\n-100) vs `AMBER`\n(#F2A93B) vs\n`CRIMSON` (#E03C5C)\nfight on sight."

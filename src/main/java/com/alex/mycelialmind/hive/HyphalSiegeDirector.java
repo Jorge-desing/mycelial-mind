@@ -2,6 +2,10 @@ package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.block.CreepingMyceliumBlock;
 import com.alex.mycelialmind.block.MycelialNodeBlock;
+import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
+import com.alex.mycelialmind.colony.ColonySymbioticResonance;
+import com.alex.mycelialmind.colony.SovereignColonyData;
+import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.entity.HyphalVeinEntity;
 import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
@@ -17,6 +21,7 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.alex.mycelialmind.world.structure.ArchitecturalStructureAdapter;
@@ -605,6 +610,20 @@ public final class HyphalSiegeDirector {
         if (tracker.isProtected(origin)) {
             return false;
         }
+        long now = level.getGameTime();
+        if (ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(hive.isDeceptionActive(now))) {
+            hive.severHyphalVein(origin, ColonySymbioticResonance.HYPHAL_DECEPTION_INTERCEPT_DENSITY_DROP, now);
+            hive.markRouteAmbushTriggered(new ChunkPos(origin), now);
+            level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                    origin.getX() + 0.5D, origin.getY() + 0.6D, origin.getZ() + 0.5D,
+                    10, 0.45D, 0.30D, 0.45D, 0.04D);
+            level.playSound(null, origin, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.70F, 1.35F);
+            if (player != null) {
+                player.displayClientMessage(Component.translatable("message.mycelialmind.hyphal_ambush_hijacked_by_deception")
+                        .withStyle(ChatFormatting.GOLD), true);
+            }
+            return false;
+        }
         BlockPos spawnPos = findAmbushSpawnPos(level, tracker, origin);
         if (spawnPos == null) {
             return false;
@@ -711,12 +730,22 @@ public final class HyphalSiegeDirector {
             }
         }
         int severedCount = 0;
+        int severedStrandCount = 0;
+        boolean hadChargedStrand = false;
         Vec3 hitCenter = Vec3.atCenterOf(pos);
         List<HyphalVeinEntity> strands = level.getEntitiesOfClass(
                 HyphalVeinEntity.class, new AABB(pos).inflate(2.2D));
         for (HyphalVeinEntity strand : strands) {
             if (!strand.isRemoved() && strand.touchesBlockPos(pos, 2.2D)) {
-                severedCount += strand.severAt(hitCenter, player, tool);
+                boolean wasCharged = strand.isCharged();
+                int severedHere = strand.severAt(hitCenter, player, tool);
+                if (severedHere > 0) {
+                    severedCount += severedHere;
+                    severedStrandCount++;
+                    if (wasCharged) {
+                        hadChargedStrand = true;
+                    }
+                }
             }
         }
 
@@ -741,8 +770,9 @@ public final class HyphalSiegeDirector {
             severedCount++;
         }
 
+        long now = level.getGameTime();
         double densityDrop = HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(specialized, cutting, severedCount);
-        double remaining = hive.severHyphalVein(pos, densityDrop, level.getGameTime());
+        double remaining = hive.severHyphalVein(pos, densityDrop, now);
 
         level.sendParticles(ModParticles.PURGE.get(),
                 pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
@@ -752,7 +782,35 @@ public final class HyphalSiegeDirector {
                 8, 0.4, 0.2, 0.4, 0.04);
         level.playSound(null, pos, ModSounds.SYMBIOTIC_BLADE_SLASH.get(), SoundSource.PLAYERS, 0.85F, 1.15F);
 
-        if (player != null) {
+        boolean harvestedByColony = false;
+        if (severedStrandCount > 0) {
+            SovereignColonyData colony = SovereignColonySavedData.get(level).findContainingColony(pos);
+            if (colony != null && SovereignNexusBlockEntity.isColonyActive(level, colony.getNexusPos())) {
+                if (!ColonySymbioticResonance.isAcousticCautionActive(level, colony, now)) {
+                    if (ColonySymbioticResonance.tryConsumeHyphalHarvestCooldown(level, colony, now)) {
+                        colony.addBiomass(ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN);
+                        SovereignColonySavedData.get(level).setDirty();
+                        ChunkEpigeneticsData.assimilateSporeSaturation(
+                                level, pos, ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN);
+                        level.sendParticles(ModParticles.BIO_LUME.get(),
+                                pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D,
+                                8, 0.35D, 0.25D, 0.35D, 0.03D);
+                        harvestedByColony = true;
+                        if (player != null) {
+                            player.displayClientMessage(Component.translatable(
+                                    "message.mycelialmind.hyphal_colony_harvest",
+                                    ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
+                                    String.format("%.0f", ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN)
+                            ).withStyle(ChatFormatting.GREEN), true);
+                        }
+                    }
+                } else if (hadChargedStrand) {
+                    HiveBlackboard.reportTarget(level, pos);
+                }
+            }
+        }
+
+        if (player != null && !harvestedByColony) {
             player.displayClientMessage(Component.translatable(
                     "message.mycelialmind.hyphal_vein_severed",
                     severedCount,
@@ -760,6 +818,36 @@ public final class HyphalSiegeDirector {
             ).withStyle(ChatFormatting.AQUA), true);
         }
         return severedCount;
+    }
+
+    /**
+     * Disrupts nearby 3D Hyphal Vein wave propagation and nutrient flow via Sovereign Colony dialect harmonics.
+     */
+    public static int disruptHyphalSignalsByDialect(
+            ServerLevel level,
+            @Nullable SovereignColonyData colony,
+            BlockPos targetPos
+    ) {
+        if (level == null || colony == null || targetPos == null || !level.isLoaded(targetPos)) {
+            return 0;
+        }
+        List<HyphalVeinEntity> nearby = level.getEntitiesOfClass(
+                HyphalVeinEntity.class,
+                new AABB(targetPos).inflate(ColonySymbioticResonance.DIALECT_HYPHAL_DISRUPTION_RADIUS));
+        int dampened = 0;
+        for (HyphalVeinEntity strand : nearby) {
+            if (!strand.isRemoved() && strand.dampenWaveAndNutrient(0.25F, 3)) {
+                dampened++;
+            }
+        }
+        if (dampened > 0) {
+            double drop = ColonySymbioticResonance.computeDialectHyphalDisruptionDrop(dampened, colony.getTier());
+            HiveMindSavedData.get(level).severHyphalVein(targetPos, drop, level.getGameTime());
+            level.sendParticles(ModParticles.BIO_LUME.get(),
+                    targetPos.getX() + 0.5D, targetPos.getY() + 1.0D, targetPos.getZ() + 0.5D,
+                    8, 0.45D, 0.30D, 0.45D, 0.02D);
+        }
+        return dampened;
     }
 
     public static boolean cleanseHyphalVeinAt(ServerLevel level, BlockPos pos, double densityDrop) {

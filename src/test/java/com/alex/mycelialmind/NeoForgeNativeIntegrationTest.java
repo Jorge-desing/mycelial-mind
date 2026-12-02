@@ -356,4 +356,19 @@ class NeoForgeNativeIntegrationTest {
                 .computeEpigeneticHomeostasisDelta(75.0F, 0.0F, true);
         assertEquals(-1.2D, hyperResonant, 1.0e-6D);
     }
+
+    @Test
+    void hyphalSignalWarfarePureRulesWorkEndToEnd() {
+        assertEquals(0.0D,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeDialectHyphalDisruptionDrop(0, 2),
+                1.0e-6D);
+        assertEquals(11.5D,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeDialectHyphalDisruptionDrop(2, 3),
+                1.0e-6D);
+        assertEquals(24.0D,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeDialectHyphalDisruptionDrop(12, 3),
+                1.0e-6D);
+        assertTrue(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(false));
+    }
 }

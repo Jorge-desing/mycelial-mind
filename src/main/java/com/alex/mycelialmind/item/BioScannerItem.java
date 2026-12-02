@@ -728,6 +728,11 @@ public class BioScannerItem extends Item {
                     String.format("%.0f", accent.lightDensity() * 100.0),
                     hive.getBlindSpotSites().size()
             ).withStyle(ChatFormatting.DARK_AQUA));
+            if (hive.isDeceptionActive(serverLevel.getGameTime())) {
+                player.sendSystemMessage(Component.translatable(
+                        "message.mycelialmind.scanner_hyphal_deception_active"
+                ).withStyle(ChatFormatting.GOLD));
+            }
 
             BlockPos nearestNode = tracker.findNearestNode(player.blockPosition());
             if (nearestNode != null) {

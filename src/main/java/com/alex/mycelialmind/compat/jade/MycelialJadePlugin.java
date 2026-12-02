@@ -248,6 +248,11 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                         ? "jade.mycelialmind.hyphal_vein_root_yes"
                         : "jade.mycelialmind.hyphal_vein_root_no",
                         vein.getNodeCount()));
+                int deceptionSecs = com.alex.mycelialmind.network.ClientHiveCache.getDeceptionSecondsRemaining();
+                if (deceptionSecs > 0) {
+                    tooltip.add(Component.translatable("jade.mycelialmind.hyphal_vein_deception_hijacked",
+                            deceptionSecs));
+                }
             }
         }
 

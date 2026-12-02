@@ -902,6 +902,14 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
                             "spores (`>= 15%`) into biomass/morale and calms **Homeostasis**; a **Cauterization "
                             "Echo** imprints **Tactical Echo** (`400t`, allies deal **1.25x** vs Exposed foes).",
                         ),
+                        (
+                            "• **Guerra de Señales Hifales (`v2.4.0`):** dialectos amortiguan hebras en `16m`; cortar "
+                            "hebras en colonia cosecha biomasa (`CD 200t`) o alerta si hay Cautela; **Engaño** "
+                            "suprime emboscadas.",
+                            "• **Hyphal Signal Warfare (`v2.4.0`):** dialects dampen strands in `16m`; severing in "
+                            "colony harvests biomass (`200t CD`) or alerts under Caution; **Deception** hijacks "
+                            "ambushes.",
+                        ),
                     ],
                 )
             ),

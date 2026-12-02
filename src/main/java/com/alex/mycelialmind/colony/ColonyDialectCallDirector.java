@@ -105,6 +105,9 @@ public final class ColonyDialectCallDirector {
         };
         SovereignColonySavedData.get(level).setDirty();
         playSequence(level, target, call);
+        if (accepted) {
+            com.alex.mycelialmind.hive.HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, target);
+        }
         player.displayClientMessage(Component.translatable(accepted
                 ? "message.mycelialmind.colony.dialect_accepted"
                 : "message.mycelialmind.colony.dialect_no_worker", Component.translatable(meaning.translationKey())), true);
