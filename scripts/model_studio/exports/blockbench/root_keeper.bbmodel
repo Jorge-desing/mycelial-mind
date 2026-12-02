@@ -376,6 +376,62 @@
       "uuid": "ff4d2ec8-aaa2-59e8-a2d7-4e7901d6e44d"
     },
     {
+      "name": "antler_root_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.5,
+        35.0,
+        -1.0
+      ],
+      "to": [
+        -2.5,
+        36.0,
+        1.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        89,
+        30
+      ],
+      "origin": [
+        0.0,
+        35.0,
+        0.0
+      ],
+      "uuid": "7ad82c4f-759b-59b9-a545-2ec147bc11f3"
+    },
+    {
+      "name": "antler_root_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        2.5,
+        35.0,
+        -1.0
+      ],
+      "to": [
+        3.5,
+        36.0,
+        1.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        82,
+        30
+      ],
+      "origin": [
+        0.0,
+        35.0,
+        0.0
+      ],
+      "uuid": "68ae0efc-c0cb-5c5a-8925-569f8221629d"
+    },
+    {
       "name": "antler_tip_r",
       "box_uv": true,
       "rescale": false,
@@ -1141,6 +1197,8 @@
               "children": [
                 "17f6c929-df0a-5478-afb1-4c866dabd310",
                 "ff4d2ec8-aaa2-59e8-a2d7-4e7901d6e44d",
+                "7ad82c4f-759b-59b9-a545-2ec147bc11f3",
+                "68ae0efc-c0cb-5c5a-8925-569f8221629d",
                 "b10f04a1-ce31-5faa-9998-537d1cdef1f8",
                 "982a699a-55d2-5369-83f9-17da8dc4656e"
               ]

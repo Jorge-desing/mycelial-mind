@@ -15876,10 +15876,10 @@
       "glow_core": "mutant_amber"
     },
     "metrics": {
-      "cube_count": 38,
+      "cube_count": 40,
       "base_cube_count": 21,
       "mutated_cube_count": 7,
-      "elite_cube_count": 10,
+      "elite_cube_count": 12,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
       "emissive_count": 10,
@@ -15895,7 +15895,7 @@
         "used_width": 252.0,
         "used_height": 34.0,
         "height_fraction": 0.1328,
-        "area_fraction": 0.0799
+        "area_fraction": 0.0804
       }
     },
     "cubes": [
@@ -16079,6 +16079,32 @@
         "v": 20,
         "w": 2,
         "h": 5,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "antler_root_r",
+        "u": 89,
+        "v": 30,
+        "w": 1,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "antler_root_l",
+        "u": 82,
+        "v": 30,
+        "w": 1,
+        "h": 1,
         "d": 2,
         "role": "bone",
         "emissive": false,

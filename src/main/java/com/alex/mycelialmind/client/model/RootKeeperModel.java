@@ -77,6 +77,8 @@ public class RootKeeperModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(156, 20).addBox(-5.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F)
                 .mirror(true).texOffs(147, 20).addBox(3.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F)
+                .mirror(false).texOffs(89, 30).addBox(-3.5F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F)
+                .mirror(true).texOffs(82, 30).addBox(2.5F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F)
                 .mirror(false).texOffs(35, 30).addBox(-5.5F, -6.0F, -1.0F, 2.0F, 2.0F, 2.0F)
                 .mirror(true).texOffs(26, 30).addBox(3.5F, -6.0F, -1.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -9.0F, 0.0F));

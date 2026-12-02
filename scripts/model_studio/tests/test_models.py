@@ -180,6 +180,23 @@ class TestModelStudio(unittest.TestCase):
         self.assertIsNone(halo.anim_role)
         self.assertGreater(min(halo.pivot[2] + c.origin[2] for c in halo.cubes), head_back)
 
+    def test_root_keeper_antlers_are_attached_to_head_crown(self):
+        keeper = next(m for m in build_all_models() if m.registry_id == "root_keeper")
+        torso = next(p for p in keeper.parts if p.name == "torso")
+        head = next(p for p in torso.children if p.name == "head")
+        crown = next(c for c in head.cubes if c.name == "amber_crown")
+        antlers = next(p for p in head.children if p.name == "elite_antler_crown")
+        self.assertEqual(antlers.rank_min, "ELITE")
+        parts = {c.name: c for c in antlers.cubes}
+        def touches(a, a_pivot, b, b_pivot):
+            return all(a_pivot[i] + a.origin[i] <= b_pivot[i] + b.origin[i] + b.size[i]
+                       and b_pivot[i] + b.origin[i] <= a_pivot[i] + a.origin[i] + a.size[i]
+                       for i in range(3))
+        for side in ("r", "l"):
+            root = parts["antler_root_" + side]
+            self.assertTrue(touches(root, antlers.pivot, crown, (0, 0, 0)))
+            self.assertTrue(touches(root, antlers.pivot, parts["antler_spike_" + side], antlers.pivot))
+
     def test_stalker_preserves_rest_pose_and_springs_do_not_advance_without_time(self):
         models = build_all_models()
         stalker = next(m for m in models if m.registry_id == "mycelial_stalker")

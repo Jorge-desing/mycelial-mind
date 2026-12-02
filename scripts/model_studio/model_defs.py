@@ -1304,6 +1304,8 @@ def build_all_models() -> List[ModelDef]:
                     PartNode("elite_antler_crown", pivot=(0.0, -9.0, 0.0), rank_min="ELITE", cubes=(
                         CubeSpec("antler_spike_r", (-5, -4, -1), (2, 5, 2), role="bone"),
                         CubeSpec("antler_spike_l", (3, -4, -1), (2, 5, 2), role="bone", mirror=True),
+                        CubeSpec("antler_root_r", (-3.5, -1, -1), (1, 1, 2), role="bone"),
+                        CubeSpec("antler_root_l", (2.5, -1, -1), (1, 1, 2), role="bone", mirror=True),
                         CubeSpec("antler_tip_r", (-5.5, -6, -1), (2, 2, 2), role="glow_eye", emissive=True),
                         CubeSpec("antler_tip_l", (3.5, -6, -1), (2, 2, 2), role="glow_eye", emissive=True, mirror=True),
                     )),
