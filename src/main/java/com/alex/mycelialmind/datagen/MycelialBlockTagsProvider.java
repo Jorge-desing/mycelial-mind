@@ -33,10 +33,10 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
             externalTag("supplementaries", "flower_box_plantable");
     private static final TagKey<Block> QUARK_NON_MOVEABLE = externalTag("quark", "non_moveable");
     private static final TagKey<Block> COMMON_BRICKS = externalTag("c", "bricks");
-    private static final TagKey<Block> SERENE_SPRING_CROPS = externalTag("sereneseasons", "spring_crops");
-    private static final TagKey<Block> SERENE_SUMMER_CROPS = externalTag("sereneseasons", "summer_crops");
-    private static final TagKey<Block> SERENE_AUTUMN_CROPS = externalTag("sereneseasons", "autumn_crops");
-    private static final TagKey<Block> SERENE_WINTER_CROPS = externalTag("sereneseasons", "winter_crops");
+
+    static final List<String> SERENE_SEASON_CROPS = List.of(
+            "spring_crops", "summer_crops", "autumn_crops", "winter_crops"
+    );
 
     private static TagKey<Block> externalTag(String namespace, String path) {
         return BlockTags.create(ResourceLocation.fromNamespaceAndPath(namespace, path));
@@ -151,15 +151,10 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.ROOT_SAP_MOSS.get(),
                 ModBlocks.RECLAIMED_BLOOM.get()
         };
-        for (TagKey<Block> tagKey : List.of(
-                SERENE_SPRING_CROPS,
-                SERENE_SUMMER_CROPS,
-                SERENE_AUTUMN_CROPS,
-                SERENE_WINTER_CROPS,
-                AE2_GROWTH_ACCELERATABLE
-        )) {
-            tag(tagKey).add(fungalFlora);
+        for (String season : SERENE_SEASON_CROPS) {
+            tag(externalTag("sereneseasons", season)).add(fungalFlora);
         }
+        tag(AE2_GROWTH_ACCELERATABLE).add(fungalFlora);
         tag(SUPPLEMENTARIES_FLOWER_BOX_PLANTABLE).add(
                 ModBlocks.RECLAIMED_BLOOM.get(),
                 ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()

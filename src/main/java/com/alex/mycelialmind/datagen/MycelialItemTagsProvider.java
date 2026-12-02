@@ -15,7 +15,6 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -29,10 +28,6 @@ public final class MycelialItemTagsProvider extends ItemTagsProvider {
     private static final TagKey<Item> COMMON_RANGED_WEAPONS = externalTag("c", "tools/ranged_weapon");
     private static final TagKey<Item> COMMON_PLATES = externalTag("c", "plates");
     private static final TagKey<Item> COMMON_FLOWERS = externalTag("c", "flowers");
-    private static final TagKey<Item> SERENE_SPRING_CROPS = externalTag("sereneseasons", "spring_crops");
-    private static final TagKey<Item> SERENE_SUMMER_CROPS = externalTag("sereneseasons", "summer_crops");
-    private static final TagKey<Item> SERENE_AUTUMN_CROPS = externalTag("sereneseasons", "autumn_crops");
-    private static final TagKey<Item> SERENE_WINTER_CROPS = externalTag("sereneseasons", "winter_crops");
     private static final TagKey<Item> TAN_THIRST_2 = externalTag("toughasnails", "thirst/2_thirst_drinks");
     private static final TagKey<Item> TAN_THIRST_4 = externalTag("toughasnails", "thirst/4_thirst_drinks");
 
@@ -121,13 +116,8 @@ public final class MycelialItemTagsProvider extends ItemTagsProvider {
                 ModBlocks.MYCELIAL_TENDRILS.asItem(),
                 ModBlocks.ROOT_SAP_MOSS.asItem()
         };
-        for (TagKey<Item> seasonTag : List.of(
-                SERENE_SPRING_CROPS,
-                SERENE_SUMMER_CROPS,
-                SERENE_AUTUMN_CROPS,
-                SERENE_WINTER_CROPS
-        )) {
-            tag(seasonTag).add(fungalFloraItems);
+        for (String season : MycelialBlockTagsProvider.SERENE_SEASON_CROPS) {
+            tag(externalTag("sereneseasons", season)).add(fungalFloraItems);
         }
 
         tag(ModItems.BIO_EXTRACTOR_ENCHANTABLE).add(ModItems.BIO_EXTRACTOR.get());
