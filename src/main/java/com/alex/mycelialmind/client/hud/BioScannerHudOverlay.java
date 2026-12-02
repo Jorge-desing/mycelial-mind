@@ -2,6 +2,7 @@ package com.alex.mycelialmind.client.hud;
 
 import com.alex.mycelialmind.compat.curios.MycelialCuriosCompat;
 import com.alex.mycelialmind.MycelialMind;
+import com.alex.mycelialmind.client.ClientJuiceController;
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.entity.HiveCoreBossEntity;
 import com.alex.mycelialmind.entity.MycelialBossMob;
@@ -13,6 +14,7 @@ import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
+import com.alex.mycelialmind.hive.UxJuiceEngine;
 import com.alex.mycelialmind.network.ClientDiscoveryCache;
 import com.alex.mycelialmind.network.ClientExpeditionCache;
 import com.alex.mycelialmind.network.ClientHiveCache;
@@ -86,20 +88,23 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             boolean sporeRot = player.hasEffect(ModEffects.SPORE_ROT);
             boolean suppressed = ClientHiveCache.getSuppressionSecondsRemaining() > 0;
             boolean highThreat = ClientHiveCache.getThreatLevel() >= 75.0D;
-            float phase = (player.tickCount + deltaTracker.getGameTimeDeltaPartialTick(true)) * 0.14F;
-            var vig = com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(
-                    infected, sporeRot, suppressed, highThreat, phase, 1.0F);
+            var vig = UxJuiceEngine.computeVignetteState(
+                    infected, sporeRot, suppressed, highThreat, 0.0F, 1.0F);
             if (vig.alpha() > 0.005F) {
-                int edge = 10;
-                int innerA = Math.max(4, Math.round(vig.alpha() * 0.45F * 255.0F)) & 0xFF;
+                int edge = 5;
+                int innerA = Math.max(2, Math.round(vig.alpha() * 0.40F * 255.0F)) & 0xFF;
                 int innerCol = (innerA << 24) | (vig.argb() & 0x00FFFFFF);
                 graphics.fill(0, 0, sw, edge, vig.argb());
                 graphics.fill(0, sh - edge, sw, sh, vig.argb());
                 graphics.fill(0, edge, edge, sh - edge, vig.argb());
                 graphics.fill(sw - edge, edge, sw, sh - edge, vig.argb());
-                graphics.fill(edge, edge, sw - edge, edge + 6, innerCol);
-                graphics.fill(edge, sh - edge - 6, sw - edge, sh - edge, innerCol);
+                graphics.fill(edge, edge, sw - edge, edge + 3, innerCol);
+                graphics.fill(edge, sh - edge - 3, sw - edge, sh - edge, innerCol);
             }
+        }
+
+        if (MycelialClientConfig.reticleCuesEnabled()) {
+            renderMinimalistReticleCues(graphics, player, sw / 2, sh / 2);
         }
 
         MobEffectInstance thermalVision = player.getEffect(ModEffects.SYNAPTIC_VISION);
@@ -727,5 +732,51 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             graphics.fill(barX, stateBarY, barX + stateFillW, stateBarY + 3, stateBarColor);
         }
         return true;
+    }
+
+    private static void renderMinimalistReticleCues(GuiGraphics graphics, Player player, int cx, int cy) {
+        float flashAlpha = ClientJuiceController.getReticleFlashAlpha();
+        if (flashAlpha > 0.02F) {
+            int alphaByte = Math.min(230, Math.max(12, Math.round(flashAlpha * 215.0F))) & 0xFF;
+            int col = (alphaByte << 24) | (ClientJuiceController.getReticleFlashArgb() & 0x00FFFFFF);
+            int gap = 6 + Math.round((1.0F - flashAlpha) * 4.0F);
+            int arm = 3;
+            // Top-left corner ticks
+            graphics.fill(cx - gap - arm, cy - gap, cx - gap, cy - gap + 1, col);
+            graphics.fill(cx - gap, cy - gap - arm, cx - gap + 1, cy - gap, col);
+            // Top-right corner ticks
+            graphics.fill(cx + gap, cy - gap, cx + gap + arm + 1, cy - gap + 1, col);
+            graphics.fill(cx + gap, cy - gap - arm, cx + gap + 1, cy - gap, col);
+            // Bottom-left corner ticks
+            graphics.fill(cx - gap - arm, cy + gap, cx - gap, cy + gap + 1, col);
+            graphics.fill(cx - gap, cy + gap + 1, cx - gap + 1, cy + gap + arm + 1, col);
+            // Bottom-right corner ticks
+            graphics.fill(cx + gap, cy + gap, cx + gap + arm + 1, cy + gap + 1, col);
+            graphics.fill(cx + gap, cy + gap + 1, cx + gap + 1, cy + gap + arm + 1, col);
+        }
+
+        var arcs = ClientJuiceController.getActiveDirectionalArcs();
+        if (arcs.isEmpty()) {
+            return;
+        }
+        final float radius = 18.0F;
+        for (ClientJuiceController.DirectionalArc arc : arcs) {
+            float alpha = UxJuiceEngine.computeReticleFlashAlpha(arc.ticksLeft(), arc.maxTicks());
+            if (alpha <= 0.02F) {
+                continue;
+            }
+            int alphaByte = Math.min(220, Math.max(16, Math.round(alpha * 200.0F))) & 0xFF;
+            int col = (alphaByte << 24) | (arc.argb() & 0x00FFFFFF);
+            float bearing = UxJuiceEngine.computeRelativeThreatBearingRad(
+                    player.getYRot(), arc.x() - player.getX(), arc.z() - player.getZ());
+            for (int step = -1; step <= 1; step++) {
+                double a = bearing + step * 0.20D;
+                float r = step == 0 ? radius + 1.5F : radius;
+                int px = cx + Math.round((float) Math.sin(a) * r);
+                int py = cy - Math.round((float) Math.cos(a) * r);
+                int size = step == 0 ? 2 : 1;
+                graphics.fill(px - size / 2, py - size / 2, px - size / 2 + size, py - size / 2 + size, col);
+            }
+        }
     }
 }

@@ -19,6 +19,7 @@ import com.alex.mycelialmind.item.ChitinArmorItem;
 import com.alex.mycelialmind.network.DiplomacySyncPayload;
 import com.alex.mycelialmind.network.DiscoverySyncPayload;
 import com.alex.mycelialmind.network.HiveSyncPayload;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataMaps;
@@ -843,6 +844,7 @@ public final class DamageTelemetryTracker {
         Set<ServerPlayer> witnesses = new LinkedHashSet<>();
         if (source.getEntity() instanceof ServerPlayer attacker) {
             witnesses.add(attacker);
+            JuiceCuePayload.sendToPlayer(attacker, UxJuiceEngine.JuiceCueType.PROJECTILE_DEFLECT, 0.85F, impact);
         }
         for (ServerPlayer nearby : sl.players()) {
             if (nearby.blockPosition().distSqr(mob.blockPosition()) <= 24.0D * 24.0D) {

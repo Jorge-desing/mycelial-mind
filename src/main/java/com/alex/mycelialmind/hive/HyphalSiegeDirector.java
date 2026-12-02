@@ -15,6 +15,7 @@ import com.alex.mycelialmind.hive.HiveMindSavedData.BlindSpotOutbreakSite;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxel;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
@@ -688,8 +689,13 @@ public final class HyphalSiegeDirector {
                     spawnPos.getX() + 0.5, spawnPos.getY() + 0.6, spawnPos.getZ() + 0.5,
                     14, 0.6, 0.4, 0.6, 0.03);
             level.playSound(null, spawnPos, ModSounds.SWARM_FLANK_CALL.get(), SoundSource.HOSTILE, 0.9F, 0.95F);
-            player.displayClientMessage(Component.translatable("message.mycelialmind.hyphal_route_ambush")
-                    .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD), true);
+            if (player instanceof ServerPlayer serverPlayer) {
+                JuiceCuePayload.sendToPlayer(
+                        serverPlayer,
+                        UxJuiceEngine.JuiceCueType.AMBUSH_ALERT,
+                        0.90F,
+                        net.minecraft.world.phys.Vec3.atCenterOf(spawnPos));
+            }
             return true;
         }
         return false;

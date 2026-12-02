@@ -40,6 +40,8 @@ import com.alex.mycelialmind.hive.MobThreatTable;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine;
+import com.alex.mycelialmind.hive.UxJuiceEngine;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
@@ -1719,6 +1721,13 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                         1, 0.0, 0.1, 0.0, 0.15);
                 serverLevel.playSound(null, part.blockPosition(), ModSounds.BOSS_WEAKPOINT_CRIT.get(),
                         SoundSource.HOSTILE, 0.95F, 1.0F);
+                if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer shooter) {
+                    JuiceCuePayload.sendToPlayer(
+                            shooter,
+                            UxJuiceEngine.JuiceCueType.WEAKPOINT_CRIT,
+                            0.95F,
+                            new net.minecraft.world.phys.Vec3(px, py, pz));
+                }
             } else {
                 boolean carapaceBroken = this instanceof MycelialBossMob boss && boss.isCarapaceBroken();
                 serverLevel.sendParticles(ModParticles.CHITIN_SHARD.get(), px, py, pz,

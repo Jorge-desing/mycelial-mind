@@ -21,6 +21,10 @@ public final class ClientUiAudio {
         playUiCue(ModSounds.UI_ACTION_CONFIRM.get(), 1.0F, 0.38F);
     }
 
+    public static void playReticleCue(float pitch, float volume) {
+        playUiCue(ModSounds.BIO_SCANNER_PING.get(), pitch, volume);
+    }
+
     private static void playUiCue(SoundEvent sound, float pitch, float volume) {
         if (!MycelialClientConfig.uiAudioFeedbackEnabled()) {
             return;

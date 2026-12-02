@@ -43,6 +43,8 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
     private int tier = 1;
     private int purificationCharge = AcquisitionDifficultyEngine.PYLON_INITIAL_CHARGE;
     private int feBuffer = 0;
+    public int clientLastCharge = -1;
+    public float clientChargePulseTick = -1000.0F;
 
     public MonumentFocusBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MONUMENT_FOCUS.get(), pos, state);

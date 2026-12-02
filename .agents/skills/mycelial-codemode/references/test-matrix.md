@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`223` JUnit, `228` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`224` JUnit, `228` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -19,7 +19,7 @@ Mapa canónico de las suites actuales del repositorio (`223` JUnit, `228` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**223** tests en **22** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**224** tests en **22** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -29,7 +29,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 | Suite JUnit 6 (`src/test/java/com/alex/mycelialmind/`) | Tests | Cobertura principal |
 | --- | --- | --- |
-| `HiveAlgorithmsUnitTest` | 59 | Amenaza, N1/N2, sinergias, hábitos, arquitectura hifal, `EcosystemPurposeEngine`, `AcquisitionDifficultyEngine`, `BossCombatArchitectureEngine`, `UxJuiceEngine`, sondeo `TerrainPlacementPolicy` |
+| `HiveAlgorithmsUnitTest` | 60 | Amenaza, N1/N2, sinergias, hábitos, arquitectura hifal, `EcosystemPurposeEngine`, `AcquisitionDifficultyEngine`, `BossCombatArchitectureEngine`, `UxJuiceEngine`, sondeo `TerrainPlacementPolicy` |
 | `MixinInfrastructureTest` | 20 | Configuración `mycelialmind.mixins.json` (common + 10 entradas `client.*`: `MinecraftMixin`, `LightTextureMixin`, `GuiHeartTypeMixin`, `GuiFoodMixin`, `EntityColorMixin`, `LivingEntityRendererMixin`, `MusicManagerMixin`, `ChannelAccessor`, `SoundManagerAccessor`, `SoundEngineAccessor`), Mixin/MixinExtras (`@ModifyReturnValue`/`@WrapOperation`), accessors tipados, ParchmentMC `2024.11.17` y políticas puras `MycelialMixinPolicy` / `MycelialClientMixinPolicy` |
 | `HiveBrainEngineUnitTest` | 16 | Motor nativo clean-room `HiveBrain` 2.0/3.0 (`HiveBrainSignal`, `HiveBrainBlackboard`, `HiveResourceArbiter`, `HiveBrainTrace`, `HiveBrainModule`, `HiveBrainProfile`, `HiveBrainSchedule`, `UtilitySelectorBehaviour`, `HiveBehaviorTree`, `HiveSteeringEngine`, LOD adaptativo) |
 | `AcousticPhysicsEngineTest` | 14 | Absorción por material (`MaterialAbsorption`), oclusión multi-bloque, `SubmersionState`, `SwarmVoiceBudget`, capas EFX |

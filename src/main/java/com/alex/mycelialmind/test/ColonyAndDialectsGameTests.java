@@ -1746,8 +1746,50 @@ public final class ColonyAndDialectsGameTests {
             helper.assertTrue(com.alex.mycelialmind.config.MycelialClientConfig.screenShakeScale() >= 0.0D
                             && com.alex.mycelialmind.config.MycelialClientConfig.statusVignetteEnabled()
                             && com.alex.mycelialmind.config.MycelialClientConfig.uiAudioFeedbackEnabled()
-                            && com.alex.mycelialmind.config.MycelialClientConfig.smoothHudBarsEnabled(),
+                            && com.alex.mycelialmind.config.MycelialClientConfig.smoothHudBarsEnabled()
+                            && Math.abs(com.alex.mycelialmind.config.MycelialClientConfig.fovPulseScale() - 0.55D) < 1e-6D
+                            && com.alex.mycelialmind.config.MycelialClientConfig.reticleCuesEnabled(),
                     "MycelialClientConfig [juice] defaults must be safe and accessible.");
+
+            var withSource = com.alex.mycelialmind.network.JuiceCuePayload.of(
+                    com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.BOSS_TELEGRAPH,
+                    0.95F,
+                    new net.minecraft.world.phys.Vec3(12.5D, 64.0D, -8.25D));
+            var withoutSource = com.alex.mycelialmind.network.JuiceCuePayload.of(
+                    com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.CARAPACE_BREAK,
+                    1.20F,
+                    null);
+            io.netty.buffer.ByteBuf buf1 = io.netty.buffer.Unpooled.buffer();
+            com.alex.mycelialmind.network.JuiceCuePayload.STREAM_CODEC.encode(buf1, withSource);
+            var decoded1 = com.alex.mycelialmind.network.JuiceCuePayload.STREAM_CODEC.decode(buf1);
+            buf1.release();
+            helper.assertTrue(decoded1.hasSource()
+                            && decoded1.resolveType() == com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.BOSS_TELEGRAPH
+                            && Math.abs(decoded1.sourceX() - 12.5D) < 1e-6D
+                            && Math.abs(decoded1.sourceZ() + 8.25D) < 1e-6D,
+                    "JuiceCuePayload STREAM_CODEC must round-trip positional cues.");
+
+            io.netty.buffer.ByteBuf buf2 = io.netty.buffer.Unpooled.buffer();
+            com.alex.mycelialmind.network.JuiceCuePayload.STREAM_CODEC.encode(buf2, withoutSource);
+            var decoded2 = com.alex.mycelialmind.network.JuiceCuePayload.STREAM_CODEC.decode(buf2);
+            buf2.release();
+            helper.assertTrue(!decoded2.hasSource()
+                            && decoded2.resolveType() == com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.CARAPACE_BREAK,
+                    "JuiceCuePayload STREAM_CODEC must round-trip non-positional cues.");
+
+            var fakePlayer = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+            com.alex.mycelialmind.network.JuiceCuePayload.sendToPlayer(
+                    fakePlayer,
+                    com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.PROJECTILE_DEFLECT,
+                    0.85F,
+                    net.minecraft.world.phys.Vec3.atCenterOf(origin));
+            com.alex.mycelialmind.network.JuiceCuePayload.sendToNearbyPlayers(
+                    level,
+                    net.minecraft.world.phys.Vec3.atCenterOf(origin),
+                    24.0D,
+                    com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.AMBUSH_ALERT,
+                    0.90F,
+                    net.minecraft.world.phys.Vec3.atCenterOf(origin));
 
             helper.succeed();
         } finally {

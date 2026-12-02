@@ -50,6 +50,8 @@ public final class MycelialClientConfig {
     public static final ModConfigSpec.BooleanValue STATUS_VIGNETTE_ENABLED;
     public static final ModConfigSpec.BooleanValue UI_AUDIO_FEEDBACK_ENABLED;
     public static final ModConfigSpec.BooleanValue SMOOTH_HUD_BARS_ENABLED;
+    public static final ModConfigSpec.DoubleValue FOV_PULSE_SCALE;
+    public static final ModConfigSpec.BooleanValue RETICLE_CUES_ENABLED;
     public static final ModConfigSpec.BooleanValue JOURNEYMAP_OVERLAYS_ENABLED;
 
     static {
@@ -175,6 +177,14 @@ public final class MycelialClientConfig {
         SMOOTH_HUD_BARS_ENABLED = builder
                 .comment("Smooth Bio-Scanner HUD threat and homeostasis progress bars with subtle change pulses.")
                 .define("smoothHudBarsEnabled", true);
+
+        FOV_PULSE_SCALE = builder
+                .comment("Scale for punctual elastic FOV micro-pulses on relics, carapace breaks, and mycorrhizal travel (0.0 disables FOV pulses; never breathes continuously).")
+                .defineInRange("fovPulseScale", 0.55, 0.0, 1.0);
+
+        RETICLE_CUES_ENABLED = builder
+                .comment("Show minimalist geometric micro-cues around the crosshair on impacts, deflections, and directional threats (invisible at rest, zero text).")
+                .define("reticleCuesEnabled", true);
         builder.pop();
 
         builder.push("integrations");
@@ -307,6 +317,14 @@ public final class MycelialClientConfig {
 
     public static boolean smoothHudBarsEnabled() {
         return SPEC.isLoaded() ? SMOOTH_HUD_BARS_ENABLED.get() : SMOOTH_HUD_BARS_ENABLED.getDefault();
+    }
+
+    public static double fovPulseScale() {
+        return SPEC.isLoaded() ? FOV_PULSE_SCALE.get() : FOV_PULSE_SCALE.getDefault();
+    }
+
+    public static boolean reticleCuesEnabled() {
+        return SPEC.isLoaded() ? RETICLE_CUES_ENABLED.get() : RETICLE_CUES_ENABLED.getDefault();
     }
 
     public static boolean journeyMapOverlaysEnabled() {

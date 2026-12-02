@@ -7,6 +7,8 @@ import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.hive.MycorrhizalAcousticTracker;
 import com.alex.mycelialmind.hive.ColonyReconstructionDirector;
+import com.alex.mycelialmind.hive.UxJuiceEngine;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModSounds;
@@ -31,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Set;
@@ -288,13 +291,7 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
         level.sendParticles(ModParticles.BIO_LUME.get(), destX, destY + 0.7, destZ,
                 6, 0.45, 0.5, 0.45, 0.02);
         level.playSound(null, destination, ModSounds.SYMBIOTIC_NODE_TELEPORT.get(), SoundSource.PLAYERS, 0.9F, 1.25F);
-
-        player.displayClientMessage(
-                Component.translatable("message.mycelialmind.mycorrhizal_travel_success",
-                        destination.getX(), destination.getY(), destination.getZ())
-                        .withStyle(ChatFormatting.AQUA),
-                true
-        );
+        JuiceCuePayload.sendToPlayer(player, UxJuiceEngine.JuiceCueType.MYCORRHIZAL_TRAVEL, 1.0F, new Vec3(destX, destY, destZ));
         return true;
     }
 

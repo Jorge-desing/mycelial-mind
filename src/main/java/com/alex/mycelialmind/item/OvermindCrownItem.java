@@ -3,7 +3,9 @@ package com.alex.mycelialmind.item;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.UxJuiceEngine;
 import com.alex.mycelialmind.network.HiveSyncPayload;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModSounds;
@@ -58,6 +60,9 @@ public class OvermindCrownItem extends Item {
             serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(), pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
                     40, 4.0, 1.0, 4.0, 0.08);
             serverLevel.playSound(null, pos, ModSounds.OVERMIND_CROWN_SURGE.get(), SoundSource.PLAYERS, 1.2F, 1.15F);
+            if (player instanceof ServerPlayer sp) {
+                JuiceCuePayload.sendToPlayer(sp, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 0.95F, Vec3.atCenterOf(pos));
+            }
             player.sendSystemMessage(Component.translatable("message.mycelialmind.pylon_overcharged", cleansed)
                     .withStyle(ChatFormatting.AQUA));
             if (!player.isCreative() && !player.getAbilities().instabuild) {
@@ -101,6 +106,9 @@ public class OvermindCrownItem extends Item {
             serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(), player.getX(), player.getY() + 1.0, player.getZ(),
                     32, 2.0, 1.0, 2.0, 0.06);
             serverLevel.playSound(null, player.blockPosition(), ModSounds.OVERMIND_CROWN_SURGE.get(), SoundSource.PLAYERS, 1.1F, 1.0F);
+            if (player instanceof ServerPlayer sp) {
+                JuiceCuePayload.sendToPlayer(sp, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, sp.position());
+            }
             player.sendSystemMessage(Component.translatable("message.mycelialmind.overmind_purge",
                     String.format("%.1f", hive.getThreatLevel())).withStyle(ChatFormatting.LIGHT_PURPLE));
             player.getCooldowns().addCooldown(this, 1200);

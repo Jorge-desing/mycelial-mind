@@ -56,6 +56,8 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
     public float clientAimYaw = 0.0F;
     public float clientAimTargetYaw = 0.0F;
     public long clientAimTargetUpdateTick = Long.MIN_VALUE;
+    public int clientLastAmmo = -1;
+    public float clientRecoilPulseTick = -1000.0F;
 
     public PurificationTurretBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PURIFICATION_TURRET.get(), pos, state);

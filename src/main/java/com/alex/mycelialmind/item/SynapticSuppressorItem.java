@@ -7,7 +7,9 @@ import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
+import com.alex.mycelialmind.hive.UxJuiceEngine;
 import com.alex.mycelialmind.network.HiveSyncPayload;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
@@ -115,6 +117,9 @@ public class SynapticSuppressorItem extends Item {
 
             for (ServerPlayer sp : serverLevel.players()) {
                 PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(serverLevel, sp));
+            }
+            if (player instanceof ServerPlayer activator) {
+                JuiceCuePayload.sendToPlayer(activator, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, activator.position());
             }
 
             player.sendSystemMessage(Component.translatable(

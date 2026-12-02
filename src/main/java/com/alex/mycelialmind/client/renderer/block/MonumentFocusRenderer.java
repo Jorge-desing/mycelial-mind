@@ -46,8 +46,16 @@ public class MonumentFocusRenderer implements BlockEntityRenderer<MonumentFocusB
         }
 
         // Purification Pylon: charge-responsive rotating prism inside the tripod frame
+        int charge = be.getPurificationCharge();
+        if (be.clientLastCharge >= 0 && charge > be.clientLastCharge) {
+            be.clientChargePulseTick = time;
+        }
+        be.clientLastCharge = charge;
+        float chargePulse = com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(
+                time - be.clientChargePulseTick, 10.0F, 0.09F);
+
         var visual = com.alex.mycelialmind.hive.UxJuiceEngine.computePylonVisualState(
-                be.getPurificationCharge(),
+                charge,
                 com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE);
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(MonumentRenderParts.ATLAS_PURIFICATION));
         ModelPart crystal = crystalParts.getChild("crystal");
@@ -55,7 +63,7 @@ public class MonumentFocusRenderer implements BlockEntityRenderer<MonumentFocusB
         double bob = Math.sin(time * 0.06F) * visual.bobAmplitude();
         poseStack.translate(0.5D, (be.isDepleted() ? 0.48D : 0.56D) + bob, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(time * visual.speedMultiplier()));
-        float s = be.isDepleted() ? 0.30F : 0.38F;
+        float s = (be.isDepleted() ? 0.30F : 0.38F) + chargePulse;
         poseStack.scale(s, s + 0.04F, s);
         int light = be.isDepleted() ? packedLight : LightTexture.FULL_BRIGHT;
         crystal.render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, visual.tintArgb());

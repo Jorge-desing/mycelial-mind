@@ -6,7 +6,9 @@ import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
+import com.alex.mycelialmind.hive.UxJuiceEngine;
 import com.alex.mycelialmind.network.HiveSyncPayload;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModDamageTypes;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
@@ -92,6 +94,9 @@ public class TideBeaconItem extends Item {
                     sp.sendSystemMessage(Component.translatable("message.mycelialmind.fungal_tide_cleared")
                             .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
                 }
+            }
+            if (player instanceof ServerPlayer sp) {
+                JuiceCuePayload.sendToPlayer(sp, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 0.95F, sp.position());
             }
             player.getCooldowns().addCooldown(this, 100);
             stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);

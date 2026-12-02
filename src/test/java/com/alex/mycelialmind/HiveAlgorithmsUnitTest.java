@@ -2401,9 +2401,13 @@ class HiveAlgorithmsUnitTest {
         }
 
         var rotVignette = com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(
-                true, true, true, true, 1.2F, 1.0F);
+                true, true, true, true, 0.0F, 1.0F);
+        var rotVignetteOtherPhase = com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(
+                true, true, true, true, 1.7F, 1.0F);
         assertEquals(0x9D4EDD, rotVignette.argb() & 0x00FFFFFF);
         assertTrue(rotVignette.alpha() > 0.0F && rotVignette.alpha() <= com.alex.mycelialmind.hive.UxJuiceEngine.MAX_VIGNETTE_ALPHA);
+        assertEquals(rotVignette.alpha(), rotVignetteOtherPhase.alpha(), 1e-6F);
+        assertTrue(com.alex.mycelialmind.hive.UxJuiceEngine.MAX_VIGNETTE_ALPHA <= 0.20F + 1e-6F);
 
         var clearVignette = com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(
                 false, false, false, false, 0.5F, 1.0F);
@@ -2428,6 +2432,63 @@ class HiveAlgorithmsUnitTest {
 
         var benchReady = com.alex.mycelialmind.hive.UxJuiceEngine.computeBenchVisualState(2, true, false);
         assertTrue(benchReady.speedMultiplier() >= 2.5F);
+    }
+
+    @Test
+    void uxJuiceEngineV2CoversQuadraticTraumaFovPulseBearingAndReticle() {
+        float[] restTrauma = com.alex.mycelialmind.hive.UxJuiceEngine.computeTraumaShake(0.0F, 10.0F, 1.0F);
+        assertEquals(0.0F, restTrauma[0]);
+        assertEquals(0.0F, restTrauma[1]);
+        assertEquals(0.0F, restTrauma[2]);
+
+        // Quadratic scaling: half trauma yields <= 1/4 max possible amplitude relative to full trauma
+        float[] fullTrauma = com.alex.mycelialmind.hive.UxJuiceEngine.computeTraumaShake(1.0F, 5.0F, 1.0F);
+        float[] halfTrauma = com.alex.mycelialmind.hive.UxJuiceEngine.computeTraumaShake(0.5F, 5.0F, 1.0F);
+        for (int i = 0; i < 3; i++) {
+            assertEquals(fullTrauma[i] * 0.25F, halfTrauma[i], 1e-4F);
+            assertTrue(Math.abs(fullTrauma[i]) <= com.alex.mycelialmind.hive.UxJuiceEngine.MAX_SHAKE_DEGREES + 1e-4F);
+        }
+
+        // Directional roll preserves lateral sign and clamps
+        float rightRoll = com.alex.mycelialmind.hive.UxJuiceEngine.computeDirectionalDamageRoll(1.0F, 1.0F, 1.0F);
+        float leftRoll = com.alex.mycelialmind.hive.UxJuiceEngine.computeDirectionalDamageRoll(1.0F, -1.0F, 1.0F);
+        assertTrue(rightRoll > 0.0F && leftRoll < 0.0F);
+        assertEquals(com.alex.mycelialmind.hive.UxJuiceEngine.MAX_DAMAGE_ROLL_DEGREES, rightRoll, 1e-4F);
+
+        // Punctual spring FOV pulse: kicks from velocity and settles cleanly to ZERO with no continuous oscillation
+        var pulse = new com.alex.mycelialmind.hive.UxJuiceEngine.FovPulseState(0.0F, 2.2F);
+        for (int t = 0; t < 80; t++) {
+            pulse = com.alex.mycelialmind.hive.UxJuiceEngine.stepFovPulse(pulse, 0.28F, 0.68F);
+        }
+        assertEquals(com.alex.mycelialmind.hive.UxJuiceEngine.FovPulseState.ZERO, pulse);
+        assertEquals(
+                com.alex.mycelialmind.hive.UxJuiceEngine.MAX_FOV_PULSE_DEGREES,
+                com.alex.mycelialmind.hive.UxJuiceEngine.computeClampedFovDelta(25.0F, 1.0F),
+                1e-4F);
+
+        // Relative threat bearing in Minecraft yaw convention (yaw=0 looks toward +Z, right is -X)
+        assertEquals(0.0F, com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 0.0D, 10.0D), 1e-4F);
+        assertEquals((float) (Math.PI / 2.0D), com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, -10.0D, 0.0D), 1e-4F);
+        assertEquals((float) (-Math.PI / 2.0D), com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 10.0D, 0.0D), 1e-4F);
+        assertEquals((float) Math.PI, Math.abs(com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 0.0D, -10.0D)), 1e-4F);
+
+        // Reticle flash alpha: 0 at rest, quadratic decay
+        assertEquals(0.0F, com.alex.mycelialmind.hive.UxJuiceEngine.computeReticleFlashAlpha(0.0F, 6.0F));
+        assertEquals(0.25F, com.alex.mycelialmind.hive.UxJuiceEngine.computeReticleFlashAlpha(3.0F, 6.0F), 1e-4F);
+
+        // Station recoil pulse: peaks at t=0, settles cleanly at 0
+        assertEquals(0.14F, com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(0.0F, 7.0F, 0.14F), 1e-4F);
+        assertEquals(0.0F, com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(7.0F, 7.0F, 0.14F), 1e-4F);
+
+        // JuiceCueType round-trip & config defaults
+        for (var cue : com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.values()) {
+            assertEquals(cue, com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.fromId(cue.id()));
+        }
+        assertEquals(
+                com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.RELIC_PULSE,
+                com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.fromId((byte) 99));
+        assertEquals(0.55D, com.alex.mycelialmind.config.MycelialClientConfig.fovPulseScale(), 1e-6D);
+        assertTrue(com.alex.mycelialmind.config.MycelialClientConfig.reticleCuesEnabled());
     }
 
     @Test

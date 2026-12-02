@@ -15,6 +15,8 @@ import com.alex.mycelialmind.hive.HiveCycleSavedData;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.PlayerHabit;
 import com.alex.mycelialmind.hive.StimulusType;
+import com.alex.mycelialmind.hive.UxJuiceEngine;
+import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -318,6 +320,8 @@ public abstract class MycelialBossMob extends MycelialMob {
                             this.getX(), this.getY(0.65), this.getZ(), 1, 0.1, 0.1, 0.1, 0.05);
                     level.playSound(null, this.blockPosition(), ModSounds.BOSS_TELEGRAPH_LOCK.get(),
                             SoundSource.HOSTILE, 1.15F, 1.0F);
+                    JuiceCuePayload.sendToNearbyPlayers(
+                            level, this.position(), 28.0D, UxJuiceEngine.JuiceCueType.BOSS_TELEGRAPH, 1.0F, flashPos);
                 }
                 if (!lockedNow && target != null && target.isAlive()) {
                     this.getLookControl().setLookAt(target, 30.0F, 30.0F);
@@ -577,6 +581,8 @@ public abstract class MycelialBossMob extends MycelialMob {
                 SoundSource.HOSTILE, 1.55F, 0.55F);
         level.playSound(null, this.blockPosition(), ModSounds.BOSS_WEAKPOINT_CRIT.get(),
                 SoundSource.HOSTILE, 1.35F, 1.20F);
+        JuiceCuePayload.sendToNearbyPlayers(
+                level, this.position(), 32.0D, UxJuiceEngine.JuiceCueType.CARAPACE_BREAK, 1.0F, this.position());
         return true;
     }
 

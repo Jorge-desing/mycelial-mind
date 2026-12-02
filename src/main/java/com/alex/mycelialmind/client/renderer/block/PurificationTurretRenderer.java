@@ -71,8 +71,17 @@ public class PurificationTurretRenderer implements BlockEntityRenderer<Purificat
             be.clientAimTargetYaw = targetYaw;
         }
         int tier = be.getTier();
+        int ammo = be.getAmmo();
+        if (be.clientLastAmmo >= 0 && ammo < be.clientLastAmmo) {
+            be.clientRecoilPulseTick = time;
+        }
+        be.clientLastAmmo = ammo;
+        float recoilOffset = com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(
+                time - be.clientRecoilPulseTick, 7.0F, 0.14F);
+        float recoilScale = 1.0F + recoilOffset * 0.45F;
+
         var visual = com.alex.mycelialmind.hive.UxJuiceEngine.computeTurretVisualState(
-                be.getAmmo(),
+                ammo,
                 com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.TURRET_MAX_AMMO,
                 be.isJammed(),
                 tier);
@@ -84,6 +93,10 @@ public class PurificationTurretRenderer implements BlockEntityRenderer<Purificat
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.72D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(be.clientAimYaw));
+        if (recoilOffset > 0.001F) {
+            poseStack.translate(0.0D, 0.0D, -recoilOffset);
+            poseStack.scale(recoilScale, recoilScale, recoilScale);
+        }
         turretParts.getChild("optic_crest").render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
         if (tier >= 2) {
             turretParts.getChild("tier_wing_r").render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);

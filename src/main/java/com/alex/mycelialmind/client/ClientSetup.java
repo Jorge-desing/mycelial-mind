@@ -103,6 +103,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
@@ -123,6 +124,11 @@ public final class ClientSetup {
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "textures/item/purifier_grenade.png");
 
     private ClientSetup() {
+    }
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        com.alex.mycelialmind.network.JuiceCuePayload.setClientHandler(ClientJuiceController::onJuiceCue);
     }
 
     @SubscribeEvent
@@ -559,6 +565,11 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
             ClientJuiceController.applyCameraShake(event);
+        }
+
+        @SubscribeEvent
+        public static void onComputeFov(ViewportEvent.ComputeFov event) {
+            ClientJuiceController.applyFovPulse(event);
         }
 
         @SubscribeEvent
