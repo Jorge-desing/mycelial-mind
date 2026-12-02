@@ -592,6 +592,34 @@ ATLAS_SPECS: Dict[str, List[Tuple[str, str, int, Dict[str, object]]]] = {
 }
 
 
+for name, source, seed_offset in (
+    ("atlas_weapon_symbiotic_blade", "atlas_items_weapons", 1000),
+    ("atlas_weapon_enzyme_lance", "atlas_items_weapons", 1100),
+    ("atlas_weapon_spore_launcher", "atlas_items_weapons", 1200),
+    ("atlas_weapon_purifier_grenade", "atlas_items_biotech", 1300),
+):
+    ATLAS_SPECS[name] = [
+        (palette, pattern, seed + seed_offset, dict(options))
+        for palette, pattern, seed, options in ATLAS_SPECS[source]
+    ]
+
+ATLAS_SPECS["atlas_weapon_symbiotic_blade"][0] = (
+    "abyssal_obsidian", "chitin_scale", 1401, {"smooth": 0.4, "porosity_sss": 0.2}
+)
+ATLAS_SPECS["atlas_weapon_symbiotic_blade"][2] = (
+    "biolum_cyan", "neural_vein", 1403, {"smooth": 0.8, "emissive": 0.8, "is_subsurface": True}
+)
+ATLAS_SPECS["atlas_weapon_enzyme_lance"][1] = (
+    "chitin_bone", "ribbed_coil", 1502, {"smooth": 0.42, "porosity_sss": 0.2}
+)
+ATLAS_SPECS["atlas_weapon_spore_launcher"][6] = (
+    "venom_emerald", "neural_vein", 1607, {"smooth": 0.7, "porosity_sss": 0.35}
+)
+ATLAS_SPECS["atlas_weapon_purifier_grenade"][9] = (
+    "warm_ivory", "beveled_plate", 1810, {"smooth": 0.45, "porosity_sss": 0.2}
+)
+
+
 def generate_3d_atlases(out_dir: str, emit_pbr: bool = True) -> List[str]:
     os.makedirs(out_dir, exist_ok=True)
     generated: List[str] = []

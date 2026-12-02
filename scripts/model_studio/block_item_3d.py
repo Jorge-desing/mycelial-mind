@@ -974,22 +974,27 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
     # === 11 Masterwork Weapons, Tech Tools & Relics ===
     # 1. symbiotic_blade: functional sword hierarchy (pommel -> slim waisted grip -> ricasso -> split quillons -> fuller + tapered 3-step blade)
     models["symbiotic_blade"] = {
-        "textures": _atlas_textures("atlas_items_weapons", "mycelialmind:item/symbiotic_blade"),
+        "textures": _atlas_textures("atlas_weapon_symbiotic_blade", "mycelialmind:item/symbiotic_blade"),
         "elements": [
             # Pommel + pommel collar + slim ergonomic grip + ricasso
             _tbox((7.0, 0.0, 7.0), (9.0, 1.2, 9.0), W_GOLD_COIL),
             _tbox((7.2, 1.2, 7.2), (8.8, 1.7, 8.8), W_OBS),
             _tbox((7.4, 1.7, 7.4), (8.6, 4.6, 8.6), W_INDIGO_COIL),
             _tbox((7.2, 4.6, 7.0), (8.8, 5.4, 9.0), W_OBS),
+            _tbox((6.4, 2.5, 7.0), (7.2, 5.4, 9.0), W_OBS),
             # Split crossguard with central cyan tang socket + tapered swept quillons
             _tbox((5.2, 5.4, 6.8), (7.0, 6.2, 9.2), W_OBS),
             _tbox((9.0, 5.4, 6.8), (10.8, 6.2, 9.2), W_OBS),
             _tbox((7.0, 5.4, 6.7), (9.0, 6.2, 9.3), W_CYAN, shade=False),
             _tbox((3.8, 5.5, 7.0), (5.2, 6.2, 9.0), W_BONE, rotation=_rot((5.2, 6.2, 8.0), "z", -22.5)),
             _tbox((10.8, 5.5, 7.0), (12.2, 6.2, 9.0), W_BONE, rotation=_rot((10.8, 6.2, 8.0), "z", 22.5)),
-            # Slim tapered blade: central fuller spine + razor plasma edge + 3 micro dorsal serrations + 2-step spear point
-            _tbox((7.55, 6.2, 7.5), (8.45, 13.6, 8.6), W_BRUSHED),
-            _tbox((7.7, 6.2, 6.5), (8.3, 13.6, 7.5), W_CYAN, shade=False),
+            # Stepped single-edged blade with a shallow curve and a luminous vein.
+            _tbox((6.8, 6.2, 7.5), (8.8, 10.0, 8.6), W_OBS),
+            _tbox((6.5, 10.0, 7.5), (8.5, 13.6, 8.6), W_OBS),
+            _tbox((6.8, 6.2, 6.9), (8.8, 10.0, 7.5), W_CYAN, shade=False),
+            _tbox((6.5, 10.0, 6.9), (8.5, 13.6, 7.5), W_CYAN, shade=False),
+            _tbox((6.2, 6.2, 7.0), (6.8, 10.0, 8.6), W_BONE),
+            _tbox((5.9, 10.0, 7.0), (6.5, 12.8, 8.6), W_BONE),
             _tbox((7.65, 7.2, 8.6), (8.35, 8.1, 9.0), W_BONE),
             _tbox((7.65, 9.0, 8.6), (8.35, 9.9, 9.0), W_BONE),
             _tbox((7.65, 10.8, 8.6), (8.35, 11.6, 8.95), W_BONE),
@@ -1001,7 +1006,7 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
 
     # 2. enzyme_lance: functional polearm hierarchy (butt cap -> slim fluted shaft -> guard cup -> capillary enzyme chamber -> 3-stage needle)
     models["enzyme_lance"] = {
-        "textures": _atlas_textures("atlas_items_weapons", "mycelialmind:item/enzyme_lance"),
+        "textures": _atlas_textures("atlas_weapon_enzyme_lance", "mycelialmind:item/enzyme_lance"),
         "elements": [
             _tbox((7.2, 0.0, 7.2), (8.8, 1.2, 8.8), W_OBS),
             _tbox((7.5, 1.2, 7.5), (8.5, 5.2, 8.5), W_BONE),
@@ -1015,26 +1020,34 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
             _tbox((6.6, 12.0, 6.6), (9.4, 12.8, 9.4), W_BRUSHED),
             _tbox((7.1, 12.8, 7.1), (8.9, 14.1, 8.9), W_BRUSHED),
             _tbox((7.4, 14.1, 7.4), (8.6, 15.1, 8.6), W_BRASS),
-            _tbox((7.7, 15.1, 7.7), (8.3, 16.0, 8.3), W_EMBER, shade=False),
+            _tbox((7.7, 15.1, 7.7), (8.3, 16.0, 8.3), W_IVORY),
+            _tbox((6.0, 12.0, 7.4), (6.6, 15.0, 8.6), W_BONE),
+            _tbox((9.4, 12.0, 7.4), (10.0, 15.0, 8.6), W_BONE),
         ],
         "display": _WEAPON_DISPLAY,
     }
 
     # 3. neutralizing_spore_launcher: stock + grip + trigger guard + picatinny rail + side drum + shrouded barrel & muzzle brake
     models["neutralizing_spore_launcher"] = {
-        "textures": _atlas_textures("atlas_items_weapons", "mycelialmind:item/neutralizing_spore_launcher"),
+        "textures": _atlas_textures("atlas_weapon_spore_launcher", "mycelialmind:item/neutralizing_spore_launcher"),
         "elements": [
             _tbox((6.9, 6.6, 12.0), (9.1, 10.0, 15.5), W_OBS),
             _tbox((7.1, 2.5, 9.2), (8.9, 6.5, 11.2), W_INDIGO_COIL, rotation=_rot((8.0, 6.5, 11.2), "x", -22.5)),
             _tbox((7.5, 5.2, 7.0), (8.5, 6.5, 9.0), W_OBS),
             _tbox((6.3, 6.5, 4.8), (9.7, 10.5, 12.0), _faces(W_PLAT, east=W_VENT, west=W_VENT, up=W_BRUSHED)),
-            _tbox((9.7, 6.6, 6.4), (11.9, 9.6, 10.2), _faces(W_AQUA, up=W_BRASS, down=W_OBS), shade=False),
-            # Top sight rail + holo optic
-            _tbox((7.4, 10.5, 3.2), (8.6, 11.1, 10.5), W_BRASS),
-            _tbox((7.2, 11.1, 6.4), (8.8, 12.5, 8.8), _faces(W_CYAN, east=W_OBS, west=W_OBS), shade=False),
+            _tbox((9.7, 6.4, 6.8), (11.2, 9.8, 9.8), W_AQUA),
+            _tbox((11.2, 6.8, 6.4), (12.2, 9.4, 10.2), W_AQUA),
+            _tbox((12.2, 7.2, 7.0), (12.8, 9.0, 9.6), W_CHARTREUSE),
+            # Layered spore chamber above the receiver.
+            _tbox((7.0, 10.5, 6.0), (9.0, 11.1, 10.0), W_OBS),
+            _tbox((6.3, 11.1, 5.7), (9.7, 12.5, 10.3), W_AQUA),
+            _tbox((6.7, 12.5, 6.1), (9.3, 13.2, 9.9), W_CHARTREUSE),
             # Shrouded barrel + stepped muzzle brake
             _tbox((6.8, 7.3, 1.4), (9.2, 9.7, 4.8), _faces(W_VENT, up=W_BRUSHED, down=W_OBS)),
-            _tbox((6.5, 7.0, 0.0), (9.5, 10.0, 1.4), _faces(W_AQUA, north=W_DARK_VENT), shade=False),
+            _tbox((6.5, 7.0, 0.0), (7.2, 10.0, 1.4), W_AQUA),
+            _tbox((8.8, 7.0, 0.0), (9.5, 10.0, 1.4), W_AQUA),
+            _tbox((7.2, 9.3, 0.0), (8.8, 10.0, 1.4), W_AQUA),
+            _tbox((7.2, 7.0, 0.0), (8.8, 7.7, 1.4), W_AQUA),
         ],
         "display": _LAUNCHER_DISPLAY,
     }
@@ -1260,16 +1273,18 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
 
     # === 17 Tactical, Biotech & Endgame Relics (100% unique silhouettes) ===
     models["purifier_grenade"] = {
-        "textures": _atlas_textures("atlas_items_biotech", "mycelialmind:item/purifier_grenade"),
+        "textures": _atlas_textures("atlas_weapon_purifier_grenade", "mycelialmind:item/purifier_grenade"),
         "elements": [
-            _tbox((5.2, 2.0, 5.2), (10.8, 4.2, 10.8), _faces(B_PLAT, down=B_OBS_COIL)),
-            _tbox((4.8, 4.2, 4.8), (11.2, 8.6, 11.2), B_AQUA, shade=False),
+            _tbox((5.6, 2.0, 5.6), (10.4, 3.0, 10.4), _faces(B_IVORY, down=B_OBS_COIL)),
+            _tbox((5.2, 3.0, 5.2), (10.8, 4.2, 10.8), B_IVORY),
+            _tbox((4.8, 4.2, 4.8), (11.2, 8.6, 11.2), B_IVORY),
             _tbox((4.2, 4.4, 7.2), (4.8, 8.4, 8.8), B_OBS_COIL),
             _tbox((11.2, 4.4, 7.2), (11.8, 8.4, 8.8), B_OBS_COIL),
             _tbox((7.2, 4.4, 4.2), (8.8, 8.4, 4.8), B_OBS_COIL),
-            _tbox((7.2, 4.4, 11.2), (8.8, 8.4, 11.8), B_OBS_COIL),
-            _tbox((5.2, 8.6, 5.2), (10.8, 10.6, 10.8), _faces(B_PLAT, up=B_GOLD_RUNE)),
-            _tbox((6.6, 10.6, 6.6), (9.4, 12.6, 9.4), B_BRASS_COIL),
+            _tbox((5.2, 8.6, 5.2), (10.8, 9.6, 10.8), B_IVORY),
+            _tbox((5.6, 9.6, 5.6), (10.4, 10.6, 10.4), B_IVORY),
+            _tbox((6.6, 10.6, 6.6), (9.4, 11.2, 9.4), B_EMBER),
+            _tbox((6.6, 11.2, 6.6), (9.4, 12.6, 9.4), B_BRASS_COIL),
             _tbox((5.8, 12.6, 7.1), (10.2, 14.3, 8.9), B_VENT),
             _tbox((4.2, 11.4, 7.6), (6.6, 12.2, 8.4), B_GOLD_RUNE),
             _tbox((10.2, 8.4, 7.4), (10.8, 13.6, 8.6), B_PLAT, rotation=_rot((10.2, 13.6, 8.0), "z", 22.5)),

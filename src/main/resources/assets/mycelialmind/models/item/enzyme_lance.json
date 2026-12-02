@@ -1,6 +1,6 @@
 {
   "textures": {
-    "atlas": "mycelialmind:model_atlas/atlas_items_weapons",
+    "atlas": "mycelialmind:model_atlas/atlas_weapon_enzyme_lance",
     "particle": "mycelialmind:item/enzyme_lance"
   },
   "elements": [
@@ -767,60 +767,195 @@
       "faces": {
         "north": {
           "uv": [
+            9.875,
+            13.875,
+            10.125,
+            14.125
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            9.875,
+            13.875,
+            10.125,
+            14.125
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            9.875,
+            13.875,
+            10.125,
+            14.125
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            9.875,
+            13.875,
+            10.125,
+            14.125
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            9.875,
+            13.875,
+            10.125,
+            14.125
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            9.875,
+            13.875,
+            10.125,
+            14.125
+          ],
+          "texture": "#atlas"
+        }
+      }
+    },
+    {
+      "from": [
+        6.0,
+        12.0,
+        7.4
+      ],
+      "to": [
+        6.6,
+        15.0,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
             5.875,
-            5.875,
+            1.625,
             6.125,
-            6.125
+            2.375
           ],
           "texture": "#atlas"
         },
         "south": {
           "uv": [
             5.875,
-            5.875,
+            1.625,
             6.125,
-            6.125
+            2.375
           ],
           "texture": "#atlas"
         },
         "east": {
           "uv": [
-            5.875,
-            5.875,
-            6.125,
-            6.125
+            5.85,
+            1.625,
+            6.15,
+            2.375
           ],
           "texture": "#atlas"
         },
         "west": {
           "uv": [
-            5.875,
-            5.875,
-            6.125,
-            6.125
+            5.85,
+            1.625,
+            6.15,
+            2.375
           ],
           "texture": "#atlas"
         },
         "up": {
           "uv": [
             5.875,
-            5.875,
+            1.85,
             6.125,
-            6.125
+            2.15
           ],
           "texture": "#atlas"
         },
         "down": {
           "uv": [
             5.875,
-            5.875,
+            1.85,
             6.125,
-            6.125
+            2.15
           ],
           "texture": "#atlas"
         }
-      },
-      "shade": false
+      }
+    },
+    {
+      "from": [
+        9.4,
+        12.0,
+        7.4
+      ],
+      "to": [
+        10.0,
+        15.0,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.875,
+            1.625,
+            6.125,
+            2.375
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            5.875,
+            1.625,
+            6.125,
+            2.375
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            5.85,
+            1.625,
+            6.15,
+            2.375
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            5.85,
+            1.625,
+            6.15,
+            2.375
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            5.875,
+            1.85,
+            6.125,
+            2.15
+          ],
+          "texture": "#atlas"
+        },
+        "down": {
+          "uv": [
+            5.875,
+            1.85,
+            6.125,
+            2.15
+          ],
+          "texture": "#atlas"
+        }
+      }
     }
   ],
   "display": {
