@@ -2,15 +2,15 @@
 
 ## 0. Identidad y nombres
 
-- El bridge registra **74 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
-- `get_schema` resuelve las 74 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
+- El bridge registra **76 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
+- `get_schema` resuelve las 76 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
 - `list_tool_tags()` devuelve `{"ok", "tags", "tagged_tools"}`; un tool puede pertenecer a varias etiquetas.
 
 ## 1. Etiquetas semánticas (miembros reales)
 
 | Etiqueta | Nº | Herramientas |
 | --- | --- | --- |
-| `meta` | 13 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `list_tool_tags`, `clear_bridge_cache`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_memory_tail`, `diagnose_symptom`, `manage_verify_cache` |
+| `meta` | 15 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `list_tool_tags`, `clear_bridge_cache`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_memory_tail`, `diagnose_symptom`, `manage_verify_cache`, `cleanup_diagnostics`, `package_dist` |
 | `observability` | 6 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `list_tool_tags`, `clear_bridge_cache`, `collect_diagnostic_bundle` |
 | `code` | 12 | `list_mod_sources`, `search_mod_code`, `read_mod_file`, `get_registered_content`, `get_hive_ai_overview`, `get_mixin_overview`, `get_memory_tail`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `list_datapack_content`, `get_gradle_config` |
 | `registry` | 2 | `get_registered_content`, `list_datapack_content` |
@@ -20,13 +20,13 @@
 | `assets` | 2 | `inspect_sound_event`, `audit_sound_masking` |
 | `structures` | 3 | `run_structure_studio`, `check_structure_visual_regression`, `get_latest_structure_visual_smoke` |
 | `visual` | 4 | `check_visual_regression`, `check_structure_visual_regression`, `get_latest_structure_visual_smoke`, `capture_mcpilot_screenshot` |
-| `gradle` | 10 | `run_gradle_task`, `run_verify_mod`, `manage_verify_cache`, `get_latest_junit_report`, `get_latest_gametest_timings`, `get_latest_pitest_report`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `get_gradle_config` |
+| `gradle` | 11 | `run_gradle_task`, `run_verify_mod`, `manage_verify_cache`, `get_latest_junit_report`, `get_latest_gametest_timings`, `get_latest_pitest_report`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `get_gradle_config`, `package_dist` |
 | `reports` | 7 | `get_latest_junit_report`, `get_latest_gametest_timings`, `get_latest_pitest_report`, `get_latest_worldgen_audit`, `get_latest_live_report`, `compare_live_reports`, `collect_diagnostic_bundle` |
-| `lifecycle` | 14 | `start_smoke_server`, `smoke_server_status`, `stop_smoke_server`, `start_live_session`, `stop_live_session`, `run_live_scenario`, `run_live_verify_scenario`, `get_live_hive_status`, `get_live_colony_status`, `collect_spark_tps`, `capture_mcpilot_screenshot`, `prepare_mcpilot_client`, `mcpilot_command`, `stop_mcpilot_client` |
+| `lifecycle` | 15 | `start_smoke_server`, `smoke_server_status`, `stop_smoke_server`, `start_live_session`, `stop_live_session`, `run_live_scenario`, `run_live_verify_scenario`, `get_live_hive_status`, `get_live_colony_status`, `collect_spark_tps`, `capture_mcpilot_screenshot`, `prepare_mcpilot_client`, `mcpilot_command`, `stop_mcpilot_client`, `cleanup_diagnostics` |
 | `rcon` | 11 | `rcon_command`, `run_rcon_batch`, `run_rcon_verify_suite`, `get_live_hive_status`, `get_live_colony_status`, `run_live_verify_scenario`, `run_live_scenario`, `start_smoke_server`, `start_live_session`, `stop_smoke_server`, `stop_live_session` |
 | `mcpilot` | 9 | `mcpilot_command`, `prepare_mcpilot_client`, `build_mcpilot_compat`, `install_mcpilot_compat`, `stop_mcpilot_client`, `collect_spark_tps`, `capture_mcpilot_screenshot`, `start_live_session`, `stop_live_session` |
 | `jfr` | 3 | `list_java_processes`, `run_jfr`, `summarize_jfr` |
-| `diagnostics` | 28 | `collect_diagnostic_bundle`, `diagnose_symptom`, `get_diagnostics_guide`, `list_diagnostic_artifacts`, `read_diagnostic_logs`, `get_latest_gametest_timings`, `get_mixin_overview`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `run_live_scenario`, `run_live_verify_scenario`, `run_rcon_verify_suite`, `get_latest_live_report`, `compare_live_reports`, `start_smoke_server`, `smoke_server_status`, `run_jfr`, `summarize_jfr`, `list_java_processes`, `audit_mod_assets`, `audit_sound_masking`, `check_visual_regression`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_latest_worldgen_audit`, `collect_spark_tps`, `run_verify_mod` |
+| `diagnostics` | 29 | `collect_diagnostic_bundle`, `diagnose_symptom`, `get_diagnostics_guide`, `list_diagnostic_artifacts`, `read_diagnostic_logs`, `get_latest_gametest_timings`, `get_mixin_overview`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `run_live_scenario`, `run_live_verify_scenario`, `run_rcon_verify_suite`, `get_latest_live_report`, `compare_live_reports`, `start_smoke_server`, `smoke_server_status`, `run_jfr`, `summarize_jfr`, `list_java_processes`, `audit_mod_assets`, `audit_sound_masking`, `check_visual_regression`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_latest_worldgen_audit`, `collect_spark_tps`, `run_verify_mod`, `cleanup_diagnostics` |
 
 ## 2. Argumentos con defaults que importan (verificados con `get_schema`)
 
@@ -38,8 +38,10 @@
 | `list_unit_tests` | `suite_filter=""` filtra por clase/archivo JUnit 6 (ej. `OpenAlEfxLoopbackTest`); devuelve `count`, `suites` y `tests`. |
 | `list_jmh_benchmarks` | Sin args; lista los benchmarks JMH en `src/jmh/**/*.java` (`class`, `file`, `methods`, `params`, `method_count`). |
 | `audit_codemode_sync` | `strict_tests=false`; audita drift de herramientas/tags/recursos/caché (`contract_errors`) y conteos JUnit/GameTest/JMH (`test_warnings`). |
-| `run_preflight_audit` | `mode="changed"\|"fast"\|"full"`, `include_gradle=false`, `test_filter=""`, `timeout_secs=300`; en `changed` inspecciona `git status` y ejecuta en paralelo los estudios/auditorías relevantes + salud + skills + `audit_codemode_sync`. |
-| `run_gradle_task` | `tasks` obligatorio (incluye `jmhClasses`, `runJmh`, `runVoxelJmh`); `timeout_secs=300`, `max_workers=2`, `no_daemon=false`, `offline=None` (auto `--offline` con `.gradle-user-home`), **`isolated_gametests=false`** (`-PisolatedGameTests=true` si `runGameTestServer` está en `tasks`), **`gametest_filter=""`** (`-PgameTestFilter=<filter>` por batch/clase/método si `runGameTestServer` está en `tasks`), **`test_filter=""`** (`--tests <filter>` si `test` está en `tasks`), **`visual_smoke_mode=""`** (`default\|dialect\|relic\|particle\|expedition` → `-P<mode>VisualSmoke=true` si `runVisualSmoke` está en `tasks`), **`animation_pair=""`** (`-PanimationPair=<pair>` si `runAnimationVisualSmoke` está en `tasks`), **`lock_wait_secs=30.0`** (serialización en proceso + `gradle.lock`). Si falla por lock del wrapper global (`zip.lck` / `AccessDeniedException`) y existe `.gradle-user-home`, reintenta automáticamente con `.gradle-user-home` + `--offline` (`gradle_home_fallback=True`). `publishMods` solo corre en dry-run estricto y rechaza filtros/banderas extra. Devuelve `ok`, `error_lines`, `summary_markers`. |
+| `run_preflight_audit` | `mode="changed"\|"fast"\|"full"`, `include_gradle=false`, `include_gametests=false`, `test_filter=""`, `gametest_filter=""`, `timeout_secs=300`; en `changed` inspecciona `git status`, ejecuta en paralelo estudios/auditorías relevantes + salud + skills + `audit_codemode_sync` e infiere `test_filter`/`gametest_filter` si activas Gradle/`@GameTest`. |
+| `cleanup_diagnostics` | `dry_run=true` (por defecto), `keep_days=7`, `keep_latest_reports=10`; limpia sesiones cerradas `live-smoke-*`, `logs/*.log.gz` >7d y reportes antiguos protegiendo baselines/sesiones activas. |
+| `package_dist` | `verify_only=false`, `keep_old=false`, `timeout_secs=120`; ejecuta `scripts/Package-Dist.ps1 -Json` para empaquetar `dist/` + `.zip` y validar SHA-256 bit a bit. |
+| `run_gradle_task` | `tasks` obligatorio (incluye `jmhClasses`, `runJmh`, `runVoxelJmh`); `timeout_secs=300`, `max_workers=2`, `no_daemon=false`, `offline=None` (auto `--offline` con `.gradle-user-home`), **`isolated_gametests=false`** (`-PisolatedGameTests=true` si `runGameTestServer` está en `tasks`), **`gametest_filter=""`** (`-PgameTestFilter=<filter>` por batch/clase/método si `runGameTestServer` está en `tasks`), **`test_filter=""`** (`--tests <filter>` si `test` está en `tasks`), **`visual_smoke_mode=""`** (`default\|dialect\|relic\|particle\|expedition` → `-P<mode>VisualSmoke=true` si `runVisualSmoke` está en `tasks`), **`animation_pair=""`** (`-PanimationPair=<pair>` si `runAnimationVisualSmoke` está en `tasks`), **`lock_wait_secs=30.0`** (serialización en proceso + `gradle.lock`). Reintenta automáticamente con `.gradle-user-home` + `--offline` ante bloqueo de wrapper (`zip.lck`) y con `-Djavax.net.ssl.trustStoreType=JKS` ante `KeyManagementException`/`WINDOWS-ROOT` (`gradle_home_fallback`, `gradle_tls_fallback`). `publishMods` solo corre en dry-run estricto y rechaza filtros/banderas extra. |
 | `get_latest_gametest_timings` | `isolated=True` (lee `artifacts/diagnostics/isolated-gametest-server/logs/latest.log` o `run/logs/latest.log` si `isolated=False`); devuelve `total_tests`, `total_seconds`, `batch_count`, `batches` y `top_slowest`. |
 | `run_verify_mod` | `timeout_secs=540`, `lock_wait_secs=30.0`; flags `include_server_smoke`, `include_visual_smoke`, `include_structure_visual_smoke`, `include_worldgen_audit`, `worldgen_audit_radius=8`, `force_regenerate`, `no_daemon`. Si falla por lock del wrapper global y existe `.gradle-user-home`, reintenta automáticamente con `.gradle-user-home`. |
 | `manage_verify_cache` | `action="status"\|"clear"`, `scope="all"\|"gradle"\|"studios"` sobre `build/.verify-stamps/`. |
@@ -98,7 +100,7 @@ return await call_tool("diff_audit_snapshots", {"before_label": "before", "after
 | Recurso | Tipo | Contenido |
 | --- | --- | --- |
 | `mycelial://bridge/health` | JSON | `get_bridge_health()` (incluye `instance_id`/`pid`/uptime, `gradle_lock` y aviso de reinicio) |
-| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 74 herramientas |
+| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 76 herramientas |
 | `mycelial://bridge/tags` | JSON | `list_tool_tags()` |
 | `mycelial://repo/status` | JSON | `await get_repo_status(include_worktrees=False)` (rama, HEAD, dirty) |
 | `mycelial://mixins/overview` | JSON | `get_mixin_overview()` (paridad JSON ↔ `mixin/**/*.java` y `neoforge.mods.toml`) |

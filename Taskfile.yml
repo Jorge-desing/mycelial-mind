@@ -56,6 +56,42 @@ tasks:
     cmds:
       - powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-Mod.ps1 -IncludeVisualSmoke -IncludeStructureVisualSmoke
 
+  verify:unit:
+    desc: Ejecuta la suite headless JUnit 6 rápidamente en modo offline
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - cmd.exe /d /c gradlew.bat test --offline --no-daemon --max-workers=1
+
+  verify:gametest:
+    desc: Ejecuta los GameTests NeoForge en carpeta aislada (opcional FILTER=...)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$argsList = @('runGameTestServer','-PisolatedGameTests=true','--offline','--no-daemon','--max-workers=1'); if ($env:FILTER) { $argsList += ('-PgameTestFilter=' + $env:FILTER) }; & .\gradlew.bat @argsList"
+
+  verify:jmh:
+    desc: Ejecuta benchmarks JMH del mod (opcional TASK=runJmh o runVoxelJmh)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$t = if ($env:TASK) { $env:TASK } else { 'runJmh' }; & .\gradlew.bat $t --offline --no-daemon --max-workers=1"
+
+  clean:diagnostics:
+    desc: Simula limpieza segura de sesiones live-smoke, logs .gz antiguos y reportes previos (dry-run)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - python scripts/clean_diagnostics.py
+
+  clean:diagnostics:apply:
+    desc: Elimina sesiones live-smoke cerradas, logs .gz >7d y live-reports antiguos conservando baselines
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - python scripts/clean_diagnostics.py --apply
+
+  dist:package:
+    desc: Genera y verifica SHA-256 del paquete standalone dist/ para la versión actual
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Package-Dist.ps1
+
   release:dry-run:
     desc: Construye el JAR y prepara la release sin subirla
     dir: '{{.ROOT_DIR}}'

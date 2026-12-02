@@ -50,6 +50,7 @@ from gradle_support import (  # noqa: E402
     _ANIMATION_PAIR_RE,
     _PREFERRED_JAVA_HOMES,
     _TEST_FILTER_RE,
+    _TLS_TRUSTSTORE_ERROR_MARKERS,
     _VISUAL_SMOKE_MODE_PROPS,
     _WRAPPER_LOCK_ERROR_MARKERS,
     _GradleLockBusyError,
@@ -57,10 +58,12 @@ from gradle_support import (  # noqa: E402
     _build_gradle_task_command,
     _get_gradle_async_lock,
     _get_gradle_lock_status,
+    _is_gradle_tls_truststore_error,
     _is_gradle_wrapper_lock_error,
     _is_pid_alive,
     acquire_gradle_lock,
 )
+from scripts.clean_diagnostics import cleanup_diagnostics_artifacts  # noqa: E402
 from parsers import (  # noqa: E402
     _ENUM_CONST_RE,
     _ERR_LINE_RE,
@@ -271,7 +274,7 @@ mcp = FastMCP(
         "(3) Studios & Visual QA: run_model_studio, run_texture_studio, run_particle_studio, run_sound_studio, "
         "inspect_sound_event, audit_sound_masking, run_codex_studio, run_structure_studio, get_uv_manifest, audit_mod_assets, check_visual_regression, "
         "check_structure_visual_regression, get_latest_structure_visual_smoke; "
-        "(4) Build/Suites/Cache/Reports: manage_verify_cache, run_gradle_task (incl. jmhClasses/runJmh/runVoxelJmh + .gradle-user-home lock fallback), run_verify_mod, "
+        "(4) Build/Suites/Cache/Reports: manage_verify_cache, package_dist, run_gradle_task (incl. jmhClasses/runJmh/runVoxelJmh + .gradle-user-home lock and TLS JKS fallbacks), run_verify_mod, "
         "get_latest_junit_report, get_latest_pitest_report, get_latest_worldgen_audit; "
         "(5) Unified Live Game Control (Server + RCON + MC Pilot + JFR): start_smoke_server, "
         "smoke_server_status, stop_smoke_server, start_live_session, stop_live_session, "
@@ -279,7 +282,7 @@ mcp = FastMCP(
         "compare_live_reports, get_live_hive_status, get_live_colony_status, run_live_verify_scenario, rcon_command, "
         "run_rcon_batch, run_rcon_verify_suite, prepare_mcpilot_client, mcpilot_command, "
         "stop_mcpilot_client, list_java_processes, run_jfr, summarize_jfr, get_diagnostics_guide, "
-        "diagnose_symptom, collect_diagnostic_bundle, read_diagnostic_logs, list_diagnostic_artifacts. "
+        "diagnose_symptom, collect_diagnostic_bundle, read_diagnostic_logs, list_diagnostic_artifacts, cleanup_diagnostics. "
         "Read-only MCP resources: mycelial://bridge/health, mycelial://bridge/tools, mycelial://bridge/tags, "
         "mycelial://repo/status, mycelial://mixins/overview, "
         "mycelial://memory/tail, mycelial://skills, mycelial://skills/{skill_name}, "
@@ -811,6 +814,35 @@ def _compact_preflight_result(res: dict[str, Any]) -> dict[str, Any]:
     return compact
 
 
+_JAVA_FILTER_ROUTE_RULES: tuple[tuple[tuple[str, ...], str, str], ...] = (
+    (("hive/",), "Hive*", "hive"),
+    (("colony/",), "Colony*", "colony"),
+    (("hyphal/",), "HyphalPhysicsTest", "hyphal"),
+    (("audio/",), "OpenAlEfxLoopbackTest", "audio"),
+    (("mixin/", "mycelialmind.mixins.json"), "MixinInfrastructureTest", "mixin_infrastructure"),
+    (("datagen/",), "DataGenIntegrityTest", ""),
+    (("compat/",), "ModCompatTest", ""),
+    (("worldgen/", "structure/"), "", "worldgen"),
+    (("homeostasis",), "HomeostasisPersistenceTest", "homeostasis"),
+)
+
+
+def _infer_java_test_filters(dirty_paths: list[str]) -> tuple[str, str]:
+    """Infer a JUnit test_filter and NeoForge gametest_filter from dirty repository paths."""
+    junit_patterns: list[str] = []
+    gametest_patterns: list[str] = []
+    for rel in dirty_paths:
+        for markers, junit_pat, gt_pat in _JAVA_FILTER_ROUTE_RULES:
+            if any(marker in rel for marker in markers):
+                if junit_pat and junit_pat not in junit_patterns:
+                    junit_patterns.append(junit_pat)
+                if gt_pat and gt_pat not in gametest_patterns:
+                    gametest_patterns.append(gt_pat)
+    inferred_junit = junit_patterns[0] if len(junit_patterns) == 1 else ""
+    inferred_gt = ",".join(gametest_patterns)
+    return inferred_junit, inferred_gt
+
+
 @_tool(tags={"meta", "skills", "diagnostics"})
 def audit_codemode_sync(strict_tests: bool = False) -> dict[str, Any]:
     """Audit drift between scripts/mcp/server.py, Java suites, and /mycelial-codemode docs."""
@@ -821,10 +853,12 @@ def audit_codemode_sync(strict_tests: bool = False) -> dict[str, Any]:
 async def run_preflight_audit(
     mode: str = "changed",
     include_gradle: bool = False,
+    include_gametests: bool = False,
     test_filter: str = "",
+    gametest_filter: str = "",
     timeout_secs: int = 300,
 ) -> dict[str, Any]:
-    """Run parallel preflight checks routed by git diff (mode='changed'|'fast'|'full') plus optional Gradle test."""
+    """Run parallel preflight checks routed by git diff (mode='changed'|'fast'|'full') plus optional Gradle JUnit/GameTest."""
     mode_norm = mode.strip().lower()
     if mode_norm not in {"changed", "fast", "full"}:
         return {"ok": False, "error": f"Invalid mode '{mode}'. Expected 'changed', 'fast', or 'full'."}
@@ -832,6 +866,8 @@ async def run_preflight_audit(
     t0 = time.monotonic()
     dirty_paths: list[str] = []
     domain_checks: list[str] = []
+    inferred_test_filter = ""
+    inferred_gametest_filter = ""
 
     if mode_norm == "changed":
         repo_stat = await get_repo_status(include_worktrees=False, max_dirty_files=100)
@@ -842,6 +878,7 @@ async def run_preflight_audit(
                     for chk in checks:
                         if chk not in domain_checks:
                             domain_checks.append(chk)
+        inferred_test_filter, inferred_gametest_filter = _infer_java_test_filters(dirty_paths)
         if domain_checks:
             effective_mode = "changed"
         else:
@@ -894,11 +931,22 @@ async def run_preflight_audit(
         if not compact.get("ok", False):
             failed_checks.append(name)
 
-    if include_gradle:
-        gradle_tasks = ["test"] if test_filter.strip() else ["test", "classes"]
+    effective_test_filter = test_filter.strip() or (inferred_test_filter if mode_norm == "changed" else "")
+    effective_gametest_filter = gametest_filter.strip() or (inferred_gametest_filter if mode_norm == "changed" else "")
+
+    if include_gradle or include_gametests:
+        gradle_tasks: list[str] = []
+        if include_gradle:
+            gradle_tasks.append("test")
+            if not effective_test_filter and not include_gametests:
+                gradle_tasks.append("classes")
+        if include_gametests:
+            gradle_tasks.append("runGameTestServer")
         gradle_res = await run_gradle_task(
             gradle_tasks,
-            test_filter=test_filter,
+            isolated_gametests=include_gametests,
+            test_filter=effective_test_filter if include_gradle else "",
+            gametest_filter=effective_gametest_filter if include_gametests else "",
             timeout_secs=timeout_secs,
         )
         selected_checks.append("gradle")
@@ -906,7 +954,7 @@ async def run_preflight_audit(
         if not gradle_res.get("ok", False):
             failed_checks.append("gradle")
 
-    return {
+    out: dict[str, Any] = {
         "ok": len(failed_checks) == 0,
         "mode": mode_norm,
         "effective_mode": effective_mode,
@@ -916,6 +964,57 @@ async def run_preflight_audit(
         "results": results,
         "duration_secs": round(time.monotonic() - t0, 3),
     }
+    if mode_norm == "changed":
+        out["inferred_test_filter"] = inferred_test_filter
+        out["inferred_gametest_filter"] = inferred_gametest_filter
+    return out
+
+
+@_tool(tags={"diagnostics", "lifecycle", "meta"})
+def cleanup_diagnostics(
+    dry_run: bool = True,
+    keep_days: int = 7,
+    keep_latest_reports: int = 10,
+) -> dict[str, Any]:
+    """Safely prune closed live-smoke sessions, aged .log.gz files, and old live-reports (dry_run=True by default)."""
+    return cleanup_diagnostics_artifacts(
+        REPO_ROOT,
+        dry_run=dry_run,
+        keep_days=keep_days,
+        keep_latest_reports=keep_latest_reports,
+        active_session_ids=set(_LIVE_SESSIONS),
+    )
+
+
+@_tool(tags={"gradle", "meta"})
+async def package_dist(
+    verify_only: bool = False,
+    keep_old: bool = False,
+    timeout_secs: int = 120,
+) -> dict[str, Any]:
+    """Package or verify dist/mycelialmind-<ver>-mc1.21.1-neoforge/ + .zip with bit-for-bit SHA-256 checks."""
+    args = ["-Json"]
+    if verify_only:
+        args.append("-VerifyOnly")
+    if keep_old:
+        args.append("-KeepOld")
+    res = await _run_ps1_async("scripts/Package-Dist.ps1", args, timeout_secs=timeout_secs, tail_lines=40)
+    parsed: dict[str, Any] | None = None
+    for line in reversed((res.get("stdout_tail") or "").splitlines()):
+        stripped = line.strip()
+        if stripped.startswith("{") and stripped.endswith("}"):
+            try:
+                candidate = json.loads(stripped)
+                if isinstance(candidate, dict):
+                    parsed = candidate
+                    break
+            except json.JSONDecodeError:
+                continue
+    if res.get("ok") and parsed is not None:
+        return parsed
+    if parsed is not None:
+        return {"ok": bool(res.get("ok")) and bool(parsed.get("ok")), **parsed, "stderr_tail": res.get("stderr_tail", "")}
+    return res
 
 
 async def _run_studio_with_tests(
@@ -1418,6 +1517,7 @@ async def run_gradle_task(
         animation_pair=animation_pair,
     )
     fallback_applied = False
+    tls_fallback_applied = False
     used_gradle_home = env_gradle_home or None
     local_gradle_home = REPO_ROOT / ".gradle-user-home"
     try:
@@ -1428,15 +1528,20 @@ async def run_gradle_task(
                 timeout_secs=timeout_secs,
                 tail_lines=60,
             )
-            if (
+            hit_lock = (
                 not res.get("ok")
                 and not using_local_home
                 and local_gradle_home.is_dir()
                 and _is_gradle_wrapper_lock_error(res)
-            ):
-                fallback_offline = "--refresh-dependencies" not in tasks
+            )
+            hit_tls = not res.get("ok") and _is_gradle_tls_truststore_error(res)
+            if hit_lock or hit_tls:
+                fallback_offline = use_offline or (hit_lock and "--refresh-dependencies" not in tasks)
+                retry_tasks = list(tasks)
+                if hit_tls and "-Djavax.net.ssl.trustStoreType=JKS" not in retry_tasks:
+                    retry_tasks.append("-Djavax.net.ssl.trustStoreType=JKS")
                 fallback_cmd = _build_gradle_task_command(
-                    tasks,
+                    retry_tasks,
                     max_workers,
                     no_daemon,
                     fallback_offline,
@@ -1446,20 +1551,26 @@ async def run_gradle_task(
                     visual_smoke_mode=visual_smoke_mode,
                     animation_pair=animation_pair,
                 )
-                fallback_env = _build_gradle_env(REPO_ROOT, force_local_home=True)
+                fallback_env = _build_gradle_env(
+                    REPO_ROOT,
+                    force_local_home=(using_local_home or hit_lock),
+                    avoid_windows_root_tls=hit_tls,
+                )
                 res = await _run_subprocess_async(
                     fallback_cmd,
                     env=fallback_env,
                     timeout_secs=timeout_secs,
                     tail_lines=60,
                 )
-                fallback_applied = True
-                used_gradle_home = fallback_env.get("GRADLE_USER_HOME")
+                fallback_applied = hit_lock
+                tls_fallback_applied = hit_tls
+                used_gradle_home = fallback_env.get("GRADLE_USER_HOME") or used_gradle_home
     except _GradleLockBusyError as exc:
         return {"ok": False, "stage": "gradle_lock", "error": str(exc), "lock_owner": exc.owner}
     _invalidate_cache()
     annotated = _annotate_gradle_result(res)
     annotated["gradle_home_fallback"] = fallback_applied
+    annotated["gradle_tls_fallback"] = tls_fallback_applied
     if used_gradle_home:
         annotated["gradle_user_home"] = used_gradle_home
     return annotated
@@ -1501,31 +1612,40 @@ async def run_verify_mod(
     env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
     using_local_home = env_gradle_home.endswith(".gradle-user-home")
     fallback_applied = False
+    tls_fallback_applied = False
     used_gradle_home = env_gradle_home or None
     local_gradle_home = REPO_ROOT / ".gradle-user-home"
     try:
         async with _acquire_gradle_lock("run_verify_mod", wait_secs=lock_wait_secs):
             res = await _run_subprocess_async(cmd, env=_build_gradle_env(REPO_ROOT), timeout_secs=timeout_secs, tail_lines=80)
-            if (
+            hit_lock = (
                 not res.get("ok")
                 and not using_local_home
                 and local_gradle_home.is_dir()
                 and _is_gradle_wrapper_lock_error(res)
-            ):
-                fallback_env = _build_gradle_env(REPO_ROOT, force_local_home=True)
+            )
+            hit_tls = not res.get("ok") and _is_gradle_tls_truststore_error(res)
+            if hit_lock or hit_tls:
+                fallback_env = _build_gradle_env(
+                    REPO_ROOT,
+                    force_local_home=(using_local_home or hit_lock),
+                    avoid_windows_root_tls=hit_tls,
+                )
                 res = await _run_subprocess_async(
                     cmd,
                     env=fallback_env,
                     timeout_secs=timeout_secs,
                     tail_lines=80,
                 )
-                fallback_applied = True
-                used_gradle_home = fallback_env.get("GRADLE_USER_HOME")
+                fallback_applied = hit_lock
+                tls_fallback_applied = hit_tls
+                used_gradle_home = fallback_env.get("GRADLE_USER_HOME") or used_gradle_home
     except _GradleLockBusyError as exc:
         return {"ok": False, "stage": "gradle_lock", "error": str(exc), "lock_owner": exc.owner}
     _invalidate_cache()
     annotated = _annotate_gradle_result(res)
     annotated["gradle_home_fallback"] = fallback_applied
+    annotated["gradle_tls_fallback"] = tls_fallback_applied
     if used_gradle_home:
         annotated["gradle_user_home"] = used_gradle_home
     return annotated
@@ -1805,6 +1925,7 @@ async def run_bridge_self_tests(include_py_compile: bool = True, timeout_secs: i
         "scripts/mcp/parsers.py",
         "scripts/mcp/gradle_support.py",
         "scripts/mcp/codemode_sync.py",
+        "scripts/clean_diagnostics.py",
         "scripts/mcp/test_server.py",
         "scripts/mcp/test_live_lifecycle.py",
         "scripts/mcp/test_bridge_unit.py",
@@ -3469,7 +3590,7 @@ async def start_smoke_server(
     using_local_home = env_gradle_home.endswith(".gradle-user-home")
     local_gradle_home = REPO_ROOT / ".gradle-user-home"
 
-    def _build_smoke_cmd(force_offline: bool) -> list[str]:
+    def _build_smoke_cmd(force_offline: bool, avoid_windows_root_tls: bool = False) -> list[str]:
         smoke_cmd = [
             "cmd.exe",
             "/c",
@@ -3480,11 +3601,16 @@ async def start_smoke_server(
         ]
         if force_offline or using_local_home:
             smoke_cmd.append("--offline")
+        if avoid_windows_root_tls:
+            smoke_cmd.append("-Djavax.net.ssl.trustStoreType=JKS")
         if enable_diagnostics:
             smoke_cmd.append("-Pdiagnostics")
         return smoke_cmd
 
     fallback_applied = False
+    tls_fallback_applied = False
+    retry_force_offline = False
+    retry_avoid_tls = False
     used_gradle_home = env_gradle_home or None
     deadline = time.monotonic() + timeout_secs
     ready = False
@@ -3492,8 +3618,15 @@ async def start_smoke_server(
     sess: dict[str, Any] = {}
     try:
         for attempt in range(2):
-            attempt_cmd = _build_smoke_cmd(force_offline=(attempt == 1))
-            attempt_env = _build_gradle_env(REPO_ROOT, force_local_home=(attempt == 1))
+            attempt_cmd = _build_smoke_cmd(
+                force_offline=(attempt == 1 and retry_force_offline),
+                avoid_windows_root_tls=(attempt == 1 and retry_avoid_tls),
+            )
+            attempt_env = _build_gradle_env(
+                REPO_ROOT,
+                force_local_home=(using_local_home or (attempt == 1 and retry_force_offline)),
+                avoid_windows_root_tls=(attempt == 1 and retry_avoid_tls),
+            )
             try:
                 proc = subprocess.Popen(
                     attempt_cmd,
@@ -3527,8 +3660,9 @@ async def start_smoke_server(
                 _LIVE_SESSIONS[session_id] = sess
             else:
                 sess["server_proc"] = proc
-                fallback_applied = True
-                used_gradle_home = attempt_env.get("GRADLE_USER_HOME")
+                fallback_applied = retry_force_offline
+                tls_fallback_applied = retry_avoid_tls
+                used_gradle_home = attempt_env.get("GRADLE_USER_HOME") or used_gradle_home
 
             while time.monotonic() < deadline:
                 if proc.poll() is not None:
@@ -3546,16 +3680,25 @@ async def start_smoke_server(
             if ready:
                 break
             text = log_file.read_text(encoding="utf-8", errors="replace")
-            should_retry_fallback = (
+            hit_lock = (
                 attempt == 0
                 and proc.poll() is not None
                 and not using_local_home
                 and local_gradle_home.is_dir()
                 and _is_gradle_wrapper_lock_error({"ok": False, "stdout_tail": text, "stderr_tail": ""})
             )
-            if not should_retry_fallback:
+            hit_tls = (
+                attempt == 0
+                and proc.poll() is not None
+                and _is_gradle_tls_truststore_error({"ok": False, "stdout_tail": text, "stderr_tail": ""})
+            )
+            if not (hit_lock or hit_tls):
                 break
-            log_fh.write(b"\n[bridge] Retrying runSmokeServer with local .gradle-user-home --offline\n")
+            retry_force_offline = hit_lock
+            retry_avoid_tls = hit_tls
+            log_fh.write(
+                f"\n[bridge] Retrying runSmokeServer (lock_fallback={hit_lock}, tls_fallback={hit_tls})\n".encode("utf-8")
+            )
             log_fh.flush()
     except asyncio.CancelledError:
         await asyncio.shield(stop_smoke_server(session_id=session_id))
@@ -3580,6 +3723,7 @@ async def start_smoke_server(
         "rcon_password": password,
         "log_path": sess["log_path"],
         "gradle_home_fallback": fallback_applied,
+        "gradle_tls_fallback": tls_fallback_applied,
     }
     if used_gradle_home:
         out["gradle_user_home"] = used_gradle_home

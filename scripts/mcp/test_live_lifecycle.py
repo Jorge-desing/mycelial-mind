@@ -210,6 +210,43 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("--offline", calls[1][0])
         self.assertEqual(calls[1][1].get("GRADLE_USER_HOME"), str(local_home))
 
+    async def test_smoke_server_tls_windows_root_falls_back_to_jks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            calls = []
+            proc_first = Process()
+            proc_second = Process()
+
+            def launch(cmd, **kwargs):
+                calls.append((list(cmd), dict(kwargs.get("env") or {})))
+                if len(calls) == 1:
+                    kwargs["stdout"].write(
+                        b"java.security.KeyManagementException: unable to load WINDOWS-ROOT trustStore\n"
+                    )
+                    kwargs["stdout"].flush()
+                    proc_first.running = False
+                    return proc_first
+                kwargs["stdout"].write(b"RCON running on 127.0.0.1\n")
+                kwargs["stdout"].flush()
+                return proc_second
+
+            with (
+                patch.object(server, "REPO_ROOT", root),
+                patch.object(server.subprocess, "Popen", side_effect=launch),
+                patch.object(server, "_rcon_command_sync", return_value={"ok": True, "response": ""}),
+            ):
+                result = await server.start_smoke_server(timeout_secs=3)
+                sess_id = result["session_id"]
+                server._LIVE_SESSIONS[sess_id]["log_fh"].close()
+                server._LIVE_SESSIONS.pop(sess_id, None)
+
+        self.assertTrue(result["ok"], result)
+        self.assertTrue(result["gradle_tls_fallback"])
+        self.assertFalse(result["gradle_home_fallback"])
+        self.assertEqual(len(calls), 2)
+        self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[1][0])
+        self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[1][1].get("GRADLE_OPTS", ""))
+
 
 if __name__ == "__main__":
     unittest.main()

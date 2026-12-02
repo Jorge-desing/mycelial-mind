@@ -100,12 +100,12 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 | Estudio / Puente | Herramienta / Comando | Tests | Alcance |
 | --- | --- | --- | --- |
-| Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 39 | `test_entity_specs.py`, `test_models.py`, `test_visual_regression.py` (`39` pruebas en conjunto; `18` EntityModels, UV manifests, geometría 3D) |
+| Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 43 | `test_entity_specs.py`, `test_models.py`, `test_visual_regression.py` (`43` pruebas en conjunto; `18` EntityModels, UV manifests, geometría 3D) |
 | Texture Studio | `run_texture_studio(check_only=True, pbr=True, run_tests=True)` | 41 | Oklab/SDF/LabPBR `_n`/`_s`, dual-root `ReclaimedBloom`, atlas GUI I–IV |
 | Particle Studio | `run_particle_studio(check_only=True, run_tests=True)` | 6 | `34` partículas procedurales y `particles/*.json` |
 | Sound Studio v9 | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking` + `inspect_sound_event` | 25 | `226` eventos / `596` `.ogg`, `95` stems RTX, True-Peak 4x, costuras `11` loops, matriz Bark `11×20` (`220` pares) GPU/CPU |
 | Codex Studio | `run_codex_studio(check_only=True, run_tests=True)` | 5 | `12` capítulos / `62` entradas / `256` páginas, paridad EN/ES + Modonomicon |
 | Structure Studio | `run_structure_studio(check_only=True)` | — | Comparación temporal de inventario y NBT descomprimido (`30` `.nbt` en `4` grupos) |
 | JMH Benchmarks | `list_jmh_benchmarks()` + `run_gradle_task(["jmhClasses"])` / `["runJmh"]` / `["runVoxelJmh"]` | 9 `@Benchmark` | `HomeostasisMapBenchmark` (`7` métodos, `@Param({"256","4096"})`) + `VoxelVisitedBenchmark` (`2` métodos, `@Param({"16","32"}) × {"compact","sparse"}`) |
-| FastMCP Bridge (Unit & Lifecycle) | `run_bridge_self_tests()` (`unittest` `test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) + `audit_codemode_sync()` | suite unit | Puertos, cierres concurrentes, Mixins, `get_repo_status`, `animation_pair`, fallback `.gradle-user-home` (Gradle/Verify-Mod/SmokeServer), `gradle_lock`, `list_jmh_benchmarks`, `run_preflight_audit`, anti-drift `codemode_sync` y snapshots |
-| FastMCP Bridge (E2E) | `python scripts/mcp/test_server.py` (en host fuera de sandbox `.pyd`) | suite e2e | Handshake `CodeMode`, 74 tools, RCON mock, validadores de parámetros |
+| FastMCP Bridge (Unit & Lifecycle) | `run_bridge_self_tests()` (`unittest` `test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) + `audit_codemode_sync()` | suite unit | Puertos, cierres concurrentes, Mixins, `get_repo_status`, `animation_pair`, fallback `.gradle-user-home` + TLS `JKS`, `gradle_lock`, `list_jmh_benchmarks`, `run_preflight_audit`, `cleanup_diagnostics`, `package_dist`, anti-drift `codemode_sync` y snapshots |
+| FastMCP Bridge (E2E) | `python scripts/mcp/test_server.py` (en host fuera de sandbox `.pyd`) | suite e2e | Handshake `CodeMode`, 76 tools, RCON mock, validadores de parámetros |

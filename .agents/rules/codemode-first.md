@@ -26,7 +26,9 @@ Cuando **`mycelial-mind-dev`** ([scripts/mcp/server.py](file:///c:/Users/Alex/Do
 | `python scripts/codex_studio/build_codex.py ...` + `unittest` | `run_codex_studio` |
 | `python scripts/build_structures.py` | `run_structure_studio` |
 | `python scripts/validate_agent_skills.py` / `task skills:check` / `task mcp:check` | `validate_skills` / `audit_codemode_sync` / `list_skills` / `get_skill_guide` |
-| Pre-commit / auditoría rápida paralela | `run_preflight_audit(mode="changed"\|"fast"\|"full", include_gradle=False)` (orquestador automático guiado por `git status`) |
+| `python scripts/clean_diagnostics.py` / `task clean:diagnostics` | `cleanup_diagnostics(dry_run=True\|False, keep_days=7, keep_latest_reports=10)` |
+| `scripts/Package-Dist.ps1` / `task dist:package` | `package_dist(verify_only=False, keep_old=False)` |
+| Pre-commit / auditoría rápida paralela | `run_preflight_audit(mode="changed"\|"fast"\|"full", include_gradle=False, include_gametests=False)` (enruta estudios y filtros JUnit/`@GameTest` por `git status`) |
 | `python scripts/visual_regression.py` / `structure_visual_check.py` | `check_visual_regression` / `check_structure_visual_regression` / `get_latest_structure_visual_smoke` |
 | `python scripts/rcon_verify.py ...` o comandos `/mycelial ...` | `run_rcon_verify_suite` / `rcon_command` / `run_rcon_batch` / `get_live_hive_status` / `get_live_colony_status` / `run_live_verify_scenario` |
 | Arrancar/parar servidor smoke o escenarios en vivo + reportes | `start_smoke_server` / `smoke_server_status` / `stop_smoke_server` / `start_live_session` / `stop_live_session` / `run_live_scenario` / `get_latest_live_report` / `compare_live_reports` |

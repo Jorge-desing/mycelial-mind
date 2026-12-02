@@ -54,6 +54,13 @@ _WRAPPER_LOCK_ERROR_MARKERS = (
     "could not create parent directory for lock file",
     "timeout waiting to lock",
 )
+_TLS_TRUSTSTORE_ERROR_MARKERS = (
+    "keymanagementexception",
+    "unable to load windows-root",
+    "windowstruststore",
+    "windows-root not found",
+    "sun.security.mscapi",
+)
 
 _GRADLE_LOOP_LOCKS: dict[int, asyncio.Lock] = {}
 
@@ -130,14 +137,23 @@ def _get_gradle_lock_status(
     }
 
 
-def _build_gradle_env(repo_root: Path | None = None, *, force_local_home: bool = False) -> dict[str, str]:
-    """Build subprocess environment matching Verify-Mod.ps1 (JDK 21 + Windows truststore)."""
+def _build_gradle_env(
+    repo_root: Path | None = None,
+    *,
+    force_local_home: bool = False,
+    avoid_windows_root_tls: bool = False,
+) -> dict[str, str]:
+    """Build subprocess environment matching Verify-Mod.ps1 (JDK 21 + Windows truststore or JKS fallback)."""
     env = os.environ.copy()
     for java_home in _PREFERRED_JAVA_HOMES:
         if java_home.is_dir():
             env["JAVA_HOME"] = str(java_home)
             break
-    env.setdefault("GRADLE_OPTS", "-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT")
+    if avoid_windows_root_tls:
+        cleaned_opts = re.sub(r"-Djavax\.net\.ssl\.trustStoreType=\S+", "", env.get("GRADLE_OPTS", "")).strip()
+        env["GRADLE_OPTS"] = f"{cleaned_opts} -Djavax.net.ssl.trustStoreType=JKS".strip()
+    else:
+        env.setdefault("GRADLE_OPTS", "-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT")
     if force_local_home and repo_root is not None:
         local_home = repo_root / ".gradle-user-home"
         if local_home.is_dir():
@@ -151,6 +167,16 @@ def _is_gradle_wrapper_lock_error(result: dict[str, Any]) -> bool:
         return False
     combined = f"{result.get('error', '')}\n{result.get('stdout_tail', '')}\n{result.get('stderr_tail', '')}".lower()
     return any(marker in combined for marker in _WRAPPER_LOCK_ERROR_MARKERS)
+
+
+def _is_gradle_tls_truststore_error(result: dict[str, Any]) -> bool:
+    """Return True if a failed Gradle run hit a WINDOWS-ROOT Java TLS truststore failure."""
+    if result.get("ok"):
+        return False
+    combined = f"{result.get('error', '')}\n{result.get('stdout_tail', '')}\n{result.get('stderr_tail', '')}".lower()
+    if any(marker in combined for marker in _TLS_TRUSTSTORE_ERROR_MARKERS):
+        return True
+    return "windows-root" in combined and any(tok in combined for tok in ("truststore", "keystore", "ssl", "exception"))
 
 
 @contextlib.asynccontextmanager
