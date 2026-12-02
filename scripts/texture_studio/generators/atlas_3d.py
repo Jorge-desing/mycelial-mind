@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from ..compositor import channels_to_labpbr_s, normals_to_labpbr
-from ..palette_oklab import PALETTES
+from ..palette_oklab import PALETTES as SHARED_PALETTES, build_oklab_ramp
 from ..sdf_engine import (
     bayer_quantize,
     compute_height_normals,
@@ -19,6 +19,8 @@ from ..sdf_engine import (
 
 ATLAS_SIZE = 64
 TILE_SIZE = 16
+PALETTES = dict(SHARED_PALETTES)
+PALETTES["grenade_coral"] = build_oklab_ramp("#993f38", "#e77c69", "#ffc1a5", 8)
 
 
 def _save_rgba(path: str, arr: np.ndarray) -> None:
@@ -619,7 +621,7 @@ ATLAS_SPECS["atlas_weapon_purifier_grenade"][9] = (
     "warm_ivory", "beveled_plate", 1810, {"smooth": 0.45, "porosity_sss": 0.2}
 )
 ATLAS_SPECS["atlas_weapon_purifier_grenade"][5] = (
-    "histamine_rose", "beveled_plate", 1806, {"smooth": 0.55, "porosity_sss": 0.2}
+    "grenade_coral", "beveled_plate", 1806, {"smooth": 0.55, "porosity_sss": 0.2}
 )
 
 
