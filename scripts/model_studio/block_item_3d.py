@@ -972,36 +972,10 @@ def build_3d_item_models() -> Dict[str, Dict[str, Any]]:
     models: Dict[str, Dict[str, Any]] = {}
 
     # === 11 Masterwork Weapons, Tech Tools & Relics ===
-    # 1. symbiotic_blade: functional sword hierarchy (pommel -> slim waisted grip -> ricasso -> split quillons -> fuller + tapered 3-step blade)
+    # Use Minecraft's handheld sword geometry with the corrupted diamond texture.
     models["symbiotic_blade"] = {
-        "textures": _atlas_textures("atlas_weapon_symbiotic_blade", "mycelialmind:item/symbiotic_blade"),
-        "elements": [
-            # Pommel + pommel collar + slim ergonomic grip + ricasso
-            _tbox((7.0, 0.0, 7.0), (9.0, 1.2, 9.0), W_GOLD_COIL),
-            _tbox((7.2, 1.2, 7.2), (8.8, 1.7, 8.8), W_OBS),
-            _tbox((7.4, 1.7, 7.4), (8.6, 4.6, 8.6), W_INDIGO_COIL),
-            _tbox((7.2, 4.6, 7.0), (8.8, 5.4, 9.0), W_OBS),
-            _tbox((6.4, 2.5, 7.0), (7.2, 5.4, 9.0), W_OBS),
-            # Split crossguard with central cyan tang socket + tapered swept quillons
-            _tbox((5.2, 5.4, 6.8), (7.0, 6.2, 9.2), W_OBS),
-            _tbox((9.0, 5.4, 6.8), (10.8, 6.2, 9.2), W_OBS),
-            _tbox((7.0, 5.4, 6.7), (9.0, 6.2, 9.3), W_CYAN, shade=False),
-            _tbox((3.8, 5.5, 7.0), (5.2, 6.2, 9.0), W_BONE, rotation=_rot((5.2, 6.2, 8.0), "z", -22.5)),
-            _tbox((10.8, 5.5, 7.0), (12.2, 6.2, 9.0), W_BONE, rotation=_rot((10.8, 6.2, 8.0), "z", 22.5)),
-            # Stepped single-edged blade with a shallow curve and a luminous vein.
-            _tbox((6.8, 6.2, 7.5), (8.8, 10.0, 8.6), W_OBS),
-            _tbox((6.5, 10.0, 7.5), (8.5, 13.6, 8.6), W_OBS),
-            _tbox((6.8, 6.2, 6.9), (8.8, 10.0, 7.5), W_CYAN, shade=False),
-            _tbox((6.5, 10.0, 6.9), (8.5, 13.6, 7.5), W_CYAN, shade=False),
-            _tbox((6.2, 6.2, 7.0), (6.8, 10.0, 8.6), W_BONE),
-            _tbox((5.9, 10.0, 7.0), (6.5, 12.8, 8.6), W_BONE),
-            _tbox((7.65, 7.2, 8.6), (8.35, 8.1, 9.0), W_BONE),
-            _tbox((7.65, 9.0, 8.6), (8.35, 9.9, 9.0), W_BONE),
-            _tbox((7.65, 10.8, 8.6), (8.35, 11.6, 8.95), W_BONE),
-            _tbox((7.65, 13.6, 6.9), (8.35, 14.9, 8.3), W_CYAN, shade=False),
-            _tbox((7.8, 14.9, 7.2), (8.2, 16.0, 8.0), W_CYAN, shade=False),
-        ],
-        "display": _WEAPON_DISPLAY,
+        "parent": "minecraft:item/handheld",
+        "textures": {"layer0": "mycelialmind:item/symbiotic_blade"},
     }
 
     # 2. enzyme_lance: functional polearm hierarchy (butt cap -> slim fluted shaft -> guard cup -> capillary enzyme chamber -> 3-stage needle)

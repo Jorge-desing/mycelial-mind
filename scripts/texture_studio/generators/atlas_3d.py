@@ -595,7 +595,6 @@ ATLAS_SPECS: Dict[str, List[Tuple[str, str, int, Dict[str, object]]]] = {
 
 
 for name, source, seed_offset in (
-    ("atlas_weapon_symbiotic_blade", "atlas_items_weapons", 1000),
     ("atlas_weapon_enzyme_lance", "atlas_items_weapons", 1100),
     ("atlas_weapon_spore_launcher", "atlas_items_weapons", 1200),
     ("atlas_weapon_purifier_grenade", "atlas_items_biotech", 1300),
@@ -605,12 +604,6 @@ for name, source, seed_offset in (
         for palette, pattern, seed, options in ATLAS_SPECS[source]
     ]
 
-ATLAS_SPECS["atlas_weapon_symbiotic_blade"][0] = (
-    "abyssal_obsidian", "chitin_scale", 1401, {"smooth": 0.4, "porosity_sss": 0.2}
-)
-ATLAS_SPECS["atlas_weapon_symbiotic_blade"][2] = (
-    "biolum_cyan", "neural_vein", 1403, {"smooth": 0.8, "emissive": 0.8, "is_subsurface": True}
-)
 ATLAS_SPECS["atlas_weapon_enzyme_lance"][1] = (
     "chitin_bone", "ribbed_coil", 1502, {"smooth": 0.42, "porosity_sss": 0.2}
 )

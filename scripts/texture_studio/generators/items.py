@@ -41,6 +41,9 @@ def _emit(name: str, builder, item_dir: str, pbr_dir: str | None, animated: bool
     first = builder(0.0)
     if animated:
         frames = [builder(p).finish() for p in PULSE_LEVELS]
+        if name == "symbiotic_blade":
+            for frame in frames:
+                frame[~_DIAMOND_SWORD_MASK] = 0
         save_flipbook(frames, os.path.join(item_dir, f"{name}.png"), frametime=frametime)
     else:
         save_rgba(first.finish(), os.path.join(item_dir, f"{name}.png"))
@@ -109,22 +112,24 @@ def _spore_launcher(p: float) -> IconCanvas:
     _p(c, sdf_box(xx, yy, -0.52, -0.06, 0.13, 0.06), "royal_gold", "PURIFICATION_GOLD", 0.62)
     return c
 
+_DIAMOND_SWORD_MASK = np.array([[ch == "#" for ch in row] for row in (
+    ".............###", "............####", "...........#####", "..........#####.",
+    ".........#####..", "........#####...", "..##...#####....", "..###.#####.....",
+    "...#######......", "...######.......", "....####........", "...######.......",
+    "..###.####......", "####....##......", "###.............", "###.............",
+)], dtype=bool)
+
+
 def _symbiotic_blade(p: float) -> IconCanvas:
     c = IconCanvas(seed=104)
-    xx, yy = c.xx, c.yy
-    blade = np.minimum(
-        sdf_capsule(xx, yy, -0.30, 0.30, 0.62, -0.62, 0.15),
-        sdf_capsule(xx, yy, 0.50, -0.50, 0.78, -0.78, 0.075),
-    )
-    _p(c, blade, "mycelial_violet", "LIVING_AMETHYST", 0.52, height=0.72)
-    c.zone(sdf_capsule(xx, yy, -0.34, 0.34, 0.60, -0.60, 0.05), "chitin_bone", "CHITIN_BONE", tone=0.74)
-    c.zone(sdf_capsule(xx, yy, -0.24, 0.24, 0.70, -0.70, 0.03), "abyssal_obsidian", "OBSIDIAN_CHITIN", tone=0.16)
-    c.zone(sdf_capsule(xx, yy, -0.18, 0.18, 0.54, -0.54, 0.022), "biolum_cyan", "BIOLUM_CYAN", tone=0.82 + 0.18 * p)
-    c.glow(sdf_capsule(xx, yy, -0.18, 0.18, 0.54, -0.54, 0.022) <= 0.0, "biolum_cyan")
-    _p(c, sdf_capsule(xx, yy, -0.58, 0.18, -0.18, 0.58, 0.095), "chitin_bone", "CHITIN_BONE", 0.58)
-    _p(c, sdf_capsule(xx, yy, -0.72, 0.72, -0.44, 0.44, 0.095), "abyssal_obsidian", "OBSIDIAN_CHITIN", 0.34)
-    _p(c, sdf_circle(xx, yy, -0.42, 0.42, 0.105), "leech_crimson", "BIOLUM_MYCELIUM", 0.95, emissive=True)
-    c.zone(sdf_box(xx, yy, -0.56, 0.56, 0.035, 0.16), "royal_gold", "PURIFICATION_GOLD", 0.62)
+    mask = _DIAMOND_SWORD_MASK
+    _p(c, np.where(mask, -1.0, 1.0), "biolum_cyan", "BIOLUM_CYAN", 0.68, height=0.7)
+    y, x = np.indices(mask.shape)
+    c.zone(mask & (y >= 10) & (x <= 5), "abyssal_obsidian", "OBSIDIAN_CHITIN", 0.35)
+    c.zone(mask & (y >= 7) & (y <= 11) & (x <= 7), "mycelial_violet", "LIVING_AMETHYST", 0.45)
+    veins = mask & (((x + 2 * y) % 7 == 0) | ((x - y == 2) & (y >= 5)))
+    c.zone(veins, "abyssal_obsidian", "OBSIDIAN_CHITIN", 0.24)
+    c.zone(mask & (x == 7) & (y == 8), "predator_amethyst", "LIVING_AMETHYST", 0.7 + 0.2 * p)
     return c
 
 
