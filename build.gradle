@@ -264,6 +264,10 @@ dependencies {
 
     // Unit testing & Pitest mutation testing
     testImplementation 'org.junit.jupiter:junit-jupiter:6.1.3'
+    testImplementation('com.tngtech.archunit:archunit:1.5.1') {
+        // Use Minecraft's pinned SLF4J API on the test classpath.
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+    }
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     // Embedded high-performance Java libraries (Jar-in-Jar)

@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`230` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`231` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -19,7 +19,7 @@ Mapa canónico de las suites actuales del repositorio (`230` JUnit, `231` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**230** tests en **22** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**231** tests en **23** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -49,6 +49,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `OpenSourceApisIntegrationTest` | 4 | Cachés `Caffeine` en `PurificationZoneTracker`, geometría de overlays JourneyMap, listeners `ClientHiveCache`, validación de bindings KubeJS y guarda opcional TOP |
 | `HomeostasisPersistenceTest` | 3 | Carga NBT histórica, preservación del orden de chunks activos `fastutil`/`HashMap` tras inserción/eliminación y regresión de expiración |
 | `PostMatriarchExpeditionRulesTest` | 7 | Reglas de ruta/jardín/`SYNAPSE`, contramedidas adaptativas, Tríada Resonante, Corredores Micorrízicos (`32..256m`), Asedios Vivos, Directivas Tácticas, Peligros/Anclas Interdimensionales y `EcosystemSynergyEngine` |
+| `ExpeditionArchitectureTest` | 1 | ArchUnit: las reglas, persistencia y lógica de expediciones no dependen de clases exclusivas del cliente |
 | `CombatPoseTransitionTest` | 2 | Transiciones de poses de combate y suavizado en modelos |
 | `SpringAnimationTest` | 1 | Amortiguación armónica/spring de extremidades en `ModelStudio` |
 
