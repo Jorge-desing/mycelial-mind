@@ -252,6 +252,27 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, fins.pivot, spine, (0, 0, 0)))
             self.assertTrue(touches(root, fins.pivot, cubes["m_fin_" + side], fins.pivot))
 
+    def test_behemoth_phase_two_ridges_are_attached_and_phase_gated(self):
+        model = next(m for m in build_all_models() if m.registry_id == "spore_behemoth")
+        torso = next(p for p in model.parts if p.name == "torso")
+        body = next(c for c in torso.cubes if c.name == "torso")
+        ridges = next(p for p in torso.children if p.name == "phase2_thorax_ridges")
+        self.assertEqual(ridges.phase_min, 2)
+        self.assertIsNone(ridges.rank_min)
+        cubes = {c.name: c for c in ridges.cubes}
+        for side in ("r", "l"):
+            root = cubes["phase2_ridge_" + side]
+            tip = cubes["phase2_ridge_glow_" + side]
+            for i in range(3):
+                self.assertLessEqual(root.origin[i], body.origin[i] + body.size[i])
+                self.assertLessEqual(body.origin[i], root.origin[i] + root.size[i])
+                self.assertLessEqual(root.origin[i], tip.origin[i] + tip.size[i])
+                self.assertLessEqual(tip.origin[i], root.origin[i] + root.size[i])
+        pack_model_uvs(model)
+        java = emit_java_model(model)
+        self.assertIn("bossPhase = behemoth.getBehemothPhase();", java)
+        self.assertIn("this.phase2ThoraxRidges.visible = bossPhase >= 2;", java)
+
     def test_hive_core_model_reads_synced_phase_on_client(self):
         model = next(m for m in build_all_models() if m.registry_id == "hive_core")
         pack_model_uvs(model)

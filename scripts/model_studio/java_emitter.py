@@ -149,6 +149,10 @@ def emit_java_model(model: ModelDef) -> str:
             anim_lines.append("        if (entity instanceof com.alex.mycelialmind.entity.ApexMatriarchEntity matriarch) {")
             anim_lines.append("            bossPhase = matriarch.getMatriarchPhase();")
             anim_lines.append("        }")
+        elif model.registry_id == "spore_behemoth":
+            anim_lines.append("        if (entity instanceof com.alex.mycelialmind.entity.SporeBehemothEntity behemoth) {")
+            anim_lines.append("            bossPhase = behemoth.getBehemothPhase();")
+            anim_lines.append("        }")
     if uses_combat:
         anim_lines.append("        float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);")
     if uses_aggro:
