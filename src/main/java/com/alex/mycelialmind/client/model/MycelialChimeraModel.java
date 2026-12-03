@@ -141,7 +141,7 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
                 .mirror(true).texOffs(246, 33).addBox(3.0F, 0.0F, 0.0F, 1.0F, 2.0F, 2.0F)
                 .mirror(false).texOffs(103, 33).addBox(-5.0F, -4.0F, 1.0F, 1.0F, 3.0F, 2.0F)
                 .mirror(true).texOffs(89, 33).addBox(4.0F, -4.0F, 1.0F, 1.0F, 3.0F, 2.0F),
-                PartPose.offset(0.0F, -8.5F, -6.0F));
+                PartPose.offset(0.0F, -8.5F, -4.0F));
         part_body_8_0.addOrReplaceChild("elite_chimera_crown",
                 CubeListBuilder.create()
                 .texOffs(239, 33).addBox(-3.0F, -1.0F, -1.0F, 1.0F, 2.0F, 2.0F)

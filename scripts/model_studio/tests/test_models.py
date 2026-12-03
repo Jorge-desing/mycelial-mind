@@ -233,6 +233,20 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, horns.pivot, horn, horns.pivot))
             self.assertTrue(touches(horn, horns.pivot, outer, horns.pivot))
 
+    def test_chimera_mutated_horns_clear_head_yaw(self):
+        chimera = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
+        body = next(p for p in chimera.parts if p.name == "body")
+        head = next(p for p in body.children if p.name == "head")
+        horns = next(p for p in body.children if p.name == "mutated_chimera_horns")
+        head_cube = next(c for c in head.cubes if c.name == "chimera_head")
+        # For yaw in [-90, 90], the rear-most point is a side of this
+        # head box: its local z coordinates are non-positive.
+        self.assertLessEqual(head_cube.origin[2] + head_cube.size[2], 0)
+        rear_extent = max(abs(head_cube.origin[0]), abs(head_cube.origin[0] + head_cube.size[0]))
+        head_rear = head.pivot[2] + rear_extent
+        for cube in horns.cubes:
+            self.assertGreater(horns.pivot[2] + cube.origin[2], head_rear, cube.name)
+
     def test_burrower_elite_dorsal_plates_attach_to_elite_shell(self):
         burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
         body = next(p for p in burrower.parts if p.name == "body")

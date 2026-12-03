@@ -1135,7 +1135,7 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("arcane_crest", (-2, -4, -1), (4, 4, 3), role="glow_core", emissive=True, detail_tags=("crystal_facets",)),
                 )),
                 # Rank parts
-                PartNode("mutated_chimera_horns", pivot=(0.0, -8.5, -6.0), rank_min="MUTATED", cubes=(
+                PartNode("mutated_chimera_horns", pivot=(0.0, -8.5, -4.0), rank_min="MUTATED", cubes=(
                     CubeSpec("c_horn_r", (-4, -3, 0), (1, 3, 2), role="glow_core", emissive=True),
                     CubeSpec("c_horn_l", (3, -3, 0), (1, 3, 2), role="glow_core", emissive=True, mirror=True),
                     CubeSpec("c_horn_root_r", (-4, 0, 0), (1, 2, 2), role="bone"),
