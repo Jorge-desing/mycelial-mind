@@ -178,7 +178,10 @@ def emit_java_model(model: ModelDef) -> str:
         if p.gene_match is not None:
             anim_lines.append(f"        this.{var}.visible = chimera != null && chimera.hasGene(com.alex.mycelialmind.hive.AdaptationTrait.{p.gene_match});")
         if p.phase_min is not None:
-            anim_lines.append(f"        this.{var}.visible = bossPhase >= {p.phase_min};")
+            if model.registry_id == "hive_core" and p.name == "phase2_armor_shell":
+                anim_lines.append(f"        this.{var}.visible = entity instanceof com.alex.mycelialmind.entity.HiveCoreBossEntity hiveShield && bossPhase == 2 && hiveShield.getSyncedRemainingAnchors() > 0;")
+            else:
+                anim_lines.append(f"        this.{var}.visible = bossPhase >= {p.phase_min};")
 
         role = p.anim_role
         ph = _fmt_f(p.anim_phase)

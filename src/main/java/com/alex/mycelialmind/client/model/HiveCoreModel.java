@@ -435,7 +435,7 @@ public class HiveCoreModel<T extends Entity> extends EntityModel<T> {
         this.tendril10.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 3.0F) * 0.15F * 1.0F - jiggle * 0.20F;
         this.tendril10Tip.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 3.9F) * 0.25F * 1.0F + jiggle * 0.25F;
         this.tendril10Tip.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 3.9F) * 0.15F * 1.0F - jiggle * 0.20F;
-        this.phase2ArmorShell.visible = bossPhase >= 2;
+        this.phase2ArmorShell.visible = entity instanceof com.alex.mycelialmind.entity.HiveCoreBossEntity hiveShield && bossPhase == 2 && hiveShield.getSyncedRemainingAnchors() > 0;
         this.phase2CrystalWingR.visible = bossPhase >= 2;
         float flare_phase2CrystalWingR = (bossPhase >= 2 ? 0.42F : 0.0F) + (bossPhase >= 3 ? 0.24F : 0.0F);
         this.phase2CrystalWingR.xRot = 0.0F - flare_phase2CrystalWingR + Mth.sin(ageInTicks * 0.10F + 0.4F) * 0.08F * 1.0F;
