@@ -462,6 +462,34 @@ class TestModelStudio(unittest.TestCase):
         self.assertLess(crown.pivot[1] + halo.origin[1], shell_top)
         self.assertGreater(crown.pivot[1] + halo.origin[1] + halo.size[1], shell_top)
 
+    def test_chimera_crest_clears_animated_stinger_samples(self):
+        import math
+        import numpy as np
+        chimera = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
+        body = next(p for p in chimera.parts if p.name == "body")
+        crest = next(p for p in body.children if p.name == "gene_crest")
+        stinger = next(p for p in body.children if p.name == "gene_stinger")
+        self.assertEqual(stinger.anim_role, "tail_chain")
+        # Sample the current tail animation's bounded X/Y rotations, including
+        # the spring contribution; this is not a continuous collision proof.
+        identity = np.eye(3)
+        for pitch in np.linspace(-0.32, 0.32, 9):
+            for yaw in np.linspace(-0.22, 0.22, 7):
+                cx, sx = math.cos(pitch), math.sin(pitch)
+                cy, sy = math.cos(yaw), math.sin(yaw)
+                rotation = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+                axes = [*rotation.T, *identity, *[np.cross(a, b) for a in rotation.T for b in identity]]
+                for animated in stinger.cubes:
+                    ah = np.array(animated.size) / 2
+                    ac = np.array(stinger.pivot) + rotation @ (np.array(animated.origin) + ah)
+                    for fixed in crest.cubes:
+                        bh = np.array(fixed.size) / 2
+                        bc = np.array(crest.pivot) + np.array(fixed.origin) + bh
+                        separated = any(abs((bc - ac) @ axis) >=
+                                        sum(ah * abs(rotation.T @ axis)) + sum(bh * abs(axis)) - 1e-7
+                                        for axis in axes if np.linalg.norm(axis) > 1e-8)
+                        self.assertTrue(separated, (pitch, yaw, animated.name, fixed.name))
+
     def test_burrower_elite_dorsal_plates_attach_to_elite_shell(self):
         burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
         body = next(p for p in burrower.parts if p.name == "body")

@@ -133,7 +133,7 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(25, 25).addBox(-2.0F, -4.0F, -1.0F, 4.0F, 4.0F, 3.0F)
                 .texOffs(218, 33).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 2.0F, 2.0F),
-                PartPose.offset(0.0F, -9.0F, 4.0F));
+                PartPose.offset(0.0F, -8.0F, 4.0F));
         part_body_8_0.addOrReplaceChild("mutated_chimera_horns",
                 CubeListBuilder.create()
                 .texOffs(98, 33).addBox(-4.0F, -3.0F, 0.0F, 1.0F, 3.0F, 2.0F)
