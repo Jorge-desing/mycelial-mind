@@ -1610,22 +1610,36 @@ public final class MycelialGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "symbiotic_blade_arc", timeoutTicks = 200)
     public static void symbioticBladeArcSlashDamagesAndHealsPlayer(GameTestHelper helper) {
-        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-        BlockPos pPos = helper.absolutePos(new BlockPos(2, 1, 2));
-        player.moveTo(pPos.getX() + 0.5, pPos.getY(), pPos.getZ() + 0.5, 0.0F, 0.0F);
-        player.setHealth(10.0F);
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.SYMBIOTIC_BLADE.get()));
-
-        var target = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 2, 1, 5);
-        float hpBefore = target.getHealth();
-        ModItems.SYMBIOTIC_BLADE.get().use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
-        if (target.getHealth() >= hpBefore || player.getHealth() <= 10.0F) {
-            helper.fail("Expected SymbioticBlade arc slash to damage forward target and heal player.");
-            return;
-        }
-        helper.succeed();
+        var level = helper.getLevel();
+        var forcedChunks = forceArenaChunks(helper, 0, 2, 0, 5);
+        BlockPos playerPos = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos targetPos = helper.absolutePos(new BlockPos(2, 1, 5));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(entityChunksReady(level, playerPos, 0)
+                                && entityChunksReady(level, targetPos, 0),
+                        "Expected both arc-slash chunks to be entity-ticking and loaded."))
+                .thenExecute(() -> {
+                    try {
+                        // The attack reacts to global hive traits; do not inherit
+                        // another batch's retaliation or mitigation state.
+                        resetHive(level);
+                        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+                        player.moveTo(playerPos.getX() + 0.5, playerPos.getY(), playerPos.getZ() + 0.5, 0.0F, 0.0F);
+                        player.setHealth(10.0F);
+                        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.SYMBIOTIC_BLADE.get()));
+                        var target = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 2, 1, 5);
+                        float hpBefore = target.getHealth();
+                        ModItems.SYMBIOTIC_BLADE.get().use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                        helper.assertTrue(target.getHealth() < hpBefore && player.getHealth() > 10.0F,
+                                "Expected SymbioticBlade arc slash to damage forward target and heal player.");
+                    } finally {
+                        resetHive(level);
+                        releaseArenaChunks(level, forcedChunks);
+                    }
+                })
+                .thenSucceed();
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
