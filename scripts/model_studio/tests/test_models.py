@@ -504,9 +504,6 @@ class TestModelStudio(unittest.TestCase):
                                 msg=f"{name}.{face_name} distorted UV aspect {uv_aspect:.3f} vs face {face_aspect:.3f}",
                             )
         for name, m in items.items():
-            if name == "symbiotic_blade":
-                self.assertEqual(m["parent"], "minecraft:item/handheld")
-                continue
             self.assertIn("display", m, f"3D item {name} missing display transforms")
 
     def test_mycelial_tendrils_have_branching_fronds(self):
@@ -726,11 +723,23 @@ class TestModelStudio(unittest.TestCase):
             check_tree(m.parts, None, 0.0, 0.0, 0.0)
 
         items = build_3d_item_models()
-        for weapon in ("enzyme_lance",):
+        for weapon in ("symbiotic_blade", "enzyme_lance"):
             ys = [c for el in items[weapon]["elements"] for c in (el["from"][1], el["to"][1])]
             self.assertGreaterEqual(max(ys) - min(ys), 15.5, f"{weapon} should span full weapon length")
 
         # Slimness proportion assertions for 70/20/10 weapon ergonomics
+        blade_els = items["symbiotic_blade"]["elements"]
+        blade_grip = min(
+            (el for el in blade_els if el["from"][1] < 3.0 and el["to"][1] <= 5.0),
+            key=lambda e: e["to"][0] - e["from"][0],
+        )
+        self.assertLessEqual(blade_grip["to"][0] - blade_grip["from"][0], 1.5)
+        blade_fuller = min(
+            (el for el in blade_els if el["from"][1] >= 5.0 and el["to"][1] >= 12.0),
+            key=lambda e: e["to"][0] - e["from"][0],
+        )
+        self.assertLessEqual(blade_fuller["to"][0] - blade_fuller["from"][0], 1.2)
+
         lance_els = items["enzyme_lance"]["elements"]
         lance_shaft = min(
             (el for el in lance_els if (el["to"][1] - el["from"][1]) >= 2.5 and el["to"][1] <= 8.6),

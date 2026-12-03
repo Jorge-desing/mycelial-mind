@@ -127,8 +127,11 @@ def _symbiotic_blade(p: float) -> IconCanvas:
     y, x = np.indices(mask.shape)
     c.zone(mask & (y >= 10) & (x <= 5), "abyssal_obsidian", "OBSIDIAN_CHITIN", 0.35)
     c.zone(mask & (y >= 7) & (y <= 11) & (x <= 7), "mycelial_violet", "LIVING_AMETHYST", 0.45)
-    veins = mask & (((x + 2 * y) % 7 == 0) | ((x - y == 2) & (y >= 5)))
-    c.zone(veins, "abyssal_obsidian", "OBSIDIAN_CHITIN", 0.24)
+    veins = np.zeros_like(mask)
+    for vx, vy in ((5, 10), (6, 9), (7, 8), (8, 7), (9, 6), (10, 5),
+                   (7, 10), (8, 9), (9, 8), (9, 5), (10, 4)):
+        veins[vy, vx] = True
+    c.zone(veins & mask, "abyssal_obsidian", "OBSIDIAN_CHITIN", 0.24)
     c.zone(mask & (x == 7) & (y == 8), "predator_amethyst", "LIVING_AMETHYST", 0.7 + 0.2 * p)
     return c
 
