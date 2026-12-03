@@ -56,19 +56,19 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 ---
 
-## 2. `@GameTest` NeoForge (**231** tests en **60** batches, ~6–11 s)
+## 2. `@GameTest` NeoForge (**231** tests en **61** batches, ~6–11 s)
 
 - **Ejecución aislada canónica:** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "no_daemon": True, "max_workers": 1})` (usa `artifacts/diagnostics/isolated-gametest-server` sin contaminar mundos del usuario).
 - **Ejecución filtrada (`gametest_filter`) y tiempos por batch (`get_latest_gametest_timings`):** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "gametest_filter": "homeostasis,entity_ai_*"})` y `await call_tool("get_latest_gametest_timings", {"isolated": True})`.
 - **Inspección por batch:** `await call_tool("list_gametests", {"batch_filter": "hive_brain"})`.
 
-| Categoría | Batches registrados (`60` totales) | Cobertura / Tests destacados |
+| Categoría | Batches registrados (`61` totales) | Cobertura / Tests destacados |
 | --- | --- | --- |
 | Núcleo e IA `HiveBrain` | `hive_brain_clean_room` (7), `hive_brain_clean_room_core` (1), `chimera_evolution` (1), `entity_ai_weaver` (4), `entity_ai_stalker_combat` (1), `entity_ai_stalker_leap` (1), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `swarm_steering` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0/3.0, evolución/mutación de quimera aislada, `UtilitySelectorBehaviour`, 20/20 entidades `HiveBrainOwner`, BTree/Steering/LOD nativos |
 | Hifas Verlet 3D y Acústica | `hyphal_route_veins` (8), `hyphal_verlet_filament` (1) | Física Verlet, crecimiento en rastro, ondas sísmicas, corte con división y latigazo, spray presurizado, acústica micorrízica |
 | Colonia Soberana y Dialectos | `colony_integration` (1), `colony_dialect_integration` (1), `colony_dialect_journey` (1), `colony_creative_override` (1), `colony_progression_gate` (1), `colony_symbiont_incubation` (1), `dialect_live_navigation` (1), `sovereign_colony_sync` (1), `sovereign_nexus_hopper` (1), `sovereign_nexus_upgrade` (1), `sovereign_rival_raid` (1) | Incubación, tolvas, mejoras T1–T3, bloqueo Post-Matriarca, navegación real de aprendiz y conflictos de dialecto |
 | Ecosistema, Progresión y UX | `acquisition_difficulty` (1), `ecosystem_purpose` (1), `first_outbreak_research` (1), `full_endgame_integration` (2), `homeostasis` (6), `general_polish` (1), `purge_volatile_buffer` (1) | 4 capas funcionales, mantenimiento/cargas de estaciones, homeostasis, remisión y limpieza de búfer volátil |
-| Worldgen y Estructuras | `sinkhole_ecosystem` (1), `worldgen_terrain_balance` (3), `structures` (5), `structures_surface_hive` (1), `architectural_reflection` (1), `outbreak_and_hive_fixes` (1), `outbreak_worldgen` (3), `outbreak_grown_sinkhole` (1), `outbreak_grown_surface` (1), `outbreak_growth_to_surface` (1), `outbreak_surface_source` (1), `outbreak_surface_structures` (1), `outbreak_vertical_taproot` (1), `surface_hive_feature` (1), `blind_spot_outbreak` (1) | Topografía `deep_mycelium` `0..192`, Sima Micelial de 3 estratos, pilares/meteorización multi-pieza (`hive_sanctum`, Nether/End) |
+| Worldgen y Estructuras | `sinkhole_ecosystem` (1), `worldgen_terrain_balance` (3), `structures` (5), `structures_surface_hive` (1), `architectural_reflection` (1), `outbreak_and_hive_fixes` (1), `outbreak_cave_seed` (1), `outbreak_worldgen` (2), `outbreak_grown_sinkhole` (1), `outbreak_grown_surface` (1), `outbreak_growth_to_surface` (1), `outbreak_surface_source` (1), `outbreak_surface_structures` (1), `outbreak_vertical_taproot` (1), `surface_hive_feature` (1), `blind_spot_outbreak` (1) | Topografía `deep_mycelium` `0..192`, Sima Micelial de 3 estratos, pilares/meteorización multi-pieza (`hive_sanctum`, Nether/End) |
 | Integración, Mixins y Generales | `defaultBatch` (125), `mixin_infrastructure` (3), `open_source_apis` (1), `java_core_libraries` (1), `neoforge_integration_cures` (1), `neoforge_wave4_integration` (1), `cross_system_integration` (1) | Mecánicas base, arco simbiótico, UX/conectividad vóxel, curas, Ola 4 NeoForge (`ChunkEpigeneticsData`, FE capabilities, `DataMapEntryIngredient`, `MycelialConfigCondition`, `AnvilUpdateEvent`/`ItemAttributeModifierEvent`), librerías core y mixins |
 
 ---

@@ -2104,11 +2104,12 @@ public final class WorldgenAndOutbreakGameTests {
     }
 
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "outbreak_worldgen", timeoutTicks = 400)
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "outbreak_cave_seed", timeoutTicks = 400)
     public static void caveOutbreakSeedsMyceliumAfterGenerationAndSpreadsAcrossStone(GameTestHelper helper) throws Exception {
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(new BlockPos(8, 190, 8));
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        tracker.clearAll();
         fillBlocks(level, center.offset(-5, -1, -5), center.offset(5, 0, 5), Blocks.STONE.defaultBlockState());
         clearAirBox(level, center.offset(-5, 1, -5), center.offset(5, 5, 5));
         fillPlatform(level, center, -5, 5, -5, 5, 6, Blocks.STONE.defaultBlockState());
@@ -2149,7 +2150,7 @@ public final class WorldgenAndOutbreakGameTests {
                     .filter(pos -> !pos.equals(seed) && level.getBlockState(pos).is(ModBlocks.CREEPING_MYCELIUM.get())).count();
             helper.assertTrue(grown > 0, "Mycelium should spread from the outbreak into the cave floor.");
         } finally {
-            tracker.removeNode(center);
+            tracker.clearAll();
         }
         helper.succeed();
     }

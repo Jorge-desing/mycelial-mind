@@ -6475,3 +6475,13 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 ## [2026-12-02] — Commit local de postura de espada
 - El ajuste de primera persona quedó registrado en b29c6f26 en codex/weapon-redesign; diff --check y hook pre-commit pasan. No se hizo push ni integración. La secuencia de golpe inspeccionada es discreta y no demuestra todos los fotogramas.
 
+
+## [2026-12-02] — Contraste del plan de armas
+- Se recuperó PLAN (4).md: las cuatro armas tienen atlas propios y mapas PBR, capturas de inventario y ambas manos, y evidencias de uso e impacto. El diseño de espada se cambió posteriormente por instrucción del usuario a diamante corrupto. Regenerar modelos y texturas de ítems con --check dejó la rama limpia; pasaron 30 tests de modelos y 12 de iconos. El ajuste de postura b29c6f26 sigue local, sin push ni integración.
+
+
+## [2026-12-02 20:01] — Aislamiento determinista de `outbreak_cave_seed` (`61` batches)
+- **Tipo:** `CORRECCIÓN` | `VERIFICACIÓN`
+- **Resumen:** En CI Linux (`47023696769`), `caveOutbreakSeedsMyceliumAfterGenerationAndSpreadsAcrossStone` compartió `batch = "outbreak_worldgen"` y colisionó por espaciado en `PurificationZoneTracker`. Movida a `batch = "outbreak_cave_seed"` con `tracker.clearAll()` antes y después, sincronizados los conteos a `61` batches en `.agents/skills/` y `scripts/mcp/README.md`.
+- **Archivos / Símbolos:** `WorldgenAndOutbreakGameTests.java`, `.agents/skills/mycelial-ai-hive/SKILL.md`, `.agents/skills/mycelial-codemode/references/{test-matrix.md,audit-playbooks.md}`, `.agents/skills/neoforge-gametest/SKILL.md`, `scripts/mcp/README.md`.
+- **Estado:** Verificado `227/227` JUnit, `231/231` `@GameTest`s (`61` batches) y `audit_codemode_sync` (`0` warnings); listo para commit, push y CI final.
