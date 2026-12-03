@@ -155,6 +155,17 @@ public final class PostMatriarchExpeditionData extends SavedData {
         return true;
     }
 
+    public synchronized boolean removeEnclave(BlockPos pos) {
+        if (pos == null) {
+            return false;
+        }
+        boolean removed = enclaves.removeIf(e -> pos.equals(e.pos()));
+        if (removed) {
+            setDirty();
+        }
+        return removed;
+    }
+
     public synchronized BlockPos getActivePos() {
         return active ? BlockPos.of(activePos) : null;
     }

@@ -383,9 +383,11 @@ public final class HiveWaveDirector {
                 && !tracker.isProtected(anchorNode)
                 && anchorNode.distSqr(player.blockPosition()) <= 56.0 * 56.0;
 
-        double promoChance = hive.getEffectivenessPressure()
+        double rawPromoChance = hive.getEffectivenessPressure()
                 + HiveProgressionTier.fromThreat(hive.getThreatLevel()).wavePromotionBonus()
                 + HiveCycleDirector.getActiveExpeditionEliteBonus(level);
+        double promoChance = EcosystemSynergyEngine.calibrateWavePromotionChance(
+                rawPromoChance, milestone, HiveCycleSavedData.get(level).isCycleActive());
         for (EntityType<? extends MycelialMob> type : squad) {
             if (useNodeAnchor) {
                 BlockPos spawnPos = anchorNode.offset(random.nextIntBetweenInclusive(-2, 2), 1, random.nextIntBetweenInclusive(-2, 2));

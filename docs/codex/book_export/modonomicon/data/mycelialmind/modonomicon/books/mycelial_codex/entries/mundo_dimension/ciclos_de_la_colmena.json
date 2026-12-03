@@ -83,6 +83,13 @@
       "use_markdown_title": true,
       "show_title_separator": true,
       "text": "book.mycelialmind.mycelial_codex.mundo_dimension.ciclos_de_la_colmena.page9.text"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mycelialmind.mycelial_codex.mundo_dimension.ciclos_de_la_colmena.page10.title",
+      "use_markdown_title": true,
+      "show_title_separator": true,
+      "text": "book.mycelialmind.mycelial_codex.mundo_dimension.ciclos_de_la_colmena.page10.text"
     }
   ]
 }

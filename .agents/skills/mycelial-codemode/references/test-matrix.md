@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`227` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`228` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -19,7 +19,7 @@ Mapa canónico de las suites actuales del repositorio (`227` JUnit, `231` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**227** tests en **22** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**228** tests en **22** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -39,7 +39,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `ModCompatTest` | 10 | `ClaimProtectionCompat` (FTB Chunks/OPAC), `ModdedDamageClassifier`, `MycelialCuriosCompat`, `39` recetas `recipe/compat/`, Better Combat, Epic Fight (`weapons`/`armors`), Silent Gear, Cold Sweat, EMI |
 | `ColonyDialectLessonTest` | 7 | Lecciones origen→destino, protagonista maestro, colisiones/variantes de secuencia, limpieza |
 | `ColonyReconstructionTest` | 7 | Recuerdos de ruta/patrulla/hábito por testigo, estados bloqueados y abandono |
-| `DataGenIntegrityTest` | 7 | Paridad dual-root `src/main/resources` vs `src/generated/resources` (`0` solapamientos, `28` bloques, `96` ítems, `176` JSON generados, `31` logros, `15` recetas `synaptic_synthesis`, `4` DataMaps, EN/ES) |
+| `DataGenIntegrityTest` | 7 | Paridad dual-root `src/main/resources` vs `src/generated/resources` (`0` solapamientos, `28` bloques, `96` ítems, `180` JSON generados, `35` logros, `15` recetas `synaptic_synthesis`, `4` DataMaps, EN/ES) |
 | `SovereignColonyUnitTest` | 7 | Cola `ColonyOrderBoard`, arrendamientos TTL, fatiga/moral, rasgos `SovereignTrait` T1–T3 |
 | `CodexBookScreenLogicTest` | 6 | Parser Markdown del Códice, tintes hex, latido por Amenaza, selección de atlas por Acto I–IV |
 | `NeoForgeNativeIntegrationTest` | 5 | Codecs custom de DataMaps, `DeepMyceliumSpecialEffects` (niebla/lightmap acotados), `ItemDecorator`, atributos/tooltips/milestones nativos, encantamientos Ola 3 y packs built-in |
@@ -48,7 +48,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `JavaCoreLibrariesIntegrationTest` | 4 | Topología `JGraphT` (`SynapticNetworkTopology`), bitsets `RoaringBitmap` (`MycelialSpatialBitset`), estadística/picos `Commons Statistics` y `Bucket4j` determinista |
 | `OpenSourceApisIntegrationTest` | 4 | Cachés `Caffeine` en `PurificationZoneTracker`, geometría de overlays JourneyMap, listeners `ClientHiveCache`, validación de bindings KubeJS y guarda opcional TOP |
 | `HomeostasisPersistenceTest` | 3 | Carga NBT histórica, preservación del orden de chunks activos `fastutil`/`HashMap` tras inserción/eliminación y regresión de expiración |
-| `PostMatriarchExpeditionRulesTest` | 6 | Reglas de ruta/jardín/`SYNAPSE`, contramedidas adaptativas, Tríada Resonante, Corredores Micorrízicos (`32..256m`), Asedios Vivos, Directivas Tácticas y Peligros/Anclas Interdimensionales |
+| `PostMatriarchExpeditionRulesTest` | 7 | Reglas de ruta/jardín/`SYNAPSE`, contramedidas adaptativas, Tríada Resonante, Corredores Micorrízicos (`32..256m`), Asedios Vivos, Directivas Tácticas, Peligros/Anclas Interdimensionales y `EcosystemSynergyEngine` |
 | `CombatPoseTransitionTest` | 2 | Transiciones de poses de combate y suavizado en modelos |
 | `SpringAnimationTest` | 1 | Amortiguación armónica/spring de extremidades en `ModelStudio` |
 

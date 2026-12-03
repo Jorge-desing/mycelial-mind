@@ -611,6 +611,46 @@ public final class PostMatriarchExpeditionGameTests {
                         .removePlayerListeners(advTester.getAdvancements());
             }
         }
+
+        // Verify EcosystemSynergyEngine runtime integration: sap enclave infusion + contextual dimensional reward drops
+        PostMatriarchExpeditionData liveData = PostMatriarchExpeditionData.get(level);
+        try {
+            helper.assertTrue(liveData.start(site, PostMatriarchExpeditionData.Outcome.ROUTE, 0, 100L), "Start live enclave");
+            liveData.recordPulse(110L);
+            liveData.recordPulse(220L);
+            liveData.recordPulse(330L);
+            helper.assertTrue(liveData.complete() != null, "Complete live enclave");
+            liveData.adjustEnclaveStability(site, -30);
+            int beforeInfuse = liveData.getEnclaves().stream()
+                    .filter(e -> site.equals(e.pos()))
+                    .mapToInt(PostMatriarchExpeditionData.Enclave::stability)
+                    .findFirst().orElse(0);
+            helper.assertTrue(com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.infuseEnclaveWithSap(level, site, true),
+                    "Resonant elixir infusion must boost completed enclave stability");
+            int afterInfuse = liveData.getEnclaves().stream()
+                    .filter(e -> site.equals(e.pos()))
+                    .mapToInt(PostMatriarchExpeditionData.Enclave::stability)
+                    .findFirst().orElse(0);
+            helper.assertTrue(afterInfuse == Math.min(100, beforeInfuse + com.alex.mycelialmind.hive.EcosystemSynergyEngine.RESONANT_ELIXIR_ENCLAVE_STABILITY),
+                    "Elixir infusion must raise enclave stability cleanly");
+
+            com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.spawnContextualDimensionalReward(
+                    level, site, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION,
+                    true, true);
+            boolean hasResinReward = !level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(site).inflate(4.0D),
+                    it -> it.getItem().is(com.alex.mycelialmind.registry.ModItems.ROOT_HEART_RESIN.get())
+                            && it.getItem().getCount() == 2).isEmpty();
+            helper.assertTrue(hasResinReward,
+                    "Contextual Nether siege reward with hostile bonus must spawn 2 Root Heart Resin items");
+        } finally {
+            for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(site).inflate(4.0D))) {
+                item.discard();
+            }
+            liveData.abandon(site);
+            liveData.removeEnclave(site);
+        }
         helper.succeed();
     }
 }

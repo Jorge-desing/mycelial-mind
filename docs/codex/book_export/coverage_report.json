@@ -3,7 +3,7 @@
   "stats": {
     "chapters": 12,
     "entries": 62,
-    "pages": 271
+    "pages": 273
   },
   "summary": {
     "blocks": {
@@ -77,8 +77,8 @@
       "missing": 0
     },
     "advancements": {
-      "expected": 31,
-      "covered": 31,
+      "expected": 35,
+      "covered": 35,
       "missing": 0
     },
     "loot_tables": {

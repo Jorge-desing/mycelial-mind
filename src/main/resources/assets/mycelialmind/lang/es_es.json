@@ -2470,5 +2470,11 @@
   "gui.mycelialmind.cycle.tooltip_bonus": "Bono de multiplicador de puntuación: +%d%%",
   "gui.mycelialmind.cycle.tooltip_selected": "Seleccionado para el próximo Ciclo (clic o teclas 1-6 para alternar)",
   "gui.mycelialmind.cycle.tooltip_available": "Disponible (clic o teclas 1-6 para elegir hasta 3)",
-  "gui.mycelialmind.cycle.tooltip_locked": "Ciclo activo en curso (solo lectura hasta completar o abortar)"
+  "gui.mycelialmind.cycle.tooltip_locked": "Ciclo activo en curso (solo lectura hasta completar o abortar)",
+  "message.mycelialmind.sap_infusion_cooldown": "El conducto aún metaboliza la infusión anterior (%ds).",
+  "message.mycelialmind.sap_node_infused": "Savia infundida: Estabilidad %d%%, Homeostasis -%d estrés.",
+  "message.mycelialmind.sovereign_sap_infused": "La savia nutrió a la Colonia Soberana (+%d Biomasa).",
+  "message.mycelialmind.sovereign_truce_harmonized": "Feromona de tregua calmó la amenaza global y elevó la moral.",
+  "jade.mycelialmind.expedition_mutagen_synergy": "Resonancia Simbiótica: %s%% presión élite en asedio",
+  "jade.mycelialmind.expedition_mutagen_friction": "Fricción Mutagénica: %s%% presión élite en asedio"
 }

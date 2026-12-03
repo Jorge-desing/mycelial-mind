@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.network;
 
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
+import com.alex.mycelialmind.util.EnumBitmask;
 
 import java.util.Collections;
 import java.util.EnumSet;
@@ -27,6 +28,10 @@ public final class ClientSymbiosisCache {
 
     public static Set<SymbioticMutagen> getEquippedMutagens() {
         return Collections.unmodifiableSet(mutagens);
+    }
+
+    public static int encodeMask() {
+        return EnumBitmask.encode(mutagens);
     }
 
     public static int getInfectionLevel() {

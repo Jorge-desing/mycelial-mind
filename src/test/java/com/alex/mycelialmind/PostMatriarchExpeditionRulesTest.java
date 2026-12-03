@@ -231,4 +231,54 @@ class PostMatriarchExpeditionRulesTest {
         assertEquals(PostMatriarchExpeditionRules.DIMENSION_SPECIALIZED_DECAY_BONUS,
                 PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(fourDims, StimulusType.MAGIC), 1.0E-6);
     }
+
+    @Test
+    void ecosystemSynergyEngineCoversSapDiplomacyMutagensLootAndPacing() {
+        // Sap infusion cooldown boundaries
+        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.canApplyInfusion(0L, 100L, 1200L));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.canApplyInfusion(1000L, 2199L, 1200L));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.canApplyInfusion(1000L, 2200L, 1200L));
+
+        // Strain diplomacy siege mediation & dual-hostile high-risk reward
+        var alliedBoth = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeDiplomacySiegeModifiers(60, 80);
+        assertEquals(-0.16D, alliedBoth.elitePromotionDelta(), 1.0E-6);
+        assertEquals(8, alliedBoth.repelStabilityBonus());
+        assertFalse(alliedBoth.hostileLootBonus());
+
+        var hostileBoth = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeDiplomacySiegeModifiers(-50, -40);
+        assertEquals(0.16D, hostileBoth.elitePromotionDelta(), 1.0E-6);
+        assertEquals(0, hostileBoth.repelStabilityBonus());
+        assertTrue(hostileBoth.hostileLootBonus());
+
+        // Asymmetric Mutagen dilemmas across dimensional hazards
+        int pyroMask = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeMutagenBit(
+                com.alex.mycelialmind.symbiosis.SymbioticMutagen.PYRO_GLAND);
+        var pyroNether = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
+                pyroMask, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION);
+        var pyroEnd = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
+                pyroMask, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC);
+        assertEquals(-0.06D, pyroNether.elitePromotionDelta(), 1.0E-6);
+        assertEquals(4, pyroNether.repelStabilityBonus());
+        assertEquals(0.06D, pyroEnd.elitePromotionDelta(), 1.0E-6);
+
+        int arcaneMask = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeMutagenBit(
+                com.alex.mycelialmind.symbiosis.SymbioticMutagen.ARCANE_SYNAPSE);
+        var arcaneEnd = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
+                arcaneMask, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC);
+        assertEquals(-0.06D, arcaneEnd.elitePromotionDelta(), 1.0E-6);
+        assertEquals(3.0D, arcaneEnd.completionThreatCalm(), 1.0E-6);
+
+        // Contextual loot tiers & Act 1 milestone-25 promotion cap
+        assertEquals(com.alex.mycelialmind.hive.EcosystemSynergyEngine.DimensionalRewardTier.NETHER_RESIN,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.rewardTierForHazard(
+                        PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+        assertEquals(1, com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeContextualLootCount(false, false));
+        assertEquals(2, com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeContextualLootCount(true, true));
+        assertEquals(com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT1_FIRST_WAVE_PROMO_CAP,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 25, false), 1.0E-6);
+        assertEquals(0.45D,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 25, true), 1.0E-6);
+        assertEquals(0.45D,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 50, false), 1.0E-6);
+    }
 }

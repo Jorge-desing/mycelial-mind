@@ -7,11 +7,14 @@ import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.hive.MycorrhizalAcousticTracker;
 import com.alex.mycelialmind.hive.ColonyReconstructionDirector;
+import com.alex.mycelialmind.hive.EcosystemSynergyEngine;
+import com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector;
 import com.alex.mycelialmind.hive.UxJuiceEngine;
 import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import net.minecraft.ChatFormatting;
@@ -29,6 +32,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -36,7 +41,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Allied reprogrammed Synaptic Node created by applying a Synaptic Graft.
@@ -44,6 +51,8 @@ import java.util.Set;
  * and allows balanced node-to-node Mycorrhizal Fast Travel on Shift+Right-click.
  */
 public class SymbioticNodeBlock extends MycelialNodeBlock {
+    private static final Map<String, Long> LAST_SAP_INFUSION = new ConcurrentHashMap<>();
+
     public SymbioticNodeBlock(Properties properties) {
         super(properties);
     }
@@ -66,6 +75,7 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
+            LAST_SAP_INFUSION.remove(sapKey(serverLevel, pos));
             ColonyReconstructionDirector.recordOutpostDestroyed(serverLevel, pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -134,7 +144,65 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
+        boolean isSapVial = stack.is(ModItems.ROOT_SAP_VIAL.get());
+        boolean isElixir = stack.is(ModItems.RESONANT_SAP_ELIXIR.get());
+        if ((isSapVial || isElixir) && level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be) {
+            if (level instanceof ServerLevel serverLevel) {
+                long now = serverLevel.getGameTime();
+                String key = sapKey(serverLevel, pos);
+                long last = LAST_SAP_INFUSION.getOrDefault(key, 0L);
+                if (!EcosystemSynergyEngine.canApplyInfusion(last, now, EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS)) {
+                    int secLeft = Math.max(1, (int) Math.ceil(
+                            (EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS - (now - last)) / 20.0D));
+                    player.displayClientMessage(
+                            Component.translatable("message.mycelialmind.sap_infusion_cooldown", secLeft)
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true
+                    );
+                    return ItemInteractionResult.CONSUME;
+                }
+                if (LAST_SAP_INFUSION.size() > 2048) {
+                    LAST_SAP_INFUSION.clear();
+                }
+                LAST_SAP_INFUSION.put(key, now);
+                int stabilityBoost = isElixir
+                        ? EcosystemSynergyEngine.RESONANT_ELIXIR_ENCLAVE_STABILITY
+                        : EcosystemSynergyEngine.ROOT_SAP_ENCLAVE_STABILITY;
+                double calm = isElixir
+                        ? EcosystemSynergyEngine.RESONANT_ELIXIR_HOMEOSTASIS_CALM
+                        : EcosystemSynergyEngine.ROOT_SAP_HOMEOSTASIS_CALM;
+                int nextStability = Math.min(100, be.getSymbioticStability() + stabilityBoost);
+                be.setSymbioticStability(nextStability);
+                PostMatriarchExpeditionDirector.infuseEnclaveWithSap(serverLevel, pos, isElixir);
+                DimensionalHomeostasisSavedData.get(serverLevel).addStress(new ChunkPos(pos), -calm, now);
+                if (!player.getAbilities().instabuild) {
+                    stack.shrink(1);
+                    ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+                    if (!player.getInventory().add(bottle)) {
+                        player.drop(bottle, false);
+                    }
+                }
+                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
+                        12, 0.4, 0.35, 0.4, 0.03);
+                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                        pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
+                        6, 0.3, 0.3, 0.3, 0.03);
+                serverLevel.playSound(null, pos, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), SoundSource.BLOCKS, 0.95F, 1.30F);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.sap_node_infused",
+                                nextStability, (int) Math.round(calm))
+                                .withStyle(ChatFormatting.AQUA),
+                        true
+                );
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    private static String sapKey(ServerLevel level, BlockPos pos) {
+        return level.dimension().location() + "@" + pos.asLong();
     }
 
     @Override

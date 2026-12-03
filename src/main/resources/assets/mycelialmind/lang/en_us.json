@@ -2470,5 +2470,11 @@
   "gui.mycelialmind.cycle.tooltip_bonus": "Score Multiplier Bonus: +%d%%",
   "gui.mycelialmind.cycle.tooltip_selected": "Selected for next Hive Cycle (click or press 1-6 to toggle)",
   "gui.mycelialmind.cycle.tooltip_available": "Available (click or press 1-6 to select up to 3)",
-  "gui.mycelialmind.cycle.tooltip_locked": "Active Cycle in progress (read-only until completion or abort)"
+  "gui.mycelialmind.cycle.tooltip_locked": "Active Cycle in progress (read-only until completion or abort)",
+  "message.mycelialmind.sap_infusion_cooldown": "Symbiotic conduit still metabolizing previous infusion (%ds).",
+  "message.mycelialmind.sap_node_infused": "Sinkhole Sap infused: Node stability %d%%, Homeostasis -%d stress.",
+  "message.mycelialmind.sovereign_sap_infused": "Sinkhole Sap nourished the Sovereign Colony (+%d Biomass).",
+  "message.mycelialmind.sovereign_truce_harmonized": "Truce Pheromone calmed global Hive threat and boosted Colony morale.",
+  "jade.mycelialmind.expedition_mutagen_synergy": "Symbiosis Resonance: %s%% Siege Elite Pressure",
+  "jade.mycelialmind.expedition_mutagen_friction": "Dimensional Mutagen Friction: %s%% Siege Elite Pressure"
 }

@@ -3175,6 +3175,14 @@
               "title_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.9.title",
               "text_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.9.text",
               "is_spoiler": false
+            },
+            {
+              "page_number": 10,
+              "id": "ciclos_colmena_p10",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.10.title",
+              "text_key": "codex.mycelialmind.entry.mundo_dimension.ciclos_de_la_colmena.page.10.text",
+              "is_spoiler": false
             }
           ]
         }
@@ -3351,6 +3359,10 @@
             "sovereign_colony_tier3",
             "recovered_garden",
             "recovered_route",
+            "mycorrhizal_corridor",
+            "tactical_directive",
+            "siege_breaker",
+            "interdimensional_anchors",
             "recipes/unlock_biomass_recipes",
             "recipes/unlock_chitin_recipes",
             "recipes/unlock_hive_heart_recipes",
@@ -3388,6 +3400,14 @@
               "type": "text",
               "title_key": "codex.mycelialmind.entry.secretos_logros.logros_30_advancements.page.4.title",
               "text_key": "codex.mycelialmind.entry.secretos_logros.logros_30_advancements.page.4.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 5,
+              "id": "advancements_p5",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.secretos_logros.logros_30_advancements.page.5.title",
+              "text_key": "codex.mycelialmind.entry.secretos_logros.logros_30_advancements.page.5.text",
               "is_spoiler": false
             }
           ]

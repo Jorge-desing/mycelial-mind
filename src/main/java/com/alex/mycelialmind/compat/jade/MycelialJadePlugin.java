@@ -506,6 +506,17 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                         tooltip.add(Component.translatable("jade.mycelialmind.expedition_enclave_siege",
                                 ClientExpeditionCache.getSiegeAttackersRemaining()));
                     }
+                    var dimHazard = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard
+                            .fromDimensionId(accessor.getLevel().dimension().location().toString());
+                    var mutMods = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
+                            com.alex.mycelialmind.network.ClientSymbiosisCache.encodeMask(), dimHazard);
+                    if (Math.abs(mutMods.elitePromotionDelta()) >= 0.01D) {
+                        int pct = (int) Math.round(mutMods.elitePromotionDelta() * 100.0D);
+                        tooltip.add(Component.translatable(
+                                pct < 0 ? "jade.mycelialmind.expedition_mutagen_synergy"
+                                        : "jade.mycelialmind.expedition_mutagen_friction",
+                                (pct > 0 ? "+" : "") + pct));
+                    }
                 }
             }
         }

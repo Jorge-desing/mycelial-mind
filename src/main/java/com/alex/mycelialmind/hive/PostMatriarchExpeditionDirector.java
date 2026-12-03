@@ -11,12 +11,16 @@ import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
 import com.alex.mycelialmind.colony.ColonyOrder;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
+import com.alex.mycelialmind.diplomacy.PlayerDiplomacyData;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
 import com.alex.mycelialmind.registry.ModAdvancements;
+import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEntities;
+import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.ModDimensions;
@@ -34,6 +38,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -893,6 +899,17 @@ public final class PostMatriarchExpeditionDirector {
                 : ModAdvancements.RECOVERED_GARDEN;
         boolean hasCorridorLink = !data.getConnectedEnclavePositions(pos).isEmpty();
         boolean anchoredResonance = afterAnchorCount >= 2;
+        ServerPlayer nearestParticipant = findNearestRealPlayer(level, pos, 48.0D);
+        if (nearestParticipant != null) {
+            int mutagenMask = nearestParticipant.getData(ModAttachments.SYMBIOSIS).encodeMask();
+            var mutMods = EcosystemSynergyEngine.computeMutagenExpeditionModifiers(mutagenMask, hazard);
+            if (mutMods.completionThreatCalm() > 0.0D) {
+                HiveMindSavedData.get(level).reduceThreat(mutMods.completionThreatCalm());
+            }
+        }
+        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            spawnContextualDimensionalReward(level, pos, hazard, false, directiveSucceeded);
+        }
         for (ServerPlayer participant : level.players()) {
             if (participant.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 48.0 * 48.0) {
                 ModAdvancements.award(participant, targetAdvancement);
@@ -1458,13 +1475,17 @@ public final class PostMatriarchExpeditionDirector {
         }
         int targetSize = Math.min(3, Math.max(2, squad.size()));
         List<UUID> attackers = new ArrayList<>();
-        ServerPlayer nearestPlayer = level.players().stream()
-                .filter(p -> p.isAlive() && !p.isSpectator() && !(p instanceof FakePlayer)
-                        && p.distanceToSqr(enclavePos.getX() + 0.5, enclavePos.getY() + 0.5, enclavePos.getZ() + 0.5)
-                        <= 96.0D * 96.0D)
-                .min(java.util.Comparator.comparingDouble(
-                        p -> p.distanceToSqr(enclavePos.getX() + 0.5, enclavePos.getY() + 0.5, enclavePos.getZ() + 0.5)))
-                .orElse(null);
+        ServerPlayer nearestPlayer = findNearestRealPlayer(level, enclavePos, 96.0D);
+        var hazard = hazardForDimension(level.dimension());
+        double synergyPromoDelta = 0.0D;
+        if (nearestPlayer != null) {
+            PlayerDiplomacyData dip = nearestPlayer.getData(ModAttachments.DIPLOMACY);
+            var dipMods = EcosystemSynergyEngine.computeDiplomacySiegeModifiers(
+                    dip.getReputation(HiveStrain.AMBER), dip.getReputation(HiveStrain.CRIMSON));
+            var mutMods = EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
+                    nearestPlayer.getData(ModAttachments.SYMBIOSIS).encodeMask(), hazard);
+            synergyPromoDelta = dipMods.elitePromotionDelta() + mutMods.elitePromotionDelta();
+        }
 
         for (int i = 0; i < targetSize; i++) {
             EntityType<? extends MycelialMob> type = squad.get(i % squad.size());
@@ -1489,8 +1510,8 @@ public final class PostMatriarchExpeditionDirector {
                         continue;
                     }
                     mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
-                    double siegePromoChance = PostMatriarchExpeditionRules.computeSiegePromotionChance(
-                            0.15D, hazardForDimension(level.dimension()));
+                    double siegePromoChance = Math.max(0.0D, Math.min(0.95D,
+                            PostMatriarchExpeditionRules.computeSiegePromotionChance(0.15D, hazard) + synergyPromoDelta));
                     HiveWaveDirector.prepareWaveMob(mob, hive, level.random, siegePromoChance);
                     mob.setPersistenceRequired();
                     if (nearestPlayer != null && mob.canAttack(nearestPlayer)) {
@@ -1571,14 +1592,103 @@ public final class PostMatriarchExpeditionDirector {
         }
     }
 
+    public static boolean infuseEnclaveWithSap(ServerLevel level, BlockPos pos, boolean resonantElixir) {
+        if (level == null || pos == null || !isExpeditionDimension(level.dimension())) {
+            return false;
+        }
+        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
+        if (!data.hasCompletedEnclave(pos)) {
+            return false;
+        }
+        int delta = resonantElixir
+                ? EcosystemSynergyEngine.RESONANT_ELIXIR_ENCLAVE_STABILITY
+                : EcosystemSynergyEngine.ROOT_SAP_ENCLAVE_STABILITY;
+        data.adjustEnclaveStability(pos, delta);
+        JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(pos), 32.0D,
+                UxJuiceEngine.JuiceCueType.MYCORRHIZAL_TRAVEL, 0.55F, Vec3.atCenterOf(pos));
+        sync(level);
+        return true;
+    }
+
+    private static ServerPlayer findNearestRealPlayer(ServerLevel level, BlockPos center, double maxDist) {
+        double maxSq = maxDist * maxDist;
+        return level.players().stream()
+                .filter(p -> p.isAlive() && !p.isSpectator() && !(p instanceof FakePlayer)
+                        && p.distanceToSqr(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5) <= maxSq)
+                .min(java.util.Comparator.comparingDouble(
+                        p -> p.distanceToSqr(center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5)))
+                .orElse(null);
+    }
+
+    public static void spawnContextualDimensionalReward(
+            ServerLevel level,
+            BlockPos pos,
+            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard,
+            boolean isSiege,
+            boolean bonus
+    ) {
+        if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return;
+        }
+        EcosystemSynergyEngine.DimensionalRewardTier tier = EcosystemSynergyEngine.rewardTierForHazard(hazard);
+        int count = EcosystemSynergyEngine.computeContextualLootCount(isSiege, bonus);
+        List<ItemStack> drops = switch (tier) {
+            case CORE_SAMPLE -> {
+                List<ItemStack> list = new ArrayList<>();
+                list.add(new ItemStack(ModItems.GENETIC_SAMPLE.get(), count));
+                if (bonus) {
+                    list.add(new ItemStack(ModItems.NEURAL_ECHO_CORE.get(), 1));
+                }
+                yield list;
+            }
+            case OVERWORLD_SAP -> List.of(
+                    new ItemStack(ModItems.ROOT_SAP_VIAL.get(), count),
+                    new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), count * 2)
+            );
+            case NETHER_RESIN -> List.of(
+                    new ItemStack(ModItems.ROOT_HEART_RESIN.get(), count),
+                    new ItemStack(ModItems.CHITIN_PLATE.get(), count)
+            );
+            case END_SYNAPSE -> List.of(
+                    new ItemStack(ModItems.SYNAPTIC_CORE.get(), count),
+                    new ItemStack(ModItems.LATENT_SPORE.get(), count * 2)
+            );
+        };
+        for (ItemStack drop : drops) {
+            ItemEntity item = new ItemEntity(level, pos.getX() + 0.5D, pos.getY() + 0.85D, pos.getZ() + 0.5D, drop);
+            item.setDeltaMovement(
+                    (level.random.nextDouble() - 0.5D) * 0.14D,
+                    0.22D,
+                    (level.random.nextDouble() - 0.5D) * 0.14D
+            );
+            level.addFreshEntity(item);
+        }
+    }
+
     private static void completeSiegeRepelled(ServerLevel level, PostMatriarchExpeditionData data) {
         BlockPos defended = data.finishSiegeRepelled(level.getGameTime());
         if (defended == null) {
             return;
         }
-        data.adjustEnclaveStability(defended, PostMatriarchExpeditionRules.SIEGE_REPEL_STABILITY_BONUS);
+        var hazard = hazardForDimension(level.dimension());
+        int synergyStabilityBonus = 0;
+        boolean hostileLootBonus = false;
+        ServerPlayer defender = findNearestRealPlayer(level, defended, 64.0D);
+        if (defender != null) {
+            PlayerDiplomacyData dip = defender.getData(ModAttachments.DIPLOMACY);
+            var dipMods = EcosystemSynergyEngine.computeDiplomacySiegeModifiers(
+                    dip.getReputation(HiveStrain.AMBER), dip.getReputation(HiveStrain.CRIMSON));
+            var mutMods = EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
+                    defender.getData(ModAttachments.SYMBIOSIS).encodeMask(), hazard);
+            synergyStabilityBonus = dipMods.repelStabilityBonus() + mutMods.repelStabilityBonus();
+            hostileLootBonus = dipMods.hostileLootBonus();
+        }
+        data.adjustEnclaveStability(defended, PostMatriarchExpeditionRules.SIEGE_REPEL_STABILITY_BONUS + synergyStabilityBonus);
         for (BlockPos neighbor : data.getConnectedEnclavePositions(defended)) {
             data.adjustEnclaveStability(neighbor, PostMatriarchExpeditionRules.SIEGE_REPEL_NEIGHBOR_BONUS);
+        }
+        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            spawnContextualDimensionalReward(level, defended, hazard, true, hostileLootBonus);
         }
         SovereignColonySavedData colonySaved = SovereignColonySavedData.get(level);
         SovereignColonyData colony = colonySaved.findNearestColony(defended, null, 192.0D);

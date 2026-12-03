@@ -4,7 +4,7 @@
     "mundo_dimension",
     "secretos_logros"
   ],
-  "page_count": 80,
+  "page_count": 83,
   "component": {
     "title": {
       "raw": "Mycelial Codex Vol.IV"
@@ -77,37 +77,43 @@
         "raw": "Dimension Immune\nSystem (4/4)\n• Cauterization Echo:\ntriggering a\nCounter-Adaptation\nBreak inside a\nCauterized Scar\nexposes up to 3\nnearby mobs within `6`\nblocks (`35t`,\nnon-recursive) and\npurges -6 spore\nsaturation (`120t`\nchunk CD)."
       },
       {
-        "raw": "Cap.10: Hive Cycle\nProtocol & Mutators\nHive Cycle Protocol &\nMutators (1/9)\n• Post-Matriarch\nActivation: After\ndefeating\n`apex_matriarch`,\ninteract with\n`matriarch_altar`\nwithout a valid\noffering to open\n`CycleProtocolScreen`,\npick 1–3 of 6"
+        "raw": "Cap.10: Hive Cycle\nProtocol & Mutators\nHive Cycle Protocol &\nMutators (1/10)\n• Post-Matriarch\nActivation: After\ndefeating\n`apex_matriarch`,\ninteract with\n`matriarch_altar`\nwithout a valid\noffering to open\n`CycleProtocolScreen`,\npick 1–3 of 6"
       },
       {
         "raw": "mutators, and launch\nCycle N (clears\nremission)."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (2/9)\n• Mutators I–III:\n`hyper_adaptation`\n(+45% learning, x0.85\nthresholds, +35% pts),\n`perpetual_tide` (+50%\ntide duration & lower\nend threshold, +40%\npts), and\n`acute_homeostasis`\n(+40% immune stress,\n+35% pts)."
+        "raw": "Hive Cycle Protocol &\nMutators (2/10)\n• Mutators I–III:\n`hyper_adaptation`\n(+45% learning, x0.85\nthresholds, +35% pts),\n`perpetual_tide` (+50%\ntide duration & lower\nend threshold, +40%\npts), and\n`acute_homeostasis`\n(+40% immune stress,\n+35% pts)."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (3/9)\n• Mutators IV–VI:\n`synaptic_swarm`\n(+wave/expedition\nattackers & elite rate,\n+40% pts),\n`primordial_apex`\n(+25% boss HP/+15%\nDMG & faster\ncooldowns, +50% pts),\nand `hyphal_overload`\n(+35% hyphal"
+        "raw": "Hive Cycle Protocol &\nMutators (3/10)\n• Mutators IV–VI:\n`synaptic_swarm`\n(+wave/expedition\nattackers & elite rate,\n+40% pts),\n`primordial_apex`\n(+25% boss HP/+15%\nDMG & faster\ncooldowns, +50% pts),\nand `hyphal_overload`\n(+35% hyphal"
       },
       {
         "raw": "pressure, +30% pts)."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (4/9)\n• Completion &\nRecords: Defeating\n`apex_matriarch`\nduring an active Cycle\nscores `1000 * mult +\nspeed(<=500) -\ndeaths*120` (min\n`250`), awarding rank\nS+..C, high scores, and\nthe `overmind_cycle`\nengram."
+        "raw": "Hive Cycle Protocol &\nMutators (4/10)\n• Completion &\nRecords: Defeating\n`apex_matriarch`\nduring an active Cycle\nscores `1000 * mult +\nspeed(<=500) -\ndeaths*120` (min\n`250`), awarding rank\nS+..C, high scores, and\nthe `overmind_cycle`\nengram."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (5/9)\n• Integrated Endgame\nI (`v2.5.0`):\n`cauterized_scar`\nfires a Counter-Pulse\n(`<=2` exposed, `-6`\ntrauma);\n`hyper_saturated` +\n`hyphal_overload`\nboosts pressure."
+        "raw": "Hive Cycle Protocol &\nMutators (5/10)\n• Integrated Endgame\nI (`v2.5.0`):\n`cauterized_scar`\nfires a Counter-Pulse\n(`<=2` exposed, `-6`\ntrauma);\n`hyper_saturated` +\n`hyphal_overload`\nboosts pressure."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (6/9)\n• Integrated Endgame\nII (`v2.5.0`): Garden\nfoci drain real spores\n(`>=1` -> calm); Cycles\ncleared after `>=200t`\naward up to `+200`\nSynthesis pts."
+        "raw": "Hive Cycle Protocol &\nMutators (6/10)\n• Integrated Endgame\nII (`v2.5.0`): Garden\nfoci drain real spores\n(`>=1` -> calm); Cycles\ncleared after `>=200t`\naward up to `+200`\nSynthesis pts."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (7/9)\n• Living Enclave\nNetwork: 3rd\n`SYNAPSE` biopsy\noutcome (+25%\nstimulus decay),\nadaptive\ncountermeasures, and\nResonant Triad\n(`>=32m` apart, +60\npts)."
+        "raw": "Hive Cycle Protocol &\nMutators (7/10)\n• Living Enclave\nNetwork: 3rd\n`SYNAPSE` biopsy\noutcome (+25%\nstimulus decay),\nadaptive\ncountermeasures, and\nResonant Triad\n(`>=32m` apart, +60\npts)."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (8/9)\n• Corridors, Sieges &\nDirectives: `32..256m`\nenclave links (`+15`\npts each), live\ndefendable Sieges\n(`+20` pts + `3m`\nimmunity), and 3\nanti-cheese Tactical\nDirectives locked\nbefore the 1st\nmilestone (`+25` pts)."
+        "raw": "Hive Cycle Protocol &\nMutators (8/10)\n• Corridors, Sieges &\nDirectives: `32..256m`\nenclave links (`+15`\npts each), live\ndefendable Sieges\n(`+20` pts + `3m`\nimmunity), and 3\nanti-cheese Tactical\nDirectives locked\nbefore the 1st\nmilestone (`+25` pts)."
       },
       {
-        "raw": "Hive Cycle Protocol &\nMutators (9/9)\n• Interdimensional\nExpeditions: Extends\nenclaves to\nOverworld, Nether &\nEnd with dimension\nhazards and Resonant\nAnchors\n(`+30/+60/+90` pts\nand cross-dimension\nstimulus damping `>=50`\nstability)."
+        "raw": "Hive Cycle Protocol &\nMutators (9/10)\n• Interdimensional\nExpeditions: Extends\nenclaves to\nOverworld, Nether &\nEnd with dimension\nhazards and Resonant\nAnchors\n(`+30/+60/+90` pts\nand cross-dimension\nstimulus damping `>=50`\nstability)."
+      },
+      {
+        "raw": "Hive Cycle Protocol &\nMutators (10/10)\n• Ecosystem\nSynergies\n(`EcosystemSynergyEn\ngine`): Infuse\n`root_sap_vial` or\n`resonant_sap_elixir`\n(`60s` cooldown) into\nenclaves/Nexus and\n`truce_pheromone` in\nNexus (`120s`); strain\ndiplomacy & mutagens"
+      },
+      {
+        "raw": "shape sieges and\ncontextual dimensional\nloot."
       },
       {
         "raw": "Cap.11: The 8 Secrets:\nSpoiler-Free Hints\nDiscovery Hints (1–8)\n(1/3)\n• Secret 1 (Act II /\nLab T2): test\ncombining Genetic\nSample, Biomass &\nAmethyst.\n• Secret 2 (Lab):\nexperiment with Spore\nAntidote, Biomass &\nAmethyst Shard.\n• Secret 3 (Act II /"
@@ -146,25 +152,28 @@
         "raw": "Cap`."
       },
       {
-        "raw": "Cap.11: All 32\nAdvancements\nComplete\nAdvancements Chain\n(1/4)\n• Act I & Bastion (11):\n`root`,\n`sinkhole_descend`,\n`sinkhole_elixir`,\n`first_adaptation`,\n`genetic_sampler`,\n`sever_the_network`,\n`biotech_research`,\n`targeted_purge`,"
+        "raw": "Cap.11: All 40\nAdvancements\nComplete\nAdvancements Chain\n(1/5)\n• Act I & Bastion (11):\n`root`,\n`sinkhole_descend`,\n`sinkhole_elixir`,\n`first_adaptation`,\n`genetic_sampler`,\n`sever_the_network`,\n`biotech_research`,\n`targeted_purge`,"
       },
       {
         "raw": "`chitin_bulwark`,\n`tier2_awakening`,\n`base_sentinel`."
       },
       {
-        "raw": "Complete\nAdvancements Chain\n(2/4)\n• Tactics & Biotech\n(9): `bastion_tier3`,\n`purifier_drone_deplo\nyed`,\n`symbiotic_vessel`,\n`synaptic_graft_netwo\nrk`,\n`pavlovian_deceiver`,\n`chemical_diplomat`,\n`architect_bane`,\n`chimera_bioforge`,"
+        "raw": "Complete\nAdvancements Chain\n(2/5)\n• Tactics & Biotech\n(9): `bastion_tier3`,\n`purifier_drone_deplo\nyed`,\n`symbiotic_vessel`,\n`synaptic_graft_netwo\nrk`,\n`pavlovian_deceiver`,\n`chemical_diplomat`,\n`architect_bane`,\n`chimera_bioforge`,"
       },
       {
         "raw": "`hive_core_slayer`."
       },
       {
-        "raw": "Complete\nAdvancements Chain\n(3/4)\n• Endgame & Mastery\n(11):\n`synaptic_mastery`,\n`tide_breaker`,\n`counteroffensive_ma\nster`,\n`enter_deep_mycelium`,\n`immune_homeostasis`,\n`overmind_ascendant`,\n`apex_matriarch_slaye\nr`, `sovereign_nexus`,"
+        "raw": "Complete\nAdvancements Chain\n(3/5)\n• Endgame & Mastery\n(11):\n`synaptic_mastery`,\n`tide_breaker`,\n`counteroffensive_ma\nster`,\n`enter_deep_mycelium`,\n`immune_homeostasis`,\n`overmind_ascendant`,\n`apex_matriarch_slaye\nr`, `sovereign_nexus`,"
       },
       {
         "raw": "`sovereign_colony_tie\nr3`,\n`recovered_garden`,\n`recovered_route`\n(`discovery`)."
       },
       {
-        "raw": "Complete\nAdvancements Chain\n(4/4)\n• Recipe Unlocks (5):\n`recipes/unlock_bioma\nss_recipes`,\n`recipes/unlock_chitin\n_recipes`,\n`recipes/unlock_hive_\nheart_recipes`,\n`recipes/unlock_latent\n_spore_recipes`,\n`recipes/unlock_syna\nptic_core_recipes`."
+        "raw": "Complete\nAdvancements Chain\n(4/5)\n• Endgame Expeditions\n(4):\n`mycorrhizal_corridor\n`, `tactical_directive`,\n`siege_breaker`,\n`interdimensional_anch\nors`."
+      },
+      {
+        "raw": "Complete\nAdvancements Chain\n(5/5)\n• Recipe Unlocks (5):\n`recipes/unlock_bioma\nss_recipes`,\n`recipes/unlock_chitin\n_recipes`,\n`recipes/unlock_hive_\nheart_recipes`,\n`recipes/unlock_latent\n_spore_recipes`,\n`recipes/unlock_syna\nptic_core_recipes`."
       },
       {
         "raw": "Cap.11: Redstone (7) &\nMod Ecosystem\nRedstone Telemetry &\nMod Compat (1/7)\n• Redstone\nComparators 1/2:\n`antibody_cyst` (chunk\nstress 1–15),\n`bioluminescent_myceli\nal_cap`,\n`mycelial_tendrils` &\n`reclaimed_bloom`\n(`MATURE`),\n`mycelial_node`/`symbi"

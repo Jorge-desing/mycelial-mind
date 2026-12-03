@@ -1098,6 +1098,14 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "with dimension hazards and **Resonant Anchors** (`+30/+60/+90` pts and cross-"
                             "dimension stimulus damping `>=50` stability).",
                         ),
+                        (
+                            "• **Sinergias Ecosistémicas (`EcosystemSynergyEngine`):** Infunde `root_sap_vial` "
+                            "o `resonant_sap_elixir` (`60s` cooldown) en enclaves/Nexo y `truce_pheromone` en "
+                            "el Nexo (`120s`); cepas aliadas/hostiles y mutágenos alteran asedios y botín dimensional.",
+                            "• **Ecosystem Synergies (`EcosystemSynergyEngine`):** Infuse `root_sap_vial` or "
+                            "`resonant_sap_elixir` (`60s` cooldown) into enclaves/Nexus and `truce_pheromone` in "
+                            "Nexus (`120s`); strain diplomacy & mutagens shape sieges and contextual dimensional loot.",
+                        ),
                     ],
                 )
             ),
@@ -1254,10 +1262,10 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
         CodexEntry(
             id="logros_30_advancements",
             order=3,
-            title=lt("Los 32 Logros (`advancement`)", "All 32 Advancements"),
+            title=lt("Los 40 Logros (`advancement`)", "All 40 Advancements"),
             subtitle=lt(
-                "27 logros de campaña y 5 desbloqueos automáticos de recetas",
-                "27 progression advancements & 5 recipe unlocks",
+                "35 logros de campaña y 5 desbloqueos automáticos de recetas",
+                "35 progression advancements & 5 recipe unlocks",
             ),
             icon_item="mycelialmind:overmind_crown",
             x=grid_xy(2, 3)[0],
@@ -1296,6 +1304,10 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                 "sovereign_colony_tier3",
                 "recovered_garden",
                 "recovered_route",
+                "mycorrhizal_corridor",
+                "tactical_directive",
+                "siege_breaker",
+                "interdimensional_anchors",
                 "recipes/unlock_biomass_recipes",
                 "recipes/unlock_chitin_recipes",
                 "recipes/unlock_hive_heart_recipes",
@@ -1333,6 +1345,12 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "`counteroffensive_master`, `enter_deep_mycelium`, `immune_homeostasis`, "
                             "`overmind_ascendant`, `apex_matriarch_slayer`, `sovereign_nexus`, "
                             "`sovereign_colony_tier3`, `recovered_garden`, `recovered_route` (`discovery`).",
+                        ),
+                        (
+                            "• **Expediciones Avanzadas (4):** `mycorrhizal_corridor`, `tactical_directive`, "
+                            "`siege_breaker`, `interdimensional_anchors`.",
+                            "• **Endgame Expeditions (4):** `mycorrhizal_corridor`, `tactical_directive`, "
+                            "`siege_breaker`, `interdimensional_anchors`.",
                         ),
                         (
                             "• **Desbloqueos de Receta (5):** `recipes/unlock_biomass_recipes`, "
@@ -1768,8 +1786,8 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
         number=11,
         title=lt("Secretos, Logros y Compat", "Secrets, Advancements & Compat"),
         subtitle=lt(
-            "8 Secretos (Pistas + Spoilers), 32 Logros, 7 Redstone y 9 Compat",
-            "8 Secrets (Hints + Spoilers), 32 Advancements, 7 Redstone & 9 Compat",
+            "8 Secretos (Pistas + Spoilers), 40 Logros, 7 Redstone y 9 Compat",
+            "8 Secrets (Hints + Spoilers), 40 Advancements, 7 Redstone & 9 Compat",
         ),
         icon_item="mycelialmind:neural_echo_core",
         entries=ch11_entries,

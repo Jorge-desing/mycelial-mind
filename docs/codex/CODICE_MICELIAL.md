@@ -1,7 +1,7 @@
 # Códice de la Colmena Viva
 
 > **Versión:** `Mycelial Mind v2.2.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
-> **Cobertura Auditada:** `12` capítulos, `62` entradas y `271` páginas de libro validadas al **100%** contra el código fuente.
+> **Cobertura Auditada:** `12` capítulos, `62` entradas y `273` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
@@ -61,10 +61,10 @@
   - [Santuario Jigsaw y Ciudadela Matriarca](#cap10-megaestructuras_santuario_ciudadela) — _hive_sanctum (14 NBT), matriarch/twisted_citadel, Nether y End_
   - [Homeostasis Dimensional y Quistes](#cap10-homeostasis_dimensional) — _3 etapas STABLE/IRRITATED/IMMUNE_RESPONSE, Lluvia Ácida y Quistes_
   - [Protocolo de Ciclos y Mutadores](#cap10-ciclos_de_la_colmena) — _Rejugabilidad post-Matriarca con 1–3 mutadores y rango S+..C_
-- **Capítulo 11 — Secretos, Logros y Compat** (`secretos_logros`): 8 Secretos (Pistas + Spoilers), 32 Logros, 7 Redstone y 9 Compat
+- **Capítulo 11 — Secretos, Logros y Compat** (`secretos_logros`): 8 Secretos (Pistas + Spoilers), 40 Logros, 7 Redstone y 9 Compat
   - [Los 8 Secretos: Pistas de Campo](#cap11-secretos_pistas_seguras) — _Indicios de investigación experimental y ecológica sin spoilers_
   - [Los 8 Secretos: Revelación Exacta](#cap11-secretos_revelaciones_spoiler) — _[SPOILER] Fórmulas y disparadores exactos en código_
-  - [Los 32 Logros (`advancement`)](#cap11-logros_30_advancements) — _27 logros de campaña y 5 desbloqueos automáticos de recetas_
+  - [Los 40 Logros (`advancement`)](#cap11-logros_30_advancements) — _35 logros de campaña y 5 desbloqueos automáticos de recetas_
   - [Redstone (7) y Ecosistema de Mods](#cap11-redstone_y_ecosistema_mods) — _MycelialRedstoneTelemetry + HiveBrain, gdx-AI, Jade, JEI, EMI, Iris, Modonomicon_
   - [Engrama I: Señal de Brote](#cap11-engram_outbreak_signal) — _Registro inicial del elemento field_engram (engram_id)_
   - [Engrama II: Floración Sináptica](#cap11-engram_synaptic_bloom) — _Topología temprana de nodos y pilones_
@@ -1394,47 +1394,51 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Homeostasis_ | P
 - **ID de Entrada:** `mundo_dimension/ciclos_de_la_colmena` | **Ícono:** `mycelialmind:matriarch_altar` | **Unlock:** `post_matriarch`
 - **Resumen:** Rejugabilidad post-Matriarca con 1–3 mutadores y rango S+..C
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.1] Protocolo de Ciclos y Mutadores (1/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.1] Protocolo de Ciclos y Mutadores (1/10)
 
 • **Activación Post-Matriarca:** Tras derrotar a `apex_matriarch`, usa `matriarch_altar` sin ofrenda válida para abrir `CycleProtocolScreen`, elegir **1–3** de los **6 mutadores** e iniciar el **Ciclo N** (limpia remisión).
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.2] Protocolo de Ciclos y Mutadores (2/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.2] Protocolo de Ciclos y Mutadores (2/10)
 
 • **Mutadores I–III:** `hyper_adaptation` (+45% aprendizaje, umbrales x0.85, +35% pts), `perpetual_tide` (+50% marea y menor umbral final, +40% pts) y `acute_homeostasis` (+40% estrés inmune, +35% pts).
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.3] Protocolo de Ciclos y Mutadores (3/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.3] Protocolo de Ciclos y Mutadores (3/10)
 
 • **Mutadores IV–VI:** `synaptic_swarm` (+atacantes y élite en oleadas/escuadrones, +40% pts), `primordial_apex` (+25% HP/+15% daño de jefes y cooldown menor, +50% pts) y `hyphal_overload` (+35% presión hifal, +30% pts).
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.4] Protocolo de Ciclos y Mutadores (4/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.4] Protocolo de Ciclos y Mutadores (4/10)
 
 • **Cierre y Récords:** Al derrotar a `apex_matriarch` durante el Ciclo se calcula `1000 * mult + velocidad(<=500) - muertes*120` (mín. `250`) otorgando rango **S+**..**C**, récord y el engrama `overmind_cycle`.
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.5] Protocolo de Ciclos y Mutadores (5/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.5] Protocolo de Ciclos y Mutadores (5/10)
 
 • **Endgame Integrado I (`v2.5.0`):** `cauterized_scar` descarga **Contra-Pulso** (`<=2` expuestos, `-6` trauma); `hyper_saturated` + `hyphal_overload` añade presión.
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.6] Protocolo de Ciclos y Mutadores (6/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.6] Protocolo de Ciclos y Mutadores (6/10)
 
 • **Endgame Integrado II (`v2.5.0`):** Los focos de Jardín metabolizan esporas (`>=1` real -> calma); Ciclos tras `>=200t` suman hasta `+200` pts de Síntesis.
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.7] Protocolo de Ciclos y Mutadores (7/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.7] Protocolo de Ciclos y Mutadores (7/10)
 
 • **Enclaves en Red & Biopsia:** Desenlace `SYNAPSE` (3 muestras reales, +25% decaimiento), contramedidas adaptativas y Tríada Resonante (`>=32m`, +60 pts).
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.8] Protocolo de Ciclos y Mutadores (8/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.8] Protocolo de Ciclos y Mutadores (8/10)
 
 • **Corredores, Asedios y Directivas:** Enlaces `32..256m` (`+15` pts/corredor), Asedios Vivos defendibles (`+20` pts + inmunidad `3m`) y 3 Directivas Tácticas bloqueables antes del 1.º hito (`+25` pts).
 
-#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.9] Protocolo de Ciclos y Mutadores (9/9)
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.9] Protocolo de Ciclos y Mutadores (9/10)
 
 • **Expediciones Interdimensionales:** Extiende enclaves a Overworld, Nether y End con peligros propios y **Anclas Resonantes** (`+30/+60/+90` pts y amortiguación cruzada de estímulos `>=50` estabilidad).
+
+#### [Libro: Cap.10 / ciclos_de_la_colmena / Pág.10] Protocolo de Ciclos y Mutadores (10/10)
+
+• **Sinergias Ecosistémicas (`EcosystemSynergyEngine`):** Infunde `root_sap_vial` o `resonant_sap_elixir` (`60s` cooldown) en enclaves/Nexo y `truce_pheromone` en el Nexo (`120s`); cepas aliadas/hostiles y mutágenos alteran asedios y botín dimensional.
 
 ---
 
 ## Capítulo 11: Secretos, Logros y Compat
 
-_8 Secretos (Pistas + Spoilers), 32 Logros, 7 Redstone y 9 Compat_ | Puerta recomendada: `always` | Ícono: `mycelialmind:neural_echo_core`
+_8 Secretos (Pistas + Spoilers), 40 Logros, 7 Redstone y 9 Compat_ | Puerta recomendada: `always` | Ícono: `mycelialmind:neural_echo_core`
 
 <a id="cap11-secretos_pistas_seguras"></a>
 ### 1. Los 8 Secretos: Pistas de Campo
@@ -1522,24 +1526,28 @@ _8 Secretos (Pistas + Spoilers), 32 Logros, 7 Redstone y 9 Compat_ | Puerta reco
 </details>
 
 <a id="cap11-logros_30_advancements"></a>
-### 3. Los 32 Logros (`advancement`)
+### 3. Los 40 Logros (`advancement`)
 
 - **ID de Entrada:** `secretos_logros/logros_30_advancements` | **Ícono:** `mycelialmind:overmind_crown` | **Unlock:** `always`
-- **Resumen:** 27 logros de campaña y 5 desbloqueos automáticos de recetas
+- **Resumen:** 35 logros de campaña y 5 desbloqueos automáticos de recetas
 
-#### [Libro: Cap.11 / logros_30_advancements / Pág.1] Cadena Completa de Logros (1/4)
+#### [Libro: Cap.11 / logros_30_advancements / Pág.1] Cadena Completa de Logros (1/5)
 
 • **Acto I y Base (11):** `root`, `sinkhole_descend`, `sinkhole_elixir`, `first_adaptation`, `genetic_sampler`, `sever_the_network`, `biotech_research`, `targeted_purge`, `chitin_bulwark`, `tier2_awakening`, `base_sentinel`.
 
-#### [Libro: Cap.11 / logros_30_advancements / Pág.2] Cadena Completa de Logros (2/4)
+#### [Libro: Cap.11 / logros_30_advancements / Pág.2] Cadena Completa de Logros (2/5)
 
 • **Táctica y Biotecnología (9):** `bastion_tier3`, `purifier_drone_deployed`, `symbiotic_vessel`, `synaptic_graft_network`, `pavlovian_deceiver`, `chemical_diplomat`, `architect_bane`, `chimera_bioforge`, `hive_core_slayer`.
 
-#### [Libro: Cap.11 / logros_30_advancements / Pág.3] Cadena Completa de Logros (3/4)
+#### [Libro: Cap.11 / logros_30_advancements / Pág.3] Cadena Completa de Logros (3/5)
 
 • **Endgame y Maestría (11):** `synaptic_mastery`, `tide_breaker`, `counteroffensive_master`, `enter_deep_mycelium`, `immune_homeostasis`, `overmind_ascendant`, `apex_matriarch_slayer`, `sovereign_nexus`, `sovereign_colony_tier3`, `recovered_garden`, `recovered_route` (`discovery`).
 
-#### [Libro: Cap.11 / logros_30_advancements / Pág.4] Cadena Completa de Logros (4/4)
+#### [Libro: Cap.11 / logros_30_advancements / Pág.4] Cadena Completa de Logros (4/5)
+
+• **Expediciones Avanzadas (4):** `mycorrhizal_corridor`, `tactical_directive`, `siege_breaker`, `interdimensional_anchors`.
+
+#### [Libro: Cap.11 / logros_30_advancements / Pág.5] Cadena Completa de Logros (5/5)
 
 • **Desbloqueos de Receta (5):** `recipes/unlock_biomass_recipes`, `recipes/unlock_chitin_recipes`, `recipes/unlock_hive_heart_recipes`, `recipes/unlock_latent_spore_recipes`, `recipes/unlock_synaptic_core_recipes`.
 
