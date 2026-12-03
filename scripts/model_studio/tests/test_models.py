@@ -213,6 +213,28 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, fins.pivot, spine, (0, 0, 0)))
             self.assertTrue(touches(root, fins.pivot, cubes["m_fin_" + side], fins.pivot))
 
+    def test_chimera_tail_barbs_pivot_on_torso_without_genes(self):
+        chimera = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
+        body = next(p for p in chimera.parts if p.name == "body")
+        torso = next(c for c in body.cubes if c.name == "chimera_torso")
+        barbs = next(p for p in body.children if p.name == "mutated_tail_barbs")
+        self.assertEqual(barbs.rank_min, "MUTATED")
+        self.assertIsNone(barbs.gene_match)
+        self.assertEqual(barbs.anim_role, "tail_chain")
+        # The moving pivot lies within the torso's rear face and inside the
+        # first barb, so both stay connected throughout its rotation.
+        for i in (0, 1):
+            self.assertLessEqual(torso.origin[i], barbs.pivot[i])
+            self.assertLessEqual(barbs.pivot[i], torso.origin[i] + torso.size[i])
+        self.assertEqual(barbs.pivot[2], torso.origin[2] + torso.size[2])
+        root = next(c for c in barbs.cubes if c.name == "mutated_tail_barb_1")
+        tip = next(c for c in barbs.cubes if c.name == "mutated_tail_barb_2")
+        for i in range(3):
+            self.assertLessEqual(root.origin[i], 0)
+            self.assertGreaterEqual(root.origin[i] + root.size[i], 0)
+            self.assertLessEqual(root.origin[i], tip.origin[i] + tip.size[i])
+            self.assertLessEqual(tip.origin[i], root.origin[i] + root.size[i])
+
     def test_chimera_mutated_horns_attach_without_optional_genes(self):
         chimera = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
         body = next(p for p in chimera.parts if p.name == "body")

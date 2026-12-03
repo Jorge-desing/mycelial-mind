@@ -1139,9 +1139,9 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("mutated_saddle_spike_r", -5, -9, -1, 1, 2, 3, role="bone"),
                 _c("mutated_saddle_spike_l", 4, -9, -1, 1, 2, 3, role="bone", mirror=True),
             ), rank_min="MUTATED"),
-            _n("mutated_tail_barbs", (0, 0, 0), (
-                _c("mutated_tail_barb_1", -1, -5, 9, 2, 2, 3, role="armor"),
-                _c("mutated_tail_barb_2", -1, -4, 12, 2, 2, 2, role="armor", mirror=True),
+            _n("mutated_tail_barbs", (0, -5, 8), (
+                _c("mutated_tail_barb_1", -1, 0, 0, 2, 2, 4, role="armor"),
+                _c("mutated_tail_barb_2", -1, 1, 4, 2, 2, 2, role="armor", mirror=True),
             ), rank_min="MUTATED", anim_role="tail_chain"),
         ))
         _add_cubes(model, "elite_chimera_crown", (
