@@ -614,6 +614,9 @@ ATLAS_SPECS["atlas_weapon_symbiotic_blade"][2] = (
 ATLAS_SPECS["atlas_weapon_enzyme_lance"][1] = (
     "chitin_bone", "ribbed_coil", 1502, {"smooth": 0.42, "porosity_sss": 0.2}
 )
+ATLAS_SPECS["atlas_weapon_enzyme_lance"][5] = (
+    "mutant_amber", "neural_vein", 1506, {"smooth": 0.78, "emissive": 0.55, "is_subsurface": True}
+)
 ATLAS_SPECS["atlas_weapon_spore_launcher"][6] = (
     "venom_emerald", "neural_vein", 1607, {"smooth": 0.7, "porosity_sss": 0.35}
 )
