@@ -213,6 +213,18 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, fins.pivot, spine, (0, 0, 0)))
             self.assertTrue(touches(root, fins.pivot, cubes["m_fin_" + side], fins.pivot))
 
+    def test_architect_elite_crown_spikes_touch_head(self):
+        architect = next(m for m in build_all_models() if m.registry_id == "spore_architect")
+        torso = next(p for p in architect.parts if p.name == "torso")
+        head = next(p for p in torso.children if p.name == "head")
+        head_box = next(c for c in head.cubes if c.name == "head")
+        crown = next(p for p in head.children if p.name == "elite_crown")
+        self.assertEqual(crown.rank_min, "ELITE")
+        for spike in crown.cubes:
+            for i in range(3):
+                self.assertLessEqual(crown.pivot[i] + spike.origin[i], head_box.origin[i] + head_box.size[i])
+                self.assertLessEqual(head_box.origin[i], crown.pivot[i] + spike.origin[i] + spike.size[i])
+
     def test_chimera_tail_barbs_pivot_on_torso_without_genes(self):
         chimera = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
         body = next(p for p in chimera.parts if p.name == "body")

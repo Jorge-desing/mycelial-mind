@@ -1084,9 +1084,9 @@ def _rank_layers(model: ModelDef) -> None:
         _add_cubes(model, "elite_satellite", (_c("elite_satellite_dish", -2, -1, -2, 4, 1, 4, role="glow_eye", emissive=True),))
         _add_children(model, "head", (
             _n("elite_crown", (0, -7, 0), (
-                _c("architect_crown_1", -1, -4, -2, 2, 3, 2, role="bone"),
-                _c("architect_crown_2", -3.5, -3, 0, 1, 2, 2, role="bone"),
-                _c("architect_crown_3", 2.5, -3, 0, 1, 2, 2, role="bone", mirror=True),
+                _c("architect_crown_1", -1, -3, -2, 2, 3, 2, role="bone"),
+                _c("architect_crown_2", -3.5, -2, 0, 1, 2, 2, role="bone"),
+                _c("architect_crown_3", 2.5, -2, 0, 1, 2, 2, role="bone", mirror=True),
             ), rank_min="ELITE"),
         ))
         _add_children(model, "torso", (

@@ -85,9 +85,9 @@ public class SporeArchitectModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         part_head_8_0.addOrReplaceChild("elite_crown",
                 CubeListBuilder.create()
-                .texOffs(97, 17).addBox(-1.0F, -4.0F, -2.0F, 2.0F, 3.0F, 2.0F)
-                .texOffs(153, 17).addBox(-3.5F, -3.0F, 0.0F, 1.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(160, 17).addBox(2.5F, -3.0F, 0.0F, 1.0F, 2.0F, 2.0F),
+                .texOffs(97, 17).addBox(-1.0F, -3.0F, -2.0F, 2.0F, 3.0F, 2.0F)
+                .texOffs(153, 17).addBox(-3.5F, -2.0F, 0.0F, 1.0F, 2.0F, 2.0F)
+                .mirror(true).texOffs(160, 17).addBox(2.5F, -2.0F, 0.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -7.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("elite_satellite",
                 CubeListBuilder.create()
