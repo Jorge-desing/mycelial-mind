@@ -181,7 +181,7 @@
                 1
               ],
               "uv": [
-                82,
+                96,
                 16
               ],
               "inflate": 0.0,
@@ -207,6 +207,110 @@
             }
           ],
           "parent": "body"
+        },
+        {
+          "name": "adept_crest",
+          "pivot": [
+            0.0,
+            28.5,
+            0.0
+          ],
+          "rotation": [
+            -0.0,
+            -0.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3.0,
+                28.5,
+                0.0
+              ],
+              "size": [
+                1,
+                2,
+                2
+              ],
+              "uv": [
+                89,
+                16
+              ],
+              "inflate": 0.0,
+              "mirror": false
+            },
+            {
+              "origin": [
+                2.0,
+                28.5,
+                0.0
+              ],
+              "size": [
+                1,
+                2,
+                2
+              ],
+              "uv": [
+                82,
+                16
+              ],
+              "inflate": 0.0,
+              "mirror": true
+            }
+          ],
+          "parent": "head"
+        },
+        {
+          "name": "sovereign_crest",
+          "pivot": [
+            0.0,
+            28.5,
+            0.0
+          ],
+          "rotation": [
+            -0.0,
+            -0.0,
+            0.0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3.0,
+                30.5,
+                0.0
+              ],
+              "size": [
+                1,
+                1,
+                2
+              ],
+              "uv": [
+                118,
+                16
+              ],
+              "inflate": 0.0,
+              "mirror": false
+            },
+            {
+              "origin": [
+                2.0,
+                30.5,
+                0.0
+              ],
+              "size": [
+                1,
+                1,
+                2
+              ],
+              "uv": [
+                111,
+                16
+              ],
+              "inflate": 0.0,
+              "mirror": true
+            }
+          ],
+          "parent": "head"
         },
         {
           "name": "caste_courier_pack",

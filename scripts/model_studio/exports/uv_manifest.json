@@ -15252,13 +15252,13 @@
       "glow_core": "spore_chartreuse"
     },
     "metrics": {
-      "cube_count": 25,
+      "cube_count": 29,
       "base_cube_count": 25,
-      "mutated_cube_count": 0,
-      "elite_cube_count": 0,
+      "mutated_cube_count": 2,
+      "elite_cube_count": 2,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
-      "emissive_count": 8,
+      "emissive_count": 10,
       "base_height_px": 31.5,
       "base_width_px": 13.0,
       "base_depth_px": 11.5,
@@ -15271,7 +15271,7 @@
         "used_width": 249.0,
         "used_height": 21.0,
         "height_fraction": 0.082,
-        "area_fraction": 0.04
+        "area_fraction": 0.0413
       }
     },
     "cubes": [
@@ -15380,7 +15380,7 @@
       },
       {
         "name": "visor_brow",
-        "u": 82,
+        "u": 96,
         "v": 16,
         "w": 6,
         "h": 2,
@@ -15405,6 +15405,58 @@
         "detail_tags": [
           "crystal_facets"
         ]
+      },
+      {
+        "name": "adept_crest_r",
+        "u": 89,
+        "v": 16,
+        "w": 1,
+        "h": 2,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "adept_crest_l",
+        "u": 82,
+        "v": 16,
+        "w": 1,
+        "h": 2,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "sovereign_crest_r",
+        "u": 118,
+        "v": 16,
+        "w": 1,
+        "h": 1,
+        "d": 2,
+        "role": "glow_eye",
+        "emissive": true,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "sovereign_crest_l",
+        "u": 111,
+        "v": 16,
+        "w": 1,
+        "h": 1,
+        "d": 2,
+        "role": "glow_eye",
+        "emissive": true,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
       },
       {
         "name": "pack_frame",

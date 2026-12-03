@@ -225,7 +225,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        82,
+        96,
         16
       ],
       "origin": [
@@ -262,6 +262,118 @@
         0.0
       ],
       "uuid": "b3b276a3-9064-50f1-9177-7728e3e4e1cc"
+    },
+    {
+      "name": "adept_crest_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.0,
+        28.5,
+        0.0
+      ],
+      "to": [
+        -2.0,
+        30.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        89,
+        16
+      ],
+      "origin": [
+        0.0,
+        28.5,
+        0.0
+      ],
+      "uuid": "8ad27342-6980-5f3a-8ef8-73a01656fea5"
+    },
+    {
+      "name": "adept_crest_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        2.0,
+        28.5,
+        0.0
+      ],
+      "to": [
+        3.0,
+        30.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        82,
+        16
+      ],
+      "origin": [
+        0.0,
+        28.5,
+        0.0
+      ],
+      "uuid": "9c218c2c-d627-50c6-89f6-b15d73ea154c"
+    },
+    {
+      "name": "sovereign_crest_r",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        -3.0,
+        30.5,
+        0.0
+      ],
+      "to": [
+        -2.0,
+        31.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": false,
+      "uv_offset": [
+        118,
+        16
+      ],
+      "origin": [
+        0.0,
+        28.5,
+        0.0
+      ],
+      "uuid": "0467de70-8a5e-554a-87fd-0dc8543617a6"
+    },
+    {
+      "name": "sovereign_crest_l",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "from": [
+        2.0,
+        30.5,
+        0.0
+      ],
+      "to": [
+        3.0,
+        31.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "mirror_uv": true,
+      "uv_offset": [
+        111,
+        16
+      ],
+      "origin": [
+        0.0,
+        28.5,
+        0.0
+      ],
+      "uuid": "9d957649-e35c-57d2-b971-972f46007eb5"
     },
     {
       "name": "pack_frame",
@@ -755,7 +867,49 @@
           "children": [
             "c23894eb-eb4a-5f85-bd95-e2f4d5746a77",
             "3b064c2b-5421-5cee-b4c7-587e775ef0c5",
-            "b3b276a3-9064-50f1-9177-7728e3e4e1cc"
+            "b3b276a3-9064-50f1-9177-7728e3e4e1cc",
+            {
+              "name": "adept_crest",
+              "origin": [
+                0.0,
+                28.5,
+                0.0
+              ],
+              "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+              ],
+              "uuid": "f6a50842-4b3f-5576-83f6-ca3e23b19468",
+              "export": true,
+              "isOpen": true,
+              "visibility": true,
+              "children": [
+                "8ad27342-6980-5f3a-8ef8-73a01656fea5",
+                "9c218c2c-d627-50c6-89f6-b15d73ea154c"
+              ]
+            },
+            {
+              "name": "sovereign_crest",
+              "origin": [
+                0.0,
+                28.5,
+                0.0
+              ],
+              "rotation": [
+                -0.0,
+                -0.0,
+                0.0
+              ],
+              "uuid": "b5d7b627-136b-545c-83db-4654ab4a1a45",
+              "export": true,
+              "isOpen": true,
+              "visibility": true,
+              "children": [
+                "0467de70-8a5e-554a-87fd-0dc8543617a6",
+                "9d957649-e35c-57d2-b971-972f46007eb5"
+              ]
+            }
           ]
         },
         {

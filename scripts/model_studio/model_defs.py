@@ -1184,6 +1184,15 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("head", (-3, -6, -3), (6, 6, 6), role="skin", eye_pattern="three_eyes", detail_tags=("neural_veins",)),
                     CubeSpec("visor_brow", (-3, -5, -3.5), (6, 2, 1), role="glow_eye", emissive=True),
                     CubeSpec("antenna_crest", (-1, -9, -1), (2, 3, 2), role="glow_core", emissive=True, detail_tags=("crystal_facets",)),
+                ), children=(
+                    PartNode("adept_crest", pivot=(0.0, -6.0, 0.0), rank_min="MUTATED", cubes=(
+                        CubeSpec("adept_crest_r", (-3, -2, 0), (1, 2, 2), role="bone"),
+                        CubeSpec("adept_crest_l", (2, -2, 0), (1, 2, 2), role="bone", mirror=True),
+                    )),
+                    PartNode("sovereign_crest", pivot=(0.0, -6.0, 0.0), rank_min="ELITE", cubes=(
+                        CubeSpec("sovereign_crest_r", (-3, -3, 0), (1, 1, 2), role="glow_eye", emissive=True),
+                        CubeSpec("sovereign_crest_l", (2, -3, 0), (1, 1, 2), role="glow_eye", emissive=True, mirror=True),
+                    )),
                 )),
                 PartNode("caste_courier_pack", pivot=(0.0, -5.5, 2.0), cubes=(
                     CubeSpec("pack_frame", (-3, -4, 0), (6, 7, 3), role="bone", detail_tags=("chitin_plates",)),

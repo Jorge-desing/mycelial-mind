@@ -252,6 +252,29 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, fins.pivot, spine, (0, 0, 0)))
             self.assertTrue(touches(root, fins.pivot, cubes["m_fin_" + side], fins.pivot))
 
+    def test_symbiont_rank_crests_follow_head_and_progression(self):
+        model = next(m for m in build_all_models() if m.registry_id == "colony_symbiont")
+        body = next(p for p in model.parts if p.name == "body")
+        head = next(p for p in body.children if p.name == "head")
+        adept = next(p for p in head.children if p.name == "adept_crest")
+        sovereign = next(p for p in head.children if p.name == "sovereign_crest")
+        self.assertEqual(adept.rank_min, "MUTATED")
+        self.assertEqual(sovereign.rank_min, "ELITE")
+        head_box = next(c for c in head.cubes if c.name == "head")
+        for side in ("r", "l"):
+            root = next(c for c in adept.cubes if c.name == "adept_crest_" + side)
+            tip = next(c for c in sovereign.cubes if c.name == "sovereign_crest_" + side)
+            for i in range(3):
+                self.assertLessEqual(adept.pivot[i] + root.origin[i], head_box.origin[i] + head_box.size[i])
+                self.assertLessEqual(head_box.origin[i], adept.pivot[i] + root.origin[i] + root.size[i])
+                self.assertLessEqual(root.origin[i], tip.origin[i] + tip.size[i])
+                self.assertLessEqual(tip.origin[i], root.origin[i] + root.size[i])
+        pack_model_uvs(model)
+        java = emit_java_model(model)
+        self.assertIn("symbiont.getRank()", java)
+        self.assertIn("SymbiontRank.ADEPT.index()", java)
+        self.assertIn("SymbiontRank.SOVEREIGN", java)
+
     def test_stalker_elite_central_blades_attach_to_torso(self):
         stalker = next(m for m in build_all_models() if m.registry_id == "mycelial_stalker")
         torso = next(p for p in stalker.parts if p.name == "torso")

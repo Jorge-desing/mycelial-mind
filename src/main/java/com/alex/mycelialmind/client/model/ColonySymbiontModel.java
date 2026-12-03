@@ -25,6 +25,8 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
 
     private final ModelPart body;
     private final ModelPart head;
+    private final ModelPart adeptCrest;
+    private final ModelPart sovereignCrest;
     private final ModelPart casteCourierPack;
     private final ModelPart armR;
     private final ModelPart casteHarvesterScythe;
@@ -39,6 +41,8 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
     public ColonySymbiontModel(ModelPart root) {
         this.body = root.getChild("body");
         this.head = this.body.getChild("head");
+        this.adeptCrest = this.head.getChild("adept_crest");
+        this.sovereignCrest = this.head.getChild("sovereign_crest");
         this.casteCourierPack = this.body.getChild("caste_courier_pack");
         this.armR = this.body.getChild("arm_r");
         this.casteHarvesterScythe = this.armR.getChild("caste_harvester_scythe");
@@ -63,12 +67,22 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(218, 0).addBox(-3.0F, -9.0F, 2.0F, 6.0F, 3.0F, 2.0F)
                 .texOffs(69, 16).addBox(-2.5F, -6.0F, 2.0F, 5.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 12.0F, 0.0F));
-        part_body_8_0.addOrReplaceChild("head",
+        PartDefinition part_head_8_0 = part_body_8_0.addOrReplaceChild("head",
                 CubeListBuilder.create()
                 .texOffs(49, 0).addBox(-3.0F, -6.0F, -3.0F, 6.0F, 6.0F, 6.0F)
-                .texOffs(82, 16).addBox(-3.0F, -5.0F, -3.5F, 6.0F, 2.0F, 1.0F)
+                .texOffs(96, 16).addBox(-3.0F, -5.0F, -3.5F, 6.0F, 2.0F, 1.0F)
                 .texOffs(44, 16).addBox(-1.0F, -9.0F, -1.0F, 2.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
+        part_head_8_0.addOrReplaceChild("adept_crest",
+                CubeListBuilder.create()
+                .texOffs(89, 16).addBox(-3.0F, -2.0F, 0.0F, 1.0F, 2.0F, 2.0F)
+                .mirror(true).texOffs(82, 16).addBox(2.0F, -2.0F, 0.0F, 1.0F, 2.0F, 2.0F),
+                PartPose.offset(0.0F, -6.0F, 0.0F));
+        part_head_8_0.addOrReplaceChild("sovereign_crest",
+                CubeListBuilder.create()
+                .texOffs(118, 16).addBox(-3.0F, -3.0F, 0.0F, 1.0F, 1.0F, 2.0F)
+                .mirror(true).texOffs(111, 16).addBox(2.0F, -3.0F, 0.0F, 1.0F, 1.0F, 2.0F),
+                PartPose.offset(0.0F, -6.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("caste_courier_pack",
                 CubeListBuilder.create()
                 .texOffs(113, 0).addBox(-3.0F, -4.0F, 0.0F, 6.0F, 7.0F, 3.0F)
@@ -118,6 +132,21 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
 
     @Override
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        boolean isMutatedOrHigher = false;
+        boolean isEliteRank = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob mycelialMob) {
+            var rank = mycelialMob.getEvolutionRank();
+            isMutatedOrHigher = rank != com.alex.mycelialmind.hive.EvolutionRank.BASE;
+            isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;
+        } else if (entity instanceof com.alex.mycelialmind.entity.MycelialChimeraEntity chimeraRank) {
+            var rank = chimeraRank.getEvolutionRank();
+            isMutatedOrHigher = rank != com.alex.mycelialmind.hive.EvolutionRank.BASE;
+            isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;
+        } else if (entity instanceof com.alex.mycelialmind.entity.ColonySymbiontEntity symbiont) {
+            var rank = symbiont.getRank();
+            isMutatedOrHigher = rank.index() >= com.alex.mycelialmind.colony.SymbiontRank.ADEPT.index();
+            isEliteRank = rank == com.alex.mycelialmind.colony.SymbiontRank.SOVEREIGN;
+        }
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
         boolean aggressive = entity instanceof net.minecraft.world.entity.Mob mobEntity && mobEntity.isAggressive();
         float aggro = this.combatPose.sample(entity, aggressive, ageInTicks);
@@ -127,6 +156,8 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
         this.body.xRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.03F;
         this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
+        this.adeptCrest.visible = isMutatedOrHigher;
+        this.sovereignCrest.visible = isEliteRank;
         this.armR.xRot = 0.0F - aggro * 0.35F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 0.65F * limbSwingAmount + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.07F - attackSwing * 1.35F;
         this.armL.xRot = 0.0F - aggro * 0.25F + Mth.cos(limbSwing * 0.6662F) * 0.55F * limbSwingAmount - Mth.sin(ageInTicks * 0.09F + 0.8F) * 0.07F;
         this.armL.yRot = 0.0F;

@@ -131,6 +131,11 @@ def emit_java_model(model: ModelDef) -> str:
         anim_lines.append("            var rank = chimeraRank.getEvolutionRank();")
         anim_lines.append("            isMutatedOrHigher = rank != com.alex.mycelialmind.hive.EvolutionRank.BASE;")
         anim_lines.append("            isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;")
+        if model.registry_id == "colony_symbiont":
+            anim_lines.append("        } else if (entity instanceof com.alex.mycelialmind.entity.ColonySymbiontEntity symbiont) {")
+            anim_lines.append("            var rank = symbiont.getRank();")
+            anim_lines.append("            isMutatedOrHigher = rank.index() >= com.alex.mycelialmind.colony.SymbiontRank.ADEPT.index();")
+            anim_lines.append("            isEliteRank = rank == com.alex.mycelialmind.colony.SymbiontRank.SOVEREIGN;")
         anim_lines.append("        }")
     if uses_gene:
         anim_lines.append("        com.alex.mycelialmind.entity.MycelialChimeraEntity chimera = entity instanceof com.alex.mycelialmind.entity.MycelialChimeraEntity c ? c : null;")
