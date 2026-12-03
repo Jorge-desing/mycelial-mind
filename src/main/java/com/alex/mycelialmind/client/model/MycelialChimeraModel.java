@@ -127,13 +127,13 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, -7.5F, 2.0F));
         part_body_8_0.addOrReplaceChild("gene_carapace",
                 CubeListBuilder.create()
-                .texOffs(124, 0).addBox(-6.0F, -2.0F, -3.0F, 12.0F, 3.0F, 9.0F),
+                .texOffs(124, 0).addBox(-6.0F, -1.25F, -3.0F, 12.0F, 3.0F, 9.0F),
                 PartPose.offset(0.0F, -8.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("gene_crest",
                 CubeListBuilder.create()
                 .texOffs(25, 25).addBox(-2.0F, -4.0F, -1.0F, 4.0F, 4.0F, 3.0F)
                 .texOffs(218, 33).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 2.0F, 2.0F),
-                PartPose.offset(0.0F, -9.0F, -2.0F));
+                PartPose.offset(0.0F, -9.0F, 4.0F));
         part_body_8_0.addOrReplaceChild("mutated_chimera_horns",
                 CubeListBuilder.create()
                 .texOffs(98, 33).addBox(-4.0F, -3.0F, 0.0F, 1.0F, 3.0F, 2.0F)

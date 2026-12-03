@@ -451,6 +451,16 @@ class TestModelStudio(unittest.TestCase):
         self.assertTrue(touches(root, crest.pivot, tip, crest.pivot))
         self.assertTrue(touches(root, crest.pivot, torso, (0, 0, 0)))
         self.assertTrue(touches(shell.cubes[0], shell.pivot, torso, (0, 0, 0)))
+        crown = next(p for p in body.children if p.name == "elite_chimera_crown")
+        crest_tip = next(c for c in crest.cubes if c.name == "arcane_crest")
+        for spike in crown.cubes:
+            if spike.name.startswith("c_crown_spike"):
+                self.assertGreaterEqual(crest.pivot[2] + crest_tip.origin[2],
+                                        crown.pivot[2] + spike.origin[2] + spike.size[2])
+        halo = next(c for c in crown.cubes if c.name == "c_elite_halo")
+        shell_top = shell.pivot[1] + shell.cubes[0].origin[1]
+        self.assertLess(crown.pivot[1] + halo.origin[1], shell_top)
+        self.assertGreater(crown.pivot[1] + halo.origin[1] + halo.size[1], shell_top)
 
     def test_burrower_elite_dorsal_plates_attach_to_elite_shell(self):
         burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
