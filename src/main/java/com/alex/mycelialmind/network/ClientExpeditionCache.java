@@ -8,7 +8,7 @@ import java.util.List;
 public final class ClientExpeditionCache {
     private static final PostMatriarchExpeditionSyncPayload EMPTY = new PostMatriarchExpeditionSyncPayload(
             false, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of(), 0, 0, false,
-            0, false, 0, 0, false, null, 0);
+            0, false, 0, 0, false, null, 0, 0, 0);
 
     private static PostMatriarchExpeditionSyncPayload state = EMPTY;
     private static EnclaveDirectoryPayload directory = new EnclaveDirectoryPayload(0, 0, List.of(), null);
@@ -45,7 +45,9 @@ public final class ClientExpeditionCache {
                 payload.corridorCount(),
                 payload.siegeActive(),
                 payload.siegePos(),
-                payload.siegeAttackersRemaining()
+                payload.siegeAttackersRemaining(),
+                payload.dimensionHazardId(),
+                payload.anchoredDimensionMask()
         );
     }
 
@@ -139,6 +141,19 @@ public final class ClientExpeditionCache {
 
     public static int getSiegeAttackersRemaining() {
         return state.siegeAttackersRemaining();
+    }
+
+    public static int getDimensionHazardId() {
+        return state.dimensionHazardId();
+    }
+
+    public static int getAnchoredDimensionMask() {
+        return state.anchoredDimensionMask();
+    }
+
+    public static int getAnchoredDimensionCount() {
+        return com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.countAnchoredDimensions(
+                state.anchoredDimensionMask());
     }
 
     public static void updateDirectory(EnclaveDirectoryPayload page) {

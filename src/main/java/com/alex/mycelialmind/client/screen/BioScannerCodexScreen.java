@@ -566,8 +566,10 @@ public class BioScannerCodexScreen extends Screen {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        boolean viewingDeepMycelium = mc.level != null && mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL);
-        if (viewingDeepMycelium) {
+        boolean viewingExpeditionDim = mc.level != null
+                && com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard
+                .fromDimensionId(mc.level.dimension().location().toString()) != null;
+        if (viewingExpeditionDim) {
             List<PostMatriarchExpeditionSyncPayload.Marker> enclaveMarkers = ClientExpeditionCache.getEnclaves();
             List<com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot> enclaveSnapshots = new ArrayList<>(enclaveMarkers.size());
             for (var m : enclaveMarkers) {
@@ -678,7 +680,9 @@ public class BioScannerCodexScreen extends Screen {
             drawScaledText(graphics, Component.translatable("codex.mycelialmind.expedition.locked"),
                     rx, y + 120, 150, 0xFFADB5BD);
         } else if (!ClientExpeditionCache.hasActiveExpedition()) {
-            drawScaledText(graphics, Component.translatable("codex.mycelialmind.expedition.idle"),
+            var hazard = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard.byId(
+                    ClientExpeditionCache.getDimensionHazardId());
+            drawScaledText(graphics, Component.translatable("codex.mycelialmind.expedition.hazard." + hazard.key()),
                     rx, y + 120, 150, 0xFFADB5BD);
         } else {
             BlockPos expeditionPos = ClientExpeditionCache.getActivePos();
@@ -727,7 +731,10 @@ public class BioScannerCodexScreen extends Screen {
                         rx, y + 140, 150, 0xFFFF4D8D);
             } else {
                 drawScaledText(graphics, Component.translatable("codex.mycelialmind.expedition.corridors",
-                        ClientExpeditionCache.getCorridorCount()),
+                        ClientExpeditionCache.getCorridorCount())
+                        .append(" · ")
+                        .append(Component.translatable("codex.mycelialmind.expedition.anchors",
+                                ClientExpeditionCache.getAnchoredDimensionCount())),
                         rx, y + 140, 150, 0xFF72EFDD);
             }
         }

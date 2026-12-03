@@ -48,7 +48,9 @@ public record PostMatriarchExpeditionSyncPayload(
         int corridorCount,
         boolean siegeActive,
         BlockPos siegePos,
-        int siegeAttackersRemaining
+        int siegeAttackersRemaining,
+        int dimensionHazardId,
+        int anchoredDimensionMask
 ) implements CustomPacketPayload {
     public PostMatriarchExpeditionSyncPayload(
             boolean unlocked,
@@ -67,7 +69,7 @@ public record PostMatriarchExpeditionSyncPayload(
     ) {
         this(unlocked, active, activePos, outcomeId, palette, progress, linkedFlora,
                 siteStress, siteFlags, defensePylon, pulseInProgress, attackersRemaining, enclaves,
-                0, 0, false, 0, false, 0, 0, false, null, 0);
+                0, 0, false, 0, false, 0, 0, false, null, 0, 0, 0);
     }
 
     public PostMatriarchExpeditionSyncPayload(
@@ -90,7 +92,38 @@ public record PostMatriarchExpeditionSyncPayload(
     ) {
         this(unlocked, active, activePos, outcomeId, palette, progress, linkedFlora,
                 siteStress, siteFlags, defensePylon, pulseInProgress, attackersRemaining, enclaves,
-                synapseSamples, counterMeasureId, triadActive, 0, false, 0, 0, false, null, 0);
+                synapseSamples, counterMeasureId, triadActive, 0, false, 0, 0, false, null, 0, 0, 0);
+    }
+
+    public PostMatriarchExpeditionSyncPayload(
+            boolean unlocked,
+            boolean active,
+            long activePos,
+            int outcomeId,
+            int palette,
+            int progress,
+            int linkedFlora,
+            int siteStress,
+            int siteFlags,
+            BlockPos defensePylon,
+            boolean pulseInProgress,
+            int attackersRemaining,
+            List<Marker> enclaves,
+            int synapseSamples,
+            int counterMeasureId,
+            boolean triadActive,
+            int directiveId,
+            boolean directiveFailed,
+            int directiveRemainingSeconds,
+            int corridorCount,
+            boolean siegeActive,
+            BlockPos siegePos,
+            int siegeAttackersRemaining
+    ) {
+        this(unlocked, active, activePos, outcomeId, palette, progress, linkedFlora,
+                siteStress, siteFlags, defensePylon, pulseInProgress, attackersRemaining, enclaves,
+                synapseSamples, counterMeasureId, triadActive, directiveId, directiveFailed,
+                directiveRemainingSeconds, corridorCount, siegeActive, siegePos, siegeAttackersRemaining, 0, 0);
     }
     public static final int TIDE = 1;
     public static final int ACID = 2;
@@ -132,6 +165,8 @@ public record PostMatriarchExpeditionSyncPayload(
                             ByteBufCodecs.VAR_INT.decode(buffer),
                             ByteBufCodecs.BOOL.decode(buffer),
                             NetworkCodecSupport.readOptionalBlockPos(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
+                            ByteBufCodecs.VAR_INT.decode(buffer),
                             ByteBufCodecs.VAR_INT.decode(buffer)
                     );
                 }
@@ -161,6 +196,8 @@ public record PostMatriarchExpeditionSyncPayload(
                     ByteBufCodecs.BOOL.encode(buffer, payload.siegeActive());
                     NetworkCodecSupport.writeOptionalBlockPos(buffer, payload.siegePos());
                     ByteBufCodecs.VAR_INT.encode(buffer, payload.siegeAttackersRemaining());
+                    ByteBufCodecs.VAR_INT.encode(buffer, payload.dimensionHazardId());
+                    ByteBufCodecs.VAR_INT.encode(buffer, payload.anchoredDimensionMask());
                 }
             };
 
@@ -181,29 +218,29 @@ public record PostMatriarchExpeditionSyncPayload(
     }
 
     public static PostMatriarchExpeditionSyncPayload forPlayer(ServerPlayer player) {
-        ServerLevel deepLevel = player.serverLevel().getServer().getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);
-        if (deepLevel == null) {
+        ServerLevel expLevel = com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.resolveExpeditionLevel(player);
+        if (expLevel == null) {
             return empty(false);
         }
-        HiveMindSavedData hive = HiveMindSavedData.get(deepLevel);
-        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(deepLevel);
+        HiveMindSavedData hive = HiveMindSavedData.get(expLevel);
+        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(expLevel);
         BlockPos activePos = data.getActivePos();
         int siteStress = 0;
         int siteFlags = 0;
         if (activePos != null) {
-            double stress = DimensionalHomeostasisSavedData.get(deepLevel).getEffectiveNeighborhoodStress(new ChunkPos(activePos));
+            double stress = DimensionalHomeostasisSavedData.get(expLevel).getEffectiveNeighborhoodStress(new ChunkPos(activePos));
             siteStress = (int) Math.round(stress);
-            if (hive.isFungalTideActive(deepLevel.getGameTime())) siteFlags |= TIDE;
-            if (!deepLevel.isLoaded(activePos)) {
+            if (hive.isFungalTideActive(expLevel.getGameTime())) siteFlags |= TIDE;
+            if (!expLevel.isLoaded(activePos)) {
                 siteFlags |= SITE_UNLOADED;
             } else if (DimensionalHomeostasisEngine.stageForStress(stress) == DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE
-                    && DimensionalHomeostasisDirector.isExposedToCeilingAcidRain(deepLevel, activePos)) {
+                    && DimensionalHomeostasisDirector.isExposedToCeilingAcidRain(expLevel, activePos)) {
                 siteFlags |= ACID;
             }
             BlockPos pylon = data.getDefensePylon();
-            if (pylon != null && deepLevel.isLoaded(pylon)) {
-                if (!deepLevel.getBlockState(pylon).is(ModBlocks.PURIFICATION_PYLON.get())) siteFlags |= PYLON_MISSING;
-                else if (PurificationZoneTracker.get(deepLevel).isPylonSmothered(pylon)) siteFlags |= PYLON_SMOTHERED;
+            if (pylon != null && expLevel.isLoaded(pylon)) {
+                if (!expLevel.getBlockState(pylon).is(ModBlocks.PURIFICATION_PYLON.get())) siteFlags |= PYLON_MISSING;
+                else if (PurificationZoneTracker.get(expLevel).isPylonSmothered(pylon)) siteFlags |= PYLON_SMOTHERED;
             }
         }
         BlockPos origin = player.blockPosition();
@@ -211,19 +248,24 @@ public record PostMatriarchExpeditionSyncPayload(
                 .sorted(Comparator.comparingDouble(enclave -> enclave.pos().distSqr(origin)))
                 .limit(MAX_ENCLAVE_MARKERS)
                 .map(enclave -> new Marker(enclave.pos(), enclave.outcome().id(), enclave.palette(),
-                        enclave.floraPositions().size(), PurificationZoneTracker.get(deepLevel).isProtected(enclave.pos()),
+                        enclave.floraPositions().size(), PurificationZoneTracker.get(expLevel).isProtected(enclave.pos()),
                         enclave.stability()))
                 .toList();
         int directiveRemSec = 0;
         if (data.hasActiveExpedition()
                 && data.getActiveDirective() == PostMatriarchExpeditionRules.ExpeditionDirective.TIDAL_EXTRACTION
                 && !data.isDirectiveFailed()) {
-            long elapsed = Math.max(0L, deepLevel.getGameTime() - data.getExpeditionStartedGameTime());
+            long elapsed = Math.max(0L, expLevel.getGameTime() - data.getExpeditionStartedGameTime());
             long remTicks = Math.max(0L, PostMatriarchExpeditionRules.TIDAL_EXTRACTION_WINDOW_TICKS - elapsed);
             directiveRemSec = (int) ((remTicks + 19L) / 20L);
         }
+        int hazardId = com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                .hazardForDimension(expLevel.dimension()).id();
+        int anchorMask = com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                .computeAnchoredDimensionMask(player.server);
+        boolean unlocked = com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.isExpeditionUnlocked(expLevel);
         return new PostMatriarchExpeditionSyncPayload(
-                hive.isMatriarchDefeated(),
+                unlocked,
                 data.hasActiveExpedition(),
                 activePos == null ? 0L : activePos.asLong(),
                 data.getActiveOutcome().id(),
@@ -245,7 +287,9 @@ public record PostMatriarchExpeditionSyncPayload(
                 data.getActiveCorridorCount(),
                 data.isSiegeActive(),
                 data.getSiegeTargetPos(),
-                data.getSiegeAttackers().size()
+                data.getSiegeAttackers().size(),
+                hazardId,
+                anchorMask
         );
     }
 

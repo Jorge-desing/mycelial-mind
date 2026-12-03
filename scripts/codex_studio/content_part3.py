@@ -1090,6 +1090,14 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "live defendable Sieges (`+20` pts + `3m` immunity), and 3 anti-cheese Tactical "
                             "Directives locked before the 1st milestone (`+25` pts).",
                         ),
+                        (
+                            "• **Expediciones Interdimensionales:** Extiende enclaves a Overworld, Nether y End "
+                            "con peligros propios y **Anclas Resonantes** (`+30/+60/+90` pts y amortiguación "
+                            "cruzada de estímulos `>=50` estabilidad).",
+                            "• **Interdimensional Expeditions:** Extends enclaves to Overworld, Nether & End "
+                            "with dimension hazards and **Resonant Anchors** (`+30/+60/+90` pts and cross-"
+                            "dimension stimulus damping `>=50` stability).",
+                        ),
                     ],
                 )
             ),

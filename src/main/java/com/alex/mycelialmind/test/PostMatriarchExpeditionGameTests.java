@@ -515,4 +515,72 @@ public final class PostMatriarchExpeditionGameTests {
                 "Repelled siege count, immunity window, directive count, and corridor state persist across reload");
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "expedition_epigenetic_endgame")
+    public static void interdimensionalAnchorsHazardsAndSyncPacketWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        helper.assertTrue(com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                        .isExpeditionDimension(net.minecraft.world.level.Level.OVERWORLD)
+                        && com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                        .isExpeditionDimension(net.minecraft.world.level.Level.NETHER)
+                        && com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                        .isExpeditionDimension(net.minecraft.world.level.Level.END)
+                        && com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                        .isExpeditionDimension(com.alex.mycelialmind.world.ModDimensions.DEEP_MYCELIUM_LEVEL),
+                "All four dimensions must be eligible for expeditions");
+        helper.assertTrue(com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector
+                        .hazardForDimension(net.minecraft.world.level.Level.NETHER)
+                        == PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION,
+                "Nether maps to THERMAL_CORROSION");
+
+        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.load(new CompoundTag(), registries);
+        BlockPos site = helper.absolutePos(new BlockPos(2, 2, 2));
+        helper.assertTrue(!data.hasStableAnchorEnclave(), "Empty data has no resonant anchor");
+        helper.assertTrue(data.start(site, PostMatriarchExpeditionData.Outcome.ROUTE, 0, 100L), "Start expedition");
+        helper.assertTrue(data.triggerCounterMeasure(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN,
+                100L,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION),
+                "First countermeasure succeeds in Nether hazard");
+        data.resolveCounterMeasure();
+        helper.assertTrue(!data.triggerCounterMeasure(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN,
+                227L,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION),
+                "Nether 128t cooldown blocks trigger at +127t");
+        helper.assertTrue(data.triggerCounterMeasure(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN,
+                228L,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION),
+                "Nether 128t cooldown unlocks at +128t");
+        data.recordPulse(230L);
+        data.recordPulse(350L);
+        data.recordPulse(500L);
+        helper.assertTrue(data.complete() != null && data.hasStableAnchorEnclave(),
+                "Completed enclave at 100 stability establishes a dimension anchor");
+        data.adjustEnclaveStability(site, -60);
+        helper.assertTrue(!data.hasStableAnchorEnclave(),
+                "Degraded enclave below 50 stability ceases to anchor the dimension");
+
+        var marker = new PostMatriarchExpeditionSyncPayload.Marker(site, 1, 0, 0, true, 90);
+        var pkt = new PostMatriarchExpeditionSyncPayload(
+                true, true, site.asLong(), 1, 0, 1, 0, 15, 0,
+                null, false, 0, List.of(marker), 0, 0, false,
+                0, false, 0, 1, false, null, 0,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION.id(),
+                PostMatriarchExpeditionRules.ALL_ANCHOR_MASK);
+        var buf = Unpooled.buffer();
+        try {
+            PostMatriarchExpeditionSyncPayload.STREAM_CODEC.encode(buf, pkt);
+            var decoded = PostMatriarchExpeditionSyncPayload.STREAM_CODEC.decode(buf);
+            helper.assertTrue(decoded.equals(pkt)
+                            && decoded.dimensionHazardId() == PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION.id()
+                            && decoded.anchoredDimensionMask() == PostMatriarchExpeditionRules.ALL_ANCHOR_MASK,
+                    "25-field expedition sync packet preserves dimension hazard and anchored dimension bitmask");
+        } finally {
+            buf.release();
+        }
+        helper.succeed();
+    }
 }

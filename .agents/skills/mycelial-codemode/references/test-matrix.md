@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`226` JUnit, `230` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`227` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -19,7 +19,7 @@ Mapa canónico de las suites actuales del repositorio (`226` JUnit, `230` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**226** tests en **22** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**227** tests en **22** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -48,7 +48,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `JavaCoreLibrariesIntegrationTest` | 4 | Topología `JGraphT` (`SynapticNetworkTopology`), bitsets `RoaringBitmap` (`MycelialSpatialBitset`), estadística/picos `Commons Statistics` y `Bucket4j` determinista |
 | `OpenSourceApisIntegrationTest` | 4 | Cachés `Caffeine` en `PurificationZoneTracker`, geometría de overlays JourneyMap, listeners `ClientHiveCache`, validación de bindings KubeJS y guarda opcional TOP |
 | `HomeostasisPersistenceTest` | 3 | Carga NBT histórica, preservación del orden de chunks activos `fastutil`/`HashMap` tras inserción/eliminación y regresión de expiración |
-| `PostMatriarchExpeditionRulesTest` | 5 | Reglas de ruta/jardín/`SYNAPSE`, contramedidas adaptativas, Tríada Resonante, Corredores Micorrízicos (`32..256m`), Asedios Vivos y Directivas Tácticas |
+| `PostMatriarchExpeditionRulesTest` | 6 | Reglas de ruta/jardín/`SYNAPSE`, contramedidas adaptativas, Tríada Resonante, Corredores Micorrízicos (`32..256m`), Asedios Vivos, Directivas Tácticas y Peligros/Anclas Interdimensionales |
 | `CombatPoseTransitionTest` | 2 | Transiciones de poses de combate y suavizado en modelos |
 | `SpringAnimationTest` | 1 | Amortiguación armónica/spring de extremidades en `ModelStudio` |
 
@@ -56,7 +56,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 ---
 
-## 2. `@GameTest` NeoForge (**230** tests en **60** batches, ~6–11 s)
+## 2. `@GameTest` NeoForge (**231** tests en **60** batches, ~6–11 s)
 
 - **Ejecución aislada canónica:** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "no_daemon": True, "max_workers": 1})` (usa `artifacts/diagnostics/isolated-gametest-server` sin contaminar mundos del usuario).
 - **Ejecución filtrada (`gametest_filter`) y tiempos por batch (`get_latest_gametest_timings`):** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "gametest_filter": "homeostasis,entity_ai_*"})` y `await call_tool("get_latest_gametest_timings", {"isolated": True})`.
@@ -104,7 +104,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | Texture Studio | `run_texture_studio(check_only=True, pbr=True, run_tests=True)` | 42 | Oklab/SDF/LabPBR `_n`/`_s`, dual-root `ReclaimedBloom`, atlas GUI I–IV |
 | Particle Studio | `run_particle_studio(check_only=True, run_tests=True)` | 6 | `34` partículas procedurales y `particles/*.json` |
 | Sound Studio v9 | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking` + `inspect_sound_event` | 25 | `226` eventos / `596` `.ogg`, `95` stems RTX, True-Peak 4x, costuras `11` loops, matriz Bark `11×20` (`220` pares) GPU/CPU |
-| Codex Studio | `run_codex_studio(check_only=True, run_tests=True)` | 5 | `12` capítulos / `62` entradas / `270` páginas, paridad EN/ES + Modonomicon |
+| Codex Studio | `run_codex_studio(check_only=True, run_tests=True)` | 5 | `12` capítulos / `62` entradas / `271` páginas, paridad EN/ES + Modonomicon |
 | Structure Studio | `run_structure_studio(check_only=True)` | — | Comparación temporal de inventario y NBT descomprimido (`30` `.nbt` en `4` grupos) |
 | JMH Benchmarks | `list_jmh_benchmarks()` + `run_gradle_task(["jmhClasses"])` / `["runJmh"]` / `["runVoxelJmh"]` | 9 `@Benchmark` | `HomeostasisMapBenchmark` (`7` métodos, `@Param({"256","4096"})`) + `VoxelVisitedBenchmark` (`2` métodos, `@Param({"16","32"}) × {"compact","sparse"}`) |
 | FastMCP Bridge (Unit & Lifecycle) | `run_bridge_self_tests()` (`unittest` `test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile`) + `audit_codemode_sync()` + `.githooks/` (`task hooks:install`) | suite unit | Puertos, cierres concurrentes, Mixins, `get_repo_status`, `animation_pair`, fallback `.gradle-user-home` + TLS `JKS`, `gradle_lock`, `list_jmh_benchmarks`, `run_preflight_audit`, `run_verify_mod` (`game_test_filter`/`skip_studios`), saneamiento `GIT_CONFIG_*`, `git_hook_runner.py`, `cleanup_diagnostics`, `package_dist`, anti-drift `codemode_sync` y snapshots |

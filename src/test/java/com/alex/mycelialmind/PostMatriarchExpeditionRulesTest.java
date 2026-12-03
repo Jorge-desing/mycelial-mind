@@ -174,4 +174,61 @@ class PostMatriarchExpeditionRulesTest {
         assertTrue(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 5000L, 1000L, 0L, 45, false, false));
         assertTrue(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 5000L, 1000L, 0L, 90, true, true));
     }
+
+    @Test
+    void interdimensionalHazardsAndResonantAnchorsEnforceBounds() {
+        assertEquals(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("mycelialmind:deep_mycelium"));
+        assertEquals(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.BREACH_CONTAGION,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("minecraft:overworld"));
+        assertEquals(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("minecraft:the_nether"));
+        assertEquals(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("minecraft:the_end"));
+        assertEquals(null, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("custom:unknown"));
+
+        assertEquals(128L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                PostMatriarchExpeditionRules.ExpeditionDirective.NONE,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+        assertEquals(90L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE,
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+
+        assertEquals(PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE,
+                PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(
+                        true, true, true, 0, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC));
+        assertEquals(PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN,
+                PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(
+                        false, false, false, 0, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+
+        assertEquals(-6, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(
+                true, false, false, false, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+        assertEquals(5, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(
+                false, true, true, false, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+        assertEquals(0.30D, PostMatriarchExpeditionRules.computeSiegePromotionChance(
+                0.15D, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC), 1.0E-6);
+        assertEquals(0.95D, PostMatriarchExpeditionRules.computeSiegePromotionChance(
+                0.90D, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC), 1.0E-6);
+        assertEquals(1.20D, PostMatriarchExpeditionRules.computeColonyRewardScale(
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION), 1.0E-6);
+
+        int oneDim = PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS.anchorBit();
+        int twoDims = oneDim | PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION.anchorBit();
+        int fourDims = PostMatriarchExpeditionRules.ALL_ANCHOR_MASK;
+        assertEquals(1, PostMatriarchExpeditionRules.countAnchoredDimensions(oneDim));
+        assertFalse(PostMatriarchExpeditionRules.hasInterdimensionalAnchor(oneDim));
+        assertEquals(0, PostMatriarchExpeditionRules.computeInterdimensionalAnchorSynthesisBonus(oneDim));
+        assertEquals(0.0D, PostMatriarchExpeditionRules.computeInterdimensionalDecayBonus(oneDim), 1.0E-6);
+
+        assertTrue(PostMatriarchExpeditionRules.hasInterdimensionalAnchor(twoDims));
+        assertEquals(30, PostMatriarchExpeditionRules.computeInterdimensionalAnchorSynthesisBonus(twoDims));
+        assertEquals(90, PostMatriarchExpeditionRules.computeInterdimensionalAnchorSynthesisBonus(fourDims));
+        assertEquals(0.30D, PostMatriarchExpeditionRules.computeInterdimensionalDecayBonus(fourDims), 1.0E-6);
+        assertEquals(PostMatriarchExpeditionRules.DIMENSION_SPECIALIZED_DECAY_BONUS,
+                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(twoDims, StimulusType.FIRE), 1.0E-6);
+        assertEquals(0.0D,
+                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(twoDims, StimulusType.MAGIC), 1.0E-6);
+        assertEquals(PostMatriarchExpeditionRules.DIMENSION_SPECIALIZED_DECAY_BONUS,
+                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(fourDims, StimulusType.MAGIC), 1.0E-6);
+    }
 }

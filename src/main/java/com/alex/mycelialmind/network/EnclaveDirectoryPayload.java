@@ -3,7 +3,6 @@ package com.alex.mycelialmind.network;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.hive.PostMatriarchExpeditionData;
 import com.alex.mycelialmind.registry.ModAttachments;
-import com.alex.mycelialmind.world.ModDimensions;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -50,7 +49,7 @@ public record EnclaveDirectoryPayload(int page, int total, List<Entry> entries, 
     );
 
     public static void sendPage(ServerPlayer player, int requestedPage) {
-        ServerLevel level = player.server.getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);
+        ServerLevel level = com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.resolveExpeditionLevel(player);
         if (level == null || player.connection == null) return;
         List<PostMatriarchExpeditionData.Enclave> all = PostMatriarchExpeditionData.get(level).getEnclaves();
         int lastPage = Math.max(0, (all.size() - 1) / PAGE_SIZE);

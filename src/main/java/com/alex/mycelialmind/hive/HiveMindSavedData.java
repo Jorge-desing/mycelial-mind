@@ -574,6 +574,10 @@ public class HiveMindSavedData extends SavedData {
     }
 
     public void tickDecay(double amount, long currentGameTime) {
+        tickDecay(amount, currentGameTime, 0);
+    }
+
+    public void tickDecay(double amount, long currentGameTime, int anchoredDimensionMask) {
         if (amount <= 0.0) {
             return;
         }
@@ -586,7 +590,9 @@ public class HiveMindSavedData extends SavedData {
             double mastery = getTraitMastery(trait);
             double nextScore = current;
             if (current > 0.0) {
-                double baseDecay = current > tier1Threshold ? amount * tier2Mult : amount;
+                double dimScale = 1.0D + PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(
+                        anchoredDimensionMask, type);
+                double baseDecay = (current > tier1Threshold ? amount * tier2Mult : amount) * dimScale;
                 double effectiveDecay = baseDecay * (1.0 - 0.50 * mastery);
                 nextScore = Math.max(0.0, current - effectiveDecay);
                 stimulusScores.put(type, nextScore);

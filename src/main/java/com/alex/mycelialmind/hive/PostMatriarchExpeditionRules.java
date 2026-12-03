@@ -66,6 +66,67 @@ public final class PostMatriarchExpeditionRules {
     public static final float EPIGENETIC_OVERDRIVE_SPORE_SURGE = 10.0F;
     public static final float EPIGENETIC_OVERDRIVE_TRAUMA_REWARD = 10.0F;
     public static final double EPIGENETIC_OVERDRIVE_THREAT_RELIEF = 6.0D;
+    public static final int ANCHOR_MIN_ENCLAVE_STABILITY = 50;
+    public static final int ALL_ANCHOR_MASK = 0b1111;
+    public static final int NETHER_THERMAL_STABILITY_PENALTY = -2;
+    public static final double NETHER_COUNTER_MEASURE_COOLDOWN_SCALE = 0.80D;
+    public static final long MIN_COUNTER_MEASURE_COOLDOWN_TICKS = 80L;
+    public static final double NETHER_COLONY_REWARD_MULTIPLIER = 1.20D;
+    public static final double END_SIEGE_ELITE_PROMOTION_BONUS = 0.15D;
+    public static final int INTERDIMENSIONAL_ANCHOR_SYNTHESIS_STEP = 30;
+    public static final double ANCHOR_STIMULUS_DECAY_PER_EXTRA_DIM = 0.10D;
+    public static final double DIMENSION_SPECIALIZED_DECAY_BONUS = 0.15D;
+
+    public enum ExpeditionDimensionHazard {
+        CORE_HOMEOSTASIS(0, "core_homeostasis", 1 << 0),
+        BREACH_CONTAGION(1, "breach_contagion", 1 << 1),
+        THERMAL_CORROSION(2, "thermal_corrosion", 1 << 2),
+        VOID_DESYNC(3, "void_desync", 1 << 3);
+
+        private final int id;
+        private final String key;
+        private final int anchorBit;
+
+        ExpeditionDimensionHazard(int id, String key, int anchorBit) {
+            this.id = id;
+            this.key = key;
+            this.anchorBit = anchorBit;
+        }
+
+        public int id() {
+            return id;
+        }
+
+        public String key() {
+            return key;
+        }
+
+        public int anchorBit() {
+            return anchorBit;
+        }
+
+        public static ExpeditionDimensionHazard byId(int id) {
+            for (ExpeditionDimensionHazard value : values()) {
+                if (value.id == id) {
+                    return value;
+                }
+            }
+            return CORE_HOMEOSTASIS;
+        }
+
+        public static ExpeditionDimensionHazard fromDimensionId(String raw) {
+            if (raw == null || raw.isBlank()) {
+                return null;
+            }
+            return switch (raw.strip().toLowerCase(java.util.Locale.ROOT)) {
+                case "deep_mycelium", "mycelialmind:deep_mycelium" -> CORE_HOMEOSTASIS;
+                case "overworld", "minecraft:overworld" -> BREACH_CONTAGION;
+                case "the_nether", "minecraft:the_nether" -> THERMAL_CORROSION;
+                case "the_end", "minecraft:the_end" -> VOID_DESYNC;
+                default -> null;
+            };
+        }
+    }
 
     public enum ExpeditionCounterMeasure {
         NONE(0, "none"),
@@ -258,6 +319,25 @@ public final class PostMatriarchExpeditionRules {
             boolean hasActivePylon,
             int phaseIndex
     ) {
+        return selectAdaptiveCounterMeasure(
+                bastionDominant, hyperSaturated, hasActivePylon, phaseIndex, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
+    }
+
+    public static ExpeditionCounterMeasure selectAdaptiveCounterMeasure(
+            boolean bastionDominant,
+            boolean hyperSaturated,
+            boolean hasActivePylon,
+            int phaseIndex,
+            ExpeditionDimensionHazard hazard
+    ) {
+        if (hazard == ExpeditionDimensionHazard.VOID_DESYNC) {
+            return (Math.max(0, phaseIndex) % 3 == 2 && hasActivePylon)
+                    ? ExpeditionCounterMeasure.PYLON_SIPHON
+                    : ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE;
+        }
+        if (hazard == ExpeditionDimensionHazard.THERMAL_CORROSION && (!bastionDominant || !hasActivePylon)) {
+            return ExpeditionCounterMeasure.OVERPRESSURE_VEIN;
+        }
         ExpeditionCounterMeasure primary = (bastionDominant && hasActivePylon)
                 ? ExpeditionCounterMeasure.PYLON_SIPHON
                 : hyperSaturated
@@ -270,17 +350,28 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static boolean canTriggerCounterMeasure(int triggeredCount, long gameTime, long lastTriggerGameTime) {
-        return canTriggerCounterMeasure(triggeredCount, gameTime, lastTriggerGameTime, ExpeditionDirective.NONE);
+        return canTriggerCounterMeasure(
+                triggeredCount, gameTime, lastTriggerGameTime, ExpeditionDirective.NONE, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
     }
 
     public static long computeEffectiveCounterMeasureCooldownTicks(ExpeditionDirective directive) {
+        return computeEffectiveCounterMeasureCooldownTicks(directive, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
+    }
+
+    public static long computeEffectiveCounterMeasureCooldownTicks(
+            ExpeditionDirective directive,
+            ExpeditionDimensionHazard hazard
+    ) {
+        double raw = COUNTER_MEASURE_COOLDOWN_TICKS;
         if (directive == ExpeditionDirective.THERMAL_SILENCE) {
-            return Math.round(COUNTER_MEASURE_COOLDOWN_TICKS * THERMAL_SILENCE_COOLDOWN_SCALE);
+            raw *= THERMAL_SILENCE_COOLDOWN_SCALE;
+        } else if (directive == ExpeditionDirective.EPIGENETIC_OVERDRIVE) {
+            raw *= EPIGENETIC_OVERDRIVE_COOLDOWN_SCALE;
         }
-        if (directive == ExpeditionDirective.EPIGENETIC_OVERDRIVE) {
-            return Math.round(COUNTER_MEASURE_COOLDOWN_TICKS * EPIGENETIC_OVERDRIVE_COOLDOWN_SCALE);
+        if (hazard == ExpeditionDimensionHazard.THERMAL_CORROSION) {
+            raw *= NETHER_COUNTER_MEASURE_COOLDOWN_SCALE;
         }
-        return COUNTER_MEASURE_COOLDOWN_TICKS;
+        return Math.max(MIN_COUNTER_MEASURE_COOLDOWN_TICKS, Math.round(raw));
     }
 
     public static boolean canTriggerCounterMeasure(
@@ -289,10 +380,21 @@ public final class PostMatriarchExpeditionRules {
             long lastTriggerGameTime,
             ExpeditionDirective directive
     ) {
+        return canTriggerCounterMeasure(
+                triggeredCount, gameTime, lastTriggerGameTime, directive, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
+    }
+
+    public static boolean canTriggerCounterMeasure(
+            int triggeredCount,
+            long gameTime,
+            long lastTriggerGameTime,
+            ExpeditionDirective directive,
+            ExpeditionDimensionHazard hazard
+    ) {
         if (triggeredCount < 0 || triggeredCount >= MAX_COUNTER_MEASURES_PER_EXPEDITION) {
             return false;
         }
-        long cooldown = computeEffectiveCounterMeasureCooldownTicks(directive);
+        long cooldown = computeEffectiveCounterMeasureCooldownTicks(directive, hazard);
         return triggeredCount == 0 || gameTime - lastTriggerGameTime >= cooldown;
     }
 
@@ -484,8 +586,68 @@ public final class PostMatriarchExpeditionRules {
             boolean colonyPatrolled,
             boolean strongCorridorNeighbor
     ) {
+        return computeEnclaveStabilityDelta(
+                underFungalTide, pylonProtected, colonyPatrolled, strongCorridorNeighbor, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
+    }
+
+    public static int computeEnclaveStabilityDelta(
+            boolean underFungalTide,
+            boolean pylonProtected,
+            boolean colonyPatrolled,
+            boolean strongCorridorNeighbor,
+            ExpeditionDimensionHazard hazard
+    ) {
         int base = computeEnclaveStabilityDelta(underFungalTide, pylonProtected, colonyPatrolled);
-        return strongCorridorNeighbor ? base + CORRIDOR_STABILITY_SHARE_BONUS : base;
+        int corridor = strongCorridorNeighbor ? base + CORRIDOR_STABILITY_SHARE_BONUS : base;
+        if (hazard == ExpeditionDimensionHazard.THERMAL_CORROSION && !pylonProtected && !colonyPatrolled) {
+            return corridor + NETHER_THERMAL_STABILITY_PENALTY;
+        }
+        return corridor;
+    }
+
+    public static double computeSiegePromotionChance(double baseChance, ExpeditionDimensionHazard hazard) {
+        double raw = Double.isFinite(baseChance) ? baseChance : 0.0D;
+        if (hazard == ExpeditionDimensionHazard.VOID_DESYNC) {
+            raw += END_SIEGE_ELITE_PROMOTION_BONUS;
+        }
+        return Math.max(0.0D, Math.min(0.95D, raw));
+    }
+
+    public static int countAnchoredDimensions(int anchorMask) {
+        return Integer.bitCount(anchorMask & ALL_ANCHOR_MASK);
+    }
+
+    public static boolean hasInterdimensionalAnchor(int anchorMask) {
+        return countAnchoredDimensions(anchorMask) >= 2;
+    }
+
+    public static int computeInterdimensionalAnchorSynthesisBonus(int anchorMask) {
+        int count = countAnchoredDimensions(anchorMask);
+        return count >= 2 ? (count - 1) * INTERDIMENSIONAL_ANCHOR_SYNTHESIS_STEP : 0;
+    }
+
+    public static double computeInterdimensionalDecayBonus(int anchorMask) {
+        int count = countAnchoredDimensions(anchorMask);
+        return count >= 2 ? (count - 1) * ANCHOR_STIMULUS_DECAY_PER_EXTRA_DIM : 0.0D;
+    }
+
+    public static double computeDimensionalStimulusDamping(int anchorMask, StimulusType stimulus) {
+        if (stimulus == null) {
+            return 0.0D;
+        }
+        if ((stimulus == StimulusType.FIRE || stimulus == StimulusType.EXPLOSION)
+                && (anchorMask & ExpeditionDimensionHazard.THERMAL_CORROSION.anchorBit()) != 0) {
+            return DIMENSION_SPECIALIZED_DECAY_BONUS;
+        }
+        if ((stimulus == StimulusType.MAGIC || stimulus == StimulusType.PROJECTILE)
+                && (anchorMask & ExpeditionDimensionHazard.VOID_DESYNC.anchorBit()) != 0) {
+            return DIMENSION_SPECIALIZED_DECAY_BONUS;
+        }
+        return 0.0D;
+    }
+
+    public static double computeColonyRewardScale(ExpeditionDimensionHazard hazard) {
+        return hazard == ExpeditionDimensionHazard.THERMAL_CORROSION ? NETHER_COLONY_REWARD_MULTIPLIER : 1.0D;
     }
 
     public static double computeSynapseStimulusDecayBonus(int stableSynapseEnclaves) {

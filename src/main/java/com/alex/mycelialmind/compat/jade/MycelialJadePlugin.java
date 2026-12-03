@@ -46,7 +46,6 @@ import com.alex.mycelialmind.network.ClientDiscoveryCache;
 import com.alex.mycelialmind.network.ClientExpeditionCache;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
-import com.alex.mycelialmind.world.ModDimensions;
 import com.alex.mycelialmind.util.MycelialText;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.SynapticNodeType;
@@ -435,8 +434,9 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                     tooltip.add(Component.translatable("jade.mycelialmind.sovereign_nexus_dormant"));
                 }
             }
-            if (accessor.getLevel().dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
-                    && ClientExpeditionCache.hasActiveExpedition()) {
+            boolean isExpeditionDim = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard
+                    .fromDimensionId(accessor.getLevel().dimension().location().toString()) != null;
+            if (isExpeditionDim && ClientExpeditionCache.hasActiveExpedition()) {
                 var pos = accessor.getPosition();
                 if (pos.equals(ClientExpeditionCache.getActivePos())) {
                     switch (ClientExpeditionCache.getOutcomeId()) {
@@ -444,6 +444,10 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                         case 3 -> tooltip.add(Component.translatable("jade.mycelialmind.expedition_synapse", ClientExpeditionCache.getSynapseSamples(), 3));
                         default -> tooltip.add(Component.translatable("jade.mycelialmind.expedition_route", ClientExpeditionCache.getProgress(), 3));
                     }
+                    var dimHazard = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard.byId(
+                            ClientExpeditionCache.getDimensionHazardId());
+                    tooltip.add(Component.translatable("jade.mycelialmind.expedition_hazard",
+                            Component.translatable("codex.mycelialmind.expedition.hazard." + dimHazard.key())));
                     int cmId = ClientExpeditionCache.getCounterMeasureId();
                     if (cmId > 0) {
                         var cm = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionCounterMeasure.byId(cmId);
@@ -475,8 +479,7 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                             expServerData.getInt("ChunkTrauma")));
                 }
             }
-            if (accessor.getLevel().dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
-                    && !ClientExpeditionCache.getEnclaves().isEmpty()) {
+            if (isExpeditionDim && !ClientExpeditionCache.getEnclaves().isEmpty()) {
                 var pos = accessor.getPosition();
                 var markers = ClientExpeditionCache.getEnclaves();
                 int foundIdx = -1;
@@ -495,6 +498,10 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                     int corridors = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.countCorridorsForIndex(snapshots, foundIdx);
                     tooltip.add(Component.translatable("jade.mycelialmind.expedition_enclave_network",
                             markers.get(foundIdx).stability(), corridors));
+                    int anchorCount = ClientExpeditionCache.getAnchoredDimensionCount();
+                    if (anchorCount >= 2) {
+                        tooltip.add(Component.translatable("jade.mycelialmind.expedition_anchors", anchorCount));
+                    }
                     if (ClientExpeditionCache.isSiegeActive() && pos.equals(ClientExpeditionCache.getSiegePos())) {
                         tooltip.add(Component.translatable("jade.mycelialmind.expedition_enclave_siege",
                                 ClientExpeditionCache.getSiegeAttackersRemaining()));

@@ -753,14 +753,15 @@ public final class DamageTelemetryTracker {
         long gameTime = serverLevel.getGameTime();
         if (gameTime % DECAY_INTERVAL_TICKS == 0) {
             double decayAmount = MycelialConfig.DECAY_PER_MINUTE.get();
+            int anchorMask = 0;
             if (serverLevel.getServer() != null) {
-                ServerLevel deep = serverLevel.getServer().getLevel(com.alex.mycelialmind.world.ModDimensions.DEEP_MYCELIUM_LEVEL);
-                if (deep != null) {
-                    int stableSynapse = PostMatriarchExpeditionData.get(deep).countStableSynapseEnclaves();
-                    decayAmount *= (1.0D + PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(stableSynapse));
-                }
+                int stableSynapse = PostMatriarchExpeditionDirector.countTotalStableSynapseEnclaves(serverLevel.getServer());
+                anchorMask = PostMatriarchExpeditionDirector.computeAnchoredDimensionMask(serverLevel.getServer());
+                decayAmount *= (1.0D
+                        + PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(stableSynapse)
+                        + PostMatriarchExpeditionRules.computeInterdimensionalDecayBonus(anchorMask));
             }
-            HiveMindSavedData.get(serverLevel).tickDecay(decayAmount, gameTime);
+            HiveMindSavedData.get(serverLevel).tickDecay(decayAmount, gameTime, anchorMask);
         }
         if (gameTime % 20 == 0) {
             for (ServerPlayer player : serverLevel.players()) {

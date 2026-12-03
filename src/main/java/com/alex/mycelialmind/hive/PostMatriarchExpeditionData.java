@@ -380,6 +380,15 @@ public final class PostMatriarchExpeditionData extends SavedData {
         return count;
     }
 
+    public synchronized boolean hasStableAnchorEnclave() {
+        for (Enclave enclave : enclaves) {
+            if (enclave.stability() >= PostMatriarchExpeditionRules.ANCHOR_MIN_ENCLAVE_STABILITY) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public synchronized boolean isGardenFloraPosition(BlockPos pos) {
         return (active && activeOutcome == Outcome.GARDEN && linkedFlora.contains(pos))
                 || enclaves.stream().anyMatch(enclave -> enclave.outcome() == Outcome.GARDEN
@@ -635,10 +644,19 @@ public final class PostMatriarchExpeditionData extends SavedData {
             PostMatriarchExpeditionRules.ExpeditionCounterMeasure measure,
             long gameTime
     ) {
+        return triggerCounterMeasure(
+                measure, gameTime, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
+    }
+
+    public synchronized boolean triggerCounterMeasure(
+            PostMatriarchExpeditionRules.ExpeditionCounterMeasure measure,
+            long gameTime,
+            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard
+    ) {
         if (!active || measure == null || measure == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE
                 || activeCounterMeasure != PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE
                 || !PostMatriarchExpeditionRules.canTriggerCounterMeasure(
-                        counterMeasuresTriggered, gameTime, lastCounterMeasureGameTime, activeDirective)) {
+                        counterMeasuresTriggered, gameTime, lastCounterMeasureGameTime, activeDirective, hazard)) {
             return false;
         }
         activeCounterMeasure = measure;

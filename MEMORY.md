@@ -6314,3 +6314,164 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 
 ## [2026-12-02] — Siluetas de hoja y granada
 - La hoja recibió perfil escalonado curvo y filo de quitina; la granada recibió extremos escalonados de cerámica. 30 tests de modelos pasan. Pendiente revisión visual y acciones de combate.
+
+## [2026-12-02] — Revisión visual de siluetas
+- weaponVisualSmoke terminó correctamente con las geometrías escalonadas. Las capturas de primera persona muestran la hoja y la granada actualizadas. Falta comprobar sus formas completas desde otros ángulos y las acciones de combate.
+
+## [2026-12-02] — Capturas de movimiento de armas
+- Se amplió weaponVisualSmoke para muestrear el balanceo de hoja y lanza. La ejecución termina correctamente, pero los primeros fotogramas inspeccionados se parecen a la pose de reposo; falta confirmar una acción real y revisar disparo y lanzamiento.
+
+## [2026-12-02] — Balanceo de hoja y lanza
+- Se inspeccionaron los fotogramas swing_0_16 y swing_1_16: ambos muestran el movimiento, corrigiendo la conclusión basada en los primeros fotogramas. La escena aún no prueba impacto real, disparo ni lanzamiento.
+
+## [2026-12-02] — Uso de lanzador y granada
+- weaponVisualSmoke invocó use en servidor para el lanzador y la granada, ambos devolvieron CONSUME y guardaron capturas. La prueba utiliza invocación directa y balanceo cliente, no reproduce la entrada normal ni valida trayectorias o impacto.
+
+## [2026-12-02] — Uso cliente de armas
+- weaponVisualSmoke usa ahora MultiPlayerGameMode.useItem tras equipar al jugador en servidor. La ejecución pasó y las capturas muestran proyectiles para lanzador y granada. No se comprobó impacto ni entrada física de ratón.
+
+## [2026-12-02] — Verificación de recursos de armas
+- 42 tests de textura pasan. Los cuatro JSON coinciden con el generador y los 12 PNG de atlas y PBR se reproducen byte a byte. Sigue pendiente completar el diseño y la revisión de combate y publicación.
+
+## [2026-12-02] — Cámara superior del lanzador
+- Se sustituyó la mira por una cámara superior de esporas escalonada para aproximar la silueta acordada. Pasan 30 tests de modelos. La geometría nueva necesita revisión en cliente.
+
+## [2026-12-02] — Cámara superior en cliente
+- weaponVisualSmoke pasó tras añadir la cámara superior; la captura de primera persona muestra el depósito verde escalonado. Quedan revisión final de armas, impactos y publicación.
+
+## [2026-12-02] — Estado de integración de armas
+- main avanzó a 9f55199d y su CI más reciente pasó; codex/weapon-redesign parte de b8024ff3 y aún tiene cambios sin commit. Antes de integrar hay que sincronizar con main y completar revisión y verificaciones pendientes.
+
+## [2026-12-02] — Rama de armas sincronizada
+- Commit f85f78b5 en codex/weapon-redesign, rebasado sin conflictos sobre origin/main 9f55199d. Pasan 30 tests de modelos tras sincronizar. Pendiente revisión final y publicación.
+
+## [2026-12-02] — Compilación de rama de armas
+- Gradle build en JDK 21 pasó después de rebase a 9f55199d; git diff --check sin errores. Pendiente revisión de diseño e impactos y publicación.
+
+## [2026-12-02] — Banda coral de granada
+- Se cambió el material de la banda del cierre a histamine_rose y se regeneraron los tres mapas del atlas. Commit c9849af0; falta revisar el color en cliente.
+
+## [2026-12-02] — Color de granada en cliente
+- weaponVisualSmoke pasó; la banda nueva se ve en primera persona como rosa oscuro, más oscura que el coral previsto. Falta aclarar el color y revisar la escala de inventario.
+
+## [2026-12-02] — Coral aclarado
+- Se creó una rampa coral específica para la banda de granada; weaponVisualSmoke pasó y el color es visible en primera persona. Commit b4cc0fe2; pendiente revisión de inventario y publicación.
+
+## [2026-12-02] — Lectura de granada en inventario
+- La captura de inventario distingue las cuatro siluetas pero la banda coral no se reconoce con claridad. Se amplió su altura geométrica y se regeneró el JSON; pasan 30 tests de modelos. Falta repetir captura.
+
+## [2026-12-02] — Banda ampliada comprobada
+- weaponVisualSmoke pasó con banda coral ampliada, guardada en commit 8cb4bcb0. A escala inventario sigue siendo un detalle pequeño; las cuatro siluetas se distinguen. Pendiente revisión final e integración.
+
+## [2026-12-02] — Push de armas bloqueado por hook
+- Dos intentos de push fallaron en mcp_unit_tests: test_resource_repo_status_returns_valid_json recibió ok=false. codemode_sync pasó. Diagnóstico del entorno Git y nueva ejecución pendientes; no se omitió el hook.
+
+## [2026-12-02] — Diagnóstico del hook
+- El test resource_repo_status pasa aislado con el mismo intérprete y site-packages, y el recurso reporta Git limpio. Falla al ejecutar la suite completa del hook; se investiga interacción entre pruebas. No se ha omitido el hook.
+
+## [2026-12-02] — Hook corregido y rama publicada
+- Se corrigió el entorno explícito de subprocess en Windows, evitando pérdida de GIT_CONFIG_VALUE vacío. 44 tests MCP y hooks pasan. Commit 408d2fde y push de codex/weapon-redesign completados. Pendiente PR, revisión final y CI.
+
+## [2026-12-02] — PR de armas
+- PR borrador #61 abierto desde codex/weapon-redesign. Asset checks, dependencias y automatización pasan; Build and GameTests run 46999965510 sigue en ejecución. Pendiente revisar diseño, impactos y CI antes de integrar.
+
+## [2026-12-02] — GameTest de brote
+- CI de PR #61 falló en caveOutbreakSeedsMyceliumAfterGenerationAndSpreadsAcrossStone. Se aisló el tracker al inicio como en pruebas vecinas; la suite local aislada de GameTests pasó. Commit c933cf00 publicado, CI nuevo pendiente. La causa exacta del fallo de CI aún no está confirmada.
+
+## [2026-12-02] — CI verde para PR de armas
+- PR #61 head c933cf00: Build and GameTests, Asset checks, dependencias y automatización pasan. Permanece borrador y sin integrar; revisar requisitos visuales y acciones pendientes.
+
+## [2026-12-02] — Mano secundaria en tercera persona
+- weaponVisualSmoke ahora captura los cuatro objetos en tercera persona y mano secundaria; ejecución local pasó y se inspeccionaron las imágenes. Commit 67af96b1 publicado; CI debe repetirse para este head.
+
+## [2026-12-02] — CI del PR de armas actualizado
+- PR #61 head 67af96b1 tiene todas las comprobaciones verdes, incluido Build and GameTests. Sigue en borrador hasta concluir revisión de fidelidad al plan y acciones.
+
+## [2026-12-02] — Material de enzima
+- Se asignó un material ámbar con vetas al depósito de la lanza y se regeneraron sus mapas. Commit f5b891cd publicado; requiere comprobación en cliente y CI del nuevo head.
+
+## [2026-12-02] — Enzima ámbar en cliente
+- weaponVisualSmoke pasó con f5b891cd; la captura en primera persona muestra el depósito ámbar. CI run 47001630948 está pendiente.
+
+## [2026-12-02] — CI de material ámbar
+- Todas las comprobaciones del PR #61 pasan en f5b891cd, incluida Build and GameTests. Sigue pendiente cierre de revisión visual del plan e integración.
+
+## [2026-12-02] — Cierre asimétrico de granada
+- Se desplazó el cierre de granada y se prolongó su soporte para conservar conectividad. 30 tests de modelos pasan. Cambio aún sin commit; falta revisión visual.
+
+## [2026-12-02] — Cierre de granada verificado
+- weaponVisualSmoke pasó con cierre desplazado; revisadas vistas de primera y tercera persona. Commit d69b31fd publicado; CI pendiente para ese head.
+
+## [2026-12-02] — Cambio solicitado a espada de diamante corrupta
+- El usuario cambió la dirección de la hoja simbiótica. Se empezó a sustituir el modelo por minecraft:item/handheld y a teñir el icono de cian con corrupción violeta. Cambios sin commit, aún falta ajustar la silueta a la espada de diamante y validar generación y cliente.
+
+## [2026-12-02] — Silueta de espada de diamante
+- La hoja simbiótica ahora usa minecraft:item/handheld y textura cian/violeta con máscara de diamante vanilla 1.21.1 idéntica píxel a píxel. 30 tests de modelos y 12 de iconos pasan. Pendiente comprobación visual, revisión de PBR y limpieza del atlas anterior.
+
+## [2026-12-02] — Revisión de espada corrupta
+- El usuario pidió calidad de modelo 3D e iconos comparable al resto del mod. Se sustituyó el patrón ajedrezado por vetas conectadas y pasan 12 tests de iconos. Falta dar volumen real al modelo y validar en cliente; cambios sin publicar.
+
+## [2026-12-02] — Dirección revisada de espada
+- El usuario aclaró que la forma puede cambiar, pero debe reconocerse su origen de espada de diamante. Se restauró geometría 3D con diamante cian y corrupción violeta, e icono con vetas conectadas. weaponVisualSmoke y 30 tests de modelos pasan; la hoja en primera persona aún se ve estrecha y requiere más trabajo para hacer reconocible el diamante. Cambios sin commit.
+
+## [2026-12-02] — Perfil ampliado de espada
+- Se ensanchó la hoja y se giró en primera persona; 30 tests de modelos y weaponVisualSmoke pasan. En captura el diamante sigue oscuro y la hoja parece un bloque ancho, así que requiere pulido antes de publicar.
+
+## [2026-12-02] — Perfil y material de diamante
+- Se afinó el tramo superior, se redujo la franja violeta y se creó una rampa cian más clara para el diamante. 30 tests de modelos pasan. Falta comprobación visual de este ajuste.
+
+## [2026-12-02] — Diamante aclarado en cliente
+- weaponVisualSmoke pasó y muestra la hoja cian más clara. La cámara recorta la empuñadura en primera persona; falta revisar el conjunto completo y equilibrar la corrupción para que la espada sea reconocible. Cambios aún sin commit.
+
+## [2026-12-02] — Crecimientos de espada
+- En tercera persona el diamante cian es visible. Se reemplazaron tres remaches claros por crecimientos violetas escalonados para reforzar la corrupción; 30 tests de modelos pasan. Pendiente inspección visual del nuevo detalle.
+
+## [2026-12-02] — Vetas continuas de espada
+- La captura mostró los crecimientos como piezas aisladas; se añadieron conectores para formar una veta continua. 30 tests de modelos pasan. Falta verificar visualmente el ajuste y publicar.
+
+## [2026-12-02] — Espada 3D de diamante corrupto
+- weaponVisualSmoke mostró una veta violeta conectada sobre diamante cian. Pasan 30 tests de modelos, 12 de iconos, comprobación de texturas y hooks. Commit c177c3c5 publicado en PR #61; CI nuevo pendiente.
+
+## [2026-12-02] — Orientación de espada en primera persona
+- Se restauró la escala 0.75 y se inclinó la espada hacia delante en ambas manos; weaponVisualSmoke terminó correctamente y se inspeccionó la captura. Ajuste local sin commit ni publicación. El usuario considera incorrectas las orientaciones anteriores; la aceptación visual de esta última queda pendiente.
+
+
+## [2026-12-02] — Ajuste del agarre de espada
+- Se elevó la posición de primera persona de la espada manteniendo escala y orientación aceptada; weaponVisualSmoke terminó correctamente. En primera persona la mano no aparece en la captura, por lo que el contacto físico no queda demostrado. Cambio local sin publicar.
+
+
+## [2026-12-02] — Impacto del lanzador verificado
+- En cliente con escena temporal se disparó el lanzador contra una pared de quitina efímera: impact_verify_2_14.png muestra el proyectil y impact_verify_2_19.png el hueco y partículas; useItem devolvió SUCCESS. La instrumentación de escena se retiró tras la prueba. Se conservan capturas previas del vuelo e impacto de la granada. Los ajustes locales de agarre de espada permanecen sin publicar.
+
+
+## [2026-12-02] — Postura de reposo de espada
+- Por indicación del usuario se redujo la inclinación frontal de -45 a -15 grados en ambas manos, manteniendo escala y orientación; weaponVisualSmoke terminó correctamente y se inspeccionó la captura en primera persona. Cambios locales sin publicar; la mano no aparece en esa vista.
+
+
+## [2026-12-02] — Espada cerca del jugador
+- A petición del usuario se bajó la posición de primera persona de la espada (traslación vertical 8 a 3) para que la empuñadura no aparezca flotando en pantalla; se mantuvo la orientación de reposo y la escala. weaponVisualSmoke terminó correctamente y se revisó la captura. Ajustes locales sin publicar.
+
+
+## [2026-12-02] — Revisión de vista secundaria
+- Se inspeccionaron weapon_offhand_0 y weapon_swing_0_16 con la postura local más reciente; ambas muestran la espada entrando por el borde de pantalla. Pasan 30 tests de modelos. Una captura de golpe no demuestra toda la animación; sin publicación.
+
+
+## [2026-12-02] — Sincronización del modelo de espada
+- El display del JSON generado coincide con la definición para ambas manos; git diff --check no informó errores. El ajuste continúa local y no se ha publicado.
+
+
+## [2026-12-02] — Secuencia de golpe de espada
+- Se capturaron los ticks 12–19 de un golpe en primera persona con instrumentación temporal retirada después. La hoja sale parcialmente del encuadre en la parte central y reaparece; la secuencia no cubre fotogramas intermedios ni confirma ausencia de parpadeos. weaponVisualSmoke terminó correctamente; cambios de postura siguen locales sin publicar.
+
+
+## [2026-12-02 19:55] — Evolución de Expediciones Ola 3: Expediciones Interdimensionales, Peligros Dimensionales y Anclas Resonantes
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:** Extendido e integrado el sistema de expediciones a las 4 dimensiones (`deep_mycelium`, `overworld`, `the_nether`, `the_end`) sin añadir texto extra en HUD: **Peligros Dimensionales (`ExpeditionDimensionHazard`)** asimétricos (`CORE_HOMEOSTASIS`, `BREACH_CONTAGION` calmas `-5` estrés/amenaza al completar y presión `+3` esporas desprotegido `<60`, `THERMAL_CORROSION` erosión `-2` sin defensa + cooldown `0.80x` piso `80t` + recompensa Colonia `1.20x` + prioridad `OVERPRESSURE_VEIN`, `VOID_DESYNC` prioridad `SYNAPTIC_INTERFERENCE` + `+0.15` élite en asedios) y **Anclas Resonantes Interdimensionales** por mantener `>= 1` enclave con `stability >= 50` en `2..4` dimensiones (`+30/+60/+90` pts de síntesis, `+10%/+20%/+30%` decaimiento global de estímulos en `DamageTelemetryTracker` y amortiguación cruzada `+15%` de `FIRE`/`EXPLOSION` desde Nether o `MAGIC`/`PROJECTILE` desde End en `HiveMindSavedData.tickDecay`).
+- **Integración 360°:** `ModNetworking v"31"`, 25 campos en `PostMatriarchExpeditionSyncPayload`, `ClientExpeditionCache`, `EnclaveDirectoryPayload`/`EnclaveActionPayload` multi-dimensión, `BioScannerCodexScreen`, `MycelialJadePlugin`, `MycelialJourneyMapPlugin`, `/mycelial status` + `/mycelial expedition anchors`, `en_us.json`/`es_es.json` (`2452/2452` paridad), y `codex_studio` (`12/62/271` páginas, `5/5`).
+- **Archivos / Símbolos:** `PostMatriarchExpeditionRules.java` (`ExpeditionDimensionHazard`, `computeInterdimensionalAnchorSynthesisBonus`, `computeInterdimensionalDecayBonus`, `computeDimensionalStimulusDamping`), `PostMatriarchExpeditionData.java` (`hasStableAnchorEnclave`), `PostMatriarchExpeditionDirector.java` (`isExpeditionDimension`, `hazardForDimension`, `resolveExpeditionLevel`, `isExpeditionUnlocked`, `computeAnchoredDimensionMask`), `HiveMindSavedData.java` (`tickDecay`), `DamageTelemetryTracker.java`, `HiveCycleEngine.java`, `HiveCycleDirector.java`, `ModNetworking.java`, `PostMatriarchExpeditionSyncPayload.java`, `ClientExpeditionCache.java`, `EnclaveDirectoryPayload.java`, `EnclaveActionPayload.java`, `BioScannerCodexScreen.java`, `MycelialJadePlugin.java`, `MycelialJourneyMapPlugin.java`, `MycelialCommands.java`, `scripts/codex_studio/content_part3.py`, `PostMatriarchExpeditionRulesTest.java`, `HiveCycleAndEngramUnitTest.java`, `PostMatriarchExpeditionGameTests.java`.
+- **Skills sincronizadas:** `.agents/skills/mycelial-ai-hive/{SKILL.md,references/sovereign-colony-and-endgame.md}`, `.agents/skills/mycelial-codemode/{SKILL.md,references/test-matrix.md,references/audit-playbooks.md}`, `.agents/skills/neoforge-gametest/SKILL.md`, `scripts/mcp/README.md`.
+- **Verificación:** CodeMode `run_codex_studio` (`5/5`), `audit_mod_assets` (`2452/2452` EN/ES `0` faltantes), Gradle JDK 21 `test` (`227/227` en `22` suites), `build` OK, `runGameTestServer -PisolatedGameTests=true` (`231/231` en `60` batches).
+
+## [2026-12-02] — Commit local de postura de espada
+- El ajuste de primera persona quedó registrado en b29c6f26 en codex/weapon-redesign; diff --check y hook pre-commit pasan. No se hizo push ni integración. La secuencia de golpe inspeccionada es discreta y no demuestra todos los fotogramas.
+

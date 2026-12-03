@@ -7,7 +7,6 @@ import com.alex.mycelialmind.network.ClientHiveCache;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
 import com.alex.mycelialmind.util.MycelialText;
-import com.alex.mycelialmind.world.ModDimensions;
 import journeymap.api.v2.client.IClientAPI;
 import journeymap.api.v2.client.IClientPlugin;
 import journeymap.api.v2.common.JourneyMapPlugin;
@@ -132,7 +131,8 @@ public final class MycelialJourneyMapPlugin implements IClientPlugin {
             showPolygon(dimension, groupName, label, shape, points, color, 0);
         }
 
-        if (dimension.equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
+        if (com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard
+                .fromDimensionId(dimension.location().toString()) != null) {
             List<PostMatriarchExpeditionSyncPayload.Marker> markers = ClientExpeditionCache.getEnclaves();
             List<com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot> snapshots = new java.util.ArrayList<>(markers.size());
             for (var m : markers) {

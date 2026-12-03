@@ -161,6 +161,24 @@ public final class HiveCycleEngine {
             int siegesRepelled,
             int directivesCompleted
     ) {
+        return computeEndgameSynthesisBonus(
+                cycleActive, elapsedTicks, cauterizedScar, tacticalEchoActive, completedEnclaves,
+                resonantTriadActive, counterMeasuresResolved, activeCorridors, siegesRepelled, directivesCompleted, 0);
+    }
+
+    public static int computeEndgameSynthesisBonus(
+            boolean cycleActive,
+            long elapsedTicks,
+            boolean cauterizedScar,
+            boolean tacticalEchoActive,
+            int completedEnclaves,
+            boolean resonantTriadActive,
+            int counterMeasuresResolved,
+            int activeCorridors,
+            int siegesRepelled,
+            int directivesCompleted,
+            int anchoredDimensionMask
+    ) {
         if (!cycleActive || elapsedTicks < MIN_SYNTHESIS_ELAPSED_TICKS) {
             return 0;
         }
@@ -176,8 +194,9 @@ public final class HiveCycleEngine {
                 * PostMatriarchExpeditionRules.SIEGE_SYNTHESIS_BONUS;
         int directivePts = Math.min(2, Math.max(0, directivesCompleted))
                 * PostMatriarchExpeditionRules.DIRECTIVE_CYCLE_SYNTHESIS_BONUS;
+        int anchorPts = PostMatriarchExpeditionRules.computeInterdimensionalAnchorSynthesisBonus(anchoredDimensionMask);
         return Math.min(MAX_SYNTHESIS_SCORE_BONUS,
-                enclavePts + scarPts + echoPts + triadPts + counterPts + corridorPts + siegePts + directivePts);
+                enclavePts + scarPts + echoPts + triadPts + counterPts + corridorPts + siegePts + directivePts + anchorPts);
     }
 
     public static double computeScoreMultiplier(int cycleNumber, int mutatorMask) {

@@ -50,7 +50,7 @@ public final class ModNetworking {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(MycelialMind.MODID).versioned("30");
+        PayloadRegistrar registrar = event.registrar(MycelialMind.MODID).versioned("31");
         registrar.playToClient(JuiceCuePayload.TYPE, JuiceCuePayload.STREAM_CODEC, JuiceCuePayload::handleOnClient);
         registrar.playToClient(EnclaveDirectoryPayload.TYPE, EnclaveDirectoryPayload.STREAM_CODEC, EnclaveDirectoryPayload::handleOnClient);
         registrar.playToServer(EnclaveDirectoryRequestPayload.TYPE, EnclaveDirectoryRequestPayload.STREAM_CODEC, EnclaveDirectoryRequestPayload::handleOnServer);

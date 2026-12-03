@@ -48,7 +48,7 @@ import java.util.List;
 import java.util.UUID;
 
 
-/** Runs the shared, persistent recovery expeditions in deep_mycelium. */
+/** Runs persistent recovery expeditions across deep_mycelium, overworld, the_nether, and the_end. */
 public final class PostMatriarchExpeditionDirector {
     private static final int MAX_NODE_RANGE = 24;
     private static final int PYLON_RANGE = 20;
@@ -56,8 +56,90 @@ public final class PostMatriarchExpeditionDirector {
     private PostMatriarchExpeditionDirector() {
     }
 
+    public static List<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> expeditionDimensions() {
+        return List.of(
+                ModDimensions.DEEP_MYCELIUM_LEVEL,
+                net.minecraft.world.level.Level.OVERWORLD,
+                net.minecraft.world.level.Level.NETHER,
+                net.minecraft.world.level.Level.END
+        );
+    }
+
+    public static boolean isExpeditionDimension(
+            @javax.annotation.Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension
+    ) {
+        return dimension != null && expeditionDimensions().contains(dimension);
+    }
+
+    public static PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazardForDimension(
+            @javax.annotation.Nullable net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension
+    ) {
+        if (dimension == null) {
+            return PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS;
+        }
+        var hazard = PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId(
+                dimension.location().toString());
+        return hazard != null ? hazard : PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS;
+    }
+
+    public static ServerLevel resolveExpeditionLevel(ServerPlayer player) {
+        if (player == null) {
+            return null;
+        }
+        ServerLevel current = player.serverLevel();
+        if (isExpeditionDimension(current.dimension())) {
+            return current;
+        }
+        ServerLevel deep = player.server.getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);
+        return deep != null ? deep : player.server.overworld();
+    }
+
+    public static boolean isExpeditionUnlocked(ServerLevel level) {
+        if (level == null) {
+            return false;
+        }
+        if (PostMatriarchExpeditionRules.isUnlocked(HiveMindSavedData.get(level))) {
+            return true;
+        }
+        if (level.getServer() != null) {
+            ServerLevel deep = level.getServer().getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);
+            if (deep != null && PostMatriarchExpeditionRules.isUnlocked(HiveMindSavedData.get(deep))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static int computeAnchoredDimensionMask(@javax.annotation.Nullable net.minecraft.server.MinecraftServer server) {
+        if (server == null) {
+            return 0;
+        }
+        int mask = 0;
+        for (var dimKey : expeditionDimensions()) {
+            ServerLevel lvl = server.getLevel(dimKey);
+            if (lvl != null && PostMatriarchExpeditionData.get(lvl).hasStableAnchorEnclave()) {
+                mask |= hazardForDimension(dimKey).anchorBit();
+            }
+        }
+        return mask;
+    }
+
+    public static int countTotalStableSynapseEnclaves(@javax.annotation.Nullable net.minecraft.server.MinecraftServer server) {
+        if (server == null) {
+            return 0;
+        }
+        int total = 0;
+        for (var dimKey : expeditionDimensions()) {
+            ServerLevel lvl = server.getLevel(dimKey);
+            if (lvl != null) {
+                total += PostMatriarchExpeditionData.get(lvl).countStableSynapseEnclaves();
+            }
+        }
+        return total;
+    }
+
     public static boolean handleScannerUseOn(ServerPlayer player, ServerLevel level, BlockPos pos, boolean sneaking) {
-        if (!level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
+        if (!isExpeditionDimension(level.dimension())) {
             return false;
         }
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
@@ -130,7 +212,7 @@ public final class PostMatriarchExpeditionDirector {
             boolean sneaking
     ) {
         HiveMindSavedData hive = HiveMindSavedData.get(level);
-        if (!PostMatriarchExpeditionRules.isUnlocked(hive)) {
+        if (!isExpeditionUnlocked(level)) {
             if (sneaking) {
                 player.displayClientMessage(Component.translatable("message.mycelialmind.expedition_locked")
                         .withStyle(ChatFormatting.GRAY), true);
@@ -208,7 +290,7 @@ public final class PostMatriarchExpeditionDirector {
     }
 
     public static boolean beforeNodeGrafted(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        if (!level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
+        if (!isExpeditionDimension(level.dimension())) {
             return true;
         }
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
@@ -524,11 +606,14 @@ public final class PostMatriarchExpeditionDirector {
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)
-                || !level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
+                || !isExpeditionDimension(level.dimension())
                 || level.getGameTime() % 20L != 0L) {
             return;
         }
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
+        if (!data.hasActiveExpedition() && data.getEnclaves().isEmpty() && !data.isSiegeActive()) {
+            return;
+        }
         if (level.getGameTime() % 60L == 0L && data.getActiveCorridorCount() > 0) {
             emitCorridorBioParticles(level, data);
         }
@@ -601,7 +686,7 @@ public final class PostMatriarchExpeditionDirector {
 
     /** Called when the bound pylon is removed or becomes smothered, before it can be restored. */
     public static void onDefensePylonDisabled(ServerLevel level, BlockPos pylon) {
-        if (!level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) return;
+        if (!isExpeditionDimension(level.dimension())) return;
         PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
         BlockPos nodePos = data.getActivePos();
         if (!data.isPulseInProgress() || nodePos == null || !pylon.equals(data.getDefensePylon())) return;
@@ -620,7 +705,7 @@ public final class PostMatriarchExpeditionDirector {
     }
 
     public static void onAttackerRemoved(ServerLevel level, UUID attacker) {
-        if (level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
+        if (isExpeditionDimension(level.dimension())) {
             var data = PostMatriarchExpeditionData.get(level);
             data.consumeRetiredAttacker(attacker);
             if (data.resolveSiegeAttacker(attacker)) {
@@ -658,7 +743,7 @@ public final class PostMatriarchExpeditionDirector {
     public static void onAttackerLoad(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof MycelialMob mob
                 && event.getLevel() instanceof ServerLevel level
-                && level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
+                && isExpeditionDimension(level.dimension())) {
             PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
             if (data.consumeRetiredAttacker(mob.getUUID())) {
                 event.setCanceled(true);
@@ -687,7 +772,7 @@ public final class PostMatriarchExpeditionDirector {
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (event.isCanceled()
                 || !(event.getLevel() instanceof ServerLevel level)
-                || !level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
+                || !isExpeditionDimension(level.dimension())
                 || !(event.getState().getBlock() instanceof ReclaimedBloomBlock bloom)
                 || !PostMatriarchExpeditionData.get(level).isGardenFloraPosition(event.getPos())) {
             return;
@@ -738,17 +823,27 @@ public final class PostMatriarchExpeditionDirector {
                         level.getGameTime());
             }
         }
+        var hazard = hazardForDimension(level.dimension());
+        int prevAnchorCount = PostMatriarchExpeditionRules.countAnchoredDimensions(
+                computeAnchoredDimensionMask(level.getServer()));
         PostMatriarchExpeditionData.Enclave enclave = data.complete();
         if (enclave == null) {
             return;
+        }
+        int afterAnchorMask = computeAnchoredDimensionMask(level.getServer());
+        int afterAnchorCount = PostMatriarchExpeditionRules.countAnchoredDimensions(afterAnchorMask);
+        if (hazard == PostMatriarchExpeditionRules.ExpeditionDimensionHazard.BREACH_CONTAGION) {
+            DimensionalHomeostasisSavedData.get(level).addStress(new ChunkPos(pos), -5.0D, level.getGameTime());
+            HiveMindSavedData.get(level).reduceThreat(5.0D);
         }
         boolean directiveSucceeded = directive != PostMatriarchExpeditionRules.ExpeditionDirective.NONE
                 && !directiveFailed
                 && (directive != PostMatriarchExpeditionRules.ExpeditionDirective.TIDAL_EXTRACTION
                 || (level.getDifficulty() != Difficulty.PEACEFUL
                 && PostMatriarchExpeditionRules.isTidalExtractionWithinWindow(directiveStartedAt, level.getGameTime())));
-        int xpReward = outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE ? 35 : 25;
-        int biomassReward = outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE ? 15 : 10;
+        double colonyScale = PostMatriarchExpeditionRules.computeColonyRewardScale(hazard);
+        int xpReward = (int) Math.round((outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE ? 35 : 25) * colonyScale);
+        int biomassReward = (int) Math.round((outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE ? 15 : 10) * colonyScale);
         if (directiveSucceeded) {
             data.recordDirectiveCompleted();
             switch (directive) {
@@ -814,6 +909,10 @@ public final class PostMatriarchExpeditionDirector {
                 player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_directive_completed",
                         Component.translatable("codex.mycelialmind.expedition.directive." + directive.key()))
                         .withStyle(ChatFormatting.AQUA));
+            }
+            if (afterAnchorCount > prevAnchorCount && afterAnchorCount >= 2) {
+                player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_anchor_resonating",
+                        afterAnchorCount).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
             }
         }
         sync(level);
@@ -914,7 +1013,7 @@ public final class PostMatriarchExpeditionDirector {
 
     public static void onSynapseBiopsySample(ServerPlayer player, ServerLevel level, MycelialMob target) {
         if (player == null || level == null || target == null
-                || !level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
+                || !isExpeditionDimension(level.dimension())
                 || player instanceof FakePlayer
                 || level.getDifficulty() == Difficulty.PEACEFUL) {
             return;
@@ -961,9 +1060,10 @@ public final class PostMatriarchExpeditionDirector {
             return;
         }
         long now = level.getGameTime();
+        var hazard = hazardForDimension(level.dimension());
         if (!PostMatriarchExpeditionRules.canTriggerCounterMeasure(
                 data.getCounterMeasuresTriggered(), now, data.getLastCounterMeasureGameTime(),
-                data.getActiveDirective())) {
+                data.getActiveDirective(), hazard)) {
             return;
         }
         boolean bastionDominant = hive.getHabitScore(PlayerHabit.BASTION_BUILDER) >= 20.0D
@@ -973,8 +1073,8 @@ public final class PostMatriarchExpeditionDirector {
         BlockPos pylon = data.getDefensePylon();
         boolean hasPylon = pylon != null && isActivePylon(level, pylon);
         var measure = PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(
-                bastionDominant, hyperSaturated, hasPylon, phaseIndex);
-        if (!data.triggerCounterMeasure(measure, now)) {
+                bastionDominant, hyperSaturated, hasPylon, phaseIndex, hazard);
+        if (!data.triggerCounterMeasure(measure, now, hazard)) {
             return;
         }
         switch (measure) {
@@ -1073,6 +1173,7 @@ public final class PostMatriarchExpeditionDirector {
         SovereignColonySavedData colonySaved = SovereignColonySavedData.get(level);
         boolean anyChanged = false;
         long now = level.getGameTime();
+        var hazard = hazardForDimension(level.dimension());
         List<PostMatriarchExpeditionData.Enclave> enclaves = data.getEnclaves();
         List<PostMatriarchExpeditionRules.EnclaveSnapshot> snapshots = data.getEnclaveSnapshots();
         for (int idx = 0; idx < enclaves.size(); idx++) {
@@ -1084,9 +1185,13 @@ public final class PostMatriarchExpeditionDirector {
                             && o.getTargetPos().equals(enclave.pos()));
             boolean strongCorridor = PostMatriarchExpeditionRules.hasStrongCorridorNeighbor(snapshots, idx);
             int delta = PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(
-                    underTide, protectedZone, patrolled, strongCorridor);
+                    underTide, protectedZone, patrolled, strongCorridor, hazard);
             if (delta != 0) {
                 anyChanged |= data.adjustEnclaveStability(enclave.pos(), delta);
+            }
+            if (hazard == PostMatriarchExpeditionRules.ExpeditionDimensionHazard.BREACH_CONTAGION
+                    && !protectedZone && enclave.stability() < 60 && level.isLoaded(enclave.pos())) {
+                ChunkEpigeneticsData.recordSporeActivity(level, enclave.pos(), 3.0F);
             }
             if (colony != null && !patrolled
                     && enclave.stability() < 60) {
@@ -1104,14 +1209,14 @@ public final class PostMatriarchExpeditionDirector {
 
     public static boolean selectDirective(
             @javax.annotation.Nullable ServerPlayer player,
-            ServerLevel deepLevel,
+            ServerLevel targetLevel,
             PostMatriarchExpeditionRules.ExpeditionDirective directive
     ) {
-        if (deepLevel == null || !deepLevel.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
+        if (targetLevel == null || !isExpeditionDimension(targetLevel.dimension())
                 || directive == null || player instanceof FakePlayer) {
             return false;
         }
-        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(deepLevel);
+        PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(targetLevel);
         if (!data.hasActiveExpedition()) {
             return false;
         }
@@ -1128,7 +1233,7 @@ public final class PostMatriarchExpeditionDirector {
             return false;
         }
         if (directive == PostMatriarchExpeditionRules.ExpeditionDirective.TIDAL_EXTRACTION
-                && deepLevel.getDifficulty() == Difficulty.PEACEFUL) {
+                && targetLevel.getDifficulty() == Difficulty.PEACEFUL) {
             if (player != null) {
                 player.displayClientMessage(
                         Component.translatable("message.mycelialmind.expedition_directive_peaceful_blocked")
@@ -1136,7 +1241,7 @@ public final class PostMatriarchExpeditionDirector {
             }
             return false;
         }
-        long now = deepLevel.getGameTime();
+        long now = targetLevel.getGameTime();
         if (!data.setActiveDirective(directive, now)) {
             return false;
         }
@@ -1144,7 +1249,7 @@ public final class PostMatriarchExpeditionDirector {
         if (directive == PostMatriarchExpeditionRules.ExpeditionDirective.EPIGENETIC_OVERDRIVE
                 && activePos != null) {
             ChunkEpigeneticsData.recordSporeActivity(
-                    deepLevel, activePos, PostMatriarchExpeditionRules.EPIGENETIC_OVERDRIVE_SPORE_SURGE);
+                    targetLevel, activePos, PostMatriarchExpeditionRules.EPIGENETIC_OVERDRIVE_SPORE_SURGE);
         }
         if (player != null) {
             var cue = directive == PostMatriarchExpeditionRules.ExpeditionDirective.EPIGENETIC_OVERDRIVE
@@ -1157,7 +1262,7 @@ public final class PostMatriarchExpeditionDirector {
                     Component.translatable("codex.mycelialmind.expedition.directive." + directive.key()))
                     .withStyle(ChatFormatting.GOLD), true);
         }
-        sync(deepLevel);
+        sync(targetLevel);
         return true;
     }
 
@@ -1313,7 +1418,7 @@ public final class PostMatriarchExpeditionDirector {
             boolean force
     ) {
         if (level == null || data == null || enclavePos == null
-                || !level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
+                || !isExpeditionDimension(level.dimension())
                 || data.isSiegeActive()
                 || !data.hasCompletedEnclave(enclavePos)) {
             return false;
@@ -1363,7 +1468,9 @@ public final class PostMatriarchExpeditionDirector {
                         continue;
                     }
                     mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
-                    HiveWaveDirector.prepareWaveMob(mob, hive, level.random, 0.15D);
+                    double siegePromoChance = PostMatriarchExpeditionRules.computeSiegePromotionChance(
+                            0.15D, hazardForDimension(level.dimension()));
+                    HiveWaveDirector.prepareWaveMob(mob, hive, level.random, siegePromoChance);
                     mob.setPersistenceRequired();
                     if (nearestPlayer != null && mob.canAttack(nearestPlayer)) {
                         mob.setTarget(nearestPlayer);

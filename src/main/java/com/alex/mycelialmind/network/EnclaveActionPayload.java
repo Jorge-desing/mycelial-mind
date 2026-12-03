@@ -4,7 +4,6 @@ import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.hive.PostMatriarchExpeditionData;
 import com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector;
 import com.alex.mycelialmind.registry.ModAttachments;
-import com.alex.mycelialmind.world.ModDimensions;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -35,7 +34,7 @@ public record EnclaveActionPayload(int action, BlockPos pos, String name, int pa
     public static void handleOnServer(EnclaveActionPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
-            ServerLevel level = player.server.getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);
+            ServerLevel level = PostMatriarchExpeditionDirector.resolveExpeditionLevel(player);
             if (level == null) return;
             PostMatriarchExpeditionData data = PostMatriarchExpeditionData.get(level);
             if (payload.action() == ABANDON) {
