@@ -90,10 +90,10 @@ def _add_roots(model: ModelDef, nodes: Sequence[PartNode]) -> None:
 def _upgrade_spore_behemoth(model: ModelDef) -> None:
     _add_children(model, "torso", (
         _n("phase2_thorax_ridges", (0, 0, 0), (
-            _c("phase2_ridge_r", -4.5, -12, 7, 3, 7, 2, role="bone", tags=TAG_CHITIN),
-            _c("phase2_ridge_l", 1.5, -12, 7, 3, 7, 2, role="bone", mirror=True, tags=TAG_CHITIN),
-            _c("phase2_ridge_glow_r", -3.5, -10, 9, 1, 3, 1, role="glow_core", emissive=True),
-            _c("phase2_ridge_glow_l", 2.5, -10, 9, 1, 3, 1, role="glow_core", emissive=True, mirror=True),
+            _c("phase2_ridge_r", -4.5, -12, 6.75, 3, 7, 3, role="bone", tags=TAG_CHITIN),
+            _c("phase2_ridge_l", 1.5, -12, 6.75, 3, 7, 3, role="bone", mirror=True, tags=TAG_CHITIN),
+            _c("phase2_ridge_glow_r", -3.5, -10, 9.75, 1, 3, 1, role="glow_core", emissive=True),
+            _c("phase2_ridge_glow_l", 2.5, -10, 9.75, 1, 3, 1, role="glow_core", emissive=True, mirror=True),
         ), phase_min=2),
     ))
     _add_cubes(model, "torso", (

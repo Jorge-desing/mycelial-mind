@@ -68,7 +68,7 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_torso_8_0 = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-9.0F, -13.0F, -7.0F, 18.0F, 20.0F, 14.0F)
-                .texOffs(52, 53).addBox(-6.0F, -13.0F, -8.5F, 12.0F, 5.0F, 4.0F)
+                .texOffs(78, 53).addBox(-6.0F, -13.0F, -8.5F, 12.0F, 5.0F, 4.0F)
                 .texOffs(454, 35).addBox(-12.0F, -11.0F, -2.5F, 4.0F, 5.0F, 5.0F)
                 .mirror(true).texOffs(435, 35).addBox(8.0F, -11.0F, -2.5F, 4.0F, 5.0F, 5.0F)
                 .mirror(false).texOffs(0, 73).addBox(-8.5F, -11.0F, -8.0F, 7.0F, 4.0F, 2.0F)
@@ -77,15 +77,15 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(481, 64).addBox(1.5F, -5.0F, -8.0F, 7.0F, 4.0F, 2.0F)
                 .mirror(false).texOffs(348, 35).addBox(-4.0F, -8.0F, -7.8F, 8.0F, 9.0F, 2.0F)
                 .texOffs(258, 0).addBox(-7.0F, -18.0F, -2.0F, 14.0F, 8.0F, 11.0F)
-                .texOffs(198, 53).addBox(-2.0F, -16.0F, 7.0F, 4.0F, 6.0F, 3.0F)
-                .texOffs(213, 53).addBox(-2.0F, -8.0F, 7.0F, 4.0F, 6.0F, 3.0F)
+                .texOffs(224, 53).addBox(-2.0F, -16.0F, 7.0F, 4.0F, 6.0F, 3.0F)
+                .texOffs(239, 53).addBox(-2.0F, -8.0F, 7.0F, 4.0F, 6.0F, 3.0F)
                 .texOffs(480, 0).addBox(-10.5F, 1.0F, -5.5F, 3.0F, 7.0F, 11.0F)
                 .mirror(true).texOffs(451, 0).addBox(7.5F, 1.0F, -5.5F, 3.0F, 7.0F, 11.0F)
                 .mirror(false).texOffs(84, 64).addBox(-8.0F, -19.0F, 6.5F, 16.0F, 3.0F, 4.0F)
                 .texOffs(125, 64).addBox(-8.0F, -11.0F, 6.5F, 16.0F, 3.0F, 4.0F)
                 .texOffs(166, 64).addBox(-8.0F, -4.0F, 6.0F, 16.0F, 3.0F, 4.0F)
-                .texOffs(414, 53).addBox(-9.5F, -9.0F, 6.5F, 2.0F, 2.0F, 6.0F)
-                .mirror(true).texOffs(397, 53).addBox(7.5F, -9.0F, 6.5F, 2.0F, 2.0F, 6.0F)
+                .texOffs(418, 53).addBox(-9.5F, -9.0F, 6.5F, 2.0F, 2.0F, 6.0F)
+                .mirror(true).texOffs(401, 53).addBox(7.5F, -9.0F, 6.5F, 2.0F, 2.0F, 6.0F)
                 .mirror(false).texOffs(282, 64).addBox(-3.0F, -6.0F, -8.2F, 6.0F, 5.0F, 2.0F)
                 .texOffs(247, 73).addBox(-4.0F, -5.0F, -9.2F, 2.0F, 3.0F, 2.0F)
                 .mirror(true).texOffs(238, 73).addBox(2.0F, -5.0F, -9.2F, 2.0F, 3.0F, 2.0F)
@@ -98,24 +98,24 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(309, 0).addBox(-5.5F, -6.0F, -7.0F, 11.0F, 10.0F, 8.0F)
                 .texOffs(207, 64).addBox(-6.0F, -7.0F, -7.5F, 12.0F, 3.0F, 4.0F)
                 .texOffs(201, 35).addBox(-5.0F, 2.0F, -7.5F, 10.0F, 4.0F, 7.0F)
-                .texOffs(282, 53).addBox(-6.0F, -1.0F, -10.5F, 2.0F, 5.0F, 4.0F)
-                .mirror(true).texOffs(269, 53).addBox(4.0F, -1.0F, -10.5F, 2.0F, 5.0F, 4.0F)
+                .texOffs(308, 53).addBox(-6.0F, -1.0F, -10.5F, 2.0F, 5.0F, 4.0F)
+                .mirror(true).texOffs(295, 53).addBox(4.0F, -1.0F, -10.5F, 2.0F, 5.0F, 4.0F)
                 .mirror(false).texOffs(186, 35).addBox(-7.5F, -12.0F, -4.0F, 3.0F, 8.0F, 4.0F)
                 .texOffs(33, 64).addBox(-8.0F, -16.0F, -5.0F, 2.0F, 5.0F, 3.0F)
-                .mirror(true).texOffs(496, 53).addBox(4.5F, -10.0F, -4.0F, 3.0F, 5.0F, 3.0F)
-                .mirror(false).texOffs(183, 53).addBox(-6.0F, -4.0F, -7.5F, 2.0F, 4.0F, 5.0F)
-                .mirror(true).texOffs(168, 53).addBox(4.0F, -4.0F, -7.5F, 2.0F, 4.0F, 5.0F)
+                .mirror(true).texOffs(500, 53).addBox(4.5F, -10.0F, -4.0F, 3.0F, 5.0F, 3.0F)
+                .mirror(false).texOffs(209, 53).addBox(-6.0F, -4.0F, -7.5F, 2.0F, 4.0F, 5.0F)
+                .mirror(true).texOffs(194, 53).addBox(4.0F, -4.0F, -7.5F, 2.0F, 4.0F, 5.0F)
                 .mirror(false).texOffs(53, 73).addBox(-1.5F, -8.0F, -7.8F, 3.0F, 3.0F, 3.0F)
                 .texOffs(341, 73).addBox(0.0F, 2.0F, -6.5F, 4.0F, 2.0F, 2.0F)
                 .texOffs(39, 53).addBox(-7.5F, -13.0F, -4.0F, 3.0F, 7.0F, 3.0F)
                 .texOffs(146, 73).addBox(-8.0F, -17.0F, -5.0F, 2.0F, 4.0F, 2.0F)
                 .mirror(true).texOffs(366, 64).addBox(5.5F, -10.0F, -4.0F, 2.0F, 4.0F, 3.0F)
-                .mirror(false).texOffs(256, 53).addBox(-8.0F, -3.0F, -3.0F, 2.0F, 5.0F, 4.0F)
-                .mirror(true).texOffs(243, 53).addBox(6.0F, -3.0F, -3.0F, 2.0F, 5.0F, 4.0F),
+                .mirror(false).texOffs(282, 53).addBox(-8.0F, -3.0F, -3.0F, 2.0F, 5.0F, 4.0F)
+                .mirror(true).texOffs(269, 53).addBox(6.0F, -3.0F, -3.0F, 2.0F, 5.0F, 4.0F),
                 PartPose.offset(0.0F, -10.0F, -7.5F));
         part_head_8_0.addOrReplaceChild("jaw_node",
                 CubeListBuilder.create()
-                .texOffs(116, 53).addBox(-4.5F, 0.0F, -5.0F, 9.0F, 3.0F, 6.0F)
+                .texOffs(142, 53).addBox(-4.5F, 0.0F, -5.0F, 9.0F, 3.0F, 6.0F)
                 .texOffs(390, 73).addBox(-4.0F, -2.0F, -5.5F, 2.0F, 2.0F, 2.0F)
                 .mirror(true).texOffs(381, 73).addBox(2.0F, -2.0F, -5.5F, 2.0F, 2.0F, 2.0F)
                 .mirror(false).texOffs(439, 73).addBox(-4.0F, 2.8F, -5.2F, 2.0F, 2.0F, 1.0F)
@@ -124,9 +124,9 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_hunchSac_8_1 = part_torso_8_0.addOrReplaceChild("hunch_sac",
                 CubeListBuilder.create()
                 .texOffs(33, 35).addBox(-6.0F, -6.0F, -4.5F, 12.0F, 6.0F, 9.0F)
-                .texOffs(444, 53).addBox(-5.5F, -10.0F, -2.0F, 3.0F, 5.0F, 3.0F)
+                .texOffs(448, 53).addBox(-5.5F, -10.0F, -2.0F, 3.0F, 5.0F, 3.0F)
                 .texOffs(372, 73).addBox(-5.0F, -11.0F, -1.5F, 2.0F, 2.0F, 2.0F)
-                .texOffs(431, 53).addBox(-1.5F, -11.0F, -1.5F, 3.0F, 5.0F, 3.0F)
+                .texOffs(435, 53).addBox(-1.5F, -11.0F, -1.5F, 3.0F, 5.0F, 3.0F)
                 .texOffs(354, 73).addBox(-1.0F, -12.0F, -1.0F, 2.0F, 2.0F, 2.0F)
                 .mirror(true).texOffs(329, 64).addBox(2.5F, -9.0F, 1.0F, 3.0F, 4.0F, 3.0F)
                 .texOffs(363, 73).addBox(3.0F, -10.0F, 1.5F, 2.0F, 2.0F, 2.0F)
@@ -149,8 +149,8 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, -3.0F, 2.5F));
         part_hunchSac_8_1.addOrReplaceChild("mutated_mortar_pods",
                 CubeListBuilder.create()
-                .texOffs(363, 53).addBox(-6.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F)
-                .mirror(true).texOffs(346, 53).addBox(2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F)
+                .texOffs(367, 53).addBox(-6.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F)
+                .mirror(true).texOffs(350, 53).addBox(2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F)
                 .mirror(false).texOffs(79, 73).addBox(-5.5F, -5.0F, -1.0F, 3.0F, 3.0F, 3.0F)
                 .mirror(true).texOffs(66, 73).addBox(2.5F, -5.0F, -1.0F, 3.0F, 3.0F, 3.0F)
                 .mirror(false).texOffs(408, 73).addBox(-5.0F, -6.0F, -0.5F, 2.0F, 2.0F, 2.0F)
@@ -179,7 +179,7 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_armR_8_4 = part_torso_8_0.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
                 .texOffs(157, 0).addBox(-5.5F, -5.0F, -5.5F, 10.0F, 10.0F, 11.0F)
-                .texOffs(228, 53).addBox(-6.5F, -9.0F, -2.0F, 3.0F, 5.0F, 4.0F)
+                .texOffs(254, 53).addBox(-6.5F, -9.0F, -2.0F, 3.0F, 5.0F, 4.0F)
                 .texOffs(418, 0).addBox(-4.0F, 4.0F, -4.0F, 8.0F, 10.0F, 8.0F)
                 .texOffs(325, 35).addBox(-8.5F, -5.0F, -2.0F, 3.0F, 3.0F, 8.0F)
                 .texOffs(314, 64).addBox(-11.0F, -3.0F, -1.0F, 3.0F, 3.0F, 4.0F),
@@ -187,9 +187,9 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_maceForearm_8_0 = part_armR_8_4.addOrReplaceChild("mace_forearm",
                 CubeListBuilder.create()
                 .texOffs(348, 0).addBox(-4.5F, 0.0F, -4.5F, 9.0F, 9.0F, 9.0F)
-                .texOffs(317, 53).addBox(-5.0F, -1.0F, 1.0F, 10.0F, 4.0F, 4.0F)
+                .texOffs(321, 53).addBox(-5.0F, -1.0F, 1.0F, 10.0F, 4.0F, 4.0F)
                 .texOffs(65, 0).addBox(-6.0F, 7.0F, -6.0F, 12.0F, 9.0F, 12.0F)
-                .texOffs(380, 53).addBox(-2.5F, 9.0F, -8.5F, 5.0F, 5.0F, 3.0F)
+                .texOffs(384, 53).addBox(-2.5F, 9.0F, -8.5F, 5.0F, 5.0F, 3.0F)
                 .texOffs(473, 35).addBox(-8.0F, 9.0F, -2.5F, 2.0F, 5.0F, 5.0F)
                 .texOffs(38, 73).addBox(-2.0F, 2.0F, -6.0F, 4.0F, 3.0F, 3.0F)
                 .texOffs(265, 64).addBox(-2.0F, 5.0F, -7.0F, 4.0F, 3.0F, 4.0F)
@@ -212,25 +212,25 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
                 .mirror(true).texOffs(0, 35).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 9.0F, 8.0F)
                 .mirror(false).texOffs(410, 35).addBox(-3.5F, 8.0F, -6.0F, 7.0F, 5.0F, 5.0F)
                 .texOffs(0, 64).addBox(-5.0F, 7.0F, -3.0F, 2.0F, 5.0F, 3.0F)
-                .texOffs(85, 53).addBox(-4.5F, 6.0F, -5.5F, 9.0F, 3.0F, 6.0F)
-                .texOffs(457, 53).addBox(-4.0F, 10.0F, -6.0F, 2.0F, 4.0F, 4.0F)
-                .texOffs(470, 53).addBox(-1.0F, 10.0F, -6.0F, 2.0F, 4.0F, 4.0F)
-                .texOffs(483, 53).addBox(2.0F, 10.0F, -6.0F, 2.0F, 4.0F, 4.0F)
+                .texOffs(111, 53).addBox(-4.5F, 6.0F, -5.5F, 9.0F, 3.0F, 6.0F)
+                .texOffs(461, 53).addBox(-4.0F, 10.0F, -6.0F, 2.0F, 4.0F, 4.0F)
+                .texOffs(474, 53).addBox(-1.0F, 10.0F, -6.0F, 2.0F, 4.0F, 4.0F)
+                .texOffs(487, 53).addBox(2.0F, 10.0F, -6.0F, 2.0F, 4.0F, 4.0F)
                 .mirror(true).texOffs(355, 64).addBox(3.5F, 9.0F, -3.0F, 2.0F, 4.0F, 3.0F),
                 PartPose.offset(0.0F, 12.5F, 0.0F));
         part_torso_8_0.addOrReplaceChild("phase2_thorax_ridges",
                 CubeListBuilder.create()
-                .texOffs(306, 53).addBox(-4.5F, -12.0F, 7.0F, 3.0F, 7.0F, 2.0F)
-                .mirror(true).texOffs(295, 53).addBox(1.5F, -12.0F, 7.0F, 3.0F, 7.0F, 2.0F)
-                .mirror(false).texOffs(422, 73).addBox(-3.5F, -10.0F, 9.0F, 1.0F, 3.0F, 1.0F)
-                .mirror(true).texOffs(417, 73).addBox(2.5F, -10.0F, 9.0F, 1.0F, 3.0F, 1.0F),
+                .texOffs(65, 53).addBox(-4.5F, -12.0F, 6.75F, 3.0F, 7.0F, 3.0F)
+                .mirror(true).texOffs(52, 53).addBox(1.5F, -12.0F, 6.75F, 3.0F, 7.0F, 3.0F)
+                .mirror(false).texOffs(422, 73).addBox(-3.5F, -10.0F, 9.75F, 1.0F, 3.0F, 1.0F)
+                .mirror(true).texOffs(417, 73).addBox(2.5F, -10.0F, 9.75F, 1.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("elite_siege_crown",
                 CubeListBuilder.create()
                 .texOffs(422, 64).addBox(-3.0F, -6.0F, -2.0F, 2.0F, 5.0F, 2.0F)
                 .texOffs(155, 73).addBox(-6.0F, -5.0F, 0.0F, 2.0F, 4.0F, 2.0F)
                 .mirror(true).texOffs(164, 73).addBox(4.0F, -5.0F, 0.0F, 2.0F, 4.0F, 2.0F)
-                .mirror(false).texOffs(147, 53).addBox(-2.5F, -4.0F, -2.5F, 5.0F, 4.0F, 5.0F)
+                .mirror(false).texOffs(173, 53).addBox(-2.5F, -4.0F, -2.5F, 5.0F, 4.0F, 5.0F)
                 .texOffs(240, 64).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 1.0F, 6.0F)
                 .texOffs(446, 73).addBox(0.0F, -3.0F, -3.0F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -18.0F, 3.5F));

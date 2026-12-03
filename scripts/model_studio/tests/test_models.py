@@ -263,6 +263,8 @@ class TestModelStudio(unittest.TestCase):
         for side in ("r", "l"):
             root = cubes["phase2_ridge_" + side]
             tip = cubes["phase2_ridge_glow_" + side]
+            hunch = next(c for c in torso.cubes if c.name == "behemoth_hunch")
+            self.assertGreater(root.origin[2] + root.size[2], hunch.origin[2] + hunch.size[2])
             arm = next(p for p in torso.children if p.name == "arm_" + side)
             # The arms only rotate around X; separate their X envelopes for
             # the complete swing, including the shoulder and upper arm.
