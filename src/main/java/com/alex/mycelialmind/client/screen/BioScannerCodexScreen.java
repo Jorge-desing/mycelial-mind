@@ -149,7 +149,7 @@ public class BioScannerCodexScreen extends Screen {
         updateResearchButtonsVisibility();
 
         var mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.player != null && (mc.player.isCreative() || hasCodexBookInInventory(mc.player))) {
+        if (com.alex.mycelialmind.item.MycelialCodexItem.canAccessCodexFromAccessory(mc.player)) {
             this.addRenderableWidget(Button.builder(
                     Component.translatable("gui.mycelialmind.scanner.open_codex"),
                     btn -> ClientCodexOpener.openBookCodex())
@@ -214,19 +214,6 @@ public class BioScannerCodexScreen extends Screen {
             this.pinReclaimButton.active = canChoose;
             this.pinReclaimButton.setMessage(pinButtonLabel(ProgressionGoalEngine.ExpeditionGoal.RECLAIM_CAVE));
         }
-    }
-
-    private static boolean hasCodexBookInInventory(net.minecraft.world.entity.player.Player player) {
-        var codex = com.alex.mycelialmind.registry.ModItems.MYCELIAL_CODEX.get();
-        if (player.getMainHandItem().is(codex) || player.getOffhandItem().is(codex)) {
-            return true;
-        }
-        for (var stack : player.getInventory().items) {
-            if (stack.is(codex)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private void setActiveTab(int tab) {

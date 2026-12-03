@@ -1643,6 +1643,7 @@
   "message.mycelialmind.chimera_mode": "[Quimera] Modo: %s | Chasis: %s | Mutación: %s",
   "message.mycelialmind.chimera_requires_symbiotic_node": "[Bio-Forja] Incuba el Óvulo Quimérico directamente sobre un Nodo Simbiótico aliado.",
   "message.mycelialmind.chimera_reroll_cooldown": "[Quimera] Re-mutación genética recargándose (%ds restantes).",
+  "message.mycelialmind.codex_requires_book": "[Códice] Lleva el libro Códice Micelial en tu inventario para acceder desde este accesorio.",
   "message.mycelialmind.codex_requires_scanner": "[Bio-Escáner] Lleva un Bio-Escáner Micelial en tu inventario para abrir el Códice.",
   "message.mycelialmind.colony.dialect_accepted": "Llamada comprendida: %s",
   "message.mycelialmind.colony.dialect_bad_route": "Acércate a un puesto y usa el bastón sobre otro puesto enlazado.",

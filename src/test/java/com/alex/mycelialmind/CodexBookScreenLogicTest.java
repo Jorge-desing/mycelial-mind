@@ -4,6 +4,7 @@ import com.alex.mycelialmind.client.screen.CodexSynapticGraphView;
 import com.alex.mycelialmind.client.screen.MycelialCodexBookScreen;
 import com.alex.mycelialmind.data.CodexBookData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
+import com.alex.mycelialmind.item.MycelialCodexItem;
 import com.google.gson.JsonParser;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
@@ -219,5 +220,32 @@ class CodexBookScreenLogicTest {
         assertTrue(MycelialCodexBookScreen.matchesFilter(lockedRecipe, MycelialCodexBookScreen.EntryFilter.RECIPES, false));
         assertFalse(MycelialCodexBookScreen.matchesFilter(lockedRecipe, MycelialCodexBookScreen.EntryFilter.ENTITIES, false));
         assertTrue(MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.ENTITIES, true));
+    }
+
+    @Test
+    void codexAccessoryAccessRequiresBookInSurvival() {
+        // Bio-Scanner present -> opens scanner UI (which gates the Codex book button internally)
+        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_SCANNER,
+                MycelialCodexItem.resolveCodexKeyAction(false, true, false, false));
+        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_SCANNER,
+                MycelialCodexItem.resolveCodexKeyAction(false, true, true, true));
+
+        // Non-scanner accessory (Crown/Seal) WITHOUT Codex book in Survival -> blocked with REQUIRE_BOOK
+        assertEquals(MycelialCodexItem.CodexKeyAction.REQUIRE_BOOK,
+                MycelialCodexItem.resolveCodexKeyAction(false, false, true, false));
+
+        // Accessory or direct book WITH Codex book in Survival -> opens Codex book
+        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
+                MycelialCodexItem.resolveCodexKeyAction(false, false, true, true));
+        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
+                MycelialCodexItem.resolveCodexKeyAction(false, false, false, true));
+
+        // Creative mode bypasses physical book requirement
+        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
+                MycelialCodexItem.resolveCodexKeyAction(true, false, false, false));
+
+        // Nothing equipped or carried -> prompts for Bio-Scanner
+        assertEquals(MycelialCodexItem.CodexKeyAction.REQUIRE_SCANNER,
+                MycelialCodexItem.resolveCodexKeyAction(false, false, false, false));
     }
 }

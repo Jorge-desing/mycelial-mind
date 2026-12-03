@@ -669,15 +669,18 @@ public final class ClientSetup {
             ClientSoundscapeDirector.onClientTick(mc);
             if (mc.screen == null) {
                 while (MycelialKeyBindings.OPEN_CODEX.consumeClick()) {
-                    boolean hasScanner = mc.player.isCreative()
-                            || mc.player.getMainHandItem().is(ModItems.BIO_SCANNER.get())
-                            || mc.player.getOffhandItem().is(ModItems.BIO_SCANNER.get())
-                            || containsScannerInInventory(mc.player)
-                            || MycelialCuriosCompat.hasEquippedScanner(mc.player);
-                    if (hasScanner) {
-                        ClientCodexOpener.openBioCodex();
-                    } else {
-                        mc.player.displayClientMessage(
+                    var action = com.alex.mycelialmind.item.MycelialCodexItem.resolveCodexKeyAction(
+                            mc.player.isCreative(),
+                            com.alex.mycelialmind.item.MycelialCodexItem.hasBioScanner(mc.player),
+                            com.alex.mycelialmind.item.MycelialCodexItem.hasNonScannerAccessory(mc.player),
+                            com.alex.mycelialmind.item.MycelialCodexItem.hasCodexBookInInventory(mc.player));
+                    switch (action) {
+                        case OPEN_SCANNER -> ClientCodexOpener.openBioCodex();
+                        case OPEN_BOOK -> ClientCodexOpener.openBookCodex();
+                        case REQUIRE_BOOK -> mc.player.displayClientMessage(
+                                Component.translatable("message.mycelialmind.codex_requires_book")
+                                        .withStyle(ChatFormatting.YELLOW), true);
+                        case REQUIRE_SCANNER -> mc.player.displayClientMessage(
                                 Component.translatable("message.mycelialmind.codex_requires_scanner")
                                         .withStyle(ChatFormatting.YELLOW), true);
                     }
@@ -978,13 +981,5 @@ public final class ClientSetup {
             return !level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(2.2D)).isEmpty();
         }
 
-        private static boolean containsScannerInInventory(Player player) {
-            for (ItemStack invStack : player.getInventory().items) {
-                if (invStack.is(ModItems.BIO_SCANNER.get())) {
-                    return true;
-                }
-            }
-            return false;
-        }
     }
 }

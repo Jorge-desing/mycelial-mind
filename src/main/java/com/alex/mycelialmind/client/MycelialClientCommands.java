@@ -222,25 +222,28 @@ public final class MycelialClientCommands {
         if (player == null) {
             return 0;
         }
-        if (!hasScanner(player)) {
-            source.sendFailure(Component.translatable("command.mycelialmind.client.codex_requires_scanner"));
-            return 0;
-        }
-        mc.execute(ClientCodexOpener::openBioCodex);
-        return 1;
-    }
-
-    private static boolean hasScanner(Player player) {
-        if (player.getMainHandItem().is(ModItems.BIO_SCANNER.get())
-                || player.getOffhandItem().is(ModItems.BIO_SCANNER.get())
-                || MycelialCuriosCompat.hasEquippedScanner(player)) {
-            return true;
-        }
-        for (ItemStack stack : player.getInventory().items) {
-            if (stack.is(ModItems.BIO_SCANNER.get())) {
-                return true;
+        var action = com.alex.mycelialmind.item.MycelialCodexItem.resolveCodexKeyAction(
+                player.isCreative(),
+                com.alex.mycelialmind.item.MycelialCodexItem.hasBioScanner(player),
+                com.alex.mycelialmind.item.MycelialCodexItem.hasNonScannerAccessory(player),
+                com.alex.mycelialmind.item.MycelialCodexItem.hasCodexBookInInventory(player));
+        return switch (action) {
+            case OPEN_SCANNER -> {
+                mc.execute(ClientCodexOpener::openBioCodex);
+                yield 1;
             }
-        }
-        return false;
+            case OPEN_BOOK -> {
+                mc.execute(ClientCodexOpener::openBookCodex);
+                yield 1;
+            }
+            case REQUIRE_BOOK -> {
+                source.sendFailure(Component.translatable("message.mycelialmind.codex_requires_book"));
+                yield 0;
+            }
+            case REQUIRE_SCANNER -> {
+                source.sendFailure(Component.translatable("command.mycelialmind.client.codex_requires_scanner"));
+                yield 0;
+            }
+        };
     }
 }

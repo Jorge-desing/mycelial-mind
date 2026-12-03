@@ -1643,6 +1643,7 @@
   "message.mycelialmind.chimera_mode": "[Chimera] Mode: %s | Chassis: %s | Mutation: %s",
   "message.mycelialmind.chimera_requires_symbiotic_node": "[Bio-Forge] Incubate the Chimera Ovum directly on an allied Symbiotic Node.",
   "message.mycelialmind.chimera_reroll_cooldown": "[Chimera] Genetic re-mutation recharging (%ds remaining).",
+  "message.mycelialmind.codex_requires_book": "[Codex] Carry the Mycelial Codex book in your inventory to access it from this accessory.",
   "message.mycelialmind.codex_requires_scanner": "[Bio-Scanner] Carry a Mycelial Bio-Scanner in your inventory to open the Codex.",
   "message.mycelialmind.colony.dialect_accepted": "Call understood: %s",
   "message.mycelialmind.colony.dialect_bad_route": "Stand near one outpost and use the staff on another linked outpost.",

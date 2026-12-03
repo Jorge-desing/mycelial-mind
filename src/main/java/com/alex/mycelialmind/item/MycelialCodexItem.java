@@ -1,9 +1,11 @@
 package com.alex.mycelialmind.item;
 
 import com.alex.mycelialmind.client.screen.ClientCodexOpener;
+import com.alex.mycelialmind.compat.curios.MycelialCuriosCompat;
 import com.alex.mycelialmind.network.DiscoverySyncPayload;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
+import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -18,13 +20,24 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
  * Physical standalone Codex book item opening the native MycelialCodexBookScreen.
+ * Also hosts the shared accessory-access policy ensuring other accessories can only
+ * open the Codex when the player already owns the book (or is in Creative mode).
  */
 public class MycelialCodexItem extends Item {
+
+    public enum CodexKeyAction {
+        OPEN_SCANNER,
+        OPEN_BOOK,
+        REQUIRE_BOOK,
+        REQUIRE_SCANNER
+    }
+
     public MycelialCodexItem(Properties properties) {
         super(properties);
     }
@@ -32,6 +45,14 @@ public class MycelialCodexItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        syncAndOpenBookCodex(level, player);
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    /**
+     * Syncs Codex progression caches from server and opens {@code MycelialCodexBookScreen} on client.
+     */
+    public static void syncAndOpenBookCodex(Level level, Player player) {
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
             DiscoverySyncPayload.syncToPlayer(serverPlayer);
@@ -41,7 +62,63 @@ public class MycelialCodexItem extends Item {
         } else if (level.isClientSide()) {
             ClientCodexOpener.openBookCodex();
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    public static boolean hasItemInHandOrInventory(@Nullable Player player, Item item) {
+        if (player == null) {
+            return false;
+        }
+        if (player.getMainHandItem().is(item) || player.getOffhandItem().is(item)) {
+            return true;
+        }
+        for (ItemStack invStack : player.getInventory().items) {
+            if (invStack.is(item)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean hasCodexBookInInventory(@Nullable Player player) {
+        return hasItemInHandOrInventory(player, ModItems.MYCELIAL_CODEX.get());
+    }
+
+    public static boolean canAccessCodexFromAccessory(@Nullable Player player) {
+        return player != null && (player.isCreative() || hasCodexBookInInventory(player));
+    }
+
+    public static boolean hasBioScanner(@Nullable Player player) {
+        return hasItemInHandOrInventory(player, ModItems.BIO_SCANNER.get())
+                || MycelialCuriosCompat.hasEquippedScanner(player);
+    }
+
+    public static boolean hasNonScannerAccessory(@Nullable Player player) {
+        return hasItemInHandOrInventory(player, ModItems.OVERMIND_CROWN.get())
+                || MycelialCuriosCompat.hasEquippedOvermindCrown(player)
+                || hasItemInHandOrInventory(player, ModItems.QUORUM_SEAL.get())
+                || MycelialCuriosCompat.hasEquippedQuorumSeal(player);
+    }
+
+    /**
+     * Pure decision helper for the {@code OPEN_CODEX} keybind and {@code /mycelialclient codex} command:
+     * accessories can open the Codex book only when the player already has the book (or is Creative).
+     */
+    public static CodexKeyAction resolveCodexKeyAction(
+            boolean isCreative,
+            boolean hasScanner,
+            boolean hasAccessory,
+            boolean hasCodexBook
+    ) {
+        if (hasScanner) {
+            return CodexKeyAction.OPEN_SCANNER;
+        }
+        if (isCreative || hasCodexBook) {
+            return CodexKeyAction.OPEN_BOOK;
+        }
+        if (hasAccessory) {
+            return CodexKeyAction.REQUIRE_BOOK;
+        }
+        return CodexKeyAction.REQUIRE_SCANNER;
     }
 
     @Override
