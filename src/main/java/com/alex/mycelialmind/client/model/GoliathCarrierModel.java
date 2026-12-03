@@ -180,7 +180,7 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_legFl_8_1 = root.addOrReplaceChild("leg_fl",
                 CubeListBuilder.create()
                 .texOffs(234, 26).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 8.0F, 5.0F)
-                .texOffs(210, 42).addBox(-3.0F, 2.0F, -3.5F, 6.0F, 4.0F, 6.0F)
+                .texOffs(210, 42).addBox(-3.0F, 2.0F, -3.25F, 6.0F, 4.0F, 6.0F)
                 .texOffs(143, 56).addBox(-3.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F),
                 PartPose.offset(-7.0F, 16.0F, -6.5F));
         part_legFl_8_1.addOrReplaceChild("mutated_leg_plate_r",
@@ -190,7 +190,7 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
         PartDefinition part_legFr_8_2 = root.addOrReplaceChild("leg_fr",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(0, 42).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 8.0F, 5.0F)
-                .texOffs(0, 56).addBox(-3.0F, 2.0F, -3.5F, 6.0F, 4.0F, 6.0F)
+                .texOffs(0, 56).addBox(-3.0F, 2.0F, -3.25F, 6.0F, 4.0F, 6.0F)
                 .texOffs(168, 56).addBox(-3.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F),
                 PartPose.offset(7.0F, 16.0F, -6.5F));
         part_legFr_8_2.addOrReplaceChild("mutated_leg_plate_l",
@@ -200,13 +200,13 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
         root.addOrReplaceChild("leg_bl",
                 CubeListBuilder.create()
                 .texOffs(192, 26).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 8.0F, 5.0F)
-                .texOffs(160, 42).addBox(-3.0F, 2.0F, -3.5F, 6.0F, 4.0F, 6.0F)
+                .texOffs(160, 42).addBox(-3.0F, 2.0F, -3.25F, 6.0F, 4.0F, 6.0F)
                 .texOffs(93, 56).addBox(-3.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F),
                 PartPose.offset(-7.0F, 16.0F, 6.5F));
         root.addOrReplaceChild("leg_br",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(213, 26).addBox(-2.5F, 0.0F, -2.5F, 5.0F, 8.0F, 5.0F)
-                .texOffs(185, 42).addBox(-3.0F, 2.0F, -3.5F, 6.0F, 4.0F, 6.0F)
+                .texOffs(185, 42).addBox(-3.0F, 2.0F, -3.25F, 6.0F, 4.0F, 6.0F)
                 .texOffs(118, 56).addBox(-3.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F),
                 PartPose.offset(7.0F, 16.0F, 6.5F));
 

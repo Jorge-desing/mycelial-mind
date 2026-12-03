@@ -490,6 +490,17 @@ class TestModelStudio(unittest.TestCase):
                                         for axis in axes if np.linalg.norm(axis) > 1e-8)
                         self.assertTrue(separated, (pitch, yaw, animated.name, fixed.name))
 
+    def test_carrier_greaves_cover_leg_without_coplanar_rear_face(self):
+        carrier = next(m for m in build_all_models() if m.registry_id == "goliath_carrier")
+        for name in ("leg_fl", "leg_fr", "leg_bl", "leg_br"):
+            leg = next(p for p in carrier.parts if p.name == name)
+            shaft = next(c for c in leg.cubes if c.name == name)
+            greave = next(c for c in leg.cubes if c.name == "greave_" + name[-2:])
+            self.assertLess(greave.origin[2], shaft.origin[2])
+            self.assertGreater(greave.origin[2] + greave.size[2], shaft.origin[2] + shaft.size[2])
+            self.assertLess(greave.origin[0], shaft.origin[0])
+            self.assertGreater(greave.origin[0] + greave.size[0], shaft.origin[0] + shaft.size[0])
+
     def test_carrier_ranked_greaves_have_no_coplanar_side_faces(self):
         carrier = next(m for m in build_all_models() if m.registry_id == "goliath_carrier")
         for leg_name, side in (("leg_fl", "r"), ("leg_fr", "l")):

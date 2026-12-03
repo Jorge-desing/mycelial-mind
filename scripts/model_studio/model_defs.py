@@ -524,22 +524,22 @@ def build_all_models() -> List[ModelDef]:
             )),
             PartNode("leg_fl", pivot=(-7.0, 16.0, -6.5), anim_role="quad_leg_a", anim_phase=0.0, cubes=(
                 CubeSpec("leg_fl", (-2.5, 0, -2.5), (5, 8, 5), role="armor"),
-                CubeSpec("greave_fl", (-3, 2, -3.5), (6, 4, 6), role="bone", detail_tags=("chitin_plates",)),
+                CubeSpec("greave_fl", (-3, 2, -3.25), (6, 4, 6), role="bone", detail_tags=("chitin_plates",)),
                 CubeSpec("hoof_fl", (-3, 6, -3), (6, 2, 6), role="bone"),
             )),
             PartNode("leg_fr", pivot=(7.0, 16.0, -6.5), anim_role="quad_leg_b", anim_phase=0.0, cubes=(
                 CubeSpec("leg_fr", (-2.5, 0, -2.5), (5, 8, 5), role="armor", mirror=True),
-                CubeSpec("greave_fr", (-3, 2, -3.5), (6, 4, 6), role="bone", detail_tags=("chitin_plates",), mirror=True),
+                CubeSpec("greave_fr", (-3, 2, -3.25), (6, 4, 6), role="bone", detail_tags=("chitin_plates",), mirror=True),
                 CubeSpec("hoof_fr", (-3, 6, -3), (6, 2, 6), role="bone", mirror=True),
             )),
             PartNode("leg_bl", pivot=(-7.0, 16.0, 6.5), anim_role="quad_leg_b", anim_phase=0.5, cubes=(
                 CubeSpec("leg_bl", (-2.5, 0, -2.5), (5, 8, 5), role="armor"),
-                CubeSpec("greave_bl", (-3, 2, -3.5), (6, 4, 6), role="bone", detail_tags=("chitin_plates",)),
+                CubeSpec("greave_bl", (-3, 2, -3.25), (6, 4, 6), role="bone", detail_tags=("chitin_plates",)),
                 CubeSpec("hoof_bl", (-3, 6, -3), (6, 2, 6), role="bone"),
             )),
             PartNode("leg_br", pivot=(7.0, 16.0, 6.5), anim_role="quad_leg_a", anim_phase=0.5, cubes=(
                 CubeSpec("leg_br", (-2.5, 0, -2.5), (5, 8, 5), role="armor", mirror=True),
-                CubeSpec("greave_br", (-3, 2, -3.5), (6, 4, 6), role="bone", detail_tags=("chitin_plates",), mirror=True),
+                CubeSpec("greave_br", (-3, 2, -3.25), (6, 4, 6), role="bone", detail_tags=("chitin_plates",), mirror=True),
                 CubeSpec("hoof_br", (-3, 6, -3), (6, 2, 6), role="bone", mirror=True),
             )),
         ),
