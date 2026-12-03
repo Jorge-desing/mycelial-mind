@@ -263,6 +263,23 @@ class TestModelStudio(unittest.TestCase):
         for side in ("r", "l"):
             root = cubes["phase2_ridge_" + side]
             tip = cubes["phase2_ridge_glow_" + side]
+            arm = next(p for p in torso.children if p.name == "arm_" + side)
+            # The arms only rotate around X; separate their X envelopes for
+            # the complete swing, including the shoulder and upper arm.
+            def check_arm_part(part, parent_x):
+                self.assertEqual(part.rotation[1:], (0.0, 0.0), part.name)
+                self.assertIn(part.anim_role, ("smash_arm", "biped_arm_l", "forearm", "piston_pump", None))
+                part_x = parent_x + part.pivot[0]
+                for arm_cube in part.cubes:
+                    arm_low = part_x + arm_cube.origin[0]
+                    arm_high = arm_low + arm_cube.size[0]
+                    for ridge_cube in (root, tip):
+                        self.assertTrue(ridge_cube.origin[0] + ridge_cube.size[0] <= arm_low
+                                        or arm_high <= ridge_cube.origin[0],
+                                        (side, ridge_cube.name, arm_cube.name))
+                for child in part.children:
+                    check_arm_part(child, part_x)
+            check_arm_part(arm, 0)
             for i in range(3):
                 self.assertLessEqual(root.origin[i], body.origin[i] + body.size[i])
                 self.assertLessEqual(body.origin[i], root.origin[i] + root.size[i])

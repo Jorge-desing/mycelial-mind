@@ -223,10 +223,10 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, 12.5F, 0.0F));
         part_torso_8_0.addOrReplaceChild("phase2_thorax_ridges",
                 CubeListBuilder.create()
-                .texOffs(306, 53).addBox(-11.0F, -12.0F, 6.0F, 3.0F, 7.0F, 2.0F)
-                .mirror(true).texOffs(295, 53).addBox(8.0F, -12.0F, 6.0F, 3.0F, 7.0F, 2.0F)
-                .mirror(false).texOffs(422, 73).addBox(-11.0F, -10.0F, 8.0F, 1.0F, 3.0F, 1.0F)
-                .mirror(true).texOffs(417, 73).addBox(10.0F, -10.0F, 8.0F, 1.0F, 3.0F, 1.0F),
+                .texOffs(306, 53).addBox(-4.5F, -12.0F, 7.0F, 3.0F, 7.0F, 2.0F)
+                .mirror(true).texOffs(295, 53).addBox(1.5F, -12.0F, 7.0F, 3.0F, 7.0F, 2.0F)
+                .mirror(false).texOffs(422, 73).addBox(-3.5F, -10.0F, 9.0F, 1.0F, 3.0F, 1.0F)
+                .mirror(true).texOffs(417, 73).addBox(2.5F, -10.0F, 9.0F, 1.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("elite_siege_crown",
                 CubeListBuilder.create()
