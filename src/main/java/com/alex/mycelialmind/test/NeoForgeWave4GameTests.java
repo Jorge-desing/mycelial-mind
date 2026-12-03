@@ -469,118 +469,130 @@ public final class NeoForgeWave4GameTests {
         helper.assertTrue(colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
                 "Sovereign colony must be active inside signal warfare test bounds.");
 
-        // 1. Dialect harmonic disruption dampens 3D HyphalVein wave/nutrient & reduces chunk density
-        BlockPos rootAnchor = helper.absolutePos(new BlockPos(1, 1, 2));
-        BlockPos tipAnchor = helper.absolutePos(new BlockPos(3, 1, 2));
-        helper.setBlock(new BlockPos(1, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
-        helper.setBlock(new BlockPos(3, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        net.minecraft.world.phys.AABB disruptionIsolationBox = new net.minecraft.world.phys.AABB(nexusPos)
+                .inflate(ColonySymbioticResonance.DIALECT_HYPHAL_DISRUPTION_RADIUS + 4.0D);
+        try {
+            // 1. Dialect harmonic disruption dampens 3D HyphalVein wave/nutrient & reduces chunk density
+            BlockPos rootAnchor = helper.absolutePos(new BlockPos(1, 1, 2));
+            BlockPos tipAnchor = helper.absolutePos(new BlockPos(3, 1, 2));
+            helper.setBlock(new BlockPos(1, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            helper.setBlock(new BlockPos(3, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
 
-        HyphalVeinEntity strand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
-        strand.injectWave(0, 0.80F);
-        level.addFreshEntity(strand);
-        ChunkPos nexusChunk = new ChunkPos(nexusPos);
-        for (int i = 0; i < 6; i++) {
-            hive.recordRouteStep(nexusChunk, nexusPos, true, false, false, false, level.getGameTime() + i);
+            for (HyphalVeinEntity preexisting : level.getEntitiesOfClass(HyphalVeinEntity.class, disruptionIsolationBox)) {
+                preexisting.discard();
+            }
+
+            HyphalVeinEntity strand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
+            strand.injectWave(0, 0.80F);
+            level.addFreshEntity(strand);
+            ChunkPos nexusChunk = new ChunkPos(nexusPos);
+            for (int i = 0; i < 6; i++) {
+                hive.recordRouteStep(nexusChunk, nexusPos, true, false, false, false, level.getGameTime() + i);
+            }
+            double densityBeforeDialect = hive.getHyphalDensityAt(nexusPos);
+            int nutrientBefore = strand.getNutrient();
+            float ampBefore = strand.getWaveAmp();
+
+            int dampened = HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, nexusPos);
+            helper.assertTrue(dampened == 1, "Dialect call must disrupt 1 nearby HyphalVein strand (got=" + dampened + ").");
+            helper.assertTrue(strand.getWaveAmp() < ampBefore && strand.getNutrient() < nutrientBefore,
+                    "Dialect disruption must dampen wave amplitude and drain nutrient.");
+            helper.assertTrue(hive.getHyphalDensityAt(nexusPos) < densityBeforeDialect,
+                    "Dialect disruption must reduce local hyphal density.");
+            int dampenedRepeat = HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, nexusPos);
+            helper.assertTrue(dampenedRepeat == 0,
+                    "Anti-cheese cooldown and strand immunity must block immediate repeat Dialect disruption.");
+
+            // 2. Pavlovian Deception hijacks and suppresses route ambush outside Pylon protection, bounded by anti-cheese
+            BlockPos ambushOrigin = nexusPos.offset(48, 0, 0);
+            ChunkPos ambushChunk = new ChunkPos(ambushOrigin);
+            for (int i = 0; i < 8; i++) {
+                hive.recordRouteStep(ambushChunk, ambushOrigin, true, false, false, false, level.getGameTime() + i);
+            }
+            double densityBeforeDeception = hive.getHyphalDensityAt(ambushOrigin);
+            hive.startDeception(StimulusType.FIRE, level.getGameTime());
+            long deceptionWindow = hive.getDeceptionUntilGameTime();
+            Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+            boolean ambushed = HyphalSiegeDirector.spawnRouteTacticalAmbush(level, hive, player, ambushOrigin);
+            helper.assertTrue(!ambushed, "Active Pavlovian Deception must hijack and suppress route ambush.");
+            helper.assertTrue(hive.getHyphalDensityAt(ambushOrigin) < densityBeforeDeception,
+                    "Deception ambush hijack must reduce chunk hyphal density.");
+
+            // Immediate follow-up stays on hijack cooldown; after 2nd spaced hijack, saturation exposes deception
+            long now = level.getGameTime();
+            helper.assertTrue(
+                    ColonySymbioticResonance.tryConsumeDeceptionAmbushHijack(level, deceptionWindow, now + 10L)
+                            == ColonySymbioticResonance.DeceptionHijackOutcome.COOLDOWN,
+                    "Immediate repeat ambush must hit Deception hijack cooldown.");
+            helper.assertTrue(
+                    ColonySymbioticResonance.tryConsumeDeceptionAmbushHijack(
+                            level, deceptionWindow, now + ColonySymbioticResonance.DECEPTION_HIJACK_COOLDOWN_TICKS + 5L)
+                            == ColonySymbioticResonance.DeceptionHijackOutcome.SUPPRESSED,
+                    "Second spaced ambush hijack within same window must still suppress.");
+            HyphalSiegeDirector.spawnRouteTacticalAmbush(level, hive, player, ambushOrigin);
+            helper.assertTrue(!hive.isDeceptionActive(now),
+                    "Exceeding max ambush hijacks per Deception window must saturate and expose Pavlovian Deception.");
+
+            // 3. Anti-cheese checks on sever harvest: FakePlayer & unrooted strands cannot farm biomass
+            ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, rootAnchor);
+            ChunkEpigeneticsData.recordSporeActivity(level, rootAnchor, 30.0F);
+            ItemStack shears = new ItemStack(Items.SHEARS);
+
+            strand.discard();
+
+            int biomassBeforeFake = colony.getBiomassStored();
+            HyphalVeinEntity fakeStrand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
+            level.addFreshEntity(fakeStrand);
+            Player fakePlayer = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+            int severedFake = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, fakePlayer, shears);
+            helper.assertTrue(severedFake > 0 && colony.getBiomassStored() == biomassBeforeFake,
+                    "FakePlayer must not farm colony biomass from severed hyphae.");
+            for (HyphalVeinEntity leftover : level.getEntitiesOfClass(HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(rootAnchor).inflate(4.0D))) {
+                leftover.discard();
+            }
+
+            HyphalVeinEntity unrootedStrand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, false, 0.85F);
+            level.addFreshEntity(unrootedStrand);
+            int severedUnrooted = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
+            helper.assertTrue(severedUnrooted > 0 && colony.getBiomassStored() == biomassBeforeFake,
+                    "Unrooted or nutrient-empty strands must not grant colony harvest biomass.");
+            for (HyphalVeinEntity leftover : level.getEntitiesOfClass(HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(rootAnchor).inflate(4.0D))) {
+                leftover.discard();
+            }
+
+            float sporeBeforeHarvest = epigenetics.getSporeSaturation();
+            int biomassBeforeHarvest = colony.getBiomassStored();
+            HyphalVeinEntity harvestableStrand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
+            level.addFreshEntity(harvestableStrand);
+            int severed1 = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
+            helper.assertTrue(severed1 > 0, "Severing rooted live hyphal strand with shears must succeed.");
+            helper.assertTrue(colony.getBiomassStored() == biomassBeforeHarvest + ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
+                    "Resonant colony severing must grant harvest biomass.");
+            helper.assertTrue(epigenetics.getSporeSaturation() <= sporeBeforeHarvest - ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN + 0.01F,
+                    "Resonant colony severing must drain chunk spore saturation.");
+
+            // Immediate second sever inside cooldown must NOT grant infinite biomass (anti-cheese)
+            HyphalVeinEntity strand2 = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
+            level.addFreshEntity(strand2);
+            int biomassAfterFirst = colony.getBiomassStored();
+            int severed2 = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
+            helper.assertTrue(severed2 > 0, "Second hyphal strand sever must still remove strand.");
+            helper.assertTrue(colony.getBiomassStored() == biomassAfterFirst,
+                    "Anti-cheese harvest cooldown must block immediate repeat biomass harvesting.");
+
+            strand.discard();
+            fakeStrand.discard();
+            unrootedStrand.discard();
+            harvestableStrand.discard();
+            strand2.discard();
+            helper.succeed();
+        } finally {
+            for (HyphalVeinEntity leftover : level.getEntitiesOfClass(HyphalVeinEntity.class, disruptionIsolationBox)) {
+                leftover.discard();
+            }
+            hive.resetAll();
+            ColonySymbioticResonance.clearLevel(level);
+            colonyStore.resetAll();
         }
-        double densityBeforeDialect = hive.getHyphalDensityAt(nexusPos);
-        int nutrientBefore = strand.getNutrient();
-        float ampBefore = strand.getWaveAmp();
-
-        int dampened = HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, nexusPos);
-        helper.assertTrue(dampened == 1, "Dialect call must disrupt 1 nearby HyphalVein strand (got=" + dampened + ").");
-        helper.assertTrue(strand.getWaveAmp() < ampBefore && strand.getNutrient() < nutrientBefore,
-                "Dialect disruption must dampen wave amplitude and drain nutrient.");
-        helper.assertTrue(hive.getHyphalDensityAt(nexusPos) < densityBeforeDialect,
-                "Dialect disruption must reduce local hyphal density.");
-        int dampenedRepeat = HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, nexusPos);
-        helper.assertTrue(dampenedRepeat == 0,
-                "Anti-cheese cooldown and strand immunity must block immediate repeat Dialect disruption.");
-
-        // 2. Pavlovian Deception hijacks and suppresses route ambush outside Pylon protection, bounded by anti-cheese
-        BlockPos ambushOrigin = nexusPos.offset(48, 0, 0);
-        ChunkPos ambushChunk = new ChunkPos(ambushOrigin);
-        for (int i = 0; i < 8; i++) {
-            hive.recordRouteStep(ambushChunk, ambushOrigin, true, false, false, false, level.getGameTime() + i);
-        }
-        double densityBeforeDeception = hive.getHyphalDensityAt(ambushOrigin);
-        hive.startDeception(StimulusType.FIRE, level.getGameTime());
-        long deceptionWindow = hive.getDeceptionUntilGameTime();
-        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-        boolean ambushed = HyphalSiegeDirector.spawnRouteTacticalAmbush(level, hive, player, ambushOrigin);
-        helper.assertTrue(!ambushed, "Active Pavlovian Deception must hijack and suppress route ambush.");
-        helper.assertTrue(hive.getHyphalDensityAt(ambushOrigin) < densityBeforeDeception,
-                "Deception ambush hijack must reduce chunk hyphal density.");
-
-        // Immediate follow-up stays on hijack cooldown; after 2nd spaced hijack, saturation exposes deception
-        long now = level.getGameTime();
-        helper.assertTrue(
-                ColonySymbioticResonance.tryConsumeDeceptionAmbushHijack(level, deceptionWindow, now + 10L)
-                        == ColonySymbioticResonance.DeceptionHijackOutcome.COOLDOWN,
-                "Immediate repeat ambush must hit Deception hijack cooldown.");
-        helper.assertTrue(
-                ColonySymbioticResonance.tryConsumeDeceptionAmbushHijack(
-                        level, deceptionWindow, now + ColonySymbioticResonance.DECEPTION_HIJACK_COOLDOWN_TICKS + 5L)
-                        == ColonySymbioticResonance.DeceptionHijackOutcome.SUPPRESSED,
-                "Second spaced ambush hijack within same window must still suppress.");
-        HyphalSiegeDirector.spawnRouteTacticalAmbush(level, hive, player, ambushOrigin);
-        helper.assertTrue(!hive.isDeceptionActive(now),
-                "Exceeding max ambush hijacks per Deception window must saturate and expose Pavlovian Deception.");
-
-        // 3. Anti-cheese checks on sever harvest: FakePlayer & unrooted strands cannot farm biomass
-        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, rootAnchor);
-        ChunkEpigeneticsData.recordSporeActivity(level, rootAnchor, 30.0F);
-        ItemStack shears = new ItemStack(Items.SHEARS);
-
-        strand.discard();
-
-        int biomassBeforeFake = colony.getBiomassStored();
-        HyphalVeinEntity fakeStrand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
-        level.addFreshEntity(fakeStrand);
-        Player fakePlayer = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
-        int severedFake = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, fakePlayer, shears);
-        helper.assertTrue(severedFake > 0 && colony.getBiomassStored() == biomassBeforeFake,
-                "FakePlayer must not farm colony biomass from severed hyphae.");
-        for (HyphalVeinEntity leftover : level.getEntitiesOfClass(HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(rootAnchor).inflate(4.0D))) {
-            leftover.discard();
-        }
-
-        HyphalVeinEntity unrootedStrand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, false, 0.85F);
-        level.addFreshEntity(unrootedStrand);
-        int severedUnrooted = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
-        helper.assertTrue(severedUnrooted > 0 && colony.getBiomassStored() == biomassBeforeFake,
-                "Unrooted or nutrient-empty strands must not grant colony harvest biomass.");
-        for (HyphalVeinEntity leftover : level.getEntitiesOfClass(HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(rootAnchor).inflate(4.0D))) {
-            leftover.discard();
-        }
-
-        float sporeBeforeHarvest = epigenetics.getSporeSaturation();
-        int biomassBeforeHarvest = colony.getBiomassStored();
-        HyphalVeinEntity harvestableStrand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
-        level.addFreshEntity(harvestableStrand);
-        int severed1 = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
-        helper.assertTrue(severed1 > 0, "Severing rooted live hyphal strand with shears must succeed.");
-        helper.assertTrue(colony.getBiomassStored() == biomassBeforeHarvest + ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
-                "Resonant colony severing must grant harvest biomass.");
-        helper.assertTrue(epigenetics.getSporeSaturation() <= sporeBeforeHarvest - ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN + 0.01F,
-                "Resonant colony severing must drain chunk spore saturation.");
-
-        // Immediate second sever inside cooldown must NOT grant infinite biomass (anti-cheese)
-        HyphalVeinEntity strand2 = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, true, 0.85F);
-        level.addFreshEntity(strand2);
-        int biomassAfterFirst = colony.getBiomassStored();
-        int severed2 = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
-        helper.assertTrue(severed2 > 0, "Second hyphal strand sever must still remove strand.");
-        helper.assertTrue(colony.getBiomassStored() == biomassAfterFirst,
-                "Anti-cheese harvest cooldown must block immediate repeat biomass harvesting.");
-
-        strand.discard();
-        fakeStrand.discard();
-        unrootedStrand.discard();
-        harvestableStrand.discard();
-        strand2.discard();
-        hive.resetAll();
-        ColonySymbioticResonance.clearLevel(level);
-        colonyStore.resetAll();
-        helper.succeed();
     }
 }

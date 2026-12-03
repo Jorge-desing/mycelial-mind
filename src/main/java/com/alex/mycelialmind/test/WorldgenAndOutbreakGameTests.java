@@ -642,6 +642,10 @@ public final class WorldgenAndOutbreakGameTests {
             var citadelGuardians = level.getEntitiesOfClass(com.alex.mycelialmind.entity.MycelialMob.class,
                     new AABB(citadelCenter).inflate(26.0D));
             citadelGuardians.forEach(net.minecraft.world.entity.Entity::discard);
+            var twistedVeins = level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class,
+                    new AABB(twistedBox.minX(), twistedBox.minY(), twistedBox.minZ(),
+                            twistedBox.maxX() + 1, twistedBox.maxY() + 1, twistedBox.maxZ() + 1).inflate(4.0D));
+            twistedVeins.forEach(net.minecraft.world.entity.Entity::discard);
             for (int dy = 0; dy <= 7; dy++) {
                 level.removeBlock(towerBase.above(dy), false);
             }
