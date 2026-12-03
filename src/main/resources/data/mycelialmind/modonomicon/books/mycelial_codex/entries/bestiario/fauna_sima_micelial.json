@@ -5,16 +5,16 @@
   "icon": {
     "item": "mycelialmind:root_keeper_spawn_egg"
   },
-  "x": 1,
+  "x": 4,
   "y": 4,
   "background_u_index": 0,
   "background_v_index": 0,
   "hide_while_locked": false,
   "show_when_any_parent_unlocked": true,
-  "sort_number": 11,
+  "sort_number": 10,
   "parents": [
     {
-      "entry": "mycelialmind:bestiario/rangos_y_primordiales",
+      "entry": "mycelialmind:bestiario/bestiario_aliados_quimera",
       "draw_arrow": true,
       "line_enabled": true,
       "line_reversed": false

@@ -1,9 +1,10 @@
 {
   "volume": 5,
   "chapters": [
-    "tecnica_comandos"
+    "economia_referencia",
+    "archivo_engramas"
   ],
-  "page_count": 37,
+  "page_count": 57,
   "component": {
     "title": {
       "raw": "Mycelial Codex Vol.V"
@@ -13,7 +14,7 @@
     "resolved": true,
     "pages": [
       {
-        "raw": "Cap.12: Config Catalog\n(13 Client / 49\nServer)\nTOML Configuration\nKeys (1/18)\n• `[hud] hudAnchor` =\n`TOP_LEFT`\n(`TOP_LEFT`,\n`TOP_RIGHT`,\n`BOTTOM_LEFT`,\n`BOTTOM_RIGHT`).\n• `[hud] hudOffsetX` =\n`0` (`-200..200`);\n`hudOffsetY` = `0`"
+        "raw": "Cap.8: Config Catalog\n(13 Client / 49\nServer)\nTOML Configuration\nKeys (1/18)\n• `[hud] hudAnchor` =\n`TOP_LEFT`\n(`TOP_LEFT`,\n`TOP_RIGHT`,\n`BOTTOM_LEFT`,\n`BOTTOM_RIGHT`).\n• `[hud] hudOffsetX` =\n`0` (`-200..200`);\n`hudOffsetY` = `0`"
       },
       {
         "raw": "(`-200..200`)."
@@ -91,7 +92,7 @@
         "raw": "=`false`."
       },
       {
-        "raw": "Cap.12: Net v23,\n`/mycelial` & Verify\nAdmin Commands,\nPayloads & Verify\n(1/7)\n• Networking\n(`ModNetworking` v23):\n`HiveSyncPayload`\n(`<=64` nodes, `<=32`\npylons, `<=64` inflamed\nchunks),\n`SymbiosisSyncPayload\n`,\n`DiplomacySyncPayload"
+        "raw": "Cap.8: Net v31,\n`/mycelial` & Verify\nAdmin Commands,\nPayloads & Verify\n(1/7)\n• Networking\n(`ModNetworking` v31):\n`HiveSyncPayload`\n(`<=64` nodes, `<=32`\npylons, `<=64` inflamed\nchunks),\n`SymbiosisSyncPayload\n`,\n`DiplomacySyncPayload"
       },
       {
         "raw": "` &\n`DiscoverySyncPayloa\nd`."
@@ -122,6 +123,66 @@
       },
       {
         "raw": "Admin Commands,\nPayloads & Verify\n(7/7)\n• `/mycelial verify`\n(12–24): `mycorrhizal`,\n`hive_ai`, `chimera`,\n`memory`, `tactical_ai`,\n`field_ai`,\n`hyphal_siege`, `loot`,\n`homeostasis`, `polish`,\n`dimension_progressio\nn`, `cycles`, `colony`,\n`sinkhole`."
+      },
+      {
+        "raw": "Cap.9: Engram I:\nOutbreak Signal\nEngram I: Outbreak\nSignal (1/2)\n• Field Log: Every\n`field_engram` stores\nits key inside\n`engram_id` and is\nabsorbed into the\nCodex on right-click\nwith zero inventory\nclutter."
+      },
+      {
+        "raw": "Engram I: Outbreak\nSignal (2/2)\n• Tactical Note (Act\nI): Sealed outbreak\nvaults preserve early\nbio-records before\nthe Hive adapts to\nyour primary damage\nchannels."
+      },
+      {
+        "raw": "Cap.9: Engram II:\nSynaptic Bloom\nEngram II: Synaptic\nBloom\n• Field Log: Relay\nnodes amplify nearby\ncombat telemetry by\n`1.5x` and link up to\n`28` blocks across\nneighboring mycelium.\n• Tactical Note (Act\nI): Placing a\n`purification_pylon`"
+      },
+      {
+        "raw": "between linked nodes\nsevers their synaptic\narc and dampens\ncascade alerts\nbefore excavation."
+      },
+      {
+        "raw": "Cap.9: Engram III:\nChitin Resonance\nEngram III: Chitin\nResonance (1/2)\n• Field Log:\nRecovered from a\nfallen `hive_core`. Its\nchitinous resonance\nattunes `ELITE` armor\nplates and bench\n`synaptic_core`\nupgrades."
+      },
+      {
+        "raw": "Engram III: Chitin\nResonance (2/2)\n• Tactical Note (Act\nII): Upgrade the\nworkbench to Lab T2\nwith `synaptic_core` to\nunlock experimental\nformulas and reduce\nbiomass consumption."
+      },
+      {
+        "raw": "Cap.9: Engram VI:\nHyphal Memory\nEngram VI: Hyphal\nMemory (1/2)\n• Field Log: Repeated\nplayer paths\ncrystallize into\n`hyphal_vein` trails\nonce traffic crosses\nthreshold, speeding\nhive patrols toward\nactive bases."
+      },
+      {
+        "raw": "Engram VI: Hyphal\nMemory (2/2)\n• Tactical Note (Acto\nII): Reprogram up to 4\nnodes with\n`synaptic_graft` or\ndeploy\n`neural_echo_decoy`\nto redirect trail\nsieges."
+      },
+      {
+        "raw": "Cap.9: Engram IV: Tide\nPressure\nEngram IV: Tide\nPressure\n• Field Log: Harvested\nupon slaying\n`spore_behemoth`. Its\ncarapace splits into\n`ARMORED_CARAPACE`\narmor and exposed\n`WEAK_POINT` anatomy.\n• Tactical Note (Acto\nIII): Shatter the"
+      },
+      {
+        "raw": "carapace to trigger\n`STAGGERED`: its weak\npoint lowers\nphysically and takes\n`1.35x` follow-up\ndamage."
+      },
+      {
+        "raw": "Cap.9: Engram V: Mimic\nDeception\nEngram V: Mimic\nDeception\n• Field Log:\n`synaptic_mimic`\norganisms mirror your\ndominant attack\nprofile and shift\nstances to punish\nrepetitive damage\nspam.\n• Tactical Note (Acto\nIII): Alternate fire,"
+      },
+      {
+        "raw": "magic, or\n`purifier_grenade`, or\nfire\n`false_engram_injecto\nr` to bait their\nadaptation before\nengaging."
+      },
+      {
+        "raw": "Cap.9: Engram VII:\nHomeostasis Trauma\nEngram VII:\nHomeostasis Trauma\n• Field Log: Inside\n`deep_mycelium`, blasts\nand pylon density\npush chunk stress to\n`IMMUNE_RESPONSE`,\ntriggering acid rain\nand sensitization `0–3`.\n• Tactical Note (Acto\nIII): When"
+      },
+      {
+        "raw": "`antibody_cyst` seals\n>=4 faces of a pylon\nit smothers protection\nuntil cleared; sedating\nrestores stability."
+      },
+      {
+        "raw": "Cap.9: Engram VIII:\nPrimordial Lineage\nEngram VIII: Primordial\nLineage (1/2)\n• Field Log: Captured\nby sampling weakened\n(`<=60%` HP) primordial\nspecimens carrying\nancient\n`overmind_essence`\nmarkers with\n`bio_extractor`."
+      },
+      {
+        "raw": "Engram VIII: Primordial\nLineage (2/2)\n• Tactical Note (Acto\nIV): Upgrade to Lab\nT3 with\n`neural_echo_core`\nor `overmind_essence`\nto gain +1 stackable\ncraft yield and Secret\n#4."
+      },
+      {
+        "raw": "Cap.9: Engram IX:\nMatriarch Requiem\nEngram IX: Matriarch\nRequiem (1/2)\n• Field Log: Sealed\nupon defeating\n`apex_matriarch`.\nVictory opens a\nremission window that\npreserves your\nunlocked Act tier\nacross worlds."
+      },
+      {
+        "raw": "Engram IX: Matriarch\nRequiem (2/2)\n• Tactical Note (Acto\nIV): With the Matriarch\nslain, right-click\n`matriarch_altar`\nempty-handed to open\nthe Hive Cycles\nProtocol console."
+      },
+      {
+        "raw": "Cap.9: Engram X:\nOvermind Cycle\nEngram X: Overmind\nCycle (1/2)\n• Field Log: Issued\nupon closing a Hive\nCycle by defeating\n`apex_matriarch`\nunder active mutators\nchosen in\n`CycleProtocolScreen`."
+      },
+      {
+        "raw": "Engram X: Overmind\nCycle (2/2)\n• Tactical Note\n(Cycles): Stack up to\n3 high-risk mutators\n(`primordial_apex` +\n`perpetual_tide` +\n`synaptic_swarm`) with\nzero deaths to reach\nS+."
       }
     ]
   }

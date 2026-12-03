@@ -183,16 +183,16 @@ class HiveCycleAndEngramUnitTest {
         assertEquals(0, DiegeticToastManager.getPendingCount());
 
         ClientUnreadCodexTracker.clear();
-        ClientUnreadCodexTracker.markUnread("secretos_logros", "engram_outbreak_signal");
-        ClientUnreadCodexTracker.markUnread("secretos_logros", "engram_tide_pressure");
-        assertTrue(ClientUnreadCodexTracker.hasUnreadInChapter("secretos_logros"));
-        assertTrue(ClientUnreadCodexTracker.isEntryUnread("secretos_logros", "engram_outbreak_signal"));
+        ClientUnreadCodexTracker.markUnread("archivo_engramas", "engram_outbreak_signal");
+        ClientUnreadCodexTracker.markUnread("archivo_engramas", "engram_tide_pressure");
+        assertTrue(ClientUnreadCodexTracker.hasUnreadInChapter("archivo_engramas"));
+        assertTrue(ClientUnreadCodexTracker.isEntryUnread("archivo_engramas", "engram_outbreak_signal"));
         assertEquals(2, ClientUnreadCodexTracker.getTotalUnreadCount());
-        ClientUnreadCodexTracker.markRead("secretos_logros", "engram_outbreak_signal");
-        assertFalse(ClientUnreadCodexTracker.isEntryUnread("secretos_logros", "engram_outbreak_signal"));
+        ClientUnreadCodexTracker.markRead("archivo_engramas", "engram_outbreak_signal");
+        assertFalse(ClientUnreadCodexTracker.isEntryUnread("archivo_engramas", "engram_outbreak_signal"));
         assertEquals(1, ClientUnreadCodexTracker.getTotalUnreadCount());
         ClientUnreadCodexTracker.clear();
-        assertFalse(ClientUnreadCodexTracker.hasUnreadInChapter("secretos_logros"));
+        assertFalse(ClientUnreadCodexTracker.hasUnreadInChapter("archivo_engramas"));
         assertEquals(0, ClientUnreadCodexTracker.getTotalUnreadCount());
     }
 }

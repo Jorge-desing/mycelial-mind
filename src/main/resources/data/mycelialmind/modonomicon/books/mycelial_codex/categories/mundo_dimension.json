@@ -1,9 +1,9 @@
 {
   "name": "book.mycelialmind.mycelial_codex.mundo_dimension.name",
   "description": "book.mycelialmind.mycelial_codex.mundo_dimension.description",
-  "sort_number": 9,
+  "sort_number": 5,
   "icon": {
-    "item": "mycelialmind:rift_catalyst"
+    "item": "mycelialmind:mycelial_rift"
   },
   "display_mode": "node",
   "background": "modonomicon:textures/gui/dark_slate_seamless.png",

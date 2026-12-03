@@ -63,7 +63,7 @@ public final class ClientCycleCache {
         }
         if (!prevUnlocked && unlocked) {
             com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker.markUnread(
-                    "mundo_dimension", "ciclos_de_la_colmena");
+                    "endgame_colonia", "ciclos_de_la_colmena");
         }
         if (!prevActive && cycleActive) {
             com.alex.mycelialmind.client.hud.DiegeticToastManager.enqueue(

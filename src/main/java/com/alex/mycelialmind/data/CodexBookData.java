@@ -37,8 +37,21 @@ public record CodexBookData(
             String subtitleKey,
             String iconItem,
             String unlockGate,
+            int x,
+            int y,
+            List<String> parents,
             List<Page> pages
     ) {
+        public Entry(
+                String id,
+                int order,
+                String titleKey,
+                String subtitleKey,
+                String iconItem,
+                String unlockGate,
+                List<Page> pages) {
+            this(id, order, titleKey, subtitleKey, iconItem, unlockGate, 0, 0, List.of(), pages);
+        }
     }
 
     public record Page(
@@ -101,6 +114,19 @@ public record CodexBookData(
                                 ));
                             }
                         }
+                        List<String> parents = new ArrayList<>();
+                        if (eObj.has("parents") && eObj.get("parents").isJsonArray()) {
+                            for (JsonElement pEl : eObj.getAsJsonArray("parents")) {
+                                if (pEl != null && pEl.isJsonPrimitive()) {
+                                    String raw = pEl.getAsString();
+                                    int slash = raw.indexOf('/');
+                                    String normalized = slash >= 0 ? raw.substring(slash + 1) : raw;
+                                    if (!normalized.isBlank()) {
+                                        parents.add(normalized);
+                                    }
+                                }
+                            }
+                        }
                         entries.add(new Entry(
                                 getStr(eObj, "id", ""),
                                 getInt(eObj, "order", entries.size() + 1),
@@ -108,6 +134,9 @@ public record CodexBookData(
                                 getStr(eObj, "subtitle_key", ""),
                                 getStr(eObj, "icon_item", "mycelialmind:bio_scanner"),
                                 getStr(eObj, "unlock_gate", "always"),
+                                getInt(eObj, "x", 0),
+                                getInt(eObj, "y", 0),
+                                List.copyOf(parents),
                                 List.copyOf(pages)
                         ));
                     }

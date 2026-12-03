@@ -35,7 +35,7 @@ class CodexStudioTests(unittest.TestCase):
         self.assertEqual(self.report.recipe_pair_errors, [], f"Recipe pair errors: {self.report.recipe_pair_errors}")
         self.assertEqual(self.report.budget_issues, [], f"Budget issues: {self.report.budget_issues}")
         self.assertTrue(self.report.ok)
-        self.assertEqual(self.report.stats["chapters"], 12)
+        self.assertEqual(self.report.stats["chapters"], 9)
 
     def test_native_book_export_and_lang_parity(self) -> None:
         native_dir = self.export_root / "native"
@@ -52,13 +52,15 @@ class CodexStudioTests(unittest.TestCase):
         en_lang = json.loads(en_path.read_text(encoding="utf-8"))
 
         self.assertEqual(set(es_lang.keys()), set(en_lang.keys()))
-        self.assertEqual(len(book_data["chapters"]), 12)
+        self.assertEqual(len(book_data["chapters"]), 9)
 
         for k in (book_data["title_key"], book_data["subtitle_key"], book_data["tooltip_key"]):
             self.assertIn(k, es_lang)
         for ch in book_data["chapters"]:
             self.assertIn(ch["title_key"], es_lang)
             self.assertIn(ch["subtitle_key"], es_lang)
+            coords = {(e["x"], e["y"]) for e in ch["entries"]}
+            self.assertEqual(len(coords), len(ch["entries"]), f"Duplicate (x, y) in chapter {ch['id']}")
             for entry in ch["entries"]:
                 self.assertIn(entry["title_key"], es_lang)
                 self.assertIn(entry["subtitle_key"], es_lang)
@@ -82,7 +84,7 @@ class CodexStudioTests(unittest.TestCase):
         self.assertIn(book_json["tooltip"], es_lang)
 
         cat_files = sorted((book_root / "categories").glob("*.json"))
-        self.assertEqual(len(cat_files), 12)
+        self.assertEqual(len(cat_files), 9)
         valid_page_types = set(RECIPE_TYPE_TO_MODONOMICON.values()) | {
             "modonomicon:text",
             "modonomicon:spotlight",
@@ -146,7 +148,7 @@ class CodexStudioTests(unittest.TestCase):
         md_path = REPO_ROOT / "docs/codex/CODICE_MICELIAL.md"
         self.assertTrue(md_path.exists())
         text = md_path.read_text(encoding="utf-8")
-        for num in range(1, 13):
+        for num in range(1, 10):
             self.assertIn(f"[Libro: Cap.{num} /", text)
         self.assertIn("<details>", text)
         self.assertIn("</details>", text)

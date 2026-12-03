@@ -1,0 +1,39 @@
+{
+  "category": "mycelialmind:mente_colmena",
+  "name": "book.mycelialmind.mycelial_codex.mente_colmena.enrutamiento_memoria.name",
+  "description": "book.mycelialmind.mycelial_codex.mente_colmena.enrutamiento_memoria.description",
+  "icon": {
+    "item": "mycelialmind:volatile_engram"
+  },
+  "x": 0,
+  "y": 2,
+  "background_u_index": 0,
+  "background_v_index": 0,
+  "hide_while_locked": false,
+  "show_when_any_parent_unlocked": true,
+  "sort_number": 4,
+  "parents": [
+    {
+      "entry": "mycelialmind:mente_colmena/actos_y_amenaza",
+      "draw_arrow": true,
+      "line_enabled": true,
+      "line_reversed": false
+    }
+  ],
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "title": "book.mycelialmind.mycelial_codex.mente_colmena.enrutamiento_memoria.page1.title",
+      "use_markdown_title": true,
+      "show_title_separator": true,
+      "text": "book.mycelialmind.mycelial_codex.mente_colmena.enrutamiento_memoria.page1.text"
+    },
+    {
+      "type": "modonomicon:text",
+      "title": "book.mycelialmind.mycelial_codex.mente_colmena.enrutamiento_memoria.page2.title",
+      "use_markdown_title": true,
+      "show_title_separator": true,
+      "text": "book.mycelialmind.mycelial_codex.mente_colmena.enrutamiento_memoria.page2.text"
+    }
+  ]
+}

@@ -1,11 +1,16 @@
 package com.alex.mycelialmind;
 
+import com.alex.mycelialmind.client.screen.CodexSynapticGraphView;
 import com.alex.mycelialmind.client.screen.MycelialCodexBookScreen;
 import com.alex.mycelialmind.data.CodexBookData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.google.gson.JsonParser;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -111,6 +116,9 @@ class CodexBookScreenLogicTest {
                           "subtitle_key": "e1.sub",
                           "icon_item": "mycelialmind:mycelial_codex",
                           "unlock_gate": "act_2",
+                          "x": 4,
+                          "y": 2,
+                          "parents": ["ch1/root_entry"],
                           "pages": [
                             {
                               "page_number": 1,
@@ -146,6 +154,9 @@ class CodexBookScreenLogicTest {
         assertEquals(1, data.chapters().size());
         CodexBookData.Entry entry = data.chapters().get(0).entries().get(0);
         assertEquals("act_2", entry.unlockGate());
+        assertEquals(4, entry.x());
+        assertEquals(2, entry.y());
+        assertEquals(List.of("root_entry"), entry.parents());
         assertEquals(2, entry.pages().size());
 
         CodexBookData.Page p1 = entry.pages().get(0);
@@ -160,5 +171,53 @@ class CodexBookScreenLogicTest {
         assertEquals("entity.mycelialmind.sporeling", p2.entityNameKey());
         assertEquals(1.15F, p2.entityScale(), 0.001F);
         assertEquals("#06D6A0", p2.accentColor());
+    }
+
+    @Test
+    void synapticGraphLayoutMapsDistinctCoordinatesInsideBounds() {
+        List<CodexBookData.Entry> entries = List.of(
+                new CodexBookData.Entry("n1", 1, "t1", "s1", "mycelialmind:bio_scanner", "always", 0, 0, List.of(), List.of()),
+                new CodexBookData.Entry("n2", 2, "t2", "s2", "mycelialmind:mycelial_codex", "act_2", 3, 1, List.of("n1"), List.of()),
+                new CodexBookData.Entry("n3", 3, "t3", "s3", "mycelialmind:spore_lantern", "post_matriarch", 6, 3, List.of("n2"), List.of())
+        );
+        CodexBookData.Chapter ch = new CodexBookData.Chapter(
+                "archivo_engramas", 9, "ch.name", "ch.desc", "mycelialmind:mycelial_codex", "always", entries
+        );
+        List<CodexSynapticGraphView.GraphNode> nodes = CodexSynapticGraphView.computeNodeLayout(
+                ch, 100, 50, 320, 160,
+                e -> !"post_matriarch".equals(e.unlockGate()),
+                (cid, eid) -> "n2".equals(eid)
+        );
+        assertEquals(3, nodes.size());
+        Set<Long> positions = new HashSet<>();
+        for (CodexSynapticGraphView.GraphNode node : nodes) {
+            assertTrue(node.x() >= 100 && node.x() + node.size() <= 420, "Node X out of bounds");
+            assertTrue(node.y() >= 68 && node.y() + node.size() <= 210, "Node Y out of archive-padded bounds");
+            assertTrue(positions.add((((long) node.x()) << 32) | (node.y() & 0xFFFFFFFFL)), "Duplicate pixel position");
+        }
+        assertTrue(nodes.get(0).unlocked());
+        assertFalse(nodes.get(0).unread());
+        assertTrue(nodes.get(1).unlocked());
+        assertTrue(nodes.get(1).unread());
+        assertFalse(nodes.get(2).unlocked());
+    }
+
+    @Test
+    void entryFilterMatchesAllUnlockedRecipesAndEntities() {
+        CodexBookData.Page recipePage = new CodexBookData.Page(
+                1, "rp", "recipe", "t", "txt", false, null, "mycelialmind:bio_scanner", null, null, null, null, 1.0F, null);
+        CodexBookData.Page entityPage = new CodexBookData.Page(
+                1, "ep", "entity", "t", "txt", false, null, null, null, null, "mycelialmind:sporeling", null, 1.0F, null);
+        CodexBookData.Entry hybridEntry = new CodexBookData.Entry(
+                "hybrid", 1, "t", "s", "mycelialmind:bio_scanner", "act_2", 0, 0, List.of(), List.of(recipePage, entityPage));
+        CodexBookData.Entry lockedRecipe = new CodexBookData.Entry(
+                "locked", 2, "t", "s", "mycelialmind:bio_scanner", "post_matriarch", 1, 0, List.of(), List.of(recipePage));
+
+        assertTrue(MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.ALL, true));
+        assertTrue(MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.UNLOCKED, true));
+        assertFalse(MycelialCodexBookScreen.matchesFilter(lockedRecipe, MycelialCodexBookScreen.EntryFilter.UNLOCKED, false));
+        assertTrue(MycelialCodexBookScreen.matchesFilter(lockedRecipe, MycelialCodexBookScreen.EntryFilter.RECIPES, false));
+        assertFalse(MycelialCodexBookScreen.matchesFilter(lockedRecipe, MycelialCodexBookScreen.EntryFilter.ENTITIES, false));
+        assertTrue(MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.ENTITIES, true));
     }
 }

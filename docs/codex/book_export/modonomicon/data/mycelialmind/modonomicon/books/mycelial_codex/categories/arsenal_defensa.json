@@ -1,9 +1,9 @@
 {
   "name": "book.mycelialmind.mycelial_codex.arsenal_defensa.name",
   "description": "book.mycelialmind.mycelial_codex.arsenal_defensa.description",
-  "sort_number": 7,
+  "sort_number": 4,
   "icon": {
-    "item": "mycelialmind:overmind_crown"
+    "item": "mycelialmind:chitin_chestplate"
   },
   "display_mode": "node",
   "background": "modonomicon:textures/gui/dark_slate_seamless.png",

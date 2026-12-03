@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import glob
 import json
+import shutil
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -487,6 +488,44 @@ def export_vanilla_written_books(book: CodexBook, repo_root: Path, out_dir: Path
     return results
 
 
+def _sync_mod_resources(repo_root: Path, export_root: Path) -> None:
+    """Synchronize native codex JSON, Modonomicon tree, and bilingual lang keys into src/main/resources."""
+    resources_root = repo_root / "src/main/resources"
+    native_dir = export_root / "native"
+    modonomicon_src = export_root / "modonomicon/data/mycelialmind/modonomicon/books/mycelial_codex"
+    modonomicon_dst = resources_root / "data/mycelialmind/modonomicon/books/mycelial_codex"
+
+    # 1. Native runtime codex JSON
+    native_book_src = native_dir / "data/mycelialmind/codex/codex_book.json"
+    native_book_dst = resources_root / "data/mycelialmind/codex/codex_book.json"
+    native_book_dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(native_book_src, native_book_dst)
+
+    # 2. Modonomicon datapack tree (remove stale categories/entries from removed chapters)
+    modonomicon_dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(modonomicon_src / "book.json", modonomicon_dst / "book.json")
+    for sub in ("categories", "entries"):
+        dst_sub = modonomicon_dst / sub
+        if dst_sub.exists():
+            shutil.rmtree(dst_sub)
+        shutil.copytree(modonomicon_src / sub, dst_sub)
+
+    # 3. Merge codex lang keys into asset lang files, preserving non-codex and secret keys
+    codex_prefixes = (
+        "book.mycelialmind.mycelial_codex.",
+        "codex.mycelialmind.chapter.",
+        "codex.mycelialmind.entry.",
+    )
+    for lang_code in ("en_us", "es_es"):
+        target_lang_path = resources_root / f"assets/mycelialmind/lang/{lang_code}.json"
+        generated_codex_path = native_dir / f"assets/mycelialmind/lang/{lang_code}.codex.json"
+        existing = json.loads(target_lang_path.read_text(encoding="utf-8"))
+        generated = json.loads(generated_codex_path.read_text(encoding="utf-8"))
+        preserved = {k: v for k, v in existing.items() if not k.startswith(codex_prefixes)}
+        preserved.update(generated)
+        _write_json(target_lang_path, dict(sorted(preserved.items())))
+
+
 def export_all_targets(book: CodexBook, report: CoverageReport, repo_root: Path, recipes_map: Dict[str, str]) -> dict:
     """Export all documentation and ready-to-integrate in-game book artifacts."""
     docs_codex = repo_root / "docs/codex"
@@ -499,6 +538,7 @@ def export_all_targets(book: CodexBook, report: CoverageReport, repo_root: Path,
     modonomicon_stats = export_modonomicon_book(book, recipes_map, export_root / "modonomicon")
     vanilla_stats = export_vanilla_written_books(book, repo_root, export_root / "vanilla_written_books")
     _write_json(export_root / "coverage_report.json", report.to_dict())
+    _sync_mod_resources(repo_root, export_root)
 
     return {
         "markdown": str(md_path.relative_to(repo_root)),

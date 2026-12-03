@@ -1,9 +1,9 @@
 {
   "name": "book.mycelialmind.mycelial_codex.bestiario.name",
   "description": "book.mycelialmind.mycelial_codex.bestiario.description",
-  "sort_number": 4,
+  "sort_number": 2,
   "icon": {
-    "item": "mycelialmind:apex_matriarch_spawn_egg"
+    "item": "mycelialmind:sporeling_spawn_egg"
   },
   "display_mode": "node",
   "background": "modonomicon:textures/gui/dark_slate_seamless.png",

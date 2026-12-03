@@ -122,7 +122,7 @@ public final class ClientDiscoveryCache {
             for (int i = 0; i < ProgressionGoalEngine.TOTAL_SECRETS; i++) {
                 if ((newSecrets & (1 << i)) != 0) {
                     com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker.markUnread(
-                            "secretos_logros", "secretos_pistas_seguras");
+                            "economia_referencia", "secretos_pistas_seguras");
                     com.alex.mycelialmind.client.hud.DiegeticToastManager.enqueue(
                             com.alex.mycelialmind.client.hud.DiegeticToastManager.ToastCategory.SECRET_UNLOCKED,
                             Component.translatable("codex.mycelialmind.secret.name." + (i + 1)),

@@ -5,7 +5,7 @@
   "icon": {
     "item": "mycelialmind:acid_spitter_spawn_egg"
   },
-  "x": 1,
+  "x": 4,
   "y": 0,
   "background_u_index": 0,
   "background_v_index": 0,
@@ -14,7 +14,7 @@
   "sort_number": 3,
   "parents": [
     {
-      "entry": "mycelialmind:bestiario/rangos_y_primordiales",
+      "entry": "mycelialmind:bestiario/bestiario_enjambre_ligero",
       "draw_arrow": true,
       "line_enabled": true,
       "line_reversed": false

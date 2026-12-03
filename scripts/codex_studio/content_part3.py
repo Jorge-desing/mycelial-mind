@@ -1978,10 +1978,10 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
         CodexEntry(
             id="comandos_red_y_verificacion",
             order=2,
-            title=lt("Red v23, `/mycelial` y Verify", "Net v23, `/mycelial` & Verify"),
+            title=lt("Red v31, `/mycelial` y Verify", "Net v31, `/mycelial` & Verify"),
             subtitle=lt(
-                "Payloads v23, /mycelial colony, field_engram y 24 verify",
-                "v23 Payloads, /mycelial colony, field_engram & 24 verify",
+                "Payloads v31, /mycelial colony, field_engram y 24 verify",
+                "v31 Payloads, /mycelial colony, field_engram & 24 verify",
             ),
             icon_item="mycelialmind:bio_scanner",
             x=grid_xy(1, 2)[0],
@@ -2032,9 +2032,9 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                     "Admin Commands, Payloads & Verify",
                     [
                         (
-                            "• **Red (`ModNetworking` v23):** `HiveSyncPayload` (`<=64` nodos, `<=32` pilones, "
+                            "• **Red (`ModNetworking` v31):** `HiveSyncPayload` (`<=64` nodos, `<=32` pilones, "
                             "`<=64` chunks inflamados), `SymbiosisSyncPayload`, `DiplomacySyncPayload` y `DiscoverySyncPayload`.",
-                            "• **Networking (`ModNetworking` v23):** `HiveSyncPayload` (`<=64` nodes, `<=32` "
+                            "• **Networking (`ModNetworking` v31):** `HiveSyncPayload` (`<=64` nodes, `<=32` "
                             "pylons, `<=64` inflamed chunks), `SymbiosisSyncPayload`, `DiplomacySyncPayload` & `DiscoverySyncPayload`.",
                         ),
                         (

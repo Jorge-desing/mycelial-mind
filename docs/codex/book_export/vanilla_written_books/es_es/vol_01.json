@@ -1,10 +1,8 @@
 {
   "volume": 1,
   "chapters": [
-    "fundamentos",
-    "progresion",
-    "memoria_colmena",
-    "ia_tactica"
+    "primer_brote",
+    "mente_colmena"
   ],
   "page_count": 81,
   "component": {
@@ -136,7 +134,7 @@
         "raw": "Oleadas, Marea y\nRemisión (3/3)\n• Remisión de\nMatriarca: derrotar a\n`apex_matriarch` abre\n20 minutos (`24000t`)\nde remisión global:\natenúa la presión de\nAmenaza, calma nodos\ny reduce el estrés\nhomeostático tras\nconquistar el Acto IV."
       },
       {
-        "raw": "Cap.3: Memoria Inmune\ny Enrutador\nEnrutamiento Sináptico\n(1/2)\n• División 40/60\n(`SynapticMemoryRoute\nr`): si existe un Nodo\nhostil a <=48m\n(`BUFFER_NODE_RANGE`\n), solo el 40% del\nestímulo sube directo\na la Colmena y el 60%\nqueda en búfer volátil"
+        "raw": "Cap.2: Memoria Inmune\ny Enrutador\nEnrutamiento Sináptico\n(1/2)\n• División 40/60\n(`SynapticMemoryRoute\nr`): si existe un Nodo\nhostil a <=48m\n(`BUFFER_NODE_RANGE`\n), solo el 40% del\nestímulo sube directo\na la Colmena y el 60%\nqueda en búfer volátil"
       },
       {
         "raw": "del nodo."
@@ -145,7 +143,7 @@
         "raw": "Enrutamiento Sináptico\n(2/2)\n• Consolidación vs\nPurga: tras 600 ticks\n(30s) el búfer se\nconsolida en la red.\nRomper o purgar el\nNodo antes disipa el\nbúfer sin consolidar,\ndropea\n`volatile_engram` y\nsangra\n`nodeDestructionStimul\nusBleed` (18.0)."
       },
       {
-        "raw": "Cap.3: Estímulos (5) y\nRasgos (5)\n5 Estímulos y 5\nRasgos (1/6)\n• MELEE ->\n`MELEE_THORNS` (N1 >=\n70, N2\n`flanking_swarm` >=\n200): refleja castigo\ncuerpo a cuerpo y\ncoordina flanqueos en\nmasa."
+        "raw": "Cap.2: Estímulos (5) y\nRasgos (5)\n5 Estímulos y 5\nRasgos (1/6)\n• MELEE ->\n`MELEE_THORNS` (N1 >=\n70, N2\n`flanking_swarm` >=\n200): refleja castigo\ncuerpo a cuerpo y\ncoordina flanqueos en\nmasa."
       },
       {
         "raw": "5 Estímulos y 5\nRasgos (2/6)\n• PROJECTILE ->\n`PROJECTILE_DEFLECT`\n(N2 `evasive_strafe`):\nprob. de desvío\n(`projectileDeflectCha\nnce = 0.30`) y\nmaniobras laterales\nevasivas."
@@ -166,7 +164,7 @@
         "raw": "estímulo)."
       },
       {
-        "raw": "Cap.3: Las 5 Sinergias\n(`HiveSynergy`)\nSinergias Compuestas\n(5) (1/5)\n• `PYROLYTIC_SHELL`\n(`FIRE_RESISTANT` +\n`BLAST_SHIELDED`):\ncaparazón pirolítico\nque emite pulsos\nígneos reactivos al\nrecibir presión\nsostenida."
+        "raw": "Cap.2: Las 5 Sinergias\n(`HiveSynergy`)\nSinergias Compuestas\n(5) (1/5)\n• `PYROLYTIC_SHELL`\n(`FIRE_RESISTANT` +\n`BLAST_SHIELDED`):\ncaparazón pirolítico\nque emite pulsos\nígneos reactivos al\nrecibir presión\nsostenida."
       },
       {
         "raw": "Sinergias Compuestas\n(5) (2/5)\n• `VENOMOUS_COUNTER`\n(`MELEE_THORNS` +\n`MAGIC_CARAPACE`):\nreparte réplicas\ntóxicas e infecciosas\nante castigo cuerpo a\ncuerpo o arcano."
@@ -181,7 +179,7 @@
         "raw": "Sinergias Compuestas\n(5) (5/5)\n• `SIEGE_JUGGERNAUT`\n(`BLAST_SHIELDED` +\n`PROJECTILE_DEFLECT`\n): garantiza >=0.75\nresistencia al empuje\ny potencia ruptura de\nfortificaciones (`18t`)."
       },
       {
-        "raw": "Cap.3: Los 4 Hábitos\ndel Jugador\nHábitos Tácticos (>=60\n/ 500) (1/3)\n• `COMBAT_MEDIC`:\ncurarte >=1.5 HP en\ncombate (<16m)\nacumula hábito; a\n>=60.0 aplica\n`spore_rot`\nreduciendo\ncuraciones un -30%\n(`* 0.70F`).\n• `HIGH_MOBILITY`:"
+        "raw": "Cap.2: Los 4 Hábitos\ndel Jugador\nHábitos Tácticos (>=60\n/ 500) (1/3)\n• `COMBAT_MEDIC`:\ncurarte >=1.5 HP en\ncombate (<16m)\nacumula hábito; a\n>=60.0 aplica\n`spore_rot`\nreduciendo\ncuraciones un -30%\n(`* 0.70F`).\n• `HIGH_MOBILITY`:"
       },
       {
         "raw": "kiting/sprint\nconstante provoca\nemboscadas rápidas y\najuste vectorial de\nflanco (`Stalker`,\n`SwarmFlankGoal`)."
@@ -193,7 +191,7 @@
         "raw": "Hábitos Tácticos (>=60\n/ 500) (3/3)\n•\n`SHADOW_INFILTRATOR`:\nabuso de\ninvisibilidad/agachars\ne activa detección\nsináptica de\nescuadrón. Rota tu\nestilo para enfriar\ncada marcador."
       },
       {
-        "raw": "Cap.3: Engaño\nPavloviano y\nContramedidas\nContra-Ingeniería\nCognitiva (1/2)\n•\n`false_engram_injecto\nr`: inyecta +150.0 de\nestímulo falso\ndurante 90s (`1800t`),\nforzando\nsobre-adaptación a\nun elemento para\ninfligir +25% de daño"
+        "raw": "Cap.2: Engaño\nPavloviano y\nContramedidas\nContra-Ingeniería\nCognitiva (1/2)\n•\n`false_engram_injecto\nr`: inyecta +150.0 de\nestímulo falso\ndurante 90s (`1800t`),\nforzando\nsobre-adaptación a\nun elemento para\ninfligir +25% de daño"
       },
       {
         "raw": "con los tipos\nopuestos (cooldown\n60s si se descubre /\n20s natural)."
@@ -205,7 +203,7 @@
         "raw": "Seconds = 120s`)."
       },
       {
-        "raw": "Cap.4: Arquitectura\nNativa HiveBrain\nHiveBrain Nativo,\nMemorias y Steering\n(1/6)\n• Motor `HiveBrain`:\n`HiveBrain` +\n`HiveBrainSchedule` +\n`UtilitySelectorBehavio\nur` (con histéresis) +\nLOD adaptativo e\ninspección `/mycelial\nai`."
+        "raw": "Cap.2: Arquitectura\nNativa HiveBrain\nHiveBrain Nativo,\nMemorias y Steering\n(1/6)\n• Motor `HiveBrain`:\n`HiveBrain` +\n`HiveBrainSchedule` +\n`UtilitySelectorBehavio\nur` (con histéresis) +\nLOD adaptativo e\ninspección `/mycelial\nai`."
       },
       {
         "raw": "HiveBrain Nativo,\nMemorias y Steering\n(2/6)\n• Sensores y\nConductas\n(`HiveBrainBridge`):\n`HiveMindSensor` +\n`HiveNodeRegenBehavi\nour`,\n`HiveHotspotPatrolBeh\naviour`,\n`AcidSpitterCombatBeh\naviour`,\n`StalkerFlankBehaviou"
@@ -226,7 +224,7 @@
         "raw": "HiveBrain Nativo,\nMemorias y Steering\n(6/6)\n• Steering Nativo:\n`HiveSteeringEngine`\nzero-alloc (slots\nangulares + repulsión\nde Pilones) y campos\n`FastNoiseLite`."
       },
       {
-        "raw": "Cap.4: Doctrinas,\nEscuadrones y Pacing\nMando Táctico e\nInfluencia (1/4)\n• 5 Doctrinas\n(`HiveDoctrine`) y 4\nÓrdenes (`HiveOrder`):\n`DORMANT`->`NONE`,\n`FORAGING`->`FLANK_PE\nRIMETER`,\n`ADAPTIVE_HUNT`->`FLA\nNK_PERIMETER`,\n`SIEGE_ASSAULT`->`PRE"
+        "raw": "Cap.2: Doctrinas,\nEscuadrones y Pacing\nMando Táctico e\nInfluencia (1/4)\n• 5 Doctrinas\n(`HiveDoctrine`) y 4\nÓrdenes (`HiveOrder`):\n`DORMANT`->`NONE`,\n`FORAGING`->`FLANK_PE\nRIMETER`,\n`ADAPTIVE_HUNT`->`FLA\nNK_PERIMETER`,\n`SIEGE_ASSAULT`->`PRE"
       },
       {
         "raw": "SSURE_TARGET`,\n`RECOVERY`->`RALLY_N\nODE`."
@@ -241,7 +239,7 @@
         "raw": "Mando Táctico e\nInfluencia (4/4)\n• Pacing y Mapa de\nCalor:\n`HiveBlackboard`\n(`PacingPhase`)\nalterna\npresión/tregua;\n`HiveInfluenceMap`\nguarda hasta 512\nceldas (difusión 0.35,\npoda 0.01) y\n`HiveHotspot` máx. 24\nfocos."
       },
       {
-        "raw": "Cap.4: IA de Campo\nVivo y Goals\nMecánicas de Campo\nVivo (1/4)\n• Trauma y Zapadores\n(`LivingBattlefieldSyst\nem`): si una celda\nacumula trauma\n`>=0.55`, la infantería\nla rodea; solo\nZapadores\n(`Burrower`,\n`ColonyWarden`,\n`ELITE` o"
+        "raw": "Cap.2: IA de Campo\nVivo y Goals\nMecánicas de Campo\nVivo (1/4)\n• Trauma y Zapadores\n(`LivingBattlefieldSyst\nem`): si una celda\nacumula trauma\n`>=0.55`, la infantería\nla rodea; solo\nZapadores\n(`Burrower`,\n`ColonyWarden`,\n`ELITE` o"
       },
       {
         "raw": "`BLAST_SHIELDED`) la\ncruzan directo."

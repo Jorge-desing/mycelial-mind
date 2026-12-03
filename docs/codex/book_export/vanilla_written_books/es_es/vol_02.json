@@ -2,8 +2,7 @@
   "volume": 2,
   "chapters": [
     "bestiario",
-    "red_sinaptica",
-    "biotecnologia",
+    "red_biotecnologia",
     "arsenal_defensa"
   ],
   "page_count": 87,
@@ -16,7 +15,7 @@
     "resolved": true,
     "pages": [
       {
-        "raw": "Cap.5: Rangos\nEvolutivos y\nPrimordiales\nRangos y Variantes\nPrimordiales (1/2)\n• `BASE`: 1.00x HP,\n1.00x daño, 1.00\nescala, 1.00x XP, tono\nvocal 1.00, vol. 1.00.\n• `MUTATED`: 1.25x HP,\n1.15x daño, 1.12\nescala, 1.25x XP, tono\n0.89, vol. 1.10."
+        "raw": "Cap.3: Rangos\nEvolutivos y\nPrimordiales\nRangos y Variantes\nPrimordiales (1/2)\n• `BASE`: 1.00x HP,\n1.00x daño, 1.00\nescala, 1.00x XP, tono\nvocal 1.00, vol. 1.00.\n• `MUTATED`: 1.25x HP,\n1.15x daño, 1.12\nescala, 1.25x XP, tono\n0.89, vol. 1.10."
       },
       {
         "raw": "• `ELITE`: 1.60x HP,\n1.35x daño, 1.25\nescala, 1.75x XP, tono\n0.78, vol. 1.22 (aura\nde esporas carmesí)."
@@ -25,7 +24,7 @@
         "raw": "Rangos y Variantes\nPrimordiales (2/2)\n• Primordiales\nBioluminiscentes: +25%\nHP máx.\n(`primordial_variant_h\nealth`), pulsos\n`bio_scanner_ping`\ncada 200t, curan\naliados de igual cepa\nen 6m cada 40t y\ndesbloquean el\nSecreto #7."
       },
       {
-        "raw": "Cap.5: Enjambre\nLigero y Parasitario\nSporeling\nEntidad:\nmycelialmind:sporeling\n14 HP | 3.5 Daño | 0.34\nVel\nEnjambre velocista:\ngana Velocidad en\ngrupo (`6m`) y suma\n+1 daño/aliado (máx.\n+3). Cerca de tu cama\ngenera +5.0 MELEE al\nmorir."
+        "raw": "Cap.3: Enjambre\nLigero y Parasitario\nSporeling\nEntidad:\nmycelialmind:sporeling\n14 HP | 3.5 Daño | 0.34\nVel\nEnjambre velocista:\ngana Velocidad en\ngrupo (`6m`) y suma\n+1 daño/aliado (máx.\n+3). Cerca de tu cama\ngenera +5.0 MELEE al\nmorir."
       },
       {
         "raw": "Sanguijuela Parásita\nEntidad:\nmycelialmind:leech_par\nasite\n12 HP | 3.0 Daño | 0.35\nVel\nSifón: aplica Hambre II,\nFatiga,\n`mycelial_infection`\n(160t), drena\nsaturación, se cura\n+2 HP y atasca\nDrones 80t o Gólems."
@@ -34,7 +33,7 @@
         "raw": "Acechador Micelial\nEntidad:\nmycelialmind:mycelial_st\nalker\n22 HP | 5.0 Daño | 0.36\nVel\nInvisibilidad sobre\n`creeping_mycelium`.\nGolpear por la\nespalda o invisible\ninflige +3.0 daño extra\nantes de saltar\nlateralmente."
       },
       {
-        "raw": "Cap.5: Artillería Ácida\ny Pirófitos\nEscupidor de Ácido\nEntidad:\nmycelialmind:acid_spitte\nr\n20 HP | 4.0 Daño | 0.26\nVel\nTiro parabólico\n`acid_spit` con\npredicción si está en\nescuadrón (`Desync`\nla anula). En `ELITE`\ndispara proyectil"
+        "raw": "Cap.3: Artillería Ácida\ny Pirófitos\nEscupidor de Ácido\nEntidad:\nmycelialmind:acid_spitte\nr\n20 HP | 4.0 Daño | 0.26\nVel\nTiro parabólico\n`acid_spit` con\npredicción si está en\nescuadrón (`Desync`\nla anula). En `ELITE`\ndispara proyectil"
       },
       {
         "raw": "doble. Atasque a\ntorretas: 120t."
@@ -43,7 +42,7 @@
         "raw": "Piro-Hongo\nEntidad:\nmycelialmind:pyro_shro\nom\n24 HP | 5.0 Daño | 0.29\nVel\nInmune al fuego (+1\nHP si recibe daño\nígneo). Al caer <=35%\nHP enciende mecha\n(30t, explosión 2.6F);\nexplota al morir\n(2.2F)."
       },
       {
-        "raw": "Cap.5: Zapadores,\nTejedores y\nArquitectos\nExcavador\nEntidad:\nmycelialmind:burrower\n28 HP | 5 Dmg | 3 Arm |\n0.25 Vel\nZapador: rompe\nbloques cada 30t (18t\ncon `BLAST_SHIELDED`\nN2). Velocidad II a\n>8m."
+        "raw": "Cap.3: Zapadores,\nTejedores y\nArquitectos\nExcavador\nEntidad:\nmycelialmind:burrower\n28 HP | 5 Dmg | 3 Arm |\n0.25 Vel\nZapador: rompe\nbloques cada 30t (18t\ncon `BLAST_SHIELDED`\nN2). Velocidad II a\n>8m."
       },
       {
         "raw": "Tejedor de Sinapsis\nEntidad:\nmycelialmind:synapse_w\neaver\n26 HP | 4 Dmg | 0.25\nVel\nSoporte\n(`WeaverSupportGoal`\n+\n`EvasiveStrafeGoal`):\nguarda distancia y\npotencia al\nescuadrón."
@@ -52,7 +51,7 @@
         "raw": "Arquitecto de Esporas\nEntidad:\nmycelialmind:spore_arc\nhitect\n28 HP | 4 Dmg | 3 Arm |\n0.27 Vel\nConstructor\n(`BuildColonyGoal`):\nlevanta nuevos\n`mycelial_node` fuera\nde zonas con Pilón."
       },
       {
-        "raw": "Cap.5: Bruto, Góliat y\nMímico Sináptico\nBruto de Quitina\nEntidad:\nmycelialmind:chitin_brut\ne\n40 HP | 7 Dmg | 4 Arm |\n0.5 KB\nVanguardia\n(`BruteChargeGoal`)\ncon 0.23 vel. y alta\nresistencia al empuje."
+        "raw": "Cap.3: Bruto, Góliat y\nMímico Sináptico\nBruto de Quitina\nEntidad:\nmycelialmind:chitin_brut\ne\n40 HP | 7 Dmg | 4 Arm |\n0.5 KB\nVanguardia\n(`BruteChargeGoal`)\ncon 0.23 vel. y alta\nresistencia al empuje."
       },
       {
         "raw": "Portador Góliat\nEntidad:\nmycelialmind:goliath_ca\nrrier\n55 HP | 8 Dmg | 0.7 KB |\n0.21 Vel\nPisotón cada 110t\n(`5m`, Lentitud II).\nSuelta 1 Sporeling\n<=50% HP y 2 al morir."
@@ -61,13 +60,13 @@
         "raw": "Mímico Sináptico\nEntidad:\nmycelialmind:synaptic_m\nimic\n65 HP | 6 Dmg | 6 Arm |\n0.32 Vel\nAdapta 3 `MimicStance`:\n`BLADE_DANCER`,\n`SPORE_MARKSMAN`,\n`AEGIS_MIRROR`."
       },
       {
-        "raw": "Cap.5: Guardián y\nBehemot de Esporas\nGuardián de Colonia\nEntidad:\nmycelialmind:colony_wa\nrden\n110 HP | 11 Dmg | 8\nArm | 0.85 KB\nAcelera enjambre\n(60t) y lanza Onda\n(140t: Fuerza+Vel\n`12m`, empuje `4m`)."
+        "raw": "Cap.3: Guardián y\nBehemot de Esporas\nGuardián de Colonia\nEntidad:\nmycelialmind:colony_wa\nrden\n110 HP | 11 Dmg | 8\nArm | 0.85 KB\nAcelera enjambre\n(60t) y lanza Onda\n(140t: Fuerza+Vel\n`12m`, empuje `4m`)."
       },
       {
         "raw": "Behemot de Esporas\nEntidad:\nmycelialmind:spore_beh\nemoth\n200 HP | 10 Dmg | 8\nArm | 0.85 KB | 45 XP\nCampeón de Marea y\n`MatriarchCitadel`.\nSuelta `tide_beacon`."
       },
       {
-        "raw": "Cap.5: Jefe Overworld:\nNúcleo Colmena\nNúcleo de la Colmena\nEntidad:\nmycelialmind:hive_core\n350 HP | 14 Dmg | 10\nArm | 350 XP\n`hive_altar`. F1: ácido\nx3. F2 (65–30%):\ninvulnerable con 3\n`sentinel_node`."
+        "raw": "Cap.3: Jefe Overworld:\nNúcleo Colmena\nNúcleo de la Colmena\nEntidad:\nmycelialmind:hive_core\n350 HP | 14 Dmg | 10\nArm | 350 XP\n`hive_altar`. F1: ácido\nx3. F2 (65–30%):\ninvulnerable con 3\n`sentinel_node`."
       },
       {
         "raw": "Fase 3 y Botín del\nNúcleo\n• Anclas Fase 2:\ndestruye los 3\n`sentinel_node`\nenlazados para\naturdir al jefe y\nromper su escudo.\n• Fase 3 (<30% HP) y\nBotín: rota sinergias\nN2 + ondas de choque.\nBotín: `hive_heart`,\n`synaptic_core`,\n`neural_echo_core`,"
@@ -76,7 +75,7 @@
         "raw": "`synaptic_graft`."
       },
       {
-        "raw": "Cap.5: Jefe Final:\nMatriarca Suprema\nMatriarca Suprema\nEntidad:\nmycelialmind:apex_matri\narch\n600 HP | 18 Dmg | 12\nArm | 750 XP\n`matriarch_altar`. F1:\nandanada + blink. F2\n(<60%): +20 estrés, 2\nCentinelas + élite."
+        "raw": "Cap.3: Jefe Final:\nMatriarca Suprema\nMatriarca Suprema\nEntidad:\nmycelialmind:apex_matri\narch\n600 HP | 18 Dmg | 12\nArm | 750 XP\n`matriarch_altar`. F1:\nandanada + blink. F2\n(<60%): +20 estrés, 2\nCentinelas + élite."
       },
       {
         "raw": "Fase 3, Botín y\nRemisión\n• Fase 3 (<25% HP):\npulsos mágicos cada\n100t en 8m (6.0 daño\nmágico +\n`mycelial_infection` II\n`160t`) y sinergias\nactivas.\n• Recompensas:\n`overmind_essence`,\n`hive_heart`,\n`quorum_seal`,\n`chimera_ovum`,"
@@ -85,7 +84,7 @@
         "raw": "`echo_shard` y activa\n20 min de Remisión\nglobal."
       },
       {
-        "raw": "Cap.5: Aliados\nBioforjados: Dron,\nQuimera y Colonia\nDron Purificador\nEntidad:\nmycelialmind:purifier_d\nrone\n60 HP | 6 Arm | 0.45\nVuelo\n`purifier_drone_core`:\ndispara\n`neutralizing_spore`,\nlimpia micelio y\npatrulla. Sanguijuela"
+        "raw": "Cap.3: Aliados\nBioforjados: Dron,\nQuimera y Colonia\nDron Purificador\nEntidad:\nmycelialmind:purifier_d\nrone\n60 HP | 6 Arm | 0.45\nVuelo\n`purifier_drone_core`:\ndispara\n`neutralizing_spore`,\nlimpia micelio y\npatrulla. Sanguijuela"
       },
       {
         "raw": "atasca 80t."
@@ -112,7 +111,13 @@
         "raw": "Matriz Genética 5×5 de\nla Quimera (3/3)\n• Lluvia Ácida\n(Homeostasis): con\n`FIRE_RESISTANT` y\n`MAGIC_CARAPACE`\nregenera +0.8F; con\nuno de ambos es\ninmune (0.0F); sin ellos\nsufre -0.75F."
       },
       {
-        "raw": "Cap.5: Proyectiles (3)\ny Spawn Eggs (20)\nProyectiles y Huevos\nGeneradores (1/5)\n• 3 Proyectiles\nRegistrados\n(`ModEntities`):\n`acid_spit` (escupitajo\ncorrosivo que atasca\ntorretas 120t y\nrefleja\n`KINETIC_MIRROR`),\n`neutralizing_spore`\n(lanzador/dron"
+        "raw": "Cap.3: Fauna de Sima:\nPlaneador y Guardián\nPlaneador de Esporas\nEntidad:\nmycelialmind:spore_glid\ner\n16 HP | 0.36 Vuelo |\nPacífico\nPlanea en la sima,\nesquiva tiros y\nregenera\n`root_sap_moss`.\nSuelta\n`canopy_membrane`."
+      },
+      {
+        "raw": "Guardián de Raíz\nEntidad:\nmycelialmind:root_keep\ner\n54 HP | 7.5 Dmg | 6 Arm\nGuarda la Caverna\nRaíz: golpe `3.5m` y\nrango `10–28m`. Pilón\nlo debilita; suelta\n`root_heart_resin`."
+      },
+      {
+        "raw": "Cap.3: Proyectiles (3)\ny Spawn Eggs (20)\nProyectiles y Huevos\nGeneradores (1/5)\n• 3 Proyectiles\nRegistrados\n(`ModEntities`):\n`acid_spit` (escupitajo\ncorrosivo que atasca\ntorretas 120t y\nrefleja\n`KINETIC_MIRROR`),\n`neutralizing_spore`\n(lanzador/dron"
       },
       {
         "raw": "purificador) y\n`purifier_grenade`\n(desincroniza\nescuadrones 5s)."
@@ -133,13 +138,7 @@
         "raw": "`spore_glider_spawn_\negg`,\n`root_keeper_spawn_e\ngg`."
       },
       {
-        "raw": "Cap.5: Fauna de Sima:\nPlaneador y Guardián\nPlaneador de Esporas\nEntidad:\nmycelialmind:spore_glid\ner\n16 HP | 0.36 Vuelo |\nPacífico\nPlanea en la sima,\nesquiva tiros y\nregenera\n`root_sap_moss`.\nSuelta\n`canopy_membrane`."
-      },
-      {
-        "raw": "Guardián de Raíz\nEntidad:\nmycelialmind:root_keep\ner\n54 HP | 7.5 Dmg | 6 Arm\nGuarda la Caverna\nRaíz: golpe `3.5m` y\nrango `10–28m`. Pilón\nlo debilita; suelta\n`root_heart_resin`."
-      },
-      {
-        "raw": "Cap.6: Los 4 Nodos\nSinápticos\nTipología de Red\nNodal (1/3)\n• `RELAY`\n(`mycelial_node`):\nenlaza nodos dentro\nde\n`synapticNodeLinkRadiu\ns` (28m), amplifica x1.5\nel aprendizaje local y\nalberga búfer `60/40`\n(`600t`)."
+        "raw": "Cap.4: Los 4 Nodos\nSinápticos\nTipología de Red\nNodal (1/3)\n• `RELAY`\n(`mycelial_node`):\nenlaza nodos dentro\nde\n`synapticNodeLinkRadiu\ns` (28m), amplifica x1.5\nel aprendizaje local y\nalberga búfer `60/40`\n(`600t`)."
       },
       {
         "raw": "Tipología de Red\nNodal (2/3)\n• `INCUBATOR`\n(`incubator_node`):\nengendra refuerzos\ny `spore_architect`;\ntope global autónomo\n`maxAutonomousNodes\n= 32` con espaciado\nmínimo\n`minNodeSpacing =\n18m`."
@@ -151,7 +150,7 @@
         "raw": "silenciador y portal\nde viaje rápido."
       },
       {
-        "raw": "Cap.6: Injerto y Viaje\nMicorrizal\nSecuestro con\nInjerto Sináptico\nÍtem:\nmycelialmind:synaptic_g\nraft\nAplica `synaptic_graft`\nen un nodo hostil ->\n`symbiotic_node` (máx.\n`maxSymbioticNodes =\n4`). Recarga +15% con\n`mycelial_biomass`."
+        "raw": "Cap.4: Injerto y Viaje\nMicorrizal\nSecuestro con\nInjerto Sináptico\nÍtem:\nmycelialmind:synaptic_g\nraft\nAplica `synaptic_graft`\nen un nodo hostil ->\n`symbiotic_node` (máx.\n`maxSymbioticNodes =\n4`). Recarga +15% con\n`mycelial_biomass`."
       },
       {
         "raw": "Viaje Rápido\nMicorrizal (1/2)\n• Enlace (`Shift +\nClic`): conecta con\n`symbiotic_node`\ndentro de 96m\n(`mycorrhizalTravelRa\nnge`, rango `16–256m`)\nsin spawns hostiles.\n• Costo y Bloqueo: 6\ncomida, 15 estabilidad,\n`240t`\n`mycelial_infection`,"
@@ -163,13 +162,13 @@
         "raw": "Viaje Rápido\nMicorrizal (2/2)\n• Escolta Aliada:\ntransfiere Quimeras\n(`FOLLOW` o montadas)\ny Drones (sin\npatrulla) en un radio\nde 12m al instante."
       },
       {
-        "raw": "Cap.6: Acústica\nMicorrizal y Señuelo\nEco\nVibraciones y Silencio\nAcústico\nÍtem:\nmycelialmind:neural_ec\nho_decoy\nPisar\n`creeping_mycelium`\nalerta Nodos (`32m`) y\npatrullas (`18m`, `40t`\nCD).\n`neural_echo_decoy`"
+        "raw": "Cap.4: Acústica\nMicorrizal y Señuelo\nEco\nVibraciones y Silencio\nAcústico\nÍtem:\nmycelialmind:neural_ec\nho_decoy\nPisar\n`creeping_mycelium`\nalerta Nodos (`32m`) y\npatrullas (`18m`, `40t`\nCD).\n`neural_echo_decoy`"
       },
       {
         "raw": "silencia 16m y atrae\nen 20m."
       },
       {
-        "raw": "Cap.7: Mesa Sináptica y\nNiveles Lab 1–3\nMejora de\nLaboratorio\n(N1->N2->N3)\nÍtem:\nmycelialmind:synaptic_r\nesearch_bench\n`Shift + Clic`: N1->N2\n(`synaptic_core`, 25%\nahorro biomasa);\nN2->N3\n(`neural_echo_core`/`\novermind_essence`,"
+        "raw": "Cap.4: Mesa Sináptica y\nNiveles Lab 1–3\nMejora de\nLaboratorio\n(N1->N2->N3)\nÍtem:\nmycelialmind:synaptic_r\nesearch_bench\n`Shift + Clic`: N1->N2\n(`synaptic_core`, 25%\nahorro biomasa);\nN2->N3\n(`neural_echo_core`/`\novermind_essence`,"
       },
       {
         "raw": "50% y x2 sueros)."
@@ -187,7 +186,7 @@
         "raw": "Las 5 Síntesis\nOficiales (3/3)\n•\n`resonant_sap_elixir`:\n`RootSapVial` +\n`MycelialBiomass` +\n`RootHeartResin` -> x1\n(x2 en N3) para\nexploración\nsubterránea y\nprotección frente a\nesporas."
       },
       {
-        "raw": "Cap.7: Simbiosis y los 5\nMutágenos\nLos 5 Mutágenos\nSimbióticos (1/7)\n• Reglas (`symbiosis`):\nmáx. `maxMutagenSlots\n= 2`, añade +15%\nAmenaza/slot (`1.0 +\n0.15*n`), aplica\n`mycelial_infection`\n(`120t`) cada `60t`\nsobre micelio sin"
+        "raw": "Cap.4: Simbiosis y los 5\nMutágenos\nLos 5 Mutágenos\nSimbióticos (1/7)\n• Reglas (`symbiosis`):\nmáx. `maxMutagenSlots\n= 2`, añade +15%\nAmenaza/slot (`1.0 +\n0.15*n`), aplica\n`mycelial_infection`\n(`120t`) cada `60t`\nsobre micelio sin"
       },
       {
         "raw": "proteger y se limpia al\nmorir."
@@ -220,7 +219,7 @@
         "raw": "Los 5 Mutágenos\nSimbióticos (7/7)\n• Guerra de Señales\nHifales (`v2.4.0`):\ndialectos amortiguan\nhebras en `16m`;\ncortar hebras en\ncolonia cosecha\nbiomasa (`CD 200t`) o\nalerta si hay Cautela;\nEngaño suprime\nemboscadas."
       },
       {
-        "raw": "Cap.7: Cismas y\nDiplomacia Química\nGuerra Civil de Cepas\nÍtem:\nmycelialmind:schism_inj\nector\nUsa `schism_injector`\nen un nodo/mob:\n`ORTHODOX` (#9B4DFF,\n-100) vs `AMBER`\n(#F2A93B) vs\n`CRIMSON` (#E03C5C).\nLuchan entre sí."
+        "raw": "Cap.4: Cismas y\nDiplomacia Química\nGuerra Civil de Cepas\nÍtem:\nmycelialmind:schism_inj\nector\nUsa `schism_injector`\nen un nodo/mob:\n`ORTHODOX` (#9B4DFF,\n-100) vs `AMBER`\n(#F2A93B) vs\n`CRIMSON` (#E03C5C).\nLuchan entre sí."
       },
       {
         "raw": "Reputación, Tributo y\nTraición (1/2)\n• Rangos (`Standing`,\n`-100..+100`):\n`HOSTILE` `<=-40`,\n`NEUTRAL` `-39..24`,\n`PACT` `>=+25` (`BASE`\nignora `>4.5m`),\n`ALLIED` `>=+60`\n(`BASE` y `MUTATED`).\nGanar rep aplica\n`-0.5x` en la cepa\nopuesta."
@@ -232,7 +231,7 @@
         "raw": "(45s)."
       },
       {
-        "raw": "Cap.8: Armadura de\nQuitina Evolutiva\nEstadísticas del\nMaterial `chitin`\nÍtem:\nmycelialmind:chitin_che\nstplate\nDefensa `[2, 5, 6, 2]`\n(Cuerpo 9), Encant.\n14, Dureza 1.0F,\nrepara con\n`chitin_plate`. Recorta\ninfección -20% por\npieza."
+        "raw": "Cap.5: Armadura de\nQuitina Evolutiva\nEstadísticas del\nMaterial `chitin`\nÍtem:\nmycelialmind:chitin_che\nstplate\nDefensa `[2, 5, 6, 2]`\n(Cuerpo 9), Encant.\n14, Dureza 1.0F,\nrepara con\n`chitin_plate`. Recorta\ninfección -20% por\npieza."
       },
       {
         "raw": "Evolución y\n`DataComponents`\n(1/2)\n• `armor_rank` (`BASE`\n-> `MUTATED` ->\n`ELITE`): sube a\n`MUTATED` con\n`synaptic_core`\n(autorepara sobre\nmicelio/Marea) y a\n`ELITE` con\n`overmind_essence` o\n`tide_beacon`."
@@ -241,7 +240,7 @@
         "raw": "Evolución y\n`DataComponents`\n(2/2)\n• Reflejo Élite y\n`trait_id`: `ELITE`\notorga Absorción\nperiódica y refleja\n`1.25 * piezas` daño\nmágico; `trait_id`\ncodifica afinidad\nelemental en piezas,\n`genetic_sample` y\nsueros."
       },
       {
-        "raw": "Cap.8: Arsenal de\nCombate y Campo\nArmas y Consumibles\nTácticos (1/4)\n• `symbiotic_blade`:\nespada simbiótica de\ntier diamante\nalimentada por\n`hive_heart`.\n• `enzyme_lance`:\nlanza enzimática ligera\nque perfora tejido\nquitinoso."
+        "raw": "Cap.5: Arsenal de\nCombate y Campo\nArmas y Consumibles\nTácticos (1/4)\n• `symbiotic_blade`:\nespada simbiótica de\ntier diamante\nalimentada por\n`hive_heart`.\n• `enzyme_lance`:\nlanza enzimática ligera\nque perfora tejido\nquitinoso."
       },
       {
         "raw": "Armas y Consumibles\nTácticos (2/4)\n•\n`neutralizing_spore_la\nuncher` y\n`purifier_grenade`:\nproyectiles\nneutralizantes; las\ngranadas\ndesincronizan\nescuadrones (5s) y\ndañan\ncarroña/esporas."
@@ -253,7 +252,7 @@
         "raw": "Armas y Consumibles\nTácticos (4/4)\n• Reactivos Clave:\n`mycelial_biomass`,\n`chitin_plate`,\n`latent_spore`,\n`synaptic_core`,\n`neural_echo_core`,\n`hive_heart` y\n`overmind_essence`."
       },
       {
-        "raw": "Cap.8: Las 4 Reliquias\nEndgame\nCorona de la\nSupramente\nÍtem:\nmycelialmind:overmind_\ncrown\n• En el aire: purga\n15.0% de Amenaza\nGlobal (cooldown\n1200t / 60s).\n• Sobre\n`purification_pylon`:\nsobrecarga y limpia"
+        "raw": "Cap.5: Las 4 Reliquias\nEndgame\nCorona de la\nSupramente\nÍtem:\nmycelialmind:overmind_\ncrown\n• En el aire: purga\n15.0% de Amenaza\nGlobal (cooldown\n1200t / 60s).\n• Sobre\n`purification_pylon`:\nsobrecarga y limpia"
       },
       {
         "raw": "12m alrededor (400t /\n20s)."
@@ -265,7 +264,7 @@
         "raw": "Faro, Supresor y\nCatalizador (2/2)\n• `rift_catalyst`:\nusado dentro de un\nmarco válido de\n`reinforced_bio_barri\ner`, abre el portal\n`mycelial_rift` hacia el\nMicelio Profundo\n(`deep_mycelium`)."
       },
       {
-        "raw": "Cap.8: Defensa del\nBastión y Torretas\nIngeniería del Bastión\n(1/2)\n• `purification_pylon`\n(`monument_focus`):\nfrena expansión\nmicelial (`24m` base,\n`pylonPurificationRadiu\ns`), cura infección,\nimpide carroña y\nsofoca si sufre >=4\n`antibody_cyst`"
+        "raw": "Cap.5: Defensa del\nBastión y Torretas\nIngeniería del Bastión\n(1/2)\n• `purification_pylon`\n(`monument_focus`):\nfrena expansión\nmicelial (`24m` base,\n`pylonPurificationRadiu\ns`), cura infección,\nimpide carroña y\nsofoca si sufre >=4\n`antibody_cyst`"
       },
       {
         "raw": "adyacentes en el\nMicelio Profundo."

@@ -8,17 +8,17 @@ Este documento explica cómo integrar dentro de **Minecraft 1.21.1 / NeoForge 21
 
 | Artefacto | Ruta | Contenido |
 | --- | --- | --- |
-| Enciclopedia Maestra Markdown | [`docs/codex/CODICE_MICELIAL.md`](CODICE_MICELIAL.md) | 12 capítulos, 62 entradas, 256 páginas etiquetadas (`[Libro: Cap.X / id / Pág.Y]`), spoilers en `<details>` |
+| Enciclopedia Maestra Markdown | [`docs/codex/CODICE_MICELIAL.md`](CODICE_MICELIAL.md) | 9 capítulos, 64 entradas, 274 páginas etiquetadas (`[Libro: Cap.X / id / Pág.Y]`), spoilers en `<details>` |
 | Exportación Nativa Standalone | [`docs/codex/book_export/native/`](book_export/native/data/mycelialmind/codex/codex_book.json) | `codex_book.json` + `es_es.codex.json` / `en_us.codex.json` (100% simétricos) |
-| Exportación Modonomicon `1.123.1` | [`docs/codex/book_export/modonomicon/`](book_export/modonomicon/data/mycelialmind/modonomicon/books/mycelial_codex/book.json) | `book.json`, 12 categorías, 62 entradas `(x, y)` sin colisiones, recetas tipadas, entidades 3D y `*.modonomicon.json` |
-| Libros Escritos Vanilla | [`docs/codex/book_export/vanilla_written_books/`](book_export/vanilla_written_books/give_commands_es.txt) | Volúmenes `es_es` (`73, 77, 77, 81` págs.) y `en_us` (`71, 72, 91, 56` págs.), estrictos `<= 100` págs/tomo |
+| Exportación Modonomicon `1.123.1` | [`docs/codex/book_export/modonomicon/`](book_export/modonomicon/data/mycelialmind/modonomicon/books/mycelial_codex/book.json) | `book.json`, 9 categorías, 64 entradas `(x, y)` sin colisiones, recetas tipadas, entidades 3D y `*.modonomicon.json` |
+| Libros Escritos Vanilla | [`docs/codex/book_export/vanilla_written_books/`](book_export/vanilla_written_books/give_commands_es.txt) | Volúmenes `es_es` (`81, 87, 72, 93, 58` págs.) y `en_us` (`79, 82, 64, 91, 57` págs.), estrictos `<= 100` págs/tomo |
 | Reporte de Auditoría Live | [`docs/codex/book_export/coverage_report.json`](book_export/coverage_report.json) | Verificación automática 100% contra registros, configuraciones, recetas, botines y comandos |
 
 ---
 
 ## Vía 1 — Libro Nativo Standalone (Recomendada, Cero Dependencias Externas)
 
-Esta vía añade el ítem físico **`mycelialmind:mycelial_codex`** con pantalla GUI propia de doble página, aprovechando que las **256 páginas** ya están medidas al píxel (`136px` de ancho por columna, `<= 14` líneas para texto y `<= 7` líneas bajo widgets).
+Esta vía añade el ítem físico **`mycelialmind:mycelial_codex`** con pantalla GUI dual (`CodexSynapticGraphView` + lectura a doble página en `MycelialCodexBookScreen`, apoyada en `CodexPageWidgetRenderer` y `CodexMarkdownFormatter`), aprovechando que las **274 páginas** ya están medidas al píxel (`136px` de ancho por columna, `<= 14` líneas para texto y `<= 7` líneas bajo widgets).
 
 ### 1.1 Recursos e Idioma
 1. Copiar `docs/codex/book_export/native/data/mycelialmind/codex/codex_book.json` a `src/main/resources/data/mycelialmind/codex/codex_book.json`.
@@ -39,7 +39,7 @@ Esta vía añade el ítem físico **`mycelialmind:mycelial_codex`** con pantalla
 
 ### 1.4 Pantalla `MycelialCodexBookScreen` y Desbloqueo Progresivo (`unlock_gate`)
 Cada capítulo y entrada exportada incluye `"unlock_gate"` e `"is_spoiler"`:
-- `"always"`: desbloqueado desde el inicio (Cap. 1–12 base, Pistas de Secretos).
+- `"always"`: desbloqueado desde el inicio (Cap. 1–9 base, Pistas de Secretos).
 - `"act_2"` / `"act_3"`: desbloquear cuando `ClientHiveCache.getThreatLevel() >= 25.0` o `>= 50.0` (`HiveProgressionTier`).
 - `"deep_mycelium"`: desbloquear cuando `ClientHiveCache.isDeepMyceliumBreached()` sea `true`.
 - `"secret_hint"` vs `"secret_spoiler"` (`is_spoiler: true`): mostrar pistas siempre; ocultar soluciones exactas bajo botón explícito `[Revelar Spoiler]` o si el jugador ya descubrió el secreto en `ClientDiscoveryCache`.
@@ -63,7 +63,7 @@ Generar textura HD PBR y modelo 3D opcional del libro con los estudios del proye
 El proyecto ya incluye `compileOnly "com.klikli_dev:modonomicon-1.21.1-neoforge:1.123.1"` en `build.gradle`, `MycelialModonomiconCompat.CODEX_BOOK_ID` (`mycelialmind:mycelial_codex`) y el esqueleto `src/main/resources/data/mycelialmind/modonomicon/books/mycelial_codex/book.json`.
 
 ### Pasos para activarlo
-1. Copiar `docs/codex/book_export/modonomicon/data/mycelialmind/modonomicon/books/mycelial_codex/` (incluyendo `book.json`, las **12** carpetas/archivos en `categories/` y las **62** entradas en `entries/<categoria>/`) dentro de `src/main/resources/data/mycelialmind/modonomicon/books/mycelial_codex/`.
+1. Copiar `docs/codex/book_export/modonomicon/data/mycelialmind/modonomicon/books/mycelial_codex/` (incluyendo `book.json`, las **9** carpetas/archivos en `categories/` y las **64** entradas en `entries/<categoria>/`) dentro de `src/main/resources/data/mycelialmind/modonomicon/books/mycelial_codex/`.
 2. Fusionar `docs/codex/book_export/modonomicon/assets/mycelialmind/lang/{es_es,en_us}.modonomicon.json` dentro de los archivos de idioma del mod.
 3. Si deseas que Modonomicon genere automáticamente un ítem físico de libro en `mycelial_tab`, cambia en `book.json`:
    ```json
@@ -79,7 +79,7 @@ El proyecto ya incluye `compileOnly "com.klikli_dev:modonomicon-1.21.1-neoforge:
 
 Ideal para mapas de aventura, paquetes de datos o servidores Vanilla+ sin añadir nuevas clases GUI:
 1. Cada volumen en [`docs/codex/book_export/vanilla_written_books/`](book_export/vanilla_written_books/) cumple los límites estrictos de **Minecraft 1.21.1** (`written_book_content`):
-   - **Máximo 100 páginas por volumen** (`es_es`: 4 tomos de `73, 77, 77, 81` págs.; `en_us`: 4 tomos de `71, 72, 91, 56` págs.).
+   - **Máximo 100 páginas por volumen** (`es_es`: 5 tomos de `81, 87, 72, 93, 58` págs.; `en_us`: 5 tomos de `79, 82, 64, 91, 57` págs.).
    - **Máximo 14 líneas por página** medidas a **`114px`** de ancho de fuente Vanilla y **<= 250 caracteres** por página.
    - Títulos de tomo **<= 32 caracteres**.
 2. Entrega en juego:

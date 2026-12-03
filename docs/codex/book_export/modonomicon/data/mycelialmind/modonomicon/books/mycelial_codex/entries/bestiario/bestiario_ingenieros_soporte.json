@@ -5,7 +5,7 @@
   "icon": {
     "item": "mycelialmind:burrower_spawn_egg"
   },
-  "x": 3,
+  "x": 6,
   "y": 0,
   "background_u_index": 0,
   "background_v_index": 0,
@@ -14,7 +14,7 @@
   "sort_number": 4,
   "parents": [
     {
-      "entry": "mycelialmind:bestiario/rangos_y_primordiales",
+      "entry": "mycelialmind:bestiario/bestiario_artilleria_fuego",
       "draw_arrow": true,
       "line_enabled": true,
       "line_reversed": false

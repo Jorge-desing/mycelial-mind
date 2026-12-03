@@ -1,10 +1,8 @@
 {
   "volume": 1,
   "chapters": [
-    "fundamentos",
-    "progresion",
-    "memoria_colmena",
-    "ia_tactica"
+    "primer_brote",
+    "mente_colmena"
   ],
   "page_count": 79,
   "component": {
@@ -133,13 +131,13 @@
         "raw": "Raids, Tide & Remission\n(3/3)\n• Matriarch Remission:\nslaying\n`apex_matriarch`\nopens a 20-minute\n(`24000t`) global\nremission: dampens\nThreat escalation,\ncalms nodes, and\neases dimensional\nhomeostasis stress\nafter Act IV."
       },
       {
-        "raw": "Cap.3: Immune Memory\n& Router\nSynaptic Memory\nRouting (1/2)\n• 40/60 Split\n(`SynapticMemoryRoute\nr`): if a hostile Node\nlies within 48m\n(`BUFFER_NODE_RANGE`\n), only 40% enters\nglobal memory directly\nwhile 60% stays in the\nnode's volatile buffer."
+        "raw": "Cap.2: Immune Memory\n& Router\nSynaptic Memory\nRouting (1/2)\n• 40/60 Split\n(`SynapticMemoryRoute\nr`): if a hostile Node\nlies within 48m\n(`BUFFER_NODE_RANGE`\n), only 40% enters\nglobal memory directly\nwhile 60% stays in the\nnode's volatile buffer."
       },
       {
         "raw": "Synaptic Memory\nRouting (2/2)\n• Consolidation vs\nPurge: after 600 ticks\n(30s) the buffer\ncommits globally.\nShattering the Node\nearlier voids\nuncommitted data,\ndrops\n`volatile_engram`, and\nbleeds\n`nodeDestructionStimul\nusBleed` (18.0)."
       },
       {
-        "raw": "Cap.3: Stimuli (5) &\nAdaptation Traits (5)\n5 Stimuli & 5\nAdaptation Traits\n(1/6)\n• MELEE ->\n`MELEE_THORNS` (T1 >=\n70, T2\n`flanking_swarm` >=\n200): punishes melee\nstrikes with thorns\nand triggers pack\nflanking."
+        "raw": "Cap.2: Stimuli (5) &\nAdaptation Traits (5)\n5 Stimuli & 5\nAdaptation Traits\n(1/6)\n• MELEE ->\n`MELEE_THORNS` (T1 >=\n70, T2\n`flanking_swarm` >=\n200): punishes melee\nstrikes with thorns\nand triggers pack\nflanking."
       },
       {
         "raw": "5 Stimuli & 5\nAdaptation Traits\n(2/6)\n• PROJECTILE ->\n`PROJECTILE_DEFLECT`\n(T2 `evasive_strafe`):\ndeflection chance\n(`projectileDeflectCha\nnce = 0.30`) plus\nevasive strafing."
@@ -160,7 +158,7 @@
         "raw": "bosses, 40t `desync`,\n-2.5 stimulus)."
       },
       {
-        "raw": "Cap.3: The 5 Hive\nSynergies\nCompound Synergies\n(5) (1/5)\n• `PYROLYTIC_SHELL`\n(`FIRE_RESISTANT` +\n`BLAST_SHIELDED`):\npyrolytic shell\ndischarging reactive\nflame pulses under\nsustained pressure."
+        "raw": "Cap.2: The 5 Hive\nSynergies\nCompound Synergies\n(5) (1/5)\n• `PYROLYTIC_SHELL`\n(`FIRE_RESISTANT` +\n`BLAST_SHIELDED`):\npyrolytic shell\ndischarging reactive\nflame pulses under\nsustained pressure."
       },
       {
         "raw": "Compound Synergies\n(5) (2/5)\n• `VENOMOUS_COUNTER`\n(`MELEE_THORNS` +\n`MAGIC_CARAPACE`):\ninflicts toxic infection\ncounters against\nmelee and arcane\nstrikes."
@@ -175,7 +173,7 @@
         "raw": "Compound Synergies\n(5) (5/5)\n• `SIEGE_JUGGERNAUT`\n(`BLAST_SHIELDED` +\n`PROJECTILE_DEFLECT`\n): grants >=0.75\nknockback resistance\nfloor and turbo wall\nbreaching (`18t`)."
       },
       {
-        "raw": "Cap.3: The 4 Player\nHabits\nTactical Habits (>=60\n/ 500) (1/3)\n• `COMBAT_MEDIC`:\nhealing >=1.5 HP near\nHive mobs (<16m)\ncharges this habit; at\n>=60.0 triggers\n`spore_rot`, cutting\nhealing by -30% (`*\n0.70F`).\n• `HIGH_MOBILITY`:\nsustained"
+        "raw": "Cap.2: The 4 Player\nHabits\nTactical Habits (>=60\n/ 500) (1/3)\n• `COMBAT_MEDIC`:\nhealing >=1.5 HP near\nHive mobs (<16m)\ncharges this habit; at\n>=60.0 triggers\n`spore_rot`, cutting\nhealing by -30% (`*\n0.70F`).\n• `HIGH_MOBILITY`:\nsustained"
       },
       {
         "raw": "kiting/sprinting\nprovokes rapid\nflanking intercepts\n(`Stalker`,\n`SwarmFlankGoal`)."
@@ -187,7 +185,7 @@
         "raw": "Tactical Habits (>=60\n/ 500) (3/3)\n•\n`SHADOW_INFILTRATOR`:\nheavy\nstealth/crouching\ntriggers synaptic\nsweep reveals. Vary\ntactics to let habit\ngauges cool down."
       },
       {
-        "raw": "Cap.3: Pavlovian\nDeception & Purges\nCognitive\nCounter-Engineering\n(1/2)\n•\n`false_engram_injecto\nr`: injects +150.0\nfalse stimulus for 90s\n(`1800t`), forcing\nover-adaptation to\none trait so off-type\nattacks deal +25%\nbonus damage"
+        "raw": "Cap.2: Pavlovian\nDeception & Purges\nCognitive\nCounter-Engineering\n(1/2)\n•\n`false_engram_injecto\nr`: injects +150.0\nfalse stimulus for 90s\n(`1800t`), forcing\nover-adaptation to\none trait so off-type\nattacks deal +25%\nbonus damage"
       },
       {
         "raw": "(cooldown 60s\nexposed / 20s\nnatural)."
@@ -199,7 +197,7 @@
         "raw": "(`suppressorCooldown\nSeconds = 120s`)."
       },
       {
-        "raw": "Cap.4: Native HiveBrain\nArchitecture\nNative HiveBrain,\nMemories & Steering\n(1/6)\n• `HiveBrain` Engine:\n`HiveBrain` +\n`HiveBrainSchedule` +\n`UtilitySelectorBehavio\nur` (hysteresis) +\nadaptive LOD &\n`/mycelial ai`\ntelemetry."
+        "raw": "Cap.2: Native HiveBrain\nArchitecture\nNative HiveBrain,\nMemories & Steering\n(1/6)\n• `HiveBrain` Engine:\n`HiveBrain` +\n`HiveBrainSchedule` +\n`UtilitySelectorBehavio\nur` (hysteresis) +\nadaptive LOD &\n`/mycelial ai`\ntelemetry."
       },
       {
         "raw": "Native HiveBrain,\nMemories & Steering\n(2/6)\n• Sensors &\nBehaviours\n(`HiveBrainBridge`):\n`HiveMindSensor` +\n`HiveNodeRegenBehavi\nour`,\n`HiveHotspotPatrolBeh\naviour`,\n`AcidSpitterCombatBeh\naviour`,\n`StalkerFlankBehaviou"
@@ -220,7 +218,7 @@
         "raw": "Native HiveBrain,\nMemories & Steering\n(6/6)\n• Native Steering:\nzero-alloc\n`HiveSteeringEngine`\n(attack slots + Pylon\nrepulsion) &\n`FastNoiseLite` organic\nflow."
       },
       {
-        "raw": "Cap.4: Doctrines,\nSquads & Pacing\nTactical Command &\nInfluence (1/4)\n• 5 Doctrines\n(`HiveDoctrine`) & 4\nOrders (`HiveOrder`):\n`DORMANT`->`NONE`,\n`FORAGING`->`FLANK_PE\nRIMETER`,\n`ADAPTIVE_HUNT`->`FLA\nNK_PERIMETER`,\n`SIEGE_ASSAULT`->`PRE\nSSURE_TARGET`,"
+        "raw": "Cap.2: Doctrines,\nSquads & Pacing\nTactical Command &\nInfluence (1/4)\n• 5 Doctrines\n(`HiveDoctrine`) & 4\nOrders (`HiveOrder`):\n`DORMANT`->`NONE`,\n`FORAGING`->`FLANK_PE\nRIMETER`,\n`ADAPTIVE_HUNT`->`FLA\nNK_PERIMETER`,\n`SIEGE_ASSAULT`->`PRE\nSSURE_TARGET`,"
       },
       {
         "raw": "`RECOVERY`->`RALLY_N\nODE`."
@@ -235,7 +233,7 @@
         "raw": "Tactical Command &\nInfluence (4/4)\n• Pacing & Influence\nMap: `HiveBlackboard`\n(`PacingPhase`)\nmodulates assault\nintensity;\n`HiveInfluenceMap`\ntracks 512 cells\n(`0.35` diffusion, `0.01`\nprune) alongside max\n24 `HiveHotspot` foci."
       },
       {
-        "raw": "Cap.4: Living\nBattlefield AI & Goals\nLiving Battlefield\nMechanics (1/4)\n• Trauma & Sappers\n(`LivingBattlefieldSyst\nem`): cells >=`0.55`\ntrauma force infantry\ndetours; only Sappers\n(`Burrower`,\n`ColonyWarden`,\n`ELITE`, or\n`BLAST_SHIELDED`)"
+        "raw": "Cap.2: Living\nBattlefield AI & Goals\nLiving Battlefield\nMechanics (1/4)\n• Trauma & Sappers\n(`LivingBattlefieldSyst\nem`): cells >=`0.55`\ntrauma force infantry\ndetours; only Sappers\n(`Burrower`,\n`ColonyWarden`,\n`ELITE`, or\n`BLAST_SHIELDED`)"
       },
       {
         "raw": "push straight through."

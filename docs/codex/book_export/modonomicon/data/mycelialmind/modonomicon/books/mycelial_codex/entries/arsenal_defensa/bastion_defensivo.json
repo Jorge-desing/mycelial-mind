@@ -5,7 +5,7 @@
   "icon": {
     "item": "mycelialmind:purification_pylon"
   },
-  "x": -2,
+  "x": 2,
   "y": 2,
   "background_u_index": 0,
   "background_v_index": 0,
@@ -14,7 +14,7 @@
   "sort_number": 4,
   "parents": [
     {
-      "entry": "mycelialmind:arsenal_defensa/reliquias_endgame",
+      "entry": "mycelialmind:arsenal_defensa/armadura_quitina_reactiva",
       "draw_arrow": true,
       "line_enabled": true,
       "line_reversed": false
