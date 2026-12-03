@@ -142,8 +142,8 @@ def emit_java_model(model: ModelDef) -> str:
     if uses_phase:
         anim_lines.append("        int bossPhase = 1;")
         if model.registry_id == "hive_core":
-            anim_lines.append("        if (entity instanceof com.alex.mycelialmind.entity.HiveCoreBossEntity hiveBoss && hiveBoss.isShieldedPhaseTwo()) {")
-            anim_lines.append("            bossPhase = 2;")
+            anim_lines.append("        if (entity instanceof com.alex.mycelialmind.entity.HiveCoreBossEntity hiveBoss) {")
+            anim_lines.append("            bossPhase = hiveBoss.getBossPhase();")
             anim_lines.append("        }")
         elif model.registry_id == "apex_matriarch":
             anim_lines.append("        if (entity instanceof com.alex.mycelialmind.entity.ApexMatriarchEntity matriarch) {")

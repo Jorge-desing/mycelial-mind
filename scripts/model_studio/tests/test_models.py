@@ -252,6 +252,15 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, fins.pivot, spine, (0, 0, 0)))
             self.assertTrue(touches(root, fins.pivot, cubes["m_fin_" + side], fins.pivot))
 
+    def test_hive_core_model_reads_synced_phase_on_client(self):
+        model = next(m for m in build_all_models() if m.registry_id == "hive_core")
+        pack_model_uvs(model)
+        java = emit_java_model(model)
+        self.assertIn("bossPhase = hiveBoss.getBossPhase();", java)
+        self.assertNotIn("hiveBoss.isShieldedPhaseTwo()", java)
+        self.assertIn("this.phase2ArmorShell.visible = bossPhase >= 2;", java)
+        self.assertIn("bossPhase >= 3 ? 0.24F", java)
+
     def test_symbiont_rank_crests_follow_head_and_progression(self):
         model = next(m for m in build_all_models() if m.registry_id == "colony_symbiont")
         body = next(p for p in model.parts if p.name == "body")
@@ -523,7 +532,7 @@ class TestModelStudio(unittest.TestCase):
                 self.assertIn("getCaste()", java)
                 self.assertIn(".visible =", java)
             if m.registry_id == "hive_core":
-                self.assertIn("isShieldedPhaseTwo()", java)
+                self.assertIn("hiveBoss.getBossPhase()", java)
             if m.registry_id == "apex_matriarch":
                 self.assertIn("getMatriarchPhase()", java)
 

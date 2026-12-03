@@ -356,8 +356,8 @@ public class HiveCoreModel<T extends Entity> extends EntityModel<T> {
     @Override
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         int bossPhase = 1;
-        if (entity instanceof com.alex.mycelialmind.entity.HiveCoreBossEntity hiveBoss && hiveBoss.isShieldedPhaseTwo()) {
-            bossPhase = 2;
+        if (entity instanceof com.alex.mycelialmind.entity.HiveCoreBossEntity hiveBoss) {
+            bossPhase = hiveBoss.getBossPhase();
         }
         float[] sp = this.springState.computeIfAbsent(entity, e -> new float[]{0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
