@@ -99,7 +99,7 @@ def _upgrade_spore_behemoth(model: ModelDef) -> None:
     _add_cubes(model, "torso", (
         _c("behemoth_spine_plate_a", -8, -19, 6.5, 16, 3, 4, role="bone", tags=TAG_CHITIN),
         _c("behemoth_spine_plate_b", -8, -11, 6.5, 16, 3, 4, role="bone", tags=TAG_CHITIN),
-        _c("behemoth_spine_plate_c", -8, -4, 6, 16, 3, 4, role="bone", tags=TAG_CHITIN),
+        _c("behemoth_spine_plate_c", -8, -4, 6.25, 16, 3, 4, role="bone", tags=TAG_CHITIN),
         _c("rib_hoop_r", -9.5, -9, 6.5, 2, 2, 6, role="bone"),
         _c("rib_hoop_l", 7.5, -9, 6.5, 2, 2, 6, role="bone", mirror=True),
         _c("sternum_maw", -3, -6, -8.2, 6, 5, 2, role="glow_core", emissive=True, tags=TAG_VEINS),

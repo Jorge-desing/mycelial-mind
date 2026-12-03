@@ -257,6 +257,9 @@ class TestModelStudio(unittest.TestCase):
         torso = next(p for p in model.parts if p.name == "torso")
         body = next(c for c in torso.cubes if c.name == "torso")
         ridges = next(p for p in torso.children if p.name == "phase2_thorax_ridges")
+        lower_bar = next(c for c in torso.cubes if c.name == "behemoth_spine_plate_c")
+        spine = next(c for c in torso.cubes if c.name == "dorsal_ridge_2")
+        self.assertGreater(lower_bar.origin[2] + lower_bar.size[2], spine.origin[2] + spine.size[2])
         self.assertEqual(ridges.phase_min, 2)
         self.assertIsNone(ridges.rank_min)
         cubes = {c.name: c for c in ridges.cubes}

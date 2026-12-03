@@ -83,7 +83,7 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
                 .mirror(true).texOffs(451, 0).addBox(7.5F, 1.0F, -5.5F, 3.0F, 7.0F, 11.0F)
                 .mirror(false).texOffs(84, 64).addBox(-8.0F, -19.0F, 6.5F, 16.0F, 3.0F, 4.0F)
                 .texOffs(125, 64).addBox(-8.0F, -11.0F, 6.5F, 16.0F, 3.0F, 4.0F)
-                .texOffs(166, 64).addBox(-8.0F, -4.0F, 6.0F, 16.0F, 3.0F, 4.0F)
+                .texOffs(166, 64).addBox(-8.0F, -4.0F, 6.25F, 16.0F, 3.0F, 4.0F)
                 .texOffs(418, 53).addBox(-9.5F, -9.0F, 6.5F, 2.0F, 2.0F, 6.0F)
                 .mirror(true).texOffs(401, 53).addBox(7.5F, -9.0F, 6.5F, 2.0F, 2.0F, 6.0F)
                 .mirror(false).texOffs(282, 64).addBox(-3.0F, -6.0F, -8.2F, 6.0F, 5.0F, 2.0F)
