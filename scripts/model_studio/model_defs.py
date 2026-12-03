@@ -1018,12 +1018,12 @@ def build_all_models() -> List[ModelDef]:
                     )),
                 )),
             )),
-            _arachnid_leg("m_leg_r1", (-7.0, 15.0, -4.0), 0.48, "r", 0.0, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_r2", (-7.0, 15.0, 1.0), 0.0, "r", 1.5, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_r3", (-7.0, 15.0, 6.0), -0.48, "r", 3.0, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_l1", (7.0, 15.0, -4.0), -0.48, "l", 1.5, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_l2", (7.0, 15.0, 1.0), 0.0, "l", 3.0, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_l3", (7.0, 15.0, 6.0), 0.48, "l", 0.0, coxa_len=9, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_r1", (-7.0, 15.0, -4.0), 0.48, "r", 0.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_r2", (-7.0, 15.0, 1.0), 0.0, "r", 1.5, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_r3", (-7.0, 15.0, 6.0), -0.48, "r", 3.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l1", (7.0, 15.0, -4.0), -0.48, "l", 1.5, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l2", (7.0, 15.0, 1.0), 0.0, "l", 3.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l3", (7.0, 15.0, 6.0), 0.48, "l", 0.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
         ),
     ))
 

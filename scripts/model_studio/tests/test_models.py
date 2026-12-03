@@ -83,6 +83,24 @@ class TestModelStudio(unittest.TestCase):
                     dz = max(0.0, fixed.origin[2] - rotor.pivot[2], rotor.pivot[2] - fixed.origin[2] - fixed.size[2])
                     self.assertGreaterEqual(math.hypot(dx, dz), radius, f"{blade.name} can cross {fixed.name}")
 
+    def test_matriarch_feet_align_in_rest_pose(self):
+        model = next(m for m in build_all_models() if m.registry_id == "apex_matriarch")
+        legs = [p for p in model.parts if p.name.startswith("m_leg_")]
+        self.assertEqual(8, len(legs))
+        heights = []
+        for leg in legs:
+            tibia = leg.children[0]
+            claw = next(c for c in tibia.cubes if c.name.endswith("_claw"))
+            outer_x = claw.origin[0] if leg.pivot[0] < 0 else claw.origin[0] + claw.size[0]
+            total_z = leg.rotation[2] + tibia.rotation[2]
+            height = (leg.pivot[1] + tibia.pivot[0] * math.sin(leg.rotation[2])
+                      + outer_x * math.sin(total_z)
+                      + (claw.origin[1] + claw.size[1]) * math.cos(total_z))
+            self.assertGreaterEqual(height, 23.5, leg.name)
+            self.assertLessEqual(height, 24.5, leg.name)
+            heights.append(height)
+        self.assertLess(max(heights) - min(heights), 0.01)
+
     def test_chimera_feet_reach_ground_in_rest_pose(self):
         model = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
         legs = [p for p in model.parts if p.name.startswith("c_leg_")]

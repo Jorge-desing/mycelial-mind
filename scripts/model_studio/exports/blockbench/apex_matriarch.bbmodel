@@ -449,7 +449,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        127,
+        131,
         87
       ],
       "origin": [
@@ -533,7 +533,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        114,
+        118,
         87
       ],
       "origin": [
@@ -981,7 +981,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        395,
+        411,
         87
       ],
       "origin": [
@@ -1009,7 +1009,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        413,
+        429,
         87
       ],
       "origin": [
@@ -1037,7 +1037,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        404,
+        420,
         87
       ],
       "origin": [
@@ -1261,7 +1261,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        386,
+        402,
         87
       ],
       "origin": [
@@ -1541,7 +1541,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        138,
+        142,
         87
       ],
       "origin": [
@@ -1569,7 +1569,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        160,
+        164,
         87
       ],
       "origin": [
@@ -1765,7 +1765,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        149,
+        153,
         87
       ],
       "origin": [
@@ -1793,7 +1793,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        171,
+        175,
         87
       ],
       "origin": [
@@ -1877,7 +1877,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        101,
+        105,
         87
       ],
       "origin": [
@@ -1905,7 +1905,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        69,
+        73,
         87
       ],
       "origin": [
@@ -1989,7 +1989,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        88,
+        92,
         87
       ],
       "origin": [
@@ -2017,7 +2017,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        50,
+        54,
         87
       ],
       "origin": [
@@ -2241,7 +2241,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        422,
+        438,
         87
       ],
       "origin": [
@@ -2269,7 +2269,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        431,
+        447,
         87
       ],
       "origin": [
@@ -2297,7 +2297,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        440,
+        456,
         87
       ],
       "origin": [
@@ -2325,7 +2325,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        449,
+        465,
         87
       ],
       "origin": [
@@ -2409,7 +2409,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        68,
+        82,
         94
       ],
       "origin": [
@@ -2437,7 +2437,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        120,
+        134,
         94
       ],
       "origin": [
@@ -2493,7 +2493,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        41,
+        55,
         94
       ],
       "origin": [
@@ -2521,7 +2521,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        95,
+        109,
         94
       ],
       "origin": [
@@ -3109,7 +3109,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        458,
+        474,
         87
       ],
       "origin": [
@@ -3529,7 +3529,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        21,
+        35,
         94
       ],
       "origin": [
@@ -3557,7 +3557,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        26,
+        40,
         94
       ],
       "origin": [
@@ -3809,7 +3809,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        31,
+        45,
         94
       ],
       "origin": [
@@ -3837,7 +3837,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        36,
+        50,
         94
       ],
       "origin": [
@@ -3893,7 +3893,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        467,
+        483,
         87
       ],
       "origin": [
@@ -4021,7 +4021,7 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -16.0,
+        -17.0,
         7.5,
         -5.5
       ],
@@ -4033,7 +4033,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        468,
+        447,
         77
       ],
       "origin": [
@@ -4049,23 +4049,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -26.0,
+        -28.0,
         8.0,
         -5.0
       ],
       "to": [
-        -16.0,
+        -17.0,
         10.0,
         -3.0
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        311,
+        294,
         87
       ],
       "origin": [
-        -16.0,
+        -17.0,
         9.0,
         -4.0
       ],
@@ -4077,23 +4077,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -26.0,
+        -28.0,
         6.5,
         -4.5
       ],
       "to": [
-        -24.0,
+        -26.0,
         8.5,
         -3.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        504,
-        87
+        7,
+        94
       ],
       "origin": [
-        -16.0,
+        -17.0,
         9.0,
         -4.0
       ],
@@ -4105,7 +4105,7 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -16.0,
+        -17.0,
         7.5,
         -0.5
       ],
@@ -4117,8 +4117,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        0,
-        87
+        474,
+        77
       ],
       "origin": [
         -7.0,
@@ -4133,23 +4133,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -26.0,
+        -28.0,
         8.0,
         0.0
       ],
       "to": [
-        -16.0,
+        -17.0,
         10.0,
         2.0
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        336,
+        321,
         87
       ],
       "origin": [
-        -16.0,
+        -17.0,
         9.0,
         1.0
       ],
@@ -4161,23 +4161,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -26.0,
+        -28.0,
         6.5,
         0.5
       ],
       "to": [
-        -24.0,
+        -26.0,
         8.5,
         1.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        0,
+        14,
         94
       ],
       "origin": [
-        -16.0,
+        -17.0,
         9.0,
         1.0
       ],
@@ -4189,7 +4189,7 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -16.0,
+        -17.0,
         7.5,
         4.5
       ],
@@ -4201,7 +4201,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        25,
+        0,
         87
       ],
       "origin": [
@@ -4217,23 +4217,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -26.0,
+        -28.0,
         8.0,
         5.0
       ],
       "to": [
-        -16.0,
+        -17.0,
         10.0,
         7.0
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        361,
+        348,
         87
       ],
       "origin": [
-        -16.0,
+        -17.0,
         9.0,
         6.0
       ],
@@ -4245,23 +4245,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -26.0,
+        -28.0,
         6.5,
         5.5
       ],
       "to": [
-        -24.0,
+        -26.0,
         8.5,
         6.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        7,
+        21,
         94
       ],
       "origin": [
-        -16.0,
+        -17.0,
         9.0,
         6.0
       ],
@@ -4278,14 +4278,14 @@
         -5.5
       ],
       "to": [
-        16.0,
+        17.0,
         10.5,
         -2.5
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        393,
+        339,
         77
       ],
       "origin": [
@@ -4301,23 +4301,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        16.0,
+        17.0,
         8.0,
         -5.0
       ],
       "to": [
-        26.0,
+        28.0,
         10.0,
         -3.0
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        236,
+        186,
         87
       ],
       "origin": [
-        16.0,
+        17.0,
         9.0,
         -4.0
       ],
@@ -4329,23 +4329,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        24.0,
+        26.0,
         6.5,
         -4.5
       ],
       "to": [
-        26.0,
+        28.0,
         8.5,
         -3.5
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        476,
+        492,
         87
       ],
       "origin": [
-        16.0,
+        17.0,
         9.0,
         -4.0
       ],
@@ -4362,14 +4362,14 @@
         -0.5
       ],
       "to": [
-        16.0,
+        17.0,
         10.5,
         2.5
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        418,
+        366,
         77
       ],
       "origin": [
@@ -4385,23 +4385,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        16.0,
+        17.0,
         8.0,
         0.0
       ],
       "to": [
-        26.0,
+        28.0,
         10.0,
         2.0
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        261,
+        213,
         87
       ],
       "origin": [
-        16.0,
+        17.0,
         9.0,
         1.0
       ],
@@ -4413,23 +4413,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        24.0,
+        26.0,
         6.5,
         0.5
       ],
       "to": [
-        26.0,
+        28.0,
         8.5,
         1.5
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        483,
+        499,
         87
       ],
       "origin": [
-        16.0,
+        17.0,
         9.0,
         1.0
       ],
@@ -4446,14 +4446,14 @@
         4.5
       ],
       "to": [
-        16.0,
+        17.0,
         10.5,
         7.5
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        443,
+        393,
         77
       ],
       "origin": [
@@ -4469,23 +4469,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        16.0,
+        17.0,
         8.0,
         5.0
       ],
       "to": [
-        26.0,
+        28.0,
         10.0,
         7.0
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        286,
+        240,
         87
       ],
       "origin": [
-        16.0,
+        17.0,
         9.0,
         6.0
       ],
@@ -4497,23 +4497,23 @@
       "rescale": false,
       "locked": false,
       "from": [
-        24.0,
+        26.0,
         6.5,
         5.5
       ],
       "to": [
-        26.0,
+        28.0,
         8.5,
         6.5
       ],
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        490,
+        506,
         87
       ],
       "origin": [
-        16.0,
+        17.0,
         9.0,
         6.0
       ],
@@ -4537,8 +4537,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        366,
-        77
+        27,
+        87
       ],
       "origin": [
         -7.0,
@@ -4565,7 +4565,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        209,
+        375,
         87
       ],
       "origin": [
@@ -4593,7 +4593,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        14,
+        28,
         94
       ],
       "origin": [
@@ -4621,7 +4621,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        339,
+        420,
         77
       ],
       "origin": [
@@ -4649,7 +4649,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        182,
+        267,
         87
       ],
       "origin": [
@@ -4677,8 +4677,8 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        497,
-        87
+        0,
+        94
       ],
       "origin": [
         17.0,
@@ -5556,7 +5556,7 @@
         {
           "name": "m_leg_r1_tibia",
           "origin": [
-            -16.0,
+            -17.0,
             9.0,
             -4.0
           ],
@@ -5597,7 +5597,7 @@
         {
           "name": "m_leg_r2_tibia",
           "origin": [
-            -16.0,
+            -17.0,
             9.0,
             1.0
           ],
@@ -5638,7 +5638,7 @@
         {
           "name": "m_leg_r3_tibia",
           "origin": [
-            -16.0,
+            -17.0,
             9.0,
             6.0
           ],
@@ -5679,7 +5679,7 @@
         {
           "name": "m_leg_l1_tibia",
           "origin": [
-            16.0,
+            17.0,
             9.0,
             -4.0
           ],
@@ -5720,7 +5720,7 @@
         {
           "name": "m_leg_l2_tibia",
           "origin": [
-            16.0,
+            17.0,
             9.0,
             1.0
           ],
@@ -5761,7 +5761,7 @@
         {
           "name": "m_leg_l3_tibia",
           "origin": [
-            16.0,
+            17.0,
             9.0,
             6.0
           ],
