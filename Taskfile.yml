@@ -80,6 +80,12 @@ tasks:
     cmds:
       - cmd.exe /d /c gradlew.bat test --offline --no-daemon --max-workers=1
 
+  verify:arch:
+    desc: Ejecuta la suite ArchUnit (archTest) rápidamente en modo offline
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - cmd.exe /d /c gradlew.bat archTest --offline --no-daemon --max-workers=1
+
   verify:gametest:
     desc: Ejecuta los GameTests NeoForge en carpeta aislada (opcional FILTER=...)
     dir: '{{.ROOT_DIR}}'

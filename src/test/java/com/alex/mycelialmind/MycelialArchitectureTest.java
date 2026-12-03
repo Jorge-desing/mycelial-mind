@@ -3,17 +3,31 @@ package com.alex.mycelialmind;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import com.tngtech.archunit.library.GeneralCodingRules;
+import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 
 import java.util.Map;
+import java.util.Set;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 
 /**
  * Headless ArchUnit architectural boundary suite enforcing client/server safety,
@@ -77,6 +91,26 @@ class MycelialArchitectureTest {
                     + "|network\\.SovereignColonySyncPayload"
                     + "|util\\.ClientTooltipHelper\\$ClientShiftQuery"
                     + ")(\\$.*)?";
+
+    private static final Set<String> MIXIN_HOOK_ANNOTATIONS = Set.of(
+            "org.spongepowered.asm.mixin.Unique",
+            "org.spongepowered.asm.mixin.Overwrite",
+            "org.spongepowered.asm.mixin.Shadow",
+            "org.spongepowered.asm.mixin.gen.Accessor",
+            "org.spongepowered.asm.mixin.gen.Invoker",
+            "org.spongepowered.asm.mixin.injection.Inject",
+            "org.spongepowered.asm.mixin.injection.Redirect",
+            "org.spongepowered.asm.mixin.injection.ModifyArg",
+            "org.spongepowered.asm.mixin.injection.ModifyArgs",
+            "org.spongepowered.asm.mixin.injection.ModifyVariable",
+            "org.spongepowered.asm.mixin.injection.ModifyConstant",
+            "com.llamalad7.mixinextras.injector.ModifyReturnValue",
+            "com.llamalad7.mixinextras.injector.ModifyExpressionValue",
+            "com.llamalad7.mixinextras.injector.WrapWithCondition",
+            "com.llamalad7.mixinextras.injector.v2.WrapWithCondition",
+            "com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation",
+            "com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod"
+    );
 
     private static JavaClasses modClasses;
 
@@ -173,6 +207,37 @@ class MycelialArchitectureTest {
             noClasses().that().resideOutsideOfPackage("com.alex.mycelialmind.mixin..")
                     .should().dependOnClassesThat(concreteMixinClasses)
                     .because("production code outside mixin.. may only call @Accessor/@Invoker interfaces, never concrete @Mixin classes")
+                    .check(modClasses);
+        }
+
+        @Test
+        void mixinHelperMethodsMustBeAnnotatedWithUnique() {
+            ArchCondition<JavaClass> haveUniqueOnNonHookMethods =
+                    new ArchCondition<>("annotate all non-hook helper methods with @Unique") {
+                        @Override
+                        public void check(JavaClass javaClass, ConditionEvents events) {
+                            for (JavaMethod method : javaClass.getMethods()) {
+                                if (method.getModifiers().contains(JavaModifier.SYNTHETIC)
+                                        || method.getModifiers().contains(JavaModifier.BRIDGE)) {
+                                    continue;
+                                }
+                                boolean isHookOrUnique = method.isAnnotatedWith(Unique.class)
+                                        || method.getAnnotations().stream()
+                                        .anyMatch(ann -> MIXIN_HOOK_ANNOTATIONS.contains(ann.getRawType().getName()));
+                                if (!isHookOrUnique) {
+                                    events.add(SimpleConditionEvent.violated(
+                                            method,
+                                            method.getFullName() + " in @Mixin class must be annotated with @Unique or a Mixin/MixinExtras hook annotation"
+                                    ));
+                                }
+                            }
+                        }
+                    };
+
+            classes().that().areAnnotatedWith(Mixin.class)
+                    .and().areNotInterfaces()
+                    .should(haveUniqueOnNonHookMethods)
+                    .because("helper methods inside concrete @Mixin classes must be annotated with @Unique to avoid target class collisions")
                     .check(modClasses);
         }
     }
@@ -274,6 +339,98 @@ class MycelialArchitectureTest {
                             "com.alex.mycelialmind.mixin.."
                     )
                     .because("recipes and datapack reload listeners must stay independent of client, commands, datagen, tests, and mixins")
+                    .check(modClasses);
+        }
+    }
+
+    @Nested
+    class RuntimeHygiene {
+
+        @Test
+        void productionCodeMustNotAccessStandardStreams() {
+            noClasses().should(GeneralCodingRules.ACCESS_STANDARD_STREAMS)
+                    .because("mod runtime code must use SLF4J LOGGER instead of System.out / System.err / printStackTrace")
+                    .check(modClasses);
+        }
+
+        @Test
+        void productionCodeMustNotUseJavaUtilLogging() {
+            noClasses().should(GeneralCodingRules.USE_JAVA_UTIL_LOGGING)
+                    .because("mod runtime code must use SLF4J LOGGER instead of java.util.logging")
+                    .check(modClasses);
+        }
+
+        @Test
+        void productionCodeMustNotCallThreadSleep() {
+            noClasses().should().callMethod(Thread.class, "sleep", long.class)
+                    .orShould().callMethod(Thread.class, "sleep", long.class, int.class)
+                    .because("blocking server or render threads with Thread.sleep causes freezes and TPS spikes")
+                    .check(modClasses);
+        }
+    }
+
+    @Nested
+    class NeoForgeConventions {
+
+        @Test
+        void deferredRegistersMustResideInRegistryPackage() {
+            noFields().that().areDeclaredInClassesThat().resideOutsideOfPackage("com.alex.mycelialmind.registry..")
+                    .should().haveRawType(JavaClass.Predicates.assignableTo(DeferredRegister.class))
+                    .because("all DeferredRegister declarations must be centralized in com.alex.mycelialmind.registry..")
+                    .check(modClasses);
+        }
+
+        @Test
+        void customPacketPayloadsMustResideInNetworkPackage() {
+            classes().that().implement(CustomPacketPayload.class)
+                    .should().resideInAPackage("com.alex.mycelialmind.network..")
+                    .because("all NeoForge CustomPacketPayload contracts must reside in com.alex.mycelialmind.network..")
+                    .check(modClasses);
+        }
+
+        @Test
+        void containerMenusMustResideInMenuPackage() {
+            classes().that().areAssignableTo(AbstractContainerMenu.class)
+                    .should().resideInAPackage("com.alex.mycelialmind.menu..")
+                    .because("all AbstractContainerMenu implementations must reside in com.alex.mycelialmind.menu..")
+                    .check(modClasses);
+        }
+
+        @Test
+        void clientScreensMustResideInClientScreenPackage() {
+            classes().that().areAssignableTo("net.minecraft.client.gui.screens.Screen")
+                    .should().resideInAPackage("com.alex.mycelialmind.client.screen..")
+                    .because("all client Screen implementations must reside in com.alex.mycelialmind.client.screen..")
+                    .check(modClasses);
+        }
+
+        @Test
+        void blockEntitiesMustResideInBlockEntityPackage() {
+            classes().that().areAssignableTo(BlockEntity.class)
+                    .should().resideInAPackage("com.alex.mycelialmind.block.entity..")
+                    .because("all BlockEntity implementations must reside in com.alex.mycelialmind.block.entity..")
+                    .check(modClasses);
+        }
+    }
+
+    @Nested
+    class PackageCycles {
+
+        @Test
+        void hiveBrainSubpackagesMustBeFreeOfCycles() {
+            SlicesRuleDefinition.slices()
+                    .matching("com.alex.mycelialmind.entity.ai.brain.(behaviour|btree|hive|sensor|steering)..")
+                    .should().beFreeOfCycles()
+                    .because("HiveBrain feature subpackages (excluding shared core kernel) must form an acyclic dependency graph")
+                    .check(modClasses);
+        }
+
+        @Test
+        void compatSubpackagesMustBeFreeOfCycles() {
+            SlicesRuleDefinition.slices()
+                    .matching("com.alex.mycelialmind.compat.(*)..")
+                    .should().beFreeOfCycles()
+                    .because("optional mod integration subpackages must remain acyclic and independent")
                     .check(modClasses);
         }
     }

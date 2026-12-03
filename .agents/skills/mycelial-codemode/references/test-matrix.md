@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`245` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`256` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -20,12 +20,12 @@ Mapa canónico de las suites actuales del repositorio (`245` JUnit, `231` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**245** tests en **23** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**256** tests en **23** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
 - **Suite completa:** `await call_tool("run_gradle_task", {"tasks": ["test"], "no_daemon": True, "max_workers": 1})`
-- **Suite filtrada / Arquitectura:** `await call_tool("run_gradle_task", {"tasks": ["test"], "test_filter": "OpenAlEfxLoopbackTest"})` o `await call_tool("run_gradle_task", {"tasks": ["archTest"]})` (ArchUnit dedicado)
+- **Suite filtrada / Arquitectura:** `await call_tool("run_gradle_task", {"tasks": ["test"], "test_filter": "OpenAlEfxLoopbackTest"})` o `await call_tool("run_gradle_task", {"tasks": ["archTest"]})` (o `task verify:arch` en local)
 - **Descubrimiento dinámico:** `await call_tool("list_unit_tests", {"suite_filter": "HyphalPhysicsTest"})` y reporte XML en `get_latest_junit_report()`
 
 | Suite JUnit 6 (`src/test/java/com/alex/mycelialmind/`) | Tests | Cobertura principal |
@@ -50,7 +50,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `OpenSourceApisIntegrationTest` | 4 | Cachés `Caffeine` en `PurificationZoneTracker`, geometría de overlays JourneyMap, listeners `ClientHiveCache`, validación de bindings KubeJS y guarda opcional TOP |
 | `HomeostasisPersistenceTest` | 3 | Carga NBT histórica, preservación del orden de chunks activos `fastutil`/`HashMap` tras inserción/eliminación y regresión de expiración |
 | `PostMatriarchExpeditionRulesTest` | 7 | Reglas de ruta/jardín/`SYNAPSE`, contramedidas adaptativas, Tríada Resonante, Corredores Micorrízicos (`32..256m`), Asedios Vivos, Directivas Tácticas, Peligros/Anclas Interdimensionales y `EcosystemSynergyEngine` |
-| `MycelialArchitectureTest` | 14 | ArchUnit (`./gradlew archTest`): `ClientServerBoundary` (4 reglas: expediciones, paquetes núcleo servidor, puentes auditados en paquetes comunes y políticas/config headless), `MixinIsolation` (3 reglas: paquete `@Mixin`, mixins comunes sin cliente y solo interfaces `@Accessor`/`@Invoker` fuera de `mixin..`), `OptionalCompatIsolation` (2 reglas: aislamiento global y por subpaquete de las 10 APIs `compileOnly`) y `LayerAndDomainBoundaries` (5 reglas: aislamiento de `datagen`, `test`, `config`, `entity.ai.brain` y `recipe`/`data`) |
+| `MycelialArchitectureTest` | 25 | ArchUnit (`./gradlew archTest` / `task verify:arch`): `ClientServerBoundary` (4), `MixinIsolation` (4: paquete `@Mixin`, mixins comunes sin cliente, solo interfaces `@Accessor`/`@Invoker` y `@Unique` en helpers), `OptionalCompatIsolation` (2: 10 APIs `compileOnly`), `LayerAndDomainBoundaries` (5: `datagen`, `test`, `config`, `entity.ai.brain`, `recipe`/`data`), `RuntimeHygiene` (3: sin `System.out/err`/`printStackTrace`, `JUL`, ni `Thread.sleep`), `NeoForgeConventions` (5: ubicación de `DeferredRegister`, `CustomPacketPayload`, `AbstractContainerMenu`, `Screen` y `BlockEntity`) y `PackageCycles` (2: aciclicidad en `entity.ai.brain.*` y `compat.*`) |
 | `CombatPoseTransitionTest` | 2 | Transiciones de poses de combate y suavizado en modelos |
 | `SpringAnimationTest` | 1 | Amortiguación armónica/spring de extremidades en `ModelStudio` |
 

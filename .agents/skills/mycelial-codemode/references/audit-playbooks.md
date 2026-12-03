@@ -161,11 +161,11 @@ return {
 }
 ```
 
-Catálogo completo de suites JUnit (`245` en `23` suites), batches `@GameTest` (`231` en `62` batches), benchmarks JMH y modos visuales: [test-matrix.md](test-matrix.md).
+Catálogo completo de suites JUnit (`256` en `23` suites), batches `@GameTest` (`231` en `62` batches), benchmarks JMH y modos visuales: [test-matrix.md](test-matrix.md).
 
 ### Alternativas Reproducibles (`Taskfile.yml` + `uv`) y Fallback Gradle Offline
 - **Atajo único en `execute`:** `await call_tool("run_preflight_audit", {"mode": "changed", "include_gradle": True, "include_gametests": False})` detecta los archivos modificados vía `git status`, ejecuta en paralelo salud + skills + `audit_codemode_sync` + estudios/auditorías relevantes e infiere automáticamente `test_filter` / `gametest_filter` si activas Gradle/`@GameTest` (añadiendo `archTest` si hay filtro JUnit acotado y cambios en `src/main/java/`). Además cuentas con `cleanup_diagnostics(dry_run=True)` y `package_dist()`.
-- **Aliases locales (`Taskfile.yml` / CI GitHub Actions):** `task verify:assets` (usa `uv` para modelos/texturas/partículas), `task skills:check`, `task mcp:check`, `task mcp:sync`, `task mcp:test`, `task verify:unit`, `task verify:gametest`, `task verify:jmh`, `task verify`, `task verify:server`, `task verify:visual`, `task clean:diagnostics`, `task dist:package`, `task verify:renovate`, `task release:dry-run`.
+- **Aliases locales (`Taskfile.yml` / CI GitHub Actions):** `task verify:assets` (usa `uv` para modelos/texturas/partículas), `task skills:check`, `task mcp:check`, `task mcp:sync`, `task mcp:test`, `task verify:unit`, `task verify:arch`, `task verify:gametest`, `task verify:jmh`, `task verify`, `task verify:server`, `task verify:visual`, `task clean:diagnostics`, `task dist:package`, `task verify:renovate`, `task release:dry-run`.
 - **Fallback automático y manual con `.gradle-user-home` y TLS `JKS`:** `run_gradle_task`, `run_verify_mod` y `start_smoke_server` reintentan automáticamente con `REPO_ROOT/.gradle-user-home` (y `--offline` en Gradle/smoke) ante bloqueo del wrapper global (`zip.lck` / `AccessDeniedException`) y con `-Djavax.net.ssl.trustStoreType=JKS` ante errores `KeyManagementException` con `WINDOWS-ROOT`. Fallback manual de consola: `$env:GRADLE_USER_HOME="$PWD\.gradle-user-home"; $env:JAVA_HOME="C:\Program Files\Java\jdk-21"; .\gradlew.bat --offline --no-daemon test runGameTestServer -PisolatedGameTests=true`.
 
 ## Anti-Patrones a Evitar
