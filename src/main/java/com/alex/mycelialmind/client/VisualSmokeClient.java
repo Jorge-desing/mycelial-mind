@@ -825,8 +825,26 @@ public final class VisualSmokeClient {
                             MycelialMind.LOGGER.info("Weapon visual smoke: {}", msg.getString()));
                 }
             }
-            int swingStart = offhandStart + itemCount * 20 + 3;
+            int thirdOffhandStart = offhandStart + itemCount * 20 + 3;
+            if (inWorldTicks == thirdOffhandStart) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                mc.options.fov().set(40);
+            }
+            if (inWorldTicks >= thirdOffhandStart && inWorldTicks < thirdOffhandStart + itemCount * 20) {
+                int elapsed = inWorldTicks - thirdOffhandStart;
+                int itemIndex = elapsed / 20;
+                if (elapsed % 20 == 0) {
+                    mc.player.setItemInHand(InteractionHand.OFF_HAND, mc.player.getInventory().getItem(itemIndex).copy());
+                }
+                if (elapsed % 20 == 16) {
+                    Screenshot.grab(mc.gameDirectory, "weapon_third_offhand_" + itemIndex + ".png", mc.getMainRenderTarget(), msg ->
+                            MycelialMind.LOGGER.info("Weapon visual smoke: {}", msg.getString()));
+                }
+            }
+            int swingStart = thirdOffhandStart + itemCount * 20 + 3;
             if (inWorldTicks == swingStart) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.options.fov().set(70);
                 mc.player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             }
             if (inWorldTicks >= swingStart && inWorldTicks < swingStart + 40) {
