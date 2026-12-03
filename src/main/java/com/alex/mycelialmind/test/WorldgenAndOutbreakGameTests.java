@@ -2109,6 +2109,7 @@ public final class WorldgenAndOutbreakGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(new BlockPos(8, 190, 8));
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        tracker.clearAll();
         fillBlocks(level, center.offset(-5, -1, -5), center.offset(5, 0, 5), Blocks.STONE.defaultBlockState());
         clearAirBox(level, center.offset(-5, 1, -5), center.offset(5, 5, 5));
         fillPlatform(level, center, -5, 5, -5, 5, 6, Blocks.STONE.defaultBlockState());
