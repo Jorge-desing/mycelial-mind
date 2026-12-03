@@ -897,7 +897,8 @@ public class BioScannerItem extends Item {
         if (target instanceof HiveBrainOwner<?> owner) {
             HiveBrainSnapshot snapshot = owner.captureBrainSnapshot(serverLevel.getGameTime());
             if (snapshot != null) {
-                player.sendSystemMessage(Component.literal("[HiveBrain] " + snapshot.formatCompact())
+                player.sendSystemMessage(Component.translatable(
+                                "message.mycelialmind.bio_scanner.hive_brain", snapshot.formatCompact())
                         .withStyle(ChatFormatting.DARK_AQUA));
             }
         }

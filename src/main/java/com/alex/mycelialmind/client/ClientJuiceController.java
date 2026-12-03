@@ -13,6 +13,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -107,10 +108,14 @@ public final class ClientJuiceController {
             ));
         }
         if (MycelialClientConfig.uiAudioFeedbackEnabled()) {
-            if (cue == UxJuiceEngine.JuiceCueType.WEAKPOINT_CRIT) {
-                ClientUiAudio.playReticleCue(1.28F, 0.30F);
-            } else if (cue == UxJuiceEngine.JuiceCueType.PROJECTILE_DEFLECT) {
-                ClientUiAudio.playReticleCue(0.82F, 0.28F);
+            switch (cue) {
+                case WEAKPOINT_CRIT -> ClientUiAudio.playReticleCue(1.28F, 0.30F);
+                case CARAPACE_BREAK -> ClientUiAudio.playReticleCue(0.72F, 0.36F);
+                case PROJECTILE_DEFLECT -> ClientUiAudio.playReticleCue(0.82F, 0.28F);
+                case RELIC_PULSE -> ClientUiAudio.playReticleCue(1.18F, 0.26F);
+                case MYCORRHIZAL_TRAVEL -> ClientUiAudio.playReticleCue(1.38F, 0.22F);
+                case BOSS_TELEGRAPH -> ClientUiAudio.playReticleCue(0.64F, 0.30F);
+                case AMBUSH_ALERT -> ClientUiAudio.playReticleCue(0.92F, 0.28F);
             }
         }
     }
@@ -213,6 +218,6 @@ public final class ClientJuiceController {
     }
 
     public static List<DirectionalArc> getActiveDirectionalArcs() {
-        return directionalArcs.isEmpty() ? List.of() : List.copyOf(directionalArcs);
+        return directionalArcs.isEmpty() ? List.of() : Collections.unmodifiableList(directionalArcs);
     }
 }

@@ -166,7 +166,14 @@ public final class SynapticBenchRecipeDefinitions {
                 new CompatInfoEntry("root_sap_vial", ModItems.ROOT_SAP_VIAL.get(), "compat.mycelialmind.info.root_sap_vial"),
                 new CompatInfoEntry("canopy_membrane", ModItems.CANOPY_MEMBRANE.get(), "compat.mycelialmind.info.canopy_membrane"),
                 new CompatInfoEntry("root_heart_resin", ModItems.ROOT_HEART_RESIN.get(), "compat.mycelialmind.info.root_heart_resin"),
-                new CompatInfoEntry("resonant_sap_elixir", ModItems.RESONANT_SAP_ELIXIR.get(), "compat.mycelialmind.info.resonant_sap_elixir")
+                new CompatInfoEntry("resonant_sap_elixir", ModItems.RESONANT_SAP_ELIXIR.get(), "compat.mycelialmind.info.resonant_sap_elixir"),
+                new CompatInfoEntry("purification_turret", ModBlocks.PURIFICATION_TURRET.get(), "compat.mycelialmind.info.purification_turret"),
+                new CompatInfoEntry("chitin_chestplate", ModItems.CHITIN_CHESTPLATE.get(), "compat.mycelialmind.info.chitin_chestplate"),
+                new CompatInfoEntry("symbiotic_blade", ModItems.SYMBIOTIC_BLADE.get(), "compat.mycelialmind.info.symbiotic_blade"),
+                new CompatInfoEntry("neutralizing_spore_launcher", ModItems.NEUTRALIZING_SPORE_LAUNCHER.get(), "compat.mycelialmind.info.neutralizing_spore_launcher"),
+                new CompatInfoEntry("synaptic_suppressor", ModItems.SYNAPTIC_SUPPRESSOR.get(), "compat.mycelialmind.info.synaptic_suppressor"),
+                new CompatInfoEntry("spore_antidote", ModItems.SPORE_ANTIDOTE.get(), "compat.mycelialmind.info.spore_antidote"),
+                new CompatInfoEntry("concentrated_antidote", ModItems.CONCENTRATED_ANTIDOTE.get(), "compat.mycelialmind.info.concentrated_antidote")
         );
     }
 }

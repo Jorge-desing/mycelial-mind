@@ -3353,7 +3353,7 @@ public final class MycelialGameTests {
                     && "hud.mycelialmind.squad_desynced".equals(sDesynced);
 
             BlockState ephState = ModBlocks.EPHEMERAL_CHITIN.get().defaultBlockState();
-            boolean tagsAndCompatOk = SynapticBenchRecipeDefinitions.allCompatInfoEntries().size() == 36
+            boolean tagsAndCompatOk = SynapticBenchRecipeDefinitions.allCompatInfoEntries().size() == 43
                     && ephState.is(BlockTags.MINEABLE_WITH_HOE)
                     && ephState.is(BlockTags.MINEABLE_WITH_PICKAXE);
 

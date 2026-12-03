@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.client.screen;
 
 import com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity;
+import com.alex.mycelialmind.client.ClientUiAudio;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.menu.SynapticBenchMenu;
 import com.alex.mycelialmind.network.ClientDiscoveryCache;
@@ -24,10 +25,22 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
     private static final int BADGE_W = 14;
     private static final int BADGE_H = 12;
 
+    private boolean wasOutputReady = false;
+
     public SynapticBenchScreen(SynapticBenchMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth = 176;
         this.imageHeight = 166;
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        boolean ready = !this.menu.getSlot(SynapticBenchBlockEntity.SLOT_OUTPUT).getItem().isEmpty();
+        if (ready && !this.wasOutputReady) {
+            ClientUiAudio.playActionConfirm();
+        }
+        this.wasOutputReady = ready;
     }
 
     @Override

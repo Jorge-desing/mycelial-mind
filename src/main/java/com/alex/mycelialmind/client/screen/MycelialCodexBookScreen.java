@@ -18,7 +18,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
@@ -509,13 +508,7 @@ public class MycelialCodexBookScreen extends Screen {
     }
 
     private static void playUiSound(SoundEvent sound, float pitch) {
-        if (!com.alex.mycelialmind.config.MycelialClientConfig.uiAudioFeedbackEnabled()) {
-            return;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.getSoundManager() != null) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, 0.75F));
-        }
+        com.alex.mycelialmind.client.ClientUiAudio.playUiSound(sound, pitch, 0.75F);
     }
 
     private static boolean hasItemInInventory(Player player, Item item) {

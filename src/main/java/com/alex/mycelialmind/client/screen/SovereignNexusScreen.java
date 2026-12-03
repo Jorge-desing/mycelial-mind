@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.client.screen;
 
+import com.alex.mycelialmind.client.ClientUiAudio;
 import com.alex.mycelialmind.colony.SovereignColonyEngine;
 import com.alex.mycelialmind.colony.ColonySiteHabit;
 import com.alex.mycelialmind.colony.ColonyReconstructionStatus;
@@ -9,15 +10,14 @@ import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.network.ClientColonyCache;
 import com.alex.mycelialmind.network.ClientColonyCache.WorkerSnapshot;
 import com.alex.mycelialmind.network.SovereignColonyActionPayload;
-import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.UUID;
@@ -87,7 +87,46 @@ public class SovereignNexusScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (!memoryPage && !dialectPage && Math.abs(vertical) > 0.01D) {
+            int maxOffset = Math.max(0, ClientColonyCache.getWorkers().size() - VISIBLE_WORKERS);
+            if (maxOffset > 0) {
+                int nextOffset = vertical < 0.0D
+                        ? Math.min(maxOffset, rosterOffset + 1)
+                        : Math.max(0, rosterOffset - 1);
+                if (nextOffset != rosterOffset) {
+                    rosterOffset = nextOffset;
+                    ClientUiAudio.playTabClick();
+                    rebuildColonyWidgets();
+                    return true;
+                }
+            }
+        }
         return super.mouseScrolled(mouseX / panelScale(), mouseY / panelScale(), horizontal, vertical);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        int currentPage = dialectPage ? 2 : (memoryPage ? 1 : 0);
+        int nextPage = -1;
+        if (keyCode == GLFW.GLFW_KEY_1) {
+            nextPage = 0;
+        } else if (keyCode == GLFW.GLFW_KEY_2) {
+            nextPage = 1;
+        } else if (keyCode == GLFW.GLFW_KEY_3) {
+            nextPage = 2;
+        } else if (keyCode == GLFW.GLFW_KEY_LEFT) {
+            nextPage = (currentPage + 2) % 3;
+        } else if (keyCode == GLFW.GLFW_KEY_RIGHT) {
+            nextPage = (currentPage + 1) % 3;
+        }
+        if (nextPage >= 0 && nextPage != currentPage) {
+            memoryPage = (nextPage == 1);
+            dialectPage = (nextPage == 2);
+            ClientUiAudio.playTabClick();
+            rebuildColonyWidgets();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private void rebuildColonyWidgets() {
@@ -966,11 +1005,7 @@ public class SovereignNexusScreen extends Screen {
     }
 
     private static void playClick(float pitch) {
-        if (!com.alex.mycelialmind.config.MycelialClientConfig.uiAudioFeedbackEnabled()) {
-            return;
-        }
-        Minecraft.getInstance().getSoundManager().play(
-                SimpleSoundInstance.forUI(ModSounds.BIO_SCANNER_PING.get(), pitch));
+        ClientUiAudio.playReticleCue(pitch, 0.75F);
     }
 
     @Override

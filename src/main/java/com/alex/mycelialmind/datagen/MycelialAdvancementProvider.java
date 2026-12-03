@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 
 /**
- * Generates all 31 progression advancements under {@code data/mycelialmind/advancement/*.json},
+ * Generates all 35 progression advancements under {@code data/mycelialmind/advancement/*.json},
  * preserving exact parent hierarchy, criterion keys used at runtime, and bilingual lang keys.
  */
 public final class MycelialAdvancementProvider implements AdvancementProvider.AdvancementGenerator {
@@ -171,11 +171,26 @@ public final class MycelialAdvancementProvider implements AdvancementProvider.Ad
         saveSimpleItem(saver, existingFileHelper, "overmind_ascendant", apexMatriarchSlayer,
                 ModItems.OVERMIND_CROWN.get(), AdvancementType.CHALLENGE, "has_crown", ModItems.OVERMIND_CROWN.get());
 
-        saveMilestone(saver, existingFileHelper, ModAdvancements.RECOVERED_GARDEN, apexMatriarchSlayer,
+        AdvancementHolder recoveredGarden = saveMilestone(
+                saver, existingFileHelper, ModAdvancements.RECOVERED_GARDEN, apexMatriarchSlayer,
                 ModBlocks.RECLAIMED_BLOOM.get(), AdvancementType.GOAL);
 
-        saveMilestone(saver, existingFileHelper, ModAdvancements.RECOVERED_ROUTE, apexMatriarchSlayer,
+        AdvancementHolder recoveredRoute = saveMilestone(
+                saver, existingFileHelper, ModAdvancements.RECOVERED_ROUTE, apexMatriarchSlayer,
                 ModBlocks.PURIFICATION_PYLON.get(), AdvancementType.GOAL);
+
+        saveMilestone(saver, existingFileHelper, ModAdvancements.MYCORRHIZAL_CORRIDOR, recoveredRoute,
+                ModBlocks.MYCELIAL_NODE.get(), AdvancementType.TASK);
+
+        AdvancementHolder tacticalDirective = saveMilestone(
+                saver, existingFileHelper, ModAdvancements.TACTICAL_DIRECTIVE, recoveredGarden,
+                ModItems.BIO_SCANNER.get(), AdvancementType.GOAL);
+
+        saveMilestone(saver, existingFileHelper, ModAdvancements.SIEGE_BREAKER, recoveredRoute,
+                ModBlocks.PURIFICATION_TURRET.get(), AdvancementType.GOAL);
+
+        saveMilestone(saver, existingFileHelper, ModAdvancements.INTERDIMENSIONAL_ANCHORS, tacticalDirective,
+                ModItems.RIFT_CATALYST.get(), AdvancementType.CHALLENGE);
 
         AdvancementHolder sovereignNexus = saveSimpleItem(
                 saver, existingFileHelper, "sovereign_nexus", apexMatriarchSlayer,

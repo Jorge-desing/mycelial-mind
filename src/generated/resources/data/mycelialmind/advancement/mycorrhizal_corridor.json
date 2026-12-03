@@ -1,0 +1,29 @@
+{
+  "parent": "mycelialmind:recovered_route",
+  "criteria": {
+    "link_corridor": {
+      "conditions": {
+        "milestone": "mycorrhizal_corridor"
+      },
+      "trigger": "mycelialmind:hive_milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.mycelialmind.mycorrhizal_corridor.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "mycelialmind:mycelial_node"
+    },
+    "title": {
+      "translate": "advancement.mycelialmind.mycorrhizal_corridor.title"
+    }
+  },
+  "requirements": [
+    [
+      "link_corridor"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

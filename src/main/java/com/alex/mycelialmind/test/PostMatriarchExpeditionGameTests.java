@@ -581,6 +581,36 @@ public final class PostMatriarchExpeditionGameTests {
         } finally {
             buf.release();
         }
+
+        net.minecraft.server.level.ServerPlayer advTester = null;
+        try {
+            advTester = new net.minecraft.server.level.ServerPlayer(
+                    level.getServer(),
+                    level,
+                    new com.mojang.authlib.GameProfile(
+                            java.util.UUID.fromString("55555555-5555-5555-5555-555555555555"),
+                            "ExpeditionAdvTester"
+                    ),
+                    net.minecraft.server.level.ClientInformation.createDefault()
+            );
+            for (var adv : List.of(
+                    com.alex.mycelialmind.registry.ModAdvancements.MYCORRHIZAL_CORRIDOR,
+                    com.alex.mycelialmind.registry.ModAdvancements.TACTICAL_DIRECTIVE,
+                    com.alex.mycelialmind.registry.ModAdvancements.SIEGE_BREAKER,
+                    com.alex.mycelialmind.registry.ModAdvancements.INTERDIMENSIONAL_ANCHORS
+            )) {
+                var holder = level.getServer().getAdvancements().get(adv.id());
+                boolean awarded = com.alex.mycelialmind.registry.ModAdvancements.award(advTester, adv);
+                helper.assertTrue(holder != null && awarded
+                                && advTester.getAdvancements().getOrStartProgress(holder).isDone(),
+                        "Expedition milestone advancement must be registered and awardable: " + adv.id());
+            }
+        } finally {
+            if (advTester != null) {
+                com.alex.mycelialmind.registry.ModCriteriaTriggers.HIVE_MILESTONE.get()
+                        .removePlayerListeners(advTester.getAdvancements());
+            }
+        }
         helper.succeed();
     }
 }

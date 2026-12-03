@@ -1,0 +1,30 @@
+{
+  "parent": "mycelialmind:tactical_directive",
+  "criteria": {
+    "activate_anchors": {
+      "conditions": {
+        "milestone": "interdimensional_anchors"
+      },
+      "trigger": "mycelialmind:hive_milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.mycelialmind.interdimensional_anchors.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "mycelialmind:rift_catalyst"
+    },
+    "title": {
+      "translate": "advancement.mycelialmind.interdimensional_anchors.title"
+    }
+  },
+  "requirements": [
+    [
+      "activate_anchors"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

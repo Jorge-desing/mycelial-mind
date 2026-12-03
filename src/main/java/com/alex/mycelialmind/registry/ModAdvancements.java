@@ -24,6 +24,14 @@ public final class ModAdvancements {
             triggered("recovered_garden", "recover_garden");
     public static final TriggeredAdvancement RECOVERED_ROUTE =
             triggered("recovered_route", "recover_route");
+    public static final TriggeredAdvancement MYCORRHIZAL_CORRIDOR =
+            triggered("mycorrhizal_corridor", "link_corridor");
+    public static final TriggeredAdvancement TACTICAL_DIRECTIVE =
+            triggered("tactical_directive", "complete_directive");
+    public static final TriggeredAdvancement SIEGE_BREAKER =
+            triggered("siege_breaker", "repel_siege");
+    public static final TriggeredAdvancement INTERDIMENSIONAL_ANCHORS =
+            triggered("interdimensional_anchors", "activate_anchors");
 
     private ModAdvancements() {
     }

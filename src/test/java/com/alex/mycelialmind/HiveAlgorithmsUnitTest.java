@@ -2480,9 +2480,14 @@ class HiveAlgorithmsUnitTest {
         assertEquals(0.14F, com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(0.0F, 7.0F, 0.14F), 1e-4F);
         assertEquals(0.0F, com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(7.0F, 7.0F, 0.14F), 1e-4F);
 
-        // JuiceCueType round-trip & config defaults
+        // JuiceCueType round-trip, bounds, & config defaults
         for (var cue : com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.values()) {
+            assertEquals(cue.ordinal(), cue.id() & 0xFF);
             assertEquals(cue, com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.fromId(cue.id()));
+            assertTrue(Float.isFinite(cue.defaultTrauma()) && cue.defaultTrauma() >= 0.0F && cue.defaultTrauma() <= 1.0F);
+            assertTrue(Float.isFinite(cue.defaultFovKickDeg()));
+            assertTrue(cue.flashDurationTicks() >= 0 && cue.arcDurationTicks() >= 0);
+            assertTrue(cue.reticleArgb() != 0);
         }
         assertEquals(
                 com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.RELIC_PULSE,

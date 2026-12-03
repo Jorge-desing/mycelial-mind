@@ -1,0 +1,30 @@
+{
+  "parent": "mycelialmind:recovered_garden",
+  "criteria": {
+    "complete_directive": {
+      "conditions": {
+        "milestone": "tactical_directive"
+      },
+      "trigger": "mycelialmind:hive_milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.mycelialmind.tactical_directive.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "mycelialmind:bio_scanner"
+    },
+    "title": {
+      "translate": "advancement.mycelialmind.tactical_directive.title"
+    }
+  },
+  "requirements": [
+    [
+      "complete_directive"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,20 +1,21 @@
 package com.alex.mycelialmind.client.screen;
 
+import com.alex.mycelialmind.client.ClientUiAudio;
 import com.alex.mycelialmind.hive.HiveCycleEngine;
 import com.alex.mycelialmind.hive.HiveCycleMutator;
 import com.alex.mycelialmind.network.ClientCycleCache;
 import com.alex.mycelialmind.network.CycleProtocolActionPayload;
-import com.alex.mycelialmind.registry.ModSounds;
-import net.minecraft.client.Minecraft;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Diegetic Post-Matriarch Cycle Protocol selection screen opened at the Matriarch Altar.
@@ -109,6 +110,24 @@ public class CycleProtocolScreen extends Screen {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (!ClientCycleCache.isCycleActive() && keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_6) {
+            int idx = keyCode - GLFW.GLFW_KEY_1;
+            HiveCycleMutator[] mutators = HiveCycleMutator.values();
+            if (idx >= 0 && idx < mutators.length) {
+                toggleMutator(mutators[idx]);
+                return true;
+            }
+        }
+        if ((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)
+                && this.actionButton != null && this.actionButton.active) {
+            onActionPressed();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
     private void toggleMutator(HiveCycleMutator mutator) {
         int bit = mutator.bitMask();
         if ((this.selectedMask & bit) != 0) {
@@ -171,6 +190,7 @@ public class CycleProtocolScreen extends Screen {
         int gridY = top + 66;
         int displayMask = ClientCycleCache.isCycleActive() ? ClientCycleCache.getActiveMutatorMask() : this.selectedMask;
         HiveCycleMutator[] mutators = HiveCycleMutator.values();
+        HiveCycleMutator hoveredMutator = null;
         for (int i = 0; i < mutators.length; i++) {
             HiveCycleMutator mut = mutators[i];
             int col = i % 3;
@@ -179,6 +199,9 @@ public class CycleProtocolScreen extends Screen {
             int cy = gridY + row * (CARD_H + 6);
             boolean active = mut.isActiveIn(displayMask);
             boolean hovered = mouseX >= cx && mouseX < cx + CARD_W && mouseY >= cy && mouseY < cy + CARD_H;
+            if (hovered) {
+                hoveredMutator = mut;
+            }
 
             int bg = active ? 0xCC2A1542 : (hovered ? 0xCC1E1430 : 0xCC150E22);
             int border = active ? mut.colorRgb() : (hovered ? 0xFF8D74B8 : 0xFF3E2D59);
@@ -209,6 +232,24 @@ public class CycleProtocolScreen extends Screen {
                 HiveCycleEngine.isValidMutatorSelection(displayMask) ? 0xFFB5E48C : 0xFFFF758F, true);
 
         super.render(graphics, mouseX, mouseY, partialTick);
+
+        if (hoveredMutator != null) {
+            boolean isSelected = hoveredMutator.isActiveIn(displayMask);
+            String stateKey = ClientCycleCache.isCycleActive()
+                    ? "gui.mycelialmind.cycle.tooltip_locked"
+                    : (isSelected ? "gui.mycelialmind.cycle.tooltip_selected" : "gui.mycelialmind.cycle.tooltip_available");
+            ChatFormatting stateColor = ClientCycleCache.isCycleActive()
+                    ? ChatFormatting.GOLD
+                    : (isSelected ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
+            List<Component> tooltipLines = List.of(
+                    Component.translatable(hoveredMutator.nameKey()).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD),
+                    Component.translatable(hoveredMutator.descKey()).withStyle(ChatFormatting.GRAY),
+                    Component.translatable("gui.mycelialmind.cycle.tooltip_bonus", hoveredMutator.scoreBonusPct())
+                            .withStyle(ChatFormatting.AQUA),
+                    Component.translatable(stateKey).withStyle(stateColor)
+            );
+            graphics.renderTooltip(this.font, tooltipLines, Optional.empty(), mouseX, mouseY);
+        }
     }
 
     private void drawScaled(GuiGraphics graphics, Component text, int x, int y, int maxW, int color) {
@@ -216,13 +257,7 @@ public class CycleProtocolScreen extends Screen {
     }
 
     private static void playUiPing(float pitch) {
-        if (!com.alex.mycelialmind.config.MycelialClientConfig.uiAudioFeedbackEnabled()) {
-            return;
-        }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.getSoundManager() != null) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.BIO_SCANNER_PING.get(), pitch, 0.75F));
-        }
+        ClientUiAudio.playReticleCue(pitch, 0.75F);
     }
 
     @Override

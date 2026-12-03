@@ -25,6 +25,12 @@ public final class ClientUiAudio {
         playUiCue(ModSounds.BIO_SCANNER_PING.get(), pitch, volume);
     }
 
+    public static void playUiSound(SoundEvent sound, float pitch, float volume) {
+        if (sound != null) {
+            playUiCue(sound, pitch, volume);
+        }
+    }
+
     private static void playUiCue(SoundEvent sound, float pitch, float volume) {
         if (!MycelialClientConfig.uiAudioFeedbackEnabled()) {
             return;

@@ -891,13 +891,34 @@ public final class PostMatriarchExpeditionDirector {
         ModAdvancements.TriggeredAdvancement targetAdvancement = outcome == PostMatriarchExpeditionData.Outcome.ROUTE
                 ? ModAdvancements.RECOVERED_ROUTE
                 : ModAdvancements.RECOVERED_GARDEN;
+        boolean hasCorridorLink = !data.getConnectedEnclavePositions(pos).isEmpty();
+        boolean anchoredResonance = afterAnchorCount >= 2;
         for (ServerPlayer participant : level.players()) {
             if (participant.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 48.0 * 48.0) {
                 ModAdvancements.award(participant, targetAdvancement);
+                if (hasCorridorLink) {
+                    ModAdvancements.award(participant, ModAdvancements.MYCORRHIZAL_CORRIDOR);
+                }
+                if (directiveSucceeded) {
+                    ModAdvancements.award(participant, ModAdvancements.TACTICAL_DIRECTIVE);
+                }
+                if (anchoredResonance) {
+                    ModAdvancements.award(participant, ModAdvancements.INTERDIMENSIONAL_ANCHORS);
+                }
             }
         }
         JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(pos), 40.0D,
                 UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, Vec3.atCenterOf(pos));
+        if (hasCorridorLink) {
+            JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(pos), 32.0D,
+                    UxJuiceEngine.JuiceCueType.MYCORRHIZAL_TRAVEL, 0.65F, Vec3.atCenterOf(pos));
+        }
+        if (afterAnchorCount > prevAnchorCount && anchoredResonance) {
+            JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(pos), 48.0D,
+                    UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.15F, Vec3.atCenterOf(pos));
+            level.sendParticles(ModParticles.BIO_LUME.get(), pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
+                    24, 1.4, 1.0, 1.4, 0.04);
+        }
         level.sendParticles(ModParticles.SPORE_MOTE.get(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
                 48, 1.6, 1.4, 1.6, 0.04);
         level.playSound(null, pos, ModSounds.HIVE_THREAT_MILESTONE.get(), SoundSource.BLOCKS, 1.0F, 1.15F);
@@ -1574,6 +1595,9 @@ public final class PostMatriarchExpeditionDirector {
         JuiceCuePayload.sendToNearbyPlayers(level, Vec3.atCenterOf(defended), 48.0D,
                 UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, Vec3.atCenterOf(defended));
         for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(defended.getX() + 0.5, defended.getY() + 0.5, defended.getZ() + 0.5) <= 64.0 * 64.0) {
+                ModAdvancements.award(player, ModAdvancements.SIEGE_BREAKER);
+            }
             player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_siege_repelled",
                     defended.getX(), defended.getY(), defended.getZ())
                     .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));

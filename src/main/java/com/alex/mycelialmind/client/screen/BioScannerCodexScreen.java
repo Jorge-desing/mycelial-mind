@@ -35,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -299,6 +300,54 @@ public class BioScannerCodexScreen extends Screen {
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.enclaveName != null && this.enclaveName.isFocused()) {
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+        if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_5) {
+            setActiveTab(keyCode - GLFW.GLFW_KEY_1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_LEFT) {
+            setActiveTab((this.activeTab + 4) % 5);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_RIGHT) {
+            setActiveTab((this.activeTab + 1) % 5);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (Math.abs(scrollY) > 0.01D) {
+            if (this.activeTab == 4) {
+                int delta = scrollY < 0.0D ? 1 : 4;
+                this.guidePage = (this.guidePage + delta) % 5;
+                if (this.guidePageButton != null) {
+                    this.guidePageButton.setMessage(guidePageLabel());
+                }
+                com.alex.mycelialmind.client.ClientUiAudio.playTabClick();
+                updateResearchButtonsVisibility();
+                return true;
+            }
+            if (this.activeTab == 2 && this.directoryOpen) {
+                var page = ClientExpeditionCache.getDirectory();
+                int pages = Math.max(1, (page.total() + EnclaveDirectoryPayload.PAGE_SIZE - 1) / EnclaveDirectoryPayload.PAGE_SIZE);
+                if (pages > 1) {
+                    int delta = scrollY < 0.0D ? 1 : (pages - 1);
+                    selectedEnclave = null;
+                    EnclaveDirectoryRequestPayload.request((page.page() + delta) % pages);
+                    com.alex.mycelialmind.client.ClientUiAudio.playTabClick();
+                    return true;
+                }
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     private void renderTelemetryTab(GuiGraphics graphics, int x, int y) {

@@ -80,7 +80,7 @@ class DataGenIntegrityTest {
     @Test
     void allAdvancementsHaveValidParentsAndBilingualLangKeys() throws IOException {
         Map<String, Path> advancements = collectJsonByName("data/mycelialmind/advancement");
-        assertEquals(31, advancements.size(), "Expected 31 progression advancements across main + generated resources");
+        assertEquals(35, advancements.size(), "Expected 35 progression advancements across main + generated resources");
 
         JsonObject enLang = parseJson(MAIN_RESOURCES.resolve("assets/mycelialmind/lang/en_us.json")).getAsJsonObject();
         JsonObject esLang = parseJson(MAIN_RESOURCES.resolve("assets/mycelialmind/lang/es_es.json")).getAsJsonObject();

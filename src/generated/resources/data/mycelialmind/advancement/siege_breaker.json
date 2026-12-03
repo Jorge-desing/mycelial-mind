@@ -1,0 +1,30 @@
+{
+  "parent": "mycelialmind:recovered_route",
+  "criteria": {
+    "repel_siege": {
+      "conditions": {
+        "milestone": "siege_breaker"
+      },
+      "trigger": "mycelialmind:hive_milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.mycelialmind.siege_breaker.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "mycelialmind:purification_turret"
+    },
+    "title": {
+      "translate": "advancement.mycelialmind.siege_breaker.title"
+    }
+  },
+  "requirements": [
+    [
+      "repel_siege"
+    ]
+  ],
+  "sends_telemetry_event": true
+}
