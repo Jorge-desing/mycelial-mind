@@ -192,34 +192,22 @@ public final class MycelialGameTests {
     public static void curiosScannerEquippingIsOptional(GameTestHelper helper) {
         var player = FakePlayerFactory.getMinecraft(helper.getLevel());
         if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
-            CuriosScannerTest.verify(helper, player);
-        } else if (com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.hasEquippedScanner(player)) {
-            helper.fail("Scanner reported equipped without Curios");
-            return;
-        }
-        helper.succeed();
-    }
-
-    private static final class CuriosScannerTest {
-        private static void verify(GameTestHelper helper, net.minecraft.world.entity.player.Player player) {
             var beltTag = net.minecraft.tags.TagKey.create(Registries.ITEM,
                     ResourceLocation.fromNamespaceAndPath("curios", "belt"));
             if (!new ItemStack(ModItems.BIO_SCANNER.get()).is(beltTag)) {
                 helper.fail("Bio-scanner is missing from the Curios belt tag");
                 return;
             }
-            var inventory = top.theillusivec4.curios.api.CuriosApi.getCuriosInventory(player).orElseThrow();
-            var belt = inventory.getStacksHandler("belt").orElseThrow().getStacks();
-            ItemStack previous = belt.getStackInSlot(0).copy();
-            try {
-                belt.setStackInSlot(0, new ItemStack(ModItems.BIO_SCANNER.get()));
-                if (!com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.hasEquippedScanner(player)) {
-                    helper.fail("Equipped bio-scanner was not found");
-                }
-            } finally {
-                belt.setStackInSlot(0, previous);
+            String failure = com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.verifyScannerBeltSlotRoundTrip(player);
+            if (failure != null) {
+                helper.fail(failure);
+                return;
             }
+        } else if (com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.hasEquippedScanner(player)) {
+            helper.fail("Scanner reported equipped without Curios");
+            return;
         }
+        helper.succeed();
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")

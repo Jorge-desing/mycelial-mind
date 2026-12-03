@@ -34,6 +34,18 @@ public final class MycelialCuriosCompat {
     }
 
     /**
+     * Verifies equipping the Bio-Scanner into the Curios {@code belt} slot and restores the previous stack.
+     *
+     * @return {@code null} on success, or an error description on failure
+     */
+    public static @Nullable String verifyScannerBeltSlotRoundTrip(Player player) {
+        if (!canQueryCurios(player)) {
+            return "Curios is not loaded";
+        }
+        return CuriosAccess.verifyScannerBeltSlotRoundTrip(player);
+    }
+
+    /**
      * Reduces Mycelial Infection duration by 35% (floor 20 ticks) when Overmind Crown is equipped in Curios.
      */
     public static int applyOvermindCrownInfectionReduction(int baseTicks, boolean crownEquipped) {
@@ -109,6 +121,21 @@ public final class MycelialCuriosCompat {
             return CuriosApi.getCuriosInventory(player)
                     .flatMap(inventory -> inventory.findFirstCurio(item))
                     .isPresent();
+        }
+
+        private static @Nullable String verifyScannerBeltSlotRoundTrip(Player player) {
+            var inventory = CuriosApi.getCuriosInventory(player).orElseThrow();
+            var belt = inventory.getStacksHandler("belt").orElseThrow().getStacks();
+            net.minecraft.world.item.ItemStack previous = belt.getStackInSlot(0).copy();
+            try {
+                belt.setStackInSlot(0, new net.minecraft.world.item.ItemStack(ModItems.BIO_SCANNER.get()));
+                if (!hasEquippedItem(player, ModItems.BIO_SCANNER.get())) {
+                    return "Equipped bio-scanner was not found";
+                }
+                return null;
+            } finally {
+                belt.setStackInSlot(0, previous);
+            }
         }
     }
 }

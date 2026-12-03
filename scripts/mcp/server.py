@@ -862,6 +862,7 @@ _JAVA_FILTER_ROUTE_RULES: tuple[tuple[tuple[str, ...], str, str], ...] = (
     (("compat/",), "ModCompatTest", ""),
     (("worldgen/", "structure/"), "", "worldgen"),
     (("homeostasis",), "HomeostasisPersistenceTest", "homeostasis"),
+    (("MycelialArchitectureTest",), "MycelialArchitectureTest*", ""),
 )
 
 
@@ -976,6 +977,12 @@ async def run_preflight_audit(
         gradle_tasks: list[str] = []
         if include_gradle:
             gradle_tasks.append("test")
+            if (
+                effective_test_filter
+                and "MycelialArchitectureTest" not in effective_test_filter
+                and any(path.startswith("src/main/java/") for path in dirty_paths)
+            ):
+                gradle_tasks.append("archTest")
             if not effective_test_filter and not include_gametests:
                 gradle_tasks.append("classes")
         if include_gametests:

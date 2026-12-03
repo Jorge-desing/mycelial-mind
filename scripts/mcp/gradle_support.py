@@ -17,6 +17,7 @@ _PREFERRED_JAVA_HOMES = (
 )
 
 _ALLOWED_GRADLE_TASKS = {
+    "archTest",
     "build",
     "clean",
     "classes",
@@ -278,7 +279,8 @@ def _build_gradle_task_command(
             raise ValueError("test_filter requires 'test' in tasks")
         if not _TEST_FILTER_RE.fullmatch(cleaned_filter):
             raise ValueError(f"Invalid test_filter '{cleaned_filter}': allowed characters [A-Za-z0-9_.*$]")
-        cmd.extend(["--tests", cleaned_filter])
+        test_idx = cmd.index("test")
+        cmd[test_idx + 1 : test_idx + 1] = ["--tests", cleaned_filter]
 
     cleaned_gt_filter = gametest_filter.strip()
     if cleaned_gt_filter:

@@ -382,6 +382,18 @@ tasks.named('test', Test) {
     maxParallelForks = Math.max(1, Math.min(4, Runtime.runtime.availableProcessors().intdiv(2)))
 }
 
+tasks.register('archTest', Test) {
+    description = 'Runs ArchUnit architectural boundary checks.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    jvmArgs '-XX:TieredStopAtLevel=1'
+    filter {
+        includeTestsMatching 'com.alex.mycelialmind.MycelialArchitectureTest*'
+    }
+}
+
 pitest {
     pitestVersion = '1.17.1'
     junit5PluginVersion = '1.2.1'

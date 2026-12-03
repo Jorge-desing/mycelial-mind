@@ -17,7 +17,7 @@ Cuando **`mycelial-mind-dev`** ([scripts/mcp/server.py](file:///c:/Users/Alex/Do
 | En lugar de ejecutar manualmente… | Usar en `CodeMode` (`execute`) |
 | --- | --- |
 | `task release:dry-run` / `publishMods` | `run_gradle_task(tasks=["publishMods"])`; CodeMode fuerza `publishDryRun=true` y rechaza propiedades de proyecto/sistema |
-| `.\gradlew.bat build` / `test` / `runData` / `runGameTestServer` (`-PisolatedGameTests=true`) / `runVisualSmoke` (`-P*VisualSmoke=true`) / `runAnimationVisualSmoke` / `runStructureVisualSmoke` / `runHiveLifecycleSmoke` / `runJmh` / `runVoxelJmh` | `run_gradle_task` (`isolated_gametests=True`, `test_filter=...`, `visual_smoke_mode="default\|dialect\|relic\|particle\|expedition"`, `animation_pair=...`, fallback automático a `.gradle-user-home`) + `get_latest_junit_report` / `list_jmh_benchmarks` |
+| `.\gradlew.bat build` / `test` / `archTest` / `runData` / `runGameTestServer` (`-PisolatedGameTests=true`) / `runVisualSmoke` (`-P*VisualSmoke=true`) / `runAnimationVisualSmoke` / `runStructureVisualSmoke` / `runHiveLifecycleSmoke` / `runJmh` / `runVoxelJmh` | `run_gradle_task` (`isolated_gametests=True`, `test_filter=...`, `visual_smoke_mode="default\|dialect\|relic\|particle\|expedition"`, `animation_pair=...`, fallback automático a `.gradle-user-home`) + `get_latest_junit_report` / `list_jmh_benchmarks` |
 | `.\scripts\Verify-Mod.ps1 ...` / `verify_cache.py` / `task verify*` | `run_verify_mod` / `manage_verify_cache` |
 | `python scripts/model_studio/build_models.py ...` + `unittest` | `run_model_studio` / `get_uv_manifest` |
 | `python scripts/texture_studio/build_textures.py ...` + `unittest` | `run_texture_studio` / `audit_mod_assets` |

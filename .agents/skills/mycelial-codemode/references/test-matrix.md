@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`232` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`245` JUnit, `231` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -8,10 +8,11 @@ Mapa canónico de las suites actuales del repositorio (`232` JUnit, `231` `@Game
 
 | Área modificada | Verificación mínima recomendada en `execute` |
 | --- | --- |
-| `hive/` / `colony/` / `entity/ai/` | `run_gradle_task(["test"], test_filter="HiveBrainEngineUnitTest")` + `run_gradle_task(["runGameTestServer"], isolated_gametests=True)` + preset `colony_and_dialects` / `audio_and_ai` |
+| `hive/` / `colony/` / `entity/ai/` | `run_gradle_task(["test", "archTest"], test_filter="HiveBrainEngineUnitTest")` + `run_gradle_task(["runGameTestServer"], isolated_gametests=True)` + preset `colony_and_dialects` / `audio_and_ai` |
 | `hyphal/` / `audio/` / `scripts/sound_studio/` | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking()` + `test_filter="OpenAlEfxLoopbackTest"` / `"HyphalPhysicsTest"` / `"AcousticPhysicsEngineTest"` |
-| `mixin/` / `MycelialMixinPolicy` / `MycelialClientMixinPolicy` | `run_gradle_task(["test"], test_filter="MixinInfrastructureTest")` + `run_gradle_task(["runGameTestServer"], isolated_gametests=True)` (batch `mixin_infrastructure`) |
+| `mixin/` / `MycelialMixinPolicy` / `MycelialClientMixinPolicy` | `run_gradle_task(["test", "archTest"], test_filter="MixinInfrastructureTest")` + `run_gradle_task(["runGameTestServer"], isolated_gametests=True)` (batch `mixin_infrastructure`) |
 | `datagen/` / `compat/` / librerías core / NeoForge nativo / JMH / `lang/` | `run_gradle_task(["runData", "test"], test_filter="DataGenIntegrityTest")` + `test_filter="ModCompatTest"` / `"NeoForgeNativeIntegrationTest"` / `"HomeostasisPersistenceTest"` + `list_jmh_benchmarks()` + `audit_mod_assets()` |
+| Fronteras arquitectónicas (`MycelialArchitectureTest`, `src/main/java/`) | `run_gradle_task(["archTest"])` o `run_preflight_audit(mode="changed", include_gradle=True)` (añade `archTest` automáticamente cuando hay filtro acotado y cambios en `src/main/java/`) |
 | `scripts/{model,texture,particle,codex}_studio/` | Estudio correspondiente (`check_only=True, run_tests=True`) + `runVisualSmoke` (`visual_smoke_mode="default"` o `"particle"`) + `check_visual_regression()` |
 | `worldgen/` / `structure/` / `scripts/build_structures.py` | `run_structure_studio()` + `runStructureVisualSmoke` + `check_structure_visual_regression()` + preset `sinkhole_and_worldgen` |
 | Pantallas UI / Dialectos / Reliquias / Expediciones | `run_gradle_task(["runVisualSmoke"], visual_smoke_mode="dialect\|relic\|expedition")` + `test_filter="CodexBookScreenLogicTest"` / `"PostMatriarchExpeditionRulesTest"` |
@@ -19,12 +20,12 @@ Mapa canónico de las suites actuales del repositorio (`232` JUnit, `231` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**232** tests en **23** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**245** tests en **23** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
 - **Suite completa:** `await call_tool("run_gradle_task", {"tasks": ["test"], "no_daemon": True, "max_workers": 1})`
-- **Suite filtrada:** `await call_tool("run_gradle_task", {"tasks": ["test"], "test_filter": "OpenAlEfxLoopbackTest"})` (o `Clase.metodo`)
+- **Suite filtrada / Arquitectura:** `await call_tool("run_gradle_task", {"tasks": ["test"], "test_filter": "OpenAlEfxLoopbackTest"})` o `await call_tool("run_gradle_task", {"tasks": ["archTest"]})` (ArchUnit dedicado)
 - **Descubrimiento dinámico:** `await call_tool("list_unit_tests", {"suite_filter": "HyphalPhysicsTest"})` y reporte XML en `get_latest_junit_report()`
 
 | Suite JUnit 6 (`src/test/java/com/alex/mycelialmind/`) | Tests | Cobertura principal |
@@ -49,7 +50,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `OpenSourceApisIntegrationTest` | 4 | Cachés `Caffeine` en `PurificationZoneTracker`, geometría de overlays JourneyMap, listeners `ClientHiveCache`, validación de bindings KubeJS y guarda opcional TOP |
 | `HomeostasisPersistenceTest` | 3 | Carga NBT histórica, preservación del orden de chunks activos `fastutil`/`HashMap` tras inserción/eliminación y regresión de expiración |
 | `PostMatriarchExpeditionRulesTest` | 7 | Reglas de ruta/jardín/`SYNAPSE`, contramedidas adaptativas, Tríada Resonante, Corredores Micorrízicos (`32..256m`), Asedios Vivos, Directivas Tácticas, Peligros/Anclas Interdimensionales y `EcosystemSynergyEngine` |
-| `ExpeditionArchitectureTest` | 1 | ArchUnit: las reglas, persistencia y lógica de expediciones no dependen de clases exclusivas del cliente |
+| `MycelialArchitectureTest` | 14 | ArchUnit (`./gradlew archTest`): `ClientServerBoundary` (4 reglas: expediciones, paquetes núcleo servidor, puentes auditados en paquetes comunes y políticas/config headless), `MixinIsolation` (3 reglas: paquete `@Mixin`, mixins comunes sin cliente y solo interfaces `@Accessor`/`@Invoker` fuera de `mixin..`), `OptionalCompatIsolation` (2 reglas: aislamiento global y por subpaquete de las 10 APIs `compileOnly`) y `LayerAndDomainBoundaries` (5 reglas: aislamiento de `datagen`, `test`, `config`, `entity.ai.brain` y `recipe`/`data`) |
 | `CombatPoseTransitionTest` | 2 | Transiciones de poses de combate y suavizado en modelos |
 | `SpringAnimationTest` | 1 | Amortiguación armónica/spring de extremidades en `ModelStudio` |
 

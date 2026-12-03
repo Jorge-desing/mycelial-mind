@@ -498,6 +498,45 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             timeout_secs=300,
         )
 
+    async def test_preflight_audit_appends_arch_test_for_filtered_main_java_changes(self) -> None:
+        self.assertIn("archTest", gradle_support._ALLOWED_GRADLE_TASKS)
+        arch_cmd = gradle_support._build_gradle_task_command(
+            ["test", "archTest"], 2, False, True, test_filter="Hive*"
+        )
+        self.assertEqual(arch_cmd[3:7], ["test", "--tests", "Hive*", "archTest"])
+
+        with (
+            patch.object(
+                server,
+                "get_repo_status",
+                new=AsyncMock(
+                    return_value={
+                        "ok": True,
+                        "dirty_files": [
+                            " M src/main/java/com/alex/mycelialmind/hive/HiveMindSavedData.java",
+                        ],
+                    }
+                ),
+            ),
+            patch.object(server, "get_bridge_health", return_value={"ok": True, "tool_count": 76}),
+            patch.object(server, "validate_skills", new=AsyncMock(return_value={"ok": True, "exit_code": 0})),
+            patch.object(server, "audit_codemode_sync", return_value={"ok": True, "contract_ok": True, "tests_ok": True}),
+            patch.object(server, "get_mixin_overview", return_value={"ok": True}),
+            patch.object(server, "audit_mod_assets", return_value={"ok": True}),
+            patch.object(server, "run_gradle_task", new=AsyncMock(return_value={"ok": True, "summary_markers": ["PASS"]})) as gradle_mock,
+        ):
+            res = await server.run_preflight_audit(mode="changed", include_gradle=True)
+
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["inferred_test_filter"], "Hive*")
+        gradle_mock.assert_awaited_once_with(
+            ["test", "archTest"],
+            isolated_gametests=False,
+            test_filter="Hive*",
+            gametest_filter="",
+            timeout_secs=300,
+        )
+
     def test_cleanup_diagnostics_preserves_protected_and_active_sessions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
