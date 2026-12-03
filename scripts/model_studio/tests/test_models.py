@@ -424,6 +424,34 @@ class TestModelStudio(unittest.TestCase):
         for cube in horns.cubes:
             self.assertGreater(horns.pivot[2] + cube.origin[2], head_rear, cube.name)
 
+    def test_chimera_head_clears_gene_modules_and_crest_is_supported(self):
+        import math
+        chimera = next(m for m in build_all_models() if m.registry_id == "mycelial_chimera")
+        body = next(p for p in chimera.parts if p.name == "body")
+        head = next(p for p in body.children if p.name == "head")
+        torso = next(c for c in body.cubes if c.name == "chimera_torso")
+        crest = next(p for p in body.children if p.name == "gene_crest")
+        shell = next(p for p in body.children if p.name == "gene_carapace")
+        # Conservative rear envelope for yaw in +/-90 and pitch in +/-45 degrees.
+        # All head cubes lie in front of the pivot (z <= 0).
+        for cube in head.cubes:
+            self.assertLessEqual(cube.origin[2] + cube.size[2], 0)
+            x = max(abs(cube.origin[0]), abs(cube.origin[0] + cube.size[0]))
+            y = max(abs(cube.origin[1]), abs(cube.origin[1] + cube.size[1]))
+            rear = head.pivot[2] + math.hypot(x, y * math.sin(math.pi / 4))
+            for part in (crest, shell):
+                for piece in part.cubes:
+                    self.assertGreater(part.pivot[2] + piece.origin[2], rear, piece.name)
+        root = next(c for c in crest.cubes if c.name == "arcane_crest_root")
+        tip = next(c for c in crest.cubes if c.name == "arcane_crest")
+        def touches(a, ap, b, bp):
+            return all(ap[i] + a.origin[i] <= bp[i] + b.origin[i] + b.size[i]
+                       and bp[i] + b.origin[i] <= ap[i] + a.origin[i] + a.size[i]
+                       for i in range(3))
+        self.assertTrue(touches(root, crest.pivot, tip, crest.pivot))
+        self.assertTrue(touches(root, crest.pivot, torso, (0, 0, 0)))
+        self.assertTrue(touches(shell.cubes[0], shell.pivot, torso, (0, 0, 0)))
+
     def test_burrower_elite_dorsal_plates_attach_to_elite_shell(self):
         burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
         body = next(p for p in burrower.parts if p.name == "body")

@@ -1132,10 +1132,11 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("vent_l", (2.5, -4, 0), (2, 4, 2), role="glow_eye", emissive=True, mirror=True),
                 )),
                 PartNode("gene_carapace", pivot=(0.0, -8.0, 0.0), gene_match="BLAST_SHIELDED", cubes=(
-                    CubeSpec("heavy_shell", (-6, -2, -6), (12, 3, 12), role="bone", detail_tags=("chitin_plates",)),
+                    CubeSpec("heavy_shell", (-6, -2, -3), (12, 3, 9), role="bone", detail_tags=("chitin_plates",)),
                 )),
-                PartNode("gene_crest", pivot=(0.0, -9.0, -5.0), gene_match="MAGIC_CARAPACE", cubes=(
+                PartNode("gene_crest", pivot=(0.0, -9.0, -2.0), gene_match="MAGIC_CARAPACE", cubes=(
                     CubeSpec("arcane_crest", (-2, -4, -1), (4, 4, 3), role="glow_core", emissive=True, detail_tags=("crystal_facets",)),
+                    CubeSpec("arcane_crest_root", (-1, 0, -1), (2, 2, 2), role="bone"),
                 )),
                 # Rank parts
                 PartNode("mutated_chimera_horns", pivot=(0.0, -8.5, -4.0), rank_min="MUTATED", cubes=(
