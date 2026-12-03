@@ -163,7 +163,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_resource_repo_status_returns_valid_json(self) -> None:
         payload = json.loads(await server.resource_repo_status())
-        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["ok"], payload)
         self.assertTrue(payload["head_sha"])
 
     async def test_run_bridge_self_tests_parses_unittest_output_async(self) -> None:
@@ -661,6 +661,19 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         step_names = [call.args[0] for call in exec_mock.call_args_list]
         self.assertEqual(step_names, ["codemode_sync", "mcp_unit_tests"])
         self.assertIn("--strict", exec_mock.call_args_list[0].args[1])
+
+    def test_hook_strips_empty_git_config_values_only_on_windows(self) -> None:
+        from scripts import git_hook_runner
+        env = {"PATH": "example", "GIT_CONFIG_COUNT": "1",
+               "GIT_CONFIG_KEY_0": "http.extraheader", "GIT_CONFIG_VALUE_0": ""}
+        with patch.object(git_hook_runner, "_is_windows", return_value=True):
+            cleaned, changed = git_hook_runner.sanitize_subprocess_env(env)
+        self.assertTrue(changed)
+        self.assertEqual(cleaned, {"PATH": "example"})
+        with patch.object(git_hook_runner, "_is_windows", return_value=False):
+            preserved, changed = git_hook_runner.sanitize_subprocess_env(env)
+        self.assertFalse(changed)
+        self.assertEqual(preserved, env)
 
     def test_git_hook_runner_resolves_pyvenv_base_python_and_fallback(self) -> None:
         repo_root = Path(__file__).resolve().parents[2]

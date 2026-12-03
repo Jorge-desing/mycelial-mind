@@ -45,6 +45,7 @@ def sanitize_subprocess_env(base_env: Mapping[str, str]) -> tuple[dict[str, str]
         else:
             if count < 0 or any(
                 f"GIT_CONFIG_KEY_{idx}" not in base_env or f"GIT_CONFIG_VALUE_{idx}" not in base_env
+                or (_is_windows() and base_env.get(f"GIT_CONFIG_VALUE_{idx}") == "")
                 for idx in range(count)
             ):
                 broken = True
