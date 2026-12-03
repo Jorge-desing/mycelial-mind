@@ -224,11 +224,11 @@ def emit_java_model(model: ModelDef) -> str:
         elif role == "arachnid_coxa_r":
             anim_lines.append(f"        float gait_{var} = Mth.cos(limbSwing * 0.85F + {ph});")
             anim_lines.append(f"        this.{var}.yRot = {_fmt_f(p.rotation[1])} + gait_{var} * 0.38F * limbSwingAmount;")
-            anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + {ph})) * 0.24F * limbSwingAmount;")
+            anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + {ph})) * 0.24F * limbSwingAmount;")
         elif role == "arachnid_coxa_l":
             anim_lines.append(f"        float gait_{var} = Mth.cos(limbSwing * 0.85F + {ph});")
             anim_lines.append(f"        this.{var}.yRot = {_fmt_f(p.rotation[1])} - gait_{var} * 0.38F * limbSwingAmount;")
-            anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + {ph})) * 0.24F * limbSwingAmount;")
+            anim_lines.append(f"        this.{var}.zRot = {_fmt_f(p.rotation[2])} - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + {ph})) * 0.24F * limbSwingAmount;")
         elif role == "arachnid_tibia":
             anim_lines.append(f"        float stepLift_{var} = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + {ph})) * 1.45F * limbSwingAmount;")
             anim_lines.append(f"        float ikReach_{var} = 6.2F + Mth.cos(limbSwing * 0.85F + {ph}) * 1.10F * limbSwingAmount;")

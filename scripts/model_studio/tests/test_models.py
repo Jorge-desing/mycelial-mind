@@ -58,6 +58,27 @@ class TestModelStudio(unittest.TestCase):
             self.assertIn(f"this.{left}.zRot = {bend}F + (fabrik_{left}[1] - IK_REST_BEND)", java)
             self.assertNotIn("idleFlex_", java)
 
+    def test_arachnid_step_lifts_feet_with_mirrored_coxae(self):
+        models = {m.registry_id: m for m in build_all_models()}
+        for species, prefix, right, left in (("acid_spitter", "leg_", "legR1", "legL1"),
+                                              ("apex_matriarch", "m_leg_", "mLegR1", "mLegL1"),
+                                              ("mycelial_chimera", "c_leg_", "cLegFr", "cLegFl")):
+            model = models[species]
+            pack_model_uvs(model)
+            java = emit_java_model(model)
+            self.assertIn(f"this.{right}.zRot = 0.22F + Math.max", java)
+            self.assertIn(f"this.{left}.zRot = -0.22F - Math.max", java)
+            for leg in (p for p in model.parts if p.name.startswith(prefix)):
+                tibia = leg.children[0]
+                claw = next(c for c in tibia.cubes if c.name.endswith("_claw"))
+                outer_x = claw.origin[0] if leg.pivot[0] < 0 else claw.origin[0] + claw.size[0]
+                def foot_y(hip):
+                    return (leg.pivot[1] + tibia.pivot[0] * math.sin(hip)
+                            + outer_x * math.sin(hip + tibia.rotation[2])
+                            + (claw.origin[1] + claw.size[1]) * math.cos(hip + tibia.rotation[2]))
+                lifted = leg.rotation[2] + (0.1 if leg.pivot[0] < 0 else -0.1)
+                self.assertLess(foot_y(lifted), foot_y(leg.rotation[2]), leg.name)
+
     def test_drone_rotor_sweep_clears_chassis(self):
         drone = next(m for m in build_all_models() if m.registry_id == "purifier_drone")
         chassis = next(p for p in drone.parts if p.name == "chassis")
