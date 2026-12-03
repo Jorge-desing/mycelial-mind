@@ -556,7 +556,7 @@ def _upgrade_goliath_carrier(model: ModelDef) -> None:
         leg = "leg_fl" if side == "r" else "leg_fr"
         _add_children(model, leg, (
             _n(f"mutated_leg_plate_{side}", (0, 0, 0), (
-                _c(f"mutated_leg_plate_{side}", -3, 1, 1, 6, 3, 3, role="bone", mirror=(side == "l"), tags=TAG_CHITIN),
+                _c(f"mutated_leg_plate_{side}", -2, 1, 1, 4, 3, 3, role="bone", mirror=(side == "l"), tags=TAG_CHITIN),
             ), rank_min="MUTATED"),
         ))
     _add_cubes(model, "elite_dorsal_crest", (

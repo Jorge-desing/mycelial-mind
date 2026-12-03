@@ -216,7 +216,7 @@ def build_all_models() -> List[ModelDef]:
         tex_size=(128, 128),
         palettes={"skin": "mycelial_violet", "armor": "abyssal_obsidian", "bone": "mycelial_violet", "spore_sac": "predator_amethyst", "glow_eye": "warm_ivory", "glow_core": "mycelial_violet"},
         parts=(
-            PartNode("body", pivot=(0.0, 19.0, 0.0), anim_role="breath_chest", cubes=(
+            PartNode("body", pivot=(0.0, 19.0, 0.0), cubes=(
                 CubeSpec("body", (-4, -3, -5), (8, 6, 10), role="armor", eye_pattern="two_eyes"),
                 CubeSpec("dorsal_rib_1", (-4.5, -3.5, -3), (9, 2, 2), role="bone"),
                 CubeSpec("dorsal_rib_2", (-4.5, -3.5, 1), (9, 2, 2), role="bone"),
@@ -488,7 +488,7 @@ def build_all_models() -> List[ModelDef]:
         tex_size=(256, 256),
         palettes={"skin": "abyssal_indigo", "armor": "abyssal_obsidian", "bone": "chitin_bone", "spore_sac": "mycelial_violet", "glow_eye": "warm_ivory", "glow_core": "spore_chartreuse"},
         parts=(
-            PartNode("body", pivot=(0.0, 12.0, 0.0), anim_role="breath_chest", cubes=(
+            PartNode("body", pivot=(0.0, 12.0, 0.0), cubes=(
                 CubeSpec("lower_hull", (-8, -2, -9), (16, 7, 18), role="armor", detail_tags=("chitin_plates",)),
                 CubeSpec("brood_core", (-5, -10, -6), (10, 9, 12), role="spore_sac", emissive=True),
                 CubeSpec("brood_egg_1", (-4, -9, -4), (3, 4, 3), role="glow_core", emissive=True, detail_tags=("brood_egg",)),
@@ -1173,7 +1173,7 @@ def build_all_models() -> List[ModelDef]:
             "glow_core": "spore_chartreuse",
         },
         parts=(
-            PartNode("body", pivot=(0.0, 12.0, 0.0), anim_role="breath_chest", cubes=(
+            PartNode("body", pivot=(0.0, 12.0, 0.0), cubes=(
                 CubeSpec("torso", (-3.5, -10, -2), (7, 10, 4), role="armor", detail_tags=("chitin_plates",)),
                 CubeSpec("symbiont_sternum", (-2, -8, -2.5), (4, 4, 1), role="glow_core", emissive=True, detail_tags=("neural_veins",)),
                 CubeSpec("symbiont_collar", (-2.5, -11, -2), (5, 2, 4), role="bone"),

@@ -181,10 +181,6 @@ public class BurrowerModel<T extends Entity> extends EntityModel<T> {
         ModelAnimationMath.stepSpringDamperExact(sp, 0, yawGoal, 0.18F, dt);
         ModelAnimationMath.stepSpringDamperExact(sp, 3, pitchGoal, 0.22F, dt);
         float jiggle = ModelAnimationMath.damperExact(sp[0] + sp[3] * 0.6F, sp[0] + sp[3] * 0.6F, 0.08F, dt);
-        float br_body = 1.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.025F * 1.0F;
-        this.body.xScale = br_body;
-        this.body.zScale = br_body;
-        this.body.xRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.03F;
         this.drillHead.zRot = 0.0F + Mth.sin(ageInTicks * 0.45F + limbSwing * 0.35F + 0.0F) * 0.7853982F * 1.0F;
         this.eliteDrillCrown.visible = isEliteRank;
         this.mutatedSideDrills.visible = isMutatedOrHigher;

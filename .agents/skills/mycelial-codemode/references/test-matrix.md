@@ -101,7 +101,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 | Estudio / Puente | Herramienta / Comando | Tests | Alcance |
 | --- | --- | --- | --- |
-| Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 56 | `test_entity_specs.py`, `test_models.py`, `test_visual_regression.py` (`56` pruebas en conjunto; `18` EntityModels, UV manifests, geometría 3D) |
+| Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 57 | `test_entity_specs.py`, `test_models.py`, `test_visual_regression.py` (`57` pruebas en conjunto; `18` EntityModels, UV manifests, geometría 3D) |
 | Texture Studio | `run_texture_studio(check_only=True, pbr=True, run_tests=True)` | 42 | Oklab/SDF/LabPBR `_n`/`_s`, dual-root `ReclaimedBloom`, atlas GUI I–IV |
 | Particle Studio | `run_particle_studio(check_only=True, run_tests=True)` | 6 | `34` partículas procedurales y `particles/*.json` |
 | Sound Studio v9 | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking` + `inspect_sound_event` | 25 | `226` eventos / `596` `.ogg`, `95` stems RTX, True-Peak 4x, costuras `11` loops, matriz Bark `11×20` (`220` pares) GPU/CPU |

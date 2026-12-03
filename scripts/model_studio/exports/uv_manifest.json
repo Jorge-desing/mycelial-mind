@@ -5213,7 +5213,7 @@
         "used_width": 254.0,
         "used_height": 87.0,
         "height_fraction": 0.3398,
-        "area_fraction": 0.2446
+        "area_fraction": 0.2438
       }
     },
     "cubes": [
@@ -5350,7 +5350,7 @@
       },
       {
         "name": "incubator_vent_r",
-        "u": 24,
+        "u": 11,
         "v": 76,
         "w": 2,
         "h": 3,
@@ -5363,7 +5363,7 @@
       },
       {
         "name": "incubator_vent_l",
-        "u": 13,
+        "u": 0,
         "v": 76,
         "w": 2,
         "h": 3,
@@ -5376,7 +5376,7 @@
       },
       {
         "name": "spine_arch_1",
-        "u": 73,
+        "u": 60,
         "v": 76,
         "w": 18,
         "h": 2,
@@ -5391,7 +5391,7 @@
       },
       {
         "name": "spine_arch_2",
-        "u": 116,
+        "u": 103,
         "v": 76,
         "w": 18,
         "h": 2,
@@ -5406,7 +5406,7 @@
       },
       {
         "name": "spine_arch_3",
-        "u": 159,
+        "u": 146,
         "v": 76,
         "w": 18,
         "h": 2,
@@ -5619,8 +5619,8 @@
       },
       {
         "name": "howdah_spur_r",
-        "u": 0,
-        "v": 76,
+        "u": 238,
+        "v": 67,
         "w": 2,
         "h": 2,
         "d": 4,
@@ -5645,7 +5645,7 @@
       },
       {
         "name": "howdah_spur_l",
-        "u": 233,
+        "u": 225,
         "v": 67,
         "w": 2,
         "h": 2,
@@ -5790,7 +5790,7 @@
       },
       {
         "name": "crest_top",
-        "u": 202,
+        "u": 189,
         "v": 76,
         "w": 4,
         "h": 2,
@@ -5835,7 +5835,7 @@
       },
       {
         "name": "incubator_tendril_1",
-        "u": 53,
+        "u": 40,
         "v": 76,
         "w": 1,
         "h": 5,
@@ -5850,7 +5850,7 @@
       },
       {
         "name": "incubator_tendril_2",
-        "u": 58,
+        "u": 45,
         "v": 76,
         "w": 1,
         "h": 5,
@@ -5865,7 +5865,7 @@
       },
       {
         "name": "incubator_tendril_3",
-        "u": 63,
+        "u": 50,
         "v": 76,
         "w": 1,
         "h": 5,
@@ -5880,7 +5880,7 @@
       },
       {
         "name": "incubator_tendril_4",
-        "u": 68,
+        "u": 55,
         "v": 76,
         "w": 1,
         "h": 5,
@@ -5934,7 +5934,7 @@
       },
       {
         "name": "carrier_crown_2",
-        "u": 35,
+        "u": 22,
         "v": 76,
         "w": 2,
         "h": 4,
@@ -5947,7 +5947,7 @@
       },
       {
         "name": "carrier_crown_3",
-        "u": 44,
+        "u": 31,
         "v": 76,
         "w": 2,
         "h": 4,
@@ -5960,7 +5960,7 @@
       },
       {
         "name": "elite_brood_beacon",
-        "u": 217,
+        "u": 204,
         "v": 76,
         "w": 4,
         "h": 4,
@@ -5975,6 +5975,21 @@
       },
       {
         "name": "carrier_halo_n",
+        "u": 215,
+        "v": 76,
+        "w": 14,
+        "h": 2,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "carrier_halo_s",
         "u": 0,
         "v": 83,
         "w": 14,
@@ -5989,23 +6004,8 @@
         ]
       },
       {
-        "name": "carrier_halo_s",
-        "u": 33,
-        "v": 83,
-        "w": 14,
-        "h": 2,
-        "d": 2,
-        "role": "bone",
-        "emissive": false,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": [
-          "chitin_plates"
-        ]
-      },
-      {
         "name": "carrier_halo_gem",
-        "u": 66,
+        "u": 33,
         "v": 83,
         "w": 2,
         "h": 1,
@@ -6059,9 +6059,9 @@
       },
       {
         "name": "mutated_leg_plate_r",
-        "u": 214,
+        "u": 210,
         "v": 67,
-        "w": 6,
+        "w": 4,
         "h": 3,
         "d": 3,
         "role": "bone",
@@ -6117,7 +6117,7 @@
         "name": "mutated_leg_plate_l",
         "u": 195,
         "v": 67,
-        "w": 6,
+        "w": 4,
         "h": 3,
         "d": 3,
         "role": "bone",

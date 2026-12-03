@@ -281,7 +281,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        24,
+        11,
         76
       ],
       "origin": [
@@ -309,7 +309,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        13,
+        0,
         76
       ],
       "origin": [
@@ -337,7 +337,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        73,
+        60,
         76
       ],
       "origin": [
@@ -365,7 +365,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        116,
+        103,
         76
       ],
       "origin": [
@@ -393,7 +393,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        159,
+        146,
         76
       ],
       "origin": [
@@ -813,8 +813,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        0,
-        76
+        238,
+        67
       ],
       "origin": [
         0.0,
@@ -869,7 +869,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        233,
+        225,
         67
       ],
       "origin": [
@@ -1177,7 +1177,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        202,
+        189,
         76
       ],
       "origin": [
@@ -1261,7 +1261,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        53,
+        40,
         76
       ],
       "origin": [
@@ -1289,7 +1289,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        58,
+        45,
         76
       ],
       "origin": [
@@ -1317,7 +1317,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        63,
+        50,
         76
       ],
       "origin": [
@@ -1345,7 +1345,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        68,
+        55,
         76
       ],
       "origin": [
@@ -1457,7 +1457,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        35,
+        22,
         76
       ],
       "origin": [
@@ -1485,7 +1485,7 @@
       "inflate": 0.0,
       "mirror_uv": true,
       "uv_offset": [
-        44,
+        31,
         76
       ],
       "origin": [
@@ -1513,7 +1513,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        217,
+        204,
         76
       ],
       "origin": [
@@ -1541,8 +1541,8 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        0,
-        83
+        215,
+        76
       ],
       "origin": [
         0.0,
@@ -1569,7 +1569,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        33,
+        0,
         83
       ],
       "origin": [
@@ -1597,7 +1597,7 @@
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        66,
+        33,
         83
       ],
       "origin": [
@@ -1697,19 +1697,19 @@
       "rescale": false,
       "locked": false,
       "from": [
-        -10.0,
+        -9.0,
         4.0,
         -5.5
       ],
       "to": [
-        -4.0,
+        -5.0,
         7.0,
         -2.5
       ],
       "inflate": 0.0,
       "mirror_uv": false,
       "uv_offset": [
-        214,
+        210,
         67
       ],
       "origin": [
@@ -1809,12 +1809,12 @@
       "rescale": false,
       "locked": false,
       "from": [
-        4.0,
+        5.0,
         4.0,
         -5.5
       ],
       "to": [
-        10.0,
+        9.0,
         7.0,
         -2.5
       ],
@@ -2493,51 +2493,6 @@
       "length": 2.0,
       "snapping": 24,
       "animators": {
-        "0bee3182-17ae-57da-868e-2c3362f73419": {
-          "name": "body",
-          "type": "bone",
-          "keyframes": [
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "time": 0.0,
-              "interpolation": "smooth",
-              "uuid": "bf370f78-0167-5ca6-b482-ccf4c0957c8c"
-            },
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "4",
-                  "y": "0",
-                  "z": "2"
-                }
-              ],
-              "time": 1.0,
-              "interpolation": "smooth",
-              "uuid": "a9d4bd50-0a57-5dcd-95eb-604f30c8c7d3"
-            },
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "time": 2.0,
-              "interpolation": "smooth",
-              "uuid": "8aa9dddc-78e4-5875-8390-6d21b2d45090"
-            }
-          ]
-        },
         "21d5c8ab-706c-5e87-87c6-7b719119f3d6": {
           "name": "sac_top",
           "type": "bone",

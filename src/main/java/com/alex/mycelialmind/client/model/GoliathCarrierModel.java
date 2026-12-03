@@ -86,11 +86,11 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(138, 67).addBox(1.5F, -9.0F, -4.5F, 3.0F, 4.0F, 3.0F)
                 .texOffs(28, 67).addBox(-5.5F, -3.0F, -10.5F, 11.0F, 4.0F, 3.0F)
                 .texOffs(193, 56).addBox(-4.0F, -2.0F, -10.0F, 8.0F, 5.0F, 3.0F)
-                .texOffs(24, 76).addBox(-7.0F, -14.0F, -1.0F, 2.0F, 3.0F, 3.0F)
-                .mirror(true).texOffs(13, 76).addBox(5.0F, -14.0F, -1.0F, 2.0F, 3.0F, 3.0F)
-                .mirror(false).texOffs(73, 76).addBox(-9.0F, -11.0F, -5.0F, 18.0F, 2.0F, 3.0F)
-                .texOffs(116, 76).addBox(-9.0F, -12.0F, 0.0F, 18.0F, 2.0F, 3.0F)
-                .texOffs(159, 76).addBox(-9.0F, -11.0F, 5.0F, 18.0F, 2.0F, 3.0F)
+                .texOffs(11, 76).addBox(-7.0F, -14.0F, -1.0F, 2.0F, 3.0F, 3.0F)
+                .mirror(true).texOffs(0, 76).addBox(5.0F, -14.0F, -1.0F, 2.0F, 3.0F, 3.0F)
+                .mirror(false).texOffs(60, 76).addBox(-9.0F, -11.0F, -5.0F, 18.0F, 2.0F, 3.0F)
+                .texOffs(103, 76).addBox(-9.0F, -12.0F, 0.0F, 18.0F, 2.0F, 3.0F)
+                .texOffs(146, 76).addBox(-9.0F, -11.0F, 5.0F, 18.0F, 2.0F, 3.0F)
                 .texOffs(104, 0).addBox(-9.0F, -10.0F, -7.0F, 2.0F, 9.0F, 15.0F)
                 .mirror(true).texOffs(69, 0).addBox(7.0F, -10.0F, -7.0F, 2.0F, 9.0F, 15.0F)
                 .mirror(false).texOffs(58, 26).addBox(-7.0F, -13.0F, -6.0F, 14.0F, 2.0F, 12.0F)
@@ -105,9 +105,9 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                 .mirror(false).texOffs(84, 67).addBox(-1.5F, -2.0F, 9.0F, 3.0F, 3.0F, 4.0F)
                 .texOffs(151, 42).addBox(-1.0F, -24.0F, -1.0F, 2.0F, 10.0F, 2.0F)
                 .texOffs(0, 26).addBox(-12.0F, -15.0F, -6.0F, 2.0F, 3.0F, 12.0F)
-                .texOffs(0, 76).addBox(-13.0F, -13.0F, -2.0F, 2.0F, 2.0F, 4.0F)
+                .texOffs(238, 67).addBox(-13.0F, -13.0F, -2.0F, 2.0F, 2.0F, 4.0F)
                 .mirror(true).texOffs(213, 0).addBox(10.0F, -15.0F, -6.0F, 2.0F, 3.0F, 12.0F)
-                .texOffs(233, 67).addBox(12.0F, -13.0F, -2.0F, 2.0F, 2.0F, 4.0F),
+                .texOffs(225, 67).addBox(12.0F, -13.0F, -2.0F, 2.0F, 2.0F, 4.0F),
                 PartPose.offset(0.0F, 12.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("head",
                 CubeListBuilder.create()
@@ -130,7 +130,7 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(151, 67).addBox(-2.0F, -5.0F, -4.0F, 4.0F, 5.0F, 2.0F)
                 .texOffs(15, 67).addBox(-2.0F, -6.0F, 2.0F, 4.0F, 6.0F, 2.0F)
                 .texOffs(25, 56).addBox(-2.0F, -6.0F, -2.0F, 4.0F, 6.0F, 4.0F)
-                .texOffs(202, 76).addBox(-2.0F, -8.0F, -1.0F, 4.0F, 2.0F, 3.0F),
+                .texOffs(189, 76).addBox(-2.0F, -8.0F, -1.0F, 4.0F, 2.0F, 3.0F),
                 PartPose.offset(0.0F, -14.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("carrier_banner_r",
                 CubeListBuilder.create()
@@ -142,19 +142,19 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(8.0F, -2.0F, -8.0F));
         part_body_8_0.addOrReplaceChild("incubator_tendril_1",
                 CubeListBuilder.create()
-                .texOffs(53, 76).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
+                .texOffs(40, 76).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
                 PartPose.offset(-5.0F, 4.0F, -8.0F));
         part_body_8_0.addOrReplaceChild("incubator_tendril_2",
                 CubeListBuilder.create()
-                .texOffs(58, 76).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
+                .texOffs(45, 76).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
                 PartPose.offset(5.0F, 4.0F, -8.0F));
         part_body_8_0.addOrReplaceChild("incubator_tendril_3",
                 CubeListBuilder.create()
-                .texOffs(63, 76).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
+                .texOffs(50, 76).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
                 PartPose.offset(-5.0F, 4.0F, 8.0F));
         part_body_8_0.addOrReplaceChild("incubator_tendril_4",
                 CubeListBuilder.create()
-                .texOffs(68, 76).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
+                .texOffs(55, 76).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 5.0F, 1.0F),
                 PartPose.offset(5.0F, 4.0F, 8.0F));
         part_body_8_0.addOrReplaceChild("mutated_howdah",
                 CubeListBuilder.create()
@@ -164,18 +164,18 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
         part_body_8_0.addOrReplaceChild("elite_crown",
                 CubeListBuilder.create()
                 .texOffs(186, 67).addBox(-1.0F, -6.0F, -4.0F, 2.0F, 5.0F, 2.0F)
-                .texOffs(35, 76).addBox(-4.0F, -5.0F, 0.0F, 2.0F, 4.0F, 2.0F)
-                .mirror(true).texOffs(44, 76).addBox(2.0F, -5.0F, 0.0F, 2.0F, 4.0F, 2.0F),
+                .texOffs(22, 76).addBox(-4.0F, -5.0F, 0.0F, 2.0F, 4.0F, 2.0F)
+                .mirror(true).texOffs(31, 76).addBox(2.0F, -5.0F, 0.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -15.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("elite_brood_beacon",
                 CubeListBuilder.create()
-                .texOffs(217, 76).addBox(-2.0F, -2.0F, -6.0F, 4.0F, 4.0F, 1.0F),
+                .texOffs(204, 76).addBox(-2.0F, -2.0F, -6.0F, 4.0F, 4.0F, 1.0F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("elite_halo",
                 CubeListBuilder.create()
-                .texOffs(0, 83).addBox(-7.0F, -2.0F, -5.0F, 14.0F, 2.0F, 2.0F)
-                .texOffs(33, 83).addBox(-7.0F, -2.0F, 0.0F, 14.0F, 2.0F, 2.0F)
-                .texOffs(66, 83).addBox(-1.0F, -3.0F, -4.0F, 2.0F, 1.0F, 1.0F),
+                .texOffs(215, 76).addBox(-7.0F, -2.0F, -5.0F, 14.0F, 2.0F, 2.0F)
+                .texOffs(0, 83).addBox(-7.0F, -2.0F, 0.0F, 14.0F, 2.0F, 2.0F)
+                .texOffs(33, 83).addBox(-1.0F, -3.0F, -4.0F, 2.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -12.0F, 0.0F));
         PartDefinition part_legFl_8_1 = root.addOrReplaceChild("leg_fl",
                 CubeListBuilder.create()
@@ -185,7 +185,7 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(-7.0F, 16.0F, -6.5F));
         part_legFl_8_1.addOrReplaceChild("mutated_leg_plate_r",
                 CubeListBuilder.create()
-                .texOffs(214, 67).addBox(-3.0F, 1.0F, 1.0F, 6.0F, 3.0F, 3.0F),
+                .texOffs(210, 67).addBox(-2.0F, 1.0F, 1.0F, 4.0F, 3.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition part_legFr_8_2 = root.addOrReplaceChild("leg_fr",
                 CubeListBuilder.create()
@@ -195,7 +195,7 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(7.0F, 16.0F, -6.5F));
         part_legFr_8_2.addOrReplaceChild("mutated_leg_plate_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(195, 67).addBox(-3.0F, 1.0F, 1.0F, 6.0F, 3.0F, 3.0F),
+                .mirror(true).texOffs(195, 67).addBox(-2.0F, 1.0F, 1.0F, 4.0F, 3.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         root.addOrReplaceChild("leg_bl",
                 CubeListBuilder.create()
@@ -237,10 +237,6 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
         ModelAnimationMath.stepSpringDamperExact(sp, 0, yawGoal, 0.18F, dt);
         ModelAnimationMath.stepSpringDamperExact(sp, 3, pitchGoal, 0.22F, dt);
         float jiggle = ModelAnimationMath.damperExact(sp[0] + sp[3] * 0.6F, sp[0] + sp[3] * 0.6F, 0.08F, dt);
-        float br_body = 1.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.025F * 1.0F;
-        this.body.xScale = br_body;
-        this.body.zScale = br_body;
-        this.body.xRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.03F;
         this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
         float pulse_sacTop = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.0F) * 0.08F * 1.0F + jiggle * 0.10F;

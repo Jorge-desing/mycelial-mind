@@ -150,10 +150,6 @@ public class ColonySymbiontModel<T extends Entity> extends EntityModel<T> {
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
         boolean aggressive = entity instanceof net.minecraft.world.entity.Mob mobEntity && mobEntity.isAggressive();
         float aggro = this.combatPose.sample(entity, aggressive, ageInTicks);
-        float br_body = 1.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.025F * 1.0F;
-        this.body.xScale = br_body;
-        this.body.zScale = br_body;
-        this.body.xRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.03F;
         this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
         this.adeptCrest.visible = isMutatedOrHigher;

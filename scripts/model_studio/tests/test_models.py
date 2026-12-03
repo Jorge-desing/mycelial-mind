@@ -490,6 +490,24 @@ class TestModelStudio(unittest.TestCase):
                                         for axis in axes if np.linalg.norm(axis) > 1e-8)
                         self.assertTrue(separated, (pitch, yaw, animated.name, fixed.name))
 
+    def test_carrier_ranked_greaves_have_no_coplanar_side_faces(self):
+        carrier = next(m for m in build_all_models() if m.registry_id == "goliath_carrier")
+        for leg_name, side in (("leg_fl", "r"), ("leg_fr", "l")):
+            leg = next(part for part in carrier.parts if part.name == leg_name)
+            base = next(cube for cube in leg.cubes if cube.name == "greave_" + leg_name[-2:])
+            overlay = next(part for part in leg.children if part.name == "mutated_leg_plate_" + side)
+            self.assertEqual(overlay.rank_min, "MUTATED")
+            plate = overlay.cubes[0]
+            limb = next(cube for cube in leg.cubes if cube.name == leg_name)
+            self.assertGreater(plate.origin[0], limb.origin[0])
+            self.assertLess(plate.origin[0] + plate.size[0], limb.origin[0] + limb.size[0])
+            self.assertGreater(plate.origin[0], base.origin[0])
+            self.assertLess(plate.origin[0] + plate.size[0], base.origin[0] + base.size[0])
+            self.assertLess(plate.origin[2], base.origin[2] + base.size[2])
+            self.assertGreater(plate.origin[2] + plate.size[2], base.origin[2] + base.size[2])
+            self.assertLess(plate.origin[1], base.origin[1] + base.size[1])
+            self.assertGreater(plate.origin[1] + plate.size[1], base.origin[1])
+
     def test_burrower_elite_dorsal_plates_attach_to_elite_shell(self):
         burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
         body = next(p for p in burrower.parts if p.name == "body")

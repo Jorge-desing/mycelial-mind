@@ -1624,53 +1624,7 @@
       "loop": "loop",
       "length": 2.0,
       "snapping": 24,
-      "animators": {
-        "98884b47-b3ad-549e-b0fe-164fd603597e": {
-          "name": "body",
-          "type": "bone",
-          "keyframes": [
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "time": 0.0,
-              "interpolation": "smooth",
-              "uuid": "9168c08d-7c3f-5c20-bc06-692603320265"
-            },
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "4",
-                  "y": "0",
-                  "z": "2"
-                }
-              ],
-              "time": 1.0,
-              "interpolation": "smooth",
-              "uuid": "b6e2042c-be32-5a8b-8156-0b5c07ebc188"
-            },
-            {
-              "channel": "rotation",
-              "data_points": [
-                {
-                  "x": "0",
-                  "y": "0",
-                  "z": "0"
-                }
-              ],
-              "time": 2.0,
-              "interpolation": "smooth",
-              "uuid": "9c8beaba-dd90-537c-b91a-2b7ee912e0c3"
-            }
-          ]
-        }
-      }
+      "animators": {}
     }
   ]
 }
