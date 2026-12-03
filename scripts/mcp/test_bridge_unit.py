@@ -163,7 +163,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_resource_repo_status_returns_valid_json(self) -> None:
         payload = json.loads(await server.resource_repo_status())
-        self.assertTrue(payload["ok"])
+        self.assertTrue(payload["ok"], payload)
         self.assertTrue(payload["head_sha"])
 
     async def test_run_bridge_self_tests_parses_unittest_output_async(self) -> None:
