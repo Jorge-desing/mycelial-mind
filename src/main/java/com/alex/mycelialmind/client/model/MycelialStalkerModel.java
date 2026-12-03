@@ -84,8 +84,8 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
                 .texOffs(103, 0).addBox(-4.0F, -9.0F, -2.5F, 8.0F, 7.0F, 5.0F, new CubeDeformation(0.1F))
                 .texOffs(122, 16).addBox(-5.0F, -8.0F, -1.0F, 1.0F, 5.0F, 2.0F)
                 .mirror(true).texOffs(115, 16).addBox(4.0F, -8.0F, -1.0F, 1.0F, 5.0F, 2.0F)
-                .mirror(false).texOffs(42, 26).addBox(-2.0F, -12.5F, -2.0F, 4.0F, 1.0F, 3.0F)
-                .texOffs(57, 26).addBox(-2.0F, -11.5F, -2.0F, 4.0F, 1.0F, 3.0F),
+                .mirror(false).texOffs(71, 26).addBox(-2.0F, -12.5F, -2.0F, 4.0F, 1.0F, 3.0F)
+                .texOffs(86, 26).addBox(-2.0F, -11.5F, -2.0F, 4.0F, 1.0F, 3.0F),
                 PartPose.offsetAndRotation(0.0F, 11.0F, 0.0F, 0.24F, 0.0F, 0.0F));
         PartDefinition part_head_8_0 = part_torso_8_0.addOrReplaceChild("head",
                 CubeListBuilder.create()
@@ -103,21 +103,23 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(94, 16).addBox(-4.5F, -5.0F, -1.0F, 1.0F, 5.0F, 2.0F)
                 .mirror(true).texOffs(87, 16).addBox(3.5F, -5.0F, -1.0F, 1.0F, 5.0F, 2.0F)
-                .mirror(false).texOffs(37, 26).addBox(-5.0F, -7.0F, 1.0F, 1.0F, 4.0F, 1.0F)
-                .mirror(true).texOffs(32, 26).addBox(4.0F, -7.0F, 1.0F, 1.0F, 4.0F, 1.0F),
+                .mirror(false).texOffs(66, 26).addBox(-5.0F, -7.0F, 1.0F, 1.0F, 4.0F, 1.0F)
+                .mirror(true).texOffs(61, 26).addBox(4.0F, -7.0F, 1.0F, 1.0F, 4.0F, 1.0F),
                 PartPose.offset(0.0F, -7.5F, 0.0F));
         part_head_8_0.addOrReplaceChild("elite_hood_crown",
                 CubeListBuilder.create()
                 .texOffs(182, 16).addBox(-1.0F, -5.0F, -3.0F, 2.0F, 4.0F, 2.0F)
-                .texOffs(18, 26).addBox(-4.0F, -4.0F, -1.0F, 1.0F, 3.0F, 2.0F)
-                .mirror(true).texOffs(25, 26).addBox(3.0F, -4.0F, -1.0F, 1.0F, 3.0F, 2.0F),
+                .texOffs(47, 26).addBox(-4.0F, -4.0F, -1.0F, 1.0F, 3.0F, 2.0F)
+                .mirror(true).texOffs(54, 26).addBox(3.0F, -4.0F, -1.0F, 1.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, -7.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("elite_dorsal_blades",
                 CubeListBuilder.create()
                 .texOffs(242, 0).addBox(-4.0F, -6.0F, 0.0F, 1.0F, 7.0F, 3.0F)
                 .mirror(true).texOffs(233, 0).addBox(3.0F, -6.0F, 0.0F, 1.0F, 7.0F, 3.0F)
                 .mirror(false).texOffs(108, 16).addBox(-2.0F, -5.0F, 3.0F, 1.0F, 5.0F, 2.0F)
-                .mirror(true).texOffs(101, 16).addBox(1.0F, -5.0F, 3.0F, 1.0F, 5.0F, 2.0F),
+                .mirror(true).texOffs(101, 16).addBox(1.0F, -5.0F, 3.0F, 1.0F, 5.0F, 2.0F)
+                .mirror(false).texOffs(216, 16).addBox(-2.0F, 0.0F, -0.5F, 1.0F, 1.0F, 4.0F)
+                .mirror(true).texOffs(205, 16).addBox(1.0F, 0.0F, -0.5F, 1.0F, 1.0F, 4.0F),
                 PartPose.offset(0.0F, -7.0F, 2.5F));
         PartDefinition part_tailBase_8_2 = part_torso_8_0.addOrReplaceChild("tail_base",
                 CubeListBuilder.create()
@@ -129,14 +131,14 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, 0.0F, 5.0F));
         PartDefinition part_tailTipS_8_0 = part_tailMid_8_0.addOrReplaceChild("tail_tip_s",
                 CubeListBuilder.create()
-                .texOffs(227, 16).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 4.0F)
-                .texOffs(81, 26).addBox(-1.5F, -0.5F, 2.5F, 1.0F, 1.0F, 3.0F)
-                .mirror(true).texOffs(72, 26).addBox(0.5F, -0.5F, 2.5F, 1.0F, 1.0F, 3.0F),
+                .texOffs(0, 26).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 4.0F)
+                .texOffs(110, 26).addBox(-1.5F, -0.5F, 2.5F, 1.0F, 1.0F, 3.0F)
+                .mirror(true).texOffs(101, 26).addBox(0.5F, -0.5F, 2.5F, 1.0F, 1.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 4.0F));
         part_tailTipS_8_0.addOrReplaceChild("elite_tail_fan",
                 CubeListBuilder.create()
-                .texOffs(247, 16).addBox(-2.0F, -1.0F, 0.0F, 1.0F, 2.0F, 3.0F)
-                .mirror(true).texOffs(238, 16).addBox(1.0F, -1.0F, 0.0F, 1.0F, 2.0F, 3.0F),
+                .texOffs(20, 26).addBox(-2.0F, -1.0F, 0.0F, 1.0F, 2.0F, 3.0F)
+                .mirror(true).texOffs(11, 26).addBox(1.0F, -1.0F, 0.0F, 1.0F, 2.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 3.0F));
         PartDefinition part_armR_8_3 = part_torso_8_0.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
@@ -146,7 +148,7 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(-4.5F, -9.0F, 0.0F));
         part_armR_8_3.addOrReplaceChild("mutated_claw_spur_r",
                 CubeListBuilder.create()
-                .texOffs(216, 16).addBox(-2.5F, 8.0F, -2.0F, 2.0F, 2.0F, 3.0F),
+                .texOffs(238, 16).addBox(-2.5F, 8.0F, -2.0F, 2.0F, 2.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition part_armL_8_4 = part_torso_8_0.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
@@ -156,19 +158,19 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(4.5F, -9.0F, 0.0F));
         part_armL_8_4.addOrReplaceChild("mutated_claw_spur_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(205, 16).addBox(0.5F, 8.0F, -2.0F, 2.0F, 2.0F, 3.0F),
+                .mirror(true).texOffs(227, 16).addBox(0.5F, 8.0F, -2.0F, 2.0F, 2.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("mutated_neck_frill",
                 CubeListBuilder.create()
-                .texOffs(90, 26).addBox(-3.0F, -12.0F, -3.0F, 6.0F, 1.0F, 2.0F)
-                .texOffs(107, 26).addBox(-2.5F, -11.0F, -3.0F, 5.0F, 1.0F, 2.0F)
-                .texOffs(129, 26).addBox(-1.0F, -12.5F, -3.2F, 2.0F, 1.0F, 1.0F),
+                .texOffs(119, 26).addBox(-3.0F, -12.0F, -3.0F, 6.0F, 1.0F, 2.0F)
+                .texOffs(136, 26).addBox(-2.5F, -11.0F, -3.0F, 5.0F, 1.0F, 2.0F)
+                .texOffs(158, 26).addBox(-1.0F, -12.5F, -3.2F, 2.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild("elite_aura",
                 CubeListBuilder.create()
                 .texOffs(191, 16).addBox(-3.0F, -2.0F, 0.0F, 2.0F, 5.0F, 1.0F)
                 .mirror(true).texOffs(198, 16).addBox(1.0F, -2.0F, 0.0F, 2.0F, 5.0F, 1.0F)
-                .mirror(false).texOffs(122, 26).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 1.0F),
+                .mirror(false).texOffs(151, 26).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -7.0F, 2.0F));
         PartDefinition part_rightLeg_8_1 = root.addOrReplaceChild("right_leg",
                 CubeListBuilder.create()
@@ -177,7 +179,7 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
         part_rightLeg_8_1.addOrReplaceChild("r_shin",
                 CubeListBuilder.create()
                 .texOffs(9, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F)
-                .texOffs(0, 26).addBox(1.0F, 5.0F, -1.0F, 1.0F, 2.0F, 3.0F),
+                .texOffs(29, 26).addBox(1.0F, 5.0F, -1.0F, 1.0F, 2.0F, 3.0F),
                 PartPose.offsetAndRotation(0.0F, 6.5F, 0.5F, 0.3F, 0.0F, 0.0F));
         PartDefinition part_leftLeg_8_2 = root.addOrReplaceChild("left_leg",
                 CubeListBuilder.create()
@@ -186,7 +188,7 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
         part_leftLeg_8_2.addOrReplaceChild("l_shin",
                 CubeListBuilder.create()
                 .mirror(true).texOffs(0, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F)
-                .texOffs(9, 26).addBox(-2.0F, 5.0F, -1.0F, 1.0F, 2.0F, 3.0F),
+                .texOffs(38, 26).addBox(-2.0F, 5.0F, -1.0F, 1.0F, 2.0F, 3.0F),
                 PartPose.offsetAndRotation(0.0F, 6.5F, 0.5F, 0.3F, 0.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 256, 256);

@@ -213,6 +213,39 @@ class TestModelStudio(unittest.TestCase):
             self.assertTrue(touches(root, fins.pivot, spine, (0, 0, 0)))
             self.assertTrue(touches(root, fins.pivot, cubes["m_fin_" + side], fins.pivot))
 
+    def test_stalker_elite_central_blades_attach_to_torso(self):
+        stalker = next(m for m in build_all_models() if m.registry_id == "mycelial_stalker")
+        torso = next(p for p in stalker.parts if p.name == "torso")
+        torso_box = next(c for c in torso.cubes if c.name == "torso")
+        blades = next(p for p in torso.children if p.name == "elite_dorsal_blades")
+        self.assertEqual(blades.rank_min, "ELITE")
+        cubes = {c.name: c for c in blades.cubes}
+        def touches(a, ap, b, bp):
+            return all(ap[i] + a.origin[i] <= bp[i] + b.origin[i] + b.size[i]
+                       and bp[i] + b.origin[i] <= ap[i] + a.origin[i] + a.size[i]
+                       for i in range(3))
+        for side in ("r", "l"):
+            root = cubes["d_blade_root_" + side]
+            self.assertTrue(touches(root, blades.pivot, torso_box, (0, 0, 0)))
+            self.assertTrue(touches(root, blades.pivot, cubes["d_blade_c_" + side], blades.pivot))
+
+    def test_weaver_elite_crown_roots_attach_to_head(self):
+        weaver = next(m for m in build_all_models() if m.registry_id == "synapse_weaver")
+        body = next(p for p in weaver.parts if p.name == "body")
+        head = next(p for p in body.children if p.name == "head")
+        head_box = next(c for c in head.cubes if c.name == "head")
+        crown = next(p for p in head.children if p.name == "elite_crown")
+        self.assertEqual(crown.rank_min, "ELITE")
+        cubes = {c.name: c for c in crown.cubes}
+        for side in ("f", "r", "l"):
+            root = cubes["crown_root_" + side]
+            spike = cubes["crown_" + side]
+            for i in range(3):
+                self.assertLessEqual(crown.pivot[i] + root.origin[i], head_box.origin[i] + head_box.size[i])
+                self.assertLessEqual(head_box.origin[i], crown.pivot[i] + root.origin[i] + root.size[i])
+                self.assertLessEqual(root.origin[i], spike.origin[i] + spike.size[i])
+                self.assertLessEqual(spike.origin[i], root.origin[i] + root.size[i])
+
     def test_architect_elite_crown_spikes_touch_head(self):
         architect = next(m for m in build_all_models() if m.registry_id == "spore_architect")
         torso = next(p for p in architect.parts if p.name == "torso")

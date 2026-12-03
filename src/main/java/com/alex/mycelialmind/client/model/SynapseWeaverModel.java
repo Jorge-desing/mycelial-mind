@@ -90,22 +90,25 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                 .texOffs(27, 0).addBox(-3.5F, -7.0F, -3.5F, 7.0F, 7.0F, 7.0F)
                 .texOffs(56, 0).addBox(-5.5F, -9.0F, 1.5F, 11.0F, 11.0F, 1.0F)
-                .texOffs(163, 17).addBox(-1.0F, -4.0F, -4.0F, 2.0F, 2.0F, 1.0F)
-                .texOffs(57, 24).addBox(-2.5F, -9.0F, 1.0F, 5.0F, 1.0F, 1.0F),
+                .texOffs(177, 17).addBox(-1.0F, -4.0F, -4.0F, 2.0F, 2.0F, 1.0F)
+                .texOffs(76, 24).addBox(-2.5F, -9.0F, 1.0F, 5.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -8.5F, 0.0F));
         part_head_8_0.addOrReplaceChild("elite_crown",
                 CubeListBuilder.create()
                 .texOffs(41, 17).addBox(-2.0F, -4.0F, -3.0F, 4.0F, 4.0F, 1.0F)
                 .texOffs(97, 17).addBox(-4.0F, -3.0F, -1.0F, 1.0F, 3.0F, 2.0F)
                 .mirror(true).texOffs(90, 17).addBox(3.0F, -3.0F, -1.0F, 1.0F, 3.0F, 2.0F)
+                .mirror(false).texOffs(100, 24).addBox(-1.0F, 0.0F, -3.0F, 2.0F, 1.0F, 1.0F)
+                .texOffs(163, 17).addBox(-4.0F, 0.0F, -1.0F, 1.0F, 1.0F, 2.0F)
+                .mirror(true).texOffs(156, 17).addBox(3.0F, 0.0F, -1.0F, 1.0F, 1.0F, 2.0F)
                 .mirror(false).texOffs(104, 17).addBox(-1.5F, -3.0F, 2.0F, 3.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -8.0F, 0.0F));
         part_head_8_0.addOrReplaceChild("elite_halo_tier2",
                 CubeListBuilder.create()
-                .texOffs(208, 17).addBox(-4.0F, -1.0F, -3.0F, 8.0F, 1.0F, 1.0F)
-                .texOffs(227, 17).addBox(-4.0F, -1.0F, 2.0F, 8.0F, 1.0F, 1.0F)
+                .texOffs(222, 17).addBox(-4.0F, -1.0F, -3.0F, 8.0F, 1.0F, 1.0F)
+                .texOffs(0, 24).addBox(-4.0F, -1.0F, 2.0F, 8.0F, 1.0F, 1.0F)
                 .texOffs(52, 17).addBox(-4.0F, -1.0F, -2.0F, 1.0F, 1.0F, 4.0F)
-                .texOffs(81, 24).addBox(-1.0F, -2.0F, -3.0F, 2.0F, 1.0F, 1.0F),
+                .texOffs(107, 24).addBox(-1.0F, -2.0F, -3.0F, 2.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -7.0F, 0.0F));
         PartDefinition part_robeF_8_1 = part_body_8_0.addOrReplaceChild("robe_f",
                 CubeListBuilder.create()
@@ -142,9 +145,9 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(5.0F, -6.5F, 0.0F));
         part_body_8_0.addOrReplaceChild("mutated_ring",
                 CubeListBuilder.create()
-                .texOffs(0, 24).addBox(-4.0F, -2.0F, -3.5F, 8.0F, 1.0F, 1.0F)
-                .texOffs(19, 24).addBox(-4.0F, 0.0F, -3.5F, 8.0F, 1.0F, 1.0F)
-                .texOffs(38, 24).addBox(-4.0F, 2.0F, -3.5F, 8.0F, 1.0F, 1.0F),
+                .texOffs(19, 24).addBox(-4.0F, -2.0F, -3.5F, 8.0F, 1.0F, 1.0F)
+                .texOffs(38, 24).addBox(-4.0F, 0.0F, -3.5F, 8.0F, 1.0F, 1.0F)
+                .texOffs(57, 24).addBox(-4.0F, 2.0F, -3.5F, 8.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -3.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("orb_1",
                 CubeListBuilder.create()
@@ -160,9 +163,9 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, -4.0F, 2.5F));
         part_body_8_0.addOrReplaceChild("focus_ring",
                 CubeListBuilder.create()
-                .texOffs(170, 17).addBox(-4.0F, -2.0F, -3.5F, 8.0F, 1.0F, 1.0F)
-                .texOffs(189, 17).addBox(-4.0F, 1.0F, -3.5F, 8.0F, 1.0F, 1.0F)
-                .texOffs(156, 17).addBox(-1.0F, -1.0F, -3.5F, 2.0F, 2.0F, 1.0F),
+                .texOffs(184, 17).addBox(-4.0F, -2.0F, -3.5F, 8.0F, 1.0F, 1.0F)
+                .texOffs(203, 17).addBox(-4.0F, 1.0F, -3.5F, 8.0F, 1.0F, 1.0F)
+                .texOffs(170, 17).addBox(-1.0F, -1.0F, -3.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -4.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("mutated_orb",
                 CubeListBuilder.create()
@@ -175,7 +178,7 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(0.0F, -6.0F, 0.0F));
         part_body_8_0.addOrReplaceChild("elite_shoulder_runes",
                 CubeListBuilder.create()
-                .texOffs(70, 24).addBox(-2.0F, -7.0F, -3.0F, 4.0F, 1.0F, 1.0F),
+                .texOffs(89, 24).addBox(-2.0F, -7.0F, -3.0F, 4.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 256, 256);

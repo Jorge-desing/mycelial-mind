@@ -1008,6 +1008,8 @@ def _rank_layers(model: ModelDef) -> None:
         _add_cubes(model, "elite_dorsal_blades", (
             _c("d_blade_c_r", -2, -5, 3, 1, 5, 2, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
             _c("d_blade_c_l", 1, -5, 3, 1, 5, 2, role="glow_eye", emissive=True, mirror=True, tags=TAG_CRYSTAL),
+            _c("d_blade_root_r", -2, 0, -0.5, 1, 1, 4, role="bone"),
+            _c("d_blade_root_l", 1, 0, -0.5, 1, 1, 4, role="bone", mirror=True),
         ))
         _add_children(model, "head", (
             _n("elite_hood_crown", (0, -7, 0), (

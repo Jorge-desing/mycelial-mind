@@ -3749,10 +3749,10 @@
       "glow_core": "chitin_bone"
     },
     "metrics": {
-      "cube_count": 53,
+      "cube_count": 55,
       "base_cube_count": 32,
       "mutated_cube_count": 9,
-      "elite_cube_count": 12,
+      "elite_cube_count": 14,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
       "emissive_count": 12,
@@ -3765,10 +3765,10 @@
         256
       ],
       "atlas_usage": {
-        "used_width": 255.0,
+        "used_width": 250.0,
         "used_height": 31.0,
         "height_fraction": 0.1211,
-        "area_fraction": 0.0734
+        "area_fraction": 0.075
       }
     },
     "cubes": [
@@ -3871,7 +3871,7 @@
       },
       {
         "name": "neck_vertebra_1",
-        "u": 42,
+        "u": 71,
         "v": 26,
         "w": 4,
         "h": 1,
@@ -3884,7 +3884,7 @@
       },
       {
         "name": "neck_vertebra_2",
-        "u": 57,
+        "u": 86,
         "v": 26,
         "w": 4,
         "h": 1,
@@ -4005,7 +4005,7 @@
       },
       {
         "name": "antler_r_2",
-        "u": 37,
+        "u": 66,
         "v": 26,
         "w": 1,
         "h": 4,
@@ -4018,7 +4018,7 @@
       },
       {
         "name": "antler_l_2",
-        "u": 32,
+        "u": 61,
         "v": 26,
         "w": 1,
         "h": 4,
@@ -4044,7 +4044,7 @@
       },
       {
         "name": "hood_crown_2",
-        "u": 18,
+        "u": 47,
         "v": 26,
         "w": 1,
         "h": 3,
@@ -4057,7 +4057,7 @@
       },
       {
         "name": "hood_crown_3",
-        "u": 25,
+        "u": 54,
         "v": 26,
         "w": 1,
         "h": 3,
@@ -4129,6 +4129,32 @@
         ]
       },
       {
+        "name": "d_blade_root_r",
+        "u": 216,
+        "v": 16,
+        "w": 1,
+        "h": 1,
+        "d": 4,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "d_blade_root_l",
+        "u": 205,
+        "v": 16,
+        "w": 1,
+        "h": 1,
+        "d": 4,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "tail_1",
         "u": 50,
         "v": 16,
@@ -4156,8 +4182,8 @@
       },
       {
         "name": "tail_3",
-        "u": 227,
-        "v": 16,
+        "u": 0,
+        "v": 26,
         "w": 1,
         "h": 1,
         "d": 4,
@@ -4169,7 +4195,7 @@
       },
       {
         "name": "tail_barb_r",
-        "u": 81,
+        "u": 110,
         "v": 26,
         "w": 1,
         "h": 1,
@@ -4182,7 +4208,7 @@
       },
       {
         "name": "tail_barb_l",
-        "u": 72,
+        "u": 101,
         "v": 26,
         "w": 1,
         "h": 1,
@@ -4195,8 +4221,8 @@
       },
       {
         "name": "tail_fan_r",
-        "u": 247,
-        "v": 16,
+        "u": 20,
+        "v": 26,
         "w": 1,
         "h": 2,
         "d": 3,
@@ -4208,8 +4234,8 @@
       },
       {
         "name": "tail_fan_l",
-        "u": 238,
-        "v": 16,
+        "u": 11,
+        "v": 26,
         "w": 1,
         "h": 2,
         "d": 3,
@@ -4264,7 +4290,7 @@
       },
       {
         "name": "mutated_claw_spur_r",
-        "u": 216,
+        "u": 238,
         "v": 16,
         "w": 2,
         "h": 2,
@@ -4320,7 +4346,7 @@
       },
       {
         "name": "mutated_claw_spur_l",
-        "u": 205,
+        "u": 227,
         "v": 16,
         "w": 2,
         "h": 2,
@@ -4333,7 +4359,7 @@
       },
       {
         "name": "mutated_neck_frill_1",
-        "u": 90,
+        "u": 119,
         "v": 26,
         "w": 6,
         "h": 1,
@@ -4346,7 +4372,7 @@
       },
       {
         "name": "mutated_neck_frill_2",
-        "u": 107,
+        "u": 136,
         "v": 26,
         "w": 5,
         "h": 1,
@@ -4359,7 +4385,7 @@
       },
       {
         "name": "mutated_neck_glow",
-        "u": 129,
+        "u": 158,
         "v": 26,
         "w": 2,
         "h": 1,
@@ -4398,7 +4424,7 @@
       },
       {
         "name": "stalker_aura_gem",
-        "u": 122,
+        "u": 151,
         "v": 26,
         "w": 2,
         "h": 2,
@@ -4439,7 +4465,7 @@
       },
       {
         "name": "talon_spur_1",
-        "u": 0,
+        "u": 29,
         "v": 26,
         "w": 1,
         "h": 2,
@@ -4480,7 +4506,7 @@
       },
       {
         "name": "talon_spur_2",
-        "u": 9,
+        "u": 38,
         "v": 26,
         "w": 1,
         "h": 2,
@@ -4508,10 +4534,10 @@
       "glow_core": "predator_amethyst"
     },
     "metrics": {
-      "cube_count": 43,
+      "cube_count": 46,
       "base_cube_count": 26,
       "mutated_cube_count": 6,
-      "elite_cube_count": 11,
+      "elite_cube_count": 14,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
       "emissive_count": 26,
@@ -4527,7 +4553,7 @@
         "used_width": 252.0,
         "used_height": 26.0,
         "height_fraction": 0.1016,
-        "area_fraction": 0.0559
+        "area_fraction": 0.0566
       }
     },
     "cubes": [
@@ -4684,7 +4710,7 @@
       },
       {
         "name": "mind_lens",
-        "u": 163,
+        "u": 177,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -4697,7 +4723,7 @@
       },
       {
         "name": "crown_rune_m",
-        "u": 57,
+        "u": 76,
         "v": 24,
         "w": 5,
         "h": 1,
@@ -4750,6 +4776,45 @@
         "detail_tags": []
       },
       {
+        "name": "crown_root_f",
+        "u": 100,
+        "v": 24,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "crown_root_r",
+        "u": 163,
+        "v": 17,
+        "w": 1,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "crown_root_l",
+        "u": 156,
+        "v": 17,
+        "w": 1,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "weaver_crown_back",
         "u": 104,
         "v": 17,
@@ -4766,7 +4831,7 @@
       },
       {
         "name": "halo_t2_n",
-        "u": 208,
+        "u": 222,
         "v": 17,
         "w": 8,
         "h": 1,
@@ -4781,8 +4846,8 @@
       },
       {
         "name": "halo_t2_s",
-        "u": 227,
-        "v": 17,
+        "u": 0,
+        "v": 24,
         "w": 8,
         "h": 1,
         "d": 1,
@@ -4809,7 +4874,7 @@
       },
       {
         "name": "halo_t2_gem",
-        "u": 81,
+        "u": 107,
         "v": 24,
         "w": 2,
         "h": 1,
@@ -4939,19 +5004,6 @@
       },
       {
         "name": "mut_ring_a",
-        "u": 0,
-        "v": 24,
-        "w": 8,
-        "h": 1,
-        "d": 1,
-        "role": "glow_core",
-        "emissive": true,
-        "mirror": false,
-        "eye_pattern": null,
-        "detail_tags": []
-      },
-      {
-        "name": "mut_ring_b",
         "u": 19,
         "v": 24,
         "w": 8,
@@ -4964,8 +5016,21 @@
         "detail_tags": []
       },
       {
-        "name": "mut_ring_c",
+        "name": "mut_ring_b",
         "u": 38,
+        "v": 24,
+        "w": 8,
+        "h": 1,
+        "d": 1,
+        "role": "glow_core",
+        "emissive": true,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "mut_ring_c",
+        "u": 57,
         "v": 24,
         "w": 8,
         "h": 1,
@@ -5017,7 +5082,7 @@
       },
       {
         "name": "focus_ring_n",
-        "u": 170,
+        "u": 184,
         "v": 17,
         "w": 8,
         "h": 1,
@@ -5032,7 +5097,7 @@
       },
       {
         "name": "focus_ring_s",
-        "u": 189,
+        "u": 203,
         "v": 17,
         "w": 8,
         "h": 1,
@@ -5047,7 +5112,7 @@
       },
       {
         "name": "focus_ring_gem",
-        "u": 156,
+        "u": 170,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -5099,7 +5164,7 @@
       },
       {
         "name": "elite_shoulder_rune",
-        "u": 70,
+        "u": 89,
         "v": 24,
         "w": 4,
         "h": 1,
