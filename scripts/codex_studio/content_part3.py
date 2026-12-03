@@ -1106,6 +1106,14 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "`resonant_sap_elixir` (`60s` cooldown) into enclaves/Nexus and `truce_pheromone` in "
                             "Nexus (`120s`); strain diplomacy & mutagens shape sieges and contextual dimensional loot.",
                         ),
+                        (
+                            "• **Sinergias de Campo (Ola 2):** Engaño Pavloviano desincroniza asedios (con resaca "
+                            "si estrés `>=60`), Dialectos (`30s`) aturden atacantes, Quimera aliada sana/calma "
+                            "y `spore_behemoth`/`root_keeper` sueltan botín táctico.",
+                            "• **Field Synergies (Wave 2):** Pavlovian Deception desyncs sieges (backlash if "
+                            "stress `>=60`), Dialects (`30s`) stun raiders, allied Chimeras heal/calm, and "
+                            "`spore_behemoth`/`root_keeper` drop tactical loot.",
+                        ),
                     ],
                 )
             ),

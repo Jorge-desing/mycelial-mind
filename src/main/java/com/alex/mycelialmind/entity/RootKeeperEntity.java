@@ -7,16 +7,22 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.SetWalkTargetToAttackTarg
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.DelayedBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
+import com.alex.mycelialmind.hive.EcosystemSynergyEngine;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
+import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SinkholeEcosystemEngine;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -126,6 +132,21 @@ public class RootKeeperEntity extends MycelialMob {
                 this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0, true, false));
                 this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, true, false));
             }
+        }
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        boolean realPlayerHit = damageSource.getEntity() instanceof ServerPlayer sp && !(sp instanceof FakePlayer);
+        if (EcosystemSynergyEngine.shouldGrantRootKeeperPurifiedBonus(
+                recentlyHit && realPlayerHit,
+                level.getDifficulty() == Difficulty.PEACEFUL,
+                PurificationZoneTracker.get(level).isProtected(this.blockPosition()),
+                ChunkEpigeneticsData.get(level, this.blockPosition()).isCauterizedScar())) {
+            this.spawnAtLocation(ModItems.ROOT_SAP_VIAL.get());
+            level.sendParticles(ModParticles.BIO_LUME.get(),
+                    this.getX(), this.getY() + 0.9D, this.getZ(), 10, 0.35D, 0.35D, 0.35D, 0.03D);
         }
     }
 

@@ -279,6 +279,30 @@ class PostMatriarchExpeditionRulesTest {
         assertEquals(0.45D,
                 com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 25, true), 1.0E-6);
         assertEquals(0.45D,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 75, false), 1.0E-6);
+        assertEquals(com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT2_SECOND_WAVE_PROMO_CAP,
                 com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 50, false), 1.0E-6);
+        assertEquals(com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT2_SECOND_WAVE_PROMO_CAP,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.65D, 50, false, false), 1.0E-6);
+        assertEquals(0.65D,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.65D, 50, false, true), 1.0E-6);
+
+        // Wave-2 field synergies: Deception backlash, Dialect siege desync cooldown, and Tactical Boss loot
+        var decCalm = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeDeceptionSiegeModifiers(true, 30.0D);
+        var decBacklash = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeDeceptionSiegeModifiers(true, 60.0D);
+        assertEquals(-0.08D, decCalm.elitePromotionDelta(), 1.0E-6);
+        assertEquals(60, decCalm.initialDesyncTicks());
+        assertFalse(decCalm.triggersCognitiveBacklash());
+        assertTrue(decBacklash.triggersCognitiveBacklash());
+
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.canDisruptSiegeByDialect(true, 0L, 1000L));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.canDisruptSiegeByDialect(false, 1000L, 1599L));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.canDisruptSiegeByDialect(false, 1000L, 1600L));
+
+        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(true, false, true, false));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(false, false, true, true));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(true, true, true, true));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantRootKeeperPurifiedBonus(true, false, false, true));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantRootKeeperPurifiedBonus(true, false, false, false));
     }
 }

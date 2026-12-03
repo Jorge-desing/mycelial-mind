@@ -12,6 +12,7 @@ import com.alex.mycelialmind.entity.projectile.AcidSpitProjectile;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCarapaceProfile;
+import com.alex.mycelialmind.hive.EcosystemSynergyEngine;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.registry.ModBlocks;
@@ -19,6 +20,7 @@ import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -33,7 +35,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -497,6 +501,15 @@ public class SporeBehemothEntity extends MycelialBossMob {
             this.spawnAtLocation(ModItems.SYNAPTIC_CORE.get());
             this.spawnAtLocation(com.alex.mycelialmind.item.FieldEngramItem.createStack(
                     com.alex.mycelialmind.hive.FieldEngramId.TIDE_PRESSURE));
+            boolean realPlayerHit = damageSource.getEntity() instanceof ServerPlayer sp && !(sp instanceof FakePlayer);
+            boolean deception = HiveMindSavedData.get(level).isDeceptionActive(level.getGameTime());
+            boolean scar = ChunkEpigeneticsData.get(level, this.blockPosition()).isCauterizedScar();
+            if (EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(
+                    realPlayerHit, level.getDifficulty() == Difficulty.PEACEFUL, deception, scar)) {
+                this.spawnAtLocation(deception ? ModItems.VOLATILE_ENGRAM.get() : ModItems.NEURAL_ECHO_CORE.get());
+                level.sendParticles(ModParticles.ENGRAM.get(),
+                        this.getX(), this.getY() + 1.2D, this.getZ(), 14, 0.5D, 0.4D, 0.5D, 0.03D);
+            }
         }
     }
 

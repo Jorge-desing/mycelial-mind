@@ -107,6 +107,7 @@ public final class ColonyDialectCallDirector {
         playSequence(level, target, call);
         if (accepted) {
             com.alex.mycelialmind.hive.HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, target);
+            com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.disruptActiveSiegeByDialect(level, colony, target);
         }
         player.displayClientMessage(Component.translatable(accepted
                 ? "message.mycelialmind.colony.dialect_accepted"

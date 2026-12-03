@@ -387,7 +387,10 @@ public final class HiveWaveDirector {
                 + HiveProgressionTier.fromThreat(hive.getThreatLevel()).wavePromotionBonus()
                 + HiveCycleDirector.getActiveExpeditionEliteBonus(level);
         double promoChance = EcosystemSynergyEngine.calibrateWavePromotionChance(
-                rawPromoChance, milestone, HiveCycleSavedData.get(level).isCycleActive());
+                rawPromoChance,
+                milestone,
+                HiveCycleSavedData.get(level).isCycleActive(),
+                hive.isFungalTideActive(level.getGameTime()));
         for (EntityType<? extends MycelialMob> type : squad) {
             if (useNodeAnchor) {
                 BlockPos spawnPos = anchorNode.offset(random.nextIntBetweenInclusive(-2, 2), 1, random.nextIntBetweenInclusive(-2, 2));

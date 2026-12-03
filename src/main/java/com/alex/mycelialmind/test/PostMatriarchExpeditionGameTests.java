@@ -643,6 +643,20 @@ public final class PostMatriarchExpeditionGameTests {
                             && it.getItem().getCount() == 2).isEmpty();
             helper.assertTrue(hasResinReward,
                     "Contextual Nether siege reward with hostile bonus must spawn 2 Root Heart Resin items");
+
+            helper.assertTrue(
+                    com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.disruptActiveSiegeByDialect(
+                            level, null, site) == 0,
+                    "Dialect siege disruption safely no-ops without active colony/siege");
+            com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(level, site, 95.0F);
+            boolean scarNow = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, site).isCauterizedScar();
+            helper.assertTrue(scarNow
+                            && com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(
+                                    true, false, false, scarNow)
+                            && com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantRootKeeperPurifiedBonus(
+                                    true, false, false, scarNow),
+                    "Cauterized scar chunk epigenetics unlocks tactical Behemoth & RootKeeper bonuses");
+            com.alex.mycelialmind.world.ChunkEpigeneticsData.consumePurificationTrauma(level, site, 100.0F);
         } finally {
             for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                     new net.minecraft.world.phys.AABB(site).inflate(4.0D))) {

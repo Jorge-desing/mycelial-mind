@@ -38,6 +38,32 @@ public final class EcosystemSynergyEngine {
     public static final int DIPLOMACY_ALLIED_REPEL_BONUS = 4;
 
     public static final double ACT1_FIRST_WAVE_PROMO_CAP = 0.15D;
+    public static final double ACT2_SECOND_WAVE_PROMO_CAP = 0.35D;
+
+    public static final double DECEPTION_SIEGE_PROMO_REDUCTION = -0.08D;
+    public static final int DECEPTION_INITIAL_DESYNC_TICKS = 60;
+    public static final double DECEPTION_HOMEOSTASIS_BACKLASH_THRESHOLD = 60.0D;
+    public static final double DECEPTION_BACKLASH_HOMEOSTASIS_STRESS = 6.0D;
+    public static final float DECEPTION_BACKLASH_SPORE_SURGE = 4.0F;
+
+    public static final double CHIMERA_FIELD_RADIUS = 24.0D;
+    public static final int CHIMERA_SIEGE_REPEL_STABILITY_BONUS = 6;
+    public static final double CHIMERA_EXPEDITION_HOMEOSTASIS_CALM = 4.0D;
+    public static final float CHIMERA_COMPLETION_HEAL = 6.0F;
+    public static final int CHIMERA_COMPLETION_REGEN_TICKS = 120;
+    public static final float CHIMERA_SIGNATURE_SPORE_SURGE = 4.0F;
+
+    public static final long DIALECT_SIEGE_DISRUPTION_COOLDOWN_TICKS = 600L;
+    public static final double DIALECT_SIEGE_DISRUPTION_RADIUS = 24.0D;
+    public static final int DIALECT_SIEGE_DESYNC_TICKS = 80;
+
+    public record DeceptionSiegeModifiers(
+            double elitePromotionDelta,
+            int initialDesyncTicks,
+            boolean triggersCognitiveBacklash
+    ) {
+        public static final DeceptionSiegeModifiers NONE = new DeceptionSiegeModifiers(0.0D, 0, false);
+    }
 
     public record DiplomacySiegeModifiers(
             double elitePromotionDelta,
@@ -180,14 +206,69 @@ public final class EcosystemSynergyEngine {
     }
 
     public static double calibrateWavePromotionChance(double rawPromoChance, int milestone, boolean cycleActive) {
+        return calibrateWavePromotionChance(rawPromoChance, milestone, cycleActive, false);
+    }
+
+    public static double calibrateWavePromotionChance(
+            double rawPromoChance,
+            int milestone,
+            boolean cycleActive,
+            boolean fungalTideActive
+    ) {
         if (!Double.isFinite(rawPromoChance) || rawPromoChance <= 0.0D) {
             return 0.0D;
         }
         double clamped = Math.min(0.95D, rawPromoChance);
-        if (milestone == 25 && !cycleActive) {
-            return Math.min(ACT1_FIRST_WAVE_PROMO_CAP, clamped);
+        if (!cycleActive) {
+            if (milestone == 25) {
+                return Math.min(ACT1_FIRST_WAVE_PROMO_CAP, clamped);
+            }
+            if (milestone == 50 && !fungalTideActive) {
+                return Math.min(ACT2_SECOND_WAVE_PROMO_CAP, clamped);
+            }
         }
         return clamped;
+    }
+
+    public static DeceptionSiegeModifiers computeDeceptionSiegeModifiers(
+            boolean deceptionActive,
+            double localHomeostasisStress
+    ) {
+        if (!deceptionActive) {
+            return DeceptionSiegeModifiers.NONE;
+        }
+        boolean backlash = Double.isFinite(localHomeostasisStress)
+                && localHomeostasisStress >= DECEPTION_HOMEOSTASIS_BACKLASH_THRESHOLD;
+        return new DeceptionSiegeModifiers(DECEPTION_SIEGE_PROMO_REDUCTION, DECEPTION_INITIAL_DESYNC_TICKS, backlash);
+    }
+
+    public static boolean canDisruptSiegeByDialect(
+            boolean acousticCautionActive,
+            long lastDisruptionTick,
+            long now
+    ) {
+        if (acousticCautionActive) {
+            return false;
+        }
+        return canApplyInfusion(lastDisruptionTick, now, DIALECT_SIEGE_DISRUPTION_COOLDOWN_TICKS);
+    }
+
+    public static boolean shouldGrantBehemothTacticalBonus(
+            boolean recentlyHitByRealPlayer,
+            boolean peaceful,
+            boolean deceptionActive,
+            boolean cauterizedScar
+    ) {
+        return recentlyHitByRealPlayer && !peaceful && (deceptionActive || cauterizedScar);
+    }
+
+    public static boolean shouldGrantRootKeeperPurifiedBonus(
+            boolean recentlyHitByRealPlayer,
+            boolean peaceful,
+            boolean inPurifiedZone,
+            boolean cauterizedScar
+    ) {
+        return recentlyHitByRealPlayer && !peaceful && (inPurifiedZone || cauterizedScar);
     }
 
     private static double clamp(double value, double min, double max) {
