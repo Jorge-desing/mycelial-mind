@@ -265,7 +265,7 @@ def build_all_models() -> List[ModelDef]:
                 CubeSpec("horn_r", (-3, -4, -3.5), (1, 2, 2), role="glow_core", emissive=True),
                 CubeSpec("horn_l", (2, -4, -3.5), (1, 2, 2), role="glow_core", emissive=True, mirror=True),
             )),
-            PartNode("mid_seg", pivot=(0.0, 18.0, 0.0), anim_role="sac_pulse", cubes=(
+            PartNode("mid_seg", pivot=(0.0, 18.0, 0.0), cubes=(
                 CubeSpec("mid_seg", (-4, -3, -3), (8, 5, 7), role="armor", detail_tags=("magma_fissures",)),
                 CubeSpec("thorax_joint", (-2.5, -1.5, -4.5), (5, 3, 2), role="bone"),
                 CubeSpec("tail_joint", (-2.5, -1.5, 3.5), (5, 3, 2), role="bone"),
@@ -720,7 +720,7 @@ def build_all_models() -> List[ModelDef]:
                         CubeSpec("jaw_fang_l", (2.0, -2, -5.5), (2, 2, 2), role="glow_eye", emissive=True, mirror=True),
                     )),
                 )),
-                PartNode("hunch_sac", pivot=(0.0, -18.5, 3.5), anim_role="sac_pulse", cubes=(
+                PartNode("hunch_sac", pivot=(0.0, -18.5, 3.5), cubes=(
                     CubeSpec("hunch_sac", (-6, -6, -4.5), (12, 6, 9), role="spore_sac", emissive=True),
                     CubeSpec("chimney_r", (-5.5, -10, -2), (3, 5, 3), role="armor"),
                     CubeSpec("chimney_vent_r", (-5, -11, -1.5), (2, 2, 2), role="glow_core", emissive=True),

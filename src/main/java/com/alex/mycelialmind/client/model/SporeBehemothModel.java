@@ -3,8 +3,6 @@ package com.alex.mycelialmind.client.model;
 import com.alex.mycelialmind.MycelialMind;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -42,7 +40,6 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
     private final ModelPart eliteSiegeCrown;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
-    private final Map<Entity, float[]> springState = new WeakHashMap<>();
 
     public SporeBehemothModel(ModelPart root) {
         this.torso = root.getChild("torso");
@@ -277,17 +274,6 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
             bossPhase = behemoth.getBehemothPhase();
         }
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
-        float[] sp = this.springState.computeIfAbsent(entity, e -> new float[]{0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
-        float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
-        sp[5] = ageInTicks;
-        float dYaw = Mth.wrapDegrees(entity.getYRot() - sp[2]);
-        if (dt > 0.0F) sp[2] = entity.getYRot();
-        float dVert = (float) entity.getDeltaMovement().y;
-        float yawGoal = Mth.clamp(dYaw * 0.016F, -0.42F, 0.42F);
-        float pitchGoal = Mth.clamp(dVert * 0.38F, -0.42F, 0.42F);
-        ModelAnimationMath.stepSpringDamperExact(sp, 0, yawGoal, 0.18F, dt);
-        ModelAnimationMath.stepSpringDamperExact(sp, 3, pitchGoal, 0.22F, dt);
-        float jiggle = ModelAnimationMath.damperExact(sp[0] + sp[3] * 0.6F, sp[0] + sp[3] * 0.6F, 0.08F, dt);
         float br_torso = 1.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.025F * 1.0F;
         this.torso.xScale = br_torso;
         this.torso.zScale = br_torso;
@@ -295,20 +281,10 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
         this.head.yRot = netHeadYaw * ((float) Math.PI / 180F);
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
         this.jawNode.xRot = 0.0F + 0.08F + Mth.sin(ageInTicks * 0.16F + 0.0F) * 0.12F + attackSwing * 0.42F;
-        float pulse_hunchSac = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.0F) * 0.08F * 1.0F + jiggle * 0.10F;
-        this.hunchSac.xScale = pulse_hunchSac;
-        this.hunchSac.yScale = pulse_hunchSac;
-        this.hunchSac.zScale = pulse_hunchSac;
-        this.hunchSac.zRot = 0.0F + jiggle * 0.18F;
         float piston_pressurePistons = Mth.sin(ageInTicks * 0.22F + 0.0F) * 0.06F * 1.0F;
         this.pressurePistons.xScale = 1.0F + piston_pressurePistons + attackSwing * 0.22F;
         this.pressurePistons.yScale = 1.0F - piston_pressurePistons * 0.82F + attackSwing * 0.10F;
         this.mutatedMortarPods.visible = isMutatedOrHigher;
-        float pulse_mutatedMortarPods = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.0F) * 0.08F * 1.0F + jiggle * 0.10F;
-        this.mutatedMortarPods.xScale = pulse_mutatedMortarPods;
-        this.mutatedMortarPods.yScale = pulse_mutatedMortarPods;
-        this.mutatedMortarPods.zScale = pulse_mutatedMortarPods;
-        this.mutatedMortarPods.zRot = 0.0F + jiggle * 0.18F;
         this.mutatedBehemothSpikes.visible = isMutatedOrHigher;
         this.eliteBehemothCrown.visible = isEliteRank;
         this.armR.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.05F * limbSwingAmount - 0.18F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.08F - attackSwing * 1.45F;

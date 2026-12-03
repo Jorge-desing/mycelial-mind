@@ -193,7 +193,7 @@ def _upgrade_spore_behemoth(model: ModelDef) -> None:
             _c("mortar_barrel_l", 2.5, -5, -1, 3, 3, 3, role="bone", mirror=True),
             _c("mortar_vent_r", -5, -6, -0.5, 2, 2, 2, role="glow_core", emissive=True),
             _c("mortar_vent_l", 3, -6, -0.5, 2, 2, 2, role="glow_core", emissive=True, mirror=True),
-        ), rank_min="MUTATED", anim_role="sac_pulse"),
+        ), rank_min="MUTATED"),
     ))
     _add_cubes(model, "elite_behemoth_crown", (
         _c("crown_horn_3_r", -7.5, -7, 1, 2, 5, 2, role="bone"),
@@ -933,7 +933,7 @@ def _rank_layers(model: ModelDef) -> None:
         _add_children(model, "tail_seg", (
             _n("mutated_ash_stack", (0, -2, 0), (
                 _c("ash_stack_mut", -1.5, -2, -1, 3, 3, 3, role="armor"),
-            ), rank_min="MUTATED", anim_role="sac_pulse"),
+            ), rank_min="MUTATED"),
         ))
         _add_cubes(model, "elite_plates", (
             _c("elite_plate_top_r", -2, -4, -1, 2, 2, 3, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
