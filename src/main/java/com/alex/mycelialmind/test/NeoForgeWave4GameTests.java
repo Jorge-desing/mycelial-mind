@@ -355,6 +355,8 @@ public final class NeoForgeWave4GameTests {
                 "Sovereign colony must be active inside test bounds.");
 
         ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, nexusPos);
+        // GameTest arenas can share a chunk, including its echo cooldown.
+        epigenetics.reset();
         epigenetics.recordSporeActivity(40.0F, level.getGameTime());
         float sporeBefore = epigenetics.getSporeSaturation();
         int biomassBefore = colony.getBiomassStored();
