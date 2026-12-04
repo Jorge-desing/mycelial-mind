@@ -3,14 +3,23 @@ package com.alex.mycelialmind.entity.ai.brain.hive;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
+import com.alex.mycelialmind.entity.AcidSpitterEntity;
+import com.alex.mycelialmind.entity.BurrowerEntity;
+import com.alex.mycelialmind.entity.ChitinBruteEntity;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
+import com.alex.mycelialmind.entity.ColonyWardenEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
+import com.alex.mycelialmind.entity.PyroShroomEntity;
+import com.alex.mycelialmind.entity.SporeArchitectEntity;
+import com.alex.mycelialmind.entity.SynapseWeaverEntity;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveOrder;
 import com.alex.mycelialmind.hive.MycorrhizalAcousticTracker;
+import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
@@ -58,6 +67,7 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
     @Override
     protected void scan(ServerLevel level, MycelialMob entity) {
         Brain<?> brain = entity.getBrain();
+        long gameTime = level.getGameTime();
 
         LivingEntity currentTarget = entity.getTarget();
         if (currentTarget != null && currentTarget.isAlive()) {
@@ -65,11 +75,49 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
             HiveBrainBridge.addCombatXp(level, entity, null, 2);
         }
 
+        if (!entity.isBossMob()) {
+            boolean rangedCapable = entity instanceof AcidSpitterEntity
+                    || entity instanceof SynapseWeaverEntity
+                    || entity instanceof SporeArchitectEntity;
+            boolean breacherCapable = entity instanceof ChitinBruteEntity
+                    || entity instanceof BurrowerEntity
+                    || entity instanceof PyroShroomEntity
+                    || entity instanceof ColonyWardenEntity;
+            int priority = entity.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER
+                    ? 100
+                    : (entity.isPrimordialVariant() ? 50 : 10);
+            HiveSquadBlackboard.registerOrUpdateMember(
+                    level,
+                    entity.getUUID(),
+                    entity.blockPosition(),
+                    entity.getHiveStrain().ordinal(),
+                    priority,
+                    rangedCapable,
+                    breacherCapable,
+                    gameTime);
+            if (currentTarget != null && currentTarget.isAlive() && !entity.isDesynced()) {
+                var vel = currentTarget.getDeltaMovement();
+                HiveSquadBlackboard.publishTarget(
+                        level, entity.getUUID(), currentTarget.getUUID(),
+                        currentTarget.blockPosition(), vel.x, vel.y, vel.z, gameTime);
+            }
+        }
+
         int allies = level.getEntitiesOfClass(MycelialMob.class, entity.getBoundingBox().inflate(12.0D),
                 ally -> ally != entity && ally.isAlive()).size();
         brain.setMemory(ModMemoryTypes.NEARBY_ALLY_COUNT.get(), allies);
 
-        BlockPos sharedTarget = HiveBlackboard.getRecentTarget(level);
+        BlockPos sharedTarget = null;
+        if (!entity.isBossMob() && !entity.isDesynced()) {
+            HiveSquadBlackboard.SharedTargetSnapshot squadTarget =
+                    HiveSquadBlackboard.readSharedTarget(level, entity.getUUID(), gameTime);
+            if (squadTarget != null) {
+                sharedTarget = squadTarget.targetPos();
+            }
+        }
+        if (sharedTarget == null) {
+            sharedTarget = HiveBlackboard.getRecentTarget(level);
+        }
         if (sharedTarget != null) {
             brain.setMemory(ModMemoryTypes.SHARED_TARGET_POS.get(), sharedTarget);
         } else {
@@ -118,6 +166,7 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
             BlockPos decoyPos = MycorrhizalAcousticTracker.getNearestActiveDecoy(level, origin, 20);
             if (decoyPos != null) {
                 brain.setMemory(ModMemoryTypes.SHARED_TARGET_POS.get(), decoyPos);
+                HiveSquadBlackboard.poisonSquadWithDecoy(level, origin, 22.0D, decoyPos, gameTime);
             } else {
                 var hottest = hive.getHottestSpot();
                 if (hottest != null && hottest.intensity() >= 15.0

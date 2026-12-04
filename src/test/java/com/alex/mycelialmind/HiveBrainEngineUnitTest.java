@@ -22,9 +22,14 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainScheduler;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveDeferredPathfinder;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnTask;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceArbiter;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceChannel;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
 import com.alex.mycelialmind.entity.ai.brain.core.UtilitySelectorBehaviour;
@@ -664,5 +669,116 @@ class HiveBrainEngineUnitTest {
         assertEquals(2, HiveBrainGovernor.computeGovernorLodMultiplier(110, 48, 96, false, true));
         assertEquals(4, HiveBrainGovernor.computeGovernorLodMultiplier(110, 48, 96, false, false));
         assertEquals(1, HiveBrainGovernor.computeGovernorLodMultiplier(150, 48, 96, true, false));
+    }
+
+    @Test
+    void utilitySelectorDefaultInertiaAndTimeSlicingPreventThrashing() {
+        UtilitySelectorBehaviour<MycelialMob> selector = new UtilitySelectorBehaviour<>();
+        assertEquals(UtilitySelectorBehaviour.RECOMMENDED_INERTIA_BONUS, selector.getHysteresisBonus(), 1.0E-5F);
+        assertEquals(0.15F, selector.getHysteresisBonus(), 1.0E-5F);
+        assertEquals(1, selector.getEvalIntervalTicks());
+
+        selector.amortized();
+        assertEquals(10, selector.getEvalIntervalTicks());
+
+        // Current branch (index 0) at 0.55 + 0.15 inertia = 0.70 beats challenger at 0.65 (no thrash)
+        float[] holdScores = {0.55F, 0.65F};
+        assertEquals(0, HiveBrainScheduler.selectHighestUtilityIndex(
+                holdScores, 0, selector.getMinScoreThreshold(), selector.getHysteresisBonus()));
+
+        // Challenger reaching 0.80 > 0.70 wins cleanly
+        float[] switchScores = {0.55F, 0.80F};
+        assertEquals(1, HiveBrainScheduler.selectHighestUtilityIndex(
+                switchScores, 0, selector.getMinScoreThreshold(), selector.getHysteresisBonus()));
+    }
+
+    @Test
+    void htnPlannerDecomposesCompositeTasksAndSupportsBacktracking() {
+        HiveHtnTask.HiveHtnDomain domain = HiveHtnTask.createDefaultHiveDomain();
+
+        // ASSAULT_REFUGE when near pylon with breacher role -> probes, breaches, strikes
+        HiveHtnWorldState assaultState = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                .set(HiveHtnWorldState.KEY_NEAR_PYLON, true)
+                .set(HiveHtnWorldState.KEY_HP_RATIO, 0.90F)
+                .set(HiveHtnWorldState.KEY_NEARBY_ALLIES, 2)
+                .set(HiveHtnWorldState.KEY_SQUAD_ROLE, "BREACHER");
+        var assaultPlan = HiveHtnPlanner.planBest(domain, assaultState);
+        assertFalse(assaultPlan.isEmpty());
+        assertEquals("PROBE_DEFENSE", assaultPlan.peekFirst().id());
+
+        // ASSAULT_REFUGE fallback method when target missing & sensory low -> empty vs backtracking
+        HiveHtnWorldState ambushState = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                .set(HiveHtnWorldState.KEY_NEAR_PYLON, false)
+                .set(HiveHtnWorldState.KEY_HP_RATIO, 0.95F)
+                .set(HiveHtnWorldState.KEY_NEARBY_ALLIES, 2)
+                .set(HiveHtnWorldState.KEY_SQUAD_ROLE, "FLANKER");
+        var ambushPlan = HiveHtnPlanner.planBest(domain, ambushState);
+        assertTrue(ambushPlan.size() >= 2);
+        assertEquals("MOVE_FLANK_SLOT", ambushPlan.peekFirst().id());
+
+        // Replan gating: urgent signals trigger immediate replan; damage only when queue empty
+        assertTrue(HiveHtnPlanner.shouldReplanOnSignal(HiveBrainSignal.SignalType.ALLY_ALERT, false));
+        assertTrue(HiveHtnPlanner.shouldReplanOnSignal(HiveBrainSignal.SignalType.DESYNC_TRIGGERED, false));
+        assertFalse(HiveHtnPlanner.shouldReplanOnSignal(HiveBrainSignal.SignalType.DAMAGE_TAKEN, false));
+        assertTrue(HiveHtnPlanner.shouldReplanOnSignal(HiveBrainSignal.SignalType.DAMAGE_TAKEN, true));
+    }
+
+    @Test
+    void squadRoleAllocatorBalancesVanguardFlankerRangedAndBreacher() {
+        UUID u1 = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        UUID u2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
+        UUID u3 = UUID.fromString("00000000-0000-0000-0000-000000000003");
+        UUID u4 = UUID.fromString("00000000-0000-0000-0000-000000000004");
+        List<HiveSquadBlackboard.MemberCandidate> squad = List.of(
+                new HiveSquadBlackboard.MemberCandidate(u1, 100, false, false),
+                new HiveSquadBlackboard.MemberCandidate(u2, 50, true, false),
+                new HiveSquadBlackboard.MemberCandidate(u3, 40, false, true),
+                new HiveSquadBlackboard.MemberCandidate(u4, 10, false, false)
+        );
+        var roles = HiveSquadBlackboard.assignRolesForMembers(squad);
+        assertEquals(HiveSquadBlackboard.SquadTacticalRole.VANGUARD, roles.get(u1));
+        assertEquals(HiveSquadBlackboard.SquadTacticalRole.RANGED_SUPPORT, roles.get(u2));
+        assertEquals(HiveSquadBlackboard.SquadTacticalRole.BREACHER, roles.get(u3));
+        assertEquals(HiveSquadBlackboard.SquadTacticalRole.FLANKER, roles.get(u4));
+    }
+
+    @Test
+    void deferredPathfinderFiltersInvalidGeometryAndPreservesHazardClearance() {
+        BlockPos mobPos = new BlockPos(0, 64, 0);
+        BlockPos hazardPos = new BlockPos(5, 64, 0);
+        List<BlockPos> candidates = List.of(
+                new BlockPos(2, 72, 0),    // rejected by maxDeltaY (8 > 3)
+                new BlockPos(4, 64, 0),    // too close to hazard (1m < 8m)
+                new BlockPos(-6, 64, 0),   // walkable and far from hazard
+                new BlockPos(10, 64, 10)   // blocked by walkable predicate
+        );
+        BlockPos chosen = HiveDeferredPathfinder.selectBestGeometricCandidate(
+                mobPos.getX() + 0.5D, mobPos.getY(), mobPos.getZ() + 0.5D,
+                candidates, 6.0D, 3.0D,
+                pos -> !(pos.getX() == 10 && pos.getZ() == 10),
+                hazardPos, 8.0D);
+        assertEquals(new BlockPos(-6, 64, 0), chosen);
+    }
+
+    @Test
+    void hiveHtnWorldStateCopyIsolationAndFormatQueueCompactWorkCleanly() {
+        HiveHtnWorldState base = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                .set(HiveHtnWorldState.KEY_HP_RATIO, 0.8F)
+                .set(HiveHtnWorldState.KEY_NEARBY_ALLIES, 2);
+        HiveHtnWorldState clone = base.copy();
+        clone.set(HiveHtnWorldState.KEY_DESYNCED, true);
+        clone.set(HiveHtnWorldState.KEY_HP_RATIO, 0.2F);
+
+        assertFalse(base.getBool(HiveHtnWorldState.KEY_DESYNCED));
+        assertEquals(0.8F, base.getFloat(HiveHtnWorldState.KEY_HP_RATIO, 0.0F), 1.0E-5F);
+        assertTrue(clone.getBool(HiveHtnWorldState.KEY_DESYNCED));
+        assertEquals(0.2F, clone.getFloat(HiveHtnWorldState.KEY_HP_RATIO, 1.0F), 1.0E-5F);
+
+        assertEquals("EMPTY", HiveHtnPlanner.formatQueueCompact(null));
+        var plan = HiveHtnPlanner.planBest(HiveHtnTask.createDefaultHiveDomain(), base);
+        assertTrue(HiveHtnPlanner.formatQueueCompact(plan).contains("(rem="));
     }
 }

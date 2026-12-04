@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.entity.ai;
 
+import com.alex.mycelialmind.entity.ai.brain.core.HiveDeferredPathfinder;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.SporeArchitectEntity;
@@ -14,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
+import java.util.List;
 
 /**
  * Clean-room event-driven shelter/retreat goal for fragile/support hive units
@@ -100,23 +102,33 @@ public class TacticalShelterGoal extends Goal {
                 && nearestNode.distSqr(origin) > 64.0D
                 && nearestNode.distSqr(origin) > mob.blockPosition().distSqr(origin);
 
+        long now = mob.level().getGameTime();
         if (safeRefugeNode && mob.blockPosition().distSqr(nearestNode) > 4.0D) {
-            mob.getNavigation().moveTo(
-                    nearestNode.getX() + 0.5D,
-                    nearestNode.getY(),
-                    nearestNode.getZ() + 0.5D,
-                    SHELTER_SPEED
-            );
+            HiveDeferredPathfinder.tryNavigateDeferred(
+                    mob, nearestNode, SHELTER_SPEED, HiveDeferredPathfinder.DEFAULT_PATH_COOLDOWN_TICKS, now);
             return;
+        }
+
+        if (mob.level() instanceof ServerLevel serverLevel) {
+            List<BlockPos> coverCandidates = HiveDeferredPathfinder.generateCoverCandidates(
+                    mob.blockPosition(), origin, 6);
+            BlockPos bestCover = HiveDeferredPathfinder.selectBestGeometricCandidate(
+                    mob.getX(), mob.getY(), mob.getZ(),
+                    coverCandidates, 6.0D, 3.0D,
+                    pos -> HiveDeferredPathfinder.isWalkableColumn(serverLevel, pos),
+                    origin, 8.0D);
+            if (bestCover != null) {
+                HiveDeferredPathfinder.tryNavigateDeferred(
+                        mob, bestCover, SHELTER_SPEED, HiveDeferredPathfinder.DEFAULT_PATH_COOLDOWN_TICKS, now);
+                return;
+            }
         }
 
         Vec3 awayDir = TacticalEvasionEngine.computeHazardEvadeVector(
                 mob.getX(), mob.getZ(), origin.getX() + 0.5D, origin.getZ() + 0.5D, null);
-        mob.getNavigation().moveTo(
-                mob.getX() + awayDir.x * 6.0D,
-                mob.getY(),
-                mob.getZ() + awayDir.z * 6.0D,
-                SHELTER_SPEED
-        );
+        BlockPos fallbackPos = BlockPos.containing(
+                mob.getX() + awayDir.x * 6.0D, mob.getY(), mob.getZ() + awayDir.z * 6.0D);
+        HiveDeferredPathfinder.tryNavigateDeferred(
+                mob, fallbackPos, SHELTER_SPEED, HiveDeferredPathfinder.DEFAULT_PATH_COOLDOWN_TICKS, now);
     }
 }

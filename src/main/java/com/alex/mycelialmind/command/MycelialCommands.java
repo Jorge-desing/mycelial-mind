@@ -332,6 +332,12 @@ public final class MycelialCommands {
                                                 IntegerArgumentType.getInteger(ctx, "radius")))))
                         .then(Commands.literal("perf")
                                 .executes(ctx -> reportAiPerf(ctx.getSource())))
+                        .then(Commands.literal("squad")
+                                .executes(ctx -> reportAiSquad(ctx.getSource(), 48))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(4, 128))
+                                        .executes(ctx -> reportAiSquad(
+                                                ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "radius")))))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(4, 96))
                                 .executes(ctx -> reportAiDiagnostics(
                                         ctx.getSource(),
@@ -2156,17 +2162,29 @@ public final class MycelialCommands {
                     : "-";
             String extra = "";
             if (entity instanceof MycelialMob mob) {
-                String role = com.alex.mycelialmind.hive.HiveSwarmCoordinator.assignRole(mob).name();
+                var squadRole = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard
+                        .getAssignedRole(level, mob.getUUID());
+                String role = squadRole != null
+                        ? squadRole.name()
+                        : com.alex.mycelialmind.hive.HiveSwarmCoordinator.assignRole(mob).name();
                 String intent = mob.getTacticalIntent().name();
                 String target = mob.getTarget() != null ? mob.getTarget().getName().getString() : "-";
+                var htnQueue = owner.getHiveBrain() != null
+                        ? owner.getHiveBrain().getBlackboard().get(
+                                com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner.HTN_QUEUE_KEY)
+                        : null;
+                String htn = htnQueue != null && !htnQueue.isEmpty()
+                        ? " | htn=" + com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner.formatQueueCompact(htnQueue)
+                        : "";
                 String flags = (mob.isDesynced() ? "DESYNC " : "")
                         + (mob.isFrenzyActive() ? "FRENZY " : "")
                         + (mob.isPhalanxActive() ? "PHALANX " : "");
                 extra = String.format(
                         Locale.ROOT,
-                        " | intent=%s | role=%s | target=%s %s",
+                        " | intent=%s | role=%s%s | target=%s %s",
                         intent,
                         role,
+                        htn,
                         target,
                         flags.isBlank() ? "" : "[" + flags.trim() + "]");
             } else if (entity instanceof Mob mob) {
@@ -2361,6 +2379,24 @@ public final class MycelialCommands {
         source.sendSuccess(() -> Component.literal("[Mycelial AI Perf] dim="
                         + level.dimension().location() + " | " + telemetry)
                 .withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
+    private static int reportAiSquad(CommandSourceStack source, int radius) {
+        ServerLevel level = source.getLevel();
+        BlockPos origin = BlockPos.containing(source.getPosition());
+        long gameTime = level.getGameTime();
+        List<String> lines = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard
+                .describeSquadsNear(level, origin, radius, gameTime);
+        source.sendSuccess(() -> Component.literal(String.format(
+                        Locale.ROOT,
+                        "[Mycelial AI Squad] radius=%dm | squads=%d",
+                        radius, lines.size()))
+                .withStyle(ChatFormatting.AQUA), false);
+        for (String line : lines) {
+            source.sendSuccess(() -> Component.literal(" - " + line)
+                    .withStyle(ChatFormatting.GRAY), false);
+        }
         return 1;
     }
 

@@ -19,8 +19,11 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.SporeGliderEntity;
 import com.alex.mycelialmind.entity.SynapticMimicEntity;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine;
@@ -895,10 +898,28 @@ public class BioScannerItem extends Item {
 
     private static void sendBrainTelemetryIfPresent(Player player, ServerLevel serverLevel, LivingEntity target) {
         if (target instanceof HiveBrainOwner<?> owner) {
-            HiveBrainSnapshot snapshot = owner.captureBrainSnapshot(serverLevel.getGameTime());
+            long gameTime = serverLevel.getGameTime();
+            HiveBrainSnapshot snapshot = owner.captureBrainSnapshot(gameTime);
             if (snapshot != null) {
+                String extra = "";
+                HiveSquadBlackboard.SquadTacticalRole squadRole =
+                        HiveSquadBlackboard.getAssignedRole(serverLevel, target.getUUID());
+                if (squadRole != null) {
+                    boolean fractured = HiveSquadBlackboard.isMemberFractured(serverLevel, target.getUUID(), gameTime);
+                    var shared = HiveSquadBlackboard.readSharedTarget(serverLevel, target.getUUID(), gameTime);
+                    extra += " | squad=" + squadRole.name()
+                            + (fractured ? "[FRACTURED]" : "")
+                            + (shared != null && shared.poisonedByDecoy() ? "[POISONED]" : "");
+                }
+                HiveBrain<?> rawBrain = owner.getHiveBrain();
+                if (rawBrain != null) {
+                    var queue = rawBrain.getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY);
+                    if (queue != null && !queue.isEmpty()) {
+                        extra += " | htn=" + HiveHtnPlanner.formatQueueCompact(queue);
+                    }
+                }
                 player.sendSystemMessage(Component.translatable(
-                                "message.mycelialmind.bio_scanner.hive_brain", snapshot.formatCompact())
+                                "message.mycelialmind.bio_scanner.hive_brain", snapshot.formatCompact() + extra)
                         .withStyle(ChatFormatting.DARK_AQUA));
             }
         }

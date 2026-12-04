@@ -1,6 +1,6 @@
-# Motor Nativo `HiveBrain 4.0`, Sensores, Context Steering 2D/3D, HTN y Gobernador
+# Motor Nativo `HiveBrain 4.5`, Utility AI, HTN Recursivo, Escuadrones y Gobernador
 
-Arquitectura clean-room (`entity/ai/brain/{core,sensor,behaviour,btree,steering,hive}`, `68` clases Java en `brain/`), **cero dependencias externas de librerías cerebrales, cero Access Transformers y cero Mixins**. Documentación complementaria de clases e invariantes en [HIVE_BRAIN_ARCHITECTURE.md](../../../../docs/HIVE_BRAIN_ARCHITECTURE.md).
+Arquitectura clean-room (`entity/ai/brain/{core,sensor,behaviour,btree,steering,hive}`, `74` clases Java en `brain/`), **cero dependencias externas de librerías cerebrales, cero Access Transformers y cero Mixins**. Documentación complementaria de clases e invariantes en [HIVE_BRAIN_ARCHITECTURE.md](../../../../docs/HIVE_BRAIN_ARCHITECTURE.md).
 
 ---
 
@@ -21,7 +21,7 @@ Contrato primario en las clases raíz:
 
 ---
 
-## 2. Subsistema `HiveBrain 4.0` (`entity/ai/brain/core/` & `steering/`)
+## 2. Subsistema `HiveBrain 4.0 / 4.5` (`entity/ai/brain/core/` & `steering/`)
 
 1. **Perfiles Comportamentales Ejecutables (`HiveBrainProfile<T>`):**
    - Registrados por `getBrainProfiles()` (`applyProfile` / `applyBrainProfile(level, entity, name)`).
@@ -51,7 +51,12 @@ Contrato primario en las clases raíz:
    - Presupuesto por `ServerLevel` (`soft=48`, `hard=96`, limpiado en `HiveBlackboard.onLevelUnload`), integrado en `HiveBrainOwner.evaluateStandardLod` y cronometrado por tick en `HiveBrain.tick()` sin privar nunca a jefes ni combate cercano al jugador.
 9. **Observabilidad (`HiveBrainTrace`, `HiveBrainSnapshot`):**
    - `HiveBrainTrace`: ring-buffer de `16` entradas con **9 `EventKind`:** `ACTIVITY`, `PROFILE`, `SIGNAL`, `INTERRUPT`, `CHANNEL_PREEMPT`, `MODULE`, `PLAN`, `SYNAPSE`, `PAUSE`.
-   - `HiveBrainSnapshot` (`plan`, `sens`, `syn`, `lastTickMicros`), `/mycelial ai [radio|trace|profile|pause|signal|cortex|plan|perf]` y sección `[HiveBrain]` en `BioScannerItem`.
+   - `HiveBrainSnapshot` (`plan`, `sens`, `syn`, `lastTickMicros`), `/mycelial ai [radio|trace|profile|pause|signal|cortex|plan|perf|squad]` y sección `[HiveBrain]` + telemetría `squad`/`htn` en `BioScannerItem`.
+10. **Motor Tres Capas `HiveBrain 4.5` (`Utility` + `HTN` Recursivo + `HiveSquadBlackboard` + `HiveDeferredPathfinder`):**
+   - **Capa 1 (Utilidad):** `HiveBehaviour.getUtility(ServerLevel, E)` + `UtilitySelectorBehaviour` (`LevelUtilityScorer`, inercia default `RECOMMENDED_INERTIA_BONUS = 0.15F`, cadencia amortizada `% 10` opt-in con `.amortized()` / `.evalIntervalTicks(10)`).
+   - **Capa 2 (HTN Recursivo):** `HiveHtnWorldState` (mapa ligero sin clonar chunks/registros) + `HiveHtnTask` (`ASSAULT_REFUGE`, `PREPARE_AMBUSH`, `HUNT_PLAYER`, `REGROUP_RECOVERY`) + `HiveHtnPlanner` (`HTN_QUEUE_KEY` en `HiveBrainBlackboard`, replanificación reactiva en `cortex_htn_planner`) + `HiveHtnExecutorBehaviour` (consumo 1:1).
+   - **Capa 3 (Blackboard de Escuadrón & Quórum Interrumpible):** `HiveSquadBlackboard` agrupa escuadrones dinámicos por `ServerLevel` (`VANGUARD`, `FLANKER`, `RANGED_SUPPORT`, `BREACHER`), propaga objetivos sin raytraces extra y expone **Quórum Micelial Interrumpible** (`DESYNC`/muerte de ancla fractura el escuadrón con `DESYNC_FRAGMENT`; `NeuralEchoDecoy` / `FalseEngram` envenenan el objetivo compartido).
+   - **TPS (`HiveDeferredPathfinder`):** prefiltrado geométrico baratos (`generateFlankCandidates`/`generateCoverCandidates` + `selectBestGeometricCandidate` + `isWalkableColumn`) antes de `tryNavigateDeferred` (`cooldown = 10` ticks), integrado en `SwarmFlankGoal` y `TacticalShelterGoal`.
 
 ---
 

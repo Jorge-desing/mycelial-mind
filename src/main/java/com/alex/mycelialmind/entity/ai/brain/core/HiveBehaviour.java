@@ -278,6 +278,14 @@ public abstract class HiveBehaviour<E extends LivingEntity> implements BehaviorC
 
     protected abstract List<Pair<MemoryModuleType<?>, MemoryStatus>> getMemoryRequirements();
 
+    /**
+     * Evaluates dynamic utility score for {@link UtilitySelectorBehaviour} when no external
+     * scorer lambda is supplied. Subclasses override this to score directly from memories.
+     */
+    public float getUtility(ServerLevel level, E entity) {
+        return 0.5F;
+    }
+
     @Override
     public String debugString() {
         return getClass().getSimpleName();

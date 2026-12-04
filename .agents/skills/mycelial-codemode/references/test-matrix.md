@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`261` JUnit, `232` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`266` JUnit, `233` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -20,7 +20,7 @@ Mapa canónico de las suites actuales del repositorio (`261` JUnit, `232` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**261** tests en **23** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**266** tests en **23** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -32,7 +32,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | --- | --- | --- |
 | `HiveAlgorithmsUnitTest` | 60 | Amenaza, N1/N2, sinergias, hábitos, arquitectura hifal, `EcosystemPurposeEngine`, `AcquisitionDifficultyEngine`, `BossCombatArchitectureEngine`, `UxJuiceEngine`, sondeo `TerrainPlacementPolicy` |
 | `MixinInfrastructureTest` | 20 | Configuración `mycelialmind.mixins.json` (common + 10 entradas `client.*`: `MinecraftMixin`, `LightTextureMixin`, `GuiHeartTypeMixin`, `GuiFoodMixin`, `EntityColorMixin`, `LivingEntityRendererMixin`, `MusicManagerMixin`, `ChannelAccessor`, `SoundManagerAccessor`, `SoundEngineAccessor`), Mixin/MixinExtras (`@ModifyReturnValue`/`@WrapOperation`), accessors tipados, ParchmentMC `2024.11.17` y políticas puras `MycelialMixinPolicy` / `MycelialClientMixinPolicy` |
-| `HiveBrainEngineUnitTest` | 21 | Motor nativo clean-room `HiveBrain` 2.0–4.0 (`HiveSensoryCortex`, `HiveSynapticWeights`, `HiveTacticalPlanner`, `HiveBrainGovernor`, `HiveContextSteering` 2D/3D, `HiveBrainSignal`, `HiveBrainBlackboard`, `HiveResourceArbiter`, `HiveBrainTrace`, `HiveBrainModule`, `HiveBrainProfile`, `HiveBrainSchedule`, `UtilitySelectorBehaviour`, `HiveBehaviorTree`, `HiveSteeringEngine`, LOD adaptativo) |
+| `HiveBrainEngineUnitTest` | 26 | Motor nativo clean-room `HiveBrain` 2.0–4.5 (Utility AI + inercia `% 10`, HTN recursivo `HiveHtnPlanner`/`HiveHtnExecutorBehaviour`, `HiveSquadBlackboard`, `HiveDeferredPathfinder`, `HiveSensoryCortex`, `HiveSynapticWeights`, `HiveTacticalPlanner`, `HiveBrainGovernor`, `HiveContextSteering` 2D/3D, señales, blackboard, arbiter, trace, módulos, perfiles, `HiveBehaviorTree`, LOD adaptativo) |
 | `AcousticPhysicsEngineTest` | 14 | Absorción por material (`MaterialAbsorption`), oclusión multi-bloque, `SubmersionState`, `SwarmVoiceBudget`, capas EFX |
 | `OpenAlEfxLoopbackTest` | 12 | Audio OpenAL `ALC_SOFT_loopback` + `ALC_EXT_EFX` real + Hann/FFT radix-2 (`4` slots `EAXReverb`, `16` LPF, inmersión, sin Minecraft) |
 | `MigratedGameTestLogicTest` | 11 | Serialización NBT de `HiveMindSavedData`, snapshots de reconstrucción, lógica pura migrada desde `@GameTest` |
@@ -58,7 +58,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 ---
 
-## 2. `@GameTest` NeoForge (**232** tests en **62** batches, ~6–11 s)
+## 2. `@GameTest` NeoForge (**233** tests en **62** batches, ~6–11 s)
 
 - **Ejecución aislada canónica:** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "no_daemon": True, "max_workers": 1})` (usa `artifacts/diagnostics/isolated-gametest-server` sin contaminar mundos del usuario).
 - **Ejecución filtrada (`gametest_filter`) y tiempos por batch (`get_latest_gametest_timings`):** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "gametest_filter": "homeostasis,entity_ai_*"})` y `await call_tool("get_latest_gametest_timings", {"isolated": True})`.
@@ -66,7 +66,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 | Categoría | Batches registrados (`62` totales) | Cobertura / Tests destacados |
 | --- | --- | --- |
-| Núcleo e IA `HiveBrain` | `hive_brain_clean_room` (8), `hive_brain_clean_room_core` (1), `chimera_evolution` (1), `entity_ai_weaver` (4), `entity_ai_stalker_combat` (1), `entity_ai_stalker_leap` (1), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `swarm_steering` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0–4.0 (Cortex, HTN Planner, herencia/contrajuego sináptico, Context Steering 3D, Governor, `/mycelial ai cortex\|plan\|perf`), evolución/mutación de quimera aislada, `UtilitySelectorBehaviour`, 20/20 entidades `HiveBrainOwner`, BTree/Steering/LOD nativos |
+| Núcleo e IA `HiveBrain` | `hive_brain_clean_room` (9), `hive_brain_clean_room_core` (1), `chimera_evolution` (1), `entity_ai_weaver` (4), `entity_ai_stalker_combat` (1), `entity_ai_stalker_leap` (1), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `swarm_steering` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0–4.5 (Utility/HTN recursivo/Squad Blackboard/Quórum/DeferredPathfinder, Cortex, herencia/contrajuego sináptico, Context Steering 3D, Governor, `/mycelial ai cortex\|plan\|perf\|squad`), evolución/mutación de quimera aislada, `UtilitySelectorBehaviour`, 20/20 entidades `HiveBrainOwner`, BTree/Steering/LOD nativos |
 | Hifas Verlet 3D y Acústica | `hyphal_route_veins` (8), `hyphal_verlet_filament` (1) | Física Verlet, crecimiento en rastro, ondas sísmicas, corte con división y latigazo, spray presurizado, acústica micorrízica |
 | Colonia Soberana y Dialectos | `colony_integration` (1), `colony_dialect_integration` (1), `colony_dialect_journey` (1), `colony_creative_override` (1), `colony_progression_gate` (1), `colony_symbiont_incubation` (1), `dialect_live_navigation` (1), `sovereign_colony_sync` (1), `sovereign_nexus_hopper` (1), `sovereign_nexus_upgrade` (1), `sovereign_rival_raid` (1) | Incubación, tolvas, mejoras T1–T3, bloqueo Post-Matriarca, navegación real de aprendiz y conflictos de dialecto |
 | Ecosistema, Progresión y UX | `acquisition_difficulty` (1), `ecosystem_purpose` (1), `first_outbreak_research` (1), `full_endgame_integration` (2), `homeostasis` (6), `general_polish` (1), `purge_volatile_buffer` (1) | 4 capas funcionales, mantenimiento/cargas de estaciones, homeostasis, remisión y limpieza de búfer volátil |

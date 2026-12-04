@@ -109,6 +109,8 @@ public class FalseEngramInjectorItem extends Item {
 
         StimulusType selected = getSelectedStimulus(context.getItemInHand());
         hive.startDeception(selected, now);
+        com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.poisonSquadWithDecoy(
+                serverLevel, pos, 28.0D, pos, now);
         if (serverLevel.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be) {
             be.purgeVolatileBuffer(serverLevel, pos, false);
         }

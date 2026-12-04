@@ -499,6 +499,12 @@ public final class DamageTelemetryTracker {
             }
             if (!deadMob.isBossMob()) {
                 dispatchSynapticInheritanceOnDeath(serverLevel, deadMob, hive, inPylon);
+                if (com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.onMemberDeath(
+                        serverLevel, deadMob.getUUID(), serverLevel.getGameTime())) {
+                    serverLevel.sendParticles(ModParticles.DESYNC_FRAGMENT.get(),
+                            deadMob.getX(), deadMob.getY() + 0.9D, deadMob.getZ(),
+                            14, 0.55D, 0.45D, 0.55D, 0.05D);
+                }
             }
             if (event.getSource().getEntity() instanceof ServerPlayer killer) {
                 if (deadMob.getHiveStrain().isSchismStrain()) {

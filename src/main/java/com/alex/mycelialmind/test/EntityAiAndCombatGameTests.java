@@ -43,6 +43,13 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveDeferredPathfinder;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnExecutorBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnTask;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
+import com.alex.mycelialmind.entity.ai.brain.core.UtilitySelectorBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
@@ -2827,6 +2834,150 @@ public final class EntityAiAndCombatGameTests {
             untouchedAlly.discard();
             drone.discard();
             glider.discard();
+        }
+    }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "hive_brain_clean_room",
+            template = "empty",
+            timeoutTicks = 80)
+    public static void hiveBrainV45UtilityHtnSquadQuorumFracturePoisoningAndDeferredPathingWorkEndToEnd(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        HiveSquadBlackboard.clearLevel(level);
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+        fillPlatform(level, origin, -4, 14, -4, 14, -1, Blocks.STONE.defaultBlockState());
+        clearAirBox(level, origin.offset(-4, 0, -4), origin.offset(14, 4, 14));
+
+        var brute = ModEntities.CHITIN_BRUTE.get().create(level);
+        var stalker = ModEntities.MYCELIAL_STALKER.get().create(level);
+        var spitter = ModEntities.ACID_SPITTER.get().create(level);
+        var player = FakePlayerFactory.getMinecraft(level);
+        if (brute == null || stalker == null || spitter == null) {
+            helper.fail("Failed to create HiveBrain 4.5 test entities.");
+            return;
+        }
+        try {
+            long now = level.getGameTime();
+            brute.setPos(origin.getX() + 0.5D, origin.getY(), origin.getZ() + 0.5D);
+            stalker.setPos(origin.getX() + 3.5D, origin.getY(), origin.getZ() + 0.5D);
+            spitter.setPos(origin.getX() + 6.5D, origin.getY(), origin.getZ() + 0.5D);
+            level.addFreshEntity(brute);
+            level.addFreshEntity(stalker);
+            level.addFreshEntity(spitter);
+
+            // 1. UtilitySelectorBehaviour with getUtility() + default +0.15F inertia + 10-tick amortization
+            int[] executedPrimitives = {0};
+            var primaryBeh = new CustomBehaviour<MycelialMob>(e -> {});
+            var htnExec = new HiveHtnExecutorBehaviour<MycelialMob>()
+                    .registerHandler("PROBE_DEFENSE", new CustomBehaviour<>(e -> executedPrimitives[0]++))
+                    .registerHandler("JAM_OR_BREACH", new CustomBehaviour<>(e -> executedPrimitives[0]++))
+                    .registerHandler("CONVERGE_STRIKE", new CustomBehaviour<>(e -> executedPrimitives[0]++));
+            UtilitySelectorBehaviour<MycelialMob> selector = new UtilitySelectorBehaviour<MycelialMob>()
+                    .add(primaryBeh, (lvl, e) -> 0.60F)
+                    .add(htnExec)
+                    .amortized();
+            helper.assertTrue(Math.abs(selector.getHysteresisBonus() - 0.15F) < 1.0E-5F,
+                    "Default UtilitySelectorBehaviour hysteresisBonus must be 0.15F.");
+            helper.assertTrue(selector.getEvalIntervalTicks() == 10,
+                    ".amortized() must configure 10-tick time slicing.");
+
+            // 2. Squad Blackboard: clustering, roles, and zero-raytrace shared target propagation
+            HiveSquadBlackboard.registerOrUpdateMember(
+                    level, brute.getUUID(), brute.blockPosition(),
+                    brute.getHiveStrain().ordinal(), 100, false, true, now);
+            HiveSquadBlackboard.registerOrUpdateMember(
+                    level, stalker.getUUID(), stalker.blockPosition(),
+                    stalker.getHiveStrain().ordinal(), 40, false, false, now);
+            HiveSquadBlackboard.registerOrUpdateMember(
+                    level, spitter.getUUID(), spitter.blockPosition(),
+                    spitter.getHiveStrain().ordinal(), 30, true, false, now);
+
+            helper.assertTrue(HiveSquadBlackboard.getAssignedRole(level, brute.getUUID())
+                            == HiveSquadBlackboard.SquadTacticalRole.VANGUARD,
+                    "High-priority anchor brute must receive VANGUARD role.");
+            helper.assertTrue(HiveSquadBlackboard.getAssignedRole(level, stalker.getUUID())
+                            == HiveSquadBlackboard.SquadTacticalRole.FLANKER,
+                    "Mobile stalker must receive FLANKER role.");
+            helper.assertTrue(HiveSquadBlackboard.getAssignedRole(level, spitter.getUUID())
+                            == HiveSquadBlackboard.SquadTacticalRole.RANGED_SUPPORT,
+                    "Acid spitter must receive RANGED_SUPPORT role.");
+
+            BlockPos realTargetPos = origin.offset(5, 0, 5);
+            HiveSquadBlackboard.publishTarget(
+                    level, brute.getUUID(), player.getUUID(), realTargetPos, 0.0D, 0.0D, 0.0D, now);
+            var inherited = HiveSquadBlackboard.readSharedTarget(level, stalker.getUUID(), now);
+            helper.assertTrue(inherited != null && realTargetPos.equals(inherited.targetPos())
+                            && !inherited.poisonedByDecoy(),
+                    "Squadmates must inherit shared target coordinates without raytracing.");
+
+            // 3. Recursive HTN queue population and 1:1 primitive execution
+            var stalkerBrain = stalker.getHiveBrain();
+            helper.assertTrue(stalkerBrain != null, "Stalker must expose HiveBrain.");
+            HiveHtnWorldState state = new HiveHtnWorldState()
+                    .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                    .set(HiveHtnWorldState.KEY_NEAR_PYLON, true)
+                    .set(HiveHtnWorldState.KEY_HP_RATIO, 0.90F)
+                    .set(HiveHtnWorldState.KEY_NEARBY_ALLIES, 2)
+                    .set(HiveHtnWorldState.KEY_SQUAD_ROLE, "BREACHER");
+            var plan = HiveHtnPlanner.planBest(HiveHtnTask.createDefaultHiveDomain(), state);
+            helper.assertTrue(!plan.isEmpty(), "HTN planner must decompose ASSAULT_REFUGE into primitives.");
+            stalkerBrain.getBlackboard().set(HiveHtnPlanner.HTN_QUEUE_KEY, plan);
+            helper.assertTrue(htnExec.getUtility(level, stalker) > 0.60F,
+                    "HiveHtnExecutorBehaviour must expose high utility when HTN queue is populated.");
+            helper.assertTrue(selector.tryStart(level, stalker, now),
+                    "UtilitySelectorBehaviour must start the highest-utility branch.");
+            selector.tickOrStop(level, stalker, now + 1L);
+            helper.assertTrue(executedPrimitives[0] >= 1,
+                    "HiveHtnExecutorBehaviour selected via UtilitySelectorBehaviour must execute queued primitives.");
+
+            // 4. Diegetic Quorum Counterplay: decoy poisoning + DESYNC anchor fracture + command
+            BlockPos decoyPos = origin.offset(9, 0, 9);
+            int poisonedCount = HiveSquadBlackboard.poisonSquadWithDecoy(level, origin, 24.0D, decoyPos, now + 2L);
+            helper.assertTrue(poisonedCount >= 1, "Decoy must poison at least one active squad.");
+            var poisonedTarget = HiveSquadBlackboard.readSharedTarget(level, stalker.getUUID(), now + 2L);
+            helper.assertTrue(poisonedTarget != null && poisonedTarget.poisonedByDecoy()
+                            && decoyPos.equals(poisonedTarget.targetPos()),
+                    "Poisoned squad shared target must point to decoy coordinate.");
+
+            var server = level.getServer();
+            var src = server.createCommandSourceStack()
+                    .withLevel(level)
+                    .withPosition(origin.getCenter())
+                    .withPermission(2);
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai squad 48", src) > 0,
+                    "/mycelial ai squad 48 must succeed while squad is registered.");
+
+            brute.triggerDesync(80);
+            helper.assertTrue(HiveSquadBlackboard.isMemberFractured(level, stalker.getUUID(), now + 3L),
+                    "Anchor DESYNC must trigger Quorum Fracture across squadmates.");
+            helper.assertTrue(HiveSquadBlackboard.readSharedTarget(level, stalker.getUUID(), now + 3L) == null,
+                    "Fractured squad must lose shared sensory vision.");
+
+            // 5. Deferred Pathfinder geometric filter + cooldown throttling
+            List<BlockPos> flankCandidates = HiveDeferredPathfinder.generateFlankCandidates(
+                    realTargetPos, stalker.blockPosition(), true, 4);
+            BlockPos bestFlank = HiveDeferredPathfinder.selectBestGeometricCandidate(
+                    stalker.getX(), stalker.getY(), stalker.getZ(),
+                    flankCandidates, 4.0D, 2.0D,
+                    pos -> HiveDeferredPathfinder.isWalkableColumn(level, pos),
+                    null, 0.0D);
+            helper.assertTrue(bestFlank != null,
+                    "HiveDeferredPathfinder must find a walkable flank candidate on solid test platform.");
+            HiveDeferredPathfinder.tryNavigateDeferred(stalker, bestFlank, 1.1D, 10, now + 5L);
+            helper.assertTrue(!HiveDeferredPathfinder.tryNavigateDeferred(stalker, bestFlank, 1.1D, 10, now + 6L),
+                    "HiveDeferredPathfinder must suppress redundant path requests during cooldown window.");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail("hiveBrainV45UtilityHtnSquadQuorumFracturePoisoningAndDeferredPathingWorkEndToEnd threw: "
+                    + ex.getMessage());
+        } finally {
+            brute.discard();
+            stalker.discard();
+            spitter.discard();
+            HiveSquadBlackboard.clearLevel(level);
         }
     }
 

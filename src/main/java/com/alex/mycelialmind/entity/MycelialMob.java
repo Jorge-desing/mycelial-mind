@@ -16,7 +16,11 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainProfile;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnTask;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
@@ -352,6 +356,11 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         setPhalanxActive(false);
         setCommandRole(SynapticCommandSystem.CommandRole.NONE);
         if (this.level() instanceof ServerLevel serverLevel) {
+            if (HiveSquadBlackboard.triggerQuorumFracture(
+                    serverLevel, this.getUUID(), Math.min(ticks, 120), serverLevel.getGameTime())) {
+                serverLevel.sendParticles(ModParticles.DESYNC_FRAGMENT.get(),
+                        this.getX(), this.getY() + 1.0D, this.getZ(), 12, 0.45D, 0.45D, 0.45D, 0.04D);
+            }
             dispatchBrainSignal(
                     serverLevel,
                     this,
@@ -1322,7 +1331,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         };
 
         HiveBrainModule<MycelialMob> cortexHtnModule = new HiveBrainModule<>() {
-            private long nextPlanTick = 0L;
+            private final HiveHtnTask.HiveHtnDomain htnDomain = HiveHtnTask.createDefaultHiveDomain();
+            private boolean initializedFirstPlan = false;
+            private boolean forceHtnReplan = false;
+            private long lastPlanTick = Long.MIN_VALUE;
 
             @Override
             public String id() {
@@ -1356,10 +1368,18 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                     }
                 }
 
-                if (entity.isBossMob() || gameTime < this.nextPlanTick) {
+                if (entity.isBossMob()) {
                     return;
                 }
-                this.nextPlanTick = gameTime + 10L;
+                boolean shouldSlice = ((Math.abs(entity.getId()) + gameTime) % 10L) == 0L;
+                if (this.initializedFirstPlan && !this.forceHtnReplan
+                        && (!shouldSlice || gameTime == this.lastPlanTick)) {
+                    return;
+                }
+                this.initializedFirstPlan = true;
+                boolean reactiveReplan = this.forceHtnReplan;
+                this.forceHtnReplan = false;
+                this.lastPlanTick = gameTime;
 
                 HiveTacticalPlanner planner = brain.getTacticalPlanner();
                 float healthRatio = entity.getMaxHealth() > 0.0F
@@ -1391,6 +1411,29 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                             prevPlan.name() + " -> " + planner.formatCompact());
                 }
 
+                HiveSquadBlackboard.SquadTacticalRole squadRole =
+                        HiveSquadBlackboard.getAssignedRole(level, entity.getUUID());
+                HiveHtnWorldState htnState = new HiveHtnWorldState()
+                        .set(HiveHtnWorldState.KEY_HAS_TARGET,
+                                hasLosTarget || brain.hasMemory(ModMemoryTypes.SHARED_TARGET_POS.get()))
+                        .set(HiveHtnWorldState.KEY_SENSORY_CONF, cortex.getHighestConfidence(gameTime))
+                        .set(HiveHtnWorldState.KEY_HP_RATIO, healthRatio)
+                        .set(HiveHtnWorldState.KEY_NEARBY_ALLIES, nearbyAllies)
+                        .set(HiveHtnWorldState.KEY_NEAR_PYLON, nearPylon)
+                        .set(HiveHtnWorldState.KEY_HAS_NODE, hasNode)
+                        .set(HiveHtnWorldState.KEY_DESYNCED, entity.isDesynced())
+                        .set(HiveHtnWorldState.KEY_FRENZY, entity.isFrenzyActive())
+                        .set(HiveHtnWorldState.KEY_TRAUMA, trauma)
+                        .set(HiveHtnWorldState.KEY_SQUAD_ROLE, squadRole != null ? squadRole.name() : "");
+                String rootTaskId = HiveHtnTask.resolveRootTaskId(htnState);
+                String prevRootTask = brain.getBlackboard().get(HiveHtnPlanner.HTN_ROOT_TASK_KEY);
+                var existingQueue = brain.getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY);
+                if (reactiveReplan || existingQueue == null || existingQueue.isEmpty() || !rootTaskId.equals(prevRootTask)) {
+                    var htnQueue = HiveHtnPlanner.plan(this.htnDomain, rootTaskId, htnState);
+                    brain.getBlackboard().set(HiveHtnPlanner.HTN_QUEUE_KEY, htnQueue);
+                    brain.getBlackboard().set(HiveHtnPlanner.HTN_ROOT_TASK_KEY, rootTaskId);
+                }
+
                 if (planner.getActivePlanId() != HiveTacticalPlanner.PlanId.NONE) {
                     HiveTacticalPlanner.PlanId runningPlan = planner.getActivePlanId();
                     boolean stepSatisfied = (hasLosTarget && entity.hurtTime == 0)
@@ -1415,8 +1458,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             @Override
             public void onSignal(
                     ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain, HiveBrainSignal signal) {
-                if (signal.urgent()) {
-                    this.nextPlanTick = 0L;
+                var queue = brain.getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY);
+                boolean queueEmpty = queue == null || queue.isEmpty();
+                if (signal.urgent() || HiveHtnPlanner.shouldReplanOnSignal(signal.type(), queueEmpty)) {
+                    this.forceHtnReplan = true;
                 }
             }
         };

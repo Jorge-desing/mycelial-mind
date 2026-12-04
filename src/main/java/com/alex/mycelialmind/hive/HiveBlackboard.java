@@ -370,6 +370,7 @@ public final class HiveBlackboard {
         RECENT_CARRION.remove(level);
         TACTICAL_ALARMS.remove(level);
         com.alex.mycelialmind.entity.ai.brain.core.HiveBrainGovernor.clearLevel(level);
+        com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.clearLevel(level);
     }
 
     @SubscribeEvent

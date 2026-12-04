@@ -688,7 +688,8 @@ return {{
             assert payload["hive_brain_core_enums"].get("Modality") == 4
             assert payload["hive_brain_core_enums"].get("TacticalAxis") == 5
             assert payload["hive_brain_core_enums"].get("PlanId") == 6
-            assert payload["hive_brain_files_count"] >= 65
+            assert payload["hive_brain_core_enums"].get("SquadTacticalRole") == 4
+            assert payload["hive_brain_files_count"] >= 70
             assert payload["hive_mem_types"] >= 10
             assert payload["registries"]["ModMemoryTypes"] == payload["hive_mem_types"]
             assert payload["asset_audit_ok"] is True, f"Asset audit failed: {payload}"

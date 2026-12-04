@@ -20,9 +20,19 @@ import java.util.Set;
  * the active branch when another eligible branch achieves a strictly higher utility score.
  */
 public final class UtilitySelectorBehaviour<E extends LivingEntity> extends GroupBehaviour<E> {
+    /** Recommended +0.15F hysteresis bonus to prevent utility thrashing between actions. */
+    public static final float RECOMMENDED_INERTIA_BONUS = 0.15F;
+    /** Standard 10-tick time-slicing cadence (~0.5s window across entity IDs). */
+    public static final int DEFAULT_AMORTIZED_INTERVAL_TICKS = 10;
+
     @FunctionalInterface
     public interface UtilityScorer<E> {
         float score(E entity);
+    }
+
+    @FunctionalInterface
+    public interface LevelUtilityScorer<E> {
+        float score(ServerLevel level, E entity);
     }
 
     public record Entry<E extends LivingEntity>(
@@ -31,11 +41,12 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
     }
 
     private final List<HiveBehaviour<? super E>> branches = new ArrayList<>();
-    private final List<UtilityScorer<? super E>> scorers = new ArrayList<>();
+    private final List<LevelUtilityScorer<? super E>> scorers = new ArrayList<>();
     private float[] scoreBuffer = new float[0];
     private float minScoreThreshold = 0.001F;
-    private float hysteresisBonus = 0.10F;
+    private float hysteresisBonus = RECOMMENDED_INERTIA_BONUS;
     private boolean continuousPreemption = true;
+    private int evalIntervalTicks = 1;
     private int runningIndex = -1;
 
     public UtilitySelectorBehaviour() {
@@ -59,8 +70,27 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
         return new Entry<>(behaviour, scorer);
     }
 
+    public UtilitySelectorBehaviour<E> add(HiveBehaviour<? super E> behaviour) {
+        if (behaviour != null) {
+            this.branches.add(behaviour);
+            this.scorers.add(behaviour::getUtility);
+            this.scoreBuffer = new float[this.branches.size()];
+        }
+        return this;
+    }
+
     public UtilitySelectorBehaviour<E> add(
             HiveBehaviour<? super E> behaviour, UtilityScorer<? super E> scorer) {
+        if (behaviour != null && scorer != null) {
+            this.branches.add(behaviour);
+            this.scorers.add((level, entity) -> scorer.score(entity));
+            this.scoreBuffer = new float[this.branches.size()];
+        }
+        return this;
+    }
+
+    public UtilitySelectorBehaviour<E> add(
+            HiveBehaviour<? super E> behaviour, LevelUtilityScorer<? super E> scorer) {
         if (behaviour != null && scorer != null) {
             this.branches.add(behaviour);
             this.scorers.add(scorer);
@@ -84,6 +114,20 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
         return this;
     }
 
+    /**
+     * Enables time-sliced continuous re-evaluation using {@code (abs(entityId) + gameTime) % ticks == 0}.
+     * Set to 1 for every-tick preemption or 10 for standard half-second server amortization.
+     */
+    public UtilitySelectorBehaviour<E> evalIntervalTicks(int evalIntervalTicks) {
+        this.evalIntervalTicks = Math.max(1, evalIntervalTicks);
+        return this;
+    }
+
+    /** Convenience alias configuring the standard 10-tick combat amortization cadence. */
+    public UtilitySelectorBehaviour<E> amortized() {
+        return evalIntervalTicks(DEFAULT_AMORTIZED_INTERVAL_TICKS);
+    }
+
     public float getMinScoreThreshold() {
         return this.minScoreThreshold;
     }
@@ -94,6 +138,15 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
 
     public boolean isContinuousPreemption() {
         return this.continuousPreemption;
+    }
+
+    public int getEvalIntervalTicks() {
+        return this.evalIntervalTicks;
+    }
+
+    public boolean shouldEvaluateThisTick(E entity, long gameTime) {
+        return this.evalIntervalTicks <= 1
+                || ((Math.abs(entity.getId()) + gameTime) % this.evalIntervalTicks) == 0L;
     }
 
     @Override
@@ -121,7 +174,7 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
         for (int i = 0; i < count; i++) {
             HiveBehaviour<? super E> branch = this.branches.get(i);
             this.scoreBuffer[i] = branch.doStartCheck(level, entity, gameTime)
-                    ? this.scorers.get(i).score(entity)
+                    ? this.scorers.get(i).score(level, entity)
                     : Float.NEGATIVE_INFINITY;
         }
 
@@ -150,7 +203,7 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
         }
 
         int count = this.branches.size();
-        if (this.continuousPreemption && count > 1) {
+        if (this.continuousPreemption && count > 1 && shouldEvaluateThisTick(entity, gameTime)) {
             for (int i = 0; i < count; i++) {
                 HiveBehaviour<? super E> branch = this.branches.get(i);
                 boolean eligible;
@@ -161,7 +214,7 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
                 } else {
                     eligible = branch.doStartCheck(level, entity, gameTime);
                 }
-                this.scoreBuffer[i] = eligible ? this.scorers.get(i).score(entity) : Float.NEGATIVE_INFINITY;
+                this.scoreBuffer[i] = eligible ? this.scorers.get(i).score(level, entity) : Float.NEGATIVE_INFINITY;
             }
             int best = HiveBrainScheduler.selectHighestUtilityIndex(
                     this.scoreBuffer, this.runningIndex, this.minScoreThreshold, this.hysteresisBonus);

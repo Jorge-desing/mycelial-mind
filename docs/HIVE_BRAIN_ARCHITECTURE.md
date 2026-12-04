@@ -22,6 +22,12 @@ com.alex.mycelialmind.entity.ai.brain
 │   ├── HiveBrainKey.java            # Type-safe keys with ephemeral and persistent NBT factories (zero registry deps)
 │   ├── HiveBrainBlackboard.java     # Per-entity typed storage, TTL expiration, unified named cooldowns & NBT serialization
 │   ├── HiveBrainSnapshot.java       # Immutable live telemetry snapshot (activity, profile, signals, modules, channels, plan, sens, syn, CPU, trace)
+│   ├── HiveHtnWorldState.java       # Shallow copy world-state map for forward-decomposition HTN planning (zero chunk/registry cloning) (JUnit)
+│   ├── HiveHtnTask.java             # Sealed Primitive/Method/Compound/HiveHtnDomain model + ASSAULT_REFUGE/PREPARE_AMBUSH/HUNT_PLAYER/REGROUP_RECOVERY
+│   ├── HiveHtnPlanner.java          # Recursive backtracking HTN planner, HTN_QUEUE_KEY/HTN_ROOT_TASK_KEY, and signal replan gating (JUnit)
+│   ├── HiveHtnExecutorBehaviour.java # Consumes HTN_QUEUE_KEY primitives 1:1 to registered HiveBehaviour handlers with utility scoring
+│   ├── HiveSquadBlackboard.java     # Per-ServerLevel squad clustering (VANGUARD/FLANKER/RANGED_SUPPORT/BREACHER), sensor sharing & Quorum Counterplay (JUnit)
+│   ├── HiveDeferredPathfinder.java  # Geometry-first candidate prefilter + 10-tick cooldown navigation throttling for TPS preservation (JUnit)
 │   ├── HiveBrainFactory.java        # Class-keyed memory caching + ThreadLocal spec handoff (single compilation)
 │   ├── HiveBrainRuntime.java        # Backwards-compatible HiveBrain subclass returned by initializeBrain
 │   ├── HiveBrainSchedule.java       # Clean-room day-tick windows, predicate rules & callbacks
@@ -33,7 +39,7 @@ com.alex.mycelialmind.entity.ai.brain
 │   ├── FirstApplicableBehaviour.java
 │   ├── OneRandomBehaviour.java
 │   ├── AllApplicableBehaviours.java # Optional reEvaluateStoppedChildren(true) reactive mode
-│   ├── UtilitySelectorBehaviour.java # Dynamic utility scorer with hysteresis & continuous preemption
+│   ├── UtilitySelectorBehaviour.java # Dynamic utility scorer (getUtility / LevelUtilityScorer) with +0.15F inertia & % 10 amortized slicing
 │   ├── SequentialBehaviour.java
 │   ├── DelayedBehaviour.java
 │   └── CustomBehaviour.java
@@ -113,7 +119,7 @@ com.alex.mycelialmind.entity.ai.brain
 | `SporeGliderEntity` | `IncomingProjectilesSensor`, `NearbyPlayersSensor`, `HurtBySensor` | `LookAtTarget`, evade & ambient gliding | Preserves `FlyingMoveControl`, home anchor & moss pollination |
 | `RootKeeperEntity` | Inherits `MycelialMob` default | Inherits `MycelialMob` reactive signals, LOD & NBT | Dynamic range & pylon weakening via `SinkholeEcosystemEngine` |
 
-## Lifecycle & Zero-AT Design (`HiveBrain 4.0`)
+## Lifecycle & Zero-AT Design (`HiveBrain 4.0 / 4.5`)
 
 1. **Construction & Primary Contract (`HiveBrainOwner` & `HiveBrainFactory`):**
    - `HiveBrainOwner<T>` defines `getHiveBrain()` / `setHiveBrain(@Nullable HiveBrain<T>)` as the primary abstract contract across all 5 root entity classes (`MycelialMob`, `MycelialChimeraEntity`, `ColonySymbiontEntity`, `PurifierDroneEntity`, `SporeGliderEntity` — covering `20/20` AI entities), while default `getHiveBrainRuntime()` / `setHiveBrainRuntime(...)` bridge cleanly. Each root entity also implements `replaceVanillaBrain` (`LivingEntity.brain` is `protected`) so profiles can rebuild vanilla `Brain` instances without ATs/Mixins while preserving memories (`ExpirableValue`).
