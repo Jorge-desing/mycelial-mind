@@ -52,6 +52,13 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         return lastCauterizationEchoTick;
     }
 
+    public void reset() {
+        this.sporeSaturation = 0.0F;
+        this.purificationTrauma = 0.0F;
+        this.lastUpdatedTick = 0L;
+        this.lastCauterizationEchoTick = -1L;
+    }
+
     /**
      * Attempts to consume this chunk's Cauterization Echo cooldown when a Counter-Adaptation Break occurs inside a cauterized scar.
      * Purges residual spore saturation by {@link AdaptationCounterWindow#CAUTERIZATION_ECHO_SPORE_PURGE} when triggered.

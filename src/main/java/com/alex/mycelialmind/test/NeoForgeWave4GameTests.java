@@ -66,6 +66,7 @@ public final class NeoForgeWave4GameTests {
 
         // 1. Chunk Epigenetic Memory (LevelChunk AttachmentType)
         ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, origin);
+        epigenetics.reset();
         float beforeTrauma = epigenetics.getPurificationTrauma();
         ChunkEpigeneticsData.recordSporeActivity(level, origin, 50.0F);
         helper.assertTrue(epigenetics.getSporeSaturation() >= 50.0F && epigenetics.computeSpreadMultiplier() > 1.2D,
@@ -203,6 +204,7 @@ public final class NeoForgeWave4GameTests {
             return;
         }
         ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, turretPos);
+        epigenetics.reset();
         epigenetics.recordSporeActivity(80.0F, level.getGameTime());
         int baselineInterval = turret.getFireInterval(level);
 
@@ -226,6 +228,7 @@ public final class NeoForgeWave4GameTests {
 
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
         ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, origin);
+        epigenetics.reset();
         ChunkEpigeneticsData.recordPurificationTrauma(level, origin, 95.0F);
         ChunkEpigeneticsData.recordSporeActivity(level, origin, 20.0F);
         float sporeBefore = epigenetics.getSporeSaturation();
