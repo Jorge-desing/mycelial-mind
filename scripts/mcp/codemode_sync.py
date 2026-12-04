@@ -31,11 +31,30 @@ def _iter_java_files(root: Path) -> list[Path]:
     return sorted(root.rglob("*.java"))
 
 
+def _is_tool_decorator(dec: ast.expr) -> ast.Call | None:
+    if isinstance(dec, ast.Call):
+        if isinstance(dec.func, ast.Name) and dec.func.id == "_tool":
+            return dec
+        if isinstance(dec.func, ast.Attribute) and dec.func.attr == "_tool":
+            return dec
+    return None
+
+
+def _call_name(call: ast.Call) -> str | None:
+    if isinstance(call.func, ast.Name):
+        return call.func.id
+    if isinstance(call.func, ast.Attribute):
+        return call.func.attr
+    return None
+
+
 def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
-    """Inspect server.py AST and Java test/benchmark sources without importing FastMCP."""
-    server_path = repo_root / "scripts" / "mcp" / "server.py"
-    src = server_path.read_text(encoding="utf-8")
-    tree = ast.parse(src, filename=str(server_path))
+    """Inspect server.py + tools/*.py AST and Java test/benchmark sources without importing FastMCP."""
+    mcp_dir = repo_root / "scripts" / "mcp"
+    mcp_files = [mcp_dir / "server.py"]
+    tools_dir = mcp_dir / "tools"
+    if tools_dir.is_dir():
+        mcp_files.extend(p for p in sorted(tools_dir.glob("*.py")) if p.name != "__init__.py")
 
     tools: dict[str, list[str]] = {}
     tag_tools: dict[str, list[str]] = collections.defaultdict(list)
@@ -43,44 +62,52 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
     cached_tools: list[str] = []
     blocking_sync_tools: list[str] = []
 
-    for node in ast.walk(tree):
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+    for py_file in mcp_files:
+        if not py_file.is_file():
             continue
-        is_tool = False
-        tool_tags: list[str] = []
-        for dec in node.decorator_list:
-            if isinstance(dec, ast.Call) and isinstance(dec.func, ast.Name) and dec.func.id == "_tool":
-                is_tool = True
-                for kw in dec.keywords:
-                    if kw.arg == "tags":
-                        tool_tags = sorted(str(t) for t in ast.literal_eval(kw.value))
-            elif (
-                isinstance(dec, ast.Call)
-                and isinstance(dec.func, ast.Attribute)
-                and dec.func.attr == "resource"
-                and dec.args
-            ):
-                resources.append(str(ast.literal_eval(dec.args[0])))
+        src = py_file.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=str(py_file))
 
-        if not is_tool:
-            continue
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            is_tool = False
+            tool_tags: list[str] = []
+            for dec in node.decorator_list:
+                tool_dec = _is_tool_decorator(dec)
+                if tool_dec is not None:
+                    is_tool = True
+                    for kw in tool_dec.keywords:
+                        if kw.arg == "tags":
+                            tool_tags = sorted(str(t) for t in ast.literal_eval(kw.value))
+                elif (
+                    isinstance(dec, ast.Call)
+                    and isinstance(dec.func, ast.Attribute)
+                    and dec.func.attr == "resource"
+                    and dec.args
+                ):
+                    resources.append(str(ast.literal_eval(dec.args[0])))
 
-        tools[node.name] = tool_tags
-        for tag in tool_tags:
-            tag_tools[tag].append(node.name)
+            if not is_tool:
+                continue
 
-        uses_cache_set = False
-        uses_sync_subproc = False
-        for child in ast.walk(node):
-            if isinstance(child, ast.Call) and isinstance(child.func, ast.Name):
-                if child.func.id == "_cache_set":
-                    uses_cache_set = True
-                elif child.func.id == "_run_subprocess":
-                    uses_sync_subproc = True
-        if uses_cache_set:
-            cached_tools.append(node.name)
-        if isinstance(node, ast.FunctionDef) and uses_sync_subproc and not node.name.startswith("run_"):
-            blocking_sync_tools.append(node.name)
+            tools[node.name] = tool_tags
+            for tag in tool_tags:
+                tag_tools[tag].append(node.name)
+
+            uses_cache_set = False
+            uses_sync_subproc = False
+            for child in ast.walk(node):
+                if isinstance(child, ast.Call):
+                    cname = _call_name(child)
+                    if cname == "_cache_set":
+                        uses_cache_set = True
+                    elif cname == "_run_subprocess":
+                        uses_sync_subproc = True
+            if uses_cache_set:
+                cached_tools.append(node.name)
+            if isinstance(node, ast.FunctionDef) and uses_sync_subproc and not node.name.startswith("run_"):
+                blocking_sync_tools.append(node.name)
 
     tag_counts = {tag: len(names) for tag, names in sorted(tag_tools.items())}
     sorted_tag_tools = {tag: names for tag, names in sorted(tag_tools.items())}
@@ -97,7 +124,7 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
 
     # Scan NeoForge @GameTest methods and batches
     gametest_count = 0
-    gametest_batches: set[str] = set()
+    gametest_batch_counts: dict[str, int] = collections.Counter()
     for java_file in _iter_java_files(repo_root / "src" / "main" / "java" / "com" / "alex" / "mycelialmind"):
         text = java_file.read_text(encoding="utf-8", errors="replace")
         if "@GameTest" not in text:
@@ -106,7 +133,7 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
             gametest_count += 1
             args_str = match.group(1) or ""
             bm = _BATCH_ARG_RE.search(args_str)
-            gametest_batches.add(bm.group(1) if bm else "defaultBatch")
+            gametest_batch_counts[bm.group(1) if bm else "defaultBatch"] += 1
 
     # Scan JMH @Benchmark methods
     jmh_count = 0
@@ -149,7 +176,8 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
         "junit_count": junit_count,
         "junit_suites": junit_suites,
         "gametest_count": gametest_count,
-        "gametest_batches": len(gametest_batches),
+        "gametest_batches": len(gametest_batch_counts),
+        "gametest_batch_counts": dict(sorted(gametest_batch_counts.items())),
         "jmh_count": jmh_count,
         "jmh_class_count": len(jmh_classes),
         "jmh_classes": sorted(jmh_classes),
@@ -331,6 +359,26 @@ def audit_codemode_sync(repo_root: Path, strict_tests: bool = False) -> dict[str
             facts["gametest_batches"],
             "test-matrix GameTest batches table",
         )
+        sec2_m = re.search(r"Batches registrados[^\n]*\n(.*?)(?=\n##\s+3\.|\Z)", matrix_text, re.DOTALL)
+        if sec2_m:
+            doc_batches: dict[str, int | None] = {}
+            for row_m in re.finditer(r"^\|\s*[^|\n]+\|\s*([^|\n]+)\|", sec2_m.group(1), re.MULTILINE):
+                for bm in re.finditer(r"`([A-Za-z_][A-Za-z0-9_]*)`(?:\s*\((\d+)\))?", row_m.group(1)):
+                    doc_batches[bm.group(1)] = int(bm.group(2)) if bm.group(2) else None
+            actual_batches = facts["gametest_batch_counts"]
+            missing_batches = sorted(b for b in actual_batches if b not in doc_batches)
+            stale_batches = sorted(b for b in doc_batches if b not in actual_batches)
+            count_mismatches = {
+                b: {"doc": doc_batches[b], "actual": actual_batches[b]}
+                for b in sorted(set(actual_batches) & set(doc_batches))
+                if doc_batches[b] is not None and doc_batches[b] != actual_batches[b]
+            }
+            if missing_batches:
+                test_warnings.append(f"{rel_matrix}: undocumented @GameTest batches: {missing_batches}")
+            if stale_batches:
+                test_warnings.append(f"{rel_matrix}: stale @GameTest batches listed: {stale_batches}")
+            if count_mismatches:
+                test_warnings.append(f"{rel_matrix}: @GameTest batch count mismatches: {count_mismatches}")
         _check_int_match(
             test_warnings,
             rel_matrix,
@@ -398,7 +446,11 @@ def audit_codemode_sync(repo_root: Path, strict_tests: bool = False) -> dict[str
         "strict_tests": strict_tests,
         "contract_errors": contract_errors,
         "test_warnings": test_warnings,
-        "facts": {k: v for k, v in facts.items() if k not in {"tools", "tag_tools", "resources"}},
+        "facts": {
+            k: v
+            for k, v in facts.items()
+            if k not in {"tools", "tag_tools", "resources", "gametest_batch_counts"}
+        },
     }
 
 
@@ -547,7 +599,11 @@ def sync_codemode_docs(repo_root: Path, dry_run: bool = False) -> dict[str, Any]
         "ok": True,
         "dry_run": dry_run,
         "changed_files": changed_files,
-        "facts": {k: v for k, v in facts.items() if k not in {"tools", "tag_tools", "resources"}},
+        "facts": {
+            k: v
+            for k, v in facts.items()
+            if k not in {"tools", "tag_tools", "resources", "gametest_batch_counts"}
+        },
     }
 
 

@@ -72,7 +72,7 @@
 - Se cachean **10** herramientas (`TTL = 30 s`): `validate_skills`, `get_registered_content`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `get_hive_ai_overview`, `get_mixin_overview`, `audit_mod_assets`, `list_datapack_content`, `get_gradle_config`. Además, `get_bridge_health()` cachea la detección estática del host (`JAVA_HOME`, `jcmd_available`, `temp_dir`).
 - Las mutantes invalidan toda la caché (incluida la del entorno host): `run_model_studio`/`run_texture_studio`/`run_particle_studio`/`run_sound_studio`/`run_codex_studio` con `check_only=false`, `run_structure_studio`, `run_gradle_task`, `run_verify_mod`.
 - Tras editar Java/JSON por fuera del bridge: `clear_bridge_cache()` antes de leer o de capturar el snapshot `after`.
-- `get_bridge_metrics()` da llamadas/errores/latencia por herramienta y `hits`/`misses`; `get_bridge_health()` da `tool_count`, `cache_entries`, `active_live_sessions`, `jdk21`/`jcmd`, `gradle_user_home`, `local_gradle_home_available`, `gradle_lock` y `server_file_modified`/`restart_recommended`.
+- `get_bridge_metrics()` da `uptime_secs`, `fallbacks` (`gradle_home_lock`, `gradle_tls_jks`, `git_env_sanitized`), llamadas/errores/latencia (`avg_ms`, `last_ms`, `max_ms`) por herramienta y `hits`/`misses`; `get_bridge_health()` da `tool_count`, `cache_entries`, `active_live_sessions`, `jdk21`/`jcmd`, `gradle_user_home`, `local_gradle_home_available`, `gradle_lock` y `server_file_modified`/`restart_recommended` (vigilando `server.py`, `parsers.py`, `gradle_support.py`, `codemode_sync.py` y `tools/*.py`).
 
 ## 4. Comparativa entre corridas
 
