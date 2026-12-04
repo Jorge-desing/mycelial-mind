@@ -108,7 +108,7 @@ _SKIP_SEARCH_DIRS = frozenset({
     "run",
 })
 
-_TRANS_RE = re.compile(r'Component\.translatable\(\s*"([^"]+)"')
+_TRANS_RE = re.compile(r'Component\.translatable\(\s*"([a-z0-9_.-]+)"')
 _GAMETEST_RE = re.compile(r"@GameTest\b(?:\(([^)]*)\))?")
 _BATCH_RE = re.compile(r'batch\s*=\s*"([^"]+)"')
 _TMPL_RE = re.compile(r'template\s*=\s*"([^"]+)"')
@@ -120,7 +120,9 @@ _JMH_PARAM_RE = re.compile(
     r"@Param\s*\(\s*\{([^}]*)\}\s*\)\s*(?:private|public|protected)?\s*\w+\s+([A-Za-z0-9_]+)"
 )
 _JMH_METHOD_RE = re.compile(r"\b(?:public\s+|protected\s+|private\s+)?[A-Za-z0-9_<>\[\], ?]+\s+([A-Za-z0-9_]+)\s*\(")
-_REG_ID_RE = re.compile(r'\.register(?:Block|Item|[A-Za-z]*)\(\s*"([a-z0-9_]+)"')
+_REG_ID_RE = re.compile(
+    r'(?:registerBlock|registerItem|registerComponentType|registerStringComponent|registerColorable|register|\.\s*register)\(\s*"([a-z0-9_]+)"'
+)
 
 
 def _iter_scandir_files(

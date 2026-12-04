@@ -839,6 +839,21 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             report["test_warnings"],
         )
 
+    def test_get_registered_content_extracts_helper_wrapped_particles_and_components(self) -> None:
+        server._invalidate_cache()
+        reg = server.get_registered_content()
+        self.assertGreaterEqual(len(reg.get("ModParticles", [])), 34)
+        self.assertIn("hive_dust", reg.get("ModParticles", []))
+        self.assertIn("infection", reg.get("ModParticles", []))
+        self.assertTrue(
+            {"armor_rank", "engram_id", "staff_mode", "trait_id"}.issubset(
+                set(reg.get("ModDataComponents", []))
+            ),
+            reg.get("ModDataComponents"),
+        )
+        audit = server.audit_mod_assets()
+        self.assertTrue(audit["ok"], audit)
+
 
 if __name__ == "__main__":
     unittest.main()
