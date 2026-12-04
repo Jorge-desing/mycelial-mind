@@ -189,7 +189,7 @@ public final class VisualSmokeClient {
             runAnimationScene(mc);
             return;
         }
-        if (Boolean.getBoolean("mycelialmind.relicVisualSmoke")) {
+        if (Boolean.getBoolean("mycelialmind.relicVisualSmoke") || Boolean.getBoolean("mycelialmind.weaponVisualSmoke")) {
             runRelicVisualSmoke(mc);
             return;
         }
@@ -732,7 +732,12 @@ public final class VisualSmokeClient {
             relicSceneBuilt = true;
             if (mc.screen != null) mc.setScreen(null);
 
-            ItemStack[] relics = {
+            ItemStack[] relics = Boolean.getBoolean("mycelialmind.weaponVisualSmoke") ? new ItemStack[] {
+                    new ItemStack(ModItems.SYMBIOTIC_BLADE.get()),
+                    new ItemStack(ModItems.ENZYME_LANCE.get()),
+                    new ItemStack(ModItems.NEUTRALIZING_SPORE_LAUNCHER.get()),
+                    new ItemStack(ModItems.PURIFIER_GRENADE.get())
+            } : new ItemStack[] {
                     new ItemStack(ModItems.SYNAPTIC_SUPPRESSOR.get()),
                     new ItemStack(ModItems.TIDE_BEACON.get()),
                     new ItemStack(ModItems.OVERMIND_CROWN.get()),
@@ -757,7 +762,8 @@ public final class VisualSmokeClient {
         if (inWorldTicks == 24) {
             mc.gui.getChat().clearMessages(false);
             mc.getToasts().clear();
-            Screenshot.grab(mc.gameDirectory, "relic_inventory.png", mc.getMainRenderTarget(), msg ->
+            String name = Boolean.getBoolean("mycelialmind.weaponVisualSmoke") ? "weapon_inventory.png" : "relic_inventory.png";
+            Screenshot.grab(mc.gameDirectory, name, mc.getMainRenderTarget(), msg ->
                     MycelialMind.LOGGER.info("Relic visual smoke: {}", msg.getString()));
         }
         if (inWorldTicks == 28) {
@@ -771,17 +777,20 @@ public final class VisualSmokeClient {
             mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
         }
 
-        if (inWorldTicks >= 124 && inWorldTicks < 180) {
+        int itemCount = Boolean.getBoolean("mycelialmind.weaponVisualSmoke") ? 4 : 7;
+        String prefix = Boolean.getBoolean("mycelialmind.weaponVisualSmoke") ? "weapon" : "relic";
+        if (inWorldTicks >= 124 && inWorldTicks < 124 + itemCount * 20) {
             int elapsed = inWorldTicks - 124;
-            int itemIndex = elapsed / 8;
+            int itemIndex = elapsed / 20;
             mc.player.getInventory().selected = itemIndex;
-            if (elapsed % 8 == 4) {
-                Screenshot.grab(mc.gameDirectory, "relic_firstperson_" + itemIndex + ".png", mc.getMainRenderTarget(), msg ->
+            if (elapsed % 20 == 16) {
+                Screenshot.grab(mc.gameDirectory, prefix + "_firstperson_" + itemIndex + ".png", mc.getMainRenderTarget(), msg ->
                         MycelialMind.LOGGER.info("Relic visual smoke: {}", msg.getString()));
             }
         }
 
-        if (inWorldTicks == 188) {
+        int thirdPersonStart = 124 + itemCount * 20 + 8;
+        if (inWorldTicks == thirdPersonStart) {
             mc.player.setYRot(0.0F);
             mc.player.setXRot(0.0F);
             mc.player.yRotO = 0.0F;
@@ -789,16 +798,98 @@ public final class VisualSmokeClient {
             mc.options.fov().set(40);
             mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
         }
-        if (inWorldTicks >= 191 && inWorldTicks < 247) {
-            int elapsed = inWorldTicks - 191;
-            int itemIndex = elapsed / 8;
+        if (inWorldTicks >= thirdPersonStart + 3 && inWorldTicks < thirdPersonStart + 3 + itemCount * 20) {
+            int elapsed = inWorldTicks - thirdPersonStart - 3;
+            int itemIndex = elapsed / 20;
             mc.player.getInventory().selected = itemIndex;
-            if (elapsed % 8 == 4) {
-                Screenshot.grab(mc.gameDirectory, "relic_thirdperson_" + itemIndex + ".png", mc.getMainRenderTarget(), msg ->
+            if (elapsed % 20 == 16) {
+                Screenshot.grab(mc.gameDirectory, prefix + "_thirdperson_" + itemIndex + ".png", mc.getMainRenderTarget(), msg ->
                         MycelialMind.LOGGER.info("Relic visual smoke: {}", msg.getString()));
             }
         }
-        if (inWorldTicks >= 250) mc.stop();
+        int offhandStart = thirdPersonStart + 6 + itemCount * 20;
+        if (Boolean.getBoolean("mycelialmind.weaponVisualSmoke")) {
+            if (inWorldTicks == offhandStart) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.options.fov().set(70);
+                mc.player.getInventory().selected = 8;
+            }
+            if (inWorldTicks >= offhandStart && inWorldTicks < offhandStart + itemCount * 20) {
+                int elapsed = inWorldTicks - offhandStart;
+                int itemIndex = elapsed / 20;
+                if (elapsed % 20 == 0) {
+                    mc.player.setItemInHand(InteractionHand.OFF_HAND, mc.player.getInventory().getItem(itemIndex).copy());
+                }
+                if (elapsed % 20 == 16) {
+                    Screenshot.grab(mc.gameDirectory, "weapon_offhand_" + itemIndex + ".png", mc.getMainRenderTarget(), msg ->
+                            MycelialMind.LOGGER.info("Weapon visual smoke: {}", msg.getString()));
+                }
+            }
+            int thirdOffhandStart = offhandStart + itemCount * 20 + 3;
+            if (inWorldTicks == thirdOffhandStart) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                mc.options.fov().set(40);
+            }
+            if (inWorldTicks >= thirdOffhandStart && inWorldTicks < thirdOffhandStart + itemCount * 20) {
+                int elapsed = inWorldTicks - thirdOffhandStart;
+                int itemIndex = elapsed / 20;
+                if (elapsed % 20 == 0) {
+                    mc.player.setItemInHand(InteractionHand.OFF_HAND, mc.player.getInventory().getItem(itemIndex).copy());
+                }
+                if (elapsed % 20 == 16) {
+                    Screenshot.grab(mc.gameDirectory, "weapon_third_offhand_" + itemIndex + ".png", mc.getMainRenderTarget(), msg ->
+                            MycelialMind.LOGGER.info("Weapon visual smoke: {}", msg.getString()));
+                }
+            }
+            int swingStart = thirdOffhandStart + itemCount * 20 + 3;
+            if (inWorldTicks == swingStart) {
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.options.fov().set(70);
+                mc.player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+            }
+            if (inWorldTicks >= swingStart && inWorldTicks < swingStart + 40) {
+                int elapsed = inWorldTicks - swingStart;
+                int itemIndex = elapsed / 20;
+                int phase = elapsed % 20;
+                mc.player.getInventory().selected = itemIndex;
+                if (phase == 12) mc.player.swing(InteractionHand.MAIN_HAND);
+                if (phase == 14 || phase == 16) {
+                    Screenshot.grab(mc.gameDirectory, "weapon_swing_" + itemIndex + "_" + phase + ".png", mc.getMainRenderTarget(), msg ->
+                            MycelialMind.LOGGER.info("Weapon visual smoke: {}", msg.getString()));
+                }
+            }
+            int useStart = swingStart + 43;
+            if (inWorldTicks >= useStart && inWorldTicks < useStart + 40) {
+                int elapsed = inWorldTicks - useStart;
+                int itemIndex = 2 + elapsed / 20;
+                int phase = elapsed % 20;
+                mc.player.getInventory().selected = itemIndex;
+                if (phase == 0) {
+                    ItemStack stack = mc.player.getInventory().getItem(itemIndex).copy();
+                    var playerId = mc.player.getUUID();
+                    var server = mc.getSingleplayerServer();
+                    if (server != null) server.execute(() -> {
+                        var player = server.getPlayerList().getPlayer(playerId);
+                        if (player != null) {
+                            player.getInventory().selected = itemIndex;
+                            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                        }
+                    });
+                }
+                if (phase == 12 && mc.gameMode != null) {
+                    var result = mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND);
+                    MycelialMind.LOGGER.info("Weapon visual smoke: use slot {} result {}", itemIndex, result);
+                    mc.player.swing(InteractionHand.MAIN_HAND);
+                }
+                if (phase == 16) {
+                    Screenshot.grab(mc.gameDirectory, "weapon_use_" + itemIndex + ".png", mc.getMainRenderTarget(), msg ->
+                            MycelialMind.LOGGER.info("Weapon visual smoke: {}", msg.getString()));
+                }
+            }
+            if (inWorldTicks >= useStart + 43) mc.stop();
+        } else if (inWorldTicks >= offhandStart) {
+            mc.stop();
+        }
     }
 
     private static void runExpeditionScene(Minecraft mc) {

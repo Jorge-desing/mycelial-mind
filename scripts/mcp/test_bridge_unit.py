@@ -785,6 +785,28 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
 
+    def test_run_subprocess_preserves_valid_empty_git_config_from_host(self) -> None:
+        before_git = server._FALLBACK_STATS["git_env_sanitized"]
+        with tempfile.TemporaryDirectory() as temp_dir, patch.dict(os.environ, {
+            "TEMP": temp_dir,
+            "TMP": temp_dir,
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": "mycelial.testEmpty",
+            "GIT_CONFIG_VALUE_0": "",
+        }):
+            with patch.object(server, "_resolve_temp_dir", return_value=temp_dir):
+                res = server._run_subprocess(
+                    [sys.executable, "-c", (
+                        "import os, json; print(json.dumps(["
+                        "os.getenv('GIT_CONFIG_COUNT'), os.getenv('GIT_CONFIG_KEY_0'), "
+                        "os.getenv('GIT_CONFIG_VALUE_0')]))"
+                    )],
+                    timeout_secs=15,
+                )
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(json.loads(res["stdout_tail"]), ["1", "mycelial.testEmpty", ""])
+        self.assertEqual(server._FALLBACK_STATS["git_env_sanitized"], before_git)
+
     def test_bridge_metrics_reports_uptime_last_ms_and_fallback_counters(self) -> None:
         before_git = server._FALLBACK_STATS["git_env_sanitized"]
         res = server._run_subprocess(
