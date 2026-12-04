@@ -12,7 +12,9 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
+import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
@@ -29,6 +31,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -37,6 +40,7 @@ import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -154,6 +158,24 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
             double tx = center.getX() + 0.5D + Math.cos(angle) * 3.2D;
             double ty = center.getY() + 1.5D + verticalSweep;
             double tz = center.getZ() + 0.5D + Math.sin(angle) * 3.2D;
+            Player nearestPlayer = glider.level().getNearestPlayer(glider, 8.0D);
+            if (nearestPlayer != null && !nearestPlayer.isSpectator()) {
+                double[] hx = new double[]{nearestPlayer.getX()};
+                double[] hy = new double[]{nearestPlayer.getY(0.5D)};
+                double[] hz = new double[]{nearestPlayer.getZ()};
+                double[] hr = new double[]{5.5D};
+                net.minecraft.world.phys.Vec3 dir = HiveContextSteering.computeContextDirection3D(
+                        glider.getX(), glider.getY(), glider.getZ(),
+                        tx, ty, tz, hx, hy, hz, hr, 1, 1.5D);
+                if (dir.lengthSqr() > 1.0E-4D) {
+                    glider.getNavigation().moveTo(
+                            glider.getX() + dir.x * 3.5D,
+                            glider.getY() + dir.y * 3.5D,
+                            glider.getZ() + dir.z * 3.5D,
+                            1.05D);
+                    return;
+                }
+            }
             glider.getNavigation().moveTo(tx, ty, tz, 1.0D);
         });
         glideLoop.cooldownFor(glider -> 25);
@@ -184,6 +206,22 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
     @Override
     protected PathNavigation createNavigation(Level level) {
         return HiveBrainFactory.createDefaultFlyingNavigation(this, level);
+    }
+
+    @Override
+    public void onBrainTickStart(ServerLevel level, SporeGliderEntity entity, HiveBrain<SporeGliderEntity> brain) {
+        LivingEntity threat = entity.getLastHurtByMob();
+        if (threat != null && threat.isAlive() && entity.hasLineOfSight(threat)) {
+            var vel = threat.getDeltaMovement();
+            brain.getSensoryCortex().recordContact(
+                    threat.getUUID(),
+                    threat.getX(), threat.getY(), threat.getZ(),
+                    vel.x, vel.y, vel.z,
+                    0.95F,
+                    HiveSensoryCortex.Modality.VISUAL,
+                    level.getGameTime(),
+                    false);
+        }
     }
 
     @Override

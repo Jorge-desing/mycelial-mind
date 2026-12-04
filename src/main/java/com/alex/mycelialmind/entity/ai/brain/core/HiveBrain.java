@@ -54,6 +54,9 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     private final HiveBrainBlackboard blackboard = new HiveBrainBlackboard();
     private final HiveResourceArbiter resourceArbiter = new HiveResourceArbiter();
     private final HiveBrainTrace trace = new HiveBrainTrace();
+    private final HiveSensoryCortex sensoryCortex = new HiveSensoryCortex();
+    private final HiveSynapticWeights synapticWeights = new HiveSynapticWeights();
+    private final HiveTacticalPlanner tacticalPlanner = new HiveTacticalPlanner();
     private final ArrayDeque<HiveBrainSignal> pendingSignals = new ArrayDeque<>(4);
     private final Map<String, HiveBrainProfile<E>> profiles = new LinkedHashMap<>();
     private final List<HiveBrainModule<E>> modules = new ArrayList<>();
@@ -85,6 +88,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     private boolean hasActiveTaskGroupOverride = false;
     private boolean pendingProfileSync = false;
     private boolean dispatchingUrgentSensors = false;
+    private long lastTickDurationNanos = 0L;
 
     public HiveBrain(List<HiveSensor<? super E>> sensors, List<Activity> activityPriorities) {
         this(null, sensors, activityPriorities, List.of(), null);
@@ -118,6 +122,22 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
 
     public HiveBrainTrace getTrace() {
         return this.trace;
+    }
+
+    public HiveSensoryCortex getSensoryCortex() {
+        return this.sensoryCortex;
+    }
+
+    public HiveSynapticWeights getSynapticWeights() {
+        return this.synapticWeights;
+    }
+
+    public HiveTacticalPlanner getTacticalPlanner() {
+        return this.tacticalPlanner;
+    }
+
+    public long getLastTickDurationNanos() {
+        return this.lastTickDurationNanos;
     }
 
     public int getLodIntervalMultiplier() {
@@ -218,54 +238,67 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         }
 
         long gameTime = level.getGameTime();
-        entity.onBrainTickStart(level, entity, this);
-        this.brainTickCount++;
-        drainPendingSignals(level, entity);
-        if ((this.brainTickCount % 40L) == 0L) {
-            this.blackboard.pruneExpired(gameTime);
-        }
-
-        for (int i = 0, size = this.sensors.size(); i < size; i++) {
-            if (this.sensorEnabled[i]) {
-                this.sensors.get(i).tick(level, entity);
+        long startNanos = System.nanoTime();
+        try {
+            entity.onBrainTickStart(level, entity, this);
+            this.brainTickCount++;
+            drainPendingSignals(level, entity);
+            if ((this.brainTickCount % 10L) == 0L) {
+                this.sensoryCortex.decayAll(gameTime);
             }
-        }
-
-        for (int i = 0, size = this.modules.size(); i < size; i++) {
-            HiveBrainModule<E> module = this.modules.get(i);
-            if (module.isEnabled()) {
-                module.tick(level, entity, this, gameTime);
+            if ((this.brainTickCount % 40L) == 0L) {
+                this.blackboard.pruneExpired(gameTime);
             }
+            if ((this.brainTickCount % 200L) == 0L) {
+                this.synapticWeights.applyHomeostaticDecay(0.02F);
+            }
+
+            for (int i = 0, size = this.sensors.size(); i < size; i++) {
+                if (this.sensorEnabled[i]) {
+                    this.sensors.get(i).tick(level, entity);
+                }
+            }
+
+            for (int i = 0, size = this.modules.size(); i < size; i++) {
+                HiveBrainModule<E> module = this.modules.get(i);
+                if (module.isEnabled()) {
+                    module.tick(level, entity, this, gameTime);
+                }
+            }
+
+            Brain<E> activeBrain = this.vanillaBrain != null ? this.vanillaBrain : brain;
+            Activity scheduledActivity = null;
+            if (this.schedule != null) {
+                this.schedule.runCallbacks(level, entity);
+                scheduledActivity = this.schedule.resolveActivity(level, entity);
+            }
+
+            activeBrain.tick(level, entity);
+
+            if (scheduledActivity != null) {
+                resolvePriorityBuffer(scheduledActivity);
+                activeBrain.setActiveActivityToFirstValid(this.priorityResolutionBuffer);
+            } else if (!this.activeActivityPriorities.isEmpty()) {
+                activeBrain.setActiveActivityToFirstValid(this.activeActivityPriorities);
+            }
+
+            Activity current = resolveCurrentActiveActivity(activeBrain, scheduledActivity);
+            if (current != null && current != this.activeActivity) {
+                Activity prev = this.activeActivity;
+                this.previousActivity = prev;
+                this.activeActivity = current;
+                this.lastActivityChangeGameTime = gameTime;
+                String prevName = prev != null ? prev.getName() : "none";
+                this.trace.record(gameTime, HiveBrainTrace.EventKind.ACTIVITY, prevName + " -> " + current.getName());
+                entity.onActivityChanged(level, entity, prev, current);
+            }
+
+            entity.onBrainTickEnd(level, entity, this);
+        } finally {
+            long elapsed = Math.max(0L, System.nanoTime() - startNanos);
+            this.lastTickDurationNanos = elapsed;
+            HiveBrainGovernor.recordTick(level, elapsed);
         }
-
-        Brain<E> activeBrain = this.vanillaBrain != null ? this.vanillaBrain : brain;
-        Activity scheduledActivity = null;
-        if (this.schedule != null) {
-            this.schedule.runCallbacks(level, entity);
-            scheduledActivity = this.schedule.resolveActivity(level, entity);
-        }
-
-        activeBrain.tick(level, entity);
-
-        if (scheduledActivity != null) {
-            resolvePriorityBuffer(scheduledActivity);
-            activeBrain.setActiveActivityToFirstValid(this.priorityResolutionBuffer);
-        } else if (!this.activeActivityPriorities.isEmpty()) {
-            activeBrain.setActiveActivityToFirstValid(this.activeActivityPriorities);
-        }
-
-        Activity current = resolveCurrentActiveActivity(activeBrain, scheduledActivity);
-        if (current != null && current != this.activeActivity) {
-            Activity prev = this.activeActivity;
-            this.previousActivity = prev;
-            this.activeActivity = current;
-            this.lastActivityChangeGameTime = gameTime;
-            String prevName = prev != null ? prev.getName() : "none";
-            this.trace.record(gameTime, HiveBrainTrace.EventKind.ACTIVITY, prevName + " -> " + current.getName());
-            entity.onActivityChanged(level, entity, prev, current);
-        }
-
-        entity.onBrainTickEnd(level, entity, this);
     }
 
     private void resolvePriorityBuffer(Activity scheduledActivity) {
@@ -507,6 +540,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
                 gameTime,
                 HiveBrainTrace.EventKind.SIGNAL,
                 signal.type().name() + (signal.tag().isEmpty() ? "" : ":" + signal.tag()));
+        recordCoreSignalEffects(signal, gameTime);
         wakeLodForTicks(gameTime, DEFAULT_SIGNAL_WAKE_TICKS);
         interruptMatchingBehaviours(level, entity, signal, gameTime);
         if (signal.urgent() && !this.paused && !this.dispatchingUrgentSensors) {
@@ -691,6 +725,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             stateTag.putBoolean(TAG_PAUSED, true);
         }
         this.blackboard.saveToNbt(stateTag, currentGameTime);
+        this.synapticWeights.saveToNbt(stateTag);
         if (!stateTag.isEmpty()) {
             entityTag.put(NBT_BRAIN_STATE, stateTag);
         }
@@ -702,6 +737,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             this.pendingProfileSync = false;
             this.paused = false;
             this.blackboard.clear();
+            this.synapticWeights.reset();
             return;
         }
         CompoundTag stateTag = entityTag.getCompound(NBT_BRAIN_STATE);
@@ -712,6 +748,68 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         this.pendingProfileSync = !"default".equals(this.activeProfile);
         this.paused = stateTag.getBoolean(TAG_PAUSED);
         this.blackboard.loadFromNbt(stateTag);
+        this.synapticWeights.loadFromNbt(stateTag);
+    }
+
+    private void recordCoreSignalEffects(HiveBrainSignal signal, long gameTime) {
+        switch (signal.type()) {
+            case ACOUSTIC_PULSE -> {
+                if (signal.sourcePos() != null) {
+                    this.sensoryCortex.recordContact(
+                            signal.sourceEntity() != null ? signal.sourceEntity().getUUID() : null,
+                            signal.sourcePos().getX() + 0.5D,
+                            signal.sourcePos().getY() + 0.5D,
+                            signal.sourcePos().getZ() + 0.5D,
+                            0.0D, 0.0D, 0.0D,
+                            Math.max(0.35F, Math.min(0.90F, signal.intensity())),
+                            HiveSensoryCortex.Modality.ACOUSTIC,
+                            gameTime,
+                            false);
+                }
+            }
+            case ALLY_ALERT -> {
+                if (signal.sourcePos() != null) {
+                    LivingEntity src = signal.sourceEntity();
+                    var vel = src != null ? src.getDeltaMovement() : net.minecraft.world.phys.Vec3.ZERO;
+                    this.sensoryCortex.recordContact(
+                            src != null ? src.getUUID() : null,
+                            signal.sourcePos().getX() + 0.5D,
+                            signal.sourcePos().getY() + 0.5D,
+                            signal.sourcePos().getZ() + 0.5D,
+                            vel.x, vel.y, vel.z,
+                            0.78F,
+                            HiveSensoryCortex.Modality.TELEPATHIC,
+                            gameTime,
+                            false);
+                }
+            }
+            case DESYNC_TRIGGERED -> {
+                if (this.tacticalPlanner.interruptAndClear(gameTime, "desync")) {
+                    this.trace.record(gameTime, HiveBrainTrace.EventKind.PLAN, "ABORTED:desync");
+                }
+            }
+            case SYNAPTIC_INHERITANCE -> this.trace.record(
+                    gameTime,
+                    HiveBrainTrace.EventKind.SYNAPSE,
+                    "inherit axis=" + signal.tag() + " g" + this.synapticWeights.generation());
+            case SENSORY_CONTACT -> {
+                if (signal.sourcePos() != null) {
+                    LivingEntity src = signal.sourceEntity();
+                    var vel = src != null ? src.getDeltaMovement() : net.minecraft.world.phys.Vec3.ZERO;
+                    this.sensoryCortex.recordContact(
+                            src != null ? src.getUUID() : null,
+                            signal.sourcePos().getX() + 0.5D,
+                            signal.sourcePos().getY() + 0.5D,
+                            signal.sourcePos().getZ() + 0.5D,
+                            vel.x, vel.y, vel.z,
+                            Math.max(0.25F, signal.intensity()),
+                            HiveSensoryCortex.Modality.OLFACTORY,
+                            gameTime,
+                            false);
+                }
+            }
+            default -> { }
+        }
     }
 
     public HiveBrainSnapshot captureSnapshot(long gameTime) {
@@ -734,7 +832,12 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
                 this.paused,
                 this.modules.size(),
                 this.resourceArbiter.formatOccupied(),
-                latestTrace != null ? latestTrace.format() : "-"
+                latestTrace != null ? latestTrace.format() : "-",
+                this.sensoryCortex.getHighestConfidence(gameTime),
+                this.tacticalPlanner.formatCompact(),
+                this.synapticWeights.dominantAxis().name(),
+                this.synapticWeights.generation(),
+                this.lastTickDurationNanos / 1000L
         );
     }
 

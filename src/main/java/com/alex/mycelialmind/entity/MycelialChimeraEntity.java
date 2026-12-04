@@ -11,6 +11,7 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainProfile;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
@@ -278,6 +279,22 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
             case FOLLOW -> "follow";
         };
         applyBrainProfile(serverLevel, this, desiredProfile);
+    }
+
+    @Override
+    public void onBrainTickStart(ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain) {
+        LivingEntity target = entity.getTarget();
+        if (target != null && target.isAlive() && entity.hasLineOfSight(target)) {
+            var vel = target.getDeltaMovement();
+            brain.getSensoryCortex().recordContact(
+                    target.getUUID(),
+                    target.getX(), target.getY(), target.getZ(),
+                    vel.x, vel.y, vel.z,
+                    1.0F,
+                    HiveSensoryCortex.Modality.VISUAL,
+                    level.getGameTime(),
+                    false);
+        }
     }
 
     @Override

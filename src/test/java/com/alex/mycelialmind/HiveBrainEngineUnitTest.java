@@ -16,6 +16,7 @@ import com.alex.mycelialmind.entity.ai.brain.btree.HiveBtStatus;
 import com.alex.mycelialmind.entity.ai.brain.core.AllApplicableBehaviours;
 import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainBlackboard;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainGovernor;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainKey;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainScheduler;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
@@ -23,8 +24,12 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceArbiter;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceChannel;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
 import com.alex.mycelialmind.entity.ai.brain.core.UtilitySelectorBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
+import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveDoctrine;
@@ -540,5 +545,124 @@ class HiveBrainEngineUnitTest {
                 10L, 1, 11L, HiveBrainScheduler.INITIAL_TICK_SENTINEL, 2, false, false));
         assertTrue(HiveBrainScheduler.shouldTickBrainWithLod(
                 10L, 1, 15L, HiveBrainScheduler.INITIAL_TICK_SENTINEL, 2, false, false));
+    }
+
+    @Test
+    void sensoryCortexTracksMultimodalContactsDecaysConfidenceAndPredictsPosition() {
+        HiveSensoryCortex cortex = new HiveSensoryCortex();
+        UUID playerId = UUID.randomUUID();
+        cortex.recordContact(
+                playerId, 10.0D, 64.0D, 20.0D,
+                0.5D, 0.0D, 0.0D,
+                1.0F, HiveSensoryCortex.Modality.VISUAL, 100L, false);
+        assertEquals(1, cortex.contactCount());
+
+        HiveSensoryCortex.Contact top = cortex.getStrongestContact(100L);
+        double[] predicted = HiveSensoryCortex.predictPosition(top, 106L);
+        assertEquals(13.0D, predicted[0], 1.0E-4D);
+        assertEquals(20.0D, predicted[2], 1.0E-4D);
+
+        float decayed = top.effectiveConfidence(140L);
+        assertTrue(decayed < 1.0F && decayed > 0.3F);
+
+        cortex.markDecoyAt(10.0D, 64.0D, 20.0D, 2.0D, 140L);
+        assertTrue(cortex.getStrongestContact(140L).decoySuspected());
+
+        int pruned = cortex.decayAll(500L);
+        assertEquals(1, pruned);
+        assertEquals(0, cortex.contactCount());
+    }
+
+    @Test
+    void synapticWeightsReinforceDecayInheritAndCorruptDeterministically() {
+        HiveSynapticWeights donor = new HiveSynapticWeights();
+        donor.reinforce(HiveSynapticWeights.TacticalAxis.FLANK, 3.0F);
+        assertTrue(donor.getWeight(HiveSynapticWeights.TacticalAxis.FLANK) > 1.4F);
+        assertEquals(HiveSynapticWeights.TacticalAxis.FLANK, donor.dominantAxis());
+
+        HiveSynapticWeights receiver = new HiveSynapticWeights();
+        assertTrue(receiver.absorbInheritance(donor, 0.50F, false));
+        assertTrue(receiver.getWeight(HiveSynapticWeights.TacticalAxis.FLANK) > 1.15F);
+        assertEquals(1, receiver.generation());
+
+        HiveSynapticWeights deceived = new HiveSynapticWeights();
+        assertTrue(deceived.absorbInheritance(donor, 0.50F, true));
+        assertTrue(deceived.getWeight(HiveSynapticWeights.TacticalAxis.FLANK) < 1.0F);
+        assertEquals(0, deceived.generation());
+
+        CompoundTag stateTag = new CompoundTag();
+        receiver.saveToNbt(stateTag);
+        HiveSynapticWeights restored = new HiveSynapticWeights();
+        restored.loadFromNbt(stateTag);
+        assertEquals(receiver.getWeight(HiveSynapticWeights.TacticalAxis.FLANK),
+                restored.getWeight(HiveSynapticWeights.TacticalAxis.FLANK), 1.0E-4F);
+        assertEquals(1, restored.generation());
+
+        restored.applyHomeostaticDecay(0.5F);
+        assertTrue(restored.getWeight(HiveSynapticWeights.TacticalAxis.FLANK)
+                < receiver.getWeight(HiveSynapticWeights.TacticalAxis.FLANK));
+    }
+
+    @Test
+    void tacticalPlannerSelectsPlansAdvancesStepsAndHandlesInterrupts() {
+        HiveSynapticWeights weights = new HiveSynapticWeights();
+        weights.reinforce(HiveSynapticWeights.TacticalAxis.FLANK, 2.5F);
+        HiveTacticalPlanner planner = new HiveTacticalPlanner();
+
+        HiveTacticalPlanner.PlanContext pincerCtx = new HiveTacticalPlanner.PlanContext(
+                true, 1.0F, 0.90F, 3, true, false, false, false, 0.0F, weights);
+        assertTrue(planner.selectPlan(pincerCtx, 100L));
+        assertEquals(HiveTacticalPlanner.PlanId.PINCER_CONVERGENCE, planner.getActivePlanId());
+        assertEquals(HiveTacticalPlanner.StepKind.FLANK_RING, planner.getCurrentStep());
+        assertEquals(3, planner.getStepCount());
+
+        assertEquals(HiveTacticalPlanner.OUTCOME_IN_PROGRESS, planner.advanceStep(101L, true, false));
+        assertEquals(HiveTacticalPlanner.StepKind.SIGNAL_DISTRACTION, planner.getCurrentStep());
+        assertEquals(HiveTacticalPlanner.OUTCOME_IN_PROGRESS, planner.advanceStep(102L, true, false));
+        assertEquals(HiveTacticalPlanner.OUTCOME_SUCCESS, planner.advanceStep(103L, true, false));
+        assertEquals(HiveTacticalPlanner.PlanId.NONE, planner.getActivePlanId());
+        assertEquals(1L, planner.getCompletedPlans());
+
+        HiveTacticalPlanner.PlanContext searchCtx = new HiveTacticalPlanner.PlanContext(
+                false, 0.65F, 0.85F, 0, false, false, false, false, 0.0F, weights);
+        assertTrue(planner.selectPlan(searchCtx, 130L));
+        assertEquals(HiveTacticalPlanner.PlanId.SENSORY_SEARCH, planner.getActivePlanId());
+        assertTrue(planner.interruptAndClear(135L, "desync"));
+        assertEquals(1L, planner.getAbortedPlans());
+        assertEquals(HiveTacticalPlanner.PlanId.NONE, planner.getActivePlanId());
+    }
+
+    @Test
+    void contextSteeringResolves2DHazardAvoidanceAnd3DAltitudeClearance() {
+        double[] hx = {5.0D};
+        double[] hy = {64.0D};
+        double[] hz = {0.0D};
+        double[] hr = {6.0D};
+
+        Vec3 dir2d = HiveContextSteering.computeContextDirection2D(
+                0.0D, 0.0D, 10.0D, 0.0D,
+                hx, hz, hr, 1,
+                null, null, 0, 0.0F);
+        assertTrue(dir2d.lengthSqr() > 0.95D && dir2d.lengthSqr() < 1.05D);
+        // Should steer laterally/away from direct central hazard rather than straight into +X
+        assertTrue(Math.abs(dir2d.z) > 0.1D || dir2d.x < 0.95D);
+
+        Vec3 dir3d = HiveContextSteering.computeContextDirection3D(
+                0.0D, 64.0D, 0.0D,
+                10.0D, 64.0D, 0.0D,
+                hx, hy, hz, hr, 1, 2.0D);
+        assertTrue(dir3d.lengthSqr() > 0.95D && dir3d.lengthSqr() < 1.05D);
+        assertTrue(dir3d.y > 0.2D, "3D context steering must lift over horizontal hazard");
+    }
+
+    @Test
+    void brainGovernorScalesLodUnderBudgetPressureWithoutStarvingHighPriority() {
+        assertEquals(1, HiveBrainGovernor.computeGovernorLodMultiplier(20, 48, 96, false, false));
+        assertEquals(1, HiveBrainGovernor.computeGovernorLodMultiplier(60, 48, 96, true, false));
+        assertEquals(1, HiveBrainGovernor.computeGovernorLodMultiplier(60, 48, 96, false, true));
+        assertEquals(2, HiveBrainGovernor.computeGovernorLodMultiplier(60, 48, 96, false, false));
+        assertEquals(2, HiveBrainGovernor.computeGovernorLodMultiplier(110, 48, 96, false, true));
+        assertEquals(4, HiveBrainGovernor.computeGovernorLodMultiplier(110, 48, 96, false, false));
+        assertEquals(1, HiveBrainGovernor.computeGovernorLodMultiplier(150, 48, 96, true, false));
     }
 }

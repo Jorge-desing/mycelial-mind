@@ -12,6 +12,10 @@ import com.alex.mycelialmind.entity.HiveCoreBossEntity;
 import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.entity.projectile.AcidSpitProjectile;
 import com.alex.mycelialmind.entity.projectile.NeutralizingSporeProjectile;
 import com.alex.mycelialmind.entity.projectile.PurifierGrenadeProjectile;
@@ -492,6 +496,9 @@ public final class DamageTelemetryTracker {
                     cause != null ? cause : StimulusType.MELEE);
             if (event.getSource().getEntity() instanceof LivingEntity attacker) {
                 HiveSwarmCoordinator.broadcastAlertCall(serverLevel, deadMob, attacker);
+            }
+            if (!deadMob.isBossMob()) {
+                dispatchSynapticInheritanceOnDeath(serverLevel, deadMob, hive, inPylon);
             }
             if (event.getSource().getEntity() instanceof ServerPlayer killer) {
                 if (deadMob.getHiveStrain().isSchismStrain()) {
@@ -1025,6 +1032,62 @@ public final class DamageTelemetryTracker {
                     14, 1.15D, 0.20D, 1.15D, 0.04D);
             level.playSound(null, originMob.blockPosition(), ModSounds.BIO_SCANNER_PING.get(),
                     SoundSource.PLAYERS, 0.55F, 1.45F);
+        }
+    }
+
+    private static void dispatchSynapticInheritanceOnDeath(
+            ServerLevel level, MycelialMob deadMob, HiveMindSavedData hive, boolean inPylon) {
+        HiveBrain<MycelialMob> deadBrain = deadMob.getHiveBrain();
+        if (deadBrain == null) {
+            return;
+        }
+        long gameTime = level.getGameTime();
+        if (deadMob.isDesynced() || inPylon) {
+            String reason = deadMob.isDesynced() ? "desync" : "pylon";
+            deadBrain.getTrace().record(
+                    gameTime, HiveBrainTrace.EventKind.SYNAPSE, "inheritance_blocked:" + reason);
+            level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
+                    deadMob.getX(), deadMob.getY(0.65D), deadMob.getZ(),
+                    6, 0.35D, 0.25D, 0.35D, 0.02D);
+            level.sendParticles(ModParticles.DESYNC_FRAGMENT.get(),
+                    deadMob.getX(), deadMob.getY(0.65D), deadMob.getZ(),
+                    6, 0.30D, 0.25D, 0.30D, 0.03D);
+            return;
+        }
+
+        HiveSynapticWeights donorWeights = deadBrain.getSynapticWeights();
+        boolean corrupted = hive.isDeceptionActive(gameTime);
+        List<MycelialMob> allies = level.getEntitiesOfClass(
+                MycelialMob.class,
+                deadMob.getBoundingBox().inflate(14.0D),
+                ally -> ally != deadMob && ally.isAlive() && !ally.isBossMob() && !deadMob.isRivalStrainTarget(ally));
+        int transferred = 0;
+        String dominantName = donorWeights.dominantAxis().name();
+        for (MycelialMob ally : allies) {
+            if (transferred >= 4) {
+                break;
+            }
+            HiveBrain<MycelialMob> allyBrain = ally.getHiveBrain();
+            if (allyBrain == null) {
+                continue;
+            }
+            if (allyBrain.getSynapticWeights().absorbInheritance(donorWeights, 0.35F, corrupted)) {
+                ally.dispatchBrainSignal(
+                        level,
+                        ally,
+                        HiveBrainSignal.synapticInheritance(
+                                deadMob.blockPosition(),
+                                deadMob,
+                                corrupted ? 0.25F : 0.75F,
+                                corrupted ? "CORRUPTED:" + dominantName : dominantName,
+                                gameTime));
+                double mx = (deadMob.getX() + ally.getX()) * 0.5D;
+                double my = (deadMob.getY(0.6D) + ally.getY(0.6D)) * 0.5D;
+                double mz = (deadMob.getZ() + ally.getZ()) * 0.5D;
+                level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                        mx, my, mz, 5, 0.25D, 0.20D, 0.25D, 0.03D);
+                transferred++;
+            }
         }
     }
 

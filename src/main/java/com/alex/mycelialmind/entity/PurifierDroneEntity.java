@@ -10,7 +10,9 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
+import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
@@ -42,6 +44,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -217,6 +220,22 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
             }
         } else {
             HiveBrainUtils.clearMemory(this, MemoryModuleType.HOME);
+        }
+    }
+
+    @Override
+    public void onBrainTickStart(ServerLevel level, PurifierDroneEntity entity, HiveBrain<PurifierDroneEntity> brain) {
+        LivingEntity target = entity.getTarget();
+        if (target != null && target.isAlive() && entity.hasLineOfSight(target)) {
+            var vel = target.getDeltaMovement();
+            brain.getSensoryCortex().recordContact(
+                    target.getUUID(),
+                    target.getX(), target.getY(), target.getZ(),
+                    vel.x, vel.y, vel.z,
+                    1.0F,
+                    HiveSensoryCortex.Modality.VISUAL,
+                    level.getGameTime(),
+                    false);
         }
     }
 
@@ -519,19 +538,52 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
                 if (!pylons.isEmpty()) {
                     BlockPos p = pylons.get(0);
                     double ang = (this.drone.tickCount * 0.05) % (Math.PI * 2.0);
-                    this.drone.getNavigation().moveTo(
-                            p.getX() + 0.5 + Math.cos(ang) * 6.0,
-                            p.getY() + 2.5,
-                            p.getZ() + 0.5 + Math.sin(ang) * 6.0,
-                            1.1D);
+                    double gx = p.getX() + 0.5 + Math.cos(ang) * 6.0;
+                    double gy = p.getY() + 2.5;
+                    double gz = p.getZ() + 0.5 + Math.sin(ang) * 6.0;
+                    navigateWith3DContext(serverLevel, gx, gy, gz, 1.1D);
                     return;
                 }
             }
             if (this.drone.ownerUuid != null) {
                 Player owner = serverLevel.getPlayerByUUID(this.drone.ownerUuid);
                 if (owner != null && owner.isAlive() && this.drone.distanceToSqr(owner) > 20.0D) {
-                    this.drone.getNavigation().moveTo(owner.getX(), owner.getY() + 2.0, owner.getZ(), 1.15D);
+                    navigateWith3DContext(serverLevel, owner.getX(), owner.getY() + 2.0, owner.getZ(), 1.15D);
                 }
+            }
+        }
+
+        private void navigateWith3DContext(
+                ServerLevel level, double goalX, double goalY, double goalZ, double speed) {
+            List<MycelialMob> threats = level.getEntitiesOfClass(
+                    MycelialMob.class,
+                    this.drone.getBoundingBox().inflate(7.0D),
+                    mob -> mob.isAlive() && !mob.isAlliedEscort());
+            int count = Math.min(threats.size(), 4);
+            double[] hx = new double[count];
+            double[] hy = new double[count];
+            double[] hz = new double[count];
+            double[] hr = new double[count];
+            for (int i = 0; i < count; i++) {
+                MycelialMob threat = threats.get(i);
+                hx[i] = threat.getX();
+                hy[i] = threat.getY(0.5D);
+                hz[i] = threat.getZ();
+                hr[i] = 4.5D;
+            }
+            net.minecraft.world.phys.Vec3 dir = HiveContextSteering.computeContextDirection3D(
+                    this.drone.getX(), this.drone.getY(), this.drone.getZ(),
+                    goalX, goalY, goalZ,
+                    hx, hy, hz, hr, count, 0.5D);
+            if (dir.lengthSqr() > 1.0E-4D && count > 0) {
+                double step = Math.min(5.0D, Math.max(2.0D, Math.sqrt(this.drone.distanceToSqr(goalX, goalY, goalZ))));
+                this.drone.getNavigation().moveTo(
+                        this.drone.getX() + dir.x * step,
+                        this.drone.getY() + dir.y * step,
+                        this.drone.getZ() + dir.z * step,
+                        speed);
+            } else {
+                this.drone.getNavigation().moveTo(goalX, goalY, goalZ, speed);
             }
         }
     }

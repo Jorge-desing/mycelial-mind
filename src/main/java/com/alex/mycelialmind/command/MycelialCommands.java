@@ -16,6 +16,7 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.SporelingEntity;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainGovernor;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
@@ -317,6 +318,20 @@ public final class MycelialCommands {
                                                         ctx.getSource(),
                                                         StringArgumentType.getString(ctx, "type"),
                                                         IntegerArgumentType.getInteger(ctx, "radius"))))))
+                        .then(Commands.literal("cortex")
+                                .executes(ctx -> reportAiCortex(ctx.getSource(), 24))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(4, 96))
+                                        .executes(ctx -> reportAiCortex(
+                                                ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "radius")))))
+                        .then(Commands.literal("plan")
+                                .executes(ctx -> reportAiPlan(ctx.getSource(), 24))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(4, 96))
+                                        .executes(ctx -> reportAiPlan(
+                                                ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "radius")))))
+                        .then(Commands.literal("perf")
+                                .executes(ctx -> reportAiPerf(ctx.getSource())))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(4, 96))
                                 .executes(ctx -> reportAiDiagnostics(
                                         ctx.getSource(),
@@ -2283,12 +2298,68 @@ public final class MycelialCommands {
             case LEADER_ORDER -> HiveBrainSignal.leaderOrder("COMMAND", pos, now);
             case PROJECTILE_INCOMING -> HiveBrainSignal.projectileIncoming(pos, now);
             case PHASE_SHIFT -> HiveBrainSignal.phaseShift("command_shift", now);
+            case SYNAPTIC_INHERITANCE -> HiveBrainSignal.synapticInheritance(pos, null, 0.75F, "FLANK", now);
+            case SENSORY_CONTACT -> HiveBrainSignal.sensoryContact(pos, null, 0.85F, "COMMAND", now);
             case CUSTOM -> HiveBrainSignal.custom("command", pos, null, 1.0F, true, now);
         };
         HiveBrainOwner rawOwner = (HiveBrainOwner) nearest;
         rawOwner.dispatchBrainSignal(level, nearest, signal);
         source.sendSuccess(() -> Component.literal("[Mycelial AI] Dispatched " + type.name() + " to "
                         + nearest.getType().getDescription().getString() + " #" + nearest.getId())
+                .withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
+    private static int reportAiCortex(CommandSourceStack source, int radius) {
+        LivingEntity nearest = findNearestBrainOwner(source, radius);
+        if (nearest == null) {
+            return fail(source, "[Mycelial AI] No HiveBrainOwner within " + radius + "m.");
+        }
+        HiveBrain<?> brain = ((HiveBrainOwner<?>) nearest).getHiveBrain();
+        if (brain == null) {
+            return fail(source, "[Mycelial AI] Target entity has null HiveBrain.");
+        }
+        long now = source.getLevel().getGameTime();
+        String entityLabel = nearest.getType().getDescription().getString() + " #" + nearest.getId();
+        source.sendSuccess(() -> Component.literal("[Mycelial AI Cortex] " + entityLabel
+                        + " | " + brain.getSensoryCortex().formatCompact(now)
+                        + " | syn={" + brain.getSynapticWeights().formatAll() + "}")
+                .withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
+    private static int reportAiPlan(CommandSourceStack source, int radius) {
+        LivingEntity nearest = findNearestBrainOwner(source, radius);
+        if (nearest == null) {
+            return fail(source, "[Mycelial AI] No HiveBrainOwner within " + radius + "m.");
+        }
+        HiveBrain<?> brain = ((HiveBrainOwner<?>) nearest).getHiveBrain();
+        if (brain == null) {
+            return fail(source, "[Mycelial AI] Target entity has null HiveBrain.");
+        }
+        String entityLabel = nearest.getType().getDescription().getString() + " #" + nearest.getId();
+        var planner = brain.getTacticalPlanner();
+        source.sendSuccess(() -> Component.literal("[Mycelial AI Plan] " + entityLabel
+                        + " | active=" + planner.formatCompact()
+                        + " | score=" + String.format(Locale.ROOT, "%.2f", planner.getActivePlanScore())
+                        + " | done=" + planner.getCompletedPlans()
+                        + " aborted=" + planner.getAbortedPlans())
+                .withStyle(ChatFormatting.AQUA), false);
+        for (HiveBrainTrace.Entry entry : brain.getTrace().recentEntries()) {
+            if (entry.kind() == HiveBrainTrace.EventKind.PLAN
+                    || entry.kind() == HiveBrainTrace.EventKind.SYNAPSE) {
+                source.sendSuccess(() -> Component.literal(" - " + entry.format())
+                        .withStyle(ChatFormatting.GRAY), false);
+            }
+        }
+        return 1;
+    }
+
+    private static int reportAiPerf(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        String telemetry = HiveBrainGovernor.formatTelemetry(level);
+        source.sendSuccess(() -> Component.literal("[Mycelial AI Perf] dim="
+                        + level.dimension().location() + " | " + telemetry)
                 .withStyle(ChatFormatting.AQUA), false);
         return 1;
     }

@@ -2723,6 +2723,9 @@ def get_hive_ai_overview() -> dict[str, Any]:
         ("HiveResourceChannel", "HiveResourceChannel"),
         ("HiveBrainSignal", "SignalType"),
         ("HiveBrainTrace", "EventKind"),
+        ("HiveSensoryCortex", "Modality"),
+        ("HiveSynapticWeights", "TacticalAxis"),
+        ("HiveTacticalPlanner", "PlanId"),
     ):
         path = JAVA_SRC_ROOT / "entity" / "ai" / "brain" / "core" / f"{file_name}.java"
         if path.is_file():

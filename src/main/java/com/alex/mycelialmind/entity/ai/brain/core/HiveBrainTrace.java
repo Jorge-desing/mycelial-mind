@@ -20,6 +20,8 @@ public final class HiveBrainTrace {
         INTERRUPT,
         CHANNEL_PREEMPT,
         MODULE,
+        PLAN,
+        SYNAPSE,
         PAUSE
     }
 

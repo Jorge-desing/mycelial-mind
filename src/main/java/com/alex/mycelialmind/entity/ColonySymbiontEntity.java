@@ -21,6 +21,7 @@ import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.NearbyLivingEntitySensor;
@@ -53,6 +54,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -238,6 +240,22 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     @Override
     public List<Activity> getActivityPriorities() {
         return List.of(Activity.PANIC, Activity.IDLE);
+    }
+
+    @Override
+    public void onBrainTickStart(ServerLevel level, ColonySymbiontEntity entity, HiveBrain<ColonySymbiontEntity> brain) {
+        LivingEntity threat = entity.getLastHurtByMob();
+        if (threat != null && threat.isAlive() && entity.hasLineOfSight(threat)) {
+            var vel = threat.getDeltaMovement();
+            brain.getSensoryCortex().recordContact(
+                    threat.getUUID(),
+                    threat.getX(), threat.getY(), threat.getZ(),
+                    vel.x, vel.y, vel.z,
+                    0.95F,
+                    HiveSensoryCortex.Modality.VISUAL,
+                    level.getGameTime(),
+                    false);
+        }
     }
 
     @Override

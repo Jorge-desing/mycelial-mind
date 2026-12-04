@@ -7,17 +7,21 @@ Mycelial Mind runs its creature, boss, and ally AI on a self-contained, clean-ro
 ```text
 com.alex.mycelialmind.entity.ai.brain
 ├── core/
-│   ├── HiveBrain.java               # First-class coordinator: profiles, modules, channel arbiter, traces, signals & zero-alloc tick
-│   ├── HiveBrainOwner.java          # Primary entity contract (getHiveBrain/setHiveBrain, replaceVanillaBrain, profiles, modules, LOD)
+│   ├── HiveBrain.java               # First-class coordinator: cortex, planner, synapses, profiles, modules, arbiter, traces & governor timing
+│   ├── HiveBrainOwner.java          # Primary entity contract (getHiveBrain/setHiveBrain, replaceVanillaBrain, profiles, modules, LOD + Governor)
+│   ├── HiveBrainGovernor.java         # Per-ServerLevel adaptive CPU tick budget & dynamic LOD pressure scaling (JUnit)
 │   ├── HiveBrainProfile.java        # Executable behavioral profiles (priorities, schedule, sensors, LOD multiplier & task-group swap)
-│   ├── HiveBrainModule.java         # Pluggable per-tick cognitive modules (e.g. tactical_btree) unified under pause & LOD
+│   ├── HiveBrainModule.java         # Pluggable per-tick cognitive modules (tactical_btree, cortex_htn_planner) unified under pause & LOD
+│   ├── HiveSensoryCortex.java        # Bounded multimodal belief buffer (VISUAL, ACOUSTIC, TELEPATHIC, OLFACTORY) + velocity prediction (JUnit)
+│   ├── HiveSynapticWeights.java      # Hebbian weights (FLANK, PRESSURE, KITING, SHELTER, SIEGE), NBT persistence & interceptable inheritance (JUnit)
+│   ├── HiveTacticalPlanner.java      # Zero-alloc HTN-lite multi-step tactical planner & signal-driven replanning (JUnit)
 │   ├── HiveResourceChannel.java     # Motor/cognitive resource lock channels (MOVE, LOOK, COMBAT, ABILITY, TERRAFORM)
 │   ├── HiveResourceArbiter.java     # Zero-alloc priority preemption arbiter across concurrent HiveBehaviour tasks (JUnit)
-│   ├── HiveBrainTrace.java          # 16-entry chronological decision ring-buffer (ACTIVITY, PROFILE, SIGNAL, INTERRUPT, CHANNEL_PREEMPT)
-│   ├── HiveBrainSignal.java         # Immutable reactive interrupt record (DAMAGE_TAKEN, ALLY_ALERT, ACOUSTIC_PULSE, DESYNC_TRIGGERED, LEADER_ORDER, PROJECTILE_INCOMING, PHASE_SHIFT)
+│   ├── HiveBrainTrace.java          # 16-entry ring-buffer (ACTIVITY, PROFILE, SIGNAL, INTERRUPT, CHANNEL_PREEMPT, MODULE, PLAN, SYNAPSE, PAUSE)
+│   ├── HiveBrainSignal.java         # Immutable reactive interrupt record (10 types incl. SYNAPTIC_INHERITANCE & SENSORY_CONTACT)
 │   ├── HiveBrainKey.java            # Type-safe keys with ephemeral and persistent NBT factories (zero registry deps)
 │   ├── HiveBrainBlackboard.java     # Per-entity typed storage, TTL expiration, unified named cooldowns & NBT serialization
-│   ├── HiveBrainSnapshot.java       # Immutable live telemetry snapshot (activity, profile, signals, cooldowns, modules, channels, trace, pause)
+│   ├── HiveBrainSnapshot.java       # Immutable live telemetry snapshot (activity, profile, signals, modules, channels, plan, sens, syn, CPU, trace)
 │   ├── HiveBrainFactory.java        # Class-keyed memory caching + ThreadLocal spec handoff (single compilation)
 │   ├── HiveBrainRuntime.java        # Backwards-compatible HiveBrain subclass returned by initializeBrain
 │   ├── HiveBrainSchedule.java       # Clean-room day-tick windows, predicate rules & callbacks
@@ -43,7 +47,8 @@ com.alex.mycelialmind.entity.ai.brain
 │   ├── HiveBtSequence.java
 │   └── HiveBtStatus.java
 ├── steering/
-│   └── HiveSteeringEngine.java      # Zero-alloc 2D XZ steering (Separation, Cohesion, Alignment, Arrive, Pursuit, Evade, Pylon repulsion, attack slots)
+│   ├── HiveSteeringEngine.java      # Zero-alloc 2D XZ steering (Separation, Cohesion, Alignment, Arrive, Pursuit, Evade, Pylon repulsion, attack slots)
+│   └── HiveContextSteering.java     # 8-direction XZ interest/danger map solver + 3D altitude-aware context steering (JUnit)
 ├── sensor/
 │   ├── HiveSensor.java              # Sensor<E> base with per-instance scan rate & post-scan callback
 │   ├── PredicateSensor.java
@@ -108,18 +113,19 @@ com.alex.mycelialmind.entity.ai.brain
 | `SporeGliderEntity` | `IncomingProjectilesSensor`, `NearbyPlayersSensor`, `HurtBySensor` | `LookAtTarget`, evade & ambient gliding | Preserves `FlyingMoveControl`, home anchor & moss pollination |
 | `RootKeeperEntity` | Inherits `MycelialMob` default | Inherits `MycelialMob` reactive signals, LOD & NBT | Dynamic range & pylon weakening via `SinkholeEcosystemEngine` |
 
-## Lifecycle & Zero-AT Design (`HiveBrain 3.0`)
+## Lifecycle & Zero-AT Design (`HiveBrain 4.0`)
 
 1. **Construction & Primary Contract (`HiveBrainOwner` & `HiveBrainFactory`):**
    - `HiveBrainOwner<T>` defines `getHiveBrain()` / `setHiveBrain(@Nullable HiveBrain<T>)` as the primary abstract contract across all 5 root entity classes (`MycelialMob`, `MycelialChimeraEntity`, `ColonySymbiontEntity`, `PurifierDroneEntity`, `SporeGliderEntity` — covering `20/20` AI entities), while default `getHiveBrainRuntime()` / `setHiveBrainRuntime(...)` bridge cleanly. Each root entity also implements `replaceVanillaBrain` (`LivingEntity.brain` is `protected`) so profiles can rebuild vanilla `Brain` instances without ATs/Mixins while preserving memories (`ExpirableValue`).
    - `brainProvider()` delegates to `HiveBrainFactory.createProvider(this)`, collecting every `MemoryModuleType<?>` declared by `getSensors()`, default `BrainActivityGroup`s, and `getBrainProfiles()` task overrides, caching them per `Class<?>`.
    - `makeBrain(Dynamic<?>)` binds `this.hiveBrain = HiveBrainFactory.initializeBrain(this, brain)`, registering `getBrainSchedule()`, `getBrainProfiles()`, and `getBrainModules()`.
-2. **Tick, Adaptive LOD, Profiles, Modules & Channel Arbitration (`HiveBrain.tick`):**
-   - Applies pending NBT-restored profile if needed, checks `isPaused()` and `shouldTickBrain` (`evaluateStandardLod` + profile `lodIntervalMultiplier`), then invokes `onBrainTickStart`.
-   - Drains up to `16` queued `HiveBrainSignal`s, prunes expired `HiveBrainBlackboard` entries/cooldowns periodically, ticks enabled `HiveSensor`s, and steps enabled `HiveBrainModule`s (including `MycelialMob`'s `tactical_btree` module).
+2. **Tick, Adaptive LOD & CPU Governor, Profiles, Modules & Channel Arbitration (`HiveBrain.tick`):**
+   - Applies pending NBT-restored profile if needed, checks `isPaused()` and `shouldTickBrain` (`evaluateStandardLod` + `HiveBrainGovernor.shouldAllowTick` + profile `lodIntervalMultiplier`), measures tick duration into `HiveBrainGovernor.recordTick` (cleaned on `LevelEvent.Unload`), then invokes `onBrainTickStart`.
+   - Drains up to `16` queued `HiveBrainSignal`s, decays `HiveSensoryCortex` every `10` ticks, prunes expired `HiveBrainBlackboard` entries every `40` ticks, applies `HiveSynapticWeights.applyHomeostaticDecay` every `200` ticks, ticks enabled `HiveSensor`s, and steps enabled `HiveBrainModule`s (`tactical_btree` and `cortex_htn_planner` on `MycelialMob`).
    - `HiveBehaviour` instances declaring `requireChannels(...)` + `channelPriority(...)` arbitrate exclusive ownership via `HiveResourceArbiter` (preempting lower-priority holders cleanly), while `.interruptOnSignal(...)` immediately stops matching `RUNNING` behaviours when matching signals arrive.
    - `HiveBrainProfile` dynamically swaps priorities, schedule, sensor toggles, LOD cadence, and vanilla `Brain` task groups across `MycelialMob` (`default`/`frenzy`/`desync`), `MycelialBossMob` (`default`/`phase_2`/`phase_3`/`staggered`), and `MycelialChimeraEntity` (`follow`/`patrol`/`wait`).
-3. **Reactive Signals, Typed Blackboard, Decision Traces & Live Controls:**
-   - Immediate `dispatchSignal` and queued `enqueueSignal` wake LOD, interrupt matching `HiveBehaviour`s, trigger urgent sensors (guarded against re-entrancy), notify `brain.onSignal(type, listener)`, modules, and `onBrainSignal`. Real hooks emit `DAMAGE_TAKEN`, `ALLY_ALERT`, `ACOUSTIC_PULSE`, `DESYNC_TRIGGERED`, `LEADER_ORDER` (squad leader broadcasts), `PROJECTILE_INCOMING` (`IncomingProjectilesSensor`), and `PHASE_SHIFT` (`MycelialBossMob`).
-   - `HiveBrainTrace` records the latest `16` transitions (`ACTIVITY`, `PROFILE`, `SIGNAL`, `INTERRUPT`, `CHANNEL_PREEMPT`, `MODULE`, `PAUSE`).
-   - `captureSnapshot(gameTime)` -> `HiveBrainSnapshot` + `/mycelial ai [radius|trace|profile|pause|signal]` and `[HiveBrain]` telemetry in `BioScannerItem` expose full live control and inspection across `20/20` entities.
+3. **Sensory Cortex, HTN Planner, Synaptic Inheritance Counterplay & Telemetry:**
+   - **Sensory Cortex & HTN Planning (`HiveSensoryCortex`, `HiveTacticalPlanner`):** `MycelialMob` (`cortex_htn_planner` module), `MycelialChimeraEntity`, `ColonySymbiontEntity`, `PurifierDroneEntity`, and `SporeGliderEntity` feed multimodal sensory beliefs (`VISUAL`, `ACOUSTIC`, `TELEPATHIC`, `OLFACTORY`) with velocity prediction; non-boss `MycelialMob`s investigate predicted contacts instead of instant forgetting and select coherent multi-step plans (`SENSORY_SEARCH`, `PINCER_CONVERGENCE`, `BASTION_BREACH`, `TACTICAL_REGROUP`, `PRESSURE_ASSAULT`). Bosses run additive Cortex awareness without touching `BossStateGatedMeleeGoal`/phases.
+   - **Interceptable Synaptic Neuroplasticity (`HiveSynapticWeights`, `DamageTelemetryTracker`):** Successful/failed plans reinforce or penalize tactical weights persisted under `"SynapticWeights"`. On non-boss death, `SYNAPTIC_INHERITANCE` transfers blended weights and `SYNAPSE_SPARK` particles to up to `4` nearby same-strain allies (`<= 14m`) — **blocked** diegetically by `DESYNC` or active `PurificationPylon` (`PURIFIER_CROSS`/`DESYNC_FRAGMENT`) and **corrupted** while `FalseEngram` deception is active.
+   - **2D/3D Context Steering (`HiveContextSteering`):** Drives obstacle/pylon-aware ground approach (`HiveSwarmCoordinator.computeContextApproachVector`) and 3D hazard-clearance flight in `PurifierDroneEntity` and `SporeGliderEntity`.
+   - **Signals, Traces & Controls:** `10` `SignalType`s, `16`-entry `HiveBrainTrace` (`9` `EventKind`s), `HiveBrainSnapshot` (`plan`, `sens`, `syn`, `lastTickMicros`), `/mycelial ai [radius|trace|profile|pause|signal|cortex|plan|perf]` and `[HiveBrain]` telemetry in `BioScannerItem`.

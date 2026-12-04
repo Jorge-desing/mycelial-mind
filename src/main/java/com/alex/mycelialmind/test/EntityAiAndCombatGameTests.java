@@ -43,6 +43,9 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceChannel;
 import com.alex.mycelialmind.entity.ai.brain.core.SequentialBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
@@ -2698,6 +2701,132 @@ public final class EntityAiAndCombatGameTests {
         } finally {
             brute.discard();
             behemoth.discard();
+        }
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hive_brain_clean_room", timeoutTicks = 200)
+    public static void hiveBrainV4CortexPlannerSynapticInheritanceCounterplayAndCommandsWorkEndToEnd(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        resetHive(level);
+        var origin = helper.absolutePos(new net.minecraft.core.BlockPos(6, 2, 6));
+        var donor = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+        var ally = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+        var blockedDonor = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+        var untouchedAlly = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+        var drone = com.alex.mycelialmind.registry.ModEntities.PURIFIER_DRONE.get().create(level);
+        var glider = com.alex.mycelialmind.registry.ModEntities.SPORE_GLIDER.get().create(level);
+        var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        if (donor == null || ally == null || blockedDonor == null
+                || untouchedAlly == null || drone == null || glider == null) {
+            helper.fail("Failed to create HiveBrain 4.0 test entities.");
+            return;
+        }
+        try {
+            long now = level.getGameTime();
+            donor.setPos(origin.getX() + 0.5D, origin.getY(), origin.getZ() + 0.5D);
+            ally.setPos(origin.getX() + 4.5D, origin.getY(), origin.getZ() + 0.5D);
+            drone.setPos(origin.getX() + 2.5D, origin.getY() + 2.0D, origin.getZ() + 2.5D);
+            glider.setPos(origin.getX() + 3.5D, origin.getY() + 2.5D, origin.getZ() + 2.5D);
+            blockedDonor.setPos(origin.getX() + 28.0D, origin.getY(), origin.getZ() + 0.5D);
+            untouchedAlly.setPos(origin.getX() + 31.0D, origin.getY(), origin.getZ() + 0.5D);
+            level.addFreshEntity(donor);
+            level.addFreshEntity(ally);
+            level.addFreshEntity(drone);
+            level.addFreshEntity(glider);
+            level.addFreshEntity(blockedDonor);
+            level.addFreshEntity(untouchedAlly);
+
+            HiveBrain<MycelialMob> donorBrain = donor.getHiveBrain();
+            HiveBrain<MycelialMob> allyBrain = ally.getHiveBrain();
+            HiveBrain<MycelialMob> blockedBrain = blockedDonor.getHiveBrain();
+            HiveBrain<MycelialMob> untouchedBrain = untouchedAlly.getHiveBrain();
+            helper.assertTrue(donorBrain != null && allyBrain != null
+                            && blockedBrain != null && untouchedBrain != null,
+                    "All MycelialMob entities must expose HiveBrain.");
+
+            // 1. Sensory Cortex + Planner module execution + NBT round-trip
+            donorBrain.getSensoryCortex().recordContact(
+                    player.getUUID(),
+                    origin.getX() + 2.0D, origin.getY(), origin.getZ() + 2.0D,
+                    0.1D, 0.0D, 0.0D,
+                    0.85F, HiveSensoryCortex.Modality.VISUAL, now, false);
+            donorBrain.getSynapticWeights().reinforce(HiveSynapticWeights.TacticalAxis.FLANK, 3.0F);
+            donor.setHealth(donor.getMaxHealth());
+            for (int t = 0; t < 15; t++) {
+                donor.tick();
+                drone.tick();
+                glider.tick();
+            }
+            HiveBrainSnapshot donorSnap = donor.captureBrainSnapshot(level.getGameTime());
+            helper.assertTrue(donorSnap != null
+                            && donorSnap.sensoryConfidence() > 0.0F
+                            && donorBrain.getTacticalPlanner().getActivePlanId() != HiveTacticalPlanner.PlanId.NONE,
+                    "HiveBrain 4.0 must populate sensory confidence and select an HTN plan.");
+            helper.assertTrue(donorBrain.getTrace().recentEntries().stream()
+                            .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.PLAN),
+                    "HiveBrainTrace must record PLAN transitions.");
+
+            net.minecraft.nbt.CompoundTag nbt = new net.minecraft.nbt.CompoundTag();
+            donor.saveBrainState(nbt, level.getGameTime());
+            var clone = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+            helper.assertTrue(clone != null && clone.getHiveBrain() != null, "Clone brain must exist.");
+            clone.loadBrainState(nbt);
+            helper.assertTrue(clone.getHiveBrain().getSynapticWeights()
+                            .getWeight(HiveSynapticWeights.TacticalAxis.FLANK) > 1.25F,
+                    "HiveSynapticWeights must survive HiveBrainState NBT round-trip.");
+            clone.discard();
+
+            // 2. Normal Synaptic Inheritance on death -> transfers FLANK weight + g1 to nearby ally
+            float allyBefore = allyBrain.getSynapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK);
+            donor.hurt(level.damageSources().genericKill(), 10_000.0F);
+            float allyAfter = allyBrain.getSynapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK);
+            helper.assertTrue(allyAfter > allyBefore && allyBrain.getSynapticWeights().generation() >= 1,
+                    "Living nearby ally must inherit synaptic weights and increment generation on donor death.");
+            helper.assertTrue(allyBrain.getTrace().recentEntries().stream()
+                            .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.SYNAPSE),
+                    "Inheriting ally must record SYNAPSE trace entry.");
+
+            // 3. Diegetic Counterplay: DESYNCED donor death blocks synaptic inheritance
+            blockedBrain.getSynapticWeights().reinforce(HiveSynapticWeights.TacticalAxis.PRESSURE, 3.5F);
+            blockedDonor.triggerDesync(100);
+            float untouchedBefore = untouchedBrain.getSynapticWeights()
+                    .getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE);
+            blockedDonor.hurt(level.damageSources().genericKill(), 10_000.0F);
+            float untouchedAfter = untouchedBrain.getSynapticWeights()
+                    .getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE);
+            helper.assertTrue(Math.abs(untouchedAfter - untouchedBefore) < 1.0E-4F
+                            && untouchedBrain.getSynapticWeights().generation() == 0,
+                    "DESYNCED donor death must block synaptic inheritance onto nearby allies.");
+            helper.assertTrue(blockedBrain.getTrace().recentEntries().stream()
+                            .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.SYNAPSE
+                                    && e.detail().contains("inheritance_blocked:desync")),
+                    "Blocked inheritance must record inheritance_blocked:desync in trace.");
+
+            // 4. New /mycelial ai cortex, plan, and perf subcommands
+            var server = level.getServer();
+            var src = server.createCommandSourceStack()
+                    .withLevel(level)
+                    .withPosition(ally.position())
+                    .withPermission(2);
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai cortex 24", src) > 0,
+                    "/mycelial ai cortex 24 must succeed.");
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai plan 24", src) > 0,
+                    "/mycelial ai plan 24 must succeed.");
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai perf", src) > 0,
+                    "/mycelial ai perf must succeed.");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail("hiveBrainV4CortexPlannerSynapticInheritanceCounterplayAndCommandsWorkEndToEnd threw: "
+                    + ex.getMessage());
+        } finally {
+            donor.discard();
+            ally.discard();
+            blockedDonor.discard();
+            untouchedAlly.discard();
+            drone.discard();
+            glider.discard();
         }
     }
 

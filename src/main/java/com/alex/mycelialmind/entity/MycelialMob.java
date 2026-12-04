@@ -14,7 +14,11 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainProfile;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
@@ -1280,7 +1284,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
 
     @Override
     public List<HiveBrainModule<MycelialMob>> getBrainModules() {
-        return List.of(new HiveBrainModule<>() {
+        HiveBrainModule<MycelialMob> tacticalBtreeModule = new HiveBrainModule<>() {
             @Override
             public String id() {
                 return "tactical_btree";
@@ -1315,7 +1319,109 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                     entity.nextTacticalTreeTick = entity.tickCount;
                 }
             }
-        });
+        };
+
+        HiveBrainModule<MycelialMob> cortexHtnModule = new HiveBrainModule<>() {
+            private long nextPlanTick = 0L;
+
+            @Override
+            public String id() {
+                return "cortex_htn_planner";
+            }
+
+            @Override
+            public void tick(
+                    ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain, long gameTime) {
+                LivingEntity target = entity.getTarget();
+                boolean hasLosTarget = target != null && target.isAlive() && entity.hasLineOfSight(target);
+                HiveSensoryCortex cortex = brain.getSensoryCortex();
+                if (hasLosTarget) {
+                    var vel = target.getDeltaMovement();
+                    cortex.recordContact(
+                            target.getUUID(),
+                            target.getX(), target.getY(), target.getZ(),
+                            vel.x, vel.y, vel.z,
+                            1.0F,
+                            HiveSensoryCortex.Modality.VISUAL,
+                            gameTime,
+                            false);
+                } else if (!entity.isBossMob() && !brain.hasMemory(ModMemoryTypes.SHARED_TARGET_POS.get())) {
+                    HiveSensoryCortex.Contact contact = cortex.getStrongestContact(gameTime);
+                    if (contact != null && contact.effectiveConfidence(gameTime) >= 0.25F) {
+                        double[] predicted = HiveSensoryCortex.predictPosition(contact, gameTime);
+                        brain.setForgettableMemory(
+                                ModMemoryTypes.SHARED_TARGET_POS.get(),
+                                BlockPos.containing(predicted[0], predicted[1], predicted[2]),
+                                100);
+                    }
+                }
+
+                if (entity.isBossMob() || gameTime < this.nextPlanTick) {
+                    return;
+                }
+                this.nextPlanTick = gameTime + 10L;
+
+                HiveTacticalPlanner planner = brain.getTacticalPlanner();
+                float healthRatio = entity.getMaxHealth() > 0.0F
+                        ? Math.max(0.0F, Math.min(1.0F, entity.getHealth() / entity.getMaxHealth()))
+                        : 1.0F;
+                Integer alliesMem = brain.getMemory(ModMemoryTypes.NEARBY_ALLY_COUNT.get());
+                int nearbyAllies = alliesMem != null ? alliesMem : 0;
+                boolean hasNode = brain.hasMemory(ModMemoryTypes.NEAREST_NODE_POS.get());
+                boolean nearPylon = brain.hasMemory(ModMemoryTypes.NEAREST_PYLON_POS.get());
+                float trauma = HiveBlackboard.getInfluenceMap(level).sample(entity.blockPosition()).trauma();
+                HiveTacticalPlanner.PlanContext ctx = new HiveTacticalPlanner.PlanContext(
+                        hasLosTarget,
+                        cortex.getHighestConfidence(gameTime),
+                        healthRatio,
+                        nearbyAllies,
+                        hasNode,
+                        nearPylon,
+                        entity.isDesynced(),
+                        entity.isFrenzyActive(),
+                        trauma,
+                        brain.getSynapticWeights());
+
+                HiveTacticalPlanner.PlanId prevPlan = planner.getActivePlanId();
+                boolean changed = planner.selectPlan(ctx, gameTime);
+                if (changed && planner.getActivePlanId() != prevPlan) {
+                    brain.getTrace().record(
+                            gameTime,
+                            HiveBrainTrace.EventKind.PLAN,
+                            prevPlan.name() + " -> " + planner.formatCompact());
+                }
+
+                if (planner.getActivePlanId() != HiveTacticalPlanner.PlanId.NONE) {
+                    HiveTacticalPlanner.PlanId runningPlan = planner.getActivePlanId();
+                    boolean stepSatisfied = (hasLosTarget && entity.hurtTime == 0)
+                            || (runningPlan == HiveTacticalPlanner.PlanId.SENSORY_SEARCH && hasLosTarget);
+                    boolean stepFailed = entity.isDesynced() || (entity.hurtTime > 6 && healthRatio < 0.25F);
+                    int outcome = planner.advanceStep(gameTime, stepSatisfied, stepFailed);
+                    HiveSynapticWeights.TacticalAxis axis = runningPlan.associatedAxis();
+                    if (outcome == HiveTacticalPlanner.OUTCOME_SUCCESS && axis != null) {
+                        brain.getSynapticWeights().reinforce(axis, 0.50F);
+                        brain.getTrace().record(
+                                gameTime,
+                                HiveBrainTrace.EventKind.SYNAPSE,
+                                "reward " + axis.shortCode() + "="
+                                        + String.format(java.util.Locale.ROOT, "%.2f",
+                                        brain.getSynapticWeights().getWeight(axis)));
+                    } else if (outcome == HiveTacticalPlanner.OUTCOME_FAILURE && axis != null) {
+                        brain.getSynapticWeights().penalize(axis, 0.35F);
+                    }
+                }
+            }
+
+            @Override
+            public void onSignal(
+                    ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain, HiveBrainSignal signal) {
+                if (signal.urgent()) {
+                    this.nextPlanTick = 0L;
+                }
+            }
+        };
+
+        return List.of(tacticalBtreeModule, cortexHtnModule);
     }
 
     @Override

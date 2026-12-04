@@ -683,9 +683,12 @@ return {{
             assert payload["hive_enums"].get("PlayerHabit", 0) >= 3
             assert payload["hive_enums"].get("SwarmRole", 0) >= 3
             assert payload["hive_brain_core_enums"].get("HiveResourceChannel") == 5
-            assert payload["hive_brain_core_enums"].get("SignalType") == 8
-            assert payload["hive_brain_core_enums"].get("EventKind") == 7
-            assert payload["hive_brain_files_count"] >= 60
+            assert payload["hive_brain_core_enums"].get("SignalType") == 10
+            assert payload["hive_brain_core_enums"].get("EventKind") == 9
+            assert payload["hive_brain_core_enums"].get("Modality") == 4
+            assert payload["hive_brain_core_enums"].get("TacticalAxis") == 5
+            assert payload["hive_brain_core_enums"].get("PlanId") == 6
+            assert payload["hive_brain_files_count"] >= 65
             assert payload["hive_mem_types"] >= 10
             assert payload["registries"]["ModMemoryTypes"] == payload["hive_mem_types"]
             assert payload["asset_audit_ok"] is True, f"Asset audit failed: {payload}"

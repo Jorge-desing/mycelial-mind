@@ -27,6 +27,8 @@ public record HiveBrainSignal(
         LEADER_ORDER,
         PROJECTILE_INCOMING,
         PHASE_SHIFT,
+        SYNAPTIC_INHERITANCE,
+        SENSORY_CONTACT,
         CUSTOM
     }
 
@@ -121,6 +123,40 @@ public record HiveBrainSignal(
                 1.0F,
                 phaseTag,
                 true,
+                gameTime
+        );
+    }
+
+    public static HiveBrainSignal synapticInheritance(
+            @Nullable BlockPos origin,
+            @Nullable LivingEntity donor,
+            float potency,
+            String dominantAxis,
+            long gameTime) {
+        return new HiveBrainSignal(
+                SignalType.SYNAPTIC_INHERITANCE,
+                origin,
+                donor,
+                potency,
+                dominantAxis != null ? dominantAxis : "synapse",
+                false,
+                gameTime
+        );
+    }
+
+    public static HiveBrainSignal sensoryContact(
+            @Nullable BlockPos pos,
+            @Nullable LivingEntity target,
+            float confidence,
+            String modality,
+            long gameTime) {
+        return new HiveBrainSignal(
+                SignalType.SENSORY_CONTACT,
+                pos,
+                target,
+                confidence,
+                modality != null ? modality : "sensory",
+                confidence >= 0.75F,
                 gameTime
         );
     }

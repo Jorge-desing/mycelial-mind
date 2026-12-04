@@ -2,16 +2,16 @@
 name: mycelial-ai-hive
 description: >-
   Router maestro de arquitectura, recetas y diagnóstico para la IA adaptativa de
-  la Mente Colmena y el motor nativo HiveBrain 3.0 en Mycelial Mind
-  (HiveMindSavedData, HiveBrainOwner, Colonia Soberana, Homeostasis y
-  ecosistemas).
+  la Mente Colmena y el motor nativo HiveBrain 4.0 en Mycelial Mind
+  (HiveMindSavedData, HiveBrainOwner, SensoryCortex, TacticalPlanner,
+  SynapticWeights, ContextSteering, Governor, Colonia Soberana y ecosistemas).
 ---
 
-# Mycelial Hive AI & `HiveBrain 3.0` — Router Maestro
+# Mycelial Hive AI & `HiveBrain 4.0` — Router Maestro
 
 Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subsistemas de IA, Colmena, Colonia y ecosistemas de **Mycelial Mind** (`2.5.0`, Minecraft `1.21.1`, NeoForge `21.1.267`, Java `21`, `ModNetworking v"31"`).
 
-> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`63` clases en `entity/ai/brain/`, `88` en `entity/ai/`, `49` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `227` tests JUnit (`22` suites), `231` `@GameTest`s (`61` batches), `2452/2452` claves EN/ES, `226` eventos de sonido / `596` `.ogg`.
+> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`68` clases en `entity/ai/brain/`, `93` en `entity/ai/`, `50` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `261` tests JUnit (`23` suites + `25` ArchUnit), `232` `@GameTest`s (`62` batches), `2526/2526` claves EN/ES, `226` eventos de sonido / `596` `.ogg`.
 
 ---
 
@@ -19,7 +19,7 @@ Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subs
 
 | Documento | Tamaño / Enfoque | Úsalo cuando trabajes en… |
 | --- | --- | --- |
-| [hive-brain-engine.md](references/hive-brain-engine.md) | Motor nativo `HiveBrain 3.0` | `HiveBrainOwner`, `HiveBrainProfile`, `HiveBrainModule`, `HiveResourceChannel`/`Arbiter`, `HiveBrainSignal`, `HiveBrainKey`/Blackboard, `HiveBrainTrace`, sensores, `HiveBehaviorTree`, `HiveSteeringEngine`, `HiveUtilityEvaluator`, `HiveInfluenceMap` y arbitraje de metas |
+| [hive-brain-engine.md](references/hive-brain-engine.md) | Motor nativo `HiveBrain 4.0` | `HiveBrainOwner`, `HiveSensoryCortex`, `HiveTacticalPlanner`, `HiveSynapticWeights` (herencia/contrajuego), `HiveContextSteering` 2D/3D, `HiveBrainGovernor`, `HiveBrainProfile`, `HiveBrainModule`, `HiveResourceChannel`/`Arbiter`, `HiveBrainSignal`, `HiveBrainTrace`, sensores, `HiveBehaviorTree`, `HiveSteeringEngine` y `HiveUtilityEvaluator` |
 | [hive-mind-and-combat.md](references/hive-mind-and-combat.md) | Mente Colmena y Combate | `HiveMindSavedData`, progresión 4 Actos y Remisión, `DamageTelemetryTracker`, `EvolutionRank`, `HiveDoctrine`/`HiveSquadComposer`, Bio-Acústica, `SynapticMimic`, Quimeras, `PlayerHabit`/Engaño Pavloviano, Guerra Civil, IA Táctica/`LivingBattlefieldSystem` y Jefes multi-parte |
 | [sovereign-colony-and-endgame.md](references/sovereign-colony-and-endgame.md) | Endgame y Colonia Soberana | `SovereignColonySavedData`, `ColonySymbiontEntity` (`5` castas/`3` rangos), `ColonyOrderBoard`, Memoria Territorial (`ColonySiteMemory`), Dialectos (`ColonyDialect`), `PostMatriarchExpedition*`, `HiveCycle*` (`6` mutadores) y `FieldEngramId` (`10`) |
 | [world-ecosystems-and-integration.md](references/world-ecosystems-and-integration.md) | Ecosistemas, Worldgen y Vanilla+ | `HyphalVeinEntity` Verlet 3D y `BlindSpotSites`, `DimensionalHomeostasis*` (`deep_mycelium`), `MycelialSinkholeFeature`, `TerrainPlacementPolicy`, estructuras (`HiveSanctum`, `MatriarchCitadel`, `TwistedCitadel`), `EcosystemPurposeEngine`, `AcquisitionDifficultyEngine`, `UxJuiceEngine` y APIs NeoForge `21.1.267` |
@@ -46,7 +46,7 @@ Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subs
 ## 3. Verificación Rápida (`/mycelial` y FastMCP `CodeMode`)
 
 En juego/RCON:
-- `/mycelial ai [radio|trace|profile|pause|signal]` — traza `16` eventos, perfiles en caliente y señales de `HiveBrain`.
+- `/mycelial ai [radio|trace|profile|pause|signal|cortex|plan|perf]` — traza `16` eventos, perfiles en caliente, señales, corteza sensorial, planes HTN, pesos sinápticos y presupuesto CPU de `HiveBrain`.
 - `/mycelial status`, `/mycelial colony`, `/mycelial cycle`, `/mycelial homeostasis`, `/mycelial verify <escenario|all>`.
 
 En `mycelial-mind-dev` `execute()`:

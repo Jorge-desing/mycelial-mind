@@ -11,6 +11,7 @@ import com.alex.mycelialmind.entity.SporeBehemothEntity;
 import com.alex.mycelialmind.entity.SynapseWeaverEntity;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
+import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine;
 import com.alex.mycelialmind.world.MycelialFastNoise;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
@@ -179,6 +180,40 @@ public final class HiveSwarmCoordinator {
     }
 
     /**
+     * 8-direction XZ Context Steering vector blending goal approach with flanking bias,
+     * pylon repulsion, and local ally avoidance.
+     */
+    public static Vec3 computeContextApproachVector(
+            MycelialMob mob, Vec3 targetPos, ServerLevel level, float flankBiasRadians) {
+        AABB box = mob.getBoundingBox().inflate(5.5D);
+        List<MycelialMob> allies = level.getEntitiesOfClass(MycelialMob.class, box,
+                ally -> ally != mob && ally.isAlive());
+        BlockPos pylonPos = mob.isDesynced() ? null : HiveBrainBridge.getNearestPylonPos(mob);
+        boolean hasPylon = pylonPos != null && mob.blockPosition().distSqr(pylonPos) < 144.0D;
+
+        NeighborScratch scratch = NEIGHBOR_SCRATCH.get();
+        int allyCount = Math.min(allies.size(), MAX_STEERING_NEIGHBORS);
+        for (int i = 0; i < allyCount; i++) {
+            MycelialMob ally = allies.get(i);
+            scratch.nx[i] = ally.getX();
+            scratch.nz[i] = ally.getZ();
+        }
+        int hazardCount = 0;
+        if (hasPylon) {
+            scratch.hx[0] = pylonPos.getX() + 0.5D;
+            scratch.hz[0] = pylonPos.getZ() + 0.5D;
+            scratch.hr[0] = 9.0D;
+            hazardCount = 1;
+        }
+        return HiveContextSteering.computeContextDirection2D(
+                mob.getX(), mob.getZ(),
+                targetPos.x, targetPos.z,
+                scratch.hx, scratch.hz, scratch.hr, hazardCount,
+                scratch.nx, scratch.nz, allyCount,
+                flankBiasRadians);
+    }
+
+    /**
      * Clean-room Blended Steering combining Separation, Cohesion, Alignment, and Pylon repulsion
      * without external steering libraries or neighbor-loop heap allocations.
      */
@@ -267,5 +302,8 @@ public final class HiveSwarmCoordinator {
         private final double[] nz = new double[MAX_STEERING_NEIGHBORS];
         private final double[] nvx = new double[MAX_STEERING_NEIGHBORS];
         private final double[] nvz = new double[MAX_STEERING_NEIGHBORS];
+        private final double[] hx = new double[4];
+        private final double[] hz = new double[4];
+        private final double[] hr = new double[4];
     }
 }

@@ -63,7 +63,7 @@ Definidos en `src/main/java/com/alex/mycelialmind/command/MycelialCommands.java`
 | `/mycelial status` | Amenaza global, Acto actual, rasgos N1/N2, sinergias y Marea Fúngica |
 | `/mycelial reset` | Reinicia estado de la Mente Colmena en la dimensión |
 | `/mycelial stimulus <tipo> <cantidad>` | Inyecta estímulo (`MELEE`, `PROJECTILE`, `FIRE`, `EXPLOSION`, `MAGIC`) |
-| `/mycelial ai [radio\|trace\|profile\|pause\|signal]` | Inspección y control vivo de `HiveBrain`: radio, traza `16` eventos, cambiar perfil, pausar/reanudar tick o disparar señales |
+| `/mycelial ai [radio\|trace\|profile\|pause\|signal\|cortex\|plan\|perf]` | Inspección y control vivo de `HiveBrain`: radio, traza `16` eventos, perfil, pausa/reanudar, señales, corteza sensorial + sinapsis (`cortex`), plan HTN (`plan`) y presupuesto CPU (`perf`) |
 | `/mycelial colony [status\|incubate\|upgrade\|raid]` | Estado de la Colonia Soberana, incubar simbiontes, subir Tier o forzar raid rival |
 | `/mycelial cycle <status\|start\|abort\|reset>` | Protocolo de Ciclos Post-Matriarca y mutadores activos |
 | `/mycelial homeostasis <status\|stress\|sedate>` | Inspección y control de homeostasis dimensional (`deep_mycelium`) |
@@ -127,3 +127,4 @@ return {"junit_ok": junit["ok"], "gt_ok": gt["ok"], "report": rpt}
 8. **Estado entre partidas (`HiveBlackboard` / `Client*Cache`):** limpia `HiveBlackboard` en `LevelEvent.Unload` por instancia de `ServerLevel` y limpia cachés cliente (`ClientHiveCache`, `ClientExpeditionCache`, `ClientColonyCache`, `ClientCycleCache`) al desconectar.
 9. **Decay residual (`HiveMindSavedData.tickDecay`):** sigue reduciendo `traitMastery` en `0.05/min` aunque el puntaje del estímulo ya haya bajado a `0.0`, evitando dominios permanentes fantasma.
 10. **Rendimiento y render de jefes (`RENDER_SPECS`):** preserva `aoe_inflate` (`2.2D`/`7.2D`/`7.6D`) en `java_emitter.py` para evitar clipping de poses multi-parte en bordes de frustum.
+11. **Context Steering simétrico y decaimiento de señuelos (`HiveContextSteering` / `HiveSensoryCortex`):** al esquivar peligros frontales exactos en `8` direcciones, interpola solo `bestSlot` y sus dos vecinos inmediatos (evita que flancos opuestos se cancelen y apunten directo al centro del peligro); en `markDecoyAt`, actualiza `lastSeenTick` al bajar la confianza para que la sospecha siga observable antes de expirar.
