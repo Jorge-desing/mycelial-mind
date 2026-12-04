@@ -359,6 +359,12 @@ public final class HiveWaveDirector {
         RandomSource random = level.getRandom();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         HiveDoctrine doctrine = HiveBlackboard.getDoctrine(level);
+        long gameTime = level.getGameTime();
+        var bw = HiveBlackboard.getCognitiveBandwidth(level);
+        var pred = hive.getPredictiveCortex().predictNext(
+                bw.bandwidth(),
+                hive.isDeceptionActive(gameTime) ? hive.getFalseStimulus() : null,
+                gameTime);
         List<EntityType<? extends MycelialMob>> squad = new ArrayList<>(HiveSquadComposer.composeWaveSquad(
                 hive,
                 doctrine,
@@ -366,7 +372,9 @@ public final class HiveWaveDirector {
                 random,
                 HiveBlackboard.getPacingPhase(level),
                 tracker.countSymbioticNodes(),
-                hive.isFungalTideActive(level.getGameTime())
+                hive.isFungalTideActive(gameTime),
+                HiveBlackboard.getActiveCampaignOperation(level),
+                pred.active() ? pred.predictedNext() : null
         ));
         int extraAttackers = HiveCycleDirector.getActiveExpeditionExtraAttackers(level);
         for (int i = 0; i < extraAttackers && !squad.isEmpty(); i++) {

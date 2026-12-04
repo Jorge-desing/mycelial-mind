@@ -193,6 +193,14 @@ public class BioScannerItem extends Item {
                             "message.mycelialmind.scanner_node_threat_recorded",
                             String.format("%.1f", hive.getThreatLevel())
                     ).withStyle(ChatFormatting.AQUA));
+                    long now = serverLevel.getGameTime();
+                    var bw = com.alex.mycelialmind.hive.HiveBlackboard.getCognitiveBandwidth(serverLevel);
+                    var predStr = hive.getPredictiveCortex().formatCompact(
+                            bw.bandwidth(), hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null, now);
+                    var op = com.alex.mycelialmind.hive.HiveBlackboard.getActiveCampaignOperation(serverLevel);
+                    serverPlayer.sendSystemMessage(Component.literal(
+                                    "[HiveMind] " + bw.formatCompact() + " | " + predStr + " | op=" + op.name())
+                            .withStyle(ChatFormatting.DARK_AQUA));
                     DiscoverySyncPayload.syncToPlayer(serverPlayer);
                 }
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.4F);

@@ -87,12 +87,22 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
         boolean hasNode = state.getBool(HiveHtnWorldState.KEY_HAS_NODE);
         float trauma = state.getFloat(HiveHtnWorldState.KEY_TRAUMA, 0.0F);
         String role = state.getString(HiveHtnWorldState.KEY_SQUAD_ROLE, "");
+        String campaignOp = state.getString(HiveHtnWorldState.KEY_CAMPAIGN_OP, "");
 
         if (!frenzy && ((hp <= 0.40F && hasNode) || (hp <= 0.35F && trauma >= 0.55F))) {
             return TASK_REGROUP_RECOVERY;
         }
+        if ("PYLON_ATTRITION".equals(campaignOp) && nearPylon) {
+            return TASK_ASSAULT_REFUGE;
+        }
+        if ("SYNAPTIC_CONSOLIDATION".equals(campaignOp) && !frenzy && hasNode && hp < 0.70F) {
+            return TASK_REGROUP_RECOVERY;
+        }
         if (nearPylon && ("BREACHER".equals(role) || state.getInt(HiveHtnWorldState.KEY_NEARBY_ALLIES, 0) >= 1)) {
             return TASK_ASSAULT_REFUGE;
+        }
+        if ("PINCER_ASSAULT".equals(campaignOp) && !frenzy && state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)) {
+            return TASK_PREPARE_AMBUSH;
         }
         if ("FLANKER".equals(role) || (!frenzy && state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
                 && state.getInt(HiveHtnWorldState.KEY_NEARBY_ALLIES, 0) >= 1)) {

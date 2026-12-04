@@ -31,6 +31,10 @@ public final class HiveBlackboard {
     private static final Map<ServerLevel, List<TargetReport>> RECENT_CASUALTIES = new ConcurrentHashMap<>();
     private static final Map<ServerLevel, List<CarrionSite>> RECENT_CARRION = new ConcurrentHashMap<>();
     private static final Map<ServerLevel, List<TacticalAlarm>> TACTICAL_ALARMS = new ConcurrentHashMap<>();
+    private static final Map<ServerLevel, HiveCognitiveBandwidth.BandwidthSnapshot> COGNITIVE_BANDWIDTHS =
+            new ConcurrentHashMap<>();
+    private static final Map<ServerLevel, HiveCampaignDirector.HiveCampaignOperation> ACTIVE_CAMPAIGN_OPS =
+            new ConcurrentHashMap<>();
 
     public enum PacingPhase {
         BUILD_UP,
@@ -129,6 +133,7 @@ public final class HiveBlackboard {
     public static void reportNodeLoss(ServerLevel level, BlockPos lostNodePos) {
         long now = level.getGameTime();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
+        hive.getCampaignDirector().recordOutcome(getActiveCampaignOperation(level), false);
         HiveDoctrine doctrine = HiveDoctrine.evaluate(hive, now, true);
         getInfluenceMap(level).addInfluence(lostNodePos, -0.35F, 0.50F, 0.65F);
         recordCombatStress(level, 0.18F);
@@ -138,6 +143,7 @@ public final class HiveBlackboard {
                 lostNodePos.immutable(),
                 now
         ));
+        updateCognitiveSnapshot(level, hive, doctrine, now);
     }
 
     public static void updateStrategicState(ServerLevel level, HiveMindSavedData hive) {
@@ -152,6 +158,52 @@ public final class HiveBlackboard {
                 recentLoss && prev != null ? prev.rallyNodePos() : null,
                 recentLoss && prev != null ? prev.nodeLossGameTime() : 0L
         ));
+        updateCognitiveSnapshot(level, hive, doctrine, now);
+    }
+
+    private static void updateCognitiveSnapshot(
+            ServerLevel level,
+            HiveMindSavedData hive,
+            HiveDoctrine doctrine,
+            long now
+    ) {
+        var tracker = com.alex.mycelialmind.world.PurificationZoneTracker.get(level);
+        HiveCognitiveBandwidth.BandwidthSnapshot bw =
+                HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary());
+        COGNITIVE_BANDWIDTHS.put(level, bw);
+        boolean nearPylonPressure = tracker.countPylons() > 0;
+        var ctx = new HiveCampaignDirector.CampaignContext(
+                doctrine,
+                bw.tier(),
+                getPacingPhase(level),
+                hive.getThreatLevel(),
+                hive.getDominantHabit(),
+                bw.enemyNodes() > 0,
+                nearPylonPressure,
+                hive.isFungalTideActive(now));
+        ACTIVE_CAMPAIGN_OPS.put(level, hive.getCampaignDirector().selectOperation(ctx, now));
+    }
+
+    public static HiveCognitiveBandwidth.BandwidthSnapshot getCognitiveBandwidth(ServerLevel level) {
+        HiveCognitiveBandwidth.BandwidthSnapshot cached = COGNITIVE_BANDWIDTHS.get(level);
+        if (cached != null) {
+            return cached;
+        }
+        HiveCognitiveBandwidth.BandwidthSnapshot evaluated = HiveCognitiveBandwidth.evaluate(
+                com.alex.mycelialmind.world.PurificationZoneTracker.get(level).getNetworkTopologySummary());
+        COGNITIVE_BANDWIDTHS.put(level, evaluated);
+        return evaluated;
+    }
+
+    public static HiveCampaignDirector.HiveCampaignOperation getActiveCampaignOperation(ServerLevel level) {
+        HiveCampaignDirector.HiveCampaignOperation op = ACTIVE_CAMPAIGN_OPS.get(level);
+        if (op != null) {
+            return op;
+        }
+        HiveCampaignDirector.HiveCampaignOperation fallback =
+                HiveMindSavedData.get(level).getCampaignDirector().getActiveOperation();
+        ACTIVE_CAMPAIGN_OPS.put(level, fallback);
+        return fallback;
     }
 
     public static HiveDoctrine getDoctrine(ServerLevel level) {
@@ -369,6 +421,8 @@ public final class HiveBlackboard {
         RECENT_CASUALTIES.remove(level);
         RECENT_CARRION.remove(level);
         TACTICAL_ALARMS.remove(level);
+        COGNITIVE_BANDWIDTHS.remove(level);
+        ACTIVE_CAMPAIGN_OPS.remove(level);
         com.alex.mycelialmind.entity.ai.brain.core.HiveBrainGovernor.clearLevel(level);
         com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.clearLevel(level);
     }

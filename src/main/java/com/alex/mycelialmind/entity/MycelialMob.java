@@ -1413,6 +1413,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
 
                 HiveSquadBlackboard.SquadTacticalRole squadRole =
                         HiveSquadBlackboard.getAssignedRole(level, entity.getUUID());
+                String campaignOp = HiveBlackboard.getActiveCampaignOperation(level).name();
                 HiveHtnWorldState htnState = new HiveHtnWorldState()
                         .set(HiveHtnWorldState.KEY_HAS_TARGET,
                                 hasLosTarget || brain.hasMemory(ModMemoryTypes.SHARED_TARGET_POS.get()))
@@ -1424,7 +1425,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                         .set(HiveHtnWorldState.KEY_DESYNCED, entity.isDesynced())
                         .set(HiveHtnWorldState.KEY_FRENZY, entity.isFrenzyActive())
                         .set(HiveHtnWorldState.KEY_TRAUMA, trauma)
-                        .set(HiveHtnWorldState.KEY_SQUAD_ROLE, squadRole != null ? squadRole.name() : "");
+                        .set(HiveHtnWorldState.KEY_SQUAD_ROLE, squadRole != null ? squadRole.name() : "")
+                        .set(HiveHtnWorldState.KEY_CAMPAIGN_OP, campaignOp);
                 String rootTaskId = HiveHtnTask.resolveRootTaskId(htnState);
                 String prevRootTask = brain.getBlackboard().get(HiveHtnPlanner.HTN_ROOT_TASK_KEY);
                 var existingQueue = brain.getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY);

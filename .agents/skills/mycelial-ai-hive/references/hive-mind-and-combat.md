@@ -70,3 +70,18 @@ Subsistemas de memoria global (`hive/`), progresión en 4 Actos, combate de enja
 - **Mecánica diegética:** Cuando un `MycelialMob` bloquea o mitiga daño mediante un `AdaptationTrait` activo (`FIRE_RESISTANT`, `PROJECTILE_DEFLECT`, `BLAST_SHIELDED`, `MAGIC_CARAPACE`, `MELEE_THORNS`), `DamageTelemetryTracker` abre una ventana de `60` ticks (`DATA_EXPOSURE_TICKS`/`DATA_EXPOSED_STIMULUS` en `MycelialMob`, con chispas `SYNAPSE_SPARK` y `BIO_SCANNER_PING` al abrirse, visible en `MycelialJadePlugin`).
 - **Ruptura Contra-Adaptativa:** Golpear dentro de esa ventana con un `StimulusType` distinto (ignorando ticks pasivos de fuego si tiene `FIRE_RESISTANT`) multiplica el daño (`1.35F` normal / `1.20F` jefes), desincroniza `40t` (`triggerDesync`), drena `-2.5` del estímulo bloqueado vía `HiveMindSavedData.bleedStimulusAmount` y dispara `BOSS_STAGGER_BREAK` + ráfaga `SYNAPSE_SPARK`.
 - **Eco de Cauterización (`v2.2.0`, anti-cheese):** Si la ruptura la ejecuta un `Player` sobre una ventana directa (`!isExposureFromCauterizationEcho()`) dentro de una cicatriz cauterizada (`ChunkEpigeneticsData.tryTriggerCauterizationEcho`), el chunk entra en cooldown transitorio de `120t`, purga `-6.0F` de saturación de esporas y propaga exposición de `35t` a un máximo de `3` `MycelialMob` vivos no-jefe en `6` bloques (`applyCauterizationEchoExposure`, marcada con inmunidad `160t` para impedir cadenas recursivas).
+
+---
+
+## 6. Superorganismo Cognitivo `HiveMind 5.0` (`HivePredictiveCortex`, `HiveCognitiveBandwidth`, `HiveCampaignDirector`)
+
+- **Ancho de Banda Cognitivo Físico (`HiveCognitiveBandwidth`, pura JUnit):**
+  - Evalúa `PurificationZoneTracker.getNetworkTopologySummary()` (`nodeCount`, `edgeCount`, `clusterCount`, `criticalNodes`) en `3` niveles (`CognitiveTier`): `FRAGMENTED` (`0` nodos, `0.20F`), `REACTIVE` (`1–2` nodos o `<2` enlaces, `0.45F..0.65F`) y `PREDICTIVE` (`>= 3` nodos y `>= 2` enlaces, `0.85F..1.00F`). Destruir o purificar Nodos Sinápticos degrada inmediatamente la capacidad cognitiva de toda la dimensión.
+- **Corteza Predictiva Markoviana y Choque Cognitivo (`HivePredictiveCortex`, NBT `"PredictiveCortex"`):**
+  - Matriz de transición $5 \times 5$ sobre `StimulusType` (`observeStimulus` en `HiveMindSavedData.recordStimulus`), escalada por `bandwidth`. Cuando la confianza efectiva alcanza `>= 0.52F`:
+    - **Golpe anticipado:** `+15%` resistencia anticipatoria (`0.85F` normal / `0.92F` jefe) y refuerzo positivo de la campaña.
+    - **Ruptura del patrón (**Choque Cognitivo**):** golpear con otro estímulo dispara **`+20%` de daño (`1.20F` normal / `1.10F` jefe)**, partículas `SYNAPSE_SPARK` + `DESYNC_FRAGMENT`, cooldown `80t`, penalización de campaña y caída de confianza en la transición rota.
+    - **Envenenamiento por `FalseEngram`:** bloquea la hipótesis hacia `falseStimulus` mientras dura el engaño.
+- **Director Estratégico de Campaña y Puente hacia `HiveBrain 4.5` (`HiveCampaignDirector`, NBT `"CampaignDirector"`):**
+  - Selecciona entre `PROBE_FEINT`, `PINCER_ASSAULT`, `PYLON_ATTRITION` y `SYNAPTIC_CONSOLIDATION` según doctrina, `CognitiveTier`, `PacingPhase`, presión de Pilones y `PlayerHabit` dominante con pesos adaptativos `[0.35F..2.00F]` (actualizados por golpes anticipados, Choques Cognitivos y pérdidas de nodo en `HiveBlackboard`).
+  - Alimenta `HiveSquadComposer` (escort contra estímulo predicho + especialista de operación), `HiveHtnWorldState.KEY_CAMPAIGN_OP` en `MycelialMob.cortexHtnModule`, `/mycelial mind [status|predict|campaign]` y el escaneo `[HiveMind]` de nodos en `BioScannerItem`.

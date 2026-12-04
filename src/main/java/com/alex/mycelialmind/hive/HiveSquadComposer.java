@@ -47,6 +47,29 @@ public final class HiveSquadComposer {
             int symbioticCount,
             boolean fungalTideActive
     ) {
+        return composeWaveSquad(
+                hive,
+                doctrine,
+                milestone,
+                random,
+                pacingPhase,
+                symbioticCount,
+                fungalTideActive,
+                null,
+                null);
+    }
+
+    public static List<EntityType<? extends MycelialMob>> composeWaveSquad(
+            HiveMindSavedData hive,
+            HiveDoctrine doctrine,
+            int milestone,
+            RandomSource random,
+            HiveBlackboard.PacingPhase pacingPhase,
+            int symbioticCount,
+            boolean fungalTideActive,
+            @javax.annotation.Nullable HiveCampaignDirector.HiveCampaignOperation operation,
+            @javax.annotation.Nullable StimulusType predictedStimulus
+    ) {
         StimulusType dominant = findDominantStimulus(hive);
         int count = switch (milestone) {
             case 25 -> 3;
@@ -67,11 +90,30 @@ public final class HiveSquadComposer {
         List<EntityType<? extends MycelialMob>> pool = counterPoolFor(dominant);
         List<EntityType<? extends MycelialMob>> squad = new ArrayList<>(count);
         boolean addedDominantCounter = false;
+        boolean addedPredictiveCounter = (predictedStimulus == null || predictedStimulus == dominant);
+        boolean appliedOpSpecialty = operation == null;
         for (int i = 0; i < count; i++) {
-            if (i == 0 && (doctrine == HiveDoctrine.RECOVERY || (symbioticCount > 0 && doctrine != HiveDoctrine.DORMANT))) {
+            if (i == 0 && (doctrine == HiveDoctrine.RECOVERY
+                    || operation == HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION
+                    || (symbioticCount > 0 && doctrine != HiveDoctrine.DORMANT))) {
                 squad.add(ModEntities.SPORE_ARCHITECT.get());
+                if (operation == HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION) {
+                    appliedOpSpecialty = true;
+                }
             } else if (i == count - 1 && (doctrine == HiveDoctrine.SIEGE_ASSAULT || fungalTideActive)) {
                 squad.add(milestone >= 75 ? ModEntities.COLONY_WARDEN.get() : ModEntities.GOLIATH_CARRIER.get());
+            } else if (!appliedOpSpecialty) {
+                appliedOpSpecialty = true;
+                switch (operation) {
+                    case PYLON_ATTRITION -> squad.add(
+                            milestone >= 75 ? ModEntities.COLONY_WARDEN.get() : ModEntities.CHITIN_BRUTE.get());
+                    case PROBE_FEINT -> squad.add(ModEntities.MYCELIAL_STALKER.get());
+                    case PINCER_ASSAULT -> squad.add(ModEntities.BURROWER.get());
+                    case SYNAPTIC_CONSOLIDATION -> squad.add(ModEntities.SPORE_ARCHITECT.get());
+                }
+            } else if (!addedPredictiveCounter) {
+                addedPredictiveCounter = true;
+                squad.add(counterPoolFor(predictedStimulus).get(0));
             } else if (i == 1 && hive.getThreatLevel() >= 50.0 && random.nextFloat() < 0.35F) {
                 squad.add(ModEntities.SYNAPTIC_MIMIC.get());
             } else if (!addedDominantCounter) {

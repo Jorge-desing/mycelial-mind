@@ -7,8 +7,17 @@ import com.alex.mycelialmind.entity.ai.HiveTacticalTree;
 import com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator;
 import com.alex.mycelialmind.entity.ai.brain.btree.HiveBehaviorTree;
 import com.alex.mycelialmind.hive.EvolutionRank;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveCampaignDirector;
+import com.alex.mycelialmind.hive.HiveCognitiveBandwidth;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveInfluenceMap;
+import com.alex.mycelialmind.hive.HivePredictiveCortex;
+import com.alex.mycelialmind.hive.PlayerHabit;
+import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
+import com.alex.mycelialmind.world.SynapticNetworkTopology;
+import net.minecraft.nbt.CompoundTag;
 import com.alex.mycelialmind.util.ParticleEmissionBudget;
 import com.alex.mycelialmind.world.MycelialFastNoise;
 import net.minecraft.core.BlockPos;
@@ -2717,5 +2726,139 @@ class HiveAlgorithmsUnitTest {
         assertEquals(base,
                 com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
                         com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH, base, 0, 5));
+    }
+
+    @Test
+    void cognitiveBandwidthEvaluatesFragmentedReactiveAndPredictiveTiersFromTopology() {
+        var fragmented = HiveCognitiveBandwidth.evaluate(null);
+        assertEquals(HiveCognitiveBandwidth.CognitiveTier.FRAGMENTED, fragmented.tier());
+        assertEquals(HiveCognitiveBandwidth.FRAGMENTED_BANDWIDTH, fragmented.bandwidth(), 1.0E-5F);
+
+        var reactive = HiveCognitiveBandwidth.evaluate(new SynapticNetworkTopology.TopologySummary(
+                2, 1, 1, java.util.Set.of()));
+        assertEquals(HiveCognitiveBandwidth.CognitiveTier.REACTIVE, reactive.tier());
+        assertTrue(reactive.bandwidth() >= 0.45F && reactive.bandwidth() <= 0.65F);
+
+        var predictive = HiveCognitiveBandwidth.evaluate(new SynapticNetworkTopology.TopologySummary(
+                4, 4, 1, java.util.Set.of(new BlockPos(0, 64, 0))));
+        assertEquals(HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE, predictive.tier());
+        assertTrue(predictive.bandwidth() >= 0.85F && predictive.bandwidth() <= 1.00F);
+        assertEquals(1, predictive.criticalRelays());
+    }
+
+    @Test
+    void predictiveCortexLearnsMarkovTransitionsAndAppliesAnticipatoryResistance() {
+        HivePredictiveCortex cortex = new HivePredictiveCortex();
+        for (int i = 0; i < 4; i++) {
+            cortex.observeStimulus(StimulusType.MELEE, 100L + i * 20L);
+            cortex.observeStimulus(StimulusType.FIRE, 105L + i * 20L);
+        }
+        cortex.observeStimulus(StimulusType.MELEE, 200L);
+
+        // Fragmented network (bandwidth 0.20F) suppresses predictive lock below threshold 0.52F
+        var fragmentedPred = cortex.predictNext(HiveCognitiveBandwidth.FRAGMENTED_BANDWIDTH, null, 205L);
+        assertFalse(fragmentedPred.active());
+
+        // Full predictive network locks onto FIRE after MELEE -> +15% anticipatory resistance
+        var fullPred = cortex.predictNext(0.95F, null, 205L);
+        assertTrue(fullPred.active());
+        assertEquals(StimulusType.FIRE, fullPred.predictedNext());
+
+        var eval = cortex.evaluateIncomingStrike(StimulusType.FIRE, false, 0.95F, null, 206L);
+        assertTrue(eval.anticipatedHit());
+        assertFalse(eval.cognitiveShock());
+        assertEquals(HivePredictiveCortex.ANTICIPATORY_RESIST_MULT, eval.damageMultiplier(), 1.0E-5F);
+    }
+
+    @Test
+    void predictiveCortexTriggersCognitiveShockOnPatternBreakAndSupportsFalseEngramPoisoning() {
+        HivePredictiveCortex cortex = new HivePredictiveCortex();
+        for (int i = 0; i < 4; i++) {
+            cortex.observeStimulus(StimulusType.MELEE, 10L + i * 20L);
+            cortex.observeStimulus(StimulusType.PROJECTILE, 15L + i * 20L);
+        }
+        cortex.observeStimulus(StimulusType.MELEE, 100L);
+
+        // Break pattern with MAGIC instead of PROJECTILE -> Cognitive Shock (+20% damage)
+        var shock = cortex.evaluateIncomingStrike(StimulusType.MAGIC, false, 0.95F, null, 105L);
+        assertTrue(shock.cognitiveShock());
+        assertFalse(shock.anticipatedHit());
+        assertEquals(HivePredictiveCortex.COGNITIVE_SHOCK_DAMAGE_MULT, shock.damageMultiplier(), 1.0E-5F);
+        assertTrue(cortex.isInCognitiveShock(110L));
+        assertFalse(cortex.predictNext(0.95F, null, 110L).active());
+
+        // False Engram poisoning overrides hypothesis cleanly even during cooldown
+        var poisoned = cortex.predictNext(0.20F, StimulusType.EXPLOSION, 110L);
+        assertTrue(poisoned.active());
+        assertTrue(poisoned.poisonedByDeception());
+        assertEquals(StimulusType.EXPLOSION, poisoned.predictedNext());
+    }
+
+    @Test
+    void predictiveCortexAndCampaignDirectorSurviveNbtRoundTrip() {
+        HivePredictiveCortex cortex = new HivePredictiveCortex();
+        cortex.observeStimulus(StimulusType.MELEE, 10L);
+        cortex.observeStimulus(StimulusType.FIRE, 20L);
+        cortex.observeStimulus(StimulusType.MELEE, 30L);
+        cortex.observeStimulus(StimulusType.FIRE, 40L);
+        CompoundTag cortexTag = cortex.saveToTag();
+        HivePredictiveCortex loadedCortex = new HivePredictiveCortex();
+        loadedCortex.loadFromTag(cortexTag);
+        assertEquals(StimulusType.FIRE, loadedCortex.getLastObserved());
+        assertEquals(cortex.getTransitionWeight(StimulusType.MELEE, StimulusType.FIRE),
+                loadedCortex.getTransitionWeight(StimulusType.MELEE, StimulusType.FIRE), 1.0E-5F);
+
+        HiveCampaignDirector director = new HiveCampaignDirector();
+        director.recordOutcome(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT, true);
+        director.recordOutcome(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION, false);
+        director.selectOperation(new HiveCampaignDirector.CampaignContext(
+                HiveDoctrine.ADAPTIVE_HUNT,
+                HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE,
+                HiveBlackboard.PacingPhase.PEAK,
+                65.0D,
+                PlayerHabit.HIGH_MOBILITY,
+                true,
+                false,
+                false), 200L);
+        CompoundTag campTag = director.saveToTag();
+        HiveCampaignDirector loadedDirector = new HiveCampaignDirector();
+        loadedDirector.loadFromTag(campTag);
+        assertEquals(director.getActiveOperation(), loadedDirector.getActiveOperation());
+        assertEquals(director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT),
+                loadedDirector.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT), 1.0E-5F);
+        assertEquals(1, loadedDirector.getCompletedOps());
+        assertEquals(1, loadedDirector.getFailedOps());
+    }
+
+    @Test
+    void campaignDirectorSelectsOperationsAndAdaptsWeightsFromOutcomes() {
+        HiveCampaignDirector director = new HiveCampaignDirector();
+        float before = director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION);
+        director.recordOutcome(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION, true);
+        assertTrue(director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION) > before);
+
+        var opSiege = director.selectOperation(new HiveCampaignDirector.CampaignContext(
+                HiveDoctrine.SIEGE_ASSAULT,
+                HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE,
+                HiveBlackboard.PacingPhase.PEAK,
+                82.0D,
+                PlayerHabit.BASTION_BUILDER,
+                true,
+                true,
+                true), 100L);
+        assertEquals(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION, opSiege);
+
+        // Recovery doctrine overrides even heavily trained PYLON_ATTRITION back toward consolidation
+        director.recordOutcome(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT, false);
+        var opRecovery = director.selectOperation(new HiveCampaignDirector.CampaignContext(
+                HiveDoctrine.RECOVERY,
+                HiveCognitiveBandwidth.CognitiveTier.REACTIVE,
+                HiveBlackboard.PacingPhase.BUILD_UP,
+                50.0D,
+                null,
+                true,
+                false,
+                false), 200L);
+        assertEquals(HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION, opRecovery);
     }
 }

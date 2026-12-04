@@ -180,6 +180,36 @@ public final class DamageTelemetryTracker {
                     }
                 }
             }
+            if (source.getEntity() instanceof Player) {
+                StimulusType incomingType = classifyDamage(source);
+                if (incomingType != null) {
+                    var bw = HiveCognitiveBandwidth.evaluate(
+                            PurificationZoneTracker.get(sl).getNetworkTopologySummary());
+                    StimulusType falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
+                    var eval = hive.getPredictiveCortex().evaluateIncomingStrike(
+                            incomingType,
+                            mob.isBossMob(),
+                            bw.bandwidth(),
+                            falseHint,
+                            now);
+                    if (eval.damageMultiplier() != 1.0F) {
+                        event.setAmount(event.getAmount() * eval.damageMultiplier());
+                    }
+                    if (eval.cognitiveShock()) {
+                        hive.getCampaignDirector().recordOutcome(
+                                HiveBlackboard.getActiveCampaignOperation(sl), false);
+                        sl.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                                mob.getX(), mob.getY(0.55D), mob.getZ(), 10, 0.35D, 0.35D, 0.35D, 0.05D);
+                        sl.sendParticles(ModParticles.DESYNC_FRAGMENT.get(),
+                                mob.getX(), mob.getY(0.55D), mob.getZ(), 8, 0.35D, 0.35D, 0.35D, 0.04D);
+                    } else if (eval.anticipatedHit()) {
+                        hive.getCampaignDirector().recordOutcome(
+                                HiveBlackboard.getActiveCampaignOperation(sl), true);
+                        sl.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
+                                mob.getX(), mob.getY(0.55D), mob.getZ(), 4, 0.25D, 0.25D, 0.25D, 0.03D);
+                    }
+                }
+            }
         }
 
         if (mob.isAdaptationExposed() && mob.level() instanceof ServerLevel sl) {

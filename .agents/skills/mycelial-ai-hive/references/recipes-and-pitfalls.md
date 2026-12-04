@@ -64,6 +64,7 @@ Definidos en `src/main/java/com/alex/mycelialmind/command/MycelialCommands.java`
 | `/mycelial reset` | Reinicia estado de la Mente Colmena en la dimensión |
 | `/mycelial stimulus <tipo> <cantidad>` | Inyecta estímulo (`MELEE`, `PROJECTILE`, `FIRE`, `EXPLOSION`, `MAGIC`) |
 | `/mycelial ai [radio\|trace\|profile\|pause\|signal\|cortex\|plan\|perf\|squad]` | Inspección y control vivo de `HiveBrain`: radio, traza `16` eventos, perfil, pausa/reanudar, señales, corteza sensorial + sinapsis (`cortex`), plan HTN (`plan`), presupuesto CPU (`perf`) y escuadrones dinámicos + quórum (`squad`) |
+| `/mycelial mind [status\|predict\|campaign]` | Estado macro-cognitivo de `HiveMind 5.0`: `CognitiveTier` físico de nodos, predicción Markov activa, golpes anticipados / Choques Cognitivos y operación/pesos de `HiveCampaignDirector` |
 | `/mycelial colony [status\|incubate\|upgrade\|raid]` | Estado de la Colonia Soberana, incubar simbiontes, subir Tier o forzar raid rival |
 | `/mycelial cycle <status\|start\|abort\|reset>` | Protocolo de Ciclos Post-Matriarca y mutadores activos |
 | `/mycelial homeostasis <status\|stress\|sedate>` | Inspección y control de homeostasis dimensional (`deep_mycelium`) |

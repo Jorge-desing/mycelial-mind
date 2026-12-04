@@ -208,6 +208,13 @@ def get_hive_ai_overview() -> dict[str, Any]:
         path = _s.JAVA_SRC_ROOT / "hive" / f"{enum_name}.java"
         if path.is_file():
             enums[enum_name] = _s._parse_java_enum_constants(path, enum_name)
+    for file_name, enum_name in (
+        ("HiveCognitiveBandwidth", "CognitiveTier"),
+        ("HiveCampaignDirector", "HiveCampaignOperation"),
+    ):
+        path = _s.JAVA_SRC_ROOT / "hive" / f"{file_name}.java"
+        if path.is_file():
+            enums[enum_name] = _s._parse_java_enum_constants(path, enum_name)
 
     colony_enums: dict[str, list[str]] = {}
     for enum_name in (

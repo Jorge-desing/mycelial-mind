@@ -695,6 +695,8 @@ return {{
             assert payload["hive_enums"].get("HiveStrain") == 3
             assert payload["hive_enums"].get("PlayerHabit", 0) >= 3
             assert payload["hive_enums"].get("SwarmRole", 0) >= 3
+            assert payload["hive_enums"].get("CognitiveTier") == 3
+            assert payload["hive_enums"].get("HiveCampaignOperation") == 4
             assert payload["hive_brain_core_enums"].get("HiveResourceChannel") == 5
             assert payload["hive_brain_core_enums"].get("SignalType") == 10
             assert payload["hive_brain_core_enums"].get("EventKind") == 9

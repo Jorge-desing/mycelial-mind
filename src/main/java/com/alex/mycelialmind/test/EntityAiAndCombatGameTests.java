@@ -21,7 +21,11 @@ import com.alex.mycelialmind.entity.projectile.PurifierGrenadeProjectile;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveCampaignDirector;
+import com.alex.mycelialmind.hive.HiveCognitiveBandwidth;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HiveSquadComposer;
 import com.alex.mycelialmind.hive.HiveStrain;
 import com.alex.mycelialmind.hive.PlayerHabit;
 import com.alex.mycelialmind.hive.StimulusType;
@@ -2978,6 +2982,132 @@ public final class EntityAiAndCombatGameTests {
             stalker.discard();
             spitter.discard();
             HiveSquadBlackboard.clearLevel(level);
+        }
+    }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "hive_mind_cognitive",
+            template = "empty",
+            timeoutTicks = 80)
+    public static void hiveMindV5PredictiveMarkovCognitiveShockBandwidthAndCampaignWorkEndToEnd(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+        fillPlatform(level, origin, -2, 16, -2, 6, -1, Blocks.STONE.defaultBlockState());
+        clearAirBox(level, origin.offset(-2, 0, -2), origin.offset(16, 4, 6));
+
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        BlockPos nodeA = origin.offset(0, 0, 0);
+        BlockPos nodeB = origin.offset(6, 0, 0);
+        BlockPos nodeC = origin.offset(12, 0, 0);
+        var bruteHit = ModEntities.CHITIN_BRUTE.get().create(level);
+        var bruteShock = ModEntities.CHITIN_BRUTE.get().create(level);
+        var player = FakePlayerFactory.getMinecraft(level);
+        var arrow = new Arrow(EntityType.ARROW, level);
+        if (bruteHit == null || bruteShock == null) {
+            helper.fail("Failed to create ChitinBrute test entities for HiveMind 5.0.");
+            return;
+        }
+        try {
+            hive.resetAll();
+            long now = level.getGameTime();
+
+            // 1. Register 3 linked enemy Synaptic Nodes -> PREDICTIVE bandwidth tier
+            tracker.addNode(nodeA, SynapticNodeType.RELAY);
+            tracker.addNode(nodeB, SynapticNodeType.RELAY);
+            tracker.addNode(nodeC, SynapticNodeType.INCUBATOR);
+            HiveBlackboard.updateStrategicState(level, hive);
+            var bw = HiveBlackboard.getCognitiveBandwidth(level);
+            helper.assertTrue(bw.tier() == HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE
+                            && bw.bandwidth() >= HiveCognitiveBandwidth.PREDICTIVE_BASE_BANDWIDTH
+                            && bw.enemyNodes() >= 3,
+                    "Three linked enemy Synaptic Nodes must unlock PREDICTIVE cognitive bandwidth.");
+
+            // 2. Train Markov FIRE -> MELEE transition pattern, leaving lastObserved = FIRE
+            for (int i = 0; i < 4; i++) {
+                hive.recordStimulus(StimulusType.FIRE, 4.0D, now + i * 10L);
+                hive.recordStimulus(StimulusType.MELEE, 4.0D, now + i * 10L + 5L);
+            }
+            hive.recordStimulus(StimulusType.FIRE, 4.0D, now + 45L);
+            var pred = hive.getPredictiveCortex().predictNext(bw.bandwidth(), null, now + 46L);
+            helper.assertTrue(pred.active() && pred.predictedNext() == StimulusType.MELEE,
+                    "HivePredictiveCortex must lock onto predicted MELEE after FIRE pattern.");
+
+            // 3. Spawn two clean brutes: hit #1 with predicted MELEE (reduced dmg), #2 with PROJECTILE (Cognitive Shock)
+            bruteHit.setPos(origin.getX() + 2.5D, origin.getY(), origin.getZ() + 2.5D);
+            bruteShock.setPos(origin.getX() + 8.5D, origin.getY(), origin.getZ() + 2.5D);
+            level.addFreshEntity(bruteHit);
+            level.addFreshEntity(bruteShock);
+            float maxHp = bruteHit.getMaxHealth();
+
+            bruteHit.hurt(level.damageSources().playerAttack(player), 10.0F);
+            float damagePredicted = maxHp - bruteHit.getHealth();
+            helper.assertTrue(hive.getPredictiveCortex().getAnticipationHits() >= 1,
+                    "Matching predicted MELEE strike must increment anticipationHits.");
+
+            bruteShock.hurt(level.damageSources().arrow(arrow, player), 10.0F);
+            float damageShock = maxHp - bruteShock.getHealth();
+            helper.assertTrue(hive.getPredictiveCortex().getShockCount() >= 1,
+                    "Breaking predicted pattern with PROJECTILE must trigger Cognitive Shock.");
+            helper.assertTrue(damageShock > damagePredicted,
+                    "Cognitive Shock strike must deal strictly more damage than anticipated strike ("
+                            + damageShock + " vs " + damagePredicted + ").");
+
+            // 4. False Engram poisoning & predictive wave composition + Campaign Director feedback
+            hive.startDeception(StimulusType.MAGIC, now + 47L);
+            var poisoned = hive.getPredictiveCortex().predictNext(bw.bandwidth(), hive.getFalseStimulus(), now + 48L);
+            helper.assertTrue(poisoned.active() && poisoned.poisonedByDeception()
+                            && poisoned.predictedNext() == StimulusType.MAGIC,
+                    "Active FalseEngram must poison predictive cortex hypothesis to MAGIC.");
+
+            var wave = HiveSquadComposer.composeWaveSquad(
+                    hive,
+                    HiveDoctrine.ADAPTIVE_HUNT,
+                    50,
+                    level.getRandom(),
+                    HiveBlackboard.PacingPhase.PEAK,
+                    0,
+                    false,
+                    HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT,
+                    StimulusType.PROJECTILE);
+            helper.assertTrue(!wave.isEmpty(), "Campaign-guided predictive wave composition must be non-empty.");
+
+            // 5. Removing our 3 nodes reduces tracked enemy node count
+            int beforeNodes = HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary()).enemyNodes();
+            tracker.removeNode(nodeA);
+            tracker.removeNode(nodeB);
+            tracker.removeNode(nodeC);
+            int afterNodes = HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary()).enemyNodes();
+            helper.assertTrue(afterNodes <= Math.max(0, beforeNodes - 3),
+                    "Removing enemy Synaptic Nodes must reduce tracked topology node count.");
+
+            // 6. /mycelial mind, predict, campaign subcommands
+            var server = level.getServer();
+            var src = server.createCommandSourceStack()
+                    .withLevel(level)
+                    .withPosition(origin.getCenter())
+                    .withPermission(2);
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial mind", src) > 0,
+                    "/mycelial mind must succeed.");
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial mind predict", src) > 0,
+                    "/mycelial mind predict must succeed.");
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial mind campaign", src) > 0,
+                    "/mycelial mind campaign must succeed.");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail("hiveMindV5PredictiveMarkovCognitiveShockBandwidthAndCampaignWorkEndToEnd threw: "
+                    + ex.getMessage());
+        } finally {
+            tracker.removeNode(nodeA);
+            tracker.removeNode(nodeB);
+            tracker.removeNode(nodeC);
+            arrow.discard();
+            bruteHit.discard();
+            bruteShock.discard();
+            hive.resetAll();
         }
     }
 

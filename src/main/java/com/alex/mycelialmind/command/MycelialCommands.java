@@ -342,6 +342,15 @@ public final class MycelialCommands {
                                 .executes(ctx -> reportAiDiagnostics(
                                         ctx.getSource(),
                                         IntegerArgumentType.getInteger(ctx, "radius")))))
+                .then(Commands.literal("mind")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_DEBUG))
+                        .executes(ctx -> reportMindStatus(ctx.getSource()))
+                        .then(Commands.literal("status")
+                                .executes(ctx -> reportMindStatus(ctx.getSource())))
+                        .then(Commands.literal("predict")
+                                .executes(ctx -> reportMindPredict(ctx.getSource())))
+                        .then(Commands.literal("campaign")
+                                .executes(ctx -> reportMindCampaign(ctx.getSource()))))
                 .then(Commands.literal("colony")
                         .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.literal("status")
@@ -2397,6 +2406,45 @@ public final class MycelialCommands {
             source.sendSuccess(() -> Component.literal(" - " + line)
                     .withStyle(ChatFormatting.GRAY), false);
         }
+        return 1;
+    }
+
+    private static int reportMindStatus(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        long now = level.getGameTime();
+        var bw = com.alex.mycelialmind.hive.HiveBlackboard.getCognitiveBandwidth(level);
+        var falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
+        String pred = hive.getPredictiveCortex().formatCompact(bw.bandwidth(), falseHint, now);
+        String camp = hive.getCampaignDirector().formatCompact();
+        source.sendSuccess(() -> Component.literal(
+                        "[Mycelial Mind] " + bw.formatCompact() + " | " + pred + " | " + camp)
+                .withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        return 1;
+    }
+
+    private static int reportMindPredict(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        long now = level.getGameTime();
+        var bw = com.alex.mycelialmind.hive.HiveBlackboard.getCognitiveBandwidth(level);
+        var falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
+        var cortex = hive.getPredictiveCortex();
+        source.sendSuccess(() -> Component.literal(
+                        "[Mycelial Predict] bw=" + String.format(Locale.ROOT, "%.2f", bw.bandwidth())
+                                + " (" + bw.tier().name() + ") | " + cortex.formatCompact(bw.bandwidth(), falseHint, now))
+                .withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
+    private static int reportMindCampaign(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        var doctrine = com.alex.mycelialmind.hive.HiveBlackboard.getDoctrine(level);
+        source.sendSuccess(() -> Component.literal(
+                        "[Mycelial Campaign] doctrine=" + doctrine.name()
+                                + " | " + hive.getCampaignDirector().formatCompact())
+                .withStyle(ChatFormatting.AQUA), false);
         return 1;
     }
 

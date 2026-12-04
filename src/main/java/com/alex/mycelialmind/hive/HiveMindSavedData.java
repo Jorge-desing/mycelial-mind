@@ -64,6 +64,8 @@ public class HiveMindSavedData extends SavedData {
     private static final String TAG_ARCHITECTURAL_ACCENT = "ArchitecturalAccent";
     private static final String TAG_BLIND_SPOT_SITES = "BlindSpotSites";
     private static final String TAG_BASE_ANCHORS = "BaseAnchors";
+    private static final String TAG_PREDICTIVE_CORTEX = "PredictiveCortex";
+    private static final String TAG_CAMPAIGN_DIRECTOR = "CampaignDirector";
     private static final int MAX_BASE_ANCHORS = 16;
 
     public record HyphalChunkSnapshot(
@@ -504,6 +506,8 @@ public class HiveMindSavedData extends SavedData {
     private int architecturalStructuralBlockCount = 0;
     private final List<BlockPos> baseAnchors = new ArrayList<>();
     private final Map<BlockPos, BlindSpotOutbreakSite> blindSpotSites = new LinkedHashMap<>();
+    private final HivePredictiveCortex predictiveCortex = new HivePredictiveCortex();
+    private final HiveCampaignDirector campaignDirector = new HiveCampaignDirector();
 
     public HiveMindSavedData() {
         for (StimulusType type : StimulusType.values()) {
@@ -541,6 +545,7 @@ public class HiveMindSavedData extends SavedData {
         if (rawAmount <= 0.0 || Double.isNaN(rawAmount) || Double.isInfinite(rawAmount)) {
             return;
         }
+        this.predictiveCortex.observeStimulus(type, currentGameTime);
         double threshold = MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get() * cycleThresholdScale;
         double momentumMult = 1.0;
         double pivotMult = 1.0;
@@ -675,6 +680,8 @@ public class HiveMindSavedData extends SavedData {
             recomputeActiveTraits(currentGameTime);
             setDirty();
         }
+        this.predictiveCortex.decayAll(0.995F);
+        this.campaignDirector.applyHomeostaticDecay();
     }
 
     public void applyNodeDestructionBleed(double stimulusBleed, double threatDrop, long currentGameTime) {
@@ -1089,6 +1096,8 @@ public class HiveMindSavedData extends SavedData {
         this.architecturalStructuralBlockCount = 0;
         this.baseAnchors.clear();
         this.blindSpotSites.clear();
+        this.predictiveCortex.reset();
+        this.campaignDirector.reset();
         recomputeActiveTraits();
         setDirty();
     }
@@ -1262,6 +1271,28 @@ public class HiveMindSavedData extends SavedData {
 
     public boolean hasHabitAdaptation(PlayerHabit habit) {
         return getHabitScore(habit) >= HABIT_ACTIVATION_THRESHOLD;
+    }
+
+    @Nullable
+    public PlayerHabit getDominantHabit() {
+        PlayerHabit best = null;
+        double bestScore = 0.0;
+        for (PlayerHabit habit : PlayerHabit.values()) {
+            double score = habitScores.getOrDefault(habit, 0.0);
+            if (score > bestScore && score >= HABIT_ACTIVATION_THRESHOLD) {
+                bestScore = score;
+                best = habit;
+            }
+        }
+        return best;
+    }
+
+    public HivePredictiveCortex getPredictiveCortex() {
+        return this.predictiveCortex;
+    }
+
+    public HiveCampaignDirector getCampaignDirector() {
+        return this.campaignDirector;
     }
 
     public boolean canStartDeception(long currentGameTime) {
@@ -1894,6 +1925,8 @@ public class HiveMindSavedData extends SavedData {
             }
             tag.put(TAG_BLIND_SPOT_SITES, blindList);
         }
+        tag.put(TAG_PREDICTIVE_CORTEX, this.predictiveCortex.saveToTag());
+        tag.put(TAG_CAMPAIGN_DIRECTOR, this.campaignDirector.saveToTag());
         return tag;
     }
 
@@ -2026,6 +2059,12 @@ public class HiveMindSavedData extends SavedData {
                 BlindSpotOutbreakSite site = BlindSpotOutbreakSite.fromTag(blindList.getCompound(i));
                 data.blindSpotSites.put(site.getCorePos(), site);
             }
+        }
+        if (tag.contains(TAG_PREDICTIVE_CORTEX, Tag.TAG_COMPOUND)) {
+            data.predictiveCortex.loadFromTag(tag.getCompound(TAG_PREDICTIVE_CORTEX));
+        }
+        if (tag.contains(TAG_CAMPAIGN_DIRECTOR, Tag.TAG_COMPOUND)) {
+            data.campaignDirector.loadFromTag(tag.getCompound(TAG_CAMPAIGN_DIRECTOR));
         }
 
         data.tryAdvanceHighestTier();

@@ -19,6 +19,7 @@ public final class HiveHtnWorldState {
     public static final String KEY_FRENZY = "frenzy";
     public static final String KEY_TRAUMA = "trauma";
     public static final String KEY_SQUAD_ROLE = "squad_role";
+    public static final String KEY_CAMPAIGN_OP = "campaign_op";
     public static final String KEY_THREAT_LEVEL = "threat_level";
     public static final String KEY_AT_FLANK = "at_flank";
     public static final String KEY_IN_COVER = "in_cover";
