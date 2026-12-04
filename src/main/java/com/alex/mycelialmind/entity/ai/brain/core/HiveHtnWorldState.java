@@ -20,11 +20,21 @@ public final class HiveHtnWorldState {
     public static final String KEY_TRAUMA = "trauma";
     public static final String KEY_SQUAD_ROLE = "squad_role";
     public static final String KEY_CAMPAIGN_OP = "campaign_op";
+    public static final String KEY_ARCHETYPE = "archetype";
+    public static final String KEY_BANDWIDTH_TIER = "bandwidth_tier";
+    public static final String KEY_FRACTURED = "fractured";
     public static final String KEY_THREAT_LEVEL = "threat_level";
     public static final String KEY_AT_FLANK = "at_flank";
     public static final String KEY_IN_COVER = "in_cover";
     public static final String KEY_PYLON_BREACHED = "pylon_breached";
     public static final String KEY_TARGET_PINNED = "target_pinned";
+    public static final String KEY_RAID_ACTIVE = "raid_active";
+    public static final String KEY_NEEDS_REST = "needs_rest";
+    public static final String KEY_HAS_COLONY_ORDER = "has_colony_order";
+    public static final String KEY_STANDBY = "standby";
+    public static final String KEY_CHIMERA_MODE = "chimera_mode";
+    public static final String KEY_HAS_OWNER = "has_owner";
+    public static final String KEY_HAS_PROJECTILE = "has_projectile";
 
     private final Map<String, Object> facts;
 

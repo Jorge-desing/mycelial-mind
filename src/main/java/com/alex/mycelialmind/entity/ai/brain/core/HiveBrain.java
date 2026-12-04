@@ -57,6 +57,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     private final HiveSensoryCortex sensoryCortex = new HiveSensoryCortex();
     private final HiveSynapticWeights synapticWeights = new HiveSynapticWeights();
     private final HiveTacticalPlanner tacticalPlanner = new HiveTacticalPlanner();
+    private final HiveHtnMethodWeights htnMethodWeights = new HiveHtnMethodWeights();
+    private final HiveHtnPlanState htnPlanState = new HiveHtnPlanState();
     private final ArrayDeque<HiveBrainSignal> pendingSignals = new ArrayDeque<>(4);
     private final Map<String, HiveBrainProfile<E>> profiles = new LinkedHashMap<>();
     private final List<HiveBrainModule<E>> modules = new ArrayList<>();
@@ -134,6 +136,14 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
 
     public HiveTacticalPlanner getTacticalPlanner() {
         return this.tacticalPlanner;
+    }
+
+    public HiveHtnMethodWeights getHtnMethodWeights() {
+        return this.htnMethodWeights;
+    }
+
+    public HiveHtnPlanState getHtnPlanState() {
+        return this.htnPlanState;
     }
 
     public long getLastTickDurationNanos() {
@@ -251,6 +261,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             }
             if ((this.brainTickCount % 200L) == 0L) {
                 this.synapticWeights.applyHomeostaticDecay(0.02F);
+                this.htnMethodWeights.applyHomeostaticDecay(0.02F);
             }
 
             for (int i = 0, size = this.sensors.size(); i < size; i++) {
@@ -726,6 +737,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         }
         this.blackboard.saveToNbt(stateTag, currentGameTime);
         this.synapticWeights.saveToNbt(stateTag);
+        this.htnMethodWeights.saveToNbt(stateTag);
+        this.htnPlanState.saveToNbt(stateTag);
         if (!stateTag.isEmpty()) {
             entityTag.put(NBT_BRAIN_STATE, stateTag);
         }
@@ -738,6 +751,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             this.paused = false;
             this.blackboard.clear();
             this.synapticWeights.reset();
+            this.htnMethodWeights.reset();
+            this.htnPlanState.clear("IDLE");
             return;
         }
         CompoundTag stateTag = entityTag.getCompound(NBT_BRAIN_STATE);
@@ -749,6 +764,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         this.paused = stateTag.getBoolean(TAG_PAUSED);
         this.blackboard.loadFromNbt(stateTag);
         this.synapticWeights.loadFromNbt(stateTag);
+        this.htnMethodWeights.loadFromNbt(stateTag);
+        this.htnPlanState.loadFromNbt(stateTag);
     }
 
     private void recordCoreSignalEffects(HiveBrainSignal signal, long gameTime) {

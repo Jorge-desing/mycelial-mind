@@ -44,6 +44,17 @@ public final class BrainActivityGroup<T extends LivingEntity & HiveBrainOwner<T>
         return this;
     }
 
+    public BrainActivityGroup<T> addBehaviours(List<? extends HiveBehaviour<? super T>> extra) {
+        if (extra != null) {
+            for (HiveBehaviour<? super T> behaviour : extra) {
+                if (behaviour != null) {
+                    this.behaviours.add(behaviour);
+                }
+            }
+        }
+        return this;
+    }
+
     public BrainActivityGroup<T> onlyStartWithMemoryStatus(MemoryModuleType<?> memory, MemoryStatus status) {
         this.activityStartMemoryConditions.add(Pair.of(memory, status));
         return this;

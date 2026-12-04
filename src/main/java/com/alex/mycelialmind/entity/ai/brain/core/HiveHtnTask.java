@@ -1,16 +1,18 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import javax.annotation.Nullable;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
- * Clean-room Hierarchical Task Network (HTN) task definitions (Compound, Method, Primitive)
- * and domain registry decomposing mid-term tactical strategies into 1:1 executable primitives.
+ * Clean-room Hierarchical Task Network (HTN 2.0) task definitions (Compound, Method, Primitive,
+ * SyncKind barriers, costs, dynamic utility, runtime validity guards, and overlay domains).
  */
 public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.Compound {
     String TASK_ASSAULT_REFUGE = "ASSAULT_REFUGE";
@@ -18,29 +20,71 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
     String TASK_HUNT_PLAYER = "HUNT_PLAYER";
     String TASK_REGROUP_RECOVERY = "REGROUP_RECOVERY";
 
+    enum SyncKind {
+        NONE,
+        BARRIER
+    }
+
     String id();
 
     record Primitive(
             String id,
             Predicate<HiveHtnWorldState> precondition,
             Consumer<HiveHtnWorldState> effect,
-            String behaviourKey) implements HiveHtnTask {
+            String behaviourKey,
+            float baseCost,
+            int timeoutTicks,
+            SyncKind sync,
+            Predicate<HiveHtnWorldState> successWhen,
+            Predicate<HiveHtnWorldState> stillValid,
+            ToDoubleFunction<HiveHtnWorldState> utility) implements HiveHtnTask {
         public Primitive {
             Objects.requireNonNull(id, "id");
             precondition = precondition != null ? precondition : state -> true;
             effect = effect != null ? effect : state -> {};
             behaviourKey = behaviourKey != null ? behaviourKey : id;
+            baseCost = Float.isFinite(baseCost) ? Math.max(0.0F, baseCost) : 0.2F;
+            timeoutTicks = timeoutTicks > 0 ? timeoutTicks : 80;
+            sync = sync != null ? sync : SyncKind.NONE;
+            successWhen = successWhen != null ? successWhen : state -> false;
+            stillValid = stillValid != null ? stillValid : precondition;
+            utility = utility != null ? utility : state -> 0.60D;
+        }
+
+        public Primitive(
+                String id,
+                Predicate<HiveHtnWorldState> precondition,
+                Consumer<HiveHtnWorldState> effect,
+                String behaviourKey) {
+            this(id, precondition, effect, behaviourKey, 0.20F, 80, SyncKind.NONE,
+                    state -> false, precondition, state -> 0.60D);
+        }
+
+        public float evaluateUtility(HiveHtnWorldState state) {
+            double val = state != null ? this.utility.applyAsDouble(state) : 0.60D;
+            return Double.isFinite(val) ? (float) val : 0.60F;
         }
     }
 
     record Method(
             String name,
             Predicate<HiveHtnWorldState> precondition,
-            List<String> subtaskIds) {
+            List<String> subtaskIds,
+            float cost,
+            String archetypeTag) {
         public Method {
             Objects.requireNonNull(name, "name");
             precondition = precondition != null ? precondition : state -> true;
             subtaskIds = subtaskIds != null ? List.copyOf(subtaskIds) : List.of();
+            cost = Float.isFinite(cost) ? Math.max(0.0F, cost) : 0.0F;
+            archetypeTag = archetypeTag != null ? archetypeTag : "";
+        }
+
+        public Method(
+                String name,
+                Predicate<HiveHtnWorldState> precondition,
+                List<String> subtaskIds) {
+            this(name, precondition, subtaskIds, 0.0F, "");
         }
     }
 
@@ -74,6 +118,26 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
 
         public int size() {
             return this.tasks.size();
+        }
+
+        public Map<String, HiveHtnTask> tasksView() {
+            return Collections.unmodifiableMap(this.tasks);
+        }
+
+        /**
+         * Creates a merged domain containing {@code base} tasks overridden/extended by {@code this} overlay.
+         */
+        public HiveHtnDomain overlay(@Nullable HiveHtnDomain base) {
+            HiveHtnDomain merged = new HiveHtnDomain();
+            if (base != null) {
+                for (HiveHtnTask task : base.tasks.values()) {
+                    merged.register(task);
+                }
+            }
+            for (HiveHtnTask task : this.tasks.values()) {
+                merged.register(task);
+            }
+            return merged;
         }
     }
 

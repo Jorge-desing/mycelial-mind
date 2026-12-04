@@ -30,6 +30,14 @@ public interface HiveBrainOwner<T extends LivingEntity & HiveBrainOwner<T>> {
         return BrainActivityGroup.empty();
     }
 
+    /**
+     * Optional extra behaviours appended to the compiled {@code FIGHT} activity group
+     * without duplicating wiring across entity subclasses.
+     */
+    default List<HiveBehaviour<? super T>> getBonusFightBehaviours() {
+        return List.of();
+    }
+
     default Map<Activity, BrainActivityGroup<? extends T>> getAdditionalTasks() {
         return Map.of();
     }

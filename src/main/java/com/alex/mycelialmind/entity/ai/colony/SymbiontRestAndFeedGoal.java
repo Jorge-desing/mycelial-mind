@@ -35,7 +35,9 @@ public class SymbiontRestAndFeedGoal extends Goal {
         if (!(worker.level() instanceof ServerLevel level)) {
             return false;
         }
-        if (worker.isStandby()) {
+        if (worker.isStandby()
+                || !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+                worker, "REST_AND_FEED", level.getGameTime())) {
             return false;
         }
         SovereignColonyData colony = worker.getColonyData(level);
@@ -57,7 +59,9 @@ public class SymbiontRestAndFeedGoal extends Goal {
         if (!(worker.level() instanceof ServerLevel level)) {
             return false;
         }
-        if (worker.isStandby()) {
+        if (worker.isStandby()
+                || !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+                worker, "REST_AND_FEED", level.getGameTime())) {
             return false;
         }
         boolean recovered = SovereignColonyEngine.isRecoveredFromRest(worker.getFatigue(), worker.getNutrition())

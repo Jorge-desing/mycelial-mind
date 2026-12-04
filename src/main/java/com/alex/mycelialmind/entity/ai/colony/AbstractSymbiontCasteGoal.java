@@ -2,6 +2,7 @@ package com.alex.mycelialmind.entity.ai.colony;
 
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 
@@ -26,7 +27,12 @@ public abstract class AbstractSymbiontCasteGoal extends Goal {
         return worker.getCaste() == requiredCaste
                 && !worker.isStandby()
                 && !worker.isResting()
-                && worker.level() instanceof ServerLevel;
+                && worker.level() instanceof ServerLevel serverLevel
+                && isHtnAllowed(serverLevel);
+    }
+
+    protected boolean isHtnAllowed(ServerLevel level) {
+        return HiveHtnGate.allows(worker, "WORK_ORDER", level.getGameTime());
     }
 
     @Override

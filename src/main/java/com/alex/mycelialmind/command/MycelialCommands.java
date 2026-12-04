@@ -21,6 +21,10 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanState;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveCombatTelemetryStats;
@@ -336,6 +340,12 @@ public final class MycelialCommands {
                                 .executes(ctx -> reportAiSquad(ctx.getSource(), 48))
                                 .then(Commands.argument("radius", IntegerArgumentType.integer(4, 128))
                                         .executes(ctx -> reportAiSquad(
+                                                ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "radius")))))
+                        .then(Commands.literal("htn")
+                                .executes(ctx -> reportAiHtn(ctx.getSource(), 32))
+                                .then(Commands.argument("radius", IntegerArgumentType.integer(4, 128))
+                                        .executes(ctx -> reportAiHtn(
                                                 ctx.getSource(),
                                                 IntegerArgumentType.getInteger(ctx, "radius")))))
                         .then(Commands.argument("radius", IntegerArgumentType.integer(4, 96))
@@ -2385,9 +2395,58 @@ public final class MycelialCommands {
     private static int reportAiPerf(CommandSourceStack source) {
         ServerLevel level = source.getLevel();
         String telemetry = HiveBrainGovernor.formatTelemetry(level);
-        source.sendSuccess(() -> Component.literal("[Mycelial AI Perf] dim="
-                        + level.dimension().location() + " | " + telemetry)
+        String htnBudget = HiveHtnBudget.formatTelemetry(level);
+        double cacheHitRate = HiveHtnPlanModule.getSharedCache().hitRate();
+        source.sendSuccess(() -> Component.literal(String.format(
+                        Locale.ROOT,
+                        "[Mycelial AI Perf] dim=%s | %s | %s cacheHit=%.0f%%",
+                        level.dimension().location(), telemetry, htnBudget, cacheHitRate * 100.0D))
                 .withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
+    private static int reportAiHtn(CommandSourceStack source, int radius) {
+        ServerLevel level = source.getLevel();
+        int clamped = Math.max(4, Math.min(128, radius));
+        BlockPos origin = BlockPos.containing(source.getPosition());
+        long gameTime = level.getGameTime();
+        var cache = HiveHtnPlanModule.getSharedCache();
+        List<LivingEntity> owners = level.getEntitiesOfClass(
+                LivingEntity.class,
+                new net.minecraft.world.phys.AABB(origin).inflate(clamped),
+                e -> e.isAlive() && e instanceof HiveBrainOwner<?> owner && owner.getHiveBrain() != null);
+        source.sendSuccess(() -> Component.literal(String.format(
+                        Locale.ROOT,
+                        "[Mycelial AI HTN] radius=%dm owners=%d | %s cache=%.0f%%(%d/%d)",
+                        clamped,
+                        owners.size(),
+                        HiveHtnBudget.formatTelemetry(level),
+                        cache.hitRate() * 100.0D,
+                        cache.size(),
+                        cache.hits() + cache.misses()))
+                .withStyle(ChatFormatting.AQUA), false);
+        int shown = 0;
+        for (LivingEntity entity : owners) {
+            if (shown++ >= 12) {
+                break;
+            }
+            HiveBrain<?> brain = ((HiveBrainOwner<?>) entity).getHiveBrain();
+            if (brain == null) {
+                continue;
+            }
+            HiveHtnPlanState state = brain.getHtnPlanState();
+            String barrierKey = state.getActiveBarrierKey();
+            String barrierInfo = barrierKey.isEmpty()
+                    ? ""
+                    : " barrier=" + HiveSquadBlackboard.describeBarrierStatus(
+                            level, entity.getUUID(), barrierKey, gameTime);
+            String label = entity.getType().getDescription().getString() + " #" + entity.getId();
+            source.sendSuccess(() -> Component.literal(" - " + label + " | "
+                            + state.formatCompact(gameTime)
+                            + barrierInfo
+                            + " | w=" + brain.getHtnMethodWeights().formatCompact())
+                    .withStyle(ChatFormatting.GRAY), false);
+        }
         return 1;
     }
 

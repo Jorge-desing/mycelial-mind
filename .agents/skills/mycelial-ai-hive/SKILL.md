@@ -12,7 +12,7 @@ description: >-
 
 Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subsistemas de IA, Colmena, Colonia y ecosistemas de **Mycelial Mind** (`2.5.0`, Minecraft `1.21.1`, NeoForge `21.1.267`, Java `21`, `ModNetworking v"31"`).
 
-> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`74` clases en `entity/ai/brain/`, `93` en `entity/ai/`, `53` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `271` tests JUnit (`23` suites + `25` ArchUnit), `234` `@GameTest`s (`63` batches), `2526/2526` claves EN/ES, `226` eventos de sonido / `596` `.ogg`.
+> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`85` clases en `entity/ai/brain/`, `110` en `entity/ai/`, `53` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `281` tests JUnit (`23` suites + `25` ArchUnit), `237` `@GameTest`s (`64` batches), `2526/2526` claves EN/ES, `226` eventos de sonido / `596` `.ogg`.
 
 ---
 
@@ -47,7 +47,7 @@ Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subs
 ## 3. Verificación Rápida (`/mycelial` y FastMCP `CodeMode`)
 
 En juego/RCON:
-- `/mycelial ai [radio|trace|profile|pause|signal|cortex|plan|perf|squad]` — traza `16` eventos, perfiles en caliente, señales, corteza sensorial, planes HTN, pesos sinápticos, escuadrones y presupuesto CPU de `HiveBrain`.
+- `/mycelial ai [radio|trace|profile|pause|signal|cortex|plan|htn|perf|squad]` — traza `16` eventos, perfiles en caliente, señales, corteza sensorial, planes HTN 2.0 (pesos de método, barreras y presupuesto), pesos sinápticos, escuadrones y presupuesto CPU de `HiveBrain`.
 - `/mycelial mind [status|predict|campaign]` — banda cognitiva física (`FRAGMENTED`/`REACTIVE`/`PREDICTIVE`), predicción Markov de estímulos, **Choque Cognitivo** y pesos del Director de Campaña (`HiveCampaignOperation`).
 - `/mycelial status`, `/mycelial colony`, `/mycelial cycle`, `/mycelial homeostasis`, `/mycelial verify <escenario|all>`.
 

@@ -38,6 +38,7 @@ final class MycelialGameTestSupport {
     static HiveMindSavedData resetHive(ServerLevel level) {
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         hive.resetAll();
+        com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
         return hive;
     }
 

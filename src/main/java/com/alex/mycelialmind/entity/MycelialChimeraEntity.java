@@ -8,9 +8,14 @@ import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainProfile;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnContextProvider;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
@@ -263,6 +268,49 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
         return List.of(Activity.REST, Activity.IDLE);
     }
 
+    @Override
+    public List<HiveBrainModule<MycelialChimeraEntity>> getBrainModules() {
+        return List.of(new HiveHtnPlanModule<MycelialChimeraEntity>(new HiveHtnContextProvider<MycelialChimeraEntity>() {
+            @Override
+            public String archetypeId(
+                    ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain) {
+                return HiveHtnDomains.ID_CHIMERA;
+            }
+
+            @Override
+            public boolean shouldPlan(
+                    ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain, long gameTime) {
+                return entity.getCommandMode() != CommandMode.WAIT && !entity.isVehicle();
+            }
+
+            @Override
+            public HiveHtnWorldState buildWorldState(
+                    ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain, long gameTime) {
+                LivingEntity target = entity.getTarget();
+                boolean hasTarget = target != null && target.isAlive();
+                boolean hasProjectile = HiveBrainUtils.hasMemory(entity, ModMemoryTypes.INCOMING_PROJECTILE_POS.get());
+                float hpRatio = entity.getMaxHealth() > 0.0F
+                        ? Math.max(0.0F, Math.min(1.0F, entity.getHealth() / entity.getMaxHealth()))
+                        : 1.0F;
+                return new HiveHtnWorldState()
+                        .set(HiveHtnWorldState.KEY_CHIMERA_MODE, entity.getCommandMode().name())
+                        .set(HiveHtnWorldState.KEY_HAS_TARGET, hasTarget)
+                        .set(HiveHtnWorldState.KEY_HAS_PROJECTILE, hasProjectile)
+                        .set(HiveHtnWorldState.KEY_HAS_OWNER, entity.ownerUuid != null)
+                        .set(HiveHtnWorldState.KEY_HP_RATIO, hpRatio);
+            }
+
+            @Override
+            public String resolveRootTaskId(
+                    ServerLevel level,
+                    MycelialChimeraEntity entity,
+                    HiveBrain<MycelialChimeraEntity> brain,
+                    HiveHtnWorldState state) {
+                return HiveHtnDomains.resolveRootForChimera(state);
+            }
+        }));
+    }
+
     public void syncCommandBrainState(ServerLevel serverLevel) {
         CommandMode mode = getCommandMode();
         if (mode == CommandMode.WAIT) {
@@ -412,6 +460,7 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
 
     public void setCommandMode(CommandMode mode) {
         this.entityData.set(DATA_COMMAND_MODE, mode.id());
+        HiveHtnPlanModule.invalidate(this.getHiveBrain());
     }
 
     public EvolutionRank getEvolutionRank() {

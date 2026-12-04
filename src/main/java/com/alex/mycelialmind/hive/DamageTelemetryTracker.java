@@ -1108,6 +1108,8 @@ public final class DamageTelemetryTracker {
                 continue;
             }
             if (allyBrain.getSynapticWeights().absorbInheritance(donorWeights, 0.35F, corrupted)) {
+                allyBrain.getHtnMethodWeights().absorbInheritance(
+                        deadBrain.getHtnMethodWeights(), 0.35F, corrupted);
                 ally.dispatchBrainSignal(
                         level,
                         ally,

@@ -23,9 +23,16 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveDeferredPathfinder;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnMethodWeights;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanCache;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanState;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnScorer;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnTask;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBarrier;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceArbiter;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceChannel;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
@@ -49,6 +56,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -780,5 +788,227 @@ class HiveBrainEngineUnitTest {
         assertEquals("EMPTY", HiveHtnPlanner.formatQueueCompact(null));
         var plan = HiveHtnPlanner.planBest(HiveHtnTask.createDefaultHiveDomain(), base);
         assertTrue(HiveHtnPlanner.formatQueueCompact(plan).contains("(rem="));
+    }
+
+    @Test
+    void scoredPlannerPicksHigherUtilityMethodAndRespectsBudget() {
+        HiveHtnTask.HiveHtnDomain domain = new HiveHtnTask.HiveHtnDomain();
+        domain.register(new HiveHtnTask.Primitive(
+                "LOW_STEP", s -> true, s -> {}, "LOW_STEP",
+                0.10F, 40, HiveHtnTask.SyncKind.NONE, s -> false, s -> true, s -> 0.25D));
+        domain.register(new HiveHtnTask.Primitive(
+                "HIGH_STEP", s -> true, s -> {}, "HIGH_STEP",
+                0.10F, 40, HiveHtnTask.SyncKind.NONE, s -> false, s -> true, s -> 0.95D));
+        domain.register(new HiveHtnTask.Compound("ROOT", List.of(
+                new HiveHtnTask.Method("low_method", s -> true, List.of("LOW_STEP"), 0.05F, ""),
+                new HiveHtnTask.Method("high_method", s -> true, List.of("HIGH_STEP"), 0.05F, ""))));
+
+        HiveHtnWorldState state = new HiveHtnWorldState().set(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 2);
+        HiveHtnPlanner.HtnPlan chosen = HiveHtnPlanner.planScored(
+                domain, "ROOT", state, HiveHtnScorer.NEUTRAL, 24, 6);
+        assertEquals("HIGH_STEP", chosen.primitives().peekFirst().id());
+        assertTrue(chosen.score() > 0.5F);
+        assertTrue(chosen.expansionsUsed() <= 24);
+    }
+
+    @Test
+    void plannerDegradesWithCognitiveBandwidthTiers() {
+        HiveHtnTask.HiveHtnDomain domain = new HiveHtnTask.HiveHtnDomain();
+        domain.register(new HiveHtnTask.Primitive(
+                "FIRST_PRIM", s -> true, s -> {}, "FIRST_PRIM",
+                0.20F, 40, HiveHtnTask.SyncKind.NONE, s -> false, s -> true, s -> 0.30D));
+        domain.register(new HiveHtnTask.Primitive(
+                "BETTER_PRIM", s -> true, s -> {}, "BETTER_PRIM",
+                0.05F, 40, HiveHtnTask.SyncKind.NONE, s -> false, s -> true, s -> 0.95D));
+        domain.register(new HiveHtnTask.Compound("ROOT", List.of(
+                new HiveHtnTask.Method("m1", s -> true, List.of("FIRST_PRIM"), 0.10F, ""),
+                new HiveHtnTask.Method("m2", s -> true, List.of("BETTER_PRIM"), 0.05F, ""))));
+
+        HiveHtnWorldState degraded = new HiveHtnWorldState().set(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 0);
+        HiveHtnPlanner.HtnPlan tier0Plan = HiveHtnPlanner.planScored(
+                domain, "ROOT", degraded, HiveHtnScorer.NEUTRAL, 24, 6);
+        assertEquals("FIRST_PRIM", tier0Plan.primitives().peekFirst().id());
+
+        HiveHtnWorldState predictive = new HiveHtnWorldState().set(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 2);
+        HiveHtnPlanner.HtnPlan tier2Plan = HiveHtnPlanner.planScored(
+                domain, "ROOT", predictive, HiveHtnScorer.NEUTRAL, 24, 6);
+        assertEquals("BETTER_PRIM", tier2Plan.primitives().peekFirst().id());
+        assertTrue(tier2Plan.score() > tier0Plan.score());
+    }
+
+    @Test
+    void repairReplansOnlyFailedSuffix() {
+        HiveHtnTask.HiveHtnDomain stalkerDomain = HiveHtnDomains.forArchetype(HiveHtnDomains.ID_STALKER);
+        HiveHtnWorldState intact = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                .set(HiveHtnWorldState.KEY_FRACTURED, false)
+                .set(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 2);
+        HiveHtnPlanner.HtnPlan initial = HiveHtnPlanner.planScored(
+                stalkerDomain, HiveHtnTask.TASK_PREPARE_AMBUSH, intact, HiveHtnScorer.NEUTRAL, 24, 6);
+        assertTrue(initial.primitives().stream().anyMatch(p -> "HOLD_AMBUSH_COVER".equals(p.id())));
+
+        HiveHtnWorldState fractured = intact.copy()
+                .set(HiveHtnWorldState.KEY_FRACTURED, true)
+                .set(HiveHtnWorldState.KEY_AT_FLANK, true);
+        HiveHtnPlanner.HtnPlan repaired = HiveHtnPlanner.repair(
+                initial, 1, stalkerDomain, fractured, HiveHtnScorer.NEUTRAL, 24);
+        assertFalse(repaired.primitives().isEmpty());
+        assertTrue(repaired.primitives().stream().anyMatch(p -> "SOLO_FLANK_STRIKE".equals(p.id())));
+    }
+
+    @Test
+    void planCacheHitsOnEquivalentDiscretizedState() {
+        HiveHtnPlanCache cache = new HiveHtnPlanCache(16);
+        HiveHtnWorldState s1 = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                .set(HiveHtnWorldState.KEY_HP_RATIO, 0.95F)
+                .set(HiveHtnWorldState.KEY_SQUAD_ROLE, "FLANKER");
+        HiveHtnWorldState s2 = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                .set(HiveHtnWorldState.KEY_HP_RATIO, 0.90F)
+                .set(HiveHtnWorldState.KEY_SQUAD_ROLE, "FLANKER");
+
+        HiveHtnPlanCache.Signature sig1 = HiveHtnPlanCache.Signature.fromState(
+                HiveHtnDomains.ID_STALKER, HiveHtnTask.TASK_PREPARE_AMBUSH, s1);
+        HiveHtnPlanCache.Signature sig2 = HiveHtnPlanCache.Signature.fromState(
+                HiveHtnDomains.ID_STALKER, HiveHtnTask.TASK_PREPARE_AMBUSH, s2);
+        assertEquals(sig1, sig2);
+
+        assertNull(cache.get(sig1));
+        HiveHtnPlanner.HtnPlan plan = HiveHtnPlanner.planScored(
+                HiveHtnDomains.forArchetype(HiveHtnDomains.ID_STALKER),
+                HiveHtnTask.TASK_PREPARE_AMBUSH, s1, HiveHtnScorer.NEUTRAL, 24, 6);
+        cache.put(sig1, plan);
+        HiveHtnPlanner.HtnPlan cached = cache.get(sig2);
+        assertNotNull(cached);
+        assertEquals(plan.primitives().size(), cached.primitives().size());
+        assertEquals(1L, cache.hits());
+        assertEquals(1L, cache.misses());
+        assertEquals(0.5D, cache.hitRate(), 1.0E-5D);
+    }
+
+    @Test
+    void planStateNbtRoundTripDropsUnknownPrimitives() {
+        HiveHtnTask.HiveHtnDomain stalkerDomain = HiveHtnDomains.forArchetype(HiveHtnDomains.ID_STALKER);
+        CompoundTag rootTag = new CompoundTag();
+        CompoundTag inner = new CompoundTag();
+        inner.putString("Root", HiveHtnTask.TASK_PREPARE_AMBUSH);
+        net.minecraft.nbt.ListTag primList = new net.minecraft.nbt.ListTag();
+        primList.add(net.minecraft.nbt.StringTag.valueOf("MOVE_FLANK_SLOT"));
+        primList.add(net.minecraft.nbt.StringTag.valueOf("REMOVED_MOD_TASK"));
+        primList.add(net.minecraft.nbt.StringTag.valueOf("SOLO_FLANK_STRIKE"));
+        inner.put("Primitives", primList);
+        inner.putFloat("Score", 1.25F);
+        inner.putLong("PlannedTick", 420L);
+        inner.putString("Status", "RUNNING");
+        rootTag.put(HiveHtnPlanState.NBT_TAG, inner);
+
+        HiveHtnPlanState loaded = new HiveHtnPlanState();
+        loaded.loadFromNbt(rootTag);
+        assertTrue(loaded.needsQueueRebuildFromNbt());
+        var rebuilt = loaded.resolveAgainstDomain(stalkerDomain);
+        assertEquals(2, rebuilt.size());
+        assertEquals("MOVE_FLANK_SLOT", rebuilt.peekFirst().id());
+        assertEquals("SOLO_FLANK_STRIKE", rebuilt.peekLast().id());
+    }
+
+    @Test
+    void methodWeightsReinforcePenalizeAndInherit() {
+        HiveHtnMethodWeights donor = new HiveHtnMethodWeights();
+        String key = HiveHtnMethodWeights.key(HiveHtnTask.TASK_PREPARE_AMBUSH, "dorsal_ambush");
+        assertEquals(HiveHtnMethodWeights.MAX_WEIGHT, donor.reinforce(key, 5.0F), 1.0E-5F);
+
+        HiveHtnMethodWeights inheritor = new HiveHtnMethodWeights();
+        assertTrue(inheritor.absorbInheritance(donor, 0.35F, false));
+        assertTrue(inheritor.getWeight(key) > HiveHtnMethodWeights.DEFAULT_WEIGHT);
+
+        HiveHtnMethodWeights corrupted = new HiveHtnMethodWeights();
+        assertTrue(corrupted.absorbInheritance(donor, 0.35F, true));
+        assertTrue(corrupted.getWeight(key) < HiveHtnMethodWeights.DEFAULT_WEIGHT);
+
+        assertEquals(HiveHtnMethodWeights.MIN_WEIGHT, corrupted.penalize(key, 5.0F), 1.0E-5F);
+        CompoundTag nbt = new CompoundTag();
+        corrupted.saveToNbt(nbt);
+        HiveHtnMethodWeights restored = new HiveHtnMethodWeights();
+        restored.loadFromNbt(nbt);
+        assertEquals(HiveHtnMethodWeights.MIN_WEIGHT, restored.getWeight(key), 1.0E-5F);
+    }
+
+    @Test
+    void domainOverlayMergesBaseAndArchetypeTasks() {
+        HiveHtnTask.HiveHtnDomain base = HiveHtnDomains.forArchetype(HiveHtnDomains.ID_DEFAULT_HOSTILE);
+        HiveHtnTask.HiveHtnDomain stalker = HiveHtnDomains.forArchetype(HiveHtnDomains.ID_STALKER);
+
+        assertNotNull(stalker.getTask(HiveHtnTask.TASK_HUNT_PLAYER));
+        assertNotNull(stalker.getTask(HiveHtnTask.TASK_ASSAULT_REFUGE));
+        HiveHtnTask.Compound stalkerAmbush =
+                (HiveHtnTask.Compound) stalker.getTask(HiveHtnTask.TASK_PREPARE_AMBUSH);
+        HiveHtnTask.Compound baseAmbush =
+                (HiveHtnTask.Compound) base.getTask(HiveHtnTask.TASK_PREPARE_AMBUSH);
+        assertEquals("dorsal_ambush", stalkerAmbush.methods().get(0).name());
+        assertEquals("stealth_flank_ambush", baseAmbush.methods().get(0).name());
+    }
+
+    @Test
+    void squadBarrierReleasesOnQuorumTimesOutAndBreaksOnFracture() {
+        HiveSquadBarrier barrier = new HiveSquadBarrier("hold_flank", 100L);
+        java.util.UUID m1 = java.util.UUID.randomUUID();
+        java.util.UUID m2 = java.util.UUID.randomUUID();
+        barrier.arrive(m1, 102L);
+        assertFalse(barrier.isReleased(2, 40, 110L));
+        barrier.arrive(m2, 112L);
+        assertTrue(barrier.isReleased(2, 40, 112L));
+
+        HiveSquadBarrier timeoutBarrier = new HiveSquadBarrier("timeout_test", 200L);
+        assertFalse(timeoutBarrier.isReleased(2, 40, 220L));
+        assertTrue(timeoutBarrier.isReleased(2, 40, 240L));
+
+        HiveSquadBarrier fractured = new HiveSquadBarrier("fracture_test", 300L);
+        fractured.arrive(m1, 305L);
+        fractured.breakBarrier("quorum_fracture");
+        assertTrue(fractured.isBroken());
+        assertFalse(fractured.isReleased(1, 40, 350L));
+        fractured.arrive(m2, 306L);
+        assertEquals(1, fractured.arrivedCount());
+    }
+
+    @Test
+    void budgetCapsPlansPerTickPerLevel() {
+        Object levelA = new Object();
+        Object levelB = new Object();
+        try {
+            for (int i = 0; i < HiveHtnBudget.MAX_PLANS_PER_TICK; i++) {
+                assertTrue(HiveHtnBudget.tryAcquireForBucket(levelA, 50L, HiveHtnBudget.MAX_PLANS_PER_TICK));
+            }
+            assertFalse(HiveHtnBudget.tryAcquireForBucket(levelA, 50L, HiveHtnBudget.MAX_PLANS_PER_TICK));
+            assertEquals(1L, HiveHtnBudget.getDeniedCount(levelA));
+            assertTrue(HiveHtnBudget.tryAcquireForBucket(levelB, 50L, HiveHtnBudget.MAX_PLANS_PER_TICK));
+            assertTrue(HiveHtnBudget.tryAcquireForBucket(levelA, 51L, HiveHtnBudget.MAX_PLANS_PER_TICK));
+        } finally {
+            HiveHtnBudget.clearLevel(levelA);
+            HiveHtnBudget.clearLevel(levelB);
+        }
+    }
+
+    @Test
+    void tacticalPlannerFacadeMapsHtnRootsAndKeepsLegacyApi() {
+        assertEquals(HiveTacticalPlanner.PlanId.BASTION_BREACH,
+                HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_ASSAULT_REFUGE, null));
+        assertEquals(HiveTacticalPlanner.PlanId.PINCER_CONVERGENCE,
+                HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_PREPARE_AMBUSH, null));
+        assertEquals(HiveTacticalPlanner.PlanId.TACTICAL_REGROUP,
+                HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_REGROUP_RECOVERY, null));
+        assertEquals(HiveTacticalPlanner.PlanId.PRESSURE_ASSAULT,
+                HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_HUNT_PLAYER, null));
+        assertEquals(HiveTacticalPlanner.PlanId.SENSORY_SEARCH,
+                HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_HUNT_PLAYER, "INVESTIGATE_CONTACT"));
+
+        HiveTacticalPlanner planner = new HiveTacticalPlanner();
+        HiveSynapticWeights weights = new HiveSynapticWeights();
+        planner.adoptFromHtn(HiveHtnTask.TASK_PREPARE_AMBUSH, "FLANK_RING", 0.85F, 100L);
+        assertEquals(HiveTacticalPlanner.PlanId.PINCER_CONVERGENCE, planner.getActivePlanId());
+        planner.recordHtnOutcome(true, weights, 0.35F);
+        assertEquals(1L, planner.getCompletedPlans());
+        assertTrue(weights.getWeight(HiveSynapticWeights.TacticalAxis.FLANK) > 1.0F);
     }
 }

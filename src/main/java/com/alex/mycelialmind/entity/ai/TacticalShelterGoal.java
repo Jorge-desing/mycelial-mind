@@ -52,7 +52,9 @@ public class TacticalShelterGoal extends Goal {
             return false;
         }
         long now = serverLevel.getGameTime();
-        if (now < cooldownUntilTick) {
+        boolean htnBreakLos = com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate
+                .hasActivePrimitive(mob, "BREAK_LOS", now);
+        if (now < cooldownUntilTick && !htnBreakLos) {
             return false;
         }
         HiveBlackboard.TacticalAlarm alarm = HiveBlackboard.getNearestActiveAlarm(serverLevel, mob.blockPosition());

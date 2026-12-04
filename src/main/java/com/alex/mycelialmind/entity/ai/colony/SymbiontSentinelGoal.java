@@ -38,6 +38,13 @@ public class SymbiontSentinelGoal extends AbstractSymbiontCasteGoal {
     }
 
     @Override
+    protected boolean isHtnAllowed(ServerLevel level) {
+        long now = level.getGameTime();
+        return com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(worker, "RESPOND_RAID", now)
+                || com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(worker, "WORK_ORDER", now);
+    }
+
+    @Override
     public boolean canUse() {
         if (super.canUse()) {
             return true;

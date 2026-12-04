@@ -20,7 +20,12 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.SetPlayerLookTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnContextProvider;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
@@ -256,6 +261,64 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
                     level.getGameTime(),
                     false);
         }
+    }
+
+    @Override
+    public List<HiveBrainModule<ColonySymbiontEntity>> getBrainModules() {
+        return List.of(new HiveHtnPlanModule<ColonySymbiontEntity>(new HiveHtnContextProvider<ColonySymbiontEntity>() {
+            @Override
+            public String archetypeId(
+                    ServerLevel level, ColonySymbiontEntity entity, HiveBrain<ColonySymbiontEntity> brain) {
+                return HiveHtnDomains.ID_COLONY_SYMBIONT;
+            }
+
+            @Override
+            public boolean shouldPlan(
+                    ServerLevel level,
+                    ColonySymbiontEntity entity,
+                    HiveBrain<ColonySymbiontEntity> brain,
+                    long gameTime) {
+                return entity.isAlive();
+            }
+
+            @Override
+            public HiveHtnWorldState buildWorldState(
+                    ServerLevel level, ColonySymbiontEntity entity, HiveBrain<ColonySymbiontEntity> brain, long gameTime) {
+                SovereignColonyData colony = entity.getColonyData(level);
+                boolean raidActive = colony != null && colony.getActiveRaidRemaining() > 0
+                        && (entity.getCaste() == SymbiontCaste.SENTINEL || !entity.canRetreatToRest());
+                boolean needsRest = entity.isResting() || entity.canRetreatToRest() || entity.hasDialectRestRequest();
+                if (!needsRest && colony != null && entity.getTarget() == null
+                        && entity.getFatigue() >= 60.0F && entity.getNutrition() > 20.0F) {
+                    BlockPos site = colony.findNearestMemorySite(entity.blockPosition(), 16.0D);
+                    needsRest = site != null && colony.usesSiteHabit(site, ColonySiteHabit.REST_BEFORE_RETURN);
+                }
+                boolean hasLesson = colony != null && colony.getDialectLesson() != null
+                        && colony.getDialectLesson().apprentice().equals(entity.getUUID());
+                boolean hasWitness = colony != null && !needsRest
+                        && colony.findReconstructionForWitness(entity.getUUID()) != null;
+                boolean hasColonyOrder = colony != null && !hasLesson && !hasWitness;
+                float hpRatio = entity.getMaxHealth() > 0.0F
+                        ? Math.max(0.0F, Math.min(1.0F, entity.getHealth() / entity.getMaxHealth()))
+                        : 1.0F;
+                return new HiveHtnWorldState()
+                        .set(HiveHtnWorldState.KEY_STANDBY, entity.isStandby())
+                        .set(HiveHtnWorldState.KEY_RAID_ACTIVE, raidActive)
+                        .set(HiveHtnWorldState.KEY_NEEDS_REST, needsRest)
+                        .set(HiveHtnWorldState.KEY_HAS_COLONY_ORDER, hasColonyOrder)
+                        .set(HiveHtnWorldState.KEY_HAS_TARGET, entity.getTarget() != null && entity.getTarget().isAlive())
+                        .set(HiveHtnWorldState.KEY_HP_RATIO, hpRatio);
+            }
+
+            @Override
+            public String resolveRootTaskId(
+                    ServerLevel level,
+                    ColonySymbiontEntity entity,
+                    HiveBrain<ColonySymbiontEntity> brain,
+                    HiveHtnWorldState state) {
+                return HiveHtnDomains.resolveRootForColony(state);
+            }
+        }));
     }
 
     @Override

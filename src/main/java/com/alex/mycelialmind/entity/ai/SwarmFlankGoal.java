@@ -4,6 +4,7 @@ import com.alex.mycelialmind.entity.BurrowerEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.MycelialStalkerEntity;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveDeferredPathfinder;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.hive.HiveSwarmCoordinator;
 import com.alex.mycelialmind.hive.SwarmRole;
@@ -46,6 +47,13 @@ public class SwarmFlankGoal extends Goal {
             return distSq <= 256.0D;
         }
         if (mob.level() instanceof ServerLevel serverLevel) {
+            if (HiveHtnGate.hasActivePrimitive(mob, "BREAK_LOS", serverLevel.getGameTime())) {
+                return false;
+            }
+            if (HiveHtnGate.hasActivePrimitive(mob, "FLANK_RING", serverLevel.getGameTime())
+                    && distSq > 9.0D && distSq <= 256.0D) {
+                return true;
+            }
             HiveSquadBlackboard.SquadTacticalRole squadRole =
                     HiveSquadBlackboard.getAssignedRole(serverLevel, mob.getUUID());
             if (squadRole != null) {

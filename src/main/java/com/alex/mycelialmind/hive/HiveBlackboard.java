@@ -424,6 +424,7 @@ public final class HiveBlackboard {
         COGNITIVE_BANDWIDTHS.remove(level);
         ACTIVE_CAMPAIGN_OPS.remove(level);
         com.alex.mycelialmind.entity.ai.brain.core.HiveBrainGovernor.clearLevel(level);
+        com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
         com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.clearLevel(level);
     }
 

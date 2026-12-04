@@ -922,8 +922,14 @@ public class BioScannerItem extends Item {
                 HiveBrain<?> rawBrain = owner.getHiveBrain();
                 if (rawBrain != null) {
                     var queue = rawBrain.getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY);
-                    if (queue != null && !queue.isEmpty()) {
-                        extra += " | htn=" + HiveHtnPlanner.formatQueueCompact(queue);
+                    var htnState = rawBrain.getHtnPlanState();
+                    String rootLabel = htnState.getRootId().isEmpty() ? "-" : htnState.getRootId();
+                    if ((queue != null && !queue.isEmpty()) || !htnState.getRootId().isEmpty()) {
+                        extra += " | htn=" + rootLabel + ":" + HiveHtnPlanner.formatQueueCompact(queue);
+                        if (!htnState.getActiveBarrierKey().isEmpty()) {
+                            extra += " barrier=" + HiveSquadBlackboard.describeBarrierStatus(
+                                    serverLevel, target.getUUID(), htnState.getActiveBarrierKey(), gameTime);
+                        }
                     }
                 }
                 player.sendSystemMessage(Component.translatable(

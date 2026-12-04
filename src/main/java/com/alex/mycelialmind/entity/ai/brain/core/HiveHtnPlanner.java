@@ -23,6 +23,16 @@ public final class HiveHtnPlanner {
     public static final HiveBrainKey<String> HTN_ROOT_TASK_KEY =
             HiveBrainKey.of("htn_root_task", String.class);
 
+    public record HtnPlan(
+            ArrayDeque<HiveHtnTask.Primitive> primitives,
+            String rootId,
+            List<String> methodTrace,
+            float score,
+            int expansionsUsed
+    ) {
+        public static final HtnPlan EMPTY = new HtnPlan(new ArrayDeque<>(), "", List.of(), 0.0F, 0);
+    }
+
     private HiveHtnPlanner() {
     }
 
@@ -47,6 +57,258 @@ public final class HiveHtnPlanner {
             result.addAll(buffer);
         }
         return result;
+    }
+
+    /**
+     * Explores candidate methods up to cognitive-bandwidth bounds ({@code maxMethodsPerCompound},
+     * {@code maxDepth}, {@code budgetExpansions}) and selects the plan maximizing
+     * {@link HiveHtnScorer#score}. Falls back to best valid partial decomposition if budget exhausts.
+     */
+    public static HtnPlan planScored(
+            HiveHtnTask.HiveHtnDomain domain,
+            String rootTaskId,
+            HiveHtnWorldState initialState,
+            @Nullable HiveHtnScorer scorer,
+            int budgetExpansions,
+            int maxDepth) {
+        if (domain == null || rootTaskId == null || rootTaskId.isBlank() || initialState == null) {
+            return HtnPlan.EMPTY;
+        }
+        HiveHtnScorer safeScorer = scorer != null ? scorer : HiveHtnScorer.NEUTRAL;
+        int bwTier = initialState.getInt(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 2);
+        int effectiveMaxDepth = Math.min(maxDepth > 0 ? maxDepth : MAX_DEPTH,
+                bwTier <= 0 ? 2 : (bwTier == 1 ? 4 : MAX_DEPTH));
+        int effectiveMethodCap = bwTier <= 0 ? 1 : (bwTier == 1 ? 3 : Integer.MAX_VALUE);
+        int effectiveBudget = Math.max(4, budgetExpansions > 0 ? budgetExpansions : MAX_EXPANSIONS);
+
+        BestSearchState search = new BestSearchState();
+        List<HiveHtnTask.Primitive> curPrims = new ArrayList<>(MAX_PLAN_LENGTH);
+        List<HiveHtnTask.Method> curMethods = new ArrayList<>(MAX_PLAN_LENGTH);
+        exploreAllRecursive(
+                domain, rootTaskId, initialState, initialState.copy(),
+                safeScorer, effectiveMaxDepth, effectiveMethodCap, effectiveBudget,
+                0, curPrims, curMethods, search);
+
+        if (search.bestCompletePrims != null && !search.bestCompletePrims.isEmpty()) {
+            return new HtnPlan(
+                    new ArrayDeque<>(search.bestCompletePrims),
+                    rootTaskId,
+                    List.copyOf(search.bestCompleteMethods),
+                    search.bestCompleteScore,
+                    search.expansions);
+        }
+        if (search.bestPartialPrims != null && !search.bestPartialPrims.isEmpty()) {
+            return new HtnPlan(
+                    new ArrayDeque<>(search.bestPartialPrims),
+                    rootTaskId,
+                    List.copyOf(search.bestPartialMethods),
+                    search.bestPartialScore,
+                    search.expansions);
+        }
+        return HtnPlan.EMPTY;
+    }
+
+    /**
+     * Repairs an active plan after a runtime primitive failure or broken squad barrier,
+     * attempting alternative decomposition from {@code rootId} under current world state
+     * and preserving a valid fallback if found.
+     */
+    public static HtnPlan repair(
+            @Nullable HtnPlan current,
+            int failedIndex,
+            HiveHtnTask.HiveHtnDomain domain,
+            HiveHtnWorldState currentState,
+            @Nullable HiveHtnScorer scorer,
+            int budgetExpansions) {
+        if (domain == null || currentState == null) {
+            return HtnPlan.EMPTY;
+        }
+        String rootId = (current != null && current.rootId() != null && !current.rootId().isBlank())
+                ? current.rootId()
+                : HiveHtnTask.resolveRootTaskId(currentState);
+        return planScored(domain, rootId, currentState, scorer, budgetExpansions, MAX_DEPTH);
+    }
+
+    private static final class BestSearchState {
+        int expansions = 0;
+        @Nullable List<HiveHtnTask.Primitive> bestCompletePrims;
+        List<String> bestCompleteMethods = List.of();
+        float bestCompleteScore = -Float.MAX_VALUE;
+        @Nullable List<HiveHtnTask.Primitive> bestPartialPrims;
+        List<String> bestPartialMethods = List.of();
+        float bestPartialScore = -Float.MAX_VALUE;
+    }
+
+    private static void exploreAllRecursive(
+            HiveHtnTask.HiveHtnDomain domain,
+            String taskId,
+            HiveHtnWorldState initialState,
+            HiveHtnWorldState workingState,
+            HiveHtnScorer scorer,
+            int maxDepth,
+            int methodCap,
+            int budgetExpansions,
+            int depth,
+            List<HiveHtnTask.Primitive> curPrims,
+            List<HiveHtnTask.Method> curMethods,
+            BestSearchState search) {
+        if (search.expansions >= budgetExpansions || depth > maxDepth || curPrims.size() >= MAX_PLAN_LENGTH) {
+            recordPartial(curPrims, curMethods, taskId, initialState, scorer, search);
+            return;
+        }
+        search.expansions++;
+        HiveHtnTask task = domain.getTask(taskId);
+        if (task == null) {
+            recordPartial(curPrims, curMethods, taskId, initialState, scorer, search);
+            return;
+        }
+        if (task instanceof HiveHtnTask.Primitive primitive) {
+            if (!primitive.precondition().test(workingState)) {
+                recordPartial(curPrims, curMethods, taskId, initialState, scorer, search);
+                return;
+            }
+            primitive.effect().accept(workingState);
+            curPrims.add(primitive);
+            if (depth == 0) {
+                float s = scorer.score(curPrims, curMethods, taskId, initialState);
+                if (s > search.bestCompleteScore) {
+                    search.bestCompleteScore = s;
+                    search.bestCompletePrims = new ArrayList<>(curPrims);
+                    search.bestCompleteMethods = extractMethodNames(curMethods);
+                }
+            }
+            return;
+        }
+
+        HiveHtnTask.Compound compound = (HiveHtnTask.Compound) task;
+        int tried = 0;
+        for (HiveHtnTask.Method method : compound.methods()) {
+            if (tried >= methodCap || search.expansions >= budgetExpansions) {
+                break;
+            }
+            if (!method.precondition().test(workingState)) {
+                continue;
+            }
+            tried++;
+            int checkpointPrims = curPrims.size();
+            int checkpointMethods = curMethods.size();
+            HiveHtnWorldState branchState = workingState.copy();
+            curMethods.add(method);
+
+            boolean allSubtasksOk = true;
+            for (String subId : method.subtaskIds()) {
+                int beforeCount = curPrims.size();
+                exploreSubtaskChain(
+                        domain, subId, initialState, branchState,
+                        scorer, maxDepth, methodCap, budgetExpansions, depth + 1,
+                        curPrims, curMethods, search);
+                if (curPrims.size() == beforeCount && domain.getTask(subId) instanceof HiveHtnTask.Primitive) {
+                    allSubtasksOk = false;
+                    break;
+                }
+            }
+
+            if (allSubtasksOk && curPrims.size() > checkpointPrims) {
+                if (depth == 0) {
+                    float s = scorer.score(curPrims, curMethods, taskId, initialState);
+                    if (s > search.bestCompleteScore) {
+                        search.bestCompleteScore = s;
+                        search.bestCompletePrims = new ArrayList<>(curPrims);
+                        search.bestCompleteMethods = extractMethodNames(curMethods);
+                    }
+                } else {
+                    recordPartial(curPrims, curMethods, taskId, initialState, scorer, search);
+                }
+            }
+            if (depth > 0 && allSubtasksOk) {
+                return;
+            }
+            while (curPrims.size() > checkpointPrims) {
+                curPrims.remove(curPrims.size() - 1);
+            }
+            while (curMethods.size() > checkpointMethods) {
+                curMethods.remove(curMethods.size() - 1);
+            }
+        }
+    }
+
+    private static void exploreSubtaskChain(
+            HiveHtnTask.HiveHtnDomain domain,
+            String subId,
+            HiveHtnWorldState initialState,
+            HiveHtnWorldState branchState,
+            HiveHtnScorer scorer,
+            int maxDepth,
+            int methodCap,
+            int budgetExpansions,
+            int depth,
+            List<HiveHtnTask.Primitive> curPrims,
+            List<HiveHtnTask.Method> curMethods,
+            BestSearchState search) {
+        if (search.expansions >= budgetExpansions || depth > maxDepth || curPrims.size() >= MAX_PLAN_LENGTH) {
+            return;
+        }
+        search.expansions++;
+        HiveHtnTask task = domain.getTask(subId);
+        if (task instanceof HiveHtnTask.Primitive primitive) {
+            if (primitive.precondition().test(branchState)) {
+                primitive.effect().accept(branchState);
+                curPrims.add(primitive);
+            }
+            return;
+        }
+        if (task instanceof HiveHtnTask.Compound subCompound) {
+            for (HiveHtnTask.Method m : subCompound.methods()) {
+                if (!m.precondition().test(branchState)) {
+                    continue;
+                }
+                int cpP = curPrims.size();
+                int cpM = curMethods.size();
+                HiveHtnWorldState subState = branchState.copy();
+                curMethods.add(m);
+                boolean ok = true;
+                for (String nestedId : m.subtaskIds()) {
+                    int b = curPrims.size();
+                    exploreSubtaskChain(domain, nestedId, initialState, subState, scorer,
+                            maxDepth, methodCap, budgetExpansions, depth + 1, curPrims, curMethods, search);
+                    if (curPrims.size() == b) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if (ok) {
+                    return;
+                }
+                while (curPrims.size() > cpP) curPrims.remove(curPrims.size() - 1);
+                while (curMethods.size() > cpM) curMethods.remove(curMethods.size() - 1);
+            }
+        }
+    }
+
+    private static void recordPartial(
+            List<HiveHtnTask.Primitive> prims,
+            List<HiveHtnTask.Method> methods,
+            String rootId,
+            HiveHtnWorldState initialState,
+            HiveHtnScorer scorer,
+            BestSearchState search) {
+        if (prims.isEmpty()) {
+            return;
+        }
+        float s = scorer.score(prims, methods, rootId, initialState);
+        if (s > search.bestPartialScore) {
+            search.bestPartialScore = s;
+            search.bestPartialPrims = new ArrayList<>(prims);
+            search.bestPartialMethods = extractMethodNames(methods);
+        }
+    }
+
+    private static List<String> extractMethodNames(List<HiveHtnTask.Method> methods) {
+        List<String> names = new ArrayList<>(methods.size());
+        for (HiveHtnTask.Method m : methods) {
+            names.add(m.name());
+        }
+        return names;
     }
 
     public static boolean shouldReplanOnSignal(HiveBrainSignal.SignalType type, boolean queueEmpty) {

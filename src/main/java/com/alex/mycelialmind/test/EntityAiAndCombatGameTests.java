@@ -3111,4 +3111,177 @@ public final class EntityAiAndCombatGameTests {
         }
     }
 
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hive_htn_v2", timeoutTicks = 120)
+    public static void hiveHtnV2StalkerPlanExecutesFlankHoldStrikeAndRepairsOnBarrierBreak(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos playerPos = helper.absolutePos(new BlockPos(10, 2, 2));
+        player.setPos(playerPos.getX() + 0.5D, playerPos.getY(), playerPos.getZ() + 0.5D);
+        var s1 = helper.spawn(ModEntities.MYCELIAL_STALKER.get(), 2, 2, 2);
+        var s2 = helper.spawn(ModEntities.MYCELIAL_STALKER.get(), 3, 2, 4);
+        try {
+            long now = level.getGameTime();
+            s1.setTarget(player);
+            s2.setTarget(player);
+            s2.setHiveStrain(s1.getHiveStrain());
+            s2.setCommandRole(com.alex.mycelialmind.hive.SynapticCommandSystem.CommandRole.LEADER);
+            s1.setCommandRole(com.alex.mycelialmind.hive.SynapticCommandSystem.CommandRole.LINKED);
+            var reg2 = HiveSquadBlackboard.registerOrUpdateMember(
+                    level, s2.getUUID(), s2.blockPosition(), s1.getHiveStrain().ordinal(), 100, false, false, now);
+            var reg1 = HiveSquadBlackboard.registerOrUpdateMember(
+                    level, s1.getUUID(), s1.blockPosition(), s1.getHiveStrain().ordinal(), 10, false, false, now);
+            helper.assertTrue(reg2.squadId() == reg1.squadId() && reg2.anchor(),
+                    "Test Stalkers must share one squad anchored on s2.");
+            HiveBrainUtils.setMemory(s1, ModMemoryTypes.SHARED_TARGET_POS.get(), playerPos);
+            HiveBrainUtils.setMemory(s2, ModMemoryTypes.SHARED_TARGET_POS.get(), playerPos);
+
+            // Force initial tick at % 10 boundary or immediate plan
+            com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(s1.getHiveBrain());
+            s1.getHiveBrain().tick(level, s1);
+            var s1PlanState = s1.getHiveBrain().getHtnPlanState();
+            helper.assertTrue(HiveHtnTask.TASK_PREPARE_AMBUSH.equals(s1PlanState.getRootId())
+                            && !s1PlanState.getPrimitiveIds().isEmpty(),
+                    "Stalker FLANKER must build PREPARE_AMBUSH HTN plan, got: " + s1PlanState.formatCompact(now));
+
+            // Arrive at squad barrier then shatter via Quorum Fracture -> verify barrier break & repair/replan
+            HiveSquadBlackboard.arriveAtBarrier(level, s1.getUUID(), "HOLD_AMBUSH_COVER", now + 2L);
+            HiveSquadBlackboard.triggerQuorumFracture(
+                    level, s2.getUUID(), HiveSquadBlackboard.DEFAULT_FRACTURE_TICKS, now + 3L);
+            helper.assertTrue(HiveSquadBlackboard.isBarrierBroken(level, s1.getUUID(), "HOLD_AMBUSH_COVER", now + 3L),
+                    "Quorum fracture must shatter HOLD_AMBUSH_COVER squad barrier.");
+
+            com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(s1.getHiveBrain());
+            s1.getHiveBrain().tick(level, s1);
+            helper.assertTrue(s1PlanState.getPrimitiveIds().stream().anyMatch(id -> "SOLO_FLANK_STRIKE".equals(id)),
+                    "Post-fracture Stalker HTN replan must select solo_dorsal_pounce fallback (SOLO_FLANK_STRIKE): "
+                            + s1PlanState.formatCompact(now));
+
+            var server = level.getServer();
+            var src = server.createCommandSourceStack()
+                    .withLevel(level)
+                    .withPosition(playerPos.getCenter())
+                    .withPermission(2);
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai htn 32", src) > 0,
+                    "/mycelial ai htn 32 must succeed.");
+            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai perf", src) > 0,
+                    "/mycelial ai perf must succeed.");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail("hiveHtnV2StalkerPlanExecutesFlankHoldStrikeAndRepairsOnBarrierBreak threw: " + ex.getMessage());
+        } finally {
+            HiveSquadBlackboard.clearLevel(level);
+            com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
+            s1.discard();
+            s2.discard();
+        }
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hive_htn_v2", timeoutTicks = 120)
+    public static void hiveHtnV2ColonyWorkerGateRespondsToRaidAndFallsBackWhenPlanStale(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerLevel overworld = level.getServer().overworld();
+        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
+        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
+        CompoundTag owHiveSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
+        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
+        com.alex.mycelialmind.entity.ColonySymbiontEntity harvester = null;
+        com.alex.mycelialmind.entity.ColonySymbiontEntity sentinel = null;
+        try {
+            owHive.resetAll();
+            saved.resetAll();
+            long now = level.getGameTime();
+            level.setBlockAndUpdate(nexusPos,
+                    com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+            var nexusBe = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
+            var colony = nexusBe.getOrCreateColony(level);
+            harvester = nexusBe.incubateSymbiont(level, null,
+                    com.alex.mycelialmind.colony.SymbiontCaste.HARVESTER, true);
+            sentinel = nexusBe.incubateSymbiont(level, null,
+                    com.alex.mycelialmind.colony.SymbiontCaste.SENTINEL, true);
+            helper.assertTrue(harvester != null && sentinel != null, "Colony symbionts must spawn.");
+
+            // Normal work order plan allows Harvester WORK_ORDER
+            com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(harvester.getHiveBrain());
+            harvester.getHiveBrain().tick(level, harvester);
+            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+                            harvester, "WORK_ORDER", level.getGameTime()),
+                    "Harvester without active raid must be allowed WORK_ORDER.");
+
+            // Active raid switches Harvester & Sentinel to RESPOND_RAID: blocks WORK_ORDER, allows Sentinel RESPOND_RAID
+            colony.setActiveRaidRemaining(2);
+            colony.setActiveRaidUntilTick(now + 400L);
+            com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(harvester.getHiveBrain());
+            com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(sentinel.getHiveBrain());
+            harvester.getHiveBrain().tick(level, harvester);
+            sentinel.getHiveBrain().tick(level, sentinel);
+
+            helper.assertFalse(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+                            harvester, "WORK_ORDER", level.getGameTime()),
+                    "Active raid RESPOND_RAID plan must gate non-sentinel Harvester off WORK_ORDER.");
+            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+                            sentinel, "RESPOND_RAID", level.getGameTime()),
+                    "Active raid must allow Sentinel RESPOND_RAID.");
+
+            // Stale plan (> DEFAULT_STALE_TICKS) gracefully falls back to legacy execution
+            long staleTick = harvester.getHiveBrain().getHtnPlanState().getPlannedAtTick()
+                    + com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.DEFAULT_STALE_TICKS + 1L;
+            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+                            harvester, "WORK_ORDER", staleTick),
+                    "Stale HTN plan (>100t) must fall back to allowing legacy caste goals.");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail("hiveHtnV2ColonyWorkerGateRespondsToRaidAndFallsBackWhenPlanStale threw: " + ex.getMessage());
+        } finally {
+            if (harvester != null) {
+                harvester.discard();
+            }
+            if (sentinel != null) {
+                sentinel.discard();
+            }
+            level.removeBlock(nexusPos, false);
+            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
+            owHive.restoreFromSnapshot(owHiveSnapshot, overworld.registryAccess());
+            com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
+        }
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hive_htn_v2", timeoutTicks = 100)
+    public static void hiveHtnV2ChimeraWaitDisablesPlanAndModeChangeInvalidates(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var chimera = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_CHIMERA.get(), 4, 2, 4);
+        try {
+            chimera.setCommandMode(MycelialChimeraEntity.CommandMode.FOLLOW);
+            chimera.getHiveBrain().tick(level, chimera);
+            String followRoot = chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_ROOT_TASK_KEY);
+            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains.TASK_CHIMERA_ESCORT_OWNER
+                            .equals(followRoot),
+                    "FOLLOW Chimera must plan ESCORT_OWNER, got: " + followRoot);
+
+            chimera.setCommandMode(MycelialChimeraEntity.CommandMode.PATROL);
+            helper.assertTrue(chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null,
+                    "setCommandMode(PATROL) must immediately invalidate previous HTN queue.");
+            chimera.getHiveBrain().tick(level, chimera);
+            String patrolRoot = chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_ROOT_TASK_KEY);
+            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains.TASK_CHIMERA_PATROL_HOME
+                            .equals(patrolRoot),
+                    "PATROL Chimera must immediately replan PATROL_HOME, got: " + patrolRoot);
+
+            chimera.setCommandMode(MycelialChimeraEntity.CommandMode.WAIT);
+            chimera.getHiveBrain().tick(level, chimera);
+            helper.assertTrue(chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null
+                            && chimera.getHiveBrain().getHtnPlanState().getPrimitiveIds().isEmpty(),
+                    "WAIT Chimera must keep HTN plan cleared and disabled.");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail("hiveHtnV2ChimeraWaitDisablesPlanAndModeChangeInvalidates threw: " + ex.getMessage());
+        } finally {
+            com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
+            chimera.discard();
+        }
+    }
+
 }

@@ -26,6 +26,11 @@ public final class SymbiontMemoryWitnessGoal extends Goal {
                 || worker.isResting() || worker.canRetreatToRest()) {
             return false;
         }
+        long now = level.getGameTime();
+        if (!com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(worker, "WITNESS_MEMORY", now)
+                && !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(worker, "DIALECT_LESSON", now)) {
+            return false;
+        }
         SovereignColonyData colony = worker.getColonyData(level);
         return colony != null && colony.findReconstructionForWitness(worker.getUUID()) != null;
     }

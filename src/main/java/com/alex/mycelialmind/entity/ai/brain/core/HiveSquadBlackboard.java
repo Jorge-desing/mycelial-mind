@@ -102,6 +102,7 @@ public final class HiveSquadBlackboard {
         @Nullable
         private UUID anchorId;
         private final Map<UUID, SquadMember> members = new LinkedHashMap<>();
+        private final Map<String, HiveSquadBarrier> barriers = new LinkedHashMap<>();
         @Nullable
         private SharedTargetSnapshot sharedTarget;
         private long fracturedUntilTick = 0L;
@@ -354,7 +355,99 @@ public final class HiveSquadBlackboard {
         }
         squad.sharedTarget = null;
         squad.fracturedUntilTick = Math.max(squad.fracturedUntilTick, gameTime + durationTicks);
+        for (HiveSquadBarrier b : squad.barriers.values()) {
+            b.breakBarrier("quorum_fracture");
+        }
         return true;
+    }
+
+    public static boolean arriveAtBarrier(
+            @Nullable ServerLevel level, UUID memberId, String barrierKey, long gameTime) {
+        if (level == null || memberId == null || barrierKey == null || barrierKey.isBlank()) {
+            return false;
+        }
+        LevelSquads state = LEVEL_SQUADS.get(level);
+        Squad squad = state != null ? findSquadByMember(state, memberId) : null;
+        if (squad == null || squad.isFractured(gameTime)) {
+            return false;
+        }
+        HiveSquadBarrier barrier = squad.barriers.computeIfAbsent(
+                barrierKey, k -> new HiveSquadBarrier(k, gameTime));
+        if (barrier.isBroken()) {
+            return false;
+        }
+        barrier.arrive(memberId, gameTime);
+        return true;
+    }
+
+    public static boolean isBarrierReleased(
+            @Nullable ServerLevel level, UUID memberId, String barrierKey, int timeoutTicks, long gameTime) {
+        if (level == null || memberId == null || barrierKey == null || barrierKey.isBlank()) {
+            return true;
+        }
+        LevelSquads state = LEVEL_SQUADS.get(level);
+        Squad squad = state != null ? findSquadByMember(state, memberId) : null;
+        if (squad == null) {
+            return true;
+        }
+        if (squad.isFractured(gameTime)) {
+            return false;
+        }
+        HiveSquadBarrier barrier = squad.barriers.computeIfAbsent(
+                barrierKey, k -> new HiveSquadBarrier(k, gameTime));
+        barrier.arrive(memberId, gameTime);
+        int required = Math.min(2, Math.max(1, squad.members.size()));
+        return barrier.isReleased(required, timeoutTicks, gameTime);
+    }
+
+    public static boolean isBarrierBroken(
+            @Nullable ServerLevel level, UUID memberId, String barrierKey, long gameTime) {
+        if (level == null || memberId == null) {
+            return false;
+        }
+        LevelSquads state = LEVEL_SQUADS.get(level);
+        Squad squad = state != null ? findSquadByMember(state, memberId) : null;
+        if (squad == null) {
+            return false;
+        }
+        if (squad.isFractured(gameTime)) {
+            return true;
+        }
+        if (barrierKey == null || barrierKey.isBlank()) {
+            return false;
+        }
+        HiveSquadBarrier barrier = squad.barriers.get(barrierKey);
+        return barrier != null && barrier.isBroken();
+    }
+
+    public static String describeBarrierStatus(
+            @Nullable ServerLevel level, UUID memberId, String barrierKey, long gameTime) {
+        if (level == null || memberId == null) {
+            return "NONE";
+        }
+        LevelSquads state = LEVEL_SQUADS.get(level);
+        Squad squad = state != null ? findSquadByMember(state, memberId) : null;
+        if (squad == null) {
+            return "SOLO";
+        }
+        if (squad.isFractured(gameTime)) {
+            return "BROKEN";
+        }
+        if (barrierKey == null || barrierKey.isBlank()) {
+            return "READY";
+        }
+        HiveSquadBarrier barrier = squad.barriers.get(barrierKey);
+        if (barrier == null) {
+            return "IDLE";
+        }
+        if (barrier.isBroken()) {
+            return "BROKEN";
+        }
+        if (barrier.isReleasedFlag()) {
+            return "RELEASED";
+        }
+        int required = Math.min(2, Math.max(1, squad.members.size()));
+        return "WAITING(" + barrier.arrivedCount() + "/" + required + ")";
     }
 
     public static int poisonSquadWithDecoy(
@@ -493,6 +586,9 @@ public final class HiveSquadBlackboard {
         if (fractureOnAnchorLoss && wasAnchor) {
             squad.sharedTarget = null;
             squad.fracturedUntilTick = Math.max(squad.fracturedUntilTick, gameTime + DEFAULT_FRACTURE_TICKS);
+            for (HiveSquadBarrier b : squad.barriers.values()) {
+                b.breakBarrier("quorum_fracture");
+            }
             fractured = true;
         }
         squad.rebalanceRoles();

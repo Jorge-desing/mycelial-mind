@@ -192,7 +192,15 @@ public final class HiveBrainFactory {
         List<BrainActivityGroup<E>> groups = new ArrayList<>(4);
         addIfNonNull(groups, (BrainActivityGroup<E>) owner.getCoreTasks());
         addIfNonNull(groups, (BrainActivityGroup<E>) owner.getIdleTasks());
-        addIfNonNull(groups, (BrainActivityGroup<E>) owner.getFightTasks());
+        BrainActivityGroup<E> fightGroup = (BrainActivityGroup<E>) owner.getFightTasks();
+        List<HiveBehaviour<? super E>> bonusFight = owner.getBonusFightBehaviours();
+        if (bonusFight != null && !bonusFight.isEmpty()) {
+            if (fightGroup == null) {
+                fightGroup = new BrainActivityGroup<>(Activity.FIGHT);
+            }
+            fightGroup.addBehaviours(bonusFight);
+        }
+        addIfNonNull(groups, fightGroup);
         Map<Activity, BrainActivityGroup<? extends E>> additional = owner.getAdditionalTasks();
         if (additional != null && !additional.isEmpty()) {
             for (BrainActivityGroup<? extends E> extra : additional.values()) {

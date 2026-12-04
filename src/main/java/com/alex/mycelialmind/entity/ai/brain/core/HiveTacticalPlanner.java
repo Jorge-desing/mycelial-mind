@@ -189,6 +189,70 @@ public final class HiveTacticalPlanner {
                 + ":" + (step != null ? step.name() : "-") + "]";
     }
 
+    /**
+     * Synchronizes this compatibility telemetry facade from an active recursive HTN plan.
+     */
+    public void adoptFromHtn(
+            @Nullable String rootId,
+            @Nullable String activePrimitiveKey,
+            float score,
+            long gameTime) {
+        PlanId mapped = mapHtnRootToPlanId(rootId, activePrimitiveKey);
+        if (mapped == PlanId.NONE) {
+            clearPlan();
+            return;
+        }
+        if (mapped != this.activePlanId) {
+            assignPlan(mapped, score, gameTime);
+        } else {
+            this.activePlanScore = score;
+        }
+        if (activePrimitiveKey != null && !activePrimitiveKey.isBlank()) {
+            for (int i = 0; i < this.stepCount; i++) {
+                if (this.steps[i] != null && this.steps[i].name().equals(activePrimitiveKey)) {
+                    this.stepIndex = i;
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
+     * Applies Hebbian synaptic reinforcement or penalty driven by real HTN execution outcomes.
+     */
+    public void recordHtnOutcome(
+            boolean success, @Nullable HiveSynapticWeights weights, float rewardOrPenalty) {
+        HiveSynapticWeights.TacticalAxis axis = this.activePlanId.associatedAxis();
+        if (success) {
+            this.completedPlans++;
+            if (weights != null && axis != null && rewardOrPenalty > 0.0F) {
+                weights.reinforce(axis, rewardOrPenalty);
+            }
+        } else {
+            this.abortedPlans++;
+            if (weights != null && axis != null && rewardOrPenalty > 0.0F) {
+                weights.penalize(axis, rewardOrPenalty);
+            }
+        }
+    }
+
+    public static PlanId mapHtnRootToPlanId(
+            @Nullable String rootId, @Nullable String activePrimitiveKey) {
+        if ("INVESTIGATE_CONTACT".equals(activePrimitiveKey)) {
+            return PlanId.SENSORY_SEARCH;
+        }
+        if (rootId == null || rootId.isBlank()) {
+            return PlanId.NONE;
+        }
+        return switch (rootId) {
+            case HiveHtnTask.TASK_ASSAULT_REFUGE -> PlanId.BASTION_BREACH;
+            case HiveHtnTask.TASK_PREPARE_AMBUSH -> PlanId.PINCER_CONVERGENCE;
+            case HiveHtnTask.TASK_REGROUP_RECOVERY -> PlanId.TACTICAL_REGROUP;
+            case HiveHtnTask.TASK_HUNT_PLAYER -> PlanId.PRESSURE_ASSAULT;
+            default -> PlanId.NONE;
+        };
+    }
+
     private void clearPlan() {
         this.activePlanId = PlanId.NONE;
         this.stepCount = 0;

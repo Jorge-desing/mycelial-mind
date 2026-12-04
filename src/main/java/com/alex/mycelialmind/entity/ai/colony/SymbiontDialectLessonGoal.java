@@ -22,6 +22,11 @@ public final class SymbiontDialectLessonGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!(worker.level() instanceof ServerLevel level) || worker.isStandby() || worker.isResting()) return false;
+        long now = level.getGameTime();
+        if (!com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(worker, "DIALECT_LESSON", now)
+                && !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(worker, "WITNESS_MEMORY", now)) {
+            return false;
+        }
         SovereignColonyData colony = worker.getColonyData(level);
         return colony != null && colony.getDialectLesson() != null
                 && colony.getDialectLesson().apprentice().equals(worker.getUUID());
