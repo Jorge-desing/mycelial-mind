@@ -12,7 +12,7 @@ description: >-
 
 # Guía Maestra de FastMCP `CodeMode` (`mycelial-mind-dev`)
 
-`scripts/mcp/server.py` (**FastMCP 4.2.1** + `CodeMode`/`MontySandboxProvider`, respaldado por `parsers.py`, `gradle_support.py` y `codemode_sync.py`) expone **76 herramientas** para **Mycelial Mind (Minecraft 1.21.1 / NeoForge 21.1.267, JUnit 6, Observable 5, Mod Publish Plugin v2)** detrás de tres meta-herramientas: `search`, `get_schema` y `execute`. Es la interfaz obligatoria del proyecto para auditar suites, inspeccionar registros/IA/Colonia/activos y operar Minecraft/NeoForge ([.agents/rules/codemode-first.md](../../rules/codemode-first.md)).
+`scripts/mcp/server.py` (**FastMCP 4.2.1** + `CodeMode`/`MontySandboxProvider`, modularizado en `scripts/mcp/tools/{meta,code,studios,gradle_tools,diagnostics,live_game}.py` con `parsers.py`, `gradle_support.py` y `codemode_sync.py`) expone **76 herramientas** para **Mycelial Mind (Minecraft 1.21.1 / NeoForge 21.1.267, JUnit 6, Observable 5, Mod Publish Plugin v2)** detrás de tres meta-herramientas: `search`, `get_schema` y `execute`. Es la interfaz obligatoria del proyecto para auditar suites, inspeccionar registros/IA/Colonia/activos y operar Minecraft/NeoForge ([.agents/rules/codemode-first.md](../../rules/codemode-first.md)).
 
 ## 1. Conexión, salud y coexistencia
 
@@ -121,6 +121,6 @@ return {"status": status.get("threat_pct"), "verify_ok": verify.get("ok"), "stop
 
 ## 6. Mantenimiento
 
-- Al añadir/renombrar herramientas en `scripts/mcp/server.py`, actualiza con `python scripts/mcp/codemode_sync.py --sync` (o `task mcp:sync`) y [references/catalog-and-sandbox.md](references/catalog-and-sandbox.md), y verifica con `validate_skills` + `audit_codemode_sync` + `run_bridge_self_tests()` (`test_live_lifecycle.py` + `test_bridge_unit.py`) y `python scripts/mcp/.venv/Scripts/python.exe scripts/mcp/test_server.py`. Los desarrolladores locales pueden activar los Git hooks selectivos `.githooks/` con `task hooks:install`.
+- Al añadir/renombrar herramientas en `scripts/mcp/server.py` o `scripts/mcp/tools/*.py`, actualiza con `python scripts/mcp/codemode_sync.py --sync` (o `task mcp:sync`) y [references/catalog-and-sandbox.md](references/catalog-and-sandbox.md), y verifica con `validate_skills` + `audit_codemode_sync(strict_tests=True)` + `run_bridge_self_tests()` (`test_live_lifecycle.py` + `test_bridge_unit.py`) y `python scripts/mcp/.venv/Scripts/python.exe scripts/mcp/test_server.py` (`--ci` se ejecuta además automáticamente en `verify.yml`). Los desarrolladores locales pueden activar los Git hooks selectivos `.githooks/` con `task hooks:install`.
 - El conteo canónico vive en `get_bridge_health()["tool_count"]` (**76**); `list_tool_tags()` da los grupos semánticos (`meta` 15, `code` 12, `gradle` 11, `lifecycle` 15, `rcon` 11, `mcpilot` 9, `jfr` 3, `diagnostics` 29, `studios` 10, `assets` 2, `structures` 3, `visual` 4, `reports` 7, `skills` 6, `registry` 2, `hive` 3, `observability` 6).
 - Fallback por consola **solo** si el servidor no está conectado o al depurar el propio `server.py` (ver `AGENTS.md` §5).

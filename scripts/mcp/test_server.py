@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import re
@@ -102,7 +103,7 @@ def _start_mock_rcon_server() -> tuple[socket.socket, int, threading.Thread]:
     return srv, port, t
 
 
-async def verify_code_mode() -> None:
+async def verify_code_mode(ci_mode: bool = False) -> None:
     with tempfile.TemporaryDirectory() as temp_dir:
         enum_file = Path(temp_dir) / "Sample.java"
         enum_file.write_text("enum Sample {\n FIRST(1),\n SECOND,\n LAST\n}\n", encoding="utf-8")
@@ -306,6 +307,15 @@ async def verify_code_mode() -> None:
             )
             assert "run_model_studio" in str(schema_res)
 
+            resources = await client.list_resources()
+            templates = await client.list_resource_templates()
+            assert len(resources) >= 7, f"Expected >= 7 static resources, got {len(resources)}"
+            assert len(templates) >= 2, f"Expected >= 2 resource templates, got {len(templates)}"
+            res_tools_raw = await client.read_resource("mycelial://bridge/tools")
+            first_item = res_tools_raw[0] if isinstance(res_tools_raw, list) else res_tools_raw.contents[0]
+            res_tools = json.loads(first_item.text)
+            assert res_tools.get("count") == 76, res_tools
+
             # 2. Test chained + parallel execution inside MontySandboxProvider (full suite)
             code = f"""
 import asyncio
@@ -408,8 +418,11 @@ await call_tool("capture_audit_snapshot", {{"label": "before"}})
 await call_tool("capture_audit_snapshot", {{"label": "after"}})
 snap_diff = await call_tool("diff_audit_snapshots", {{"before_label": "before", "after_label": "after"}})
 return {{
-    "health_ok": health.get("ok") and health.get("jcmd_available") and isinstance(health.get("temp_dir"), str) and bool(health.get("temp_dir")),
+    "health_ok": health.get("ok") and (True if {ci_mode!r} else health.get("jcmd_available")) and isinstance(health.get("temp_dir"), str) and bool(health.get("temp_dir")),
     "fastmcp_version": health.get("fastmcp_version"),
+    "metrics_uptime_ok": isinstance(metrics.get("uptime_secs"), (int, float)) and metrics.get("uptime_secs", -1) >= 0,
+    "metrics_fallbacks": metrics.get("fallbacks"),
+    "metrics_last_ms_ok": isinstance((metrics.get("tools") or {{}}).get("get_bridge_health", {{}}).get("last_ms"), (int, float)),
     "registries": {{k: len(v) for k, v in reg.items()}},
     "data_components": reg.get("ModDataComponents", []),
     "skills_ok": skills["ok"] and skills.get("exit_code") == 0,
@@ -543,7 +556,7 @@ import asyncio
     call_tool("diagnose_symptom", {{"symptom": "tps_lag", "include_live_state": True}}),
     call_tool("diagnose_symptom", {{"symptom": "estructuras", "include_live_state": False}}),
     call_tool("diagnose_symptom", {{"symptom": "unknown_symptom_xyz", "include_live_state": False}}),
-    call_tool("run_sound_studio", {{"check_only": True, "run_tests": True}}),
+    call_tool("get_bridge_health", {{}}) if {ci_mode!r} else call_tool("run_sound_studio", {{"check_only": True, "run_tests": True}}),
     call_tool("run_codex_studio", {{"check_only": True, "run_tests": True}}),
 )
 latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin = await asyncio.gather(
@@ -701,7 +714,11 @@ return {{
             assert payload["missing_sound_files"] == []
             assert payload["vanilla_event_redirects"] == 0
             assert payload["audio_quality_ok"] is True
-            assert payload["sound_studio_ok"] is True
+            assert payload["metrics_uptime_ok"] is True
+            assert set(payload["metrics_fallbacks"] or {}) == {"gradle_home_lock", "gradle_tls_jks", "git_env_sanitized"}
+            assert payload["metrics_last_ms_ok"] is True
+            if not ci_mode:
+                assert payload["sound_studio_ok"] is True
             assert payload["sound_inspect_ok"] is True
             assert payload["sound_masking_ok"] is True
             assert payload["codex_studio_ok"] is True
@@ -730,7 +747,8 @@ return {{
             assert payload["vanilla_particle_hits"] == 0, payload["vanilla_particle_hits"]
             assert payload["missing_particle_assets"] == [], payload["missing_particle_assets"]
             assert payload["verify_cache_ok"] is True
-            assert payload["jvms_ok"] is True
+            if not ci_mode:
+                assert payload["jvms_ok"] is True
             assert {"armor_rank", "engram_id", "staff_mode", "trait_id"}.issubset(set(payload["data_components"])), (
                 f"Expected ModDataComponents to contain ['armor_rank', 'engram_id', 'staff_mode', 'trait_id'], got {payload['data_components']}"
             )
@@ -787,4 +805,11 @@ return {{
 
 
 if __name__ == "__main__":
-    asyncio.run(verify_code_mode())
+    parser = argparse.ArgumentParser(description="E2E verification for Mycelial Mind FastMCP CodeMode server")
+    parser.add_argument(
+        "--ci",
+        action="store_true",
+        help="Skip checks requiring local JDK jcmd or scipy/soundfile so Ubuntu CI can run full FastMCP E2E.",
+    )
+    cli_args = parser.parse_args()
+    asyncio.run(verify_code_mode(ci_mode=cli_args.ci))

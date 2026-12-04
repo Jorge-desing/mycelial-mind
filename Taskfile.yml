@@ -35,7 +35,7 @@ tasks:
     desc: Ejecuta py_compile y suites unitarias del puente MCP mycelial-mind-dev
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - python -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py scripts/git_hook_runner.py
+      - python -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/live_game.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py scripts/git_hook_runner.py
       - scripts/mcp/.venv/Scripts/python.exe -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py
 
   hooks:install:

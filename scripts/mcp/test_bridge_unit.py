@@ -776,6 +776,69 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
+    def test_modular_tools_package_reexports_all_76_tools_and_facts(self) -> None:
+        facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
+        self.assertEqual(facts["tool_count"], 76)
+        self.assertEqual(facts["resource_count"], 9)
+        self.assertEqual(len(server._TOOL_TAGS), 76)
+        self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
+        for tool_name in server._TOOL_TAGS:
+            self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
+
+    def test_bridge_metrics_reports_uptime_last_ms_and_fallback_counters(self) -> None:
+        before_git = server._FALLBACK_STATS["git_env_sanitized"]
+        res = server._run_subprocess(
+            [sys.executable, "-c", "print('ok')"],
+            env={**os.environ, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "user.name"},
+            timeout_secs=15,
+        )
+        self.assertTrue(res["ok"])
+        server.get_bridge_health()
+        metrics = server.get_bridge_metrics()
+        self.assertTrue(metrics["ok"])
+        self.assertIsInstance(metrics["uptime_secs"], float)
+        self.assertGreaterEqual(metrics["uptime_secs"], 0.0)
+        self.assertEqual(
+            set(metrics["fallbacks"]),
+            {"gradle_home_lock", "gradle_tls_jks", "git_env_sanitized"},
+        )
+        self.assertGreaterEqual(metrics["fallbacks"]["git_env_sanitized"], before_git + 1)
+        self.assertIn("last_ms", metrics["tools"]["get_bridge_health"])
+
+    def test_bridge_health_flags_modified_tool_submodule(self) -> None:
+        meta_path = (server.MCP_DIR / "tools" / "meta.py").resolve()
+        self.assertIn(meta_path, server._BRIDGE_FILE_MTIMES)
+        orig_mtime = server._BRIDGE_FILE_MTIMES[meta_path]
+        with patch.dict(server._BRIDGE_FILE_MTIMES, {meta_path: orig_mtime - 5.0}):
+            health = server.get_bridge_health()
+        self.assertTrue(health["server_file_modified"])
+        self.assertTrue(health["restart_recommended"])
+
+    def test_list_gametests_parses_multiline_annotations_consistently(self) -> None:
+        gt = server.list_gametests()
+        facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
+        from collections import Counter
+
+        by_batch = dict(Counter(item["batch"] for item in gt["tests"]))
+        self.assertEqual(gt["count"], facts["gametest_count"])
+        self.assertEqual(by_batch, facts["gametest_batch_counts"])
+        self.assertEqual(by_batch.get("hive_brain_clean_room"), 9)
+
+    def test_codemode_sync_flags_undocumented_gametest_batch(self) -> None:
+        real_facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
+        fake_facts = {
+            **real_facts,
+            "gametest_batch_counts": {**real_facts["gametest_batch_counts"], "fake_unlisted_batch": 1},
+        }
+        with patch.object(codemode_sync, "collect_codemode_facts", return_value=fake_facts):
+            report = codemode_sync.audit_codemode_sync(server.REPO_ROOT, strict_tests=True)
+        self.assertFalse(report["ok"])
+        self.assertFalse(report["tests_ok"])
+        self.assertTrue(
+            any("fake_unlisted_batch" in w for w in report["test_warnings"]),
+            report["test_warnings"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

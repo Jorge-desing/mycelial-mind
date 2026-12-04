@@ -9,7 +9,7 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 _PREFERRED_JAVA_HOMES = (
     Path(r"C:\Program Files\Java\jdk-21"),
@@ -136,6 +136,41 @@ def _get_gradle_lock_status(
         "path": "artifacts/diagnostics/.tmp/gradle.lock",
         "owner": owner,
     }
+
+
+def _sanitize_subprocess_env(base_env: Mapping[str, str]) -> tuple[dict[str, str], bool]:
+    """Strip broken GIT_CONFIG_* tuples (e.g., Windows dropping empty GIT_CONFIG_VALUE_<i>)."""
+    has_git_cfg_pairs = any(
+        k.startswith("GIT_CONFIG_KEY_") or k.startswith("GIT_CONFIG_VALUE_")
+        for k in base_env
+    )
+    raw_count = base_env.get("GIT_CONFIG_COUNT")
+    broken = False
+    if raw_count is not None:
+        try:
+            count = int(raw_count)
+        except ValueError:
+            broken = True
+        else:
+            if count < 0 or any(
+                f"GIT_CONFIG_KEY_{idx}" not in base_env or f"GIT_CONFIG_VALUE_{idx}" not in base_env
+                for idx in range(count)
+            ):
+                broken = True
+    elif has_git_cfg_pairs:
+        broken = True
+
+    if not broken:
+        return dict(base_env), False
+
+    cleaned = {
+        k: v
+        for k, v in base_env.items()
+        if k != "GIT_CONFIG_COUNT"
+        and not k.startswith("GIT_CONFIG_KEY_")
+        and not k.startswith("GIT_CONFIG_VALUE_")
+    }
+    return cleaned, True
 
 
 def _build_gradle_env(
