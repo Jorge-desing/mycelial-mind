@@ -6772,3 +6772,21 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Skills actualizadas / revisadas:** Actualizadas `.agents/skills/mycelial-ai-hive/{SKILL.md,references/hive-brain-engine.md,references/recipes-and-pitfalls.md}`, `.agents/skills/mycelial-codemode/{SKILL.md,references/test-matrix.md,references/audit-playbooks.md}` y `.agents/skills/neoforge-gametest/SKILL.md`; revisadas `mycelial-diagnostics`, `mycelial-model-studio`, `mycelial-texture-studio`, `mycelial-particle-studio` y `mycelial-sound-studio` sin requerir cambios.
 - **Verificación:** `archTest` (`25/25`), `:test` (`281/281` en `23` suites / `30` reportes XML, `0` fallos, `0` omitidos), `:build`, `runGameTestServer -PisolatedGameTests=true` (`237/237` `@GameTest`s en `64` batches en `12.08 s`, `hive_htn_v2` `3/3`), CodeMode `validate_skills` (`ok=True`), `audit_codemode_sync(strict_tests=True)` (`ok=True`), `run_bridge_self_tests(include_py_compile=True)` (`ok=True`), `audit_mod_assets` (`ok=True`), `brain_files_count=85`, `py_compile` + parse `SyncKind` (`['NONE', 'BARRIER']`). (`test_server.py` directo en `run_command` Windows falló al cargar `cryptography._rust`, cubierto en CI `--ci`).
 - **Estado / Siguiente paso:** Commit selectivo en `main` (preservando `.codex/`), `git push origin main` y vigilancia de checks en GitHub Actions.
+
+## [2026-12-04] — Diagnóstico del Eco Táctico en CI
+- **Tipo:** `DIAGNÓSTICO` | `CORRECCIÓN PENDIENTE DE VERIFICACIÓN`
+- **Resumen:** La prueba de asimilación no aislaba el estado epigenético por chunk, incluido el enfriamiento del Eco de Cauterización; las arenas del mismo batch pueden compartir chunk. Se añadió `reset()` al preparar el chunk de la colonia, sin modificar las aserciones ni la lógica de producción. La causa es plausible pero requiere confirmación mediante GameTests.
+- **Verificación:** `git diff --check` limpio; el respaldo `AGENTS.anterior.md` coincide por SHA-256 con el `AGENTS.md` de la base `c9fce48`. No se ejecutaron Gradle ni GameTests: falta la distribución Gradle 8.14.8 y la red del entorno no permite descargarla. CI de la base `47283122569` sigue rojo. No se publicó ni integró la corrección.
+- **Skills:** revisada la pertinencia de `neoforge-gametest` y `mycelial-codemode`; el ajuste no cambia sus instrucciones y no requieren cambios.
+
+## [2026-12-04] — Verificación local del Eco Táctico
+- **Tipo:** `VERIFICACIÓN`
+- **Resumen:** Aislado el estado epigenético del chunk en la preparación de la GameTest sin alterar sus aserciones. El enfriamiento residual entre arenas sigue siendo una explicación plausible, no demostrada de forma determinista por estas ejecuciones.
+- **Verificación:** Gradle 8.14.8 descargado del origen oficial y comprobado mediante SHA-256 `94da89692fc3ca6d2d0ce6bb48548762ea0f1897ba444286f5c7f3759c7af651`. Con JDK 21 y almacén de certificados del sistema: GameTest afectada 1/1, `test build runGameTestServer -PisolatedGameTests=true` 237/237, y tareas de CI `test build runGameTestServer publishMods -PpublishDryRun=true` 237/237, BUILD SUCCESSFUL. La reparación y el contexto permanecen sin publicar; CI remoto de main sigue rojo y resta validar los demás controles de CI antes de subir la reparación acotada.
+- **Skills:** `neoforge-gametest` y `mycelial-codemode` revisadas; no requieren cambios.
+
+## [2026-12-04] — Contexto de Codex e integración de reparación
+- **Tipo:** `DOCUMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:** Separadas las instrucciones obligatorias del contexto técnico bajo demanda, con entrada desde README. Se conserva el protocolo append-only de `MEMORY.md`; el respaldo `AGENTS.anterior.md` permanece fuera del repositorio. La reparación de aislamiento se integró en PR #63 (`3daaabc`).
+- **Verificación:** Diff del parche de contexto revisado y `git diff --check` limpio; validación de 8 skills, sincronización de CodeMode, 53 pruebas Python y Renovate correctas; 237 GameTests y publicación simulada aprobados antes de integrar la reparación. CI del commit integrado pendiente al registrar esta entrada.
+- **Skills:** revisadas `mycelial-codemode` y `neoforge-gametest`; no requieren cambios.
