@@ -97,7 +97,8 @@ Dentro del juego (con permisos de operador) están disponibles comandos de diagn
 
 ## Documentación técnica del repositorio
 
-- [AGENTS.md](AGENTS.md) — Arquitectura detallada, inventario de contenido y reglas del proyecto.
+- [AGENTS.md](AGENTS.md) — Reglas obligatorias e instrucciones de inicio para agentes.
+- [docs/project-context.md](docs/project-context.md) — Arquitectura, inventario de contenido y estado del proyecto.
 - [MEMORY.md](MEMORY.md) — Bitácora cronológica de desarrollo y verificaciones (`append-only`).
 - [docs/codex/CODICE_MICELIAL.md](docs/codex/CODICE_MICELIAL.md) — Códice enciclopédico completo de **Mycelial Mind v2.5.0** (12 capítulos, 62 entradas, 268 páginas).
 - [docs/codex/INTEGRACION_LIBRO_JUEGO.md](docs/codex/INTEGRACION_LIBRO_JUEGO.md) — Guía de integración del libro en Minecraft (`Native`, `Modonomicon 1.123.1` y `Vanilla written_book`).
