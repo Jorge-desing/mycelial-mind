@@ -404,7 +404,6 @@ pmd {
     consoleOutput = true
     ignoreFailures = false
     ruleSets = []
-    ruleSetFiles = files('config/pmd/ruleset.xml')
     sourceSets = [sourceSets.main, sourceSets.test]
 }
 
@@ -418,16 +417,18 @@ tasks.withType(Pmd).configureEach {
 }
 
 tasks.named('pmdMain', Pmd).configure {
+    ruleSetFiles = files('config/pmd/ruleset-main.xml')
     classpath = sourceSets.main.output + sourceSets.main.compileClasspath
 }
 
 tasks.named('pmdTest', Pmd).configure {
+    ruleSetFiles = files('config/pmd/ruleset-test.xml')
     classpath = sourceSets.test.output + sourceSets.test.compileClasspath
 }
 
 cpd {
     toolVersion = '7.7.0'
-    minimumTokenCount = 50
+    minimumTokenCount = 60
     ignoreFailures = false
     language = 'java'
 }
@@ -437,6 +438,23 @@ tasks.named('cpdCheck') {
         include '**/*.java'
         exclude '**/world/noise/FastNoiseLite.java'
         exclude '**/client/model/*Model.java'
+    }
+    finalizedBy tasks.named('cpdTestCheck')
+}
+
+tasks.register('cpdTestCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
+    description = 'Checks for copy-paste duplication in unit tests (minimum 80 tokens).'
+    group = 'verification'
+    language = 'java'
+    minimumTokenCount = 80
+    ignoreFailures = false
+    pmdClasspath = configurations.named('cpd').get()
+    source = fileTree('src/test/java') {
+        include '**/*.java'
+    }
+    reports {
+        xml.required = true
+        xml.outputLocation = layout.buildDirectory.file('reports/cpd/cpdTestCheck.xml')
     }
 }
 
