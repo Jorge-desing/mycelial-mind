@@ -121,6 +121,12 @@ _DIAGNOSTIC_SYMPTOM_MATRIX: dict[str, dict[str, Any]] = {
         "tools": ["get_mixin_overview", "run_gradle_task", "list_unit_tests", "read_diagnostic_logs"],
         "first_step": "Run get_mixin_overview(), then run_gradle_task(['test'], test_filter='MixinInfrastructureTest') and isolated GameTests in batch 'mixin_infrastructure'.",
     },
+    "code_quality": {
+        "label": "Anti-slop Java (Spotless, PMD 7.7, CPD 3.0 o OpenRewrite)",
+        "keywords": ("spotless", "pmd", "cpd", "rewrite", "openrewrite", "slop", "clean_slop", "lint", "format", "complexity", "duplication", "palantir"),
+        "tools": ["run_clean_slop_check", "get_latest_quality_report", "run_gradle_task", "get_skill_guide"],
+        "first_step": "Run run_clean_slop_check() or inspect existing reports via get_latest_quality_report(), following .agents/skills/clean-slop/SKILL.md.",
+    },
 }
 
 
@@ -129,6 +135,7 @@ def _collect_report_status_summary() -> dict[str, dict[str, Any]]:
         "live_report": _s.get_latest_live_report(),
         "junit": _s.get_latest_junit_report(),
         "pitest": _s.get_latest_pitest_report(),
+        "quality": _s.get_latest_quality_report(),
         "worldgen_audit": _s.get_latest_worldgen_audit(),
         "structure_visual_smoke": _s.get_latest_structure_visual_smoke(),
     }

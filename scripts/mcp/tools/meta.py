@@ -45,6 +45,7 @@ _PREFLIGHT_ROUTE_RULES: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
     (("scripts/build_structures.py", "data/mycelialmind/structure"), ("structure_studio",)),
     (("mixin/", "mycelialmind.mixins.json"), ("mixins",)),
     (("scripts/mcp/", "scripts/validate_agent_skills.py", ".agents/skills/"), ("bridge_self_tests",)),
+    (("build.gradle", "config/pmd/", "rewrite.yml"), ("quality_report",)),
     (("src/main/resources/", "src/generated/resources/"), ("assets",)),
 )
 
@@ -226,11 +227,12 @@ async def run_preflight_audit(
     mode: str = "changed",
     include_gradle: bool = False,
     include_gametests: bool = False,
+    include_lint: bool = False,
     test_filter: str = "",
     gametest_filter: str = "",
     timeout_secs: int = 300,
 ) -> dict[str, Any]:
-    """Run parallel preflight checks routed by git diff (mode='changed'|'fast'|'full') plus optional Gradle JUnit/GameTest."""
+    """Run parallel preflight checks routed by git diff (mode='changed'|'fast'|'full') plus optional Gradle JUnit/GameTest/lint."""
     mode_norm = mode.strip().lower()
     if mode_norm not in {"changed", "fast", "full"}:
         return {"ok": False, "error": f"Invalid mode '{mode}'. Expected 'changed', 'fast', or 'full'."}
@@ -292,6 +294,7 @@ async def run_preflight_audit(
         "codex_studio": lambda: _s.run_codex_studio(check_only=True, run_tests=True),
         "structure_studio": lambda: _s.run_structure_studio(check_only=True),
         "bridge_self_tests": lambda: _s.run_bridge_self_tests(include_py_compile=True),
+        "quality_report": lambda: _s.get_latest_quality_report(),
     }
 
     raw_results = await asyncio.gather(*(_invoke_preflight_check(dispatch[name]) for name in selected_checks))
@@ -306,8 +309,10 @@ async def run_preflight_audit(
     effective_test_filter = test_filter.strip() or (inferred_test_filter if mode_norm == "changed" else "")
     effective_gametest_filter = gametest_filter.strip() or (inferred_gametest_filter if mode_norm == "changed" else "")
 
-    if include_gradle or include_gametests:
+    if include_gradle or include_gametests or include_lint:
         gradle_tasks: list[str] = []
+        if include_lint:
+            gradle_tasks.extend(["spotlessCheck", "pmdTest"])
         if include_gradle:
             gradle_tasks.append("test")
             if (
@@ -611,6 +616,9 @@ def capture_audit_snapshot(label: str = "baseline") -> dict[str, Any]:
     cfg = _s.get_gradle_config()
     junit = _s.get_latest_junit_report()
     pitest = _s.get_latest_pitest_report()
+    quality = _s.get_latest_quality_report()
+    pmd_sections = quality.get("pmd") or {}
+    cpd_sections = quality.get("cpd") or {}
     snap = {
         "label": label,
         "captured_at": round(time.time(), 2),
@@ -622,6 +630,9 @@ def capture_audit_snapshot(label: str = "baseline") -> dict[str, Any]:
         "mixins_client_count": mx.get("client_count", 0),
         "junit_passed": junit.get("passed", 0),
         "pitest_score_pct": pitest.get("mutation_score_pct"),
+        "pmd_main_violations": (pmd_sections.get("main") or {}).get("violations_count"),
+        "pmd_test_violations": (pmd_sections.get("test") or {}).get("violations_count"),
+        "cpd_check_duplications": (cpd_sections.get("check") or {}).get("duplications_count"),
         "registries": {k: len(v) for k, v in reg.items()},
         "asset_audit_ok": assets.get("ok", False),
         "lang_en": assets.get("lang", {}).get("en_count", 0),
@@ -659,7 +670,15 @@ def diff_audit_snapshots(before_label: str, after_label: str) -> dict[str, Any]:
         diff = a.get(key, 0) - b.get(key, 0)
         if diff != 0:
             deltas[key] = {"before": b.get(key, 0), "after": a.get(key, 0), "delta": diff}
-    for key in ("visual_ssim", "pitest_score_pct", "mod_version", "mixins_ok"):
+    for key in (
+        "visual_ssim",
+        "pitest_score_pct",
+        "pmd_main_violations",
+        "pmd_test_violations",
+        "cpd_check_duplications",
+        "mod_version",
+        "mixins_ok",
+    ):
         if b.get(key) != a.get(key):
             deltas[key] = {"before": b.get(key), "after": a.get(key)}
     reg_deltas: dict[str, Any] = {}

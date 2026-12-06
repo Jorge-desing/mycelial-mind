@@ -55,9 +55,11 @@ from gradle_support import (  # noqa: E402
     _ALLOWED_GRADLE_TASKS,
     _ANIMATION_PAIR_RE,
     _GAMETEST_FILTER_RE,
+    _OFFLINE_CACHE_MISS_MARKERS,
     _PREFERRED_JAVA_HOMES,
     _TEST_FILTER_RE,
     _TLS_TRUSTSTORE_ERROR_MARKERS,
+    _VALID_GRADLE_HOME_MODES,
     _VISUAL_SMOKE_MODE_PROPS,
     _WRAPPER_LOCK_ERROR_MARKERS,
     _GradleLockBusyError,
@@ -65,9 +67,11 @@ from gradle_support import (  # noqa: E402
     _build_gradle_task_command,
     _get_gradle_async_lock,
     _get_gradle_lock_status,
+    _is_gradle_offline_cache_miss,
     _is_gradle_tls_truststore_error,
     _is_gradle_wrapper_lock_error,
     _is_pid_alive,
+    _normalize_gradle_home_mode,
     _sanitize_subprocess_env as _gradle_sanitize_subprocess_env,
     acquire_gradle_lock,
 )
@@ -257,8 +261,8 @@ mcp = FastMCP(
         "(3) Studios & Visual QA: run_model_studio, run_texture_studio, run_particle_studio, run_sound_studio, "
         "inspect_sound_event, audit_sound_masking, run_codex_studio, run_structure_studio, get_uv_manifest, audit_mod_assets, check_visual_regression, "
         "check_structure_visual_regression, get_latest_structure_visual_smoke; "
-        "(4) Build/Suites/Cache/Reports: manage_verify_cache, package_dist, run_gradle_task (incl. archTest/jmhClasses/runJmh/runVoxelJmh + .gradle-user-home lock and TLS JKS fallbacks), run_verify_mod, "
-        "get_latest_junit_report, get_latest_pitest_report, get_latest_worldgen_audit; "
+        "(4) Build/Suites/Quality/Cache/Reports: manage_verify_cache, package_dist, run_gradle_task (incl. check/jar/spotlessApply/spotlessCheck/pmdMain/pmdTest/cpdCheck/cpdTestCheck/cpdProductionCheck/rewriteDryRun/rewriteRun/archTest/jmhClasses/runJmh/runVoxelJmh + gradle_home='auto|global|local' + lock, TLS JKS --no-daemon, and offline global cache fallbacks), run_clean_slop_check, run_verify_mod, "
+        "get_latest_junit_report, get_latest_pitest_report, get_latest_quality_report, get_latest_gametest_timings, get_latest_worldgen_audit; "
         "(5) Unified Live Game Control (Server + RCON + MC Pilot + JFR): start_smoke_server, "
         "smoke_server_status, stop_smoke_server, start_live_session, stop_live_session, "
         "run_live_scenario, collect_spark_tps, capture_mcpilot_screenshot, get_latest_live_report, "
@@ -305,7 +309,12 @@ _SKIP_DIAGNOSTIC_DIRS = frozenset({
     "world",
 })
 _METRICS: dict[str, dict[str, Any]] = {}
-_FALLBACK_STATS: dict[str, int] = {"gradle_home_lock": 0, "gradle_tls_jks": 0, "git_env_sanitized": 0}
+_FALLBACK_STATS: dict[str, int] = {
+    "gradle_home_lock": 0,
+    "gradle_tls_jks": 0,
+    "gradle_offline_global": 0,
+    "git_env_sanitized": 0,
+}
 _AUDIT_SNAPSHOTS: dict[str, dict[str, Any]] = {}
 _TOOL_TAGS: dict[str, list[str]] = {}
 _LIVE_SESSIONS: dict[str, dict[str, Any]] = {}
@@ -657,8 +666,10 @@ from tools import (  # noqa: E402
     code as _tools_code,
     diagnostics as _tools_diagnostics,
     gradle_tools as _tools_gradle,
-    live_game as _tools_live_game,
+    live_sessions as _tools_live_sessions,
+    mcpilot as _tools_mcpilot,
     meta as _tools_meta,
+    rcon as _tools_rcon,
     studios as _tools_studios,
 )
 
@@ -668,7 +679,9 @@ for _domain_mod in (
     _tools_studios,
     _tools_gradle,
     _tools_diagnostics,
-    _tools_live_game,
+    _tools_rcon,
+    _tools_mcpilot,
+    _tools_live_sessions,
 ):
     for _export_name in getattr(_domain_mod, "__all__", ()):
         globals()[_export_name] = getattr(_domain_mod, _export_name)

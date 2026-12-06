@@ -161,12 +161,30 @@ return {
 }
 ```
 
+## Playbook 8 — Higiene Anti-Slop (Spotless + PMD 7.7 + CPD 3.0 + OpenRewrite)
+```python
+res = await call_tool("run_clean_slop_check", {
+    "apply_spotless": False,
+    "include_pmd_main": True,
+    "include_cpd": True,
+    "include_cpd_production": False,
+    "include_rewrite_dry_run": False,
+})
+return {
+    "ok": res.get("ok"),
+    "tasks": res.get("tasks"),
+    "pmd_test_violations": (res.get("quality_report") or {}).get("pmd", {}).get("test", {}).get("violations_count"),
+    "pmd_main_violations": (res.get("quality_report") or {}).get("pmd", {}).get("main", {}).get("violations_count"),
+    "cpd_duplications": (res.get("quality_report") or {}).get("cpd", {}).get("check", {}).get("duplications_count"),
+}
+```
+
 Catálogo completo de suites JUnit (`281` en `25` suites), batches `@GameTest` (`240` en `68` batches), benchmarks JMH y modos visuales: [test-matrix.md](test-matrix.md).
 
 ### Alternativas Reproducibles (`Taskfile.yml` + `uv`) y Fallback Gradle Offline
-- **Atajo único en `execute`:** `await call_tool("run_preflight_audit", {"mode": "changed", "include_gradle": True, "include_gametests": False})` detecta los archivos modificados vía `git status`, ejecuta en paralelo salud + skills + `audit_codemode_sync` + estudios/auditorías relevantes e infiere automáticamente `test_filter` / `gametest_filter` si activas Gradle/`@GameTest` (añadiendo `archTest` si hay filtro JUnit acotado y cambios en `src/main/java/`). Además cuentas con `cleanup_diagnostics(dry_run=True)` y `package_dist()`.
+- **Atajo único en `execute`:** `await call_tool("run_preflight_audit", {"mode": "changed", "include_gradle": True, "include_gametests": False, "include_lint": False})` detecta los archivos modificados vía `git status`, ejecuta en paralelo salud + skills + `audit_codemode_sync` + estudios/auditorías relevantes e infiere automáticamente `test_filter` / `gametest_filter` si activas Gradle/`@GameTest` (añadiendo `archTest` si hay filtro JUnit acotado y cambios en `src/main/java/`; añade `include_lint=True` para incluir `spotlessCheck` + `pmdTest`). Además cuentas con `cleanup_diagnostics(dry_run=True)` y `package_dist()`.
 - **Aliases locales (`Taskfile.yml` / CI GitHub Actions):** `task format`, `task format:check`, `task lint`, `task lint:pmd`, `task lint:cpd`, `task lint:cpd:prod`, `task rewrite:dry-run`, `task rewrite:run` (`check`/`build`/CI exigen `spotlessCheck` + `pmdTest`; `pmdMain`, `cpdCheck`, `cpdTestCheck`, `cpdProductionCheck`, `pitest` y OpenRewrite corren bajo demanda y con carga perezosa automática por `taskNames` en `build.gradle`), `task verify:assets` (usa `uv` para modelos/texturas/partículas), `task skills:check`, `task mcp:check`, `task mcp:sync`, `task mcp:test`, `task verify:unit`, `task verify:arch`, `task verify:gametest`, `task verify:jmh`, `task verify`, `task verify:server`, `task verify:visual`, `task clean:diagnostics`, `task dist:package`, `task verify:renovate`, `task release:dry-run`.
-- **Fallback automático y manual con `.gradle-user-home` y TLS `JKS`:** `run_gradle_task`, `run_verify_mod` y `start_smoke_server` reintentan automáticamente con `REPO_ROOT/.gradle-user-home` (y `--offline` en Gradle/smoke) ante bloqueo del wrapper global (`zip.lck` / `AccessDeniedException`) y con `-Djavax.net.ssl.trustStoreType=JKS` ante errores `KeyManagementException` con `WINDOWS-ROOT`. Fallback manual de consola: `$env:GRADLE_USER_HOME="$PWD\.gradle-user-home"; $env:JAVA_HOME="C:\Program Files\Java\jdk-21"; .\gradlew.bat --offline --no-daemon test runGameTestServer -PisolatedGameTests=true`.
+- **Fallback automático y manual con `.gradle-user-home`, TLS `JKS` y caché global:** `run_gradle_task` y `start_smoke_server` aceptan `gradle_home="auto|global|local"`; junto con `run_verify_mod` reintentan automáticamente con `REPO_ROOT/.gradle-user-home` + `--offline` ante bloqueo del wrapper global (`zip.lck` / `AccessDeniedException`), con `--no-daemon -Djavax.net.ssl.trustStoreType=JKS` ante fallos TLS `WINDOWS-ROOT`/`PKIX`/`KeyStoreException`, y con caché global (sin `--offline`) cuando `.gradle-user-home` carece de una dependencia en modo offline. Fallback manual de consola: `$env:GRADLE_USER_HOME="$PWD\.gradle-user-home"; $env:JAVA_HOME="C:\Program Files\Java\jdk-21"; .\gradlew.bat --offline --no-daemon test runGameTestServer -PisolatedGameTests=true`.
 
 ## Anti-Patrones a Evitar
 1. **Devolver logs crudos enteros:** filtra siempre con `read_diagnostic_logs(..., filter_pattern="ERROR|WARN|FAIL|Exception")` o usa `error_lines`.

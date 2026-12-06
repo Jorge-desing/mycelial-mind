@@ -19,10 +19,21 @@ _PREFERRED_JAVA_HOMES = (
 _ALLOWED_GRADLE_TASKS = {
     "archTest",
     "build",
+    "check",
     "clean",
     "classes",
     "compileJava",
+    "cpdCheck",
+    "cpdProductionCheck",
+    "cpdTestCheck",
+    "jar",
     "jmhClasses",
+    "pitest",
+    "pmdMain",
+    "pmdTest",
+    "publishMods",
+    "rewriteDryRun",
+    "rewriteRun",
     "runData",
     "runGameTestServer",
     "runHiveLifecycleSmoke",
@@ -31,19 +42,25 @@ _ALLOWED_GRADLE_TASKS = {
     "runAnimationVisualSmoke",
     "runStructureVisualSmoke",
     "runVoxelJmh",
+    "spotlessApply",
+    "spotlessCheck",
     "stageMcPilotDependency",
-    "publishMods",
     "test",
     "testClasses",
-    "pitest",
 }
 
 _VISUAL_SMOKE_MODE_PROPS: dict[str, str] = {
     "dialect": "-PdialectVisualSmoke=true",
     "relic": "-PrelicVisualSmoke=true",
+    "weapon": "-PweaponVisualSmoke=true",
     "particle": "-PparticleVisualSmoke=true",
     "expedition": "-PexpeditionVisualSmoke=true",
+    "campaign_persistence": "-PcampaignPersistenceSmoke=true",
+    "campaign_route": "-PcampaignRouteSmoke=true",
+    "campaign_scanner": "-PcampaignScannerSmoke=true",
+    "campaign_boss_shield": "-PcampaignBossShieldSmoke=true",
 }
+_VALID_GRADLE_HOME_MODES = frozenset({"auto", "global", "local"})
 _TEST_FILTER_RE = re.compile(r"^[A-Za-z0-9_.*$]+$")
 _GAMETEST_FILTER_RE = re.compile(r"^[A-Za-z0-9_,.*:-]+$")
 _ANIMATION_PAIR_RE = re.compile(r"^[A-Za-z0-9_]+$")
@@ -61,6 +78,16 @@ _TLS_TRUSTSTORE_ERROR_MARKERS = (
     "windowstruststore",
     "windows-root not found",
     "sun.security.mscapi",
+    "pkix path building failed",
+    "keystoreexception",
+    "trustanchors parameter must be non-empty",
+    "invalidalgorithmparameterexception",
+    "unable to find valid certification path",
+)
+_OFFLINE_CACHE_MISS_MARKERS = (
+    "no cached version of",
+    "available for offline mode",
+    "not cached for offline",
 )
 
 _GRADLE_LOOP_LOCKS: dict[int, asyncio.Lock] = {}
@@ -173,10 +200,21 @@ def _sanitize_subprocess_env(base_env: Mapping[str, str]) -> tuple[dict[str, str
     return cleaned, True
 
 
+def _normalize_gradle_home_mode(gradle_home: str) -> str:
+    """Validate and normalize gradle_home mode ('auto', 'global', or 'local')."""
+    mode = (gradle_home or "auto").strip().lower()
+    if mode not in _VALID_GRADLE_HOME_MODES:
+        raise ValueError(
+            f"Invalid gradle_home '{gradle_home}'. Expected one of: {sorted(_VALID_GRADLE_HOME_MODES)}"
+        )
+    return mode
+
+
 def _build_gradle_env(
     repo_root: Path | None = None,
     *,
     force_local_home: bool = False,
+    force_global_home: bool = False,
     avoid_windows_root_tls: bool = False,
 ) -> dict[str, str]:
     """Build subprocess environment matching Verify-Mod.ps1 (JDK 21 + Windows truststore or JKS fallback)."""
@@ -190,7 +228,11 @@ def _build_gradle_env(
         env["GRADLE_OPTS"] = f"{cleaned_opts} -Djavax.net.ssl.trustStoreType=JKS".strip()
     else:
         env.setdefault("GRADLE_OPTS", "-Djavax.net.ssl.trustStoreType=WINDOWS-ROOT")
-    if force_local_home and repo_root is not None:
+    if force_global_home:
+        cur_home = env.get("GRADLE_USER_HOME", "").rstrip("\\/")
+        if cur_home.endswith(".gradle-user-home"):
+            env.pop("GRADLE_USER_HOME", None)
+    elif force_local_home and repo_root is not None:
         local_home = repo_root / ".gradle-user-home"
         if local_home.is_dir():
             env["GRADLE_USER_HOME"] = str(local_home)
@@ -213,6 +255,16 @@ def _is_gradle_tls_truststore_error(result: dict[str, Any]) -> bool:
     if any(marker in combined for marker in _TLS_TRUSTSTORE_ERROR_MARKERS):
         return True
     return "windows-root" in combined and any(tok in combined for tok in ("truststore", "keystore", "ssl", "exception"))
+
+
+def _is_gradle_offline_cache_miss(result: dict[str, Any]) -> bool:
+    """Return True if a failed Gradle run missed an artifact/plugin in offline cache."""
+    if result.get("ok"):
+        return False
+    combined = f"{result.get('error', '')}\n{result.get('stdout_tail', '')}\n{result.get('stderr_tail', '')}".lower()
+    if any(marker in combined for marker in _OFFLINE_CACHE_MISS_MARKERS):
+        return True
+    return "could not resolve" in combined and "offline" in combined
 
 
 @contextlib.asynccontextmanager
@@ -354,6 +406,8 @@ def _build_gradle_task_command(
     if publish_dry_run:
         # Never allow the MCP route to publish remotely, even if user Gradle properties differ.
         cmd.append("-PpublishDryRun=true")
+    if ("rewriteDryRun" in tasks or "rewriteRun" in tasks) and "--no-configuration-cache" not in tasks:
+        cmd.append("--no-configuration-cache")
     cmd.append(f"--max-workers={max_workers}")
     if no_daemon:
         cmd.append("--no-daemon")
