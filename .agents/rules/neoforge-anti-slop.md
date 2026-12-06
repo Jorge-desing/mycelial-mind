@@ -1,0 +1,12 @@
+---
+trigger: always_on
+description: Gobernanza anti-slop para Mycelial Mind (NeoForge 1.21.1, Java 21, MixinExtras, DataGen, GameTest y JUnit 5)
+---
+
+# Gobernanza NeoForge Anti-Slop
+
+- **Stack oficial:** Minecraft `1.21.1`, NeoForge `21.1.267`, Java `21`, ParchmentMC `2024.11.17`, Mixin `0.8.7`, MixinExtras `0.5.5`, GameTest, JUnit 5 y DataGen.
+- **Mixins (MixinExtras primero):** Queda prohibido usar `@Overwrite` o `@Redirect` siempre que exista alternativa en MixinExtras (`@ModifyExpressionValue`, `@WrapOperation`, `@WrapWithCondition`). Conserva intactas las firmas de métodos `@Inject` y aísla cualquier helper interno con `@Unique`.
+- **DataGen parametrizado:** Prohibido copiar y pegar bloques repetitivos en los `DataProvider`. Cuando se registren más de 3 variantes similares de recetas, modelos o *loot tables*, extrae obligatoriamente un método *helper* parametrizado y valida siempre con `runData`.
+- **GameTest y JUnit con aserciones reales:** Prohibido crear pruebas vacías, de relleno o que solo ejerciten *getters* triviales. Todo `@GameTest` debe verificar al menos una condición real del mundo o de la entidad antes de llamar a `helper.succeed()`, y todo `@Test` de JUnit 5 debe incluir aserciones significativas (`pmdTest` aplica `UnitTestShouldIncludeAssert`).
+- **Verificación obligatoria antes de cerrar:** Tras cualquier cambio en código Java o pruebas, ejecuta con JDK 21 `./gradlew spotlessApply pmdMain pmdTest` (en Windows: `.\gradlew.bat spotlessApply pmdMain pmdTest --console=plain --max-workers=1`) y resuelve cualquier advertencia nueva introducida por la tarea antes de darla por finalizada.

@@ -1,0 +1,34 @@
+---
+name: clean-slop
+description: Flujo secuencial automatizado de limpieza anti-slop para Mycelial Mind (`/clean-slop`) usando OpenRewrite, Spotless, PMD 7, CPD, JUnit y Gradle DataGen.
+---
+
+# Flujo `/clean-slop` — Limpieza Secuencial Anti-Slop
+
+Ejecuta los cinco pasos en orden estricto sobre un entorno con **JDK 21** (`$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'`) y respetando siempre [neoforge-anti-slop.md](../../rules/neoforge-anti-slop.md) y [mixins-and-datagen.md](../../rules/mixins-and-datagen.md). En Windows sustituye `./gradlew` por `.\gradlew.bat` (con `--console=plain --max-workers=1`).
+
+## Paso 1 — Refactorización AST segura (`OpenRewrite`)
+
+1. Si deseas auditar el diff antes de aplicar cambios, ejecuta `./gradlew rewriteDryRun --no-configuration-cache` (`task rewrite:dry-run`) y revisa `build/reports/rewrite/rewrite.patch`.
+2. Ejecuta `./gradlew rewriteRun --no-configuration-cache` (`task rewrite:run`), que aplica la receta compuesta `com.mod.CleanupAISlop` definida en `rewrite.yml` manteniendo excluidos los paquetes `*.mixin.*`, `*.gametest.*` y `*.test.*` para `RemoveUnusedPrivateMethods`, además de `src/generated/**`, `FastNoiseLite.java` y `*Model.java`.
+
+## Paso 2 — Formateo determinista (`Spotless`)
+
+Ejecuta `./gradlew spotlessApply` (`task format`) para eliminar imports sin usar, normalizar formato con Palantir Java Format `2.50.0`, limpiar espacios finales y asegurar fin de línea en `src/main/java` y `src/test/java`.
+
+## Paso 3 — Análisis estático y duplicación (`PMD` + `CPD`)
+
+Ejecuta `./gradlew pmdMain pmdTest cpdCheck` (y las tareas PMD específicas de `datagen`/`gametest` si existieran en el proyecto; en Mycelial Mind `datagen/` y `test/` GameTests ya forman parte de `pmdMain`, `cpdCheck` encadena `cpdTestCheck`, y `cpdProductionCheck` / `task lint:cpd:prod` audita exclusivamente código de producción).
+
+## Paso 4 — Revisión manual guiada por reportes (`CPD` y `PMD`)
+
+Inspecciona los reportes generados en `build/reports/cpd/` (`cpdCheck.xml`, `cpdTestCheck.xml`, `cpdProductionCheck.xml`) y `build/reports/pmd/` (`main.xml`, `test.xml`) para:
+
+- Refactorizar lógica repetitiva en proveedores de DataGen extrayendo *helpers* parametrizados cuando haya más de 3 variantes similares.
+- Simplificar métodos con alta `CognitiveComplexity` dividiéndolos en *helpers* cohesivos sin alterar IDs de registro, formatos `StreamCodec`/`NBT`, firmas de Mixins ni fronteras ArchUnit.
+- Eliminar o consolidar tests redundantes y corregir cualquier incidencia nueva en `pmdTest` / `pmdMain`.
+
+## Paso 5 — Verificación final de compilación, DataGen y pruebas
+
+1. Ejecuta `./gradlew test build` (y valida `./gradlew runData` sin errores si se modificó cualquier clase de DataGen) para confirmar que todo compila y pasa las suites unitarias y de arquitectura (`archTest` / `check`).
+2. Antes de entregar, confirma también el estado de skills y sincronización mediante `CodeMode` (`validate_skills` y `audit_codemode_sync`).
