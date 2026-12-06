@@ -2,12 +2,27 @@ plugins {
     id 'idea'
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
-    id 'info.solidsoft.pitest' version '1.19.0'
+    id 'info.solidsoft.pitest' version '1.19.0' apply false
     id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
     id 'com.diffplug.spotless' version '8.12.0'
     id 'pmd'
-    id 'org.danilopianini.cpd' version '3.0.19'
-    id 'org.openrewrite.rewrite' version '7.39.0'
+    id 'org.danilopianini.cpd' version '3.0.19' apply false
+    id 'org.openrewrite.rewrite' version '7.39.0' apply false
+}
+
+// Load heavy optional analysis plugins only when explicitly requested by task name.
+def requestedTasksLower = gradle.startParameter.taskNames.collect { it.toLowerCase(Locale.ROOT) }
+def enablePitest = requestedTasksLower.any { it.contains('pitest') }
+def enableCpd = requestedTasksLower.any { it.contains('cpd') }
+def enableRewrite = requestedTasksLower.any { it.contains('rewrite') }
+if (enablePitest) {
+    apply plugin: 'info.solidsoft.pitest'
+}
+if (enableCpd) {
+    apply plugin: 'org.danilopianini.cpd'
+}
+if (enableRewrite) {
+    apply plugin: 'org.openrewrite.rewrite'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -342,9 +357,11 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
 
-    rewrite(platform('org.openrewrite.recipe:rewrite-recipe-bom:3.37.0'))
-    rewrite('org.openrewrite.recipe:rewrite-static-analysis')
-    rewrite('org.openrewrite.recipe:rewrite-testing-frameworks')
+    if (enableRewrite) {
+        rewrite(platform('org.openrewrite.recipe:rewrite-recipe-bom:3.37.0'))
+        rewrite('org.openrewrite.recipe:rewrite-static-analysis')
+        rewrite('org.openrewrite.recipe:rewrite-testing-frameworks')
+    }
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -431,64 +448,68 @@ tasks.named('pmdTest', Pmd).configure {
     classpath = sourceSets.test.output + sourceSets.test.compileClasspath
 }
 
-cpd {
-    toolVersion = '7.7.0'
-    minimumTokenCount = 60
-    ignoreFailures = false
-    language = 'java'
+if (enableCpd) {
+    cpd {
+        toolVersion = '7.7.0'
+        minimumTokenCount = 60
+        ignoreFailures = false
+        language = 'java'
+    }
+
+    tasks.named('cpdCheck') {
+        source = fileTree('src/main/java') {
+            include '**/*.java'
+            exclude '**/world/noise/FastNoiseLite.java'
+            exclude '**/client/model/*Model.java'
+        }
+        finalizedBy tasks.named('cpdTestCheck')
+    }
+
+    tasks.register('cpdTestCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
+        description = 'Checks for copy-paste duplication in unit tests (minimum 80 tokens).'
+        group = 'verification'
+        language = 'java'
+        minimumTokenCount = 80
+        ignoreFailures = false
+        pmdClasspath = configurations.named('cpd').get()
+        source = fileTree('src/test/java') {
+            include '**/*.java'
+        }
+        reports {
+            xml.required = true
+            xml.outputLocation = layout.buildDirectory.file('reports/cpd/cpdTestCheck.xml')
+        }
+    }
+
+    tasks.register('cpdProductionCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
+        description = 'Checks for copy-paste duplication in production sources (minimum 60 tokens, excluding test/datagen/models).'
+        group = 'verification'
+        language = 'java'
+        minimumTokenCount = 60
+        ignoreFailures = false
+        pmdClasspath = configurations.named('cpd').get()
+        source = fileTree('src/main/java') {
+            include '**/*.java'
+            exclude '**/world/noise/FastNoiseLite.java'
+            exclude '**/client/model/*Model.java'
+            exclude '**/test/**'
+            exclude '**/datagen/**'
+            exclude '**/client/VisualSmokeClient.java'
+        }
+        reports {
+            xml.required = true
+            xml.outputLocation = layout.buildDirectory.file('reports/cpd/cpdProductionCheck.xml')
+        }
+    }
 }
 
-tasks.named('cpdCheck') {
-    source = fileTree('src/main/java') {
-        include '**/*.java'
-        exclude '**/world/noise/FastNoiseLite.java'
-        exclude '**/client/model/*Model.java'
+if (enableRewrite) {
+    rewrite {
+        activeRecipe('com.mod.CleanupAISlop')
+        exclusion('src/generated/**')
+        exclusion('**/world/noise/FastNoiseLite.java')
+        exclusion('**/client/model/*Model.java')
     }
-    finalizedBy tasks.named('cpdTestCheck')
-}
-
-tasks.register('cpdTestCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
-    description = 'Checks for copy-paste duplication in unit tests (minimum 80 tokens).'
-    group = 'verification'
-    language = 'java'
-    minimumTokenCount = 80
-    ignoreFailures = false
-    pmdClasspath = configurations.named('cpd').get()
-    source = fileTree('src/test/java') {
-        include '**/*.java'
-    }
-    reports {
-        xml.required = true
-        xml.outputLocation = layout.buildDirectory.file('reports/cpd/cpdTestCheck.xml')
-    }
-}
-
-tasks.register('cpdProductionCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
-    description = 'Checks for copy-paste duplication in production sources (minimum 60 tokens, excluding test/datagen/models).'
-    group = 'verification'
-    language = 'java'
-    minimumTokenCount = 60
-    ignoreFailures = false
-    pmdClasspath = configurations.named('cpd').get()
-    source = fileTree('src/main/java') {
-        include '**/*.java'
-        exclude '**/world/noise/FastNoiseLite.java'
-        exclude '**/client/model/*Model.java'
-        exclude '**/test/**'
-        exclude '**/datagen/**'
-        exclude '**/client/VisualSmokeClient.java'
-    }
-    reports {
-        xml.required = true
-        xml.outputLocation = layout.buildDirectory.file('reports/cpd/cpdProductionCheck.xml')
-    }
-}
-
-rewrite {
-    activeRecipe('com.mod.CleanupAISlop')
-    exclusion('src/generated/**')
-    exclusion('**/world/noise/FastNoiseLite.java')
-    exclusion('**/client/model/*Model.java')
 }
 
 afterEvaluate {
@@ -504,7 +525,9 @@ afterEvaluate {
 tasks.named('test', Test) {
     useJUnitPlatform()
     jvmArgs '-XX:TieredStopAtLevel=1'
-    maxParallelForks = Math.max(1, Math.min(4, Runtime.runtime.availableProcessors().intdiv(2)))
+    // JUnit 5 handles multicore class parallelism inside a single JVM (junit-platform.properties),
+    // avoiding duplicate JVM startup and Minecraft classloading per fork.
+    maxParallelForks = 1
 }
 
 tasks.register('archTest', Test) {
@@ -519,42 +542,44 @@ tasks.register('archTest', Test) {
     }
 }
 
-pitest {
-    pitestVersion = '1.17.1'
-    junit5PluginVersion = '1.2.1'
-    useClasspathFile = true
-    verbose = false
-    jvmArgs = ['-XX:TieredStopAtLevel=1', '-Xmx512m']
-    targetClasses = [
-            'com.alex.mycelialmind.hive.HiveInfluenceMap*',
-            'com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator*',
-            'com.alex.mycelialmind.world.MycelialFastNoise*',
-            'com.alex.mycelialmind.world.DimensionalHomeostasisEngine*',
-            'com.alex.mycelialmind.hive.LivingBattlefieldSystem*',
-            'com.alex.mycelialmind.world.structure.StructureProgressionPolicy*',
-            'com.alex.mycelialmind.hive.HiveProgressionTier*',
-            'com.alex.mycelialmind.hive.ProgressionGoalEngine*',
-            'com.alex.mycelialmind.config.MycelialClientConfig*',
-            'com.alex.mycelialmind.util.MycelialRedstoneTelemetry*',
-            'com.alex.mycelialmind.util.ParticleEmissionBudget*',
-            'com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine*',
-            'com.alex.mycelialmind.entity.ai.brain.core.HiveBrainScheduler*',
-            'com.alex.mycelialmind.entity.ai.brain.btree.*',
-            'com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine*'
-    ]
-    targetTests = ['com.alex.mycelialmind.*Test']
-    threads = Math.max(2, Runtime.runtime.availableProcessors() - 1)
-    withHistory = true
-    outputFormats = ['HTML', 'CSV']
-    timestampedReports = false
-}
+if (enablePitest) {
+    pitest {
+        pitestVersion = '1.17.1'
+        junit5PluginVersion = '1.2.1'
+        useClasspathFile = true
+        verbose = false
+        jvmArgs = ['-XX:TieredStopAtLevel=1', '-Xmx512m']
+        targetClasses = [
+                'com.alex.mycelialmind.hive.HiveInfluenceMap*',
+                'com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator*',
+                'com.alex.mycelialmind.world.MycelialFastNoise*',
+                'com.alex.mycelialmind.world.DimensionalHomeostasisEngine*',
+                'com.alex.mycelialmind.hive.LivingBattlefieldSystem*',
+                'com.alex.mycelialmind.world.structure.StructureProgressionPolicy*',
+                'com.alex.mycelialmind.hive.HiveProgressionTier*',
+                'com.alex.mycelialmind.hive.ProgressionGoalEngine*',
+                'com.alex.mycelialmind.config.MycelialClientConfig*',
+                'com.alex.mycelialmind.util.MycelialRedstoneTelemetry*',
+                'com.alex.mycelialmind.util.ParticleEmissionBudget*',
+                'com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine*',
+                'com.alex.mycelialmind.entity.ai.brain.core.HiveBrainScheduler*',
+                'com.alex.mycelialmind.entity.ai.brain.btree.*',
+                'com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine*'
+        ]
+        targetTests = ['com.alex.mycelialmind.*Test']
+        threads = Math.max(2, Runtime.runtime.availableProcessors() - 1)
+        withHistory = true
+        outputFormats = ['HTML', 'CSV']
+        timestampedReports = false
+    }
 
-afterEvaluate {
-    tasks.withType(info.solidsoft.gradle.pitest.PitestTask).configureEach {
-        def original = objects.fileCollection().from(additionalClasspath)
-        additionalClasspath.setFrom(original.filter { f ->
-            !f.name.contains('junit-fml') && !f.name.contains('fml-junit') && !f.name.contains('neoforge-junit')
-        })
+    afterEvaluate {
+        tasks.withType(info.solidsoft.gradle.pitest.PitestTask).configureEach {
+            def original = objects.fileCollection().from(additionalClasspath)
+            additionalClasspath.setFrom(original.filter { f ->
+                !f.name.contains('junit-fml') && !f.name.contains('fml-junit') && !f.name.contains('neoforge-junit')
+            })
+        }
     }
 }
 

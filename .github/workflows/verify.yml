@@ -79,14 +79,14 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
         with:
-          cache-provider: basic
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Run JUnit, build, GameTests, and release dry-run
         id: gradle-verification
         shell: bash
         run: |
           set -euo pipefail
           chmod +x ./gradlew
-          ./gradlew --console=plain --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2G test build runGameTestServer publishMods -PpublishDryRun=true 2>&1 | tee gradle-ci.log
+          ./gradlew --console=plain --max-workers=4 -Dorg.gradle.jvmargs=-Xmx3G --no-daemon build runGameTestServer publishMods -PpublishDryRun=true 2>&1 | tee gradle-ci.log
           grep -Eq 'All [1-9][0-9]* required tests passed' gradle-ci.log
           grep -Fq 'Dry run publishGithub' gradle-ci.log
       - name: Upload verification reports
