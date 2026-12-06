@@ -13,16 +13,10 @@ public interface HiveBrainModule<E extends LivingEntity & HiveBrainOwner<E>> {
 
     void tick(ServerLevel level, E entity, HiveBrain<E> brain, long gameTime);
 
-    default void onSignal(ServerLevel level, E entity, HiveBrain<E> brain, HiveBrainSignal signal) {
-    }
+    default void onSignal(ServerLevel level, E entity, HiveBrain<E> brain, HiveBrainSignal signal) {}
 
     default void onProfileChanged(
-            ServerLevel level,
-            E entity,
-            HiveBrain<E> brain,
-            String previousProfile,
-            String nextProfile) {
-    }
+            ServerLevel level, E entity, HiveBrain<E> brain, String previousProfile, String nextProfile) {}
 
     default boolean isEnabled() {
         return true;

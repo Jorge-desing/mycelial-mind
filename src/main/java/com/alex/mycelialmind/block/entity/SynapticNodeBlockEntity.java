@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.block.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.MycelialNodeBlock;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.MycelialMob;
@@ -17,9 +16,14 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataMaps;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -33,15 +37,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Shared BlockEntity for Relay, Incubator, and Sentinel Synaptic Nodes.
@@ -82,9 +80,7 @@ public class SynapticNodeBlockEntity extends BlockEntity {
     }
 
     public SynapticNodeType getNodeType() {
-        return getBlockState().getBlock() instanceof MycelialNodeBlock node
-                ? node.nodeType()
-                : SynapticNodeType.RELAY;
+        return getBlockState().getBlock() instanceof MycelialNodeBlock node ? node.nodeType() : SynapticNodeType.RELAY;
     }
 
     public int getSymbioticStability() {
@@ -95,7 +91,8 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         this.symbioticStability = Math.max(0, Math.min(100, stability));
         setChanged();
         if (this.level instanceof ServerLevel serverLevel) {
-            serverLevel.updateNeighbourForOutputSignal(this.worldPosition, getBlockState().getBlock());
+            serverLevel.updateNeighbourForOutputSignal(
+                    this.worldPosition, getBlockState().getBlock());
         }
     }
 
@@ -127,14 +124,28 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         int nextStability = Math.min(100, this.symbioticStability + restoreAmount);
         setSymbioticStability(nextStability);
         if (this.level instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5,
-                    4, 0.35, 0.35, 0.35, 0.04);
-            serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                    worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5,
-                    6, 0.35, 0.35, 0.35, 0.02);
-            serverLevel.playSound(null, worldPosition, ModSounds.SYMBIOTIC_NODE_CHARGE.get(),
-                    SoundSource.BLOCKS, 0.85F, 1.15F);
+            serverLevel.sendParticles(
+                    ModParticles.PURIFIER_CROSS.get(),
+                    worldPosition.getX() + 0.5,
+                    worldPosition.getY() + 0.9,
+                    worldPosition.getZ() + 0.5,
+                    4,
+                    0.35,
+                    0.35,
+                    0.35,
+                    0.04);
+            serverLevel.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    worldPosition.getX() + 0.5,
+                    worldPosition.getY() + 0.9,
+                    worldPosition.getZ() + 0.5,
+                    6,
+                    0.35,
+                    0.35,
+                    0.35,
+                    0.02);
+            serverLevel.playSound(
+                    null, worldPosition, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), SoundSource.BLOCKS, 0.85F, 1.15F);
         }
         return true;
     }
@@ -174,9 +185,7 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         if (this.level instanceof ServerLevel serverLevel) {
             AABB box = new AABB(this.worldPosition).inflate(16.0D);
             List<MycelialMob> mobs = serverLevel.getEntitiesOfClass(
-                    MycelialMob.class, box,
-                    mob -> mob.isAlive() && !mob.isAlliedEscort() && !mob.isBossMob()
-            );
+                    MycelialMob.class, box, mob -> mob.isAlive() && !mob.isAlliedEscort() && !mob.isBossMob());
             for (int i = 0; i < mobs.size(); i++) {
                 MycelialMob mob = mobs.get(i);
                 HiveStrain assigned = (i % 3 == 2) ? strain.oppositeSchism() : strain;
@@ -242,9 +251,16 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         volatileHabits.clear();
         bufferAgeTicks = 0;
         setChanged();
-        level.sendParticles(ModParticles.ENGRAM.get(),
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.1, worldPosition.getZ() + 0.5,
-                10, 0.3, 0.4, 0.3, 0.04);
+        level.sendParticles(
+                ModParticles.ENGRAM.get(),
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 1.1,
+                worldPosition.getZ() + 0.5,
+                10,
+                0.3,
+                0.4,
+                0.3,
+                0.04);
         return true;
     }
 
@@ -255,15 +271,19 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         bufferAgeTicks = 0;
         setChanged();
         if (dropEngram && total >= 10.0) {
-            ItemEntity drop = new ItemEntity(level,
-                    pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
+            ItemEntity drop = new ItemEntity(
+                    level,
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.8,
+                    pos.getZ() + 0.5,
                     new ItemStack(ModItems.VOLATILE_ENGRAM.get()));
             level.addFreshEntity(drop);
         }
         return total;
     }
 
-    public static boolean canIncubatorOperate(ServerLevel level, BlockPos pos, HiveMindSavedData hive, boolean alerted) {
+    public static boolean canIncubatorOperate(
+            ServerLevel level, BlockPos pos, HiveMindSavedData hive, boolean alerted) {
         if (alerted) {
             return true;
         }
@@ -301,13 +321,18 @@ public class SynapticNodeBlockEntity extends BlockEntity {
             HiveStrain schism = be.getSchismStrain();
             serverLevel.sendParticles(
                     ColorParticleOption.create(ModParticles.HIVE_DUST.get(), schism.argbColor()),
-                    pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                    8, 0.45, 0.45, 0.45, 0.02
-            );
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.0,
+                    pos.getZ() + 0.5,
+                    8,
+                    0.45,
+                    0.45,
+                    0.45,
+                    0.02);
             for (MycelialMob mob : serverLevel.getEntitiesOfClass(
-                    MycelialMob.class, new AABB(pos).inflate(12.0D),
-                    mob -> mob.isAlive() && !mob.isAlliedEscort() && !mob.isBossMob()
-            )) {
+                    MycelialMob.class,
+                    new AABB(pos).inflate(12.0D),
+                    mob -> mob.isAlive() && !mob.isAlliedEscort() && !mob.isBossMob())) {
                 if (!mob.isSchismActive()) {
                     mob.infectWithSchism(schism, Math.min(200, be.schismTicksRemaining));
                 }
@@ -321,20 +346,31 @@ public class SynapticNodeBlockEntity extends BlockEntity {
             return;
         }
 
-        if (be.outbreakOrigin && be.tickCounter % 100 == 0 && MycelialConfig.MYCELIUM_SPREAD_ENABLED.get()
+        if (be.outbreakOrigin
+                && be.tickCounter % 100 == 0
+                && MycelialConfig.MYCELIUM_SPREAD_ENABLED.get()
                 && serverLevel.random.nextDouble() < MycelialConfig.MYCELIUM_SPREAD_CHANCE.get()) {
-            BlockPos growth = com.alex.mycelialmind.world.OutbreakNaturalGrowth.grow(serverLevel, pos, serverLevel.random);
+            BlockPos growth =
+                    com.alex.mycelialmind.world.OutbreakNaturalGrowth.grow(serverLevel, pos, serverLevel.random);
             if (growth != null) {
-                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.tryEmerge(serverLevel, pos, growth, serverLevel.random);
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.tryEmerge(
+                        serverLevel, pos, growth, serverLevel.random);
             }
         }
 
         if (be.getVolatileTotal() > 0.0) {
             be.bufferAgeTicks += 20;
             be.setChanged();
-            serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                    pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5,
-                    3, 0.3, 0.3, 0.3, 0.02);
+            serverLevel.sendParticles(
+                    ModParticles.SYNAPSE_SPARK.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.05,
+                    pos.getZ() + 0.5,
+                    3,
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.02);
             if (be.bufferAgeTicks >= BUFFER_CONSOLIDATION_TICKS) {
                 be.consolidateVolatileBuffer(serverLevel);
             }
@@ -349,12 +385,26 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                         p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0, false, false));
                     }
                 }
-                serverLevel.sendParticles(ModParticles.THERMAL_RETICLE.get(),
-                        pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                        1, 0.0, 0.0, 0.0, 0.0);
-                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                        pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                        6, 0.6, 0.3, 0.6, 0.02);
+                serverLevel.sendParticles(
+                        ModParticles.THERMAL_RETICLE.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 1.0,
+                        pos.getZ() + 0.5,
+                        1,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0);
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 1.0,
+                        pos.getZ() + 0.5,
+                        6,
+                        0.6,
+                        0.3,
+                        0.6,
+                        0.02);
             }
         }
 
@@ -380,9 +430,16 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                 }
             }
             if (be.tickCounter % 60 == 0) {
-                serverLevel.sendParticles(ModParticles.ENGRAM.get(),
-                        pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
-                        5, 0.4, 0.3, 0.4, 0.02);
+                serverLevel.sendParticles(
+                        ModParticles.ENGRAM.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 1.1,
+                        pos.getZ() + 0.5,
+                        5,
+                        0.4,
+                        0.3,
+                        0.4,
+                        0.02);
             }
         } else if (nodeType == SynapticNodeType.RELAY) {
             if (be.tickCounter % 80 == 0) {
@@ -418,16 +475,20 @@ public class SynapticNodeBlockEntity extends BlockEntity {
             be.addBiomassCharge(chargeGain);
 
             if (be.biomassCharge >= 100) {
-                Player nearestPlayer = serverLevel.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 48.0, true);
+                Player nearestPlayer =
+                        serverLevel.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 48.0, true);
                 if (nearestPlayer != null && !nearestPlayer.isCreative() && !nearestPlayer.isSpectator()) {
-                    if (dispatchIncubatorSquad(serverLevel, pos, nearestPlayer, hive.getThreatLevel(), !linked.isEmpty()) > 0) {
+                    if (dispatchIncubatorSquad(
+                                    serverLevel, pos, nearestPlayer, hive.getThreatLevel(), !linked.isEmpty())
+                            > 0) {
                         be.biomassCharge = 0;
                         be.setChanged();
                     }
                 } else if (MycelialConfig.AUTONOMOUS_EXPANSION_ENABLED.get()
                         && tracker.countNodes() < MycelialConfig.MAX_AUTONOMOUS_NODES.get()) {
-                    int nearbyArchitects = serverLevel.getEntitiesOfClass(
-                            SporeArchitectEntity.class, new AABB(pos).inflate(32.0D)).size();
+                    int nearbyArchitects = serverLevel
+                            .getEntitiesOfClass(SporeArchitectEntity.class, new AABB(pos).inflate(32.0D))
+                            .size();
                     if (nearbyArchitects < 2 && dispatchSporeArchitect(serverLevel, pos)) {
                         be.biomassCharge = 0;
                         be.setChanged();
@@ -442,15 +503,23 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         BlockState nextState = targetType == SynapticNodeType.INCUBATOR
                 ? ModBlocks.INCUBATOR_NODE.get().defaultBlockState()
                 : ModBlocks.SENTINEL_NODE.get().defaultBlockState();
-        boolean isOutbreak = level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity previous
-                && previous.outbreakOrigin;
+        boolean isOutbreak =
+                level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity previous && previous.outbreakOrigin;
         level.setBlockAndUpdate(pos, nextState);
         if (isOutbreak && level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity promoted) {
             promoted.markOutbreakOrigin();
         }
         tracker.addNode(pos, targetType);
-        level.sendParticles(ModParticles.TIDE_MOTE.get(), pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
-                28, 0.4, 0.5, 0.4, 0.06);
+        level.sendParticles(
+                ModParticles.TIDE_MOTE.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 0.8,
+                pos.getZ() + 0.5,
+                28,
+                0.4,
+                0.5,
+                0.4,
+                0.06);
         level.playSound(null, pos, ModSounds.SYNAPTIC_NODE_MATURE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         return targetType;
     }
@@ -469,17 +538,25 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         if (!level.noCollision(architect) || !level.addFreshEntity(architect)) {
             return false;
         }
-        level.sendParticles(ModParticles.DESYNC_FRAGMENT.get(), spawnPos.getX() + 0.5, spawnPos.getY() + 1.2, spawnPos.getZ() + 0.5,
-                12, 0.3, 0.4, 0.3, 0.04);
+        level.sendParticles(
+                ModParticles.DESYNC_FRAGMENT.get(),
+                spawnPos.getX() + 0.5,
+                spawnPos.getY() + 1.2,
+                spawnPos.getZ() + 0.5,
+                12,
+                0.3,
+                0.4,
+                0.3,
+                0.04);
         return true;
     }
 
-    private static int dispatchIncubatorSquad(ServerLevel level, BlockPos pos, Player target, double threat, boolean hasLinks) {
+    private static int dispatchIncubatorSquad(
+            ServerLevel level, BlockPos pos, Player target, double threat, boolean hasLinks) {
         var pair = com.alex.mycelialmind.hive.HiveSquadComposer.composeIncubatorPair(
                 com.alex.mycelialmind.hive.HiveMindSavedData.get(level),
                 com.alex.mycelialmind.hive.HiveBlackboard.getDoctrine(level),
-                hasLinks
-        );
+                hasLinks);
         MycelialMob first = pair.get(0).create(level);
         MycelialMob escort = pair.get(1).create(level);
         int spawned = 0;
@@ -511,9 +588,16 @@ public class SynapticNodeBlockEntity extends BlockEntity {
             }
         }
         if (spawned > 0) {
-            level.sendParticles(ModParticles.DESYNC_FRAGMENT.get(),
-                    pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
-                    14, 0.4, 0.4, 0.4, 0.05);
+            level.sendParticles(
+                    ModParticles.DESYNC_FRAGMENT.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.2,
+                    pos.getZ() + 0.5,
+                    14,
+                    0.4,
+                    0.4,
+                    0.4,
+                    0.05);
             level.playSound(null, pos, ModSounds.SYNAPTIC_NODE_MATURE.get(), SoundSource.BLOCKS, 0.85F, 1.15F);
         }
         return spawned;
@@ -531,23 +615,37 @@ public class SynapticNodeBlockEntity extends BlockEntity {
             double t = (double) i / steps;
             level.sendParticles(
                     alerted ? ModParticles.NECROTIC_MIST.get() : ModParticles.HIVE_PULSE.get(),
-                    ax + dx * t, ay + dy * t, az + dz * t,
-                    1, 0.02, 0.02, 0.02, 0.0
-            );
+                    ax + dx * t,
+                    ay + dy * t,
+                    az + dz * t,
+                    1,
+                    0.02,
+                    0.02,
+                    0.02,
+                    0.0);
         }
     }
 
-    private static void tickSymbioticNode(ServerLevel level, BlockPos pos, SynapticNodeBlockEntity be, PurificationZoneTracker tracker) {
-        List<BlockPos> linkedSymbiotic = tracker.getLinkedSymbioticNodes(pos, MycelialConfig.MYCORRHIZAL_TRAVEL_RANGE.get());
+    private static void tickSymbioticNode(
+            ServerLevel level, BlockPos pos, SynapticNodeBlockEntity be, PurificationZoneTracker tracker) {
+        List<BlockPos> linkedSymbiotic =
+                tracker.getLinkedSymbioticNodes(pos, MycelialConfig.MYCORRHIZAL_TRAVEL_RANGE.get());
         for (BlockPos other : linkedSymbiotic) {
             if (pos.asLong() < other.asLong()) {
                 spawnSymbioticLinkParticles(level, pos, other);
             }
         }
         if (be.tickCounter % 40 == 0) {
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                    3, 0.35, 0.35, 0.35, 0.01);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.0,
+                    pos.getZ() + 0.5,
+                    3,
+                    0.35,
+                    0.35,
+                    0.35,
+                    0.01);
         }
 
         HiveMindSavedData hive = HiveMindSavedData.get(level);
@@ -557,10 +655,8 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         }
 
         int hostileCount = level.getEntitiesOfClass(
-                MycelialMob.class,
-                new AABB(pos).inflate(6.0D),
-                mob -> mob.isAlive() && !mob.isAlliedEscort()
-        ).size();
+                        MycelialMob.class, new AABB(pos).inflate(6.0D), mob -> mob.isAlive() && !mob.isAlliedEscort())
+                .size();
         int drain = 0;
         if (hostileCount > 0) {
             drain += hostileCount * 4;
@@ -570,16 +666,30 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         }
         if (drain > 0) {
             be.setSymbioticStability(be.symbioticStability - drain);
-            level.sendParticles(ModParticles.NECROTIC_MIST.get(),
-                    pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                    6, 0.35, 0.35, 0.35, 0.02);
+            level.sendParticles(
+                    ModParticles.NECROTIC_MIST.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.9,
+                    pos.getZ() + 0.5,
+                    6,
+                    0.35,
+                    0.35,
+                    0.35,
+                    0.02);
             if (be.symbioticStability <= 0) {
                 level.setBlockAndUpdate(pos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
                 tracker.addNode(pos, SynapticNodeType.RELAY);
                 level.playSound(null, pos, ModSounds.SYNAPTIC_NODE_MATURE.get(), SoundSource.BLOCKS, 1.0F, 0.75F);
-                level.sendParticles(ModParticles.DESYNC_FRAGMENT.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
-                        20, 0.4, 0.4, 0.4, 0.05);
+                level.sendParticles(
+                        ModParticles.DESYNC_FRAGMENT.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.8,
+                        pos.getZ() + 0.5,
+                        20,
+                        0.4,
+                        0.4,
+                        0.4,
+                        0.05);
             }
         }
     }
@@ -594,9 +704,8 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         double dz = (b.getZ() + 0.5) - az;
         for (int i = 1; i < steps; i++) {
             double t = (double) i / steps;
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    ax + dx * t, ay + dy * t, az + dz * t,
-                    1, 0.02, 0.02, 0.02, 0.0);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(), ax + dx * t, ay + dy * t, az + dz * t, 1, 0.02, 0.02, 0.02, 0.0);
         }
     }
 

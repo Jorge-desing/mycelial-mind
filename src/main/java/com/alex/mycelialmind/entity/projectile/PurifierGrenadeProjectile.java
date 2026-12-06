@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity.projectile;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
@@ -12,6 +11,7 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDamageTypes;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -43,14 +43,14 @@ public class PurifierGrenadeProjectile extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
-    }
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {}
 
     @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            this.level().addParticle(ModParticles.PURIFIER_CROSS.get(), this.getX(), this.getY(), this.getZ(), 0, 0.01, 0);
+            this.level()
+                    .addParticle(ModParticles.PURIFIER_CROSS.get(), this.getX(), this.getY(), this.getZ(), 0, 0.01, 0);
         }
     }
 
@@ -90,11 +90,21 @@ public class PurifierGrenadeProjectile extends ThrowableProjectile {
                     continue;
                 }
                 mob.clearAdaptations();
+                boolean wasFractured = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.isMemberFractured(
+                        serverLevel, mob.getUUID(), serverLevel.getGameTime());
                 mob.triggerDesync(SynapticCommandSystem.DESYNC_DURATION_TICKS);
+                if (!wasFractured
+                        && this.getOwner() instanceof net.minecraft.server.level.ServerPlayer
+                        && com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.hasSquadPeers(
+                                serverLevel, mob.getUUID())
+                        && com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.isMemberFractured(
+                                serverLevel, mob.getUUID(), serverLevel.getGameTime())) {
+                    com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
+                            .record(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
+                }
                 mob.hurt(
                         ModDamageTypes.source(serverLevel, ModDamageTypes.PURIFICATION_PURGE, this, this.getOwner()),
-                        10.0F
-                );
+                        10.0F);
                 if (mob.isAlive()) {
                     mob.getEpisodicMemory().remember(MobEpisodicMemory.KEY_TRAUMA_GRENADE, serverLevel.getGameTime());
                 }
@@ -114,10 +124,18 @@ public class PurifierGrenadeProjectile extends ThrowableProjectile {
             }
             HiveBlackboard.purgeCarrionWithin(serverLevel, Vec3.atCenterOf(center), 5.0D);
             com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(serverLevel, center, 18.0F);
-            serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                    this.getX(), this.getY() + 0.3, this.getZ(),
-                    24, 1.5, 0.8, 1.5, 0.05);
-            serverLevel.playSound(null, center, ModSounds.PURIFIER_GRENADE_DETONATE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            serverLevel.sendParticles(
+                    ModParticles.PURIFIER_CROSS.get(),
+                    this.getX(),
+                    this.getY() + 0.3,
+                    this.getZ(),
+                    24,
+                    1.5,
+                    0.8,
+                    1.5,
+                    0.05);
+            serverLevel.playSound(
+                    null, center, ModSounds.PURIFIER_GRENADE_DETONATE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
             this.discard();
         }
     }

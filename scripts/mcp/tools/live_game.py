@@ -340,15 +340,18 @@ async def start_smoke_server(
     proc: subprocess.Popen[bytes] | None = None
     sess: dict[str, Any] = {}
     try:
-        for attempt in range(2):
+        # Lock fallback and TLS fallback can both be needed in sequence: the
+        # isolated Gradle home may avoid the global wrapper lock, then expose
+        # a WINDOWS-ROOT truststore failure in the NeoForm child JVM.
+        for attempt in range(3):
             attempt_cmd = _build_smoke_cmd(
-                force_offline=(attempt == 1 and retry_force_offline),
-                avoid_windows_root_tls=(attempt == 1 and retry_avoid_tls),
+                force_offline=retry_force_offline,
+                avoid_windows_root_tls=retry_avoid_tls,
             )
             attempt_env = _s._build_gradle_env(
                 _s.REPO_ROOT,
-                force_local_home=(using_local_home or (attempt == 1 and retry_force_offline)),
-                avoid_windows_root_tls=(attempt == 1 and retry_avoid_tls),
+                force_local_home=(using_local_home or retry_force_offline),
+                avoid_windows_root_tls=retry_avoid_tls,
             )
             try:
                 proc = _s.subprocess.Popen(
@@ -408,14 +411,14 @@ async def start_smoke_server(
                 break
             text = log_file.read_text(encoding="utf-8", errors="replace")
             hit_lock = (
-                attempt == 0
+                attempt < 2
                 and proc.poll() is not None
                 and not using_local_home
                 and local_gradle_home.is_dir()
                 and _s._is_gradle_wrapper_lock_error({"ok": False, "stdout_tail": text, "stderr_tail": ""})
             )
             hit_tls = (
-                attempt == 0
+                attempt < 2
                 and proc.poll() is not None
                 and _s._is_gradle_tls_truststore_error({"ok": False, "stdout_tail": text, "stderr_tail": ""})
             )

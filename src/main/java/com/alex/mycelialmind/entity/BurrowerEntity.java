@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.compat.claims.ClaimProtectionCompat;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.ai.HiveAlertSupportGoal;
@@ -13,9 +12,11 @@ import com.alex.mycelialmind.entity.ai.brain.core.DelayedBehaviour;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -34,8 +35,6 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.List;
 
 /**
  * Siege organism capable of excavating through non-reinforced base walls.
@@ -66,15 +65,23 @@ public class BurrowerEntity extends MycelialMob {
 
             @Override
             protected boolean checkExtraStartConditions(ServerLevel level, MycelialMob entity) {
-                return !entity.isDesynced() && !PurificationZoneTracker.get(level).isProtected(entity.blockPosition());
+                return !entity.isDesynced()
+                        && !PurificationZoneTracker.get(level).isProtected(entity.blockPosition());
             }
 
             @Override
             protected void doDelayedAction(MycelialMob entity) {
                 if (entity.level() instanceof ServerLevel level) {
-                    level.sendParticles(ModParticles.SPORE_MOTE.get(),
-                            entity.getX(), entity.getY() + 0.15D, entity.getZ(),
-                            8, 0.4D, 0.15D, 0.4D, 0.02D);
+                    level.sendParticles(
+                            ModParticles.SPORE_MOTE.get(),
+                            entity.getX(),
+                            entity.getY() + 0.15D,
+                            entity.getZ(),
+                            8,
+                            0.4D,
+                            0.15D,
+                            0.4D,
+                            0.02D);
                 }
             }
         };
@@ -82,20 +89,24 @@ public class BurrowerEntity extends MycelialMob {
 
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
-                new ReactToUnreachableTarget<MycelialMob>()
-                        .afterTicks(30L)
-                        .reaction((level, mob) -> {
-                            if (!mob.isDesynced() && !PurificationZoneTracker.get(level).isProtected(mob.blockPosition())) {
-                                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 45, 1, false, false));
-                                level.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                                        mob.getX(), mob.getY() + 0.2D, mob.getZ(),
-                                        10, 0.45D, 0.2D, 0.45D, 0.03D);
-                            }
-                        }),
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(30L).reaction((level, mob) -> {
+                    if (!mob.isDesynced() && !PurificationZoneTracker.get(level).isProtected(mob.blockPosition())) {
+                        mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 45, 1, false, false));
+                        level.sendParticles(
+                                ModParticles.SPORE_CLOUD.get(),
+                                mob.getX(),
+                                mob.getY() + 0.2D,
+                                mob.getZ(),
+                                10,
+                                0.45D,
+                                0.2D,
+                                0.45D,
+                                0.03D);
+                    }
+                }),
                 tunnelTremor,
                 new SetWalkTargetToAttackTarget<>(),
-                new AnimatableMeleeAttack<>(8)
-        );
+                new AnimatableMeleeAttack<>(8));
     }
 
     @Override
@@ -106,7 +117,8 @@ public class BurrowerEntity extends MycelialMob {
         int interval = siegeBoost ? 18 : 30;
         if (this.level() instanceof ServerLevel serverLevel
                 && this.tickCount % interval == 0
-                && target != null && target.isAlive()
+                && target != null
+                && target.isAlive()
                 && MycelialConfig.BURROWER_BLOCK_BREAKING.get()
                 && !PurificationZoneTracker.get(serverLevel).isProtected(this.blockPosition())) {
             BlockPos front = this.blockPosition().relative(this.getDirection());
@@ -115,7 +127,8 @@ public class BurrowerEntity extends MycelialMob {
             int broken = 0;
             for (int dy = 0; dy <= 1 && broken < (siegeBoost ? 2 : 1); dy++) {
                 for (int lat = 0; lat <= lateralLimit && broken < (siegeBoost ? 2 : 1); lat++) {
-                    BlockPos targetPos = front.above(dy).relative(this.getDirection().getClockWise(), lat);
+                    BlockPos targetPos =
+                            front.above(dy).relative(this.getDirection().getClockWise(), lat);
                     if (!ClaimProtectionCompat.isClaimProtected(serverLevel, targetPos)
                             && canBurrowerBreak(serverLevel, targetPos, maxHardness)) {
                         serverLevel.destroyBlock(targetPos, true, this);
@@ -124,19 +137,30 @@ public class BurrowerEntity extends MycelialMob {
                 }
             }
             if (broken > 0) {
-                serverLevel.playSound(null, this.blockPosition(), ModSounds.BURROWER_TUNNEL.get(), SoundSource.HOSTILE, 0.85F, 1.0F);
+                serverLevel.playSound(
+                        null, this.blockPosition(), ModSounds.BURROWER_TUNNEL.get(), SoundSource.HOSTILE, 0.85F, 1.0F);
             }
         }
         // Subterranean ambush lunge when closing distance outside Pylon protection
         if (this.level() instanceof ServerLevel serverLevel
                 && this.tickCount % 60 == 0
-                && target != null && target.isAlive()
+                && target != null
+                && target.isAlive()
                 && this.distanceToSqr(target) > 64.0D
                 && !PurificationZoneTracker.get(serverLevel).isProtected(this.blockPosition())) {
             this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 45, 1, false, false));
-            serverLevel.sendParticles(ModParticles.SPORE_CLOUD.get(), this.getX(), this.getY() + 0.2, this.getZ(),
-                    14, 0.5, 0.2, 0.5, 0.04);
-            serverLevel.playSound(null, this.blockPosition(), ModSounds.BURROWER_TUNNEL.get(), SoundSource.HOSTILE, 0.75F, 1.2F);
+            serverLevel.sendParticles(
+                    ModParticles.SPORE_CLOUD.get(),
+                    this.getX(),
+                    this.getY() + 0.2,
+                    this.getZ(),
+                    14,
+                    0.5,
+                    0.2,
+                    0.5,
+                    0.04);
+            serverLevel.playSound(
+                    null, this.blockPosition(), ModSounds.BURROWER_TUNNEL.get(), SoundSource.HOSTILE, 0.75F, 1.2F);
         }
     }
 
@@ -170,7 +194,8 @@ public class BurrowerEntity extends MycelialMob {
     }
 
     public static boolean canBurrowerBreak(ServerLevel level, BlockPos targetPos, int maxHardness) {
-        if (!level.isInWorldBounds(targetPos) || PurificationZoneTracker.get(level).isProtected(targetPos)) {
+        if (!level.isInWorldBounds(targetPos)
+                || PurificationZoneTracker.get(level).isProtected(targetPos)) {
             return false;
         }
         if (level.getBlockEntity(targetPos) != null) {

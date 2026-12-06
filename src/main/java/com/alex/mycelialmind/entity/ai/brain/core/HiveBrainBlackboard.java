@@ -1,14 +1,13 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-
-import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
 /**
  * Typed per-entity local blackboard storing permanent or TTL-expiring entries,
@@ -60,9 +59,7 @@ public final class HiveBrainBlackboard {
         if (key.isPersistent()) {
             this.localPersistentKeys.put(key.id(), key);
         }
-        long expiresAt = currentGameTime > Long.MAX_VALUE - ttlTicks
-                ? Long.MAX_VALUE
-                : currentGameTime + ttlTicks;
+        long expiresAt = currentGameTime > Long.MAX_VALUE - ttlTicks ? Long.MAX_VALUE : currentGameTime + ttlTicks;
         this.entries.put(key, new Entry(value, expiresAt));
     }
 
@@ -273,9 +270,8 @@ public final class HiveBrainBlackboard {
 
     private static <V> void validateValueType(HiveBrainKey<V> key, Object value) {
         if (!key.valueType().isInstance(value)) {
-            throw new IllegalArgumentException(
-                    "Invalid value type for HiveBrainKey '" + key.id() + "': expected "
-                            + key.valueType().getName() + ", got " + value.getClass().getName());
+            throw new IllegalArgumentException("Invalid value type for HiveBrainKey '" + key.id() + "': expected "
+                    + key.valueType().getName() + ", got " + value.getClass().getName());
         }
     }
 }

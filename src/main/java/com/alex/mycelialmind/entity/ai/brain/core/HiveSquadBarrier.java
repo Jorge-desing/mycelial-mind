@@ -1,9 +1,9 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 
 /**
  * Pure synchronization barrier coordinating squad HTN primitives (e.g. hold flank,

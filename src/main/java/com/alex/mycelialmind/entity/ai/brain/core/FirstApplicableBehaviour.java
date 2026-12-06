@@ -1,11 +1,10 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Composite selector that evaluates children in registration order and runs the first one that starts.

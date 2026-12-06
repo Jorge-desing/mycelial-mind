@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
@@ -13,9 +12,11 @@ import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,8 +34,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
-
-import java.util.List;
 
 /**
  * Endgame relic forged from the Hive Heart.
@@ -59,12 +58,14 @@ public class SynapticSuppressorItem extends Item {
                     com.alex.mycelialmind.world.PurificationZoneTracker.get(serverLevel);
             for (var entry : tracker.getNodesWithin(player.blockPosition(), 20, 16)) {
                 if (entry.getValue() != com.alex.mycelialmind.world.SynapticNodeType.SYMBIOTIC
-                        && serverLevel.getBlockEntity(entry.getKey()) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity nodeBe) {
+                        && serverLevel.getBlockEntity(entry.getKey())
+                                instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity nodeBe) {
                     nodeBe.purgeVolatileBuffer(serverLevel, entry.getKey(), true);
                 }
             }
 
-            for (MycelialMob mob : serverLevel.getEntitiesOfClass(MycelialMob.class, player.getBoundingBox().inflate(20.0D))) {
+            for (MycelialMob mob : serverLevel.getEntitiesOfClass(
+                    MycelialMob.class, player.getBoundingBox().inflate(20.0D))) {
                 if (mob.distanceToSqr(player) > 400.0D) {
                     continue;
                 }
@@ -78,7 +79,8 @@ public class SynapticSuppressorItem extends Item {
                     mob.applyGlobalHiveState(serverLevel, hive);
                 }
             }
-            for (PurifierDroneEntity drone : serverLevel.getEntitiesOfClass(PurifierDroneEntity.class, player.getBoundingBox().inflate(20.0D))) {
+            for (PurifierDroneEntity drone : serverLevel.getEntitiesOfClass(
+                    PurifierDroneEntity.class, player.getBoundingBox().inflate(20.0D))) {
                 if (drone.distanceToSqr(player) <= 400.0D) {
                     drone.clearJam();
                 }
@@ -105,38 +107,54 @@ public class SynapticSuppressorItem extends Item {
                         1,
                         DimensionalHomeostasisEngine.SUPPRESSOR_SEDATION,
                         DimensionalHomeostasisEngine.SUPPRESSOR_SENSITIZATION_REDUCTION,
-                        player instanceof ServerPlayer sp ? sp : null
-                );
+                        player instanceof ServerPlayer sp ? sp : null);
             }
 
-            serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                    player.getX(), player.getY() + 1.0, player.getZ(),
-                    48, 4.0, 1.0, 4.0, 0.12);
-            serverLevel.playSound(null, player.blockPosition(),
-                    ModSounds.SUPPRESSOR_DISCHARGE.get(), SoundSource.PLAYERS, 1.2F, 1.0F);
+            serverLevel.sendParticles(
+                    ModParticles.PURIFIER_CROSS.get(),
+                    player.getX(),
+                    player.getY() + 1.0,
+                    player.getZ(),
+                    48,
+                    4.0,
+                    1.0,
+                    4.0,
+                    0.12);
+            serverLevel.playSound(
+                    null,
+                    player.blockPosition(),
+                    ModSounds.SUPPRESSOR_DISCHARGE.get(),
+                    SoundSource.PLAYERS,
+                    1.2F,
+                    1.0F);
 
             for (ServerPlayer sp : serverLevel.players()) {
                 PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(serverLevel, sp));
             }
             if (player instanceof ServerPlayer activator) {
-                JuiceCuePayload.sendToPlayer(activator, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, activator.position());
+                JuiceCuePayload.sendToPlayer(
+                        activator, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, activator.position());
             }
 
             player.sendSystemMessage(Component.translatable(
-                    "message.mycelialmind.suppressor_activated",
-                    MycelialConfig.SUPPRESSOR_COOLDOWN_SECONDS.get()
-            ).withStyle(ChatFormatting.AQUA));
+                            "message.mycelialmind.suppressor_activated",
+                            MycelialConfig.SUPPRESSOR_COOLDOWN_SECONDS.get())
+                    .withStyle(ChatFormatting.AQUA));
 
             player.getCooldowns().addCooldown(this, 200);
-            stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            stack.hurtAndBreak(
+                    1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             if (!player.isCreative() && !player.getAbilities().instabuild) {
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.HUNGER,
                         com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.RELIC_BACKLASH_HUNGER_TICKS,
                         0));
-                player.getFoodData().setFoodLevel(Math.max(0,
-                        player.getFoodData().getFoodLevel()
-                                - com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.RELIC_BACKLASH_FOOD_COST));
+                player.getFoodData()
+                        .setFoodLevel(Math.max(
+                                0,
+                                player.getFoodData().getFoodLevel()
+                                        - com.alex.mycelialmind.hive.AcquisitionDifficultyEngine
+                                                .RELIC_BACKLASH_FOOD_COST));
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
@@ -149,8 +167,9 @@ public class SynapticSuppressorItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.synaptic_suppressor").withStyle(ChatFormatting.AQUA));
-        com.alex.mycelialmind.util.ClientTooltipHelper.appendShiftDetails(tooltip,
-                "tooltip.mycelialmind.synaptic_suppressor.shift_backlash");
+        tooltip.add(Component.translatable("tooltip.mycelialmind.synaptic_suppressor")
+                .withStyle(ChatFormatting.AQUA));
+        com.alex.mycelialmind.util.ClientTooltipHelper.appendShiftDetails(
+                tooltip, "tooltip.mycelialmind.synaptic_suppressor.shift_backlash");
     }
 }

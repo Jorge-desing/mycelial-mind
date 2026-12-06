@@ -31,6 +31,8 @@ import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialParticles;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
@@ -71,9 +73,6 @@ import net.neoforged.neoforge.event.village.WandererTradesEvent;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import javax.annotation.Nullable;
-import java.util.List;
-
 /**
  * Integrates Mycelial Mind organically with Vanilla Minecraft systems:
  * - Hopper / sided IItemHandler capability on the Synaptic Research Bench,
@@ -83,8 +82,7 @@ import java.util.List;
  * - Crafting / pickup progression milestone detection
  */
 public final class MycelialVanillaIntegration {
-    private MycelialVanillaIntegration() {
-    }
+    private MycelialVanillaIntegration() {}
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(MycelialVanillaIntegration::onRegisterCapabilities);
@@ -137,9 +135,16 @@ public final class MycelialVanillaIntegration {
         if (!event.isSimulated() && event.getLevel() instanceof ServerLevel serverLevel) {
             BlockPos pos = event.getPos();
             com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(serverLevel, pos, 4.0F);
-            serverLevel.sendParticles(ModParticles.SPORE_MOTE.get(),
-                    pos.getX() + 0.5D, pos.getY() + 1.02D, pos.getZ() + 0.5D,
-                    8, 0.30D, 0.08D, 0.30D, 0.02D);
+            serverLevel.sendParticles(
+                    ModParticles.SPORE_MOTE.get(),
+                    pos.getX() + 0.5D,
+                    pos.getY() + 1.02D,
+                    pos.getZ() + 0.5D,
+                    8,
+                    0.30D,
+                    0.08D,
+                    0.30D,
+                    0.02D);
         }
     }
 
@@ -150,11 +155,12 @@ public final class MycelialVanillaIntegration {
             return;
         }
         com.alex.mycelialmind.hive.EvolutionRank rank = com.alex.mycelialmind.item.ChitinArmorItem.getArmorRank(stack);
-        double bonus = switch (rank) {
-            case MUTATED -> 0.05D;
-            case ELITE -> 0.10D;
-            default -> 0.0D;
-        };
+        double bonus =
+                switch (rank) {
+                    case MUTATED -> 0.05D;
+                    case ELITE -> 0.10D;
+                    default -> 0.0D;
+                };
         if (bonus <= 0.0D) {
             return;
         }
@@ -175,7 +181,8 @@ public final class MycelialVanillaIntegration {
         if (!(left.getItem() instanceof com.alex.mycelialmind.item.ChitinArmorItem) || right.isEmpty()) {
             return;
         }
-        com.alex.mycelialmind.hive.EvolutionRank current = com.alex.mycelialmind.item.ChitinArmorItem.getArmorRank(left);
+        com.alex.mycelialmind.hive.EvolutionRank current =
+                com.alex.mycelialmind.item.ChitinArmorItem.getArmorRank(left);
         ItemStack output = ItemStack.EMPTY;
         long cost = 0L;
         int materialCost = 0;
@@ -183,14 +190,16 @@ public final class MycelialVanillaIntegration {
         if (current == com.alex.mycelialmind.hive.EvolutionRank.BASE && right.is(ModItems.SYNAPTIC_CORE.get())) {
             output = left.copy();
             output.setCount(1);
-            com.alex.mycelialmind.item.ChitinArmorItem.setArmorRank(output, com.alex.mycelialmind.hive.EvolutionRank.MUTATED);
+            com.alex.mycelialmind.item.ChitinArmorItem.setArmorRank(
+                    output, com.alex.mycelialmind.hive.EvolutionRank.MUTATED);
             cost = 6L;
             materialCost = 1;
         } else if (current == com.alex.mycelialmind.hive.EvolutionRank.MUTATED
                 && (right.is(ModItems.OVERMIND_ESSENCE.get()) || right.is(ModItems.TIDE_BEACON.get()))) {
             output = left.copy();
             output.setCount(1);
-            com.alex.mycelialmind.item.ChitinArmorItem.setArmorRank(output, com.alex.mycelialmind.hive.EvolutionRank.ELITE);
+            com.alex.mycelialmind.item.ChitinArmorItem.setArmorRank(
+                    output, com.alex.mycelialmind.hive.EvolutionRank.ELITE);
             cost = 12L;
             materialCost = 1;
         } else if (left.isDamaged() && right.is(ModItems.CHITIN_PLATE.get())) {
@@ -210,10 +219,12 @@ public final class MycelialVanillaIntegration {
         }
         String customName = event.getName();
         if (customName != null && !customName.isBlank()) {
-            output.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+            output.set(
+                    net.minecraft.core.component.DataComponents.CUSTOM_NAME,
                     net.minecraft.network.chat.Component.literal(customName));
             cost += 1L;
-        } else if (customName != null && customName.isEmpty()
+        } else if (customName != null
+                && customName.isEmpty()
                 && output.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
             output.remove(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
         }
@@ -226,7 +237,8 @@ public final class MycelialVanillaIntegration {
         event.enqueueWork(() -> {
             DispenserBlock.registerProjectileBehavior(ModItems.PURIFIER_GRENADE.get());
             DispenserBlock.registerBehavior(ModItems.SPORE_ANTIDOTE.get(), createAntidoteDispenserBehavior(false));
-            DispenserBlock.registerBehavior(ModItems.CONCENTRATED_ANTIDOTE.get(), createAntidoteDispenserBehavior(true));
+            DispenserBlock.registerBehavior(
+                    ModItems.CONCENTRATED_ANTIDOTE.get(), createAntidoteDispenserBehavior(true));
             DispenserBlock.registerBehavior(ModItems.TRUCE_PHEROMONE.get(), createTrucePheromoneDispenserBehavior());
         });
     }
@@ -238,7 +250,9 @@ public final class MycelialVanillaIntegration {
                 ServerLevel level = source.level();
                 BlockPos front = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
                 AABB box = new AABB(front).inflate(1.0D);
-                List<LivingEntity> infected = level.getEntitiesOfClass(LivingEntity.class, box,
+                List<LivingEntity> infected = level.getEntitiesOfClass(
+                        LivingEntity.class,
+                        box,
                         entity -> !(entity instanceof MycelialMob)
                                 && entity.isAlive()
                                 && (entity.hasEffect(ModEffects.MYCELIAL_INFECTION)
@@ -255,8 +269,13 @@ public final class MycelialVanillaIntegration {
                     target.addEffect(new MobEffectInstance(
                             MobEffects.REGENERATION, concentrated ? 140 : 100, concentrated ? 1 : 0));
                 }
-                level.playSound(null, front, ModSounds.SPORE_ANTIDOTE_CURE.get(),
-                        SoundSource.BLOCKS, 0.9F, concentrated ? 1.15F : 1.0F);
+                level.playSound(
+                        null,
+                        front,
+                        ModSounds.SPORE_ANTIDOTE_CURE.get(),
+                        SoundSource.BLOCKS,
+                        0.9F,
+                        concentrated ? 1.15F : 1.0F);
                 stack.shrink(1);
                 return stack;
             }
@@ -269,7 +288,8 @@ public final class MycelialVanillaIntegration {
             protected ItemStack execute(BlockSource source, ItemStack stack) {
                 ServerLevel level = source.level();
                 BlockPos front = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-                for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(front).inflate(4.0D))) {
+                for (ServerPlayer player :
+                        level.getEntitiesOfClass(ServerPlayer.class, new AABB(front).inflate(4.0D))) {
                     PlayerDiplomacyData dip = player.getData(ModAttachments.DIPLOMACY);
                     if (dip.getBetrayalCooldownTicks() <= 0) {
                         dip.setTruceTicks(TrucePheromoneItem.TRUCE_DURATION_TICKS);
@@ -283,14 +303,19 @@ public final class MycelialVanillaIntegration {
                             1,
                             DimensionalHomeostasisEngine.TRUCE_PHEROMONE_SEDATION,
                             DimensionalHomeostasisEngine.TRUCE_PHEROMONE_SENSITIZATION_REDUCTION,
-                            null
-                    );
+                            null);
                 }
-                level.sendParticles(ModParticles.HISTAMINE_PULSE.get(),
-                        front.getX() + 0.5D, front.getY() + 0.5D, front.getZ() + 0.5D,
-                        18, 0.45D, 0.45D, 0.45D, 0.04D);
-                level.playSound(null, front, ModSounds.TRUCE_PHEROMONE_SPRAY.get(),
-                        SoundSource.BLOCKS, 0.95F, 1.0F);
+                level.sendParticles(
+                        ModParticles.HISTAMINE_PULSE.get(),
+                        front.getX() + 0.5D,
+                        front.getY() + 0.5D,
+                        front.getZ() + 0.5D,
+                        18,
+                        0.45D,
+                        0.45D,
+                        0.45D,
+                        0.04D);
+                level.playSound(null, front, ModSounds.TRUCE_PHEROMONE_SPRAY.get(), SoundSource.BLOCKS, 0.95F, 1.0F);
                 stack.shrink(1);
                 return stack;
             }
@@ -299,44 +324,35 @@ public final class MycelialVanillaIntegration {
 
     private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntities.SYNAPTIC_BENCH.get(),
-                SidedSynapticBenchHandler::new
-        );
+                Capabilities.ItemHandler.BLOCK, ModBlockEntities.SYNAPTIC_BENCH.get(), SidedSynapticBenchHandler::new);
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 ModBlockEntities.PURIFICATION_TURRET.get(),
-                (turret, side) -> new PurificationTurretItemHandler(turret)
-        );
+                (turret, side) -> new PurificationTurretItemHandler(turret));
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 ModBlockEntities.MONUMENT_FOCUS.get(),
                 (focus, side) -> focus.getBlockState().is(ModBlocks.PURIFICATION_PYLON.get())
                         ? new MonumentFocusItemHandler(focus)
-                        : null
-        );
+                        : null);
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 ModBlockEntities.SYNAPTIC_NODE.get(),
-                (node, side) -> new SynapticNodeItemHandler(node)
-        );
+                (node, side) -> new SynapticNodeItemHandler(node));
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 ModBlockEntities.SOVEREIGN_NEXUS.get(),
-                (nexus, side) -> new SovereignNexusItemHandler(nexus)
-        );
+                (nexus, side) -> new SovereignNexusItemHandler(nexus));
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 ModBlockEntities.MONUMENT_FOCUS.get(),
                 (focus, side) -> focus.getBlockState().is(ModBlocks.PURIFICATION_PYLON.get())
                         ? new MonumentFocusEnergyStorage(focus)
-                        : null
-        );
+                        : null);
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 ModBlockEntities.PURIFICATION_TURRET.get(),
-                (turret, side) -> new PurificationTurretEnergyStorage(turret)
-        );
+                (turret, side) -> new PurificationTurretEnergyStorage(turret));
     }
 
     @SubscribeEvent
@@ -345,69 +361,59 @@ public final class MycelialVanillaIntegration {
         builder.addRecipe(
                 DataComponentIngredient.of(false, PotionContents.createItemStack(Items.POTION, Potions.AWKWARD)),
                 Ingredient.of(ModItems.LATENT_SPORE.get()),
-                new ItemStack(ModItems.SPORE_ANTIDOTE.get())
-        );
+                new ItemStack(ModItems.SPORE_ANTIDOTE.get()));
         builder.addRecipe(
                 Ingredient.of(ModItems.SPORE_ANTIDOTE.get()),
                 Ingredient.of(Items.AMETHYST_SHARD),
-                new ItemStack(ModItems.CONCENTRATED_ANTIDOTE.get())
-        );
+                new ItemStack(ModItems.CONCENTRATED_ANTIDOTE.get()));
         builder.addRecipe(
                 DataComponentIngredient.of(false, PotionContents.createItemStack(Items.POTION, Potions.AWKWARD)),
                 Ingredient.of(ModItems.ROOT_SAP_VIAL.get()),
-                new ItemStack(ModItems.CONCENTRATED_ANTIDOTE.get())
-        );
+                new ItemStack(ModItems.CONCENTRATED_ANTIDOTE.get()));
     }
 
     @SubscribeEvent
     public static void onVillagerTrades(VillagerTradesEvent event) {
         if (event.getType() == VillagerProfession.CLERIC) {
-            event.getTrades().get(2).add(new BasicItemListing(
-                    new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), 8),
-                    new ItemStack(Items.EMERALD, 1),
-                    8, 5, 0.05F));
-            event.getTrades().get(3).add(new BasicItemListing(
-                    7,
-                    new ItemStack(ModItems.SPORE_ANTIDOTE.get(), 1),
-                    4, 10, 0.05F));
-            event.getTrades().get(4).add(new BasicItemListing(
-                    8,
-                    new ItemStack(ModItems.LATENT_SPORE.get(), 2),
-                    3, 15, 0.05F));
-            event.getTrades().get(5).add(new BasicItemListing(
-                    18,
-                    new ItemStack(ModItems.CONCENTRATED_ANTIDOTE.get(), 1),
-                    2, 20, 0.05F));
+            event.getTrades()
+                    .get(2)
+                    .add(new BasicItemListing(
+                            new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), 8),
+                            new ItemStack(Items.EMERALD, 1),
+                            8,
+                            5,
+                            0.05F));
+            event.getTrades()
+                    .get(3)
+                    .add(new BasicItemListing(7, new ItemStack(ModItems.SPORE_ANTIDOTE.get(), 1), 4, 10, 0.05F));
+            event.getTrades()
+                    .get(4)
+                    .add(new BasicItemListing(8, new ItemStack(ModItems.LATENT_SPORE.get(), 2), 3, 15, 0.05F));
+            event.getTrades()
+                    .get(5)
+                    .add(new BasicItemListing(
+                            18, new ItemStack(ModItems.CONCENTRATED_ANTIDOTE.get(), 1), 2, 20, 0.05F));
         } else if (event.getType() == VillagerProfession.MASON) {
-            event.getTrades().get(3).add(new BasicItemListing(
-                    6,
-                    new ItemStack(ModBlocks.MYCELIAL_ARCH_BRICK.get(), 2),
-                    4, 10, 0.05F));
-            event.getTrades().get(4).add(new BasicItemListing(
-                    10,
-                    new ItemStack(ModBlocks.CHITIN_PILLAR.get(), 1),
-                    3, 15, 0.05F));
+            event.getTrades()
+                    .get(3)
+                    .add(new BasicItemListing(6, new ItemStack(ModBlocks.MYCELIAL_ARCH_BRICK.get(), 2), 4, 10, 0.05F));
+            event.getTrades()
+                    .get(4)
+                    .add(new BasicItemListing(10, new ItemStack(ModBlocks.CHITIN_PILLAR.get(), 1), 3, 15, 0.05F));
         }
     }
 
     @SubscribeEvent
     public static void onWandererTrades(WandererTradesEvent event) {
-        event.getGenericTrades().add(new BasicItemListing(
-                5,
-                new ItemStack(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get(), 1),
-                4, 5, 0.05F));
-        event.getGenericTrades().add(new BasicItemListing(
-                8,
-                new ItemStack(ModItems.SPORE_ANTIDOTE.get(), 1),
-                3, 5, 0.05F));
-        event.getRareTrades().add(new BasicItemListing(
-                16,
-                new ItemStack(ModBlocks.LUMINESCENT_AMBER_VEIN.get(), 1),
-                2, 15, 0.05F));
-        event.getRareTrades().add(new BasicItemListing(
-                14,
-                new ItemStack(ModItems.TRUCE_PHEROMONE.get(), 1),
-                2, 15, 0.05F));
+        event.getGenericTrades()
+                .add(new BasicItemListing(
+                        5, new ItemStack(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get(), 1), 4, 5, 0.05F));
+        event.getGenericTrades()
+                .add(new BasicItemListing(8, new ItemStack(ModItems.SPORE_ANTIDOTE.get(), 1), 3, 5, 0.05F));
+        event.getRareTrades()
+                .add(new BasicItemListing(16, new ItemStack(ModBlocks.LUMINESCENT_AMBER_VEIN.get(), 1), 2, 15, 0.05F));
+        event.getRareTrades()
+                .add(new BasicItemListing(14, new ItemStack(ModItems.TRUCE_PHEROMONE.get(), 1), 2, 15, 0.05F));
     }
 
     @SubscribeEvent
@@ -452,7 +458,7 @@ public final class MycelialVanillaIntegration {
         return stack.getCount() <= 1 ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - 1);
     }
 
-    private static abstract class InsertOnlySingleUseHandler implements IItemHandler {
+    private abstract static class InsertOnlySingleUseHandler implements IItemHandler {
         @Override
         public int getSlots() {
             return 1;
@@ -474,8 +480,8 @@ public final class MycelialVanillaIntegration {
         }
     }
 
-    private static ItemStack useSingleItem(ItemStack stack, boolean simulate,
-            java.util.function.Predicate<ItemStack> operation) {
+    private static ItemStack useSingleItem(
+            ItemStack stack, boolean simulate, java.util.function.Predicate<ItemStack> operation) {
         if (!simulate && !operation.test(stack.copyWithCount(1))) {
             return stack;
         }
@@ -491,9 +497,8 @@ public final class MycelialVanillaIntegration {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return slot == 0 && (turret.canCleanJamWith(stack)
-                    || turret.canUpgradeWith(stack)
-                    || turret.canReloadWith(stack));
+            return slot == 0
+                    && (turret.canCleanJamWith(stack) || turret.canUpgradeWith(stack) || turret.canReloadWith(stack));
         }
 
         @Override
@@ -522,8 +527,7 @@ public final class MycelialVanillaIntegration {
         }
 
         private boolean canRecharge(ItemStack stack) {
-            return !(focus.getTier() == 1 && stack.is(ModItems.SYNAPTIC_CORE.get()))
-                    && focus.canRechargeWith(stack);
+            return !(focus.getTier() == 1 && stack.is(ModItems.SYNAPTIC_CORE.get())) && focus.canRechargeWith(stack);
         }
 
         @Override
@@ -574,6 +578,7 @@ public final class MycelialVanillaIntegration {
 
     public static final class SidedSynapticBenchHandler implements IItemHandler {
         private final SynapticBenchBlockEntity bench;
+
         @Nullable
         private final Direction side;
 
@@ -772,8 +777,7 @@ public final class MycelialVanillaIntegration {
 
         @Override
         public boolean canReceive() {
-            return !turret.isJammed()
-                    && MycelialConfig.readBooleanSafe(MycelialConfig.FE_INTEGRATION_ENABLED);
+            return !turret.isJammed() && MycelialConfig.readBooleanSafe(MycelialConfig.FE_INTEGRATION_ENABLED);
         }
     }
 }

@@ -38,9 +38,16 @@ public class MycelialParticle extends TextureSheetParticle {
     private int delayTicks;
     private boolean bounced;
 
-    public MycelialParticle(ClientLevel level, double x, double y, double z,
-                            double xd, double yd, double zd,
-                            SpriteSet sprites, ParticleSpec spec) {
+    public MycelialParticle(
+            ClientLevel level,
+            double x,
+            double y,
+            double z,
+            double xd,
+            double yd,
+            double zd,
+            SpriteSet sprites,
+            ParticleSpec spec) {
         super(level, x, y, z);
         this.spec = spec;
         this.sprites = sprites;
@@ -84,7 +91,8 @@ public class MycelialParticle extends TextureSheetParticle {
     }
 
     private void applyTint(float brightness) {
-        this.setColor(this.tintRed * this.tintJitter * brightness,
+        this.setColor(
+                this.tintRed * this.tintJitter * brightness,
                 this.tintGreen * this.tintJitter * brightness,
                 this.tintBlue * this.tintJitter * brightness);
     }
@@ -233,7 +241,10 @@ public class MycelialParticle extends TextureSheetParticle {
 
     private boolean isOnGround() {
         BlockPos below = BlockPos.containing(this.x, this.y - 0.06D, this.z);
-        return !this.level.getBlockState(below).getCollisionShape(this.level, below).isEmpty();
+        return !this.level
+                .getBlockState(below)
+                .getCollisionShape(this.level, below)
+                .isEmpty();
     }
 
     private void updateAlpha(float progress) {

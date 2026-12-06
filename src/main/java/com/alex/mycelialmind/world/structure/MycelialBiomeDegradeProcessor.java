@@ -5,6 +5,7 @@ import com.alex.mycelialmind.registry.ModStructures;
 import com.alex.mycelialmind.world.TerrainPlacementPolicy;
 import com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle;
 import com.mojang.serialization.MapCodec;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldGenLevel;
@@ -14,8 +15,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-
-import javax.annotation.Nullable;
 
 /**
  * Weathering processor that adapts subterranean mycelial structure shells to their surrounding
@@ -39,8 +38,7 @@ public class MycelialBiomeDegradeProcessor extends StructureProcessor {
             BlockPos pos,
             StructureTemplate.StructureBlockInfo blockInfo,
             StructureTemplate.StructureBlockInfo relativeBlockInfo,
-            StructurePlaceSettings settings
-    ) {
+            StructurePlaceSettings settings) {
         if (!(level instanceof WorldGenLevel wgl)) {
             return relativeBlockInfo;
         }
@@ -58,7 +56,8 @@ public class MycelialBiomeDegradeProcessor extends StructureProcessor {
         }
 
         int hash = Math.floorMod(worldPos.getX() * 31 + worldPos.getZ() * 17 + worldPos.getY() * 13, 8);
-        BlockState adapted = selectAdaptedBlock(style, existingState, blockInfo.pos().getY(), hash);
+        BlockState adapted =
+                selectAdaptedBlock(style, existingState, blockInfo.pos().getY(), hash);
         if (adapted == existingState) {
             return relativeBlockInfo;
         }
@@ -73,11 +72,7 @@ public class MycelialBiomeDegradeProcessor extends StructureProcessor {
     }
 
     public static String selectAdaptedBlockId(
-            CaveBiomeDegradeStyle style,
-            String fallbackId,
-            int templateLocalY,
-            int hashMod8
-    ) {
+            CaveBiomeDegradeStyle style, String fallbackId, int templateLocalY, int hashMod8) {
         if (style == null || hashMod8 >= 2 || hashMod8 < 0) {
             return fallbackId;
         }
@@ -85,9 +80,7 @@ public class MycelialBiomeDegradeProcessor extends StructureProcessor {
             case LUSH -> hashMod8 == 0
                     ? (templateLocalY == 0 ? "minecraft:moss_block" : "minecraft:mossy_cobblestone")
                     : "minecraft:mossy_cobblestone";
-            case DRIPSTONE -> hashMod8 == 0
-                    ? "minecraft:dripstone_block"
-                    : "minecraft:calcite";
+            case DRIPSTONE -> hashMod8 == 0 ? "minecraft:dripstone_block" : "minecraft:calcite";
             case DEEP_DARK -> hashMod8 == 0
                     ? (templateLocalY == 0 ? "minecraft:sculk" : "minecraft:polished_deepslate")
                     : "minecraft:cobbled_deepslate";
@@ -99,23 +92,23 @@ public class MycelialBiomeDegradeProcessor extends StructureProcessor {
     }
 
     public static BlockState selectAdaptedBlock(
-            CaveBiomeDegradeStyle style,
-            BlockState fallback,
-            int templateLocalY,
-            int hashMod8
-    ) {
+            CaveBiomeDegradeStyle style, BlockState fallback, int templateLocalY, int hashMod8) {
         if (hashMod8 >= 2) {
             return fallback;
         }
         return switch (style) {
             case LUSH -> hashMod8 == 0
-                    ? (templateLocalY == 0 ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.MOSSY_COBBLESTONE.defaultBlockState())
+                    ? (templateLocalY == 0
+                            ? Blocks.MOSS_BLOCK.defaultBlockState()
+                            : Blocks.MOSSY_COBBLESTONE.defaultBlockState())
                     : Blocks.MOSSY_COBBLESTONE.defaultBlockState();
             case DRIPSTONE -> hashMod8 == 0
                     ? Blocks.DRIPSTONE_BLOCK.defaultBlockState()
                     : Blocks.CALCITE.defaultBlockState();
             case DEEP_DARK -> hashMod8 == 0
-                    ? (templateLocalY == 0 ? Blocks.SCULK.defaultBlockState() : Blocks.POLISHED_DEEPSLATE.defaultBlockState())
+                    ? (templateLocalY == 0
+                            ? Blocks.SCULK.defaultBlockState()
+                            : Blocks.POLISHED_DEEPSLATE.defaultBlockState())
                     : Blocks.COBBLED_DEEPSLATE.defaultBlockState();
             case DEEP_MYCELIUM -> hashMod8 == 0 && templateLocalY == 0
                     ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()

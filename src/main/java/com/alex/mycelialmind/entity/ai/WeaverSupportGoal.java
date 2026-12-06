@@ -2,13 +2,12 @@ package com.alex.mycelialmind.entity.ai;
 
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
+import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.AABB;
-
-import java.util.EnumSet;
 
 /** Keeps support in range while allowing the weaver to defend itself up close. */
 public final class WeaverSupportGoal extends Goal {
@@ -31,7 +30,9 @@ public final class WeaverSupportGoal extends Goal {
     }
 
     private boolean shouldFollow(double minDistanceSqr) {
-        BlockPos ally = mob.getBrain().getMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get()).orElse(null);
+        BlockPos ally = mob.getBrain()
+                .getMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get())
+                .orElse(null);
         LivingEntity target = mob.getTarget();
         boolean evasionCanRun = EvasiveStrafeGoal.canEvadeTarget(mob, target);
         if (mob.isDesynced() || evasionCanRun || ally == null || !hasValidAlly(ally)) {
@@ -45,8 +46,11 @@ public final class WeaverSupportGoal extends Goal {
         if (!(mob.level() instanceof ServerLevel level) || !level.hasChunkAt(position)) {
             return false;
         }
-        return !level.getEntitiesOfClass(MycelialMob.class, new AABB(position).inflate(3),
-                ally -> ally != mob && ally.isAlive() && !mob.isRivalStrainTarget(ally)).isEmpty();
+        return !level.getEntitiesOfClass(
+                        MycelialMob.class,
+                        new AABB(position).inflate(3),
+                        ally -> ally != mob && ally.isAlive() && !mob.isRivalStrainTarget(ally))
+                .isEmpty();
     }
 
     @Override

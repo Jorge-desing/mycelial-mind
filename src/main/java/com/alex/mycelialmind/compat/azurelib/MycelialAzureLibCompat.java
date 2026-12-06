@@ -11,8 +11,7 @@ import net.neoforged.fml.ModList;
 public final class MycelialAzureLibCompat {
     public static final String MOD_ID = "azurelib";
 
-    private MycelialAzureLibCompat() {
-    }
+    private MycelialAzureLibCompat() {}
 
     public static boolean isAzureLibLoaded() {
         return ModList.get().isLoaded(MOD_ID);

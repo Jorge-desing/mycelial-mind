@@ -1,15 +1,14 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
-
-import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 
 /**
  * Serializable runtime state of an entity's active HTN plan:
@@ -39,8 +38,7 @@ public final class HiveHtnPlanState {
     private long repairs = 0L;
     private boolean restoredNeedsQueueRebuild = false;
 
-    public synchronized void setFromPlan(
-            HiveHtnPlanner.HtnPlan plan, long gameTime, String statusLabel) {
+    public synchronized void setFromPlan(HiveHtnPlanner.HtnPlan plan, long gameTime, String statusLabel) {
         this.rootId = plan.rootId();
         this.primitiveIds.clear();
         for (HiveHtnTask.Primitive p : plan.primitives()) {
@@ -59,9 +57,7 @@ public final class HiveHtnPlanState {
     }
 
     public synchronized void syncFromQueue(
-            @Nullable ArrayDeque<HiveHtnTask.Primitive> queue,
-            @Nullable String rootTaskId,
-            long gameTime) {
+            @Nullable ArrayDeque<HiveHtnTask.Primitive> queue, @Nullable String rootTaskId, long gameTime) {
         this.primitiveIds.clear();
         if (queue != null) {
             for (HiveHtnTask.Primitive p : queue) {

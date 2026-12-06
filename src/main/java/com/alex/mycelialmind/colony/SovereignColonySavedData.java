@@ -1,5 +1,11 @@
 package com.alex.mycelialmind.colony;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -7,13 +13,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
-
-import javax.annotation.Nullable;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Per-dimension SavedData persisting all Sovereign Hive Colonies anchored by Sovereign Nexus blocks.
@@ -25,10 +24,9 @@ public class SovereignColonySavedData extends SavedData {
     private final Map<BlockPos, SovereignColonyData> coloniesByNexus = new LinkedHashMap<>();
 
     public static SovereignColonySavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(
-                new Factory<>(SovereignColonySavedData::new, SovereignColonySavedData::load),
-                DATA_NAME
-        );
+        return level.getDataStorage()
+                .computeIfAbsent(
+                        new Factory<>(SovereignColonySavedData::new, SovereignColonySavedData::load), DATA_NAME);
     }
 
     public Collection<SovereignColonyData> getAllColonies() {
@@ -108,7 +106,8 @@ public class SovereignColonySavedData extends SavedData {
         double maxDistSq = maxDistance * maxDistance;
         for (SovereignColonyData data : coloniesByNexus.values()) {
             if (data.getNexusPos().distSqr(pos) <= maxDistSq
-                    && com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(level, data.getNexusPos())) {
+                    && com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(
+                            level, data.getNexusPos())) {
                 return true;
             }
         }

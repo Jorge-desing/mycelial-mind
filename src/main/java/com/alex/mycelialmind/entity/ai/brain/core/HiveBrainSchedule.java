@@ -1,14 +1,13 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.schedule.Activity;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.schedule.Activity;
 
 /**
  * Clean-room declarative activity schedule for {@link HiveBrain}.
@@ -31,8 +30,7 @@ public final class HiveBrainSchedule {
             this.windows.add(new WindowEntry(
                     HiveBrainScheduler.normalizeDayTick(startDayTick),
                     HiveBrainScheduler.normalizeDayTick(endDayTick),
-                    activity
-            ));
+                    activity));
         }
         return this;
     }
@@ -91,12 +89,9 @@ public final class HiveBrainSchedule {
         }
     }
 
-    private record WindowEntry(int startTick, int endTick, Activity activity) {
-    }
+    private record WindowEntry(int startTick, int endTick, Activity activity) {}
 
-    private record PredicateRule(BiPredicate<ServerLevel, LivingEntity> condition, Activity activity) {
-    }
+    private record PredicateRule(BiPredicate<ServerLevel, LivingEntity> condition, Activity activity) {}
 
-    private record CallbackEntry(int dayTick, BiConsumer<ServerLevel, LivingEntity> callback) {
-    }
+    private record CallbackEntry(int dayTick, BiConsumer<ServerLevel, LivingEntity> callback) {}
 }

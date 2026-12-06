@@ -3,6 +3,9 @@ package com.alex.mycelialmind.entity.ai.brain.sensor;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,10 +13,6 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Comparator;
-import java.util.List;
-import java.util.function.BiPredicate;
 
 /**
  * Scans for nearby airborne {@link Projectile} instances moving toward the entity and
@@ -56,8 +55,7 @@ public class IncomingProjectilesSensor<E extends LivingEntity> extends HiveSenso
         if (distSqr <= 1.0E-6D) {
             return true;
         }
-        double dot = projVel.scale(1.0D / Math.sqrt(velSqr))
-                .dot(toEntity.scale(1.0D / Math.sqrt(distSqr)));
+        double dot = projVel.scale(1.0D / Math.sqrt(velSqr)).dot(toEntity.scale(1.0D / Math.sqrt(distSqr)));
         return dot >= minDot;
     }
 
@@ -69,7 +67,8 @@ public class IncomingProjectilesSensor<E extends LivingEntity> extends HiveSenso
     @Override
     protected void scan(ServerLevel level, E entity) {
         Vec3 targetCenter = entity.position().add(0.0D, entity.getBbHeight() * 0.5D, 0.0D);
-        Projectile nearest = level.getEntitiesOfClass(
+        Projectile nearest = level
+                .getEntitiesOfClass(
                         Projectile.class,
                         entity.getBoundingBox().inflate(this.radius),
                         projectile -> projectile.isAlive()

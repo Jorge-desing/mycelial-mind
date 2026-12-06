@@ -1,16 +1,15 @@
 package com.alex.mycelialmind.colony;
 
+import java.util.EnumMap;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 
-import javax.annotation.Nullable;
-import java.util.EnumMap;
-import java.util.UUID;
-
 /** Persisted evidence and vocabulary for a single colony site. */
 public final class ColonyDialect {
-    public record Episode(UUID id, UUID worker, long tick) { }
+    public record Episode(UUID id, UUID worker, long tick) {}
 
     private final EnumMap<ColonySiteHabit, Episode> episodes = new EnumMap<>(ColonySiteHabit.class);
     private long lastCallTick = Long.MIN_VALUE;
@@ -117,7 +116,8 @@ public final class ColonyDialect {
             ColonySiteHabit habit = ColonySiteHabit.fromIndex(entry.getInt("Habit"));
             if (habit == ColonySiteHabit.NONE) continue;
             if (entry.hasUUID("Episode") && entry.hasUUID("Worker")) {
-                dialect.episodes.put(habit, new Episode(entry.getUUID("Episode"), entry.getUUID("Worker"), entry.getLong("Tick")));
+                dialect.episodes.put(
+                        habit, new Episode(entry.getUUID("Episode"), entry.getUUID("Worker"), entry.getLong("Tick")));
             }
             if (entry.contains("CallMask")) {
                 int mask = entry.getInt("CallMask") & 0x1ff;

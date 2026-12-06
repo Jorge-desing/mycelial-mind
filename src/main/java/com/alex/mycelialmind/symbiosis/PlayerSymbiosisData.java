@@ -2,16 +2,15 @@ package com.alex.mycelialmind.symbiosis;
 
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.util.EnumBitmask;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.neoforged.neoforge.common.util.INBTSerializable;
-
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Set;
 
 /**
  * Per-player Symbiosis attachment storing up to MAX_MUTAGEN_SLOTS active mutagens.

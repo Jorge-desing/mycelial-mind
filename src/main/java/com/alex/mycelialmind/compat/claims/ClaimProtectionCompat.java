@@ -2,6 +2,8 @@ package com.alex.mycelialmind.compat.claims;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.config.MycelialConfig;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -10,9 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
-
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Method;
 
 /**
  * Optional runtime bridge for land-claim protection mods (FTB Chunks and Open Parties & Claims).
@@ -37,8 +36,7 @@ public final class ClaimProtectionCompat {
     private static Method opacGetByChunkPosMethod;
     private static Method opacGetByCoordsMethod;
 
-    private ClaimProtectionCompat() {
-    }
+    private ClaimProtectionCompat() {}
 
     /**
      * Returns {@code true} if {@code pos} lies inside a chunk claimed by FTB Chunks or
@@ -95,7 +93,8 @@ public final class ClaimProtectionCompat {
             return ftbGetChunkMethod.invoke(manager, chunkDimPos) != null;
         } catch (Throwable throwable) {
             ftbUnavailable = true;
-            MycelialMind.LOGGER.warn("Disabling FTB Chunks reflection compat after invocation failure: {}", throwable.toString());
+            MycelialMind.LOGGER.warn(
+                    "Disabling FTB Chunks reflection compat after invocation failure: {}", throwable.toString());
             return false;
         }
     }
@@ -152,7 +151,9 @@ public final class ClaimProtectionCompat {
             return opacGetByCoordsMethod.invoke(claimsManager, dimId, chunkPos.x, chunkPos.z) != null;
         } catch (Throwable throwable) {
             opacUnavailable = true;
-            MycelialMind.LOGGER.warn("Disabling Open Parties & Claims reflection compat after invocation failure: {}", throwable.toString());
+            MycelialMind.LOGGER.warn(
+                    "Disabling Open Parties & Claims reflection compat after invocation failure: {}",
+                    throwable.toString());
             return false;
         }
     }
@@ -169,7 +170,8 @@ public final class ClaimProtectionCompat {
             try {
                 opacGetByChunkPosMethod = managerReturnType.getMethod("get", ResourceLocation.class, ChunkPos.class);
             } catch (NoSuchMethodException ignored) {
-                opacGetByCoordsMethod = managerReturnType.getMethod("get", ResourceLocation.class, int.class, int.class);
+                opacGetByCoordsMethod =
+                        managerReturnType.getMethod("get", ResourceLocation.class, int.class, int.class);
             }
             opacInitialized = true;
         } catch (Throwable throwable) {

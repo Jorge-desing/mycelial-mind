@@ -1,13 +1,14 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.registry.ModDamageTypes;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -22,8 +23,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ItemAbility;
-
-import java.util.List;
 
 /**
  * Armor-piercing biological lance that bypasses chitinous armor on MycelialMobs
@@ -66,16 +65,25 @@ public class EnzymeLanceItem extends SwordItem {
 
         if (level instanceof ServerLevel serverLevel) {
             for (MycelialMob mob : serverLevel.getEntitiesOfClass(
-                    MycelialMob.class, player.getBoundingBox().inflate(3.5D),
+                    MycelialMob.class,
+                    player.getBoundingBox().inflate(3.5D),
                     m -> m.isAlive() && !MycelialMob.isFriendlyToPlayer(m, player))) {
                 mob.setPhalanxActive(false);
                 mob.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.BIO_ENZYME, player, player), 4.0F);
                 mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
             }
-            serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                    player.getX(), player.getY(0.5), player.getZ(),
-                    18, 0.5, 0.3, 0.5, 0.08);
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.ENZYME_LANCE_THRUST.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+            serverLevel.sendParticles(
+                    ModParticles.SYNAPSE_SPARK.get(),
+                    player.getX(),
+                    player.getY(0.5),
+                    player.getZ(),
+                    18,
+                    0.5,
+                    0.3,
+                    0.5,
+                    0.08);
+            serverLevel.playSound(
+                    null, player.blockPosition(), ModSounds.ENZYME_LANCE_THRUST.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
             player.getCooldowns().addCooldown(this, 110);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());

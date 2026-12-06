@@ -7,6 +7,7 @@ import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -21,8 +22,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 /**
  * Physical standalone Codex book item opening the native MycelialCodexBookScreen.
@@ -57,8 +56,8 @@ public class MycelialCodexItem extends Item {
             PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
             DiscoverySyncPayload.syncToPlayer(serverPlayer);
             PostMatriarchExpeditionSyncPayload.syncToPlayer(serverPlayer);
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.BIO_SCANNER_PING.get(),
-                    SoundSource.PLAYERS, 0.55F, 1.35F);
+            serverLevel.playSound(
+                    null, player.blockPosition(), ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.55F, 1.35F);
         } else if (level.isClientSide()) {
             ClientCodexOpener.openBookCodex();
         }
@@ -104,11 +103,7 @@ public class MycelialCodexItem extends Item {
      * accessories can open the Codex book only when the player already has the book (or is Creative).
      */
     public static CodexKeyAction resolveCodexKeyAction(
-            boolean isCreative,
-            boolean hasScanner,
-            boolean hasAccessory,
-            boolean hasCodexBook
-    ) {
+            boolean isCreative, boolean hasScanner, boolean hasAccessory, boolean hasCodexBook) {
         if (hasScanner) {
             return CodexKeyAction.OPEN_SCANNER;
         }
@@ -122,7 +117,9 @@ public class MycelialCodexItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.mycelial_codex").withStyle(ChatFormatting.LIGHT_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(
+                Component.translatable("tooltip.mycelialmind.mycelial_codex").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

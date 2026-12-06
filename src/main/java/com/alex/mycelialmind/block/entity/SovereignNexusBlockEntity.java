@@ -20,6 +20,9 @@ import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -38,11 +41,6 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 /**
  * BlockEntity anchoring a player's Endgame Sovereign Hive Colony.
  * Manages biomass storage, Symbiotic Node outpost links, ColonyOrderBoard scans,
@@ -55,6 +53,7 @@ public class SovereignNexusBlockEntity extends BlockEntity {
 
     @Nullable
     private UUID ownerUuid;
+
     private String ownerName = "Sovereign";
     private int tickCounter = 0;
 
@@ -97,7 +96,8 @@ public class SovereignNexusBlockEntity extends BlockEntity {
 
     public static boolean isColonyActive(ServerLevel level, @Nullable BlockPos nexusPos) {
         if (isSovereignUnlocked(level)) return true;
-        SovereignColonyData colony = nexusPos == null ? null : SovereignColonySavedData.get(level).getByNexus(nexusPos);
+        SovereignColonyData colony =
+                nexusPos == null ? null : SovereignColonySavedData.get(level).getByNexus(nexusPos);
         return colony != null && colony.hasAdministrativeOverride();
     }
 
@@ -107,7 +107,9 @@ public class SovereignNexusBlockEntity extends BlockEntity {
     }
 
     public ItemStack insertBiomassFromAutomation(ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || !stack.is(ModItems.MYCELIAL_BIOMASS.get()) || !(this.level instanceof ServerLevel serverLevel)) {
+        if (stack.isEmpty()
+                || !stack.is(ModItems.MYCELIAL_BIOMASS.get())
+                || !(this.level instanceof ServerLevel serverLevel)) {
             return stack;
         }
         if (!isColonyActive(serverLevel, worldPosition)) {
@@ -124,7 +126,8 @@ public class SovereignNexusBlockEntity extends BlockEntity {
             colony.recalculateMorale();
             SovereignColonySavedData.get(serverLevel).setDirty();
             setChanged();
-            serverLevel.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
+            serverLevel.updateNeighbourForOutputSignal(
+                    worldPosition, getBlockState().getBlock());
         }
         ItemStack remainder = stack.copy();
         remainder.shrink(accept);
@@ -133,15 +136,14 @@ public class SovereignNexusBlockEntity extends BlockEntity {
 
     @Nullable
     public ColonySymbiontEntity incubateSymbiont(
-            ServerLevel level,
-            @Nullable Player initiator,
-            SymbiontCaste caste,
-            boolean bypassCostAndGate
-    ) {
-        if (!isColonyActive(level, worldPosition) && !bypassCostAndGate && (initiator == null || !initiator.isCreative())) {
+            ServerLevel level, @Nullable Player initiator, SymbiontCaste caste, boolean bypassCostAndGate) {
+        if (!isColonyActive(level, worldPosition)
+                && !bypassCostAndGate
+                && (initiator == null || !initiator.isCreative())) {
             if (initiator != null) {
                 initiator.displayClientMessage(
-                        Component.translatable("message.mycelialmind.sovereign_nexus_locked").withStyle(ChatFormatting.DARK_PURPLE),
+                        Component.translatable("message.mycelialmind.sovereign_nexus_locked")
+                                .withStyle(ChatFormatting.DARK_PURPLE),
                         true);
             }
             return null;
@@ -155,12 +157,16 @@ public class SovereignNexusBlockEntity extends BlockEntity {
 
         // Sync live entities in range to prune stale/dead entries before checking cap
         syncLiveWorkers(level, colony);
-        if (!bypassCostAndGate && (initiator == null || !initiator.isCreative())
+        if (!bypassCostAndGate
+                && (initiator == null || !initiator.isCreative())
                 && colony.getRoster().size() >= colony.getPopulationCap()) {
             if (initiator != null) {
                 initiator.displayClientMessage(
-                        Component.translatable("message.mycelialmind.colony_pop_cap",
-                                colony.getRoster().size(), colony.getPopulationCap()).withStyle(ChatFormatting.RED),
+                        Component.translatable(
+                                        "message.mycelialmind.colony_pop_cap",
+                                        colony.getRoster().size(),
+                                        colony.getPopulationCap())
+                                .withStyle(ChatFormatting.RED),
                         true);
             }
             return null;
@@ -170,7 +176,8 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         if (!bypassCostAndGate && (initiator == null || !initiator.isCreative()) && !colony.consumeBiomass(cost)) {
             if (initiator != null) {
                 initiator.displayClientMessage(
-                        Component.translatable("message.mycelialmind.colony_need_biomass", cost).withStyle(ChatFormatting.RED),
+                        Component.translatable("message.mycelialmind.colony_need_biomass", cost)
+                                .withStyle(ChatFormatting.RED),
                         true);
             }
             return null;
@@ -198,8 +205,8 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         SovereignColonySavedData.get(level).setDirty();
         level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         level.playSound(null, worldPosition, ModSounds.SOVEREIGN_NEXUS_PULSE.get(), SoundSource.BLOCKS, 1.0F, 1.15F);
-        level.sendParticles(ModParticles.BIO_LUME.get(),
-                spawnX, worldPosition.getY() + 0.8D, spawnZ, 16, 0.4, 0.4, 0.4, 0.04);
+        level.sendParticles(
+                ModParticles.BIO_LUME.get(), spawnX, worldPosition.getY() + 0.8D, spawnZ, 16, 0.4, 0.4, 0.4, 0.04);
         return worker;
     }
 
@@ -216,11 +223,13 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         if (!bypassCost && (player == null || !player.isCreative())) {
             if (!SovereignColonyEngine.canUpgradeTier(current, colony.getBiomassStored(), colony.getDomainXp())) {
                 if (player != null) {
-                    player.displayClientMessage(Component.translatable(
-                            "message.mycelialmind.colony_upgrade_requirements",
-                            SovereignColonyEngine.getUpgradeBiomassCost(current),
-                            SovereignColonyEngine.getUpgradeDomainXpRequirement(current)
-                    ).withStyle(ChatFormatting.YELLOW), true);
+                    player.displayClientMessage(
+                            Component.translatable(
+                                            "message.mycelialmind.colony_upgrade_requirements",
+                                            SovereignColonyEngine.getUpgradeBiomassCost(current),
+                                            SovereignColonyEngine.getUpgradeDomainXpRequirement(current))
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true);
                 }
                 return false;
             }
@@ -231,9 +240,16 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         SovereignColonySavedData.get(level).setDirty();
         level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         level.playSound(null, worldPosition, ModSounds.COLONY_SYMBIONT_PROMOTE.get(), SoundSource.BLOCKS, 1.2F, 1.0F);
-        level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
-                22, 0.6, 0.5, 0.6, 0.05);
+        level.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 1.2,
+                worldPosition.getZ() + 0.5,
+                22,
+                0.6,
+                0.5,
+                0.6,
+                0.05);
         if (colony.getTier() >= 3 && player instanceof ServerPlayer serverPlayer) {
             ModAdvancements.award(serverPlayer, ModAdvancements.SOVEREIGN_COLONY_TIER3);
         }
@@ -251,8 +267,7 @@ public class SovereignNexusBlockEntity extends BlockEntity {
             worker.teleportTo(
                     worldPosition.getX() + 0.5D + Math.cos(angle) * 2.0D,
                     worldPosition.getY() + 0.3D,
-                    worldPosition.getZ() + 0.5D + Math.sin(angle) * 2.0D
-            );
+                    worldPosition.getZ() + 0.5D + Math.sin(angle) * 2.0D);
             worker.getNavigation().stop();
             count++;
         }
@@ -264,7 +279,8 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         if (!isColonyActive(level, worldPosition)) return false;
         if (level.getEntity(workerId) instanceof ColonySymbiontEntity worker && worker.isAlive()) {
             worker.setCaste(caste);
-            level.playSound(null, worker.blockPosition(), ModSounds.COMMAND_STAFF_MARK.get(), SoundSource.BLOCKS, 0.7F, 1.2F);
+            level.playSound(
+                    null, worker.blockPosition(), ModSounds.COMMAND_STAFF_MARK.get(), SoundSource.BLOCKS, 0.7F, 1.2F);
             return true;
         }
         return false;
@@ -280,30 +296,26 @@ public class SovereignNexusBlockEntity extends BlockEntity {
     }
 
     public List<ColonySymbiontEntity> findColonyWorkers(ServerLevel level, double range) {
-        return level.getEntitiesOfClass(ColonySymbiontEntity.class, new AABB(worldPosition).inflate(range),
-                w -> w.isAlive() && (worldPosition.equals(w.getNexusPos())
-                        || (ownerUuid != null && ownerUuid.equals(w.getOwnerUuid()) && w.getNexusPos() == null)));
+        return level.getEntitiesOfClass(
+                ColonySymbiontEntity.class,
+                new AABB(worldPosition).inflate(range),
+                w -> w.isAlive()
+                        && (worldPosition.equals(w.getNexusPos())
+                                || (ownerUuid != null
+                                        && ownerUuid.equals(w.getOwnerUuid())
+                                        && w.getNexusPos() == null)));
     }
 
     public void syncLiveWorkers(ServerLevel level, SovereignColonyData colony) {
         List<ColonySymbiontEntity> live = findColonyWorkers(level, 128.0D);
-        List<UUID> liveIds = new ArrayList<>();
         for (ColonySymbiontEntity w : live) {
             if (w.getNexusPos() == null) {
                 w.setNexusPos(worldPosition);
             }
             w.syncRosterToColony();
-            liveIds.add(w.getUUID());
         }
-        List<UUID> toRemove = new ArrayList<>();
-        for (UUID id : colony.getRoster().keySet()) {
-            if (!liveIds.contains(id) && level.getEntity(id) == null) {
-                toRemove.add(id);
-            }
-        }
-        for (UUID deadId : toRemove) {
-            colony.removeWorker(deadId);
-        }
+        // A missing UUID may belong to an unloaded chunk. Death removes the
+        // roster entry explicitly; absence alone cannot establish death.
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SovereignNexusBlockEntity be) {
@@ -313,19 +325,37 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         be.tickCounter++;
         if (be.tickCounter % 40 == 1) {
             SovereignColonyData colony = be.getOrCreateColony(serverLevel);
-            List<BlockPos> outposts = PurificationZoneTracker.get(serverLevel)
-                    .getNearbySymbioticOutposts(pos, OUTPOST_SCAN_RADIUS);
+            List<BlockPos> outposts =
+                    PurificationZoneTracker.get(serverLevel).getNearbySymbioticOutposts(pos, OUTPOST_SCAN_RADIUS);
             for (BlockPos knownOutpost : colony.getLinkedOutposts()) {
                 if (!serverLevel.isLoaded(knownOutpost) && !outposts.contains(knownOutpost)) {
                     outposts.add(knownOutpost);
                 }
             }
+            var previousOutposts = java.util.Set.copyOf(colony.getLinkedOutposts());
+            var previousTransfer = colony.getMemoryTransferSnapshot();
             colony.replaceLinkedOutposts(outposts);
+            if (!previousOutposts.equals(colony.getLinkedOutposts())
+                    || !java.util.Objects.equals(previousTransfer, colony.getMemoryTransferSnapshot())) {
+                SovereignColonySavedData.get(serverLevel).setDirty();
+            }
             be.syncLiveWorkers(serverLevel, colony);
+            double previousMorale = colony.getColonyMorale();
             colony.recalculateMorale();
+            if (Double.compare(previousMorale, colony.getColonyMorale()) != 0) {
+                SovereignColonySavedData.get(serverLevel).setDirty();
+            }
             serverLevel.updateNeighbourForOutputSignal(pos, state.getBlock());
-            serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                    pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 2, 0.25, 0.15, 0.25, 0.01);
+            serverLevel.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.05,
+                    pos.getZ() + 0.5,
+                    2,
+                    0.25,
+                    0.15,
+                    0.25,
+                    0.01);
         }
         if (be.tickCounter % 60 == 20) {
             SovereignColonyData colony = be.getOrCreateColony(serverLevel);
@@ -354,7 +384,8 @@ public class SovereignNexusBlockEntity extends BlockEntity {
             for (BlockPos inputChest : colony.getInputChests()) {
                 IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, inputChest, null);
                 if (handler != null && hasAnyItems(handler)) {
-                    colony.getOrderBoard().postOrRefreshOrder(ColonyOrder.OrderType.COURIER_PICKUP, inputChest, 65, now);
+                    colony.getOrderBoard()
+                            .postOrRefreshOrder(ColonyOrder.OrderType.COURIER_PICKUP, inputChest, 65, now);
                 }
             }
         }
@@ -371,9 +402,7 @@ public class SovereignNexusBlockEntity extends BlockEntity {
                 colony.getOrderBoard().postOrRefreshOrder(ColonyOrder.OrderType.REPAIR_STRUCTURE, buildAnchor, 55, now);
             }
         }
-        for (BlockPos check : BlockPos.betweenClosed(
-                worldPosition.offset(-8, -2, -8),
-                worldPosition.offset(8, 3, 8))) {
+        for (BlockPos check : BlockPos.betweenClosed(worldPosition.offset(-8, -2, -8), worldPosition.offset(8, 3, 8))) {
             if (level.getBlockState(check).is(ModBlocks.CREEPING_MYCELIUM.get())) {
                 colony.getOrderBoard().postOrRefreshOrder(ColonyOrder.OrderType.REPAIR_STRUCTURE, check, 70, now);
                 break;
@@ -382,14 +411,7 @@ public class SovereignNexusBlockEntity extends BlockEntity {
     }
 
     private void scanHarvestCube(
-            ServerLevel level,
-            SovereignColonyData colony,
-            BlockPos center,
-            int rx,
-            int ry,
-            int priority,
-            long now
-    ) {
+            ServerLevel level, SovereignColonyData colony, BlockPos center, int rx, int ry, int priority, long now) {
         int posted = 0;
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-rx, -ry, -rx), center.offset(rx, ry, rx))) {
             if (SymbiontHarvesterGoal.isHarvestable(level.getBlockState(p))) {
@@ -402,14 +424,7 @@ public class SovereignNexusBlockEntity extends BlockEntity {
     }
 
     private void scanMineCube(
-            ServerLevel level,
-            SovereignColonyData colony,
-            BlockPos center,
-            int rx,
-            int ry,
-            int priority,
-            long now
-    ) {
+            ServerLevel level, SovereignColonyData colony, BlockPos center, int rx, int ry, int priority, long now) {
         int posted = 0;
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-rx, -ry, -rx), center.offset(rx, ry, rx))) {
             if (SymbiontExcavatorGoal.isSafeExcavatable(level, p, level.getBlockState(p))) {

@@ -6,17 +6,16 @@ import com.alex.mycelialmind.hive.AcousticPhysicsEngine.AcousticEnvironment;
 import com.alex.mycelialmind.hive.AcousticPhysicsEngine.SubmersionState;
 import com.alex.mycelialmind.mixin.client.ChannelAccessor;
 import com.mojang.blaze3d.audio.Channel;
-import net.neoforged.fml.ModList;
-import org.lwjgl.openal.AL10;
-import org.lwjgl.openal.AL11;
-import org.lwjgl.openal.ALC10;
-import org.lwjgl.openal.EXTEfx;
-
 import java.lang.reflect.Field;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import net.neoforged.fml.ModList;
+import org.lwjgl.openal.AL10;
+import org.lwjgl.openal.AL11;
+import org.lwjgl.openal.ALC10;
+import org.lwjgl.openal.EXTEfx;
 
 /**
  * Zero-Mixin, zero-AT native LWJGL OpenAL EFX acoustic bridge.
@@ -48,8 +47,7 @@ public final class OpenAlEfxBridge {
     private static final int[] DIRECT_LPF_POOL = new int[OCCLUSION_BUCKETS];
     private static final int[] SEND_LPF_POOL = new int[OCCLUSION_BUCKETS];
 
-    private OpenAlEfxBridge() {
-    }
+    private OpenAlEfxBridge() {}
 
     public record SourceAcousticSnapshot(
             AcousticEnvironment environment,
@@ -61,8 +59,7 @@ public final class OpenAlEfxBridge {
             float gainMultiplier,
             float timbreDamping,
             float distanceMeters,
-            boolean bossCue
-    ) {
+            boolean bossCue) {
         public SourceAcousticSnapshot(
                 AcousticEnvironment environment,
                 float occlusionFactor,
@@ -72,10 +69,18 @@ public final class OpenAlEfxBridge {
                 float pitchMultiplier,
                 float gainMultiplier,
                 float timbreDamping,
-                float distanceMeters
-        ) {
-            this(environment, occlusionFactor, submersion, applyReverb, createdAtMs,
-                    pitchMultiplier, gainMultiplier, timbreDamping, distanceMeters, false);
+                float distanceMeters) {
+            this(
+                    environment,
+                    occlusionFactor,
+                    submersion,
+                    applyReverb,
+                    createdAtMs,
+                    pitchMultiplier,
+                    gainMultiplier,
+                    timbreDamping,
+                    distanceMeters,
+                    false);
         }
 
         public SourceAcousticSnapshot(
@@ -86,10 +91,18 @@ public final class OpenAlEfxBridge {
                 long createdAtMs,
                 float pitchMultiplier,
                 float gainMultiplier,
-                float timbreDamping
-        ) {
-            this(environment, occlusionFactor, submersion, applyReverb, createdAtMs,
-                    pitchMultiplier, gainMultiplier, timbreDamping, -1.0F, false);
+                float timbreDamping) {
+            this(
+                    environment,
+                    occlusionFactor,
+                    submersion,
+                    applyReverb,
+                    createdAtMs,
+                    pitchMultiplier,
+                    gainMultiplier,
+                    timbreDamping,
+                    -1.0F,
+                    false);
         }
 
         public SourceAcousticSnapshot(
@@ -99,10 +112,18 @@ public final class OpenAlEfxBridge {
                 boolean applyReverb,
                 long createdAtMs,
                 float pitchMultiplier,
-                float gainMultiplier
-        ) {
-            this(environment, occlusionFactor, submersion, applyReverb, createdAtMs,
-                    pitchMultiplier, gainMultiplier, 0.0F, -1.0F, false);
+                float gainMultiplier) {
+            this(
+                    environment,
+                    occlusionFactor,
+                    submersion,
+                    applyReverb,
+                    createdAtMs,
+                    pitchMultiplier,
+                    gainMultiplier,
+                    0.0F,
+                    -1.0F,
+                    false);
         }
 
         public SourceAcousticSnapshot(
@@ -110,10 +131,8 @@ public final class OpenAlEfxBridge {
                 float occlusionFactor,
                 SubmersionState submersion,
                 boolean applyReverb,
-                long createdAtMs
-        ) {
-            this(environment, occlusionFactor, submersion, applyReverb, createdAtMs,
-                    1.0F, 1.0F, 0.0F, -1.0F, false);
+                long createdAtMs) {
+            this(environment, occlusionFactor, submersion, applyReverb, createdAtMs, 1.0F, 1.0F, 0.0F, -1.0F, false);
         }
 
         public SourceAcousticSnapshot(
@@ -121,8 +140,7 @@ public final class OpenAlEfxBridge {
                 float occlusionFactor,
                 boolean underwater,
                 boolean applyReverb,
-                long createdAtMs
-        ) {
+                long createdAtMs) {
             this(
                     environment,
                     occlusionFactor,
@@ -133,8 +151,7 @@ public final class OpenAlEfxBridge {
                     1.0F,
                     0.0F,
                     -1.0F,
-                    false
-            );
+                    false);
         }
 
         public boolean underwater() {
@@ -268,8 +285,8 @@ public final class OpenAlEfxBridge {
         try {
             AL10.alGetError();
             AL10.alSourcei(sourceId, EXTEfx.AL_DIRECT_FILTER, EXTEfx.AL_FILTER_NULL);
-            AL11.alSource3i(sourceId, EXTEfx.AL_AUXILIARY_SEND_FILTER,
-                    EXTEfx.AL_EFFECTSLOT_NULL, 0, EXTEfx.AL_FILTER_NULL);
+            AL11.alSource3i(
+                    sourceId, EXTEfx.AL_AUXILIARY_SEND_FILTER, EXTEfx.AL_EFFECTSLOT_NULL, 0, EXTEfx.AL_FILTER_NULL);
             AL10.alSourcef(sourceId, EXTEfx.AL_AIR_ABSORPTION_FACTOR, 0.0F);
             int err = AL10.alGetError();
             if (err == AL10.AL_NO_ERROR) {
@@ -291,10 +308,7 @@ public final class OpenAlEfxBridge {
     }
 
     private static boolean applyToSource(
-            int sourceId,
-            SourceAcousticSnapshot snapshot,
-            boolean applyInitialHumanization
-    ) {
+            int sourceId, SourceAcousticSnapshot snapshot, boolean applyInitialHumanization) {
         if (sourceId <= 0 || snapshot == null) {
             return false;
         }
@@ -333,31 +347,34 @@ public final class OpenAlEfxBridge {
                 }
             }
 
-            float baseOcc = AcousticPhysicsEngine.computeEffectiveOcclusion(
-                    snapshot.occlusionFactor(), snapshot.submersion());
+            float baseOcc =
+                    AcousticPhysicsEngine.computeEffectiveOcclusion(snapshot.occlusionFactor(), snapshot.submersion());
             float distAirDamp = AcousticPhysicsEngine.computeBossDistanceAirDamping(
                     snapshot.distanceMeters(), snapshot.environment(), snapshot.submersion(), snapshot.bossCue());
             float rawSendBias = AcousticPhysicsEngine.computeDistanceSendBias(snapshot.distanceMeters());
             float nearSendBias = snapshot.bossCue() ? Math.min(0.15F, rawSendBias) : rawSendBias;
             float effectiveDirectOcc = Math.min(1.0F, baseOcc + safeTimbre + distAirDamp);
             float effectiveSendOcc = Math.min(1.0F, baseOcc + nearSendBias);
-            int directBucket = Math.min(OCCLUSION_BUCKETS - 1, Math.max(0, Math.round(effectiveDirectOcc * (OCCLUSION_BUCKETS - 1))));
-            int sendBucket = Math.min(OCCLUSION_BUCKETS - 1, Math.max(0, Math.round(effectiveSendOcc * (OCCLUSION_BUCKETS - 1))));
+            int directBucket = Math.min(
+                    OCCLUSION_BUCKETS - 1, Math.max(0, Math.round(effectiveDirectOcc * (OCCLUSION_BUCKETS - 1))));
+            int sendBucket = Math.min(
+                    OCCLUSION_BUCKETS - 1, Math.max(0, Math.round(effectiveSendOcc * (OCCLUSION_BUCKETS - 1))));
 
             // 1) Direct path material occlusion, submersion & per-hit HF timbre low-pass filter
             int directFilter = (directBucket > 0) ? DIRECT_LPF_POOL[directBucket] : EXTEfx.AL_FILTER_NULL;
             AL10.alSourcei(sourceId, EXTEfx.AL_DIRECT_FILTER, directFilter);
 
             // 2) Auxiliary EAXReverb send (skipped for relative/UI or OPEN_AIR)
-            AcousticEnvironment env = snapshot.environment() != null ? snapshot.environment() : AcousticEnvironment.OPEN_AIR;
-            Integer auxSlot = (snapshot.applyReverb() && env != AcousticEnvironment.OPEN_AIR)
-                    ? AUX_SLOTS.get(env)
-                    : null;
+            AcousticEnvironment env =
+                    snapshot.environment() != null ? snapshot.environment() : AcousticEnvironment.OPEN_AIR;
+            Integer auxSlot =
+                    (snapshot.applyReverb() && env != AcousticEnvironment.OPEN_AIR) ? AUX_SLOTS.get(env) : null;
             if (auxSlot != null && auxSlot > 0) {
                 int sendFilter = SEND_LPF_POOL[sendBucket];
                 AL11.alSource3i(sourceId, EXTEfx.AL_AUXILIARY_SEND_FILTER, auxSlot, 0, sendFilter);
             } else {
-                AL11.alSource3i(sourceId, EXTEfx.AL_AUXILIARY_SEND_FILTER, EXTEfx.AL_EFFECTSLOT_NULL, 0, EXTEfx.AL_FILTER_NULL);
+                AL11.alSource3i(
+                        sourceId, EXTEfx.AL_AUXILIARY_SEND_FILTER, EXTEfx.AL_EFFECTSLOT_NULL, 0, EXTEfx.AL_FILTER_NULL);
             }
 
             // 3) Distance-based high-frequency air absorption
@@ -530,9 +547,11 @@ public final class OpenAlEfxBridge {
                 int directFilter = EXTEfx.alGenFilters();
                 if (directFilter > 0) {
                     EXTEfx.alFilteri(directFilter, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
-                    EXTEfx.alFilterf(directFilter, EXTEfx.AL_LOWPASS_GAIN,
-                            AcousticPhysicsEngine.computeDirectLowPassGain(occ));
-                    EXTEfx.alFilterf(directFilter, EXTEfx.AL_LOWPASS_GAINHF,
+                    EXTEfx.alFilterf(
+                            directFilter, EXTEfx.AL_LOWPASS_GAIN, AcousticPhysicsEngine.computeDirectLowPassGain(occ));
+                    EXTEfx.alFilterf(
+                            directFilter,
+                            EXTEfx.AL_LOWPASS_GAINHF,
                             AcousticPhysicsEngine.computeDirectLowPassGainHf(occ));
                     DIRECT_LPF_POOL[i] = directFilter;
                 }
@@ -540,8 +559,8 @@ public final class OpenAlEfxBridge {
                 if (sendFilter > 0) {
                     EXTEfx.alFilteri(sendFilter, EXTEfx.AL_FILTER_TYPE, EXTEfx.AL_FILTER_LOWPASS);
                     EXTEfx.alFilterf(sendFilter, EXTEfx.AL_LOWPASS_GAIN, 1.0F);
-                    EXTEfx.alFilterf(sendFilter, EXTEfx.AL_LOWPASS_GAINHF,
-                            AcousticPhysicsEngine.computeSendLowPassGainHf(occ));
+                    EXTEfx.alFilterf(
+                            sendFilter, EXTEfx.AL_LOWPASS_GAINHF, AcousticPhysicsEngine.computeSendLowPassGainHf(occ));
                     SEND_LPF_POOL[i] = sendFilter;
                 }
             }
@@ -558,8 +577,8 @@ public final class OpenAlEfxBridge {
             efxSupported = true;
             initialized = true;
             statusReason = "active_eaxreverb_slots_" + AUX_SLOTS.size();
-            MycelialMind.LOGGER.info("OpenAL EFX acoustic engine initialized ({}, {} LPF buckets).",
-                    statusReason, OCCLUSION_BUCKETS);
+            MycelialMind.LOGGER.info(
+                    "OpenAL EFX acoustic engine initialized ({}, {} LPF buckets).", statusReason, OCCLUSION_BUCKETS);
             return true;
         } catch (Throwable t) {
             resetHandleMaps();

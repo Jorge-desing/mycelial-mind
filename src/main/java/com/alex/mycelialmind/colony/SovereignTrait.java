@@ -1,9 +1,9 @@
 package com.alex.mycelialmind.colony;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.annotation.Nullable;
 
 /**
  * Global adaptive Sovereign Hive traits unlocked as the player's colony

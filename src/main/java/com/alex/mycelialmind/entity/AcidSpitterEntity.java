@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.entity;
 
+import com.alex.mycelialmind.entity.ai.TacticalTerraformingGoal;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.AllApplicableBehaviours;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
@@ -15,31 +16,29 @@ import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.NearbyLivingEntitySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.NearbyPlayersSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.UnreachableTargetSensor;
-import com.alex.mycelialmind.entity.ai.TacticalTerraformingGoal;
 import com.alex.mycelialmind.entity.projectile.AcidSpitProjectile;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Ranged artillery organism that launches corrosive AcidSpitProjectiles.
@@ -65,51 +64,53 @@ public class AcidSpitterEntity extends MycelialMob implements RangedAttackMob {
                 new HurtBySensor<>(),
                 new UnreachableTargetSensor<>(),
                 new IncomingProjectilesSensor<>(),
-                new HiveMindSensor()
-        );
+                new HiveMindSensor());
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var evadeProjectile = new CustomBehaviour<MycelialMob>(
-                mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.25F, false));
-        evadeProjectile.startCondition(mob -> !mob.isDesynced()
-                && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        var evadeProjectile =
+                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.25F, false));
+        evadeProjectile.startCondition(mob ->
+                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
 
         var lookAtProjectile = new CustomBehaviour<MycelialMob>(mob -> {
             BlockPos pos = HiveBrainBridge.getIncomingProjectilePos(mob);
             if (pos != null) {
                 HiveBrainUtils.setForgettableMemory(mob, MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos), 20);
                 if (mob.level() instanceof ServerLevel serverLevel) {
-                    serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                            mob.getX(), mob.getY(0.8D), mob.getZ(), 2, 0.2D, 0.15D, 0.2D, 0.02D);
+                    serverLevel.sendParticles(
+                            ModParticles.SYNAPSE_SPARK.get(),
+                            mob.getX(),
+                            mob.getY(0.8D),
+                            mob.getZ(),
+                            2,
+                            0.2D,
+                            0.15D,
+                            0.2D,
+                            0.02D);
                 }
             }
         });
-        lookAtProjectile.startCondition(mob -> !mob.isDesynced()
-                && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        lookAtProjectile.startCondition(mob ->
+                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
 
-        var parallelReaction = new AllApplicableBehaviours<>(evadeProjectile, lookAtProjectile)
-                .reEvaluateStoppedChildren(true);
+        var parallelReaction =
+                new AllApplicableBehaviours<>(evadeProjectile, lookAtProjectile).reEvaluateStoppedChildren(true);
         parallelReaction.cooldownFor(mob -> 25);
 
-        return BrainActivityGroup.coreTasks(
-                new AcidSpitterCombatBehaviour(this),
-                parallelReaction
-        );
+        return BrainActivityGroup.coreTasks(new AcidSpitterCombatBehaviour(this), parallelReaction);
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getIdleTasks() {
-        return BrainActivityGroup.idleTasks(new HiveNodeRegenBehaviour()
-                .startCondition(mob -> mob.getTarget() == null));
+        return BrainActivityGroup.idleTasks(
+                new HiveNodeRegenBehaviour().startCondition(mob -> mob.getTarget() == null));
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getFightTasks() {
-        return BrainActivityGroup.fightTasks(
-                new ReactToUnreachableTarget<MycelialMob>().afterTicks(45L)
-        );
+        return BrainActivityGroup.fightTasks(new ReactToUnreachableTarget<MycelialMob>().afterTicks(45L));
     }
 
     @Override

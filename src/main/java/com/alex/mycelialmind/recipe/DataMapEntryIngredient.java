@@ -7,6 +7,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -14,10 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
-
-import java.util.Locale;
-import java.util.Set;
-import java.util.stream.Stream;
 
 /**
  * Custom NeoForge {@link ICustomIngredient} matching any {@link Item} registered in one of Mycelial Mind's
@@ -37,13 +36,12 @@ public final class DataMapEntryIngredient implements ICustomIngredient {
                         ? DataResult.success(norm)
                         : DataResult.error(() -> "Unknown Mycelial DataMap kind: " + raw);
             },
-            s -> s
-    );
+            s -> s);
 
     public static final MapCodec<DataMapEntryIngredient> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            MAP_KIND_CODEC.fieldOf("map").forGetter(DataMapEntryIngredient::mapKind),
-            Codec.intRange(1, 1000).optionalFieldOf("min_value", 1).forGetter(DataMapEntryIngredient::minValue)
-    ).apply(instance, DataMapEntryIngredient::new));
+                    MAP_KIND_CODEC.fieldOf("map").forGetter(DataMapEntryIngredient::mapKind),
+                    Codec.intRange(1, 1000).optionalFieldOf("min_value", 1).forGetter(DataMapEntryIngredient::minValue))
+            .apply(instance, DataMapEntryIngredient::new));
 
     private final String mapKind;
     private final int minValue;
@@ -75,7 +73,8 @@ public final class DataMapEntryIngredient implements ICustomIngredient {
 
     @Override
     public Stream<ItemStack> getItems() {
-        return BuiltInRegistries.ITEM.holders()
+        return BuiltInRegistries.ITEM
+                .holders()
                 .filter(holder -> resolveValue(holder) >= this.minValue)
                 .map(holder -> new ItemStack(holder.value()));
     }

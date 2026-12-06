@@ -5,6 +5,12 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.projectile.AcidSpitProjectile;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -16,13 +22,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.locks.LockSupport;
-
 /**
  * Reusable arena chunk-forcing, state reset, and probe helpers shared across NeoForge GameTest suites.
  */
@@ -32,8 +31,7 @@ final class MycelialGameTestSupport {
     private static final TicketType<ChunkPos> ARENA_ENTITY_TICKET =
             TicketType.create("mycelial_gametest_arena", Comparator.comparingLong(ChunkPos::toLong));
 
-    private MycelialGameTestSupport() {
-    }
+    private MycelialGameTestSupport() {}
 
     static HiveMindSavedData resetHive(ServerLevel level) {
         HiveMindSavedData hive = HiveMindSavedData.get(level);
@@ -110,13 +108,16 @@ final class MycelialGameTestSupport {
     }
 
     static boolean hasAcidShot(GameTestHelper helper, MycelialMob owner) {
-        return !helper.getLevel().getEntitiesOfClass(AcidSpitProjectile.class,
-                owner.getBoundingBox().inflate(20), shot -> shot.getOwner() == owner).isEmpty();
+        return !helper.getLevel()
+                .getEntitiesOfClass(
+                        AcidSpitProjectile.class, owner.getBoundingBox().inflate(20), shot -> shot.getOwner() == owner)
+                .isEmpty();
     }
 
     static void clearAcidShots(GameTestHelper helper, MycelialMob owner) {
-        helper.getLevel().getEntitiesOfClass(AcidSpitProjectile.class,
-                        owner.getBoundingBox().inflate(20), shot -> shot.getOwner() == owner)
+        helper.getLevel()
+                .getEntitiesOfClass(
+                        AcidSpitProjectile.class, owner.getBoundingBox().inflate(20), shot -> shot.getOwner() == owner)
                 .forEach(AcidSpitProjectile::discard);
     }
 
@@ -156,8 +157,8 @@ final class MycelialGameTestSupport {
         }
     }
 
-    static void fillPlatform(ServerLevel level, BlockPos origin, int minX, int maxX, int minZ, int maxZ,
-                             int yOffset, BlockState state) {
+    static void fillPlatform(
+            ServerLevel level, BlockPos origin, int minX, int maxX, int minZ, int maxZ, int yOffset, BlockState state) {
         fillBlocks(level, origin.offset(minX, yOffset, minZ), origin.offset(maxX, yOffset, maxZ), state);
     }
 
@@ -165,8 +166,18 @@ final class MycelialGameTestSupport {
         fillBlocks(level, from, to, Blocks.AIR.defaultBlockState());
     }
 
-    static void fillBoxByYOffset(ServerLevel level, BlockPos origin, int minX, int maxX, int minZ, int maxZ,
-                                 int minY, int maxY, int splitY, BlockState belowState, BlockState aboveOrEqualState) {
+    static void fillBoxByYOffset(
+            ServerLevel level,
+            BlockPos origin,
+            int minX,
+            int maxX,
+            int minZ,
+            int maxZ,
+            int minY,
+            int maxY,
+            int splitY,
+            BlockState belowState,
+            BlockState aboveOrEqualState) {
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         for (int dx = minX; dx <= maxX; dx++) {

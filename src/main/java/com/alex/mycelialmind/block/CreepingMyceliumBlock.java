@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.block;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
@@ -8,8 +7,10 @@ import com.alex.mycelialmind.hive.PlayerDiscoveryData;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,8 +34,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
-
 /**
  * Invasive mycelial ground block that spreads to adjacent natural soil/stone
  * unless blocked by a Purification Pylon.
@@ -52,37 +51,47 @@ public class CreepingMyceliumBlock extends Block {
             BlockPos pos,
             Player player,
             InteractionHand hand,
-            BlockHitResult hitResult
-    ) {
+            BlockHitResult hitResult) {
         if (stack.is(Items.AMETHYST_SHARD)) {
             if (level instanceof ServerLevel serverLevel) {
                 if (!PurificationZoneTracker.get(serverLevel).isProtected(pos)) {
-                    player.displayClientMessage(Component.translatable("message.mycelialmind.amber_requires_pylon")
-                            .withStyle(ChatFormatting.YELLOW), true);
+                    player.displayClientMessage(
+                            Component.translatable("message.mycelialmind.amber_requires_pylon")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true);
                     return ItemInteractionResult.FAIL;
                 }
-                HiveProgressionTier gateAct = com.alex.mycelialmind.world.structure.StructureProgressionPolicy.resolveTier(serverLevel);
-                boolean hiveCoreDefeated = com.alex.mycelialmind.hive.DamageTelemetryTracker.isHiveCoreDefeated(serverLevel, player);
+                HiveProgressionTier gateAct =
+                        com.alex.mycelialmind.world.structure.StructureProgressionPolicy.resolveTier(serverLevel);
+                boolean hiveCoreDefeated =
+                        com.alex.mycelialmind.hive.DamageTelemetryTracker.isHiveCoreDefeated(serverLevel, player);
                 boolean creative = player.isCreative() || player.getAbilities().instabuild;
                 if (!com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.canCrystallizeAmber(
                         gateAct, hiveCoreDefeated, creative)) {
-                    player.displayClientMessage(Component.translatable(
-                            "message.mycelialmind.gate_requires_act",
-                            HiveProgressionTier.AWAKENED.name(), 2).withStyle(ChatFormatting.YELLOW), true);
+                    player.displayClientMessage(
+                            Component.translatable(
+                                            "message.mycelialmind.gate_requires_act",
+                                            HiveProgressionTier.AWAKENED.name(),
+                                            2)
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true);
                     return ItemInteractionResult.FAIL;
                 }
                 if (!creative && !consumeOneItem(player, ModItems.LATENT_SPORE.get())) {
-                    player.displayClientMessage(Component.translatable("message.mycelialmind.amber_requires_spore")
-                            .withStyle(ChatFormatting.YELLOW), true);
+                    player.displayClientMessage(
+                            Component.translatable("message.mycelialmind.amber_requires_spore")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true);
                     return ItemInteractionResult.FAIL;
                 }
                 if (!creative) {
                     stack.shrink(1);
                 }
-                serverLevel.setBlockAndUpdate(pos, ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
+                serverLevel.setBlockAndUpdate(
+                        pos, ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
                 HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-                HiveProgressionTier effectiveAct = HiveProgressionTier.resolveEffectiveTier(
-                        hive.getThreatLevel(), hive.getHighestTierReached());
+                HiveProgressionTier effectiveAct =
+                        HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
                 if (effectiveAct.level() >= HiveProgressionTier.ADAPTIVE.level()) {
                     ItemStack bonusSpore = new ItemStack(ModItems.LATENT_SPORE.get());
                     if (!player.getInventory().add(bonusSpore)) {
@@ -90,15 +99,25 @@ public class CreepingMyceliumBlock extends Block {
                     }
                     ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), 2);
                 }
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
-                        16, 0.35, 0.35, 0.35, 0.04);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.8,
+                        pos.getZ() + 0.5,
+                        16,
+                        0.35,
+                        0.35,
+                        0.35,
+                        0.04);
                 serverLevel.playSound(null, pos, ModSounds.SYNAPTIC_PULSE.get(), SoundSource.BLOCKS, 0.85F, 1.35F);
                 if (player instanceof ServerPlayer serverPlayer) {
-                    PlayerDiscoveryData.unlockSecret(serverPlayer, ProgressionGoalEngine.SECRET_WORLD_AMBER_CRYSTALLIZATION);
+                    PlayerDiscoveryData.unlockSecret(
+                            serverPlayer, ProgressionGoalEngine.SECRET_WORLD_AMBER_CRYSTALLIZATION);
                 }
-                player.displayClientMessage(Component.translatable("message.mycelialmind.amber_crystallized")
-                        .withStyle(ChatFormatting.GOLD), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.amber_crystallized")
+                                .withStyle(ChatFormatting.GOLD),
+                        true);
                 return ItemInteractionResult.sidedSuccess(false);
             }
             return ItemInteractionResult.sidedSuccess(true);
@@ -113,8 +132,9 @@ public class CreepingMyceliumBlock extends Block {
         }
         var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
         epigenetics.applyPassiveDecay(level.getGameTime());
-        double effectiveChance = Math.max(0.0D, Math.min(1.0D,
-                MycelialConfig.MYCELIUM_SPREAD_CHANCE.get() * epigenetics.computeSpreadMultiplier()));
+        double effectiveChance = Math.max(
+                0.0D,
+                Math.min(1.0D, MycelialConfig.MYCELIUM_SPREAD_CHANCE.get() * epigenetics.computeSpreadMultiplier()));
         if (!MyceliumSpreadPolicy.shouldAttempt(random.nextDouble(), effectiveChance)) {
             return;
         }
@@ -124,14 +144,11 @@ public class CreepingMyceliumBlock extends Block {
         }
 
         for (int attempt = 0; attempt < 3; attempt++) {
-            BlockPos target = pos.offset(
-                    random.nextInt(3) - 1,
-                    random.nextInt(3) - 1,
-                    random.nextInt(3) - 1
-            );
+            BlockPos target = pos.offset(random.nextInt(3) - 1, random.nextInt(3) - 1, random.nextInt(3) - 1);
             // Keep spreading attached to the existing colony, including one-block slopes.
             int horizontalDistance = Math.abs(target.getX() - pos.getX()) + Math.abs(target.getZ() - pos.getZ());
-            if (target.equals(pos) || (level.dimension().equals(Level.OVERWORLD) && horizontalDistance > 1)
+            if (target.equals(pos)
+                    || (level.dimension().equals(Level.OVERWORLD) && horizontalDistance > 1)
                     || !level.hasChunkAt(target)
                     || tracker.isProtected(target)) {
                 continue;
@@ -139,14 +156,21 @@ public class CreepingMyceliumBlock extends Block {
             BlockState targetState = level.getBlockState(target);
             boolean caveFloor = level.dimension().equals(Level.OVERWORLD)
                     && (targetState.is(BlockTags.BASE_STONE_OVERWORLD)
-                    || targetState.is(ModBlocks.MYCELIAL_STONE.get()))
-                    && level.getBlockEntity(target) == null && level.getFluidState(target).isEmpty()
+                            || targetState.is(ModBlocks.MYCELIAL_STONE.get()))
+                    && level.getBlockEntity(target) == null
+                    && level.getFluidState(target).isEmpty()
                     && level.getBlockState(target.above()).isAir()
                     && level.getBlockState(target.above(2)).isAir()
-                    && target.getY() < level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                            target.getX(), target.getZ()) - 6;
+                    && target.getY()
+                            < level.getHeight(
+                                            net.minecraft.world.level.levelgen.Heightmap.Types
+                                                    .MOTION_BLOCKING_NO_LEAVES,
+                                            target.getX(),
+                                            target.getZ())
+                                    - 6;
             if (canInfect(level, target, targetState) || caveFloor) {
-                level.setBlockAndUpdate(target, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                level.setBlockAndUpdate(
+                        target, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
                 com.alex.mycelialmind.world.ChunkEpigeneticsData.recordSporeActivity(level, target, 2.5F);
                 return;
             }
@@ -206,7 +230,9 @@ public class CreepingMyceliumBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.creeping_mycelium").withStyle(ChatFormatting.LIGHT_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.creeping_mycelium")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

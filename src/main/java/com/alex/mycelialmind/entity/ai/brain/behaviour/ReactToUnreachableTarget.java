@@ -3,14 +3,13 @@ package com.alex.mycelialmind.entity.ai.brain.behaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.function.BiConsumer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-
-import java.util.List;
-import java.util.function.BiConsumer;
 
 /**
  * Triggers a custom reaction callback once {@code CANT_REACH_WALK_TARGET_SINCE} exceeds a
@@ -57,14 +56,14 @@ public class ReactToUnreachableTarget<E extends PathfinderMob> extends HiveBehav
         return List.of(
                 Pair.of(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.VALUE_PRESENT),
                 Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED),
-                Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)
-        );
+                Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED));
     }
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, E entity) {
         Long sinceTick = HiveBrainUtils.getMemory(entity, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        return sinceTick != null && hasExceededUnreachableWindow(level.getGameTime(), sinceTick, this.unreachableThresholdTicks);
+        return sinceTick != null
+                && hasExceededUnreachableWindow(level.getGameTime(), sinceTick, this.unreachableThresholdTicks);
     }
 
     @Override

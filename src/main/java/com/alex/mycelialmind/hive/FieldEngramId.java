@@ -1,7 +1,7 @@
 package com.alex.mycelialmind.hive;
 
-import javax.annotation.Nullable;
 import java.util.Locale;
+import javax.annotation.Nullable;
 
 /**
  * Pure catalog of the 10 discoverable Field Engrams that unlock diegetic lore

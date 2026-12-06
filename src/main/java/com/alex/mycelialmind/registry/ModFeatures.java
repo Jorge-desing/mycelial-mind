@@ -34,14 +34,15 @@ public final class ModFeatures {
             FEATURES.register("mycelial_sinkhole", () -> new MycelialSinkholeFeature(NoneFeatureConfiguration.CODEC));
 
     public static final DeferredHolder<Feature<?>, DeepMyceliumTerrainFeature> DEEP_MYCELIUM_TERRAIN =
-            FEATURES.register("deep_mycelium_terrain",
+            FEATURES.register(
+                    "deep_mycelium_terrain",
                     () -> new DeepMyceliumTerrainFeature(DeepMyceliumTerrainFeature.Config.CODEC));
 
-    public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<HiveTierRarityPlacement>> HIVE_TIER_RARITY =
-            PLACEMENT_MODIFIER_TYPES.register("hive_tier_rarity", () -> () -> HiveTierRarityPlacement.CODEC);
+    public static final DeferredHolder<PlacementModifierType<?>, PlacementModifierType<HiveTierRarityPlacement>>
+            HIVE_TIER_RARITY =
+                    PLACEMENT_MODIFIER_TYPES.register("hive_tier_rarity", () -> () -> HiveTierRarityPlacement.CODEC);
 
-    private ModFeatures() {
-    }
+    private ModFeatures() {}
 
     public static void register(IEventBus modEventBus) {
         FEATURES.register(modEventBus);

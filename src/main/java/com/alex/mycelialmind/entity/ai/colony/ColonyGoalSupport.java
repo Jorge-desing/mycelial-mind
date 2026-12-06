@@ -8,8 +8,7 @@ import net.minecraft.server.level.ServerLevel;
  * Shared colony worker goal cleanup utilities.
  */
 final class ColonyGoalSupport {
-    private ColonyGoalSupport() {
-    }
+    private ColonyGoalSupport() {}
 
     static void releaseOrderReservationAndReset(ColonySymbiontEntity worker, boolean hasActiveOrder) {
         if (hasActiveOrder && worker.level() instanceof ServerLevel level) {

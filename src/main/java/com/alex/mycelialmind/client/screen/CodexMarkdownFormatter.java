@@ -11,8 +11,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class CodexMarkdownFormatter {
 
-    private CodexMarkdownFormatter() {
-    }
+    private CodexMarkdownFormatter() {}
 
     /**
      * Parses inline {@code **bold**} and {@code `code`} markers into styled Minecraft Components.

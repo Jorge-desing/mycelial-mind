@@ -16,11 +16,11 @@ public final class ModLootModifiers {
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MycelialMind.MODID);
 
-    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MycelialTraceLootModifier>> MYCELIAL_TRACE_LOOT =
-            LOOT_MODIFIER_SERIALIZERS.register("mycelial_trace_loot", () -> MycelialTraceLootModifier.CODEC);
+    public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<MycelialTraceLootModifier>>
+            MYCELIAL_TRACE_LOOT =
+                    LOOT_MODIFIER_SERIALIZERS.register("mycelial_trace_loot", () -> MycelialTraceLootModifier.CODEC);
 
-    private ModLootModifiers() {
-    }
+    private ModLootModifiers() {}
 
     public static void register(IEventBus modEventBus) {
         LOOT_MODIFIER_SERIALIZERS.register(modEventBus);

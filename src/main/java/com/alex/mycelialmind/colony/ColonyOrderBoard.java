@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.colony;
 
-import net.minecraft.core.BlockPos;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 
 /**
  * Clean-room colony order queue with deduplication, spatial-priority scoring,
@@ -16,7 +15,7 @@ import java.util.UUID;
 public final class ColonyOrderBoard {
     public static final int MAX_ORDERS = 96;
     public static final long DEFAULT_LEASE_TICKS = 200L; // 10s
-    public static final long ORDER_STALE_TICKS = 1200L;  // 60s
+    public static final long ORDER_STALE_TICKS = 1200L; // 60s
 
     private final List<ColonyOrder> orders = new ArrayList<>();
 
@@ -37,11 +36,7 @@ public final class ColonyOrderBoard {
      * Avoids duplicating identical active spatial tasks.
      */
     public synchronized ColonyOrder postOrRefreshOrder(
-            ColonyOrder.OrderType type,
-            BlockPos targetPos,
-            int priority,
-            long currentTick
-    ) {
+            ColonyOrder.OrderType type, BlockPos targetPos, int priority, long currentTick) {
         BlockPos immutable = targetPos.immutable();
         for (ColonyOrder existing : orders) {
             if (existing.getType() == type && existing.getTargetPos().equals(immutable)) {
@@ -79,12 +74,7 @@ public final class ColonyOrderBoard {
      */
     @Nullable
     public synchronized ColonyOrder claimBestOrder(
-            UUID workerId,
-            SymbiontCaste caste,
-            BlockPos workerPos,
-            long currentTick,
-            long leaseTicks
-    ) {
+            UUID workerId, SymbiontCaste caste, BlockPos workerPos, long currentTick, long leaseTicks) {
         purgeExpired(currentTick);
         for (ColonyOrder existing : orders) {
             if (existing.getType().preferredCaste() == caste && existing.isReservedBy(workerId, currentTick)) {

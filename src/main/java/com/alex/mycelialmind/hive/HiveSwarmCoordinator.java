@@ -16,15 +16,14 @@ import com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine;
 import com.alex.mycelialmind.world.MycelialFastNoise;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Coordinates dynamic swarm roles, angular attack-slot distribution, pincer flanking geometry,
@@ -33,14 +32,14 @@ import java.util.List;
 public final class HiveSwarmCoordinator {
     public static final double ALERT_CALL_RADIUS = 20.0D;
     private static final int MAX_STEERING_NEIGHBORS = 24;
-    private static final ThreadLocal<NeighborScratch> NEIGHBOR_SCRATCH =
-            ThreadLocal.withInitial(NeighborScratch::new);
+    private static final ThreadLocal<NeighborScratch> NEIGHBOR_SCRATCH = ThreadLocal.withInitial(NeighborScratch::new);
 
-    private HiveSwarmCoordinator() {
-    }
+    private HiveSwarmCoordinator() {}
 
     public static SwarmRole assignRole(MycelialMob mob) {
-        if (mob instanceof ChitinBruteEntity || mob instanceof ColonyWardenEntity || mob instanceof SporeBehemothEntity) {
+        if (mob instanceof ChitinBruteEntity
+                || mob instanceof ColonyWardenEntity
+                || mob instanceof SporeBehemothEntity) {
             return SwarmRole.FRONT_ANCHOR;
         }
         if (mob instanceof SynapseWeaverEntity || mob instanceof GoliathCarrierEntity) {
@@ -60,63 +59,66 @@ public final class HiveSwarmCoordinator {
         Vec3 flat = new Vec3(offset.x, 0.0, offset.z);
         Vec3 radial = flat.lengthSqr() > 1.0E-4D ? flat.normalize() : new Vec3(1.0, 0.0, 0.0);
 
-        Vec3 basePos = switch (role) {
-            case FRONT_ANCHOR -> {
-                if (mob.isPhalanxActive() && mob.level() instanceof ServerLevel sl) {
-                    List<MycelialMob> ranged = sl.getEntitiesOfClass(
-                            MycelialMob.class,
-                            mob.getBoundingBox().inflate(12.0D),
-                            ally -> ally.isAlive() && (ally instanceof AcidSpitterEntity || ally instanceof SynapseWeaverEntity));
-                    if (!ranged.isEmpty()) {
-                        yield SynapticCommandSystem.computePhalanxGuardPos(
-                                ranged.get(0).position(), target.position(), 3.0D);
-                    }
-                }
-                if (mob.level() instanceof ServerLevel sl) {
-                    Vec3 slotted = computeSlotTargetForSquad(mob, target, sl, 1.8D);
-                    if (slotted != null) {
-                        yield slotted;
-                    }
-                }
-                yield target.position();
-            }
-            case SUPPORT_REAR -> target.position().add(radial.scale(6.0D));
-            case FLANK_LEFT, FLANK_RIGHT -> {
-                Vec3 tactical = null;
-                if (mob.getCommandRole() != SynapticCommandSystem.CommandRole.NONE
-                        && mob.level() instanceof ServerLevel sl) {
-                    PurificationZoneTracker tracker = PurificationZoneTracker.get(sl);
-                    var pylons = tracker.getPylonsWithin(target.blockPosition(), 48, 1);
-                    BlockPos safeAnchor = pylons.isEmpty() ? null : pylons.get(0);
-                    if (safeAnchor == null) {
-                        for (var entry : tracker.getNodesWithin(target.blockPosition(), 48, 8)) {
-                            if (entry.getValue() == SynapticNodeType.SYMBIOTIC) {
-                                safeAnchor = entry.getKey();
-                                break;
+        Vec3 basePos =
+                switch (role) {
+                    case FRONT_ANCHOR -> {
+                        if (mob.isPhalanxActive() && mob.level() instanceof ServerLevel sl) {
+                            List<MycelialMob> ranged = sl.getEntitiesOfClass(
+                                    MycelialMob.class,
+                                    mob.getBoundingBox().inflate(12.0D),
+                                    ally -> ally.isAlive()
+                                            && (ally instanceof AcidSpitterEntity
+                                                    || ally instanceof SynapseWeaverEntity));
+                            if (!ranged.isEmpty()) {
+                                yield SynapticCommandSystem.computePhalanxGuardPos(
+                                        ranged.get(0).position(), target.position(), 3.0D);
                             }
                         }
+                        if (mob.level() instanceof ServerLevel sl) {
+                            Vec3 slotted = computeSlotTargetForSquad(mob, target, sl, 1.8D);
+                            if (slotted != null) {
+                                yield slotted;
+                            }
+                        }
+                        yield target.position();
                     }
-                    Vec3 targetVel = target.getDeltaMovement();
-                    boolean woundedOrRetreating = target.getHealth() < target.getMaxHealth() * 0.55F
-                            || targetVel.horizontalDistanceSqr() > 0.008D;
-                    if (safeAnchor != null && woundedOrRetreating) {
-                        tactical = SynapticCommandSystem.computeRetreatCutoffPos(
-                                target.position(), targetVel, Vec3.atCenterOf(safeAnchor), 4.0D);
-                    } else if ((mob instanceof MycelialStalkerEntity || mob instanceof BurrowerEntity)
-                            && SynapticCommandSystem.isOutsideTargetFov(
-                                    target.position(), target.getLookAngle(), mob.position(), 0.15D)) {
-                        tactical = SynapticCommandSystem.computeDorsalAmbushPos(
-                                target.position(), target.getLookAngle(), 3.2D);
+                    case SUPPORT_REAR -> target.position().add(radial.scale(6.0D));
+                    case FLANK_LEFT, FLANK_RIGHT -> {
+                        Vec3 tactical = null;
+                        if (mob.getCommandRole() != SynapticCommandSystem.CommandRole.NONE
+                                && mob.level() instanceof ServerLevel sl) {
+                            PurificationZoneTracker tracker = PurificationZoneTracker.get(sl);
+                            var pylons = tracker.getPylonsWithin(target.blockPosition(), 48, 1);
+                            BlockPos safeAnchor = pylons.isEmpty() ? null : pylons.get(0);
+                            if (safeAnchor == null) {
+                                for (var entry : tracker.getNodesWithin(target.blockPosition(), 48, 8)) {
+                                    if (entry.getValue() == SynapticNodeType.SYMBIOTIC) {
+                                        safeAnchor = entry.getKey();
+                                        break;
+                                    }
+                                }
+                            }
+                            Vec3 targetVel = target.getDeltaMovement();
+                            boolean woundedOrRetreating = target.getHealth() < target.getMaxHealth() * 0.55F
+                                    || targetVel.horizontalDistanceSqr() > 0.008D;
+                            if (safeAnchor != null && woundedOrRetreating) {
+                                tactical = SynapticCommandSystem.computeRetreatCutoffPos(
+                                        target.position(), targetVel, Vec3.atCenterOf(safeAnchor), 4.0D);
+                            } else if ((mob instanceof MycelialStalkerEntity || mob instanceof BurrowerEntity)
+                                    && SynapticCommandSystem.isOutsideTargetFov(
+                                            target.position(), target.getLookAngle(), mob.position(), 0.15D)) {
+                                tactical = SynapticCommandSystem.computeDorsalAmbushPos(
+                                        target.position(), target.getLookAngle(), 3.2D);
+                            }
+                        }
+                        if (tactical != null) {
+                            yield tactical;
+                        }
+                        double deg = role == SwarmRole.FLANK_LEFT ? 60.0 : -60.0;
+                        Vec3 rot = rotateY(radial, Math.toRadians(deg));
+                        yield target.position().add(rot.scale(4.5D));
                     }
-                }
-                if (tactical != null) {
-                    yield tactical;
-                }
-                double deg = role == SwarmRole.FLANK_LEFT ? 60.0 : -60.0;
-                Vec3 rot = rotateY(radial, Math.toRadians(deg));
-                yield target.position().add(rot.scale(4.5D));
-            }
-        };
+                };
         if (mob.level() instanceof ServerLevel serverLevel) {
             var map = HiveBlackboard.getInfluenceMap(serverLevel);
             var cell = map.sample(mob.blockPosition());
@@ -124,8 +126,7 @@ public final class HiveSwarmCoordinator {
                     mob instanceof BurrowerEntity,
                     mob instanceof ColonyWardenEntity,
                     mob.getEvolutionRank(),
-                    mob.hasTrait(AdaptationTrait.BLAST_SHIELDED)
-            );
+                    mob.hasTrait(AdaptationTrait.BLAST_SHIELDED));
             if (!mob.isDesynced() && LivingBattlefieldSystem.shouldAvoidTraumaZone(cell.trauma(), isSapper)) {
                 Vec3 escape = map.sampleTraumaEscapeVector(mob.blockPosition());
                 Vec3 detour = LivingBattlefieldSystem.computeTraumaDetourVector(
@@ -135,14 +136,8 @@ public final class HiveSwarmCoordinator {
             Vec3 steering = computeSteeringOffset(mob, serverLevel);
             Vec3 gradient = map.samplePheromoneGradient(mob.blockPosition());
             Vec3 organicFlow = MycelialFastNoise.organicFlow2D(
-                    mob.getX(),
-                    mob.getZ(),
-                    serverLevel.getSeed() + mob.getId(),
-                    serverLevel.getGameTime() * 0.05D
-            );
-            return basePos.add(steering.scale(0.5D))
-                    .add(gradient.scale(0.65D))
-                    .add(organicFlow.scale(1.15D));
+                    mob.getX(), mob.getZ(), serverLevel.getSeed() + mob.getId(), serverLevel.getGameTime() * 0.05D);
+            return basePos.add(steering.scale(0.5D)).add(gradient.scale(0.65D)).add(organicFlow.scale(1.15D));
         }
         return basePos;
     }
@@ -151,7 +146,9 @@ public final class HiveSwarmCoordinator {
     private static Vec3 computeSlotTargetForSquad(
             MycelialMob mob, LivingEntity target, ServerLevel level, double ringRadius) {
         AABB box = target.getBoundingBox().inflate(10.0D);
-        List<MycelialMob> peers = level.getEntitiesOfClass(MycelialMob.class, box,
+        List<MycelialMob> peers = level.getEntitiesOfClass(
+                MycelialMob.class,
+                box,
                 ally -> ally.isAlive()
                         && !mob.isRivalStrainTarget(ally)
                         && (ally.getTarget() == target || ally == mob));
@@ -167,8 +164,7 @@ public final class HiveSwarmCoordinator {
         }
         double baseAngle = Math.atan2(mob.getZ() - target.getZ(), mob.getX() - target.getX());
         return HiveSteeringEngine.computeAttackSlotPosition(
-                target.getX(), target.getY(), target.getZ(),
-                slotIndex, peers.size(), ringRadius, baseAngle);
+                target.getX(), target.getY(), target.getZ(), slotIndex, peers.size(), ringRadius, baseAngle);
     }
 
     /**
@@ -186,8 +182,8 @@ public final class HiveSwarmCoordinator {
     public static Vec3 computeContextApproachVector(
             MycelialMob mob, Vec3 targetPos, ServerLevel level, float flankBiasRadians) {
         AABB box = mob.getBoundingBox().inflate(5.5D);
-        List<MycelialMob> allies = level.getEntitiesOfClass(MycelialMob.class, box,
-                ally -> ally != mob && ally.isAlive());
+        List<MycelialMob> allies =
+                level.getEntitiesOfClass(MycelialMob.class, box, ally -> ally != mob && ally.isAlive());
         BlockPos pylonPos = mob.isDesynced() ? null : HiveBrainBridge.getNearestPylonPos(mob);
         boolean hasPylon = pylonPos != null && mob.blockPosition().distSqr(pylonPos) < 144.0D;
 
@@ -206,10 +202,17 @@ public final class HiveSwarmCoordinator {
             hazardCount = 1;
         }
         return HiveContextSteering.computeContextDirection2D(
-                mob.getX(), mob.getZ(),
-                targetPos.x, targetPos.z,
-                scratch.hx, scratch.hz, scratch.hr, hazardCount,
-                scratch.nx, scratch.nz, allyCount,
+                mob.getX(),
+                mob.getZ(),
+                targetPos.x,
+                targetPos.z,
+                scratch.hx,
+                scratch.hz,
+                scratch.hr,
+                hazardCount,
+                scratch.nx,
+                scratch.nz,
+                allyCount,
                 flankBiasRadians);
     }
 
@@ -224,8 +227,8 @@ public final class HiveSwarmCoordinator {
     private static Vec3 computeSwarmSteeringInternal(
             MycelialMob mob, ServerLevel level, boolean includeArrive, Vec3 targetPos) {
         AABB box = mob.getBoundingBox().inflate(5.5D);
-        List<MycelialMob> allies = level.getEntitiesOfClass(MycelialMob.class, box,
-                ally -> ally != mob && ally.isAlive());
+        List<MycelialMob> allies =
+                level.getEntitiesOfClass(MycelialMob.class, box, ally -> ally != mob && ally.isAlive());
         BlockPos pylonPos = mob.isDesynced() ? null : HiveBrainBridge.getNearestPylonPos(mob);
         boolean hasPylon = pylonPos != null && mob.blockPosition().distSqr(pylonPos) < 100.0D;
 
@@ -247,17 +250,21 @@ public final class HiveSwarmCoordinator {
         Vec3 mobVel = mob.getDeltaMovement();
         return HiveSteeringEngine.computeBlendedSwarmSteering(
                 includeArrive,
-                mob.getX(), mob.getZ(),
-                mobVel.x, mobVel.z,
-                targetPos.x, targetPos.z,
-                scratch.nx, scratch.nz,
-                scratch.nvx, scratch.nvz,
+                mob.getX(),
+                mob.getZ(),
+                mobVel.x,
+                mobVel.z,
+                targetPos.x,
+                targetPos.z,
+                scratch.nx,
+                scratch.nz,
+                scratch.nvx,
+                scratch.nvz,
                 count,
                 hasPylon,
                 pylonPos != null ? pylonPos.getX() + 0.5D : 0.0D,
                 pylonPos != null ? pylonPos.getZ() + 0.5D : 0.0D,
-                2.2D
-        );
+                2.2D);
     }
 
     public static int broadcastAlertCall(ServerLevel level, MycelialMob caller, @Nullable LivingEntity attacker) {
@@ -273,7 +280,9 @@ public final class HiveSwarmCoordinator {
 
         HiveBlackboard.reportTarget(level, attacker.blockPosition());
         AABB box = caller.getBoundingBox().inflate(ALERT_CALL_RADIUS);
-        List<MycelialMob> allies = level.getEntitiesOfClass(MycelialMob.class, box,
+        List<MycelialMob> allies = level.getEntitiesOfClass(
+                MycelialMob.class,
+                box,
                 ally -> ally != caller
                         && ally.isAlive()
                         && !caller.isRivalStrainTarget(ally)
@@ -283,9 +292,7 @@ public final class HiveSwarmCoordinator {
         for (MycelialMob ally : allies) {
             ally.setTarget(attacker);
             ally.dispatchBrainSignal(
-                    level,
-                    ally,
-                    HiveBrainSignal.allyAlert(attacker.blockPosition(), attacker, level.getGameTime()));
+                    level, ally, HiveBrainSignal.allyAlert(attacker.blockPosition(), attacker, level.getGameTime()));
             alerted++;
         }
         return alerted;

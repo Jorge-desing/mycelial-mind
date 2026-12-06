@@ -19,8 +19,7 @@ public final class HiveContextSteering {
         }
     }
 
-    private HiveContextSteering() {
-    }
+    private HiveContextSteering() {}
 
     public static Vec3 computeContextDirection2D(
             double ox,
@@ -61,9 +60,8 @@ public final class HiveContextSteering {
         int safeHazards = (hazardX != null && hazardZ != null && hazardRadius != null)
                 ? Math.min(hazardCount, Math.min(hazardX.length, Math.min(hazardZ.length, hazardRadius.length)))
                 : 0;
-        int safeAllies = (allyX != null && allyZ != null)
-                ? Math.min(allyCount, Math.min(allyX.length, allyZ.length))
-                : 0;
+        int safeAllies =
+                (allyX != null && allyZ != null) ? Math.min(allyCount, Math.min(allyX.length, allyZ.length)) : 0;
 
         double[] netScores = new double[DIRECTIONS];
         double bestScore = -Double.MAX_VALUE;
@@ -139,13 +137,14 @@ public final class HiveContextSteering {
             int hazardCount,
             double preferredAltitudeOffset) {
         Vec3 horiz = computeContextDirection2D(
-                ox, oz, goalX, goalZ,
-                hazardX, hazardZ, hazardRadius, hazardCount,
-                null, null, 0, 0.0F);
+                ox, oz, goalX, goalZ, hazardX, hazardZ, hazardRadius, hazardCount, null, null, 0, 0.0F);
         double dy = (goalY + preferredAltitudeOffset) - oy;
         int safeHazards = (hazardX != null && hazardY != null && hazardZ != null && hazardRadius != null)
-                ? Math.min(hazardCount, Math.min(hazardX.length,
-                        Math.min(hazardY.length, Math.min(hazardZ.length, hazardRadius.length))))
+                ? Math.min(
+                        hazardCount,
+                        Math.min(
+                                hazardX.length,
+                                Math.min(hazardY.length, Math.min(hazardZ.length, hazardRadius.length))))
                 : 0;
         double verticalAvoid = 0.0D;
         for (int h = 0; h < safeHazards; h++) {

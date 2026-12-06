@@ -30,22 +30,25 @@ public class SynapticBenchRenderer implements BlockEntityRenderer<SynapticBenchB
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
-    ) {
+            int packedOverlay) {
         if (be.getLevel() == null) {
             return;
         }
-        boolean hasOutput = !be.getInventory().getStackInSlot(SynapticBenchBlockEntity.SLOT_OUTPUT).isEmpty();
+        boolean hasOutput = !be.getInventory()
+                .getStackInSlot(SynapticBenchBlockEntity.SLOT_OUTPUT)
+                .isEmpty();
         var visual = com.alex.mycelialmind.hive.UxJuiceEngine.computeBenchVisualState(
                 be.getEffectiveLabTier(), hasOutput, false);
         float time = be.getLevel().getGameTime() + partialTick;
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(MonumentRenderParts.ATLAS_PURIFICATION));
+        VertexConsumer consumer =
+                bufferSource.getBuffer(RenderType.entityTranslucent(MonumentRenderParts.ATLAS_PURIFICATION));
         poseStack.pushPose();
         poseStack.translate(0.25D, 0.96D + Math.sin(time * 0.07F) * visual.bobAmplitude(), 0.72D);
         poseStack.mulPose(Axis.YP.rotationDegrees(time * visual.speedMultiplier()));
         poseStack.scale(0.26F, 0.30F, 0.26F);
-        crystalParts.getChild("crystal").render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                visual.tintArgb());
+        crystalParts
+                .getChild("crystal")
+                .render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, visual.tintArgb());
         poseStack.popPose();
     }
 

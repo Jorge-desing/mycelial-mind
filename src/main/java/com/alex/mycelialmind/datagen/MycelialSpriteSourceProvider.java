@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.datagen;
 
 import com.alex.mycelialmind.MycelialMind;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.renderer.texture.atlas.sources.DirectoryLister;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.common.data.SpriteSourceProvider;
-
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Generates {@code assets/minecraft/atlases/blocks.json} so 3D voxel textures under
@@ -17,8 +16,7 @@ public final class MycelialSpriteSourceProvider extends SpriteSourceProvider {
     public MycelialSpriteSourceProvider(
             PackOutput output,
             CompletableFuture<HolderLookup.Provider> lookupProvider,
-            ExistingFileHelper existingFileHelper
-    ) {
+            ExistingFileHelper existingFileHelper) {
         super(output, lookupProvider, MycelialMind.MODID, existingFileHelper);
     }
 

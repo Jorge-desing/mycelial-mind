@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.block;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.hive.AdaptationTrait;
@@ -10,6 +9,7 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialRedstoneTelemetry;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
@@ -17,6 +17,7 @@ import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,8 +44,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
 
 /**
  * Living immune tissue grown around foreign player-placed blocks in deep_mycelium.
@@ -125,15 +124,16 @@ public class AntibodyCystBlock extends Block {
                 ? DimensionalHomeostasisSavedData.get(serverLevel).getStress(new ChunkPos(pos))
                 : 0.0;
         return MycelialRedstoneTelemetry.antibodyCystSignal(
-                state.getValue(ACTIVE), stress, countAdjacentCysts(level, pos)
-        );
+                state.getValue(ACTIVE), stress, countAdjacentCysts(level, pos));
     }
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer sp
+        if (level instanceof ServerLevel serverLevel
+                && player instanceof ServerPlayer sp
                 && DimensionalHomeostasisDirector.isHomeostasisDimension(serverLevel)) {
-            HomeostasisStage stage = DimensionalHomeostasisSavedData.get(serverLevel).getStage(new ChunkPos(pos));
+            HomeostasisStage stage =
+                    DimensionalHomeostasisSavedData.get(serverLevel).getStage(new ChunkPos(pos));
             if (stage == HomeostasisStage.IMMUNE_RESPONSE && !hasSilkTouch(serverLevel, player)) {
                 DimensionalHomeostasisDirector.grantHomeostasisAdvancement(sp);
                 if (state.getValue(ACTIVE)) {
@@ -143,8 +143,8 @@ public class AntibodyCystBlock extends Block {
                     AdaptationTrait trait = pickBonusTrait(serverLevel);
                     ItemStack sample = new ItemStack(ModItems.GENETIC_SAMPLE.get());
                     sample.set(ModDataComponents.TRAIT_ID.get(), trait.id());
-                    ItemEntity entity = new ItemEntity(serverLevel,
-                            pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sample);
+                    ItemEntity entity =
+                            new ItemEntity(serverLevel, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sample);
                     serverLevel.addFreshEntity(entity);
                 }
             }
@@ -153,12 +153,26 @@ public class AntibodyCystBlock extends Block {
     }
 
     private static void emitHistamineBurst(ServerLevel level, BlockPos pos) {
-        level.sendParticles(ModParticles.NECROTIC_MIST.get(),
-                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                12, 0.7, 0.5, 0.7, 0.03);
-        level.sendParticles(ModParticles.ACID_SPLASH.get(),
-                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                8, 0.5, 0.4, 0.5, 0.02);
+        level.sendParticles(
+                ModParticles.NECROTIC_MIST.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
+                12,
+                0.7,
+                0.5,
+                0.7,
+                0.03);
+        level.sendParticles(
+                ModParticles.ACID_SPLASH.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
+                8,
+                0.5,
+                0.4,
+                0.5,
+                0.02);
         AABB burstBox = new AABB(pos).inflate(2.5D);
         double centerX = pos.getX() + 0.5D;
         double centerY = pos.getY() + 0.5D;
@@ -170,7 +184,9 @@ public class AntibodyCystBlock extends Block {
             }
         }
         for (Player p : level.getEntitiesOfClass(Player.class, burstBox)) {
-            if (!p.isCreative() && !p.isSpectator() && !ChitinArmorItem.hasFullSet(p)
+            if (!p.isCreative()
+                    && !p.isSpectator()
+                    && !ChitinArmorItem.hasFullSet(p)
                     && p.distanceToSqr(centerX, centerY, centerZ) <= radiusSq) {
                 p.addEffect(new MobEffectInstance(ModEffects.SPORE_ROT, 60, 0));
             }
@@ -189,9 +205,16 @@ public class AntibodyCystBlock extends Block {
                 level.updateNeighbourForOutputSignal(pos, this);
             } else {
                 level.removeBlock(pos, false);
-                level.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                        8, 0.25, 0.25, 0.25, 0.02);
+                level.sendParticles(
+                        ModParticles.SPORE_CLOUD.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.5,
+                        pos.getZ() + 0.5,
+                        8,
+                        0.25,
+                        0.25,
+                        0.25,
+                        0.02);
             }
         } else if (!state.getValue(ACTIVE) && stage == HomeostasisStage.IMMUNE_RESPONSE) {
             level.setBlock(pos, state.setValue(ACTIVE, true), 3);
@@ -200,9 +223,8 @@ public class AntibodyCystBlock extends Block {
     }
 
     private static boolean hasSilkTouch(ServerLevel level, Player player) {
-        var holder = level.registryAccess()
-                .registryOrThrow(Registries.ENCHANTMENT)
-                .getHolder(Enchantments.SILK_TOUCH);
+        var holder =
+                level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(Enchantments.SILK_TOUCH);
         return holder.isPresent() && EnchantmentHelper.getEnchantmentLevel(holder.get(), player) > 0;
     }
 
@@ -269,7 +291,9 @@ public class AntibodyCystBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.antibody_cyst").withStyle(ChatFormatting.LIGHT_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.antibody_cyst")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

@@ -10,12 +10,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * Shared worldgen block placement and terrain-probing helpers for mycelial features.
  */
 public final class WorldgenFeatureSupport {
-    private WorldgenFeatureSupport() {
-    }
+    private WorldgenFeatureSupport() {}
 
     public static BlockPos findSurfaceFloor(WorldGenLevel level, int x, int baseY, int z, int maxDeltaY) {
         for (int step = 0; step <= maxDeltaY; step++) {
-            int[] offsets = step == 0 ? new int[]{0} : new int[]{step, -step};
+            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
             for (int dy : offsets) {
                 BlockPos p = new BlockPos(x, baseY + dy, z);
                 if (!level.isOutsideBuildHeight(p)

@@ -62,9 +62,10 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         return generateSinkholeAt(level, origin, random, null);
     }
 
-    public static boolean generateSinkholeFromOutbreak(WorldGenLevel level, BlockPos origin, BlockPos source,
-                                                    RandomSource random) {
-        if (source == null || source.getY() > origin.getY() - 40
+    public static boolean generateSinkholeFromOutbreak(
+            WorldGenLevel level, BlockPos origin, BlockPos source, RandomSource random) {
+        if (source == null
+                || source.getY() > origin.getY() - 40
                 || TerrainPlacementPolicy.isExcludedSurfaceBiome(level, origin)
                 || TerrainPlacementPolicy.isNearVanillaSurfaceStructure(level, origin, 1)) {
             return false;
@@ -72,16 +73,20 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
         if (level.getLevel() instanceof ServerLevel serverLevel) {
             BlockPos spawn = serverLevel.getSharedSpawnPos();
-            if (TerrainPlacementPolicy.isWithinSpawnSafeZone(origin.getX(), origin.getZ(),
-                    spawn.getX(), spawn.getZ(), StructureProgressionPolicy.sinkholeMinSpawnDistance(tier))) {
+            if (TerrainPlacementPolicy.isWithinSpawnSafeZone(
+                    origin.getX(),
+                    origin.getZ(),
+                    spawn.getX(),
+                    spawn.getZ(),
+                    StructureProgressionPolicy.sinkholeMinSpawnDistance(tier))) {
                 return false;
             }
         }
         return generateSinkholeAt(level, origin, random, source);
     }
 
-    private static boolean generateSinkholeAt(WorldGenLevel level, BlockPos origin, RandomSource random,
-                                            BlockPos sourceNode) {
+    private static boolean generateSinkholeAt(
+            WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos sourceNode) {
         if (level.isOutsideBuildHeight(origin)
                 || origin.getY() + 6 >= level.getMaxBuildHeight()
                 || origin.getY() - 34 < level.getMinBuildHeight() + 4) {
@@ -110,7 +115,8 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         BlockState air = Blocks.AIR.defaultBlockState();
-        BlockState mycelium = sourceNode == null ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()
+        BlockState mycelium = sourceNode == null
+                ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()
                 : Blocks.STONE.defaultBlockState();
         BlockState stone = ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
         BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
@@ -120,7 +126,8 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         BlockState cap = ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get().defaultBlockState();
         BlockState sporeBulb = ModBlocks.SPORE_BULB.get().defaultBlockState();
         BlockState sporeVent = ModBlocks.SPORE_VENT.get().defaultBlockState();
-        BlockState sapMoss = ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState().setValue(RootSapMossBlock.SAP_READY, true);
+        BlockState sapMoss =
+                ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState().setValue(RootSapMossBlock.SAP_READY, true);
         BlockState updraftVent = ModBlocks.SPORE_UPDRAFT_VENT.get().defaultBlockState();
         BlockState water = Blocks.WATER.defaultBlockState();
         int spawnedRimStrands = 0;
@@ -142,15 +149,12 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 var cell = MycelialFastNoise.domainWarpedCellular2D(
-                        (origin.getX() + dx) * 0.24D,
-                        (origin.getZ() + dz) * 0.24D,
-                        noiseSeed,
-                        0.30D
-                );
+                        (origin.getX() + dx) * 0.24D, (origin.getZ() + dz) * 0.24D, noiseSeed, 0.30D);
                 if (dist > 7.2D && cell.edge() < 0.38D) {
                     continue;
                 }
-                BlockPos floorPos = findSurfaceFloor(level, origin.getX() + dx, origin.getY() - 1, origin.getZ() + dz, 3);
+                BlockPos floorPos =
+                        findSurfaceFloor(level, origin.getX() + dx, origin.getY() - 1, origin.getZ() + dz, 3);
                 if (floorPos == null) {
                     continue;
                 }
@@ -168,19 +172,23 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                 } else {
                     boolean outerBiomeBlend = dist > 7.2D;
                     boolean slopedRim = Math.abs(floorPos.getY() - (origin.getY() - 1)) >= 1;
-                    safeSetBlock(level, floorPos, random.nextFloat() < 0.72F ? mycelium : (slopedRim ? biomePalette.trimStone() : stone));
+                    safeSetBlock(
+                            level,
+                            floorPos,
+                            random.nextFloat() < 0.72F ? mycelium : (slopedRim ? biomePalette.trimStone() : stone));
                     TerrainPlacementPolicy.anchorOrganicFoundation(
                             level,
                             floorPos.below(),
                             dist <= 8.0D ? 6 : 4,
                             (outerBiomeBlend || slopedRim) ? biomePalette.outerSubFoundation() : stone,
                             outerBiomeBlend ? biomePalette.rimAccent() : null,
-                            pos -> isSafeToOverwrite(level, pos)
-                    );
+                            pos -> isSafeToOverwrite(level, pos));
                     BlockPos top = floorPos.above();
                     if (isOpenAirOrReplaceable(level, top)) {
                         if (dist > 6.8D && spawnedRimStrands < 6 && random.nextFloat() < 0.14F) {
-                            BlockPos inward = top.offset(Integer.compare(origin.getX(), top.getX()) * 2, 0,
+                            BlockPos inward = top.offset(
+                                    Integer.compare(origin.getX(), top.getX()) * 2,
+                                    0,
                                     Integer.compare(origin.getZ(), top.getZ()) * 2);
                             var strand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
                                     level.getLevel(), top, inward, 5, true, 0.72F);
@@ -244,13 +252,23 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                 Direction towardCenter = horizontalFacingTowardCenter(lx, lz);
                 BlockPos wallBehind = ledgePos.relative(towardCenter.getOpposite());
                 safeSetBlock(level, wallBehind, stone);
-                safeSetBlock(level, ledgePos,
-                        ModBlocks.ROOT_CAP_SHELF.get().defaultBlockState().setValue(RootCapShelfBlock.FACING, towardCenter));
+                safeSetBlock(
+                        level,
+                        ledgePos,
+                        ModBlocks.ROOT_CAP_SHELF
+                                .get()
+                                .defaultBlockState()
+                                .setValue(RootCapShelfBlock.FACING, towardCenter));
                 BlockPos sideLedge = ledgePos.relative(towardCenter.getClockWise());
                 if (sideLedge.getX() != origin.getX() || sideLedge.getZ() != origin.getZ()) {
                     safeSetBlock(level, sideLedge.relative(towardCenter.getOpposite()), stone);
-                    safeSetBlock(level, sideLedge,
-                            ModBlocks.ROOT_CAP_SHELF.get().defaultBlockState().setValue(RootCapShelfBlock.FACING, towardCenter));
+                    safeSetBlock(
+                            level,
+                            sideLedge,
+                            ModBlocks.ROOT_CAP_SHELF
+                                    .get()
+                                    .defaultBlockState()
+                                    .setValue(RootCapShelfBlock.FACING, towardCenter));
                 }
             }
         }
@@ -273,8 +291,8 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                     } else if (dy == -31) {
                         double rHoriz = Math.sqrt(dx * dx + dz * dz);
                         if (rHoriz <= 9.2D) {
-                            BlockState floorMat = rHoriz <= 6.2D ? sapMoss
-                                    : (random.nextFloat() < 0.65F ? mycelium : stone);
+                            BlockState floorMat =
+                                    rHoriz <= 6.2D ? sapMoss : (random.nextFloat() < 0.65F ? mycelium : stone);
                             safeSetBlock(level, p, floorMat);
                         }
                     } else if (ellip <= 0.78D) {
@@ -285,7 +303,8 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                         if (dy >= -23 && horiz <= 3.35D) {
                             safeSetBlock(level, p, air);
                         } else {
-                            BlockState shellMat = random.nextFloat() < 0.14F ? amberVein
+                            BlockState shellMat = random.nextFloat() < 0.14F
+                                    ? amberVein
                                     : (random.nextFloat() < 0.22F ? archBrick : stone);
                             safeSetBlock(level, p, shellMat);
                         }
@@ -354,9 +373,8 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         int floorDelta = targetFloorDy - (-31);
         for (int dz = 7; dz <= 21; dz++) {
             int cx = dz <= 9 ? 0 : (int) Math.round(Math.sin((dz - 9) * 0.45D) * 1.5D);
-            int floorDy = dz <= 10
-                    ? -31
-                    : (-31 + Integer.signum(floorDelta) * Math.min(Math.abs(floorDelta), (dz - 9) / 2));
+            int floorDy =
+                    dz <= 10 ? -31 : (-31 + Integer.signum(floorDelta) * Math.min(Math.abs(floorDelta), (dz - 9) / 2));
             boolean pillarRib = dz == 11 || dz == 15 || dz == 19;
             boolean southMouth = dz == 21;
             for (int ox = -2; ox <= 2; ox++) {
@@ -448,10 +466,16 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         safeSetBlock(level, origin.offset(4, -32, -16), stone);
         BlockPos sapVaultPos = origin.offset(4, -31, -16);
         if (safeSetBlock(level, sapVaultPos, Blocks.CHEST.defaultBlockState())
-                && level.getBlockEntity(sapVaultPos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity sapChest) {
+                && level.getBlockEntity(sapVaultPos)
+                        instanceof net.minecraft.world.level.block.entity.ChestBlockEntity sapChest) {
             MycelialLootSystem.populateStructureChest(
-                    level, sapVaultPos, sapChest, MycelialLootSystem.SINKHOLE_ROOT_VAULT,
-                    random, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.resolveTier(level), false);
+                    level,
+                    sapVaultPos,
+                    sapChest,
+                    MycelialLootSystem.SINKHOLE_ROOT_VAULT,
+                    random,
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.resolveTier(level),
+                    false);
         }
 
         // Central Spore Updraft Vent at origin.below(30) sitting on arch-brick socket
@@ -472,20 +496,25 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         safeSetBlock(level, nodePedestal.below(), archBrick);
         safeSetBlock(level, nodePedestal, archBrick);
         SynapticNodeType nodeType = StructureProgressionPolicy.pickOutbreakNodeType(tier, random.nextFloat());
-        BlockState nodeState = switch (nodeType) {
-            case SENTINEL -> ModBlocks.SENTINEL_NODE.get().defaultBlockState();
-            case INCUBATOR -> ModBlocks.INCUBATOR_NODE.get().defaultBlockState();
-            case RELAY, SYMBIOTIC -> ModBlocks.MYCELIAL_NODE.get().defaultBlockState();
-        };
+        BlockState nodeState =
+                switch (nodeType) {
+                    case SENTINEL -> ModBlocks.SENTINEL_NODE.get().defaultBlockState();
+                    case INCUBATOR -> ModBlocks.INCUBATOR_NODE.get().defaultBlockState();
+                    case RELAY, SYMBIOTIC -> ModBlocks.MYCELIAL_NODE.get().defaultBlockState();
+                };
         safeSetBlock(level, nodePos, nodeState);
         if (level.getLevel() instanceof ServerLevel serverLevel) {
             PurificationZoneTracker.get(serverLevel).addNode(nodePos, nodeType);
         }
         BoundingBox cavernBox = new BoundingBox(
-                origin.getX() - 10, origin.getY() - 32, origin.getZ() - 10,
-                origin.getX() + 10, origin.getY() - 20, origin.getZ() + 10
-        );
-        VoxelStructureOps.placeSynapticConduit(level, cavernBox, ventPos.below(), nodePedestal.below(), archBrick, amberVein);
+                origin.getX() - 10,
+                origin.getY() - 32,
+                origin.getZ() - 10,
+                origin.getX() + 10,
+                origin.getY() - 20,
+                origin.getZ() + 10);
+        VoxelStructureOps.placeSynapticConduit(
+                level, cavernBox, ventPos.below(), nodePedestal.below(), archBrick, amberVein);
 
         // Root Vault Chest on western plinth
         BlockPos chestPlinth = origin.offset(-4, -31, 0);
@@ -501,7 +530,12 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         // Spawn native fauna (1 Root Keeper guardian + 2 Spore Gliders)
         RootKeeperEntity keeper = ModEntities.ROOT_KEEPER.get().create(level.getLevel());
         if (keeper != null) {
-            keeper.moveTo(origin.getX() + 3.5D, origin.getY() - 29.8D, origin.getZ() + 3.5D, random.nextFloat() * 360.0F, 0.0F);
+            keeper.moveTo(
+                    origin.getX() + 3.5D,
+                    origin.getY() - 29.8D,
+                    origin.getZ() + 3.5D,
+                    random.nextFloat() * 360.0F,
+                    0.0F);
             keeper.finalizeSpawn(level, level.getCurrentDifficultyAt(nodePos), MobSpawnType.STRUCTURE, null);
             keeper.setPersistenceRequired();
             level.addFreshEntity(keeper);

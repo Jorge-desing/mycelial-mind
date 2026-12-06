@@ -16,6 +16,13 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.mojang.blaze3d.audio.Channel;
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
@@ -36,15 +43,6 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
-
-import java.lang.ref.WeakReference;
-import java.lang.reflect.Field;
-import java.util.AbstractMap;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executor;
 
 /**
  * Client-side acoustic coordinator combining:
@@ -106,8 +104,7 @@ public final class ClientAcousticController {
                 float timbreDamping,
                 boolean applyReverb,
                 boolean bossCue,
-                long createdAtMs
-        ) {
+                long createdAtMs) {
             this.soundRef = new WeakReference<>(sound);
             this.x = x;
             this.y = y;
@@ -121,14 +118,9 @@ public final class ClientAcousticController {
     }
 
     private record ChannelUpdate(
-            Channel channel,
-            TrackedChannel tracked,
-            OpenAlEfxBridge.SourceAcousticSnapshot snapshot
-    ) {
-    }
+            Channel channel, TrackedChannel tracked, OpenAlEfxBridge.SourceAcousticSnapshot snapshot) {}
 
-    private ClientAcousticController() {
-    }
+    private ClientAcousticController() {}
 
     public static void onSoundEngineLoad(SoundEngineLoadEvent event) {
         PENDING_SNAPSHOTS.clear();
@@ -220,7 +212,8 @@ public final class ClientAcousticController {
                 && MycelialMind.MODID.equals(namespace)
                 && sound.getSource() != SoundSource.MASTER
                 && sound.getSource() != SoundSource.MUSIC) {
-            VoicePriority prio = AcousticPhysicsEngine.classifySoundPriority(path, sound.isLooping(), sound.isRelative());
+            VoicePriority prio =
+                    AcousticPhysicsEngine.classifySoundPriority(path, sound.isLooping(), sound.isRelative());
             double dx = sound.getX() - player.getX();
             double dy = sound.getY() - player.getEyeY();
             double dz = sound.getZ() - player.getZ();
@@ -241,8 +234,7 @@ public final class ClientAcousticController {
                 inDeepMycelium,
                 playerNearSinkhole,
                 MycelialClientConfig.openAlEfxAcousticsEnabled(),
-                MycelialClientConfig.openAlEfxVanillaInMycelialZones()
-        );
+                MycelialClientConfig.openAlEfxVanillaInMycelialZones());
         if (!shouldApply) {
             return;
         }
@@ -283,9 +275,7 @@ public final class ClientAcousticController {
                         humanized.gainMultiplier(),
                         humanized.timbreDamping(),
                         distanceMeters,
-                        bossCue
-                )
-        );
+                        bossCue));
     }
 
     /**
@@ -331,11 +321,10 @@ public final class ClientAcousticController {
     }
 
     private static void trackActiveChannel(
-            Channel channel,
-            SoundInstance sound,
-            OpenAlEfxBridge.SourceAcousticSnapshot snap
-    ) {
-        if (channel == null || sound == null || sound.isRelative()
+            Channel channel, SoundInstance sound, OpenAlEfxBridge.SourceAcousticSnapshot snap) {
+        if (channel == null
+                || sound == null
+                || sound.isRelative()
                 || !MycelialClientConfig.openAlEfxDynamicTrackingEnabled()) {
             return;
         }
@@ -350,7 +339,8 @@ public final class ClientAcousticController {
                         || ((existingSnd == null || !existingSnd.isLooping())
                                 && (now - existing.createdAtMs) > TRACKED_CHANNEL_TTL_MS)) {
                     TRACKED_CHANNELS.remove(entry.getKey(), existing);
-                } else if ((existingSnd == null || !existingSnd.isLooping()) && existing.createdAtMs < oldestCreatedAt) {
+                } else if ((existingSnd == null || !existingSnd.isLooping())
+                        && existing.createdAtMs < oldestCreatedAt) {
                     oldestCreatedAt = existing.createdAtMs;
                     oldestNonLoop = entry.getKey();
                 }
@@ -373,9 +363,7 @@ public final class ClientAcousticController {
                         snap.timbreDamping(),
                         snap.applyReverb(),
                         snap.bossCue(),
-                        System.currentTimeMillis()
-                )
-        );
+                        System.currentTimeMillis()));
     }
 
     private static void dispatchDynamicChannelUpdates(Minecraft mc) {
@@ -418,21 +406,25 @@ public final class ClientAcousticController {
             }
             Vec3 sourcePos = new Vec3(tc.x, tc.y, tc.z);
             float distanceMeters = (float) listenerEye.distanceTo(sourcePos);
-            float rawOcc = occlusionEnabled
-                    ? computeMaterialOcclusion(mc.level, listenerEye, sourcePos)
-                    : 0.0F;
+            float rawOcc = occlusionEnabled ? computeMaterialOcclusion(mc.level, listenerEye, sourcePos) : 0.0F;
             float smoothOcc = AcousticPhysicsEngine.smoothOcclusion(tc.smoothedOcclusion, rawOcc, 0.45F);
             tc.smoothedOcclusion = smoothOcc;
-            AcousticEnvironment effectiveEnv = tc.bossCue
-                    ? AcousticPhysicsEngine.resolveEffectiveEnvironment(env, "boss_dynamic")
-                    : env;
+            AcousticEnvironment effectiveEnv =
+                    tc.bossCue ? AcousticPhysicsEngine.resolveEffectiveEnvironment(env, "boss_dynamic") : env;
             updates.add(new ChannelUpdate(
                     ch,
                     tc,
                     new OpenAlEfxBridge.SourceAcousticSnapshot(
-                            effectiveEnv, smoothOcc, submersion, tc.applyReverb, now, 1.0F, 1.0F, tc.timbreDamping, distanceMeters, tc.bossCue
-                    )
-            ));
+                            effectiveEnv,
+                            smoothOcc,
+                            submersion,
+                            tc.applyReverb,
+                            now,
+                            1.0F,
+                            1.0F,
+                            tc.timbreDamping,
+                            distanceMeters,
+                            tc.bossCue)));
         }
 
         if (updates.isEmpty()) {
@@ -530,7 +522,8 @@ public final class ClientAcousticController {
                 for (int dy = -4; dy <= 4; dy++) {
                     for (int dz = -6; dz <= 6; dz++) {
                         cursor.set(ox + dx, oy + dy, oz + dz);
-                        if (level.hasChunkAt(cursor) && level.getBlockState(cursor).is(updraftVent)) {
+                        if (level.hasChunkAt(cursor)
+                                && level.getBlockState(cursor).is(updraftVent)) {
                             double dSq = cursor.distSqr(origin);
                             if (dSq < bestVentSq) {
                                 bestVentSq = dSq;
@@ -591,13 +584,7 @@ public final class ClientAcousticController {
         lastEnclosureRatio = enclosure;
         lastAverageWallDistance = avgWallDist;
         AcousticEnvironment candidateEnv = AcousticPhysicsEngine.classifyEnvironment(
-                inDeepMycelium,
-                playerNearSinkhole,
-                sawSanctumBlock,
-                hasSky,
-                enclosure,
-                avgWallDist
-        );
+                inDeepMycelium, playerNearSinkhole, sawSanctumBlock, hasSky, enclosure, avgWallDist);
         AcousticEnvironment stabilizedEnv = ENV_HYSTERESIS.update(candidateEnv);
         currentEnvironment = stabilizedEnv;
         if (stabilizedEnv != AcousticEnvironment.OPEN_AIR && MycelialClientConfig.openAlEfxAcousticsEnabled()) {
@@ -629,9 +616,23 @@ public final class ClientAcousticController {
         double px = (horizLen > 0.25D) ? (-dz / horizLen) * 0.65D : 0.65D;
         double pz = (horizLen > 0.25D) ? (dx / horizLen) * 0.65D : 0.0D;
         float leftOcc = traceSingleRayOcclusion(
-                level, listenerEye.x + px, listenerEye.y, listenerEye.z + pz, sourcePos.x, sourcePos.y, sourcePos.z, cursor);
+                level,
+                listenerEye.x + px,
+                listenerEye.y,
+                listenerEye.z + pz,
+                sourcePos.x,
+                sourcePos.y,
+                sourcePos.z,
+                cursor);
         float rightOcc = traceSingleRayOcclusion(
-                level, listenerEye.x - px, listenerEye.y, listenerEye.z - pz, sourcePos.x, sourcePos.y, sourcePos.z, cursor);
+                level,
+                listenerEye.x - px,
+                listenerEye.y,
+                listenerEye.z - pz,
+                sourcePos.x,
+                sourcePos.y,
+                sourcePos.z,
+                cursor);
         float blended = AcousticPhysicsEngine.computeDiffractedOcclusion(centerOcc, leftOcc, rightOcc);
         return AcousticPhysicsEngine.applyOcclusionStrengthScale(blended, occScale);
     }
@@ -644,8 +645,7 @@ public final class ClientAcousticController {
             double endX,
             double endY,
             double endZ,
-            BlockPos.MutableBlockPos cursor
-    ) {
+            BlockPos.MutableBlockPos cursor) {
         double ddx = endX - startX;
         double ddy = endY - startY;
         double ddz = endZ - startZ;

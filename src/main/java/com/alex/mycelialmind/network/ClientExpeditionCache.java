@@ -1,20 +1,18 @@
 package com.alex.mycelialmind.network;
 
-import net.minecraft.core.BlockPos;
-
 import java.util.List;
+import net.minecraft.core.BlockPos;
 
 /** Client snapshot of the shared post-Matriarch expedition state. */
 public final class ClientExpeditionCache {
     private static final PostMatriarchExpeditionSyncPayload EMPTY = new PostMatriarchExpeditionSyncPayload(
-            false, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of(), 0, 0, false,
-            0, false, 0, 0, false, null, 0, 0, 0);
+            false, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of(), 0, 0, false, 0, false, 0, 0, false, null, 0,
+            0, 0);
 
     private static PostMatriarchExpeditionSyncPayload state = EMPTY;
     private static EnclaveDirectoryPayload directory = new EnclaveDirectoryPayload(0, 0, List.of(), null);
 
-    private ClientExpeditionCache() {
-    }
+    private ClientExpeditionCache() {}
 
     public static void clear() {
         state = EMPTY;
@@ -47,8 +45,7 @@ public final class ClientExpeditionCache {
                 payload.siegePos(),
                 payload.siegeAttackersRemaining(),
                 payload.dimensionHazardId(),
-                payload.anchoredDimensionMask()
-        );
+                payload.anchoredDimensionMask());
     }
 
     public static boolean isUnlocked() {

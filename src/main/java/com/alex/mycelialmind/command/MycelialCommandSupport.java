@@ -3,6 +3,11 @@ package com.alex.mycelialmind.command;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.ToIntFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -14,25 +19,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.function.ToIntFunction;
-
 /**
  * Shared command messaging, block/hive snapshot restoration, and verification suite helpers for {@link MycelialCommands}.
  */
 final class MycelialCommandSupport {
 
-    record SavedBlock(BlockState state, CompoundTag blockEntityData) {
-    }
+    record SavedBlock(BlockState state, CompoundTag blockEntityData) {}
 
-    record VerifyCheck(String name, ToIntFunction<CommandSourceStack> runner) {
-    }
+    record VerifyCheck(String name, ToIntFunction<CommandSourceStack> runner) {}
 
-    private MycelialCommandSupport() {
-    }
+    private MycelialCommandSupport() {}
 
     static int fail(CommandSourceStack source, String message) {
         source.sendFailure(Component.literal(message));
@@ -55,9 +51,11 @@ final class MycelialCommandSupport {
             }
         }
         if (failedScenarios.isEmpty()) {
-            source.sendSuccess(() -> Component.literal("[Mycelial Verify] ALL " + checks.size()
-                    + " automated scenario checks PASSED.")
-                    .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD), true);
+            source.sendSuccess(
+                    () -> Component.literal(
+                                    "[Mycelial Verify] ALL " + checks.size() + " automated scenario checks PASSED.")
+                            .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
+                    true);
             return 1;
         }
         return fail(source, "[Mycelial Verify] Failed scenarios: " + failedScenarios + ".");
@@ -74,16 +72,14 @@ final class MycelialCommandSupport {
         for (BlockPos pos : positions) {
             BlockPos immutable = pos.immutable();
             BlockEntity blockEntity = level.getBlockEntity(immutable);
-            CompoundTag blockEntityData = blockEntity == null
-                    ? null
-                    : blockEntity.saveWithFullMetadata(level.registryAccess());
+            CompoundTag blockEntityData =
+                    blockEntity == null ? null : blockEntity.saveWithFullMetadata(level.registryAccess());
             snapshot.put(immutable, new SavedBlock(level.getBlockState(immutable), blockEntityData));
         }
         return snapshot;
     }
 
-    static boolean ensureScenarioPositionsLoaded(CommandSourceStack source, String scenario,
-                                                 Set<BlockPos> positions) {
+    static boolean ensureScenarioPositionsLoaded(CommandSourceStack source, String scenario, Set<BlockPos> positions) {
         ServerLevel level = source.getLevel();
         for (BlockPos pos : positions) {
             if (!level.isInWorldBounds(pos) || !level.isLoaded(pos)) {
@@ -120,11 +116,12 @@ final class MycelialCommandSupport {
         }
     }
 
-    static void restoreTrackerHiveAndSync(ServerLevel level,
-                                          PurificationZoneTracker tracker,
-                                          CompoundTag trackerSnapshot,
-                                          HiveMindSavedData hive,
-                                          CompoundTag hiveSnapshot) {
+    static void restoreTrackerHiveAndSync(
+            ServerLevel level,
+            PurificationZoneTracker tracker,
+            CompoundTag trackerSnapshot,
+            HiveMindSavedData hive,
+            CompoundTag hiveSnapshot) {
         try {
             tracker.restoreFromSnapshot(trackerSnapshot, level.registryAccess());
         } finally {

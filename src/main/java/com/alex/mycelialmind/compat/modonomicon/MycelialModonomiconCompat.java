@@ -12,8 +12,7 @@ public final class MycelialModonomiconCompat {
     public static final ResourceLocation CODEX_BOOK_ID =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "mycelial_codex");
 
-    private MycelialModonomiconCompat() {
-    }
+    private MycelialModonomiconCompat() {}
 
     public static boolean isModonomiconLoaded() {
         return ModList.get().isLoaded("modonomicon");

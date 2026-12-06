@@ -10,6 +10,8 @@ import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialParticles;
 import com.alex.mycelialmind.util.MycelialText;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,9 +24,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Targeted Counter-Serum synthesized from a GeneticSample.
@@ -45,20 +44,23 @@ public class CounterSerumItem extends Item {
             }
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
             double bled = hive.bleedStimulusRatio(
-                    trait.trigger(),
-                    MycelialConfig.COUNTER_SERUM_BLEED_RATIO.get(),
-                    serverLevel.getGameTime()
-            );
+                    trait.trigger(), MycelialConfig.COUNTER_SERUM_BLEED_RATIO.get(), serverLevel.getGameTime());
 
             ModNetworking.sendToPlayersInLevelReady(serverLevel, sp -> HiveSyncPayload.forPlayer(serverLevel, sp));
             MycelialParticles.counterSerum(serverLevel, player, trait.trigger());
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.COUNTER_SERUM_INJECT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            serverLevel.playSound(
+                    null,
+                    player.blockPosition(),
+                    ModSounds.COUNTER_SERUM_INJECT.get(),
+                    SoundSource.PLAYERS,
+                    1.0F,
+                    1.0F);
 
             player.sendSystemMessage(Component.translatable(
-                    "message.mycelialmind.counter_serum_used",
-                    MycelialText.stimulus(trait.trigger()),
-                    String.format("%.1f", bled)
-            ).withStyle(ChatFormatting.AQUA));
+                            "message.mycelialmind.counter_serum_used",
+                            MycelialText.stimulus(trait.trigger()),
+                            String.format("%.1f", bled))
+                    .withStyle(ChatFormatting.AQUA));
 
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
@@ -76,8 +78,7 @@ public class CounterSerumItem extends Item {
         return Optional.of(new MycelialTooltipData.TraitBadgeTooltip(
                 MycelialTooltipData.colorForTrait(trait),
                 MycelialText.stimulus(trait.trigger()),
-                MycelialText.trait(trait)
-        ));
+                MycelialText.trait(trait)));
     }
 
     @Override

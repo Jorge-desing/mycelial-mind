@@ -10,8 +10,7 @@ import net.minecraft.sounds.SoundEvent;
  * Subtle client-side UI sound cues for screen navigation and confirmations.
  */
 public final class ClientUiAudio {
-    private ClientUiAudio() {
-    }
+    private ClientUiAudio() {}
 
     public static void playTabClick() {
         playUiCue(ModSounds.UI_CODEX_TAB.get(), 1.0F, 0.34F);

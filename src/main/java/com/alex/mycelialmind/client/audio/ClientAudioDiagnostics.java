@@ -4,32 +4,32 @@ import com.alex.mycelialmind.client.ClientSoundscapeDirector;
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.mixin.client.SoundEngineAccessor;
 import com.alex.mycelialmind.mixin.client.SoundManagerAccessor;
+import java.util.Locale;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.ChannelAccess;
 import net.minecraft.client.sounds.SoundEngine;
-
-import java.util.Locale;
-import java.util.Map;
 
 /**
  * Isolated client-side telemetry formatter invoked lazily from {@code /mycelial audio status}
  * only when running on a physical client distribution.
  */
 public final class ClientAudioDiagnostics {
-    private ClientAudioDiagnostics() {
-    }
+    private ClientAudioDiagnostics() {}
 
     public static String formatClientTelemetry() {
         Minecraft minecraft = Minecraft.getInstance();
         boolean soundEngineLoaded = false;
         int activeSoundChannels = 0;
         if (minecraft != null && minecraft.getSoundManager() != null) {
-            SoundEngine soundEngine = ((SoundManagerAccessor) minecraft.getSoundManager()).mycelialmind$getSoundEngine();
+            SoundEngine soundEngine =
+                    ((SoundManagerAccessor) minecraft.getSoundManager()).mycelialmind$getSoundEngine();
             if (soundEngine != null) {
                 SoundEngineAccessor engineAccessor = (SoundEngineAccessor) soundEngine;
                 soundEngineLoaded = engineAccessor.mycelialmind$isLoaded();
-                Map<SoundInstance, ChannelAccess.ChannelHandle> channels = engineAccessor.mycelialmind$getInstanceToChannel();
+                Map<SoundInstance, ChannelAccess.ChannelHandle> channels =
+                        engineAccessor.mycelialmind$getInstanceToChannel();
                 if (channels != null) {
                     activeSoundChannels = channels.size();
                 }
@@ -63,7 +63,6 @@ public final class ClientAudioDiagnostics {
                 ClientAcousticController.getActiveVoiceWindowCount(),
                 ClientSoundscapeDirector.getActiveLoopCount(),
                 soundEngineLoaded,
-                activeSoundChannels
-        );
+                activeSoundChannels);
     }
 }

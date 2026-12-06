@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.compat.curios.MycelialCuriosCompat;
 import com.alex.mycelialmind.hive.EvolutionRank;
@@ -11,14 +10,17 @@ import com.alex.mycelialmind.registry.ModAttributes;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialText;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -37,9 +39,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Reactive & Evolving Chitin Armor piece (BASE -> MUTATED -> ELITE).
@@ -81,11 +80,25 @@ public class ChitinArmorItem extends ArmorItem {
             catalyst.shrink(1);
         }
         if (player != null && player.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(), player.getX(), player.getY() + 1.0, player.getZ(),
-                    20, 0.4, 0.5, 0.4, 0.05);
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.CHITIN_ARMOR_EVOLVE.get(),
-                    SoundSource.PLAYERS, 1.0F, next == EvolutionRank.ELITE ? 1.15F : 1.0F);
-            player.sendSystemMessage(Component.translatable("message.mycelialmind.armor_evolved", MycelialText.rank(next))
+            serverLevel.sendParticles(
+                    ModParticles.PURIFIER_CROSS.get(),
+                    player.getX(),
+                    player.getY() + 1.0,
+                    player.getZ(),
+                    20,
+                    0.4,
+                    0.5,
+                    0.4,
+                    0.05);
+            serverLevel.playSound(
+                    null,
+                    player.blockPosition(),
+                    ModSounds.CHITIN_ARMOR_EVOLVE.get(),
+                    SoundSource.PLAYERS,
+                    1.0F,
+                    next == EvolutionRank.ELITE ? 1.15F : 1.0F);
+            player.sendSystemMessage(Component.translatable(
+                            "message.mycelialmind.armor_evolved", MycelialText.rank(next))
                     .withStyle(next == EvolutionRank.ELITE ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GOLD));
             if (player instanceof ServerPlayer serverPlayer) {
                 PlayerDiscoveryData.unlockMilestone(serverPlayer, ProgressionGoalEngine.MILESTONE_CHITIN_EVOLVED);
@@ -136,7 +149,8 @@ public class ChitinArmorItem extends ArmorItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        InteractionHand otherHand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        InteractionHand otherHand =
+                hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         ItemStack catalyst = player.getItemInHand(otherHand);
         if (!catalyst.isEmpty() && !level.isClientSide() && tryEvolvePiece(stack, catalyst, player)) {
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
@@ -153,8 +167,7 @@ public class ChitinArmorItem extends ArmorItem {
         ItemAttributeModifiers updated = base.withModifierAdded(
                 ModAttributes.INFECTION_RESISTANCE,
                 new AttributeModifier(infectionId, 0.20D, AttributeModifier.Operation.ADD_VALUE),
-                slotGroup
-        );
+                slotGroup);
         EvolutionRank rank = getArmorRank(stack);
         if (rank == EvolutionRank.BASE) {
             return updated;
@@ -162,24 +175,31 @@ public class ChitinArmorItem extends ArmorItem {
         double bonusArmor = rank == EvolutionRank.ELITE ? 2.0D : 1.0D;
         double bonusTough = rank == EvolutionRank.ELITE ? 0.75D : 0.5D;
         double acidResistance = rank == EvolutionRank.ELITE ? 0.15D : 0.10D;
-        ResourceLocation armorId = ResourceLocation.fromNamespaceAndPath(
-                MycelialMind.MODID, "chitin_rank_armor_" + this.type.getName());
+        ResourceLocation armorId =
+                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "chitin_rank_armor_" + this.type.getName());
         ResourceLocation toughId = ResourceLocation.fromNamespaceAndPath(
                 MycelialMind.MODID, "chitin_rank_toughness_" + this.type.getName());
         ResourceLocation acidId = ResourceLocation.fromNamespaceAndPath(
                 MycelialMind.MODID, "chitin_acid_resistance_" + this.type.getName());
-        updated = updated
-                .withModifierAdded(Attributes.ARMOR,
-                        new AttributeModifier(armorId, bonusArmor, AttributeModifier.Operation.ADD_VALUE), slotGroup)
-                .withModifierAdded(Attributes.ARMOR_TOUGHNESS,
-                        new AttributeModifier(toughId, bonusTough, AttributeModifier.Operation.ADD_VALUE), slotGroup)
-                .withModifierAdded(ModAttributes.ACID_RESISTANCE,
-                        new AttributeModifier(acidId, acidResistance, AttributeModifier.Operation.ADD_VALUE), slotGroup);
+        updated = updated.withModifierAdded(
+                        Attributes.ARMOR,
+                        new AttributeModifier(armorId, bonusArmor, AttributeModifier.Operation.ADD_VALUE),
+                        slotGroup)
+                .withModifierAdded(
+                        Attributes.ARMOR_TOUGHNESS,
+                        new AttributeModifier(toughId, bonusTough, AttributeModifier.Operation.ADD_VALUE),
+                        slotGroup)
+                .withModifierAdded(
+                        ModAttributes.ACID_RESISTANCE,
+                        new AttributeModifier(acidId, acidResistance, AttributeModifier.Operation.ADD_VALUE),
+                        slotGroup);
         if (rank == EvolutionRank.ELITE) {
             ResourceLocation kbId = ResourceLocation.fromNamespaceAndPath(
                     MycelialMind.MODID, "chitin_rank_knockback_" + this.type.getName());
-            updated = updated.withModifierAdded(Attributes.KNOCKBACK_RESISTANCE,
-                    new AttributeModifier(kbId, 0.05D, AttributeModifier.Operation.ADD_VALUE), slotGroup);
+            updated = updated.withModifierAdded(
+                    Attributes.KNOCKBACK_RESISTANCE,
+                    new AttributeModifier(kbId, 0.05D, AttributeModifier.Operation.ADD_VALUE),
+                    slotGroup);
         }
         return updated;
     }
@@ -195,7 +215,8 @@ public class ChitinArmorItem extends ArmorItem {
         }
         EvolutionRank rank = getArmorRank(stack);
         if (rank.id() >= EvolutionRank.MUTATED.id() && stack.isDamaged() && player.tickCount % 200 == 0) {
-            boolean onMycelium = serverLevel.getBlockState(player.blockPosition().below()).is(ModBlocks.CREEPING_MYCELIUM.get());
+            boolean onMycelium =
+                    serverLevel.getBlockState(player.blockPosition().below()).is(ModBlocks.CREEPING_MYCELIUM.get());
             boolean inTide = HiveMindSavedData.get(serverLevel).isFungalTideActive(serverLevel.getGameTime());
             if (onMycelium || inTide) {
                 stack.setDamageValue(Math.max(0, stack.getDamageValue() - 1));
@@ -210,32 +231,34 @@ public class ChitinArmorItem extends ArmorItem {
 
     @Override
     @Nullable
-    public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
+    public ResourceLocation getArmorTexture(
+            ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
         EvolutionRank rank = getArmorRank(stack);
         int layerNum = innerModel ? 2 : 1;
-        String suffix = switch (rank) {
-            case MUTATED -> "_mutated";
-            case ELITE -> "_elite";
-            default -> "";
-        };
+        String suffix =
+                switch (rank) {
+                    case MUTATED -> "_mutated";
+                    case ELITE -> "_elite";
+                    default -> "";
+                };
         return ResourceLocation.fromNamespaceAndPath(
-                MycelialMind.MODID,
-                "textures/models/armor/chitin_layer_" + layerNum + suffix + ".png"
-        );
+                MycelialMind.MODID, "textures/models/armor/chitin_layer_" + layerNum + suffix + ".png");
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         EvolutionRank rank = getArmorRank(stack);
-        ChatFormatting col = switch (rank) {
-            case ELITE -> ChatFormatting.LIGHT_PURPLE;
-            case MUTATED -> ChatFormatting.GOLD;
-            default -> ChatFormatting.GRAY;
-        };
-        tooltip.add(Component.translatable("tooltip.mycelialmind.armor_rank", MycelialText.rank(rank)).withStyle(col));
+        ChatFormatting col =
+                switch (rank) {
+                    case ELITE -> ChatFormatting.LIGHT_PURPLE;
+                    case MUTATED -> ChatFormatting.GOLD;
+                    default -> ChatFormatting.GRAY;
+                };
+        tooltip.add(Component.translatable("tooltip.mycelialmind.armor_rank", MycelialText.rank(rank))
+                .withStyle(col));
         tooltip.add(Component.translatable("tooltip.mycelialmind.chitin_piece_bonus")
                 .withStyle(ChatFormatting.GREEN));
-        tooltip.add(Component.translatable("tooltip.mycelialmind.chitin_set_bonus")
-                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        tooltip.add(
+                Component.translatable("tooltip.mycelialmind.chitin_set_bonus").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

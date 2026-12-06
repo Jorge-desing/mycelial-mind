@@ -1,14 +1,13 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import org.apache.commons.statistics.descriptive.DoubleStatistics;
 import org.apache.commons.statistics.descriptive.Statistic;
-
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Per-dimension descriptive combat damage telemetry backed by Apache Commons Statistics.
@@ -55,7 +54,8 @@ public final class HiveCombatTelemetryStats {
         if (count >= MIN_BASELINE_SAMPLES) {
             double mean = stats.getAsDouble(Statistic.MEAN);
             double stdDev = stats.getAsDouble(Statistic.STANDARD_DEVIATION);
-            if (Double.isFinite(stdDev) && stdDev > MIN_STDDEV_FOR_SPIKE
+            if (Double.isFinite(stdDev)
+                    && stdDev > MIN_STDDEV_FOR_SPIKE
                     && amount > mean + SPIKE_Z_THRESHOLD * stdDev) {
                 isSpike = true;
                 spikeCounts.put(type, spikeCounts.getOrDefault(type, 0L) + 1L);
@@ -117,11 +117,7 @@ public final class HiveCombatTelemetryStats {
 
     public synchronized void reset() {
         for (StimulusType type : StimulusType.values()) {
-            statsByStimulus.put(type, DoubleStatistics.of(
-                    Statistic.MEAN,
-                    Statistic.STANDARD_DEVIATION,
-                    Statistic.MAX
-            ));
+            statsByStimulus.put(type, DoubleStatistics.of(Statistic.MEAN, Statistic.STANDARD_DEVIATION, Statistic.MAX));
             spikeCounts.put(type, 0L);
         }
     }

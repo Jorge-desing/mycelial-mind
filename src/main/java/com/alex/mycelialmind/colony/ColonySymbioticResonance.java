@@ -3,15 +3,14 @@ package com.alex.mycelialmind.colony;
 import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
 import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModParticles;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Coordinates Symbiosis and Sovereign Colony territory without allowing negative-threat farming:
@@ -63,21 +62,19 @@ public final class ColonySymbioticResonance {
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> CAUTION_UNTIL = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> TACTICAL_ECHO_UNTIL = new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_HYPHAL_HARVEST_TICK = new ConcurrentHashMap<>();
-    private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_DIALECT_DISRUPTION_TICK = new ConcurrentHashMap<>();
-    private static final Map<ResourceKey<Level>, DeceptionHijackState> DECEPTION_HIJACK_STATES = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_DIALECT_DISRUPTION_TICK =
+            new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, DeceptionHijackState> DECEPTION_HIJACK_STATES =
+            new ConcurrentHashMap<>();
     private static final Map<ResourceKey<Level>, Map<UUID, Long>> LAST_CUE_TICK = new ConcurrentHashMap<>();
 
-    private ColonySymbioticResonance() {
-    }
+    private ColonySymbioticResonance() {}
 
     /**
      * Pure calculation returning the effective Hive threat multiplier (>= 1.0).
      */
     public static double computeResonantThreatAmplifier(
-            double baseAmplifier,
-            boolean inActiveColony,
-            boolean acousticCautionActive
-    ) {
+            double baseAmplifier, boolean inActiveColony, boolean acousticCautionActive) {
         double clampedBase = Math.max(1.0D, baseAmplifier);
         if (!inActiveColony || acousticCautionActive || clampedBase <= 1.0D) {
             return clampedBase;
@@ -209,10 +206,7 @@ public final class ColonySymbioticResonance {
      * Pure anti-cheese rule bounding ambush hijacks per Deception window and cooldown interval.
      */
     public static boolean shouldSuppressHyphalAmbushUnderDeception(
-            boolean deceptionActive,
-            int hijacksInWindow,
-            boolean cooldownReady
-    ) {
+            boolean deceptionActive, int hijacksInWindow, boolean cooldownReady) {
         return deceptionActive && cooldownReady && hijacksInWindow < MAX_DECEPTION_AMBUSH_HIJACKS;
     }
 
@@ -220,11 +214,7 @@ public final class ColonySymbioticResonance {
      * Pure eligibility check for harvesting colony biomass from a severed Hyphal Vein.
      */
     public static boolean canHarvestSeveredHypha(
-            boolean hasRootedLiveStrand,
-            boolean hasCuttingTool,
-            boolean isRealPlayer,
-            float chunkSporeSaturation
-    ) {
+            boolean hasRootedLiveStrand, boolean hasCuttingTool, boolean isRealPlayer, float chunkSporeSaturation) {
         return hasRootedLiveStrand
                 && hasCuttingTool
                 && isRealPlayer
@@ -235,11 +225,13 @@ public final class ColonySymbioticResonance {
     /**
      * Anti-cheese per-colony cooldown preventing multi-outpost rotation spam of Dialect hyphal disruption.
      */
-    public static boolean tryConsumeDialectDisruptionCooldown(ServerLevel level, SovereignColonyData colony, long nowTick) {
+    public static boolean tryConsumeDialectDisruptionCooldown(
+            ServerLevel level, SovereignColonyData colony, long nowTick) {
         if (level == null || colony == null) {
             return false;
         }
-        Map<UUID, Long> perDim = LAST_DIALECT_DISRUPTION_TICK.computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>());
+        Map<UUID, Long> perDim =
+                LAST_DIALECT_DISRUPTION_TICK.computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>());
         Long last = perDim.get(colony.getColonyId());
         if (last != null && (nowTick - last) < DIALECT_DISRUPTION_COOLDOWN_TICKS) {
             return false;
@@ -253,10 +245,7 @@ public final class ColonySymbioticResonance {
      * allows up to {@link #MAX_DECEPTION_AMBUSH_HIJACKS} spaced hijacks before signal saturation exposes the ruse.
      */
     public static DeceptionHijackOutcome tryConsumeDeceptionAmbushHijack(
-            ServerLevel level,
-            long windowKey,
-            long nowTick
-    ) {
+            ServerLevel level, long windowKey, long nowTick) {
         if (level == null) {
             return DeceptionHijackOutcome.COOLDOWN;
         }
@@ -288,7 +277,8 @@ public final class ColonySymbioticResonance {
         if (level == null || colony == null) {
             return false;
         }
-        Map<UUID, Long> perDim = LAST_HYPHAL_HARVEST_TICK.computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>());
+        Map<UUID, Long> perDim =
+                LAST_HYPHAL_HARVEST_TICK.computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>());
         Long lastHarvest = perDim.get(colony.getColonyId());
         if (lastHarvest != null && (nowTick - lastHarvest) < HYPHAL_HARVEST_COOLDOWN_TICKS) {
             return false;
@@ -316,13 +306,21 @@ public final class ColonySymbioticResonance {
         boolean caution = isAcousticCautionActive(level, colony, now);
         double effective = computeResonantThreatAmplifier(base, true, caution);
         if (!caution && effective < base) {
-            Map<UUID, Long> cues = LAST_CUE_TICK.computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>());
+            Map<UUID, Long> cues =
+                    LAST_CUE_TICK.computeIfAbsent(level.dimension(), ignored -> new ConcurrentHashMap<>());
             Long lastCue = cues.get(player.getUUID());
             if (lastCue == null || now - lastCue >= RESONANCE_CUE_COOLDOWN_TICKS) {
                 cues.put(player.getUUID(), now);
-                level.sendParticles(ModParticles.BIO_LUME.get(),
-                        player.getX(), player.getY(0.9D), player.getZ(),
-                        5, 0.35D, 0.25D, 0.35D, 0.02D);
+                level.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        player.getX(),
+                        player.getY(0.9D),
+                        player.getZ(),
+                        5,
+                        0.35D,
+                        0.25D,
+                        0.35D,
+                        0.02D);
             }
         }
         return effective;

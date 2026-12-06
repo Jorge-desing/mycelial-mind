@@ -23,6 +23,8 @@ import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,9 +32,6 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
-
-import java.util.Comparator;
-import java.util.List;
 
 /**
  * Native {@link HiveSensor} synchronizing {@link HiveMindSavedData}, {@link HiveBlackboard},
@@ -47,8 +46,7 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
             ModMemoryTypes.HIVE_ORDER.get(),
             ModMemoryTypes.NEARBY_ALLY_COUNT.get(),
             ModMemoryTypes.MOB_COMBAT_XP.get(),
-            ModMemoryTypes.LAST_ATTACK_STIMULUS.get()
-    );
+            ModMemoryTypes.LAST_ATTACK_STIMULUS.get());
 
     public HiveMindSensor() {
         setScanRate(entity -> 20);
@@ -98,13 +96,22 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
             if (currentTarget != null && currentTarget.isAlive() && !entity.isDesynced()) {
                 var vel = currentTarget.getDeltaMovement();
                 HiveSquadBlackboard.publishTarget(
-                        level, entity.getUUID(), currentTarget.getUUID(),
-                        currentTarget.blockPosition(), vel.x, vel.y, vel.z, gameTime);
+                        level,
+                        entity.getUUID(),
+                        currentTarget.getUUID(),
+                        currentTarget.blockPosition(),
+                        vel.x,
+                        vel.y,
+                        vel.z,
+                        gameTime);
             }
         }
 
-        int allies = level.getEntitiesOfClass(MycelialMob.class, entity.getBoundingBox().inflate(12.0D),
-                ally -> ally != entity && ally.isAlive()).size();
+        int allies = level.getEntitiesOfClass(
+                        MycelialMob.class,
+                        entity.getBoundingBox().inflate(12.0D),
+                        ally -> ally != entity && ally.isAlive())
+                .size();
         brain.setMemory(ModMemoryTypes.NEARBY_ALLY_COUNT.get(), allies);
 
         BlockPos sharedTarget = null;
@@ -131,35 +138,30 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
             alert = Math.min(1.0F, alert + 0.25F);
         }
         brain.setMemory(ModMemoryTypes.HIVE_ALERT_LEVEL.get(), alert);
-        brain.setMemory(ModMemoryTypes.HIVE_ORDER.get(), HiveBlackboard.getOrder(level).name());
+        brain.setMemory(
+                ModMemoryTypes.HIVE_ORDER.get(), HiveBlackboard.getOrder(level).name());
 
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         BlockPos origin = entity.blockPosition();
         List<PurifierDroneEntity> nearbyDrones = level.getEntitiesOfClass(
-                PurifierDroneEntity.class,
-                entity.getBoundingBox().inflate(20.0D),
-                PurifierDroneEntity::isAlive
-        );
+                PurifierDroneEntity.class, entity.getBoundingBox().inflate(20.0D), PurifierDroneEntity::isAlive);
         nearbyDrones.stream()
                 .min(Comparator.comparingDouble(drone -> entity.distanceToSqr(drone)))
-                .ifPresent(drone -> HiveBlackboard.getInfluenceMap(level)
-                        .addInfluence(drone.blockPosition(), -0.10F, 0.35F, 0.0F));
+                .ifPresent(drone ->
+                        HiveBlackboard.getInfluenceMap(level).addInfluence(drone.blockPosition(), -0.10F, 0.35F, 0.0F));
         if (tracker.hasNearbySymbioticNode(origin, 20)) {
             HiveBlackboard.getInfluenceMap(level).addInfluence(origin, -0.12F, 0.20F, 0.0F);
         }
         List<ColonySymbiontEntity> nearbySymbionts = level.getEntitiesOfClass(
-                ColonySymbiontEntity.class,
-                entity.getBoundingBox().inflate(16.0D),
-                ColonySymbiontEntity::isAlive
-        );
+                ColonySymbiontEntity.class, entity.getBoundingBox().inflate(16.0D), ColonySymbiontEntity::isAlive);
         nearbySymbionts.stream()
                 .min(Comparator.comparingDouble(symbiont -> entity.distanceToSqr(symbiont)))
                 .ifPresent(symbiont -> HiveBlackboard.getInfluenceMap(level)
                         .addInfluence(symbiont.blockPosition(), -0.10F, 0.16F, 0.0F));
-        SovereignColonyData containingColony = SovereignColonySavedData.get(level).findContainingColony(origin);
+        SovereignColonyData containingColony =
+                SovereignColonySavedData.get(level).findContainingColony(origin);
         if (containingColony != null) {
-            HiveBlackboard.getInfluenceMap(level)
-                    .addInfluence(containingColony.getNexusPos(), -0.18F, 0.25F, 0.0F);
+            HiveBlackboard.getInfluenceMap(level).addInfluence(containingColony.getNexusPos(), -0.18F, 0.25F, 0.0F);
         }
 
         if (sharedTarget == null) {
@@ -169,7 +171,8 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
                 HiveSquadBlackboard.poisonSquadWithDecoy(level, origin, 22.0D, decoyPos, gameTime);
             } else {
                 var hottest = hive.getHottestSpot();
-                if (hottest != null && hottest.intensity() >= 15.0
+                if (hottest != null
+                        && hottest.intensity() >= 15.0
                         && hottest.pos().distSqr(origin) <= 4096.0D
                         && !tracker.isProtected(hottest.pos())) {
                     brain.setMemory(ModMemoryTypes.SHARED_TARGET_POS.get(), hottest.pos());
@@ -178,9 +181,10 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
         }
         boolean rallying = HiveBlackboard.getOrder(level) == HiveOrder.RALLY_NODE;
         BlockPos rallyPos = rallying ? HiveBlackboard.getRallyNodePos(level) : null;
-        if (rallyPos != null && (!isLoadedNode(level, rallyPos)
-                || tracker.getNodeType(rallyPos) == SynapticNodeType.SYMBIOTIC
-                || tracker.isProtected(rallyPos))) {
+        if (rallyPos != null
+                && (!isLoadedNode(level, rallyPos)
+                        || tracker.getNodeType(rallyPos) == SynapticNodeType.SYMBIOTIC
+                        || tracker.isProtected(rallyPos))) {
             rallyPos = null;
         }
         BlockPos nearestNode = rallyPos;

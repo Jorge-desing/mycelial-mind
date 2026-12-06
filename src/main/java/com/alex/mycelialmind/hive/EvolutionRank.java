@@ -17,8 +17,14 @@ public enum EvolutionRank {
     private final float voicePitchMultiplier;
     private final float soundVolumeMultiplier;
 
-    EvolutionRank(int id, double healthMultiplier, double damageMultiplier, float scale,
-                  double xpMultiplier, float voicePitchMultiplier, float soundVolumeMultiplier) {
+    EvolutionRank(
+            int id,
+            double healthMultiplier,
+            double damageMultiplier,
+            float scale,
+            double xpMultiplier,
+            float voicePitchMultiplier,
+            float soundVolumeMultiplier) {
         this.id = id;
         this.healthMultiplier = healthMultiplier;
         this.damageMultiplier = damageMultiplier;
@@ -62,8 +68,7 @@ public enum EvolutionRank {
             boolean frenzy,
             boolean desynced,
             SynapticCommandSystem.CommandRole role,
-            boolean occluded
-    ) {
+            boolean occluded) {
         float pitch = rank == null ? 1.0F : rank.voicePitchMultiplier();
         if (strain == HiveStrain.AMBER) {
             pitch *= 1.06F;
@@ -86,11 +91,7 @@ public enum EvolutionRank {
     }
 
     public static float computeTacticalSoundVolumeMultiplier(
-            EvolutionRank rank,
-            boolean frenzy,
-            SynapticCommandSystem.CommandRole role,
-            boolean occluded
-    ) {
+            EvolutionRank rank, boolean frenzy, SynapticCommandSystem.CommandRole role, boolean occluded) {
         float vol = rank == null ? 1.0F : rank.soundVolumeMultiplier();
         if (role == SynapticCommandSystem.CommandRole.LEADER) {
             vol *= 1.12F;
@@ -121,11 +122,7 @@ public enum EvolutionRank {
     }
 
     public static boolean shouldTriggerImmuneSurgeAlert(
-            boolean inDeepMycelium,
-            int previousStageOrdinal,
-            int currentStageOrdinal,
-            int immuneResponseOrdinal
-    ) {
+            boolean inDeepMycelium, int previousStageOrdinal, int currentStageOrdinal, int immuneResponseOrdinal) {
         return inDeepMycelium
                 && currentStageOrdinal == immuneResponseOrdinal
                 && previousStageOrdinal >= 0
@@ -133,10 +130,7 @@ public enum EvolutionRank {
     }
 
     public static float computeAcidRainSizzleVolume(
-            double homeostasisStress,
-            boolean hasOverheadShelter,
-            double ambientVolume
-    ) {
+            double homeostasisStress, boolean hasOverheadShelter, double ambientVolume) {
         if (hasOverheadShelter || !Double.isFinite(ambientVolume) || ambientVolume <= 0.01D) {
             return 0.0F;
         }
@@ -167,11 +161,11 @@ public enum EvolutionRank {
     }
 
     public static float computeAudioDuckingMultiplier(
-            int remainingDuckTicks,
-            int totalDuckTicks,
-            float maxDuckReduction
-    ) {
-        if (remainingDuckTicks <= 0 || totalDuckTicks <= 0 || !Float.isFinite(maxDuckReduction) || maxDuckReduction <= 0.0F) {
+            int remainingDuckTicks, int totalDuckTicks, float maxDuckReduction) {
+        if (remainingDuckTicks <= 0
+                || totalDuckTicks <= 0
+                || !Float.isFinite(maxDuckReduction)
+                || maxDuckReduction <= 0.0F) {
             return 1.0F;
         }
         float reduction = Math.min(0.85F, Math.max(0.0F, maxDuckReduction));
@@ -179,11 +173,7 @@ public enum EvolutionRank {
         return Math.max(0.15F, 1.0F - (reduction * progress));
     }
 
-    public static float computeSmoothFadeVolume(
-            float currentVolume,
-            float targetVolume,
-            float maxStepPerTick
-    ) {
+    public static float computeSmoothFadeVolume(float currentVolume, float targetVolume, float maxStepPerTick) {
         float step = Math.max(0.001F, Float.isFinite(maxStepPerTick) ? maxStepPerTick : 0.04F);
         float safeCurrent = Float.isFinite(currentVolume) ? Math.max(0.0F, currentVolume) : 0.0F;
         float safeTarget = Float.isFinite(targetVolume) ? Math.max(0.0F, Math.min(1.5F, targetVolume)) : 0.0F;
@@ -195,11 +185,7 @@ public enum EvolutionRank {
     }
 
     public static float computeBossTensionBedVolume(
-            boolean bossNearby,
-            float bossHealthRatio,
-            float envVol,
-            float duckMultiplier
-    ) {
+            boolean bossNearby, float bossHealthRatio, float envVol, float duckMultiplier) {
         if (!bossNearby || !Float.isFinite(envVol) || envVol <= 0.01F) {
             return 0.0F;
         }
@@ -211,13 +197,14 @@ public enum EvolutionRank {
     }
 
     public static float computeSovereignNexusHumVolume(
-            double distSq,
-            double maxRadius,
-            float envVol,
-            float duckMultiplier
-    ) {
-        if (!Double.isFinite(distSq) || distSq < 0.0D || !Double.isFinite(maxRadius) || maxRadius <= 0.0D
-                || distSq > maxRadius * maxRadius || !Float.isFinite(envVol) || envVol <= 0.01F) {
+            double distSq, double maxRadius, float envVol, float duckMultiplier) {
+        if (!Double.isFinite(distSq)
+                || distSq < 0.0D
+                || !Double.isFinite(maxRadius)
+                || maxRadius <= 0.0D
+                || distSq > maxRadius * maxRadius
+                || !Float.isFinite(envVol)
+                || envVol <= 0.01F) {
             return 0.0F;
         }
         double dist = Math.sqrt(distSq);

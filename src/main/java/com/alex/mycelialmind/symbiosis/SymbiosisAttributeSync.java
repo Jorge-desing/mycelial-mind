@@ -15,8 +15,7 @@ public final class SymbiosisAttributeSync {
     private static final ResourceLocation BLAST_CARAPACE_KB_ID =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "blast_carapace_knockback");
 
-    private SymbiosisAttributeSync() {
-    }
+    private SymbiosisAttributeSync() {}
 
     public static void sync(Player player) {
         if (player.level().isClientSide()) {
@@ -28,8 +27,8 @@ public final class SymbiosisAttributeSync {
         if (armor != null) {
             if (symbiosis.hasMutagen(SymbioticMutagen.CHITIN_THORNS)) {
                 if (!armor.hasModifier(CHITIN_THORNS_ARMOR_ID)) {
-                    armor.addTransientModifier(new AttributeModifier(
-                            CHITIN_THORNS_ARMOR_ID, 2.0D, AttributeModifier.Operation.ADD_VALUE));
+                    armor.addTransientModifier(
+                            new AttributeModifier(CHITIN_THORNS_ARMOR_ID, 2.0D, AttributeModifier.Operation.ADD_VALUE));
                 }
             } else {
                 armor.removeModifier(CHITIN_THORNS_ARMOR_ID);
@@ -40,8 +39,8 @@ public final class SymbiosisAttributeSync {
         if (knockbackResistance != null) {
             if (symbiosis.hasMutagen(SymbioticMutagen.BLAST_CARAPACE)) {
                 if (!knockbackResistance.hasModifier(BLAST_CARAPACE_KB_ID)) {
-                    knockbackResistance.addTransientModifier(new AttributeModifier(
-                            BLAST_CARAPACE_KB_ID, 0.5D, AttributeModifier.Operation.ADD_VALUE));
+                    knockbackResistance.addTransientModifier(
+                            new AttributeModifier(BLAST_CARAPACE_KB_ID, 0.5D, AttributeModifier.Operation.ADD_VALUE));
                 }
             } else {
                 knockbackResistance.removeModifier(BLAST_CARAPACE_KB_ID);

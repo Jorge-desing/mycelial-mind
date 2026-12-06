@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.Idle;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.SetPlayerLookTarget;
@@ -32,9 +31,16 @@ import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialText;
 import com.mojang.serialization.Dynamic;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -76,13 +82,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Allied modular bio-forged Chimera mount and combat guardian.
@@ -149,11 +148,14 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
 
     @Nullable
     private UUID ownerUuid;
+
     @Nullable
     private BlockPos homePos;
+
     private int mutationCooldownTicks = 40;
     private int rerollCooldownTicks = 0;
     private int healCooldownTicks = 0;
+
     @Nullable
     private HiveBrain<MycelialChimeraEntity> hiveBrain;
 
@@ -197,18 +199,20 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
     @Override
     public Map<String, HiveBrainProfile<MycelialChimeraEntity>> getBrainProfiles() {
         return Map.of(
-                "wait", HiveBrainProfile.<MycelialChimeraEntity>builder("wait")
-                        .activityPriorities(List.of(Activity.REST, Activity.IDLE))
-                        .disableSensors(IncomingProjectilesSensor.class)
-                        .lodIntervalMultiplier(2)
-                        .build(),
-                "patrol", HiveBrainProfile.<MycelialChimeraEntity>builder("patrol")
-                        .lodIntervalMultiplier(1)
-                        .build(),
-                "follow", HiveBrainProfile.<MycelialChimeraEntity>builder("follow")
-                        .lodIntervalMultiplier(0)
-                        .build()
-        );
+                "wait",
+                        HiveBrainProfile.<MycelialChimeraEntity>builder("wait")
+                                .activityPriorities(List.of(Activity.REST, Activity.IDLE))
+                                .disableSensors(IncomingProjectilesSensor.class)
+                                .lodIntervalMultiplier(2)
+                                .build(),
+                "patrol",
+                        HiveBrainProfile.<MycelialChimeraEntity>builder("patrol")
+                                .lodIntervalMultiplier(1)
+                                .build(),
+                "follow",
+                        HiveBrainProfile.<MycelialChimeraEntity>builder("follow")
+                                .lodIntervalMultiplier(0)
+                                .build());
     }
 
     @Override
@@ -225,11 +229,11 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
         return List.of(
                 new NearbyLivingEntitySensor<MycelialChimeraEntity>()
                         .setRadius(20.0D)
-                        .setPredicate((target, entity) -> target instanceof Monster && entity.isValidChimeraHostile(target)),
+                        .setPredicate(
+                                (target, entity) -> target instanceof Monster && entity.isValidChimeraHostile(target)),
                 new NearbyPlayersSensor<MycelialChimeraEntity>().setRadius(16.0D),
                 new HurtBySensor<>(),
-                new IncomingProjectilesSensor<>()
-        );
+                new IncomingProjectilesSensor<>());
     }
 
     @Override
@@ -241,23 +245,19 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 && HiveBrainUtils.hasMemory(chimera, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileEvade.cooldownFor(chimera -> 30);
 
-        return BrainActivityGroup.coreTasks(
-                new LookAtTarget<>(),
-                projectileEvade
-        );
+        return BrainActivityGroup.coreTasks(new LookAtTarget<>(), projectileEvade);
     }
 
     @Override
     public BrainActivityGroup<MycelialChimeraEntity> getIdleTasks() {
         return BrainActivityGroup.idleTasks(
-                new SetPlayerLookTarget<>(),
-                new Idle<MycelialChimeraEntity>().runFor(chimera -> 40)
-        );
+                new SetPlayerLookTarget<>(), new Idle<MycelialChimeraEntity>().runFor(chimera -> 40));
     }
 
     @Override
     public Map<Activity, BrainActivityGroup<? extends MycelialChimeraEntity>> getAdditionalTasks() {
-        BrainActivityGroup<MycelialChimeraEntity> restGroup = new BrainActivityGroup<MycelialChimeraEntity>(Activity.REST)
+        BrainActivityGroup<MycelialChimeraEntity> restGroup = new BrainActivityGroup<MycelialChimeraEntity>(
+                        Activity.REST)
                 .onlyStartWithMemoryStatus(MemoryModuleType.HOME, MemoryStatus.VALUE_PRESENT)
                 .behaviours(new SetPlayerLookTarget<>(), new Idle<MycelialChimeraEntity>().runFor(chimera -> 40));
         return Map.of(Activity.REST, restGroup);
@@ -270,78 +270,95 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
 
     @Override
     public List<HiveBrainModule<MycelialChimeraEntity>> getBrainModules() {
-        return List.of(new HiveHtnPlanModule<MycelialChimeraEntity>(new HiveHtnContextProvider<MycelialChimeraEntity>() {
-            @Override
-            public String archetypeId(
-                    ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain) {
-                return HiveHtnDomains.ID_CHIMERA;
-            }
+        return List.of(
+                new HiveHtnPlanModule<MycelialChimeraEntity>(new HiveHtnContextProvider<MycelialChimeraEntity>() {
+                    @Override
+                    public String archetypeId(
+                            ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain) {
+                        return HiveHtnDomains.ID_CHIMERA;
+                    }
 
-            @Override
-            public boolean shouldPlan(
-                    ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain, long gameTime) {
-                return entity.getCommandMode() != CommandMode.WAIT && !entity.isVehicle();
-            }
+                    @Override
+                    public boolean shouldPlan(
+                            ServerLevel level,
+                            MycelialChimeraEntity entity,
+                            HiveBrain<MycelialChimeraEntity> brain,
+                            long gameTime) {
+                        return entity.getCommandMode() != CommandMode.WAIT && !entity.isVehicle();
+                    }
 
-            @Override
-            public HiveHtnWorldState buildWorldState(
-                    ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain, long gameTime) {
-                LivingEntity target = entity.getTarget();
-                boolean hasTarget = target != null && target.isAlive();
-                boolean hasProjectile = HiveBrainUtils.hasMemory(entity, ModMemoryTypes.INCOMING_PROJECTILE_POS.get());
-                float hpRatio = entity.getMaxHealth() > 0.0F
-                        ? Math.max(0.0F, Math.min(1.0F, entity.getHealth() / entity.getMaxHealth()))
-                        : 1.0F;
-                return new HiveHtnWorldState()
-                        .set(HiveHtnWorldState.KEY_CHIMERA_MODE, entity.getCommandMode().name())
-                        .set(HiveHtnWorldState.KEY_HAS_TARGET, hasTarget)
-                        .set(HiveHtnWorldState.KEY_HAS_PROJECTILE, hasProjectile)
-                        .set(HiveHtnWorldState.KEY_HAS_OWNER, entity.ownerUuid != null)
-                        .set(HiveHtnWorldState.KEY_HP_RATIO, hpRatio);
-            }
+                    @Override
+                    public HiveHtnWorldState buildWorldState(
+                            ServerLevel level,
+                            MycelialChimeraEntity entity,
+                            HiveBrain<MycelialChimeraEntity> brain,
+                            long gameTime) {
+                        LivingEntity target = entity.getTarget();
+                        boolean hasTarget = target != null && target.isAlive();
+                        boolean hasProjectile =
+                                HiveBrainUtils.hasMemory(entity, ModMemoryTypes.INCOMING_PROJECTILE_POS.get());
+                        float hpRatio = entity.getMaxHealth() > 0.0F
+                                ? Math.max(0.0F, Math.min(1.0F, entity.getHealth() / entity.getMaxHealth()))
+                                : 1.0F;
+                        return new HiveHtnWorldState()
+                                .set(
+                                        HiveHtnWorldState.KEY_CHIMERA_MODE,
+                                        entity.getCommandMode().name())
+                                .set(HiveHtnWorldState.KEY_HAS_TARGET, hasTarget)
+                                .set(HiveHtnWorldState.KEY_HAS_PROJECTILE, hasProjectile)
+                                .set(HiveHtnWorldState.KEY_HAS_OWNER, entity.ownerUuid != null)
+                                .set(HiveHtnWorldState.KEY_HP_RATIO, hpRatio);
+                    }
 
-            @Override
-            public String resolveRootTaskId(
-                    ServerLevel level,
-                    MycelialChimeraEntity entity,
-                    HiveBrain<MycelialChimeraEntity> brain,
-                    HiveHtnWorldState state) {
-                return HiveHtnDomains.resolveRootForChimera(state);
-            }
-        }));
+                    @Override
+                    public String resolveRootTaskId(
+                            ServerLevel level,
+                            MycelialChimeraEntity entity,
+                            HiveBrain<MycelialChimeraEntity> brain,
+                            HiveHtnWorldState state) {
+                        return HiveHtnDomains.resolveRootForChimera(state);
+                    }
+                }));
     }
 
     public void syncCommandBrainState(ServerLevel serverLevel) {
         CommandMode mode = getCommandMode();
         if (mode == CommandMode.WAIT) {
             if (!HiveBrainUtils.hasMemory(this, MemoryModuleType.HOME)) {
-                HiveBrainUtils.setMemory(this, MemoryModuleType.HOME,
-                        GlobalPos.of(serverLevel.dimension(), this.blockPosition()));
+                HiveBrainUtils.setMemory(
+                        this, MemoryModuleType.HOME, GlobalPos.of(serverLevel.dimension(), this.blockPosition()));
             }
         } else {
             HiveBrainUtils.clearMemory(this, MemoryModuleType.HOME);
         }
-        String desiredProfile = switch (mode) {
-            case WAIT -> "wait";
-            case PATROL -> "patrol";
-            case FOLLOW -> "follow";
-        };
+        String desiredProfile =
+                switch (mode) {
+                    case WAIT -> "wait";
+                    case PATROL -> "patrol";
+                    case FOLLOW -> "follow";
+                };
         applyBrainProfile(serverLevel, this, desiredProfile);
     }
 
     @Override
-    public void onBrainTickStart(ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain) {
+    public void onBrainTickStart(
+            ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain) {
         LivingEntity target = entity.getTarget();
         if (target != null && target.isAlive() && entity.hasLineOfSight(target)) {
             var vel = target.getDeltaMovement();
-            brain.getSensoryCortex().recordContact(
-                    target.getUUID(),
-                    target.getX(), target.getY(), target.getZ(),
-                    vel.x, vel.y, vel.z,
-                    1.0F,
-                    HiveSensoryCortex.Modality.VISUAL,
-                    level.getGameTime(),
-                    false);
+            brain.getSensoryCortex()
+                    .recordContact(
+                            target.getUUID(),
+                            target.getX(),
+                            target.getY(),
+                            target.getZ(),
+                            vel.x,
+                            vel.y,
+                            vel.z,
+                            1.0F,
+                            HiveSensoryCortex.Modality.VISUAL,
+                            level.getGameTime(),
+                            false);
         }
     }
 
@@ -377,14 +394,12 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
             public boolean canUse() {
                 return super.canUse()
                         && MycelialChimeraEntity.this.isValidChimeraHostile(
-                                MycelialChimeraEntity.this.getLastHurtByMob()
-                        );
+                                MycelialChimeraEntity.this.getLastHurtByMob());
             }
         });
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(
-                this, Monster.class, 10, true, false,
-                this::isValidChimeraHostile
-        ));
+        this.targetSelector.addGoal(
+                2,
+                new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false, this::isValidChimeraHostile));
     }
 
     public boolean isValidChimeraHostile(@Nullable LivingEntity target) {
@@ -409,7 +424,8 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
     }
 
     public void setOwnerUUID(@Nullable UUID ownerUuid) {
-        if (this.ownerUuid != null && !this.ownerUuid.equals(ownerUuid)
+        if (this.ownerUuid != null
+                && !this.ownerUuid.equals(ownerUuid)
                 && this.level() instanceof ServerLevel serverLevel) {
             ChimeraOwnershipSavedData.get(serverLevel.getServer()).unregister(this.getUUID());
         }
@@ -478,12 +494,30 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
         applyGeneticAttributes();
         this.heal(this.getMaxHealth() * 0.25F);
         if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(), this.getX(), this.getY(0.6), this.getZ(),
-                    22, 0.5, 0.5, 0.5, 0.05);
-            serverLevel.playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(),
-                    SoundSource.NEUTRAL, 1.0F, targetRank == EvolutionRank.ELITE ? 1.4F : 1.15F);
-            serverLevel.playSound(null, this.blockPosition(), ModSounds.CHIMERA_ROAR.get(),
-                    SoundSource.NEUTRAL, 0.9F, targetRank == EvolutionRank.ELITE ? 1.2F : 1.0F);
+            serverLevel.sendParticles(
+                    ModParticles.PURIFIER_CROSS.get(),
+                    this.getX(),
+                    this.getY(0.6),
+                    this.getZ(),
+                    22,
+                    0.5,
+                    0.5,
+                    0.5,
+                    0.05);
+            serverLevel.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSounds.SYNAPTIC_PULSE.get(),
+                    SoundSource.NEUTRAL,
+                    1.0F,
+                    targetRank == EvolutionRank.ELITE ? 1.4F : 1.15F);
+            serverLevel.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSounds.CHIMERA_ROAR.get(),
+                    SoundSource.NEUTRAL,
+                    0.9F,
+                    targetRank == EvolutionRank.ELITE ? 1.2F : 1.0F);
         }
     }
 
@@ -511,7 +545,8 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
         AdaptationTrait nextChassis = traits[random.nextInt(traits.length)];
         AdaptationTrait nextMutation = traits[random.nextInt(traits.length)];
         int guard = 0;
-        while ((nextMutation == nextChassis || (nextChassis == prevChassis && nextMutation == prevMutation)) && guard < 12) {
+        while ((nextMutation == nextChassis || (nextChassis == prevChassis && nextMutation == prevMutation))
+                && guard < 12) {
             nextChassis = traits[random.nextInt(traits.length)];
             nextMutation = traits[random.nextInt(traits.length)];
             guard++;
@@ -525,16 +560,18 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
     public void applyGeneticAttributes() {
         AdaptationTrait chassis = getChassisGene();
         EvolutionRank rank = getEvolutionRank();
-        double rankMult = switch (rank) {
-            case BASE -> 1.0D;
-            case MUTATED -> 1.15D;
-            case ELITE -> 1.35D;
-        };
-        float scale = switch (rank) {
-            case BASE -> 1.0F;
-            case MUTATED -> 1.12F;
-            case ELITE -> 1.25F;
-        };
+        double rankMult =
+                switch (rank) {
+                    case BASE -> 1.0D;
+                    case MUTATED -> 1.15D;
+                    case ELITE -> 1.35D;
+                };
+        float scale =
+                switch (rank) {
+                    case BASE -> 1.0F;
+                    case MUTATED -> 1.12F;
+                    case ELITE -> 1.25F;
+                };
 
         double baseHp = (chassis == AdaptationTrait.BLAST_SHIELDED ? 68.0D : 52.0D) * rankMult;
         double baseDmg = (chassis == AdaptationTrait.MELEE_THORNS ? 8.5D : 5.5D) * rankMult;
@@ -551,7 +588,8 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
         }
     }
 
-    private void setAttr(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr, double val) {
+    private void setAttr(
+            net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attr, double val) {
         AttributeInstance inst = this.getAttribute(attr);
         if (inst != null) {
             inst.setBaseValue(val);
@@ -618,11 +656,15 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
 
         if (this.level().isClientSide()) {
             if (this.tickCount % 12 == 0) {
-                this.level().addParticle(ModParticles.SPORE_MOTE.get(),
-                        this.getX() + (this.random.nextDouble() - 0.5) * 0.8,
-                        this.getY() + 0.9,
-                        this.getZ() + (this.random.nextDouble() - 0.5) * 0.8,
-                        0.0, 0.02, 0.0);
+                this.level()
+                        .addParticle(
+                                ModParticles.SPORE_MOTE.get(),
+                                this.getX() + (this.random.nextDouble() - 0.5) * 0.8,
+                                this.getY() + 0.9,
+                                this.getZ() + (this.random.nextDouble() - 0.5) * 0.8,
+                                0.0,
+                                0.02,
+                                0.0);
             }
             return;
         }
@@ -663,14 +705,29 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                     m.hurt(this.damageSources().mobAttack(this), 4.5F);
                     m.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
                 }
-                level.sendParticles(ModParticles.PSYCHIC_WAVE.get(), this.getX(), this.getY(0.5), this.getZ(), 2, 0.3, 0.2, 0.3, 0.0);
-                level.playSound(null, this.blockPosition(), ModSounds.MYCELIAL_CHIMERA_STRIKE.get(), SoundSource.NEUTRAL, 0.9F, 1.0F);
+                level.sendParticles(
+                        ModParticles.PSYCHIC_WAVE.get(),
+                        this.getX(),
+                        this.getY(0.5),
+                        this.getZ(),
+                        2,
+                        0.3,
+                        0.2,
+                        0.3,
+                        0.0);
+                level.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.MYCELIAL_CHIMERA_STRIKE.get(),
+                        SoundSource.NEUTRAL,
+                        0.9F,
+                        1.0F);
             }
             case PROJECTILE_DEFLECT -> {
                 double dx = enemy.getX() - this.getX();
                 double dy = enemy.getY(0.5) - this.getEyeY();
                 double dz = enemy.getZ() - this.getZ();
-                for (float yawDeg : new float[]{-8.0F, 8.0F}) {
+                for (float yawDeg : new float[] {-8.0F, 8.0F}) {
                     double rad = Math.toRadians(yawDeg);
                     double rx = dx * Math.cos(rad) - dz * Math.sin(rad);
                     double rz = dx * Math.sin(rad) + dz * Math.cos(rad);
@@ -679,7 +736,13 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                     spore.shoot(rx, dy, rz, 1.35F, 2.0F);
                     level.addFreshEntity(spore);
                 }
-                level.playSound(null, this.blockPosition(), ModSounds.MYCELIAL_CHIMERA_STRIKE.get(), SoundSource.NEUTRAL, 0.9F, 1.2F);
+                level.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.MYCELIAL_CHIMERA_STRIKE.get(),
+                        SoundSource.NEUTRAL,
+                        0.9F,
+                        1.2F);
             }
             case FIRE_RESISTANT -> {
                 AABB box = new AABB(this.blockPosition()).inflate(4.5D);
@@ -693,8 +756,23 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 if (getControllingPassenger() instanceof Player rider) {
                     rider.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, false, false));
                 }
-                level.sendParticles(ModParticles.HIVE_EMBER.get(), this.getX(), this.getY(0.4), this.getZ(), 24, 1.5, 0.3, 1.5, 0.05);
-                level.playSound(null, this.blockPosition(), ModSounds.MYCELIAL_CHIMERA_STRIKE.get(), SoundSource.NEUTRAL, 0.85F, 0.95F);
+                level.sendParticles(
+                        ModParticles.HIVE_EMBER.get(),
+                        this.getX(),
+                        this.getY(0.4),
+                        this.getZ(),
+                        24,
+                        1.5,
+                        0.3,
+                        1.5,
+                        0.05);
+                level.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.MYCELIAL_CHIMERA_STRIKE.get(),
+                        SoundSource.NEUTRAL,
+                        0.85F,
+                        0.95F);
             }
             case BLAST_SHIELDED -> {
                 AABB box = new AABB(this.blockPosition()).inflate(5.0D);
@@ -707,16 +785,38 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                     Vec3 kb = m.position().subtract(this.position()).normalize().scale(0.65);
                     m.push(kb.x, 0.28, kb.z);
                 }
-                level.sendParticles(ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY() + 0.3, this.getZ(), 4, 1.0, 0.2, 1.0, 0.02);
-                level.playSound(null, this.blockPosition(), ModSounds.MYCELIAL_CHIMERA_STRIKE.get(), SoundSource.NEUTRAL, 0.85F, 0.8F);
+                level.sendParticles(
+                        ModParticles.CHITIN_SHARD.get(),
+                        this.getX(),
+                        this.getY() + 0.3,
+                        this.getZ(),
+                        4,
+                        1.0,
+                        0.2,
+                        1.0,
+                        0.02);
+                level.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.MYCELIAL_CHIMERA_STRIKE.get(),
+                        SoundSource.NEUTRAL,
+                        0.85F,
+                        0.8F);
             }
             case MAGIC_CARAPACE -> {
                 this.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 80, 0, false, false));
                 if (getControllingPassenger() instanceof Player rider) {
                     rider.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 80, 0, false, false));
                 }
-                level.sendParticles(ModParticles.ENGRAM.get(), this.getX(), this.getY(0.6), this.getZ(), 8, 0.8, 0.6, 0.8, 0.04);
-                level.playSound(null, this.blockPosition(), ModSounds.MYCELIAL_CHIMERA_STRIKE.get(), SoundSource.NEUTRAL, 0.9F, 1.35F);
+                level.sendParticles(
+                        ModParticles.ENGRAM.get(), this.getX(), this.getY(0.6), this.getZ(), 8, 0.8, 0.6, 0.8, 0.04);
+                level.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.MYCELIAL_CHIMERA_STRIKE.get(),
+                        SoundSource.NEUTRAL,
+                        0.9F,
+                        1.35F);
             }
         }
         this.mutationCooldownTicks = this.isVehicle() ? 160 : 140;
@@ -754,12 +854,28 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 if (!player.isCreative()) {
                     stack.shrink(1);
                 }
-                ((ServerLevel) this.level()).sendParticles(ModParticles.HIVE_PULSE.get(),
-                        this.getX(), this.getY(0.7), this.getZ(), 2, 0.35, 0.35, 0.35, 0.02);
-                this.level().playSound(null, this.blockPosition(), ModSounds.SOVEREIGN_NEXUS_PULSE.get(),
-                        SoundSource.NEUTRAL, 0.9F, 1.2F);
+                ((ServerLevel) this.level())
+                        .sendParticles(
+                                ModParticles.HIVE_PULSE.get(),
+                                this.getX(),
+                                this.getY(0.7),
+                                this.getZ(),
+                                2,
+                                0.35,
+                                0.35,
+                                0.35,
+                                0.02);
+                this.level()
+                        .playSound(
+                                null,
+                                this.blockPosition(),
+                                ModSounds.SOVEREIGN_NEXUS_PULSE.get(),
+                                SoundSource.NEUTRAL,
+                                0.9F,
+                                1.2F);
                 player.displayClientMessage(
-                        Component.translatable("message.mycelialmind.chimera_heart_empowered").withStyle(ChatFormatting.LIGHT_PURPLE),
+                        Component.translatable("message.mycelialmind.chimera_heart_empowered")
+                                .withStyle(ChatFormatting.LIGHT_PURPLE),
                         true);
                 return InteractionResult.CONSUME;
             }
@@ -774,7 +890,17 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 if (!player.isCreative()) {
                     stack.shrink(1);
                 }
-                ((ServerLevel) this.level()).sendParticles(ModParticles.PURIFIER_CROSS.get(), this.getX(), this.getY(0.8), this.getZ(), 6, 0.4, 0.3, 0.4, 0.02);
+                ((ServerLevel) this.level())
+                        .sendParticles(
+                                ModParticles.PURIFIER_CROSS.get(),
+                                this.getX(),
+                                this.getY(0.8),
+                                this.getZ(),
+                                6,
+                                0.4,
+                                0.3,
+                                0.4,
+                                0.02);
                 return InteractionResult.CONSUME;
             }
 
@@ -782,10 +908,10 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
             if (stack.getItem() instanceof GeneticSampleItem) {
                 if (this.rerollCooldownTicks > 0) {
                     player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.chimera_reroll_cooldown",
-                                    (int) Math.ceil(this.rerollCooldownTicks / 20.0)).withStyle(ChatFormatting.YELLOW),
-                            true
-                    );
+                            Component.translatable("message.mycelialmind.chimera_reroll_cooldown", (int)
+                                            Math.ceil(this.rerollCooldownTicks / 20.0))
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true);
                     return InteractionResult.CONSUME;
                 }
                 randomizeGenes(this.random);
@@ -793,16 +919,33 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 if (!player.isCreative()) {
                     stack.shrink(1);
                 }
-                ((ServerLevel) this.level()).sendParticles(ModParticles.NECROTIC_MIST.get(), this.getX(), this.getY(0.7), this.getZ(), 18, 0.5, 0.5, 0.5, 0.04);
-                this.level().playSound(null, this.blockPosition(), ModSounds.CHIMERA_ROAR.get(), SoundSource.NEUTRAL, 0.85F, 1.2F);
+                ((ServerLevel) this.level())
+                        .sendParticles(
+                                ModParticles.NECROTIC_MIST.get(),
+                                this.getX(),
+                                this.getY(0.7),
+                                this.getZ(),
+                                18,
+                                0.5,
+                                0.5,
+                                0.5,
+                                0.04);
+                this.level()
+                        .playSound(
+                                null,
+                                this.blockPosition(),
+                                ModSounds.CHIMERA_ROAR.get(),
+                                SoundSource.NEUTRAL,
+                                0.85F,
+                                1.2F);
                 player.displayClientMessage(
-                        Component.translatable("message.mycelialmind.chimera_genes_summary",
-                                MycelialText.trait(getChassisGene()),
-                                MycelialText.trait(getMutationGene()),
-                                MycelialText.rank(getEvolutionRank()))
+                        Component.translatable(
+                                        "message.mycelialmind.chimera_genes_summary",
+                                        MycelialText.trait(getChassisGene()),
+                                        MycelialText.trait(getMutationGene()),
+                                        MycelialText.rank(getEvolutionRank()))
                                 .withStyle(ChatFormatting.LIGHT_PURPLE),
-                        true
-                );
+                        true);
                 return InteractionResult.CONSUME;
             }
 
@@ -812,8 +955,12 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 if (!player.isCreative()) {
                     stack.shrink(1);
                 }
-                player.displayClientMessage(Component.translatable("message.mycelialmind.chimera_evolved",
-                        MycelialText.rank(EvolutionRank.MUTATED)).withStyle(ChatFormatting.GOLD), true);
+                player.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.chimera_evolved",
+                                        MycelialText.rank(EvolutionRank.MUTATED))
+                                .withStyle(ChatFormatting.GOLD),
+                        true);
                 return InteractionResult.CONSUME;
             }
             if ((stack.is(ModItems.OVERMIND_ESSENCE.get()) || stack.is(ModItems.TIDE_BEACON.get()))
@@ -822,8 +969,11 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 if (!player.isCreative()) {
                     stack.shrink(1);
                 }
-                player.displayClientMessage(Component.translatable("message.mycelialmind.chimera_evolved",
-                        MycelialText.rank(EvolutionRank.ELITE)).withStyle(ChatFormatting.DARK_PURPLE), true);
+                player.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.chimera_evolved", MycelialText.rank(EvolutionRank.ELITE))
+                                .withStyle(ChatFormatting.DARK_PURPLE),
+                        true);
                 return InteractionResult.CONSUME;
             }
 
@@ -832,13 +982,13 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 CommandMode next = getCommandMode().next();
                 setCommandMode(next);
                 player.displayClientMessage(
-                        Component.translatable("message.mycelialmind.chimera_mode",
-                                MycelialText.chimeraMode(next),
-                                MycelialText.trait(getChassisGene()),
-                                MycelialText.trait(getMutationGene()))
+                        Component.translatable(
+                                        "message.mycelialmind.chimera_mode",
+                                        MycelialText.chimeraMode(next),
+                                        MycelialText.trait(getChassisGene()),
+                                        MycelialText.trait(getMutationGene()))
                                 .withStyle(ChatFormatting.AQUA),
-                        true
-                );
+                        true);
                 return InteractionResult.CONSUME;
             }
 
@@ -875,7 +1025,8 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
     public static int countActiveChimerasForOwner(ServerLevel level, UUID ownerUuid) {
         ChimeraOwnershipSavedData ownership = ChimeraOwnershipSavedData.get(level.getServer());
         for (ServerLevel serverLevel : level.getServer().getAllLevels()) {
-            for (MycelialChimeraEntity chimera : serverLevel.getEntities(ModEntities.MYCELIAL_CHIMERA.get(),
+            for (MycelialChimeraEntity chimera : serverLevel.getEntities(
+                    ModEntities.MYCELIAL_CHIMERA.get(),
                     entity -> entity.isAlive() && ownerUuid.equals(entity.getOwnerUUID()))) {
                 ownership.register(chimera.getUUID(), ownerUuid);
             }
@@ -1011,9 +1162,7 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
 
         @Override
         public boolean canUse() {
-            return !chimera.isVehicle()
-                    && chimera.getTarget() == null
-                    && chimera.getCommandMode() != CommandMode.WAIT;
+            return !chimera.isVehicle() && chimera.getTarget() == null && chimera.getCommandMode() != CommandMode.WAIT;
         }
 
         @Override
@@ -1028,12 +1177,12 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 }
             } else if (chimera.getCommandMode() == CommandMode.PATROL && chimera.homePos != null) {
                 if (chimera.blockPosition().distSqr(chimera.homePos) > 196.0D) {
-                    chimera.getNavigation().moveTo(
-                            chimera.homePos.getX() + 0.5,
-                            chimera.homePos.getY() + 1.0,
-                            chimera.homePos.getZ() + 0.5,
-                            1.05D
-                    );
+                    chimera.getNavigation()
+                            .moveTo(
+                                    chimera.homePos.getX() + 0.5,
+                                    chimera.homePos.getY() + 1.0,
+                                    chimera.homePos.getZ() + 0.5,
+                                    1.05D);
                 }
             }
         }

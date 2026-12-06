@@ -5,16 +5,6 @@ import com.alex.mycelialmind.config.MycelialConfig;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.saveddata.SavedData;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -23,6 +13,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
 
@@ -40,11 +39,8 @@ public class PurificationZoneTracker extends SavedData {
     private static final String TAG_TYPED_NODES = "TypedNodes";
     private static final String TAG_SINKHOLES = "Sinkholes";
 
-    private static final SavedData.Factory<PurificationZoneTracker> FACTORY = new SavedData.Factory<>(
-            PurificationZoneTracker::new,
-            PurificationZoneTracker::load,
-            null
-    );
+    private static final SavedData.Factory<PurificationZoneTracker> FACTORY =
+            new SavedData.Factory<>(PurificationZoneTracker::new, PurificationZoneTracker::load, null);
 
     private final Set<BlockPos> pylonPositions = new HashSet<>();
     private final Set<BlockPos> smotheredPylons = new HashSet<>();
@@ -55,18 +51,16 @@ public class PurificationZoneTracker extends SavedData {
     private final Map<BlockPos, SynapticNodeType> typedNodes = new HashMap<>();
     private final Set<BlockPos> sinkholePositions = new HashSet<>();
 
-    private final Cache<Long, Boolean> protectionCache = Caffeine.newBuilder()
-            .maximumSize(4096)
-            .recordStats()
-            .build();
-    private final Cache<Long, Optional<BlockPos>> nearestNodeCache = Caffeine.newBuilder()
-            .maximumSize(1024)
-            .recordStats()
-            .build();
+    private final Cache<Long, Boolean> protectionCache =
+            Caffeine.newBuilder().maximumSize(4096).recordStats().build();
+    private final Cache<Long, Optional<BlockPos>> nearestNodeCache =
+            Caffeine.newBuilder().maximumSize(1024).recordStats().build();
     private final MycelialSpatialBitset pylonChunkIndex = new MycelialSpatialBitset();
     private final MycelialSpatialBitset nodeChunkIndex = new MycelialSpatialBitset();
+
     @Nullable
     private SynapticNetworkTopology.TopologySummary cachedTopologySummary;
+
     private int cachedBasePylonRadius = -1;
 
     private synchronized void invalidateSpatialCaches() {
@@ -358,9 +352,7 @@ public class PurificationZoneTracker extends SavedData {
             }
         }
         return SynapticNetworkTopology.buildGraph(
-                activeNodes,
-                (a, b) -> isWithinLinkRange(a, b, maxRadius) && !isSegmentBlockedByPylon(a, b)
-        );
+                activeNodes, (a, b) -> isWithinLinkRange(a, b, maxRadius) && !isSegmentBlockedByPylon(a, b));
     }
 
     public synchronized SynapticNetworkTopology.TopologySummary getNetworkTopologySummary() {
@@ -383,7 +375,8 @@ public class PurificationZoneTracker extends SavedData {
         if (from == null || to == null) {
             return List.of();
         }
-        return SynapticNetworkTopology.findShortestPath(buildActiveEnemyNetworkGraph(), from.immutable(), to.immutable());
+        return SynapticNetworkTopology.findShortestPath(
+                buildActiveEnemyNetworkGraph(), from.immutable(), to.immutable());
     }
 
     public synchronized SynapticNodeType getNodeType(BlockPos pos) {
@@ -490,9 +483,7 @@ public class PurificationZoneTracker extends SavedData {
     public boolean hasNearbyUnprotectedNode(BlockPos origin, SynapticNodeType requiredType, int radius) {
         double maxSq = (double) radius * radius;
         for (BlockPos node : nodePositions) {
-            if (getNodeType(node) == requiredType
-                    && node.distSqr(origin) <= maxSq
-                    && !isProtected(node)) {
+            if (getNodeType(node) == requiredType && node.distSqr(origin) <= maxSq && !isProtected(node)) {
                 return true;
             }
         }
@@ -543,7 +534,8 @@ public class PurificationZoneTracker extends SavedData {
             return null;
         }
         if (filterType == null) {
-            return nearestNodeCache.get(origin.asLong(), k -> Optional.ofNullable(computeNearestNode(origin, null)))
+            return nearestNodeCache
+                    .get(origin.asLong(), k -> Optional.ofNullable(computeNearestNode(origin, null)))
                     .orElse(null);
         }
         return computeNearestNode(origin, filterType);
@@ -595,9 +587,7 @@ public class PurificationZoneTracker extends SavedData {
         List<BlockPos> out = new ArrayList<>();
         double maxSq = (double) maxRange * maxRange;
         for (BlockPos pos : nodePositions) {
-            if (!pos.equals(origin)
-                    && getNodeType(pos) == SynapticNodeType.SYMBIOTIC
-                    && pos.distSqr(origin) <= maxSq) {
+            if (!pos.equals(origin) && getNodeType(pos) == SynapticNodeType.SYMBIOTIC && pos.distSqr(origin) <= maxSq) {
                 out.add(pos);
             }
         }
@@ -626,8 +616,7 @@ public class PurificationZoneTracker extends SavedData {
     }
 
     @Nullable
-    public synchronized BlockPos findNearestEnemyNode(BlockPos origin, int maxRadius,
-                                                       Predicate<BlockPos> eligible) {
+    public synchronized BlockPos findNearestEnemyNode(BlockPos origin, int maxRadius, Predicate<BlockPos> eligible) {
         BlockPos nearest = null;
         double bestDistSq = (double) maxRadius * maxRadius;
         for (BlockPos node : nodePositions) {
@@ -673,9 +662,10 @@ public class PurificationZoneTracker extends SavedData {
         return tryReserveSurfaceHive(origin, minHiveSpacing, minNodeClearance, null);
     }
 
-    public synchronized boolean tryReserveSurfaceHive(BlockPos origin, int minHiveSpacing, int minNodeClearance,
-                                                      @Nullable BlockPos sourceNode) {
-        if (!validOutbreakSource(sourceNode) || hasSurfaceHiveWithin(origin, minHiveSpacing)
+    public synchronized boolean tryReserveSurfaceHive(
+            BlockPos origin, int minHiveSpacing, int minNodeClearance, @Nullable BlockPos sourceNode) {
+        if (!validOutbreakSource(sourceNode)
+                || hasSurfaceHiveWithin(origin, minHiveSpacing)
                 || hasOtherNodeWithin(origin, minNodeClearance, sourceNode)) {
             return false;
         }
@@ -710,9 +700,10 @@ public class PurificationZoneTracker extends SavedData {
         return tryReserveSinkhole(origin, minSinkholeSpacing, minNodeClearance, null);
     }
 
-    public synchronized boolean tryReserveSinkhole(BlockPos origin, int minSinkholeSpacing, int minNodeClearance,
-                                                   @Nullable BlockPos sourceNode) {
-        if (!validOutbreakSource(sourceNode) || hasSinkholeWithin(origin, minSinkholeSpacing)
+    public synchronized boolean tryReserveSinkhole(
+            BlockPos origin, int minSinkholeSpacing, int minNodeClearance, @Nullable BlockPos sourceNode) {
+        if (!validOutbreakSource(sourceNode)
+                || hasSinkholeWithin(origin, minSinkholeSpacing)
                 || hasSurfaceHiveWithin(origin, Math.max(minNodeClearance, minSinkholeSpacing / 2))
                 || hasOtherNodeWithin(origin, minNodeClearance, sourceNode)) {
             return false;
@@ -724,8 +715,8 @@ public class PurificationZoneTracker extends SavedData {
     }
 
     private boolean validOutbreakSource(@Nullable BlockPos sourceNode) {
-        return sourceNode == null || (nodePositions.contains(sourceNode)
-                && getNodeType(sourceNode) != SynapticNodeType.SYMBIOTIC);
+        return sourceNode == null
+                || (nodePositions.contains(sourceNode) && getNodeType(sourceNode) != SynapticNodeType.SYMBIOTIC);
     }
 
     private boolean hasOtherNodeWithin(BlockPos origin, int radius, @Nullable BlockPos excluded) {

@@ -1,5 +1,9 @@
 package com.alex.mycelialmind.entity.ai.brain.sensor;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.BiPredicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -7,11 +11,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.player.Player;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.function.BiPredicate;
 
 /**
  * Scans nearby players and populates {@code NEAREST_PLAYERS}, {@code NEAREST_VISIBLE_PLAYER},
@@ -21,8 +20,7 @@ public class NearbyPlayersSensor<E extends LivingEntity> extends PredicateSensor
     private static final List<MemoryModuleType<?>> MEMORIES = List.of(
             MemoryModuleType.NEAREST_PLAYERS,
             MemoryModuleType.NEAREST_VISIBLE_PLAYER,
-            MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER
-    );
+            MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER);
 
     protected double radiusXZ = 16.0D;
     protected double radiusY = 16.0D;

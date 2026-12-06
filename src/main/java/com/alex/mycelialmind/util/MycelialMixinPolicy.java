@@ -24,15 +24,16 @@ public final class MycelialMixinPolicy {
     public static final double MUTATED_HELMET_AIR_SAVE_CHANCE = 0.25D;
     public static final double ELITE_HELMET_AIR_SAVE_CHANCE = 0.40D;
 
-    private MycelialMixinPolicy() {
-    }
+    private MycelialMixinPolicy() {}
 
     public static boolean isRecentlyInCombat(int tickCount, int lastHurtMobTimestamp, int lastHurtByMobTimestamp) {
-        if (lastHurtMobTimestamp > 0 && tickCount >= lastHurtMobTimestamp
+        if (lastHurtMobTimestamp > 0
+                && tickCount >= lastHurtMobTimestamp
                 && (tickCount - lastHurtMobTimestamp) < COMBAT_LOCKOUT_TICKS) {
             return true;
         }
-        return lastHurtByMobTimestamp > 0 && tickCount >= lastHurtByMobTimestamp
+        return lastHurtByMobTimestamp > 0
+                && tickCount >= lastHurtByMobTimestamp
                 && (tickCount - lastHurtByMobTimestamp) < COMBAT_LOCKOUT_TICKS;
     }
 
@@ -53,9 +54,8 @@ public final class MycelialMixinPolicy {
         }
         int clampedPieces = Math.min(4, chitinPieces);
         int clampedElite = Math.min(clampedPieces, Math.max(0, eliteChitinPieces));
-        double totalReduction = Math.min(
-                0.45D,
-                clampedPieces * PIECE_VISIBILITY_REDUCTION + clampedElite * ELITE_EXTRA_REDUCTION);
+        double totalReduction =
+                Math.min(0.45D, clampedPieces * PIECE_VISIBILITY_REDUCTION + clampedElite * ELITE_EXTRA_REDUCTION);
         double scaled = originalVisibility * (1.0D - totalReduction);
         double floor = Math.min(originalVisibility, MIN_VISIBILITY_FLOOR);
         return Math.max(floor, scaled);
@@ -92,10 +92,7 @@ public final class MycelialMixinPolicy {
     }
 
     public static int computeMycelialFallDamage(
-            int originalDamage,
-            float fallDistance,
-            boolean onCushionedMycelialBlock,
-            boolean wearingChitinBoots) {
+            int originalDamage, float fallDistance, boolean onCushionedMycelialBlock, boolean wearingChitinBoots) {
         if (!onCushionedMycelialBlock || originalDamage <= 0) {
             return originalDamage;
         }
@@ -137,11 +134,7 @@ public final class MycelialMixinPolicy {
     }
 
     public static int computeConservedAirSupply(
-            int currentAir,
-            int decreasedAir,
-            int helmetRankLevel,
-            boolean hasSporeRot,
-            double roll) {
+            int currentAir, int decreasedAir, int helmetRankLevel, boolean hasSporeRot, double roll) {
         if (hasSporeRot || currentAir <= 0 || decreasedAir >= currentAir || helmetRankLevel <= 0) {
             return decreasedAir;
         }

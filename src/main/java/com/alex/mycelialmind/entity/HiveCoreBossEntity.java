@@ -24,6 +24,10 @@ import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -57,11 +61,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-
 /**
  * Sanctuary Boss: The Hive Core (350 HP, 3 Phases).
  * Phase 1 (100-65% HP): Synaptic Command — telegraphed Acid Fan, Synaptic Sweep, and Command Pulse summons.
@@ -85,20 +84,17 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             BossAttackId.HIVE_CORE_SYNAPTIC_SWEEP,
             BossAttackId.HIVE_CORE_COMMAND_PULSE,
             BossAttackId.HIVE_CORE_ANCHOR_RAY,
-            BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE
-    );
+            BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE);
     private static final List<BossAttackId> ATTACK_KIT_NO_ANCHORS = List.of(
             BossAttackId.HIVE_CORE_ACID_FAN,
             BossAttackId.HIVE_CORE_SYNAPTIC_SWEEP,
             BossAttackId.HIVE_CORE_COMMAND_PULSE,
-            BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE
-    );
+            BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE);
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
             Component.translatable("entity.mycelialmind.hive_core"),
             BossEvent.BossBarColor.PURPLE,
-            BossEvent.BossBarOverlay.NOTCHED_10
-    );
+            BossEvent.BossBarOverlay.NOTCHED_10);
 
     private final MycelialBossPart weakPointPart;
     private final MycelialBossPart carapacePart;
@@ -111,9 +107,11 @@ public class HiveCoreBossEntity extends MycelialBossMob {
     public HiveCoreBossEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 350;
-        this.weakPointPart = new MycelialBossPart(this, "synaptic_crown", MycelialBossPart.PartRole.WEAK_POINT, 1.5F, 1.3F);
-        this.carapacePart = new MycelialBossPart(this, "chitin_bastion", MycelialBossPart.PartRole.ARMORED_CARAPACE, 2.0F, 1.8F);
-        this.bossParts = new MycelialBossPart[]{this.weakPointPart, this.carapacePart};
+        this.weakPointPart =
+                new MycelialBossPart(this, "synaptic_crown", MycelialBossPart.PartRole.WEAK_POINT, 1.5F, 1.3F);
+        this.carapacePart =
+                new MycelialBossPart(this, "chitin_bastion", MycelialBossPart.PartRole.ARMORED_CARAPACE, 2.0F, 1.8F);
+        this.bossParts = new MycelialBossPart[] {this.weakPointPart, this.carapacePart};
         this.setId(ENTITY_COUNTER.getAndAdd(this.bossParts.length + 1) + 1);
     }
 
@@ -240,21 +238,25 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             BlockPos incoming = HiveBrainBridge.getIncomingProjectilePos(mob);
             if (incoming != null && mob.level() instanceof ServerLevel serverLevel) {
                 HiveBlackboard.reportTarget(serverLevel, incoming);
-                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                        mob.getX(), mob.getY(1.0D), mob.getZ(),
-                        6, 0.5D, 0.3D, 0.5D, 0.03D);
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        mob.getX(),
+                        mob.getY(1.0D),
+                        mob.getZ(),
+                        6,
+                        0.5D,
+                        0.3D,
+                        0.5D,
+                        0.03D);
             }
         });
-        projectileAlert.startCondition(mob -> HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        projectileAlert.startCondition(
+                mob -> HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileAlert.cooldownFor(mob -> 40);
 
         return BrainActivityGroup.coreTasks(
                 HiveBrainBridge.createBossTargetSyncBehaviour(),
-                new AllApplicableBehaviours<>(
-                        new LookAtTarget<MycelialMob>().runFor(mob -> 15),
-                        projectileAlert
-                )
-        );
+                new AllApplicableBehaviours<>(new LookAtTarget<MycelialMob>().runFor(mob -> 15), projectileAlert));
     }
 
     @Override
@@ -302,15 +304,19 @@ public class HiveCoreBossEntity extends MycelialBossMob {
         // Phase 3 rotating HiveSynergy
         if (getBossPhase() == 3 && this.tickCount % 240 == 0 && !isBossStaggered()) {
             rotateOverloadSynergy();
-            serverLevel.playSound(null, this.blockPosition(), ModSounds.HIVE_MUTATE_TIER2.get(), SoundSource.HOSTILE, 1.0F, 1.15F);
+            serverLevel.playSound(
+                    null, this.blockPosition(), ModSounds.HIVE_MUTATE_TIER2.get(), SoundSource.HOSTILE, 1.0F, 1.15F);
         }
 
         // Symbiotic node healing (Phase 1 & 3)
-        if (this.tickCount % 20 == 0 && !isShieldedPhaseTwo() && !isBossStaggered() && hasNearbySymbioticNode(serverLevel)) {
+        if (this.tickCount % 20 == 0
+                && !isShieldedPhaseTwo()
+                && !isBossStaggered()
+                && hasNearbySymbioticNode(serverLevel)) {
             this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 1));
             this.heal(1.0F);
-            serverLevel.sendParticles(ModParticles.HIVE_EMBER.get(), this.getX(), this.getY(0.5), this.getZ(),
-                    8, 0.8, 0.8, 0.8, 0.02);
+            serverLevel.sendParticles(
+                    ModParticles.HIVE_EMBER.get(), this.getX(), this.getY(0.5), this.getZ(), 8, 0.8, 0.8, 0.8, 0.02);
         }
 
         tickBossCombatStateMachine(serverLevel, this.getTarget(), getBossPhase());
@@ -349,10 +355,14 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             int ax = (int) Math.round(this.getX() + Math.cos(angle) * 6.0);
             int az = (int) Math.round(this.getZ() + Math.sin(angle) * 6.0);
             int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ax, az);
-            int ay = Math.abs(surfaceY - this.blockPosition().getY()) <= 4 ? surfaceY : this.blockPosition().getY();
+            int ay = Math.abs(surfaceY - this.blockPosition().getY()) <= 4
+                    ? surfaceY
+                    : this.blockPosition().getY();
             BlockPos preferredPos = new BlockPos(ax, ay, az);
             BlockPos anchorPos = findOpenAnchorPosition(level, preferredPos);
-            if (anchorPos == null || !level.setBlockAndUpdate(anchorPos, ModBlocks.SENTINEL_NODE.get().defaultBlockState())) {
+            if (anchorPos == null
+                    || !level.setBlockAndUpdate(
+                            anchorPos, ModBlocks.SENTINEL_NODE.get().defaultBlockState())) {
                 continue;
             }
             if (level.getBlockEntity(anchorPos) instanceof SynapticNodeBlockEntity node) {
@@ -365,17 +375,21 @@ public class HiveCoreBossEntity extends MycelialBossMob {
         this.entityData.set(DATA_REMAINING_ANCHORS, anchorPositions.size());
         onBossPhaseTransition(level);
         updateBossBarAppearance();
-        level.playSound(null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.65F, 0.92F);
-        level.playSound(null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.40F, 0.92F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.65F, 0.92F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.40F, 0.92F);
     }
 
     private void onPhaseTwoShieldCollapsed(ServerLevel level) {
         phase2ShieldBroken = true;
         enterStaggeredState(level, 60);
         updateBossBarAppearance();
-        level.playSound(null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.60F, 0.65F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.60F, 0.65F);
         level.playSound(null, this.blockPosition(), ModSounds.HIVE_CORE_HURT.get(), SoundSource.HOSTILE, 1.45F, 0.78F);
-        level.sendParticles(ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY(0.5), this.getZ(), 10, 1.0, 1.0, 1.0, 0.06);
+        level.sendParticles(
+                ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY(0.5), this.getZ(), 10, 1.0, 1.0, 1.0, 0.06);
         if (this.getHealth() / Math.max(1.0F, this.getMaxHealth()) <= 0.30F) {
             enterPhaseThree(level);
         }
@@ -386,31 +400,33 @@ public class HiveCoreBossEntity extends MycelialBossMob {
         this.entityData.set(DATA_REMAINING_ANCHORS, 0);
         onBossPhaseTransition(level);
         updateBossBarAppearance();
-        level.playSound(null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.80F, 0.78F);
-        level.playSound(null, this.blockPosition(), ModSounds.HIVE_CORE_RESONANCE.get(), SoundSource.HOSTILE, 1.60F, 0.72F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.80F, 0.78F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.HIVE_CORE_RESONANCE.get(), SoundSource.HOSTILE, 1.60F, 0.72F);
         rotateOverloadSynergy();
     }
 
     @Override
     protected void onAttackWindupStart(ServerLevel level, BossAttackId attack, LivingEntity target) {
         switch (attack) {
-            case HIVE_CORE_ACID_FAN -> level.playSound(null, this.blockPosition(),
-                    ModSounds.HIVE_CORE_RESONANCE.get(), SoundSource.HOSTILE, 1.25F, 1.15F);
-            case HIVE_CORE_SYNAPTIC_SWEEP -> level.playSound(null, this.blockPosition(),
-                    ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.35F, 1.10F);
-            case HIVE_CORE_COMMAND_PULSE -> level.playSound(null, this.blockPosition(),
-                    ModSounds.HIVE_CORE_RESONANCE.get(), SoundSource.HOSTILE, 1.40F, 0.85F);
-            case HIVE_CORE_ANCHOR_RAY -> level.playSound(null, this.blockPosition(),
-                    ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.35F, 1.35F);
-            case HIVE_CORE_SPORE_SHOCKWAVE -> level.playSound(null, this.blockPosition(),
-                    ModSounds.HIVE_CORE_RESONANCE.get(), SoundSource.HOSTILE, 1.55F, 1.32F);
-            default -> {
-            }
+            case HIVE_CORE_ACID_FAN -> level.playSound(
+                    null, this.blockPosition(), ModSounds.HIVE_CORE_RESONANCE.get(), SoundSource.HOSTILE, 1.25F, 1.15F);
+            case HIVE_CORE_SYNAPTIC_SWEEP -> level.playSound(
+                    null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.35F, 1.10F);
+            case HIVE_CORE_COMMAND_PULSE -> level.playSound(
+                    null, this.blockPosition(), ModSounds.HIVE_CORE_RESONANCE.get(), SoundSource.HOSTILE, 1.40F, 0.85F);
+            case HIVE_CORE_ANCHOR_RAY -> level.playSound(
+                    null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.35F, 1.35F);
+            case HIVE_CORE_SPORE_SHOCKWAVE -> level.playSound(
+                    null, this.blockPosition(), ModSounds.HIVE_CORE_RESONANCE.get(), SoundSource.HOSTILE, 1.55F, 1.32F);
+            default -> {}
         }
     }
 
     @Override
-    protected void onAttackWindupTick(ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
+    protected void onAttackWindupTick(
+            ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
         if (ticksRemaining % 3 != 0) {
             return;
         }
@@ -437,7 +453,8 @@ public class HiveCoreBossEntity extends MycelialBossMob {
                     spawnGroundRingTelegraph(level, ModParticles.SYNAPSE_SPARK.get(), lockedAnchor, 2.8D, 12);
                     for (BlockPos pos : anchorPositions) {
                         if (level.getBlockState(pos).is(ModBlocks.SENTINEL_NODE.get())) {
-                            spawnGroundLineTelegraph(level, ModParticles.HIVE_PULSE.get(), Vec3.atCenterOf(pos), lockedAnchor, 6);
+                            spawnGroundLineTelegraph(
+                                    level, ModParticles.HIVE_PULSE.get(), Vec3.atCenterOf(pos), lockedAnchor, 6);
                         }
                     }
                 }
@@ -445,11 +462,18 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             case HIVE_CORE_SPORE_SHOCKWAVE -> {
                 double r = 2.5D + 5.2D * getStateProgress();
                 spawnGroundRingTelegraph(level, ModParticles.NECROTIC_MIST.get(), this.position(), r, 18);
-                level.sendParticles(ModParticles.NECROTIC_MIST.get(), this.getX(), this.getY() + 0.5, this.getZ(),
-                        12, 2.2, 0.3, 2.2, 0.02);
+                level.sendParticles(
+                        ModParticles.NECROTIC_MIST.get(),
+                        this.getX(),
+                        this.getY() + 0.5,
+                        this.getZ(),
+                        12,
+                        2.2,
+                        0.3,
+                        2.2,
+                        0.02);
             }
-            default -> {
-            }
+            default -> {}
         }
     }
 
@@ -465,8 +489,7 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             case HIVE_CORE_COMMAND_PULSE -> executeCommandPulse(level, target);
             case HIVE_CORE_ANCHOR_RAY -> executeAnchorRay(level);
             case HIVE_CORE_SPORE_SHOCKWAVE -> detonateSporeShockwave(level);
-            default -> {
-            }
+            default -> {}
         }
     }
 
@@ -474,7 +497,9 @@ public class HiveCoreBossEntity extends MycelialBossMob {
         spawnGroundRingTelegraph(level, ModParticles.HIVE_EMBER.get(), this.position(), 6.5D, 22);
         level.playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.45F, 0.85F);
         float dmg = getBossPhase() >= 3 ? 9.5F : 7.5F;
-        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(6.4D),
+        for (LivingEntity entity : level.getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(6.4D),
                 e -> !(e instanceof MycelialMob) && e.isAlive())) {
             entity.hurt(this.damageSources().mobAttack(this), dmg);
             Vec3 away = entity.position().subtract(this.position());
@@ -486,22 +511,28 @@ public class HiveCoreBossEntity extends MycelialBossMob {
     }
 
     private void executeCommandPulse(ServerLevel serverLevel, @Nullable LivingEntity target) {
-        serverLevel.sendParticles(ModParticles.HIVE_PULSE.get(), this.getX(), this.getY(0.6), this.getZ(),
-                4, 1.2, 0.6, 1.2, 0.02);
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.30F, 0.78F);
+        serverLevel.sendParticles(
+                ModParticles.HIVE_PULSE.get(), this.getX(), this.getY(0.6), this.getZ(), 4, 1.2, 0.6, 1.2, 0.02);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.30F, 0.78F);
         if (target == null || !target.isAlive()) {
             return;
         }
-        MycelialMob summon = switch (getBossPhase()) {
-            case 3 -> (this.random.nextBoolean() ? ModEntities.ACID_SPITTER.get() : ModEntities.SYNAPSE_WEAVER.get()).create(serverLevel);
-            case 2 -> ModEntities.MYCELIAL_STALKER.get().create(serverLevel);
-            default -> ModEntities.SPORELING.get().create(serverLevel);
-        };
+        MycelialMob summon =
+                switch (getBossPhase()) {
+                    case 3 -> (this.random.nextBoolean()
+                                    ? ModEntities.ACID_SPITTER.get()
+                                    : ModEntities.SYNAPSE_WEAVER.get())
+                            .create(serverLevel);
+                    case 2 -> ModEntities.MYCELIAL_STALKER.get().create(serverLevel);
+                    default -> ModEntities.SPORELING.get().create(serverLevel);
+                };
         if (summon != null) {
-            BlockPos summonPos = MycelialSpawnUtil.findOpenGroundPosition(
-                    serverLevel, summon, this.blockPosition(), 4, 2);
+            BlockPos summonPos =
+                    MycelialSpawnUtil.findOpenGroundPosition(serverLevel, summon, this.blockPosition(), 4, 2);
             if (summonPos != null) {
-                summon.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(summonPos), MobSpawnType.MOB_SUMMONED, null);
+                summon.finalizeSpawn(
+                        serverLevel, serverLevel.getCurrentDifficultyAt(summonPos), MobSpawnType.MOB_SUMMONED, null);
                 summon.setTarget(target);
                 if (serverLevel.noCollision(summon)) {
                     serverLevel.addFreshEntity(summon);
@@ -513,13 +544,24 @@ public class HiveCoreBossEntity extends MycelialBossMob {
     private void executeAnchorRay(ServerLevel level) {
         Vec3 targetPos = this.telegraphAnchor != null ? this.telegraphAnchor : this.position();
         spawnGroundRingTelegraph(level, ModParticles.HIVE_EMBER.get(), targetPos, 3.0D, 16);
-        level.sendParticles(ModParticles.SYNAPSE_SPARK.get(), targetPos.x, targetPos.y + 0.5, targetPos.z,
-                20, 1.2, 0.5, 1.2, 0.06);
-        level.playSound(null, BlockPos.containing(targetPos), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.45F, 1.25F);
-        AABB blastBox = new AABB(targetPos.x - 3.0D, targetPos.y - 1.5D, targetPos.z - 3.0D,
-                targetPos.x + 3.0D, targetPos.y + 2.5D, targetPos.z + 3.0D);
-        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, blastBox,
-                e -> !(e instanceof MycelialMob) && e.isAlive())) {
+        level.sendParticles(
+                ModParticles.SYNAPSE_SPARK.get(), targetPos.x, targetPos.y + 0.5, targetPos.z, 20, 1.2, 0.5, 1.2, 0.06);
+        level.playSound(
+                null,
+                BlockPos.containing(targetPos),
+                ModSounds.SYNAPTIC_PULSE.get(),
+                SoundSource.HOSTILE,
+                1.45F,
+                1.25F);
+        AABB blastBox = new AABB(
+                targetPos.x - 3.0D,
+                targetPos.y - 1.5D,
+                targetPos.z - 3.0D,
+                targetPos.x + 3.0D,
+                targetPos.y + 2.5D,
+                targetPos.z + 3.0D);
+        for (LivingEntity entity : level.getEntitiesOfClass(
+                LivingEntity.class, blastBox, e -> !(e instanceof MycelialMob) && e.isAlive())) {
             entity.hurt(ModDamageTypes.source(level, ModDamageTypes.PSYCHIC_SURGE, this, this), 7.5F);
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
         }
@@ -534,11 +576,14 @@ public class HiveCoreBossEntity extends MycelialBossMob {
     }
 
     private void detonateSporeShockwave(ServerLevel level) {
-        level.sendParticles(ModParticles.HIVE_EMBER.get(), this.getX(), this.getY(0.5), this.getZ(),
-                40, 3.0, 0.8, 3.0, 0.08);
+        level.sendParticles(
+                ModParticles.HIVE_EMBER.get(), this.getX(), this.getY(0.5), this.getZ(), 40, 3.0, 0.8, 3.0, 0.08);
         level.playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.50F, 0.65F);
-        level.playSound(null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.20F, 0.58F);
-        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(7.2D),
+        level.playSound(
+                null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.20F, 0.58F);
+        for (LivingEntity entity : level.getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(7.2D),
                 e -> !(e instanceof MycelialMob) && e.isAlive())) {
             entity.hurt(ModDamageTypes.source(level, ModDamageTypes.PSYCHIC_SURGE, this, this), 8.5F);
             entity.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1));
@@ -550,8 +595,8 @@ public class HiveCoreBossEntity extends MycelialBossMob {
         double dy = target.getY(0.4) - this.getY(0.6);
         double dz = target.getZ() - this.getZ();
         float[] yawOffsets = getBossPhase() >= 3
-                ? new float[]{-0.26F, -0.13F, 0.0F, 0.13F, 0.26F}
-                : new float[]{-0.18F, 0.0F, 0.18F};
+                ? new float[] {-0.26F, -0.13F, 0.0F, 0.13F, 0.26F}
+                : new float[] {-0.18F, 0.0F, 0.18F};
         for (float offset : yawOffsets) {
             AcidSpitProjectile spit = new AcidSpitProjectile(this.level(), this);
             double cos = Math.cos(offset);
@@ -573,8 +618,8 @@ public class HiveCoreBossEntity extends MycelialBossMob {
         double dz = (anchor.getZ() + 0.5) - sz;
         for (int i = 1; i <= 5; i++) {
             double t = i / 6.0;
-            level.sendParticles(ModParticles.HIVE_PULSE.get(), sx + dx * t, sy + dy * t, sz + dz * t,
-                    1, 0.02, 0.02, 0.02, 0.0);
+            level.sendParticles(
+                    ModParticles.HIVE_PULSE.get(), sx + dx * t, sy + dy * t, sz + dz * t, 1, 0.02, 0.02, 0.02, 0.0);
         }
     }
 
@@ -584,13 +629,31 @@ public class HiveCoreBossEntity extends MycelialBossMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!this.level().isClientSide() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && isShieldedPhaseTwo()) {
+        if (!this.level().isClientSide()
+                && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && isShieldedPhaseTwo()) {
             this.playSound(ModSounds.HIVE_CORE_SHIELD.get(), 1.0F, 1.15F);
             if (this.level() instanceof ServerLevel serverLevel) {
-                serverLevel.sendParticles(ModParticles.HIVE_PULSE.get(), this.getX(), this.getY(0.5), this.getZ(),
-                        2, 0.6, 0.8, 0.6, 0.02);
-                serverLevel.sendParticles(ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY(0.5), this.getZ(),
-                        6, 0.6, 0.5, 0.6, 0.03);
+                serverLevel.sendParticles(
+                        ModParticles.HIVE_PULSE.get(),
+                        this.getX(),
+                        this.getY(0.5),
+                        this.getZ(),
+                        2,
+                        0.6,
+                        0.8,
+                        0.6,
+                        0.02);
+                serverLevel.sendParticles(
+                        ModParticles.CHITIN_SHARD.get(),
+                        this.getX(),
+                        this.getY(0.5),
+                        this.getZ(),
+                        6,
+                        0.6,
+                        0.5,
+                        0.6,
+                        0.03);
             }
             return false;
         }
@@ -598,9 +661,8 @@ public class HiveCoreBossEntity extends MycelialBossMob {
         if (hurt && !this.level().isClientSide() && getBossPhase() < 3) {
             StimulusType stimulus = DamageTelemetryTracker.classifyDamage(source);
             if (stimulus != null) {
-                EnumSet<AdaptationTrait> shifted = getTraits().isEmpty()
-                        ? EnumSet.noneOf(AdaptationTrait.class)
-                        : EnumSet.copyOf(getTraits());
+                EnumSet<AdaptationTrait> shifted =
+                        getTraits().isEmpty() ? EnumSet.noneOf(AdaptationTrait.class) : EnumSet.copyOf(getTraits());
                 for (AdaptationTrait trait : AdaptationTrait.values()) {
                     if (trait.trigger() == stimulus) {
                         shifted.add(trait);

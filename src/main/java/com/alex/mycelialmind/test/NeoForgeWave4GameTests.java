@@ -56,10 +56,13 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
  */
 @PrefixGameTestTemplate(false)
 public final class NeoForgeWave4GameTests {
-    private NeoForgeWave4GameTests() {
-    }
+    private NeoForgeWave4GameTests() {}
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_integration",
+            timeoutTicks = 120)
     public static void chunkEpigeneticsFeCapabilitiesCustomRecipesAndArmorEventsWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
@@ -69,10 +72,12 @@ public final class NeoForgeWave4GameTests {
         epigenetics.reset();
         float beforeTrauma = epigenetics.getPurificationTrauma();
         ChunkEpigeneticsData.recordSporeActivity(level, origin, 50.0F);
-        helper.assertTrue(epigenetics.getSporeSaturation() >= 50.0F && epigenetics.computeSpreadMultiplier() > 1.2D,
+        helper.assertTrue(
+                epigenetics.getSporeSaturation() >= 50.0F && epigenetics.computeSpreadMultiplier() > 1.2D,
                 "Chunk spore saturation must accelerate local mycelial spread multiplier.");
         ChunkEpigeneticsData.recordPurificationTrauma(level, origin, 85.0F);
-        helper.assertTrue(epigenetics.getPurificationTrauma() > beforeTrauma && epigenetics.computeSpreadMultiplier() < 0.70D,
+        helper.assertTrue(
+                epigenetics.getPurificationTrauma() > beforeTrauma && epigenetics.computeSpreadMultiplier() < 0.70D,
                 "Purification trauma must scar the chunk and dampen re-colonization speed.");
 
         // 2. Capabilities.EnergyStorage.BLOCK (Pylon + Turret conservative FE conversion)
@@ -81,11 +86,14 @@ public final class NeoForgeWave4GameTests {
         BlockPos pylonPos = helper.absolutePos(pylonRel);
         if (level.getBlockEntity(pylonPos) instanceof MonumentFocusBlockEntity focus) {
             focus.setPurificationCharge(10);
-            IEnergyStorage pylonEnergy = level.getCapability(Capabilities.EnergyStorage.BLOCK, pylonPos, Direction.NORTH);
-            helper.assertTrue(pylonEnergy != null && pylonEnergy.canReceive() && !pylonEnergy.canExtract(),
+            IEnergyStorage pylonEnergy =
+                    level.getCapability(Capabilities.EnergyStorage.BLOCK, pylonPos, Direction.NORTH);
+            helper.assertTrue(
+                    pylonEnergy != null && pylonEnergy.canReceive() && !pylonEnergy.canExtract(),
                     "Purification Pylon must expose input-only Capabilities.EnergyStorage.BLOCK.");
             int accepted = pylonEnergy.receiveEnergy(2000, false);
-            helper.assertTrue(accepted == 2000 && focus.getPurificationCharge() == 11 && focus.getFeBuffer() == 0,
+            helper.assertTrue(
+                    accepted == 2000 && focus.getPurificationCharge() == 11 && focus.getFeBuffer() == 0,
                     "2000 FE must synthesize +1 purification charge cleanly.");
         } else {
             helper.fail("Missing MonumentFocusBlockEntity for FE capability test");
@@ -96,14 +104,18 @@ public final class NeoForgeWave4GameTests {
         BlockPos turretPos = helper.absolutePos(turretRel);
         if (level.getBlockEntity(turretPos) instanceof PurificationTurretBlockEntity turret) {
             turret.setAmmo(5);
-            IEnergyStorage turretEnergy = level.getCapability(Capabilities.EnergyStorage.BLOCK, turretPos, Direction.SOUTH);
-            helper.assertTrue(turretEnergy != null && turretEnergy.canReceive() && !turretEnergy.canExtract(),
+            IEnergyStorage turretEnergy =
+                    level.getCapability(Capabilities.EnergyStorage.BLOCK, turretPos, Direction.SOUTH);
+            helper.assertTrue(
+                    turretEnergy != null && turretEnergy.canReceive() && !turretEnergy.canExtract(),
                     "Purification Turret must expose input-only Capabilities.EnergyStorage.BLOCK.");
             int accepted = turretEnergy.receiveEnergy(4000, false);
-            helper.assertTrue(accepted == 4000 && turret.getAmmo() == 6,
+            helper.assertTrue(
+                    accepted == 4000 && turret.getAmmo() == 6,
                     "4000 FE must synthesize +1 turret ammo while unjammed.");
             turret.applyCorrosiveJam(100);
-            helper.assertTrue(turretEnergy.receiveEnergy(4000, false) == 0 && !turretEnergy.canReceive(),
+            helper.assertTrue(
+                    turretEnergy.receiveEnergy(4000, false) == 0 && !turretEnergy.canReceive(),
                     "Jammed Purification Turret must refuse FE energy until cleaned.");
         } else {
             helper.fail("Missing PurificationTurretBlockEntity for FE capability test");
@@ -111,14 +123,17 @@ public final class NeoForgeWave4GameTests {
 
         // 3. Custom ICustomIngredient + ICondition + DataGen recipe loaded in RecipeManager
         DataMapEntryIngredient fuelIngredient = new DataMapEntryIngredient(DataMapEntryIngredient.MAP_PYLON_FUEL, 20);
-        helper.assertTrue(fuelIngredient.test(new ItemStack(Items.AMETHYST_SHARD))
+        helper.assertTrue(
+                fuelIngredient.test(new ItemStack(Items.AMETHYST_SHARD))
                         && fuelIngredient.getItems().anyMatch(s -> s.is(Items.AMETHYST_SHARD)),
                 "DataMapEntryIngredient must match high-value pylon_fuel entries and enumerate stacks.");
-        helper.assertTrue(new MycelialConfigCondition("fe_integration").test(ICondition.IContext.EMPTY),
+        helper.assertTrue(
+                new MycelialConfigCondition("fe_integration").test(ICondition.IContext.EMPTY),
                 "MycelialConfigCondition('fe_integration') must evaluate true by default.");
-        ResourceLocation customRecipeId = ResourceLocation.fromNamespaceAndPath(
-                MycelialMind.MODID, "concentrated_antidote_from_pylon_fuel");
-        helper.assertTrue(level.getRecipeManager().byKey(customRecipeId).isPresent(),
+        ResourceLocation customRecipeId =
+                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "concentrated_antidote_from_pylon_fuel");
+        helper.assertTrue(
+                level.getRecipeManager().byKey(customRecipeId).isPresent(),
                 "Generated recipe using DataMapEntryIngredient + MycelialConfigCondition must load in RecipeManager.");
 
         // 4. AnvilUpdateEvent + ItemAttributeModifierEvent dynamic Chitin Armor progression
@@ -128,11 +143,11 @@ public final class NeoForgeWave4GameTests {
                 new ItemStack(ModItems.SYNAPTIC_CORE.get()),
                 null,
                 1L,
-                helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL)
-        );
+                helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL));
         NeoForge.EVENT_BUS.post(evolveEvent);
         ItemStack mutatedHelm = evolveEvent.getOutput();
-        helper.assertTrue(!mutatedHelm.isEmpty()
+        helper.assertTrue(
+                !mutatedHelm.isEmpty()
                         && ChitinArmorItem.getArmorRank(mutatedHelm) == EvolutionRank.MUTATED
                         && evolveEvent.getCost() == 6L
                         && evolveEvent.getMaterialCost() == 1,
@@ -144,14 +159,19 @@ public final class NeoForgeWave4GameTests {
                         && entry.slot().test(EquipmentSlot.HEAD))
                 .mapToDouble(entry -> entry.modifier().amount())
                 .sum();
-        helper.assertTrue(mutatedInfectionRes >= 0.249D,
+        helper.assertTrue(
+                mutatedInfectionRes >= 0.249D,
                 "ItemAttributeModifierEvent must stack +0.05 dynamic infection resistance onto MUTATED Chitin armor (found "
                         + mutatedInfectionRes + ").");
 
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_integration",
+            timeoutTicks = 120)
     public static void adaptationExposureTriggersCounterBreakAndBleedsStimulus(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
@@ -170,7 +190,8 @@ public final class NeoForgeWave4GameTests {
 
         // 1. Fire damage is negated by FIRE_RESISTANT and opens a 60-tick Counter-Adaptation Window
         mob.hurt(level.damageSources().inFire(), 4.0F);
-        helper.assertTrue(mob.isAdaptationExposed() && mob.getExposedStimulus() == StimulusType.FIRE,
+        helper.assertTrue(
+                mob.isAdaptationExposed() && mob.getExposedStimulus() == StimulusType.FIRE,
                 "Mitigated fire strike must open a Synaptic Counter-Adaptation Window for FIRE.");
 
         // 2. Follow-up MELEE strike triggers Counter-Adaptation Break (+35% dmg, desync, -2.5 FIRE bleed)
@@ -178,13 +199,16 @@ public final class NeoForgeWave4GameTests {
         float hpBefore = mob.getHealth();
         mob.hurt(level.damageSources().playerAttack(attacker), 4.0F);
         float dealt = hpBefore - mob.getHealth();
-        helper.assertTrue(dealt >= 5.3F,
+        helper.assertTrue(
+                dealt >= 5.3F,
                 "Counter-Adaptation Break must amplify follow-up off-type damage by 1.35x (dealt=" + dealt + ").");
-        helper.assertTrue(!mob.isAdaptationExposed(),
-                "Counter-Adaptation Break must consume the exposure window.");
-        helper.assertTrue(mob.getDesyncTicks() >= AdaptationCounterWindow.COUNTER_BREAK_DESYNC_TICKS - 2,
+        helper.assertTrue(!mob.isAdaptationExposed(), "Counter-Adaptation Break must consume the exposure window.");
+        helper.assertTrue(
+                mob.getDesyncTicks() >= AdaptationCounterWindow.COUNTER_BREAK_DESYNC_TICKS - 2,
                 "Counter-Adaptation Break must desync the exposed mob.");
-        helper.assertTrue(hive.getStimulusScore(StimulusType.FIRE) <= scoreBefore - AdaptationCounterWindow.COUNTER_BREAK_STIMULUS_BLEED + 0.01D,
+        helper.assertTrue(
+                hive.getStimulusScore(StimulusType.FIRE)
+                        <= scoreBefore - AdaptationCounterWindow.COUNTER_BREAK_STIMULUS_BLEED + 0.01D,
                 "Counter-Adaptation Break must bleed the exposed stimulus in HiveMindSavedData.");
 
         mob.discard();
@@ -192,7 +216,11 @@ public final class NeoForgeWave4GameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_integration",
+            timeoutTicks = 120)
     public static void nodeDestructionAppliesEpigeneticScarAndBoostsTurretCadence(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos turretRel = new BlockPos(2, 1, 2);
@@ -210,17 +238,21 @@ public final class NeoForgeWave4GameTests {
 
         // Cauterize chunk beyond scar threshold (purificationTrauma >= 50, sporeSaturation < 35)
         ChunkEpigeneticsData.recordPurificationTrauma(level, turretPos, 90.0F);
-        helper.assertTrue(epigenetics.isCauterizedScar(),
-                "Heavy purification trauma must cauterize the chunk.");
+        helper.assertTrue(epigenetics.isCauterizedScar(), "Heavy purification trauma must cauterize the chunk.");
         int scarInterval = turret.getFireInterval(level);
-        helper.assertTrue(scarInterval < baselineInterval && scarInterval >= 8,
-                "Cauterized epigenetic scar must accelerate Purification Turret cadence ("
-                        + baselineInterval + " -> " + scarInterval + ").");
+        helper.assertTrue(
+                scarInterval < baselineInterval && scarInterval >= 8,
+                "Cauterized epigenetic scar must accelerate Purification Turret cadence (" + baselineInterval + " -> "
+                        + scarInterval + ").");
 
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_integration",
+            timeoutTicks = 120)
     public static void cauterizationEchoPropagatesBoundedAndBlocksRecursion(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
@@ -232,7 +264,8 @@ public final class NeoForgeWave4GameTests {
         ChunkEpigeneticsData.recordPurificationTrauma(level, origin, 95.0F);
         ChunkEpigeneticsData.recordSporeActivity(level, origin, 20.0F);
         float sporeBefore = epigenetics.getSporeSaturation();
-        helper.assertTrue(epigenetics.isCauterizedScar() && sporeBefore >= 18.0F,
+        helper.assertTrue(
+                epigenetics.isCauterizedScar() && sporeBefore >= 18.0F,
                 "Setup must establish a cauterized scar with measurable spore saturation (" + sporeBefore + ").");
 
         SporelingEntity primary = ModEntities.SPORELING.get().create(level);
@@ -254,7 +287,8 @@ public final class NeoForgeWave4GameTests {
 
         // Open direct Counter-Adaptation Window on primary via mitigated FIRE strike
         primary.hurt(level.damageSources().inFire(), 4.0F);
-        helper.assertTrue(primary.isAdaptationExposed() && !primary.isExposureFromCauterizationEcho(),
+        helper.assertTrue(
+                primary.isAdaptationExposed() && !primary.isExposureFromCauterizationEcho(),
                 "Direct blocked strike must open a non-echo Counter-Adaptation Window.");
 
         // Break primary with MELEE -> triggers Cauterization Echo (max 3 neighbors + spore purge)
@@ -264,25 +298,31 @@ public final class NeoForgeWave4GameTests {
         int echoExposedCount = 0;
         SporelingEntity firstEchoExposed = null;
         for (SporelingEntity n : neighbors) {
-            if (n.isAdaptationExposed() && n.isExposureFromCauterizationEcho() && n.getExposedStimulus() == StimulusType.FIRE) {
+            if (n.isAdaptationExposed()
+                    && n.isExposureFromCauterizationEcho()
+                    && n.getExposedStimulus() == StimulusType.FIRE) {
                 echoExposedCount++;
                 if (firstEchoExposed == null) {
                     firstEchoExposed = n;
                 }
             }
         }
-        helper.assertTrue(echoExposedCount == AdaptationCounterWindow.CAUTERIZATION_ECHO_MAX_TARGETS,
+        helper.assertTrue(
+                echoExposedCount == AdaptationCounterWindow.CAUTERIZATION_ECHO_MAX_TARGETS,
                 "Cauterization Echo must expose at most 3 nearby hosts (got " + echoExposedCount + ").");
         float sporeAfterEcho = epigenetics.getSporeSaturation();
-        helper.assertTrue(sporeAfterEcho <= sporeBefore - AdaptationCounterWindow.CAUTERIZATION_ECHO_SPORE_PURGE + 0.01F,
+        helper.assertTrue(
+                sporeAfterEcho <= sporeBefore - AdaptationCounterWindow.CAUTERIZATION_ECHO_SPORE_PURGE + 0.01F,
                 "Cauterization Echo must purge 6.0 spore saturation (" + sporeBefore + " -> " + sporeAfterEcho + ").");
 
         // Anti-cheese check: breaking an echo-exposed neighbor must deal bonus damage without chaining a second echo
         float hpBefore = firstEchoExposed.getHealth();
         firstEchoExposed.hurt(level.damageSources().playerAttack(attacker), 3.0F);
-        helper.assertTrue(hpBefore - firstEchoExposed.getHealth() >= 4.0F,
+        helper.assertTrue(
+                hpBefore - firstEchoExposed.getHealth() >= 4.0F,
                 "Echo-exposed neighbor must still take Counter-Adaptation Break bonus damage.");
-        helper.assertTrue(Math.abs(epigenetics.getSporeSaturation() - sporeAfterEcho) < 0.01F,
+        helper.assertTrue(
+                Math.abs(epigenetics.getSporeSaturation() - sporeAfterEcho) < 0.01F,
                 "Breaking an echo-exposed target must not trigger a recursive Cauterization Echo.");
 
         primary.discard();
@@ -291,7 +331,11 @@ public final class NeoForgeWave4GameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 120)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_integration",
+            timeoutTicks = 120)
     public static void colonySymbioticResonanceDampensThreatAndSuspendsOnCaution(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ColonySymbioticResonance.clearLevel(level);
@@ -307,7 +351,8 @@ public final class NeoForgeWave4GameTests {
         }
         nexus.enableAdministrativeOverride(level);
         SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
-        helper.assertTrue(colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
+        helper.assertTrue(
+                colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
                 "Sovereign colony must be active inside test bounds.");
 
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
@@ -319,12 +364,15 @@ public final class NeoForgeWave4GameTests {
 
         double rawAmp = symbiosis.getThreatAmplifier();
         double resonantAmp = ColonySymbioticResonance.resolveEffectiveThreatAmplifier(level, player, nexusPos);
-        helper.assertTrue(rawAmp > 1.25D && Math.abs(resonantAmp - (1.0D + (rawAmp - 1.0D) * 0.5D)) < 0.001D,
-                "Active Sovereign Colony must halve Symbiosis excess threat amplifier (raw=" + rawAmp + ", resonant=" + resonantAmp + ").");
+        helper.assertTrue(
+                rawAmp > 1.25D && Math.abs(resonantAmp - (1.0D + (rawAmp - 1.0D) * 0.5D)) < 0.001D,
+                "Active Sovereign Colony must halve Symbiosis excess threat amplifier (raw=" + rawAmp + ", resonant="
+                        + resonantAmp + ").");
 
         ColonySymbioticResonance.recordAcousticCaution(level, colony, level.getGameTime());
         double cautiousAmp = ColonySymbioticResonance.resolveEffectiveThreatAmplifier(level, player, nexusPos);
-        helper.assertTrue(Math.abs(cautiousAmp - rawAmp) < 0.001D,
+        helper.assertTrue(
+                Math.abs(cautiousAmp - rawAmp) < 0.001D,
                 "Acoustic Caution must suspend Colony Symbiotic Resonance immediately (got=" + cautiousAmp + ").");
 
         symbiosis.clearMutagens();
@@ -333,7 +381,11 @@ public final class NeoForgeWave4GameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_neuro_epigenetic", timeoutTicks = 120)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_neuro_epigenetic",
+            timeoutTicks = 120)
     public static void neuroEpigeneticColonyAssimilationAndTacticalEchoImprint(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ColonySymbioticResonance.clearLevel(level);
@@ -351,7 +403,8 @@ public final class NeoForgeWave4GameTests {
         }
         nexus.enableAdministrativeOverride(level);
         SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
-        helper.assertTrue(colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
+        helper.assertTrue(
+                colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
                 "Sovereign colony must be active inside test bounds.");
 
         ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, nexusPos);
@@ -362,20 +415,20 @@ public final class NeoForgeWave4GameTests {
         colony.setColonyMorale(60.0D);
         moraleBefore = 60.0D;
 
-        boolean assimilated = SovereignColonyDirector.stepEpigeneticAssimilation(
-                level, colony, colonyStore, level.getGameTime());
+        boolean assimilated =
+                SovereignColonyDirector.stepEpigeneticAssimilation(level, colony, colonyStore, level.getGameTime());
         helper.assertTrue(assimilated, "Resonant active colony must assimilate saturated chunk spores.");
-        helper.assertTrue(epigenetics.getSporeSaturation() < sporeBefore,
+        helper.assertTrue(
+                epigenetics.getSporeSaturation() < sporeBefore,
                 "Epigenetic assimilation must drain chunk spore saturation.");
-        helper.assertTrue(colony.getBiomassStored() > biomassBefore,
-                "Epigenetic assimilation must grant colony biomass.");
-        helper.assertTrue(colony.getColonyMorale() > moraleBefore,
-                "Epigenetic assimilation must raise colony morale.");
+        helper.assertTrue(
+                colony.getBiomassStored() > biomassBefore, "Epigenetic assimilation must grant colony biomass.");
+        helper.assertTrue(colony.getColonyMorale() > moraleBefore, "Epigenetic assimilation must raise colony morale.");
 
         // Acoustic Caution must suspend assimilation
         ColonySymbioticResonance.recordAcousticCaution(level, colony, level.getGameTime());
-        helper.assertTrue(!SovereignColonyDirector.stepEpigeneticAssimilation(
-                        level, colony, colonyStore, level.getGameTime()),
+        helper.assertTrue(
+                !SovereignColonyDirector.stepEpigeneticAssimilation(level, colony, colonyStore, level.getGameTime()),
                 "Acoustic Caution must suspend colony epigenetic assimilation.");
 
         // Prepare cauterized scar + player Counter-Adaptation Break to imprint Tactical Echo on colony
@@ -387,7 +440,8 @@ public final class NeoForgeWave4GameTests {
         }
         target.moveTo(nexusPos.getX() + 1.5D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
         ChunkEpigeneticsData.recordPurificationTrauma(level, target.blockPosition(), 95.0F);
-        helper.assertTrue(ChunkEpigeneticsData.get(level, target.blockPosition()).isCauterizedScar(),
+        helper.assertTrue(
+                ChunkEpigeneticsData.get(level, target.blockPosition()).isCauterizedScar(),
                 "Chunk must enter cauterized_scar state after heavy trauma.");
         level.addFreshEntity(target);
         target.setTraitMask(1 << AdaptationTrait.FIRE_RESISTANT.ordinal());
@@ -395,7 +449,8 @@ public final class NeoForgeWave4GameTests {
 
         Player attacker = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         target.hurt(level.damageSources().playerAttack(attacker), 3.0F);
-        helper.assertTrue(ColonySymbioticResonance.isTacticalEchoImprintActive(level, colony, level.getGameTime()),
+        helper.assertTrue(
+                ColonySymbioticResonance.isTacticalEchoImprintActive(level, colony, level.getGameTime()),
                 "Cauterization Echo triggered inside a colony must imprint Tactical Echo.");
 
         // Allied PurifierDrone hitting an Adaptation-Exposed host receives 1.25x bonus during Tactical Echo
@@ -420,9 +475,10 @@ public final class NeoForgeWave4GameTests {
         controlTarget.hurt(level.damageSources().mobAttack(drone), 4.0F);
         float exposedLoss = exposedHpBefore - exposedTarget.getHealth();
         float controlLoss = controlHpBefore - controlTarget.getHealth();
-        helper.assertTrue(exposedLoss > controlLoss + 0.5F,
-                "Allied drone must deal Tactical Echo bonus damage vs Exposed targets ("
-                        + exposedLoss + " vs " + controlLoss + ").");
+        helper.assertTrue(
+                exposedLoss > controlLoss + 0.5F,
+                "Allied drone must deal Tactical Echo bonus damage vs Exposed targets (" + exposedLoss + " vs "
+                        + controlLoss + ").");
 
         BlockPos targetCleanupPos = target.blockPosition();
         target.discard();
@@ -436,22 +492,36 @@ public final class NeoForgeWave4GameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_integration", timeoutTicks = 60)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_integration",
+            timeoutTicks = 60)
     public static void epigeneticHomeostasisDeltaRespectsScarAndResonance(GameTestHelper helper) {
         double scarOnly = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(10.0F, 90.0F, false);
         double scarBuffered = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(10.0F, 90.0F, true);
-        double hyperSaturatedResonant = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(80.0F, 0.0F, true);
+        double hyperSaturatedResonant =
+                DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(80.0F, 0.0F, true);
 
-        helper.assertTrue(scarOnly > 1.0D,
+        helper.assertTrue(
+                scarOnly > 1.0D,
                 "Cauterized epigenetic scars must irritate Deep Mycelium homeostasis (" + scarOnly + ").");
-        helper.assertTrue(scarBuffered < scarOnly,
-                "Resonant Sovereign Colony must buffer epigenetic scar irritation (" + scarBuffered + " vs " + scarOnly + ").");
-        helper.assertTrue(hyperSaturatedResonant < -1.0D,
-                "Hyper-saturated soil inside a resonant colony must cool homeostasis stress (" + hyperSaturatedResonant + ").");
+        helper.assertTrue(
+                scarBuffered < scarOnly,
+                "Resonant Sovereign Colony must buffer epigenetic scar irritation (" + scarBuffered + " vs " + scarOnly
+                        + ").");
+        helper.assertTrue(
+                hyperSaturatedResonant < -1.0D,
+                "Hyper-saturated soil inside a resonant colony must cool homeostasis stress (" + hyperSaturatedResonant
+                        + ").");
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "neoforge_wave4_signal_warfare", timeoutTicks = 120)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_signal_warfare",
+            timeoutTicks = 120)
     public static void hyphalSignalWarfareDialectDisruptionDeceptionAndColonyHarvest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ColonySymbioticResonance.clearLevel(level);
@@ -469,7 +539,8 @@ public final class NeoForgeWave4GameTests {
         }
         nexus.enableAdministrativeOverride(level);
         SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
-        helper.assertTrue(colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
+        helper.assertTrue(
+                colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
                 "Sovereign colony must be active inside signal warfare test bounds.");
 
         net.minecraft.world.phys.AABB disruptionIsolationBox = new net.minecraft.world.phys.AABB(nexusPos)
@@ -481,7 +552,8 @@ public final class NeoForgeWave4GameTests {
             helper.setBlock(new BlockPos(1, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
             helper.setBlock(new BlockPos(3, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
 
-            for (HyphalVeinEntity preexisting : level.getEntitiesOfClass(HyphalVeinEntity.class, disruptionIsolationBox)) {
+            for (HyphalVeinEntity preexisting :
+                    level.getEntitiesOfClass(HyphalVeinEntity.class, disruptionIsolationBox)) {
                 preexisting.discard();
             }
 
@@ -497,16 +569,21 @@ public final class NeoForgeWave4GameTests {
             float ampBefore = strand.getWaveAmp();
 
             int dampened = HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, nexusPos);
-            helper.assertTrue(dampened == 1, "Dialect call must disrupt 1 nearby HyphalVein strand (got=" + dampened + ").");
-            helper.assertTrue(strand.getWaveAmp() < ampBefore && strand.getNutrient() < nutrientBefore,
+            helper.assertTrue(
+                    dampened == 1, "Dialect call must disrupt 1 nearby HyphalVein strand (got=" + dampened + ").");
+            helper.assertTrue(
+                    strand.getWaveAmp() < ampBefore && strand.getNutrient() < nutrientBefore,
                     "Dialect disruption must dampen wave amplitude and drain nutrient.");
-            helper.assertTrue(hive.getHyphalDensityAt(nexusPos) < densityBeforeDialect,
+            helper.assertTrue(
+                    hive.getHyphalDensityAt(nexusPos) < densityBeforeDialect,
                     "Dialect disruption must reduce local hyphal density.");
             int dampenedRepeat = HyphalSiegeDirector.disruptHyphalSignalsByDialect(level, colony, nexusPos);
-            helper.assertTrue(dampenedRepeat == 0,
+            helper.assertTrue(
+                    dampenedRepeat == 0,
                     "Anti-cheese cooldown and strand immunity must block immediate repeat Dialect disruption.");
 
-            // 2. Pavlovian Deception hijacks and suppresses route ambush outside Pylon protection, bounded by anti-cheese
+            // 2. Pavlovian Deception hijacks and suppresses route ambush outside Pylon protection, bounded by
+            // anti-cheese
             BlockPos ambushOrigin = nexusPos.offset(48, 0, 0);
             ChunkPos ambushChunk = new ChunkPos(ambushOrigin);
             for (int i = 0; i < 8; i++) {
@@ -518,7 +595,8 @@ public final class NeoForgeWave4GameTests {
             Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             boolean ambushed = HyphalSiegeDirector.spawnRouteTacticalAmbush(level, hive, player, ambushOrigin);
             helper.assertTrue(!ambushed, "Active Pavlovian Deception must hijack and suppress route ambush.");
-            helper.assertTrue(hive.getHyphalDensityAt(ambushOrigin) < densityBeforeDeception,
+            helper.assertTrue(
+                    hive.getHyphalDensityAt(ambushOrigin) < densityBeforeDeception,
                     "Deception ambush hijack must reduce chunk hyphal density.");
 
             // Immediate follow-up stays on hijack cooldown; after 2nd spaced hijack, saturation exposes deception
@@ -529,11 +607,14 @@ public final class NeoForgeWave4GameTests {
                     "Immediate repeat ambush must hit Deception hijack cooldown.");
             helper.assertTrue(
                     ColonySymbioticResonance.tryConsumeDeceptionAmbushHijack(
-                            level, deceptionWindow, now + ColonySymbioticResonance.DECEPTION_HIJACK_COOLDOWN_TICKS + 5L)
+                                    level,
+                                    deceptionWindow,
+                                    now + ColonySymbioticResonance.DECEPTION_HIJACK_COOLDOWN_TICKS + 5L)
                             == ColonySymbioticResonance.DeceptionHijackOutcome.SUPPRESSED,
                     "Second spaced ambush hijack within same window must still suppress.");
             HyphalSiegeDirector.spawnRouteTacticalAmbush(level, hive, player, ambushOrigin);
-            helper.assertTrue(!hive.isDeceptionActive(now),
+            helper.assertTrue(
+                    !hive.isDeceptionActive(now),
                     "Exceeding max ambush hijacks per Deception window must saturate and expose Pavlovian Deception.");
 
             // 3. Anti-cheese checks on sever harvest: FakePlayer & unrooted strands cannot farm biomass
@@ -548,18 +629,22 @@ public final class NeoForgeWave4GameTests {
             level.addFreshEntity(fakeStrand);
             Player fakePlayer = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
             int severedFake = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, fakePlayer, shears);
-            helper.assertTrue(severedFake > 0 && colony.getBiomassStored() == biomassBeforeFake,
+            helper.assertTrue(
+                    severedFake > 0 && colony.getBiomassStored() == biomassBeforeFake,
                     "FakePlayer must not farm colony biomass from severed hyphae.");
-            for (HyphalVeinEntity leftover : level.getEntitiesOfClass(HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(rootAnchor).inflate(4.0D))) {
+            for (HyphalVeinEntity leftover : level.getEntitiesOfClass(
+                    HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(rootAnchor).inflate(4.0D))) {
                 leftover.discard();
             }
 
             HyphalVeinEntity unrootedStrand = new HyphalVeinEntity(level, rootAnchor, tipAnchor, 5, false, 0.85F);
             level.addFreshEntity(unrootedStrand);
             int severedUnrooted = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
-            helper.assertTrue(severedUnrooted > 0 && colony.getBiomassStored() == biomassBeforeFake,
+            helper.assertTrue(
+                    severedUnrooted > 0 && colony.getBiomassStored() == biomassBeforeFake,
                     "Unrooted or nutrient-empty strands must not grant colony harvest biomass.");
-            for (HyphalVeinEntity leftover : level.getEntitiesOfClass(HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(rootAnchor).inflate(4.0D))) {
+            for (HyphalVeinEntity leftover : level.getEntitiesOfClass(
+                    HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(rootAnchor).inflate(4.0D))) {
                 leftover.discard();
             }
 
@@ -569,9 +654,13 @@ public final class NeoForgeWave4GameTests {
             level.addFreshEntity(harvestableStrand);
             int severed1 = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
             helper.assertTrue(severed1 > 0, "Severing rooted live hyphal strand with shears must succeed.");
-            helper.assertTrue(colony.getBiomassStored() == biomassBeforeHarvest + ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
+            helper.assertTrue(
+                    colony.getBiomassStored()
+                            == biomassBeforeHarvest + ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
                     "Resonant colony severing must grant harvest biomass.");
-            helper.assertTrue(epigenetics.getSporeSaturation() <= sporeBeforeHarvest - ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN + 0.01F,
+            helper.assertTrue(
+                    epigenetics.getSporeSaturation()
+                            <= sporeBeforeHarvest - ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN + 0.01F,
                     "Resonant colony severing must drain chunk spore saturation.");
 
             // Immediate second sever inside cooldown must NOT grant infinite biomass (anti-cheese)
@@ -580,7 +669,8 @@ public final class NeoForgeWave4GameTests {
             int biomassAfterFirst = colony.getBiomassStored();
             int severed2 = HyphalSiegeDirector.trySeverHyphalVein(level, rootAnchor, player, shears);
             helper.assertTrue(severed2 > 0, "Second hyphal strand sever must still remove strand.");
-            helper.assertTrue(colony.getBiomassStored() == biomassAfterFirst,
+            helper.assertTrue(
+                    colony.getBiomassStored() == biomassAfterFirst,
                     "Anti-cheese harvest cooldown must block immediate repeat biomass harvesting.");
 
             strand.discard();

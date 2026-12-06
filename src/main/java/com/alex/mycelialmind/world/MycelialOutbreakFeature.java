@@ -19,7 +19,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-
 /** Generates a low mycelial fissure around a synaptic node. */
 public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
     public MycelialOutbreakFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -38,16 +37,13 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean placeInternal(
-            WorldGenLevel level,
-            BlockPos origin,
-            RandomSource random,
-            boolean enforceWorldgenGates
-    ) {
+            WorldGenLevel level, BlockPos origin, RandomSource random, boolean enforceWorldgenGates) {
         BlockPos center = findAnchor(level, origin);
         if (center == null) {
             return false;
         }
-        boolean isOverworld = level.getLevel() instanceof ServerLevel sl && sl.dimension().equals(Level.OVERWORLD);
+        boolean isOverworld =
+                level.getLevel() instanceof ServerLevel sl && sl.dimension().equals(Level.OVERWORLD);
         int surfaceY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, center.getX(), center.getZ());
         boolean isSubterranean = center.getY() < surfaceY - 6;
 
@@ -55,7 +51,9 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
         if (enforceWorldgenGates && isOverworld && !isSubterranean) {
             return SurfaceOutbreakFissure.generate(level, center, random, tier);
         }
-        if (isSubterranean && enforceWorldgenGates && !TerrainPlacementPolicy.hasSafeSubterraneanOutbreakFooting(level, center)) {
+        if (isSubterranean
+                && enforceWorldgenGates
+                && !TerrainPlacementPolicy.hasSafeSubterraneanOutbreakFooting(level, center)) {
             return false;
         }
         if (isOverworld && !isSubterranean) {
@@ -93,15 +91,18 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        BlockState nodeState = switch (nodeType) {
-            case SENTINEL -> ModBlocks.SENTINEL_NODE.get().defaultBlockState();
-            case INCUBATOR -> ModBlocks.INCUBATOR_NODE.get().defaultBlockState();
-            case RELAY, SYMBIOTIC -> ModBlocks.MYCELIAL_NODE.get().defaultBlockState();
-        };
+        BlockState nodeState =
+                switch (nodeType) {
+                    case SENTINEL -> ModBlocks.SENTINEL_NODE.get().defaultBlockState();
+                    case INCUBATOR -> ModBlocks.INCUBATOR_NODE.get().defaultBlockState();
+                    case RELAY, SYMBIOTIC -> ModBlocks.MYCELIAL_NODE.get().defaultBlockState();
+                };
         level.setBlock(center, nodeState, 2);
         buildFissure(level, center, random, isSubterranean);
-        if (isOverworld && isSubterranean && level.getBlockEntity(center)
-                instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity node) {
+        if (isOverworld
+                && isSubterranean
+                && level.getBlockEntity(center)
+                        instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity node) {
             node.markOutbreakOrigin();
         }
 
@@ -119,7 +120,7 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
         Direction side = axis.getClockWise();
         int halfLength = 4 + random.nextInt(3);
         int bend = random.nextBoolean() ? 1 : -1;
-        for (int sign : new int[]{-1, 1}) {
+        for (int sign : new int[] {-1, 1}) {
             int previousY = center.getY();
             for (int distance = 1; distance <= halfLength; distance++) {
                 int shift = distance >= 3 ? bend : 0;
@@ -143,17 +144,24 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
                     }
                 }
                 BlockPos lip = floor.relative(side, sign == 1 ? -1 : 1);
-                if (isSafeToOverwrite(level, lip) && canReplaceGround(level.getBlockState(lip))
+                if (isSafeToOverwrite(level, lip)
+                        && canReplaceGround(level.getBlockState(lip))
                         && level.getFluidState(lip).isEmpty()) {
                     level.setBlock(lip, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 2);
                 }
                 BlockPos rim = floor.relative(side, sign == 1 ? 2 : -2);
-                if (isSafeToOverwrite(level, rim) && canReplaceGround(level.getBlockState(rim))
+                if (isSafeToOverwrite(level, rim)
+                        && canReplaceGround(level.getBlockState(rim))
                         && level.getFluidState(rim).isEmpty()) {
                     level.setBlock(rim, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 2);
                     if (distance % 2 == 0 && isOpenAirOrReplaceable(level, rim.above())) {
-                        level.setBlock(rim.above(), (distance == 2 ? ModBlocks.SPORE_VENT.get()
-                                : ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()).defaultBlockState(), 2);
+                        level.setBlock(
+                                rim.above(),
+                                (distance == 2
+                                                ? ModBlocks.SPORE_VENT.get()
+                                                : ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
+                                        .defaultBlockState(),
+                                2);
                     }
                 }
                 if (underground && distance <= 3) {
@@ -164,7 +172,10 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
                         }
                         if (level.getBlockState(ceiling).isSolid()) {
                             if (isOpenAirOrReplaceable(level, ceiling.below()) && random.nextBoolean()) {
-                                level.setBlock(ceiling.below(), ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState(), 2);
+                                level.setBlock(
+                                        ceiling.below(),
+                                        ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState(),
+                                        2);
                             }
                             break;
                         }
@@ -188,17 +199,16 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static void carveFissureCell(WorldGenLevel level, BlockPos floor, boolean luminous) {
-        level.setBlock(floor.below(), (luminous ? ModBlocks.LUMINESCENT_AMBER_VEIN.get()
-                : ModBlocks.MYCELIAL_STONE.get()).defaultBlockState(), 2);
+        level.setBlock(
+                floor.below(),
+                (luminous ? ModBlocks.LUMINESCENT_AMBER_VEIN.get() : ModBlocks.MYCELIAL_STONE.get())
+                        .defaultBlockState(),
+                2);
         level.setBlock(floor, Blocks.AIR.defaultBlockState(), 2);
     }
 
     public static void placeSealedBioVault(
-            WorldGenLevel level,
-            BlockPos vaultCenter,
-            RandomSource random,
-            HiveProgressionTier tier
-    ) {
+            WorldGenLevel level, BlockPos vaultCenter, RandomSource random, HiveProgressionTier tier) {
         if (level.isOutsideBuildHeight(vaultCenter) || !isSafeToOverwrite(level, vaultCenter)) {
             return;
         }
@@ -231,8 +241,7 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
                     MycelialLootSystem.selectSealedBioVaultTable(tier, random),
                     random,
                     tier,
-                    false
-            );
+                    false);
         }
     }
 
@@ -268,7 +277,7 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockPos findAnchor(WorldGenLevel level, BlockPos origin) {
         for (int step = 0; step <= 16; step++) {
-            int[] offsets = step == 0 ? new int[]{0} : new int[]{step, -step};
+            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
             for (int dy : offsets) {
                 BlockPos candidate = origin.offset(0, dy, 0);
                 if (!level.isOutsideBuildHeight(candidate)
@@ -286,7 +295,7 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockPos findSlopeFloor(WorldGenLevel level, int x, int baseY, int z, int maxDeltaY) {
         for (int step = 0; step <= maxDeltaY; step++) {
-            int[] offsets = step == 0 ? new int[]{0} : new int[]{step, -step};
+            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
             for (int dy : offsets) {
                 BlockPos p = new BlockPos(x, baseY + dy, z);
                 if (!level.isOutsideBuildHeight(p)

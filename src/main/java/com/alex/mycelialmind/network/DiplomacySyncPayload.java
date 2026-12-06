@@ -16,12 +16,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * Synchronizes player strain reputation, truce duration, and betrayal cooldown to the client.
  */
 public record DiplomacySyncPayload(
-        int amberRep,
-        int crimsonRep,
-        int truceTicks,
-        int betrayalTicks,
-        int selectedStrainId
-) implements CustomPacketPayload {
+        int amberRep, int crimsonRep, int truceTicks, int betrayalTicks, int selectedStrainId)
+        implements CustomPacketPayload {
     public static final Type<DiplomacySyncPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "diplomacy_sync"));
 
@@ -36,8 +32,7 @@ public record DiplomacySyncPayload(
             DiplomacySyncPayload::betrayalTicks,
             ByteBufCodecs.VAR_INT,
             DiplomacySyncPayload::selectedStrainId,
-            DiplomacySyncPayload::new
-    );
+            DiplomacySyncPayload::new);
 
     public static DiplomacySyncPayload forPlayer(ServerPlayer player) {
         PlayerDiplomacyData data = player.getData(ModAttachments.DIPLOMACY);
@@ -46,8 +41,7 @@ public record DiplomacySyncPayload(
                 data.getReputation(HiveStrain.CRIMSON),
                 data.getTruceTicks(),
                 data.getBetrayalCooldownTicks(),
-                data.getSelectedStrain().id()
-        );
+                data.getSelectedStrain().id());
     }
 
     public static void syncToPlayer(ServerPlayer player) {

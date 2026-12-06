@@ -1,11 +1,11 @@
 package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.MycelialMind;
-import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.SporeBehemothEntity;
-import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
+import com.alex.mycelialmind.network.CampaignProgressPayload;
 import com.alex.mycelialmind.network.DiplomacySyncPayload;
 import com.alex.mycelialmind.network.DiscoverySyncPayload;
 import com.alex.mycelialmind.network.HiveSyncPayload;
@@ -13,11 +13,14 @@ import com.alex.mycelialmind.network.SymbiosisSyncPayload;
 import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.symbiosis.SymbiosisAttributeSync;
 import com.alex.mycelialmind.util.MycelialText;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,9 +41,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Triggers escalating Mycelial raid waves when Hive threat crosses 25%, 50%, 75%, and 100%
  * while respecting Purification Pylon safe zones and synchronizing Hive state to clients.
@@ -49,15 +49,19 @@ public final class HiveWaveDirector {
     private static final int CHECK_INTERVAL_TICKS = 100;
     private static final int[] MILESTONES = {25, 50, 75, 100};
 
-    private HiveWaveDirector() {
-    }
+    private HiveWaveDirector() {}
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer
                 && serverPlayer.level() instanceof ServerLevel serverLevel) {
+            HiveCampaignProgressData campaign = HiveCampaignProgressData.get(serverLevel);
+            campaign.migrateWorld(serverLevel);
+            campaign.migratePlayer(serverPlayer.getData(ModAttachments.DISCOVERY));
+            CampaignProgressPayload.syncToPlayer(serverPlayer);
             if (serverLevel.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
-                ModDimensions.syncCrossDimensionProgression(serverLevel.getServer().overworld(), serverLevel);
+                ModDimensions.syncCrossDimensionProgression(
+                        serverLevel.getServer().overworld(), serverLevel);
             }
             SymbiosisAttributeSync.sync(serverPlayer);
             if (serverPlayer.connection != null) {
@@ -72,6 +76,7 @@ public final class HiveWaveDirector {
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            CampaignProgressPayload.syncToPlayer(serverPlayer);
             SymbiosisAttributeSync.sync(serverPlayer);
             SymbiosisSyncPayload.syncToPlayer(serverPlayer);
             if (serverPlayer.level() instanceof ServerLevel serverLevel) {
@@ -84,8 +89,10 @@ public final class HiveWaveDirector {
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer
                 && serverPlayer.level() instanceof ServerLevel serverLevel) {
+            CampaignProgressPayload.syncToPlayer(serverPlayer);
             if (serverLevel.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
-                ModDimensions.syncCrossDimensionProgression(serverLevel.getServer().overworld(), serverLevel);
+                ModDimensions.syncCrossDimensionProgression(
+                        serverLevel.getServer().overworld(), serverLevel);
             }
             if (serverPlayer.connection != null) {
                 PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
@@ -120,7 +127,8 @@ public final class HiveWaveDirector {
         hive.recomputeActiveTraits(gameTime);
         if (hive.needsMobTraitSynchronization()) {
             for (var entity : serverLevel.getAllEntities()) {
-                if (entity instanceof MycelialMob mob && usesGlobalHiveAdaptations(mob)
+                if (entity instanceof MycelialMob mob
+                        && usesGlobalHiveAdaptations(mob)
                         && !mob.hasCurrentGlobalHiveState(serverLevel, hive)) {
                     mob.applyGlobalHiveState(serverLevel, hive);
                 }
@@ -169,8 +177,7 @@ public final class HiveWaveDirector {
         }
         candidates.sort((a, b) -> Integer.compare(
                 b.getData(ModAttachments.SYMBIOSIS).getEquippedCount(),
-                a.getData(ModAttachments.SYMBIOSIS).getEquippedCount()
-        ));
+                a.getData(ModAttachments.SYMBIOSIS).getEquippedCount()));
 
         PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
         boolean overworld = serverLevel.dimension().equals(net.minecraft.world.level.Level.OVERWORLD);
@@ -181,7 +188,8 @@ public final class HiveWaveDirector {
             for (ServerPlayer candidate : candidates) {
                 double density = hive.getHyphalDensityAt(candidate.blockPosition());
                 BlockPos nearestNode = tracker.findNearestEnemyNode(candidate.blockPosition());
-                boolean nearNode = nearestNode != null && nearestNode.distSqr(candidate.blockPosition()) <= 48.0D * 48.0D;
+                boolean nearNode =
+                        nearestNode != null && nearestNode.distSqr(candidate.blockPosition()) <= 48.0D * 48.0D;
                 if (!HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
                         density, nearNode, false, true)) {
                     inNetwork.add(candidate);
@@ -190,8 +198,10 @@ public final class HiveWaveDirector {
             if (inNetwork.isEmpty()) {
                 if (gameTime % 600L == 0L) {
                     for (ServerPlayer sp : candidates) {
-                        sp.displayClientMessage(Component.translatable("message.mycelialmind.hyphal_detour_evaded")
-                                .withStyle(ChatFormatting.GREEN), true);
+                        sp.displayClientMessage(
+                                Component.translatable("message.mycelialmind.hyphal_detour_evaded")
+                                        .withStyle(ChatFormatting.GREEN),
+                                true);
                     }
                 }
                 return;
@@ -203,8 +213,7 @@ public final class HiveWaveDirector {
         for (ServerPlayer target : candidates) {
             if (spawnWaveAround(serverLevel, tracker, target, nextMilestone)) {
                 spawnedAny = true;
-                target.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.wave_triggered", nextMilestone)
+                target.sendSystemMessage(Component.translatable("message.mycelialmind.wave_triggered", nextMilestone)
                         .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
             }
         }
@@ -251,23 +260,26 @@ public final class HiveWaveDirector {
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         for (ServerPlayer sp : level.players()) {
             BlockPos nodePos = tracker.findNearestEnemyNode(sp.blockPosition());
-            if (nodePos != null && nodePos.distSqr(sp.blockPosition()) <= 48.0 * 48.0
+            if (nodePos != null
+                    && nodePos.distSqr(sp.blockPosition()) <= 48.0 * 48.0
                     && level.getBlockEntity(nodePos) instanceof SynapticNodeBlockEntity nodeBe) {
                 HiveStrain strain = level.random.nextBoolean() ? HiveStrain.AMBER : HiveStrain.CRIMSON;
                 nodeBe.induceSchism(strain, 500);
-                sp.sendSystemMessage(Component.translatable("message.mycelialmind.spontaneous_schism",
-                        MycelialText.strain(strain)).withStyle(ChatFormatting.GOLD));
+                sp.sendSystemMessage(
+                        Component.translatable("message.mycelialmind.spontaneous_schism", MycelialText.strain(strain))
+                                .withStyle(ChatFormatting.GOLD));
                 break;
             }
         }
     }
 
     public static float getDirectorPacingFactor(ServerLevel level) {
-        float base = switch (HiveBlackboard.getPacingPhase(level)) {
-            case BUILD_UP -> 1.0F;
-            case PEAK -> 1.20F;
-            case RELAXATION -> 0.70F;
-        };
+        float base =
+                switch (HiveBlackboard.getPacingPhase(level)) {
+                    case BUILD_UP -> 1.0F;
+                    case PEAK -> 1.20F;
+                    case RELAXATION -> 0.70F;
+                };
         if (HiveMindSavedData.get(level).isMatriarchRemissionActive(level.getGameTime())) {
             return base * 0.50F;
         }
@@ -281,14 +293,21 @@ public final class HiveWaveDirector {
         if (!hive.isFungalTideActive(gameTime)) {
             if (hive.getThreatLevel() >= 75.0) {
                 long cooldown = MycelialConfig.FUNGAL_TIDE_COOLDOWN_TICKS.get();
-                if (hive.getLastFungalTideGameTime() == 0 || (gameTime - hive.getLastFungalTideGameTime()) >= cooldown) {
+                if (hive.getLastFungalTideGameTime() == 0
+                        || (gameTime - hive.getLastFungalTideGameTime()) >= cooldown) {
                     int duration = (int) Math.round(MycelialConfig.FUNGAL_TIDE_DURATION_TICKS.get()
                             * HiveCycleDirector.getActiveTideDurationMultiplier(level));
                     hive.triggerFungalTide(gameTime, duration);
                     for (ServerPlayer sp : level.players()) {
                         sp.sendSystemMessage(Component.translatable("message.mycelialmind.fungal_tide_started")
                                 .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
-                        level.playSound(null, sp.blockPosition(), ModSounds.FUNGAL_TIDE_HORN.get(), SoundSource.HOSTILE, 0.75F, 0.85F);
+                        level.playSound(
+                                null,
+                                sp.blockPosition(),
+                                ModSounds.FUNGAL_TIDE_HORN.get(),
+                                SoundSource.HOSTILE,
+                                0.75F,
+                                0.85F);
                     }
                 }
             }
@@ -306,16 +325,21 @@ public final class HiveWaveDirector {
             if (sp.isSpectator() || tracker.isProtected(sp.blockPosition())) {
                 continue;
             }
-            level.sendParticles(ModParticles.TIDE_MOTE.get(), sp.getX(), sp.getY() + 1.5, sp.getZ(), 10, 4.5, 2.0, 4.5, 0.02);
-            level.sendParticles(ModParticles.TIDE_MOTE.get(), sp.getX(), sp.getY() + 1.5, sp.getZ(), 10, 4.5, 2.0, 4.5, 0.02);
+            level.sendParticles(
+                    ModParticles.TIDE_MOTE.get(), sp.getX(), sp.getY() + 1.5, sp.getZ(), 10, 4.5, 2.0, 4.5, 0.02);
+            level.sendParticles(
+                    ModParticles.TIDE_MOTE.get(), sp.getX(), sp.getY() + 1.5, sp.getZ(), 10, 4.5, 2.0, 4.5, 0.02);
 
-            if (!sp.isCreative() && level.getEntitiesOfClass(SporeBehemothEntity.class, new AABB(sp.blockPosition()).inflate(64.0D)).isEmpty()) {
+            if (!sp.isCreative()
+                    && level.getEntitiesOfClass(SporeBehemothEntity.class, new AABB(sp.blockPosition()).inflate(64.0D))
+                            .isEmpty()) {
                 spawnFungalTideBehemoth(level, tracker, sp);
             }
         }
     }
 
-    private static void spawnFungalTideBehemoth(ServerLevel level, PurificationZoneTracker tracker, ServerPlayer target) {
+    private static void spawnFungalTideBehemoth(
+            ServerLevel level, PurificationZoneTracker tracker, ServerPlayer target) {
         RandomSource random = level.getRandom();
         for (int attempt = 0; attempt < 8; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
@@ -324,7 +348,8 @@ public final class HiveWaveDirector {
             int z = (int) Math.round(target.getZ() + Math.sin(angle) * dist);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos pos = new BlockPos(x, y, z);
-            if (!tracker.isProtected(pos) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
+            if (!tracker.isProtected(pos)
+                    && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) {
                 SporeBehemothEntity behemoth = ModEntities.SPORE_BEHEMOTH.get().create(level);
                 if (behemoth != null) {
                     behemoth.moveTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
@@ -351,20 +376,15 @@ public final class HiveWaveDirector {
     }
 
     private static boolean spawnWaveAround(
-            ServerLevel level,
-            PurificationZoneTracker tracker,
-            ServerPlayer player,
-            int milestone
-    ) {
+            ServerLevel level, PurificationZoneTracker tracker, ServerPlayer player, int milestone) {
         RandomSource random = level.getRandom();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         HiveDoctrine doctrine = HiveBlackboard.getDoctrine(level);
         long gameTime = level.getGameTime();
         var bw = HiveBlackboard.getCognitiveBandwidth(level);
-        var pred = hive.getPredictiveCortex().predictNext(
-                bw.bandwidth(),
-                hive.isDeceptionActive(gameTime) ? hive.getFalseStimulus() : null,
-                gameTime);
+        var pred = hive.getPredictiveCortex()
+                .predictNext(
+                        bw.bandwidth(), hive.isDeceptionActive(gameTime) ? hive.getFalseStimulus() : null, gameTime);
         List<EntityType<? extends MycelialMob>> squad = new ArrayList<>(HiveSquadComposer.composeWaveSquad(
                 hive,
                 doctrine,
@@ -374,8 +394,7 @@ public final class HiveWaveDirector {
                 tracker.countSymbioticNodes(),
                 hive.isFungalTideActive(gameTime),
                 HiveBlackboard.getActiveCampaignOperation(level),
-                pred.active() ? pred.predictedNext() : null
-        ));
+                pred.active() ? pred.predictedNext() : null));
         int extraAttackers = HiveCycleDirector.getActiveExpeditionExtraAttackers(level);
         for (int i = 0; i < extraAttackers && !squad.isEmpty(); i++) {
             squad.add(squad.get(i % squad.size()));
@@ -383,9 +402,13 @@ public final class HiveWaveDirector {
         int spawned = 0;
 
         // Prefer spawning from an active unprotected Incubator or Relay node near the player
-        BlockPos anchorNode = tracker.findNearestNode(player.blockPosition(), com.alex.mycelialmind.world.SynapticNodeType.INCUBATOR);
-        if (anchorNode == null || tracker.isProtected(anchorNode) || anchorNode.distSqr(player.blockPosition()) > 56.0 * 56.0) {
-            anchorNode = tracker.findNearestNode(player.blockPosition(), com.alex.mycelialmind.world.SynapticNodeType.RELAY);
+        BlockPos anchorNode =
+                tracker.findNearestNode(player.blockPosition(), com.alex.mycelialmind.world.SynapticNodeType.INCUBATOR);
+        if (anchorNode == null
+                || tracker.isProtected(anchorNode)
+                || anchorNode.distSqr(player.blockPosition()) > 56.0 * 56.0) {
+            anchorNode =
+                    tracker.findNearestNode(player.blockPosition(), com.alex.mycelialmind.world.SynapticNodeType.RELAY);
         }
         boolean useNodeAnchor = anchorNode != null
                 && !tracker.isProtected(anchorNode)
@@ -401,11 +424,17 @@ public final class HiveWaveDirector {
                 hive.isFungalTideActive(level.getGameTime()));
         for (EntityType<? extends MycelialMob> type : squad) {
             if (useNodeAnchor) {
-                BlockPos spawnPos = anchorNode.offset(random.nextIntBetweenInclusive(-2, 2), 1, random.nextIntBetweenInclusive(-2, 2));
+                BlockPos spawnPos = anchorNode.offset(
+                        random.nextIntBetweenInclusive(-2, 2), 1, random.nextIntBetweenInclusive(-2, 2));
                 if (!tracker.isProtected(spawnPos)) {
                     MycelialMob mob = type.create(level);
                     if (mob != null) {
-                        mob.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+                        mob.moveTo(
+                                spawnPos.getX() + 0.5,
+                                spawnPos.getY(),
+                                spawnPos.getZ() + 0.5,
+                                random.nextFloat() * 360.0F,
+                                0.0F);
                         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null);
                         prepareWaveMob(mob, hive, random, promoChance);
                         mob.setTarget(player);
@@ -427,7 +456,9 @@ public final class HiveWaveDirector {
                 int z = (int) Math.round(player.getZ() + Math.sin(angle) * dist);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 BlockPos pos = new BlockPos(x, y, z);
-                if (tracker.isProtected(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
+                if (tracker.isProtected(pos)
+                        || !level.getBlockState(pos.below())
+                                .isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
                     continue;
                 }
                 MycelialMob mob = type.create(level);
@@ -446,18 +477,13 @@ public final class HiveWaveDirector {
         return spawned > 0;
     }
 
-    static void prepareWaveMob(
-            MycelialMob mob,
-            HiveMindSavedData hive,
-            RandomSource random,
-            double promoChance
-    ) {
+    static void prepareWaveMob(MycelialMob mob, HiveMindSavedData hive, RandomSource random, double promoChance) {
         if (promoChance > 0.0 && random.nextDouble() < promoChance) {
             mob.promoteRank(promoChance >= 0.25 ? EvolutionRank.ELITE : EvolutionRank.MUTATED);
         }
         if (hive.hasHabitAdaptation(PlayerHabit.BASTION_BUILDER)
                 && (mob instanceof com.alex.mycelialmind.entity.ChitinBruteEntity
-                || mob instanceof com.alex.mycelialmind.entity.BurrowerEntity)) {
+                        || mob instanceof com.alex.mycelialmind.entity.BurrowerEntity)) {
             mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                     net.minecraft.world.effect.MobEffects.ABSORPTION, 200, 0, false, false));
         }

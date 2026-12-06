@@ -3,16 +3,15 @@ package com.alex.mycelialmind.network;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Shared Netty buffer helpers for bounded list, optional BlockPos, and UUID codecs across payloads.
@@ -24,15 +23,13 @@ final class NetworkCodecSupport {
     static final StreamCodec<ByteBuf, BlockPos> OPTIONAL_BLOCK_POS_CODEC =
             StreamCodec.of(NetworkCodecSupport::writeOptionalBlockPos, NetworkCodecSupport::readOptionalBlockPos);
 
-    private NetworkCodecSupport() {
-    }
+    private NetworkCodecSupport() {}
 
     static <T> StreamCodec<ByteBuf, List<T>> strictBoundedListCodec(
             int max, String fieldName, StreamCodec<ByteBuf, T> elementCodec) {
         return StreamCodec.of(
                 (buf, list) -> encodeStrictBoundedList(buf, list, max, fieldName, elementCodec::encode),
-                buf -> decodeBoundedList(buf, max, fieldName, elementCodec::decode)
-        );
+                buf -> decodeBoundedList(buf, max, fieldName, elementCodec::decode));
     }
 
     static int decodeBoundedCount(ByteBuf buf, int max, String fieldName) {
@@ -81,8 +78,7 @@ final class NetworkCodecSupport {
         return ByteBufCodecs.BOOL.decode(buf) ? BlockPos.STREAM_CODEC.decode(buf) : null;
     }
 
-    static <T> void encodeBoundedList(
-            ByteBuf buf, @Nullable List<T> list, int max, BiConsumer<ByteBuf, T> encoder) {
+    static <T> void encodeBoundedList(ByteBuf buf, @Nullable List<T> list, int max, BiConsumer<ByteBuf, T> encoder) {
         List<T> safeList = list != null ? list : List.of();
         int count = Math.min(max, safeList.size());
         ByteBufCodecs.VAR_INT.encode(buf, count);
@@ -102,8 +98,7 @@ final class NetworkCodecSupport {
         }
     }
 
-    static <T> List<T> decodeBoundedList(
-            ByteBuf buf, int max, String fieldName, Function<ByteBuf, T> decoder) {
+    static <T> List<T> decodeBoundedList(ByteBuf buf, int max, String fieldName, Function<ByteBuf, T> decoder) {
         int count = decodeBoundedCount(buf, max, fieldName);
         List<T> items = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {

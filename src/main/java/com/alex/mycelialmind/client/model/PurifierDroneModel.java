@@ -39,39 +39,67 @@ public class PurifierDroneModel<T extends Entity> extends EntityModel<T> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        PartDefinition part_chassis_8_0 = root.addOrReplaceChild("chassis",
+        PartDefinition part_chassis_8_0 = root.addOrReplaceChild(
+                "chassis",
                 CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4.0F, -3.0F, -4.0F, 8.0F, 5.0F, 8.0F)
-                .texOffs(71, 0).addBox(-3.0F, -4.5F, -3.0F, 6.0F, 2.0F, 6.0F)
-                .texOffs(96, 0).addBox(-2.5F, 2.0F, -2.5F, 5.0F, 2.0F, 5.0F)
-                .texOffs(117, 0).addBox(-0.5F, -3.0F, 4.0F, 1.0F, 4.0F, 3.0F)
-                .texOffs(78, 14).addBox(-6.0F, -2.5F, -1.0F, 3.0F, 1.0F, 2.0F)
-                .mirror(true).texOffs(67, 14).addBox(3.0F, -2.5F, -1.0F, 3.0F, 1.0F, 2.0F)
-                .mirror(false).texOffs(30, 14).addBox(-0.5F, -8.0F, -1.0F, 1.0F, 4.0F, 1.0F)
-                .texOffs(46, 14).addBox(-4.5F, -2.5F, 2.0F, 2.0F, 1.0F, 3.0F)
-                .mirror(true).texOffs(35, 14).addBox(2.5F, -2.5F, 2.0F, 2.0F, 1.0F, 3.0F)
-                .mirror(false).texOffs(15, 14).addBox(-4.0F, 2.5F, 2.0F, 2.0F, 1.0F, 5.0F)
-                .mirror(true).texOffs(0, 14).addBox(2.0F, 2.5F, 2.0F, 2.0F, 1.0F, 5.0F),
+                        .texOffs(0, 0)
+                        .addBox(-4.0F, -3.0F, -4.0F, 8.0F, 5.0F, 8.0F)
+                        .texOffs(71, 0)
+                        .addBox(-3.0F, -4.5F, -3.0F, 6.0F, 2.0F, 6.0F)
+                        .texOffs(96, 0)
+                        .addBox(-2.5F, 2.0F, -2.5F, 5.0F, 2.0F, 5.0F)
+                        .texOffs(117, 0)
+                        .addBox(-0.5F, -3.0F, 4.0F, 1.0F, 4.0F, 3.0F)
+                        .texOffs(78, 14)
+                        .addBox(-6.0F, -2.5F, -1.0F, 3.0F, 1.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(67, 14)
+                        .addBox(3.0F, -2.5F, -1.0F, 3.0F, 1.0F, 2.0F)
+                        .mirror(false)
+                        .texOffs(30, 14)
+                        .addBox(-0.5F, -8.0F, -1.0F, 1.0F, 4.0F, 1.0F)
+                        .texOffs(46, 14)
+                        .addBox(-4.5F, -2.5F, 2.0F, 2.0F, 1.0F, 3.0F)
+                        .mirror(true)
+                        .texOffs(35, 14)
+                        .addBox(2.5F, -2.5F, 2.0F, 2.0F, 1.0F, 3.0F)
+                        .mirror(false)
+                        .texOffs(15, 14)
+                        .addBox(-4.0F, 2.5F, 2.0F, 2.0F, 1.0F, 5.0F)
+                        .mirror(true)
+                        .texOffs(0, 14)
+                        .addBox(2.0F, 2.5F, 2.0F, 2.0F, 1.0F, 5.0F),
                 PartPose.offset(0.0F, 14.0F, 0.0F));
-        part_chassis_8_0.addOrReplaceChild("rotor_r",
+        part_chassis_8_0.addOrReplaceChild(
+                "rotor_r",
                 CubeListBuilder.create()
-                .texOffs(62, 14).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(108, 14).addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F)
-                .texOffs(52, 0).addBox(-0.5F, -0.5F, -4.0F, 1.0F, 1.0F, 8.0F),
+                        .texOffs(62, 14)
+                        .addBox(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
+                        .texOffs(108, 14)
+                        .addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F)
+                        .texOffs(52, 0)
+                        .addBox(-0.5F, -0.5F, -4.0F, 1.0F, 1.0F, 8.0F),
                 PartPose.offset(-5.5F, -5.25F, 0.0F));
-        part_chassis_8_0.addOrReplaceChild("rotor_l",
+        part_chassis_8_0.addOrReplaceChild(
+                "rotor_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(57, 14).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(89, 14).addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F)
-                .texOffs(33, 0).addBox(-0.5F, -0.5F, -4.0F, 1.0F, 1.0F, 8.0F),
+                        .mirror(true)
+                        .texOffs(57, 14)
+                        .addBox(-0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
+                        .texOffs(89, 14)
+                        .addBox(-4.0F, -0.5F, -0.5F, 8.0F, 1.0F, 1.0F)
+                        .texOffs(33, 0)
+                        .addBox(-0.5F, -0.5F, -4.0F, 1.0F, 1.0F, 8.0F),
                 PartPose.offset(5.5F, -5.25F, 0.0F));
 
         return LayerDefinition.create(mesh, 128, 64);
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        float[] sp = this.springState.computeIfAbsent(entity, e -> new float[]{0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
+    public void setupAnim(
+            T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        float[] sp = this.springState.computeIfAbsent(
+                entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
         sp[5] = ageInTicks;
         float dYaw = Mth.wrapDegrees(entity.getYRot() - sp[2]);
@@ -88,7 +116,8 @@ public class PurifierDroneModel<T extends Entity> extends EntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+    public void renderToBuffer(
+            PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.chassis.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 }

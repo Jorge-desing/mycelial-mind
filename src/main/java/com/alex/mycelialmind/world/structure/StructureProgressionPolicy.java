@@ -12,8 +12,7 @@ import net.minecraft.world.level.WorldGenLevel;
  * node role distribution, and bonus loot/guardian escalation to {@link HiveProgressionTier}.
  */
 public final class StructureProgressionPolicy {
-    private StructureProgressionPolicy() {
-    }
+    private StructureProgressionPolicy() {}
 
     public static HiveProgressionTier resolveTier(WorldGenLevel level) {
         if (level != null && level.getLevel() instanceof ServerLevel serverLevel) {
@@ -90,18 +89,20 @@ public final class StructureProgressionPolicy {
      * Picks the Outbreak's central SynapticNodeType based on progression tier and a [0,1) roll.
      */
     public static SynapticNodeType pickOutbreakNodeType(HiveProgressionTier tier, float roll) {
-        float sentinelCutoff = switch (tier) {
-            case DORMANT -> 0.05F;
-            case AWAKENED -> 0.12F;
-            case ADAPTIVE -> 0.22F;
-            case OVERMIND -> 0.35F;
-        };
-        float incubatorCutoff = switch (tier) {
-            case DORMANT -> 0.20F;
-            case AWAKENED -> 0.35F;
-            case ADAPTIVE -> 0.52F;
-            case OVERMIND -> 0.70F;
-        };
+        float sentinelCutoff =
+                switch (tier) {
+                    case DORMANT -> 0.05F;
+                    case AWAKENED -> 0.12F;
+                    case ADAPTIVE -> 0.22F;
+                    case OVERMIND -> 0.35F;
+                };
+        float incubatorCutoff =
+                switch (tier) {
+                    case DORMANT -> 0.20F;
+                    case AWAKENED -> 0.35F;
+                    case ADAPTIVE -> 0.52F;
+                    case OVERMIND -> 0.70F;
+                };
         if (roll < sentinelCutoff) {
             return SynapticNodeType.SENTINEL;
         }

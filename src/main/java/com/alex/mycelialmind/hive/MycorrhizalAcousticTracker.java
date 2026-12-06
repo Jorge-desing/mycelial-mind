@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.hive;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.ApexMatriarchEntity;
@@ -9,8 +8,16 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -22,14 +29,6 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-
-import javax.annotation.Nullable;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Handles Mycorrhizal Bio-Acoustics (seismic vibration pulses on Creeping Mycelium),
@@ -44,37 +43,44 @@ public final class MycorrhizalAcousticTracker {
     private static final int DECOY_SILENCE_RANGE = 16;
     private static final int DECOY_LURE_RANGE = 20;
 
-    private static final Map<UUID, Long> LAST_PULSE_TICK = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> LAST_PULSE_ATTEMPT_TICK = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> TRAVEL_COOLDOWN_UNTIL = new ConcurrentHashMap<>();
+    private static final class PlayerCaches {
+        final Map<UUID, Long> lastPulse = new ConcurrentHashMap<>();
+        final Map<UUID, Long> lastAttempt = new ConcurrentHashMap<>();
+        final Map<UUID, Long> travelUntil = new ConcurrentHashMap<>();
+        long lastPrune = Long.MIN_VALUE;
+    }
+
+    private static final Map<ServerLevel, PlayerCaches> PLAYER_CACHES =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static final Map<ServerLevel, List<DecoyEntry>> ACTIVE_DECOYS = new ConcurrentHashMap<>();
-    private static long lastPlayerCachePruneTick = Long.MIN_VALUE;
 
-    public record DecoyEntry(BlockPos pos, long expiresAtTick) {
+    public record DecoyEntry(BlockPos pos, long expiresAtTick) {}
+
+    private MycorrhizalAcousticTracker() {}
+
+    private static PlayerCaches caches(ServerLevel level) {
+        return PLAYER_CACHES.computeIfAbsent(level.getServer().overworld(), ignored -> new PlayerCaches());
     }
 
-    private MycorrhizalAcousticTracker() {
-    }
-
-    public static long getTravelCooldownRemaining(UUID playerId, long nowTick) {
-        Long until = TRAVEL_COOLDOWN_UNTIL.get(playerId);
-        if (until == null) {
-            return 0L;
-        }
+    public static long getTravelCooldownRemaining(ServerLevel level, UUID playerId, long nowTick) {
+        Map<UUID, Long> cooldowns = caches(level).travelUntil;
+        Long until = cooldowns.get(playerId);
+        if (until == null) return 0L;
         if (until <= nowTick) {
-            TRAVEL_COOLDOWN_UNTIL.remove(playerId, until);
+            cooldowns.remove(playerId, until);
             return 0L;
         }
         return until - nowTick;
     }
 
-    public static void setTravelCooldown(UUID playerId, long untilTick) {
-        TRAVEL_COOLDOWN_UNTIL.put(playerId, untilTick);
+    public static void setTravelCooldown(ServerLevel level, UUID playerId, long untilTick) {
+        caches(level).travelUntil.put(playerId, untilTick);
     }
 
     public static void registerDecoy(ServerLevel level, BlockPos pos, int durationTicks) {
         long expiresAt = level.getGameTime() + Math.max(20, durationTicks);
-        ACTIVE_DECOYS.computeIfAbsent(level, k -> new CopyOnWriteArrayList<>())
+        ACTIVE_DECOYS
+                .computeIfAbsent(level, k -> new CopyOnWriteArrayList<>())
                 .add(new DecoyEntry(pos.immutable(), expiresAt));
         lureNearbyMobsToDecoy(level, pos);
     }
@@ -154,8 +160,8 @@ public final class MycorrhizalAcousticTracker {
 
     public static boolean hasChargedHyphalVeinAt(ServerLevel level, BlockPos pos) {
         AABB box = new AABB(pos).inflate(1.25D);
-        for (com.alex.mycelialmind.entity.HyphalVeinEntity vein : level.getEntitiesOfClass(
-                com.alex.mycelialmind.entity.HyphalVeinEntity.class, box)) {
+        for (com.alex.mycelialmind.entity.HyphalVeinEntity vein :
+                level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, box)) {
             if (isChargedHyphalVein(vein)) {
                 return true;
             }
@@ -214,9 +220,14 @@ public final class MycorrhizalAcousticTracker {
             double t = (double) i / steps;
             level.sendParticles(
                     i % 2 == 0 ? ModParticles.PSYCHIC_WAVE.get() : ModParticles.SPORE_MOTE.get(),
-                    ax + dx * t, ay + dy * t, az + dz * t,
-                    1, 0.05, 0.05, 0.05, 0.01
-            );
+                    ax + dx * t,
+                    ay + dy * t,
+                    az + dz * t,
+                    1,
+                    0.05,
+                    0.05,
+                    0.05,
+                    0.01);
         }
         level.playSound(null, from, ModSounds.MYCORRHIZAL_TREMOR.get(), SoundSource.BLOCKS, 0.45F, 1.25F);
     }
@@ -225,8 +236,10 @@ public final class MycorrhizalAcousticTracker {
         HiveBlackboard.reportTarget(level, decoyPos);
         AABB box = new AABB(decoyPos).inflate(DECOY_LURE_RANGE);
         for (MycelialMob mob : level.getEntitiesOfClass(MycelialMob.class, box)) {
-            if (!mob.isAlive() || mob.isAlliedEscort()
-                    || mob instanceof HiveCoreBossEntity || mob instanceof ApexMatriarchEntity) {
+            if (!mob.isAlive()
+                    || mob.isAlliedEscort()
+                    || mob instanceof HiveCoreBossEntity
+                    || mob instanceof ApexMatriarchEntity) {
                 continue;
             }
             if (mob.getTarget() instanceof Player) {
@@ -253,25 +266,26 @@ public final class MycorrhizalAcousticTracker {
         BlockPos pos = player.blockPosition();
         var atFeet = serverLevel.getBlockState(pos);
         var belowFeet = serverLevel.getBlockState(pos.below());
-        boolean onMycelium = belowFeet.is(ModBlocks.CREEPING_MYCELIUM.get())
-                || atFeet.is(ModBlocks.CREEPING_MYCELIUM.get());
+        boolean onMycelium =
+                belowFeet.is(ModBlocks.CREEPING_MYCELIUM.get()) || atFeet.is(ModBlocks.CREEPING_MYCELIUM.get());
         boolean onChargedVein = hasChargedHyphalVeinAt(serverLevel, pos);
         if (!onMycelium && !onChargedVein) {
             return;
         }
 
         long now = globalGameTime(serverLevel);
-        Long last = LAST_PULSE_TICK.get(player.getUUID());
+        PlayerCaches playerCaches = caches(serverLevel);
+        Long last = playerCaches.lastPulse.get(player.getUUID());
         if (last != null && (now - last) < PULSE_COOLDOWN_TICKS) {
             return;
         }
-        Long lastAttempt = LAST_PULSE_ATTEMPT_TICK.get(player.getUUID());
+        Long lastAttempt = playerCaches.lastAttempt.get(player.getUUID());
         if (lastAttempt != null && (now - lastAttempt) < PULSE_RETRY_TICKS) {
             return;
         }
-        LAST_PULSE_ATTEMPT_TICK.put(player.getUUID(), now);
+        playerCaches.lastAttempt.put(player.getUUID(), now);
         if (tryEmitSeismicPulse(serverLevel, pos, player)) {
-            LAST_PULSE_TICK.put(player.getUUID(), now);
+            playerCaches.lastPulse.put(player.getUUID(), now);
         }
     }
 
@@ -307,10 +321,18 @@ public final class MycorrhizalAcousticTracker {
                 continue;
             }
             BlockPos p = entry.pos();
-            serverLevel.sendParticles(ModParticles.ENGRAM.get(), p.getX() + 0.5, p.getY() + 0.8, p.getZ() + 0.5,
-                    3, 0.35, 0.25, 0.35, 0.02);
-            serverLevel.sendParticles(ModParticles.ENGRAM.get(), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
-                    4, 0.5, 0.2, 0.5, 0.02);
+            serverLevel.sendParticles(
+                    ModParticles.ENGRAM.get(),
+                    p.getX() + 0.5,
+                    p.getY() + 0.8,
+                    p.getZ() + 0.5,
+                    3,
+                    0.35,
+                    0.25,
+                    0.35,
+                    0.02);
+            serverLevel.sendParticles(
+                    ModParticles.ENGRAM.get(), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 4, 0.5, 0.2, 0.5, 0.02);
             serverLevel.playSound(null, p, ModSounds.MYCORRHIZAL_TREMOR.get(), SoundSource.PLAYERS, 0.5F, 1.4F);
             lureNearbyMobsToDecoy(serverLevel, p);
         }
@@ -318,22 +340,19 @@ public final class MycorrhizalAcousticTracker {
 
     private static void prunePlayerCaches(ServerLevel level) {
         long now = globalGameTime(level);
-        if (now % 200L != 0L || lastPlayerCachePruneTick == now) {
-            return;
-        }
-        LAST_PULSE_TICK.entrySet().removeIf(entry -> now - entry.getValue() > 1200L);
-        LAST_PULSE_ATTEMPT_TICK.entrySet().removeIf(entry -> now - entry.getValue() > 1200L);
-        TRAVEL_COOLDOWN_UNTIL.entrySet().removeIf(entry -> entry.getValue() <= now);
-        lastPlayerCachePruneTick = now;
+        PlayerCaches playerCaches = caches(level);
+        if (now % 200L != 0L || playerCaches.lastPrune == now) return;
+        playerCaches.lastPulse.entrySet().removeIf(entry -> now - entry.getValue() > 1200L);
+        playerCaches.lastAttempt.entrySet().removeIf(entry -> now - entry.getValue() > 1200L);
+        playerCaches.travelUntil.entrySet().removeIf(entry -> entry.getValue() <= now);
+        playerCaches.lastPrune = now;
     }
 
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) {
             ACTIVE_DECOYS.remove(level);
-            LAST_PULSE_TICK.clear();
-            LAST_PULSE_ATTEMPT_TICK.clear();
-            TRAVEL_COOLDOWN_UNTIL.clear();
+            if (level == level.getServer().overworld()) PLAYER_CACHES.remove(level);
         }
     }
 

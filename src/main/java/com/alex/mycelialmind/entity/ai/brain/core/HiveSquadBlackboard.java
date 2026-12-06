@@ -1,9 +1,5 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
@@ -13,6 +9,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * Dynamic per-{@link ServerLevel} collective Squad Blackboard implementing:
@@ -38,12 +37,7 @@ public final class HiveSquadBlackboard {
         BREACHER
     }
 
-    public record MemberCandidate(
-            UUID id,
-            int priority,
-            boolean rangedCapable,
-            boolean breacherCapable) {
-    }
+    public record MemberCandidate(UUID id, int priority, boolean rangedCapable, boolean breacherCapable) {}
 
     public record SharedTargetSnapshot(
             @Nullable UUID targetId,
@@ -52,16 +46,10 @@ public final class HiveSquadBlackboard {
             double vy,
             double vz,
             long publishedTick,
-            boolean poisonedByDecoy) {
-    }
+            boolean poisonedByDecoy) {}
 
     public record MemberRegistration(
-            int squadId,
-            SquadTacticalRole role,
-            boolean anchor,
-            boolean fractured,
-            boolean poisoned) {
-    }
+            int squadId, SquadTacticalRole role, boolean anchor, boolean fractured, boolean poisoned) {}
 
     public static final class SquadMember {
         private final UUID id;
@@ -73,12 +61,7 @@ public final class HiveSquadBlackboard {
         private long lastHeartbeatTick;
 
         private SquadMember(
-                UUID id,
-                BlockPos pos,
-                int priority,
-                boolean rangedCapable,
-                boolean breacherCapable,
-                long gameTime) {
+                UUID id, BlockPos pos, int priority, boolean rangedCapable, boolean breacherCapable, long gameTime) {
             this.id = id;
             this.lastPos = pos.immutable();
             this.priority = priority;
@@ -99,12 +82,16 @@ public final class HiveSquadBlackboard {
     public static final class Squad {
         private final int squadId;
         private final int strainOrdinal;
+
         @Nullable
         private UUID anchorId;
+
         private final Map<UUID, SquadMember> members = new LinkedHashMap<>();
         private final Map<String, HiveSquadBarrier> barriers = new LinkedHashMap<>();
+
         @Nullable
         private SharedTargetSnapshot sharedTarget;
+
         private long fracturedUntilTick = 0L;
 
         private Squad(int squadId, int strainOrdinal) {
@@ -175,8 +162,8 @@ public final class HiveSquadBlackboard {
                 if (assigned != null) {
                     m.role = assigned;
                 }
-                if (m.priority > bestPriority || (m.priority == bestPriority
-                        && bestAnchor != null && m.id.compareTo(bestAnchor) < 0)) {
+                if (m.priority > bestPriority
+                        || (m.priority == bestPriority && bestAnchor != null && m.id.compareTo(bestAnchor) < 0)) {
                     bestPriority = m.priority;
                     bestAnchor = m.id;
                 }
@@ -193,8 +180,7 @@ public final class HiveSquadBlackboard {
 
     private static final Map<ServerLevel, LevelSquads> LEVEL_SQUADS = new IdentityHashMap<>();
 
-    private HiveSquadBlackboard() {
-    }
+    private HiveSquadBlackboard() {}
 
     /**
      * Pure deterministic role allocator tested directly in headless JUnit 6.
@@ -205,8 +191,8 @@ public final class HiveSquadBlackboard {
             return out;
         }
         List<MemberCandidate> sorted = new ArrayList<>(members);
-        sorted.sort(Comparator.comparingInt(MemberCandidate::priority).reversed()
-                .thenComparing(MemberCandidate::id));
+        sorted.sort(
+                Comparator.comparingInt(MemberCandidate::priority).reversed().thenComparing(MemberCandidate::id));
 
         boolean vanguardAssigned = false;
         boolean breacherAssigned = false;
@@ -305,13 +291,11 @@ public final class HiveSquadBlackboard {
         if (squad == null || squad.isFractured(gameTime)) {
             return;
         }
-        squad.sharedTarget = new SharedTargetSnapshot(
-                targetId, targetPos.immutable(), vx, vy, vz, gameTime, false);
+        squad.sharedTarget = new SharedTargetSnapshot(targetId, targetPos.immutable(), vx, vy, vz, gameTime, false);
     }
 
     @Nullable
-    public static SharedTargetSnapshot readSharedTarget(
-            @Nullable ServerLevel level, UUID memberId, long gameTime) {
+    public static SharedTargetSnapshot readSharedTarget(@Nullable ServerLevel level, UUID memberId, long gameTime) {
         if (level == null || memberId == null) {
             return null;
         }
@@ -343,6 +327,18 @@ public final class HiveSquadBlackboard {
         return squad != null && squad.isFractured(gameTime);
     }
 
+    public static boolean hasSquadPeers(@Nullable ServerLevel level, UUID memberId) {
+        LevelSquads state = level != null ? LEVEL_SQUADS.get(level) : null;
+        Squad squad = state != null ? findSquadByMember(state, memberId) : null;
+        return squad != null && squad.members.size() > 1;
+    }
+
+    public static boolean isSquadAnchor(@Nullable ServerLevel level, UUID memberId) {
+        LevelSquads state = level != null && memberId != null ? LEVEL_SQUADS.get(level) : null;
+        Squad squad = state != null ? findSquadByMember(state, memberId) : null;
+        return squad != null && memberId.equals(squad.anchorId);
+    }
+
     public static boolean triggerQuorumFracture(
             @Nullable ServerLevel level, UUID anchorId, int durationTicks, long gameTime) {
         if (level == null || anchorId == null || durationTicks <= 0) {
@@ -371,8 +367,7 @@ public final class HiveSquadBlackboard {
         if (squad == null || squad.isFractured(gameTime)) {
             return false;
         }
-        HiveSquadBarrier barrier = squad.barriers.computeIfAbsent(
-                barrierKey, k -> new HiveSquadBarrier(k, gameTime));
+        HiveSquadBarrier barrier = squad.barriers.computeIfAbsent(barrierKey, k -> new HiveSquadBarrier(k, gameTime));
         if (barrier.isBroken()) {
             return false;
         }
@@ -393,8 +388,7 @@ public final class HiveSquadBlackboard {
         if (squad.isFractured(gameTime)) {
             return false;
         }
-        HiveSquadBarrier barrier = squad.barriers.computeIfAbsent(
-                barrierKey, k -> new HiveSquadBarrier(k, gameTime));
+        HiveSquadBarrier barrier = squad.barriers.computeIfAbsent(barrierKey, k -> new HiveSquadBarrier(k, gameTime));
         barrier.arrive(memberId, gameTime);
         int required = Math.min(2, Math.max(1, squad.members.size()));
         return barrier.isReleased(required, timeoutTicks, gameTime);
@@ -451,11 +445,7 @@ public final class HiveSquadBlackboard {
     }
 
     public static int poisonSquadWithDecoy(
-            @Nullable ServerLevel level,
-            BlockPos origin,
-            double radius,
-            BlockPos decoyPos,
-            long gameTime) {
+            @Nullable ServerLevel level, BlockPos origin, double radius, BlockPos decoyPos, long gameTime) {
         if (level == null || origin == null || decoyPos == null) {
             return 0;
         }
@@ -470,8 +460,8 @@ public final class HiveSquadBlackboard {
                 continue;
             }
             if (squad.centroid().distSqr(origin) <= radiusSq) {
-                squad.sharedTarget = new SharedTargetSnapshot(
-                        null, decoyPos.immutable(), 0.0D, 0.0D, 0.0D, gameTime, true);
+                squad.sharedTarget =
+                        new SharedTargetSnapshot(null, decoyPos.immutable(), 0.0D, 0.0D, 0.0D, gameTime, true);
                 poisoned++;
             }
         }
@@ -516,9 +506,13 @@ public final class HiveSquadBlackboard {
             }
             SharedTargetSnapshot target = squad.sharedTarget(gameTime);
             String targetStr = target != null
-                    ? String.format(Locale.ROOT, "(%d,%d,%d)%s",
-                    target.targetPos().getX(), target.targetPos().getY(), target.targetPos().getZ(),
-                    target.poisonedByDecoy() ? "[POISONED]" : "")
+                    ? String.format(
+                            Locale.ROOT,
+                            "(%d,%d,%d)%s",
+                            target.targetPos().getX(),
+                            target.targetPos().getY(),
+                            target.targetPos().getZ(),
+                            target.poisonedByDecoy() ? "[POISONED]" : "")
                     : "none";
             lines.add(String.format(
                     Locale.ROOT,
@@ -600,7 +594,8 @@ public final class HiveSquadBlackboard {
         while (squadIt.hasNext()) {
             Squad squad = squadIt.next().getValue();
             boolean removedAny = false;
-            Iterator<Map.Entry<UUID, SquadMember>> memIt = squad.members.entrySet().iterator();
+            Iterator<Map.Entry<UUID, SquadMember>> memIt =
+                    squad.members.entrySet().iterator();
             while (memIt.hasNext()) {
                 SquadMember m = memIt.next().getValue();
                 if ((gameTime - m.lastHeartbeatTick) > MEMBER_STALE_TICKS) {

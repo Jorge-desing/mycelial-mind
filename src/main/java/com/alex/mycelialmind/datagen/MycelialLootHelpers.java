@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.datagen;
 
 import com.alex.mycelialmind.registry.ModEnchantments;
+import java.util.List;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -17,20 +18,14 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
-import java.util.List;
-
 /**
  * Shared loot-table builder helpers for entity and chest loot sub-providers.
  */
 final class MycelialLootHelpers {
-    private static final List<ResourceKey<Enchantment>> TREASURE_ENCHANTMENTS = List.of(
-            ModEnchantments.ANTIMYCOTIC,
-            ModEnchantments.BIO_WARD,
-            ModEnchantments.SYNAPTIC_HARVEST
-    );
+    private static final List<ResourceKey<Enchantment>> TREASURE_ENCHANTMENTS =
+            List.of(ModEnchantments.ANTIMYCOTIC, ModEnchantments.BIO_WARD, ModEnchantments.SYNAPTIC_HARVEST);
 
-    private MycelialLootHelpers() {
-    }
+    private MycelialLootHelpers() {}
 
     static LootPoolSingletonContainer.Builder<?> entry(ItemLike item, int weight) {
         return LootItem.lootTableItem(item).setWeight(weight);
@@ -42,14 +37,9 @@ final class MycelialLootHelpers {
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)));
     }
 
-    static LootPool.Builder treasureBookPool(
-            HolderLookup.Provider registries,
-            float chance,
-            boolean killedByPlayer
-    ) {
+    static LootPool.Builder treasureBookPool(HolderLookup.Provider registries, float chance, boolean killedByPlayer) {
         var enchLookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
-        LootPool.Builder pool = LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1.0F));
+        LootPool.Builder pool = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F));
         if (killedByPlayer) {
             pool.when(LootItemKilledByPlayerCondition.killedByPlayer());
         }

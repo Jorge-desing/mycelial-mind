@@ -1,10 +1,9 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
+import java.util.Locale;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-
-import javax.annotation.Nullable;
-import java.util.Locale;
 
 /**
  * Pure per-entity Hebbian synaptic weights across five tactical axes, persisted inside
@@ -96,17 +95,14 @@ public final class HiveSynapticWeights {
      * is true (e.g., active FalseEngram deception), high donor weights are inverted below
      * neutral to exploit over-specialization diegetically.
      */
-    public boolean absorbInheritance(
-            @Nullable HiveSynapticWeights donor, float transferFactor, boolean corrupted) {
+    public boolean absorbInheritance(@Nullable HiveSynapticWeights donor, float transferFactor, boolean corrupted) {
         if (donor == null || !Float.isFinite(transferFactor) || transferFactor <= 0.0F) {
             return false;
         }
         float factor = Math.max(0.05F, Math.min(0.75F, transferFactor));
         for (int i = 0; i < this.weights.length; i++) {
             float donorWeight = donor.weights[i];
-            float target = corrupted
-                    ? clampWeight((2.0F * NEUTRAL_WEIGHT) - donorWeight)
-                    : donorWeight;
+            float target = corrupted ? clampWeight((2.0F * NEUTRAL_WEIGHT) - donorWeight) : donorWeight;
             this.weights[i] = clampWeight(this.weights[i] + (target - this.weights[i]) * factor);
         }
         if (!corrupted) {
@@ -187,8 +183,7 @@ public final class HiveSynapticWeights {
             if (i > 0) {
                 sb.append(' ');
             }
-            sb.append(values[i].shortCode()).append('=')
-                    .append(String.format(Locale.ROOT, "%.2f", this.weights[i]));
+            sb.append(values[i].shortCode()).append('=').append(String.format(Locale.ROOT, "%.2f", this.weights[i]));
         }
         sb.append(" gen=").append(this.generation);
         return sb.toString();

@@ -22,6 +22,12 @@ import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -37,7 +43,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -52,15 +57,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
-
-import javax.annotation.Nullable;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * Roaming Fungal Tide Mini-Boss (200 HP, 2 Phases).
@@ -77,14 +76,10 @@ public class SporeBehemothEntity extends MycelialBossMob {
             BossAttackId.BEHEMOTH_SEISMIC_CHARGE,
             BossAttackId.BEHEMOTH_SEISMIC_SLAM,
             BossAttackId.BEHEMOTH_SPORE_RAIN,
-            BossAttackId.BEHEMOTH_MYCELIAL_SHIELD
-    );
+            BossAttackId.BEHEMOTH_MYCELIAL_SHIELD);
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
-            this.getDisplayName(),
-            BossEvent.BossBarColor.PURPLE,
-            BossEvent.BossBarOverlay.NOTCHED_6
-    );
+            this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
 
     private final MycelialBossPart weakPointPart;
     private final MycelialBossPart carapacePart;
@@ -97,8 +92,9 @@ public class SporeBehemothEntity extends MycelialBossMob {
         super(entityType, level);
         this.xpReward = 45;
         this.weakPointPart = new MycelialBossPart(this, "dorsal_sac", MycelialBossPart.PartRole.WEAK_POINT, 1.3F, 1.1F);
-        this.carapacePart = new MycelialBossPart(this, "frontal_carapace", MycelialBossPart.PartRole.ARMORED_CARAPACE, 1.6F, 1.7F);
-        this.bossParts = new MycelialBossPart[]{this.weakPointPart, this.carapacePart};
+        this.carapacePart =
+                new MycelialBossPart(this, "frontal_carapace", MycelialBossPart.PartRole.ARMORED_CARAPACE, 1.6F, 1.7F);
+        this.bossParts = new MycelialBossPart[] {this.weakPointPart, this.carapacePart};
         this.setId(ENTITY_COUNTER.getAndAdd(this.bossParts.length + 1) + 1);
     }
 
@@ -184,36 +180,46 @@ public class SporeBehemothEntity extends MycelialBossMob {
         var projectileAwareness = new CustomBehaviour<MycelialMob>(mob -> {
             BlockPos incoming = HiveBrainBridge.getIncomingProjectilePos(mob);
             if (incoming != null && mob.level() instanceof ServerLevel level) {
-                mob.getLookControl().setLookAt(incoming.getX() + 0.5D, incoming.getY() + 0.5D, incoming.getZ() + 0.5D, 30.0F, 30.0F);
-                level.sendParticles(ModParticles.TIDE_MOTE.get(),
-                        mob.getX(), mob.getY(0.75D), mob.getZ(),
-                        6, 0.45D, 0.3D, 0.45D, 0.02D);
+                mob.getLookControl()
+                        .setLookAt(
+                                incoming.getX() + 0.5D, incoming.getY() + 0.5D, incoming.getZ() + 0.5D, 30.0F, 30.0F);
+                level.sendParticles(
+                        ModParticles.TIDE_MOTE.get(),
+                        mob.getX(),
+                        mob.getY(0.75D),
+                        mob.getZ(),
+                        6,
+                        0.45D,
+                        0.3D,
+                        0.45D,
+                        0.02D);
             }
         });
-        projectileAwareness.startCondition(mob -> !mob.isDesynced()
-                && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        projectileAwareness.startCondition(mob ->
+                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileAwareness.cooldownFor(mob -> 40);
 
         return BrainActivityGroup.coreTasks(
-                HiveBrainBridge.createBossTargetSyncBehaviour(),
-                new LookAtTarget<>(),
-                projectileAwareness
-        );
+                HiveBrainBridge.createBossTargetSyncBehaviour(), new LookAtTarget<>(), projectileAwareness);
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getFightTasks() {
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
-                new ReactToUnreachableTarget<MycelialMob>()
-                        .afterTicks(50L)
-                        .reaction((level, mob) -> {
-                            mob.playSound(ModSounds.SPORE_BEHEMOTH_ROAR.get(), 1.1F, 0.9F);
-                            level.sendParticles(ModParticles.TIDE_MOTE.get(),
-                                    mob.getX(), mob.getY(0.6D), mob.getZ(),
-                                    10, 0.6D, 0.4D, 0.6D, 0.04D);
-                        })
-        );
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(50L).reaction((level, mob) -> {
+                    mob.playSound(ModSounds.SPORE_BEHEMOTH_ROAR.get(), 1.1F, 0.9F);
+                    level.sendParticles(
+                            ModParticles.TIDE_MOTE.get(),
+                            mob.getX(),
+                            mob.getY(0.6D),
+                            mob.getZ(),
+                            10,
+                            0.6D,
+                            0.4D,
+                            0.6D,
+                            0.04D);
+                }));
     }
 
     @Override
@@ -221,7 +227,8 @@ public class SporeBehemothEntity extends MycelialBossMob {
         var orientHotspot = new CustomBehaviour<MycelialMob>(mob -> {
             BlockPos hotspot = HiveBrainBridge.getSharedTargetPos(mob);
             if (hotspot != null) {
-                HiveBrainUtils.setForgettableMemory(mob, MemoryModuleType.LOOK_TARGET, new BlockPosTracker(hotspot), 30);
+                HiveBrainUtils.setForgettableMemory(
+                        mob, MemoryModuleType.LOOK_TARGET, new BlockPosTracker(hotspot), 30);
             }
         });
         orientHotspot.cooldownFor(mob -> 30);
@@ -265,7 +272,8 @@ public class SporeBehemothEntity extends MycelialBossMob {
 
         // Extra regeneration while shielded on mycelium or during Fungal Tide (outside Pylons)
         if (!inPylon && !suppressed && this.tickCount % 20 == 0 && this.hasEffect(MobEffects.ABSORPTION)) {
-            boolean onMycelium = serverLevel.getBlockState(this.blockPosition().below()).is(ModBlocks.CREEPING_MYCELIUM.get());
+            boolean onMycelium =
+                    serverLevel.getBlockState(this.blockPosition().below()).is(ModBlocks.CREEPING_MYCELIUM.get());
             if (onMycelium || hive.isFungalTideActive(gameTime)) {
                 this.heal(1.5F);
             }
@@ -278,9 +286,12 @@ public class SporeBehemothEntity extends MycelialBossMob {
         setBehemothPhase(2);
         onBossPhaseTransition(level);
         updateBossBarAppearance();
-        level.playSound(null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.55F, 0.88F);
-        level.playSound(null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.45F, 0.78F);
-        level.sendParticles(ModParticles.TIDE_MOTE.get(), this.getX(), this.getY(0.5), this.getZ(), 24, 1.2, 1.0, 1.2, 0.08);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.55F, 0.88F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.45F, 0.78F);
+        level.sendParticles(
+                ModParticles.TIDE_MOTE.get(), this.getX(), this.getY(0.5), this.getZ(), 24, 1.2, 1.0, 1.2, 0.08);
     }
 
     private void updateBossBarAppearance() {
@@ -311,32 +322,34 @@ public class SporeBehemothEntity extends MycelialBossMob {
     @Override
     protected void onAttackWindupStart(ServerLevel level, BossAttackId attack, LivingEntity target) {
         switch (attack) {
-            case BEHEMOTH_SEISMIC_CHARGE -> level.playSound(null, this.blockPosition(),
-                    ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.35F, 0.78F);
-            case BEHEMOTH_SEISMIC_SLAM -> level.playSound(null, this.blockPosition(),
-                    ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.20F, 0.92F);
-            case BEHEMOTH_SPORE_RAIN -> level.playSound(null, this.blockPosition(),
-                    ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.05F, 1.18F);
-            case BEHEMOTH_MYCELIAL_SHIELD -> level.playSound(null, this.blockPosition(),
-                    ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.10F, 0.90F);
-            default -> {
-            }
+            case BEHEMOTH_SEISMIC_CHARGE -> level.playSound(
+                    null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.35F, 0.78F);
+            case BEHEMOTH_SEISMIC_SLAM -> level.playSound(
+                    null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.20F, 0.92F);
+            case BEHEMOTH_SPORE_RAIN -> level.playSound(
+                    null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.05F, 1.18F);
+            case BEHEMOTH_MYCELIAL_SHIELD -> level.playSound(
+                    null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.10F, 0.90F);
+            default -> {}
         }
     }
 
     @Override
-    protected void onAttackWindupTick(ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
+    protected void onAttackWindupTick(
+            ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
         if (ticksRemaining % 3 != 0) {
             return;
         }
-        Vec3 anchor = (!isTelegraphLocked() && target != null && target.isAlive()) ? target.position() : this.telegraphAnchor;
+        Vec3 anchor =
+                (!isTelegraphLocked() && target != null && target.isAlive()) ? target.position() : this.telegraphAnchor;
         switch (attack) {
             case BEHEMOTH_SEISMIC_CHARGE -> {
                 if (anchor != null) {
                     if (!isTelegraphLocked()) {
                         this.telegraphAnchor = anchor;
                     }
-                    spawnGroundLineTelegraph(level, ModParticles.CHITIN_SHARD.get(), this.position(), this.telegraphAnchor, 8);
+                    spawnGroundLineTelegraph(
+                            level, ModParticles.CHITIN_SHARD.get(), this.position(), this.telegraphAnchor, 8);
                     spawnGroundRingTelegraph(level, ModParticles.TIDE_MOTE.get(), this.telegraphAnchor, 2.2D, 10);
                 }
             }
@@ -345,14 +358,21 @@ public class SporeBehemothEntity extends MycelialBossMob {
                 spawnGroundRingTelegraph(level, ModParticles.CHITIN_SHARD.get(), this.position(), radius, 14);
             }
             case BEHEMOTH_SPORE_RAIN -> {
-                level.sendParticles(ModParticles.ACID_DROPLET.get(), this.getX(), this.getY() + 2.4D, this.getZ(),
-                        8, 0.9, 0.4, 0.9, 0.04);
+                level.sendParticles(
+                        ModParticles.ACID_DROPLET.get(),
+                        this.getX(),
+                        this.getY() + 2.4D,
+                        this.getZ(),
+                        8,
+                        0.9,
+                        0.4,
+                        0.9,
+                        0.04);
             }
             case BEHEMOTH_MYCELIAL_SHIELD -> {
                 spawnGroundRingTelegraph(level, ModParticles.TIDE_MOTE.get(), this.position(), 2.4D, 12);
             }
-            default -> {
-            }
+            default -> {}
         }
     }
 
@@ -363,15 +383,24 @@ public class SporeBehemothEntity extends MycelialBossMob {
             case BEHEMOTH_SEISMIC_SLAM -> executeSeismicSlam(level);
             case BEHEMOTH_SPORE_RAIN -> executeSporeRain(level, target);
             case BEHEMOTH_MYCELIAL_SHIELD -> activateMycelialShield(level);
-            default -> {
-            }
+            default -> {}
         }
     }
 
     @Override
-    protected void onAttackActiveTick(ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
+    protected void onAttackActiveTick(
+            ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
         if (attack == BossAttackId.BEHEMOTH_SEISMIC_CHARGE) {
-            level.sendParticles(ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY() + 0.35, this.getZ(), 4, 0.5, 0.2, 0.5, 0.04);
+            level.sendParticles(
+                    ModParticles.CHITIN_SHARD.get(),
+                    this.getX(),
+                    this.getY() + 0.35,
+                    this.getZ(),
+                    4,
+                    0.5,
+                    0.2,
+                    0.5,
+                    0.04);
             applySeismicChargeCollision(level);
         }
     }
@@ -383,19 +412,27 @@ public class SporeBehemothEntity extends MycelialBossMob {
                 : (target != null && target.isAlive() ? target.position() : null);
         if (dest != null) {
             Vec3 delta = dest.subtract(this.position());
-            Vec3 dash = delta.lengthSqr() > 0.01D ? delta.normalize().scale(1.22D) : this.getLookAngle().scale(1.15D);
+            Vec3 dash = delta.lengthSqr() > 0.01D
+                    ? delta.normalize().scale(1.22D)
+                    : this.getLookAngle().scale(1.15D);
             this.setDeltaMovement(dash.x, 0.34D, dash.z);
             this.hasImpulse = true;
         }
-        serverLevel.sendParticles(ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY() + 0.5, this.getZ(), 10, 0.9, 0.3, 0.9, 0.05);
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_SLAM.get(), SoundSource.HOSTILE, 1.45F, 0.95F);
+        serverLevel.sendParticles(
+                ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY() + 0.5, this.getZ(), 10, 0.9, 0.3, 0.9, 0.05);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_SLAM.get(), SoundSource.HOSTILE, 1.45F, 0.95F);
         applySeismicChargeCollision(serverLevel);
     }
 
     private void applySeismicChargeCollision(ServerLevel serverLevel) {
         float dmg = getBehemothPhase() >= 2 ? 8.5F : 6.5F;
-        for (LivingEntity hit : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(2.2D))) {
-            if (hit != this && !(hit instanceof MycelialMob) && hit.isAlive() && this.chargeHitEntities.add(hit.getUUID())) {
+        for (LivingEntity hit : serverLevel.getEntitiesOfClass(
+                LivingEntity.class, this.getBoundingBox().inflate(2.2D))) {
+            if (hit != this
+                    && !(hit instanceof MycelialMob)
+                    && hit.isAlive()
+                    && this.chargeHitEntities.add(hit.getUUID())) {
                 hit.hurt(this.damageSources().mobAttack(this), dmg);
                 hit.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             }
@@ -404,10 +441,13 @@ public class SporeBehemothEntity extends MycelialBossMob {
 
     private void executeSeismicSlam(ServerLevel serverLevel) {
         spawnGroundRingTelegraph(serverLevel, ModParticles.CHITIN_SHARD.get(), this.position(), 5.0D, 20);
-        serverLevel.sendParticles(ModParticles.IMPACT.get(), this.getX(), this.getY() + 0.35, this.getZ(), 4, 1.2, 0.2, 1.2, 0.08);
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_SLAM.get(), SoundSource.HOSTILE, 1.65F, 0.75F);
+        serverLevel.sendParticles(
+                ModParticles.IMPACT.get(), this.getX(), this.getY() + 0.35, this.getZ(), 4, 1.2, 0.2, 1.2, 0.08);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_SLAM.get(), SoundSource.HOSTILE, 1.65F, 0.75F);
         float dmg = getBehemothPhase() >= 2 ? 10.5F : 8.0F;
-        for (LivingEntity hit : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(5.2D))) {
+        for (LivingEntity hit : serverLevel.getEntitiesOfClass(
+                LivingEntity.class, this.getBoundingBox().inflate(5.2D))) {
             if (hit != this && !(hit instanceof MycelialMob) && hit.isAlive()) {
                 hit.hurt(this.damageSources().mobAttack(this), dmg);
                 Vec3 knock = hit.position().subtract(this.position());
@@ -435,17 +475,23 @@ public class SporeBehemothEntity extends MycelialBossMob {
             spit.shoot(rx, baseDir.y + 0.08, rz, 1.38F, 2.0F);
             serverLevel.addFreshEntity(spit);
         }
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.ACID_SPITTER_SPIT.get(), SoundSource.HOSTILE, 1.35F, 0.62F);
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 0.85F, 1.12F);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.ACID_SPITTER_SPIT.get(), SoundSource.HOSTILE, 1.35F, 0.62F);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 0.85F, 1.12F);
     }
 
     public void activateMycelialShield(ServerLevel level) {
         this.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 80, 2, false, true));
         this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 1, false, true));
-        level.sendParticles(ModParticles.HIVE_PULSE.get(), this.getX(), this.getY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-        level.sendParticles(ModParticles.TIDE_MOTE.get(), this.getX(), this.getY(0.5), this.getZ(), 16, 0.7, 0.8, 0.7, 0.04);
-        level.playSound(null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.15F, 0.72F);
-        level.playSound(null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.10F, 1.05F);
+        level.sendParticles(
+                ModParticles.HIVE_PULSE.get(), this.getX(), this.getY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(
+                ModParticles.TIDE_MOTE.get(), this.getX(), this.getY(0.5), this.getZ(), 16, 0.7, 0.8, 0.7, 0.04);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(), SoundSource.HOSTILE, 1.15F, 0.72F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.SPORE_BEHEMOTH_ROAR.get(), SoundSource.HOSTILE, 1.10F, 1.05F);
     }
 
     @Override
@@ -507,8 +553,16 @@ public class SporeBehemothEntity extends MycelialBossMob {
             if (EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(
                     realPlayerHit, level.getDifficulty() == Difficulty.PEACEFUL, deception, scar)) {
                 this.spawnAtLocation(deception ? ModItems.VOLATILE_ENGRAM.get() : ModItems.NEURAL_ECHO_CORE.get());
-                level.sendParticles(ModParticles.ENGRAM.get(),
-                        this.getX(), this.getY() + 1.2D, this.getZ(), 14, 0.5D, 0.4D, 0.5D, 0.03D);
+                level.sendParticles(
+                        ModParticles.ENGRAM.get(),
+                        this.getX(),
+                        this.getY() + 1.2D,
+                        this.getZ(),
+                        14,
+                        0.5D,
+                        0.4D,
+                        0.5D,
+                        0.03D);
             }
         }
     }

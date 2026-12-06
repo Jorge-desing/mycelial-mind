@@ -17,8 +17,7 @@ import net.minecraft.util.Mth;
 public final class HiveTacticalTree {
     private static final float HYSTERESIS_BONUS = 0.08F;
 
-    private HiveTacticalTree() {
-    }
+    private HiveTacticalTree() {}
 
     public static HiveBehaviorTree<HiveAiBlackboard> create(HiveAiBlackboard blackboard) {
         HiveBtDynamicGuardSelector<HiveAiBlackboard> root = new HiveBtDynamicGuardSelector<>();
@@ -100,7 +99,8 @@ public final class HiveTacticalTree {
         if (bb.evolutionRank == EvolutionRank.ELITE) {
             raw = Mth.clamp(raw + 0.06F, 0.0F, 1.0F);
         }
-        return HiveUtilityEvaluator.applyHysteresis(raw,
+        return HiveUtilityEvaluator.applyHysteresis(
+                raw,
                 bb.activeIntent == TacticalIntent.CHARGE || bb.activeIntent == TacticalIntent.FRENZY_CHARGE,
                 HYSTERESIS_BONUS);
     }
@@ -114,12 +114,9 @@ public final class HiveTacticalTree {
             return 0.0F;
         }
         float cautionFactor = Mth.clamp(
-                (bb.isRangedOrKiter ? 0.55F : 0.25F)
-                        + 0.30F * (1.0F - bb.health01)
-                        + 0.15F * bb.influenceThreat01,
+                (bb.isRangedOrKiter ? 0.55F : 0.25F) + 0.30F * (1.0F - bb.health01) + 0.15F * bb.influenceThreat01,
                 0.0F,
-                1.0F
-        );
+                1.0F);
         float raw = HiveUtilityEvaluator.compensate(proximityFactor * cautionFactor, 2);
         if (bb.hasGrenadeTrauma || bb.influenceTrauma01 >= 0.55F) {
             raw = Mth.clamp(raw + 0.12F, 0.0F, 1.0F);
@@ -134,9 +131,11 @@ public final class HiveTacticalTree {
         if (!bb.hasTarget) {
             return 0.0F;
         }
-        float midRange = 1.0F - Math.abs(HiveUtilityEvaluator.inverseLerp01(bb.distToTarget, 2.0F, 14.0F) - 0.5F) * 1.4F;
+        float midRange =
+                1.0F - Math.abs(HiveUtilityEvaluator.inverseLerp01(bb.distToTarget, 2.0F, 14.0F) - 0.5F) * 1.4F;
         float rangeFactor = Mth.clamp(midRange, 0.15F, 1.0F);
-        float swarmFactor = Mth.clamp(0.45F + 0.15F * Math.min(3, bb.nearbyAllies) + 0.15F * bb.influenceControl01, 0.0F, 1.0F);
+        float swarmFactor =
+                Mth.clamp(0.45F + 0.15F * Math.min(3, bb.nearbyAllies) + 0.15F * bb.influenceControl01, 0.0F, 1.0F);
         float raw = HiveUtilityEvaluator.compensate(rangeFactor * swarmFactor, 2);
         if (bb.doctrine == HiveDoctrine.ADAPTIVE_HUNT) {
             raw = Mth.clamp(raw + 0.10F, 0.0F, 1.0F);

@@ -5,6 +5,8 @@ import com.alex.mycelialmind.hive.HiveCycleEngine;
 import com.alex.mycelialmind.hive.HiveCycleMutator;
 import com.alex.mycelialmind.network.ClientCycleCache;
 import com.alex.mycelialmind.network.CycleProtocolActionPayload;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -13,9 +15,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.lwjgl.glfw.GLFW;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Diegetic Post-Matriarch Cycle Protocol selection screen opened at the Matriarch Altar.
@@ -30,6 +29,13 @@ public class CycleProtocolScreen extends Screen {
     private int selectedMask;
     private Button actionButton;
 
+    private boolean hasCampaignAccess() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        return (player != null && player.getAbilities().instabuild)
+                || com.alex.mycelialmind.network.ClientDiscoveryCache.hasCampaignGate(8)
+                || com.alex.mycelialmind.network.ClientDiscoveryCache.hasCampaignEvidence(16);
+    }
+
     public CycleProtocolScreen() {
         super(Component.translatable("screen.mycelialmind.cycle_protocol"));
         int initial = ClientCycleCache.getActiveMutatorMask();
@@ -41,15 +47,13 @@ public class CycleProtocolScreen extends Screen {
         int left = (this.width - PANEL_W) / 2;
         int top = (this.height - PANEL_H) / 2;
 
-        this.actionButton = this.addRenderableWidget(Button.builder(
-                actionLabel(),
-                btn -> onActionPressed()
-        ).bounds(left + 12, top + PANEL_H - 26, 176, 18).build());
+        this.actionButton = this.addRenderableWidget(Button.builder(actionLabel(), btn -> onActionPressed())
+                .bounds(left + 12, top + PANEL_H - 26, 176, 18)
+                .build());
 
-        this.addRenderableWidget(Button.builder(
-                CommonComponents.GUI_DONE,
-                btn -> onClose()
-        ).bounds(left + PANEL_W - 88, top + PANEL_H - 26, 76, 18).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, btn -> onClose())
+                .bounds(left + PANEL_W - 88, top + PANEL_H - 26, 76, 18)
+                .build());
 
         refreshActionButton();
     }
@@ -70,6 +74,7 @@ public class CycleProtocolScreen extends Screen {
             this.actionButton.active = true;
         } else {
             this.actionButton.active = ClientCycleCache.isUnlocked()
+                    && hasCampaignAccess()
                     && HiveCycleEngine.isValidMutatorSelection(this.selectedMask);
         }
     }
@@ -121,7 +126,8 @@ public class CycleProtocolScreen extends Screen {
             }
         }
         if ((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)
-                && this.actionButton != null && this.actionButton.active) {
+                && this.actionButton != null
+                && this.actionButton.active) {
             onActionPressed();
             return true;
         }
@@ -151,6 +157,7 @@ public class CycleProtocolScreen extends Screen {
         int top = (this.height - PANEL_H) / 2;
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xEC130A20);
         graphics.renderOutline(left, top, PANEL_W, PANEL_H, ClientCycleCache.isCycleActive() ? 0xFFFF4D8D : 0xFF9D4EDD);
+        super.render(graphics, mouseX, mouseY, partialTick);
 
         graphics.drawCenteredString(this.font, this.title, left + PANEL_W / 2, top + 8, 0xFFFFD166);
 
@@ -166,29 +173,40 @@ public class CycleProtocolScreen extends Screen {
         if (ClientCycleCache.isCycleActive()) {
             int mins = ClientCycleCache.getElapsedSeconds() / 60;
             int secs = ClientCycleCache.getElapsedSeconds() % 60;
-            statusLine = Component.translatable("gui.mycelialmind.cycle.status_active",
-                    ClientCycleCache.getActiveCycleNumber(), mins, secs, ClientCycleCache.getCycleDeaths());
+            statusLine = Component.translatable(
+                    "gui.mycelialmind.cycle.status_active",
+                    ClientCycleCache.getActiveCycleNumber(),
+                    mins,
+                    secs,
+                    ClientCycleCache.getCycleDeaths());
             statusColor = 0xFFFF758F;
         } else {
-            statusLine = Component.translatable("gui.mycelialmind.cycle.status_idle",
-                    ClientCycleCache.getActiveCycleNumber(),
-                    ClientCycleCache.getCompletedCycles());
+            statusLine = !hasCampaignAccess()
+                    ? Component.translatable("message.mycelialmind.campaign_cycle_locked")
+                    : Component.translatable(
+                            "gui.mycelialmind.cycle.status_idle",
+                            ClientCycleCache.getActiveCycleNumber(),
+                            ClientCycleCache.getCompletedCycles());
             statusColor = 0xFF72EFDD;
         }
-        graphics.drawString(this.font, statusLine, infoX + 6, infoY + 5, statusColor, true);
+        drawScaled(graphics, statusLine, infoX + 6, infoY + 5, infoW - 12, statusColor);
 
         Component recordLine = ClientCycleCache.getBestScore() > 0
-                ? Component.translatable("gui.mycelialmind.cycle.record_some",
+                ? Component.translatable(
+                        "gui.mycelialmind.cycle.record_some",
                         ClientCycleCache.getBestScore(),
                         ClientCycleCache.getBestCycleNumber(),
-                        ClientCycleCache.getLastCompletedGrade().isEmpty() ? "-" : ClientCycleCache.getLastCompletedGrade())
+                        ClientCycleCache.getLastCompletedGrade().isEmpty()
+                                ? "-"
+                                : ClientCycleCache.getLastCompletedGrade())
                 : Component.translatable("gui.mycelialmind.cycle.record_none");
         graphics.drawString(this.font, recordLine, infoX + 6, infoY + 19, 0xFFFFE599, true);
 
         // 2x3 Mutator card grid
         int gridX = left + 10;
         int gridY = top + 66;
-        int displayMask = ClientCycleCache.isCycleActive() ? ClientCycleCache.getActiveMutatorMask() : this.selectedMask;
+        int displayMask =
+                ClientCycleCache.isCycleActive() ? ClientCycleCache.getActiveMutatorMask() : this.selectedMask;
         HiveCycleMutator[] mutators = HiveCycleMutator.values();
         HiveCycleMutator hoveredMutator = null;
         for (int i = 0; i < mutators.length; i++) {
@@ -226,28 +244,36 @@ public class CycleProtocolScreen extends Screen {
         // Bottom multiplier summary
         int activeCount = HiveCycleMutator.countActive(displayMask);
         double mult = HiveCycleEngine.computeScoreMultiplier(ClientCycleCache.getActiveCycleNumber(), displayMask);
-        Component footer = Component.translatable("gui.mycelialmind.cycle.selection_summary",
-                activeCount, HiveCycleMutator.MAX_ACTIVE_MUTATORS, String.format("%.2fx", mult));
-        graphics.drawString(this.font, footer, left + 12, top + PANEL_H - 42,
-                HiveCycleEngine.isValidMutatorSelection(displayMask) ? 0xFFB5E48C : 0xFFFF758F, true);
-
-        super.render(graphics, mouseX, mouseY, partialTick);
+        Component footer = Component.translatable(
+                "gui.mycelialmind.cycle.selection_summary",
+                activeCount,
+                HiveCycleMutator.MAX_ACTIVE_MUTATORS,
+                String.format("%.2fx", mult));
+        graphics.drawString(
+                this.font,
+                footer,
+                left + 12,
+                top + PANEL_H - 42,
+                HiveCycleEngine.isValidMutatorSelection(displayMask) ? 0xFFB5E48C : 0xFFFF758F,
+                true);
 
         if (hoveredMutator != null) {
             boolean isSelected = hoveredMutator.isActiveIn(displayMask);
             String stateKey = ClientCycleCache.isCycleActive()
                     ? "gui.mycelialmind.cycle.tooltip_locked"
-                    : (isSelected ? "gui.mycelialmind.cycle.tooltip_selected" : "gui.mycelialmind.cycle.tooltip_available");
+                    : (isSelected
+                            ? "gui.mycelialmind.cycle.tooltip_selected"
+                            : "gui.mycelialmind.cycle.tooltip_available");
             ChatFormatting stateColor = ClientCycleCache.isCycleActive()
                     ? ChatFormatting.GOLD
                     : (isSelected ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
             List<Component> tooltipLines = List.of(
-                    Component.translatable(hoveredMutator.nameKey()).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD),
+                    Component.translatable(hoveredMutator.nameKey())
+                            .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD),
                     Component.translatable(hoveredMutator.descKey()).withStyle(ChatFormatting.GRAY),
                     Component.translatable("gui.mycelialmind.cycle.tooltip_bonus", hoveredMutator.scoreBonusPct())
                             .withStyle(ChatFormatting.AQUA),
-                    Component.translatable(stateKey).withStyle(stateColor)
-            );
+                    Component.translatable(stateKey).withStyle(stateColor));
             graphics.renderTooltip(this.font, tooltipLines, Optional.empty(), mouseX, mouseY);
         }
     }

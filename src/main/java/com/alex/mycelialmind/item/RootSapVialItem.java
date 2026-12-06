@@ -3,6 +3,7 @@ package com.alex.mycelialmind.item;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialParticles;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -21,8 +22,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
 
 /**
  * Bottled Root Sap harvested from Root Sap Moss inside Mycelial Sinkholes.
@@ -47,13 +46,17 @@ public class RootSapVialItem extends Item {
                     entity.addEffect(new MobEffectInstance(
                             ModEffects.MYCELIAL_INFECTION,
                             Math.max(40, infection.getDuration() / 2),
-                            infection.getAmplifier() - 1
-                    ));
+                            infection.getAmplifier() - 1));
                 }
             }
             MycelialParticles.antidote(serverLevel, entity, false);
-            serverLevel.playSound(null, entity.blockPosition(), ModSounds.RESONANT_ELIXIR_DRINK.get(),
-                    SoundSource.PLAYERS, 0.78F, 1.12F);
+            serverLevel.playSound(
+                    null,
+                    entity.blockPosition(),
+                    ModSounds.RESONANT_ELIXIR_DRINK.get(),
+                    SoundSource.PLAYERS,
+                    0.78F,
+                    1.12F);
         }
 
         if (entity instanceof Player player) {
@@ -98,7 +101,6 @@ public class RootSapVialItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.root_sap_vial")
-                .withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable("tooltip.mycelialmind.root_sap_vial").withStyle(ChatFormatting.AQUA));
     }
 }

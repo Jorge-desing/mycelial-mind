@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.hive;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.AcidSpitterEntity;
 import com.alex.mycelialmind.entity.BurrowerEntity;
 import com.alex.mycelialmind.entity.ChitinBruteEntity;
@@ -10,6 +9,10 @@ import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.SporeArchitectEntity;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
+import com.alex.mycelialmind.registry.ModParticles;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -22,10 +25,6 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Observes non-lethal player tactical habits (COMBAT_MEDIC, HIGH_MOBILITY,
@@ -42,12 +41,12 @@ public final class HabitTelemetryTracker {
     private static final Map<UUID, Long> LAST_SHADOW_HIT = new ConcurrentHashMap<>();
     private static long lastCachePruneTick = Long.MIN_VALUE;
 
-    private HabitTelemetryTracker() {
-    }
+    private HabitTelemetryTracker() {}
 
     @SubscribeEvent
     public static void onLivingHeal(LivingHealEvent event) {
-        if (event.isCanceled() || !(event.getAmount() > 0.0F)
+        if (event.isCanceled()
+                || !(event.getAmount() > 0.0F)
                 || !(event.getEntity() instanceof Player player)
                 || !(player.level() instanceof ServerLevel serverLevel)) {
             return;
@@ -59,11 +58,12 @@ public final class HabitTelemetryTracker {
         if (player.isCreative() || player.isSpectator()) {
             return;
         }
-        boolean mobsNearby = !serverLevel.getEntitiesOfClass(
-                MycelialMob.class,
-                new AABB(player.blockPosition()).inflate(16.0D),
-                mob -> mob.isAlive() && !MycelialMob.isFriendlyToPlayer(mob, player)
-        ).isEmpty();
+        boolean mobsNearby = !serverLevel
+                .getEntitiesOfClass(
+                        MycelialMob.class,
+                        new AABB(player.blockPosition()).inflate(16.0D),
+                        mob -> mob.isAlive() && !MycelialMob.isFriendlyToPlayer(mob, player))
+                .isEmpty();
         if (mobsNearby && event.getAmount() >= 1.5F) {
             long now = globalGameTime(serverLevel);
             Long lastMedic = LAST_MEDIC_TICK.get(player.getUUID());
@@ -90,11 +90,12 @@ public final class HabitTelemetryTracker {
 
         boolean highMobility = player.isSprinting() || (player.getVehicle() instanceof MycelialChimeraEntity);
         if (highMobility) {
-            boolean mobsNearby = !serverLevel.getEntitiesOfClass(
-                    MycelialMob.class,
-                    new AABB(player.blockPosition()).inflate(18.0D),
-                    mob -> mob.isAlive() && !MycelialMob.isFriendlyToPlayer(mob, player)
-            ).isEmpty();
+            boolean mobsNearby = !serverLevel
+                    .getEntitiesOfClass(
+                            MycelialMob.class,
+                            new AABB(player.blockPosition()).inflate(18.0D),
+                            mob -> mob.isAlive() && !MycelialMob.isFriendlyToPlayer(mob, player))
+                    .isEmpty();
             if (mobsNearby) {
                 SynapticMemoryRouter.routeHabit(serverLevel, player.blockPosition(), PlayerHabit.HIGH_MOBILITY, 2.0);
             }
@@ -119,7 +120,9 @@ public final class HabitTelemetryTracker {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.isCanceled() || !(event.getAmount() > 0.0F) || event.getEntity().level().isClientSide()) {
+        if (event.isCanceled()
+                || !(event.getAmount() > 0.0F)
+                || event.getEntity().level().isClientSide()) {
             return;
         }
         // 1) Mob hitting player -> apply COMBAT_MEDIC / HIGH_MOBILITY counter-adaptations
@@ -138,9 +141,16 @@ public final class HabitTelemetryTracker {
                     LAST_ADHESIVE_TICK.put(attacker.getUUID(), now);
                     player.setSprinting(false);
                     player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
-                    serverLevel.sendParticles(ModParticles.INSIGHT.get(),
-                            player.getX(), player.getY() + 0.2, player.getZ(),
-                            10, 0.4, 0.1, 0.4, 0.02);
+                    serverLevel.sendParticles(
+                            ModParticles.INSIGHT.get(),
+                            player.getX(),
+                            player.getY() + 0.2,
+                            player.getZ(),
+                            10,
+                            0.4,
+                            0.1,
+                            0.4,
+                            0.02);
                 }
             }
             return;
@@ -151,7 +161,8 @@ public final class HabitTelemetryTracker {
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
             long now = globalGameTime(serverLevel);
             if (event.getSource().getEntity() instanceof PurifierDroneEntity
-                    || (event.getSource().getDirectEntity() != null && event.getSource().getEntity() == null)) {
+                    || (event.getSource().getDirectEntity() != null
+                            && event.getSource().getEntity() == null)) {
                 Long lastBastion = LAST_BASTION_HIT.get(mob.getUUID());
                 if (lastBastion == null || (now - lastBastion) >= 40L) {
                     LAST_BASTION_HIT.put(mob.getUUID(), now);
@@ -173,7 +184,8 @@ public final class HabitTelemetryTracker {
                     Long lastShadow = LAST_SHADOW_HIT.get(attacker.getUUID());
                     if (lastShadow == null || (now - lastShadow) >= 40L) {
                         LAST_SHADOW_HIT.put(attacker.getUUID(), now);
-                        SynapticMemoryRouter.routeHabit(serverLevel, mob.blockPosition(), PlayerHabit.SHADOW_INFILTRATOR, 2.5);
+                        SynapticMemoryRouter.routeHabit(
+                                serverLevel, mob.blockPosition(), PlayerHabit.SHADOW_INFILTRATOR, 2.5);
                     }
                 }
             }

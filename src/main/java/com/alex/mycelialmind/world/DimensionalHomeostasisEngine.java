@@ -42,8 +42,7 @@ public final class DimensionalHomeostasisEngine {
         }
     }
 
-    public record FogRange(float nearPlane, float farPlane) {
-    }
+    public record FogRange(float nearPlane, float farPlane) {}
 
     public static final double STRESS_MIN = 0.0;
     public static final double STRESS_MAX = 100.0;
@@ -77,11 +76,8 @@ public final class DimensionalHomeostasisEngine {
     public static final int THERMAL_PULSE_DURATION_TICKS = 300; // 15 seconds
     public static final int THERMAL_PULSE_COOLDOWN_TICKS = 440; // 22 seconds
 
-    private static final Set<String> FOREIGN_MYCELIAL_PATHS = Set.of(
-            "purification_pylon",
-            "purification_turret",
-            "synaptic_research_bench"
-    );
+    private static final Set<String> FOREIGN_MYCELIAL_PATHS =
+            Set.of("purification_pylon", "purification_turret", "synaptic_research_bench");
 
     private static final Set<String> NATURAL_CEILING_MYCELIAL_PATHS = Set.of(
             "mycelial_stone",
@@ -93,11 +89,9 @@ public final class DimensionalHomeostasisEngine {
             "mycelial_node",
             "incubator_node",
             "sentinel_node",
-            "spore_vent"
-    );
+            "spore_vent");
 
-    private DimensionalHomeostasisEngine() {
-    }
+    private DimensionalHomeostasisEngine() {}
 
     public static double clampStress(double stress) {
         if (!Double.isFinite(stress)) {
@@ -125,11 +119,7 @@ public final class DimensionalHomeostasisEngine {
         return rawDelta * (1.0 - 0.12 * sens);
     }
 
-    public static double computeNativeTissueTraumaStress(
-            String namespace,
-            String path,
-            boolean nearSymbioticNode
-    ) {
+    public static double computeNativeTissueTraumaStress(String namespace, String path, boolean nearSymbioticNode) {
         if (nearSymbioticNode || !"mycelialmind".equals(namespace) || path == null) {
             return 0.0;
         }
@@ -143,10 +133,7 @@ public final class DimensionalHomeostasisEngine {
     }
 
     public static double computeInflammatoryNeighborDiffusion(
-            double sourceStress,
-            double neighborStress,
-            boolean neighborHasForeignBlocks
-    ) {
+            double sourceStress, double neighborStress, boolean neighborHasForeignBlocks) {
         double safeSource = clampStress(sourceStress);
         double safeNeighbor = clampStress(neighborStress);
         if (safeSource < IMMUNE_THRESHOLD) {
@@ -166,10 +153,7 @@ public final class DimensionalHomeostasisEngine {
      * and an active resonant Sovereign Colony adds a steady calming buffer.
      */
     public static double computeEpigeneticHomeostasisDelta(
-            float sporeSaturation,
-            float purificationTrauma,
-            boolean inResonantColony
-    ) {
+            float sporeSaturation, float purificationTrauma, boolean inResonantColony) {
         double safeSpore = Float.isFinite(sporeSaturation) ? Math.max(0.0D, sporeSaturation) : 0.0D;
         double safeTrauma = Float.isFinite(purificationTrauma) ? Math.max(0.0D, purificationTrauma) : 0.0D;
         double base = 0.0D;
@@ -204,20 +188,12 @@ public final class DimensionalHomeostasisEngine {
         return raw * Math.max(0.1, configScale);
     }
 
-    public static double computePeriodicStressDelta(
-            int activePylons,
-            int nearbyTurrets,
-            int nearbySymbioticNodes
-    ) {
+    public static double computePeriodicStressDelta(int activePylons, int nearbyTurrets, int nearbySymbioticNodes) {
         return computePeriodicStressDelta(activePylons, activePylons > 0 ? 1 : 0, nearbyTurrets, nearbySymbioticNodes);
     }
 
     public static double computePeriodicStressDelta(
-            int activePylons,
-            int maxActivePylonTier,
-            int nearbyTurrets,
-            int nearbySymbioticNodes
-    ) {
+            int activePylons, int maxActivePylonTier, int nearbyTurrets, int nearbySymbioticNodes) {
         int pylons = Math.max(0, activePylons);
         int tier = pylons > 0 ? Math.max(1, Math.min(3, maxActivePylonTier)) : 0;
         int turrets = Math.max(0, nearbyTurrets);
@@ -235,12 +211,7 @@ public final class DimensionalHomeostasisEngine {
     }
 
     public static boolean isForeignBlockId(
-            String namespace,
-            String path,
-            boolean isAir,
-            boolean isFluid,
-            boolean isBedrock
-    ) {
+            String namespace, String path, boolean isAir, boolean isFluid, boolean isBedrock) {
         if (isAir || isFluid || isBedrock || namespace == null || path == null) {
             return false;
         }
@@ -273,18 +244,12 @@ public final class DimensionalHomeostasisEngine {
         if (!Double.isFinite(baseValue) || baseValue <= 0.0D) {
             return Math.max(0.0D, minFloor);
         }
-        double clamped = Double.isFinite(resistance)
-                ? Math.max(0.0D, Math.min(0.90D, resistance))
-                : 0.0D;
+        double clamped = Double.isFinite(resistance) ? Math.max(0.0D, Math.min(0.90D, resistance)) : 0.0D;
         return Math.max(minFloor, baseValue * (1.0D - clamped));
     }
 
     public static FogRange computeSporeFogRange(
-            HomeostasisStage stage,
-            double stress,
-            boolean thermalVisionActive,
-            boolean irisShadersActive
-    ) {
+            HomeostasisStage stage, double stress, boolean thermalVisionActive, boolean irisShadersActive) {
         if (stage == null || stage == HomeostasisStage.STABLE) {
             return null;
         }

@@ -24,8 +24,7 @@ public enum SymbiontRank {
             double healthMultiplier,
             double damageMultiplier,
             double workEfficiencyMultiplier,
-            float visualScale
-    ) {
+            float visualScale) {
         this.index = index;
         this.id = id;
         this.requiredXp = requiredXp;

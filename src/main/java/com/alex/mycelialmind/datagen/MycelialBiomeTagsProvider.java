@@ -3,6 +3,8 @@ package com.alex.mycelialmind.datagen;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.world.ModWorldgenKeys;
 import com.alex.mycelialmind.world.TerrainPlacementPolicy;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.BiomeTagsProvider;
@@ -15,9 +17,6 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-
 /**
  * Generates biome tags for Overworld placement exclusions and Deep Mycelium structure sets.
  */
@@ -25,8 +24,7 @@ public final class MycelialBiomeTagsProvider extends BiomeTagsProvider {
     public MycelialBiomeTagsProvider(
             PackOutput output,
             CompletableFuture<HolderLookup.Provider> datapackLookup,
-            @Nullable ExistingFileHelper existingFileHelper
-    ) {
+            @Nullable ExistingFileHelper existingFileHelper) {
         super(output, datapackLookup, MycelialMind.MODID, existingFileHelper);
     }
 
@@ -41,49 +39,30 @@ public final class MycelialBiomeTagsProvider extends BiomeTagsProvider {
                         Biomes.JAGGED_PEAKS,
                         Biomes.FROZEN_PEAKS,
                         Biomes.STONY_PEAKS,
-                        Biomes.ICE_SPIKES
-                );
+                        Biomes.ICE_SPIKES);
 
-        tag(ModWorldgenKeys.HAS_MATRIARCH_CITADEL)
-                .add(ModWorldgenKeys.HIVE_HEART_SANCTUM);
+        tag(ModWorldgenKeys.HAS_MATRIARCH_CITADEL).add(ModWorldgenKeys.HIVE_HEART_SANCTUM);
 
-        tag(ModWorldgenKeys.HAS_NETHER_BREACH)
-                .addTag(BiomeTags.IS_NETHER);
+        tag(ModWorldgenKeys.HAS_NETHER_BREACH).addTag(BiomeTags.IS_NETHER);
 
-        tag(ModWorldgenKeys.HAS_END_SPIRE)
-                .add(
-                        Biomes.END_HIGHLANDS,
-                        Biomes.END_MIDLANDS
-                );
+        tag(ModWorldgenKeys.HAS_END_SPIRE).add(Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS);
 
         List<ResourceKey<Biome>> allDeepMyceliumBiomes = List.of(
                 ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
                 ModWorldgenKeys.HIVE_HEART_SANCTUM,
-                ModWorldgenKeys.LATENT_SPORE_FOREST
-        );
+                ModWorldgenKeys.LATENT_SPORE_FOREST);
         for (TagKey<Biome> biomeTag : List.of(
                 ModWorldgenKeys.HAS_TWISTED_CITADEL,
                 Tags.Biomes.IS_UNDERGROUND,
                 Tags.Biomes.IS_CAVE,
-                Tags.Biomes.IS_MUSHROOM
-        )) {
+                Tags.Biomes.IS_MUSHROOM)) {
             var builder = tag(biomeTag);
             allDeepMyceliumBiomes.forEach(builder::add);
         }
 
-        tag(Tags.Biomes.IS_MAGICAL)
-                .add(
-                        ModWorldgenKeys.HIVE_HEART_SANCTUM,
-                        ModWorldgenKeys.LATENT_SPORE_FOREST
-                );
-        tag(Tags.Biomes.IS_SPOOKY)
-                .add(
-                        ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS,
-                        ModWorldgenKeys.HIVE_HEART_SANCTUM
-                );
-        tag(Tags.Biomes.IS_LUSH)
-                .add(ModWorldgenKeys.LATENT_SPORE_FOREST);
-        tag(Tags.Biomes.IS_WET)
-                .add(ModWorldgenKeys.LATENT_SPORE_FOREST);
+        tag(Tags.Biomes.IS_MAGICAL).add(ModWorldgenKeys.HIVE_HEART_SANCTUM, ModWorldgenKeys.LATENT_SPORE_FOREST);
+        tag(Tags.Biomes.IS_SPOOKY).add(ModWorldgenKeys.DEEP_MYCELIUM_CAVERNS, ModWorldgenKeys.HIVE_HEART_SANCTUM);
+        tag(Tags.Biomes.IS_LUSH).add(ModWorldgenKeys.LATENT_SPORE_FOREST);
+        tag(Tags.Biomes.IS_WET).add(ModWorldgenKeys.LATENT_SPORE_FOREST);
     }
 }

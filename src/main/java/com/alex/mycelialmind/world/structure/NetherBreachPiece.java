@@ -36,10 +36,16 @@ public class NetherBreachPiece extends StructurePiece {
     private boolean spawnedGuardians;
 
     public NetherBreachPiece(BlockPos center) {
-        super(ModStructures.NETHER_BREACH_PIECE.get(), 0, new BoundingBox(
-                center.getX() - RADIUS, center.getY() - 10, center.getZ() - RADIUS,
-                center.getX() + RADIUS, center.getY() + 14, center.getZ() + RADIUS
-        ));
+        super(
+                ModStructures.NETHER_BREACH_PIECE.get(),
+                0,
+                new BoundingBox(
+                        center.getX() - RADIUS,
+                        center.getY() - 10,
+                        center.getZ() - RADIUS,
+                        center.getX() + RADIUS,
+                        center.getY() + 14,
+                        center.getZ() + RADIUS));
         this.center = center;
         this.spawnedGuardians = false;
     }
@@ -63,8 +69,7 @@ public class NetherBreachPiece extends StructurePiece {
             RandomSource random,
             BoundingBox box,
             ChunkPos chunkPos,
-            BlockPos pivot
-    ) {
+            BlockPos pivot) {
         BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
         BlockState chitinPillar = ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
         BlockState amberVein = ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
@@ -106,9 +111,9 @@ public class NetherBreachPiece extends StructurePiece {
 
         // 2) Continuous floor piers descending onto dry Netherrack/Basalt
         int[][] pierOffsets = {
-                {-5, 0}, {5, 0}, {0, -5}, {0, 5},
-                {-4, -4}, {4, -4}, {-4, 4}, {4, 4},
-                {0, 0}
+            {-5, 0}, {5, 0}, {0, -5}, {0, 5},
+            {-4, -4}, {4, -4}, {-4, 4}, {4, 4},
+            {0, 0}
         };
         for (int[] off : pierOffsets) {
             for (int dy = -1; dy >= -10; dy--) {
@@ -117,7 +122,10 @@ public class NetherBreachPiece extends StructurePiece {
                     break;
                 }
                 BlockState existing = level.getBlockState(probe);
-                if (dy <= -2 && !existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()) {
+                if (dy <= -2
+                        && !existing.isAir()
+                        && existing.isSolid()
+                        && existing.getFluidState().isEmpty()) {
                     break;
                 }
                 level.setBlock(probe, (dy % 2 == 0) ? archBrick : basalt, 2);
@@ -125,9 +133,10 @@ public class NetherBreachPiece extends StructurePiece {
         }
 
         // 3) 4 cardinal columns + arched canopy cross & central core crown
-        for (int[] col : new int[][]{{-5, 0}, {5, 0}, {0, -5}, {0, 5}}) {
+        for (int[] col : new int[][] {{-5, 0}, {5, 0}, {0, -5}, {0, 5}}) {
             for (int dy = 1; dy <= 8; dy++) {
-                setIfInside(level, box, center.offset(col[0], dy, col[1]), (dy == 1 || dy == 8) ? basalt : chitinPillar);
+                setIfInside(
+                        level, box, center.offset(col[0], dy, col[1]), (dy == 1 || dy == 8) ? basalt : chitinPillar);
             }
         }
         for (int d = -5; d <= 5; d++) {
@@ -146,7 +155,7 @@ public class NetherBreachPiece extends StructurePiece {
         setIfInside(level, box, center.offset(-1, 9, -1), amberVein);
 
         // 4) Optional ceiling anchor tendrils up to dy=14 if cavern ceiling lies within dy=15..24
-        for (int[] anchor : new int[][]{{-2, 0}, {2, 0}, {0, -2}, {0, 2}}) {
+        for (int[] anchor : new int[][] {{-2, 0}, {2, 0}, {0, -2}, {0, 2}}) {
             boolean hasCeiling = false;
             for (int dy = 15; dy <= 24; dy++) {
                 BlockPos ceilProbe = center.offset(anchor[0], dy, anchor[1]);
@@ -160,8 +169,8 @@ public class NetherBreachPiece extends StructurePiece {
             }
             if (hasCeiling) {
                 for (int dy = 10; dy <= 14; dy++) {
-                    setIfInside(level, box, center.offset(anchor[0], dy, anchor[1]),
-                            (dy == 12) ? amberVein : chitinPillar);
+                    setIfInside(
+                            level, box, center.offset(anchor[0], dy, anchor[1]), (dy == 12) ? amberVein : chitinPillar);
                 }
             }
         }
@@ -171,15 +180,21 @@ public class NetherBreachPiece extends StructurePiece {
         BlockPos sentinelPos = center.offset(0, 1, -3);
         setIfInside(level, box, sentinelPos, ModBlocks.SENTINEL_NODE.get().defaultBlockState());
         registerNodeIfInside(level, box, sentinelPos, SynapticNodeType.SENTINEL);
-        setIfInside(level, box, center.offset(0, 1, 3), ModBlocks.SPORE_VENT.get().defaultBlockState());
+        setIfInside(
+                level, box, center.offset(0, 1, 3), ModBlocks.SPORE_VENT.get().defaultBlockState());
 
         BlockPos chestPos = center.offset(-3, 1, 0);
         if (box.isInside(chestPos)) {
             level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
             if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
                 MycelialLootSystem.populateStructureChest(
-                        level, chestPos, chest, MycelialLootSystem.NETHER_BREACH_RELIQUARY, random, HiveProgressionTier.ADAPTIVE, false
-                );
+                        level,
+                        chestPos,
+                        chest,
+                        MycelialLootSystem.NETHER_BREACH_RELIQUARY,
+                        random,
+                        HiveProgressionTier.ADAPTIVE,
+                        false);
             }
         }
 
@@ -187,11 +202,13 @@ public class NetherBreachPiece extends StructurePiece {
         BlockPos guardAnchor = center.offset(2, 1, 2);
         if (!spawnedGuardians && box.isInside(guardAnchor) && level.getLevel() instanceof ServerLevel serverLevel) {
             spawnedGuardians = true;
-            for (int[] g : new int[][]{{2, 2}, {-2, -2}}) {
+            for (int[] g : new int[][] {{2, 2}, {-2, -2}}) {
                 PyroShroomEntity pyro = ModEntities.PYRO_SHROOM.get().create(serverLevel);
                 if (pyro != null) {
-                    pyro.moveTo(center.getX() + g[0] + 0.5, center.getY() + 1.0, center.getZ() + g[1] + 0.5, 0.0F, 0.0F);
-                    pyro.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
+                    pyro.moveTo(
+                            center.getX() + g[0] + 0.5, center.getY() + 1.0, center.getZ() + g[1] + 0.5, 0.0F, 0.0F);
+                    pyro.finalizeSpawn(
+                            serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
                     pyro.setPersistenceRequired();
                     serverLevel.addFreshEntity(pyro);
                 }
@@ -199,7 +216,8 @@ public class NetherBreachPiece extends StructurePiece {
             ColonyWardenEntity warden = ModEntities.COLONY_WARDEN.get().create(serverLevel);
             if (warden != null) {
                 warden.moveTo(center.getX() + 3.5, center.getY() + 1.0, center.getZ() + 0.5, 90.0F, 0.0F);
-                warden.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
+                warden.finalizeSpawn(
+                        serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
                 warden.promoteRank(EvolutionRank.MUTATED);
                 warden.setPersistenceRequired();
                 serverLevel.addFreshEntity(warden);
@@ -211,7 +229,8 @@ public class NetherBreachPiece extends StructurePiece {
         StructurePieceSupport.setIfInside(level, box, pos, state);
     }
 
-    private static void registerNodeIfInside(WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
+    private static void registerNodeIfInside(
+            WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
         StructurePieceSupport.registerNodeIfInside(level, box, pos, type);
     }
 }

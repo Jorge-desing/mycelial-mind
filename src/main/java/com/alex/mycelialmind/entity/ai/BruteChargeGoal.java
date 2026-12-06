@@ -1,12 +1,13 @@
 package com.alex.mycelialmind.entity.ai;
 
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.MycelialMob;
+import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EcosystemPurposeEngine;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -15,8 +16,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
 
 /**
  * ChitinBrute active ability: charges forward modulated by HiveUtilityEvaluator
@@ -59,9 +58,7 @@ public class BruteChargeGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         LivingEntity target = mob.getTarget();
-        return chargeTicks > 0 && (target != null
-                ? target.isAlive()
-                : HiveBrainBridge.getSharedTargetPos(mob) != null);
+        return chargeTicks > 0 && (target != null ? target.isAlive() : HiveBrainBridge.getSharedTargetPos(mob) != null);
     }
 
     @Override
@@ -81,9 +78,7 @@ public class BruteChargeGoal extends Goal {
         this.cooldown = utility >= 0.55F ? 80 : 120;
         mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 35, utility >= 0.65F ? 1 : 0, false, false));
 
-        Vec3 dest = target != null
-                ? target.position()
-                : Vec3.atBottomCenterOf(sharedTarget);
+        Vec3 dest = target != null ? target.position() : Vec3.atBottomCenterOf(sharedTarget);
         Vec3 flat = new Vec3(dest.x - mob.getX(), 0.0, dest.z - mob.getZ());
         if (flat.lengthSqr() > 1.0E-4D) {
             Vec3 dir = flat.normalize();
@@ -110,8 +105,7 @@ public class BruteChargeGoal extends Goal {
     }
 
     public static boolean isStunBarrier(BlockState state) {
-        return state.is(ModBlocks.CHITIN_PILLAR.get())
-                || state.is(ModBlocks.REINFORCED_BIO_BARRIER.get());
+        return state.is(ModBlocks.CHITIN_PILLAR.get()) || state.is(ModBlocks.REINFORCED_BIO_BARRIER.get());
     }
 
     public static boolean checkAndApplyBarrierCollision(ServerLevel level, MycelialMob mob) {
@@ -121,16 +115,15 @@ public class BruteChargeGoal extends Goal {
                 : mob.getLookAngle().multiply(1.0D, 0.0D, 1.0D).normalize();
         if (forward.lengthSqr() > 1.0E-4D) {
             BlockPos frontFeet = BlockPos.containing(
-                    mob.getX() + forward.x * 1.15D,
-                    mob.getY() + 0.3D,
-                    mob.getZ() + forward.z * 1.15D
-            );
-            if (isStunBarrier(level.getBlockState(frontFeet)) || isStunBarrier(level.getBlockState(frontFeet.above()))) {
+                    mob.getX() + forward.x * 1.15D, mob.getY() + 0.3D, mob.getZ() + forward.z * 1.15D);
+            if (isStunBarrier(level.getBlockState(frontFeet))
+                    || isStunBarrier(level.getBlockState(frontFeet.above()))) {
                 return applyWallImpactStun(level, mob);
             }
         }
         if (mob.horizontalCollision) {
-            for (BlockPos scan : BlockPos.betweenClosed(mob.blockPosition().offset(-1, 0, -1), mob.blockPosition().offset(1, 1, 1))) {
+            for (BlockPos scan : BlockPos.betweenClosed(
+                    mob.blockPosition().offset(-1, 0, -1), mob.blockPosition().offset(1, 1, 1))) {
                 if (isStunBarrier(level.getBlockState(scan))) {
                     return applyWallImpactStun(level, mob);
                 }
@@ -144,12 +137,18 @@ public class BruteChargeGoal extends Goal {
         mob.hasImpulse = true;
         mob.addEffect(new MobEffectInstance(
                 MobEffects.MOVEMENT_SLOWDOWN, EcosystemPurposeEngine.BRUTE_WALL_STUN_SLOW_TICKS, 3));
-        mob.addEffect(new MobEffectInstance(
-                MobEffects.WEAKNESS, EcosystemPurposeEngine.BRUTE_WALL_STUN_WEAK_TICKS, 1));
+        mob.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, EcosystemPurposeEngine.BRUTE_WALL_STUN_WEAK_TICKS, 1));
         mob.hurt(level.damageSources().flyIntoWall(), EcosystemPurposeEngine.BRUTE_WALL_SELF_DAMAGE);
-        level.sendParticles(ModParticles.CHITIN_SHARD.get(),
-                mob.getX(), mob.getY(0.6D), mob.getZ(),
-                12, 0.45D, 0.35D, 0.45D, 0.06D);
+        level.sendParticles(
+                ModParticles.CHITIN_SHARD.get(),
+                mob.getX(),
+                mob.getY(0.6D),
+                mob.getZ(),
+                12,
+                0.45D,
+                0.35D,
+                0.45D,
+                0.06D);
         mob.playSound(ModSounds.BRUTE_WALL_STUN.get(), 1.05F, 0.95F);
         return true;
     }

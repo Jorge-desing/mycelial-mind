@@ -1,17 +1,16 @@
 package com.alex.mycelialmind.entity;
 
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
-
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
 
 /**
  * Tracks temporary allied escorts across dimensions and unloaded chunks until their global expiry.
@@ -23,11 +22,8 @@ public final class AlliedEscortSavedData extends SavedData {
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_EXPIRY = "Expiry";
 
-    private static final SavedData.Factory<AlliedEscortSavedData> FACTORY = new SavedData.Factory<>(
-            AlliedEscortSavedData::new,
-            AlliedEscortSavedData::load,
-            null
-    );
+    private static final SavedData.Factory<AlliedEscortSavedData> FACTORY =
+            new SavedData.Factory<>(AlliedEscortSavedData::new, AlliedEscortSavedData::load, null);
 
     private final Map<UUID, EscortRecord> escortsByEntity = new HashMap<>();
 
@@ -51,7 +47,8 @@ public final class AlliedEscortSavedData extends SavedData {
 
     public synchronized int countActiveForOwner(UUID ownerUuid, long currentTick) {
         boolean pruned = false;
-        Iterator<Map.Entry<UUID, EscortRecord>> iterator = escortsByEntity.entrySet().iterator();
+        Iterator<Map.Entry<UUID, EscortRecord>> iterator =
+                escortsByEntity.entrySet().iterator();
         int count = 0;
         while (iterator.hasNext()) {
             EscortRecord escort = iterator.next().getValue();

@@ -1,9 +1,8 @@
 package com.alex.mycelialmind.colony;
 
-import net.minecraft.nbt.CompoundTag;
-
-import javax.annotation.Nullable;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
 
 /** Saved local history and temporary coordination state for one colony site. */
 public final class ColonySiteMemory {
@@ -22,19 +21,24 @@ public final class ColonySiteMemory {
 
     @Nullable
     private UUID firstPickupWorker;
+
     @Nullable
     private UUID lastPickupConflictWorker;
+
     private long firstPickupTick;
 
     @Nullable
     private UUID pickupLeaseWorker;
+
     private long pickupLeaseUntil;
     private final java.util.LinkedHashMap<UUID, Long> waitingCouriers = new java.util.LinkedHashMap<>();
 
     @Nullable
     private UUID escortCourier;
+
     @Nullable
     private UUID escortSentinel;
+
     private long escortUntil;
 
     public ColonySiteHabit learnedHabit() {
@@ -208,7 +212,9 @@ public final class ColonySiteMemory {
     @Nullable
     public UUID oldestWaitingCourier(long gameTime) {
         waitingCouriers.entrySet().removeIf(entry -> gameTime - entry.getValue() > 200L);
-        return waitingCouriers.isEmpty() ? null : waitingCouriers.keySet().iterator().next();
+        return waitingCouriers.isEmpty()
+                ? null
+                : waitingCouriers.keySet().iterator().next();
     }
 
     public boolean givePickupTurnToOldest(long gameTime, long duration) {

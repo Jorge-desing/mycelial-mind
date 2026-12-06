@@ -1,18 +1,17 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.behavior.Behavior;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
-
-import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
 /**
  * Clean-room {@link HiveBehaviour} executor consuming {@link HiveHtnPlanner#HTN_QUEUE_KEY}
@@ -25,14 +24,19 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
     private static final int REVALIDATE_INTERVAL_TICKS = 5;
 
     private final Map<String, HiveBehaviour<? super E>> handlers = new LinkedHashMap<>();
+
     @Nullable
     private BiFunction<ServerLevel, E, HiveHtnWorldState> worldStateSupplier;
+
     @Nullable
     private String archetypeId = HiveHtnDomains.ID_DEFAULT_HOSTILE;
+
     @Nullable
     private HiveBehaviour<? super E> activeHandler;
+
     @Nullable
     private HiveHtnTask.Primitive activePrimitive;
+
     private long activePrimitiveStartTick = 0L;
     private long nextRevalidateTick = 0L;
     private long repairCooldownUntilTick = 0L;
@@ -48,8 +52,7 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
         return this;
     }
 
-    public HiveHtnExecutorBehaviour<E> withWorldStateSupplier(
-            BiFunction<ServerLevel, E, HiveHtnWorldState> supplier) {
+    public HiveHtnExecutorBehaviour<E> withWorldStateSupplier(BiFunction<ServerLevel, E, HiveHtnWorldState> supplier) {
         this.worldStateSupplier = supplier;
         return this;
     }
@@ -209,11 +212,12 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
             brain.getHtnPlanState().setStatus("COMPLETE");
         } else {
             HiveHtnTask.Primitive nextHead = q.peekFirst();
-            brain.getTacticalPlanner().adoptFromHtn(
-                    rootId,
-                    nextHead != null ? nextHead.behaviourKey() : null,
-                    brain.getHtnPlanState().getScore(),
-                    gameTime);
+            brain.getTacticalPlanner()
+                    .adoptFromHtn(
+                            rootId,
+                            nextHead != null ? nextHead.behaviourKey() : null,
+                            brain.getHtnPlanState().getScore(),
+                            gameTime);
         }
     }
 
@@ -232,10 +236,11 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
         HiveHtnPlanState planState = brain.getHtnPlanState();
         planState.setStatus(reason);
         planState.setActiveBarrierKey("");
-        brain.getTrace().record(
-                gameTime,
-                HiveBrainTrace.EventKind.PLAN,
-                "HTN_" + reason + ":" + (failedPrim != null ? failedPrim.id() : "-"));
+        brain.getTrace()
+                .record(
+                        gameTime,
+                        HiveBrainTrace.EventKind.PLAN,
+                        "HTN_" + reason + ":" + (failedPrim != null ? failedPrim.id() : "-"));
 
         if (gameTime < this.repairCooldownUntilTick) {
             return;
@@ -248,16 +253,15 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
         if (failedPrim != null && "BARRIER_BROKEN".equals(reason)) {
             state.set(HiveHtnWorldState.KEY_FRACTURED, true);
         }
-        String arch = state.getString(HiveHtnWorldState.KEY_ARCHETYPE,
+        String arch = state.getString(
+                HiveHtnWorldState.KEY_ARCHETYPE,
                 this.archetypeId != null ? this.archetypeId : HiveHtnDomains.ID_DEFAULT_HOSTILE);
         HiveHtnTask.HiveHtnDomain domain = HiveHtnDomains.forArchetype(arch);
-        HiveHtnScorer scorer = HiveHtnScorer.weighted(
-                brain.getSynapticWeights(), brain.getHtnMethodWeights());
+        HiveHtnScorer scorer = HiveHtnScorer.weighted(brain.getSynapticWeights(), brain.getHtnMethodWeights());
         HiveHtnPlanner.HtnPlan curPlan = new HiveHtnPlanner.HtnPlan(
-                new ArrayDeque<>(), planState.getRootId(), planState.getMethodTrace(),
-                planState.getScore(), 0);
-        HiveHtnPlanner.HtnPlan repaired = HiveHtnPlanner.repair(
-                curPlan, 0, domain, state, scorer, HiveHtnPlanner.MAX_EXPANSIONS);
+                new ArrayDeque<>(), planState.getRootId(), planState.getMethodTrace(), planState.getScore(), 0);
+        HiveHtnPlanner.HtnPlan repaired =
+                HiveHtnPlanner.repair(curPlan, 0, domain, state, scorer, HiveHtnPlanner.MAX_EXPANSIONS);
         if (!repaired.primitives().isEmpty()) {
             ArrayDeque<HiveHtnTask.Primitive> nextQ = new ArrayDeque<>(repaired.primitives());
             brain.getBlackboard().set(HiveHtnPlanner.HTN_QUEUE_KEY, nextQ);
@@ -265,8 +269,9 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
             planState.setFromPlan(repaired, gameTime, "REPAIRED:" + reason);
             planState.recordRepair();
             HiveHtnTask.Primitive head = nextQ.peekFirst();
-            brain.getTacticalPlanner().adoptFromHtn(
-                    repaired.rootId(), head != null ? head.behaviourKey() : null, repaired.score(), gameTime);
+            brain.getTacticalPlanner()
+                    .adoptFromHtn(
+                            repaired.rootId(), head != null ? head.behaviourKey() : null, repaired.score(), gameTime);
             advanceToNextRunnable(level, entity, gameTime);
         }
     }
@@ -327,13 +332,15 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
                 this.activePrimitiveStartTick = gameTime;
                 this.nextRevalidateTick = gameTime + REVALIDATE_INTERVAL_TICKS;
                 if (brain != null) {
-                    brain.getHtnPlanState().syncFromQueue(queue, brain.getHtnPlanState().getRootId(), gameTime);
+                    brain.getHtnPlanState()
+                            .syncFromQueue(queue, brain.getHtnPlanState().getRootId(), gameTime);
                     brain.getHtnPlanState().setStatus("RUNNING");
-                    brain.getTacticalPlanner().adoptFromHtn(
-                            brain.getHtnPlanState().getRootId(),
-                            next.behaviourKey(),
-                            brain.getHtnPlanState().getScore(),
-                            gameTime);
+                    brain.getTacticalPlanner()
+                            .adoptFromHtn(
+                                    brain.getHtnPlanState().getRootId(),
+                                    next.behaviourKey(),
+                                    brain.getHtnPlanState().getScore(),
+                                    gameTime);
                 }
                 return;
             }

@@ -683,6 +683,21 @@ class HiveAlgorithmsUnitTest {
                 com.alex.mycelialmind.config.MycelialClientConfig.HudAnchor.BOTTOM_RIGHT, 480, 270, 204, 100, 50, -20);
         assertArrayEquals(new int[]{480 - 204 - 2, 270 - 100 - 30}, bottomRight);
 
+        assertArrayEquals(new int[]{10, 82}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                new int[]{10, 10}, 204, 100, 480, 270, 160, 40, 228, 38));
+        assertArrayEquals(new int[]{10, 10}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                new int[]{10, 10}, 100, 50, 480, 270, 160, 40, 228, 38));
+        assertArrayEquals(new int[]{10, 66}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                new int[]{10, 100}, 204, 100, 480, 270, 160, 170, 228, 38));
+
+        // When neither vertical direction fits, use a side only if the whole panel fits.
+        assertArrayEquals(new int[]{184, 20}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                new int[]{120, 20}, 80, 150, 320, 180, 100, 10, 80, 160));
+        assertArrayEquals(new int[]{16, 20}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                new int[]{120, 20}, 80, 150, 220, 180, 100, 10, 100, 160));
+        assertArrayEquals(new int[]{10, 20}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                new int[]{10, 20}, 180, 150, 200, 180, 10, 10, 180, 160));
+
         assertEquals(72.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 1.0D), 1.0E-4F);
         assertEquals(180.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 0.25D), 1.0E-4F);
         assertEquals(180.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 0.05D), 1.0E-4F);

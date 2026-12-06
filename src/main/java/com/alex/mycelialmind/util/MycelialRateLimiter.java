@@ -3,7 +3,6 @@ package com.alex.mycelialmind.util;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.TimeMeter;
 import io.github.bucket4j.local.LocalBucketBuilder;
-
 import java.time.Duration;
 
 /**
@@ -23,8 +22,8 @@ public final class MycelialRateLimiter {
         Duration safePeriod = (refillPeriod == null || refillPeriod.isZero() || refillPeriod.isNegative())
                 ? Duration.ofSeconds(1)
                 : refillPeriod;
-        LocalBucketBuilder builder = Bucket.builder()
-                .addLimit(limit -> limit.capacity(safeCapacity).refillGreedy(safeRefill, safePeriod));
+        LocalBucketBuilder builder =
+                Bucket.builder().addLimit(limit -> limit.capacity(safeCapacity).refillGreedy(safeRefill, safePeriod));
         if (timeMeter != null) {
             builder.withCustomTimePrecision(timeMeter);
         }

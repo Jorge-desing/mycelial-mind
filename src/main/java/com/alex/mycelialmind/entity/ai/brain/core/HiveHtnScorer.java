@@ -1,8 +1,8 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 
 /**
  * Utility-and-cost scorer evaluating candidate HTN decompositions using primitive utilities,
@@ -37,14 +37,12 @@ public interface HiveHtnScorer {
             @Nullable HiveHtnMethodWeights methodWeights,
             String campaignOp,
             String squadRole,
-            float traumaRisk
-    ) {
+            float traumaRisk) {
         public static final ScoreInputs EMPTY = new ScoreInputs(null, null, "", "", 0.0F);
     }
 
     static HiveHtnScorer weighted(
-            @Nullable HiveSynapticWeights synapticWeights,
-            @Nullable HiveHtnMethodWeights methodWeights) {
+            @Nullable HiveSynapticWeights synapticWeights, @Nullable HiveHtnMethodWeights methodWeights) {
         return (primitives, methods, rootId, state) -> {
             String op = state != null ? state.getString(HiveHtnWorldState.KEY_CAMPAIGN_OP, "") : "";
             String role = state != null ? state.getString(HiveHtnWorldState.KEY_SQUAD_ROLE, "") : "";
@@ -85,9 +83,11 @@ public interface HiveHtnScorer {
                         score += 0.25F;
                     }
                     if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK) - 1.0F) * 0.25F;
+                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK) - 1.0F)
+                                * 0.25F;
                     }
-                    if ("PINCER_ASSAULT".equals(safeInputs.campaignOp()) || "PROBE_FEINT".equals(safeInputs.campaignOp())) {
+                    if ("PINCER_ASSAULT".equals(safeInputs.campaignOp())
+                            || "PROBE_FEINT".equals(safeInputs.campaignOp())) {
                         score += 0.20F;
                     }
                 } else if (m.name().contains("breach")) {
@@ -95,7 +95,8 @@ public interface HiveHtnScorer {
                         score += 0.30F;
                     }
                     if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.SIEGE) - 1.0F) * 0.25F;
+                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.SIEGE) - 1.0F)
+                                * 0.25F;
                     }
                     if ("PYLON_ATTRITION".equals(safeInputs.campaignOp())) {
                         score += 0.30F;
@@ -105,11 +106,15 @@ public interface HiveHtnScorer {
                         score += 0.25F;
                     }
                     if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.KITING) - 1.0F) * 0.25F;
+                        score +=
+                                (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.KITING) - 1.0F)
+                                        * 0.25F;
                     }
                 } else if (m.name().contains("shelter") || m.name().contains("support")) {
                     if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.SHELTER) - 1.0F) * 0.25F;
+                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.SHELTER)
+                                        - 1.0F)
+                                * 0.25F;
                     }
                     if ("SYNAPTIC_CONSOLIDATION".equals(safeInputs.campaignOp())) {
                         score += 0.25F;
@@ -120,7 +125,9 @@ public interface HiveHtnScorer {
                         score += 0.20F;
                     }
                     if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE) - 1.0F) * 0.20F;
+                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE)
+                                        - 1.0F)
+                                * 0.20F;
                     }
                     score -= Math.max(0.0F, safeInputs.traumaRisk()) * 0.20F;
                 }

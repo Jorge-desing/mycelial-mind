@@ -1,35 +1,13 @@
 package com.alex.mycelialmind.test;
 
 import static com.alex.mycelialmind.test.MycelialGameTestSupport.*;
+
 import com.alex.mycelialmind.MycelialMind;
-import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
-import com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity;
-import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
-import com.alex.mycelialmind.hive.PlayerDiscoveryData;
-import com.alex.mycelialmind.hive.ProgressionGoalEngine;
-import com.alex.mycelialmind.network.DiscoverySyncPayload;
-import com.alex.mycelialmind.registry.ModAttachments;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.ApexMatriarchEntity;
 import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.SporelingEntity;
-import com.alex.mycelialmind.entity.SynapseWeaverEntity;
-import com.alex.mycelialmind.entity.projectile.PurifierGrenadeProjectile;
-import com.alex.mycelialmind.hive.AdaptationTrait;
-import com.alex.mycelialmind.hive.EvolutionRank;
-import com.alex.mycelialmind.hive.HiveBlackboard;
-import com.alex.mycelialmind.hive.HiveCampaignDirector;
-import com.alex.mycelialmind.hive.HiveCognitiveBandwidth;
-import com.alex.mycelialmind.hive.HiveDoctrine;
-import com.alex.mycelialmind.hive.HiveMindSavedData;
-import com.alex.mycelialmind.hive.HiveSquadComposer;
-import com.alex.mycelialmind.hive.HiveStrain;
-import com.alex.mycelialmind.hive.PlayerHabit;
-import com.alex.mycelialmind.hive.StimulusType;
-import com.alex.mycelialmind.world.SynapticNodeType;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.AvoidEntity;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.FleeTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
@@ -41,7 +19,6 @@ import com.alex.mycelialmind.entity.ai.brain.core.DelayedBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainKey;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainProfile;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSnapshot;
@@ -52,62 +29,77 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnExecutorBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnTask;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
-import com.alex.mycelialmind.entity.ai.brain.core.UtilitySelectorBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceChannel;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceChannel;
 import com.alex.mycelialmind.entity.ai.brain.core.SequentialBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.core.UtilitySelectorBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveHotspotPatrolBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor;
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.NearbyPlayersSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.UnreachableTargetSensor;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.effect.MobEffectInstance;
+import com.alex.mycelialmind.entity.projectile.PurifierGrenadeProjectile;
+import com.alex.mycelialmind.hive.AdaptationTrait;
+import com.alex.mycelialmind.hive.EvolutionRank;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveCampaignDirector;
+import com.alex.mycelialmind.hive.HiveCognitiveBandwidth;
+import com.alex.mycelialmind.hive.HiveDoctrine;
+import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HiveSquadComposer;
+import com.alex.mycelialmind.hive.HiveStrain;
+import com.alex.mycelialmind.hive.PlayerDiscoveryData;
+import com.alex.mycelialmind.hive.ProgressionGoalEngine;
+import com.alex.mycelialmind.hive.StimulusType;
+import com.alex.mycelialmind.network.DiscoverySyncPayload;
+import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
-import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
-import net.minecraft.world.level.ChunkPos;
-import io.netty.buffer.Unpooled;
+import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import java.util.ArrayList;
-import java.util.List;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 
 /**
  * Automated NeoForge GameTests for Entity AI, HiveBrain, Swarm Coordination, Chimera, and Combat.
  */
 @PrefixGameTestTemplate(false)
 public final class EntityAiAndCombatGameTests {
-    private EntityAiAndCombatGameTests() {
-    }
+    private EntityAiAndCombatGameTests() {}
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_weaver", template = "empty", timeoutTicks = 300)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "entity_ai_weaver",
+            template = "empty",
+            timeoutTicks = 300)
     public static void weaverSupportWindowTracksCoverage(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 14);
@@ -167,13 +159,14 @@ public final class EntityAiAndCombatGameTests {
         int arenaY = 180;
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         fillPlatform(level, origin, -4, 24, -4, 13, arenaY, Blocks.STONE.defaultBlockState());
-        var weaver = new com.alex.mycelialmind.entity.SynapseWeaverEntity(
-                ModEntities.SYNAPSE_WEAVER.get(), level) {
+        var weaver = new com.alex.mycelialmind.entity.SynapseWeaverEntity(ModEntities.SYNAPSE_WEAVER.get(), level) {
             @Override
             protected void registerGoals() {
                 super.registerGoals();
-                this.goalSelector.getAvailableGoals().removeIf(entry ->
-                        entry.getGoal() instanceof com.alex.mycelialmind.entity.ai.WeaverSupportGoal);
+                this.goalSelector
+                        .getAvailableGoals()
+                        .removeIf(
+                                entry -> entry.getGoal() instanceof com.alex.mycelialmind.entity.ai.WeaverSupportGoal);
             }
         };
         weaver.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, arenaY + 1, 2))));
@@ -201,16 +194,19 @@ public final class EntityAiAndCombatGameTests {
         helper.startSequence()
                 .thenIdle(45)
                 .thenExecute(() -> {
-                    MycelialMind.LOGGER.info("[WeaverSupportComparison] control coveredTicks={} separatedTicks={}",
-                            coveredTicks[0], separatedTicks[0]);
-                    helper.assertTrue(weaver.distanceToSqr(ally) > 144,
+                    MycelialMind.LOGGER.info(
+                            "[WeaverSupportComparison] control coveredTicks={} separatedTicks={}",
+                            coveredTicks[0],
+                            separatedTicks[0]);
+                    helper.assertTrue(
+                            weaver.distanceToSqr(ally) > 144,
                             "Control weaver should remain outside ally support range");
-                    helper.assertTrue(!ally.hasEffect(MobEffects.REGENERATION),
+                    helper.assertTrue(
+                            !ally.hasEffect(MobEffects.REGENERATION),
                             "Isolated ally must not receive a pulse from the distant control weaver");
-                    helper.assertTrue(coveredTicks[0] == 0,
-                            "Control ally must receive no support during the observed window");
-                    helper.assertTrue(separatedTicks[0] > 0,
-                            "Control must record time outside support range");
+                    helper.assertTrue(
+                            coveredTicks[0] == 0, "Control ally must receive no support during the observed window");
+                    helper.assertTrue(separatedTicks[0] > 0, "Control must record time outside support range");
                     weaver.discard();
                     ally.discard();
                     enemy.discard();
@@ -219,7 +215,11 @@ public final class EntityAiAndCombatGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_weaver", template = "empty", timeoutTicks = 400)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "entity_ai_weaver",
+            template = "empty",
+            timeoutTicks = 400)
     public static void weaverSupportCoversSeparatedSquad(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 14);
@@ -250,9 +250,11 @@ public final class EntityAiAndCombatGameTests {
                     allies[1] = second;
                 })
                 .thenWaitUntil(() -> {
-                    helper.assertTrue(allies[0] != null && allies[0].hasEffect(MobEffects.REGENERATION),
+                    helper.assertTrue(
+                            allies[0] != null && allies[0].hasEffect(MobEffects.REGENERATION),
                             "First ally must receive the support pulse");
-                    helper.assertTrue(allies[1] != null && allies[1].hasEffect(MobEffects.REGENERATION),
+                    helper.assertTrue(
+                            allies[1] != null && allies[1].hasEffect(MobEffects.REGENERATION),
                             "Second ally must receive the support pulse");
                 })
                 .thenExecute(() -> {
@@ -273,8 +275,8 @@ public final class EntityAiAndCombatGameTests {
         var ally = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 14, 1, 2);
         ally.setHiveStrain(HiveStrain.AMBER);
         ally.setSchismTicks(1000);
-        weaver.getBrain().setMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get(),
-                helper.absolutePos(new BlockPos(14, 1, 2)));
+        weaver.getBrain()
+                .setMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get(), helper.absolutePos(new BlockPos(14, 1, 2)));
         var goal = new com.alex.mycelialmind.entity.ai.WeaverSupportGoal(weaver);
         helper.assertTrue(goal.canUse(), "Weaver should rejoin a distant ally");
         ally.setHiveStrain(HiveStrain.CRIMSON);
@@ -288,7 +290,11 @@ public final class EntityAiAndCombatGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_weaver", template = "empty", timeoutTicks = 220)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "entity_ai_weaver",
+            template = "empty",
+            timeoutTicks = 220)
     public static void weaverRejoinsAlliesAndResumesAfterDesync(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         int arenaY = 210;
@@ -296,10 +302,26 @@ public final class EntityAiAndCombatGameTests {
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
         fillPlatform(level, origin, -4, 19, -4, 8, arenaY, Blocks.STONE.defaultBlockState());
         clearAirBox(level, origin.offset(-3, arenaY + 1, -3), origin.offset(18, arenaY + 4, 7));
-        fillBlocks(level, origin.offset(-4, arenaY + 1, -4), origin.offset(19, arenaY + 2, -4), Blocks.STONE.defaultBlockState());
-        fillBlocks(level, origin.offset(-4, arenaY + 1, 8), origin.offset(19, arenaY + 2, 8), Blocks.STONE.defaultBlockState());
-        fillBlocks(level, origin.offset(-4, arenaY + 1, -4), origin.offset(-4, arenaY + 2, 8), Blocks.STONE.defaultBlockState());
-        fillBlocks(level, origin.offset(19, arenaY + 1, -4), origin.offset(19, arenaY + 2, 8), Blocks.STONE.defaultBlockState());
+        fillBlocks(
+                level,
+                origin.offset(-4, arenaY + 1, -4),
+                origin.offset(19, arenaY + 2, -4),
+                Blocks.STONE.defaultBlockState());
+        fillBlocks(
+                level,
+                origin.offset(-4, arenaY + 1, 8),
+                origin.offset(19, arenaY + 2, 8),
+                Blocks.STONE.defaultBlockState());
+        fillBlocks(
+                level,
+                origin.offset(-4, arenaY + 1, -4),
+                origin.offset(-4, arenaY + 2, 8),
+                Blocks.STONE.defaultBlockState());
+        fillBlocks(
+                level,
+                origin.offset(19, arenaY + 1, -4),
+                origin.offset(19, arenaY + 2, 8),
+                Blocks.STONE.defaultBlockState());
         var weaver = helper.spawn(ModEntities.SYNAPSE_WEAVER.get(), 2, arenaY + 1, 2);
         var ally = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 14, arenaY + 1, 2);
         weaver.getBrain().setMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get(), ally.blockPosition());
@@ -309,24 +331,24 @@ public final class EntityAiAndCombatGameTests {
                         level.isPositionEntityTicking(helper.absolutePos(new BlockPos(2, arenaY + 1, 2)))
                                 && forced.stream().allMatch(chunk -> level.areEntitiesLoaded(chunk.toLong())),
                         "Weaver arena chunks must be ready before movement"))
-                .thenWaitUntil(() -> helper.assertTrue(weaver.distanceToSqr(ally) < initial - 20,
-                        "Weaver must move toward a separated ally"))
-                .thenWaitUntil(() -> helper.assertTrue(ally.hasEffect(MobEffects.REGENERATION),
-                        "Weaver must apply its support pulse in range"))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        weaver.distanceToSqr(ally) < initial - 20, "Weaver must move toward a separated ally"))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        ally.hasEffect(MobEffects.REGENERATION), "Weaver must apply its support pulse in range"))
                 .thenExecute(() -> {
                     weaver.triggerDesync(25);
                     ally.removeEffect(MobEffects.REGENERATION);
                     ally.removeEffect(MobEffects.DAMAGE_RESISTANCE);
                     ally.removeEffect(MobEffects.ABSORPTION);
                 })
-                .thenWaitUntil(() -> helper.assertTrue(!weaver.getBrain()
-                                .hasMemoryValue(ModMemoryTypes.WEAVER_SUPPORT_POS.get()),
+                .thenWaitUntil(() -> helper.assertTrue(
+                        !weaver.getBrain().hasMemoryValue(ModMemoryTypes.WEAVER_SUPPORT_POS.get()),
                         "Desync must clear support position"))
                 .thenIdle(20)
-                .thenExecute(() -> helper.assertTrue(!ally.hasEffect(MobEffects.REGENERATION),
-                        "Desynced weaver must not apply support"))
-                .thenWaitUntil(() -> helper.assertTrue(ally.hasEffect(MobEffects.REGENERATION),
-                        "Weaver must resume support after desync"))
+                .thenExecute(() -> helper.assertTrue(
+                        !ally.hasEffect(MobEffects.REGENERATION), "Desynced weaver must not apply support"))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        ally.hasEffect(MobEffects.REGENERATION), "Weaver must resume support after desync"))
                 .thenExecute(() -> {
                     weaver.discard();
                     ally.discard();
@@ -335,7 +357,11 @@ public final class EntityAiAndCombatGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "spitter_regroup_utility", template = "empty", timeoutTicks = 180)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "spitter_regroup_utility",
+            template = "empty",
+            timeoutTicks = 180)
     public static void injuredSpitterRegroupsAndReevaluatesDestroyedNode(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         HiveMindSavedData hive = resetHive(level);
@@ -349,12 +375,12 @@ public final class EntityAiAndCombatGameTests {
         level.setBlockAndUpdate(node, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
         var spitter = helper.spawn(ModEntities.ACID_SPITTER.get(), 3, 1, 2);
         new com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor().tick(level, spitter);
-        helper.assertTrue(com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator
-                        .evaluateRegroupUtility(spitter) < 0.65F,
+        helper.assertTrue(
+                com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter) < 0.65F,
                 "Healthy spitter must remain below the regroup threshold");
         spitter.setHealth(spitter.getMaxHealth() * 0.1F);
-        helper.assertTrue(com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator
-                        .evaluateRegroupUtility(spitter) >= 0.65F,
+        helper.assertTrue(
+                com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter) >= 0.65F,
                 "Injured spitter must cross the regroup threshold");
         double initialDistance = spitter.distanceToSqr(Vec3.atCenterOf(node));
         helper.startSequence()
@@ -365,7 +391,8 @@ public final class EntityAiAndCombatGameTests {
                     level.removeBlock(node, false);
                     PurificationZoneTracker.get(level).removeNode(node);
                 })
-                .thenWaitUntil(() -> helper.assertTrue(spitter.getNavigation().isDone()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        spitter.getNavigation().isDone()
                                 || !node.equals(spitter.getNavigation().getTargetPos()),
                         "Destroyed node must stop being the navigation target"))
                 .thenExecute(() -> {
@@ -376,7 +403,11 @@ public final class EntityAiAndCombatGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "rally_squad_movement", template = "empty", timeoutTicks = 220)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "rally_squad_movement",
+            template = "empty",
+            timeoutTicks = 220)
     public static void rallySquadMovesAndStopsForDestroyedNode(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forced = forceArenaChunks(helper, -3, 18, -4, 9);
@@ -405,9 +436,11 @@ public final class EntityAiAndCombatGameTests {
         double sporelingInitial = sporeling.distanceToSqr(Vec3.atCenterOf(node));
         helper.startSequence()
                 .thenWaitUntil(() -> {
-                    helper.assertTrue(brute.distanceToSqr(Vec3.atCenterOf(node)) < bruteInitial - 4,
+                    helper.assertTrue(
+                            brute.distanceToSqr(Vec3.atCenterOf(node)) < bruteInitial - 4,
                             "Brute must move toward the rally node");
-                    helper.assertTrue(sporeling.distanceToSqr(Vec3.atCenterOf(node)) < sporelingInitial - 4,
+                    helper.assertTrue(
+                            sporeling.distanceToSqr(Vec3.atCenterOf(node)) < sporelingInitial - 4,
                             "Sporeling must move toward the rally node");
                 })
                 .thenExecute(() -> {
@@ -415,10 +448,12 @@ public final class EntityAiAndCombatGameTests {
                     PurificationZoneTracker.get(level).removeNode(node);
                 })
                 .thenWaitUntil(() -> {
-                    helper.assertTrue(brute.getNavigation().isDone()
+                    helper.assertTrue(
+                            brute.getNavigation().isDone()
                                     || !node.equals(brute.getNavigation().getTargetPos()),
                             "Brute must abandon the destroyed node");
-                    helper.assertTrue(sporeling.getNavigation().isDone()
+                    helper.assertTrue(
+                            sporeling.getNavigation().isDone()
                                     || !node.equals(sporeling.getNavigation().getTargetPos()),
                             "Sporeling must abandon the destroyed node");
                 })
@@ -446,7 +481,11 @@ public final class EntityAiAndCombatGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_stalker_combat", template = "empty", timeoutTicks = 200)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "entity_ai_stalker_combat",
+            template = "empty",
+            timeoutTicks = 200)
     public static void stalkerLeapsDuringCombat(GameTestHelper helper) {
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 12, -4, 8);
         for (int x = -4; x <= 12; x++) {
@@ -464,12 +503,13 @@ public final class EntityAiAndCombatGameTests {
         target.setHiveStrain(HiveStrain.CRIMSON);
         stalker.setSchismTicks(1000);
         target.setSchismTicks(1000);
-        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)
+                .setBaseValue(1000);
         target.setHealth(1000);
         stalker.setTarget(target);
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(stalker.getDeltaMovement().y > 0.3,
-                        "Stalker must leap during combat"))
+                .thenWaitUntil(
+                        () -> helper.assertTrue(stalker.getDeltaMovement().y > 0.3, "Stalker must leap during combat"))
                 .thenExecute(() -> {
                     stalker.discard();
                     target.discard();
@@ -478,7 +518,11 @@ public final class EntityAiAndCombatGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_stalker_leap", template = "empty", timeoutTicks = 100)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "entity_ai_stalker_leap",
+            template = "empty",
+            timeoutTicks = 100)
     public static void stalkerLeapPropelsTowardTarget(GameTestHelper helper) {
         for (int x = 0; x <= 8; x++) {
             for (int z = 0; z <= 4; z++) {
@@ -500,7 +544,8 @@ public final class EntityAiAndCombatGameTests {
                 .thenExecute(() -> {
                     leap.start();
                     Vec3 velocity = stalker.getDeltaMovement();
-                    helper.assertTrue(velocity.y > 0.4 && velocity.x > 0,
+                    helper.assertTrue(
+                            velocity.y > 0.4 && velocity.x > 0,
                             "Leap must propel the stalker upward and toward the target");
                     stalker.discard();
                     target.discard();
@@ -514,11 +559,14 @@ public final class EntityAiAndCombatGameTests {
         var second = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_STALKER.get(), 2, 1, 2);
         var target = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 10, 1, 2);
         try {
-            Vec3 firstDestination = com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(first, target);
-            Vec3 secondDestination = com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(second, target);
+            Vec3 firstDestination =
+                    com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(first, target);
+            Vec3 secondDestination =
+                    com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(second, target);
             double firstSide = firstDestination.z - target.getZ();
             double secondSide = secondDestination.z - target.getZ();
-            helper.assertTrue(firstSide * secondSide < 0,
+            helper.assertTrue(
+                    firstSide * secondSide < 0,
                     "Stalkers with opposite swarm roles must approach opposite sides of the target");
             helper.succeed();
         } finally {
@@ -561,15 +609,18 @@ public final class EntityAiAndCombatGameTests {
         first.setSchismTicks(1000);
         second.setSchismTicks(1000);
         target.setSchismTicks(1000);
-        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)
+                .setBaseValue(1000);
         target.setHealth(1000);
         first.setTarget(target);
         second.setTarget(target);
         helper.startSequence()
                 .thenWaitUntil(() -> {
-                    helper.assertTrue(first.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
+                    helper.assertTrue(
+                            first.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
                             "First stalker must publish a flank position" + diag.apply(first));
-                    helper.assertTrue(second.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
+                    helper.assertTrue(
+                            second.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
                             "Second stalker must publish a flank position" + diag.apply(second));
                 })
                 .thenExecute(() -> {
@@ -577,9 +628,11 @@ public final class EntityAiAndCombatGameTests {
                     HiveBlackboard.updateStrategicState(level, hive);
                 })
                 .thenWaitUntil(() -> {
-                    helper.assertTrue(!first.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
+                    helper.assertTrue(
+                            !first.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
                             "First stalker must discard the destination when the order changes" + diag.apply(first));
-                    helper.assertTrue(!second.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
+                    helper.assertTrue(
+                            !second.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
                             "Second stalker must discard the destination when the order changes" + diag.apply(second));
                 })
                 .thenExecute(() -> {
@@ -587,9 +640,11 @@ public final class EntityAiAndCombatGameTests {
                     HiveBlackboard.updateStrategicState(level, hive);
                 })
                 .thenWaitUntil(() -> {
-                    helper.assertTrue(first.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
+                    helper.assertTrue(
+                            first.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
                             "First stalker must resume flanking after the order returns" + diag.apply(first));
-                    helper.assertTrue(second.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
+                    helper.assertTrue(
+                            second.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
                             "Second stalker must resume flanking after the order returns" + diag.apply(second));
                 })
                 .thenExecute(() -> {
@@ -597,9 +652,11 @@ public final class EntityAiAndCombatGameTests {
                     target.discard();
                 })
                 .thenWaitUntil(() -> {
-                    helper.assertTrue(!first.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
+                    helper.assertTrue(
+                            !first.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
                             "Desynchronization must clear flank position" + diag.apply(first));
-                    helper.assertTrue(!second.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
+                    helper.assertTrue(
+                            !second.getBrain().hasMemoryValue(ModMemoryTypes.STALKER_FLANK_POS.get()),
                             "Removing the target must clear flank position" + diag.apply(second));
                 })
                 .thenExecute(() -> {
@@ -613,7 +670,11 @@ public final class EntityAiAndCombatGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_spitter_brain", template = "empty", timeoutTicks = 180)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            batch = "entity_ai_spitter_brain",
+            template = "empty",
+            timeoutTicks = 180)
     public static void acidSpitterBrainShootsRetreatsAndInvalidatesTarget(GameTestHelper helper) {
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, -6, 13, -5, 9);
         for (int x = -6; x <= 13; x++) {
@@ -631,7 +692,8 @@ public final class EntityAiAndCombatGameTests {
         target.setHiveStrain(HiveStrain.CRIMSON);
 
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(hasAcidShot(helper, spitter),
+                .thenWaitUntil(() -> helper.assertTrue(
+                        hasAcidShot(helper, spitter),
                         "The Brain must acquire and shoot a visible rival (age=" + spitter.tickCount
                                 + ", target=" + spitter.getTarget() + ", valid=" + spitter.canAttack(target)
                                 + ", visible=" + spitter.hasLineOfSight(target)
@@ -645,15 +707,18 @@ public final class EntityAiAndCombatGameTests {
                     if (distanceSquared < 25) {
                         helper.assertTrue(!hasAcidShot(helper, spitter), "Retreat must take priority over shooting");
                     }
-                    helper.assertTrue(distanceSquared >= 25, "The Brain must reach its minimum firing distance"
-                            + " (distance=" + Math.sqrt(distanceSquared) + ", mob=" + spitter.position()
-                            + ", target=" + target.position() + ", navigation=" + spitter.getNavigation().isDone() + ")");
+                    helper.assertTrue(
+                            distanceSquared >= 25,
+                            "The Brain must reach its minimum firing distance"
+                                    + " (distance=" + Math.sqrt(distanceSquared) + ", mob=" + spitter.position()
+                                    + ", target=" + target.position() + ", navigation="
+                                    + spitter.getNavigation().isDone() + ")");
                 })
-                .thenWaitUntil(() -> helper.assertTrue(hasAcidShot(helper, spitter),
-                        "The Brain must resume shooting after retreat"))
+                .thenWaitUntil(() ->
+                        helper.assertTrue(hasAcidShot(helper, spitter), "The Brain must resume shooting after retreat"))
                 .thenExecute(() -> target.discard())
-                .thenWaitUntil(() -> helper.assertTrue(spitter.getTarget() == null,
-                        "The Brain must release a removed target"))
+                .thenWaitUntil(
+                        () -> helper.assertTrue(spitter.getTarget() == null, "The Brain must release a removed target"))
                 .thenExecute(() -> {
                     clearAcidShots(helper, spitter);
                     spitter.discard();
@@ -709,7 +774,8 @@ public final class EntityAiAndCombatGameTests {
         float regroup = com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter);
         var target = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         target.moveTo(spitter.getX() + 1.0, spitter.getY(), spitter.getZ());
-        var dir = new com.alex.mycelialmind.entity.ai.KitingRetreatGoal(spitter, 1.15D).computeTacticalRetreatDirection(target);
+        var dir = new com.alex.mycelialmind.entity.ai.KitingRetreatGoal(spitter, 1.15D)
+                .computeTacticalRetreatDirection(target);
 
         var tracker = PurificationZoneTracker.get(level);
         tracker.removeNode(nodePos);
@@ -718,7 +784,8 @@ public final class EntityAiAndCombatGameTests {
         level.removeBlock(pylonPos, false);
 
         if (regroup < 0.65F) {
-            helper.fail("Expected low-health mob near pylon and away from node to have regroup utility >= 0.65, got " + regroup);
+            helper.fail("Expected low-health mob near pylon and away from node to have regroup utility >= 0.65, got "
+                    + regroup);
             return;
         }
         if (dir.lengthSqr() < 0.9D) {
@@ -749,7 +816,7 @@ public final class EntityAiAndCombatGameTests {
                 new net.neoforged.neoforge.event.level.LevelEvent.Unload(level));
         boolean cleared = com.alex.mycelialmind.hive.HiveBlackboard.getRecentTarget(level) == null
                 && com.alex.mycelialmind.hive.HiveBlackboard.getDoctrine(level)
-                == com.alex.mycelialmind.hive.HiveDoctrine.DORMANT;
+                        == com.alex.mycelialmind.hive.HiveDoctrine.DORMANT;
         boolean otherPreserved = otherTarget.equals(com.alex.mycelialmind.hive.HiveBlackboard.getRecentTarget(other));
         com.alex.mycelialmind.hive.HiveBlackboard.clear(other);
         if (!cleared || !otherPreserved) {
@@ -782,10 +849,9 @@ public final class EntityAiAndCombatGameTests {
         }
 
         var squad = com.alex.mycelialmind.hive.HiveSquadComposer.composeWaveSquad(
-                hive, huntDoctrine, 50, level.getRandom()
-        );
-        if (squad.isEmpty() || (!squad.contains(ModEntities.CHITIN_BRUTE.get())
-                && !squad.contains(ModEntities.BURROWER.get()))) {
+                hive, huntDoctrine, 50, level.getRandom());
+        if (squad.isEmpty()
+                || (!squad.contains(ModEntities.CHITIN_BRUTE.get()) && !squad.contains(ModEntities.BURROWER.get()))) {
             helper.fail("Expected counter-projectile squad to include ChitinBrute or Burrower.");
             return;
         }
@@ -834,11 +900,15 @@ public final class EntityAiAndCombatGameTests {
         com.alex.mycelialmind.hive.HiveBlackboard.clear(level);
         hive.resetAll();
 
-        if (order != com.alex.mycelialmind.hive.HiveOrder.RALLY_NODE || !nodePos.equals(rallyNode)
-                || regroup < 0.35F || !acceptedRally || !allyAcceptedRally
-                || acceptedDestroyedNode || allyAcceptedDestroyedNode) {
-            helper.fail("Expected RALLY_NODE to use the surviving node, got order=" + order
-                    + ", node=" + rallyNode + ", regroup=" + regroup);
+        if (order != com.alex.mycelialmind.hive.HiveOrder.RALLY_NODE
+                || !nodePos.equals(rallyNode)
+                || regroup < 0.35F
+                || !acceptedRally
+                || !allyAcceptedRally
+                || acceptedDestroyedNode
+                || allyAcceptedDestroyedNode) {
+            helper.fail("Expected RALLY_NODE to use the surviving node, got order=" + order + ", node=" + rallyNode
+                    + ", regroup=" + regroup);
             return;
         }
         helper.succeed();
@@ -851,11 +921,15 @@ public final class EntityAiAndCombatGameTests {
         hive.resetAll();
 
         for (int i = 0; i < 30; i++) {
-            hive.recordCombatHotspot(new BlockPos(i * 32, 64, 0), 10.0 + i, level.getGameTime(),
+            hive.recordCombatHotspot(
+                    new BlockPos(i * 32, 64, 0),
+                    10.0 + i,
+                    level.getGameTime(),
                     com.alex.mycelialmind.hive.StimulusType.FIRE);
         }
         if (hive.getHotspots().size() != HiveMindSavedData.MAX_HOTSPOTS) {
-            helper.fail("Expected hotspots to be capped at " + HiveMindSavedData.MAX_HOTSPOTS + ", got " + hive.getHotspots().size());
+            helper.fail("Expected hotspots to be capped at " + HiveMindSavedData.MAX_HOTSPOTS + ", got "
+                    + hive.getHotspots().size());
             return;
         }
         if (hive.getHottestSpot() == null
@@ -870,9 +944,11 @@ public final class EntityAiAndCombatGameTests {
         hive.recordMobCasualty(com.alex.mycelialmind.hive.StimulusType.PROJECTILE);
         if (hive.getCasualties(com.alex.mycelialmind.hive.StimulusType.PROJECTILE) != 2
                 || hive.getMostLethalStimulus() != com.alex.mycelialmind.hive.StimulusType.PROJECTILE
-                || com.alex.mycelialmind.hive.HiveSquadComposer.findDominantStimulus(hive) != com.alex.mycelialmind.hive.StimulusType.PROJECTILE
+                || com.alex.mycelialmind.hive.HiveSquadComposer.findDominantStimulus(hive)
+                        != com.alex.mycelialmind.hive.StimulusType.PROJECTILE
                 || hive.getEffectivenessPressure() <= 0.0) {
-            helper.fail("Expected casualties to pivot dominant stimulus to PROJECTILE and raise effectiveness pressure.");
+            helper.fail(
+                    "Expected casualties to pivot dominant stimulus to PROJECTILE and raise effectiveness pressure.");
             return;
         }
 
@@ -880,7 +956,8 @@ public final class EntityAiAndCombatGameTests {
         com.alex.mycelialmind.hive.HiveBlackboard.clear(level);
         com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.clearDecoys(level);
         BlockPos nearSpot = helper.absolutePos(new BlockPos(8, 1, 8));
-        hive.recordCombatHotspot(nearSpot, 22.0, level.getGameTime(), com.alex.mycelialmind.hive.StimulusType.EXPLOSION);
+        hive.recordCombatHotspot(
+                nearSpot, 22.0, level.getGameTime(), com.alex.mycelialmind.hive.StimulusType.EXPLOSION);
         var scout = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 2, 1, 2);
         new com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor().tick(level, scout);
         BlockPos investigated = com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.getSharedTargetPos(scout);
@@ -890,8 +967,9 @@ public final class EntityAiAndCombatGameTests {
             helper.fail("Expected HiveMindSensor to direct idle mob toward hottest spatial memory spot: expected="
                     + nearSpot + ", actual=" + investigated
                     + ", protected=" + PurificationZoneTracker.get(level).isProtected(nearSpot)
-                    + ", decoy=" + com.alex.mycelialmind.hive.MycorrhizalAcousticTracker
-                            .getNearestActiveDecoy(level, scout.blockPosition(), 20));
+                    + ", decoy="
+                    + com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.getNearestActiveDecoy(
+                            level, scout.blockPosition(), 20));
             return;
         }
         helper.succeed();
@@ -906,8 +984,10 @@ public final class EntityAiAndCombatGameTests {
         var stalker = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_STALKER.get(), 4, 1, 2);
         var ally = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 6, 1, 2);
 
-        if (com.alex.mycelialmind.hive.HiveSwarmCoordinator.assignRole(brute) != com.alex.mycelialmind.hive.SwarmRole.FRONT_ANCHOR
-                || com.alex.mycelialmind.hive.HiveSwarmCoordinator.assignRole(weaver) != com.alex.mycelialmind.hive.SwarmRole.SUPPORT_REAR) {
+        if (com.alex.mycelialmind.hive.HiveSwarmCoordinator.assignRole(brute)
+                        != com.alex.mycelialmind.hive.SwarmRole.FRONT_ANCHOR
+                || com.alex.mycelialmind.hive.HiveSwarmCoordinator.assignRole(weaver)
+                        != com.alex.mycelialmind.hive.SwarmRole.SUPPORT_REAR) {
             helper.fail("Expected ChitinBrute=FRONT_ANCHOR and SynapseWeaver=SUPPORT_REAR.");
             return;
         }
@@ -1042,7 +1122,8 @@ public final class EntityAiAndCombatGameTests {
         var brute = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 2, 1, 2);
         com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.addCombatXp(
                 level, brute, com.alex.mycelialmind.hive.StimulusType.PROJECTILE, 100);
-        if (brute.getEvolutionRank() != EvolutionRank.MUTATED || hive.getStimulusScore(com.alex.mycelialmind.hive.StimulusType.PROJECTILE) < 1.9) {
+        if (brute.getEvolutionRank() != EvolutionRank.MUTATED
+                || hive.getStimulusScore(com.alex.mycelialmind.hive.StimulusType.PROJECTILE) < 1.9) {
             helper.fail("Expected 100 Brain XP to self-promote ChitinBrute to MUTATED and feed +2.0 stimulus to Hive.");
             return;
         }
@@ -1091,17 +1172,22 @@ public final class EntityAiAndCombatGameTests {
             return;
         }
         var dummyTarget = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
-        float squadCharge = com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateChargeUtility(mob, dummyTarget);
+        float squadCharge =
+                com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateChargeUtility(mob, dummyTarget);
         if (squadCharge < 0.25F) {
             helper.fail("Expected >= 2 allies cohesion to boost charge utility >= 0.25, got " + squadCharge);
             return;
         }
 
-        new com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour().tryStart(level, mob, level.getGameTime());
-        new com.alex.mycelialmind.entity.ai.brain.hive.HiveHotspotPatrolBehaviour().tryStart(level, mob, level.getGameTime());
+        new com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour()
+                .tryStart(level, mob, level.getGameTime());
+        new com.alex.mycelialmind.entity.ai.brain.hive.HiveHotspotPatrolBehaviour()
+                .tryStart(level, mob, level.getGameTime());
 
         boolean healed = mob.getHealth() > hpBefore;
-        boolean hasWalkTarget = mob.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET).isPresent();
+        boolean hasWalkTarget = mob.getBrain()
+                .getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET)
+                .isPresent();
 
         PurificationZoneTracker.get(level).removeNode(nodePos);
         level.removeBlock(nodePos, false);
@@ -1111,7 +1197,8 @@ public final class EntityAiAndCombatGameTests {
         ally2.discard();
 
         if (!healed || !hasWalkTarget) {
-            helper.fail("Expected HiveNodeRegenBehaviour to heal (" + healed + ") and HiveHotspotPatrolBehaviour to set WALK_TARGET (" + hasWalkTarget + ").");
+            helper.fail("Expected HiveNodeRegenBehaviour to heal (" + healed
+                    + ") and HiveHotspotPatrolBehaviour to set WALK_TARGET (" + hasWalkTarget + ").");
             return;
         }
         helper.succeed();
@@ -1154,7 +1241,8 @@ public final class EntityAiAndCombatGameTests {
         var grad = map.samplePheromoneGradient(origin.offset(-16, 0, 0));
 
         if (center.pheromone() < 0.99F || east.pheromone() <= 0.0F || grad.x <= 0.1D) {
-            helper.fail(String.format("InfluenceMap propagation/gradient invalid: center=%.2f east=%.2f gradX=%.2f",
+            helper.fail(String.format(
+                    "InfluenceMap propagation/gradient invalid: center=%.2f east=%.2f gradX=%.2f",
                     center.pheromone(), east.pheromone(), grad.x));
             return;
         }
@@ -1182,14 +1270,18 @@ public final class EntityAiAndCombatGameTests {
         var m1 = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 1, arenaY + 1, 1);
         var m2 = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 1, arenaY + 1, 2);
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(level.getEntitiesOfClass(
-                                MycelialMob.class, m1.getBoundingBox().inflate(5.5D),
-                                mob -> mob == m2 && mob.isAlive()).contains(m2),
+                .thenWaitUntil(() -> helper.assertTrue(
+                        level.getEntitiesOfClass(
+                                        MycelialMob.class,
+                                        m1.getBoundingBox().inflate(5.5D),
+                                        mob -> mob == m2 && mob.isAlive())
+                                .contains(m2),
                         "Steering test must find its nearby ally after entity registration"))
                 .thenExecute(() -> {
                     try {
                         var steering = com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSteeringOffset(m1, level);
-                        helper.assertTrue(steering.z < 0.0D && steering.length() <= 2.21D,
+                        helper.assertTrue(
+                                steering.z < 0.0D && steering.length() <= 2.21D,
                                 "Steering separation failed: z=" + steering.z + " len=" + steering.length());
                     } finally {
                         m1.discard();
@@ -1229,25 +1321,39 @@ public final class EntityAiAndCombatGameTests {
 
             com.alex.mycelialmind.hive.HiveBlackboard.getInfluenceMap(level)
                     .addInfluence(spitter.blockPosition(), -0.60F, 0.90F, 0.0F);
-            float threatenedKite = com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateKiteUtility(spitter, player);
-            float threatenedRegroup = com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter);
+            float threatenedKite =
+                    com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateKiteUtility(spitter, player);
+            float threatenedRegroup =
+                    com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter);
 
             if (threatenedKite <= baseKite || threatenedRegroup <= baseRegroup) {
-                helper.fail(String.format("Influence threat did not raise kite/regroup utility: kite %.3f->%.3f, regroup %.3f->%.3f",
+                helper.fail(String.format(
+                        "Influence threat did not raise kite/regroup utility: kite %.3f->%.3f, regroup %.3f->%.3f",
                         baseKite, threatenedKite, baseRegroup, threatenedRegroup));
                 return;
             }
 
             var relaxationSquad = com.alex.mycelialmind.hive.HiveSquadComposer.composeWaveSquad(
-                    hive, com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT, 25, level.getRandom(),
-                    com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.RELAXATION, 0, false);
+                    hive,
+                    com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT,
+                    25,
+                    level.getRandom(),
+                    com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.RELAXATION,
+                    0,
+                    false);
             var tideSquad = com.alex.mycelialmind.hive.HiveSquadComposer.composeWaveSquad(
-                    hive, com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT, 75, level.getRandom(),
-                    com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.PEAK, 1, true);
-            if (relaxationSquad.size() != 2 || tideSquad.size() != 7
+                    hive,
+                    com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT,
+                    75,
+                    level.getRandom(),
+                    com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.PEAK,
+                    1,
+                    true);
+            if (relaxationSquad.size() != 2
+                    || tideSquad.size() != 7
                     || tideSquad.get(0) != ModEntities.SPORE_ARCHITECT.get()) {
-                helper.fail("Squad composer pacing/tide/symbiotic modulation mismatch: relax="
-                        + relaxationSquad.size() + " tide=" + tideSquad.size());
+                helper.fail("Squad composer pacing/tide/symbiotic modulation mismatch: relax=" + relaxationSquad.size()
+                        + " tide=" + tideSquad.size());
                 return;
             }
 
@@ -1324,14 +1430,16 @@ public final class EntityAiAndCombatGameTests {
             BlockPos sensedNode = com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.getNearestNodePos(mob);
             BlockPos sensedShared = com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.getSharedTargetPos(mob);
             float droneThreat = com.alex.mycelialmind.hive.HiveBlackboard.getInfluenceMap(level)
-                    .sample(drone.blockPosition()).threat();
+                    .sample(drone.blockPosition())
+                    .threat();
 
             if (!relayPos.equals(sensedNode)) {
                 helper.fail("HiveMindSensor picked wrong nearest node (expected RELAY, got " + sensedNode + ")");
                 return;
             }
             if (!decoyPos.equals(sensedShared)) {
-                helper.fail("HiveMindSensor did not sense active NeuralEchoDecoy into SHARED_TARGET_POS, got " + sensedShared);
+                helper.fail("HiveMindSensor did not sense active NeuralEchoDecoy into SHARED_TARGET_POS, got "
+                        + sensedShared);
                 return;
             }
             if (droneThreat <= 0.0F) {
@@ -1357,7 +1465,8 @@ public final class EntityAiAndCombatGameTests {
         player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(8.0D, 1.0D, 8.0D)));
         spitter.setTarget(player);
 
-        net.minecraft.world.phys.Vec3 approach = com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(spitter, player);
+        net.minecraft.world.phys.Vec3 approach =
+                com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(spitter, player);
         if (!Double.isFinite(approach.x) || !Double.isFinite(approach.z)) {
             helper.fail("computeSwarmApproachPos returned non-finite coords: " + approach);
             return;
@@ -1391,27 +1500,40 @@ public final class EntityAiAndCombatGameTests {
         hive.resetAll();
 
         // Stress pacing transitions: BUILD_UP -> PEAK -> RELAXATION
-        if (com.alex.mycelialmind.hive.HiveBlackboard.getPacingPhase(level) != com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.BUILD_UP) {
+        if (com.alex.mycelialmind.hive.HiveBlackboard.getPacingPhase(level)
+                != com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.BUILD_UP) {
             helper.fail("Expected initial BUILD_UP pacing phase");
             return;
         }
         com.alex.mycelialmind.hive.HiveBlackboard.recordCombatStress(level, 0.70F);
-        if (com.alex.mycelialmind.hive.HiveBlackboard.getPacingPhase(level) != com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.PEAK) {
+        if (com.alex.mycelialmind.hive.HiveBlackboard.getPacingPhase(level)
+                != com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.PEAK) {
             helper.fail("Expected PEAK pacing phase at 0.70 stress");
             return;
         }
         com.alex.mycelialmind.hive.HiveBlackboard.recordCombatStress(level, 0.25F);
-        if (com.alex.mycelialmind.hive.HiveBlackboard.getPacingPhase(level) != com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.RELAXATION) {
+        if (com.alex.mycelialmind.hive.HiveBlackboard.getPacingPhase(level)
+                != com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.RELAXATION) {
             helper.fail("Expected RELAXATION pacing phase after >= 0.90 stress spike");
             return;
         }
 
         var normalSquad = com.alex.mycelialmind.hive.HiveSquadComposer.composeWaveSquad(
-                hive, com.alex.mycelialmind.hive.HiveDoctrine.FORAGING, 25, level.getRandom(),
-                com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.BUILD_UP, 0, false);
+                hive,
+                com.alex.mycelialmind.hive.HiveDoctrine.FORAGING,
+                25,
+                level.getRandom(),
+                com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.BUILD_UP,
+                0,
+                false);
         var relaxSquad = com.alex.mycelialmind.hive.HiveSquadComposer.composeWaveSquad(
-                hive, com.alex.mycelialmind.hive.HiveDoctrine.FORAGING, 25, level.getRandom(),
-                com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.RELAXATION, 0, false);
+                hive,
+                com.alex.mycelialmind.hive.HiveDoctrine.FORAGING,
+                25,
+                level.getRandom(),
+                com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.RELAXATION,
+                0,
+                false);
         if (normalSquad.size() != 3 || relaxSquad.size() != 2) {
             helper.fail("Pacing squad size mismatch: normal=" + normalSquad.size() + " relax=" + relaxSquad.size());
             return;
@@ -1424,8 +1546,10 @@ public final class EntityAiAndCombatGameTests {
     public static void synapticBenchSynthesizesChimeraOvum(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos benchPos = helper.absolutePos(new BlockPos(2, 1, 2));
-        level.setBlockAndUpdate(benchPos, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get().defaultBlockState());
-        if (!(level.getBlockEntity(benchPos) instanceof com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity bench)) {
+        level.setBlockAndUpdate(
+                benchPos, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get().defaultBlockState());
+        if (!(level.getBlockEntity(benchPos)
+                instanceof com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity bench)) {
             helper.fail("Missing SynapticBenchBlockEntity.");
             return;
         }
@@ -1442,7 +1566,8 @@ public final class EntityAiAndCombatGameTests {
         level.removeBlock(benchPos, false);
 
         if (!untypedOut.isEmpty() || !out.is(ModItems.CHIMERA_OVUM.get())) {
-            helper.fail("Expected Chimera Ovum output only for typed sample, got untyped=" + untypedOut + " typed=" + out);
+            helper.fail(
+                    "Expected Chimera Ovum output only for typed sample, got untyped=" + untypedOut + " typed=" + out);
             return;
         }
         helper.succeed();
@@ -1477,14 +1602,15 @@ public final class EntityAiAndCombatGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, ovum);
 
         var ctx = new net.minecraft.world.item.context.UseOnContext(
-                player, InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(nodePos), Direction.UP, nodePos, false)
-        );
+                player,
+                InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(nodePos), Direction.UP, nodePos, false));
         var firstRes = ovum.getItem().useOn(ctx);
         int stabilityAfterFirst = be.getSymbioticStability();
         var secondRes = ovum.getItem().useOn(ctx);
 
-        var chimeras = level.getEntitiesOfClass(com.alex.mycelialmind.entity.MycelialChimeraEntity.class, new AABB(nodePos).inflate(8.0D));
+        var chimeras = level.getEntitiesOfClass(
+                com.alex.mycelialmind.entity.MycelialChimeraEntity.class, new AABB(nodePos).inflate(8.0D));
         boolean distinctGenes = !chimeras.isEmpty()
                 && chimeras.get(0).getChassisGene() != chimeras.get(0).getMutationGene();
         chimeras.forEach(com.alex.mycelialmind.entity.MycelialChimeraEntity::discard);
@@ -1496,14 +1622,19 @@ public final class EntityAiAndCombatGameTests {
                 || secondRes != net.minecraft.world.InteractionResult.FAIL
                 || chimeras.size() != 1
                 || !distinctGenes) {
-            helper.fail(String.format("Chimera hatch/limit failed: first=%s stab=%d second=%s count=%d distinct=%s",
+            helper.fail(String.format(
+                    "Chimera hatch/limit failed: first=%s stab=%d second=%s count=%d distinct=%s",
                     firstRes, stabilityAfterFirst, secondRes, chimeras.size(), distinctGenes));
             return;
         }
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "chimera_evolution", timeoutTicks = 200)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "chimera_evolution",
+            timeoutTicks = 200)
     public static void chimeraGeneRerollRankEvolutionAndAutonomousMutation(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(new BlockPos(3, 1, 3));
@@ -1514,8 +1645,8 @@ public final class EntityAiAndCombatGameTests {
         boolean[] distinct = new boolean[1];
 
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(entityChunksReady(level, center, 12),
-                        "Chimera arena chunks must be entity-ticking"))
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, center, 12), "Chimera arena chunks must be entity-ticking"))
                 .thenExecute(() -> {
                     chimera[0] = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_CHIMERA.get(), 3, 1, 3);
                     chimera[0].setNoGravity(true);
@@ -1533,15 +1664,18 @@ public final class EntityAiAndCombatGameTests {
                     chimera[0].setGenes(AdaptationTrait.MELEE_THORNS, AdaptationTrait.BLAST_SHIELDED);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(
-                        level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,
-                                hostile[0].getBoundingBox().inflate(1.0D)).contains(hostile[0]),
+                        level.getEntitiesOfClass(
+                                        net.minecraft.world.entity.monster.Monster.class,
+                                        hostile[0].getBoundingBox().inflate(1.0D))
+                                .contains(hostile[0]),
                         "Chimera target must be indexed before testing its ability"))
                 .thenExecute(() -> {
                     try {
                         boolean firedAbility = chimera[0].tickAutonomousMutationAbility(level);
-                        helper.assertTrue(health[1] > health[0] && health[2] > health[1]
-                                        && distinct[0] && firedAbility,
-                                String.format("Chimera evolution/ability failed: hp0=%.1f hpM=%.1f hpE=%.1f distinct=%s fired=%s",
+                        helper.assertTrue(
+                                health[1] > health[0] && health[2] > health[1] && distinct[0] && firedAbility,
+                                String.format(
+                                        "Chimera evolution/ability failed: hp0=%.1f hpM=%.1f hpE=%.1f distinct=%s fired=%s",
                                         health[0], health[1], health[2], distinct[0], firedAbility));
                     } finally {
                         hostile[0].discard();
@@ -1570,38 +1704,55 @@ public final class EntityAiAndCombatGameTests {
             com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.clearDecoys(level);
 
             // 1. Diplomatic spoofing protects Mimic unless SYNAPTIC_VISION is active
-            mimic.setMimicPersona(com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.INFILTRATION_SPOOF);
+            mimic.setMimicPersona(
+                    com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.INFILTRATION_SPOOF);
             mimic.setUnmasked(false);
-            helper.assertTrue(MycelialMob.isFriendlyToPlayer(mimic, mock),
+            helper.assertTrue(
+                    MycelialMob.isFriendlyToPlayer(mimic, mock),
                     "Covert INFILTRATION_SPOOF Mimic must spoof friendliness to player and turret filters.");
             mock.addEffect(new MobEffectInstance(ModEffects.SYNAPTIC_VISION, 200, 0));
-            helper.assertFalse(MycelialMob.isFriendlyToPlayer(mimic, mock),
+            helper.assertFalse(
+                    MycelialMob.isFriendlyToPlayer(mimic, mock),
                     "SYNAPTIC_VISION must pierce Mimic diplomatic spoofing.");
             mock.removeEffect(ModEffects.SYNAPTIC_VISION);
 
             // 2. Habit-driven stance & Symbiotic Mutagen parasitism
-            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.HIGH_MOBILITY,
+            hive.recordHabit(
+                    com.alex.mycelialmind.hive.PlayerHabit.HIGH_MOBILITY,
                     HiveMindSavedData.HABIT_ACTIVATION_THRESHOLD + 5.0);
-            mock.getData(ModAttachments.SYMBIOSIS).equipMutagen(com.alex.mycelialmind.symbiosis.SymbioticMutagen.KINETIC_STRAFE);
+            mock.getData(ModAttachments.SYMBIOSIS)
+                    .equipMutagen(com.alex.mycelialmind.symbiosis.SymbioticMutagen.KINETIC_STRAFE);
             var stance = mimic.evaluateTargetStance(mock);
-            helper.assertTrue(stance == com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.SPORE_MARKSMAN,
+            helper.assertTrue(
+                    stance == com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.SPORE_MARKSMAN,
                     "Mimic must counter HIGH_MOBILITY habit with SPORE_MARKSMAN stance.");
 
             // 3. Tripartite sabotage: jam turret, drain symbiotic node, consume decoy
-            level.setBlockAndUpdate(turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
             level.setBlockAndUpdate(symPos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
             tracker.addNode(symPos, com.alex.mycelialmind.world.SynapticNodeType.SYMBIOTIC);
             com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.registerDecoy(level, decoyPos, 200);
-            helper.assertTrue(com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.hasActiveDecoyNear(level, decoyPos, 2),
+            helper.assertTrue(
+                    com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.hasActiveDecoyNear(level, decoyPos, 2),
                     "Decoy must be active before Mimic sabotage.");
 
             boolean sabotaged = mimic.tryExecuteNetworkSabotage(level, mock);
             helper.assertTrue(sabotaged, "Mimic network sabotage must trigger against nearby defenses/nodes/decoys.");
-            var turretBe = level.getBlockEntity(turretPos) instanceof com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity t ? t : null;
-            var symBe = level.getBlockEntity(symPos) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity s ? s : null;
+            var turretBe = level.getBlockEntity(turretPos)
+                            instanceof com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity t
+                    ? t
+                    : null;
+            var symBe =
+                    level.getBlockEntity(symPos) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity s
+                            ? s
+                            : null;
             helper.assertTrue(turretBe != null && turretBe.isJammed(), "Sabotage must jam nearby PurificationTurret.");
-            helper.assertTrue(symBe != null && symBe.getSymbioticStability() < 100, "Sabotage must drain SymbioticNode stability.");
-            helper.assertFalse(com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.hasActiveDecoyNear(level, decoyPos, 2),
+            helper.assertTrue(
+                    symBe != null && symBe.getSymbioticStability() < 100,
+                    "Sabotage must drain SymbioticNode stability.");
+            helper.assertFalse(
+                    com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.hasActiveDecoyNear(level, decoyPos, 2),
                     "Sabotage must consume/invert nearby NeuralEchoDecoy.");
 
             // 4. Bio-Scanner Synaptic Shock unmasking: clears deception, unjams turret, triggers Desync & +25% dmg
@@ -1609,13 +1760,16 @@ public final class EntityAiAndCombatGameTests {
             ItemStack scanner = new ItemStack(ModItems.BIO_SCANNER.get());
             scanner.interactLivingEntity(mock, mimic, net.minecraft.world.InteractionHand.MAIN_HAND);
 
-            helper.assertTrue(mimic.isUnmasked() && mimic.isDesynced() && mimic.getShockTicks() > 0,
+            helper.assertTrue(
+                    mimic.isUnmasked() && mimic.isDesynced() && mimic.getShockTicks() > 0,
                     "BioScanner interaction must unmask Mimic and inflict Desync + Synaptic Shock.");
             helper.assertTrue(mimic.wasUnmaskedByCounterplay(), "Counterplay unmask flag must be recorded for loot.");
-            helper.assertFalse(hive.isDeceptionActive(level.getGameTime()),
+            helper.assertFalse(
+                    hive.isDeceptionActive(level.getGameTime()),
                     "Synaptic Shock must clear active Pavlovian deception.");
             helper.assertFalse(turretBe.isJammed(), "Synaptic Shock must clear jam on nearby PurificationTurret.");
-            helper.assertTrue(mimic.getParasitizedMutagen() == null, "Synaptic Shock/Desync must strip parasitized mutagen.");
+            helper.assertTrue(
+                    mimic.getParasitizedMutagen() == null, "Synaptic Shock/Desync must strip parasitized mutagen.");
 
             helper.succeed();
         } finally {
@@ -1644,12 +1798,11 @@ public final class EntityAiAndCombatGameTests {
                     com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_SLAM,
                     mock,
                     1,
-                    false
-            );
+                    false);
             helper.assertTrue(
-                    behemoth.getCombatState() == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP,
-                    "Boss must enter WINDUP when an attack starts."
-            );
+                    behemoth.getCombatState()
+                            == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP,
+                    "Boss must enter WINDUP when an attack starts.");
             boolean sawTelegraphLock = false;
             boolean sawActive = false;
             boolean sawRecovery = false;
@@ -1665,38 +1818,45 @@ public final class EntityAiAndCombatGameTests {
                     sawRecovery = true;
                 }
             }
-            helper.assertTrue(sawTelegraphLock && sawActive && sawRecovery,
+            helper.assertTrue(
+                    sawTelegraphLock && sawActive && sawRecovery,
                     "Boss state machine must progress through WINDUP (with lock-in) -> ACTIVE -> RECOVERY.");
 
             // 2. Phase-skip damage clamp: a massive single hit cannot skip Phase 2 and kill from 100% HP
             behemoth.setHealth(behemoth.getMaxHealth());
             behemoth.invulnerableTime = 0;
             behemoth.hurt(level.damageSources().magic(), 500.0F);
-            helper.assertTrue(behemoth.isAlive() && behemoth.getHealth() >= behemoth.getMaxHealth() * 0.45F,
+            helper.assertTrue(
+                    behemoth.isAlive() && behemoth.getHealth() >= behemoth.getMaxHealth() * 0.45F,
                     "Phase-skip damage clamp must stop a single massive hit just past the Phase 2 threshold.");
             behemoth.setHealth(behemoth.getMaxHealth());
 
             // 3. Physical carapace shatter via ARMORED_CARAPACE part -> STAGGERED + lowered WEAK_POINT
             behemoth.aiStep();
             var parts = behemoth.getParts();
-            com.alex.mycelialmind.entity.MycelialBossPart weakPart = (com.alex.mycelialmind.entity.MycelialBossPart) parts[0];
-            com.alex.mycelialmind.entity.MycelialBossPart carapacePart = (com.alex.mycelialmind.entity.MycelialBossPart) parts[1];
+            com.alex.mycelialmind.entity.MycelialBossPart weakPart =
+                    (com.alex.mycelialmind.entity.MycelialBossPart) parts[0];
+            com.alex.mycelialmind.entity.MycelialBossPart carapacePart =
+                    (com.alex.mycelialmind.entity.MycelialBossPart) parts[1];
             double weakYBefore = weakPart.getY();
 
             for (int hit = 0; hit < 10 && !behemoth.isCarapaceBroken(); hit++) {
                 behemoth.invulnerableTime = 0;
                 carapacePart.hurt(level.damageSources().magic(), 12.0F);
             }
-            helper.assertTrue(behemoth.isCarapaceBroken(), "Sustained hits to ARMORED_CARAPACE must shatter the carapace.");
+            helper.assertTrue(
+                    behemoth.isCarapaceBroken(), "Sustained hits to ARMORED_CARAPACE must shatter the carapace.");
             helper.assertTrue(behemoth.isBossStaggered(), "Carapace break must trigger STAGGERED state.");
             behemoth.aiStep();
-            helper.assertTrue(weakPart.getY() < weakYBefore - 0.5D,
+            helper.assertTrue(
+                    weakPart.getY() < weakYBefore - 0.5D,
                     "Shattering carapace must physically lower WEAK_POINT hitbox for melee punishment.");
 
             // 4. Phase 2 transition at <= 50% HP restores carapace cleanly
             behemoth.setHealth(behemoth.getMaxHealth() * 0.45F);
             behemoth.customServerAiStep();
-            helper.assertTrue(behemoth.getBehemothPhase() == 2, "SporeBehemoth must transition to Phase 2 below 50% HP.");
+            helper.assertTrue(
+                    behemoth.getBehemothPhase() == 2, "SporeBehemoth must transition to Phase 2 below 50% HP.");
             helper.assertFalse(behemoth.isCarapaceBroken(), "Phase transition must restore carapace integrity.");
 
             helper.succeed();
@@ -1722,22 +1882,27 @@ public final class EntityAiAndCombatGameTests {
             brute.invulnerableTime = 0;
             brute.hurt(level.damageSources().mobAttack(targetB), 14.0F);
             brute.resolveThreatTableTarget(level);
-            helper.assertTrue(brute.getTarget() == targetB,
+            helper.assertTrue(
+                    brute.getTarget() == targetB,
                     "MobThreatTable must prioritize higher-threat attacker B over light attacker A.");
             String grudgeKey = com.alex.mycelialmind.hive.MobEpisodicMemory.grudgeKey(targetB.getUUID());
-            helper.assertTrue(brute.getEpisodicMemory().hasMemory(grudgeKey),
+            helper.assertTrue(
+                    brute.getEpisodicMemory().hasMemory(grudgeKey),
                     "Heavy hit must record personal grudge in MobEpisodicMemory.");
 
             // 2. Episodic memory NBT round-trip
-            brute.getEpisodicMemory().remember(com.alex.mycelialmind.hive.MobEpisodicMemory.KEY_TRAUMA_GRENADE,
-                    level.getGameTime());
+            brute.getEpisodicMemory()
+                    .remember(com.alex.mycelialmind.hive.MobEpisodicMemory.KEY_TRAUMA_GRENADE, level.getGameTime());
             net.minecraft.nbt.CompoundTag saved = new net.minecraft.nbt.CompoundTag();
             brute.addAdditionalSaveData(saved);
             restoredBrute.readAdditionalSaveData(saved);
-            helper.assertTrue(restoredBrute.getEpisodicMemory().hasMemory(
-                    com.alex.mycelialmind.hive.MobEpisodicMemory.KEY_TRAUMA_GRENADE),
+            helper.assertTrue(
+                    restoredBrute
+                            .getEpisodicMemory()
+                            .hasMemory(com.alex.mycelialmind.hive.MobEpisodicMemory.KEY_TRAUMA_GRENADE),
                     "Episodic grenade trauma must persist across NBT save/load.");
-            helper.assertTrue(restoredBrute.getEpisodicMemory().hasMemory(grudgeKey),
+            helper.assertTrue(
+                    restoredBrute.getEpisodicMemory().hasMemory(grudgeKey),
                     "Episodic grudge must persist across NBT save/load.");
 
             // 3. Imminent hazard evasion goal activates on nearby PurifierGrenadeProjectile
@@ -1745,13 +1910,15 @@ public final class EntityAiAndCombatGameTests {
             grenade.setPos(brutePos.getX() + 2.0D, brutePos.getY() + 0.5D, brutePos.getZ() + 0.5D);
             level.addFreshEntity(grenade);
             var evadeGoal = new com.alex.mycelialmind.entity.ai.ImminentHazardEvadeGoal(brute);
-            helper.assertTrue(evadeGoal.canUse(),
-                    "ImminentHazardEvadeGoal must activate for nearby PurifierGrenadeProjectile.");
+            helper.assertTrue(
+                    evadeGoal.canUse(), "ImminentHazardEvadeGoal must activate for nearby PurifierGrenadeProjectile.");
 
             // 4. Event-driven tactical alarm triggers TacticalShelterGoal on SporeArchitectEntity
-            HiveBlackboard.broadcastTacticalAlarm(level, architect.blockPosition().offset(2, 0, 0), 20.0D, 100);
+            HiveBlackboard.broadcastTacticalAlarm(
+                    level, architect.blockPosition().offset(2, 0, 0), 20.0D, 100);
             var shelterGoal = new com.alex.mycelialmind.entity.ai.TacticalShelterGoal(architect);
-            helper.assertTrue(shelterGoal.canUse(),
+            helper.assertTrue(
+                    shelterGoal.canUse(),
                     "TacticalShelterGoal must activate on SporeArchitectEntity when TacticalAlarm is broadcast.");
 
             helper.succeed();
@@ -1786,17 +1953,17 @@ public final class EntityAiAndCombatGameTests {
             helper.assertTrue(
                     discovery.hasEngram(com.alex.mycelialmind.hive.FieldEngramId.OUTBREAK_SIGNAL),
                     "Using FieldEngramItem must archive the engram in PlayerDiscoveryData.");
-            helper.assertTrue(discovery.countDiscoveredEngrams() == 1,
-                    "Discovered engram count must increment to 1.");
-            helper.assertTrue(engramStack.isEmpty(),
-                    "Absorbing FieldEngramItem in survival must consume the stack cleanly.");
+            helper.assertTrue(discovery.countDiscoveredEngrams() == 1, "Discovered engram count must increment to 1.");
+            helper.assertTrue(
+                    engramStack.isEmpty(), "Absorbing FieldEngramItem in survival must consume the stack cleanly.");
 
             // Re-using an already archived engram does not duplicate count
             ItemStack duplicateStack = com.alex.mycelialmind.item.FieldEngramItem.createStack(
                     com.alex.mycelialmind.hive.FieldEngramId.OUTBREAK_SIGNAL);
             fakePlayer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, duplicateStack);
             duplicateStack.use(level, fakePlayer, net.minecraft.world.InteractionHand.MAIN_HAND);
-            helper.assertTrue(discovery.countDiscoveredEngrams() == 1,
+            helper.assertTrue(
+                    discovery.countDiscoveredEngrams() == 1,
                     "Duplicate engram absorption must not inflate discovered count.");
 
             // NBT persistence and network StreamCodec round-trip
@@ -1811,17 +1978,23 @@ public final class EntityAiAndCombatGameTests {
             var buf = io.netty.buffer.Unpooled.buffer();
             DiscoverySyncPayload.STREAM_CODEC.encode(buf, payload);
             DiscoverySyncPayload decoded = DiscoverySyncPayload.STREAM_CODEC.decode(buf);
-            helper.assertTrue(decoded.equals(payload)
-                            && decoded.discoveredEngramsMask() == discovery.getDiscoveredEngramsMask(),
+            helper.assertTrue(
+                    decoded.equals(payload) && decoded.discoveredEngramsMask() == discovery.getDiscoveredEngramsMask(),
                     "DiscoverySyncPayload STREAM_CODEC must round-trip discoveredEngramsMask intact.");
 
-            helper.assertTrue(ProgressionGoalEngine.isCodexGateUnlocked(
-                            "engram:outbreak_signal", 1, false, false, false,
-                            restored.getDiscoveredEngramsMask(), false),
+            helper.assertTrue(
+                    ProgressionGoalEngine.isCodexGateUnlocked(
+                            "engram:outbreak_signal",
+                            1,
+                            false,
+                            false,
+                            false,
+                            restored.getDiscoveredEngramsMask(),
+                            false),
                     "Codex gate for absorbed engram must unlock.");
-            helper.assertFalse(ProgressionGoalEngine.isCodexGateUnlocked(
-                            "engram:overmind_cycle", 4, true, true, false,
-                            restored.getDiscoveredEngramsMask(), true),
+            helper.assertFalse(
+                    ProgressionGoalEngine.isCodexGateUnlocked(
+                            "engram:overmind_cycle", 4, true, true, false, restored.getDiscoveredEngramsMask(), true),
                     "Codex gate for uncollected engram must remain locked.");
 
             helper.succeed();
@@ -1841,51 +2014,75 @@ public final class EntityAiAndCombatGameTests {
                 com.alex.mycelialmind.hive.HiveCycleSavedData.get(overworld);
         CompoundTag owHiveSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
         CompoundTag cyclesSnapshot = cycles.save(new CompoundTag(), overworld.registryAccess());
+        var campaign = com.alex.mycelialmind.hive.HiveCampaignProgressData.get(overworld);
+        CompoundTag campaignSnapshot = campaign.save(new CompoundTag(), overworld.registryAccess());
         BlockPos dropPos = helper.absolutePos(new BlockPos(4, 2, 4));
         ApexMatriarchEntity matriarch = null;
         try {
             owHive.resetAll();
             cycles.resetAll();
-            helper.assertFalse(com.alex.mycelialmind.hive.HiveCycleDirector.isCycleUnlocked(overworld),
+            campaign.restore(new CompoundTag());
+            helper.assertFalse(
+                    com.alex.mycelialmind.hive.HiveCycleDirector.isCycleUnlocked(overworld),
                     "Hive Cycles must stay locked before Apex Matriarch is defeated.");
             int mask = com.alex.mycelialmind.hive.HiveCycleMutator.PRIMORDIAL_APEX.bitMask()
                     | com.alex.mycelialmind.hive.HiveCycleMutator.SYNAPTIC_SWARM.bitMask()
                     | com.alex.mycelialmind.hive.HiveCycleMutator.HYPER_ADAPTATION.bitMask();
-            helper.assertFalse(com.alex.mycelialmind.hive.HiveCycleDirector.startCycle(null, overworld, mask),
+            helper.assertFalse(
+                    com.alex.mycelialmind.hive.HiveCycleDirector.startCycle(null, overworld, mask),
                     "startCycle must fail while Matriarch defeat is not recorded.");
 
             owHive.recordMatriarchDefeat(overworld.getGameTime());
-            helper.assertTrue(com.alex.mycelialmind.hive.HiveCycleDirector.isCycleUnlocked(overworld),
+            helper.assertTrue(
+                    com.alex.mycelialmind.hive.HiveCycleDirector.isCycleUnlocked(overworld),
                     "Defeating Apex Matriarch must unlock Hive Cycles.");
 
+            var player = new net.neoforged.neoforge.common.util.FakePlayer(
+                    level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "CampaignCycleTester"));
+            helper.assertFalse(
+                    com.alex.mycelialmind.hive.HiveCycleDirector.startCycle(player, overworld, mask),
+                    "A survival player must complete an expedition before starting the first cycle");
+            helper.assertFalse(cycles.isCycleActive(), "A blocked cycle does not start");
+            helper.assertTrue(
+                    owHive.isMatriarchRemissionActive(overworld.getGameTime()), "A blocked cycle preserves remission");
+
             int invalidMask = com.alex.mycelialmind.hive.HiveCycleMutator.ALL_MASK;
-            helper.assertFalse(com.alex.mycelialmind.hive.HiveCycleDirector.startCycle(null, overworld, invalidMask),
+            helper.assertFalse(
+                    com.alex.mycelialmind.hive.HiveCycleDirector.startCycle(null, overworld, invalidMask),
                     "startCycle must reject selecting more than 3 mutators.");
 
-            helper.assertTrue(com.alex.mycelialmind.hive.HiveCycleDirector.startCycle(null, overworld, mask),
+            campaign.record(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.EXPEDITION_COMPLETED);
+            helper.assertTrue(
+                    com.alex.mycelialmind.hive.HiveCycleDirector.startCycle(player, overworld, mask),
                     "startCycle must accept 1..3 mutators once Matriarch is defeated.");
-            helper.assertTrue(cycles.isCycleActive() && cycles.getActiveMutatorMask() == mask,
+            helper.assertTrue(
+                    cycles.isCycleActive() && cycles.getActiveMutatorMask() == mask,
                     "HiveCycleSavedData must activate with selected mutators.");
-            helper.assertTrue(owHive.getMatriarchRemissionRemainingSeconds(overworld.getGameTime()) == 0,
+            helper.assertTrue(
+                    owHive.getMatriarchRemissionRemainingSeconds(overworld.getGameTime()) == 0,
                     "Starting a Hive Cycle must clear Matriarch remission.");
 
             var syncPayload = com.alex.mycelialmind.network.CycleProtocolSyncPayload.forLevel(overworld, true);
             var syncBuf = io.netty.buffer.Unpooled.buffer();
             com.alex.mycelialmind.network.CycleProtocolSyncPayload.STREAM_CODEC.encode(syncBuf, syncPayload);
             var decodedSync = com.alex.mycelialmind.network.CycleProtocolSyncPayload.STREAM_CODEC.decode(syncBuf);
-            helper.assertTrue(decodedSync.equals(syncPayload) && decodedSync.cycleActive() && decodedSync.openScreen(),
+            helper.assertTrue(
+                    decodedSync.equals(syncPayload) && decodedSync.cycleActive() && decodedSync.openScreen(),
                     "CycleProtocolSyncPayload must round-trip active cycle state intact.");
 
             matriarch = ModEntities.APEX_MATRIARCH.get().create(level);
             helper.assertTrue(matriarch != null, "ApexMatriarchEntity creation must succeed.");
             com.alex.mycelialmind.hive.HiveCycleDirector.applyBossCycleScaling(matriarch, level);
-            helper.assertTrue(matriarch.getMaxHealth() > 700.0F,
-                    "PRIMORDIAL_APEX must scale ApexMatriarch max health above 700 HP (got " + matriarch.getMaxHealth() + ").");
+            helper.assertTrue(
+                    matriarch.getMaxHealth() > 700.0F,
+                    "PRIMORDIAL_APEX must scale ApexMatriarch max health above 700 HP (got " + matriarch.getMaxHealth()
+                            + ").");
 
             com.alex.mycelialmind.hive.HiveCycleDirector.onMatriarchDefeated(level, dropPos);
-            helper.assertFalse(cycles.isCycleActive(),
-                    "Defeating ApexMatriarch must close active Hive Cycle.");
-            helper.assertTrue(cycles.getCompletedCycles() == 1 && cycles.getBestScore() >= 1000
+            helper.assertFalse(cycles.isCycleActive(), "Defeating ApexMatriarch must close active Hive Cycle.");
+            helper.assertTrue(
+                    cycles.getCompletedCycles() == 1
+                            && cycles.getBestScore() >= 1000
                             && !cycles.getLastCompletedGrade().isEmpty(),
                     "Completed Hive Cycle must record count, score >= 1000, and rank grade.");
 
@@ -1894,21 +2091,20 @@ public final class EntityAiAndCombatGameTests {
                     new AABB(dropPos).inflate(4.0D),
                     e -> e.getItem().is(com.alex.mycelialmind.registry.ModItems.FIELD_ENGRAM.get())
                             && com.alex.mycelialmind.item.FieldEngramItem.getEngramId(e.getItem())
-                            == com.alex.mycelialmind.hive.FieldEngramId.OVERMIND_CYCLE);
-            helper.assertTrue(!droppedEngrams.isEmpty(),
-                    "Completing a Hive Cycle must drop the OVERMIND_CYCLE Field Engram.");
+                                    == com.alex.mycelialmind.hive.FieldEngramId.OVERMIND_CYCLE);
+            helper.assertTrue(
+                    !droppedEngrams.isEmpty(), "Completing a Hive Cycle must drop the OVERMIND_CYCLE Field Engram.");
 
             helper.succeed();
         } finally {
             if (matriarch != null) {
                 matriarch.discard();
             }
-            level.getEntitiesOfClass(
-                    net.minecraft.world.entity.item.ItemEntity.class,
-                    new AABB(dropPos).inflate(4.0D)
-            ).forEach(net.minecraft.world.entity.Entity::discard);
+            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(dropPos).inflate(4.0D))
+                    .forEach(net.minecraft.world.entity.Entity::discard);
             owHive.restoreFromSnapshot(owHiveSnapshot, overworld.registryAccess());
             cycles.restoreFromSnapshot(cyclesSnapshot, overworld.registryAccess());
+            campaign.restore(campaignSnapshot);
             com.alex.mycelialmind.hive.HiveCycleDirector.syncHiveModifiersAcrossDimensions(overworld);
         }
     }
@@ -1921,46 +2117,55 @@ public final class EntityAiAndCombatGameTests {
         var brute = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 2, 1, 2);
         var spitter = helper.spawnWithNoFreeWill(ModEntities.ACID_SPITTER.get(), 4, 1, 2);
         try {
-            helper.assertFalse(net.neoforged.fml.ModList.get().isLoaded("smartbrainlib"),
+            helper.assertFalse(
+                    net.neoforged.fml.ModList.get().isLoaded("smartbrainlib"),
                     "SmartBrainLib must not be loaded in runtime.");
-            helper.assertTrue(brute.getHiveBrainRuntime() != null && spitter.getHiveBrainRuntime() != null,
+            helper.assertTrue(
+                    brute.getHiveBrainRuntime() != null && spitter.getHiveBrainRuntime() != null,
                     "HiveBrainRuntime must initialize on spawn.");
 
             // Activity transition: IDLE when safe, FIGHT when ATTACK_TARGET is present
             brute.tickBrain(brute);
-            helper.assertTrue(brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
+            helper.assertTrue(
+                    brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
                     "Brain should default to IDLE when no ATTACK_TARGET exists.");
 
             var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             player.moveTo(brute.getX() + 3.0D, brute.getY(), brute.getZ());
             HiveBrainUtils.setTargetOfEntity(brute, player);
             brute.tickBrain(brute);
-            helper.assertTrue(brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.FIGHT),
+            helper.assertTrue(
+                    brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.FIGHT),
                     "Brain should transition to FIGHT when ATTACK_TARGET is set.");
 
             HiveBrainUtils.clearMemory(brute, net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET);
             brute.tickBrain(brute);
-            helper.assertTrue(brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
+            helper.assertTrue(
+                    brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
                     "Brain should return to IDLE once ATTACK_TARGET is cleared.");
 
             // Composite & timing primitives: AllApplicable + Sequential + Delayed + Custom
             int[] counter = {0};
             var allGroup = new AllApplicableBehaviours<>(
                     new CustomBehaviour<MycelialMob>(m -> counter[0] += 1),
-                    new CustomBehaviour<MycelialMob>(m -> counter[0] += 10)
-            );
-            helper.assertTrue(allGroup.tryStart(level, brute, level.getGameTime()),
+                    new CustomBehaviour<MycelialMob>(m -> counter[0] += 10));
+            helper.assertTrue(
+                    allGroup.tryStart(level, brute, level.getGameTime()),
                     "AllApplicableBehaviours must start eligible children.");
             allGroup.tickOrStop(level, brute, level.getGameTime() + 1L);
-            helper.assertTrue(counter[0] == 11,
-                    "AllApplicableBehaviours must execute every eligible child, got " + counter[0]);
+            helper.assertTrue(
+                    counter[0] == 11, "AllApplicableBehaviours must execute every eligible child, got " + counter[0]);
 
             int[] seqOrder = {0};
             var seq = new SequentialBehaviour<>(
                     new CustomBehaviour<MycelialMob>(m -> seqOrder[0] = seqOrder[0] * 10 + 1),
                     new DelayedBehaviour<MycelialMob>(1) {
                         @Override
-                        protected java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.ai.memory.MemoryModuleType<?>, net.minecraft.world.entity.ai.memory.MemoryStatus>> getMemoryRequirements() {
+                        protected java.util.List<
+                                        com.mojang.datafixers.util.Pair<
+                                                net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
+                                                net.minecraft.world.entity.ai.memory.MemoryStatus>>
+                                getMemoryRequirements() {
                             return java.util.List.of();
                         }
 
@@ -1968,34 +2173,45 @@ public final class EntityAiAndCombatGameTests {
                         protected void doDelayedAction(MycelialMob entity) {
                             seqOrder[0] = seqOrder[0] * 10 + 2;
                         }
-                    }
-            );
+                    });
             long t0 = level.getGameTime();
             helper.assertTrue(seq.tryStart(level, brute, t0), "SequentialBehaviour must start first step.");
             seq.tickOrStop(level, brute, t0 + 1L);
             seq.tickOrStop(level, brute, t0 + 2L);
-            helper.assertTrue(seqOrder[0] == 12,
-                    "SequentialBehaviour + DelayedBehaviour must execute steps in strict order (expected 12, got " + seqOrder[0] + ").");
+            helper.assertTrue(
+                    seqOrder[0] == 12,
+                    "SequentialBehaviour + DelayedBehaviour must execute steps in strict order (expected 12, got "
+                            + seqOrder[0] + ").");
 
             // Future-ready sensors: NearbyLivingEntitySensor + NearbyPlayersSensor + UnreachableTargetSensor
             var livingSensor = new com.alex.mycelialmind.entity.ai.brain.sensor.NearbyLivingEntitySensor<MycelialMob>()
                     .setRadius(12.0D);
             livingSensor.tick(level, spitter);
-            helper.assertTrue(HiveBrainUtils.hasMemory(spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_LIVING_ENTITIES),
+            helper.assertTrue(
+                    HiveBrainUtils.hasMemory(
+                            spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_LIVING_ENTITIES),
                     "NearbyLivingEntitySensor must populate NEAREST_LIVING_ENTITIES with nearby mobs.");
 
             var playerSensor = new NearbyPlayersSensor<MycelialMob>().setRadius(12.0D);
             playerSensor.tick(level, spitter);
-            helper.assertTrue(spitter.getBrain().checkMemory(
-                            net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_PLAYERS,
-                            net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED),
+            helper.assertTrue(
+                    spitter.getBrain()
+                            .checkMemory(
+                                    net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_PLAYERS,
+                                    net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED),
                     "NearbyPlayersSensor must register NEAREST_PLAYERS on Brain.");
 
-            HiveBrainUtils.setMemory(spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
-                    new net.minecraft.world.entity.ai.memory.WalkTarget(spitter.blockPosition().offset(6, 0, 0), 1.0F, 0));
+            HiveBrainUtils.setMemory(
+                    spitter,
+                    net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+                    new net.minecraft.world.entity.ai.memory.WalkTarget(
+                            spitter.blockPosition().offset(6, 0, 0), 1.0F, 0));
             spitter.getNavigation().stop();
             new UnreachableTargetSensor<MycelialMob>().tick(level, spitter);
-            helper.assertTrue(HiveBrainUtils.hasMemory(spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE),
+            helper.assertTrue(
+                    HiveBrainUtils.hasMemory(
+                            spitter,
+                            net.minecraft.world.entity.ai.memory.MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE),
                     "UnreachableTargetSensor must record CANT_REACH_WALK_TARGET_SINCE when navigation is idle far from WALK_TARGET.");
 
             helper.succeed();
@@ -2005,7 +2221,11 @@ public final class EntityAiAndCombatGameTests {
         }
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hive_brain_clean_room", timeoutTicks = 100)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hive_brain_clean_room",
+            timeoutTicks = 100)
     public static void hiveBrainNewSensorsAndReactionsWorkEndToEnd(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (int x = 0; x <= 10; x++) {
@@ -2031,24 +2251,30 @@ public final class EntityAiAndCombatGameTests {
         level.addFreshEntity(arrow);
 
         spitter.tickBrain(spitter);
-        helper.assertTrue(HiveBrainUtils.hasMemory(spitter, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()),
+        helper.assertTrue(
+                HiveBrainUtils.hasMemory(spitter, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()),
                 "IncomingProjectilesSensor must record INCOMING_PROJECTILE_POS for an approaching arrow.");
 
         arrow.setDeltaMovement(-0.9D, 0.0D, 0.0D);
         new IncomingProjectilesSensor<MycelialMob>().tick(level, spitter);
-        helper.assertFalse(HiveBrainUtils.hasMemory(spitter, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()),
+        helper.assertFalse(
+                HiveBrainUtils.hasMemory(spitter, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()),
                 "IncomingProjectilesSensor must erase INCOMING_PROJECTILE_POS when the projectile moves away.");
 
         // Record an unreachable walk target at current gameTime, then advance 6 ticks for ReactToUnreachableTarget
         boolean[] reacted = {false};
-        var react = new ReactToUnreachableTarget<MycelialMob>()
-                .afterTicks(5L)
-                .reaction((srv, mob) -> reacted[0] = true);
-        HiveBrainUtils.setMemory(spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
-                new net.minecraft.world.entity.ai.memory.WalkTarget(spitter.blockPosition().offset(6, 0, 0), 1.0F, 0));
+        var react =
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(5L).reaction((srv, mob) -> reacted[0] = true);
+        HiveBrainUtils.setMemory(
+                spitter,
+                net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+                new net.minecraft.world.entity.ai.memory.WalkTarget(
+                        spitter.blockPosition().offset(6, 0, 0), 1.0F, 0));
         spitter.getNavigation().stop();
         new UnreachableTargetSensor<MycelialMob>().tick(level, spitter);
-        helper.assertTrue(HiveBrainUtils.hasMemory(spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE),
+        helper.assertTrue(
+                HiveBrainUtils.hasMemory(
+                        spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE),
                 "UnreachableTargetSensor must record CANT_REACH_WALK_TARGET_SINCE before reaction.");
 
         helper.startSequence()
@@ -2056,40 +2282,58 @@ public final class EntityAiAndCombatGameTests {
                 .thenExecute(() -> {
                     try {
                         long now = level.getGameTime();
-                        helper.assertTrue(react.tryStart(level, spitter, now),
+                        helper.assertTrue(
+                                react.tryStart(level, spitter, now),
                                 "ReactToUnreachableTarget must start once unreachable duration exceeds threshold.");
                         react.doStop(level, spitter, now + 1L);
                         helper.assertTrue(reacted[0], "ReactToUnreachableTarget must invoke reaction callback.");
-                        helper.assertFalse(HiveBrainUtils.hasMemory(spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE),
+                        helper.assertFalse(
+                                HiveBrainUtils.hasMemory(
+                                        spitter,
+                                        net.minecraft.world.entity.ai.memory.MemoryModuleType
+                                                .CANT_REACH_WALK_TARGET_SINCE),
                                 "ReactToUnreachableTarget must clear CANT_REACH_WALK_TARGET_SINCE.");
-                        helper.assertFalse(HiveBrainUtils.hasMemory(spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET),
+                        helper.assertFalse(
+                                HiveBrainUtils.hasMemory(
+                                        spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET),
                                 "ReactToUnreachableTarget must clear stale WALK_TARGET.");
 
                         // StrafeTarget starts against visible ATTACK_TARGET and stops cleanly
                         HiveBrainUtils.setTargetOfEntity(mimic, weaver);
-                        var strafe = new StrafeTarget<MycelialMob>().strafeDistance(6.0F).speedMod(0.9F);
-                        helper.assertTrue(strafe.tryStart(level, mimic, now),
+                        var strafe = new StrafeTarget<MycelialMob>()
+                                .strafeDistance(6.0F)
+                                .speedMod(0.9F);
+                        helper.assertTrue(
+                                strafe.tryStart(level, mimic, now),
                                 "StrafeTarget must start when ATTACK_TARGET is visible.");
                         strafe.tickOrStop(level, mimic, now + 1L);
                         strafe.doStop(level, mimic, now + 2L);
 
                         // AvoidEntity & FleeTarget check nearby threat / HURT_BY_ENTITY cleanly on valid terrain
-                        HiveBrainUtils.clearMemory(weaver, net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+                        HiveBrainUtils.clearMemory(
+                                weaver, net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
                         var avoid = new AvoidEntity<MycelialMob>()
                                 .avoiding(e -> e == stalker)
                                 .noCloserThan(8.0F);
                         new com.alex.mycelialmind.entity.ai.brain.sensor.NearbyLivingEntitySensor<MycelialMob>()
                                 .setRadius(12.0D)
                                 .tick(level, weaver);
-                        helper.assertTrue(HiveBrainUtils.hasMemory(weaver, net.minecraft.world.entity.ai.memory.MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES),
+                        helper.assertTrue(
+                                HiveBrainUtils.hasMemory(
+                                        weaver,
+                                        net.minecraft.world.entity.ai.memory.MemoryModuleType
+                                                .NEAREST_VISIBLE_LIVING_ENTITIES),
                                 "Weaver must sense nearby visible entities for AvoidEntity.");
-                        helper.assertTrue(avoid.tryStart(level, weaver, now),
+                        helper.assertTrue(
+                                avoid.tryStart(level, weaver, now),
                                 "AvoidEntity must start when avoided threat is within range.");
                         avoid.doStop(level, weaver, now + 1L);
 
-                        HiveBrainUtils.setMemory(stalker, net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY, spitter);
+                        HiveBrainUtils.setMemory(
+                                stalker, net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY, spitter);
                         var flee = new FleeTarget<MycelialMob>().fleeDistance(12.0F);
-                        helper.assertTrue(flee.tryStart(level, stalker, now),
+                        helper.assertTrue(
+                                flee.tryStart(level, stalker, now),
                                 "FleeTarget must activate when HURT_BY_ENTITY lies within fleeDistance.");
                         flee.doStop(level, stalker, now + 1L);
                     } finally {
@@ -2128,107 +2372,155 @@ public final class EntityAiAndCombatGameTests {
         var glider = helper.spawnWithNoFreeWill(ModEntities.SPORE_GLIDER.get(), 6, 2, 6);
         try {
             List<MycelialMob> mobs = List.of(
-                    brute, burrower, pyro, warden, mimic, spitter, stalker, weaver,
-                    behemoth, hiveCore, matriarch, sporeling, carrier, leech, architect, rootKeeper);
+                    brute,
+                    burrower,
+                    pyro,
+                    warden,
+                    mimic,
+                    spitter,
+                    stalker,
+                    weaver,
+                    behemoth,
+                    hiveCore,
+                    matriarch,
+                    sporeling,
+                    carrier,
+                    leech,
+                    architect,
+                    rootKeeper);
             for (MycelialMob mob : mobs) {
-                helper.assertTrue(mob.getHiveBrainRuntime() != null,
+                helper.assertTrue(
+                        mob.getHiveBrainRuntime() != null,
                         mob.getClass().getSimpleName() + " must initialize HiveBrainRuntime.");
                 mob.tickBrain(mob);
             }
-            helper.assertTrue(chimera.getHiveBrainRuntime() != null,
-                    "MycelialChimera must initialize HiveBrainRuntime.");
-            helper.assertTrue(symbiont.getHiveBrainRuntime() != null,
-                    "ColonySymbiont must initialize HiveBrainRuntime.");
-            helper.assertTrue(drone.getHiveBrainRuntime() != null,
-                    "PurifierDrone must initialize HiveBrainRuntime.");
+            helper.assertTrue(
+                    chimera.getHiveBrainRuntime() != null, "MycelialChimera must initialize HiveBrainRuntime.");
+            helper.assertTrue(
+                    symbiont.getHiveBrainRuntime() != null, "ColonySymbiont must initialize HiveBrainRuntime.");
+            helper.assertTrue(drone.getHiveBrainRuntime() != null, "PurifierDrone must initialize HiveBrainRuntime.");
             drone.tickBrain(drone);
-            helper.assertTrue(glider.getHiveBrainRuntime() != null,
-                    "SporeGlider must initialize HiveBrainRuntime.");
+            helper.assertTrue(glider.getHiveBrainRuntime() != null, "SporeGlider must initialize HiveBrainRuntime.");
             glider.tickBrain(glider);
 
             // ChitinBrute enters INVESTIGATE on SHARED_TARGET_POS without ATTACK_TARGET
-            HiveBrainUtils.setMemory(brute, ModMemoryTypes.SHARED_TARGET_POS.get(), brute.blockPosition().offset(6, 0, 0));
+            HiveBrainUtils.setMemory(
+                    brute,
+                    ModMemoryTypes.SHARED_TARGET_POS.get(),
+                    brute.blockPosition().offset(6, 0, 0));
             HiveBrainUtils.setMemory(brute, ModMemoryTypes.HIVE_ALERT_LEVEL.get(), 0.7F);
             brute.tickBrain(brute);
-            helper.assertTrue(brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
+            helper.assertTrue(
+                    brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
                     "ChitinBrute must transition to INVESTIGATE when SHARED_TARGET_POS is set without ATTACK_TARGET.");
             HiveBrainUtils.clearMemory(brute, ModMemoryTypes.SHARED_TARGET_POS.get());
             brute.tickBrain(brute);
-            helper.assertTrue(brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
+            helper.assertTrue(
+                    brute.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
                     "ChitinBrute must return to IDLE when SHARED_TARGET_POS is cleared.");
 
             // ColonyWarden enters INVESTIGATE near node when idle
-            HiveBrainUtils.setMemory(warden, ModMemoryTypes.NEAREST_NODE_POS.get(), warden.blockPosition().offset(2, 0, 0));
+            HiveBrainUtils.setMemory(
+                    warden,
+                    ModMemoryTypes.NEAREST_NODE_POS.get(),
+                    warden.blockPosition().offset(2, 0, 0));
             warden.tickBrain(warden);
-            helper.assertTrue(warden.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
+            helper.assertTrue(
+                    warden.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
                     "ColonyWarden must transition to INVESTIGATE when NEAREST_NODE_POS is present.");
 
             // SporeBehemoth enters INVESTIGATE on hotspot without hijacking boss combat state
-            HiveBrainUtils.setMemory(behemoth, ModMemoryTypes.SHARED_TARGET_POS.get(), behemoth.blockPosition().offset(5, 0, 0));
+            HiveBrainUtils.setMemory(
+                    behemoth,
+                    ModMemoryTypes.SHARED_TARGET_POS.get(),
+                    behemoth.blockPosition().offset(5, 0, 0));
             behemoth.tickBrain(behemoth);
-            helper.assertTrue(behemoth.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
+            helper.assertTrue(
+                    behemoth.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
                     "SporeBehemoth must transition to INVESTIGATE on SHARED_TARGET_POS.");
 
             // MycelialChimera switches cleanly to REST on CommandMode.WAIT and back on FOLLOW
             chimera.setCommandMode(MycelialChimeraEntity.CommandMode.WAIT);
             chimera.syncCommandBrainState(level);
             chimera.tickBrain(chimera);
-            helper.assertTrue(chimera.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.REST),
+            helper.assertTrue(
+                    chimera.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.REST),
                     "MycelialChimera must activate REST in CommandMode.WAIT.");
             chimera.setCommandMode(MycelialChimeraEntity.CommandMode.FOLLOW);
             chimera.syncCommandBrainState(level);
             chimera.tickBrain(chimera);
-            helper.assertTrue(chimera.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
+            helper.assertTrue(
+                    chimera.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
                     "MycelialChimera must return to IDLE in CommandMode.FOLLOW.");
 
             // ColonySymbiont switches to PANIC when HURT_BY_ENTITY is set and back to IDLE when cleared
-            HiveBrainUtils.setMemory(symbiont, net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY, spitter);
+            HiveBrainUtils.setMemory(
+                    symbiont, net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY, spitter);
             symbiont.tickBrain(symbiont);
-            helper.assertTrue(symbiont.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC),
+            helper.assertTrue(
+                    symbiont.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC),
                     "ColonySymbiont must activate PANIC when HURT_BY_ENTITY is set.");
             HiveBrainUtils.clearMemory(symbiont, net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY);
             symbiont.tickBrain(symbiont);
-            helper.assertTrue(symbiont.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
+            helper.assertTrue(
+                    symbiont.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
                     "ColonySymbiont must return to IDLE when HURT_BY_ENTITY is cleared.");
 
             // Sporeling enters INVESTIGATE on SHARED_TARGET_POS without ATTACK_TARGET
-            HiveBrainUtils.setMemory(sporeling, ModMemoryTypes.SHARED_TARGET_POS.get(), sporeling.blockPosition().offset(6, 0, 0));
+            HiveBrainUtils.setMemory(
+                    sporeling,
+                    ModMemoryTypes.SHARED_TARGET_POS.get(),
+                    sporeling.blockPosition().offset(6, 0, 0));
             sporeling.tickBrain(sporeling);
-            helper.assertTrue(sporeling.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
+            helper.assertTrue(
+                    sporeling.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
                     "Sporeling must transition to INVESTIGATE on SHARED_TARGET_POS.");
 
             // SporeArchitect enters INVESTIGATE near node without ATTACK_TARGET
-            HiveBrainUtils.setMemory(architect, ModMemoryTypes.NEAREST_NODE_POS.get(), architect.blockPosition().offset(3, 0, 0));
+            HiveBrainUtils.setMemory(
+                    architect,
+                    ModMemoryTypes.NEAREST_NODE_POS.get(),
+                    architect.blockPosition().offset(3, 0, 0));
             architect.tickBrain(architect);
-            helper.assertTrue(architect.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
+            helper.assertTrue(
+                    architect.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
                     "SporeArchitect must transition to INVESTIGATE on NEAREST_NODE_POS.");
 
             // PurifierDrone switches to REST when jammed and returns to IDLE when cleared
             drone.setJammedTicks(40);
             drone.syncDroneBrainState(level);
             drone.tickBrain(drone);
-            helper.assertTrue(drone.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.REST),
+            helper.assertTrue(
+                    drone.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.REST),
                     "PurifierDrone must activate REST while jammed.");
             drone.clearJam();
             drone.syncDroneBrainState(level);
             drone.tickBrain(drone);
-            helper.assertTrue(drone.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
+            helper.assertTrue(
+                    drone.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
                     "PurifierDrone must return to IDLE after jam clears.");
 
             // RootKeeper enters INVESTIGATE near node without ATTACK_TARGET
-            HiveBrainUtils.setMemory(rootKeeper, ModMemoryTypes.NEAREST_NODE_POS.get(), rootKeeper.blockPosition().offset(2, 0, 0));
+            HiveBrainUtils.setMemory(
+                    rootKeeper,
+                    ModMemoryTypes.NEAREST_NODE_POS.get(),
+                    rootKeeper.blockPosition().offset(2, 0, 0));
             rootKeeper.tickBrain(rootKeeper);
-            helper.assertTrue(rootKeeper.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
+            helper.assertTrue(
+                    rootKeeper.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.INVESTIGATE),
                     "RootKeeper must activate INVESTIGATE when NEAREST_NODE_POS is present.");
 
             // SporeGlider switches to PANIC when HURT_BY_ENTITY is set and back to IDLE when cleared
-            HiveBrainUtils.setMemory(glider, net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY, spitter);
+            HiveBrainUtils.setMemory(
+                    glider, net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY, spitter);
             glider.tickBrain(glider);
-            helper.assertTrue(glider.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC),
+            helper.assertTrue(
+                    glider.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC),
                     "SporeGlider must activate PANIC when HURT_BY_ENTITY is set.");
             HiveBrainUtils.clearMemory(glider, net.minecraft.world.entity.ai.memory.MemoryModuleType.HURT_BY_ENTITY);
             glider.tickBrain(glider);
-            helper.assertTrue(glider.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
+            helper.assertTrue(
+                    glider.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.IDLE),
                     "SporeGlider must return to IDLE when HURT_BY_ENTITY is cleared.");
 
             helper.succeed();
@@ -2263,7 +2555,8 @@ public final class EntityAiAndCombatGameTests {
         var weaver = helper.spawnWithNoFreeWill(ModEntities.SYNAPSE_WEAVER.get(), 4, 1, 4);
         try {
             var brain = brute.getHiveBrain();
-            helper.assertTrue(brain != null && brain == brute.getHiveBrainRuntime(),
+            helper.assertTrue(
+                    brain != null && brain == brute.getHiveBrainRuntime(),
                     "getHiveBrain() and getHiveBrainRuntime() must return the unified HiveBrain instance.");
 
             // Manual immediate sensor scan before setting manual test memories
@@ -2273,26 +2566,32 @@ public final class EntityAiAndCombatGameTests {
             BlockPos hotspot = brute.blockPosition().offset(5, 0, 0);
             brain.setMemory(ModMemoryTypes.SHARED_TARGET_POS.get(), hotspot);
             brain.setMemory(ModMemoryTypes.HIVE_ALERT_LEVEL.get(), 0.75F);
-            helper.assertTrue(brain.hasMemory(ModMemoryTypes.SHARED_TARGET_POS.get()),
+            helper.assertTrue(
+                    brain.hasMemory(ModMemoryTypes.SHARED_TARGET_POS.get()),
                     "HiveBrain.hasMemory must reflect stored memory.");
-            helper.assertTrue(hotspot.equals(brain.getMemory(ModMemoryTypes.SHARED_TARGET_POS.get())),
+            helper.assertTrue(
+                    hotspot.equals(brain.getMemory(ModMemoryTypes.SHARED_TARGET_POS.get())),
                     "HiveBrain.getMemory must return stored value.");
 
             // Schedule activity switch and day-tick callback
-            int currentDayTick = com.alex.mycelialmind.entity.ai.brain.core.HiveBrainScheduler
-                    .normalizeDayTick(level.getDayTime());
+            int currentDayTick =
+                    com.alex.mycelialmind.entity.ai.brain.core.HiveBrainScheduler.normalizeDayTick(level.getDayTime());
             boolean[] callbackFired = {false};
             boolean[] predicateActive = {true};
             var schedule = new com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSchedule()
-                    .activityWhen((srv, entity) -> predicateActive[0], net.minecraft.world.entity.schedule.Activity.INVESTIGATE)
+                    .activityWhen(
+                            (srv, entity) -> predicateActive[0],
+                            net.minecraft.world.entity.schedule.Activity.INVESTIGATE)
                     .callbackAt(currentDayTick, (srv, entity) -> callbackFired[0] = true);
             brain.setSchedule(schedule);
 
             brute.tickBrain(brute);
             helper.assertTrue(callbackFired[0], "HiveBrainSchedule callbackAt must fire for matching dayTick.");
-            helper.assertTrue(brain.getActiveActivity() == net.minecraft.world.entity.schedule.Activity.INVESTIGATE,
+            helper.assertTrue(
+                    brain.getActiveActivity() == net.minecraft.world.entity.schedule.Activity.INVESTIGATE,
                     "HiveBrain must track activeActivity transition to INVESTIGATE.");
-            helper.assertTrue(brain.getPreviousActivity() == net.minecraft.world.entity.schedule.Activity.IDLE,
+            helper.assertTrue(
+                    brain.getPreviousActivity() == net.minecraft.world.entity.schedule.Activity.IDLE,
                     "HiveBrain must record previousActivity as IDLE.");
             helper.assertTrue(brain.getBrainTickCount() >= 1L, "HiveBrain tickCount must increment.");
             helper.assertTrue(brain.getRunningBehaviourCount() >= 0, "HiveBrain running count must be queryable.");
@@ -2300,9 +2599,11 @@ public final class EntityAiAndCombatGameTests {
             // Combat FIGHT still preempts scheduled INVESTIGATE when ATTACK_TARGET is present
             brain.setAttackTarget(weaver);
             brute.tickBrain(brute);
-            helper.assertTrue(brain.getActiveActivity() == net.minecraft.world.entity.schedule.Activity.FIGHT,
+            helper.assertTrue(
+                    brain.getActiveActivity() == net.minecraft.world.entity.schedule.Activity.FIGHT,
                     "FIGHT must take priority over scheduled non-combat activity when ATTACK_TARGET is set.");
-            helper.assertTrue(brain.getPreviousActivity() == net.minecraft.world.entity.schedule.Activity.INVESTIGATE,
+            helper.assertTrue(
+                    brain.getPreviousActivity() == net.minecraft.world.entity.schedule.Activity.INVESTIGATE,
                     "previousActivity must update to INVESTIGATE on FIGHT transition.");
 
             // Clearing target & predicate returns cleanly to IDLE
@@ -2311,9 +2612,11 @@ public final class EntityAiAndCombatGameTests {
             brain.clearMemory(ModMemoryTypes.SHARED_TARGET_POS.get());
             brain.setSchedule(null);
             brute.tickBrain(brute);
-            helper.assertTrue(brain.getActiveActivity() == net.minecraft.world.entity.schedule.Activity.IDLE,
+            helper.assertTrue(
+                    brain.getActiveActivity() == net.minecraft.world.entity.schedule.Activity.IDLE,
                     "HiveBrain must return to IDLE when combat and schedule predicates clear.");
-            helper.assertTrue(brain.describeRunningBehaviours() != null,
+            helper.assertTrue(
+                    brain.describeRunningBehaviours() != null,
                     "HiveBrain.describeRunningBehaviours must return non-null diagnostics.");
 
             helper.succeed();
@@ -2334,7 +2637,11 @@ public final class EntityAiAndCombatGameTests {
 
             var branchA = new com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour<MycelialMob>() {
                 @Override
-                protected List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.ai.memory.MemoryModuleType<?>, net.minecraft.world.entity.ai.memory.MemoryStatus>> getMemoryRequirements() {
+                protected List<
+                                com.mojang.datafixers.util.Pair<
+                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
+                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
+                        getMemoryRequirements() {
                     return List.of();
                 }
 
@@ -2342,13 +2649,16 @@ public final class EntityAiAndCombatGameTests {
                 protected boolean shouldKeepRunning(MycelialMob entity) {
                     return true;
                 }
-            }
-                    .whenStarting(mob -> startCounts[0]++)
+            }.whenStarting(mob -> startCounts[0]++)
                     .whenStopping(mob -> stopCounts[0]++)
                     .runFor(mob -> 40);
             var branchB = new com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour<MycelialMob>() {
                 @Override
-                protected List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.ai.memory.MemoryModuleType<?>, net.minecraft.world.entity.ai.memory.MemoryStatus>> getMemoryRequirements() {
+                protected List<
+                                com.mojang.datafixers.util.Pair<
+                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
+                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
+                        getMemoryRequirements() {
                     return List.of();
                 }
 
@@ -2356,8 +2666,7 @@ public final class EntityAiAndCombatGameTests {
                 protected boolean shouldKeepRunning(MycelialMob entity) {
                     return true;
                 }
-            }
-                    .whenStarting(mob -> startCounts[1]++)
+            }.whenStarting(mob -> startCounts[1]++)
                     .whenStopping(mob -> stopCounts[1]++)
                     .runFor(mob -> 40);
 
@@ -2369,21 +2678,24 @@ public final class EntityAiAndCombatGameTests {
                     .add(branchB, mob -> dynamicScores[1]);
 
             long t = level.getGameTime();
-            helper.assertTrue(utilitySelector.tryStart(level, weaver, t),
+            helper.assertTrue(
+                    utilitySelector.tryStart(level, weaver, t),
                     "UtilitySelectorBehaviour must start initial winning branch.");
-            helper.assertTrue(startCounts[0] == 1 && startCounts[1] == 0,
-                    "Branch A (0.80) must win over Branch B (0.70).");
+            helper.assertTrue(
+                    startCounts[0] == 1 && startCounts[1] == 0, "Branch A (0.80) must win over Branch B (0.70).");
 
             // Raise B to 0.85: A effective = 0.80 + 0.15 = 0.95 -> A holds via hysteresis
             dynamicScores[1] = 0.85F;
             utilitySelector.tickOrStop(level, weaver, t + 1L);
-            helper.assertTrue(stopCounts[0] == 0 && startCounts[1] == 0,
+            helper.assertTrue(
+                    stopCounts[0] == 0 && startCounts[1] == 0,
                     "Hysteresis must prevent switching when B (0.85) < A + hysteresis (0.95).");
 
             // Raise B to 1.05: exceeds 0.95 -> B preempts A
             dynamicScores[1] = 1.05F;
             utilitySelector.tickOrStop(level, weaver, t + 2L);
-            helper.assertTrue(stopCounts[0] == 1 && startCounts[1] == 1,
+            helper.assertTrue(
+                    stopCounts[0] == 1 && startCounts[1] == 1,
                     "Branch B (1.05) must preempt Branch A once it exceeds score + hysteresis.");
             utilitySelector.doStop(level, weaver, t + 3L);
 
@@ -2391,7 +2703,11 @@ public final class EntityAiAndCombatGameTests {
             int[] transientStarts = {0};
             var persistentChild = new com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour<MycelialMob>() {
                 @Override
-                protected List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.ai.memory.MemoryModuleType<?>, net.minecraft.world.entity.ai.memory.MemoryStatus>> getMemoryRequirements() {
+                protected List<
+                                com.mojang.datafixers.util.Pair<
+                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
+                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
+                        getMemoryRequirements() {
                     return List.of();
                 }
 
@@ -2404,16 +2720,19 @@ public final class EntityAiAndCombatGameTests {
                     .whenStarting(mob -> transientStarts[0]++)
                     .runFor(mob -> 1);
             var reactiveAll = new com.alex.mycelialmind.entity.ai.brain.core.AllApplicableBehaviours<>(
-                    persistentChild, transientChild).reEvaluateStoppedChildren(true);
+                            persistentChild, transientChild)
+                    .reEvaluateStoppedChildren(true);
 
-            helper.assertTrue(reactiveAll.tryStart(level, weaver, t + 10L),
+            helper.assertTrue(
+                    reactiveAll.tryStart(level, weaver, t + 10L),
                     "Reactive AllApplicableBehaviours must start eligible children.");
             helper.assertTrue(transientStarts[0] == 1, "Transient child must start on first tick.");
             // Tick at t+12: transientChild times out (endTimestamp = t+11, timedOut when gameTime > t+11) and stops
             reactiveAll.tickOrStop(level, weaver, t + 12L);
             // Next tick: persistentChild is still running, and reEvaluateStoppedChildren restarts transientChild
             reactiveAll.tickOrStop(level, weaver, t + 13L);
-            helper.assertTrue(transientStarts[0] == 2,
+            helper.assertTrue(
+                    transientStarts[0] == 2,
                     "Reactive AllApplicableBehaviours must restart stopped child while persistent sibling runs.");
             reactiveAll.doStop(level, weaver, t + 14L);
 
@@ -2444,12 +2763,14 @@ public final class EntityAiAndCombatGameTests {
             bruteB.setTarget(target);
             Vec3 slotA = com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(bruteA, target);
             Vec3 slotB = com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(bruteB, target);
-            helper.assertTrue(slotA.distanceToSqr(slotB) > 0.25D,
+            helper.assertTrue(
+                    slotA.distanceToSqr(slotB) > 0.25D,
                     "Angular attack slots must separate concurrent FRONT_ANCHOR attackers: A=" + slotA + " B=" + slotB);
 
             Vec3 arrive = com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeTacticalArriveSteering(
                     bruteA, target.position(), level);
-            helper.assertTrue(arrive.x > 0.0D && arrive.length() <= 2.21D,
+            helper.assertTrue(
+                    arrive.x > 0.0D && arrive.length() <= 2.21D,
                     "Native steering arrive vector must point toward target within bounds: " + arrive);
 
             // Execute /mycelial ai command against live entities
@@ -2479,9 +2800,11 @@ public final class EntityAiAndCombatGameTests {
         try {
             HiveBrain<MycelialMob> bruteBrain = brute.getHiveBrain();
             var gliderBrain = glider.getHiveBrain();
-            helper.assertTrue(bruteBrain != null && bruteBrain == brute.getHiveBrainRuntime(),
+            helper.assertTrue(
+                    bruteBrain != null && bruteBrain == brute.getHiveBrainRuntime(),
                     "MycelialMob must expose unified HiveBrain == HiveBrainRuntime bridge.");
-            helper.assertTrue(gliderBrain != null && gliderBrain == glider.getHiveBrainRuntime(),
+            helper.assertTrue(
+                    gliderBrain != null && gliderBrain == glider.getHiveBrainRuntime(),
                     "SporeGlider must expose unified HiveBrain == HiveBrainRuntime bridge.");
 
             long now = level.getGameTime();
@@ -2490,7 +2813,8 @@ public final class EntityAiAndCombatGameTests {
             brute.dispatchBrainSignal(level, brute, HiveBrainSignal.allyAlert(alertPos, null, now));
             helper.assertTrue(bruteBrain.getSignalCount() == 1L, "Immediate signal must increment signalCount.");
             helper.assertTrue(bruteBrain.isLodAwake(now), "Immediate signal must wake LOD window.");
-            helper.assertTrue(HiveBrainUtils.hasMemory(brute, ModMemoryTypes.SHARED_TARGET_POS.get()),
+            helper.assertTrue(
+                    HiveBrainUtils.hasMemory(brute, ModMemoryTypes.SHARED_TARGET_POS.get()),
                     "ALLY_ALERT signal must populate SHARED_TARGET_POS.");
 
             // Queued signal drains on next tickBrain
@@ -2499,20 +2823,24 @@ public final class EntityAiAndCombatGameTests {
             brute.enqueueBrainSignal(HiveBrainSignal.acousticPulse(acousticPos, null, 0.9F, now));
             helper.assertTrue(bruteBrain.getPendingSignalCount() == 1, "Queued signal must await tick.");
             brute.tickBrain(brute);
-            helper.assertTrue(bruteBrain.getPendingSignalCount() == 0 && bruteBrain.getSignalCount() == 2L,
+            helper.assertTrue(
+                    bruteBrain.getPendingSignalCount() == 0 && bruteBrain.getSignalCount() == 2L,
                     "tickBrain must drain queued signals into deliverSignal.");
             BlockPos sharedTarget = HiveBrainUtils.getMemory(brute, ModMemoryTypes.SHARED_TARGET_POS.get());
-            helper.assertTrue(acousticPos.equals(sharedTarget),
+            helper.assertTrue(
+                    acousticPos.equals(sharedTarget),
                     "ACOUSTIC_PULSE signal must record origin in SHARED_TARGET_POS: got " + sharedTarget);
 
             // Pause & per-sensor toggle controls
             long ticksBeforePause = bruteBrain.getBrainTickCount();
             bruteBrain.setPaused(true);
             brute.tickBrain(brute);
-            helper.assertTrue(bruteBrain.getBrainTickCount() == ticksBeforePause,
+            helper.assertTrue(
+                    bruteBrain.getBrainTickCount() == ticksBeforePause,
                     "Paused HiveBrain must skip ticks without advancing brainTickCount.");
             bruteBrain.setPaused(false);
-            helper.assertTrue(bruteBrain.setSensorEnabled(HiveMindSensor.class, false) > 0
+            helper.assertTrue(
+                    bruteBrain.setSensorEnabled(HiveMindSensor.class, false) > 0
                             && !bruteBrain.isSensorEnabled(HiveMindSensor.class),
                     "setSensorEnabled must toggle matching HiveSensor instances.");
             bruteBrain.setSensorEnabled(HiveMindSensor.class, true);
@@ -2531,21 +2859,25 @@ public final class EntityAiAndCombatGameTests {
             bruteReloaded.readAdditionalSaveData(saved);
             HiveBrain<MycelialMob> reloadedBrain = bruteReloaded.getHiveBrain();
             helper.assertTrue(reloadedBrain != null, "Reloaded mob must keep HiveBrain.");
-            helper.assertTrue("siege_vanguard".equals(reloadedBrain.getActiveProfile()),
+            helper.assertTrue(
+                    "siege_vanguard".equals(reloadedBrain.getActiveProfile()),
                     "Saved profile must survive NBT round-trip.");
             helper.assertTrue(reloadedBrain.isPaused(), "Saved paused state must survive NBT round-trip.");
-            helper.assertTrue("amber_wing".equals(reloadedBrain.getBlackboard().get(squadKey, now))
-                            && Integer.valueOf(5).equals(reloadedBrain.getBlackboard().get(chargesKey, now)),
+            helper.assertTrue(
+                    "amber_wing".equals(reloadedBrain.getBlackboard().get(squadKey, now))
+                            && Integer.valueOf(5)
+                                    .equals(reloadedBrain.getBlackboard().get(chargesKey, now)),
                     "Persistent HiveBrainKey values must survive NBT round-trip.");
-            helper.assertTrue(reloadedBrain.isOnCooldown("test_slam", now),
-                    "Named cooldowns must survive NBT round-trip.");
+            helper.assertTrue(
+                    reloadedBrain.isOnCooldown("test_slam", now), "Named cooldowns must survive NBT round-trip.");
             bruteReloaded.getHiveBrain().setPaused(false);
             brute.getHiveBrain().setPaused(false);
 
             // Snapshot & /mycelial ai over heterogeneous HiveBrainOwner entities
             glider.tickBrain(glider);
             HiveBrainSnapshot gliderSnap = glider.captureBrainSnapshot(now);
-            helper.assertTrue(gliderSnap != null && gliderSnap.formatCompact().contains("act="),
+            helper.assertTrue(
+                    gliderSnap != null && gliderSnap.formatCompact().contains("act="),
                     "SporeGlider HiveBrainSnapshot must format cleanly.");
             var server = level.getServer();
             var src = server.createCommandSourceStack()
@@ -2557,7 +2889,8 @@ public final class EntityAiAndCombatGameTests {
 
             helper.succeed();
         } catch (Exception ex) {
-            helper.fail("hiveBrainV2SignalsBlackboardPersistenceProfilesAndSnapshotWorkEndToEnd threw: " + ex.getMessage());
+            helper.fail(
+                    "hiveBrainV2SignalsBlackboardPersistenceProfilesAndSnapshotWorkEndToEnd threw: " + ex.getMessage());
         } finally {
             brute.discard();
             bruteReloaded.discard();
@@ -2575,33 +2908,37 @@ public final class EntityAiAndCombatGameTests {
             long now = level.getGameTime();
             HiveBrain<MycelialMob> bruteBrain = brute.getHiveBrain();
             helper.assertTrue(bruteBrain != null, "ChitinBrute must have HiveBrain.");
-            helper.assertTrue(bruteBrain.getModule("tactical_btree") != null,
+            helper.assertTrue(
+                    bruteBrain.getModule("tactical_btree") != null,
                     "MycelialMob must register tactical_btree HiveBrainModule.");
-            helper.assertTrue(bruteBrain.getRegisteredProfileNames().containsAll(List.of("frenzy", "desync")),
+            helper.assertTrue(
+                    bruteBrain.getRegisteredProfileNames().containsAll(List.of("frenzy", "desync")),
                     "MycelialMob must register frenzy and desync executable profiles.");
 
             // Memory preservation across vanilla Brain task-group rebuild during profile swap
             HiveBrainUtils.setMemory(brute, ModMemoryTypes.HIVE_ALERT_LEVEL.get(), 0.77F);
-            helper.assertTrue(brute.applyBrainProfile(level, brute, "desync"),
-                    "applyBrainProfile(desync) must succeed.");
-            helper.assertTrue("desync".equals(bruteBrain.getActiveProfile()),
-                    "Active profile must switch to desync.");
-            helper.assertTrue(bruteBrain.getVanillaBrain() == brute.getBrain(),
+            helper.assertTrue(
+                    brute.applyBrainProfile(level, brute, "desync"), "applyBrainProfile(desync) must succeed.");
+            helper.assertTrue("desync".equals(bruteBrain.getActiveProfile()), "Active profile must switch to desync.");
+            helper.assertTrue(
+                    bruteBrain.getVanillaBrain() == brute.getBrain(),
                     "Rebuilt Brain must be installed on LivingEntity via replaceVanillaBrain.");
-            helper.assertFalse(bruteBrain.isSensorEnabled(HiveMindSensor.class),
-                    "desync profile must disable HiveMindSensor.");
+            helper.assertFalse(
+                    bruteBrain.isSensorEnabled(HiveMindSensor.class), "desync profile must disable HiveMindSensor.");
             Float preservedAlert = HiveBrainUtils.getMemory(brute, ModMemoryTypes.HIVE_ALERT_LEVEL.get());
-            helper.assertTrue(preservedAlert != null && Math.abs(preservedAlert - 0.77F) < 0.01F,
+            helper.assertTrue(
+                    preservedAlert != null && Math.abs(preservedAlert - 0.77F) < 0.01F,
                     "Vanilla Brain rebuild on profile swap must preserve existing memories.");
 
-            helper.assertTrue(brute.applyBrainProfile(level, brute, "frenzy"),
-                    "applyBrainProfile(frenzy) must succeed.");
-            helper.assertTrue(bruteBrain.isSensorEnabled(HiveMindSensor.class),
-                    "frenzy profile must re-enable HiveMindSensor.");
-            helper.assertTrue(bruteBrain.getLodIntervalMultiplier() == 0,
+            helper.assertTrue(
+                    brute.applyBrainProfile(level, brute, "frenzy"), "applyBrainProfile(frenzy) must succeed.");
+            helper.assertTrue(
+                    bruteBrain.isSensorEnabled(HiveMindSensor.class), "frenzy profile must re-enable HiveMindSensor.");
+            helper.assertTrue(
+                    bruteBrain.getLodIntervalMultiplier() == 0,
                     "frenzy profile must set full 1-tick cadence (lodIntervalMultiplier=0).");
-            helper.assertTrue(brute.applyBrainProfile(level, brute, "default"),
-                    "Restoring default profile must succeed.");
+            helper.assertTrue(
+                    brute.applyBrainProfile(level, brute, "default"), "Restoring default profile must succeed.");
 
             // Channel arbitration & signal interruption on running HiveBehaviour
             int[] interruptCount = {0};
@@ -2613,13 +2950,16 @@ public final class EntityAiAndCombatGameTests {
                 }
 
                 @Override
-                protected List<com.mojang.datafixers.util.Pair<
-                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
-                        net.minecraft.world.entity.ai.memory.MemoryStatus>> getMemoryRequirements() {
+                protected List<
+                                com.mojang.datafixers.util.Pair<
+                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
+                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
+                        getMemoryRequirements() {
                     return List.of();
                 }
             };
-            lowMoveTask.requireChannels(HiveResourceChannel.MOVE)
+            lowMoveTask
+                    .requireChannels(HiveResourceChannel.MOVE)
                     .channelPriority(1)
                     .interruptOnSignal(HiveBrainSignal.SignalType.DESYNC_TRIGGERED)
                     .onSignalInterrupt(entity -> interruptCount[0]++);
@@ -2631,9 +2971,11 @@ public final class EntityAiAndCombatGameTests {
                 }
 
                 @Override
-                protected List<com.mojang.datafixers.util.Pair<
-                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
-                        net.minecraft.world.entity.ai.memory.MemoryStatus>> getMemoryRequirements() {
+                protected List<
+                                com.mojang.datafixers.util.Pair<
+                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
+                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
+                        getMemoryRequirements() {
                     return List.of();
                 }
             };
@@ -2642,29 +2984,34 @@ public final class EntityAiAndCombatGameTests {
             bruteBrain.registerProfile(HiveBrainProfile.<MycelialMob>builder("channel_test")
                     .taskGroups(BrainActivityGroup.idleTasks(lowMoveTask))
                     .build());
-            helper.assertTrue(brute.applyBrainProfile(level, brute, "channel_test"),
-                    "channel_test profile must apply.");
-            helper.assertTrue(lowMoveTask.tryStart(level, brute, now),
-                    "lowMoveTask must acquire MOVE channel.");
-            helper.assertTrue(bruteBrain.getResourceArbiter().getOwner(HiveResourceChannel.MOVE) == lowMoveTask,
+            helper.assertTrue(
+                    brute.applyBrainProfile(level, brute, "channel_test"), "channel_test profile must apply.");
+            helper.assertTrue(lowMoveTask.tryStart(level, brute, now), "lowMoveTask must acquire MOVE channel.");
+            helper.assertTrue(
+                    bruteBrain.getResourceArbiter().getOwner(HiveResourceChannel.MOVE) == lowMoveTask,
                     "Resource arbiter must track MOVE owner.");
 
-            bruteBrain.onSignal(HiveBrainSignal.SignalType.DESYNC_TRIGGERED,
-                    (lvl, ent, br, sig) -> listenerCount[0]++);
+            bruteBrain.onSignal(HiveBrainSignal.SignalType.DESYNC_TRIGGERED, (lvl, ent, br, sig) -> listenerCount[0]++);
             brute.dispatchBrainSignal(level, brute, HiveBrainSignal.desyncTriggered(30, now));
-            helper.assertTrue(lowMoveTask.getStatus() == net.minecraft.world.entity.ai.behavior.Behavior.Status.STOPPED,
+            helper.assertTrue(
+                    lowMoveTask.getStatus() == net.minecraft.world.entity.ai.behavior.Behavior.Status.STOPPED,
                     "DESYNC_TRIGGERED signal must stop interrupted HiveBehaviour.");
-            helper.assertTrue(interruptCount[0] == 1 && listenerCount[0] == 1,
+            helper.assertTrue(
+                    interruptCount[0] == 1 && listenerCount[0] == 1,
                     "Both onSignalInterrupt and brain.onSignal listener must fire once.");
-            helper.assertTrue(bruteBrain.getResourceArbiter().getOwner(HiveResourceChannel.MOVE) == null,
+            helper.assertTrue(
+                    bruteBrain.getResourceArbiter().getOwner(HiveResourceChannel.MOVE) == null,
                     "Stopping interrupted behaviour must release MOVE channel.");
 
             // Channel preemption check
-            helper.assertTrue(lowMoveTask.tryStart(level, brute, now + 1),
+            helper.assertTrue(
+                    lowMoveTask.tryStart(level, brute, now + 1),
                     "lowMoveTask must re-acquire MOVE after interrupt release.");
-            helper.assertTrue(highMoveTask.tryStart(level, brute, now + 1),
+            helper.assertTrue(
+                    highMoveTask.tryStart(level, brute, now + 1),
                     "Higher priority highMoveTask must preempt lowMoveTask.");
-            helper.assertTrue(lowMoveTask.getStatus() == net.minecraft.world.entity.ai.behavior.Behavior.Status.STOPPED
+            helper.assertTrue(
+                    lowMoveTask.getStatus() == net.minecraft.world.entity.ai.behavior.Behavior.Status.STOPPED
                             && bruteBrain.getResourceArbiter().getOwner(HiveResourceChannel.MOVE) == highMoveTask,
                     "Preempted lowMoveTask must stop and yield MOVE to highMoveTask.");
             highMoveTask.doStop(level, brute, now + 2);
@@ -2673,7 +3020,8 @@ public final class EntityAiAndCombatGameTests {
             // Boss phase/stagger profile + PHASE_SHIFT signal
             behemoth.enterStaggeredState(level, 40);
             HiveBrain<MycelialMob> behemothBrain = behemoth.getHiveBrain();
-            helper.assertTrue(behemothBrain != null
+            helper.assertTrue(
+                    behemothBrain != null
                             && "staggered".equals(behemothBrain.getActiveProfile())
                             && behemothBrain.getLastSignal() != null
                             && behemothBrain.getLastSignal().type() == HiveBrainSignal.SignalType.PHASE_SHIFT,
@@ -2684,25 +3032,30 @@ public final class EntityAiAndCombatGameTests {
                     .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.PROFILE);
             boolean hasInterruptTrace = bruteBrain.getTrace().recentEntries().stream()
                     .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.INTERRUPT);
-            helper.assertTrue(hasProfileTrace && hasInterruptTrace,
-                    "HiveBrainTrace must record PROFILE and INTERRUPT events.");
+            helper.assertTrue(
+                    hasProfileTrace && hasInterruptTrace, "HiveBrainTrace must record PROFILE and INTERRUPT events.");
 
             var server = level.getServer();
             var src = server.createCommandSourceStack()
                     .withLevel(level)
                     .withPosition(brute.position())
                     .withPermission(2);
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai trace 24", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai trace 24", src) > 0,
                     "/mycelial ai trace 24 must succeed.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai profile frenzy 24", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai profile frenzy 24", src) > 0,
                     "/mycelial ai profile frenzy 24 must succeed.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai pause true 24", src) > 0
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai pause true 24", src) > 0
                             && bruteBrain.isPaused(),
                     "/mycelial ai pause true 24 must pause nearest HiveBrain.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai pause false 24", src) > 0
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai pause false 24", src) > 0
                             && !bruteBrain.isPaused(),
                     "/mycelial ai pause false 24 must resume nearest HiveBrain.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai signal ally_alert 24", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai signal ally_alert 24", src) > 0,
                     "/mycelial ai signal ally_alert 24 must dispatch signal cleanly.");
 
             helper.succeed();
@@ -2715,21 +3068,35 @@ public final class EntityAiAndCombatGameTests {
         }
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hive_brain_clean_room", timeoutTicks = 200)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hive_brain_clean_room",
+            timeoutTicks = 200)
     public static void hiveBrainV4CortexPlannerSynapticInheritanceCounterplayAndCommandsWorkEndToEnd(
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         resetHive(level);
-        var origin = helper.absolutePos(new net.minecraft.core.BlockPos(6, 2, 6));
-        var donor = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+        // Keep the inheritance radius away from creatures in concurrently running test arenas.
+        var origin = helper.absolutePos(new net.minecraft.core.BlockPos(6, 66, 6));
+        var donor =
+                com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
         var ally = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
-        var blockedDonor = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
-        var untouchedAlly = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
-        var drone = com.alex.mycelialmind.registry.ModEntities.PURIFIER_DRONE.get().create(level);
-        var glider = com.alex.mycelialmind.registry.ModEntities.SPORE_GLIDER.get().create(level);
+        var blockedDonor =
+                com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+        var untouchedAlly =
+                com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+        var drone =
+                com.alex.mycelialmind.registry.ModEntities.PURIFIER_DRONE.get().create(level);
+        var glider =
+                com.alex.mycelialmind.registry.ModEntities.SPORE_GLIDER.get().create(level);
         var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
-        if (donor == null || ally == null || blockedDonor == null
-                || untouchedAlly == null || drone == null || glider == null) {
+        if (donor == null
+                || ally == null
+                || blockedDonor == null
+                || untouchedAlly == null
+                || drone == null
+                || glider == null) {
             helper.fail("Failed to create HiveBrain 4.0 test entities.");
             return;
         }
@@ -2752,16 +3119,25 @@ public final class EntityAiAndCombatGameTests {
             HiveBrain<MycelialMob> allyBrain = ally.getHiveBrain();
             HiveBrain<MycelialMob> blockedBrain = blockedDonor.getHiveBrain();
             HiveBrain<MycelialMob> untouchedBrain = untouchedAlly.getHiveBrain();
-            helper.assertTrue(donorBrain != null && allyBrain != null
-                            && blockedBrain != null && untouchedBrain != null,
+            helper.assertTrue(
+                    donorBrain != null && allyBrain != null && blockedBrain != null && untouchedBrain != null,
                     "All MycelialMob entities must expose HiveBrain.");
 
             // 1. Sensory Cortex + Planner module execution + NBT round-trip
-            donorBrain.getSensoryCortex().recordContact(
-                    player.getUUID(),
-                    origin.getX() + 2.0D, origin.getY(), origin.getZ() + 2.0D,
-                    0.1D, 0.0D, 0.0D,
-                    0.85F, HiveSensoryCortex.Modality.VISUAL, now, false);
+            donorBrain
+                    .getSensoryCortex()
+                    .recordContact(
+                            player.getUUID(),
+                            origin.getX() + 2.0D,
+                            origin.getY(),
+                            origin.getZ() + 2.0D,
+                            0.1D,
+                            0.0D,
+                            0.0D,
+                            0.85F,
+                            HiveSensoryCortex.Modality.VISUAL,
+                            now,
+                            false);
             donorBrain.getSynapticWeights().reinforce(HiveSynapticWeights.TacticalAxis.FLANK, 3.0F);
             donor.setHealth(donor.getMaxHealth());
             for (int t = 0; t < 15; t++) {
@@ -2770,46 +3146,77 @@ public final class EntityAiAndCombatGameTests {
                 glider.tick();
             }
             HiveBrainSnapshot donorSnap = donor.captureBrainSnapshot(level.getGameTime());
-            helper.assertTrue(donorSnap != null
+            helper.assertTrue(
+                    donorSnap != null
                             && donorSnap.sensoryConfidence() > 0.0F
                             && donorBrain.getTacticalPlanner().getActivePlanId() != HiveTacticalPlanner.PlanId.NONE,
                     "HiveBrain 4.0 must populate sensory confidence and select an HTN plan.");
-            helper.assertTrue(donorBrain.getTrace().recentEntries().stream()
+            helper.assertTrue(
+                    donorBrain.getTrace().recentEntries().stream()
                             .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.PLAN),
                     "HiveBrainTrace must record PLAN transitions.");
 
             net.minecraft.nbt.CompoundTag nbt = new net.minecraft.nbt.CompoundTag();
             donor.saveBrainState(nbt, level.getGameTime());
-            var clone = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get().create(level);
+            var clone = com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE
+                    .get()
+                    .create(level);
             helper.assertTrue(clone != null && clone.getHiveBrain() != null, "Clone brain must exist.");
             clone.loadBrainState(nbt);
-            helper.assertTrue(clone.getHiveBrain().getSynapticWeights()
-                            .getWeight(HiveSynapticWeights.TacticalAxis.FLANK) > 1.25F,
+            helper.assertTrue(
+                    clone.getHiveBrain().getSynapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK) > 1.25F,
                     "HiveSynapticWeights must survive HiveBrainState NBT round-trip.");
             clone.discard();
 
             // 2. Normal Synaptic Inheritance on death -> transfers FLANK weight + g1 to nearby ally
             float allyBefore = allyBrain.getSynapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK);
+            var eligibleBeforeHit = level.getEntitiesOfClass(
+                    MycelialMob.class,
+                    donor.getBoundingBox().inflate(14.0D),
+                    m -> m != donor && m.isAlive() && !m.isBossMob() && !donor.isRivalStrainTarget(m));
+            boolean donorAliveBeforeHit = donor.isAlive();
+            float donorHealthBeforeHit = donor.getHealth();
+            boolean allyIndexed = level.getEntitiesOfClass(
+                            MycelialMob.class, donor.getBoundingBox().inflate(14.0D))
+                    .contains(ally);
+            boolean protectedAtDeath = PurificationZoneTracker.get(level).isProtected(donor.blockPosition());
+            boolean deceptionAtDeath = HiveMindSavedData.get(level).isDeceptionActive(level.getGameTime());
             donor.hurt(level.damageSources().genericKill(), 10_000.0F);
             float allyAfter = allyBrain.getSynapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK);
-            helper.assertTrue(allyAfter > allyBefore && allyBrain.getSynapticWeights().generation() >= 1,
-                    "Living nearby ally must inherit synaptic weights and increment generation on donor death.");
-            helper.assertTrue(allyBrain.getTrace().recentEntries().stream()
+            helper.assertTrue(
+                    allyAfter > allyBefore && allyBrain.getSynapticWeights().generation() >= 1,
+                    "Living nearby ally must inherit synaptic weights and increment generation on donor death: before="
+                            + allyBefore + " after=" + allyAfter + " generation="
+                            + allyBrain.getSynapticWeights().generation()
+                            + " donorAliveBeforeHit=" + donorAliveBeforeHit + " donorHealthBeforeHit="
+                            + donorHealthBeforeHit + " donorAlive=" + donor.isAlive() + " allyAlive=" + ally.isAlive()
+                            + " distance=" + donor.distanceTo(ally) + " donorDesynced=" + donor.isDesynced()
+                            + " rival=" + donor.isRivalStrainTarget(ally) + " eligible="
+                            + eligibleBeforeHit.stream()
+                                    .map(m -> m.getName().getString() + "#" + m.getId())
+                                    .toList()
+                            + " brainSame=" + (ally.getHiveBrain() == allyBrain) + " indexed=" + allyIndexed
+                            + " protected=" + protectedAtDeath + " deception=" + deceptionAtDeath + " trace="
+                            + donorBrain.getTrace().recentEntries());
+            helper.assertTrue(
+                    allyBrain.getTrace().recentEntries().stream()
                             .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.SYNAPSE),
                     "Inheriting ally must record SYNAPSE trace entry.");
 
             // 3. Diegetic Counterplay: DESYNCED donor death blocks synaptic inheritance
             blockedBrain.getSynapticWeights().reinforce(HiveSynapticWeights.TacticalAxis.PRESSURE, 3.5F);
             blockedDonor.triggerDesync(100);
-            float untouchedBefore = untouchedBrain.getSynapticWeights()
-                    .getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE);
+            float untouchedBefore =
+                    untouchedBrain.getSynapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE);
             blockedDonor.hurt(level.damageSources().genericKill(), 10_000.0F);
-            float untouchedAfter = untouchedBrain.getSynapticWeights()
-                    .getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE);
-            helper.assertTrue(Math.abs(untouchedAfter - untouchedBefore) < 1.0E-4F
+            float untouchedAfter =
+                    untouchedBrain.getSynapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE);
+            helper.assertTrue(
+                    Math.abs(untouchedAfter - untouchedBefore) < 1.0E-4F
                             && untouchedBrain.getSynapticWeights().generation() == 0,
                     "DESYNCED donor death must block synaptic inheritance onto nearby allies.");
-            helper.assertTrue(blockedBrain.getTrace().recentEntries().stream()
+            helper.assertTrue(
+                    blockedBrain.getTrace().recentEntries().stream()
                             .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.SYNAPSE
                                     && e.detail().contains("inheritance_blocked:desync")),
                     "Blocked inheritance must record inheritance_blocked:desync in trace.");
@@ -2820,11 +3227,14 @@ public final class EntityAiAndCombatGameTests {
                     .withLevel(level)
                     .withPosition(ally.position())
                     .withPermission(2);
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai cortex 24", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai cortex 24", src) > 0,
                     "/mycelial ai cortex 24 must succeed.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai plan 24", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai plan 24", src) > 0,
                     "/mycelial ai plan 24 must succeed.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai perf", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai perf", src) > 0,
                     "/mycelial ai perf must succeed.");
 
             helper.succeed();
@@ -2858,6 +3268,9 @@ public final class EntityAiAndCombatGameTests {
         var stalker = ModEntities.MYCELIAL_STALKER.get().create(level);
         var spitter = ModEntities.ACID_SPITTER.get().create(level);
         var player = FakePlayerFactory.getMinecraft(level);
+        var campaign = com.alex.mycelialmind.hive.HiveCampaignProgressData.get(level);
+        CompoundTag campaignSnapshot = campaign.save(new CompoundTag(), level.registryAccess());
+        campaign.restore(new CompoundTag());
         if (brute == null || stalker == null || spitter == null) {
             helper.fail("Failed to create HiveBrain 4.5 test entities.");
             return;
@@ -2882,29 +3295,60 @@ public final class EntityAiAndCombatGameTests {
                     .add(primaryBeh, (lvl, e) -> 0.60F)
                     .add(htnExec)
                     .amortized();
-            helper.assertTrue(Math.abs(selector.getHysteresisBonus() - 0.15F) < 1.0E-5F,
+            helper.assertTrue(
+                    Math.abs(selector.getHysteresisBonus() - 0.15F) < 1.0E-5F,
                     "Default UtilitySelectorBehaviour hysteresisBonus must be 0.15F.");
-            helper.assertTrue(selector.getEvalIntervalTicks() == 10,
-                    ".amortized() must configure 10-tick time slicing.");
+            helper.assertTrue(
+                    selector.getEvalIntervalTicks() == 10, ".amortized() must configure 10-tick time slicing.");
 
             // 2. Squad Blackboard: clustering, roles, and zero-raytrace shared target propagation
             HiveSquadBlackboard.registerOrUpdateMember(
-                    level, brute.getUUID(), brute.blockPosition(),
-                    brute.getHiveStrain().ordinal(), 100, false, true, now);
+                    level,
+                    brute.getUUID(),
+                    brute.blockPosition(),
+                    brute.getHiveStrain().ordinal(),
+                    100,
+                    false,
+                    true,
+                    now);
             HiveSquadBlackboard.registerOrUpdateMember(
-                    level, stalker.getUUID(), stalker.blockPosition(),
-                    stalker.getHiveStrain().ordinal(), 40, false, false, now);
+                    level,
+                    stalker.getUUID(),
+                    stalker.blockPosition(),
+                    stalker.getHiveStrain().ordinal(),
+                    40,
+                    false,
+                    false,
+                    now);
             HiveSquadBlackboard.registerOrUpdateMember(
-                    level, spitter.getUUID(), spitter.blockPosition(),
-                    spitter.getHiveStrain().ordinal(), 30, true, false, now);
+                    level,
+                    spitter.getUUID(),
+                    spitter.blockPosition(),
+                    spitter.getHiveStrain().ordinal(),
+                    30,
+                    true,
+                    false,
+                    now);
 
-            helper.assertTrue(HiveSquadBlackboard.getAssignedRole(level, brute.getUUID())
+            helper.assertTrue(
+                    net.minecraft.network.chat.Component.translatable("message.mycelialmind.scanner_quorum_anchor")
+                            .equals(com.alex.mycelialmind.item.BioScannerItem.formatQuorumStatus(level, brute)),
+                    "Scanner must identify the actual squad anchor.");
+            helper.assertTrue(
+                    net.minecraft.network.chat.Component.translatable("message.mycelialmind.scanner_quorum_member")
+                            .equals(com.alex.mycelialmind.item.BioScannerItem.formatQuorumStatus(level, stalker)),
+                    "Scanner must distinguish a squadmate from its anchor.");
+
+            helper.assertTrue(
+                    HiveSquadBlackboard.getAssignedRole(level, brute.getUUID())
                             == HiveSquadBlackboard.SquadTacticalRole.VANGUARD,
                     "High-priority anchor brute must receive VANGUARD role.");
-            helper.assertTrue(HiveSquadBlackboard.getAssignedRole(level, stalker.getUUID())
+            helper.assertTrue(
+                    HiveSquadBlackboard.getAssignedRole(level, stalker.getUUID())
                             == HiveSquadBlackboard.SquadTacticalRole.FLANKER,
                     "Mobile stalker must receive FLANKER role.");
-            helper.assertTrue(HiveSquadBlackboard.getAssignedRole(level, spitter.getUUID())
+            helper.assertTrue(
+                    HiveSquadBlackboard.getAssignedRole(level, spitter.getUUID())
                             == HiveSquadBlackboard.SquadTacticalRole.RANGED_SUPPORT,
                     "Acid spitter must receive RANGED_SUPPORT role.");
 
@@ -2912,8 +3356,8 @@ public final class EntityAiAndCombatGameTests {
             HiveSquadBlackboard.publishTarget(
                     level, brute.getUUID(), player.getUUID(), realTargetPos, 0.0D, 0.0D, 0.0D, now);
             var inherited = HiveSquadBlackboard.readSharedTarget(level, stalker.getUUID(), now);
-            helper.assertTrue(inherited != null && realTargetPos.equals(inherited.targetPos())
-                            && !inherited.poisonedByDecoy(),
+            helper.assertTrue(
+                    inherited != null && realTargetPos.equals(inherited.targetPos()) && !inherited.poisonedByDecoy(),
                     "Squadmates must inherit shared target coordinates without raytracing.");
 
             // 3. Recursive HTN queue population and 1:1 primitive execution
@@ -2928,12 +3372,15 @@ public final class EntityAiAndCombatGameTests {
             var plan = HiveHtnPlanner.planBest(HiveHtnTask.createDefaultHiveDomain(), state);
             helper.assertTrue(!plan.isEmpty(), "HTN planner must decompose ASSAULT_REFUGE into primitives.");
             stalkerBrain.getBlackboard().set(HiveHtnPlanner.HTN_QUEUE_KEY, plan);
-            helper.assertTrue(htnExec.getUtility(level, stalker) > 0.60F,
+            helper.assertTrue(
+                    htnExec.getUtility(level, stalker) > 0.60F,
                     "HiveHtnExecutorBehaviour must expose high utility when HTN queue is populated.");
-            helper.assertTrue(selector.tryStart(level, stalker, now),
+            helper.assertTrue(
+                    selector.tryStart(level, stalker, now),
                     "UtilitySelectorBehaviour must start the highest-utility branch.");
             selector.tickOrStop(level, stalker, now + 1L);
-            helper.assertTrue(executedPrimitives[0] >= 1,
+            helper.assertTrue(
+                    executedPrimitives[0] >= 1,
                     "HiveHtnExecutorBehaviour selected via UtilitySelectorBehaviour must execute queued primitives.");
 
             // 4. Diegetic Quorum Counterplay: decoy poisoning + DESYNC anchor fracture + command
@@ -2941,7 +3388,9 @@ public final class EntityAiAndCombatGameTests {
             int poisonedCount = HiveSquadBlackboard.poisonSquadWithDecoy(level, origin, 24.0D, decoyPos, now + 2L);
             helper.assertTrue(poisonedCount >= 1, "Decoy must poison at least one active squad.");
             var poisonedTarget = HiveSquadBlackboard.readSharedTarget(level, stalker.getUUID(), now + 2L);
-            helper.assertTrue(poisonedTarget != null && poisonedTarget.poisonedByDecoy()
+            helper.assertTrue(
+                    poisonedTarget != null
+                            && poisonedTarget.poisonedByDecoy()
                             && decoyPos.equals(poisonedTarget.targetPos()),
                     "Poisoned squad shared target must point to decoy coordinate.");
 
@@ -2950,27 +3399,49 @@ public final class EntityAiAndCombatGameTests {
                     .withLevel(level)
                     .withPosition(origin.getCenter())
                     .withPermission(2);
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai squad 48", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai squad 48", src) > 0,
                     "/mycelial ai squad 48 must succeed while squad is registered.");
 
-            brute.triggerDesync(80);
-            helper.assertTrue(HiveSquadBlackboard.isMemberFractured(level, stalker.getUUID(), now + 3L),
+            var spore = new com.alex.mycelialmind.entity.projectile.NeutralizingSporeProjectile(level, player) {
+                void hit(net.minecraft.world.entity.Entity target) {
+                    onHitEntity(new net.minecraft.world.phys.EntityHitResult(target));
+                }
+            };
+            spore.hit(brute);
+            helper.assertTrue(
+                    net.minecraft.network.chat.Component.translatable("message.mycelialmind.scanner_quorum_fractured")
+                            .equals(com.alex.mycelialmind.item.BioScannerItem.formatQuorumStatus(level, stalker)),
+                    "Scanner must report the actual fracture after the anchor is hit.");
+            helper.assertTrue(
+                    HiveSquadBlackboard.isMemberFractured(level, stalker.getUUID(), now + 3L),
                     "Anchor DESYNC must trigger Quorum Fracture across squadmates.");
-            helper.assertTrue(HiveSquadBlackboard.readSharedTarget(level, stalker.getUUID(), now + 3L) == null,
+            helper.assertTrue(
+                    campaign.has(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY),
+                    "Player spore fracture must record shared campaign counterplay");
+            helper.assertTrue(
+                    HiveSquadBlackboard.readSharedTarget(level, stalker.getUUID(), now + 3L) == null,
                     "Fractured squad must lose shared sensory vision.");
 
             // 5. Deferred Pathfinder geometric filter + cooldown throttling
-            List<BlockPos> flankCandidates = HiveDeferredPathfinder.generateFlankCandidates(
-                    realTargetPos, stalker.blockPosition(), true, 4);
+            List<BlockPos> flankCandidates =
+                    HiveDeferredPathfinder.generateFlankCandidates(realTargetPos, stalker.blockPosition(), true, 4);
             BlockPos bestFlank = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                    stalker.getX(), stalker.getY(), stalker.getZ(),
-                    flankCandidates, 4.0D, 2.0D,
+                    stalker.getX(),
+                    stalker.getY(),
+                    stalker.getZ(),
+                    flankCandidates,
+                    4.0D,
+                    2.0D,
                     pos -> HiveDeferredPathfinder.isWalkableColumn(level, pos),
-                    null, 0.0D);
-            helper.assertTrue(bestFlank != null,
+                    null,
+                    0.0D);
+            helper.assertTrue(
+                    bestFlank != null,
                     "HiveDeferredPathfinder must find a walkable flank candidate on solid test platform.");
             HiveDeferredPathfinder.tryNavigateDeferred(stalker, bestFlank, 1.1D, 10, now + 5L);
-            helper.assertTrue(!HiveDeferredPathfinder.tryNavigateDeferred(stalker, bestFlank, 1.1D, 10, now + 6L),
+            helper.assertTrue(
+                    !HiveDeferredPathfinder.tryNavigateDeferred(stalker, bestFlank, 1.1D, 10, now + 6L),
                     "HiveDeferredPathfinder must suppress redundant path requests during cooldown window.");
 
             helper.succeed();
@@ -2982,6 +3453,7 @@ public final class EntityAiAndCombatGameTests {
             stalker.discard();
             spitter.discard();
             HiveSquadBlackboard.clearLevel(level);
+            campaign.restore(campaignSnapshot);
         }
     }
 
@@ -2990,9 +3462,10 @@ public final class EntityAiAndCombatGameTests {
             batch = "hive_mind_cognitive",
             template = "empty",
             timeoutTicks = 80)
-    public static void hiveMindV5PredictiveMarkovCognitiveShockBandwidthAndCampaignWorkEndToEnd(
-            GameTestHelper helper) {
+    public static void hiveMindV5PredictiveMarkovCognitiveShockBandwidthAndCampaignWorkEndToEnd(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        var campaign = com.alex.mycelialmind.hive.HiveCampaignProgressData.get(level);
+        CompoundTag campaignSnapshot = campaign.save(new CompoundTag(), level.registryAccess());
         BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
         fillPlatform(level, origin, -2, 16, -2, 6, -1, Blocks.STONE.defaultBlockState());
         clearAirBox(level, origin.offset(-2, 0, -2), origin.offset(16, 4, 6));
@@ -3012,6 +3485,7 @@ public final class EntityAiAndCombatGameTests {
         }
         try {
             hive.resetAll();
+            campaign.restore(new CompoundTag());
             long now = level.getGameTime();
 
             // 1. Register 3 linked enemy Synaptic Nodes -> PREDICTIVE bandwidth tier
@@ -3020,7 +3494,8 @@ public final class EntityAiAndCombatGameTests {
             tracker.addNode(nodeC, SynapticNodeType.INCUBATOR);
             HiveBlackboard.updateStrategicState(level, hive);
             var bw = HiveBlackboard.getCognitiveBandwidth(level);
-            helper.assertTrue(bw.tier() == HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE
+            helper.assertTrue(
+                    bw.tier() == HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE
                             && bw.bandwidth() >= HiveCognitiveBandwidth.PREDICTIVE_BASE_BANDWIDTH
                             && bw.enemyNodes() >= 3,
                     "Three linked enemy Synaptic Nodes must unlock PREDICTIVE cognitive bandwidth.");
@@ -3032,10 +3507,12 @@ public final class EntityAiAndCombatGameTests {
             }
             hive.recordStimulus(StimulusType.FIRE, 4.0D, now + 45L);
             var pred = hive.getPredictiveCortex().predictNext(bw.bandwidth(), null, now + 46L);
-            helper.assertTrue(pred.active() && pred.predictedNext() == StimulusType.MELEE,
+            helper.assertTrue(
+                    pred.active() && pred.predictedNext() == StimulusType.MELEE,
                     "HivePredictiveCortex must lock onto predicted MELEE after FIRE pattern.");
 
-            // 3. Spawn two clean brutes: hit #1 with predicted MELEE (reduced dmg), #2 with PROJECTILE (Cognitive Shock)
+            // 3. Spawn two clean brutes: hit #1 with predicted MELEE (reduced dmg), #2 with PROJECTILE (Cognitive
+            // Shock)
             bruteHit.setPos(origin.getX() + 2.5D, origin.getY(), origin.getZ() + 2.5D);
             bruteShock.setPos(origin.getX() + 8.5D, origin.getY(), origin.getZ() + 2.5D);
             level.addFreshEntity(bruteHit);
@@ -3044,21 +3521,29 @@ public final class EntityAiAndCombatGameTests {
 
             bruteHit.hurt(level.damageSources().playerAttack(player), 10.0F);
             float damagePredicted = maxHp - bruteHit.getHealth();
-            helper.assertTrue(hive.getPredictiveCortex().getAnticipationHits() >= 1,
+            helper.assertTrue(
+                    hive.getPredictiveCortex().getAnticipationHits() >= 1,
                     "Matching predicted MELEE strike must increment anticipationHits.");
 
             bruteShock.hurt(level.damageSources().arrow(arrow, player), 10.0F);
             float damageShock = maxHp - bruteShock.getHealth();
-            helper.assertTrue(hive.getPredictiveCortex().getShockCount() >= 1,
+            helper.assertTrue(
+                    hive.getPredictiveCortex().getShockCount() >= 1,
                     "Breaking predicted pattern with PROJECTILE must trigger Cognitive Shock.");
-            helper.assertTrue(damageShock > damagePredicted,
-                    "Cognitive Shock strike must deal strictly more damage than anticipated strike ("
-                            + damageShock + " vs " + damagePredicted + ").");
+            helper.assertTrue(
+                    campaign.has(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY),
+                    "The actual shock damage event must record shared campaign counterplay");
+            helper.assertTrue(
+                    damageShock > damagePredicted,
+                    "Cognitive Shock strike must deal strictly more damage than anticipated strike (" + damageShock
+                            + " vs " + damagePredicted + ").");
 
             // 4. False Engram poisoning & predictive wave composition + Campaign Director feedback
             hive.startDeception(StimulusType.MAGIC, now + 47L);
             var poisoned = hive.getPredictiveCortex().predictNext(bw.bandwidth(), hive.getFalseStimulus(), now + 48L);
-            helper.assertTrue(poisoned.active() && poisoned.poisonedByDeception()
+            helper.assertTrue(
+                    poisoned.active()
+                            && poisoned.poisonedByDeception()
                             && poisoned.predictedNext() == StimulusType.MAGIC,
                     "Active FalseEngram must poison predictive cortex hypothesis to MAGIC.");
 
@@ -3075,12 +3560,15 @@ public final class EntityAiAndCombatGameTests {
             helper.assertTrue(!wave.isEmpty(), "Campaign-guided predictive wave composition must be non-empty.");
 
             // 5. Removing our 3 nodes reduces tracked enemy node count
-            int beforeNodes = HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary()).enemyNodes();
+            int beforeNodes = HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary())
+                    .enemyNodes();
             tracker.removeNode(nodeA);
             tracker.removeNode(nodeB);
             tracker.removeNode(nodeC);
-            int afterNodes = HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary()).enemyNodes();
-            helper.assertTrue(afterNodes <= Math.max(0, beforeNodes - 3),
+            int afterNodes = HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary())
+                    .enemyNodes();
+            helper.assertTrue(
+                    afterNodes <= Math.max(0, beforeNodes - 3),
                     "Removing enemy Synaptic Nodes must reduce tracked topology node count.");
 
             // 6. /mycelial mind, predict, campaign subcommands
@@ -3089,11 +3577,14 @@ public final class EntityAiAndCombatGameTests {
                     .withLevel(level)
                     .withPosition(origin.getCenter())
                     .withPermission(2);
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial mind", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial mind", src) > 0,
                     "/mycelial mind must succeed.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial mind predict", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial mind predict", src) > 0,
                     "/mycelial mind predict must succeed.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial mind campaign", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial mind campaign", src) > 0,
                     "/mycelial mind campaign must succeed.");
 
             helper.succeed();
@@ -3101,6 +3592,7 @@ public final class EntityAiAndCombatGameTests {
             helper.fail("hiveMindV5PredictiveMarkovCognitiveShockBandwidthAndCampaignWorkEndToEnd threw: "
                     + ex.getMessage());
         } finally {
+            campaign.restore(campaignSnapshot);
             tracker.removeNode(nodeA);
             tracker.removeNode(nodeB);
             tracker.removeNode(nodeC);
@@ -3130,7 +3622,8 @@ public final class EntityAiAndCombatGameTests {
                     level, s2.getUUID(), s2.blockPosition(), s1.getHiveStrain().ordinal(), 100, false, false, now);
             var reg1 = HiveSquadBlackboard.registerOrUpdateMember(
                     level, s1.getUUID(), s1.blockPosition(), s1.getHiveStrain().ordinal(), 10, false, false, now);
-            helper.assertTrue(reg2.squadId() == reg1.squadId() && reg2.anchor(),
+            helper.assertTrue(
+                    reg2.squadId() == reg1.squadId() && reg2.anchor(),
                     "Test Stalkers must share one squad anchored on s2.");
             HiveBrainUtils.setMemory(s1, ModMemoryTypes.SHARED_TARGET_POS.get(), playerPos);
             HiveBrainUtils.setMemory(s2, ModMemoryTypes.SHARED_TARGET_POS.get(), playerPos);
@@ -3139,7 +3632,8 @@ public final class EntityAiAndCombatGameTests {
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(s1.getHiveBrain());
             s1.getHiveBrain().tick(level, s1);
             var s1PlanState = s1.getHiveBrain().getHtnPlanState();
-            helper.assertTrue(HiveHtnTask.TASK_PREPARE_AMBUSH.equals(s1PlanState.getRootId())
+            helper.assertTrue(
+                    HiveHtnTask.TASK_PREPARE_AMBUSH.equals(s1PlanState.getRootId())
                             && !s1PlanState.getPrimitiveIds().isEmpty(),
                     "Stalker FLANKER must build PREPARE_AMBUSH HTN plan, got: " + s1PlanState.formatCompact(now));
 
@@ -3147,12 +3641,14 @@ public final class EntityAiAndCombatGameTests {
             HiveSquadBlackboard.arriveAtBarrier(level, s1.getUUID(), "HOLD_AMBUSH_COVER", now + 2L);
             HiveSquadBlackboard.triggerQuorumFracture(
                     level, s2.getUUID(), HiveSquadBlackboard.DEFAULT_FRACTURE_TICKS, now + 3L);
-            helper.assertTrue(HiveSquadBlackboard.isBarrierBroken(level, s1.getUUID(), "HOLD_AMBUSH_COVER", now + 3L),
+            helper.assertTrue(
+                    HiveSquadBlackboard.isBarrierBroken(level, s1.getUUID(), "HOLD_AMBUSH_COVER", now + 3L),
                     "Quorum fracture must shatter HOLD_AMBUSH_COVER squad barrier.");
 
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(s1.getHiveBrain());
             s1.getHiveBrain().tick(level, s1);
-            helper.assertTrue(s1PlanState.getPrimitiveIds().stream().anyMatch(id -> "SOLO_FLANK_STRIKE".equals(id)),
+            helper.assertTrue(
+                    s1PlanState.getPrimitiveIds().stream().anyMatch(id -> "SOLO_FLANK_STRIKE".equals(id)),
                     "Post-fracture Stalker HTN replan must select solo_dorsal_pounce fallback (SOLO_FLANK_STRIKE): "
                             + s1PlanState.formatCompact(now));
 
@@ -3161,14 +3657,17 @@ public final class EntityAiAndCombatGameTests {
                     .withLevel(level)
                     .withPosition(playerPos.getCenter())
                     .withPermission(2);
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai htn 32", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai htn 32", src) > 0,
                     "/mycelial ai htn 32 must succeed.");
-            helper.assertTrue(server.getCommands().getDispatcher().execute("mycelial ai perf", src) > 0,
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial ai perf", src) > 0,
                     "/mycelial ai perf must succeed.");
 
             helper.succeed();
         } catch (Exception ex) {
-            helper.fail("hiveHtnV2StalkerPlanExecutesFlankHoldStrikeAndRepairsOnBarrierBreak threw: " + ex.getMessage());
+            helper.fail(
+                    "hiveHtnV2StalkerPlanExecutesFlankHoldStrikeAndRepairsOnBarrierBreak threw: " + ex.getMessage());
         } finally {
             HiveSquadBlackboard.clearLevel(level);
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
@@ -3192,24 +3691,28 @@ public final class EntityAiAndCombatGameTests {
             owHive.resetAll();
             saved.resetAll();
             long now = level.getGameTime();
-            level.setBlockAndUpdate(nexusPos,
-                    com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    nexusPos,
+                    com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS
+                            .get()
+                            .defaultBlockState());
             var nexusBe = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
             var colony = nexusBe.getOrCreateColony(level);
-            harvester = nexusBe.incubateSymbiont(level, null,
-                    com.alex.mycelialmind.colony.SymbiontCaste.HARVESTER, true);
-            sentinel = nexusBe.incubateSymbiont(level, null,
-                    com.alex.mycelialmind.colony.SymbiontCaste.SENTINEL, true);
+            harvester =
+                    nexusBe.incubateSymbiont(level, null, com.alex.mycelialmind.colony.SymbiontCaste.HARVESTER, true);
+            sentinel = nexusBe.incubateSymbiont(level, null, com.alex.mycelialmind.colony.SymbiontCaste.SENTINEL, true);
             helper.assertTrue(harvester != null && sentinel != null, "Colony symbionts must spawn.");
 
             // Normal work order plan allows Harvester WORK_ORDER
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(harvester.getHiveBrain());
             harvester.getHiveBrain().tick(level, harvester);
-            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+            helper.assertTrue(
+                    com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
                             harvester, "WORK_ORDER", level.getGameTime()),
                     "Harvester without active raid must be allowed WORK_ORDER.");
 
-            // Active raid switches Harvester & Sentinel to RESPOND_RAID: blocks WORK_ORDER, allows Sentinel RESPOND_RAID
+            // Active raid switches Harvester & Sentinel to RESPOND_RAID: blocks WORK_ORDER, allows Sentinel
+            // RESPOND_RAID
             colony.setActiveRaidRemaining(2);
             colony.setActiveRaidUntilTick(now + 400L);
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(harvester.getHiveBrain());
@@ -3217,18 +3720,21 @@ public final class EntityAiAndCombatGameTests {
             harvester.getHiveBrain().tick(level, harvester);
             sentinel.getHiveBrain().tick(level, sentinel);
 
-            helper.assertFalse(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+            helper.assertFalse(
+                    com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
                             harvester, "WORK_ORDER", level.getGameTime()),
                     "Active raid RESPOND_RAID plan must gate non-sentinel Harvester off WORK_ORDER.");
-            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+            helper.assertTrue(
+                    com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
                             sentinel, "RESPOND_RAID", level.getGameTime()),
                     "Active raid must allow Sentinel RESPOND_RAID.");
 
             // Stale plan (> DEFAULT_STALE_TICKS) gracefully falls back to legacy execution
             long staleTick = harvester.getHiveBrain().getHtnPlanState().getPlannedAtTick()
-                    + com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.DEFAULT_STALE_TICKS + 1L;
-            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
-                            harvester, "WORK_ORDER", staleTick),
+                    + com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.DEFAULT_STALE_TICKS
+                    + 1L;
+            helper.assertTrue(
+                    com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(harvester, "WORK_ORDER", staleTick),
                     "Stale HTN plan (>100t) must fall back to allowing legacy caste goals.");
 
             helper.succeed();
@@ -3256,23 +3762,30 @@ public final class EntityAiAndCombatGameTests {
             chimera.setCommandMode(MycelialChimeraEntity.CommandMode.FOLLOW);
             chimera.getHiveBrain().tick(level, chimera);
             String followRoot = chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_ROOT_TASK_KEY);
-            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains.TASK_CHIMERA_ESCORT_OWNER
-                            .equals(followRoot),
+            helper.assertTrue(
+                    com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains.TASK_CHIMERA_ESCORT_OWNER.equals(
+                            followRoot),
                     "FOLLOW Chimera must plan ESCORT_OWNER, got: " + followRoot);
 
             chimera.setCommandMode(MycelialChimeraEntity.CommandMode.PATROL);
-            helper.assertTrue(chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null,
+            helper.assertTrue(
+                    chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null,
                     "setCommandMode(PATROL) must immediately invalidate previous HTN queue.");
             chimera.getHiveBrain().tick(level, chimera);
             String patrolRoot = chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_ROOT_TASK_KEY);
-            helper.assertTrue(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains.TASK_CHIMERA_PATROL_HOME
-                            .equals(patrolRoot),
+            helper.assertTrue(
+                    com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains.TASK_CHIMERA_PATROL_HOME.equals(
+                            patrolRoot),
                     "PATROL Chimera must immediately replan PATROL_HOME, got: " + patrolRoot);
 
             chimera.setCommandMode(MycelialChimeraEntity.CommandMode.WAIT);
             chimera.getHiveBrain().tick(level, chimera);
-            helper.assertTrue(chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null
-                            && chimera.getHiveBrain().getHtnPlanState().getPrimitiveIds().isEmpty(),
+            helper.assertTrue(
+                    chimera.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null
+                            && chimera.getHiveBrain()
+                                    .getHtnPlanState()
+                                    .getPrimitiveIds()
+                                    .isEmpty(),
                     "WAIT Chimera must keep HTN plan cleared and disabled.");
 
             helper.succeed();
@@ -3283,5 +3796,4 @@ public final class EntityAiAndCombatGameTests {
             chimera.discard();
         }
     }
-
 }

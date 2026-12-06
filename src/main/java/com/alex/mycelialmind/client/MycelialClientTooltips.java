@@ -3,20 +3,18 @@ package com.alex.mycelialmind.client;
 import com.alex.mycelialmind.item.tooltip.MycelialTooltipData.ThreatBarTooltip;
 import com.alex.mycelialmind.item.tooltip.MycelialTooltipData.TraitBadgeTooltip;
 import com.alex.mycelialmind.network.ClientHiveCache;
+import java.util.Locale;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 
-import java.util.Locale;
-
 /**
  * Client-side visual renderers for custom {@link net.minecraft.world.inventory.tooltip.TooltipComponent}s.
  */
 public final class MycelialClientTooltips {
-    private MycelialClientTooltips() {
-    }
+    private MycelialClientTooltips() {}
 
     public static void register(RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(ThreatBarTooltip.class, ThreatBarClientComponent::new);
@@ -27,8 +25,7 @@ public final class MycelialClientTooltips {
         return new ThreatBarTooltip(
                 (float) ClientHiveCache.getThreatLevel(),
                 ClientHiveCache.getSuppressionSecondsRemaining() > 0,
-                ClientHiveCache.getActiveTraits().size()
-        );
+                ClientHiveCache.getActiveTraits().size());
     }
 
     private record ThreatBarClientComponent(ThreatBarTooltip data) implements ClientTooltipComponent {
@@ -58,9 +55,8 @@ public final class MycelialClientTooltips {
 
             int fillWidth = Math.round((BAR_WIDTH - 2) * (data.clampedThreat() / 100.0F));
             if (fillWidth > 0) {
-                int fillColor = data.suppressed()
-                        ? 0xFF4CD6E8
-                        : MycelialItemDecorators.threatBarColor(data.clampedThreat());
+                int fillColor =
+                        data.suppressed() ? 0xFF4CD6E8 : MycelialItemDecorators.threatBarColor(data.clampedThreat());
                 guiGraphics.fill(x + 1, barTop + 1, x + 1 + fillWidth, barTop + 6, fillColor);
             }
 

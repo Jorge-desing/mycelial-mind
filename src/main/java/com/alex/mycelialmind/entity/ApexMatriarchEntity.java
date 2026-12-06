@@ -28,6 +28,10 @@ import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.mojang.datafixers.util.Pair;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -66,11 +70,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-
 /**
  * Dimensional Apex Boss of the Deep Mycelium: The Apex Matriarch (600 HP, 3 Phases).
  * Phase 1 (100-60%): Telegraphed 5-shot Spore Barrage + ground-telegraphed Echo Teleport strike.
@@ -89,14 +88,12 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             BossAttackId.MATRIARCH_SPORE_BARRAGE,
             BossAttackId.MATRIARCH_ECHO_TELEPORT,
             BossAttackId.MATRIARCH_HOMEOSTATIC_PULSE,
-            BossAttackId.MATRIARCH_SYNAPTIC_STORM
-    );
+            BossAttackId.MATRIARCH_SYNAPTIC_STORM);
 
     private final ServerBossEvent bossEvent = new ServerBossEvent(
             Component.translatable("entity.mycelialmind.apex_matriarch"),
             BossEvent.BossBarColor.PINK,
-            BossEvent.BossBarOverlay.NOTCHED_12
-    );
+            BossEvent.BossBarOverlay.NOTCHED_12);
 
     private final MycelialBossPart weakPointPart;
     private final MycelialBossPart carapacePart;
@@ -108,9 +105,11 @@ public class ApexMatriarchEntity extends MycelialBossMob {
     public ApexMatriarchEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 750;
-        this.weakPointPart = new MycelialBossPart(this, "apex_reliquary", MycelialBossPart.PartRole.WEAK_POINT, 1.6F, 1.4F);
-        this.carapacePart = new MycelialBossPart(this, "thorax_shield", MycelialBossPart.PartRole.ARMORED_CARAPACE, 2.2F, 2.0F);
-        this.bossParts = new MycelialBossPart[]{this.weakPointPart, this.carapacePart};
+        this.weakPointPart =
+                new MycelialBossPart(this, "apex_reliquary", MycelialBossPart.PartRole.WEAK_POINT, 1.6F, 1.4F);
+        this.carapacePart =
+                new MycelialBossPart(this, "thorax_shield", MycelialBossPart.PartRole.ARMORED_CARAPACE, 2.2F, 2.0F);
+        this.bossParts = new MycelialBossPart[] {this.weakPointPart, this.carapacePart};
         this.setId(ENTITY_COUNTER.getAndAdd(this.bossParts.length + 1) + 1);
     }
 
@@ -205,9 +204,18 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             List<Player> players = HiveBrainUtils.getMemory(mob, MemoryModuleType.NEAREST_PLAYERS);
             if (players != null && players.size() >= 2 && mob.level() instanceof ServerLevel level) {
                 Player secondary = players.get(1);
-                HiveBrainUtils.setForgettableMemory(mob, MemoryModuleType.LOOK_TARGET, new EntityTracker(secondary, true), 25);
-                level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                        mob.getX(), mob.getY(0.85D), mob.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                HiveBrainUtils.setForgettableMemory(
+                        mob, MemoryModuleType.LOOK_TARGET, new EntityTracker(secondary, true), 25);
+                level.sendParticles(
+                        ModParticles.PSYCHIC_WAVE.get(),
+                        mob.getX(),
+                        mob.getY(0.85D),
+                        mob.getZ(),
+                        1,
+                        0.0D,
+                        0.0D,
+                        0.0D,
+                        0.0D);
             }
         });
         multiPlayerAwareness.startCondition(mob -> {
@@ -218,19 +226,27 @@ public class ApexMatriarchEntity extends MycelialBossMob {
 
         var projectileFlare = new CustomBehaviour<MycelialMob>(mob -> {
             if (mob.level() instanceof ServerLevel level) {
-                level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                        mob.getX(), mob.getY(0.95D), mob.getZ(), 5, 0.45D, 0.25D, 0.45D, 0.02D);
+                level.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        mob.getX(),
+                        mob.getY(0.95D),
+                        mob.getZ(),
+                        5,
+                        0.45D,
+                        0.25D,
+                        0.45D,
+                        0.02D);
             }
         });
-        projectileFlare.startCondition(mob -> HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        projectileFlare.startCondition(
+                mob -> HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileFlare.cooldownFor(mob -> 40);
 
         return BrainActivityGroup.coreTasks(
                 HiveBrainBridge.createBossTargetSyncBehaviour(),
                 new LookAtTarget<>(),
                 multiPlayerAwareness,
-                projectileFlare
-        );
+                projectileFlare);
     }
 
     @Override
@@ -244,8 +260,16 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             @Override
             protected void doDelayedAction(MycelialMob entity) {
                 if (entity.level() instanceof ServerLevel level && !entity.isDesynced()) {
-                    level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                            entity.getX(), entity.getY(0.8D), entity.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                    level.sendParticles(
+                            ModParticles.PSYCHIC_WAVE.get(),
+                            entity.getX(),
+                            entity.getY(0.8D),
+                            entity.getZ(),
+                            1,
+                            0.0D,
+                            0.0D,
+                            0.0D,
+                            0.0D);
                 }
             }
         };
@@ -254,8 +278,7 @@ public class ApexMatriarchEntity extends MycelialBossMob {
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
                 new ReactToUnreachableTarget<MycelialMob>().afterTicks(45L),
-                psychicPresence
-        );
+                psychicPresence);
     }
 
     @Override
@@ -306,8 +329,10 @@ public class ApexMatriarchEntity extends MycelialBossMob {
         setMatriarchPhase(2);
         onBossPhaseTransition(level);
         updateBossBarAppearance();
-        level.playSound(null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.65F, 0.90F);
-        level.playSound(null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.65F, 1.05F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.65F, 0.90F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.65F, 1.05F);
         if (DimensionalHomeostasisDirector.isHomeostasisDimension(level)) {
             DimensionalHomeostasisSavedData.get(level)
                     .addStress(new ChunkPos(this.blockPosition()), 20.0, level.getGameTime());
@@ -323,12 +348,13 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             HiveMindSavedData hive = HiveMindSavedData.get(level);
             ColonyWardenEntity warden = ModEntities.COLONY_WARDEN.get().create(level);
             SynapseWeaverEntity weaver = ModEntities.SYNAPSE_WEAVER.get().create(level);
-            for (MycelialMob mob : new MycelialMob[]{warden, weaver}) {
+            for (MycelialMob mob : new MycelialMob[] {warden, weaver}) {
                 if (mob != null) {
-                    BlockPos spawnPos = MycelialSpawnUtil.findOpenGroundPosition(
-                            level, mob, this.blockPosition(), 4, 2);
+                    BlockPos spawnPos =
+                            MycelialSpawnUtil.findOpenGroundPosition(level, mob, this.blockPosition(), 4, 2);
                     if (spawnPos != null) {
-                        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.MOB_SUMMONED, null);
+                        mob.finalizeSpawn(
+                                level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.MOB_SUMMONED, null);
                         mob.applyHiveState(hive.getActiveTraits(), hive.getTier2Traits(), hive.getActiveSynergies());
                         LivingEntity target = this.getTarget();
                         if (target != null && target.isAlive()) {
@@ -345,7 +371,9 @@ public class ApexMatriarchEntity extends MycelialBossMob {
 
     private void placeSentinelIfOpen(ServerLevel level, BlockPos preferred) {
         BlockPos candidate = findOpenAnchorPosition(level, preferred);
-        if (candidate != null && level.setBlockAndUpdate(candidate, ModBlocks.SENTINEL_NODE.get().defaultBlockState())) {
+        if (candidate != null
+                && level.setBlockAndUpdate(
+                        candidate, ModBlocks.SENTINEL_NODE.get().defaultBlockState())) {
             if (level.getBlockEntity(candidate) instanceof SynapticNodeBlockEntity node) {
                 node.markBossAnchor(this.getUUID());
                 phaseTwoSentinelPositions.add(candidate.immutable());
@@ -359,8 +387,10 @@ public class ApexMatriarchEntity extends MycelialBossMob {
         setMatriarchPhase(3);
         onBossPhaseTransition(level);
         updateBossBarAppearance();
-        level.playSound(null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.85F, 0.72F);
-        level.playSound(null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.85F, 0.80F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.BOSS_PHASE_SHIFT.get(), SoundSource.HOSTILE, 1.85F, 0.72F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.85F, 0.80F);
         if (DimensionalHomeostasisDirector.isHomeostasisDimension(level)) {
             DimensionalHomeostasisSavedData.get(level)
                     .addStress(new ChunkPos(this.blockPosition()), 25.0, level.getGameTime());
@@ -373,8 +403,8 @@ public class ApexMatriarchEntity extends MycelialBossMob {
     @Override
     protected void onAttackWindupStart(ServerLevel level, BossAttackId attack, LivingEntity target) {
         switch (attack) {
-            case MATRIARCH_SPORE_BARRAGE -> level.playSound(null, this.blockPosition(),
-                    ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.35F, 1.15F);
+            case MATRIARCH_SPORE_BARRAGE -> level.playSound(
+                    null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.35F, 1.15F);
             case MATRIARCH_ECHO_TELEPORT -> {
                 BlockPos safePos = MycelialSpawnUtil.findOpenGroundPosition(level, this, target.blockPosition(), 4, 3);
                 if (safePos != null) {
@@ -382,20 +412,25 @@ public class ApexMatriarchEntity extends MycelialBossMob {
                 } else {
                     this.telegraphAnchor = target.position();
                 }
-                level.playSound(null, this.blockPosition(),
-                        ModSounds.SYMBIOTIC_NODE_TELEPORT.get(), SoundSource.HOSTILE, 1.30F, 1.25F);
+                level.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.SYMBIOTIC_NODE_TELEPORT.get(),
+                        SoundSource.HOSTILE,
+                        1.30F,
+                        1.25F);
             }
-            case MATRIARCH_HOMEOSTATIC_PULSE -> level.playSound(null, this.blockPosition(),
-                    ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.45F, 0.85F);
-            case MATRIARCH_SYNAPTIC_STORM -> level.playSound(null, this.blockPosition(),
-                    ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.65F, 0.72F);
-            default -> {
-            }
+            case MATRIARCH_HOMEOSTATIC_PULSE -> level.playSound(
+                    null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.45F, 0.85F);
+            case MATRIARCH_SYNAPTIC_STORM -> level.playSound(
+                    null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.65F, 0.72F);
+            default -> {}
         }
     }
 
     @Override
-    protected void onAttackWindupTick(ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
+    protected void onAttackWindupTick(
+            ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
         if (ticksRemaining % 3 != 0) {
             return;
         }
@@ -405,7 +440,8 @@ public class ApexMatriarchEntity extends MycelialBossMob {
         switch (attack) {
             case MATRIARCH_SPORE_BARRAGE -> {
                 if (target != null && target.isAlive()) {
-                    spawnGroundLineTelegraph(level, ModParticles.ACID_DROPLET.get(), this.position(), target.position(), 8);
+                    spawnGroundLineTelegraph(
+                            level, ModParticles.ACID_DROPLET.get(), this.position(), target.position(), 8);
                 }
             }
             case MATRIARCH_ECHO_TELEPORT -> {
@@ -424,11 +460,18 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             case MATRIARCH_SYNAPTIC_STORM -> {
                 double r = 2.5D + 5.8D * getStateProgress();
                 spawnGroundRingTelegraph(level, ModParticles.TIDE_MOTE.get(), this.position(), r, 20);
-                level.sendParticles(ModParticles.SYNAPSE_SPARK.get(), this.getX(), this.getY(0.6), this.getZ(),
-                        12, 1.4, 0.9, 1.4, 0.05);
+                level.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        this.getX(),
+                        this.getY(0.6),
+                        this.getZ(),
+                        12,
+                        1.4,
+                        0.9,
+                        1.4,
+                        0.05);
             }
-            default -> {
-            }
+            default -> {}
         }
     }
 
@@ -443,8 +486,7 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             case MATRIARCH_ECHO_TELEPORT -> executeEchoTeleport(level, target);
             case MATRIARCH_HOMEOSTATIC_PULSE -> executeHomeostaticPulse(level);
             case MATRIARCH_SYNAPTIC_STORM -> executeSynapticStorm(level);
-            default -> {
-            }
+            default -> {}
         }
     }
 
@@ -457,10 +499,13 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             return;
         }
         this.teleportTo(dest.x, dest.y, dest.z);
-        serverLevel.sendParticles(ModParticles.TIDE_MOTE.get(), this.getX(), this.getY(0.5), this.getZ(),
-                24, 0.8, 0.9, 0.8, 0.06);
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.SYMBIOTIC_NODE_TELEPORT.get(), SoundSource.HOSTILE, 1.45F, 0.68F);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(3.2D),
+        serverLevel.sendParticles(
+                ModParticles.TIDE_MOTE.get(), this.getX(), this.getY(0.5), this.getZ(), 24, 0.8, 0.9, 0.8, 0.06);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.SYMBIOTIC_NODE_TELEPORT.get(), SoundSource.HOSTILE, 1.45F, 0.68F);
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(3.2D),
                 e -> !(e instanceof MycelialMob) && e.isAlive())) {
             victim.hurt(this.damageSources().mobAttack(this), 8.0F);
             victim.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 100, 0));
@@ -474,13 +519,14 @@ public class ApexMatriarchEntity extends MycelialBossMob {
                     .addStress(new ChunkPos(BlockPos.containing(center)), 12.0, serverLevel.getGameTime());
         }
         spawnGroundRingTelegraph(serverLevel, ModParticles.NECROTIC_MIST.get(), center, 5.5D, 20);
-        serverLevel.sendParticles(ModParticles.ACID_DROPLET.get(), center.x, center.y + 0.5, center.z,
-                28, 2.5, 0.6, 2.5, 0.06);
-        serverLevel.playSound(null, BlockPos.containing(center), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.40F, 0.72F);
-        AABB box = new AABB(center.x - 5.5D, center.y - 2.0D, center.z - 5.5D,
-                center.x + 5.5D, center.y + 3.0D, center.z + 5.5D);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, box,
-                e -> !(e instanceof MycelialMob) && e.isAlive())) {
+        serverLevel.sendParticles(
+                ModParticles.ACID_DROPLET.get(), center.x, center.y + 0.5, center.z, 28, 2.5, 0.6, 2.5, 0.06);
+        serverLevel.playSound(
+                null, BlockPos.containing(center), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.40F, 0.72F);
+        AABB box = new AABB(
+                center.x - 5.5D, center.y - 2.0D, center.z - 5.5D, center.x + 5.5D, center.y + 3.0D, center.z + 5.5D);
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(
+                LivingEntity.class, box, e -> !(e instanceof MycelialMob) && e.isAlive())) {
             victim.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.PSYCHIC_SURGE, this, this), 7.5F);
             victim.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 140, 1));
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
@@ -488,11 +534,15 @@ public class ApexMatriarchEntity extends MycelialBossMob {
     }
 
     private void executeSynapticStorm(ServerLevel serverLevel) {
-        serverLevel.sendParticles(ModParticles.TIDE_MOTE.get(), this.getX(), this.getY(0.5), this.getZ(),
-                42, 3.8, 0.7, 3.8, 0.06);
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.55F, 0.88F);
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.35F, 0.62F);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(7.6D),
+        serverLevel.sendParticles(
+                ModParticles.TIDE_MOTE.get(), this.getX(), this.getY(0.5), this.getZ(), 42, 3.8, 0.7, 3.8, 0.06);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.55F, 0.88F);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.35F, 0.62F);
+        for (LivingEntity victim : serverLevel.getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(7.6D),
                 e -> !(e instanceof MycelialMob) && e.isAlive())) {
             victim.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.PSYCHIC_SURGE, this, this), 8.5F);
             victim.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 160, 1));

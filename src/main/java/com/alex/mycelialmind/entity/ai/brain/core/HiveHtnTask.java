@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -9,6 +8,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
+import javax.annotation.Nullable;
 
 /**
  * Clean-room Hierarchical Task Network (HTN 2.0) task definitions (Compound, Method, Primitive,
@@ -37,7 +37,8 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
             SyncKind sync,
             Predicate<HiveHtnWorldState> successWhen,
             Predicate<HiveHtnWorldState> stillValid,
-            ToDoubleFunction<HiveHtnWorldState> utility) implements HiveHtnTask {
+            ToDoubleFunction<HiveHtnWorldState> utility)
+            implements HiveHtnTask {
         public Primitive {
             Objects.requireNonNull(id, "id");
             precondition = precondition != null ? precondition : state -> true;
@@ -56,8 +57,17 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
                 Predicate<HiveHtnWorldState> precondition,
                 Consumer<HiveHtnWorldState> effect,
                 String behaviourKey) {
-            this(id, precondition, effect, behaviourKey, 0.20F, 80, SyncKind.NONE,
-                    state -> false, precondition, state -> 0.60D);
+            this(
+                    id,
+                    precondition,
+                    effect,
+                    behaviourKey,
+                    0.20F,
+                    80,
+                    SyncKind.NONE,
+                    state -> false,
+                    precondition,
+                    state -> 0.60D);
         }
 
         public float evaluateUtility(HiveHtnWorldState state) {
@@ -80,17 +90,12 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
             archetypeTag = archetypeTag != null ? archetypeTag : "";
         }
 
-        public Method(
-                String name,
-                Predicate<HiveHtnWorldState> precondition,
-                List<String> subtaskIds) {
+        public Method(String name, Predicate<HiveHtnWorldState> precondition, List<String> subtaskIds) {
             this(name, precondition, subtaskIds, 0.0F, "");
         }
     }
 
-    record Compound(
-            String id,
-            List<Method> methods) implements HiveHtnTask {
+    record Compound(String id, List<Method> methods) implements HiveHtnTask {
         public Compound {
             Objects.requireNonNull(id, "id");
             methods = methods != null ? List.copyOf(methods) : List.of();
@@ -168,8 +173,10 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
         if ("PINCER_ASSAULT".equals(campaignOp) && !frenzy && state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)) {
             return TASK_PREPARE_AMBUSH;
         }
-        if ("FLANKER".equals(role) || (!frenzy && state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
-                && state.getInt(HiveHtnWorldState.KEY_NEARBY_ALLIES, 0) >= 1)) {
+        if ("FLANKER".equals(role)
+                || (!frenzy
+                        && state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
+                        && state.getInt(HiveHtnWorldState.KEY_NEARBY_ALLIES, 0) >= 1)) {
             return TASK_PREPARE_AMBUSH;
         }
         return TASK_HUNT_PLAYER;
@@ -186,7 +193,8 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
                 "PROBE_DEFENSE"));
         domain.register(new Primitive(
                 "BREACH_OR_JAM",
-                state -> state.getBool(HiveHtnWorldState.KEY_NEAR_PYLON) && !state.getBool(HiveHtnWorldState.KEY_DESYNCED),
+                state -> state.getBool(HiveHtnWorldState.KEY_NEAR_PYLON)
+                        && !state.getBool(HiveHtnWorldState.KEY_DESYNCED),
                 state -> state.set(HiveHtnWorldState.KEY_PYLON_BREACHED, true),
                 "JAM_OR_BREACH"));
         domain.register(new Primitive(
@@ -230,54 +238,60 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
         domain.register(new Primitive(
                 "REGROUP_NODE",
                 state -> state.getBool(HiveHtnWorldState.KEY_HAS_NODE),
-                state -> state.set(HiveHtnWorldState.KEY_HP_RATIO,
+                state -> state.set(
+                        HiveHtnWorldState.KEY_HP_RATIO,
                         Math.min(1.0F, state.getFloat(HiveHtnWorldState.KEY_HP_RATIO, 0.4F) + 0.25F)),
                 "REGROUP_NODE"));
 
         // Compound tactical tasks
-        domain.register(new Compound(TASK_ASSAULT_REFUGE, List.of(
-                new Method(
-                        "coordinated_breach",
-                        state -> state.getBool(HiveHtnWorldState.KEY_NEAR_PYLON)
-                                && !state.getBool(HiveHtnWorldState.KEY_DESYNCED)
-                                && state.getInt(HiveHtnWorldState.KEY_NEARBY_ALLIES, 0) >= 1,
-                        List.of("PROBE_DEFENSE", "BREACH_OR_JAM", "PRESSURE_STRIKE")),
-                new Method(
-                        "solo_probe_press",
-                        state -> state.getBool(HiveHtnWorldState.KEY_NEAR_PYLON),
-                        List.of("PROBE_DEFENSE", "PRESSURE_STRIKE")))));
+        domain.register(new Compound(
+                TASK_ASSAULT_REFUGE,
+                List.of(
+                        new Method(
+                                "coordinated_breach",
+                                state -> state.getBool(HiveHtnWorldState.KEY_NEAR_PYLON)
+                                        && !state.getBool(HiveHtnWorldState.KEY_DESYNCED)
+                                        && state.getInt(HiveHtnWorldState.KEY_NEARBY_ALLIES, 0) >= 1,
+                                List.of("PROBE_DEFENSE", "BREACH_OR_JAM", "PRESSURE_STRIKE")),
+                        new Method(
+                                "solo_probe_press",
+                                state -> state.getBool(HiveHtnWorldState.KEY_NEAR_PYLON),
+                                List.of("PROBE_DEFENSE", "PRESSURE_STRIKE")))));
 
-        domain.register(new Compound(TASK_PREPARE_AMBUSH, List.of(
-                new Method(
-                        "stealth_flank_ambush",
-                        state -> state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
-                                && !state.getBool(HiveHtnWorldState.KEY_FRENZY),
-                        List.of("MOVE_FLANK_SLOT", "HOLD_AMBUSH_COVER", "FLANK_STRIKE")),
-                new Method(
-                        "sensory_flank",
-                        state -> state.getFloat(HiveHtnWorldState.KEY_SENSORY_CONF, 0.0F) >= 0.20F,
-                        List.of("INVESTIGATE_CONTACT", "MOVE_FLANK_SLOT", "FLANK_STRIKE")))));
+        domain.register(new Compound(
+                TASK_PREPARE_AMBUSH,
+                List.of(
+                        new Method(
+                                "stealth_flank_ambush",
+                                state -> state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
+                                        && !state.getBool(HiveHtnWorldState.KEY_FRENZY),
+                                List.of("MOVE_FLANK_SLOT", "HOLD_AMBUSH_COVER", "FLANK_STRIKE")),
+                        new Method(
+                                "sensory_flank",
+                                state -> state.getFloat(HiveHtnWorldState.KEY_SENSORY_CONF, 0.0F) >= 0.20F,
+                                List.of("INVESTIGATE_CONTACT", "MOVE_FLANK_SLOT", "FLANK_STRIKE")))));
 
-        domain.register(new Compound(TASK_HUNT_PLAYER, List.of(
-                new Method(
-                        "direct_pursuit",
-                        state -> state.getBool(HiveHtnWorldState.KEY_HAS_TARGET),
-                        List.of("PIN_TARGET", "PRESSURE_STRIKE")),
-                new Method(
-                        "sensory_hunt",
-                        state -> state.getFloat(HiveHtnWorldState.KEY_SENSORY_CONF, 0.0F) >= 0.12F,
-                        List.of("INVESTIGATE_CONTACT", "PRESSURE_STRIKE")))));
+        domain.register(new Compound(
+                TASK_HUNT_PLAYER,
+                List.of(
+                        new Method(
+                                "direct_pursuit",
+                                state -> state.getBool(HiveHtnWorldState.KEY_HAS_TARGET),
+                                List.of("PIN_TARGET", "PRESSURE_STRIKE")),
+                        new Method(
+                                "sensory_hunt",
+                                state -> state.getFloat(HiveHtnWorldState.KEY_SENSORY_CONF, 0.0F) >= 0.12F,
+                                List.of("INVESTIGATE_CONTACT", "PRESSURE_STRIKE")))));
 
-        domain.register(new Compound(TASK_REGROUP_RECOVERY, List.of(
-                new Method(
-                        "shelter_and_node",
-                        state -> state.getBool(HiveHtnWorldState.KEY_HAS_NODE)
-                                && !state.getBool(HiveHtnWorldState.KEY_DESYNCED),
-                        List.of("SEEK_SHELTER_COVER", "REGROUP_NODE")),
-                new Method(
-                        "cover_fallback",
-                        state -> true,
-                        List.of("SEEK_SHELTER_COVER")))));
+        domain.register(new Compound(
+                TASK_REGROUP_RECOVERY,
+                List.of(
+                        new Method(
+                                "shelter_and_node",
+                                state -> state.getBool(HiveHtnWorldState.KEY_HAS_NODE)
+                                        && !state.getBool(HiveHtnWorldState.KEY_DESYNCED),
+                                List.of("SEEK_SHELTER_COVER", "REGROUP_NODE")),
+                        new Method("cover_fallback", state -> true, List.of("SEEK_SHELTER_COVER")))));
 
         return domain;
     }

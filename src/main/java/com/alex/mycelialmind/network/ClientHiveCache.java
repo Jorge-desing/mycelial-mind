@@ -6,9 +6,6 @@ import com.alex.mycelialmind.hive.PlayerHabit;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
-import net.minecraft.core.BlockPos;
-
-import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -17,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 
 /**
  * Client-side cache of the latest synchronized Hive Mind state, stimulus scores,
@@ -30,8 +29,10 @@ public final class ClientHiveCache {
     private static Set<HiveSynergy> activeSynergies = EnumSet.noneOf(HiveSynergy.class);
     private static final EnumMap<StimulusType, Double> stimulusScores = new EnumMap<>(StimulusType.class);
     private static boolean inProtectedZone = false;
+
     @Nullable
     private static BlockPos nearestNodePos = null;
+
     private static int activeNetworkLinks = 0;
     private static int suppressionSecondsRemaining = 0;
     private static int totalNodes = 0;
@@ -72,15 +73,46 @@ public final class ClientHiveCache {
         }
     }
 
-    private ClientHiveCache() {
-    }
+    private ClientHiveCache() {}
 
     public static void clear() {
-        update(0.0, Set.of(), Set.of(), Set.of(), false, null, 0, 0,
-                new double[StimulusType.values().length], 0, 0, 24, 28, BlockPos.ZERO,
-                List.of(), List.of(), 0, new double[PlayerHabit.values().length],
-                -1, 0, 0, 0.0, 0, 0, 0.0, 0, false, 0,
-                70.0, 200.0, 0, List.of(), List.of(), false, false, 0);
+        update(
+                0.0,
+                Set.of(),
+                Set.of(),
+                Set.of(),
+                false,
+                null,
+                0,
+                0,
+                new double[StimulusType.values().length],
+                0,
+                0,
+                24,
+                28,
+                BlockPos.ZERO,
+                List.of(),
+                List.of(),
+                0,
+                new double[PlayerHabit.values().length],
+                -1,
+                0,
+                0,
+                0.0,
+                0,
+                0,
+                0.0,
+                0,
+                false,
+                0,
+                70.0,
+                200.0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public static void update(
@@ -92,10 +124,25 @@ public final class ClientHiveCache {
             @Nullable BlockPos nearestNode,
             int networkLinks,
             int suppressionSeconds,
-            double[] scores
-    ) {
-        update(threat, traits, tier2, synergies, protectedZone, nearestNode, networkLinks, suppressionSeconds,
-                scores, 0, 0, 24, 28, BlockPos.ZERO, List.of(), List.of(), 0);
+            double[] scores) {
+        update(
+                threat,
+                traits,
+                tier2,
+                synergies,
+                protectedZone,
+                nearestNode,
+                networkLinks,
+                suppressionSeconds,
+                scores,
+                0,
+                0,
+                24,
+                28,
+                BlockPos.ZERO,
+                List.of(),
+                List.of(),
+                0);
     }
 
     public static void update(
@@ -114,10 +161,25 @@ public final class ClientHiveCache {
             int linkRad,
             BlockPos anchorPos,
             List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons
-    ) {
-        update(threat, traits, tier2, synergies, protectedZone, nearestNode, networkLinks, suppressionSeconds,
-                scores, nodesTotal, pylonsTotal, pylonRad, linkRad, anchorPos, nodes, pylons, 0);
+            List<BlockPos> pylons) {
+        update(
+                threat,
+                traits,
+                tier2,
+                synergies,
+                protectedZone,
+                nearestNode,
+                networkLinks,
+                suppressionSeconds,
+                scores,
+                nodesTotal,
+                pylonsTotal,
+                pylonRad,
+                linkRad,
+                anchorPos,
+                nodes,
+                pylons,
+                0);
     }
 
     public static void update(
@@ -137,11 +199,32 @@ public final class ClientHiveCache {
             BlockPos anchorPos,
             List<HiveSyncPayload.NodeMarker> nodes,
             List<BlockPos> pylons,
-            int tideSeconds
-    ) {
-        update(threat, traits, tier2, synergies, protectedZone, nearestNode, networkLinks, suppressionSeconds,
-                scores, nodesTotal, pylonsTotal, pylonRad, linkRad, anchorPos, nodes, pylons, tideSeconds,
-                new double[4], -1, 0, 0, 0.0, 0, 0);
+            int tideSeconds) {
+        update(
+                threat,
+                traits,
+                tier2,
+                synergies,
+                protectedZone,
+                nearestNode,
+                networkLinks,
+                suppressionSeconds,
+                scores,
+                nodesTotal,
+                pylonsTotal,
+                pylonRad,
+                linkRad,
+                anchorPos,
+                nodes,
+                pylons,
+                tideSeconds,
+                new double[4],
+                -1,
+                0,
+                0,
+                0.0,
+                0,
+                0);
     }
 
     public static void update(
@@ -166,11 +249,32 @@ public final class ClientHiveCache {
             int falseOrd,
             int decSec,
             int decCdSec,
-            double nearestVol
-    ) {
-        update(threat, traits, tier2, synergies, protectedZone, nearestNode, networkLinks, suppressionSeconds,
-                scores, nodesTotal, pylonsTotal, pylonRad, linkRad, anchorPos, nodes, pylons, tideSeconds,
-                habits, falseOrd, decSec, decCdSec, nearestVol, 0, 0);
+            double nearestVol) {
+        update(
+                threat,
+                traits,
+                tier2,
+                synergies,
+                protectedZone,
+                nearestNode,
+                networkLinks,
+                suppressionSeconds,
+                scores,
+                nodesTotal,
+                pylonsTotal,
+                pylonRad,
+                linkRad,
+                anchorPos,
+                nodes,
+                pylons,
+                tideSeconds,
+                habits,
+                falseOrd,
+                decSec,
+                decCdSec,
+                nearestVol,
+                0,
+                0);
     }
 
     public static void update(
@@ -197,11 +301,36 @@ public final class ClientHiveCache {
             int decCdSec,
             double nearestVol,
             int squadStatus,
-            int squadSec
-    ) {
-        update(threat, traits, tier2, synergies, protectedZone, nearestNode, networkLinks, suppressionSeconds,
-                scores, nodesTotal, pylonsTotal, pylonRad, linkRad, anchorPos, nodes, pylons, tideSeconds,
-                habits, falseOrd, decSec, decCdSec, nearestVol, squadStatus, squadSec, 0.0, 0, false, 0);
+            int squadSec) {
+        update(
+                threat,
+                traits,
+                tier2,
+                synergies,
+                protectedZone,
+                nearestNode,
+                networkLinks,
+                suppressionSeconds,
+                scores,
+                nodesTotal,
+                pylonsTotal,
+                pylonRad,
+                linkRad,
+                anchorPos,
+                nodes,
+                pylons,
+                tideSeconds,
+                habits,
+                falseOrd,
+                decSec,
+                decCdSec,
+                nearestVol,
+                squadStatus,
+                squadSec,
+                0.0,
+                0,
+                false,
+                0);
     }
 
     public static void update(
@@ -232,12 +361,38 @@ public final class ClientHiveCache {
             double homeoStress,
             int homeoStage,
             boolean acidExposed,
-            int smotheredPylons
-    ) {
-        update(threat, traits, tier2, synergies, protectedZone, nearestNode, networkLinks, suppressionSeconds,
-                scores, nodesTotal, pylonsTotal, pylonRad, linkRad, anchorPos, nodes, pylons, tideSeconds,
-                habits, falseOrd, decSec, decCdSec, nearestVol, squadStatus, squadSec,
-                homeoStress, homeoStage, acidExposed, smotheredPylons, 70.0, 200.0);
+            int smotheredPylons) {
+        update(
+                threat,
+                traits,
+                tier2,
+                synergies,
+                protectedZone,
+                nearestNode,
+                networkLinks,
+                suppressionSeconds,
+                scores,
+                nodesTotal,
+                pylonsTotal,
+                pylonRad,
+                linkRad,
+                anchorPos,
+                nodes,
+                pylons,
+                tideSeconds,
+                habits,
+                falseOrd,
+                decSec,
+                decCdSec,
+                nearestVol,
+                squadStatus,
+                squadSec,
+                homeoStress,
+                homeoStage,
+                acidExposed,
+                smotheredPylons,
+                70.0,
+                200.0);
     }
 
     public static void update(
@@ -270,13 +425,41 @@ public final class ClientHiveCache {
             boolean acidExposed,
             int smotheredPylonsCount,
             double traitThreshold,
-            double tier2Threshold
-    ) {
-        update(threat, traits, tier2, synergies, protectedZone, nearestNode, networkLinks, suppressionSeconds,
-                scores, nodesTotal, pylonsTotal, pylonRad, linkRad, anchorPos, nodes, pylons, tideSeconds,
-                habits, falseOrd, decSec, decCdSec, nearestVol, squadStatus, squadSec,
-                homeoStress, homeoStage, acidExposed, smotheredPylonsCount, traitThreshold, tier2Threshold,
-                0, List.of(), List.of());
+            double tier2Threshold) {
+        update(
+                threat,
+                traits,
+                tier2,
+                synergies,
+                protectedZone,
+                nearestNode,
+                networkLinks,
+                suppressionSeconds,
+                scores,
+                nodesTotal,
+                pylonsTotal,
+                pylonRad,
+                linkRad,
+                anchorPos,
+                nodes,
+                pylons,
+                tideSeconds,
+                habits,
+                falseOrd,
+                decSec,
+                decCdSec,
+                nearestVol,
+                squadStatus,
+                squadSec,
+                homeoStress,
+                homeoStage,
+                acidExposed,
+                smotheredPylonsCount,
+                traitThreshold,
+                tier2Threshold,
+                0,
+                List.of(),
+                List.of());
     }
 
     public static void update(
@@ -312,13 +495,44 @@ public final class ClientHiveCache {
             double tier2Threshold,
             int homeoSensitization,
             List<BlockPos> smotheredPylonList,
-            List<HiveSyncPayload.InflamedChunkMarker> inflamedChunkList
-    ) {
-        update(threat, traits, tier2, synergies, protectedZone, nearestNode, networkLinks, suppressionSeconds,
-                scores, nodesTotal, pylonsTotal, pylonRad, linkRad, anchorPos, nodes, pylons, tideSeconds,
-                habits, falseOrd, decSec, decCdSec, nearestVol, squadStatus, squadSec,
-                homeoStress, homeoStage, acidExposed, smotheredPylonsCount, traitThreshold, tier2Threshold,
-                homeoSensitization, smotheredPylonList, inflamedChunkList, false, false, 0);
+            List<HiveSyncPayload.InflamedChunkMarker> inflamedChunkList) {
+        update(
+                threat,
+                traits,
+                tier2,
+                synergies,
+                protectedZone,
+                nearestNode,
+                networkLinks,
+                suppressionSeconds,
+                scores,
+                nodesTotal,
+                pylonsTotal,
+                pylonRad,
+                linkRad,
+                anchorPos,
+                nodes,
+                pylons,
+                tideSeconds,
+                habits,
+                falseOrd,
+                decSec,
+                decCdSec,
+                nearestVol,
+                squadStatus,
+                squadSec,
+                homeoStress,
+                homeoStage,
+                acidExposed,
+                smotheredPylonsCount,
+                traitThreshold,
+                tier2Threshold,
+                homeoSensitization,
+                smotheredPylonList,
+                inflamedChunkList,
+                false,
+                false,
+                0);
     }
 
     public static void update(
@@ -357,8 +571,7 @@ public final class ClientHiveCache {
             List<HiveSyncPayload.InflamedChunkMarker> inflamedChunkList,
             boolean breached,
             boolean defeated,
-            int remissionSeconds
-    ) {
+            int remissionSeconds) {
         threatLevel = threat;
         activeTraits = traits.isEmpty() ? EnumSet.noneOf(AdaptationTrait.class) : EnumSet.copyOf(traits);
         tier2Traits = tier2.isEmpty() ? EnumSet.noneOf(AdaptationTrait.class) : EnumSet.copyOf(tier2);
@@ -394,7 +607,9 @@ public final class ClientHiveCache {
         acidRainExposed = acidExposed;
         smotheredPylonCount = smotheredPylonsCount;
         double safeN1 = Double.isFinite(traitThreshold) ? Math.max(1.0, traitThreshold) : 70.0;
-        double safeN2 = Double.isFinite(tier2Threshold) ? Math.max(safeN1 + 1.0, tier2Threshold) : Math.max(safeN1 + 1.0, 200.0);
+        double safeN2 = Double.isFinite(tier2Threshold)
+                ? Math.max(safeN1 + 1.0, tier2Threshold)
+                : Math.max(safeN1 + 1.0, 200.0);
         traitActivationThreshold = safeN1;
         tier2ActivationThreshold = safeN2;
         homeostasisSensitization = Math.max(0, Math.min(3, homeoSensitization));

@@ -15,21 +15,15 @@ import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid = MycelialMind.MODID, value = Dist.CLIENT)
 public final class MycelialKeyBindings {
     public static final KeyMapping OPEN_CODEX = new KeyMapping(
-            "key.mycelialmind.open_codex",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_K,
-            "key.categories.mycelialmind"
-    );
+            "key.mycelialmind.open_codex", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.mycelialmind");
 
     public static final KeyMapping TOGGLE_HUD_COMPACT = new KeyMapping(
             "key.mycelialmind.toggle_hud_compact",
             InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(),
-            "key.categories.mycelialmind"
-    );
+            "key.categories.mycelialmind");
 
-    private MycelialKeyBindings() {
-    }
+    private MycelialKeyBindings() {}
 
     @SubscribeEvent
     public static void registerKeyMappings(RegisterKeyMappingsEvent event) {

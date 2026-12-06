@@ -31,6 +31,9 @@ import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveOrder;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,17 +45,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Map;
-
 /**
  * Native HiveBrain facade for {@link MycelialMob}: provides typed blackboard memory accessors,
  * combat XP self-promotion, and default sensor/activity presets.
  */
 public final class HiveBrainBridge {
-    private HiveBrainBridge() {
-    }
+    private HiveBrainBridge() {}
 
     public static List<HiveSensor<MycelialMob>> createDefaultHiveSensors() {
         return List.of(
@@ -61,8 +59,7 @@ public final class HiveBrainBridge {
                 new NearbyPlayersSensor<>(),
                 new HurtBySensor<>(),
                 new UnreachableTargetSensor<>(),
-                new HiveMindSensor()
-        );
+                new HiveMindSensor());
     }
 
     public static List<HiveSensor<MycelialMob>> createDefaultHiveSensorsWithProjectiles() {
@@ -73,8 +70,7 @@ public final class HiveBrainBridge {
                 new HurtBySensor<>(),
                 new UnreachableTargetSensor<>(),
                 new IncomingProjectilesSensor<>(),
-                new HiveMindSensor()
-        );
+                new HiveMindSensor());
     }
 
     @Nullable
@@ -113,7 +109,8 @@ public final class HiveBrainBridge {
     public static HiveBehaviour<MycelialMob> createBossTargetSyncBehaviour() {
         return new CustomBehaviour<>(boss -> {
             LivingEntity goalTarget = boss.getTarget();
-            if (goalTarget != null && goalTarget.isAlive()
+            if (goalTarget != null
+                    && goalTarget.isAlive()
                     && HiveBrainUtils.getMemory(boss, MemoryModuleType.ATTACK_TARGET) != goalTarget) {
                 HiveBrainUtils.setTargetOfEntity(boss, goalTarget);
             }
@@ -183,8 +180,8 @@ public final class HiveBrainBridge {
             return;
         }
 
-        EvolutionRank targetRank = nextXp >= 250 ? EvolutionRank.ELITE
-                : (nextXp >= 100 ? EvolutionRank.MUTATED : EvolutionRank.BASE);
+        EvolutionRank targetRank =
+                nextXp >= 250 ? EvolutionRank.ELITE : (nextXp >= 100 ? EvolutionRank.MUTATED : EvolutionRank.BASE);
         if (targetRank.ordinal() > mob.getEvolutionRank().ordinal()) {
             mob.promoteRank(targetRank);
             StimulusType feedbackType = stimulus != null ? stimulus : StimulusType.MELEE;
@@ -193,27 +190,22 @@ public final class HiveBrainBridge {
     }
 
     public static BrainActivityGroup<MycelialMob> createCoreTasks() {
-        return BrainActivityGroup.coreTasks(
-                new LookAtTarget<>(),
-                new MoveToWalkTarget<>()
-        );
+        return BrainActivityGroup.coreTasks(new LookAtTarget<>(), new MoveToWalkTarget<>());
     }
 
     public static BrainActivityGroup<MycelialMob> createIdleTasks() {
         return BrainActivityGroup.idleTasks(
                 new FirstApplicableBehaviour<>(
                         new TargetOrRetaliate<MycelialMob>()
-                                .attackablePredicate(target -> target instanceof LivingEntity living && living.isAlive()),
+                                .attackablePredicate(
+                                        target -> target instanceof LivingEntity living && living.isAlive()),
                         new SetPlayerLookTarget<>(),
-                        new SetRandomLookTarget<>()
-                ),
+                        new SetRandomLookTarget<>()),
                 new OneRandomBehaviour<>(
                         new HiveNodeRegenBehaviour(),
                         new HiveHotspotPatrolBehaviour(),
                         new SetRandomWalkTarget<>(),
-                        new Idle<>().runFor(entity -> entity.getRandom().nextInt(30, 60))
-                )
-        );
+                        new Idle<>().runFor(entity -> entity.getRandom().nextInt(30, 60))));
     }
 
     public static BrainActivityGroup<MycelialMob> createFightTasks(int attackDelayTicks) {
@@ -221,14 +213,12 @@ public final class HiveBrainBridge {
                 new InvalidateAttackTarget<>(),
                 new ReactToUnreachableTarget<MycelialMob>().afterTicks(60L),
                 new SetWalkTargetToAttackTarget<>(),
-                new AnimatableMeleeAttack<>(attackDelayTicks)
-        );
+                new AnimatableMeleeAttack<>(attackDelayTicks));
     }
 
     @SafeVarargs
     public static Map<Activity, BrainActivityGroup<? extends MycelialMob>> createInvestigateTasks(
-            MemoryModuleType<?> presentMemory,
-            HiveBehaviour<? super MycelialMob>... behaviours) {
+            MemoryModuleType<?> presentMemory, HiveBehaviour<? super MycelialMob>... behaviours) {
         BrainActivityGroup<MycelialMob> investigate = new BrainActivityGroup<MycelialMob>(Activity.INVESTIGATE)
                 .onlyStartWithMemoryStatus(presentMemory, MemoryStatus.VALUE_PRESENT)
                 .onlyStartWithMemoryStatus(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT)
@@ -238,9 +228,6 @@ public final class HiveBrainBridge {
 
     public static Map<Activity, BrainActivityGroup<? extends MycelialMob>> createNodeInvestigateTasks() {
         return createInvestigateTasks(
-                ModMemoryTypes.NEAREST_NODE_POS.get(),
-                new SetPlayerLookTarget<>(),
-                new HiveNodeRegenBehaviour()
-        );
+                ModMemoryTypes.NEAREST_NODE_POS.get(), new SetPlayerLookTarget<>(), new HiveNodeRegenBehaviour());
     }
 }

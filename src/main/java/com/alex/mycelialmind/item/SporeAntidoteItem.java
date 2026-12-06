@@ -27,10 +27,18 @@ public class SporeAntidoteItem extends AbstractAntidoteItem {
         if (level instanceof ServerLevel serverLevel) {
             applyBaseSelfCure(serverLevel, player);
             player.removeEffect(MobEffects.DIG_SLOWDOWN);
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.SPORE_ANTIDOTE_CURE.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
-            if (!serverLevel.getEntitiesOfClass(MycelialMob.class, player.getBoundingBox().inflate(16.0D)).isEmpty()) {
-                SynapticMemoryRouter.routeHabit(
-                        serverLevel, player.blockPosition(), PlayerHabit.COMBAT_MEDIC, 2.5);
+            serverLevel.playSound(
+                    null,
+                    player.blockPosition(),
+                    ModSounds.SPORE_ANTIDOTE_CURE.get(),
+                    SoundSource.PLAYERS,
+                    0.85F,
+                    1.0F);
+            if (!serverLevel
+                    .getEntitiesOfClass(
+                            MycelialMob.class, player.getBoundingBox().inflate(16.0D))
+                    .isEmpty()) {
+                SynapticMemoryRouter.routeHabit(serverLevel, player.blockPosition(), PlayerHabit.COMBAT_MEDIC, 2.5);
             }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);

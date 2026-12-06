@@ -1,22 +1,28 @@
 package com.alex.mycelialmind.block;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
-import com.alex.mycelialmind.hive.MycorrhizalAcousticTracker;
 import com.alex.mycelialmind.hive.ColonyReconstructionDirector;
 import com.alex.mycelialmind.hive.EcosystemSynergyEngine;
+import com.alex.mycelialmind.hive.MycorrhizalAcousticTracker;
 import com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector;
 import com.alex.mycelialmind.hive.UxJuiceEngine;
 import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -40,18 +46,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * Allied reprogrammed Synaptic Node created by applying a Synaptic Graft.
  * Silences mycorrhizal vibrations in 16m, drains dominant Hive stimuli,
  * and allows balanced node-to-node Mycorrhizal Fast Travel on Shift+Right-click.
  */
 public class SymbioticNodeBlock extends MycelialNodeBlock {
-    private static final Map<String, Long> LAST_SAP_INFUSION = new ConcurrentHashMap<>();
+    private static final Map<ServerLevel, Map<BlockPos, Long>> LAST_SAP_INFUSION =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     public SymbioticNodeBlock(Properties properties) {
         super(properties);
@@ -75,7 +77,8 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
-            LAST_SAP_INFUSION.remove(sapKey(serverLevel, pos));
+            Map<BlockPos, Long> infusions = LAST_SAP_INFUSION.get(serverLevel);
+            if (infusions != null) infusions.remove(pos);
             ColonyReconstructionDirector.recordOutpostDestroyed(serverLevel, pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -94,28 +97,41 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
             BlockPos pos,
             Player player,
             InteractionHand hand,
-            BlockHitResult hitResult
-    ) {
+            BlockHitResult hitResult) {
         if (stack.is(ModItems.NEURAL_ECHO_CORE.get())
                 && level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be) {
             if (level instanceof ServerLevel serverLevel) {
                 be.setSymbioticStability(100);
-                MycorrhizalAcousticTracker.setTravelCooldown(player.getUUID(), 0L);
+                MycorrhizalAcousticTracker.setTravelCooldown(serverLevel, player.getUUID(), 0L);
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                        10, 0.35, 0.35, 0.35, 0.03);
-                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                        pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                        8, 0.3, 0.3, 0.3, 0.04);
-                serverLevel.playSound(null, pos, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), SoundSource.BLOCKS, 0.95F, 1.25F);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.9,
+                        pos.getZ() + 0.5,
+                        10,
+                        0.35,
+                        0.35,
+                        0.35,
+                        0.03);
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 1.0,
+                        pos.getZ() + 0.5,
+                        8,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.04);
+                serverLevel.playSound(
+                        null, pos, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), SoundSource.BLOCKS, 0.95F, 1.25F);
                 player.displayClientMessage(
                         Component.translatable("message.mycelialmind.neural_echo_node_harmonized")
                                 .withStyle(ChatFormatting.AQUA),
-                        true
-                );
+                        true);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -129,18 +145,32 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                        4, 0.35, 0.35, 0.35, 0.04);
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                        6, 0.35, 0.35, 0.35, 0.02);
-                serverLevel.playSound(null, pos, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), SoundSource.BLOCKS, 0.85F, 1.15F);
+                serverLevel.sendParticles(
+                        ModParticles.PURIFIER_CROSS.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.9,
+                        pos.getZ() + 0.5,
+                        4,
+                        0.35,
+                        0.35,
+                        0.35,
+                        0.04);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.9,
+                        pos.getZ() + 0.5,
+                        6,
+                        0.35,
+                        0.35,
+                        0.35,
+                        0.02);
+                serverLevel.playSound(
+                        null, pos, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), SoundSource.BLOCKS, 0.85F, 1.15F);
                 player.displayClientMessage(
                         Component.translatable("message.mycelialmind.symbiotic_node_recharged", nextStability)
                                 .withStyle(ChatFormatting.GREEN),
-                        true
-                );
+                        true);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -149,22 +179,23 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
         if ((isSapVial || isElixir) && level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be) {
             if (level instanceof ServerLevel serverLevel) {
                 long now = serverLevel.getGameTime();
-                String key = sapKey(serverLevel, pos);
-                long last = LAST_SAP_INFUSION.getOrDefault(key, 0L);
-                if (!EcosystemSynergyEngine.canApplyInfusion(last, now, EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS)) {
-                    int secLeft = Math.max(1, (int) Math.ceil(
-                            (EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS - (now - last)) / 20.0D));
+                Map<BlockPos, Long> infusions =
+                        LAST_SAP_INFUSION.computeIfAbsent(serverLevel, ignored -> new ConcurrentHashMap<>());
+                long last = infusions.getOrDefault(pos, 0L);
+                if (!EcosystemSynergyEngine.canApplyInfusion(
+                        last, now, EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS)) {
+                    int secLeft = Math.max(1, (int)
+                            Math.ceil((EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS - (now - last)) / 20.0D));
                     player.displayClientMessage(
                             Component.translatable("message.mycelialmind.sap_infusion_cooldown", secLeft)
                                     .withStyle(ChatFormatting.YELLOW),
-                            true
-                    );
+                            true);
                     return ItemInteractionResult.CONSUME;
                 }
-                if (LAST_SAP_INFUSION.size() > 2048) {
-                    LAST_SAP_INFUSION.clear();
+                if (infusions.size() > 2048) {
+                    infusions.clear();
                 }
-                LAST_SAP_INFUSION.put(key, now);
+                infusions.put(pos.immutable(), now);
                 int stabilityBoost = isElixir
                         ? EcosystemSynergyEngine.RESONANT_ELIXIR_ENCLAVE_STABILITY
                         : EcosystemSynergyEngine.ROOT_SAP_ENCLAVE_STABILITY;
@@ -182,47 +213,56 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
                         player.drop(bottle, false);
                     }
                 }
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                        12, 0.4, 0.35, 0.4, 0.03);
-                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                        pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                        6, 0.3, 0.3, 0.3, 0.03);
-                serverLevel.playSound(null, pos, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), SoundSource.BLOCKS, 0.95F, 1.30F);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.9,
+                        pos.getZ() + 0.5,
+                        12,
+                        0.4,
+                        0.35,
+                        0.4,
+                        0.03);
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 1.0,
+                        pos.getZ() + 0.5,
+                        6,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.03);
+                serverLevel.playSound(
+                        null, pos, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), SoundSource.BLOCKS, 0.95F, 1.30F);
                 player.displayClientMessage(
-                        Component.translatable("message.mycelialmind.sap_node_infused",
-                                nextStability, (int) Math.round(calm))
+                        Component.translatable(
+                                        "message.mycelialmind.sap_node_infused", nextStability, (int) Math.round(calm))
                                 .withStyle(ChatFormatting.AQUA),
-                        true
-                );
+                        true);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    private static String sapKey(ServerLevel level, BlockPos pos) {
-        return level.dimension().location() + "@" + pos.asLong();
-    }
-
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
         }
         PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
         int range = MycelialConfig.MYCORRHIZAL_TRAVEL_RANGE.get();
         List<BlockPos> linked = tracker.getLinkedSymbioticNodes(pos, range);
-        int stability = (level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be)
-                ? be.getSymbioticStability()
-                : 100;
+        int stability =
+                (level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be) ? be.getSymbioticStability() : 100;
 
         if (!player.isSecondaryUseActive()) {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.symbiotic_node_status", stability, linked.size())
                             .withStyle(ChatFormatting.GREEN),
-                    true
-            );
+                    true);
             return InteractionResult.CONSUME;
         }
 
@@ -230,12 +270,12 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.mycorrhizal_travel_no_link", range)
                             .withStyle(ChatFormatting.YELLOW),
-                    true
-            );
+                    true);
             return InteractionResult.CONSUME;
         }
 
-        if (player instanceof ServerPlayer serverPlayer && tryMycorrhizalTravel(serverLevel, serverPlayer, pos, linked.get(0))) {
+        if (player instanceof ServerPlayer serverPlayer
+                && tryMycorrhizalTravel(serverLevel, serverPlayer, pos, linked.get(0))) {
             return InteractionResult.CONSUME;
         }
         return InteractionResult.CONSUME;
@@ -245,32 +285,33 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
     public static final int TRAVEL_STABILITY_COST = 15;
     public static final int TRAVEL_COMBAT_LOCK_TICKS = 100;
 
-    public static boolean tryMycorrhizalTravel(ServerLevel level, ServerPlayer player, BlockPos origin, BlockPos destination) {
+    public static boolean tryMycorrhizalTravel(
+            ServerLevel level, ServerPlayer player, BlockPos origin, BlockPos destination) {
         long now = level.getServer().overworld().getGameTime();
-        long remainingTicks = MycorrhizalAcousticTracker.getTravelCooldownRemaining(player.getUUID(), now);
+        long remainingTicks = MycorrhizalAcousticTracker.getTravelCooldownRemaining(level, player.getUUID(), now);
         if (remainingTicks > 0L && !player.isCreative()) {
             int sec = (int) Math.ceil(remainingTicks / 20.0);
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.mycorrhizal_travel_cooldown", sec)
                             .withStyle(ChatFormatting.RED),
-                    true
-            );
+                    true);
             return false;
         }
 
-        if (!player.isCreative() && (player.tickCount - player.getLastHurtByMobTimestamp()) < TRAVEL_COMBAT_LOCK_TICKS) {
+        if (!player.isCreative()
+                && (player.tickCount - player.getLastHurtByMobTimestamp()) < TRAVEL_COMBAT_LOCK_TICKS) {
             player.displayClientMessage(
-                    Component.translatable("message.mycelialmind.mycorrhizal_travel_combat").withStyle(ChatFormatting.RED),
-                    true
-            );
+                    Component.translatable("message.mycelialmind.mycorrhizal_travel_combat")
+                            .withStyle(ChatFormatting.RED),
+                    true);
             return false;
         }
 
         if (!player.isCreative() && player.hasEffect(ModEffects.MYCELIAL_INFECTION)) {
             player.displayClientMessage(
-                    Component.translatable("message.mycelialmind.mycorrhizal_travel_infected").withStyle(ChatFormatting.RED),
-                    true
-            );
+                    Component.translatable("message.mycelialmind.mycorrhizal_travel_infected")
+                            .withStyle(ChatFormatting.RED),
+                    true);
             return false;
         }
 
@@ -278,19 +319,17 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.mycorrhizal_travel_destination_blocked")
                             .withStyle(ChatFormatting.RED),
-                    true
-            );
+                    true);
             return false;
         }
 
-        SynapticNodeBlockEntity originBe = level.getBlockEntity(origin) instanceof SynapticNodeBlockEntity be
-                ? be
-                : null;
+        SynapticNodeBlockEntity originBe =
+                level.getBlockEntity(origin) instanceof SynapticNodeBlockEntity be ? be : null;
         if (!player.isCreative() && originBe != null && originBe.getSymbioticStability() < TRAVEL_STABILITY_COST) {
             player.displayClientMessage(
-                    Component.translatable("message.mycelialmind.mycorrhizal_travel_low_stability").withStyle(ChatFormatting.RED),
-                    true
-            );
+                    Component.translatable("message.mycelialmind.mycorrhizal_travel_low_stability")
+                            .withStyle(ChatFormatting.RED),
+                    true);
             return false;
         }
 
@@ -298,8 +337,7 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.mycorrhizal_travel_hungry")
                             .withStyle(ChatFormatting.RED),
-                    true
-            );
+                    true);
             return false;
         }
 
@@ -310,23 +348,33 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
             player.getFoodData().setFoodLevel(Math.max(0, player.getFoodData().getFoodLevel() - TRAVEL_FOOD_COST));
             player.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 240, 0));
             player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 60, 0, false, false));
-            MycorrhizalAcousticTracker.setTravelCooldown(player.getUUID(), now + MycelialConfig.MYCORRHIZAL_TRAVEL_COOLDOWN_TICKS.get());
+            MycorrhizalAcousticTracker.setTravelCooldown(
+                    level, player.getUUID(), now + MycelialConfig.MYCORRHIZAL_TRAVEL_COOLDOWN_TICKS.get());
         }
 
-        level.sendParticles(ModParticles.ENGRAM.get(), origin.getX() + 0.5, origin.getY() + 1.0, origin.getZ() + 0.5,
-                10, 0.35, 0.5, 0.35, 0.08);
+        level.sendParticles(
+                ModParticles.ENGRAM.get(),
+                origin.getX() + 0.5,
+                origin.getY() + 1.0,
+                origin.getZ() + 0.5,
+                10,
+                0.35,
+                0.5,
+                0.35,
+                0.08);
         level.playSound(null, origin, ModSounds.SYMBIOTIC_NODE_TELEPORT.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
 
         AABB companionBox = new AABB(origin).inflate(12.0D);
         List<MycelialChimeraEntity> chimeras = level.getEntitiesOfClass(
-                MycelialChimeraEntity.class, companionBox,
-                c -> c.isAlive() && player.getUUID().equals(c.getOwnerUUID())
-                        && (c.getCommandMode() == MycelialChimeraEntity.CommandMode.FOLLOW || c.hasPassenger(player))
-        );
+                MycelialChimeraEntity.class,
+                companionBox,
+                c -> c.isAlive()
+                        && player.getUUID().equals(c.getOwnerUUID())
+                        && (c.getCommandMode() == MycelialChimeraEntity.CommandMode.FOLLOW || c.hasPassenger(player)));
         List<PurifierDroneEntity> drones = level.getEntitiesOfClass(
-                PurifierDroneEntity.class, companionBox,
-                d -> d.isAlive() && player.getUUID().equals(d.getOwnerUuid()) && !d.isPatrolMode()
-        );
+                PurifierDroneEntity.class,
+                companionBox,
+                d -> d.isAlive() && player.getUUID().equals(d.getOwnerUuid()) && !d.isPatrolMode());
         if (player.isPassenger() && player.getVehicle() instanceof MycelialChimeraEntity) {
             player.stopRiding();
         }
@@ -350,16 +398,16 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
             movedCompanions++;
         }
         if (movedCompanions > 0) {
-            player.sendSystemMessage(Component.translatable("message.mycelialmind.companions_transferred", movedCompanions)
-                    .withStyle(ChatFormatting.AQUA));
+            player.sendSystemMessage(
+                    Component.translatable("message.mycelialmind.companions_transferred", movedCompanions)
+                            .withStyle(ChatFormatting.AQUA));
         }
 
-        level.sendParticles(ModParticles.PURIFIER_CROSS.get(), destX, destY + 0.5, destZ,
-                4, 0.45, 0.5, 0.45, 0.04);
-        level.sendParticles(ModParticles.BIO_LUME.get(), destX, destY + 0.7, destZ,
-                6, 0.45, 0.5, 0.45, 0.02);
+        level.sendParticles(ModParticles.PURIFIER_CROSS.get(), destX, destY + 0.5, destZ, 4, 0.45, 0.5, 0.45, 0.04);
+        level.sendParticles(ModParticles.BIO_LUME.get(), destX, destY + 0.7, destZ, 6, 0.45, 0.5, 0.45, 0.02);
         level.playSound(null, destination, ModSounds.SYMBIOTIC_NODE_TELEPORT.get(), SoundSource.PLAYERS, 0.9F, 1.25F);
-        JuiceCuePayload.sendToPlayer(player, UxJuiceEngine.JuiceCueType.MYCORRHIZAL_TRAVEL, 1.0F, new Vec3(destX, destY, destZ));
+        JuiceCuePayload.sendToPlayer(
+                player, UxJuiceEngine.JuiceCueType.MYCORRHIZAL_TRAVEL, 1.0F, new Vec3(destX, destY, destZ));
         return true;
     }
 

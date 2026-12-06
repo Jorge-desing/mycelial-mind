@@ -1,9 +1,8 @@
 package com.alex.mycelialmind.hive;
 
-import net.minecraft.nbt.CompoundTag;
-
-import javax.annotation.Nullable;
 import java.util.Locale;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
 
 /**
  * Markovian stimulus transition cortex that learns the player's tactical rhythm
@@ -37,8 +36,7 @@ public final class HivePredictiveCortex {
             float rawConfidence,
             float effectiveConfidence,
             boolean active,
-            boolean poisonedByDeception
-    ) {
+            boolean poisonedByDeception) {
         public static final Prediction NONE = new Prediction(null, 0.0F, 0.0F, false, false);
     }
 
@@ -47,14 +45,15 @@ public final class HivePredictiveCortex {
             boolean anticipatedHit,
             boolean cognitiveShock,
             @Nullable StimulusType predictedNext,
-            float confidence
-    ) {
+            float confidence) {
         public static final CombatEvaluation NEUTRAL = new CombatEvaluation(1.0F, false, false, null, 0.0F);
     }
 
     private final float[][] transitions;
+
     @Nullable
     private StimulusType lastObserved;
+
     private long lastTransitionTick = -1L;
     private long cognitiveShockUntilTick = 0L;
     private long shockCount = 0L;
@@ -83,10 +82,7 @@ public final class HivePredictiveCortex {
     }
 
     public synchronized Prediction predictNext(
-            float cognitiveBandwidth,
-            @Nullable StimulusType activeFalseStimulus,
-            long gameTime
-    ) {
+            float cognitiveBandwidth, @Nullable StimulusType activeFalseStimulus, long gameTime) {
         if (activeFalseStimulus != null) {
             return new Prediction(activeFalseStimulus, 0.90F, 0.90F, true, true);
         }
@@ -112,12 +108,7 @@ public final class HivePredictiveCortex {
         float clampedBw = Math.max(0.0F, Math.min(1.0F, cognitiveBandwidth));
         float effectiveConfidence = Math.max(0.0F, Math.min(1.0F, rawConfidence * clampedBw));
         boolean active = effectiveConfidence >= PREDICTION_CONFIDENCE_THRESHOLD;
-        return new Prediction(
-                StimulusType.values()[bestIdx],
-                rawConfidence,
-                effectiveConfidence,
-                active,
-                false);
+        return new Prediction(StimulusType.values()[bestIdx], rawConfidence, effectiveConfidence, active, false);
     }
 
     public synchronized CombatEvaluation evaluateIncomingStrike(
@@ -125,16 +116,11 @@ public final class HivePredictiveCortex {
             boolean isBoss,
             float cognitiveBandwidth,
             @Nullable StimulusType activeFalseStimulus,
-            long gameTime
-    ) {
+            long gameTime) {
         Prediction prediction = predictNext(cognitiveBandwidth, activeFalseStimulus, gameTime);
         if (incoming == null || !prediction.active() || prediction.predictedNext() == null) {
             return new CombatEvaluation(
-                    1.0F,
-                    false,
-                    false,
-                    prediction.predictedNext(),
-                    prediction.effectiveConfidence());
+                    1.0F, false, false, prediction.predictedNext(), prediction.effectiveConfidence());
         }
         if (incoming == prediction.predictedNext()) {
             this.anticipationHits++;
@@ -146,9 +132,11 @@ public final class HivePredictiveCortex {
                     prediction.effectiveConfidence());
         }
         // Diegetic Counterplay: breaking the predicted attack sequence triggers Cognitive Shock
-        this.cognitiveShockUntilTick = Math.max(this.cognitiveShockUntilTick, gameTime + COGNITIVE_SHOCK_COOLDOWN_TICKS);
+        this.cognitiveShockUntilTick =
+                Math.max(this.cognitiveShockUntilTick, gameTime + COGNITIVE_SHOCK_COOLDOWN_TICKS);
         if (this.lastObserved != null) {
-            this.transitions[this.lastObserved.ordinal()][prediction.predictedNext().ordinal()] *= 0.55F;
+            this.transitions[this.lastObserved.ordinal()][
+                    prediction.predictedNext().ordinal()] *= 0.55F;
         }
         this.shockCount++;
         return new CombatEvaluation(
@@ -201,10 +189,7 @@ public final class HivePredictiveCortex {
     }
 
     public synchronized String formatCompact(
-            float cognitiveBandwidth,
-            @Nullable StimulusType activeFalseStimulus,
-            long gameTime
-    ) {
+            float cognitiveBandwidth, @Nullable StimulusType activeFalseStimulus, long gameTime) {
         Prediction p = predictNext(cognitiveBandwidth, activeFalseStimulus, gameTime);
         String nextStr = p.predictedNext() != null ? p.predictedNext().id() : "none";
         return String.format(

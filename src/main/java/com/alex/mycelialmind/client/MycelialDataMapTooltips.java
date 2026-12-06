@@ -13,8 +13,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
  * {@code turret_ammo}, {@code symbiotic_nutrient}) to item tooltips when Shift is held.
  */
 public final class MycelialDataMapTooltips {
-    private MycelialDataMapTooltips() {
-    }
+    private MycelialDataMapTooltips() {}
 
     @SuppressWarnings("deprecation")
     public static void onItemTooltip(ItemTooltipEvent event) {
@@ -31,19 +30,20 @@ public final class MycelialDataMapTooltips {
         ModDataMaps.SymbioticNutrientData nutrient = holder.getData(ModDataMaps.SYMBIOTIC_NUTRIENT);
 
         if (pylonFuel != null && pylonFuel.chargeRestore() > 0) {
-            event.getToolTip().add(Component.translatable(
-                    "tooltip.mycelialmind.datamap.pylon_fuel", pylonFuel.chargeRestore()
-            ).withStyle(ChatFormatting.AQUA));
+            event.getToolTip()
+                    .add(Component.translatable("tooltip.mycelialmind.datamap.pylon_fuel", pylonFuel.chargeRestore())
+                            .withStyle(ChatFormatting.AQUA));
         }
         if (turretAmmo != null && turretAmmo.ammoRestore() > 0) {
-            event.getToolTip().add(Component.translatable(
-                    "tooltip.mycelialmind.datamap.turret_ammo", turretAmmo.ammoRestore()
-            ).withStyle(ChatFormatting.GOLD));
+            event.getToolTip()
+                    .add(Component.translatable("tooltip.mycelialmind.datamap.turret_ammo", turretAmmo.ammoRestore())
+                            .withStyle(ChatFormatting.GOLD));
         }
         if (nutrient != null && nutrient.stabilityRestore() > 0) {
-            event.getToolTip().add(Component.translatable(
-                    "tooltip.mycelialmind.datamap.symbiotic_nutrient", nutrient.stabilityRestore()
-            ).withStyle(ChatFormatting.GREEN));
+            event.getToolTip()
+                    .add(Component.translatable(
+                                    "tooltip.mycelialmind.datamap.symbiotic_nutrient", nutrient.stabilityRestore())
+                            .withStyle(ChatFormatting.GREEN));
         }
     }
 }

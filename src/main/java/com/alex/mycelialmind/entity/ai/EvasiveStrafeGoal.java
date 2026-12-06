@@ -2,13 +2,12 @@ package com.alex.mycelialmind.entity.ai;
 
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.hive.AdaptationTrait;
+import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
 
 /**
  * Tier 2 PROJECTILE_DEFLECT behavioral mutation: performs erratic lateral strafes
@@ -66,12 +65,8 @@ public class EvasiveStrafeGoal extends Goal {
         }
         Vec3 toTarget = new Vec3(target.getX() - mob.getX(), 0.0, target.getZ() - mob.getZ()).normalize();
         Vec3 lateral = new Vec3(-toTarget.z * strafeDir, 0.0, toTarget.x * strafeDir);
-        mob.getMoveControl().setWantedPosition(
-                mob.getX() + lateral.x * 3.5,
-                mob.getY(),
-                mob.getZ() + lateral.z * 3.5,
-                1.25D
-        );
+        mob.getMoveControl()
+                .setWantedPosition(mob.getX() + lateral.x * 3.5, mob.getY(), mob.getZ() + lateral.z * 3.5, 1.25D);
     }
 
     static boolean canEvadeTarget(MycelialMob mob, LivingEntity target) {

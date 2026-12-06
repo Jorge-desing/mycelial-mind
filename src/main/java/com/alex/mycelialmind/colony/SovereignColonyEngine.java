@@ -14,8 +14,7 @@ public final class SovereignColonyEngine {
     public static final int MAX_WORK_ZONES = 24;
     public static final int RIVAL_RAID_COOLDOWN_TICKS = 7200; // 6 minutes
 
-    private SovereignColonyEngine() {
-    }
+    private SovereignColonyEngine() {}
 
     public static int clampTier(int tier) {
         return Math.max(MIN_TIER, Math.min(MAX_TIER, tier));
@@ -71,8 +70,7 @@ public final class SovereignColonyEngine {
         if (clamped >= MAX_TIER) {
             return false;
         }
-        return storedBiomass >= getUpgradeBiomassCost(clamped)
-                && domainXp >= getUpgradeDomainXpRequirement(clamped);
+        return storedBiomass >= getUpgradeBiomassCost(clamped) && domainXp >= getUpgradeDomainXpRequirement(clamped);
     }
 
     /**
@@ -84,8 +82,7 @@ public final class SovereignColonyEngine {
             double avgWorkerFatigue,
             int linkedOutposts,
             int recentRaidVictories,
-            int recentWorkerLosses
-    ) {
+            int recentWorkerLosses) {
         double biomassFactor = Math.min(1.0D, Math.max(0.0D, storedBiomass / 48.0D)) * 20.0D;
         double nutritionFactor = Math.min(100.0D, Math.max(0.0D, avgWorkerNutrition)) * 0.35D;
         double restFactor = Math.max(0.0D, 100.0D - Math.min(100.0D, Math.max(0.0D, avgWorkerFatigue))) * 0.25D;
@@ -108,8 +105,7 @@ public final class SovereignColonyEngine {
             SymbiontRank rank,
             SymbiontTemperament temperament,
             double colonyMorale,
-            boolean hasSpeedTrait
-    ) {
+            boolean hasSpeedTrait) {
         double mult = (rank == null ? 1.0D : rank.workEfficiencyMultiplier())
                 * (temperament == null ? 1.0D : temperament.workSpeedMultiplier());
         if (colonyMorale >= 75.0D) {
@@ -124,18 +120,15 @@ public final class SovereignColonyEngine {
         return Math.max(4, Math.min(200, computed));
     }
 
-    public static double computeOrderDomainXp(
-            ColonyOrder.OrderType type,
-            SymbiontTemperament temperament,
-            int tier
-    ) {
-        double base = switch (type) {
-            case HARVEST -> 4.0D;
-            case EXCAVATE -> 6.0D;
-            case COURIER_PICKUP, COURIER_DEPOSIT -> 3.0D;
-            case REPAIR_STRUCTURE -> 7.0D;
-            case DEFEND_THREAT -> 10.0D;
-        };
+    public static double computeOrderDomainXp(ColonyOrder.OrderType type, SymbiontTemperament temperament, int tier) {
+        double base =
+                switch (type) {
+                    case HARVEST -> 4.0D;
+                    case EXCAVATE -> 6.0D;
+                    case COURIER_PICKUP, COURIER_DEPOSIT -> 3.0D;
+                    case REPAIR_STRUCTURE -> 7.0D;
+                    case DEFEND_THREAT -> 10.0D;
+                };
         double tempMult = temperament == null ? 1.0D : temperament.domainXpMultiplier();
         double tierMult = 1.0D + ((clampTier(tier) - 1) * 0.15D);
         return base * tempMult * tierMult;

@@ -19,8 +19,7 @@ public final class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<SynapticBenchMenu>> SYNAPTIC_BENCH =
             MENUS.register("synaptic_bench", () -> IMenuTypeExtension.create(SynapticBenchMenu::new));
 
-    private ModMenuTypes() {
-    }
+    private ModMenuTypes() {}
 
     public static void register(IEventBus modEventBus) {
         MENUS.register(modEventBus);

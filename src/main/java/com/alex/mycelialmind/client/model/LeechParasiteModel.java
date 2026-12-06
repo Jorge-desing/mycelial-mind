@@ -61,92 +61,143 @@ public class LeechParasiteModel<T extends Entity> extends EntityModel<T> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        PartDefinition part_head_8_0 = root.addOrReplaceChild("head",
+        PartDefinition part_head_8_0 = root.addOrReplaceChild(
+                "head",
                 CubeListBuilder.create()
-                .texOffs(25, 0).addBox(-2.5F, -2.5F, -3.0F, 5.0F, 4.0F, 4.0F)
-                .texOffs(0, 11).addBox(-1.5F, -3.5F, -2.0F, 3.0F, 1.0F, 3.0F)
-                .texOffs(163, 11).addBox(-2.5F, -3.5F, -3.2F, 1.0F, 1.0F, 1.0F)
-                .mirror(true).texOffs(168, 11).addBox(1.5F, -3.5F, -3.2F, 1.0F, 1.0F, 1.0F),
+                        .texOffs(25, 0)
+                        .addBox(-2.5F, -2.5F, -3.0F, 5.0F, 4.0F, 4.0F)
+                        .texOffs(0, 11)
+                        .addBox(-1.5F, -3.5F, -2.0F, 3.0F, 1.0F, 3.0F)
+                        .texOffs(163, 11)
+                        .addBox(-2.5F, -3.5F, -3.2F, 1.0F, 1.0F, 1.0F)
+                        .mirror(true)
+                        .texOffs(168, 11)
+                        .addBox(1.5F, -3.5F, -3.2F, 1.0F, 1.0F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, 20.0F, -5.0F, -0.12F, 0.0F, 0.0F));
-        part_head_8_0.addOrReplaceChild("fang_r",
-                CubeListBuilder.create()
-                .texOffs(35, 11).addBox(-0.5F, -0.5F, -2.5F, 1.0F, 1.0F, 3.0F),
+        part_head_8_0.addOrReplaceChild(
+                "fang_r",
+                CubeListBuilder.create().texOffs(35, 11).addBox(-0.5F, -0.5F, -2.5F, 1.0F, 1.0F, 3.0F),
                 PartPose.offsetAndRotation(-1.8F, 0.5F, -3.0F, 0.25F, 0.25F, 0.0F));
-        part_head_8_0.addOrReplaceChild("fang_l",
-                CubeListBuilder.create()
-                .mirror(true).texOffs(26, 11).addBox(-0.5F, -0.5F, -2.5F, 1.0F, 1.0F, 3.0F),
+        part_head_8_0.addOrReplaceChild(
+                "fang_l",
+                CubeListBuilder.create().mirror(true).texOffs(26, 11).addBox(-0.5F, -0.5F, -2.5F, 1.0F, 1.0F, 3.0F),
                 PartPose.offsetAndRotation(1.8F, 0.5F, -3.0F, 0.25F, -0.25F, 0.0F));
-        part_head_8_0.addOrReplaceChild("proboscis",
-                CubeListBuilder.create()
-                .texOffs(139, 11).addBox(-0.5F, -0.5F, -2.0F, 1.0F, 1.0F, 2.0F),
+        part_head_8_0.addOrReplaceChild(
+                "proboscis",
+                CubeListBuilder.create().texOffs(139, 11).addBox(-0.5F, -0.5F, -2.0F, 1.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 1.0F, -3.0F));
-        PartDefinition part_mid_8_1 = root.addOrReplaceChild("mid",
+        PartDefinition part_mid_8_1 = root.addOrReplaceChild(
+                "mid",
                 CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-3.0F, -2.0F, -3.0F, 6.0F, 4.0F, 6.0F)
-                .texOffs(211, 0).addBox(-2.0F, -1.5F, -4.5F, 4.0F, 3.0F, 2.0F)
-                .texOffs(172, 0).addBox(-4.5F, 0.5F, -2.0F, 2.0F, 1.0F, 4.0F)
-                .mirror(true).texOffs(159, 0).addBox(2.5F, 0.5F, -2.0F, 2.0F, 1.0F, 4.0F)
-                .mirror(false).texOffs(44, 11).addBox(-3.0F, -2.5F, -4.5F, 6.0F, 1.0F, 2.0F)
-                .texOffs(61, 11).addBox(-2.5F, -3.2F, -2.0F, 5.0F, 1.0F, 2.0F)
-                .texOffs(76, 11).addBox(-2.5F, -3.2F, 0.0F, 5.0F, 1.0F, 2.0F)
-                .texOffs(91, 11).addBox(-2.5F, -3.2F, 2.0F, 5.0F, 1.0F, 2.0F),
+                        .texOffs(0, 0)
+                        .addBox(-3.0F, -2.0F, -3.0F, 6.0F, 4.0F, 6.0F)
+                        .texOffs(211, 0)
+                        .addBox(-2.0F, -1.5F, -4.5F, 4.0F, 3.0F, 2.0F)
+                        .texOffs(172, 0)
+                        .addBox(-4.5F, 0.5F, -2.0F, 2.0F, 1.0F, 4.0F)
+                        .mirror(true)
+                        .texOffs(159, 0)
+                        .addBox(2.5F, 0.5F, -2.0F, 2.0F, 1.0F, 4.0F)
+                        .mirror(false)
+                        .texOffs(44, 11)
+                        .addBox(-3.0F, -2.5F, -4.5F, 6.0F, 1.0F, 2.0F)
+                        .texOffs(61, 11)
+                        .addBox(-2.5F, -3.2F, -2.0F, 5.0F, 1.0F, 2.0F)
+                        .texOffs(76, 11)
+                        .addBox(-2.5F, -3.2F, 0.0F, 5.0F, 1.0F, 2.0F)
+                        .texOffs(91, 11)
+                        .addBox(-2.5F, -3.2F, 2.0F, 5.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 21.5F, -0.5F));
-        part_mid_8_1.addOrReplaceChild("sac",
-                CubeListBuilder.create()
-                .texOffs(68, 0).addBox(-1.5F, -1.5F, -2.0F, 3.0F, 2.0F, 4.0F),
+        part_mid_8_1.addOrReplaceChild(
+                "sac",
+                CubeListBuilder.create().texOffs(68, 0).addBox(-1.5F, -1.5F, -2.0F, 3.0F, 2.0F, 4.0F),
                 PartPose.offset(0.0F, -2.0F, 0.0F));
-        part_mid_8_1.addOrReplaceChild("mutated_spines",
+        part_mid_8_1.addOrReplaceChild(
+                "mutated_spines",
                 CubeListBuilder.create()
-                .texOffs(153, 11).addBox(-0.5F, -2.5F, -2.0F, 1.0F, 2.0F, 1.0F)
-                .texOffs(158, 11).addBox(-0.5F, -2.5F, 1.0F, 1.0F, 2.0F, 1.0F),
+                        .texOffs(153, 11)
+                        .addBox(-0.5F, -2.5F, -2.0F, 1.0F, 2.0F, 1.0F)
+                        .texOffs(158, 11)
+                        .addBox(-0.5F, -2.5F, 1.0F, 1.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -2.5F, 0.0F));
-        part_mid_8_1.addOrReplaceChild("mutated_ridge",
+        part_mid_8_1.addOrReplaceChild(
+                "mutated_ridge",
                 CubeListBuilder.create()
-                .texOffs(106, 11).addBox(-1.5F, -3.0F, -2.0F, 3.0F, 1.0F, 2.0F)
-                .texOffs(117, 11).addBox(-1.5F, -3.0F, 0.0F, 3.0F, 1.0F, 2.0F)
-                .texOffs(128, 11).addBox(-1.5F, -3.0F, 2.0F, 3.0F, 1.0F, 2.0F)
-                .texOffs(198, 0).addBox(-4.5F, 0.0F, -2.0F, 2.0F, 1.0F, 4.0F)
-                .mirror(true).texOffs(185, 0).addBox(2.5F, 0.0F, -2.0F, 2.0F, 1.0F, 4.0F),
+                        .texOffs(106, 11)
+                        .addBox(-1.5F, -3.0F, -2.0F, 3.0F, 1.0F, 2.0F)
+                        .texOffs(117, 11)
+                        .addBox(-1.5F, -3.0F, 0.0F, 3.0F, 1.0F, 2.0F)
+                        .texOffs(128, 11)
+                        .addBox(-1.5F, -3.0F, 2.0F, 3.0F, 1.0F, 2.0F)
+                        .texOffs(198, 0)
+                        .addBox(-4.5F, 0.0F, -2.0F, 2.0F, 1.0F, 4.0F)
+                        .mirror(true)
+                        .texOffs(185, 0)
+                        .addBox(2.5F, 0.0F, -2.0F, 2.0F, 1.0F, 4.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        part_mid_8_1.addOrReplaceChild("elite_dorsal_blades",
+        part_mid_8_1.addOrReplaceChild(
+                "elite_dorsal_blades",
                 CubeListBuilder.create()
-                .texOffs(135, 0).addBox(-1.0F, -4.0F, -2.0F, 1.0F, 4.0F, 2.0F)
-                .mirror(true).texOffs(128, 0).addBox(0.0F, -4.0F, -2.0F, 1.0F, 4.0F, 2.0F),
+                        .texOffs(135, 0)
+                        .addBox(-1.0F, -4.0F, -2.0F, 1.0F, 4.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(128, 0)
+                        .addBox(0.0F, -4.0F, -2.0F, 1.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -2.5F, 0.0F));
-        PartDefinition part_rear_8_2 = root.addOrReplaceChild("rear",
+        PartDefinition part_rear_8_2 = root.addOrReplaceChild(
+                "rear",
                 CubeListBuilder.create()
-                .texOffs(44, 0).addBox(-2.0F, -2.0F, -1.0F, 4.0F, 4.0F, 4.0F)
-                .texOffs(224, 0).addBox(-1.5F, -1.5F, -2.5F, 3.0F, 3.0F, 2.0F)
-                .texOffs(142, 0).addBox(-2.0F, -3.0F, -2.0F, 4.0F, 1.0F, 4.0F),
+                        .texOffs(44, 0)
+                        .addBox(-2.0F, -2.0F, -1.0F, 4.0F, 4.0F, 4.0F)
+                        .texOffs(224, 0)
+                        .addBox(-1.5F, -1.5F, -2.5F, 3.0F, 3.0F, 2.0F)
+                        .texOffs(142, 0)
+                        .addBox(-2.0F, -3.0F, -2.0F, 4.0F, 1.0F, 4.0F),
                 PartPose.offset(0.0F, 22.0F, 4.5F));
-        part_rear_8_2.addOrReplaceChild("tail_tip",
+        part_rear_8_2.addOrReplaceChild(
+                "tail_tip",
                 CubeListBuilder.create()
-                .texOffs(83, 0).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 4.0F)
-                .texOffs(146, 11).addBox(-0.5F, -0.5F, 4.0F, 1.0F, 1.0F, 2.0F),
+                        .texOffs(83, 0)
+                        .addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 4.0F)
+                        .texOffs(146, 11)
+                        .addBox(-0.5F, -0.5F, 4.0F, 1.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 3.0F));
-        part_rear_8_2.addOrReplaceChild("elite_fins",
+        part_rear_8_2.addOrReplaceChild(
+                "elite_fins",
                 CubeListBuilder.create()
-                .texOffs(244, 0).addBox(-3.0F, -2.0F, 0.0F, 2.0F, 3.0F, 2.0F)
-                .mirror(true).texOffs(235, 0).addBox(1.0F, -2.0F, 0.0F, 2.0F, 3.0F, 2.0F)
-                .mirror(false).texOffs(105, 0).addBox(-4.0F, -3.0F, -1.0F, 2.0F, 4.0F, 2.0F)
-                .mirror(true).texOffs(96, 0).addBox(2.0F, -3.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                        .texOffs(244, 0)
+                        .addBox(-3.0F, -2.0F, 0.0F, 2.0F, 3.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(235, 0)
+                        .addBox(1.0F, -2.0F, 0.0F, 2.0F, 3.0F, 2.0F)
+                        .mirror(false)
+                        .texOffs(105, 0)
+                        .addBox(-4.0F, -3.0F, -1.0F, 2.0F, 4.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(96, 0)
+                        .addBox(2.0F, -3.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -2.0F, 1.0F));
-        part_rear_8_2.addOrReplaceChild("mutated_sucker",
-                CubeListBuilder.create()
-                .texOffs(13, 11).addBox(-1.5F, -3.0F, -1.0F, 3.0F, 1.0F, 3.0F),
+        part_rear_8_2.addOrReplaceChild(
+                "mutated_sucker",
+                CubeListBuilder.create().texOffs(13, 11).addBox(-1.5F, -3.0F, -1.0F, 3.0F, 1.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        part_rear_8_2.addOrReplaceChild("elite_crown_frill",
+        part_rear_8_2.addOrReplaceChild(
+                "elite_crown_frill",
                 CubeListBuilder.create()
-                .texOffs(114, 0).addBox(-0.5F, -5.0F, -3.0F, 1.0F, 4.0F, 2.0F)
-                .texOffs(61, 0).addBox(-0.5F, -6.0F, 0.0F, 1.0F, 5.0F, 2.0F)
-                .texOffs(121, 0).addBox(-0.5F, -5.0F, 2.0F, 1.0F, 4.0F, 2.0F),
+                        .texOffs(114, 0)
+                        .addBox(-0.5F, -5.0F, -3.0F, 1.0F, 4.0F, 2.0F)
+                        .texOffs(61, 0)
+                        .addBox(-0.5F, -6.0F, 0.0F, 1.0F, 5.0F, 2.0F)
+                        .texOffs(121, 0)
+                        .addBox(-0.5F, -5.0F, 2.0F, 1.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -2.0F, 0.0F));
 
         return LayerDefinition.create(mesh, 256, 256);
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(
+            T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         boolean isMutatedOrHigher = false;
         boolean isEliteRank = false;
         if (entity instanceof com.alex.mycelialmind.entity.MycelialMob mycelialMob) {
@@ -159,7 +210,8 @@ public class LeechParasiteModel<T extends Entity> extends EntityModel<T> {
             isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;
         }
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
-        float[] sp = this.springState.computeIfAbsent(entity, e -> new float[]{0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
+        float[] sp = this.springState.computeIfAbsent(
+                entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
         sp[5] = ageInTicks;
         float dYaw = Mth.wrapDegrees(entity.getYRot() - sp[2]);
@@ -199,7 +251,8 @@ public class LeechParasiteModel<T extends Entity> extends EntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+    public void renderToBuffer(
+            PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.head.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.mid.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.rear.render(poseStack, buffer, packedLight, packedOverlay, color);

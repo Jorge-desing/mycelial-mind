@@ -28,8 +28,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyC
  * {@code antimycotic}, {@code bio_ward}, and {@code synaptic_harvest}.
  */
 public final class MycelialEnchantmentBootstrap {
-    private MycelialEnchantmentBootstrap() {
-    }
+    private MycelialEnchantmentBootstrap() {}
 
     public static void bootstrap(BootstrapContext<Enchantment> context) {
         HolderGetter<Item> items = context.lookup(Registries.ITEM);
@@ -38,38 +37,33 @@ public final class MycelialEnchantmentBootstrap {
         context.register(
                 ModEnchantments.ANTIMYCOTIC,
                 Enchantment.enchantment(Enchantment.definition(
-                        items.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
-                        items.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
-                        5,
-                        3,
-                        Enchantment.dynamicCost(10, 9),
-                        Enchantment.dynamicCost(35, 9),
-                        2,
-                        EquipmentSlotGroup.MAINHAND
-                ))
+                                items.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
+                                items.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                                5,
+                                3,
+                                Enchantment.dynamicCost(10, 9),
+                                Enchantment.dynamicCost(35, 9),
+                                2,
+                                EquipmentSlotGroup.MAINHAND))
                         .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                         .withEffect(
                                 EnchantmentEffectComponents.DAMAGE,
                                 new AddValue(LevelBasedValue.perLevel(2.5F)),
                                 LootItemEntityPropertyCondition.hasProperties(
                                         LootContext.EntityTarget.THIS,
-                                        EntityPredicate.Builder.entity().of(ModEntities.MYCELIAL_MOBS)
-                                )
-                        )
-                        .build(ModEnchantments.ANTIMYCOTIC.location())
-        );
+                                        EntityPredicate.Builder.entity().of(ModEntities.MYCELIAL_MOBS)))
+                        .build(ModEnchantments.ANTIMYCOTIC.location()));
 
         context.register(
                 ModEnchantments.BIO_WARD,
                 Enchantment.enchantment(Enchantment.definition(
-                        items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
-                        4,
-                        3,
-                        Enchantment.dynamicCost(12, 10),
-                        Enchantment.dynamicCost(38, 10),
-                        2,
-                        EquipmentSlotGroup.ARMOR
-                ))
+                                items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                                4,
+                                3,
+                                Enchantment.dynamicCost(12, 10),
+                                Enchantment.dynamicCost(38, 10),
+                                2,
+                                EquipmentSlotGroup.ARMOR))
                         .withEffect(
                                 EnchantmentEffectComponents.ATTRIBUTES,
                                 new EnchantmentAttributeEffect(
@@ -77,9 +71,7 @@ public final class MycelialEnchantmentBootstrap {
                                                 MycelialMind.MODID, "enchantment.bio_ward.infection_resistance"),
                                         ModAttributes.INFECTION_RESISTANCE,
                                         LevelBasedValue.perLevel(0.10F),
-                                        AttributeModifier.Operation.ADD_VALUE
-                                )
-                        )
+                                        AttributeModifier.Operation.ADD_VALUE))
                         .withEffect(
                                 EnchantmentEffectComponents.ATTRIBUTES,
                                 new EnchantmentAttributeEffect(
@@ -87,24 +79,19 @@ public final class MycelialEnchantmentBootstrap {
                                                 MycelialMind.MODID, "enchantment.bio_ward.acid_resistance"),
                                         ModAttributes.ACID_RESISTANCE,
                                         LevelBasedValue.perLevel(0.08F),
-                                        AttributeModifier.Operation.ADD_VALUE
-                                )
-                        )
-                        .build(ModEnchantments.BIO_WARD.location())
-        );
+                                        AttributeModifier.Operation.ADD_VALUE))
+                        .build(ModEnchantments.BIO_WARD.location()));
 
         context.register(
                 ModEnchantments.SYNAPTIC_HARVEST,
                 Enchantment.enchantment(Enchantment.definition(
-                        items.getOrThrow(ModItems.BIO_EXTRACTOR_ENCHANTABLE),
-                        3,
-                        2,
-                        Enchantment.dynamicCost(15, 12),
-                        Enchantment.dynamicCost(45, 12),
-                        4,
-                        EquipmentSlotGroup.MAINHAND
-                ))
-                        .build(ModEnchantments.SYNAPTIC_HARVEST.location())
-        );
+                                items.getOrThrow(ModItems.BIO_EXTRACTOR_ENCHANTABLE),
+                                3,
+                                2,
+                                Enchantment.dynamicCost(15, 12),
+                                Enchantment.dynamicCost(45, 12),
+                                4,
+                                EquipmentSlotGroup.MAINHAND))
+                        .build(ModEnchantments.SYNAPTIC_HARVEST.location()));
     }
 }

@@ -26,14 +26,7 @@ public class HiveCycleSavedData extends SavedData {
     private static final String TAG_LAST_GRADE = "LastCompletedGrade";
 
     public record CycleCompletionResult(
-            int cycleNumber,
-            int mutatorMask,
-            int score,
-            String grade,
-            long durationTicks,
-            boolean newRecord
-    ) {
-    }
+            int cycleNumber, int mutatorMask, int score, String grade, long durationTicks, boolean newRecord) {}
 
     private boolean cycleActive = false;
     private int activeCycleNumber = 1;
@@ -50,10 +43,9 @@ public class HiveCycleSavedData extends SavedData {
 
     public static HiveCycleSavedData get(ServerLevel level) {
         ServerLevel overworld = level.getServer().overworld();
-        return overworld.getDataStorage().computeIfAbsent(
-                new Factory<>(HiveCycleSavedData::new, HiveCycleSavedData::load),
-                DATA_NAME
-        );
+        return overworld
+                .getDataStorage()
+                .computeIfAbsent(new Factory<>(HiveCycleSavedData::new, HiveCycleSavedData::load), DATA_NAME);
     }
 
     public synchronized boolean isCycleActive() {

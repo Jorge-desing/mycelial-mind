@@ -6772,3 +6772,524 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Skills actualizadas / revisadas:** Actualizadas `.agents/skills/mycelial-ai-hive/{SKILL.md,references/hive-brain-engine.md,references/recipes-and-pitfalls.md}`, `.agents/skills/mycelial-codemode/{SKILL.md,references/test-matrix.md,references/audit-playbooks.md}` y `.agents/skills/neoforge-gametest/SKILL.md`; revisadas `mycelial-diagnostics`, `mycelial-model-studio`, `mycelial-texture-studio`, `mycelial-particle-studio` y `mycelial-sound-studio` sin requerir cambios.
 - **Verificación:** `archTest` (`25/25`), `:test` (`281/281` en `23` suites / `30` reportes XML, `0` fallos, `0` omitidos), `:build`, `runGameTestServer -PisolatedGameTests=true` (`237/237` `@GameTest`s en `64` batches en `12.08 s`, `hive_htn_v2` `3/3`), CodeMode `validate_skills` (`ok=True`), `audit_codemode_sync(strict_tests=True)` (`ok=True`), `run_bridge_self_tests(include_py_compile=True)` (`ok=True`), `audit_mod_assets` (`ok=True`), `brain_files_count=85`, `py_compile` + parse `SyncKind` (`['NONE', 'BARRIER']`). (`test_server.py` directo en `run_command` Windows falló al cargar `cryptography._rust`, cubierto en CI `--ci`).
 - **Estado / Siguiente paso:** Commit selectivo en `main` (preservando `.codex/`), `git push origin main` y vigilancia de checks en GitHub Actions.
+
+## [2026-12-03] — Progreso compartido de campaña, implementación en curso
+- Añadido HiveCampaignProgressData en Overworld y registro de observación de adaptación, extracción de criatura adaptada, choque cognitivo y expedición completada. La integración de requisitos, migración, sincronización e interfaz sigue pendiente.
+- Verificación parcial: gradlew compileJava --offline, BUILD SUCCESSFUL.
+
+## [2026-12-03] — Evidencias compartidas adicionales de campaña
+- Registradas la derrota del Núcleo y el corte por jugador de una hifa cargada en HiveCampaignProgressData. La consulta de derrota del Núcleo reconoce la evidencia compartida.
+- Verificación parcial: gradlew compileJava --offline, BUILD SUCCESSFUL. Siguen pendientes las puertas, migración, sincronización, interfaz y pruebas funcionales de campaña.
+
+## [2026-12-03] — Puertas de campaña compartida en curso
+- Añadidas puertas persistentes y migración de hitos históricos, requisitos en ambos altares, grieta y primer ciclo, mensajes EN/ES y registro de fractura de quórum por muerte de miembro. compileJava --offline pasó.
+- Pendientes: sincronización e interfaz del Códice, auditoría de migración y señales, y pruebas funcionales completas.
+
+## [2026-12-03] — Sincronización de campaña en curso
+- Añadido CampaignProgressPayload con protocolo 32, actualización para jugadores conectados y al entrar, y presentación inicial en Códice y pantalla de ciclos. compileJava --offline pasó.
+- Pendientes: validar interfaz visual, precisión de estados y migración, recorridos funcionales y suites completas.
+
+## [2026-12-03] — Corrección de evidencias de campaña
+- El corte exige una onda activa y detiene su propagación; la muestra exige rasgos activos en la criatura. El Códice distingue los requisitos satisfechos de los pendientes.
+- Verificación: gradlew test archTest --offline pasó antes del último ajuste de texto de interfaz. Siguen pendientes pruebas de recorrido, migración y comprobación visual.
+
+## [2026-12-03] — Prueba inicial de persistencia de campaña
+- Añadido GameTest campaign_progress para idempotencia, guardado/carga y codec del progreso compartido; 1/1 pasó en servidor aislado. Restaurado el inicio administrativo de ciclos sin actor.
+- El bridge falló al preparar Minecraft por acceso al almacén TLS; el fallback Gradle local completó el GameTest. Pendientes recorridos de supervivencia, migración completa y revisión visual.
+
+## [2026-12-03] — Migración multidimensional y suite integral
+- La migración reconoce hitos en dimensiones cargadas, enclaves existentes y observación histórica; el libro del Códice muestra el siguiente requisito en el tooltip de progreso.
+- GameTests aislados: 234/238 pasaron, tres fallos de progresión requieren adaptar y aislar el nuevo estado compartido; stalkerLeapsDuringCombat también falló. Bridge volvió a fallar por TLS y se usó Gradle local.
+
+## [2026-12-03] — Aislamiento de pruebas de progresión
+- Aislado el estado compartido en pruebas de progresión y adaptadas las expectativas de altar y grieta a las evidencias obligatorias. Ejecución filtrada: las tres pruebas de progresión pasaron; stalkerLeapsDuringCombat volvió a fallar de forma independiente.
+- Pendientes: diagnosticar salto, ejecutar suite completa y verificar la campaña y GUI.
+
+## [2026-12-03] — Prioridad del salto del acechador
+- El salto puede interrumpir los goals de flanqueo; las dos pruebas aisladas de salto pasaron. En la suite integral pasaron 237/238, incluido el salto; falló crossSystemIntegrationProjectilesRelicsAndCompatWork con acidDrone=false y grenade=false, pendiente de diagnóstico.
+
+## [2026-12-03] — Suite GameTest completa
+- El escenario cross_system_integration espera chunks con entidades activos antes de lanzar proyectiles y libera los tickets después. La ejecución aislada completa pasó 238/238 GameTests.
+- La cobertura funcional integral de campaña, migración multijugador y revisión visual siguen pendientes.
+
+## [2026-12-03] — Comprobaciones adicionales de campaña
+- GameTests de campaña y cuatro actos: 2/2; comprueban persistencia, codec, migración de victoria entre datos de jugador y que el altar bloqueado preserve ofrenda y bloque.
+- La conexión de dos clientes reales, el recorrido completo y la revisión visual siguen pendientes.
+
+## [2026-12-03] — Prueba del primer ciclo
+- El GameTest del ciclo comprueba que un jugador de supervivencia sin expedición no lo inicia ni interrumpe la remisión, y que puede iniciarlo después de registrar una expedición. Batch algorithm_integration: 9/9.
+- Siguen pendientes la revisión visual y la prueba real con clientes múltiples.
+
+## [2026-12-04] — Caché y cliente visual de expediciones
+- GameTest campaign_progress pasó con comprobación adicional de limpieza de caché al desconectar. runVisualSmoke -PexpeditionVisualSmoke=true terminó correctamente con cliente y servidor integrados.
+- El smoke de expedición cubre radar y directorio existentes, no muestra específicamente las nuevas pantallas de requisitos. Siguen pendientes su inspección visual y clientes múltiples.
+
+## [2026-12-04] — Capturas de campaña
+- Ampliado smoke de expedición con capturas de objetivos y ciclos. La primera captura mostró superposición de secretos con botones; ajustada la escala de la lista y verificada la segunda captura. El botón de iniciar ciclo se desactiva mientras falta la expedición.
+- El smoke completo terminó correctamente. La captura de ciclos quedó desenfocada durante una transición y requiere nueva verificación; multijugador real sigue pendiente.
+
+## [2026-12-04] — Contrajuego de quórum
+- Las granadas y esporas de jugadores registran la fractura real del escuadrón; la muerte de un ancla sin compañeros ya no acredita esa prueba. test y archTest pasaron.
+- Ajustado el instante de captura de ciclos; aún debe ejecutarse y revisarse la nueva captura, junto con pruebas funcionales del contrajuego.
+
+## [2026-12-04] — Contrajuego y render de ciclos verificados
+- GameTest HiveBrain 4.5 confirma que una espora del jugador fractura el quórum y registra evidencia compartida. Corregido el orden de render de CycleProtocolScreen que desenfocaba su contenido; captura posterior inspeccionada y smoke de expedición completado.
+- La notificación tutorial vanilla tapa parte de la línea en la captura; siguen pendientes validación con dos clientes y auditoría integral de sistemas.
+
+## [2026-12-04] — Auditoría y sincronización de documentación
+- Verificados enlaces existentes entre expediciones, epigenética, colonia, ciclos y director de oleadas; auditoría de recursos y paridad EN/ES correcta. Actualizadas skills y matriz a 238 GameTests en 66 batches; audit_codemode_sync(strict_tests=true) pasó sin advertencias.
+- Quedan pendientes verificación multijugador real y auditoría completa de las veinte entregas.
+
+## [2026-12-04] — Resincronización de campaña
+- Centralizado el envío de CampaignProgressPayload y añadido al reaparecer y cambiar de dimensión, además del ingreso y las actualizaciones compartidas. build --offline y compileJava --offline pasaron; build precedió al último ajuste de resincronización.
+- Dos clientes reales y auditoría completa de las veinte entregas siguen pendientes.
+
+## [2026-12-04] — Verificación cooperativa real de campaña
+- Dos clientes NeoForge aislados conectados a servidor local: CampaignA escaneó y extrajo muestra de criatura adaptada; CampaignB vio en su Códice que el altar estaba listo y conservó ese estado al reconectar sin CampaignA. Capturas en artifacts/diagnostics/campaign-coop-{proof,reconnect}.png.
+- Los procesos de prueba y servidor terminaron. El servidor del bridge falló por TLS y se arrancó con Gradle local. Esta prueba cubre el primer hito; los demás y auditoría integral siguen pendientes.
+
+## [2026-12-04] — Prueba de ritual de la Matriarca
+- GameTest aislado campaign_matriarch verifica rechazo sin contrajuego, preservación de altar y ofrenda, invocación tras evidencia compartida y persistencia de puerta abierta. Pasó 1/1. Matriz actualizada a 239 GameTests y 67 batches; audit_codemode_sync(strict_tests=true) pasó.
+- Pendientes pruebas cooperativas de hitos posteriores, migración integral y auditoría de las veinte entregas.
+
+## [2026-12-04] — Requisitos de campaña pendientes
+- El Códice distingue escaneo y extracción pendientes, así como derrota del Núcleo y corte de señal pendientes. GameTest campaign_progress pasó con los estados parciales y la auditoría de localización confirmó 2539 claves por idioma.
+- Pendientes migración integral, rutas cooperativas posteriores y auditoría de las veinte entregas.
+
+## [2026-12-04] — Migración y quórum de campaña
+- El contrajuego con proyectiles exige compañeros en el escuadrón. GameTests filtrados de migración y fractura pasaron 2/2; se comprobó que amenaza sola no migra la grieta y que las victorias históricas preservan puertas. Matriz actualizada a 240 GameTests en 68 batches y auditoría estricta CodeMode correcta.
+- Pendientes cobertura de migración de ciclos y enclaves, recorridos cooperativos posteriores y auditoría integral.
+
+## [2026-12-04] — Migración de ciclos y enclaves
+- Ampliado campaign_migration para comprobar un enclave previo, un ciclo activo y un ciclo completado. El GameTest aislado pasó y verificó que la migración conserva el ciclo activo y abre el acceso correspondiente.
+- Pendientes pruebas cooperativas posteriores y auditoría de integración de las veinte entregas.
+
+## [2026-12-04] — Requisitos independientes de la grieta
+- Ampliado acquisition_difficulty para probar ambos estados parciales de evidencia y asegurar que los intentos rechazados preservan el catalizador y no colocan grieta; el batch aislado pasó.
+- Quedan pendientes pruebas cooperativas posteriores y auditoría de las veinte entregas.
+
+## [2026-12-04] — Suite integral actualizada
+- runGameTestServer -PisolatedGameTests=true --offline pasó 240/240. Revisadas pruebas existentes de eco de cauterización, resonancia de colonia, circuito epigenético, corredores y asedios persistentes, y de HiveBrain 4/4.5, HiveMind 5 y HTN 2.0.
+- La auditoría de cobertura todavía no demuestra los veinte grupos ni todos los recorridos cooperativos posteriores.
+
+## [2026-12-04] — Pistas de contrajuego
+- La línea de campaña del bioescáner ofrece tooltip con pasos para generar y cortar una onda y para romper predicciones o fracturar un escuadrón con herramientas purificadoras. compileJava pasó y auditoría de recursos confirmó 2541 claves por idioma.
+- Pendiente inspección visual del tooltip y recorrido cooperativo completo.
+
+## [2026-12-04] — Acceso a grietas históricas
+- Una grieta previamente abierta permanece utilizable tras migración aunque ya no haya amenaza ni datos personales de victoria; se evita registrar una derrota ficticia del Núcleo. GameTest acquisition_difficulty pasó con el caso de regresión.
+- Pendientes recorridos cooperativos posteriores y auditoría completa de las veinte entregas.
+
+## [2026-12-04] — Evidencia de corte de señal
+- GameTest campaign_progress pasó con una hifa que transporta una onda, cortada por un ServerPlayer: verifica que la onda se detiene y se registra la evidencia compartida. La prueba usa un jugador simulado de servidor y restaura el estado de campaña.
+- Pendientes recorridos cooperativos posteriores y auditoría integral de las veinte entregas.
+
+## [2026-12-04] — Choque cognitivo y campaña
+- El GameTest hive_mind_cognitive comprueba que el impacto real que rompe la predicción registra la evidencia compartida de contrajuego; pasó 1/1. Restaura el estado compartido al terminar.
+- Pendientes recorrido cooperativo posterior y auditoría integral de las veinte entregas.
+
+## [2026-12-04] — Excepción de creativo en ciclos
+- CycleProtocolScreen aplica la misma excepción de instabuild que HiveCycleDirector al evaluar el requisito de expedición, conservando la condición de victoria sobre la Matriarca. test y archTest pasaron.
+- Pendientes verificación visual de los últimos cambios y recorridos cooperativos posteriores.
+
+## [2026-12-04] — Expedición parcial y compilación
+- build --offline pasó. Ampliado campaign_migration para verificar que comenzar una ruta y completar un solo pulso no acredita una expedición terminada; el GameTest aislado pasó.
+- Pendientes recorrido cooperativo posterior, inspección visual final y auditoría completa de veinte entregas.
+
+## [2026-12-04] — Descubrimiento de pistas
+- La línea de campaña muestra [?] cuando dispone de pista al pasar el cursor. compileJava pasó; validate_skills, audit_codemode_sync estricto y audit_mod_assets pasaron, con 2541 claves por idioma. git diff --check sin errores.
+- Pendientes inspección visual del tooltip y recorridos cooperativos posteriores.
+
+## [2026-12-04] — Inspección visual de pista hifal
+- El smoke de expedición usa estado de cliente sintético y sitúa el cursor sobre el objetivo de señal. Captura campaign_goals.png inspeccionada: tooltip multilínea legible dentro de pantalla. runVisualSmoke -PexpeditionVisualSmoke=true terminó correctamente.
+- Falta comprobar visualmente la pista cognitiva y los recorridos cooperativos posteriores.
+
+## [2026-12-04] — Inspección visual de pista cognitiva
+- El smoke de expedición capturó campaign_counterplay.png con estado de cliente sintético; la pista de predicción y quórum se inspeccionó legible en pantalla. runVisualSmoke terminó correctamente.
+- Persisten pendientes el recorrido cooperativo posterior y auditoría de las veinte entregas.
+
+## [2026-12-04] — Auditoría de sinergias y colonia
+- Revisadas las conexiones de expediciones con mutágenos, diplomacia, engaño, quimeras, dialectos, savia y recompensas dimensionales, y la cobertura existente de quimeras, mímesis, simbiosis, cepas y botín. git diff --check terminó sin errores (solo avisos de finales de línea).
+- La revisión de código no sustituye un recorrido cooperativo integral ni demuestra por sí sola la integración completa de los veinte grupos; ambos siguen pendientes.
+
+## [2026-12-04] — Expedición de jardín y progreso compartido
+- Ampliado campaign_migration para ejecutar el recorrido real del escáner sobre tres focos de jardín: los dos primeros no acreditan la expedición, y el tercero crea un enclave y registra EXPEDITION_COMPLETED compartido. El GameTest aislado pasó 1/1 y git diff --check no detectó errores.
+- El jugador del GameTest es simulado; siguen pendientes el recorrido cooperativo con clientes reales de los hitos posteriores y la auditoría integral de las veinte entregas.
+
+## [2026-12-04] — Indicación de victoria sobre la Matriarca
+- Corregida la transición del objetivo del Códice: tras invocar a la Matriarca indica derrotarla, y solo tras la victoria solicita completar una expedición. Usa el estado de ciclo sincronizado por el servidor; la victoria se guarda en Overworld y se difunde a los clientes.
+- GameTest campaign_progress pasó 1/1 con ambos estados; compilación y paridad de localización 2542/2542 pasaron. Actualizada la cifra de la skill de IA. Pendientes prueba cooperativa real de los hitos posteriores y auditoría integral de veinte entregas.
+
+## [2026-12-04] — Victoria del Núcleo compartida en clientes reales
+- Servidor aislado y dos clientes NeoForge: CampaignA usó el altar en creativo y el Núcleo se eliminó mediante comando; CampaignB vio en el Códice que faltaba cortar una onda hifal. Tras desconectar ambos y reconectar solo CampaignB, conservó la misma indicación. Capturas campaign-coop-core-guide.png y campaign-coop-core-reconnect.png en artifacts/diagnostics.
+- El montaje y la eliminación del jefe se prepararon con comandos; no se verificaron combate ni corte real de señal en clientes. Clientes y servidor de prueba detenidos. El build del bridge falló por dependencia ArchUnit ausente en su caché offline; jar local con caché del proyecto pasó. Siguen pendientes los demás hitos cooperativos y auditoría integral.
+
+## [2026-12-04] — Intento de corte hifal con clientes reales
+- Servidor aislado con dos clientes: se preparó un filamento con /mycelial filament. La explosión destruyó el filamento antes del corte; otro intento con vacas en movimiento e interacción con tijeras devolvió PASS y el segundo cliente siguió mostrando que falta interrumpir una onda. No se acredita el hito ni se ha establecido la causa del PASS.
+- Se identificó que la explosión llama hurt/severAt y que la colisión de seres vivos en movimiento inyecta ondas; el siguiente ensayo debe controlar posiciones y temporización de la interacción real. Clientes y servidor detenidos; mundo diagnóstico conservado en artifacts/diagnostics/live-smoke-live-6b99acb1.
+
+## [2026-12-04] — Corte directo de filamento con cliente real
+- Con dos clientes y filamento preparado por comando, CampaignA apuntó directamente a la entidad y la cortó con tijeras; la interacción devolvió éxito y consumió durabilidad. Esto acota el PASS anterior, que usó interacción sobre bloque, sin probar su causa concreta.
+- Se intentó sincronizar el corte con vacas en movimiento, pero CampaignB siguió viendo pendiente la señal; no se demostró que hubiera una onda activa al cortar. Clientes y servidor aislado detenidos. Continúan pendientes el corte cooperativo con onda observada, los hitos posteriores y la auditoría de veinte entregas.
+
+## [2026-12-04] — Control negativo de señal hifal
+- Ampliado campaign_progress: cortar una hifa sin onda activa no registra SIGNAL_INTERRUPTED; una segunda hifa con onda activa sí lo registra al cortarla. GameTest aislado pasó 1/1 en NeoForge.
+- La prueba usa ServerPlayer simulado y no sustituye la validación de onda activa entre dos clientes reales. Continúan pendientes los hitos cooperativos posteriores y la auditoría completa de veinte entregas.
+
+## [2026-12-04] — Generación de onda por movimiento
+- El GameTest campaign_progress ejercita interactWithEntity con ServerPlayer simulado: al moverse agachado no se genera onda; al moverse sin agacharse se genera y al cortar se acredita SIGNAL_INTERRUPTED. También conserva el control negativo de corte sin onda. Pasó 1/1 tras preparar explícitamente la pose de agachado del jugador simulado.
+- La prueba llama directamente a la interacción y no demuestra colisión ni temporización con cliente real; siguen pendientes la prueba cooperativa completa y la auditoría de veinte entregas.
+
+## [2026-12-04] — Detección espacial de onda de campaña
+- Ampliado campaign_progress con un zombi real en movimiento y una hifa añadidos al mundo: al ejecutar el tick normal de la hifa, su búsqueda espacial detecta la criatura y genera la onda; un ServerPlayer simulado la corta y registra la evidencia compartida. GameTest aislado pasó 1/1.
+- La posición y velocidad se preparan en la prueba y el tick se invoca explícitamente; no sustituye la validación cooperativa con clientes reales ni la auditoría de las veinte entregas.
+
+## [2026-12-04] — Suite completa y arena de emboscada
+- La primera suite completa falló en hyphal_route_veins al no observar el mímico. La prueba usaba espera fija de dos ticks: ahora fuerza y espera chunks entity-ticking en el radio de la ruta y emboscada. El batch aislado pasó y la repetición integral pasó 240/240 GameTests.
+- Actualizada la skill neoforge-gametest con la preparación de la arena. La ejecución verde respalda la corrección, sin demostrar de forma definitiva la causa de la intermitencia. Siguen pendientes recorrido cooperativo posterior y auditoría integral de veinte entregas.
+
+## [2026-12-04] — Persistencia del Núcleo invocado
+- HiveAltarBlock marca persistente al Núcleo al invocarlo, igual que el altar de la Matriarca, para evitar su desaparición ordinaria tras consumir el altar. El GameTest four_act_progression verifica la marca del jefe invocado y pasó 1/1.
+- No se ha probado descarga y recarga física del chunk del jefe; siguen pendientes los hitos cooperativos posteriores y la auditoría integral de veinte entregas.
+
+## [2026-12-04] — Investigación de hifas en emboscada
+- El usuario observó segmentos de emboscada distintos de las hifas normales en física, color y grosor; indicó que se suponía que procedían del mímico, pero este no apareció en la escena previa. La emboscada de ruta actual crea mímico y acompañante y emite partículas, mientras las hifas persistentes usan HyphalVeinEntity; no se identificó todavía el efecto observado ni su disparador exacto.
+- Se descartó y revirtió una modificación tentativa de búsqueda de aparición que no demostraba relación con el síntoma. Durante la investigación falló una prueba de rama cortada del batch completo; la misma prueba pasó 1/1 aislada después de revertir. Quedan pendientes reproducir la escena real, identificar el efecto y corregirlo visual y funcionalmente.
+
+## [2026-12-04] — Física de hifas en emboscada
+- Reproducida la emboscada real en un servidor aislado mediante desplazamientos preparados del jugador: las hebras acumulaban longitud por desplazamientos transitorios y podían saltar o revisitar anclas de una ruta mutable. Una hebra alcanzó longitud de reposo 88,9; una corrección intermedia aún mostró 59,8. El crecimiento ahora usa la distancia entre anclas contiguas, rechaza saltos y visitas repetidas, conserva su historial y alinea el índice inicial con la punta. Se reparan al cargar hebras antiguas de ruta con longitud claramente excesiva.
+- Con la corrección completa, otra escena preparada registró una hebra de 5,17 y mostró una ruta contenida; los nodos cambiaron de posición durante la prueba con una criatura cercana. El servidor confirmó un mímico durante la emboscada, pero la captura cercana posterior no lo muestra junto a las hifas. Evidencia en artifacts/diagnostics/hypha-ambush-fixed-close.png y hypha-physics-fixed.mp4; servidores y cliente de prueba detenidos.
+- GameTests completos 240/240; test y archTest correctos con la caché global; validate_skills y audit_codemode_sync correctos. Continúan pendientes el recorrido cooperativo y la auditoría integral de las veinte entregas.
+
+## [2026-12-04] — Historial hifal tras un corte
+- Al dividir una hifa con raíz, configureStrand borraba los puntos ya visitados; ahora la mitad enraizada conserva el historial anterior, además de sus nuevos extremos, para impedir que el crecimiento posterior vuelva a esas anclas.
+- Ampliado el GameTest de ruta diagonal para cortar una hebra extendida y comprobar que el historial se conserva en los datos guardados. El batch aislado hyphal_route_veins pasó 8/8; git diff --check pasó con avisos de finales de línea. validate_skills y audit_codemode_sync estricto pasaron. Revisadas las guías de diagnóstico y GameTest; no se han reproducido visualmente cortes posteriores a este ajuste.
+- La auditoría completa de las veinte entregas y el recorrido cooperativo de campaña siguen pendientes.
+
+## [2026-12-04] — Sinapsis y acceso al primer ciclo
+- Ampliado campaign_migration para iniciar una expedición de Sinapsis, ejecutar el escaneo del nodo, extraer con el Bioextractor una muestra de una criatura adaptada y ejecutar el escaneo final. El primer escaneo y la biopsia no acreditan finalización; el enclave completado sí registra evidencia compartida y permite iniciar el primer ciclo. La prueba restaura los datos de Colmena de las dimensiones cargadas.
+- GameTest aislado 1/1 pasó tras adaptar los tiempos de recarga del ServerPlayer simulado sin conexión. Los guardianes se resuelven explícitamente y la criatura de muestra se prepara: esto no acredita combate, accesibilidad desde cero ni cooperación con clientes reales. El puente Gradle falló por el almacén TLS y se usó la caché Gradle global. validate_skills, audit_codemode_sync estricto y git diff --check pasaron.
+- Revisado el plan original de veinte entregas: continúan pendientes el recorrido cooperativo completo, la cobertura desde supervivencia de todas las variantes y la auditoría de sus consecuencias y pruebas.
+
+## [2026-12-04] — Amenaza, adaptación y remisión frente a campaña
+- Ampliado campaign_migration: con amenaza alta y sin evidencias, el estímulo real activa FIRE_RESISTANT sin abrir el Núcleo ni la grieta ni acreditar un escaneo. Una victoria preparada de Matriarca inicia remisión, baja la amenaza y conserva las puertas previamente abiertas.
+- GameTest aislado 1/1 pasó con la caché Gradle global; el puente volvió a fallar en preparación de Minecraft. validate_skills, audit_codemode_sync estricto y git diff --check pasaron. La prueba usa estado preparado en servidor, no demuestra una partida completa ni cooperación; siguen pendientes la auditoría de las veinte entregas y el recorrido multijugador.
+
+## [2026-12-04] — Persistencia real de campaña tras reinicio
+- Añadida opción de diagnóstico campaignPersistenceSmoke a runVisualSmoke: en un mundo aislado prepara las evidencias SIGNAL_INTERRUPTED y ADAPTED_CREATURE_SAMPLED y abre la puerta CYCLE; al reabrir ese mundo comprueba que siguen presentes en HiveCampaignProgressData.
+- Ejecutados ambos arranques de runVisualSmoke con la misma carpeta aislada y el mundo visual_smoke_1796399717929. Ambos terminaron correctamente; el segundo registró «prepared evidence and cycle gate restored from disk». La escena prepara el estado directamente y usa un cliente integrado, por lo que no demuestra obtención jugada ni sincronización cooperativa. Mundo y capturas conservados en artifacts/diagnostics/campaign-persistence-smoke.
+- Actualizada y validada la skill mycelial-diagnostics; audit_codemode_sync estricto y git diff --check pasaron. Continúan pendientes el recorrido cooperativo integral y la auditoría de las veinte entregas.
+
+## [2026-12-04] — Ruta completada y primer ciclo
+- Añadida opción campaignRouteSmoke a la escena integrada: limpia el estado compartido preparado, comprueba que el primer pulso no acredita expedición y que los tres pulsos reales completan la Ruta, registran EXPEDITION_COMPLETED y permiten al jugador en supervivencia iniciar el primer ciclo.
+- runVisualSmoke terminó correctamente; el log en artifacts/diagnostics/campaign-route-smoke/logs/latest.log registra «completed route granted the first cycle in survival». La escena prepara la victoria de Matriarca, concede resistencia y elimina enemigos automáticamente; no acredita un combate ni un recorrido cooperativo jugados. Se conserva el mundo diagnóstico.
+- Actualizada y validada mycelial-diagnostics; audit_codemode_sync estricto y git diff --check pasaron. Continúan pendientes el recorrido cooperativo integral y la auditoría de las veinte entregas.
+
+## [2026-12-04] — Pista de predicción cognitiva
+- El Bioescáner, al inspeccionar un nodo enemigo, evalúa la misma topología y predicción que el combate y muestra en español o inglés si hay predicción activa, si la red es demasiado débil o si todavía no hay predicción. El Códice explica que hace falta una red activa y propone escanear el nodo antes de cambiar el daño; se conserva la vía alternativa de fractura de escuadrón.
+- compileJava, audit_mod_assets, validate_skills y audit_codemode_sync estricto pasaron; paridad EN/ES 2545/2545 y git diff --check sin errores. Actualizada la cifra de localización en mycelial-ai-hive. La nueva indicación no se ha observado todavía en cliente real; siguen pendientes la auditoría integral de las veinte entregas y el recorrido cooperativo.
+
+## [2026-12-04] — Inspección en cliente de pista cognitiva
+- Añadida opción campaignScannerSmoke a la escena integrada: prepara un nodo enemigo y lo inspecciona con el Bioescáner. runVisualSmoke terminó correctamente y la captura artifacts/diagnostics/campaign-scanner-smoke/screenshots/campaign_prediction_scanner.png muestra en el chat la indicación localizada en inglés de que aún no hay predicción activa.
+- La topología y el nodo están preparados y solo se ha observado esta variante; faltan predicción activa, red débil, español en cliente y recorrido cooperativo. Revisada y actualizada mycelial-diagnostics; validate_skills, audit_codemode_sync estricto y git diff --check pasaron.
+
+## [2026-12-04] — Bioescáner identifica anclas de escuadrón
+- El Bioescáner distingue, con texto EN/ES, el ancla real de un escuadrón con compañeros, los demás miembros y una coordinación ya fracturada; el estado usa HiveSquadBlackboard, no el rol visual de líder. Así la vía de fractura de quórum indicada en campaña es identificable por el jugador.
+- El GameTest aislado de HiveBrain 4.5 pasó 1/1: comprueba la lectura de ancla y compañero y su transición a fracturada tras un impacto real de espora. validate_skills, audit_codemode_sync estricto, audit_mod_assets y git diff --check pasaron; paridad EN/ES 2548/2548. Actualizada la cifra en mycelial-ai-hive. La nueva lectura no se ha inspeccionado aún en cliente; siguen pendientes el recorrido cooperativo y la auditoría de las veinte entregas.
+
+## [2026-12-04] — Ancla de quórum en cliente
+- La escena campaignScannerSmoke prepara un bruto y un acechador en un escuadrón y escanea el ancla. La primera escena heredó un estado de fractura de un escuadrón anterior; se aisló el registro y se conservó esa evidencia. La segunda mostró ancla pero también un estado «sin enlace» de otro sistema de mando. La presentación ahora omite esa etiqueta solo cuando contradice un escuadrón táctico y evita duplicar «escuadrón» en los demás casos.
+- runVisualSmoke terminó correctamente con la captura artifacts/diagnostics/campaign-quorum-final/screenshots/campaign_squad_anchor_scanner.png: bruto visible y lectura de ancla en inglés. El escuadrón es preparado; no acredita encuentro natural ni cooperación. Actualizadas skills mycelial-diagnostics y mycelial-ai-hive; validate_skills, audit_codemode_sync estricto, audit_mod_assets y git diff --check pasaron; EN/ES 2549/2549. Quedan pendientes auditoría integral y recorrido cooperativo.
+
+## [2026-12-04] — Matriz de integración de las veinte entregas
+- Añadida docs/CAMPAIGN_INTEGRATION_AUDIT.md con las veinte entregas del plan, su conexión de juego, pruebas disponibles y límites explícitos. La matriz identifica cobertura débil de sinergias, estados visuales de aliados/jefes y recorridos cooperativos, y no declara completo el plan.
+- Ejecutados los lotes neoforge_wave4_integration, neoforge_wave4_neuro_epigenetic, neoforge_wave4_signal_warfare y expedition_epigenetic_endgame: 12/12 GameTests; copia del log en artifacts/diagnostics/campaign-integration-12-gametests.log. Revisadas las guías y pasaron validate_skills, audit_codemode_sync estricto y git diff --check. Varias pruebas preparan estados y no acreditan encuentros jugados ni multijugador.
+
+## [2026-12-04] — Aislamiento de infusión de savia entre mundos
+- Corregido SymbioticNodeBlock: el registro temporal de infusiones usa instancias débiles de ServerLevel y posiciones inmutables, en vez de una clave global por dimensión y coordenadas. Dos mundos consecutivos ya no comparten la espera de infusión; se mantiene el cooldown dentro del mismo mundo.
+- Ampliado runHiveLifecycleSmoke para aplicar dos veces savia a un nodo en cada uno de dos mundos integrados consecutivos con iguales coordenadas: primera aplicación efectiva y segunda bloqueada en ambos. La ejecución pasó con marcador HiveLifecycleSmoke PASSED; test y archTest, validate_skills, audit_codemode_sync estricto y git diff --check pasaron. Actualizadas la matriz de integración y la skill neoforge-gametest. No se ha probado la mecánica durante un recorrido cooperativo de supervivencia.
+
+## [2026-12-04] — Aislamiento de infusiones del Nexo entre mundos
+- Corregido SovereignNexusBlock: las esperas de savia/elixir y feromona de tregua ahora se aíslan por ServerLevel con claves débiles y posiciones inmutables, en lugar de compartir una clave global de dimensión y coordenadas entre mundos.
+- Ampliado runHiveLifecycleSmoke para interactuar con un Nexo en dos mundos integrados consecutivos: savia aumenta biomasa una vez y la tregua reduce amenaza una vez en cada mundo, con segundos usos bloqueados. La ejecución pasó; test, archTest, validate_skills, audit_codemode_sync estricto y git diff --check pasaron. Actualizadas la matriz de integración y neoforge-gametest. No se ha demostrado aún en recorrido cooperativo de supervivencia.
+
+## [2026-12-04] — Lectura del escudo y paneles de jefe
+- El indicador de escudo del Núcleo usa texto explícito EN/ES y tiene prioridad sobre la insignia de combo mientras quedan anclas. Añadida escena campaignBossShieldSmoke: el Núcleo preparado cruza a fase II mediante su IA y muestra el contador sincronizado.
+- La primera captura reveló superposición parcial con el panel del escáner. Ahora el panel del escáner se desplaza temporalmente cuando hay espacio para evitar el panel de jefe; la nueva captura artifacts/diagnostics/campaign-boss-shield-smoke/screenshots/visual_smoke_bosses.png muestra Núcleo, fase II y Shield 3/3 con paneles separados a 1600×900. Se conservó la captura inicial de fase I. No se ha verificado un combo simultáneo en cliente ni todas las resoluciones; si no hay espacio se conserva la posición original.
+- HiveAlgorithmsUnitTest y runVisualSmoke pasaron; validate_skills, audit_codemode_sync estricto, audit_mod_assets y git diff --check pasaron. Actualizadas matriz y mycelial-diagnostics. La escena prepara la salud y no acredita combate jugado o recorrido cooperativo.
+
+## [2026-12-05] — Plan de pulido integral
+- Plan en revisión https://chatgpt.com/space/page_fb26534879cc8191b842c6e40ece0f6a. Alcance acordado: grandes actualizaciones desde el origen, pulido profundo conservando diseños, supervivencia individual exhaustiva, multijugador técnico y migración selectiva conservadora. Trece etapas propuestas, pendientes de aprobación. Sin implementación ni pruebas.
+
+## [2026-12-05] — Inicio del pulido integral
+- Se inició la revisión del plan aprobado y del historial. El árbol main contiene numerosos cambios previos sin confirmar, incluida la matriz de campaña. Conservarlos y atribuirlos antes de modificar o integrar. El primer commit disponible identifica v2.0.0, por lo que las versiones anteriores requieren otras fuentes. No se ejecutaron pruebas en esta pasada. El objetivo integral continúa abierto.
+
+## [2026-12-05] — Aislamiento de dialectos en asedios
+- La espera de interrupción de asedios por dialecto usa ahora ServerLevel débil y posición inmutable, evitando que mundos sucesivos compartan esa espera. Se conserva el límite por mundo. PostMatriarchExpeditionRulesTest pasó y compileJava pasó. Falta reproducir la interacción en dos mundos reales y comprobar regresiones de integración. El objetivo integral continúa abierto.
+
+## [2026-12-05] — Prueba de dialectos entre mundos
+- runHiveLifecycleSmoke prepara un enclave, un asedio y un atacante real en cada uno de dos mundos integrados consecutivos con las mismas coordenadas. La primera interrupción por dialecto afecta al atacante y la segunda queda bloqueada en ambos mundos. La ejecución pasó con HiveLifecycleSmoke PASSED. El escenario se prepara por código y no acredita un asedio jugado. La ejecución registró un error de diagnóstico Brain sin claves de memoria durante creación de criatura, pendiente de investigación. El plan integral sigue abierto.
+
+## [2026-12-05] — Reconstrucción del cerebro y GameTest pendiente
+- HiveBrainFactory pasa un compuesto memories vacío al reconstruir perfiles. runHiveLifecycleSmoke pasó y su latest.log ya no contiene No key memories, observado previamente al crear criaturas. El lote aislado hive_brain_clean_room falló 1 prueba de herencia sináptica en hiveBrainV4CortexPlannerSynapticInheritanceCounterplayAndCommandsWorkEndToEnd. Falta investigar la causa y repetir el lote antes de publicar; no atribuir el fallo al cambio sin evidencia. El plan integral continúa abierto.
+
+## [2026-12-05] — Diagnóstico de herencia sináptica
+- Ampliado el mensaje de fallo del GameTest de HiveBrain 4 para mostrar pesos, generación, vida, distancia, desincronización, rivalidad y traza. El test aislado pasó y la repetición del lote hive_brain_clean_room pasó 10/10. La causa del fallo anterior sigue sin determinarse, por lo que no se considera reparado ni descartado como intermitente. No se alteró la lógica de herencia. El plan integral permanece abierto.
+
+## [2026-12-05] — Reproducción del fallo de herencia
+- El lote hive_brain_clean_room reprodujo el fallo en varias ejecuciones. Instrumentación confirmó que el donante estaba vivo con 40 HP antes del daño y murió, el aliado estaba vivo, indexado y a 4,47 bloques, sin rivalidad, Pilón, engaño ni desincronización del donante. La causa sigue abierta. Los registros de reproducción están en artifacts/diagnostics/hive-prehit-*.log. No se cambió la lógica de juego. El plan integral sigue activo.
+
+## [2026-12-05] — Aislamiento del GameTest de herencia
+- La instrumentación mostró cuatro criaturas de otra arena precediendo al aliado en la búsqueda limitada a cuatro destinatarios. Se elevó 64 bloques el escenario de HiveBrain 4 para separarlo de las arenas concurrentes, preservando la lógica de herencia. El lote hive_brain_clean_room pasó 10/10 en tres ejecuciones consecutivas; registros hive-isolated-1..3.log. Validada la guía neoforge-gametest. No se ha acreditado un encuentro jugado. El pulido integral continúa abierto.
+
+## [2026-12-05] — Inventario inicial de pulido
+- Añadido docs/PULIDO_INVENTARIO.md con áreas históricas, implementaciones actuales y etapas pendientes, enlazado a la matriz de veinte entregas. El primer commit disponible ya corresponde a v2.0.0; falta documentar lo anterior y completar la cobertura. test y archTest pasaron en el árbol actual. No se ha completado supervivencia ni medición de rendimiento. Se retiró el archivo temporal accidental de diagnóstico llamado $null. Objetivo integral abierto.
+
+## [2026-12-05] — Espera de viaje y descarga de dimensiones
+- MycorrhizalAcousticTracker conserva las esperas globales de viaje y pulsos al descargar dimensiones secundarias y las limpia al descargar el Overworld, cuyo reloj utilizan. HiveLifecycleSmoke pasó al invocar el evento de descarga del Nether y comprobar conservación de 400 ticks, seguido por descarga real del primer mundo y ausencia de espera en el segundo. El evento Nether fue simulado, no una descarga física. Validación de skills y compilación pasaron. Pendiente verificar servidores simultáneos y recorrido de supervivencia. Objetivo integral abierto.
+
+## [2026-12-05] — Esperas acústicas por servidor
+- Las esperas de pulsos, intentos y viaje se agrupan por Overworld de cada servidor con claves débiles. Las dimensiones de un servidor comparten reloj y esperas, y la descarga de su Overworld retira solo su propio estado. Adaptadas llamadas de nodos, Mimic y pruebas. test, archTest y runHiveLifecycleSmoke pasaron. El smoke consulta la espera desde Nether, simula su descarga y abre dos mundos consecutivos. No se han ejecutado dos servidores simultáneos ni una partida completa. El plan integral sigue abierto.
+
+## [2026-12-05] — Integración de espera de viaje
+- El GameTest aislado ecosystemPurposeLayersAllWorkInRuntime pasó 1/1 tras el cambio de caché por servidor. Verifica que usar un Neural Echo Core en un nodo simbiótico restaura su estabilidad y elimina la espera de viaje del jugador preparado. No prueba teletransporte completo ni servidores simultáneos. Registro artifacts/diagnostics/acoustic-ecosystem-test.log. El plan integral continúa abierto.
+
+## [2026-12-05] — Viaje micorrícico en cliente integrado
+- HiveLifecycleSmoke ejecutó con jugador real en supervivencia el método de viaje, verificando llegada, coste de 6 de hambre y 15 de estabilidad, infección, espera y rechazo de segundo uso sin costes adicionales. Pasó; registro artifacts/diagnostics/mycorrhizal-travel-smoke.log. El método se llamó directamente con origen y destino preparados; no acredita selección de enlaces, compañeros ni recorrido natural. Validación de skills pasó. Objetivo integral abierto.
+
+## [2026-12-05] — Enlace y llegada del viaje micorrícico
+- HiveLifecycleSmoke activa el nodo con jugador integrado en supervivencia y dos nodos registrados. Verifica que la llegada obstruida no consume recursos ni impone espera y que al despejarla selecciona el enlace y viaja con los costes esperados. Pasó; registro artifacts/diagnostics/mycorrhizal-arrival-test.log. Interacción invocada en servidor, sin control físico del cliente ni compañeros. Skill neoforge-gametest actualizada y validada. Objetivo integral abierto.
+
+## [2026-12-05] — Compañeros en viaje micorrícico
+- HiveLifecycleSmoke pasó con cuatro aliados preparados: quimera seguidora y dron seguidor viajan, quimera en espera y dron de patrulla permanecen en origen. Registro artifacts/diagnostics/mycorrhizal-companions.log. No se probó quimera montada ni control físico de cliente. Skill neoforge-gametest validada. Plan integral abierto.
+
+## [2026-12-05] — Viaje con quimera montada
+- HiveLifecycleSmoke comprueba que jugador montado y quimera en espera llegan al destino y que el jugador queda desmontado. Primer intento falló porque se intentaba montar agachado; tras montar antes de activar agacharse pasó. El estado se cambia sin avanzar ticks y la interacción se invoca en servidor, por lo que falta comprobar si puede realizarse mediante controles físicos del cliente. Registro artifacts/diagnostics/mycorrhizal-mounted-retry.log. Skills validadas. Objetivo integral abierto.
+
+## [2026-12-05] — Integración de campaña repetida
+- Los cuatro lotes neoforge_wave4_integration, neoforge_wave4_neuro_epigenetic, neoforge_wave4_signal_warfare y expedition_epigenetic_endgame pasaron 12/12 sobre el árbol actual. Registro artifacts/diagnostics/polish-integration-current.log y matriz actualizada. El viaje montado continúa sin verificación con controles físicos, pues el método exige uso secundario mientras la tecla de agacharse también puede desmontar. No se ha confirmado el comportamiento real del cliente. Plan integral abierto.
+
+## [2026-12-05] — Auditoría de recursos y CodeMode
+- audit_mod_assets devolvió ok: 2549 claves por idioma, sin referencias estáticas de traducción ni archivos de sonido o partículas faltantes, 20 modelos con UV y sin partículas vanilla detectadas. audit_codemode_sync estricto devolvió contrato y pruebas sincronizados. La auditoría es estática y no acredita calidad visual o escucha en juego; la herramienta de recursos usa caché. Plan integral abierto.
+
+## [2026-12-05] — Contratos de modelos y captura del Núcleo
+- Las 58 pruebas unittest de scripts/model_studio/tests pasaron con uv run --locked; registro artifacts/diagnostics/polish-model-tests.log. pytest no estaba instalado en el Python global, por lo que se usó el ejecutor unittest previsto por Verify-Mod. Se revisó la captura existente campaign-boss-shield-smoke: en 1600x900 se leen fase II y Shield 3/3 y los paneles no se superponen. Escena preparada, sin combate jugado ni revisión de otras resoluciones o movimientos. Plan integral abierto.
+
+## [2026-12-05] — Geometría de paneles HUD
+- Ampliado HiveAlgorithmsUnitTest con espacios donde solo cabe mover el escáner a derecha o izquierda y uno donde no cabe en ninguna dirección y se conserva la posición original. La suite HiveAlgorithmsUnitTest pasó. Son pruebas de geometría pura, no capturas a distintas resoluciones ni garantía de ausencia de solapamiento cuando falta espacio. Plan integral abierto.
+
+## [2026-12-05] — Panel de jefe a resoluciones menores
+- runVisualSmoke admite visualWidth, visualHeight y campaignBossSmokeDirectory para el escenario de escudo. Pasó a 800x600 y 640x360 en carpetas separadas. Las capturas muestran contador de escudo y paneles separados en ambos tamaños; en 640x360 aparece además alerta de Mimic. Son escenas preparadas con escala automática y no cubren todos los anclajes, escalas, alertas o casos sin espacio. No se modificó el fallback de solapamiento. Skill mycelial-diagnostics validada. Objetivo integral abierto.
+
+## [2026-12-05] — Escala alta del HUD de jefe
+- runVisualSmoke pasó con guiScale:4 en 1280x960 y mostró paneles de jefe y escáner separados; el panel del escáner tapa parte del modelo del Núcleo. Captura artifacts/diagnostics/campaign-boss-gui4-1280/screenshots/visual_smoke_bosses.png. Una primera ejecución a 1600x900 solicitó escala 4 pero la resolución no permite confirmar esa escala como efectiva. Son escenas preparadas y no prueban todos los estados ni resuelven el caso sin espacio. Plan integral abierto.
+
+## [2026-12-05] — Revisión de HUD compacto y texturas
+- El HUD compacto conserva líneas de estado, pero su altura crece con infección, escuadrón, homeostasis y otras alertas, por lo que activarlo no garantiza que quepa en todos los casos. No se cambió el comportamiento sin verificar una disposición segura. Las 42 pruebas unittest de texture_studio pasaron con uv run --locked; registro artifacts/diagnostics/polish-texture-tests.log. No sustituyen inspección de texturas en juego. Plan integral abierto.
+
+## [2026-12-05] — Partículas y revisión de líneas HUD
+- Las seis pruebas unittest de particle_studio pasaron con uv run --locked; registro artifacts/diagnostics/polish-particle-tests.log. La inspección del cálculo del panel confirmó que las líneas de estado adicionales se contabilizan individualmente. El texto de estas líneas se dibuja sin ajuste de ancho, por lo que queda pendiente comprobar idiomas y efectos simultáneos en pantalla; no se ha corregido ni constatado desbordamiento visual específico. Plan integral abierto.
+
+## [2026-12-05] — Líneas de estado HUD y captura española
+- Las líneas de estado del escáner se ajustan proporcionalmente al ancho del panel cuando el texto es largo, sin recortar contenido. compileJava y HiveAlgorithmsUnitTest pasaron. runVisualSmoke en español 1280x960 escala 4 pasó y muestra paneles separados, pero no presentó alertas largas para verificar el ajuste. La captura revela que el título de la barra vanilla del Núcleo se recorta por ambos bordes; pendiente de corrección. Captura artifacts/diagnostics/campaign-boss-es/screenshots/visual_smoke_bosses.png. Plan integral abierto.
+
+## [2026-12-05] — Título del Núcleo en español
+- Acortados los títulos de fase II y III en es_es, conservando en fase II la indicación de destruir nodos centinela. runVisualSmoke en 1280x960 escala 4 pasó y muestra completo el título de fase II. La captura anterior se sobrescribió al reutilizar el directorio de la escena; el nuevo resultado está en artifacts/diagnostics/campaign-boss-es/screenshots/visual_smoke_bosses.png. La fase III no se ha inspeccionado en cliente. Validación de skills pasó. Plan integral abierto.
+
+## [2026-12-05] — Fase III del Núcleo en español
+- Añadida opción campaignBossPhaseThree a la escena de jefe: prepara fase II sin anclas y salud baja, y la IA transita a fase III. runVisualSmoke pasó a 1280x960, escala 4 y español. Captura artifacts/diagnostics/campaign-boss-phase3-es/screenshots/visual_smoke_bosses.png muestra título íntegro y fase III; preparación no demuestra combate ni destrucción real de anclas. Skill mycelial-diagnostics validada. Plan integral abierto.
+
+## [2026-12-05] — Alertas largas del escáner
+- Añadido campaignHudEffects a la escena de jefe para aplicar podredumbre y lucidez simultáneas. runVisualSmoke pasó a 1280x960 escala 4 en español; la captura artifacts/diagnostics/campaign-hud-effects-es/screenshots/visual_smoke_bosses.png muestra ambas líneas completas dentro del panel. Estados preparados, sin cobertura de todos los idiomas, longitudes y alertas simultáneas; el panel sigue ocultando parte del jefe. Skill mycelial-diagnostics validada. Plan integral abierto.
+
+## [2026-12-05] — Alertas inglesas y título de jefe
+- En la escena inglesa con podredumbre y lucidez, las dos líneas cabían, pero el título de fase II se extendía bajo el icono de efecto. Acortada la traducción inglesa manteniendo la indicación de destruir nodos centinela. runVisualSmoke pasó y la captura artifacts/diagnostics/campaign-hud-effects-en-fixed/screenshots/visual_smoke_bosses.png muestra el título separado del icono. Se conservó la captura previa en campaign-hud-effects-en. Son estados preparados a una escala. Plan integral abierto.
+
+## [2026-12-05] — Pruebas del estudio de audio
+- Pasaron 25 pruebas unittest de sound_studio en un entorno temporal con pedalboard y pyloudnorm mediante uv run --system-certs. El primer intento carecía de pedalboard y el siguiente encontró UnknownIssuer, resuelto usando certificados del sistema. Registro artifacts/diagnostics/polish-sound-tests-deps.log. Las métricas y síntesis no equivalen a una escucha humana ni validan audio en juego. Plan integral abierto.
+
+## [2026-12-05] — Referencia JMH de homeostasis
+- runJmh pasó en Ryzen 5 5500, JDK 21.0.13 y JMH 1.37, con 3 calentamientos, 5 mediciones y 2 forks. Para 4096 entradas, búsqueda fastutil 4.179 ± 0.142 ns/op y HashMap 48.582 ± 0.466 ns/op en este microbenchmark. Registro íntegro artifacts/diagnostics/polish-homeostasis-jmh.log. Son estructuras sintéticas y no miden ticks, memoria de una partida ni FPS. Falta la línea base de juego y comparación repetida. Plan integral abierto.
+
+## [2026-12-05] — Referencia de partículas en cliente
+- runVisualSmoke particleBenchmark pasó con tres rondas de curación, combate y ambiente. Combate registró medianas 1.616–1.687 ms y p95 2.567–3.486 ms entre eventos de render, con 2475–2500 partículas al muestreo. Registro artifacts/diagnostics/polish-particle-benchmark.log. Se añadió particleSmokeDirectory para aislar el mundo diagnóstico. La escena es sintética, registra intervalos de eventos de render y no establece FPS, tiempos de servidor ni rendimiento de una partida. Plan integral abierto.
+
+## [2026-12-05] — Matriz aislada y contrato de pulido
+- Un servidor smoke RCON aislado completó la rampa progression_ramp: 43.2 % de amenaza y rasgos MELEE/PROJECTILE/FIRE activos; verify all pasó 24/24 escenarios tras ajustar verify polish, que seguía esperando 36 entradas de compatibilidad del banco cuando el catálogo y GameTest contienen 43. El diagnóstico de fallo ahora desglosa contratos por categoría.
+- start_smoke_server fallaba al encadenarse el fallback del lock Gradle global y el de truststore WINDOWS-ROOT; ampliados los intentos a tres y añadido test de regresión. Pasaron 15 pruebas de ciclo de vida, las 53 pruebas del puente MCP, validate_skills (8 skills), compileJava y la matriz verify all. Registros de escenario en artifacts/diagnostics/live-reports/progression_ramp-20261205-154346-33f9.json y logs bajo artifacts/diagnostics/live-smoke-live-*/.
+- El servidor fue preparado por RCON, no es una campaña natural jugada desde cero. Siguen pendientes supervivencia individual física, spark/JFR con carga natural, auditoría histórica pre-v2, compatibilidad en cliente y migración selectiva con copias representativas. Se actualizó docs/PULIDO_INVENTARIO.md. Worktree ya tenía muchos cambios sin confirmar; no se integró ni publicó.
+
+## [2026-12-05] — Continuación del cliente de supervivencia aislado
+- El proceso del cliente de diagnóstico siguió activo en el directorio aislado, pero el puente MCPilot apuntó al perfil global anterior y devolvió CLIENT_NOT_RUNNING. La ventana del cliente confirmó el mundo aislado en supervivencia individual, con salud y hambre completas, durante el atardecer. Se recuperó la ventana mediante Computer Use; el usuario lo detuvo con Escape antes de la siguiente acción, por lo que no se avanzó el recorrido ni se realizó ninguna acción de juego en esta pasada. La verificación natural sigue pendiente; no se tocaron los mundos del usuario.
+
+## [2026-12-05] — Reconstrucción del historial anterior a v2.0
+- Contrastados el commit inicial `d71c4586`, refs/tags del remoto, reflog y 78 commits locales inalcanzables: no hay fuente de código versionada anterior a v2.0.0 en este clon; el remoto no publica tags y GitHub muestra Releases vacío. El resumen de `AGENTS.md` sí conserva hitos v0.6–v1.1. Se añadió a `docs/PULIDO_INVENTARIO.md` una tabla de procedencia que separa resumen documentado de historial verificable y deja v1.2–v1.9 como brecha sin inventar contenido. La búsqueda dirigida encontró los hitos en el documento, `git diff --check` no señaló errores de espacio (solo advertencias de conversión CRLF en archivos preexistentes) y la validación de espacios finales del inventario pasó. No se ejecutaron pruebas porque el cambio fue documental. El pulido sigue abierto.
+
+## [2026-12-05] — Inspección inicial de persistencia para migración
+- Inspeccionada la carga NBT de HiveMindSavedData: restaura amenaza, estímulos, máscaras y datos territoriales presentes; inicializa compuestos ausentes y llama tryAdvanceHighestTier al terminar. Esto describe el código actual, no verifica una migración selectiva ni la conservación de partidas históricas. Quedan por revisar adjuntos de jugador, colonias y configuración y probar copias representativas. No se modificó lógica de juego ni se ejecutaron pruebas. El objetivo sigue abierto.
+
+## [2026-12-05] — Migración de campaña en GameTest
+- El lote aislado campaign_migration pasó 1/1 con NeoForge 21.1.267. El escenario preparado comprueba que amenaza y adaptación por sí solas no conceden hitos, que se reconocen brecha y victoria guardadas, y que se conservan ciclos y expediciones al migrar. La comprobación de versiones de NeoForge registró un error de acceso al truststore, sin impedir el GameTest. Se inspeccionó también la carga de colonia y mutágenos; esto no acredita migración de partidas reales, configuraciones ni todos los adjuntos de jugador. Plan integral abierto.
+
+## [2026-12-05] — Revisión de migración de descubrimientos
+- Inspeccionados HiveCampaignProgressData y PlayerDiscoveryData: los hitos del jugador y la investigación identificada se migran como evidencia; los campos ausentes se leen con valores iniciales y los valores acotados se normalizan. Hay cobertura preparada de dos jugadores en PostMatriarchExpeditionGameTests. El único mundo identificado en el perfil aislado fue creado con el mod actual y no sirve como muestra histórica de migración; no se copió mientras el cliente podía tenerlo abierto. Falta verificar guardados representativos y configuración. Sin cambios de lógica ni pruebas en esta pasada; plan abierto.
+
+## [2026-12-05] — Evidencia compartida entre jugadores
+- El lote aislado campaign_progress pasó 1/1: guarda y carga evidencia y puertas, comprueba idempotencia y migra el hito de un jugador seguido de otro sin borrar el progreso compartido; también verifica el codec de red. Usa objetos preparados y no demuestra migración de un guardado histórico ni conexión de dos clientes. El comprobador de versiones de NeoForge registró nuevamente un error de truststore sin impedir el test. Plan integral abierto.
+
+## [2026-12-05] — Candidato histórico de diagnóstico
+- La búsqueda local encontró mundos de pruebas anteriores al estado actual. `artifacts/diagnostics/structure-visual-client/saves/structure_visual_smoke_1795761768218` conserva archivos del 26 de noviembre, datos dimensionales y de jugador; en data del Overworld solo se observó el rastreador territorial del mod, no un archivo de Mente Colmena. Es un candidato para comprobar apertura de un mundo antiguo preparado, no se ha acreditado progreso representativo ni ejecutado una migración. Los originales se conservaron. El plan sigue abierto.
+
+## [2026-12-05] — Selección de datos de Colmena anteriores
+- Una búsqueda de archivos persistentes bajo artifacts/diagnostics encontró `relic-visual-client/saves/visual_smoke_1796195553644/data/mycelialmind_hive_memory.dat`, fechado el 2 de diciembre, y otro mundo similar. Son candidatos anteriores a los cambios locales de campaña para pruebas sobre copias; provienen de escenas preparadas, no se conoce aún su contenido ni representan necesariamente una partida de supervivencia. No se modificaron ni abrieron. Plan integral abierto.
+
+## [2026-12-05] — Copia de mundo histórico para migración
+- Copiado el mundo preparado `relic-visual-client/saves/visual_smoke_1796195553644` a `artifacts/diagnostics/migration-relic-20261205`. El archivo de Colmena original y copia tienen SHA-256 AB7DF7BB72A8D6C8BEB1498F7A52856AB91EBB7AF5D1369123C16E9B055593B1. La inspección de cadenas NBT confirma presencia de amenaza, estímulos, rasgos e hitos dimensionales, pero no sus valores. No se ha abierto ni migrado la copia; sigue pendiente comparar valores antes y después en ejecución y cubrir partidas de supervivencia. Plan abierto.
+
+## [2026-12-05] — Línea base NBT de mundo histórico
+- Leído con nbtlib el archivo copiado de Colmena: amenaza 0, estímulo fuego 150, máscara de rasgo activo 4, engaño de fuego con impulso 150 y vencimiento 1870, brecha y victoria de Matriarca falsas, acto máximo 0. Estos valores proceden de una escena preparada de reliquias; el impulso es temporal y no debe interpretarse como progreso natural. La copia aún no se ha cargado con el código actual, por lo que falta comparar tras migración. Plan integral abierto.
+
+## [2026-12-05] — Apertura de copia de mundo 2.3.0
+- Se preparó una segunda copia en `artifacts/diagnostics/migration-server-20261205/world` y se abrió en servidor local NeoForge 21.1.267 con código Mycelial Mind 2.5.0. NeoForge identificó versión guardada 2.3.0 y el servidor alcanzó Done en supervivencia; registró errores de truststore y archivo temporal para el icono. La entrada estándar del proceso estaba cerrada, así que no fue posible solicitar guardado y parada limpia; se detuvo únicamente el proceso del servidor aislado. No se compara ni acredita conservación después de guardar; el original y la copia de referencia siguen intactos. Repetir con control de consola o RCON y cierre limpio. Plan abierto.
+
+## [2026-12-05] — Segundo intento de cierre de mundo histórico
+- Una copia nueva de referencia 2.3.0 volvió a iniciar en servidor aislado 2.5.0. Aunque Gradle se lanzó con terminal interactiva, el comando stop no llegó al servidor; se detuvo el proceso que escuchaba exclusivamente en 127.0.0.1:25599. No se considera un cierre limpio ni prueba de conservación. La siguiente ejecución debe habilitar RCON antes del arranque y usar su comando stop; referencias originales preservadas. Plan abierto.
+
+## [2026-12-05] — Mundo 2.3.0 abierto y guardado limpiamente
+- Una copia nueva del mundo visual 2.3.0 se abrió con Mycelial Mind 2.5.0 y NeoForge 21.1.267 en servidor localhost; RCON mostró amenaza 0, rasgo fire_resistant y ambos hitos dimensionales falsos. `save-all flush` y `stop` respondieron correctamente y Gradle terminó con exit 0. Comparación NBT de `mycelialmind_hive_memory.dat` antes/después: ninguna clave ni valor cambió; esto incluye estímulo fuego temporal 150 y máscara 4. El escenario carece de jugadores conectados y de hitos avanzados: no demuestra migración completa de jugador, colonia o partidas naturales. Copia en artifacts/diagnostics/migration-server-rcon-20261205/world; referencia intacta. Plan abierto.
+
+## [2026-12-05] — Datos de jugador en copia histórica
+- El archivo playerdata de la escena 2.3.0 es idéntico byte a byte antes y después de la apertura del servidor (SHA-256 51F963D14272F329A8557A47ACA71DA98D4490EA8EAA6B7A543A717CEDC5684B). Contiene adjuntos de simbiosis vacía, descubrimientos sin hitos y diplomacia sin reputación; no se conectó ese jugador, de modo que no se ejecutó su carga ni migración. La carpeta serverconfig de esa copia solo contiene readme.txt; no permite demostrar conservación de ajustes personalizados. Se requiere otra muestra con progreso y conexión. Plan abierto.
+
+## [2026-12-05] — Muestra preparada de colonia
+- Encontrado y leído `artifacts/diagnostics/hive-lifecycle-client/saves/hive_lifecycle_1_1796438999088/data/mycelialmind_sovereign_colony.dat`: contiene una colonia preparada de nivel 1, 22 de biomasa, moral 71.1667, puesto enlazado y tres entradas de dialecto, con override administrativo. Es una muestra útil para conservación de campos, pero fue preparada por el smoke y no representa una colonia natural. Aún no se ha abierto una copia ni comparado después de cargarla. Plan abierto.
+
+## [2026-12-05] — Apertura de copia con colonia preparada
+- Copiado el mundo hive_lifecycle_1_1796438999088 a migration-colony-rcon-20261205/world, abierto en servidor aislado actual y cerrado limpiamente con RCON save-all flush y stop (Gradle exit 0). El NBT de colonia anterior y posterior es igual: conserva nivel 1, biomasa 22, moral, puesto, dialectos y override. La igualdad del archivo no prueba por sí sola que la colonia se haya cargado o reserializado; no se consultó la colonia en runtime y ningún jugador se conectó. Muestra preparada, no supervivencia natural ni migración entre versiones demostrada. Plan abierto.
+
+## [2026-12-05] — Colonia preparada cargada en servidor
+- Abierta otra copia de hive_lifecycle_1_1796438999088 en servidor actual. `execute positioned 1 70 1 run mycelial colony status` obligó a consultar SavedData y mostró Nexo 24,70,16, nivel 1, biomasa 22, moral 71%, un puesto y una orden. RCON save-all flush y stop terminaron limpiamente, Gradle exit 0; NBT de colonia coincide con referencia. No se forzó una modificación ni reserialización, y es una colonia preparada con override, no partida histórica natural. Plan abierto.
+
+## [2026-12-05] — Reserialización de colonia preparada
+- En una copia nueva se cargó la colonia, se añadió 1 biomasa mediante RCON y se guardó y detuvo limpiamente el servidor. NBT comparado antes/después: única diferencia `Biomass` 22→23; el resto de campos de la colonia se preservó. La orden administrativa no alteró override porque ya estaba activo en la muestra. Esto verifica una reserialización concreta de datos preparados, no migración histórica o supervivencia completa. Copia en artifacts/diagnostics/migration-colony-write-20261205/world. Plan abierto.
+
+## [2026-12-05] — Reapertura de colonia reserializada
+- Reiniciado el servidor aislado con la copia modificada. La consulta de colonia devolvió biomasa 23, nivel 1 y un puesto; moral 72% frente al 71% mostrado en la apertura anterior, sin concluir causa ni equivalencia de valores exactos. El servidor se detuvo limpiamente por RCON (exit 0). Esto demuestra reapertura del cambio de biomasa en escenario preparado, no supervivencia ni migración histórica integral. Plan abierto.
+
+## [2026-12-05] — Moral exacta de colonia tras reapertura
+- Comparados los archivos NBT de referencia y de la colonia tras reapertura: ambos guardan exactamente 71.16666666666666 de moral. La lectura en ejecución mostró 72% tras modificar biomasa, pero no se capturó su valor exacto ni se identificó el punto que lo recalculó. El código serializa double y dispone de recálculo dependiente de biomasa; no hay evidencia suficiente para atribuir el cambio mostrado a pérdida de precisión ni confirmar su causa. Sin cambios de lógica. Plan abierto.
+
+## [2026-12-05] — Ruta de recálculo de moral
+- Inspeccionado SovereignNexusBlockEntity.serverTick: un Nexo activo recalcula moral cada 40 ticks a partir de biomasa, trabajadores y puestos. Con 23 de biomasa, nutrición/fatiga predeterminadas y un puesto, la fórmula produce aproximadamente 71.5833%, mostrado como 72%; con 22 produce 71.1667%. Esto explica matemáticamente la diferencia observada y es coherente con el tick del Nexo, aunque no se capturó la llamada en ejecución. El tick no marca explícitamente SavedData como dirty en esa sección; no se ha establecido si otros cambios lo hacen ni si hay pérdida efectiva, por lo que queda pendiente un caso controlado. Plan abierto.
+
+## [2026-12-05] — Persistencia de moral recalculada
+- Reproducido: con biomasa 23, el servidor mostraba moral 72% pero tras save-all flush el NBT seguía en 71.16666666666666. SovereignNexusBlockEntity.serverTick ahora marca SavedData dirty solo si recalculateMorale cambia el valor. Tras compilar y repetir, el servidor mostró 72% y el archivo guardó 71.58333333333334, con biomasa 23. RCON confirmó guardado y parada y latest.log indica dimensiones guardadas; Gradle devolvió exit 1 después del cierre, causa pendiente. La muestra es preparada; falta prueba automatizada de regresión y reapertura posterior. Plan abierto.
+
+## [2026-12-05] — Regresión de guardado de moral
+- Ampliado sovereignNexusUpgradeAndOutpostLinkingTest: prepara moral distinta, limpia el indicador dirty, ejecuta el tick real y exige moral recalculada y SavedData dirty. El lote aislado sovereign_nexus_upgrade pasó 1/1 y git diff --check pasó. El comprobador de versiones volvió a registrar error de truststore. La causa concreta del exit 1 del servidor anterior no quedó establecida; latest.log mostró guardado y parada, además de errores de temporales y truststore. Falta reapertura de la moral corregida y prueba de supervivencia. Plan abierto.
+
+## [2026-12-05] — Reapertura de moral corregida
+- Reabierto el mundo de prueba después de guardar la corrección: RCON mostró biomasa 23 y moral 72%; tras save-all flush y stop el NBT conservó moral exacta 71.58333333333334 y biomasa 23. El servidor terminó con Gradle exit 0. Confirma el ciclo de persistencia de esta colonia preparada; no sustituye supervivencia ni una muestra histórica avanzada. Plan abierto.
+
+## [2026-12-05] — Riesgos adicionales en tick del Nexo
+- La revisión de serverTick encontró que replaceLinkedOutposts modifica puestos conocidos y puede cancelar una transferencia, y syncLiveWorkers puede quitar entradas del roster cuando level.getEntity devuelve null. El marcado dirty añadido por moral solo cubre cambios de moral. No se ha reproducido si los otros cambios se guardan mediante rutas indirectas ni si null incluye trabajadores descargados en este escenario; queda pendiente investigar con chunks descargados y prueba de guardado antes de modificar el comportamiento. Sin cambios de código en esta pasada. Plan abierto.
+
+## [2026-12-05] — Ciclo de vida de trabajadores de colonia
+- La entidad ColonySymbiontEntity sincroniza su registro y marca SavedData dirty; al morir llama onWorkerDeath, elimina el registro y vuelve a marcarlo dirty. En cambio, el Nexo elimina entradas al no encontrar UUID en ServerLevel, sin distinguir descarga de muerte ni llamar onWorkerDeath. Esto señala un riesgo concreto para trabajadores descargados y reservas, pero falta reproducirlo con descarga real de chunk y definir tratamiento de entradas huérfanas antes de cambiarlo. Sin modificaciones de juego. Plan abierto.
+
+## [2026-12-05] — Alcance de reconciliación de trabajadores
+- WorkerRosterEntry solo guarda UUID y atributos, sin última posición ni estado de carga. Por ello el Nexo no dispone en ese registro de información para distinguir un trabajador descargado de uno huérfano al consultar level.getEntity; la ruta explícita de muerte sí elimina la entrada. Las pruebas existentes esperan indexación antes de consultar entidades, pero no cubren descarga de chunks. No se aplicó una eliminación de limpieza ni un cambio de política sin comprobar las implicaciones de trabajadores perdidos y capacidad de población. Plan abierto.
+
+## [2026-12-05] — Conservación de trabajadores no indexados
+- Ampliado el GameTest de incubación con un registro de UUID ausente: antes falló porque syncLiveWorkers lo eliminaba. El Nexo ahora sincroniza trabajadores visibles sin borrar los ausentes; la muerte usa onWorkerDeath y elimina explícitamente. El GameTest repitió y reportó 1/1 aprobado, aunque Gradle terminó exit 1 después de ese marcador; causa pendiente. La prueba modela ausencia, no descarga física de chunk. Riesgo pendiente: entradas huérfanas por eliminación externa permanecen y pueden ocupar capacidad; requiere reconciliación explícita segura. git diff --check pasó con advertencia CRLF. Plan abierto.
+
+## [2026-12-05] — Repetición de regresión de trabajador ausente
+- Repetido colony_symbiont_incubation directamente con JDK 21 y Gradle local: GameTest 1/1 y BUILD SUCCESSFUL, exit 0; log artifacts/diagnostics/colony-worker-regression.log. La ejecución anterior exit 1 no quedó explicada. Se revisaron rutas de la entidad: la muerte limpia el roster, pero no se encontró en la clase un hook de eliminación definitiva no mortal. Siguen pendientes descarga física de chunk y política segura de huérfanos. Plan abierto.
+
+## [2026-12-05] — Retirada definitiva de trabajadores
+- ColonySymbiontEntity.remove usa RemovalReason.shouldDestroy para limpiar roster, lecciones/reservas y marcar SavedData dirty en eliminación definitiva; las descargas no deben activar esa rama y la muerte previa evita duplicar la limpieza. Ampliado GameTest de incubación: UUID ausente se conserva y discard del trabajador real retira solo su entrada. GameTest reportó 1/1 aprobado; Gradle exit 1 por AccessDeniedException al escribir build/reports/problems/problems-report.html, identificado en artifacts/diagnostics/colony-worker-removal.log. Esto no prueba descarga física ni limpieza de huérfanos históricos. Plan abierto.
+
+## [2026-12-05] — Motivo de descarga de trabajador
+- Ampliado colony_symbiont_incubation: incuba otro trabajador real, invoca remove(UNLOADED_TO_CHUNK) y comprueba que su entrada persiste; el mismo test comprueba limpieza de discard y preservación de otro UUID ausente. Pasó 1/1 con BUILD SUCCESSFUL y exit 0, log artifacts/diagnostics/colony-worker-unload.log. Se invocó directamente el motivo de descarga; no se descargó ni recargó físicamente un chunk. Plan abierto.
+
+## [2026-12-05] — Guía de persistencia de colonia
+- Actualizada la referencia mycelial-ai-hive sobre retención de trabajadores no indexados, limpieza en retirada definitiva y dirty de moral; explicita límites de prueba y huérfanos históricos. validate_skills pasó 8 skills y audit_codemode_sync con strict_tests pasó. Primera llamada de auditoría usó parámetro incorrecto strict y se repitió con strict_tests. Sin prueba de descarga física. Plan abierto.
+
+## [2026-12-05] — Persistencia de enlaces del Nexo
+- El tick del Nexo marca SavedData dirty cuando cambia el conjunto de puestos o la transferencia de memoria al reconciliar enlaces, incluso si la moral no cambia. Ampliado sovereign_nexus_upgrade para comprobar enlace nuevo con moral constante: primer intento falló porque la colonia empieza con 16 biomasa y la prueba asumió cero; corregida la preparación, repetición pasó 1/1 y BUILD SUCCESSFUL (nexus-outpost-persistence-retry.log). No se probó descarga física de puestos ni persistencia de jugadores. Plan abierto.
+
+## [2026-12-05] — Tick estable del Nexo
+- Ampliado sovereign_nexus_upgrade para limpiar dirty tras estabilizar moral y puesto, ejecutar 40 ticks y exigir que los datos sigan sin marcarse modificados. Pasó 1/1 y BUILD SUCCESSFUL con exit 0, registro artifacts/diagnostics/nexus-stable-persistence.log. Escenario preparado sin trabajadores; no mide coste ni cubre sincronización de roster activo. Plan abierto.
+
+## [2026-12-05] — Sincronización estable de trabajador
+- syncRosterToColony compara la entrada anterior y la moral antes de marcar SavedData dirty; una sincronización idéntica ya no solicita guardado, pero cambios de atributos o moral sí. GameTest ampliado con dos sincronizaciones idénticas reportó 1/1 aprobado; Gradle terminó exit 1 por AccessDeniedException al escribir problems-report.html (colony-worker-stable-sync.log). Falta prueba dirigida de cambios y medición en partida con trabajadores. Plan abierto.
+
+## [2026-12-05] — Guardado de cambios de trabajador
+- Ampliado colony_symbiont_incubation: dos sincronizaciones idénticas no marcan dirty; al cambiar nutrición a 42, la entrada se actualiza y SavedData queda dirty. El lote pasó 1/1 con BUILD SUCCESSFUL y exit 0, log artifacts/diagnostics/colony-worker-dirty-change.log. No se mide rendimiento ni prueba supervivencia natural. Plan abierto.
+
+## [2026-12-05] — Regresión de dialectos de colonia
+- Ejecutado el filtro colony_dialect tras los cambios de guardado y ciclo de vida de trabajadores. Los GameTests registrados pasaron y Gradle finalizó con exit 0; registro artifacts/diagnostics/colony-dialect-regression.log. Son escenarios preparados; no prueban descarga física de chunk ni campaña de supervivencia. Plan abierto.
+
+## [2026-12-05] — Integración de colonia tras cambios de persistencia
+- Ejecutado filtro colony_integration después de cambios en Nexo y trabajadores; GameTest 1/1 y BUILD SUCCESSFUL, registro artifacts/diagnostics/colony-integration-persistence.log. El escenario es preparado, no acredita descarga física de chunk ni supervivencia natural. Plan integral abierto.
+
+## [2026-12-05] — Revisión de cambios de colonia y suite unitaria
+- Revisado el diff acumulado del Nexo y ColonySymbiontEntity. Se intentó `gradlew test --offline` con JDK 21 y Gradle local; no llegó a ejecutar pruebas porque falta com.tngtech.archunit:archunit:1.5.1 en esa caché. Registro artifacts/diagnostics/colony-polish-unit-suite.log. Las pruebas GameTest dirigidas previas siguen siendo la evidencia disponible; pendiente resolver dependencia y revisar huérfanos históricos y descarga física. Plan abierto.
+
+## [2026-12-05] — Suite unitaria tras cambios de colonia
+- ArchUnit 1.5.1 estaba en la caché global de Gradle, aunque faltaba en la local. Ejecutado `gradlew test --offline --max-workers=1` con JDK 21 y caché global: BUILD SUCCESSFUL, exit 0; log artifacts/diagnostics/colony-polish-unit-global.log. Las pruebas unitarias no sustituyen descarga física de chunk ni supervivencia natural. Plan abierto.
+
+## [2026-12-05] — Arquitectura tras pulido de colonia
+- `gradlew archTest --offline --max-workers=1` con JDK 21 y caché global terminó BUILD SUCCESSFUL y exit 0; registro artifacts/diagnostics/colony-polish-arch.log. Cubre reglas de arquitectura, no descarga física ni pruebas de supervivencia. Plan abierto.
+
+## [2026-12-05] — Navegación de dialectos tras cambios de trabajadores
+- El lote dialect_live_navigation pasó 1/1 con BUILD SUCCESSFUL y exit 0 tras cambios de ciclo de vida, registro artifacts/diagnostics/colony-dialect-navigation-regression.log. El código mantiene recordWorkerLoss en die y usa onWorkerDeath para limpiar lección, memorias y reservas en retirada definitiva; la prueba de navegación no demuestra todos los casos de muerte o descarga física. Plan abierto.
+
+## [2026-12-05] — Muerte y descarte de trabajadores
+- Ampliado colony_symbiont_incubation: descartar un trabajador retira su entrada sin contar pérdida; invocar die en otro retira la entrada y suma exactamente una pérdida. El lote pasó 1/1 y BUILD SUCCESSFUL, log artifacts/diagnostics/colony-worker-death.log. La muerte se invoca directamente y no comprueba daño en combate ni descarga física. Plan abierto.
+
+## [2026-12-05] — Daño letal de trabajador
+- Sustituida la llamada directa a die por hurt con daño genérico letal en colony_symbiont_incubation. El GameTest verificó que el daño se acepta, el registro desaparece y se contabiliza una pérdida; 1/1 y BUILD SUCCESSFUL, log artifacts/diagnostics/colony-worker-lethal-damage.log. Es daño preparado por prueba, no combate natural; sigue pendiente descarga física. Plan abierto.
+
+## [2026-12-05] — Efecto de registros de trabajador ausentes
+- La revisión confirmó que la capacidad de incubación usa el tamaño completo del roster y que recallAllWorkers solo encuentra entidades cargadas a 128 bloques. Por ello un registro huérfano histórico puede ocupar capacidad y no se puede validar su ausencia mediante recall; el payload tampoco incluye última posición o estado de carga. Se preservan registros para no borrar trabajadores descargados. Queda por diseñar reconciliación explícita con evidencia o control del jugador; sin cambios de lógica ni pruebas en esta pasada. Plan abierto.
+
+## [2026-12-05] — Motivos de retirada entre dimensiones
+- Inspeccionado con javap Entity.RemovalReason de NeoForge 21.1.267: CHANGED_DIMENSION, UNLOADED_TO_CHUNK y UNLOADED_WITH_PLAYER usan shouldDestroy=false; KILLED y DISCARDED usan true. Por contrato del binario, el nuevo hook no limpia la entrada al recibir esos motivos no destructivos. No se ha ejecutado un cambio real de dimensión ni determinado cómo se reconcilia el trabajador con la colonia en destino. Plan abierto.
+
+## [2026-12-05] — Inventario actualizado con persistencia
+- Actualizado docs/PULIDO_INVENTARIO.md con la apertura 2.3.0, los cambios de Nexo y trabajadores y sus límites de evidencia. git diff --check no mostró errores, solo advertencias CRLF; el árbol sigue con numerosos cambios acumulados sin integrar. El documento es no rastreado y no fue cubierto por git diff --check. Plan abierto.
+
+## [2026-12-05] — Estado del cliente de supervivencia
+- La inspección jcmd actual muestra solo daemons Gradle; el cliente aislado anterior ya no está activo. El jar del perfil se generó antes de las correcciones recientes de colonia, por lo que debe reconstruirse y verificarse antes de retomar pruebas de esas correcciones. No se inició cliente ni se interactuó con la interfaz tras la detención física previa. Plan abierto.
+
+## [2026-12-05] — JAR actual del pulido
+- `gradlew jar --offline` con JDK 21 y caché global terminó BUILD SUCCESSFUL; build/libs/mycelialmind-2.5.0.jar SHA-256 7327901470784D84D1D3C594978D5A4D99047792BDACB68B4A76077345B505AB. El listado contiene SovereignNexusBlockEntity, ColonySymbiontEntity y HiveCampaignProgressData. No se instaló en el perfil ni se ejecutó el cliente con este artefacto. Plan abierto.
+
+## [2026-12-05] — JAR actualizado en perfil aislado
+- Con cliente detenido se conservó el JAR anterior en artifacts/diagnostics/polish-mct-previous-jar-20261205.jar (SHA-256 634741F0D021A5502B2B26CFF341C5A6646CB355420540369D038A48CBCF1B08) y se copió el JAR actual al perfil aislado mycelial-polish-1211-j21. El hash instalado coincide con build/libs: 7327901470784D84D1D3C594978D5A4D99047792BDACB68B4A76077345B505AB. No se inició cliente ni se verificó carga en juego; mundos preservados. Plan abierto.
+
+## [2026-12-05] — Selección correcta del perfil MC Pilot
+- El puente mcpilot_command admite `mct_home`; al indicar artifacts/diagnostics/polish-mct-home lista correctamente mycelial-polish-1211-j21 como predeterminado y detenido. El fallo previo CLIENT_NOT_RUNNING se produjo al consultar el MCT_HOME global. El perfil tiene wsPort 25581 configurado; verificar colisión antes de lanzarlo. No se inició cliente ni se tocó la interfaz. Plan abierto.
+
+## [2026-12-05] — Puerto del cliente aislado
+- La consulta actual no encontró listeners TCP en 25581 ni 25590. La ayuda de MC Pilot confirma que client launch admite --ws-port para elegir otro puerto sin forzar la terminación de procesos. La disponibilidad puede cambiar antes de lanzar; no se inició cliente en esta pasada. Plan abierto.
+
+## [2026-12-05] — Arranque del cliente con JAR actualizado
+- MC Pilot lanzó el perfil aislado con MCT_HOME correcto y puerto 25590; el log llegó a cargar atlas y render, incluyendo Mycelial Mind 2.5.0. Se observaron advertencias de JNA temporal y shader ya presentes; se detuvo el cliente con su comando propio. Dos consultas de screen usaron sintaxis incorrecta, por lo que no se verificó menú ni mundo visualmente. No se jugó supervivencia ni se acreditó funcionamiento completo. Plan abierto.
+
+## [2026-12-05] — Menú de cliente actualizado
+- MC Pilot inició el perfil aislado, log confirmó Mycelial Mind initialized y captura artifacts/diagnostics/polish-current-menu-ready.png mostró menú de Minecraft 1.21.1 / NeoForge 21.1.235 con cuatro mods. La primera captura fue pantalla de carga y se conservó. Al pedir stop, MC Pilot informó conflicto de puerto con PID 5248; la inspección posterior no encontró ese proceso ni cliente Java activo. No se abrió mundo ni se verificó supervivencia. Plan abierto.
+
+## [2026-12-05] — Estado posterior al cierre de MC Pilot
+- Comprobación actual: no hay listener en 25590 ni cliente Java activo en jcmd; client list del MCT_HOME aislado indica running=false para mycelial-polish-1211-j21 (PID histórico 21468). La colisión transitoria reportada al parar no se pudo atribuir con evidencia; no se tocó ningún proceso ajeno. Una consulta client status no existe y se usó client list. Plan abierto.
+
+## [2026-12-05] — Referencia de partida de supervivencia aislada
+- Con cliente detenido se copió el mundo de prueba a artifacts/diagnostics/polish-survival-before-current-jar; level.dat origen y copia coinciden SHA-256 0FF9F7975F5E2A2D870FED1E25B1B1624DD5EFDBFB4A927E8E907AAE39E9C123. MC Pilot ofrece input click y captura para navegar el menú; no se abrió la partida ni se comprobó aún el JAR actualizado dentro del mundo. Plan abierto.
+
+
+## [2026-12-05 23:01] — Integración de Spotless 8.12.0 (Palantir Java Format 2.50.0)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:** Se integró `com.diffplug.spotless` versión `8.12.0` en `build.gradle` (sin alterar NeoForge `21.1.267`, ParchmentMC `2024.11.17` ni `settings.gradle`) con el bloque `spotless.java` apuntando a `src/main/java/**/*.java` (`removeUnusedImports()`, `palantirJavaFormat('2.50.0')`, `trimTrailingWhitespace()`, `endWithNewline()`). Se ejecutó `.\gradlew.bat spotlessApply` formateando 508 archivos en `src/main/java`. Se ajustaron las regex multilínea `registerBlock\(\s*"` e `ITEMS\.register\(\s*"` en `DataGenIntegrityTest.java` y `ModCompatTest.java` para tolerar saltos de línea tras `(`. Revisión de skills en `.agents/skills/`: no requerían cambios (`validate_skills` y `audit_codemode_sync --strict` en verde).
+- **Archivos / Símbolos:** `build.gradle`, `src/main/java/**/*.java` (508 archivos), `src/test/java/com/alex/mycelialmind/DataGenIntegrityTest.java`, `src/test/java/com/alex/mycelialmind/ModCompatTest.java`.
+- **Estado / Siguiente paso:** `spotlessCheck`, `test`, `archTest` y `build` con JDK 21 aprobados (`BUILD SUCCESSFUL`, configuration cache reutilizado); `audit_mod_assets` aprobado. Listo para commit, verificación de `run_bridge_self_tests`, push a `origin/main` y vigilancia de CI.

@@ -18,6 +18,10 @@ import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -27,11 +31,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * Synchronizes Hive Mind threat level, Tier 1 & Tier 2 traits, HiveSynergies,
@@ -81,17 +80,15 @@ public record HiveSyncPayload(
         List<InflamedChunkMarker> inflamedChunks,
         boolean deepMyceliumBreached,
         boolean matriarchDefeated,
-        int matriarchRemissionSecondsRemaining
-) implements CustomPacketPayload {
+        int matriarchRemissionSecondsRemaining)
+        implements CustomPacketPayload {
     private static final int MAX_SYNC_NODES = 64;
     private static final int MAX_SYNC_PYLONS = 32;
     private static final int MAX_SYNC_INFLAMED_CHUNKS = 64;
 
-    public record NodeMarker(BlockPos pos, SynapticNodeType type) {
-    }
+    public record NodeMarker(BlockPos pos, SynapticNodeType type) {}
 
-    public record InflamedChunkMarker(int chunkX, int chunkZ, int stressPercent, int stageId, int sensitization) {
-    }
+    public record InflamedChunkMarker(int chunkX, int chunkZ, int stressPercent, int stageId, int sensitization) {}
 
     public static final Type<HiveSyncPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "hive_sync"));
@@ -104,11 +101,52 @@ public record HiveSyncPayload(
             int traitMask,
             boolean inProtectedZone,
             boolean hasNearestNode,
-            BlockPos nearestNodePos
-    ) {
-        this(threatLevel, traitMask, 0, 0, inProtectedZone, hasNearestNode, nearestNodePos, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 24, 28, BlockPos.ZERO, List.of(), List.of(), 0,
-                0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0.0, 0, false, 0, 70.0, 200.0, 0, List.of(), List.of(), false, false, 0);
+            BlockPos nearestNodePos) {
+        this(
+                threatLevel,
+                traitMask,
+                0,
+                0,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                24,
+                28,
+                BlockPos.ZERO,
+                List.of(),
+                List.of(),
+                0,
+                0,
+                0,
+                0,
+                0,
+                -1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0.0,
+                0,
+                false,
+                0,
+                70.0,
+                200.0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public HiveSyncPayload(
@@ -120,12 +158,52 @@ public record HiveSyncPayload(
             boolean hasNearestNode,
             BlockPos nearestNodePos,
             int activeNetworkLinks,
-            int suppressionSecondsRemaining
-    ) {
-        this(threatLevel, traitMask, tier2Mask, synergyMask, inProtectedZone, hasNearestNode,
-                nearestNodePos, activeNetworkLinks, suppressionSecondsRemaining,
-                0, 0, 0, 0, 0, 0, 0, 24, 28, BlockPos.ZERO, List.of(), List.of(), 0,
-                0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0.0, 0, false, 0, 70.0, 200.0, 0, List.of(), List.of(), false, false, 0);
+            int suppressionSecondsRemaining) {
+        this(
+                threatLevel,
+                traitMask,
+                tier2Mask,
+                synergyMask,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                activeNetworkLinks,
+                suppressionSecondsRemaining,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                24,
+                28,
+                BlockPos.ZERO,
+                List.of(),
+                List.of(),
+                0,
+                0,
+                0,
+                0,
+                0,
+                -1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0.0,
+                0,
+                false,
+                0,
+                70.0,
+                200.0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public HiveSyncPayload(
@@ -158,15 +236,52 @@ public record HiveSyncPayload(
             int falseStimulusOrdinal,
             int deceptionSecondsRemaining,
             int deceptionCooldownSecondsRemaining,
-            double nearestVolatileBuffer
-    ) {
-        this(threatLevel, traitMask, tier2Mask, synergyMask, inProtectedZone, hasNearestNode,
-                nearestNodePos, activeNetworkLinks, suppressionSecondsRemaining,
-                meleeScore, projectileScore, fireScore, explosionScore, magicScore,
-                totalNodes, totalPylons, pylonRadius, linkRadius, playerAnchorPos, nearbyNodes, nearbyPylons,
-                fungalTideSecondsRemaining, medicHabitScore, mobilityHabitScore, bastionHabitScore, shadowHabitScore,
-                falseStimulusOrdinal, deceptionSecondsRemaining, deceptionCooldownSecondsRemaining, nearestVolatileBuffer,
-                0, 0, 0.0, 0, false, 0, 70.0, 200.0, 0, List.of(), List.of(), false, false, 0);
+            double nearestVolatileBuffer) {
+        this(
+                threatLevel,
+                traitMask,
+                tier2Mask,
+                synergyMask,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                activeNetworkLinks,
+                suppressionSecondsRemaining,
+                meleeScore,
+                projectileScore,
+                fireScore,
+                explosionScore,
+                magicScore,
+                totalNodes,
+                totalPylons,
+                pylonRadius,
+                linkRadius,
+                playerAnchorPos,
+                nearbyNodes,
+                nearbyPylons,
+                fungalTideSecondsRemaining,
+                medicHabitScore,
+                mobilityHabitScore,
+                bastionHabitScore,
+                shadowHabitScore,
+                falseStimulusOrdinal,
+                deceptionSecondsRemaining,
+                deceptionCooldownSecondsRemaining,
+                nearestVolatileBuffer,
+                0,
+                0,
+                0.0,
+                0,
+                false,
+                0,
+                70.0,
+                200.0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public HiveSyncPayload(
@@ -201,15 +316,52 @@ public record HiveSyncPayload(
             int deceptionCooldownSecondsRemaining,
             double nearestVolatileBuffer,
             int squadTacticalStatus,
-            int squadStatusSecondsRemaining
-    ) {
-        this(threatLevel, traitMask, tier2Mask, synergyMask, inProtectedZone, hasNearestNode,
-                nearestNodePos, activeNetworkLinks, suppressionSecondsRemaining,
-                meleeScore, projectileScore, fireScore, explosionScore, magicScore,
-                totalNodes, totalPylons, pylonRadius, linkRadius, playerAnchorPos, nearbyNodes, nearbyPylons,
-                fungalTideSecondsRemaining, medicHabitScore, mobilityHabitScore, bastionHabitScore, shadowHabitScore,
-                falseStimulusOrdinal, deceptionSecondsRemaining, deceptionCooldownSecondsRemaining, nearestVolatileBuffer,
-                squadTacticalStatus, squadStatusSecondsRemaining, 0.0, 0, false, 0, 70.0, 200.0, 0, List.of(), List.of(), false, false, 0);
+            int squadStatusSecondsRemaining) {
+        this(
+                threatLevel,
+                traitMask,
+                tier2Mask,
+                synergyMask,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                activeNetworkLinks,
+                suppressionSecondsRemaining,
+                meleeScore,
+                projectileScore,
+                fireScore,
+                explosionScore,
+                magicScore,
+                totalNodes,
+                totalPylons,
+                pylonRadius,
+                linkRadius,
+                playerAnchorPos,
+                nearbyNodes,
+                nearbyPylons,
+                fungalTideSecondsRemaining,
+                medicHabitScore,
+                mobilityHabitScore,
+                bastionHabitScore,
+                shadowHabitScore,
+                falseStimulusOrdinal,
+                deceptionSecondsRemaining,
+                deceptionCooldownSecondsRemaining,
+                nearestVolatileBuffer,
+                squadTacticalStatus,
+                squadStatusSecondsRemaining,
+                0.0,
+                0,
+                false,
+                0,
+                70.0,
+                200.0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public HiveSyncPayload(
@@ -226,13 +378,52 @@ public record HiveSyncPayload(
             double projectileScore,
             double fireScore,
             double explosionScore,
-            double magicScore
-    ) {
-        this(threatLevel, traitMask, tier2Mask, synergyMask, inProtectedZone, hasNearestNode,
-                nearestNodePos, activeNetworkLinks, suppressionSecondsRemaining,
-                meleeScore, projectileScore, fireScore, explosionScore, magicScore,
-                0, 0, 24, 28, BlockPos.ZERO, List.of(), List.of(), 0,
-                0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0.0, 0, false, 0, 70.0, 200.0, 0, List.of(), List.of(), false, false, 0);
+            double magicScore) {
+        this(
+                threatLevel,
+                traitMask,
+                tier2Mask,
+                synergyMask,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                activeNetworkLinks,
+                suppressionSecondsRemaining,
+                meleeScore,
+                projectileScore,
+                fireScore,
+                explosionScore,
+                magicScore,
+                0,
+                0,
+                24,
+                28,
+                BlockPos.ZERO,
+                List.of(),
+                List.of(),
+                0,
+                0,
+                0,
+                0,
+                0,
+                -1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0.0,
+                0,
+                false,
+                0,
+                70.0,
+                200.0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public HiveSyncPayload(
@@ -256,13 +447,52 @@ public record HiveSyncPayload(
             int linkRadius,
             BlockPos playerAnchorPos,
             List<NodeMarker> nearbyNodes,
-            List<BlockPos> nearbyPylons
-    ) {
-        this(threatLevel, traitMask, tier2Mask, synergyMask, inProtectedZone, hasNearestNode,
-                nearestNodePos, activeNetworkLinks, suppressionSecondsRemaining,
-                meleeScore, projectileScore, fireScore, explosionScore, magicScore,
-                totalNodes, totalPylons, pylonRadius, linkRadius, playerAnchorPos, nearbyNodes, nearbyPylons, 0,
-                0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0.0, 0, false, 0, 70.0, 200.0, 0, List.of(), List.of(), false, false, 0);
+            List<BlockPos> nearbyPylons) {
+        this(
+                threatLevel,
+                traitMask,
+                tier2Mask,
+                synergyMask,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                activeNetworkLinks,
+                suppressionSecondsRemaining,
+                meleeScore,
+                projectileScore,
+                fireScore,
+                explosionScore,
+                magicScore,
+                totalNodes,
+                totalPylons,
+                pylonRadius,
+                linkRadius,
+                playerAnchorPos,
+                nearbyNodes,
+                nearbyPylons,
+                0,
+                0,
+                0,
+                0,
+                0,
+                -1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0.0,
+                0,
+                false,
+                0,
+                70.0,
+                200.0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public HiveSyncPayload(
@@ -301,16 +531,52 @@ public record HiveSyncPayload(
             double homeostasisStress,
             int homeostasisStage,
             boolean acidRainExposed,
-            int smotheredPylonCount
-    ) {
-        this(threatLevel, traitMask, tier2Mask, synergyMask, inProtectedZone, hasNearestNode,
-                nearestNodePos, activeNetworkLinks, suppressionSecondsRemaining,
-                meleeScore, projectileScore, fireScore, explosionScore, magicScore,
-                totalNodes, totalPylons, pylonRadius, linkRadius, playerAnchorPos, nearbyNodes, nearbyPylons,
-                fungalTideSecondsRemaining, medicHabitScore, mobilityHabitScore, bastionHabitScore, shadowHabitScore,
-                falseStimulusOrdinal, deceptionSecondsRemaining, deceptionCooldownSecondsRemaining, nearestVolatileBuffer,
-                squadTacticalStatus, squadStatusSecondsRemaining,
-                homeostasisStress, homeostasisStage, acidRainExposed, smotheredPylonCount, 70.0, 200.0, 0, List.of(), List.of(), false, false, 0);
+            int smotheredPylonCount) {
+        this(
+                threatLevel,
+                traitMask,
+                tier2Mask,
+                synergyMask,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                activeNetworkLinks,
+                suppressionSecondsRemaining,
+                meleeScore,
+                projectileScore,
+                fireScore,
+                explosionScore,
+                magicScore,
+                totalNodes,
+                totalPylons,
+                pylonRadius,
+                linkRadius,
+                playerAnchorPos,
+                nearbyNodes,
+                nearbyPylons,
+                fungalTideSecondsRemaining,
+                medicHabitScore,
+                mobilityHabitScore,
+                bastionHabitScore,
+                shadowHabitScore,
+                falseStimulusOrdinal,
+                deceptionSecondsRemaining,
+                deceptionCooldownSecondsRemaining,
+                nearestVolatileBuffer,
+                squadTacticalStatus,
+                squadStatusSecondsRemaining,
+                homeostasisStress,
+                homeostasisStage,
+                acidRainExposed,
+                smotheredPylonCount,
+                70.0,
+                200.0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public HiveSyncPayload(
@@ -351,17 +617,52 @@ public record HiveSyncPayload(
             boolean acidRainExposed,
             int smotheredPylonCount,
             double traitActivationThreshold,
-            double tier2ActivationThreshold
-    ) {
-        this(threatLevel, traitMask, tier2Mask, synergyMask, inProtectedZone, hasNearestNode,
-                nearestNodePos, activeNetworkLinks, suppressionSecondsRemaining,
-                meleeScore, projectileScore, fireScore, explosionScore, magicScore,
-                totalNodes, totalPylons, pylonRadius, linkRadius, playerAnchorPos, nearbyNodes, nearbyPylons,
-                fungalTideSecondsRemaining, medicHabitScore, mobilityHabitScore, bastionHabitScore, shadowHabitScore,
-                falseStimulusOrdinal, deceptionSecondsRemaining, deceptionCooldownSecondsRemaining, nearestVolatileBuffer,
-                squadTacticalStatus, squadStatusSecondsRemaining,
-                homeostasisStress, homeostasisStage, acidRainExposed, smotheredPylonCount,
-                traitActivationThreshold, tier2ActivationThreshold, 0, List.of(), List.of(), false, false, 0);
+            double tier2ActivationThreshold) {
+        this(
+                threatLevel,
+                traitMask,
+                tier2Mask,
+                synergyMask,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                activeNetworkLinks,
+                suppressionSecondsRemaining,
+                meleeScore,
+                projectileScore,
+                fireScore,
+                explosionScore,
+                magicScore,
+                totalNodes,
+                totalPylons,
+                pylonRadius,
+                linkRadius,
+                playerAnchorPos,
+                nearbyNodes,
+                nearbyPylons,
+                fungalTideSecondsRemaining,
+                medicHabitScore,
+                mobilityHabitScore,
+                bastionHabitScore,
+                shadowHabitScore,
+                falseStimulusOrdinal,
+                deceptionSecondsRemaining,
+                deceptionCooldownSecondsRemaining,
+                nearestVolatileBuffer,
+                squadTacticalStatus,
+                squadStatusSecondsRemaining,
+                homeostasisStress,
+                homeostasisStage,
+                acidRainExposed,
+                smotheredPylonCount,
+                traitActivationThreshold,
+                tier2ActivationThreshold,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                false,
+                0);
     }
 
     public HiveSyncPayload(
@@ -405,18 +706,52 @@ public record HiveSyncPayload(
             double tier2ActivationThreshold,
             int homeostasisSensitization,
             List<BlockPos> smotheredPylons,
-            List<InflamedChunkMarker> inflamedChunks
-    ) {
-        this(threatLevel, traitMask, tier2Mask, synergyMask, inProtectedZone, hasNearestNode,
-                nearestNodePos, activeNetworkLinks, suppressionSecondsRemaining,
-                meleeScore, projectileScore, fireScore, explosionScore, magicScore,
-                totalNodes, totalPylons, pylonRadius, linkRadius, playerAnchorPos, nearbyNodes, nearbyPylons,
-                fungalTideSecondsRemaining, medicHabitScore, mobilityHabitScore, bastionHabitScore, shadowHabitScore,
-                falseStimulusOrdinal, deceptionSecondsRemaining, deceptionCooldownSecondsRemaining, nearestVolatileBuffer,
-                squadTacticalStatus, squadStatusSecondsRemaining,
-                homeostasisStress, homeostasisStage, acidRainExposed, smotheredPylonCount,
-                traitActivationThreshold, tier2ActivationThreshold, homeostasisSensitization, smotheredPylons, inflamedChunks,
-                false, false, 0);
+            List<InflamedChunkMarker> inflamedChunks) {
+        this(
+                threatLevel,
+                traitMask,
+                tier2Mask,
+                synergyMask,
+                inProtectedZone,
+                hasNearestNode,
+                nearestNodePos,
+                activeNetworkLinks,
+                suppressionSecondsRemaining,
+                meleeScore,
+                projectileScore,
+                fireScore,
+                explosionScore,
+                magicScore,
+                totalNodes,
+                totalPylons,
+                pylonRadius,
+                linkRadius,
+                playerAnchorPos,
+                nearbyNodes,
+                nearbyPylons,
+                fungalTideSecondsRemaining,
+                medicHabitScore,
+                mobilityHabitScore,
+                bastionHabitScore,
+                shadowHabitScore,
+                falseStimulusOrdinal,
+                deceptionSecondsRemaining,
+                deceptionCooldownSecondsRemaining,
+                nearestVolatileBuffer,
+                squadTacticalStatus,
+                squadStatusSecondsRemaining,
+                homeostasisStress,
+                homeostasisStage,
+                acidRainExposed,
+                smotheredPylonCount,
+                traitActivationThreshold,
+                tier2ActivationThreshold,
+                homeostasisSensitization,
+                smotheredPylons,
+                inflamedChunks,
+                false,
+                false,
+                0);
     }
 
     private static void encode(ByteBuf buf, HiveSyncPayload payload) {
@@ -444,8 +779,8 @@ public record HiveSyncPayload(
             BlockPos.STREAM_CODEC.encode(b, marker.pos());
             ByteBufCodecs.VAR_INT.encode(b, marker.type().ordinal());
         });
-        NetworkCodecSupport.encodeBoundedList(buf, payload.nearbyPylons(), MAX_SYNC_PYLONS,
-                (b, pos) -> BlockPos.STREAM_CODEC.encode(b, pos));
+        NetworkCodecSupport.encodeBoundedList(
+                buf, payload.nearbyPylons(), MAX_SYNC_PYLONS, (b, pos) -> BlockPos.STREAM_CODEC.encode(b, pos));
         ByteBufCodecs.VAR_INT.encode(buf, payload.fungalTideSecondsRemaining());
         ByteBufCodecs.DOUBLE.encode(buf, payload.medicHabitScore());
         ByteBufCodecs.DOUBLE.encode(buf, payload.mobilityHabitScore());
@@ -464,8 +799,8 @@ public record HiveSyncPayload(
         ByteBufCodecs.DOUBLE.encode(buf, payload.traitActivationThreshold());
         ByteBufCodecs.DOUBLE.encode(buf, payload.tier2ActivationThreshold());
         ByteBufCodecs.VAR_INT.encode(buf, payload.homeostasisSensitization());
-        NetworkCodecSupport.encodeBoundedList(buf, payload.smotheredPylons(), MAX_SYNC_PYLONS,
-                (b, pos) -> BlockPos.STREAM_CODEC.encode(b, pos));
+        NetworkCodecSupport.encodeBoundedList(
+                buf, payload.smotheredPylons(), MAX_SYNC_PYLONS, (b, pos) -> BlockPos.STREAM_CODEC.encode(b, pos));
         NetworkCodecSupport.encodeBoundedList(buf, payload.inflamedChunks(), MAX_SYNC_INFLAMED_CHUNKS, (b, ic) -> {
             ByteBufCodecs.VAR_INT.encode(b, ic.chunkX());
             ByteBufCodecs.VAR_INT.encode(b, ic.chunkZ());
@@ -506,8 +841,8 @@ public record HiveSyncPayload(
             SynapticNodeType type = (ord >= 0 && ord < types.length) ? types[ord] : SynapticNodeType.RELAY;
             return new NodeMarker(pos, type);
         });
-        List<BlockPos> pylons = NetworkCodecSupport.decodeBoundedList(buf, MAX_SYNC_PYLONS, "nearby pylons",
-                BlockPos.STREAM_CODEC::decode);
+        List<BlockPos> pylons = NetworkCodecSupport.decodeBoundedList(
+                buf, MAX_SYNC_PYLONS, "nearby pylons", BlockPos.STREAM_CODEC::decode);
         int tideSec = ByteBufCodecs.VAR_INT.decode(buf);
         double hMedic = ByteBufCodecs.DOUBLE.decode(buf);
         double hMob = ByteBufCodecs.DOUBLE.decode(buf);
@@ -526,10 +861,13 @@ public record HiveSyncPayload(
         double traitThreshold = ByteBufCodecs.DOUBLE.decode(buf);
         double tier2Threshold = ByteBufCodecs.DOUBLE.decode(buf);
         int homeoSens = ByteBufCodecs.VAR_INT.decode(buf);
-        List<BlockPos> smotheredList = NetworkCodecSupport.decodeBoundedList(buf, MAX_SYNC_PYLONS, "smothered pylons",
-                BlockPos.STREAM_CODEC::decode);
+        List<BlockPos> smotheredList = NetworkCodecSupport.decodeBoundedList(
+                buf, MAX_SYNC_PYLONS, "smothered pylons", BlockPos.STREAM_CODEC::decode);
         List<InflamedChunkMarker> inflamedList = NetworkCodecSupport.decodeBoundedList(
-                buf, MAX_SYNC_INFLAMED_CHUNKS, "inflamed chunks", b -> new InflamedChunkMarker(
+                buf,
+                MAX_SYNC_INFLAMED_CHUNKS,
+                "inflamed chunks",
+                b -> new InflamedChunkMarker(
                         ByteBufCodecs.VAR_INT.decode(b),
                         ByteBufCodecs.VAR_INT.decode(b),
                         ByteBufCodecs.VAR_INT.decode(b),
@@ -538,11 +876,51 @@ public record HiveSyncPayload(
         boolean breached = ByteBufCodecs.BOOL.decode(buf);
         boolean defeated = ByteBufCodecs.BOOL.decode(buf);
         int remissionSec = ByteBufCodecs.VAR_INT.decode(buf);
-        return new HiveSyncPayload(threat, t1, t2, syn, protectedZone, hasNearest, nearest, links, supSeconds,
-                melee, proj, fire, exp, magic, totalNodes, totalPylons, pylonRadius, linkRadius, anchor, nodes, pylons, tideSec,
-                hMedic, hMob, hBastion, hShadow, falseOrd, decSec, decCd, nearestVol, squadStatus, squadSec,
-                homeoStress, homeoStage, acidExposed, smotheredPylons, traitThreshold, tier2Threshold,
-                homeoSens, smotheredList, inflamedList, breached, defeated, remissionSec);
+        return new HiveSyncPayload(
+                threat,
+                t1,
+                t2,
+                syn,
+                protectedZone,
+                hasNearest,
+                nearest,
+                links,
+                supSeconds,
+                melee,
+                proj,
+                fire,
+                exp,
+                magic,
+                totalNodes,
+                totalPylons,
+                pylonRadius,
+                linkRadius,
+                anchor,
+                nodes,
+                pylons,
+                tideSec,
+                hMedic,
+                hMob,
+                hBastion,
+                hShadow,
+                falseOrd,
+                decSec,
+                decCd,
+                nearestVol,
+                squadStatus,
+                squadSec,
+                homeoStress,
+                homeoStage,
+                acidExposed,
+                smotheredPylons,
+                traitThreshold,
+                tier2Threshold,
+                homeoSens,
+                smotheredList,
+                inflamedList,
+                breached,
+                defeated,
+                remissionSec);
     }
 
     public static HiveSyncPayload fromSavedData(HiveMindSavedData data) {
@@ -560,8 +938,7 @@ public record HiveSyncPayload(
                 data.getStimulusScore(StimulusType.PROJECTILE),
                 data.getStimulusScore(StimulusType.FIRE),
                 data.getStimulusScore(StimulusType.EXPLOSION),
-                data.getStimulusScore(StimulusType.MAGIC)
-        );
+                data.getStimulusScore(StimulusType.MAGIC));
     }
 
     public static HiveSyncPayload forPlayer(ServerLevel level, ServerPlayer player) {
@@ -581,8 +958,7 @@ public record HiveSyncPayload(
             for (SynapticMimicEntity mimic : level.getEntitiesOfClass(
                     SynapticMimicEntity.class,
                     player.getBoundingBox().inflate(24.0D),
-                    m -> m.isAlive() && m.isInformationWarfareActive() && !m.isUnmasked()
-            )) {
+                    m -> m.isAlive() && m.isInformationWarfareActive() && !m.isUnmasked())) {
                 if (nearbyNodes.size() + 2 <= MAX_SYNC_NODES) {
                     nearbyNodes.add(new NodeMarker(mimic.blockPosition().offset(5, 0, -4), SynapticNodeType.INCUBATOR));
                     nearbyNodes.add(new NodeMarker(mimic.blockPosition().offset(-4, 0, 5), SynapticNodeType.SENTINEL));
@@ -614,27 +990,29 @@ public record HiveSyncPayload(
             ChunkPos playerChunk = new ChunkPos(anchor);
             homeoStress = homeoData.getEffectiveNeighborhoodStress(playerChunk);
             homeoSens = homeoData.getEffectiveNeighborhoodSensitization(playerChunk);
-            DimensionalHomeostasisEngine.HomeostasisStage stage = DimensionalHomeostasisEngine.stageForStress(homeoStress);
+            DimensionalHomeostasisEngine.HomeostasisStage stage =
+                    DimensionalHomeostasisEngine.stageForStress(homeoStress);
             homeoStage = stage.id();
             acidExposed = stage == DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE
                     && DimensionalHomeostasisDirector.isExposedToCeilingAcidRain(level, anchor);
             for (var snap : homeoData.getInflamedChunksWithin(playerChunk, 8, 64)) {
                 inflamedList.add(new InflamedChunkMarker(
-                        snap.chunkX(), snap.chunkZ(),
+                        snap.chunkX(),
+                        snap.chunkZ(),
                         (int) Math.round(snap.stress()),
                         snap.stage().id(),
-                        snap.sensitization()
-                ));
+                        snap.sensitization()));
             }
         } else {
             ChunkPos playerChunk = new ChunkPos(anchor);
             for (var snap : data.getDenseHyphalChunksWithin(playerChunk, 8, 64)) {
                 inflamedList.add(new InflamedChunkMarker(
-                        snap.chunkX(), snap.chunkZ(),
+                        snap.chunkX(),
+                        snap.chunkZ(),
                         (int) Math.round(snap.density()),
-                        DimensionalHomeostasisEngine.stageForStress(snap.density()).id(),
-                        Math.min(3, snap.traversalCount() / 2)
-                ));
+                        DimensionalHomeostasisEngine.stageForStress(snap.density())
+                                .id(),
+                        Math.min(3, snap.traversalCount() / 2)));
             }
         }
 
@@ -682,8 +1060,7 @@ public record HiveSyncPayload(
                 inflamedList,
                 data.isDeepMyceliumBreached(),
                 data.isMatriarchDefeated(),
-                data.getMatriarchRemissionRemainingSeconds(now)
-        );
+                data.getMatriarchRemissionRemainingSeconds(now));
     }
 
     public static int encodeTraits(Set<AdaptationTrait> traits) {
@@ -713,17 +1090,17 @@ public record HiveSyncPayload(
 
     public static void handleOnClient(HiveSyncPayload payload, IPayloadContext context) {
         double[] scores = {
-                payload.meleeScore(),
-                payload.projectileScore(),
-                payload.fireScore(),
-                payload.explosionScore(),
-                payload.magicScore()
+            payload.meleeScore(),
+            payload.projectileScore(),
+            payload.fireScore(),
+            payload.explosionScore(),
+            payload.magicScore()
         };
         double[] habits = {
-                payload.medicHabitScore(),
-                payload.mobilityHabitScore(),
-                payload.bastionHabitScore(),
-                payload.shadowHabitScore()
+            payload.medicHabitScore(),
+            payload.mobilityHabitScore(),
+            payload.bastionHabitScore(),
+            payload.shadowHabitScore()
         };
         context.enqueueWork(() -> ClientHiveCache.update(
                 payload.threatLevel(),
@@ -761,7 +1138,6 @@ public record HiveSyncPayload(
                 payload.inflamedChunks(),
                 payload.deepMyceliumBreached(),
                 payload.matriarchDefeated(),
-                payload.matriarchRemissionSecondsRemaining()
-        ));
+                payload.matriarchRemissionSecondsRemaining()));
     }
 }

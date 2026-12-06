@@ -15,8 +15,7 @@ public final class SynapticMemoryRouter {
     public static final double DIRECT_RATIO = 0.40;
     public static final double BUFFER_RATIO = 0.60;
 
-    private SynapticMemoryRouter() {
-    }
+    private SynapticMemoryRouter() {}
 
     public static boolean routeStimulus(ServerLevel level, BlockPos origin, StimulusType type, double amount) {
         if (amount <= 0.0 || Double.isNaN(amount) || Double.isInfinite(amount)) {

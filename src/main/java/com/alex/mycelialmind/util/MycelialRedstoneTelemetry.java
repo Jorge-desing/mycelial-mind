@@ -7,8 +7,7 @@ import com.alex.mycelialmind.colony.SovereignColonyEngine;
  * Common-safe: zero Minecraft client/level dependencies for deterministic JUnit & Pitest coverage.
  */
 public final class MycelialRedstoneTelemetry {
-    private MycelialRedstoneTelemetry() {
-    }
+    private MycelialRedstoneTelemetry() {}
 
     public static int benchSignal(boolean hasOutput, int filledInputs) {
         if (hasOutput) {

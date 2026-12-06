@@ -1,18 +1,17 @@
 package com.alex.mycelialmind.entity.ai.colony;
 
-import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.ColonySiteHabit;
 import com.alex.mycelialmind.colony.ColonySiteMemory;
+import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonyEngine;
 import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
-
-import java.util.EnumSet;
 
 /**
  * Clean-room upkeep AI goal: when a Symbiont's fatigue rises or nutrition/HP drops,
@@ -37,7 +36,7 @@ public class SymbiontRestAndFeedGoal extends Goal {
         }
         if (worker.isStandby()
                 || !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
-                worker, "REST_AND_FEED", level.getGameTime())) {
+                        worker, "REST_AND_FEED", level.getGameTime())) {
             return false;
         }
         SovereignColonyData colony = worker.getColonyData(level);
@@ -61,7 +60,7 @@ public class SymbiontRestAndFeedGoal extends Goal {
         }
         if (worker.isStandby()
                 || !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
-                worker, "REST_AND_FEED", level.getGameTime())) {
+                        worker, "REST_AND_FEED", level.getGameTime())) {
             return false;
         }
         boolean recovered = SovereignColonyEngine.isRecoveredFromRest(worker.getFatigue(), worker.getNutrition())
@@ -86,14 +85,23 @@ public class SymbiontRestAndFeedGoal extends Goal {
                     ColonySiteMemory memory = colony.getSiteMemory(site);
                     if (earlyMemoryRest) {
                         worker.markEarlyRestAt(site);
-                    } else if (worker.getTarget() == null && worker.getFatigue() >= 80.0F
-                            && worker.getNutrition() > 20.0F && memory != null) {
-                        boolean startedTrial = memory.recordIncident(
-                                ColonySiteHabit.REST_BEFORE_RETURN, 2, level.getGameTime());
+                    } else if (worker.getTarget() == null
+                            && worker.getFatigue() >= 80.0F
+                            && worker.getNutrition() > 20.0F
+                            && memory != null) {
+                        boolean startedTrial =
+                                memory.recordIncident(ColonySiteHabit.REST_BEFORE_RETURN, 2, level.getGameTime());
                         if (startedTrial) {
-                            level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                                    site.getX() + 0.5D, site.getY() + 1.0D, site.getZ() + 0.5D,
-                                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+                            level.sendParticles(
+                                    ModParticles.PSYCHIC_WAVE.get(),
+                                    site.getX() + 0.5D,
+                                    site.getY() + 1.0D,
+                                    site.getZ() + 0.5D,
+                                    1,
+                                    0.0D,
+                                    0.0D,
+                                    0.0D,
+                                    0.0D);
                         }
                         SovereignColonySavedData.get(level).setDirty();
                     }
@@ -121,12 +129,8 @@ public class SymbiontRestAndFeedGoal extends Goal {
         double distSq = worker.blockPosition().distSqr(restAnchor);
         if (distSq > 9.0D) {
             if (restTicks % 15 == 1 || worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(
-                        restAnchor.getX() + 0.5D,
-                        restAnchor.getY() + 0.2D,
-                        restAnchor.getZ() + 0.5D,
-                        1.15D
-                );
+                worker.getNavigation()
+                        .moveTo(restAnchor.getX() + 0.5D, restAnchor.getY() + 0.2D, restAnchor.getZ() + 0.5D, 1.15D);
             }
             return;
         }
@@ -143,10 +147,23 @@ public class SymbiontRestAndFeedGoal extends Goal {
                 worker.setMorale(worker.getMorale() + 6.0F);
                 worker.markRestedAt(level.getGameTime());
                 SovereignColonySavedData.get(level).setDirty();
-                level.sendParticles(ModParticles.BIO_LUME.get(),
-                        worker.getX(), worker.getY() + 0.6, worker.getZ(), 8, 0.25, 0.25, 0.25, 0.02);
-                level.playSound(null, worker.blockPosition(), ModSounds.SYMBIOTIC_NODE_CHARGE.get(),
-                        worker.getSoundSource(), 0.45F, 1.3F);
+                level.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        worker.getX(),
+                        worker.getY() + 0.6,
+                        worker.getZ(),
+                        8,
+                        0.25,
+                        0.25,
+                        0.25,
+                        0.02);
+                level.playSound(
+                        null,
+                        worker.blockPosition(),
+                        ModSounds.SYMBIOTIC_NODE_CHARGE.get(),
+                        worker.getSoundSource(),
+                        0.45F,
+                        1.3F);
             } else {
                 worker.setNutrition(Math.min(75.0F, worker.getNutrition() + 5.0F));
             }

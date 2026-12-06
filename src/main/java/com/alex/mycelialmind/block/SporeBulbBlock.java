@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.block;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
@@ -10,7 +9,9 @@ import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.item.ChitinArmorItem;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -37,8 +38,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.List;
 
 /**
  * Fragile organic spore bulb that bursts into an infectious spore cloud when stepped on or broken.
@@ -84,15 +83,18 @@ public class SporeBulbBlock extends Block {
             BlockPos pos,
             Player player,
             InteractionHand hand,
-            BlockHitResult hitResult
-    ) {
+            BlockHitResult hitResult) {
         if (stack.is(Items.SHEARS) || stack.is(ModItems.BIO_EXTRACTOR.get())) {
             if (level instanceof ServerLevel serverLevel) {
                 HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
                 var blindSite = hive.getBlindSpotSite(pos);
                 if (blindSite != null && !blindSite.isCompleted()) {
-                    com.alex.mycelialmind.hive.HyphalSiegeDirector.destroyBlindSpotVulnerableCore(serverLevel, hive, blindSite, player);
-                    stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+                    com.alex.mycelialmind.hive.HyphalSiegeDirector.destroyBlindSpotVulnerableCore(
+                            serverLevel, hive, blindSite, player);
+                    stack.hurtAndBreak(
+                            1,
+                            player,
+                            hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                     serverLevel.removeBlock(pos, false);
                     return ItemInteractionResult.sidedSuccess(false);
                 }
@@ -103,22 +105,40 @@ public class SporeBulbBlock extends Block {
                 if (player instanceof ServerPlayer serverPlayer) {
                     PlayerDiscoveryData.onLatentSporeAcquired(serverPlayer);
                 }
-                stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+                stack.hurtAndBreak(
+                        1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
                 if (!player.isCreative()
-                        && !com.alex.mycelialmind.world.PurificationZoneTracker.get(serverLevel).isProtected(pos)
+                        && !com.alex.mycelialmind.world.PurificationZoneTracker.get(serverLevel)
+                                .isProtected(pos)
                         && !ChitinArmorItem.hasFullSet(player)) {
                     player.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 60, 0));
-                    serverLevel.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                            pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                            8, 0.25, 0.25, 0.25, 0.02);
+                    serverLevel.sendParticles(
+                            ModParticles.SPORE_CLOUD.get(),
+                            pos.getX() + 0.5,
+                            pos.getY() + 0.5,
+                            pos.getZ() + 0.5,
+                            8,
+                            0.25,
+                            0.25,
+                            0.25,
+                            0.02);
                 }
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                        12, 0.25, 0.25, 0.25, 0.03);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.5,
+                        pos.getZ() + 0.5,
+                        12,
+                        0.25,
+                        0.25,
+                        0.25,
+                        0.03);
                 serverLevel.playSound(null, pos, ModSounds.BIO_EXTRACTOR_DRAW.get(), SoundSource.BLOCKS, 0.85F, 1.25F);
                 serverLevel.removeBlock(pos, false);
-                player.displayClientMessage(Component.translatable("message.mycelialmind.flora_harvested_bulb")
-                        .withStyle(ChatFormatting.YELLOW), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.flora_harvested_bulb")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -134,12 +154,21 @@ public class SporeBulbBlock extends Block {
     }
 
     public static void burstSporeCloud(ServerLevel level, BlockPos pos) {
-        level.sendParticles(ModParticles.SPORE_MOTE.get(),
-                pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5,
-                22, 0.8, 0.5, 0.8, 0.04);
+        level.sendParticles(
+                ModParticles.SPORE_MOTE.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 0.4,
+                pos.getZ() + 0.5,
+                22,
+                0.8,
+                0.5,
+                0.8,
+                0.04);
         level.playSound(null, pos, ModSounds.SPORE_BULB_BURST.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
         AABB box = new AABB(pos).inflate(3.5D);
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, box,
+        for (LivingEntity target : level.getEntitiesOfClass(
+                LivingEntity.class,
+                box,
                 e -> !(e instanceof MycelialMob)
                         && !(e instanceof MycelialChimeraEntity)
                         && !(e instanceof PurifierDroneEntity)
@@ -158,7 +187,9 @@ public class SporeBulbBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.spore_bulb").withStyle(ChatFormatting.YELLOW));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(
+                Component.translatable("tooltip.mycelialmind.block.spore_bulb").withStyle(ChatFormatting.YELLOW));
     }
 }

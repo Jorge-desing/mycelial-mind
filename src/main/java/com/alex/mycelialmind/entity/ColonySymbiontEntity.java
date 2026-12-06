@@ -36,13 +36,18 @@ import com.alex.mycelialmind.entity.ai.colony.SymbiontArchitectGoal;
 import com.alex.mycelialmind.entity.ai.colony.SymbiontCourierGoal;
 import com.alex.mycelialmind.entity.ai.colony.SymbiontExcavatorGoal;
 import com.alex.mycelialmind.entity.ai.colony.SymbiontHarvesterGoal;
-import com.alex.mycelialmind.entity.ai.colony.SymbiontRestAndFeedGoal;
 import com.alex.mycelialmind.entity.ai.colony.SymbiontMemoryWitnessGoal;
+import com.alex.mycelialmind.entity.ai.colony.SymbiontRestAndFeedGoal;
 import com.alex.mycelialmind.entity.ai.colony.SymbiontSentinelGoal;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.mojang.serialization.Dynamic;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -84,12 +89,6 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
-
-import javax.annotation.Nullable;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Polymorphic player-aligned Sovereign Colony worker mob specializing into 5 Castes
@@ -134,20 +133,25 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
 
     @Nullable
     private UUID ownerUuid;
+
     @Nullable
     private BlockPos nexusPos;
+
     private int workerXp = 0;
     private long lastWorkTick = 0L;
     private long lastRestTick = 0L;
     private boolean resting = false;
     private boolean damagedDuringCourierTrip;
+
     @Nullable
     private BlockPos pendingEarlyRestSite;
+
     private boolean dialectRestRequested;
     private UUID witnessMemoriesSyncedToColony;
     private final Map<ColonyWitnessMemory.Key, ColonyWitnessMemory> siteWitnessMemories = new LinkedHashMap<>();
 
     private final ItemStackHandler pouch = new ItemStackHandler(POUCH_SLOTS);
+
     @Nullable
     private HiveBrain<ColonySymbiontEntity> hiveBrain;
 
@@ -191,9 +195,7 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
 
     @Override
     public boolean shouldTickBrain(ServerLevel level, ColonySymbiontEntity entity) {
-        boolean highPriority = getTarget() != null
-                || !isStandby()
-                || getLastHurtByMob() != null;
+        boolean highPriority = getTarget() != null || !isStandby() || getLastHurtByMob() != null;
         return HiveBrainOwner.evaluateStandardLod(level, entity, highPriority);
     }
 
@@ -205,37 +207,31 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
                         .setPredicate((target, entity) -> target instanceof Monster),
                 new NearbyPlayersSensor<ColonySymbiontEntity>().setRadius(16.0D),
                 new HurtBySensor<>(),
-                new UnreachableTargetSensor<>()
-        );
+                new UnreachableTargetSensor<>());
     }
 
     @Override
     public BrainActivityGroup<ColonySymbiontEntity> getCoreTasks() {
         return BrainActivityGroup.coreTasks(
-                new LookAtTarget<>(),
-                new ReactToUnreachableTarget<ColonySymbiontEntity>().afterTicks(50L)
-        );
+                new LookAtTarget<>(), new ReactToUnreachableTarget<ColonySymbiontEntity>().afterTicks(50L));
     }
 
     @Override
     public BrainActivityGroup<ColonySymbiontEntity> getIdleTasks() {
         return BrainActivityGroup.idleTasks(
-                new SetPlayerLookTarget<>(),
-                new Idle<ColonySymbiontEntity>().runFor(symbiont -> 40)
-        );
+                new SetPlayerLookTarget<>(), new Idle<ColonySymbiontEntity>().runFor(symbiont -> 40));
     }
 
     @Override
     public Map<Activity, BrainActivityGroup<? extends ColonySymbiontEntity>> getAdditionalTasks() {
-        var fleeThreat = new FleeTarget<ColonySymbiontEntity>()
-                .fleeDistance(12.0F)
-                .speedModifier(1.25F);
-        fleeThreat.startCondition(symbiont -> !symbiont.isResting()
-                && !symbiont.isStandby()
-                && symbiont.getCaste() != SymbiontCaste.SENTINEL);
+        var fleeThreat =
+                new FleeTarget<ColonySymbiontEntity>().fleeDistance(12.0F).speedModifier(1.25F);
+        fleeThreat.startCondition(symbiont ->
+                !symbiont.isResting() && !symbiont.isStandby() && symbiont.getCaste() != SymbiontCaste.SENTINEL);
         fleeThreat.cooldownFor(symbiont -> 80);
 
-        BrainActivityGroup<ColonySymbiontEntity> panicGroup = new BrainActivityGroup<ColonySymbiontEntity>(Activity.PANIC)
+        BrainActivityGroup<ColonySymbiontEntity> panicGroup = new BrainActivityGroup<ColonySymbiontEntity>(
+                        Activity.PANIC)
                 .onlyStartWithMemoryStatus(MemoryModuleType.HURT_BY_ENTITY, MemoryStatus.VALUE_PRESENT)
                 .wipeMemoriesWhenFinished(MemoryModuleType.WALK_TARGET)
                 .behaviours(fleeThreat, new MoveToWalkTarget<>());
@@ -248,18 +244,24 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     }
 
     @Override
-    public void onBrainTickStart(ServerLevel level, ColonySymbiontEntity entity, HiveBrain<ColonySymbiontEntity> brain) {
+    public void onBrainTickStart(
+            ServerLevel level, ColonySymbiontEntity entity, HiveBrain<ColonySymbiontEntity> brain) {
         LivingEntity threat = entity.getLastHurtByMob();
         if (threat != null && threat.isAlive() && entity.hasLineOfSight(threat)) {
             var vel = threat.getDeltaMovement();
-            brain.getSensoryCortex().recordContact(
-                    threat.getUUID(),
-                    threat.getX(), threat.getY(), threat.getZ(),
-                    vel.x, vel.y, vel.z,
-                    0.95F,
-                    HiveSensoryCortex.Modality.VISUAL,
-                    level.getGameTime(),
-                    false);
+            brain.getSensoryCortex()
+                    .recordContact(
+                            threat.getUUID(),
+                            threat.getX(),
+                            threat.getY(),
+                            threat.getZ(),
+                            vel.x,
+                            vel.y,
+                            vel.z,
+                            0.95F,
+                            HiveSensoryCortex.Modality.VISUAL,
+                            level.getGameTime(),
+                            false);
         }
     }
 
@@ -283,20 +285,28 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
 
             @Override
             public HiveHtnWorldState buildWorldState(
-                    ServerLevel level, ColonySymbiontEntity entity, HiveBrain<ColonySymbiontEntity> brain, long gameTime) {
+                    ServerLevel level,
+                    ColonySymbiontEntity entity,
+                    HiveBrain<ColonySymbiontEntity> brain,
+                    long gameTime) {
                 SovereignColonyData colony = entity.getColonyData(level);
-                boolean raidActive = colony != null && colony.getActiveRaidRemaining() > 0
+                boolean raidActive = colony != null
+                        && colony.getActiveRaidRemaining() > 0
                         && (entity.getCaste() == SymbiontCaste.SENTINEL || !entity.canRetreatToRest());
                 boolean needsRest = entity.isResting() || entity.canRetreatToRest() || entity.hasDialectRestRequest();
-                if (!needsRest && colony != null && entity.getTarget() == null
-                        && entity.getFatigue() >= 60.0F && entity.getNutrition() > 20.0F) {
+                if (!needsRest
+                        && colony != null
+                        && entity.getTarget() == null
+                        && entity.getFatigue() >= 60.0F
+                        && entity.getNutrition() > 20.0F) {
                     BlockPos site = colony.findNearestMemorySite(entity.blockPosition(), 16.0D);
                     needsRest = site != null && colony.usesSiteHabit(site, ColonySiteHabit.REST_BEFORE_RETURN);
                 }
-                boolean hasLesson = colony != null && colony.getDialectLesson() != null
+                boolean hasLesson = colony != null
+                        && colony.getDialectLesson() != null
                         && colony.getDialectLesson().apprentice().equals(entity.getUUID());
-                boolean hasWitness = colony != null && !needsRest
-                        && colony.findReconstructionForWitness(entity.getUUID()) != null;
+                boolean hasWitness =
+                        colony != null && !needsRest && colony.findReconstructionForWitness(entity.getUUID()) != null;
                 boolean hasColonyOrder = colony != null && !hasLesson && !hasWitness;
                 float hpRatio = entity.getMaxHealth() > 0.0F
                         ? Math.max(0.0F, Math.min(1.0F, entity.getHealth() / entity.getMaxHealth()))
@@ -306,7 +316,9 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
                         .set(HiveHtnWorldState.KEY_RAID_ACTIVE, raidActive)
                         .set(HiveHtnWorldState.KEY_NEEDS_REST, needsRest)
                         .set(HiveHtnWorldState.KEY_HAS_COLONY_ORDER, hasColonyOrder)
-                        .set(HiveHtnWorldState.KEY_HAS_TARGET, entity.getTarget() != null && entity.getTarget().isAlive())
+                        .set(
+                                HiveHtnWorldState.KEY_HAS_TARGET,
+                                entity.getTarget() != null && entity.getTarget().isAlive())
                         .set(HiveHtnWorldState.KEY_HP_RATIO, hpRatio);
             }
 
@@ -370,15 +382,17 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
             ServerLevelAccessor level,
             DifficultyInstance difficulty,
             MobSpawnType reason,
-            @Nullable SpawnGroupData spawnData
-    ) {
+            @Nullable SpawnGroupData spawnData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData);
         if (!level.isClientSide() && reason == MobSpawnType.SPAWN_EGG) {
             SymbiontTemperament[] temps = SymbiontTemperament.values();
             setTemperament(temps[this.random.nextInt(temps.length)]);
             if (this.level() instanceof ServerLevel serverLevel) {
-                SovereignColonyData nearest = SovereignColonySavedData.get(serverLevel).findNearestColony(this.blockPosition(), null, 96.0D);
-                if (nearest != null && com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(serverLevel, nearest.getNexusPos())) {
+                SovereignColonyData nearest =
+                        SovereignColonySavedData.get(serverLevel).findNearestColony(this.blockPosition(), null, 96.0D);
+                if (nearest != null
+                        && com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(
+                                serverLevel, nearest.getNexusPos())) {
                     setNexusPos(nearest.getNexusPos());
                     setOwnerUuid(nearest.getOwnerId());
                 }
@@ -421,7 +435,8 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     }
 
     public void setTemperament(SymbiontTemperament temperament) {
-        this.entityData.set(DATA_TEMPERAMENT, (temperament != null ? temperament : SymbiontTemperament.DILIGENT).index());
+        this.entityData.set(
+                DATA_TEMPERAMENT, (temperament != null ? temperament : SymbiontTemperament.DILIGENT).index());
         applyStatsFromState();
     }
 
@@ -450,8 +465,10 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     }
 
     public boolean isStandby() {
-        return this.entityData.get(DATA_STANDBY) || (this.level() instanceof ServerLevel serverLevel
-                && !com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(serverLevel, nexusPos));
+        return this.entityData.get(DATA_STANDBY)
+                || (this.level() instanceof ServerLevel serverLevel
+                        && !com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(
+                                serverLevel, nexusPos));
     }
 
     public void setStandby(boolean standby) {
@@ -499,7 +516,9 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
-        if (hurt && !this.level().isClientSide() && getCaste() == SymbiontCaste.COURIER
+        if (hurt
+                && !this.level().isClientSide()
+                && getCaste() == SymbiontCaste.COURIER
                 && getTaskState().startsWith("courier_")) {
             damagedDuringCourierTrip = true;
         }
@@ -527,10 +546,15 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         SymbiontRank after = SymbiontRank.forXp(this.workerXp);
         if (after != before) {
             setRank(after);
-            level.playSound(null, this.blockPosition(), ModSounds.COLONY_SYMBIONT_PROMOTE.get(),
-                    this.getSoundSource(), 0.9F, 1.15F);
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    this.getX(), this.getY() + 0.9, this.getZ(), 14, 0.4, 0.5, 0.4, 0.04);
+            level.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSounds.COLONY_SYMBIONT_PROMOTE.get(),
+                    this.getSoundSource(),
+                    0.9F,
+                    1.15F);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(), this.getX(), this.getY() + 0.9, this.getZ(), 14, 0.4, 0.5, 0.4, 0.04);
             return true;
         }
         syncRosterToColony();
@@ -583,7 +607,9 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     }
 
     public void pickupNearbyDrops(ServerLevel level, double radius) {
-        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(radius),
+        List<ItemEntity> items = level.getEntitiesOfClass(
+                ItemEntity.class,
+                this.getBoundingBox().inflate(radius),
                 e -> e.isAlive() && !e.getItem().isEmpty());
         for (ItemEntity itemEntity : items) {
             ItemStack remaining = insertIntoPouch(itemEntity.getItem().copy());
@@ -654,33 +680,38 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     }
 
     public void rememberCourierChest(ServerLevel level, BlockPos sitePos, BlockPos chestPos, boolean inputRole) {
-        rememberSiteExperience(level, sitePos,
+        rememberSiteExperience(
+                level,
+                sitePos,
                 inputRole ? ColonyWitnessMemory.Type.COURIER_INPUT : ColonyWitnessMemory.Type.COURIER_OUTPUT,
                 chestPos);
     }
 
     public void rememberPatrolPoint(ServerLevel level, BlockPos sitePos, BlockPos patrolPos) {
-        BlockPos offset = new BlockPos(patrolPos.getX() - sitePos.getX(),
-                patrolPos.getY() - sitePos.getY(), patrolPos.getZ() - sitePos.getZ());
+        BlockPos offset = new BlockPos(
+                patrolPos.getX() - sitePos.getX(),
+                patrolPos.getY() - sitePos.getY(),
+                patrolPos.getZ() - sitePos.getZ());
         if (com.alex.mycelialmind.colony.ColonyReconstructionRules.isSafePatrolOffset(offset)) {
             rememberSiteExperience(level, sitePos, ColonyWitnessMemory.Type.SENTINEL_PATROL, offset);
         }
     }
 
     public void rememberSuccessfulHabit(ServerLevel level, BlockPos sitePos, ColonySiteHabit habit) {
-        ColonyWitnessMemory.Type type = switch (habit) {
-            case ESCORTED_COURIER -> ColonyWitnessMemory.Type.HABIT_ESCORTED_COURIER;
-            case REST_BEFORE_RETURN -> ColonyWitnessMemory.Type.HABIT_REST_BEFORE_RETURN;
-            case STAGGERED_PICKUP -> ColonyWitnessMemory.Type.HABIT_STAGGERED_PICKUP;
-            case NONE -> null;
-        };
+        ColonyWitnessMemory.Type type =
+                switch (habit) {
+                    case ESCORTED_COURIER -> ColonyWitnessMemory.Type.HABIT_ESCORTED_COURIER;
+                    case REST_BEFORE_RETURN -> ColonyWitnessMemory.Type.HABIT_REST_BEFORE_RETURN;
+                    case STAGGERED_PICKUP -> ColonyWitnessMemory.Type.HABIT_STAGGERED_PICKUP;
+                    case NONE -> null;
+                };
         if (type != null) {
             rememberSiteExperience(level, sitePos, type, BlockPos.ZERO);
         }
     }
 
-    private void rememberSiteExperience(ServerLevel level, BlockPos sitePos,
-                                        ColonyWitnessMemory.Type type, BlockPos memoryPos) {
+    private void rememberSiteExperience(
+            ServerLevel level, BlockPos sitePos, ColonyWitnessMemory.Type type, BlockPos memoryPos) {
         SovereignColonyData colony = getColonyData(level);
         if (colony == null) {
             return;
@@ -710,7 +741,9 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
             }
         }
         double hp = caste.baseHealth() * rank.healthMultiplier() * (guardianBonus ? 1.20D : 1.0D);
-        double dmg = caste.baseAttackDamage() * rank.damageMultiplier() * getTemperament().combatDamageMultiplier()
+        double dmg = caste.baseAttackDamage()
+                * rank.damageMultiplier()
+                * getTemperament().combatDamageMultiplier()
                 * (guardianBonus ? 1.25D : 1.0D);
         double spd = caste.baseMoveSpeed();
 
@@ -751,13 +784,23 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         SymbiontRank after = SymbiontRank.forXp(this.workerXp);
         if (after != before) {
             setRank(after);
-            level.playSound(null, this.blockPosition(), ModSounds.COLONY_SYMBIONT_PROMOTE.get(),
-                    this.getSoundSource(), 0.9F, 1.15F);
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    this.getX(), this.getY() + 0.9, this.getZ(), 14, 0.4, 0.5, 0.4, 0.04);
+            level.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSounds.COLONY_SYMBIONT_PROMOTE.get(),
+                    this.getSoundSource(),
+                    0.9F,
+                    1.15F);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(), this.getX(), this.getY() + 0.9, this.getZ(), 14, 0.4, 0.5, 0.4, 0.04);
         } else {
-            level.playSound(null, this.blockPosition(), ModSounds.COLONY_SYMBIONT_WORK.get(),
-                    this.getSoundSource(), 0.45F, 1.0F + (this.random.nextFloat() * 0.15F));
+            level.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSounds.COLONY_SYMBIONT_WORK.get(),
+                    this.getSoundSource(),
+                    0.45F,
+                    1.0F + (this.random.nextFloat() * 0.15F));
         }
 
         if (colony != null) {
@@ -767,19 +810,30 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
                     boolean learned = memory.recordTrialSuccess(ColonySiteHabit.REST_BEFORE_RETURN, 2);
                     colony.recordDialectEpisode(level, pendingEarlyRestSite, ColonySiteHabit.REST_BEFORE_RETURN, this);
                     if (memory.usesHabit(ColonySiteHabit.REST_BEFORE_RETURN)) {
-                        rememberSiteExperience(level, pendingEarlyRestSite,
-                                ColonyWitnessMemory.Type.HABIT_REST_BEFORE_RETURN, BlockPos.ZERO);
+                        rememberSiteExperience(
+                                level,
+                                pendingEarlyRestSite,
+                                ColonyWitnessMemory.Type.HABIT_REST_BEFORE_RETURN,
+                                BlockPos.ZERO);
                     }
                     if (learned) {
-                        level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                                pendingEarlyRestSite.getX() + 0.5D, pendingEarlyRestSite.getY() + 1.0D,
-                                pendingEarlyRestSite.getZ() + 0.5D, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                        level.sendParticles(
+                                ModParticles.PSYCHIC_WAVE.get(),
+                                pendingEarlyRestSite.getX() + 0.5D,
+                                pendingEarlyRestSite.getY() + 1.0D,
+                                pendingEarlyRestSite.getZ() + 0.5D,
+                                1,
+                                0.0D,
+                                0.0D,
+                                0.0D,
+                                0.0D);
                     }
                     SovereignColonySavedData.get(level).setDirty();
                 }
                 pendingEarlyRestSite = null;
             }
-            int domainGain = (int) Math.round(SovereignColonyEngine.computeOrderDomainXp(orderType, temp, colony.getTier()));
+            int domainGain =
+                    (int) Math.round(SovereignColonyEngine.computeOrderDomainXp(orderType, temp, colony.getTier()));
             colony.addDomainXp(domainGain);
             SovereignColonySavedData.get(level).setDirty();
         }
@@ -794,7 +848,9 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         if (colony == null) {
             return;
         }
-        colony.upsertWorker(new SovereignColonyData.WorkerRosterEntry(
+        var previous = colony.getWorker(this.getUUID());
+        var previousMorale = colony.getColonyMorale();
+        var updated = new SovereignColonyData.WorkerRosterEntry(
                 this.getUUID(),
                 getCaste(),
                 getRank(),
@@ -803,10 +859,12 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
                 getFatigue(),
                 getMorale(),
                 isStandby(),
-                workerXp
-        ));
+                workerXp);
+        colony.upsertWorker(updated);
         colony.recalculateMorale();
-        SovereignColonySavedData.get(serverLevel).setDirty();
+        if (!updated.equals(previous) || Double.compare(previousMorale, colony.getColonyMorale()) != 0) {
+            SovereignColonySavedData.get(serverLevel).setDirty();
+        }
     }
 
     @Override
@@ -834,7 +892,8 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (this.level() instanceof ServerLevel serverLevel
-                && !com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(serverLevel, nexusPos) && !player.isCreative()) {
+                && !com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(serverLevel, nexusPos)
+                && !player.isCreative()) {
             return InteractionResult.FAIL;
         }
         ItemStack stack = player.getItemInHand(hand);
@@ -856,13 +915,30 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                serverLevel.sendParticles(ModParticles.HIVE_PULSE.get(),
-                        this.getX(), this.getY() + 0.8, this.getZ(), 2, 0.25, 0.25, 0.25, 0.02);
-                serverLevel.playSound(null, this.blockPosition(), ModSounds.SOVEREIGN_NEXUS_PULSE.get(),
-                        this.getSoundSource(), 0.9F, 1.25F);
+                serverLevel.sendParticles(
+                        ModParticles.HIVE_PULSE.get(),
+                        this.getX(),
+                        this.getY() + 0.8,
+                        this.getZ(),
+                        2,
+                        0.25,
+                        0.25,
+                        0.25,
+                        0.02);
+                serverLevel.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.SOVEREIGN_NEXUS_PULSE.get(),
+                        this.getSoundSource(),
+                        0.9F,
+                        1.25F);
                 syncRosterToColony();
-                player.displayClientMessage(Component.translatable("message.mycelialmind.symbiont_heart_infused",
-                        Component.translatable(getCaste().nameKey())).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                player.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.symbiont_heart_infused",
+                                        Component.translatable(getCaste().nameKey()))
+                                .withStyle(ChatFormatting.LIGHT_PURPLE),
+                        true);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide());
         }
@@ -875,15 +951,32 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        this.getX(), this.getY() + 0.8, this.getZ(), 10, 0.3, 0.3, 0.3, 0.03);
-                serverLevel.playSound(null, this.blockPosition(), ModSounds.SYMBIOTIC_NODE_CHARGE.get(),
-                        this.getSoundSource(), 0.7F, 1.25F);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        this.getX(),
+                        this.getY() + 0.8,
+                        this.getZ(),
+                        10,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.03);
+                serverLevel.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.SYMBIOTIC_NODE_CHARGE.get(),
+                        this.getSoundSource(),
+                        0.7F,
+                        1.25F);
                 syncRosterToColony();
-                player.displayClientMessage(Component.translatable("message.mycelialmind.symbiont_fed",
-                        Component.translatable(getCaste().nameKey()),
-                        String.format("%.0f", getNutrition()),
-                        String.format("%.0f", getMorale())).withStyle(ChatFormatting.GREEN), true);
+                player.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.symbiont_fed",
+                                        Component.translatable(getCaste().nameKey()),
+                                        String.format("%.0f", getNutrition()),
+                                        String.format("%.0f", getMorale()))
+                                .withStyle(ChatFormatting.GREEN),
+                        true);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide());
         }
@@ -891,19 +984,26 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
             if (player.isSecondaryUseActive()) {
                 boolean next = !isStandby();
                 setStandby(next);
-                player.displayClientMessage(Component.translatable(
-                        next ? "message.mycelialmind.symbiont_standby_on" : "message.mycelialmind.symbiont_standby_off",
-                        Component.translatable(getCaste().nameKey())).withStyle(ChatFormatting.AQUA), true);
+                player.displayClientMessage(
+                        Component.translatable(
+                                        next
+                                                ? "message.mycelialmind.symbiont_standby_on"
+                                                : "message.mycelialmind.symbiont_standby_off",
+                                        Component.translatable(getCaste().nameKey()))
+                                .withStyle(ChatFormatting.AQUA),
+                        true);
             } else {
-                player.displayClientMessage(Component.translatable(
-                        "message.mycelialmind.symbiont_status",
-                        Component.translatable(getCaste().nameKey()),
-                        Component.translatable(getRank().nameKey()),
-                        Component.translatable(getTemperament().nameKey()),
-                        String.format("%.0f", getNutrition()),
-                        String.format("%.0f", getFatigue()),
-                        String.format("%.0f", getMorale())
-                ).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                player.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.symbiont_status",
+                                        Component.translatable(getCaste().nameKey()),
+                                        Component.translatable(getRank().nameKey()),
+                                        Component.translatable(getTemperament().nameKey()),
+                                        String.format("%.0f", getNutrition()),
+                                        String.format("%.0f", getFatigue()),
+                                        String.format("%.0f", getMorale()))
+                                .withStyle(ChatFormatting.LIGHT_PURPLE),
+                        true);
             }
         }
         return InteractionResult.sidedSuccess(this.level().isClientSide());
@@ -911,7 +1011,9 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
 
     @Override
     public boolean isAlliedTo(Entity entity) {
-        if (entity instanceof ColonySymbiontEntity || entity instanceof MycelialChimeraEntity || entity instanceof PurifierDroneEntity) {
+        if (entity instanceof ColonySymbiontEntity
+                || entity instanceof MycelialChimeraEntity
+                || entity instanceof PurifierDroneEntity) {
             return true;
         }
         if (entity instanceof Player player) {
@@ -921,6 +1023,19 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
             return true;
         }
         return super.isAlliedTo(entity);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && this.level() instanceof ServerLevel serverLevel) {
+            SovereignColonyData colony = getColonyData(serverLevel);
+            if (colony != null && colony.getWorker(getUUID()) != null) {
+                colony.onWorkerDeath(getUUID());
+                colony.recalculateMorale();
+                SovereignColonySavedData.get(serverLevel).setDirty();
+            }
+        }
+        super.remove(reason);
     }
 
     @Override
@@ -954,9 +1069,16 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         }
         ColonySiteMemory memory = colony.getSiteMemory(site);
         if (memory != null && memory.recordIncident(ColonySiteHabit.ESCORTED_COURIER, 1, level.getGameTime())) {
-            level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                    site.getX() + 0.5D, site.getY() + 1.0D, site.getZ() + 0.5D,
-                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(
+                    ModParticles.PSYCHIC_WAVE.get(),
+                    site.getX() + 0.5D,
+                    site.getY() + 1.0D,
+                    site.getZ() + 0.5D,
+                    1,
+                    0.0D,
+                    0.0D,
+                    0.0D,
+                    0.0D);
         }
         SovereignColonySavedData.get(level).setDirty();
         damagedDuringCourierTrip = false;
@@ -998,7 +1120,8 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
 
     public boolean canRetreatToRest() {
         return getHealth() <= getMaxHealth() * getTemperament().retreatHealthRatio()
-                || SovereignColonyEngine.shouldTriggerFatigueRest(getFatigue(), getNutrition(), this.getTarget() != null);
+                || SovereignColonyEngine.shouldTriggerFatigueRest(
+                        getFatigue(), getNutrition(), this.getTarget() != null);
     }
 
     public long getLastWorkTick() {
@@ -1048,10 +1171,14 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         super.readAdditionalSaveData(tag);
         this.ownerUuid = tag.hasUUID(TAG_OWNER) ? tag.getUUID(TAG_OWNER) : null;
         this.nexusPos = tag.getBoolean(TAG_HAS_NEXUS) ? BlockPos.of(tag.getLong(TAG_NEXUS)) : null;
-        this.entityData.set(DATA_CASTE, SymbiontCaste.fromIndex(tag.getInt(TAG_CASTE)).index());
+        this.entityData.set(
+                DATA_CASTE, SymbiontCaste.fromIndex(tag.getInt(TAG_CASTE)).index());
         this.workerXp = Math.max(0, tag.getInt(TAG_XP));
-        this.entityData.set(DATA_RANK, SymbiontRank.fromIndex(tag.getInt(TAG_RANK)).index());
-        this.entityData.set(DATA_TEMPERAMENT, SymbiontTemperament.fromIndex(tag.getInt(TAG_TEMP)).index());
+        this.entityData.set(
+                DATA_RANK, SymbiontRank.fromIndex(tag.getInt(TAG_RANK)).index());
+        this.entityData.set(
+                DATA_TEMPERAMENT,
+                SymbiontTemperament.fromIndex(tag.getInt(TAG_TEMP)).index());
         setNutrition(tag.contains(TAG_NUTRITION) ? tag.getFloat(TAG_NUTRITION) : 100.0F);
         setFatigue(tag.contains(TAG_FATIGUE) ? tag.getFloat(TAG_FATIGUE) : 0.0F);
         setMorale(tag.contains(TAG_MORALE) ? tag.getFloat(TAG_MORALE) : 80.0F);
@@ -1059,7 +1186,8 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         this.lastWorkTick = tag.getLong(TAG_LAST_WORK_TICK);
         this.lastRestTick = tag.getLong(TAG_LAST_REST_TICK);
         this.pendingEarlyRestSite = tag.contains(TAG_PENDING_EARLY_REST_SITE)
-                ? BlockPos.of(tag.getLong(TAG_PENDING_EARLY_REST_SITE)) : null;
+                ? BlockPos.of(tag.getLong(TAG_PENDING_EARLY_REST_SITE))
+                : null;
         siteWitnessMemories.clear();
         net.minecraft.nbt.ListTag witnessTag = tag.getList(TAG_SITE_WITNESSES, CompoundTag.TAG_COMPOUND);
         for (int i = 0; i < witnessTag.size(); i++) {

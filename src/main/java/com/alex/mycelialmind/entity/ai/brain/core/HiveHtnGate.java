@@ -1,7 +1,7 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.ArrayDeque;
+import javax.annotation.Nullable;
 
 /**
  * Clean-room execution gate allowing existing legacy {@code Goal}s (e.g. Sovereign Colony castes
@@ -11,16 +11,14 @@ import java.util.ArrayDeque;
 public final class HiveHtnGate {
     public static final long DEFAULT_STALE_TICKS = 100L;
 
-    private HiveHtnGate() {
-    }
+    private HiveHtnGate() {}
 
     /**
      * Returns {@code true} when legacy goals/tasks may run for {@code expectedPrimitiveKey}:
      * either there is no active HTN plan or it is stale (> {@value #DEFAULT_STALE_TICKS} ticks),
      * OR the active head primitive's behaviourKey matches {@code expectedPrimitiveKey}.
      */
-    public static boolean allows(
-            @Nullable HiveBrainOwner<?> owner, String expectedPrimitiveKey, long gameTime) {
+    public static boolean allows(@Nullable HiveBrainOwner<?> owner, String expectedPrimitiveKey, long gameTime) {
         if (owner == null || expectedPrimitiveKey == null || expectedPrimitiveKey.isBlank()) {
             return true;
         }
@@ -44,8 +42,7 @@ public final class HiveHtnGate {
     /**
      * Returns {@code true} specifically when an active fresh HTN head matches {@code primitiveKey}.
      */
-    public static boolean hasActivePrimitive(
-            @Nullable HiveBrainOwner<?> owner, String primitiveKey, long gameTime) {
+    public static boolean hasActivePrimitive(@Nullable HiveBrainOwner<?> owner, String primitiveKey, long gameTime) {
         if (owner == null || primitiveKey == null || primitiveKey.isBlank()) {
             return false;
         }

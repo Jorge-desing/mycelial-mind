@@ -10,8 +10,7 @@ public final class SinkholeEcosystemEngine {
     public static final int PURIFIED_UPDRAFT_HEIGHT = 20;
     public static final double PURIFIED_AGGRO_RANGE = 6.0D;
 
-    private SinkholeEcosystemEngine() {
-    }
+    private SinkholeEcosystemEngine() {}
 
     /**
      * Vertical reach (in blocks) of the central Spore Updraft Vent column.

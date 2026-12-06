@@ -36,8 +36,6 @@ public enum HiveSynergy {
     }
 
     public boolean isSatisfiedBy(Set<AdaptationTrait> tier1, Set<AdaptationTrait> tier2) {
-        return tier1.contains(first)
-                && tier1.contains(second)
-                && (tier2.contains(first) || tier2.contains(second));
+        return tier1.contains(first) && tier1.contains(second) && (tier2.contains(first) || tier2.contains(second));
     }
 }

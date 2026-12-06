@@ -12,17 +12,15 @@ import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.Locale;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-
-import java.util.Locale;
 
 /**
  * Common-safe translation helpers for Hive Mind enums, telemetry stages, and directions.
  */
 public final class MycelialText {
-    private MycelialText() {
-    }
+    private MycelialText() {}
 
     public static MutableComponent stimulus(StimulusType type) {
         return Component.translatable("stimulus.mycelialmind." + type.id());

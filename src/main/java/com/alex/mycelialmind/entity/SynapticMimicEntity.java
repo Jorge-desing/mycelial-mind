@@ -34,6 +34,11 @@ import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import com.mojang.datafixers.util.Pair;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -65,12 +70,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import com.mojang.datafixers.util.Pair;
-
-import javax.annotation.Nullable;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Adaptive fungal infiltrator and doppelgänger:
@@ -218,9 +217,7 @@ public class SynapticMimicEntity extends MycelialMob {
     }
 
     public boolean isSpoofingAlliance() {
-        return !isUnmasked()
-                && !isDesynced()
-                && getMimicPersona() == MimicPersona.INFILTRATION_SPOOF;
+        return !isUnmasked() && !isDesynced() && getMimicPersona() == MimicPersona.INFILTRATION_SPOOF;
     }
 
     public boolean isSpoofingAllianceFor(@Nullable Player player) {
@@ -268,9 +265,7 @@ public class SynapticMimicEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var shockedFlee = new FleeTarget<MycelialMob>()
-                .fleeDistance(12.0F)
-                .speedModifier(1.25F);
+        var shockedFlee = new FleeTarget<MycelialMob>().fleeDistance(12.0F).speedModifier(1.25F);
         shockedFlee.startCondition(mob -> isUnmasked() && getShockTicks() > 0);
 
         var marksmanStrafe = new StrafeTarget<MycelialMob>()
@@ -305,9 +300,10 @@ public class SynapticMimicEntity extends MycelialMob {
                 new UtilitySelectorBehaviour<MycelialMob>()
                         .hysteresisBonus(0.10F)
                         .add(shockedFlee, mob -> (isUnmasked() && getShockTicks() > 0) ? 1.0F : 0.0F)
-                        .add(marksmanStrafe, mob -> (!isDesynced() && getMimicStance() == MimicStance.SPORE_MARKSMAN) ? 0.75F : 0.0F)
-                        .add(covertObservation, mob -> (!isUnmasked() && !isDesynced()) ? 0.45F : 0.0F)
-        );
+                        .add(
+                                marksmanStrafe,
+                                mob -> (!isDesynced() && getMimicStance() == MimicStance.SPORE_MARKSMAN) ? 0.75F : 0.0F)
+                        .add(covertObservation, mob -> (!isUnmasked() && !isDesynced()) ? 0.45F : 0.0F));
     }
 
     public MimicStance evaluateTargetStance(LivingEntity target) {
@@ -341,16 +337,21 @@ public class SynapticMimicEntity extends MycelialMob {
         super.aiStep();
         if (this.level().isClientSide()) {
             if (this.tickCount % 10 == 0) {
-                var particle = switch (getMimicStance()) {
-                    case BLADE_DANCER -> ModParticles.NECROTIC_MIST.get();
-                    case SPORE_MARKSMAN -> ModParticles.SPORE_FALL.get();
-                    case AEGIS_MIRROR -> ModParticles.HIVE_PULSE.get();
-                };
-                this.level().addParticle(particle,
-                        this.getX() + (this.random.nextDouble() - 0.5) * 0.6,
-                        this.getY() + 1.1,
-                        this.getZ() + (this.random.nextDouble() - 0.5) * 0.6,
-                        0.0, 0.03, 0.0);
+                var particle =
+                        switch (getMimicStance()) {
+                            case BLADE_DANCER -> ModParticles.NECROTIC_MIST.get();
+                            case SPORE_MARKSMAN -> ModParticles.SPORE_FALL.get();
+                            case AEGIS_MIRROR -> ModParticles.HIVE_PULSE.get();
+                        };
+                this.level()
+                        .addParticle(
+                                particle,
+                                this.getX() + (this.random.nextDouble() - 0.5) * 0.6,
+                                this.getY() + 1.1,
+                                this.getZ() + (this.random.nextDouble() - 0.5) * 0.6,
+                                0.0,
+                                0.03,
+                                0.0);
             }
             return;
         }
@@ -397,9 +398,16 @@ public class SynapticMimicEntity extends MycelialMob {
             MimicStance next = evaluateTargetStance(target);
             if (next != getMimicStance()) {
                 setMimicStance(next);
-                serverLevel.sendParticles(ModParticles.NECROTIC_MIST.get(),
-                        this.getX(), this.getY(0.5), this.getZ(),
-                        10, 0.3, 0.4, 0.3, 0.04);
+                serverLevel.sendParticles(
+                        ModParticles.NECROTIC_MIST.get(),
+                        this.getX(),
+                        this.getY(0.5),
+                        this.getZ(),
+                        10,
+                        0.3,
+                        0.4,
+                        0.3,
+                        0.04);
             }
         }
 
@@ -408,11 +416,22 @@ public class SynapticMimicEntity extends MycelialMob {
             this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 50, 0, false, false));
         }
 
-        if (!isUnmasked() && target instanceof Player && this.distanceToSqr(target) <= 42.25D && isInformationWarfareActive()) {
+        if (!isUnmasked()
+                && target instanceof Player
+                && this.distanceToSqr(target) <= 42.25D
+                && isInformationWarfareActive()) {
             setUnmasked(true);
             setMimicPersona(MimicPersona.UNMASKED_DUELIST);
-            serverLevel.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                    this.getX(), this.getY(0.5), this.getZ(), 10, 0.35, 0.4, 0.35, 0.04);
+            serverLevel.sendParticles(
+                    ModParticles.PSYCHIC_WAVE.get(),
+                    this.getX(),
+                    this.getY(0.5),
+                    this.getZ(),
+                    10,
+                    0.35,
+                    0.4,
+                    0.35,
+                    0.04);
         }
 
         if (stanceActionCooldown > 0) {
@@ -423,7 +442,10 @@ public class SynapticMimicEntity extends MycelialMob {
         if (stance == MimicStance.BLADE_DANCER && distSq <= 20.25D) {
             performBladeArcSlash(serverLevel, target);
             stanceActionCooldown = 60;
-        } else if (stance == MimicStance.SPORE_MARKSMAN && distSq >= 12.25D && distSq <= 324.0D && this.hasLineOfSight(target)) {
+        } else if (stance == MimicStance.SPORE_MARKSMAN
+                && distSq >= 12.25D
+                && distSq <= 324.0D
+                && this.hasLineOfSight(target)) {
             performSporeVolley(serverLevel, target);
             stanceActionCooldown = 50;
         }
@@ -433,9 +455,15 @@ public class SynapticMimicEntity extends MycelialMob {
         BlockPos origin = this.blockPosition();
         boolean nearSabotageTarget = false;
         boolean hasNearbyDefenses = !level.getEntitiesOfClass(
-                PurifierDroneEntity.class, this.getBoundingBox().inflate(16.0D), PurifierDroneEntity::isAlive).isEmpty()
+                                PurifierDroneEntity.class,
+                                this.getBoundingBox().inflate(16.0D),
+                                PurifierDroneEntity::isAlive)
+                        .isEmpty()
                 || !level.getEntitiesOfClass(
-                MycelialChimeraEntity.class, this.getBoundingBox().inflate(16.0D), MycelialChimeraEntity::isAlive).isEmpty();
+                                MycelialChimeraEntity.class,
+                                this.getBoundingBox().inflate(16.0D),
+                                MycelialChimeraEntity::isAlive)
+                        .isEmpty();
 
         for (PurificationTurretBlockEntity ignored : findNearbyTurrets(level, 16)) {
             hasNearbyDefenses = true;
@@ -464,7 +492,8 @@ public class SynapticMimicEntity extends MycelialMob {
 
         BlockState below = level.getBlockState(origin.below());
         boolean onMyceliumOrDecoy = below.is(ModBlocks.CREEPING_MYCELIUM.get())
-                || !level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(origin).inflate(1.5D)).isEmpty()
+                || !level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(origin).inflate(1.5D))
+                        .isEmpty()
                 || MycorrhizalAcousticTracker.hasActiveDecoyNear(level, origin, 16);
 
         Player inspectPlayer = target instanceof Player p ? p : level.getNearestPlayer(this, 24.0D);
@@ -472,7 +501,7 @@ public class SynapticMimicEntity extends MycelialMob {
             var dip = inspectPlayer.getData(ModAttachments.DIPLOMACY);
             HiveStrain bestStrain = HiveStrain.AMBER;
             int bestRank = -1;
-            for (HiveStrain candidate : new HiveStrain[]{HiveStrain.AMBER, HiveStrain.CRIMSON, HiveStrain.ORTHODOX}) {
+            for (HiveStrain candidate : new HiveStrain[] {HiveStrain.AMBER, HiveStrain.CRIMSON, HiveStrain.ORTHODOX}) {
                 int sOrd = dip.getStanding(candidate).ordinal();
                 if (sOrd > bestRank) {
                     bestRank = sOrd;
@@ -483,9 +512,10 @@ public class SynapticMimicEntity extends MycelialMob {
                 }
             }
             setSpoofedStrain(bestStrain);
-            Set<SymbioticMutagen> equipped = inspectPlayer.getData(ModAttachments.SYMBIOSIS).getEquippedMutagens();
-            setParasitizedMutagen(SynapticMimicArchitectureEngine.selectParasitizedMutagen(
-                    equipped, getMimicStance(), isDesynced()));
+            Set<SymbioticMutagen> equipped =
+                    inspectPlayer.getData(ModAttachments.SYMBIOSIS).getEquippedMutagens();
+            setParasitizedMutagen(
+                    SynapticMimicArchitectureEngine.selectParasitizedMutagen(equipped, getMimicStance(), isDesynced()));
         } else {
             setParasitizedMutagen(null);
         }
@@ -504,17 +534,16 @@ public class SynapticMimicEntity extends MycelialMob {
         long now = level.getGameTime();
         if (hive.canStartDeception(now)) {
             StimulusType dominant = HiveSquadComposer.findDominantStimulus(hive);
-            StimulusType falseType = SynapticMimicArchitectureEngine.selectDeceptiveFalseStimulus(
-                    getMimicStance(), dominant);
+            StimulusType falseType =
+                    SynapticMimicArchitectureEngine.selectDeceptiveFalseStimulus(getMimicStance(), dominant);
             hive.startDeception(falseType, now);
         }
         if (getMimicPersona() == MimicPersona.ECHO_LURE && !isUnmasked() && acousticPulseCooldown <= 0) {
             acousticPulseCooldown = 100;
-            level.sendParticles(ModParticles.HIVE_PULSE.get(),
-                    this.getX(), this.getY(0.5), this.getZ(),
-                    8, 0.45, 0.35, 0.45, 0.02);
-            level.playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_MIMIC_ECHO.get(),
-                    SoundSource.HOSTILE, 0.9F, 0.95F);
+            level.sendParticles(
+                    ModParticles.HIVE_PULSE.get(), this.getX(), this.getY(0.5), this.getZ(), 8, 0.45, 0.35, 0.45, 0.02);
+            level.playSound(
+                    null, this.blockPosition(), ModSounds.SYNAPTIC_MIMIC_ECHO.get(), SoundSource.HOSTILE, 0.9F, 0.95F);
         }
     }
 
@@ -530,9 +559,16 @@ public class SynapticMimicEntity extends MycelialMob {
             if (!turret.isJammed()) {
                 turret.applyCorrosiveJam(120);
                 sabotaged = true;
-                level.sendParticles(ModParticles.HIVE_EMBER.get(),
-                        turret.getBlockPos().getX() + 0.5, turret.getBlockPos().getY() + 1.0, turret.getBlockPos().getZ() + 0.5,
-                        8, 0.25, 0.25, 0.25, 0.02);
+                level.sendParticles(
+                        ModParticles.HIVE_EMBER.get(),
+                        turret.getBlockPos().getX() + 0.5,
+                        turret.getBlockPos().getY() + 1.0,
+                        turret.getBlockPos().getZ() + 0.5,
+                        8,
+                        0.25,
+                        0.25,
+                        0.25,
+                        0.02);
                 break;
             }
         }
@@ -543,9 +579,16 @@ public class SynapticMimicEntity extends MycelialMob {
                 if (!drone.isJammed()) {
                     drone.setJammedTicks(120);
                     sabotaged = true;
-                    level.sendParticles(ModParticles.HIVE_EMBER.get(),
-                            drone.getX(), drone.getY(0.5), drone.getZ(),
-                            8, 0.25, 0.25, 0.25, 0.02);
+                    level.sendParticles(
+                            ModParticles.HIVE_EMBER.get(),
+                            drone.getX(),
+                            drone.getY(0.5),
+                            drone.getZ(),
+                            8,
+                            0.25,
+                            0.25,
+                            0.25,
+                            0.02);
                     break;
                 }
             }
@@ -563,11 +606,18 @@ public class SynapticMimicEntity extends MycelialMob {
                 nodeBe.setSymbioticStability(next);
                 if (notifyPlayer != null) {
                     long overworldNow = level.getServer().overworld().getGameTime();
-                    MycorrhizalAcousticTracker.setTravelCooldown(notifyPlayer.getUUID(), overworldNow + 200L);
+                    MycorrhizalAcousticTracker.setTravelCooldown(level, notifyPlayer.getUUID(), overworldNow + 200L);
                 }
-                level.sendParticles(ModParticles.HIVE_PULSE.get(),
-                        nodePos.getX() + 0.5, nodePos.getY() + 0.8, nodePos.getZ() + 0.5,
-                        10, 0.35, 0.35, 0.35, 0.03);
+                level.sendParticles(
+                        ModParticles.HIVE_PULSE.get(),
+                        nodePos.getX() + 0.5,
+                        nodePos.getY() + 0.8,
+                        nodePos.getZ() + 0.5,
+                        10,
+                        0.35,
+                        0.35,
+                        0.35,
+                        0.03);
                 sabotaged = true;
                 break;
             }
@@ -584,7 +634,8 @@ public class SynapticMimicEntity extends MycelialMob {
             level.playSound(null, origin, ModSounds.SYNAPTIC_MIMIC_STRIKE.get(), SoundSource.HOSTILE, 0.85F, 0.75F);
             if (notifyPlayer != null) {
                 notifyPlayer.displayClientMessage(
-                        Component.translatable("message.mycelialmind.mimic_sabotage_alert").withStyle(ChatFormatting.YELLOW),
+                        Component.translatable("message.mycelialmind.mimic_sabotage_alert")
+                                .withStyle(ChatFormatting.YELLOW),
                         true);
             }
         }
@@ -593,7 +644,8 @@ public class SynapticMimicEntity extends MycelialMob {
 
     private boolean consolidateNearbyHostileBuffer(ServerLevel level, BlockPos origin, int radius) {
         int rSq = radius * radius;
-        for (BlockPos p : BlockPos.betweenClosed(origin.offset(-radius, -6, -radius), origin.offset(radius, 6, radius))) {
+        for (BlockPos p :
+                BlockPos.betweenClosed(origin.offset(-radius, -6, -radius), origin.offset(radius, 6, radius))) {
             if (p.distSqr(origin) > rSq || !level.isLoaded(p)) {
                 continue;
             }
@@ -613,8 +665,10 @@ public class SynapticMimicEntity extends MycelialMob {
         java.util.List<PurificationTurretBlockEntity> out = new java.util.ArrayList<>();
         BlockPos origin = this.blockPosition();
         int rSq = radius * radius;
-        for (BlockPos p : BlockPos.betweenClosed(origin.offset(-radius, -4, -radius), origin.offset(radius, 4, radius))) {
-            if (p.distSqr(origin) <= rSq && level.isLoaded(p)
+        for (BlockPos p :
+                BlockPos.betweenClosed(origin.offset(-radius, -4, -radius), origin.offset(radius, 4, radius))) {
+            if (p.distSqr(origin) <= rSq
+                    && level.isLoaded(p)
                     && level.getBlockEntity(p) instanceof PurificationTurretBlockEntity turret) {
                 out.add(turret);
             }
@@ -645,10 +699,10 @@ public class SynapticMimicEntity extends MycelialMob {
             drone.clearJam();
         }
 
-        level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                this.getX(), this.getY(0.6), this.getZ(), 16, 0.45, 0.5, 0.45, 0.05);
-        level.playSound(null, this.blockPosition(), ModSounds.SUPPRESSOR_DISCHARGE.get(),
-                SoundSource.PLAYERS, 0.9F, 1.35F);
+        level.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(), this.getX(), this.getY(0.6), this.getZ(), 16, 0.45, 0.5, 0.45, 0.05);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.SUPPRESSOR_DISCHARGE.get(), SoundSource.PLAYERS, 0.9F, 1.35F);
 
         if (sourcePlayer != null) {
             sourcePlayer.sendSystemMessage(Component.translatable("message.mycelialmind.mimic_unmasked_shock")
@@ -663,14 +717,25 @@ public class SynapticMimicEntity extends MycelialMob {
         SymbioticMutagen mirrored = isDesynced() ? null : getParasitizedMutagen();
         float slashDamage = 5.5F + (mirrored == SymbioticMutagen.CHITIN_THORNS ? 2.0F : 0.0F);
         AABB slashBox = this.getBoundingBox().inflate(2.4D, 0.8D, 2.4D);
-        for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, slashBox, e -> e != this && !(e instanceof MycelialMob))) {
-            if (hit.hurt(this.damageSources().mobAttack(this), slashDamage) && mirrored == SymbioticMutagen.PYRO_GLAND) {
+        for (LivingEntity hit :
+                level.getEntitiesOfClass(LivingEntity.class, slashBox, e -> e != this && !(e instanceof MycelialMob))) {
+            if (hit.hurt(this.damageSources().mobAttack(this), slashDamage)
+                    && mirrored == SymbioticMutagen.PYRO_GLAND) {
                 hit.igniteForSeconds(3);
             }
         }
-        level.sendParticles(ModParticles.PSYCHIC_WAVE.get(), this.getX() + dir.x * 1.1, this.getY(0.5), this.getZ() + dir.z * 1.1,
-                2, 0.2, 0.1, 0.2, 0.0);
-        level.playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_MIMIC_STRIKE.get(), SoundSource.HOSTILE, 0.9F, 1.1F);
+        level.sendParticles(
+                ModParticles.PSYCHIC_WAVE.get(),
+                this.getX() + dir.x * 1.1,
+                this.getY(0.5),
+                this.getZ() + dir.z * 1.1,
+                2,
+                0.2,
+                0.1,
+                0.2,
+                0.0);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.SYNAPTIC_MIMIC_STRIKE.get(), SoundSource.HOSTILE, 0.9F, 1.1F);
     }
 
     private void performSporeVolley(ServerLevel level, LivingEntity target) {
@@ -694,13 +759,14 @@ public class SynapticMimicEntity extends MycelialMob {
             spit.shoot(rx, dy, rz, velocity, 2.5F);
             level.addFreshEntity(spit);
         }
-        level.playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_MIMIC_STRIKE.get(), SoundSource.HOSTILE, 0.85F, 0.85F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.SYNAPTIC_MIMIC_STRIKE.get(), SoundSource.HOSTILE, 0.85F, 0.85F);
     }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        float adjusted = amount * SynapticMimicArchitectureEngine.computeUnmaskShockDamageMultiplier(
-                getShockTicks() > 0, isDesynced());
+        float adjusted = amount
+                * SynapticMimicArchitectureEngine.computeUnmaskShockDamageMultiplier(getShockTicks() > 0, isDesynced());
         SymbioticMutagen mirrored = isDesynced() ? null : getParasitizedMutagen();
         if (mirrored == SymbioticMutagen.BLAST_CARAPACE && source.is(DamageTypeTags.IS_EXPLOSION)) {
             adjusted *= 0.65F;
@@ -718,14 +784,23 @@ public class SynapticMimicEntity extends MycelialMob {
                     && source.getEntity() instanceof LivingEntity attacker
                     && attacker != this
                     && !(attacker instanceof MycelialMob)) {
-                float ratio = (mirrored == SymbioticMutagen.BLAST_CARAPACE || mirrored == SymbioticMutagen.CHITIN_THORNS)
-                        ? 0.45F : 0.35F;
+                float ratio =
+                        (mirrored == SymbioticMutagen.BLAST_CARAPACE || mirrored == SymbioticMutagen.CHITIN_THORNS)
+                                ? 0.45F
+                                : 0.35F;
                 float reflected = Math.max(1.0F, adjusted * ratio);
                 attacker.hurt(this.damageSources().thorns(this), reflected);
                 if (mirrored == SymbioticMutagen.ARCANE_SYNAPSE) {
                     attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));
                 }
-                this.level().playSound(null, this.blockPosition(), ModSounds.SYNAPTIC_MIMIC_STRIKE.get(), SoundSource.HOSTILE, 0.75F, 1.25F);
+                this.level()
+                        .playSound(
+                                null,
+                                this.blockPosition(),
+                                ModSounds.SYNAPTIC_MIMIC_STRIKE.get(),
+                                SoundSource.HOSTILE,
+                                0.75F,
+                                1.25F);
             }
         }
         return result;

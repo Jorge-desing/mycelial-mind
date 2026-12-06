@@ -1,9 +1,9 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * Recursive clean-room forward-decomposition HTN planner that simulates preconditions
@@ -16,25 +16,21 @@ public final class HiveHtnPlanner {
     public static final int MAX_EXPANSIONS = 32;
 
     @SuppressWarnings("unchecked")
-    public static final HiveBrainKey<ArrayDeque<HiveHtnTask.Primitive>> HTN_QUEUE_KEY =
-            HiveBrainKey.of(
-                    "htn_primitive_queue",
-                    (Class<ArrayDeque<HiveHtnTask.Primitive>>) (Class<?>) ArrayDeque.class);
-    public static final HiveBrainKey<String> HTN_ROOT_TASK_KEY =
-            HiveBrainKey.of("htn_root_task", String.class);
+    public static final HiveBrainKey<ArrayDeque<HiveHtnTask.Primitive>> HTN_QUEUE_KEY = HiveBrainKey.of(
+            "htn_primitive_queue", (Class<ArrayDeque<HiveHtnTask.Primitive>>) (Class<?>) ArrayDeque.class);
+
+    public static final HiveBrainKey<String> HTN_ROOT_TASK_KEY = HiveBrainKey.of("htn_root_task", String.class);
 
     public record HtnPlan(
             ArrayDeque<HiveHtnTask.Primitive> primitives,
             String rootId,
             List<String> methodTrace,
             float score,
-            int expansionsUsed
-    ) {
+            int expansionsUsed) {
         public static final HtnPlan EMPTY = new HtnPlan(new ArrayDeque<>(), "", List.of(), 0.0F, 0);
     }
 
-    private HiveHtnPlanner() {
-    }
+    private HiveHtnPlanner() {}
 
     public static ArrayDeque<HiveHtnTask.Primitive> planBest(
             HiveHtnTask.HiveHtnDomain domain, HiveHtnWorldState initialState) {
@@ -52,7 +48,7 @@ public final class HiveHtnPlanner {
             return result;
         }
         List<HiveHtnTask.Primitive> buffer = new ArrayList<>(MAX_PLAN_LENGTH);
-        int[] expansions = new int[]{0};
+        int[] expansions = new int[] {0};
         if (decomposeRecursive(domain, rootTaskId, initialState.copy(), buffer, 0, expansions)) {
             result.addAll(buffer);
         }
@@ -76,8 +72,8 @@ public final class HiveHtnPlanner {
         }
         HiveHtnScorer safeScorer = scorer != null ? scorer : HiveHtnScorer.NEUTRAL;
         int bwTier = initialState.getInt(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 2);
-        int effectiveMaxDepth = Math.min(maxDepth > 0 ? maxDepth : MAX_DEPTH,
-                bwTier <= 0 ? 2 : (bwTier == 1 ? 4 : MAX_DEPTH));
+        int effectiveMaxDepth =
+                Math.min(maxDepth > 0 ? maxDepth : MAX_DEPTH, bwTier <= 0 ? 2 : (bwTier == 1 ? 4 : MAX_DEPTH));
         int effectiveMethodCap = bwTier <= 0 ? 1 : (bwTier == 1 ? 3 : Integer.MAX_VALUE);
         int effectiveBudget = Math.max(4, budgetExpansions > 0 ? budgetExpansions : MAX_EXPANSIONS);
 
@@ -85,9 +81,18 @@ public final class HiveHtnPlanner {
         List<HiveHtnTask.Primitive> curPrims = new ArrayList<>(MAX_PLAN_LENGTH);
         List<HiveHtnTask.Method> curMethods = new ArrayList<>(MAX_PLAN_LENGTH);
         exploreAllRecursive(
-                domain, rootTaskId, initialState, initialState.copy(),
-                safeScorer, effectiveMaxDepth, effectiveMethodCap, effectiveBudget,
-                0, curPrims, curMethods, search);
+                domain,
+                rootTaskId,
+                initialState,
+                initialState.copy(),
+                safeScorer,
+                effectiveMaxDepth,
+                effectiveMethodCap,
+                effectiveBudget,
+                0,
+                curPrims,
+                curMethods,
+                search);
 
         if (search.bestCompletePrims != null && !search.bestCompletePrims.isEmpty()) {
             return new HtnPlan(
@@ -123,7 +128,9 @@ public final class HiveHtnPlanner {
         if (domain == null || currentState == null) {
             return HtnPlan.EMPTY;
         }
-        String rootId = (current != null && current.rootId() != null && !current.rootId().isBlank())
+        String rootId = (current != null
+                        && current.rootId() != null
+                        && !current.rootId().isBlank())
                 ? current.rootId()
                 : HiveHtnTask.resolveRootTaskId(currentState);
         return planScored(domain, rootId, currentState, scorer, budgetExpansions, MAX_DEPTH);
@@ -131,10 +138,16 @@ public final class HiveHtnPlanner {
 
     private static final class BestSearchState {
         int expansions = 0;
-        @Nullable List<HiveHtnTask.Primitive> bestCompletePrims;
+
+        @Nullable
+        List<HiveHtnTask.Primitive> bestCompletePrims;
+
         List<String> bestCompleteMethods = List.of();
         float bestCompleteScore = -Float.MAX_VALUE;
-        @Nullable List<HiveHtnTask.Primitive> bestPartialPrims;
+
+        @Nullable
+        List<HiveHtnTask.Primitive> bestPartialPrims;
+
         List<String> bestPartialMethods = List.of();
         float bestPartialScore = -Float.MAX_VALUE;
     }
@@ -199,9 +212,18 @@ public final class HiveHtnPlanner {
             for (String subId : method.subtaskIds()) {
                 int beforeCount = curPrims.size();
                 exploreSubtaskChain(
-                        domain, subId, initialState, branchState,
-                        scorer, maxDepth, methodCap, budgetExpansions, depth + 1,
-                        curPrims, curMethods, search);
+                        domain,
+                        subId,
+                        initialState,
+                        branchState,
+                        scorer,
+                        maxDepth,
+                        methodCap,
+                        budgetExpansions,
+                        depth + 1,
+                        curPrims,
+                        curMethods,
+                        search);
                 if (curPrims.size() == beforeCount && domain.getTask(subId) instanceof HiveHtnTask.Primitive) {
                     allSubtasksOk = false;
                     break;
@@ -269,8 +291,19 @@ public final class HiveHtnPlanner {
                 boolean ok = true;
                 for (String nestedId : m.subtaskIds()) {
                     int b = curPrims.size();
-                    exploreSubtaskChain(domain, nestedId, initialState, subState, scorer,
-                            maxDepth, methodCap, budgetExpansions, depth + 1, curPrims, curMethods, search);
+                    exploreSubtaskChain(
+                            domain,
+                            nestedId,
+                            initialState,
+                            subState,
+                            scorer,
+                            maxDepth,
+                            methodCap,
+                            budgetExpansions,
+                            depth + 1,
+                            curPrims,
+                            curMethods,
+                            search);
                     if (curPrims.size() == b) {
                         ok = false;
                         break;

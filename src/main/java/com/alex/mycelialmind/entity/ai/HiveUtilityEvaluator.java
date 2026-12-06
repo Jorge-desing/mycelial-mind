@@ -1,26 +1,24 @@
 package com.alex.mycelialmind.entity.ai;
 
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.MycelialMob;
+import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.StimulusType;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-
-import javax.annotation.Nullable;
 
 /**
  * Continuous utility scorer [0.0, 1.0] combining mob health, Hive Mind alert level,
  * EvolutionRank, AdaptationTraits, and nearest Node/Pylon blackboard memories.
  */
 public final class HiveUtilityEvaluator {
-    private HiveUtilityEvaluator() {
-    }
+    private HiveUtilityEvaluator() {}
 
     public static float responseSigmoid(float x, float k, float midpoint) {
         float clamped = Mth.clamp(x, 0.0F, 1.0F);
@@ -72,11 +70,14 @@ public final class HiveUtilityEvaluator {
         float healthRatio = responseSigmoid(mob.getHealth() / Math.max(1.0F, mob.getMaxHealth()), 6.0F, 0.35F);
         float alert = HiveBrainBridge.getHiveAlertLevel(mob);
         float traitBonus = mob.hasTrait(AdaptationTrait.BLAST_SHIELDED) ? 0.20F : 0.0F;
-        float rankBonus = mob.getEvolutionRank() == EvolutionRank.ELITE ? 0.15F
+        float rankBonus = mob.getEvolutionRank() == EvolutionRank.ELITE
+                ? 0.15F
                 : (mob.getEvolutionRank() == EvolutionRank.MUTATED ? 0.08F : 0.0F);
         var order = HiveBrainBridge.getHiveOrder(mob);
         float orderBonus = (order == com.alex.mycelialmind.hive.HiveOrder.PRESSURE_TARGET
-                || order == com.alex.mycelialmind.hive.HiveOrder.FLANK_PERIMETER) ? 0.18F : 0.0F;
+                        || order == com.alex.mycelialmind.hive.HiveOrder.FLANK_PERIMETER)
+                ? 0.18F
+                : 0.0F;
         float cohesionBonus = HiveBrainBridge.getNearbyAllyCount(mob) >= 2 ? 0.12F : 0.0F;
         float influenceBonus = 0.0F;
         if (mob.level() instanceof ServerLevel serverLevel) {
@@ -84,7 +85,17 @@ public final class HiveUtilityEvaluator {
             influenceBonus = 0.10F * cell.pheromone() + 0.08F * cell.control();
         }
         float xpBonus = combatXpChargeBonus(HiveBrainBridge.getCombatXp(mob));
-        return Mth.clamp(0.35F * healthRatio + 0.30F * alert + traitBonus + rankBonus + orderBonus + cohesionBonus + influenceBonus + xpBonus, 0.0F, 1.0F);
+        return Mth.clamp(
+                0.35F * healthRatio
+                        + 0.30F * alert
+                        + traitBonus
+                        + rankBonus
+                        + orderBonus
+                        + cohesionBonus
+                        + influenceBonus
+                        + xpBonus,
+                0.0F,
+                1.0F);
     }
 
     public static float combatXpChargeBonus(int combatXp) {
@@ -112,7 +123,8 @@ public final class HiveUtilityEvaluator {
         }
         double distSq = mob.distanceToSqr(target);
         float proximity = distSq < 25.0D ? 1.0F : (distSq < 64.0D ? 0.45F : 0.0F);
-        float lowHealth = responseExponential(1.0F - Mth.clamp(mob.getHealth() / Math.max(1.0F, mob.getMaxHealth()), 0.0F, 1.0F), 1.35F);
+        float lowHealth = responseExponential(
+                1.0F - Mth.clamp(mob.getHealth() / Math.max(1.0F, mob.getMaxHealth()), 0.0F, 1.0F), 1.35F);
         float alert = HiveBrainBridge.getHiveAlertLevel(mob);
         float traitBonus = mob.hasTrait(AdaptationTrait.PROJECTILE_DEFLECT) ? 0.15F : 0.0F;
         float influencePressure = 0.0F;
@@ -126,7 +138,16 @@ public final class HiveUtilityEvaluator {
         }
         StimulusType lastStimulus = HiveBrainBridge.getLastAttackStimulus(mob);
         float stimulusOffset = stimulusKiteOffset(lastStimulus);
-        return Mth.clamp(0.50F * proximity + 0.30F * lowHealth + 0.15F * alert + traitBonus + influencePressure + tideOffset + stimulusOffset, 0.0F, 1.0F);
+        return Mth.clamp(
+                0.50F * proximity
+                        + 0.30F * lowHealth
+                        + 0.15F * alert
+                        + traitBonus
+                        + influencePressure
+                        + tideOffset
+                        + stimulusOffset,
+                0.0F,
+                1.0F);
     }
 
     public static float evaluateRegroupUtility(MycelialMob mob) {

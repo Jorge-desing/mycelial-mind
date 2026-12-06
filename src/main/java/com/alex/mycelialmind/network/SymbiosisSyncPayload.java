@@ -7,6 +7,7 @@ import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.util.EnumBitmask;
 import io.netty.buffer.ByteBuf;
+import java.util.Set;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -14,8 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import java.util.Set;
 
 /**
  * Synchronizes the local player's equipped SymbioticMutagens and Mycelial Infection level.
@@ -29,8 +28,7 @@ public record SymbiosisSyncPayload(int mutagenMask, int infectionLevel) implemen
             SymbiosisSyncPayload::mutagenMask,
             ByteBufCodecs.VAR_INT,
             SymbiosisSyncPayload::infectionLevel,
-            SymbiosisSyncPayload::new
-    );
+            SymbiosisSyncPayload::new);
 
     public static SymbiosisSyncPayload forPlayer(ServerPlayer player) {
         PlayerSymbiosisData data = player.getData(ModAttachments.SYMBIOSIS);

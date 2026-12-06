@@ -10,6 +10,8 @@ import com.alex.mycelialmind.network.SovereignColonySyncPayload;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -27,9 +29,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
-
-import java.util.List;
-import java.util.Locale;
 
 /**
  * Sovereign Command Staff: cycles tactical marking modes on Shift+Right-Click in air,
@@ -101,7 +100,8 @@ public class SovereignCommandStaffItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (level instanceof ServerLevel serverLevel && !player.isCreative()
+        if (level instanceof ServerLevel serverLevel
+                && !player.isCreative()
                 && !SovereignNexusBlockEntity.isSovereignUnlocked(serverLevel)
                 && SovereignColonySavedData.get(serverLevel).findContainingColony(player.blockPosition()) == null) {
             player.displayClientMessage(Component.translatable("message.mycelialmind.sovereign_nexus_locked"), true);
@@ -111,26 +111,41 @@ public class SovereignCommandStaffItem extends Item {
             if (!level.isClientSide()) {
                 StaffMode next = getMode(stack).next();
                 setMode(stack, next);
-                level.playSound(null, player.blockPosition(), ModSounds.COMMAND_STAFF_MARK.get(),
-                        SoundSource.PLAYERS, 0.7F, 1.3F);
-                player.displayClientMessage(Component.translatable("message.mycelialmind.staff_mode_changed",
-                        Component.translatable(next.nameKey()).withStyle(next.color())), true);
+                level.playSound(
+                        null,
+                        player.blockPosition(),
+                        ModSounds.COMMAND_STAFF_MARK.get(),
+                        SoundSource.PLAYERS,
+                        0.7F,
+                        1.3F);
+                player.displayClientMessage(
+                        Component.translatable(
+                                "message.mycelialmind.staff_mode_changed",
+                                Component.translatable(next.nameKey()).withStyle(next.color())),
+                        true);
             }
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
         }
 
-        if (!level.isClientSide() && level instanceof ServerLevel serverLevel && getMode(stack) == StaffMode.RALLY_COLONY) {
+        if (!level.isClientSide()
+                && level instanceof ServerLevel serverLevel
+                && getMode(stack) == StaffMode.RALLY_COLONY) {
             SovereignColonyData colony = SovereignColonySavedData.get(serverLevel)
                     .findNearestColony(player.blockPosition(), player.getUUID(), 128.0D);
             if (colony == null) {
-                player.displayClientMessage(Component.translatable("message.mycelialmind.no_colony_nearby")
-                        .withStyle(ChatFormatting.RED), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.no_colony_nearby")
+                                .withStyle(ChatFormatting.RED),
+                        true);
             } else if (serverLevel.getBlockEntity(colony.getNexusPos()) instanceof SovereignNexusBlockEntity nexus) {
                 if (player.isCreative()) nexus.enableAdministrativeOverride(serverLevel);
-                if (!SovereignNexusBlockEntity.isColonyActive(serverLevel, colony.getNexusPos())) return InteractionResultHolder.fail(stack);
+                if (!SovereignNexusBlockEntity.isColonyActive(serverLevel, colony.getNexusPos()))
+                    return InteractionResultHolder.fail(stack);
                 int recalled = nexus.recallAllWorkers(serverLevel);
-                player.displayClientMessage(Component.translatable("message.mycelialmind.colony_recalled", recalled)
-                        .withStyle(ChatFormatting.AQUA), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.colony_recalled", recalled)
+                                .withStyle(ChatFormatting.AQUA),
+                        true);
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
@@ -151,16 +166,20 @@ public class SovereignCommandStaffItem extends Item {
             return InteractionResult.PASS;
         }
 
-        SovereignColonyData colony = SovereignColonySavedData.get(serverLevel)
-                .findNearestColony(clicked, player.getUUID(), 128.0D);
+        SovereignColonyData colony =
+                SovereignColonySavedData.get(serverLevel).findNearestColony(clicked, player.getUUID(), 128.0D);
         if (colony == null) {
-            player.displayClientMessage(Component.translatable("message.mycelialmind.no_colony_nearby")
-                    .withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(
+                    Component.translatable("message.mycelialmind.no_colony_nearby")
+                            .withStyle(ChatFormatting.RED),
+                    true);
             return InteractionResult.FAIL;
         }
 
-        if (!player.isCreative() && !SovereignNexusBlockEntity.isColonyActive(serverLevel, colony.getNexusPos())) return InteractionResult.FAIL;
-        if (player.isCreative() && serverLevel.getBlockEntity(colony.getNexusPos()) instanceof SovereignNexusBlockEntity nexus) {
+        if (!player.isCreative() && !SovereignNexusBlockEntity.isColonyActive(serverLevel, colony.getNexusPos()))
+            return InteractionResult.FAIL;
+        if (player.isCreative()
+                && serverLevel.getBlockEntity(colony.getNexusPos()) instanceof SovereignNexusBlockEntity nexus) {
             nexus.enableAdministrativeOverride(serverLevel);
         }
         StaffMode mode = getMode(context.getItemInHand());
@@ -168,30 +187,37 @@ public class SovereignCommandStaffItem extends Item {
             BlockPos source = colony.findNearestMemorySite(player.blockPosition(), 16.0D);
             BlockPos target = colony.findNearestMemorySite(clicked, 2.0D);
             if (source == null || target == null) {
-                player.displayClientMessage(Component.translatable("message.mycelialmind.colony.dialect_bad_route"), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.colony.dialect_bad_route"), true);
                 return InteractionResult.FAIL;
             }
-            var meaning = switch (mode) {
-                case DIALECT_ESCORT -> com.alex.mycelialmind.colony.ColonySiteHabit.ESCORTED_COURIER;
-                case DIALECT_REST -> com.alex.mycelialmind.colony.ColonySiteHabit.REST_BEFORE_RETURN;
-                default -> com.alex.mycelialmind.colony.ColonySiteHabit.STAGGERED_PICKUP;
-            };
-            com.alex.mycelialmind.colony.ColonyDialectCallDirector.emit(serverLevel, colony, source, target, meaning, player);
+            var meaning =
+                    switch (mode) {
+                        case DIALECT_ESCORT -> com.alex.mycelialmind.colony.ColonySiteHabit.ESCORTED_COURIER;
+                        case DIALECT_REST -> com.alex.mycelialmind.colony.ColonySiteHabit.REST_BEFORE_RETURN;
+                        default -> com.alex.mycelialmind.colony.ColonySiteHabit.STAGGERED_PICKUP;
+                    };
+            com.alex.mycelialmind.colony.ColonyDialectCallDirector.emit(
+                    serverLevel, colony, source, target, meaning, player);
             return InteractionResult.CONSUME;
         }
         if (mode == StaffMode.RALLY_COLONY) {
             if (serverLevel.getBlockEntity(colony.getNexusPos()) instanceof SovereignNexusBlockEntity nexus) {
                 int recalled = nexus.recallAllWorkers(serverLevel);
-                player.displayClientMessage(Component.translatable("message.mycelialmind.colony_recalled", recalled)
-                        .withStyle(ChatFormatting.AQUA), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.colony_recalled", recalled)
+                                .withStyle(ChatFormatting.AQUA),
+                        true);
             }
             return InteractionResult.CONSUME;
         }
 
         if (mode == StaffMode.LINK_INPUT_CHEST || mode == StaffMode.LINK_OUTPUT_CHEST) {
             if (serverLevel.getCapability(Capabilities.ItemHandler.BLOCK, clicked, context.getClickedFace()) == null) {
-                player.displayClientMessage(Component.translatable("message.mycelialmind.staff_requires_container")
-                        .withStyle(ChatFormatting.YELLOW), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.staff_requires_container")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
                 return InteractionResult.FAIL;
             }
             boolean added = mode == StaffMode.LINK_INPUT_CHEST
@@ -205,15 +231,14 @@ public class SovereignCommandStaffItem extends Item {
             return InteractionResult.CONSUME;
         }
 
-        WorkZoneType zoneType = switch (mode) {
-            case MARK_HARVEST_ZONE -> WorkZoneType.HARVEST;
-            case MARK_MINE_ZONE -> WorkZoneType.MINE;
-            case MARK_PATROL_ZONE -> WorkZoneType.PATROL;
-            default -> WorkZoneType.BUILD;
-        };
-        BlockPos anchor = zoneType == WorkZoneType.HARVEST || zoneType == WorkZoneType.MINE
-                ? clicked
-                : clicked.above();
+        WorkZoneType zoneType =
+                switch (mode) {
+                    case MARK_HARVEST_ZONE -> WorkZoneType.HARVEST;
+                    case MARK_MINE_ZONE -> WorkZoneType.MINE;
+                    case MARK_PATROL_ZONE -> WorkZoneType.PATROL;
+                    default -> WorkZoneType.BUILD;
+                };
+        BlockPos anchor = zoneType == WorkZoneType.HARVEST || zoneType == WorkZoneType.MINE ? clicked : clicked.above();
         boolean added = colony.toggleWorkZone(zoneType, anchor);
         SovereignColonySavedData.get(serverLevel).setDirty();
         sendFeedback(serverLevel, player, anchor, mode, added);
@@ -225,11 +250,7 @@ public class SovereignCommandStaffItem extends Item {
 
     @Override
     public InteractionResult interactLivingEntity(
-            ItemStack stack,
-            Player player,
-            LivingEntity interactionTarget,
-            InteractionHand usedHand
-    ) {
+            ItemStack stack, Player player, LivingEntity interactionTarget, InteractionHand usedHand) {
         if (!(interactionTarget instanceof ColonySymbiontEntity worker)) {
             return InteractionResult.PASS;
         }
@@ -239,14 +260,29 @@ public class SovereignCommandStaffItem extends Item {
             }
             SymbiontCaste nextCaste = worker.getCaste().next();
             worker.setCaste(nextCaste);
-            serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                    worker.getX(), worker.getY() + 0.9, worker.getZ(), 10, 0.3, 0.3, 0.3, 0.03);
-            serverLevel.playSound(null, worker.blockPosition(), ModSounds.COMMAND_STAFF_MARK.get(),
-                    SoundSource.PLAYERS, 0.85F, 1.15F);
-            player.displayClientMessage(Component.translatable(
-                    "message.mycelialmind.symbiont_caste_switched",
-                    Component.translatable(nextCaste.nameKey()).withStyle(ChatFormatting.AQUA)
-            ).withStyle(ChatFormatting.GREEN), true);
+            serverLevel.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    worker.getX(),
+                    worker.getY() + 0.9,
+                    worker.getZ(),
+                    10,
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.03);
+            serverLevel.playSound(
+                    null,
+                    worker.blockPosition(),
+                    ModSounds.COMMAND_STAFF_MARK.get(),
+                    SoundSource.PLAYERS,
+                    0.85F,
+                    1.15F);
+            player.displayClientMessage(
+                    Component.translatable(
+                                    "message.mycelialmind.symbiont_caste_switched",
+                                    Component.translatable(nextCaste.nameKey()).withStyle(ChatFormatting.AQUA))
+                            .withStyle(ChatFormatting.GREEN),
+                    true);
             if (player instanceof ServerPlayer sp && worker.getNexusPos() != null) {
                 SovereignColonySyncPayload.syncToPlayer(sp, worker.getNexusPos(), false);
             }
@@ -255,21 +291,38 @@ public class SovereignCommandStaffItem extends Item {
     }
 
     private static void sendFeedback(ServerLevel level, Player player, BlockPos pos, StaffMode mode, boolean added) {
-        level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.03);
-        level.playSound(null, pos, ModSounds.COMMAND_STAFF_MARK.get(), SoundSource.PLAYERS, 0.85F, added ? 1.25F : 0.85F);
-        player.displayClientMessage(Component.translatable(
-                added ? "message.mycelialmind.staff_marked" : "message.mycelialmind.staff_unmarked",
-                Component.translatable(mode.nameKey()).withStyle(mode.color()),
-                pos.getX(), pos.getY(), pos.getZ()
-        ).withStyle(added ? ChatFormatting.GREEN : ChatFormatting.GRAY), true);
+        level.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.1,
+                pos.getZ() + 0.5,
+                10,
+                0.3,
+                0.3,
+                0.3,
+                0.03);
+        level.playSound(
+                null, pos, ModSounds.COMMAND_STAFF_MARK.get(), SoundSource.PLAYERS, 0.85F, added ? 1.25F : 0.85F);
+        player.displayClientMessage(
+                Component.translatable(
+                                added ? "message.mycelialmind.staff_marked" : "message.mycelialmind.staff_unmarked",
+                                Component.translatable(mode.nameKey()).withStyle(mode.color()),
+                                pos.getX(),
+                                pos.getY(),
+                                pos.getZ())
+                        .withStyle(added ? ChatFormatting.GREEN : ChatFormatting.GRAY),
+                true);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         StaffMode mode = getMode(stack);
-        tooltip.add(Component.translatable("tooltip.mycelialmind.sovereign_command_staff",
-                Component.translatable(mode.nameKey()).withStyle(mode.color())).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.mycelialmind.sovereign_command_staff.hint").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable(
+                        "tooltip.mycelialmind.sovereign_command_staff",
+                        Component.translatable(mode.nameKey()).withStyle(mode.color()))
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.mycelialmind.sovereign_command_staff.hint")
+                .withStyle(ChatFormatting.AQUA));
     }
 }

@@ -6,6 +6,7 @@ import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.SinkholeEcosystemEngine;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -26,8 +27,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
-
-import java.util.List;
 
 /**
  * Bioluminescent root-cavern moss substrate that accumulates golden-cyan sap.
@@ -55,8 +54,7 @@ public class RootSapMossBlock extends Block {
             BlockPos pos,
             Player player,
             InteractionHand hand,
-            BlockHitResult hitResult
-    ) {
+            BlockHitResult hitResult) {
         boolean isBottle = stack.is(Items.GLASS_BOTTLE);
         boolean isExtractor = stack.is(ModItems.BIO_EXTRACTOR.get());
         if (!isBottle && !isExtractor) {
@@ -64,8 +62,10 @@ public class RootSapMossBlock extends Block {
         }
         if (!state.getValue(SAP_READY)) {
             if (!level.isClientSide()) {
-                player.displayClientMessage(Component.translatable("message.mycelialmind.root_sap_moss_depleted")
-                        .withStyle(ChatFormatting.YELLOW), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.root_sap_moss_depleted")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -84,11 +84,23 @@ public class RootSapMossBlock extends Block {
             if (!player.getInventory().add(vial)) {
                 Block.popResource(serverLevel, pos.above(), vial);
             }
-            serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                    pos.getX() + 0.5D, pos.getY() + 1.05D, pos.getZ() + 0.5D,
-                    12, 0.3D, 0.2D, 0.3D, 0.03D);
-            serverLevel.playSound(null, pos, isExtractor ? ModSounds.BIO_EXTRACTOR_DRAW.get() : ModSounds.ROOT_SAP_HARVEST.get(),
-                    SoundSource.BLOCKS, 0.85F, 1.05F);
+            serverLevel.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    pos.getX() + 0.5D,
+                    pos.getY() + 1.05D,
+                    pos.getZ() + 0.5D,
+                    12,
+                    0.3D,
+                    0.2D,
+                    0.3D,
+                    0.03D);
+            serverLevel.playSound(
+                    null,
+                    pos,
+                    isExtractor ? ModSounds.BIO_EXTRACTOR_DRAW.get() : ModSounds.ROOT_SAP_HARVEST.get(),
+                    SoundSource.BLOCKS,
+                    0.85F,
+                    1.05F);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -102,15 +114,22 @@ public class RootSapMossBlock extends Block {
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(SAP_READY)) {
             HiveMindSavedData hive = HiveMindSavedData.get(level);
-            HiveProgressionTier tier = HiveProgressionTier.resolveEffectiveTier(
-                    hive.getThreatLevel(), hive.getHighestTierReached());
+            HiveProgressionTier tier =
+                    HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
             float chance = SinkholeEcosystemEngine.computeSapRegrowthChance(tier);
             if (random.nextFloat() < chance) {
                 level.setBlockAndUpdate(pos, state.setValue(SAP_READY, true));
                 level.updateNeighbourForOutputSignal(pos, this);
-                level.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5D, pos.getY() + 1.05D, pos.getZ() + 0.5D,
-                        6, 0.25D, 0.15D, 0.25D, 0.01D);
+                level.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5D,
+                        pos.getY() + 1.05D,
+                        pos.getZ() + 0.5D,
+                        6,
+                        0.25D,
+                        0.15D,
+                        0.25D,
+                        0.01D);
             }
         }
     }
@@ -126,7 +145,8 @@ public class RootSapMossBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.mycelialmind.block.root_sap_moss")
                 .withStyle(ChatFormatting.GREEN));
     }

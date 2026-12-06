@@ -1,7 +1,7 @@
 package com.alex.mycelialmind.colony;
 
-import javax.annotation.Nullable;
 import java.util.Locale;
+import javax.annotation.Nullable;
 
 /**
  * Clean-room behavioral temperament traits governing Symbiont work cadence,
@@ -31,8 +31,7 @@ public enum SymbiontTemperament {
             double fatigueRateMultiplier,
             double moraleStabilityMultiplier,
             double combatDamageMultiplier,
-            double domainXpMultiplier
-    ) {
+            double domainXpMultiplier) {
         this.id = id;
         this.index = index;
         this.workSpeedMultiplier = workSpeedMultiplier;

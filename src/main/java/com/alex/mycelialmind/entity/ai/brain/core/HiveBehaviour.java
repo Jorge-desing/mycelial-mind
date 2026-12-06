@@ -1,14 +1,6 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.behavior.Behavior;
-import net.minecraft.world.entity.ai.behavior.BehaviorControl;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
-
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -16,6 +8,13 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
 /**
  * Clean-room {@link BehaviorControl} implementation providing fluent preconditions,
@@ -145,18 +144,16 @@ public abstract class HiveBehaviour<E extends LivingEntity> implements BehaviorC
                 && entity instanceof HiveBrainOwner<?> owner
                 && owner.getHiveBrain() != null) {
             HiveBrain<?> brain = owner.getHiveBrain();
-            boolean acquired = brain.getResourceArbiter().acquire(
-                    this,
-                    this.requiredChannelMask,
-                    this.channelPriority,
-                    displaced -> {
+            boolean acquired = brain.getResourceArbiter()
+                    .acquire(this, this.requiredChannelMask, this.channelPriority, displaced -> {
                         if (displaced instanceof HiveBehaviour<?> prev) {
                             stopPreemptedBehaviour(prev, level, entity, gameTime);
-                            brain.getTrace().record(
-                                    gameTime,
-                                    HiveBrainTrace.EventKind.CHANNEL_PREEMPT,
-                                    debugString() + " preempted " + prev.debugString()
-                                            + " (" + HiveResourceChannel.formatMask(this.requiredChannelMask) + ")");
+                            brain.getTrace()
+                                    .record(
+                                            gameTime,
+                                            HiveBrainTrace.EventKind.CHANNEL_PREEMPT,
+                                            debugString() + " preempted " + prev.debugString() + " ("
+                                                    + HiveResourceChannel.formatMask(this.requiredChannelMask) + ")");
                         }
                     });
             if (!acquired) {
@@ -180,7 +177,8 @@ public abstract class HiveBehaviour<E extends LivingEntity> implements BehaviorC
         if (this.requiredChannelMask != 0
                 && entity instanceof HiveBrainOwner<?> owner
                 && owner.getHiveBrain() != null
-                && !owner.getHiveBrain().getResourceArbiter()
+                && !owner.getHiveBrain()
+                        .getResourceArbiter()
                         .canAcquire(this, this.requiredChannelMask, this.channelPriority)) {
             return false;
         }
@@ -259,22 +257,19 @@ public abstract class HiveBehaviour<E extends LivingEntity> implements BehaviorC
         start(entity);
     }
 
-    protected void start(E entity) {
-    }
+    protected void start(E entity) {}
 
     protected void tick(ServerLevel level, E entity, long gameTime) {
         tick(entity);
     }
 
-    protected void tick(E entity) {
-    }
+    protected void tick(E entity) {}
 
     protected void stop(ServerLevel level, E entity, long gameTime) {
         stop(entity);
     }
 
-    protected void stop(E entity) {
-    }
+    protected void stop(E entity) {}
 
     protected abstract List<Pair<MemoryModuleType<?>, MemoryStatus>> getMemoryRequirements();
 

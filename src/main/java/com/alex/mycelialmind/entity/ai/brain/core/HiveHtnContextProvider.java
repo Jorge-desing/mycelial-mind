@@ -22,6 +22,5 @@ public interface HiveHtnContextProvider<E extends LivingEntity & HiveBrainOwner<
             HiveBrain<E> brain,
             HiveHtnPlanner.HtnPlan plan,
             HiveHtnWorldState state,
-            long gameTime) {
-    }
+            long gameTime) {}
 }

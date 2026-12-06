@@ -12,8 +12,7 @@ import net.minecraft.world.damagesource.DamageType;
  * Registers the 5 data-driven {@link DamageType} definitions for Mycelial Mind.
  */
 public final class MycelialDamageTypeBootstrap {
-    private MycelialDamageTypeBootstrap() {
-    }
+    private MycelialDamageTypeBootstrap() {}
 
     public static void bootstrap(BootstrapContext<DamageType> context) {
         register(context, ModDamageTypes.ACID_RAIN, DamageScaling.ALWAYS, 0.1F);
@@ -27,8 +26,7 @@ public final class MycelialDamageTypeBootstrap {
             BootstrapContext<DamageType> context,
             ResourceKey<DamageType> key,
             DamageScaling scaling,
-            float exhaustion
-    ) {
+            float exhaustion) {
         String msgId = MycelialMind.MODID + "." + key.location().getPath();
         context.register(key, new DamageType(msgId, scaling, exhaustion, DamageEffects.HURT));
     }

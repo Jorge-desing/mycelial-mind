@@ -3,18 +3,22 @@ package com.alex.mycelialmind.network;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
 import com.alex.mycelialmind.client.screen.ClientColonyOpener;
-import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.ColonyReconstruction;
 import com.alex.mycelialmind.colony.ColonyReconstructionStatus;
-import com.alex.mycelialmind.colony.ColonyWitnessMemory;
-import com.alex.mycelialmind.hive.ColonyReconstructionDirector;
-import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.colony.ColonySiteHabit;
+import com.alex.mycelialmind.colony.ColonyWitnessMemory;
+import com.alex.mycelialmind.colony.SovereignColonyData;
+import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.colony.SymbiontRank;
 import com.alex.mycelialmind.colony.SymbiontTemperament;
+import com.alex.mycelialmind.hive.ColonyReconstructionDirector;
 import com.alex.mycelialmind.network.ClientColonyCache.WorkerSnapshot;
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,11 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
 
 /**
  * Synchronizes Sovereign Hive Colony telemetry and worker roster to the client.
@@ -57,8 +56,8 @@ public record SovereignColonySyncPayload(
         int memoryTransferHabit,
         boolean memoryTransferInTransit,
         List<ClientColonyCache.ReconstructionSnapshot> reconstructions,
-        boolean openScreen
-) implements CustomPacketPayload {
+        boolean openScreen)
+        implements CustomPacketPayload {
     public static final Type<SovereignColonySyncPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "sovereign_colony_sync"));
 
@@ -81,25 +80,36 @@ public record SovereignColonySyncPayload(
             int workZones = ByteBufCodecs.VAR_INT.decode(buf);
             int activeOrders = ByteBufCodecs.VAR_INT.decode(buf);
             int activeRaidRemaining = ByteBufCodecs.VAR_INT.decode(buf);
-            List<WorkerSnapshot> workers = NetworkCodecSupport.decodeClampedList(buf, 32, b -> new WorkerSnapshot(
-                    NetworkCodecSupport.readUuid(b),
-                    SymbiontCaste.fromIndex(ByteBufCodecs.VAR_INT.decode(b)),
-                    SymbiontRank.fromIndex(ByteBufCodecs.VAR_INT.decode(b)),
-                    SymbiontTemperament.fromIndex(ByteBufCodecs.VAR_INT.decode(b)),
-                    ByteBufCodecs.VAR_INT.decode(b),
-                    ByteBufCodecs.VAR_INT.decode(b),
-                    ByteBufCodecs.VAR_INT.decode(b),
-                    ByteBufCodecs.BOOL.decode(b),
-                    ByteBufCodecs.VAR_INT.decode(b)));
-            List<ClientColonyCache.SiteMemorySnapshot> memories = NetworkCodecSupport.decodeClampedList(buf, 5,
+            List<WorkerSnapshot> workers = NetworkCodecSupport.decodeClampedList(
+                    buf,
+                    32,
+                    b -> new WorkerSnapshot(
+                            NetworkCodecSupport.readUuid(b),
+                            SymbiontCaste.fromIndex(ByteBufCodecs.VAR_INT.decode(b)),
+                            SymbiontRank.fromIndex(ByteBufCodecs.VAR_INT.decode(b)),
+                            SymbiontTemperament.fromIndex(ByteBufCodecs.VAR_INT.decode(b)),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.BOOL.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b)));
+            List<ClientColonyCache.SiteMemorySnapshot> memories = NetworkCodecSupport.decodeClampedList(
+                    buf,
+                    5,
                     b -> new ClientColonyCache.SiteMemorySnapshot(
                             BlockPos.of(b.readLong()),
-                            ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b),
-                            ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b),
-                            ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b),
-                            ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b),
-                            ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b),
-                            ByteBufCodecs.VAR_INT.decode(b), ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
+                            ByteBufCodecs.VAR_INT.decode(b),
                             NetworkCodecSupport.readOptionalUuid(b),
                             NetworkCodecSupport.readOptionalUuid(b),
                             NetworkCodecSupport.readOptionalUuid(b)));
@@ -108,8 +118,8 @@ public record SovereignColonySyncPayload(
             BlockPos transferTarget = BlockPos.of(buf.readLong());
             int transferHabit = ByteBufCodecs.VAR_INT.decode(buf);
             boolean transferInTransit = ByteBufCodecs.BOOL.decode(buf);
-            List<ClientColonyCache.ReconstructionSnapshot> reconstructions = NetworkCodecSupport.decodeClampedList(buf, 4,
-                    b -> {
+            List<ClientColonyCache.ReconstructionSnapshot> reconstructions =
+                    NetworkCodecSupport.decodeClampedList(buf, 4, b -> {
                         BlockPos ruined = BlockPos.of(b.readLong());
                         boolean hasSuccessor = ByteBufCodecs.BOOL.decode(b);
                         BlockPos successor = BlockPos.of(b.readLong());
@@ -122,23 +132,55 @@ public record SovereignColonySyncPayload(
                         int failedType = ByteBufCodecs.VAR_INT.decode(b);
                         int failure = ByteBufCodecs.VAR_INT.decode(b);
                         List<ClientColonyCache.ReconstructionWitnessSnapshot> witnesses =
-                                NetworkCodecSupport.decodeClampedList(b, 128, wb ->
-                                        new ClientColonyCache.ReconstructionWitnessSnapshot(
+                                NetworkCodecSupport.decodeClampedList(
+                                        b,
+                                        128,
+                                        wb -> new ClientColonyCache.ReconstructionWitnessSnapshot(
                                                 NetworkCodecSupport.readUuid(wb),
                                                 ByteBufCodecs.VAR_INT.decode(wb),
                                                 BlockPos.of(wb.readLong()),
                                                 ByteBufCodecs.VAR_INT.decode(wb)));
-                        return new ClientColonyCache.ReconstructionSnapshot(ruined, successor, hasSuccessor,
-                                createdTick, requiredMask, restoredMask, activeWitness, activeType, failedWitness,
-                                failedType, failure, witnesses);
+                        return new ClientColonyCache.ReconstructionSnapshot(
+                                ruined,
+                                successor,
+                                hasSuccessor,
+                                createdTick,
+                                requiredMask,
+                                restoredMask,
+                                activeWitness,
+                                activeType,
+                                failedWitness,
+                                failedType,
+                                failure,
+                                witnesses);
                     });
             boolean openScreen = ByteBufCodecs.BOOL.decode(buf);
             return new SovereignColonySyncPayload(
-                    hasColony, unlocked, nexusPos, tier, radius, popCap, biomass, domainXp,
-                    traitMask, moralePct, linkedOutposts, inputChests, outputChests,
-                    workZones, activeOrders, activeRaidRemaining, workers, memories,
-                    transferActive, transferSource, transferTarget, transferHabit, transferInTransit, reconstructions, openScreen
-            );
+                    hasColony,
+                    unlocked,
+                    nexusPos,
+                    tier,
+                    radius,
+                    popCap,
+                    biomass,
+                    domainXp,
+                    traitMask,
+                    moralePct,
+                    linkedOutposts,
+                    inputChests,
+                    outputChests,
+                    workZones,
+                    activeOrders,
+                    activeRaidRemaining,
+                    workers,
+                    memories,
+                    transferActive,
+                    transferSource,
+                    transferTarget,
+                    transferHabit,
+                    transferInTransit,
+                    reconstructions,
+                    openScreen);
         }
 
         @Override
@@ -216,16 +258,38 @@ public record SovereignColonySyncPayload(
         }
     };
 
-    public static SovereignColonySyncPayload forNexus(ServerLevel level, @Nullable BlockPos nexusPos, boolean openScreen) {
+    public static SovereignColonySyncPayload forNexus(
+            ServerLevel level, @Nullable BlockPos nexusPos, boolean openScreen) {
         boolean unlocked = SovereignNexusBlockEntity.isColonyActive(level, nexusPos);
         SovereignColonySavedData saved = SovereignColonySavedData.get(level);
         SovereignColonyData colony = unlocked && nexusPos != null ? saved.getByNexus(nexusPos) : null;
         if (colony == null) {
             return new SovereignColonySyncPayload(
-                    false, unlocked, BlockPos.ZERO, 1, 24, 4, 0, 0, 0, 70,
-                    0, 0, 0, 0, 0, 0, List.of(), List.of(), false,
-                    BlockPos.ZERO, BlockPos.ZERO, ColonySiteHabit.NONE.ordinal(), false, List.of(), openScreen
-            );
+                    false,
+                    unlocked,
+                    BlockPos.ZERO,
+                    1,
+                    24,
+                    4,
+                    0,
+                    0,
+                    0,
+                    70,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    List.of(),
+                    List.of(),
+                    false,
+                    BlockPos.ZERO,
+                    BlockPos.ZERO,
+                    ColonySiteHabit.NONE.ordinal(),
+                    false,
+                    List.of(),
+                    openScreen);
         }
         List<WorkerSnapshot> roster = new ArrayList<>();
         for (var e : colony.getRoster().values()) {
@@ -238,27 +302,44 @@ public record SovereignColonySyncPayload(
                     (int) Math.round(e.fatigue()),
                     (int) Math.round(e.morale()),
                     e.standby(),
-                    e.xp()
-            ));
+                    e.xp()));
         }
         List<ClientColonyCache.SiteMemorySnapshot> memories = new ArrayList<>();
         for (SovereignColonyData.SiteMemorySnapshot memory : colony.getSiteMemorySnapshots()) {
             var dialect = colony.getDialect(memory.sitePos());
             int episodeMask = 0;
             for (ColonySiteHabit habit : ColonySiteHabit.values()) {
-                if (habit != ColonySiteHabit.NONE && dialect.episode(habit) != null) episodeMask |= 1 << habit.ordinal();
+                if (habit != ColonySiteHabit.NONE && dialect.episode(habit) != null)
+                    episodeMask |= 1 << habit.ordinal();
             }
             var lesson = colony.getDialectLesson();
-            int lessonStage = lesson != null && lesson.source().equals(memory.sitePos()) ? lesson.stage().ordinal() : -1;
+            int lessonStage = lesson != null && lesson.source().equals(memory.sitePos())
+                    ? lesson.stage().ordinal()
+                    : -1;
             memories.add(new ClientColonyCache.SiteMemorySnapshot(
-                    memory.sitePos(), memory.learnedHabit().ordinal(), memory.trialHabit().ordinal(),
-                    memory.incidentCount(), memory.successfulTrials(), memory.failedTrials(),
-                    memory.lastIncidentCode(), memory.lastOutcomeCode(), episodeMask,
-                    dialect.callMask(ColonySiteHabit.ESCORTED_COURIER), dialect.callMask(ColonySiteHabit.REST_BEFORE_RETURN),
-                    dialect.callMask(ColonySiteHabit.STAGGERED_PICKUP), lessonStage,
-                    dialect.episode(ColonySiteHabit.ESCORTED_COURIER) == null ? null : dialect.episode(ColonySiteHabit.ESCORTED_COURIER).worker(),
-                    dialect.episode(ColonySiteHabit.REST_BEFORE_RETURN) == null ? null : dialect.episode(ColonySiteHabit.REST_BEFORE_RETURN).worker(),
-                    dialect.episode(ColonySiteHabit.STAGGERED_PICKUP) == null ? null : dialect.episode(ColonySiteHabit.STAGGERED_PICKUP).worker()));
+                    memory.sitePos(),
+                    memory.learnedHabit().ordinal(),
+                    memory.trialHabit().ordinal(),
+                    memory.incidentCount(),
+                    memory.successfulTrials(),
+                    memory.failedTrials(),
+                    memory.lastIncidentCode(),
+                    memory.lastOutcomeCode(),
+                    episodeMask,
+                    dialect.callMask(ColonySiteHabit.ESCORTED_COURIER),
+                    dialect.callMask(ColonySiteHabit.REST_BEFORE_RETURN),
+                    dialect.callMask(ColonySiteHabit.STAGGERED_PICKUP),
+                    lessonStage,
+                    dialect.episode(ColonySiteHabit.ESCORTED_COURIER) == null
+                            ? null
+                            : dialect.episode(ColonySiteHabit.ESCORTED_COURIER).worker(),
+                    dialect.episode(ColonySiteHabit.REST_BEFORE_RETURN) == null
+                            ? null
+                            : dialect.episode(ColonySiteHabit.REST_BEFORE_RETURN)
+                                    .worker(),
+                    dialect.episode(ColonySiteHabit.STAGGERED_PICKUP) == null
+                            ? null
+                            : dialect.episode(ColonySiteHabit.STAGGERED_PICKUP).worker()));
         }
         List<ClientColonyCache.ReconstructionSnapshot> reconstructions = new ArrayList<>();
         for (ColonyReconstruction entry : colony.getReconstructionEntries()) {
@@ -267,17 +348,24 @@ public record SovereignColonySyncPayload(
                 if (witnesses.size() >= 64) {
                     break;
                 }
-                ColonyReconstructionStatus status = ColonyReconstructionDirector.getCandidateStatus(
-                        level, colony, entry, memory);
+                ColonyReconstructionStatus status =
+                        ColonyReconstructionDirector.getCandidateStatus(level, colony, entry, memory);
                 witnesses.add(new ClientColonyCache.ReconstructionWitnessSnapshot(
                         memory.witnessId(), memory.type().ordinal(), memory.memoryPos(), status.ordinal()));
             }
             reconstructions.add(new ClientColonyCache.ReconstructionSnapshot(
-                    entry.ruinedSite(), entry.successorSite() != null ? entry.successorSite() : BlockPos.ZERO,
-                    entry.hasSuccessor(), entry.createdTick(), entry.requiredMask(), entry.restoredMask(),
-                    entry.activeWitness(), entry.activeType() != null ? entry.activeType().ordinal() : 0,
-                    entry.lastFailedWitness(), entry.lastFailedType() != null ? entry.lastFailedType().ordinal() : 0,
-                    entry.lastFailure().ordinal(), witnesses));
+                    entry.ruinedSite(),
+                    entry.successorSite() != null ? entry.successorSite() : BlockPos.ZERO,
+                    entry.hasSuccessor(),
+                    entry.createdTick(),
+                    entry.requiredMask(),
+                    entry.restoredMask(),
+                    entry.activeWitness(),
+                    entry.activeType() != null ? entry.activeType().ordinal() : 0,
+                    entry.lastFailedWitness(),
+                    entry.lastFailedType() != null ? entry.lastFailedType().ordinal() : 0,
+                    entry.lastFailure().ordinal(),
+                    witnesses));
         }
         SovereignColonyData.MemoryTransferSnapshot transfer = colony.getMemoryTransferSnapshot();
         return new SovereignColonySyncPayload(
@@ -305,8 +393,7 @@ public record SovereignColonySyncPayload(
                 transfer != null ? transfer.habit().ordinal() : ColonySiteHabit.NONE.ordinal(),
                 transfer != null && transfer.inTransit(),
                 reconstructions,
-                openScreen
-        );
+                openScreen);
     }
 
     public static void syncToPlayer(ServerPlayer player, @Nullable BlockPos nexusPos, boolean openScreen) {

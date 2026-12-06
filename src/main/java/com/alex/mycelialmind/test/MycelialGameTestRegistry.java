@@ -1,9 +1,6 @@
 package com.alex.mycelialmind.test;
 
 import com.alex.mycelialmind.MycelialMind;
-import net.minecraft.gametest.framework.GameTest;
-import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -11,6 +8,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
+import net.minecraft.gametest.framework.GameTest;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 
 /**
  * Central NeoForge GameTest registration and filter entrypoint ({@code -PgameTestFilter}).
@@ -26,11 +25,9 @@ public final class MycelialGameTestRegistry {
             WorldgenAndOutbreakGameTests.class,
             HomeostasisAndHyphalGameTests.class,
             PostMatriarchExpeditionGameTests.class,
-            NeoForgeWave4GameTests.class
-    );
+            NeoForgeWave4GameTests.class);
 
-    private MycelialGameTestRegistry() {
-    }
+    private MycelialGameTestRegistry() {}
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         String rawFilter = System.getProperty(FILTER_PROPERTY, "").trim();
@@ -57,10 +54,9 @@ public final class MycelialGameTestRegistry {
 
         if (!rawFilter.isEmpty()) {
             if (registered == 0) {
-                throw new IllegalArgumentException(
-                        "No GameTest methods matched -PgameTestFilter='" + rawFilter
-                                + "'. Available classes=" + availableClasses
-                                + ", batches=" + availableBatches);
+                throw new IllegalArgumentException("No GameTest methods matched -PgameTestFilter='" + rawFilter
+                        + "'. Available classes=" + availableClasses
+                        + ", batches=" + availableBatches);
             }
             MycelialMind.LOGGER.info("Registered {} GameTests matching filter '{}'", registered, rawFilter);
         }

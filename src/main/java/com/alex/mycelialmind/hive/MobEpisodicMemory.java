@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.hive;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-
-import javax.annotation.Nullable;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
 /**
  * Clean-room bounded per-mob episodic memory persisted to entity NBT.
@@ -25,8 +24,7 @@ public final class MobEpisodicMemory {
     private static final String NBT_LAST_TICK = "t";
     private static final String NBT_COUNT = "c";
 
-    private record MemoryEntry(long lastTick, int count) {
-    }
+    private record MemoryEntry(long lastTick, int count) {}
 
     private final Map<String, MemoryEntry> memories = new HashMap<>();
 

@@ -6,13 +6,12 @@ import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.item.GeneticSampleItem;
 import com.alex.mycelialmind.registry.ModItems;
+import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-
-import javax.annotation.Nullable;
 
 /**
  * Client-side cache of the latest synchronized Hive Mind state, progression Act tier,
@@ -21,6 +20,65 @@ import javax.annotation.Nullable;
  */
 public final class ClientDiscoveryCache {
     private static boolean initialized = false;
+    private static int campaignEvidence = 0;
+    private static int campaignGates = 0;
+
+    public static void updateCampaign(int evidence, int gates) {
+        campaignEvidence = evidence;
+        campaignGates = gates;
+    }
+
+    public static boolean hasCampaignEvidence(int mask) {
+        return (campaignEvidence & mask) != 0;
+    }
+
+    public static boolean hasCampaignGate(int mask) {
+        return (campaignGates & mask) != 0;
+    }
+
+    public static String nextCampaignRequirementKey() {
+        return nextCampaignRequirementKey(ClientCycleCache.isUnlocked());
+    }
+
+    public static String nextCampaignRequirementKey(boolean matriarchDefeated) {
+        if (!hasCampaignGate(1)) {
+            if (hasCampaignEvidence(1) && !hasCampaignEvidence(2)) {
+                return "message.mycelialmind.campaign_core_sample_missing";
+            }
+            if (!hasCampaignEvidence(1) && hasCampaignEvidence(2)) {
+                return "message.mycelialmind.campaign_core_scan_missing";
+            }
+            return hasCampaignEvidence(1) && hasCampaignEvidence(2)
+                    ? "message.mycelialmind.campaign_core_ready"
+                    : "message.mycelialmind.campaign_core_locked";
+        }
+        if (!hasCampaignGate(2)) {
+            if (hasCampaignEvidence(32) && !hasCampaignEvidence(4)) {
+                return "message.mycelialmind.campaign_rift_signal_missing";
+            }
+            if (!hasCampaignEvidence(32) && hasCampaignEvidence(4)) {
+                return "message.mycelialmind.campaign_rift_boss_missing";
+            }
+            return hasCampaignEvidence(32) && hasCampaignEvidence(4)
+                    ? "message.mycelialmind.campaign_rift_ready"
+                    : "message.mycelialmind.campaign_rift_locked";
+        }
+        if (!hasCampaignGate(4)) {
+            return hasCampaignEvidence(8)
+                    ? "message.mycelialmind.campaign_matriarch_ready"
+                    : "message.mycelialmind.campaign_matriarch_locked";
+        }
+        if (!hasCampaignGate(8)) {
+            if (!matriarchDefeated) {
+                return "message.mycelialmind.campaign_matriarch_defeat_missing";
+            }
+            return hasCampaignEvidence(16)
+                    ? "message.mycelialmind.campaign_cycle_ready"
+                    : "message.mycelialmind.campaign_cycle_locked";
+        }
+        return "message.mycelialmind.campaign_completed";
+    }
+
     private static int lastAnnouncedActNumber = 1;
     private static int scannedSpeciesMask = 0;
     private static int discoveredTraitsMask = 0;
@@ -38,10 +96,11 @@ public final class ClientDiscoveryCache {
     private static int recordedThreatPermille = 0;
     private static int lastThreatDropPermille = 0;
 
-    private ClientDiscoveryCache() {
-    }
+    private ClientDiscoveryCache() {}
 
     public static void clear() {
+        campaignEvidence = 0;
+        campaignGates = 0;
         initialized = false;
         lastAnnouncedActNumber = 1;
         scannedSpeciesMask = 0;
@@ -75,9 +134,11 @@ public final class ClientDiscoveryCache {
         rareVariantsFound = Math.max(0, payload.rareVariantsFound());
         bastionScore = Math.max(0, Math.min(100, payload.bastionScore()));
         highestActTier = Math.max(0, Math.min(HiveProgressionTier.OVERMIND.level(), payload.highestActTier()));
-        lastObservationCode = ProgressionGoalEngine.CreatureObservation.byId(payload.lastObservationCode()).id();
+        lastObservationCode = ProgressionGoalEngine.CreatureObservation.byId(payload.lastObservationCode())
+                .id();
         lastObservationDimension = payload.lastObservationDimension() != null ? payload.lastObservationDimension() : "";
-        pinnedExpeditionGoal = ProgressionGoalEngine.ExpeditionGoal.byId(payload.pinnedExpeditionGoal()).id();
+        pinnedExpeditionGoal = ProgressionGoalEngine.ExpeditionGoal.byId(payload.pinnedExpeditionGoal())
+                .id();
         researchStageMask = Math.max(0, payload.researchStageMask());
         recordedThreatPermille = Math.max(0, Math.min(100_000, payload.recordedThreatPermille()));
         lastThreatDropPermille = Math.max(0, Math.min(100_000, payload.lastThreatDropPermille()));
@@ -96,10 +157,11 @@ public final class ClientDiscoveryCache {
             com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker.markActEntriesUnread(effectiveAct);
             com.alex.mycelialmind.client.hud.DiegeticToastManager.enqueue(
                     com.alex.mycelialmind.client.hud.DiegeticToastManager.ToastCategory.ACT_TRANSITION,
-                    Component.translatable("toast.mycelialmind.act_unlocked.title",
-                            effectiveAct, com.alex.mycelialmind.util.MycelialText.progressionTier(effectiveTier)),
-                    Component.translatable("toast.mycelialmind.act_unlocked.sub")
-            );
+                    Component.translatable(
+                            "toast.mycelialmind.act_unlocked.title",
+                            effectiveAct,
+                            com.alex.mycelialmind.util.MycelialText.progressionTier(effectiveTier)),
+                    Component.translatable("toast.mycelialmind.act_unlocked.sub"));
         }
 
         int newEngrams = discoveredEngramsMask & ~prevEngrams;
@@ -111,8 +173,7 @@ public final class ClientDiscoveryCache {
                     com.alex.mycelialmind.client.hud.DiegeticToastManager.enqueue(
                             com.alex.mycelialmind.client.hud.DiegeticToastManager.ToastCategory.FIELD_ENGRAM,
                             Component.translatable(engram.titleKey()),
-                            Component.translatable("toast.mycelialmind.engram_unlocked.sub", engram.actNumber())
-                    );
+                            Component.translatable("toast.mycelialmind.engram_unlocked.sub", engram.actNumber()));
                 }
             }
         }
@@ -126,8 +187,7 @@ public final class ClientDiscoveryCache {
                     com.alex.mycelialmind.client.hud.DiegeticToastManager.enqueue(
                             com.alex.mycelialmind.client.hud.DiegeticToastManager.ToastCategory.SECRET_UNLOCKED,
                             Component.translatable("codex.mycelialmind.secret.name." + (i + 1)),
-                            Component.translatable("toast.mycelialmind.secret_unlocked.sub")
-                    );
+                            Component.translatable("toast.mycelialmind.secret_unlocked.sub"));
                 }
             }
         }
@@ -194,7 +254,8 @@ public final class ClientDiscoveryCache {
     }
 
     public static boolean hasSecret(int secretBit) {
-        return secretBit >= 0 && secretBit < ProgressionGoalEngine.TOTAL_SECRETS
+        return secretBit >= 0
+                && secretBit < ProgressionGoalEngine.TOTAL_SECRETS
                 && (discoveredSecretsMask & (1 << secretBit)) != 0;
     }
 
@@ -299,8 +360,9 @@ public final class ClientDiscoveryCache {
         boolean hasLatentSpore = hasItemInInventory(player, ModItems.LATENT_SPORE.get());
         boolean hasCatalyst = hasSampleCatalyst(player);
         boolean hasBenchMilestone = ProgressionGoalEngine.hasMilestone(
-                craftedMilestonesMask, ProgressionGoalEngine.MILESTONE_SYNAPTIC_BENCH)
-                || hasItemInInventory(player, com.alex.mycelialmind.registry.ModBlocks.SYNAPTIC_RESEARCH_BENCH.asItem());
+                        craftedMilestonesMask, ProgressionGoalEngine.MILESTONE_SYNAPTIC_BENCH)
+                || hasItemInInventory(
+                        player, com.alex.mycelialmind.registry.ModBlocks.SYNAPTIC_RESEARCH_BENCH.asItem());
         return ProgressionGoalEngine.resolveResearchNextStep(
                 getPinnedExpeditionGoal(),
                 researchStageMask,
@@ -311,8 +373,7 @@ public final class ClientDiscoveryCache {
                 hasLatentSpore,
                 hasCatalyst,
                 hasBenchMilestone,
-                ClientHiveCache.getThreatLevel()
-        );
+                ClientHiveCache.getThreatLevel());
     }
 
     public static Component formatDimensionComponent(@Nullable String dimId) {

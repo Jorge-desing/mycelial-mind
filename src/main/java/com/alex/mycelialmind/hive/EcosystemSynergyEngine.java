@@ -58,26 +58,17 @@ public final class EcosystemSynergyEngine {
     public static final int DIALECT_SIEGE_DESYNC_TICKS = 80;
 
     public record DeceptionSiegeModifiers(
-            double elitePromotionDelta,
-            int initialDesyncTicks,
-            boolean triggersCognitiveBacklash
-    ) {
+            double elitePromotionDelta, int initialDesyncTicks, boolean triggersCognitiveBacklash) {
         public static final DeceptionSiegeModifiers NONE = new DeceptionSiegeModifiers(0.0D, 0, false);
     }
 
     public record DiplomacySiegeModifiers(
-            double elitePromotionDelta,
-            int repelStabilityBonus,
-            boolean hostileLootBonus
-    ) {
+            double elitePromotionDelta, int repelStabilityBonus, boolean hostileLootBonus) {
         public static final DiplomacySiegeModifiers NEUTRAL = new DiplomacySiegeModifiers(0.0D, 0, false);
     }
 
     public record MutagenExpeditionModifiers(
-            double elitePromotionDelta,
-            int repelStabilityBonus,
-            double completionThreatCalm
-    ) {
+            double elitePromotionDelta, int repelStabilityBonus, double completionThreatCalm) {
         public static final MutagenExpeditionModifiers NONE = new MutagenExpeditionModifiers(0.0D, 0, 0.0D);
     }
 
@@ -88,8 +79,7 @@ public final class EcosystemSynergyEngine {
         END_SYNAPSE
     }
 
-    private EcosystemSynergyEngine() {
-    }
+    private EcosystemSynergyEngine() {}
 
     public static boolean canApplyInfusion(long lastInfusedTick, long now, long cooldownTicks) {
         if (cooldownTicks <= 0L || lastInfusedTick <= 0L) {
@@ -127,9 +117,7 @@ public final class EcosystemSynergyEngine {
     }
 
     public static MutagenExpeditionModifiers computeMutagenExpeditionModifiers(
-            int equippedMutagenMask,
-            ExpeditionDimensionHazard hazard
-    ) {
+            int equippedMutagenMask, ExpeditionDimensionHazard hazard) {
         if (equippedMutagenMask == 0 || hazard == null) {
             return MutagenExpeditionModifiers.NONE;
         }
@@ -183,10 +171,7 @@ public final class EcosystemSynergyEngine {
         }
 
         return new MutagenExpeditionModifiers(
-                clamp(promoDelta, -0.15D, 0.15D),
-                Math.max(0, Math.min(8, repelBonus)),
-                clamp(threatCalm, 0.0D, 6.0D)
-        );
+                clamp(promoDelta, -0.15D, 0.15D), Math.max(0, Math.min(8, repelBonus)), clamp(threatCalm, 0.0D, 6.0D));
     }
 
     public static DimensionalRewardTier rewardTierForHazard(ExpeditionDimensionHazard hazard) {
@@ -210,11 +195,7 @@ public final class EcosystemSynergyEngine {
     }
 
     public static double calibrateWavePromotionChance(
-            double rawPromoChance,
-            int milestone,
-            boolean cycleActive,
-            boolean fungalTideActive
-    ) {
+            double rawPromoChance, int milestone, boolean cycleActive, boolean fungalTideActive) {
         if (!Double.isFinite(rawPromoChance) || rawPromoChance <= 0.0D) {
             return 0.0D;
         }
@@ -231,9 +212,7 @@ public final class EcosystemSynergyEngine {
     }
 
     public static DeceptionSiegeModifiers computeDeceptionSiegeModifiers(
-            boolean deceptionActive,
-            double localHomeostasisStress
-    ) {
+            boolean deceptionActive, double localHomeostasisStress) {
         if (!deceptionActive) {
             return DeceptionSiegeModifiers.NONE;
         }
@@ -242,11 +221,7 @@ public final class EcosystemSynergyEngine {
         return new DeceptionSiegeModifiers(DECEPTION_SIEGE_PROMO_REDUCTION, DECEPTION_INITIAL_DESYNC_TICKS, backlash);
     }
 
-    public static boolean canDisruptSiegeByDialect(
-            boolean acousticCautionActive,
-            long lastDisruptionTick,
-            long now
-    ) {
+    public static boolean canDisruptSiegeByDialect(boolean acousticCautionActive, long lastDisruptionTick, long now) {
         if (acousticCautionActive) {
             return false;
         }
@@ -254,20 +229,12 @@ public final class EcosystemSynergyEngine {
     }
 
     public static boolean shouldGrantBehemothTacticalBonus(
-            boolean recentlyHitByRealPlayer,
-            boolean peaceful,
-            boolean deceptionActive,
-            boolean cauterizedScar
-    ) {
+            boolean recentlyHitByRealPlayer, boolean peaceful, boolean deceptionActive, boolean cauterizedScar) {
         return recentlyHitByRealPlayer && !peaceful && (deceptionActive || cauterizedScar);
     }
 
     public static boolean shouldGrantRootKeeperPurifiedBonus(
-            boolean recentlyHitByRealPlayer,
-            boolean peaceful,
-            boolean inPurifiedZone,
-            boolean cauterizedScar
-    ) {
+            boolean recentlyHitByRealPlayer, boolean peaceful, boolean inPurifiedZone, boolean cauterizedScar) {
         return recentlyHitByRealPlayer && !peaceful && (inPurifiedZone || cauterizedScar);
     }
 

@@ -3,13 +3,12 @@ package com.alex.mycelialmind.compat.curios;
 import com.alex.mycelialmind.diplomacy.PlayerDiplomacyData;
 import com.alex.mycelialmind.hive.HiveStrain;
 import com.alex.mycelialmind.registry.ModItems;
+import java.util.Objects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
-
-import java.util.Objects;
 
 /**
  * Optional Curios integration for Bio-Scanner (belt), Overmind Crown (head), and Quorum Seal (charm),
@@ -18,19 +17,21 @@ import java.util.Objects;
 public final class MycelialCuriosCompat {
     private static final String CURIOS_MODID = "curios";
 
-    private MycelialCuriosCompat() {
-    }
+    private MycelialCuriosCompat() {}
 
     public static boolean hasEquippedScanner(@Nullable Player player) {
-        return canQueryCurios(player) && CuriosAccess.hasEquippedItem(Objects.requireNonNull(player), ModItems.BIO_SCANNER.get());
+        return canQueryCurios(player)
+                && CuriosAccess.hasEquippedItem(Objects.requireNonNull(player), ModItems.BIO_SCANNER.get());
     }
 
     public static boolean hasEquippedOvermindCrown(@Nullable Player player) {
-        return canQueryCurios(player) && CuriosAccess.hasEquippedItem(Objects.requireNonNull(player), ModItems.OVERMIND_CROWN.get());
+        return canQueryCurios(player)
+                && CuriosAccess.hasEquippedItem(Objects.requireNonNull(player), ModItems.OVERMIND_CROWN.get());
     }
 
     public static boolean hasEquippedQuorumSeal(@Nullable Player player) {
-        return canQueryCurios(player) && CuriosAccess.hasEquippedItem(Objects.requireNonNull(player), ModItems.QUORUM_SEAL.get());
+        return canQueryCurios(player)
+                && CuriosAccess.hasEquippedItem(Objects.requireNonNull(player), ModItems.QUORUM_SEAL.get());
     }
 
     /**
@@ -86,25 +87,17 @@ public final class MycelialCuriosCompat {
     }
 
     public static void adjustReputationWithSeal(
-            PlayerDiplomacyData diplomacy,
-            @Nullable Player player,
-            HiveStrain strain,
-            int delta
-    ) {
+            PlayerDiplomacyData diplomacy, @Nullable Player player, HiveStrain strain, int delta) {
         int adjusted = applyQuorumSealReputationBonus(delta, hasEquippedQuorumSeal(player));
         diplomacy.adjustReputation(strain, adjusted);
     }
 
     public static void triggerBetrayalWithSeal(
-            PlayerDiplomacyData diplomacy,
-            @Nullable Player player,
-            HiveStrain attackedStrain
-    ) {
+            PlayerDiplomacyData diplomacy, @Nullable Player player, HiveStrain attackedStrain) {
         diplomacy.triggerBetrayal(attackedStrain);
         if (hasEquippedQuorumSeal(player)) {
             diplomacy.setBetrayalCooldownTicks(
-                    applyQuorumSealBetrayalCooldown(diplomacy.getBetrayalCooldownTicks(), true)
-            );
+                    applyQuorumSealBetrayalCooldown(diplomacy.getBetrayalCooldownTicks(), true));
         }
     }
 

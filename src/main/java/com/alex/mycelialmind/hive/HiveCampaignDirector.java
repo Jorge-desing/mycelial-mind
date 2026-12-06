@@ -1,11 +1,10 @@
 package com.alex.mycelialmind.hive;
 
-import net.minecraft.nbt.CompoundTag;
-
-import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
 
 /**
  * Reinforcement-learning macro campaign planner for the Hive Mind.
@@ -56,12 +55,9 @@ public final class HiveCampaignDirector {
             @Nullable PlayerHabit dominantHabit,
             boolean hasEnemyNodes,
             boolean nearPylonPressure,
-            boolean fungalTideActive
-    ) {
-    }
+            boolean fungalTideActive) {}
 
-    private final EnumMap<HiveCampaignOperation, Float> operationWeights =
-            new EnumMap<>(HiveCampaignOperation.class);
+    private final EnumMap<HiveCampaignOperation, Float> operationWeights = new EnumMap<>(HiveCampaignOperation.class);
     private HiveCampaignOperation activeOperation = HiveCampaignOperation.PROBE_FEINT;
     private long lastDecisionTick = -1L;
     private int completedOps = 0;
@@ -77,10 +73,7 @@ public final class HiveCampaignDirector {
         }
     }
 
-    public synchronized HiveCampaignOperation selectOperation(
-            @Nullable CampaignContext ctx,
-            long gameTime
-    ) {
+    public synchronized HiveCampaignOperation selectOperation(@Nullable CampaignContext ctx, long gameTime) {
         if (ctx == null) {
             return this.activeOperation;
         }
@@ -169,9 +162,7 @@ public final class HiveCampaignDirector {
             return;
         }
         float current = this.operationWeights.getOrDefault(op, DEFAULT_WEIGHT);
-        float updated = succeeded
-                ? Math.min(MAX_WEIGHT, current + 0.18F)
-                : Math.max(MIN_WEIGHT, current - 0.22F);
+        float updated = succeeded ? Math.min(MAX_WEIGHT, current + 0.18F) : Math.max(MIN_WEIGHT, current - 0.22F);
         this.operationWeights.put(op, updated);
         if (succeeded) {
             this.completedOps++;
@@ -214,16 +205,19 @@ public final class HiveCampaignDirector {
 
     public synchronized String formatCompact() {
         StringBuilder sb = new StringBuilder();
-        sb.append("op=").append(this.activeOperation.name())
-                .append(" (ok=").append(this.completedOps)
-                .append("/fail=").append(this.failedOps).append(") weights={");
+        sb.append("op=")
+                .append(this.activeOperation.name())
+                .append(" (ok=")
+                .append(this.completedOps)
+                .append("/fail=")
+                .append(this.failedOps)
+                .append(") weights={");
         boolean first = true;
         for (Map.Entry<HiveCampaignOperation, Float> entry : this.operationWeights.entrySet()) {
             if (!first) {
                 sb.append(", ");
             }
-            sb.append(entry.getKey().name()).append('=')
-                    .append(String.format(Locale.ROOT, "%.2f", entry.getValue()));
+            sb.append(entry.getKey().name()).append('=').append(String.format(Locale.ROOT, "%.2f", entry.getValue()));
             first = false;
         }
         sb.append('}');

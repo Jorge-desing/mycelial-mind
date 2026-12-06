@@ -10,6 +10,8 @@ import com.alex.mycelialmind.registry.ModBlockEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.util.ClientTooltipHelper;
 import com.alex.mycelialmind.util.MycelialRedstoneTelemetry;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -29,9 +31,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-import javax.annotation.Nullable;
-import java.util.List;
-
 /**
  * Autonomous base defense turret firing NeutralizingSporeProjectiles at MycelialMobs.
  */
@@ -48,13 +47,21 @@ public class PurificationTurretBlock extends Block implements ServerTickingEntit
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
         return ServerTickingEntityBlock.createServerTicker(
                 level, type, ModBlockEntities.PURIFICATION_TURRET.get(), PurificationTurretBlockEntity::serverTick);
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    protected ItemInteractionResult useItemOn(
+            ItemStack stack,
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            InteractionHand hand,
+            BlockHitResult hitResult) {
         if (stack.is(ModItems.BIO_SCANNER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -102,9 +109,12 @@ public class PurificationTurretBlock extends Block implements ServerTickingEntit
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.purification_turret").withStyle(ChatFormatting.AQUA));
-        ClientTooltipHelper.appendShiftDetails(tooltip,
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.purification_turret")
+                .withStyle(ChatFormatting.AQUA));
+        ClientTooltipHelper.appendShiftDetails(
+                tooltip,
                 "tooltip.mycelialmind.block.purification_turret.shift_gate",
                 "tooltip.mycelialmind.block.purification_turret.shift_ammo");
     }

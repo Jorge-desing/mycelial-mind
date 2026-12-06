@@ -1,6 +1,12 @@
 package com.alex.mycelialmind.world.structure;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelReader;
@@ -9,30 +15,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Queue;
-import java.util.function.IntFunction;
-import java.util.function.Predicate;
-
 /**
  * Shared 6-neighbor voxel engineering utilities for Mycelial Mind structures.
  * Guarantees zero floating/corner-only blocks in tentacles, roots, arches, and chandeliers.
  */
 public final class VoxelStructureOps {
-    private VoxelStructureOps() {
-    }
+    private VoxelStructureOps() {}
 
     /**
      * Places a strictly 6-connected (face-adjacent) path through the given waypoints.
      */
     public static List<BlockPos> placeFaceConnectedPath(
-            WorldGenLevel level,
-            BoundingBox box,
-            List<BlockPos> waypoints,
-            IntFunction<BlockState> stateForStep
-    ) {
+            WorldGenLevel level, BoundingBox box, List<BlockPos> waypoints, IntFunction<BlockState> stateForStep) {
         List<BlockPos> placed = new ArrayList<>();
         if (waypoints == null || waypoints.isEmpty()) {
             return placed;
@@ -76,8 +70,7 @@ public final class VoxelStructureOps {
             BlockPos ceilingPos,
             int chainCount,
             BlockState anchorBlock,
-            BlockState lampBlock
-    ) {
+            BlockState lampBlock) {
         if (box.isInside(ceilingPos)) {
             level.setBlock(ceilingPos, anchorBlock, 2);
         }
@@ -102,8 +95,7 @@ public final class VoxelStructureOps {
             BlockPos from,
             BlockPos to,
             BlockState bedBlock,
-            BlockState veinBlock
-    ) {
+            BlockState veinBlock) {
         BlockPos current = from;
         placeConduitCell(level, box, current, bedBlock, veinBlock);
         while (current.getX() != to.getX() || current.getZ() != to.getZ()) {
@@ -119,12 +111,7 @@ public final class VoxelStructureOps {
     }
 
     private static void placeConduitCell(
-            WorldGenLevel level,
-            BoundingBox box,
-            BlockPos pos,
-            BlockState bedBlock,
-            BlockState veinBlock
-    ) {
+            WorldGenLevel level, BoundingBox box, BlockPos pos, BlockState bedBlock, BlockState veinBlock) {
         if (box.isInside(pos)) {
             level.setBlock(pos, veinBlock, 2);
         }
@@ -139,11 +126,7 @@ public final class VoxelStructureOps {
      * that are not face-connected to the main connected component.
      */
     public static List<BlockPos> findDisconnectedPositions(
-            LevelReader level,
-            BoundingBox box,
-            BlockPos seed,
-            Predicate<BlockState> isStructureBlock
-    ) {
+            LevelReader level, BoundingBox box, BlockPos seed, Predicate<BlockState> isStructureBlock) {
         LongOpenHashSet visited = new LongOpenHashSet();
         Queue<BlockPos> queue = new ArrayDeque<>();
         if (box.isInside(seed) && isStructureBlock.test(level.getBlockState(seed))) {

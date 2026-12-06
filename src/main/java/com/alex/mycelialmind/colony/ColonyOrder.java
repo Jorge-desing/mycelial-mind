@@ -1,10 +1,9 @@
 package com.alex.mycelialmind.colony;
 
-import net.minecraft.core.BlockPos;
-
-import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 
 /**
  * Discrete prioritized colony task entry with exclusive TTL-bounded worker reservation.
@@ -34,8 +33,10 @@ public final class ColonyOrder {
     private final BlockPos targetPos;
     private int priority;
     private final long createdTick;
+
     @Nullable
     private UUID reservedBy;
+
     private long reservationExpiresAtTick;
 
     public ColonyOrder(UUID orderId, OrderType type, BlockPos targetPos, int priority, long createdTick) {

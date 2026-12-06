@@ -34,7 +34,13 @@ public class ConcentratedAntidoteItem extends AbstractAntidoteItem {
             SymbiosisAttributeSync.sync(serverPlayer);
             SymbiosisSyncPayload.syncToPlayer(serverPlayer);
 
-            level.playSound(null, serverPlayer.blockPosition(), ModSounds.SPORE_ANTIDOTE_CURE.get(), SoundSource.PLAYERS, 1.0F, 1.15F);
+            level.playSound(
+                    null,
+                    serverPlayer.blockPosition(),
+                    ModSounds.SPORE_ANTIDOTE_CURE.get(),
+                    SoundSource.PLAYERS,
+                    1.0F,
+                    1.15F);
             serverPlayer.sendSystemMessage(Component.translatable("message.mycelialmind.symbiosis_purged")
                     .withStyle(ChatFormatting.GREEN));
 

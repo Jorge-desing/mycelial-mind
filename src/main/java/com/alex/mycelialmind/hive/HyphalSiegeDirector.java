@@ -10,11 +10,11 @@ import com.alex.mycelialmind.entity.HyphalVeinEntity;
 import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.SynapticMimicEntity;
-import com.alex.mycelialmind.item.ChitinArmorItem;
 import com.alex.mycelialmind.hive.HiveMindSavedData.BlindSpotOutbreakSite;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxel;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole;
+import com.alex.mycelialmind.item.ChitinArmorItem;
 import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
@@ -27,13 +27,23 @@ import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.alex.mycelialmind.world.structure.ArchitecturalStructureAdapter;
 import com.alex.mycelialmind.world.structure.ArchitecturalStructureAdapter.ResolvedPalette;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Queue;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -54,6 +64,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -77,18 +88,6 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-import javax.annotation.Nullable;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Queue;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * Runtime director uniting the three adaptive spatial-behavioral systems:
  * 1) Coarse chunk Hyphal Route Network density, floor vein sprouting, ambushes & tool severing,
@@ -104,8 +103,7 @@ public final class HyphalSiegeDirector {
     private static final Map<UUID, Long> LAST_PLAYER_CHUNK = new ConcurrentHashMap<>();
     private static final Map<UUID, BlockPos> LAST_PLAYER_GROUND_BLOCK = new ConcurrentHashMap<>();
 
-    private HyphalSiegeDirector() {
-    }
+    private HyphalSiegeDirector() {}
 
     private static boolean hasForeignBlockEntity(LevelReader level, BlockPos pos) {
         return level.getBlockEntity(pos) != null;
@@ -114,9 +112,7 @@ public final class HyphalSiegeDirector {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (!(player.level() instanceof ServerLevel serverLevel)
-                || player.isSpectator()
-                || player.isCreative()) {
+        if (!(player.level() instanceof ServerLevel serverLevel) || player.isSpectator() || player.isCreative()) {
             return;
         }
         long now = serverLevel.getGameTime();
@@ -131,7 +127,7 @@ public final class HyphalSiegeDirector {
                     if (!tracker.isProtected(groundPos)
                             && !hive.isMatriarchRemissionActive(now)
                             && (HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(hive.getHyphalDensity(cp), false)
-                            || hive.hasRootCandidateInChunk(cp, HyphalPhysics.getRootTraversalThreshold()))) {
+                                    || hive.hasRootCandidateInChunk(cp, HyphalPhysics.getRootTraversalThreshold()))) {
                         sproutRouteVeinsInChunk(serverLevel, hive, cp);
                     }
                 }
@@ -169,7 +165,8 @@ public final class HyphalSiegeDirector {
                         }
                     }
                 }
-                double hyphalThreshold = HiveCycleDirector.getActiveHyphalPressureMultiplier(serverLevel) > 1.05D ? 22.0 : 30.0;
+                double hyphalThreshold =
+                        HiveCycleDirector.getActiveHyphalPressureMultiplier(serverLevel) > 1.05D ? 22.0 : 30.0;
                 if (density >= hyphalThreshold || nearStoredBase) {
                     tryNucleateBlindSpotNear(serverLevel, hive, player.blockPosition());
                 }
@@ -209,8 +206,7 @@ public final class HyphalSiegeDirector {
             return;
         }
 
-        if (state.is(ModBlocks.CREEPING_MYCELIUM.get())
-                || state.is(ModBlocks.LUMINESCENT_AMBER_VEIN.get())) {
+        if (state.is(ModBlocks.CREEPING_MYCELIUM.get()) || state.is(ModBlocks.LUMINESCENT_AMBER_VEIN.get())) {
             Player player = event.getPlayer();
             ItemStack tool = player != null ? player.getMainHandItem() : ItemStack.EMPTY;
             if (isSeveringTool(tool) || hive.isTrackedHyphalVein(pos)) {
@@ -233,8 +229,9 @@ public final class HyphalSiegeDirector {
         }
         BlockPos pos = event.getPos();
         BlockState state = serverLevel.getBlockState(pos);
-        boolean hasNearbyStrand = !serverLevel.getEntitiesOfClass(
-                HyphalVeinEntity.class, new AABB(pos).inflate(1.5D)).isEmpty();
+        boolean hasNearbyStrand = !serverLevel
+                .getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(1.5D))
+                .isEmpty();
         if (!hasNearbyStrand
                 && !state.is(ModBlocks.CREEPING_MYCELIUM.get())
                 && !state.is(ModBlocks.LUMINESCENT_AMBER_VEIN.get())) {
@@ -304,8 +301,10 @@ public final class HyphalSiegeDirector {
         HiveBlackboard.getInfluenceMap(level).addInfluence(groundPos, 0.08F, 0.0F, 0.12F);
 
         if (HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(density, inProtected)
-                || (!inProtected && !nearSymbiotic && !inRemission
-                && hive.hasRootCandidateInChunk(chunkPos, HyphalPhysics.getRootTraversalThreshold()))) {
+                || (!inProtected
+                        && !nearSymbiotic
+                        && !inRemission
+                        && hive.hasRootCandidateInChunk(chunkPos, HyphalPhysics.getRootTraversalThreshold()))) {
             sproutRouteVeinsInChunk(level, hive, chunkPos);
         }
 
@@ -321,8 +320,7 @@ public final class HyphalSiegeDirector {
             HiveMindSavedData hive,
             PurificationZoneTracker tracker,
             Player player,
-            BlockPos anchorPos
-    ) {
+            BlockPos anchorPos) {
         BlockPos prev = LAST_PLAYER_GROUND_BLOCK.put(player.getUUID(), anchorPos.immutable());
         if (Objects.equals(prev, anchorPos)) {
             return false;
@@ -331,7 +329,8 @@ public final class HyphalSiegeDirector {
             return false;
         }
         long gameTime = level.getGameTime();
-        if (prev != null && !prev.equals(anchorPos)
+        if (prev != null
+                && !prev.equals(anchorPos)
                 && prev.distSqr(anchorPos) <= 256.0D
                 && Math.abs(prev.getY() - anchorPos.getY()) <= 16) {
             List<BlockPos> line = HyphalAdaptiveArchitectureEngine.supercoverLine(
@@ -348,16 +347,18 @@ public final class HyphalSiegeDirector {
         return true;
     }
 
-    public record VeinPlacement(BlockPos veinPos, byte faceBit, BlockPos supportPos) {
-    }
+    public record VeinPlacement(BlockPos veinPos, byte faceBit, BlockPos supportPos) {}
 
     private static final int MAX_STRANDS_PER_CHUNK = 8;
 
     public static List<HyphalVeinEntity> getChunkHyphalStrands(ServerLevel level, ChunkPos chunkPos) {
         AABB chunkBox = new AABB(
-                chunkPos.getMinBlockX() - 1, level.getMinBuildHeight(), chunkPos.getMinBlockZ() - 1,
-                chunkPos.getMaxBlockX() + 2, level.getMaxBuildHeight(), chunkPos.getMaxBlockZ() + 2
-        );
+                chunkPos.getMinBlockX() - 1,
+                level.getMinBuildHeight(),
+                chunkPos.getMinBlockZ() - 1,
+                chunkPos.getMaxBlockX() + 2,
+                level.getMaxBuildHeight(),
+                chunkPos.getMaxBlockZ() + 2);
         return level.getEntitiesOfClass(HyphalVeinEntity.class, chunkBox);
     }
 
@@ -438,13 +439,15 @@ public final class HyphalSiegeDirector {
             BlockState existingState = level.getBlockState(veinPos);
             if (canSproutVeinOver(level, supportPos, supportState) && canPlaceVeinOverlayAt(existingState)) {
                 BlockPos initialTip = veinPos;
+                int initialTrailIndex = trailIndex;
                 if (trailIndex >= 0) {
-                    for (int delta : new int[]{1, -1}) {
+                    for (int delta : new int[] {1, -1}) {
                         int adjIdx = trailIndex + delta;
                         if (adjIdx >= 0 && adjIdx < orderedTrail.size()) {
                             VeinPlacement nextP = resolveVeinPlacementForGround(level, orderedTrail.get(adjIdx));
                             if (nextP != null && !tracker.isProtected(nextP.veinPos())) {
                                 initialTip = nextP.veinPos();
+                                initialTrailIndex = adjIdx;
                                 break;
                             }
                         }
@@ -456,7 +459,7 @@ public final class HyphalSiegeDirector {
 
                 HyphalVeinEntity strand = new HyphalVeinEntity(level, veinPos, initialTip, 3, true, 0.65F);
                 strand.setStrengthFloor(strength);
-                strand.setTrailIndex(trailIndex);
+                strand.setTrailIndex(initialTrailIndex);
                 strand.recomputeTurgor(level);
                 level.addFreshEntity(strand);
                 existingStrands.add(strand);
@@ -491,7 +494,7 @@ public final class HyphalSiegeDirector {
         }
 
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
-        for (int delta : new int[]{1, -1}) {
+        for (int delta : new int[] {1, -1}) {
             int candidateIdx = idx + delta;
             if (candidateIdx < 0 || candidateIdx >= trail.size()) {
                 continue;
@@ -531,12 +534,7 @@ public final class HyphalSiegeDirector {
         return false;
     }
 
-    public static int growTrailVeinsNow(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            ChunkPos chunkPos,
-            int maxSteps
-    ) {
+    public static int growTrailVeinsNow(ServerLevel level, HiveMindSavedData hive, ChunkPos chunkPos, int maxSteps) {
         int grownTotal = 0;
         int limit = Math.max(1, maxSteps);
         for (int step = 0; step < limit; step++) {
@@ -583,7 +581,8 @@ public final class HyphalSiegeDirector {
                         BlockPos wallVeinPos = hintPos.relative(dir);
                         if (level.isInWorldBounds(wallVeinPos) && level.isLoaded(wallVeinPos)) {
                             if (canPlaceVeinOverlayAt(level.getBlockState(wallVeinPos))) {
-                                return new VeinPlacement(wallVeinPos, HyphalPhysics.faceBit(dir.getOpposite()), hintPos);
+                                return new VeinPlacement(
+                                        wallVeinPos, HyphalPhysics.faceBit(dir.getOpposite()), hintPos);
                             }
                         }
                     }
@@ -602,11 +601,7 @@ public final class HyphalSiegeDirector {
     }
 
     public static boolean spawnRouteTacticalAmbush(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            Player player,
-            BlockPos origin
-    ) {
+            ServerLevel level, HiveMindSavedData hive, Player player, BlockPos origin) {
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         if (tracker.isProtected(origin)) {
             return false;
@@ -614,17 +609,27 @@ public final class HyphalSiegeDirector {
         long now = level.getGameTime();
         if (hive.isDeceptionActive(now)) {
             ColonySymbioticResonance.DeceptionHijackOutcome hijack =
-                    ColonySymbioticResonance.tryConsumeDeceptionAmbushHijack(level, hive.getDeceptionUntilGameTime(), now);
+                    ColonySymbioticResonance.tryConsumeDeceptionAmbushHijack(
+                            level, hive.getDeceptionUntilGameTime(), now);
             if (hijack == ColonySymbioticResonance.DeceptionHijackOutcome.SUPPRESSED) {
                 hive.severHyphalVein(origin, ColonySymbioticResonance.HYPHAL_DECEPTION_INTERCEPT_DENSITY_DROP, now);
                 hive.markRouteAmbushTriggered(new ChunkPos(origin), now);
-                level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                        origin.getX() + 0.5D, origin.getY() + 0.6D, origin.getZ() + 0.5D,
-                        10, 0.45D, 0.30D, 0.45D, 0.04D);
+                level.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        origin.getX() + 0.5D,
+                        origin.getY() + 0.6D,
+                        origin.getZ() + 0.5D,
+                        10,
+                        0.45D,
+                        0.30D,
+                        0.45D,
+                        0.04D);
                 level.playSound(null, origin, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.70F, 1.35F);
                 if (player != null) {
-                    player.displayClientMessage(Component.translatable("message.mycelialmind.hyphal_ambush_hijacked_by_deception")
-                            .withStyle(ChatFormatting.GOLD), true);
+                    player.displayClientMessage(
+                            Component.translatable("message.mycelialmind.hyphal_ambush_hijacked_by_deception")
+                                    .withStyle(ChatFormatting.GOLD),
+                            true);
                 }
                 return false;
             }
@@ -632,8 +637,10 @@ public final class HyphalSiegeDirector {
                 hive.revealDeception(now);
                 level.playSound(null, origin, ModSounds.BIO_SCANNER_PING.get(), SoundSource.HOSTILE, 0.75F, 0.75F);
                 if (player != null) {
-                    player.displayClientMessage(Component.translatable("message.mycelialmind.hyphal_deception_exposed")
-                            .withStyle(ChatFormatting.RED), true);
+                    player.displayClientMessage(
+                            Component.translatable("message.mycelialmind.hyphal_deception_exposed")
+                                    .withStyle(ChatFormatting.RED),
+                            true);
                 }
             }
         }
@@ -648,7 +655,12 @@ public final class HyphalSiegeDirector {
 
         SynapticMimicEntity mimic = ModEntities.SYNAPTIC_MIMIC.get().create(level);
         if (mimic != null) {
-            mimic.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+            mimic.moveTo(
+                    spawnPos.getX() + 0.5,
+                    spawnPos.getY(),
+                    spawnPos.getZ() + 0.5,
+                    level.random.nextFloat() * 360.0F,
+                    0.0F);
             mimic.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null);
             mimic.applyGlobalHiveState(level, hive);
             mimic.setMimicStance(mimic.evaluateTargetStance(player));
@@ -666,8 +678,12 @@ public final class HyphalSiegeDirector {
         if (partnerPos != null) {
             MycelialMob partner = partnerType.create(level);
             if (partner != null) {
-                partner.moveTo(partnerPos.getX() + 0.5, partnerPos.getY(), partnerPos.getZ() + 0.5,
-                        level.random.nextFloat() * 360.0F, 0.0F);
+                partner.moveTo(
+                        partnerPos.getX() + 0.5,
+                        partnerPos.getY(),
+                        partnerPos.getZ() + 0.5,
+                        level.random.nextFloat() * 360.0F,
+                        0.0F);
                 partner.finalizeSpawn(level, level.getCurrentDifficultyAt(partnerPos), MobSpawnType.EVENT, null);
                 partner.applyGlobalHiveState(level, hive);
                 if (highTier) {
@@ -682,12 +698,26 @@ public final class HyphalSiegeDirector {
 
         if (spawned > 0) {
             hive.markRouteAmbushTriggered(new ChunkPos(origin), level.getGameTime());
-            level.sendParticles(ModParticles.HIVE_PULSE.get(),
-                    spawnPos.getX() + 0.5, spawnPos.getY() + 0.5, spawnPos.getZ() + 0.5,
-                    1, 0.0, 0.0, 0.0, 0.0);
-            level.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                    spawnPos.getX() + 0.5, spawnPos.getY() + 0.6, spawnPos.getZ() + 0.5,
-                    14, 0.6, 0.4, 0.6, 0.03);
+            level.sendParticles(
+                    ModParticles.HIVE_PULSE.get(),
+                    spawnPos.getX() + 0.5,
+                    spawnPos.getY() + 0.5,
+                    spawnPos.getZ() + 0.5,
+                    1,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0);
+            level.sendParticles(
+                    ModParticles.SPORE_CLOUD.get(),
+                    spawnPos.getX() + 0.5,
+                    spawnPos.getY() + 0.6,
+                    spawnPos.getZ() + 0.5,
+                    14,
+                    0.6,
+                    0.4,
+                    0.6,
+                    0.03);
             level.playSound(null, spawnPos, ModSounds.SWARM_FLANK_CALL.get(), SoundSource.HOSTILE, 0.9F, 0.95F);
             if (player instanceof ServerPlayer serverPlayer) {
                 JuiceCuePayload.sendToPlayer(
@@ -701,12 +731,7 @@ public final class HyphalSiegeDirector {
         return false;
     }
 
-    public static int trySeverHyphalVein(
-            ServerLevel level,
-            BlockPos pos,
-            @Nullable Player player,
-            ItemStack tool
-    ) {
+    public static int trySeverHyphalVein(ServerLevel level, BlockPos pos, @Nullable Player player, ItemStack tool) {
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         Queue<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> visited = new HashSet<>();
@@ -752,8 +777,7 @@ public final class HyphalSiegeDirector {
         boolean hadChargedStrand = false;
         boolean hadRootedLiveStrand = false;
         Vec3 hitCenter = Vec3.atCenterOf(pos);
-        List<HyphalVeinEntity> strands = level.getEntitiesOfClass(
-                HyphalVeinEntity.class, new AABB(pos).inflate(2.2D));
+        List<HyphalVeinEntity> strands = level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(2.2D));
         for (HyphalVeinEntity strand : strands) {
             if (!strand.isRemoved() && strand.touchesBlockPos(pos, 2.2D)) {
                 boolean wasCharged = strand.isCharged();
@@ -796,15 +820,30 @@ public final class HyphalSiegeDirector {
         }
 
         long now = level.getGameTime();
-        double densityDrop = HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(specialized, cutting, severedCount);
+        double densityDrop =
+                HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(specialized, cutting, severedCount);
         double remaining = hive.severHyphalVein(pos, densityDrop, now);
 
-        level.sendParticles(ModParticles.PURGE.get(),
-                pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                14, 0.5, 0.3, 0.5, 0.04);
-        level.sendParticles(ModParticles.CHITIN_SHARD.get(),
-                pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                8, 0.4, 0.2, 0.4, 0.04);
+        level.sendParticles(
+                ModParticles.PURGE.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.0,
+                pos.getZ() + 0.5,
+                14,
+                0.5,
+                0.3,
+                0.5,
+                0.04);
+        level.sendParticles(
+                ModParticles.CHITIN_SHARD.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 0.9,
+                pos.getZ() + 0.5,
+                8,
+                0.4,
+                0.2,
+                0.4,
+                0.04);
         level.playSound(null, pos, ModSounds.SYMBIOTIC_BLADE_SLASH.get(), SoundSource.PLAYERS, 0.85F, 1.15F);
 
         boolean harvestedByColony = false;
@@ -812,29 +851,38 @@ public final class HyphalSiegeDirector {
             SovereignColonyData colony = SovereignColonySavedData.get(level).findContainingColony(pos);
             if (colony != null && SovereignNexusBlockEntity.isColonyActive(level, colony.getNexusPos())) {
                 if (!ColonySymbioticResonance.isAcousticCautionActive(level, colony, now)) {
-                    boolean isRealPlayer = player != null
-                            && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer);
+                    boolean isRealPlayer =
+                            player != null && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer);
                     ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, pos);
                     epigenetics.applyPassiveDecay(now);
                     float sporeBefore = epigenetics.getSporeSaturation();
                     if (ColonySymbioticResonance.canHarvestSeveredHypha(
-                            hadRootedLiveStrand, cutting || specialized, isRealPlayer, sporeBefore)
+                                    hadRootedLiveStrand, cutting || specialized, isRealPlayer, sporeBefore)
                             && ColonySymbioticResonance.tryConsumeHyphalHarvestCooldown(level, colony, now)) {
                         float actualDrained = ChunkEpigeneticsData.assimilateSporeSaturation(
                                 level, pos, ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN);
                         if (actualDrained >= ColonySymbioticResonance.MIN_HARVEST_SPORE_DRAIN) {
                             colony.addBiomass(ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN);
                             SovereignColonySavedData.get(level).setDirty();
-                            level.sendParticles(ModParticles.BIO_LUME.get(),
-                                    pos.getX() + 0.5D, pos.getY() + 0.9D, pos.getZ() + 0.5D,
-                                    8, 0.35D, 0.25D, 0.35D, 0.03D);
+                            level.sendParticles(
+                                    ModParticles.BIO_LUME.get(),
+                                    pos.getX() + 0.5D,
+                                    pos.getY() + 0.9D,
+                                    pos.getZ() + 0.5D,
+                                    8,
+                                    0.35D,
+                                    0.25D,
+                                    0.35D,
+                                    0.03D);
                             harvestedByColony = true;
                             if (player != null) {
-                                player.displayClientMessage(Component.translatable(
-                                        "message.mycelialmind.hyphal_colony_harvest",
-                                        ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
-                                        String.format("%.0f", actualDrained)
-                                ).withStyle(ChatFormatting.GREEN), true);
+                                player.displayClientMessage(
+                                        Component.translatable(
+                                                        "message.mycelialmind.hyphal_colony_harvest",
+                                                        ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
+                                                        String.format("%.0f", actualDrained))
+                                                .withStyle(ChatFormatting.GREEN),
+                                        true);
                             }
                         }
                     }
@@ -846,11 +894,13 @@ public final class HyphalSiegeDirector {
         }
 
         if (player != null && !harvestedByColony) {
-            player.displayClientMessage(Component.translatable(
-                    "message.mycelialmind.hyphal_vein_severed",
-                    severedCount,
-                    String.format("%.0f", remaining)
-            ).withStyle(ChatFormatting.AQUA), true);
+            player.displayClientMessage(
+                    Component.translatable(
+                                    "message.mycelialmind.hyphal_vein_severed",
+                                    severedCount,
+                                    String.format("%.0f", remaining))
+                            .withStyle(ChatFormatting.AQUA),
+                    true);
         }
         return severedCount;
     }
@@ -859,10 +909,7 @@ public final class HyphalSiegeDirector {
      * Disrupts nearby 3D Hyphal Vein wave propagation and nutrient flow via Sovereign Colony dialect harmonics.
      */
     public static int disruptHyphalSignalsByDialect(
-            ServerLevel level,
-            @Nullable SovereignColonyData colony,
-            BlockPos targetPos
-    ) {
+            ServerLevel level, @Nullable SovereignColonyData colony, BlockPos targetPos) {
         if (level == null || colony == null || targetPos == null || !level.isLoaded(targetPos)) {
             return 0;
         }
@@ -883,16 +930,22 @@ public final class HyphalSiegeDirector {
         if (dampened > 0) {
             double drop = ColonySymbioticResonance.computeDialectHyphalDisruptionDrop(dampened, colony.getTier());
             HiveMindSavedData.get(level).severHyphalVein(targetPos, drop, level.getGameTime());
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    targetPos.getX() + 0.5D, targetPos.getY() + 1.0D, targetPos.getZ() + 0.5D,
-                    8, 0.45D, 0.30D, 0.45D, 0.02D);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    targetPos.getX() + 0.5D,
+                    targetPos.getY() + 1.0D,
+                    targetPos.getZ() + 0.5D,
+                    8,
+                    0.45D,
+                    0.30D,
+                    0.45D,
+                    0.02D);
         }
         return dampened;
     }
 
     public static boolean cleanseHyphalVeinAt(ServerLevel level, BlockPos pos, double densityDrop) {
-        List<HyphalVeinEntity> strands = level.getEntitiesOfClass(
-                HyphalVeinEntity.class, new AABB(pos).inflate(1.8D));
+        List<HyphalVeinEntity> strands = level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(1.8D));
         boolean cleansed = false;
         for (HyphalVeinEntity strand : strands) {
             if (!strand.isRemoved() && strand.touchesBlockPos(pos, 1.8D)) {
@@ -908,11 +961,7 @@ public final class HyphalSiegeDirector {
     }
 
     public static void recordPlayerArchitecturePlacement(
-            ServerLevel level,
-            @Nullable Player player,
-            BlockPos pos,
-            BlockState placedState
-    ) {
+            ServerLevel level, @Nullable Player player, BlockPos pos, BlockState placedState) {
         if (placedState == null || placedState.isAir() || isHiveOrNaturalNoiseBlock(placedState)) {
             return;
         }
@@ -921,12 +970,13 @@ public final class HyphalSiegeDirector {
                 || placedState.is(BlockTags.LOGS)
                 || placedState.is(BlockTags.WALLS)
                 || placedState.is(BlockTags.FENCES);
-        boolean isStructural = !isLight && (placedState.is(BlockTags.PLANKS)
-                || placedState.is(BlockTags.LOGS)
-                || placedState.is(BlockTags.STONE_BRICKS)
-                || placedState.isCollisionShapeFullBlock(level, pos)
-                || placedState.getBlock() instanceof StairBlock
-                || placedState.getBlock() instanceof SlabBlock);
+        boolean isStructural = !isLight
+                && (placedState.is(BlockTags.PLANKS)
+                        || placedState.is(BlockTags.LOGS)
+                        || placedState.is(BlockTags.STONE_BRICKS)
+                        || placedState.isCollisionShapeFullBlock(level, pos)
+                        || placedState.getBlock() instanceof StairBlock
+                        || placedState.getBlock() instanceof SlabBlock);
         if (!isStructural && !isPillar && !isLight) {
             return;
         }
@@ -945,8 +995,11 @@ public final class HyphalSiegeDirector {
         int north = scanWallDistance(level, pos, Direction.NORTH, 12);
         int south = scanWallDistance(level, pos, Direction.SOUTH, 12);
 
-        double spanX = (east > 0 && west > 0) ? (east + west + 1) : (east > 0 ? east * 2.0 : (west > 0 ? west * 2.0 : 5.0));
-        double spanZ = (north > 0 && south > 0) ? (north + south + 1) : (north > 0 ? north * 2.0 : (south > 0 ? south * 2.0 : 5.0));
+        double spanX =
+                (east > 0 && west > 0) ? (east + west + 1) : (east > 0 ? east * 2.0 : (west > 0 ? west * 2.0 : 5.0));
+        double spanZ = (north > 0 && south > 0)
+                ? (north + south + 1)
+                : (north > 0 ? north * 2.0 : (south > 0 ? south * 2.0 : 5.0));
         double roomSpan = Mth.clamp((spanX + spanZ) * 0.5, 3.0, 14.0);
 
         double wallHeight = measureMaxLocalWallHeight(level, pos);
@@ -954,9 +1007,7 @@ public final class HyphalSiegeDirector {
 
         int lightSum = 0;
         int samples = 0;
-        for (BlockPos probe : new BlockPos[]{
-                pos, pos.above(), pos.north(), pos.south(), pos.east(), pos.west()
-        }) {
+        for (BlockPos probe : new BlockPos[] {pos, pos.above(), pos.north(), pos.south(), pos.east(), pos.west()}) {
             if (level.isInWorldBounds(probe)) {
                 lightSum += level.getBrightness(LightLayer.BLOCK, probe);
                 samples++;
@@ -965,10 +1016,8 @@ public final class HyphalSiegeDirector {
         double localLightDensity = samples > 0 ? Mth.clamp((lightSum / (double) samples) / 15.0, 0.0, 1.0) : 0.5;
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         double combinedLightDensity = HyphalAdaptiveArchitectureEngine.computeCombinedLightDensity(
-                hive.getArchitecturalLightBlockCount(),
-                hive.getArchitecturalStructuralBlockCount(),
-                localLightDensity);
-        return new double[]{roomSpan, hToW, combinedLightDensity};
+                hive.getArchitecturalLightBlockCount(), hive.getArchitecturalStructuralBlockCount(), localLightDensity);
+        return new double[] {roomSpan, hToW, combinedLightDensity};
     }
 
     private static double measureMaxLocalWallHeight(ServerLevel level, BlockPos center) {
@@ -976,7 +1025,8 @@ public final class HyphalSiegeDirector {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 BlockPos col = center.offset(dx, 0, dz);
-                if (level.getBlockState(col).isAir() || !level.getBlockState(col).blocksMotion()) {
+                if (level.getBlockState(col).isAir()
+                        || !level.getBlockState(col).blocksMotion()) {
                     continue;
                 }
                 int up = 0;
@@ -1017,10 +1067,7 @@ public final class HyphalSiegeDirector {
 
     @Nullable
     public static BlindSpotOutbreakSite tryNucleateBlindSpotNear(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            BlockPos anchor
-    ) {
+            ServerLevel level, HiveMindSavedData hive, BlockPos anchor) {
         if (hive.getBlindSpotSites().size() >= HyphalAdaptiveArchitectureEngine.MAX_ACTIVE_BLIND_SPOTS) {
             return null;
         }
@@ -1056,7 +1103,9 @@ public final class HyphalSiegeDirector {
                     int z = origin.getZ() + (int) Math.round(sin * dist);
 
                     BlockPos candidate = resolveCandidateBlindSpotPos(level, x, origin.getY(), z);
-                    if (candidate == null || tracker.isProtected(candidate) || level.getBlockEntity(candidate.below()) != null) {
+                    if (candidate == null
+                            || tracker.isProtected(candidate)
+                            || level.getBlockEntity(candidate.below()) != null) {
                         continue;
                     }
                     if (level.dimension().equals(Level.OVERWORLD)
@@ -1090,20 +1139,17 @@ public final class HyphalSiegeDirector {
     }
 
     public static BlindSpotOutbreakSite createBlindSpotSiteAt(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            BlockPos corePos
-    ) {
+            ServerLevel level, HiveMindSavedData hive, BlockPos corePos) {
         ArchitecturalAccentSnapshot accent = hive.getArchitecturalAccent();
         List<BlueprintVoxel> blueprint = HyphalAdaptiveArchitectureEngine.generateBlindSpotBlueprint(
                 corePos,
                 accent.proportion(),
                 accent.typicalRoomSpan(),
                 accent.heightToWidthRatio(),
-                accent.lightDensity()
-        );
+                accent.lightDensity());
         if (level.getBlockEntity(corePos.below()) == null) {
-            level.setBlockAndUpdate(corePos.below(), ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    corePos.below(), ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
         }
         level.setBlockAndUpdate(corePos, ModBlocks.SPORE_BULB.get().defaultBlockState());
 
@@ -1116,8 +1162,7 @@ public final class HyphalSiegeDirector {
                 accent.heightToWidthRatio(),
                 accent.lightDensity(),
                 blueprint.size(),
-                level.getGameTime()
-        );
+                level.getGameTime());
         site.addPlacedBlock(corePos.below());
 
         int haloVeins = 0;
@@ -1132,8 +1177,7 @@ public final class HyphalSiegeDirector {
             BlockState belowSt = level.getBlockState(tendrilPos.below());
             BlockState curSt = level.getBlockState(tendrilPos);
             if (belowSt.isFaceSturdy(level, tendrilPos.below(), Direction.UP) && canPlaceVeinOverlayAt(curSt)) {
-                HyphalVeinEntity haloStrand = new HyphalVeinEntity(
-                        level, corePos, tendrilPos, 4, true, 0.70F);
+                HyphalVeinEntity haloStrand = new HyphalVeinEntity(level, corePos, tendrilPos, 4, true, 0.70F);
                 haloStrand.setStrengthFloor(2);
                 level.addFreshEntity(haloStrand);
                 hive.registerHyphalVein(tendrilPos);
@@ -1144,16 +1188,27 @@ public final class HyphalSiegeDirector {
 
         hive.registerBlindSpotSite(site);
 
-        level.sendParticles(ModParticles.BIO_LUME.get(),
-                corePos.getX() + 0.5, corePos.getY() + 0.5, corePos.getZ() + 0.5,
-                10, 0.3, 0.3, 0.3, 0.02);
+        level.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                corePos.getX() + 0.5,
+                corePos.getY() + 0.5,
+                corePos.getZ() + 0.5,
+                10,
+                0.3,
+                0.3,
+                0.3,
+                0.02);
         level.playSound(null, corePos, ModSounds.SPORE_ARCHITECT_PULSE.get(), SoundSource.HOSTILE, 0.85F, 0.9F);
         for (ServerPlayer sp : level.players()) {
             if (sp.blockPosition().distSqr(corePos) <= 1600.0D) {
-                sp.displayClientMessage(Component.translatable(
-                        "message.mycelialmind.blind_spot_nucleated",
-                        corePos.getX(), corePos.getY(), corePos.getZ()
-                ).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                sp.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.blind_spot_nucleated",
+                                        corePos.getX(),
+                                        corePos.getY(),
+                                        corePos.getZ())
+                                .withStyle(ChatFormatting.LIGHT_PURPLE),
+                        true);
             }
         }
         return site;
@@ -1168,11 +1223,7 @@ public final class HyphalSiegeDirector {
     }
 
     public static boolean advanceBlindSpotGrowthStep(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            BlindSpotOutbreakSite site,
-            boolean forceIgnoreTimer
-    ) {
+            ServerLevel level, HiveMindSavedData hive, BlindSpotOutbreakSite site, boolean forceIgnoreTimer) {
         if (site == null || site.isCompleted()) {
             return false;
         }
@@ -1193,16 +1244,25 @@ public final class HyphalSiegeDirector {
         if (light >= HyphalAdaptiveArchitectureEngine.PHOTOPHOBIC_STALL_LIGHT) {
             int strikes = site.incrementPhotophobicStrikes();
             hive.markBlindSpotDirty();
-            level.sendParticles(ModParticles.PURGE.get(),
-                    corePos.getX() + 0.5, corePos.getY() + 0.6, corePos.getZ() + 0.5,
-                    8, 0.3, 0.3, 0.3, 0.02);
+            level.sendParticles(
+                    ModParticles.PURGE.get(),
+                    corePos.getX() + 0.5,
+                    corePos.getY() + 0.6,
+                    corePos.getZ() + 0.5,
+                    8,
+                    0.3,
+                    0.3,
+                    0.3,
+                    0.02);
             if (strikes >= HyphalAdaptiveArchitectureEngine.PHOTOPHOBIC_WITHER_STRIKES || light >= 12) {
                 witherBlindSpotSite(level, hive, site, true);
             } else if (strikes == 1) {
                 for (ServerPlayer sp : level.players()) {
                     if (sp.blockPosition().distSqr(corePos) <= 1600.0D) {
-                        sp.displayClientMessage(Component.translatable("message.mycelialmind.blind_spot_photophobic_recoil")
-                                .withStyle(ChatFormatting.YELLOW), true);
+                        sp.displayClientMessage(
+                                Component.translatable("message.mycelialmind.blind_spot_photophobic_recoil")
+                                        .withStyle(ChatFormatting.YELLOW),
+                                true);
                     }
                 }
             }
@@ -1211,9 +1271,16 @@ public final class HyphalSiegeDirector {
 
         site.resetPhotophobicStrikes();
         if (level.random.nextInt(3) == 0) {
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    corePos.getX() + 0.5, corePos.getY() + 0.55, corePos.getZ() + 0.5,
-                    3, 0.25, 0.25, 0.25, 0.01);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    corePos.getX() + 0.5,
+                    corePos.getY() + 0.55,
+                    corePos.getZ() + 0.5,
+                    3,
+                    0.25,
+                    0.25,
+                    0.25,
+                    0.01);
         }
         HiveProgressionTier tier = HiveProgressionTier.fromThreat(hive.getThreatLevel());
         long delay = HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
@@ -1230,16 +1297,14 @@ public final class HyphalSiegeDirector {
                 site.getProportion(),
                 site.getRoomSpan(),
                 site.getHeightToWidthRatio(),
-                site.getLightDensity()
-        );
+                site.getLightDensity());
         ArchitecturalAccentSnapshot siteAccent = new ArchitecturalAccentSnapshot(
                 site.getPrimaryBlockId(),
                 site.getPillarBlockId(),
                 site.getRoomSpan(),
                 site.getHeightToWidthRatio(),
                 site.getLightDensity(),
-                site.getPrimaryBlockId().isBlank() ? 0 : 1
-        );
+                site.getPrimaryBlockId().isBlank() ? 0 : 1);
         ResolvedPalette palette = ArchitecturalStructureAdapter.resolvePalette(siteAccent);
 
         boolean placedAny = false;
@@ -1261,11 +1326,12 @@ public final class HyphalSiegeDirector {
                     && !level.getBlockState(targetPos.above()).isSolid()) {
                 continue;
             }
-            BlockState toPlace = voxel.role() == BlueprintVoxelRole.LUMINESCENT_VEIN
-                    && targetPos.distManhattan(corePos) < 6
-                    ? ModBlocks.ANTIBODY_CYST.get().defaultBlockState()
-                    : resolveVoxelBlockState(voxel.role(), palette);
-            if (level.dimension().equals(Level.OVERWORLD) && voxel.role() == BlueprintVoxelRole.FOUNDATION_MYCELIUM
+            BlockState toPlace =
+                    voxel.role() == BlueprintVoxelRole.LUMINESCENT_VEIN && targetPos.distManhattan(corePos) < 6
+                            ? ModBlocks.ANTIBODY_CYST.get().defaultBlockState()
+                            : resolveVoxelBlockState(voxel.role(), palette);
+            if (level.dimension().equals(Level.OVERWORLD)
+                    && voxel.role() == BlueprintVoxelRole.FOUNDATION_MYCELIUM
                     && !existing.is(ModBlocks.CREEPING_MYCELIUM.get())
                     && !hasAdjacentMycelium(level, targetPos)) {
                 toPlace = ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
@@ -1274,9 +1340,16 @@ public final class HyphalSiegeDirector {
             site.addPlacedBlock(targetPos);
             site.setLastStepTick(level.getGameTime());
             hive.markBlindSpotDirty();
-            level.sendParticles(ModParticles.SPORE_MOTE.get(),
-                    targetPos.getX() + 0.5, targetPos.getY() + 0.5, targetPos.getZ() + 0.5,
-                    6, 0.25, 0.25, 0.25, 0.02);
+            level.sendParticles(
+                    ModParticles.SPORE_MOTE.get(),
+                    targetPos.getX() + 0.5,
+                    targetPos.getY() + 0.5,
+                    targetPos.getZ() + 0.5,
+                    6,
+                    0.25,
+                    0.25,
+                    0.25,
+                    0.02);
             level.playSound(null, targetPos, ModSounds.BLOCK_MYCELIUM_PLACE.get(), SoundSource.BLOCKS, 0.55F, 1.1F);
             placedAny = true;
             break;
@@ -1289,10 +1362,7 @@ public final class HyphalSiegeDirector {
     }
 
     public static void completeBlindSpotOutbreak(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            BlindSpotOutbreakSite site
-    ) {
+            ServerLevel level, HiveMindSavedData hive, BlindSpotOutbreakSite site) {
         site.setCompleted(true);
         BlockPos corePos = site.getCorePos();
         hive.removeBlindSpotSite(corePos);
@@ -1300,32 +1370,40 @@ public final class HyphalSiegeDirector {
         level.setBlockAndUpdate(corePos, ModBlocks.INCUBATOR_NODE.get().defaultBlockState());
         PurificationZoneTracker.get(level).addNode(corePos, SynapticNodeType.INCUBATOR);
         for (BlockPos placed : site.getPlacedBlocks()) {
-            if (placed.getY() > corePos.getY() && level.isLoaded(placed)
+            if (placed.getY() > corePos.getY()
+                    && level.isLoaded(placed)
                     && level.getBlockState(placed).is(ModBlocks.ANTIBODY_CYST.get())) {
-                level.setBlockAndUpdate(placed, ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
+                level.setBlockAndUpdate(
+                        placed, ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
             }
         }
 
-        EntityType<? extends MycelialMob> eliteType = switch (site.getProportion()) {
-            case BUNKER_VAULT -> ModEntities.CHITIN_BRUTE.get();
-            case TOWER_SPIRE -> ModEntities.MYCELIAL_STALKER.get();
-            default -> ModEntities.SYNAPTIC_MIMIC.get();
-        };
+        EntityType<? extends MycelialMob> eliteType =
+                switch (site.getProportion()) {
+                    case BUNKER_VAULT -> ModEntities.CHITIN_BRUTE.get();
+                    case TOWER_SPIRE -> ModEntities.MYCELIAL_STALKER.get();
+                    default -> ModEntities.SYNAPTIC_MIMIC.get();
+                };
         MycelialMob elite = eliteType.create(level);
         if (elite != null) {
             BlockPos spawnPos = findAmbushSpawnPos(level, PurificationZoneTracker.get(level), corePos);
             if (spawnPos == null) {
                 spawnPos = corePos.above();
             }
-            elite.moveTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5,
-                    level.random.nextFloat() * 360.0F, 0.0F);
+            elite.moveTo(
+                    spawnPos.getX() + 0.5,
+                    spawnPos.getY(),
+                    spawnPos.getZ() + 0.5,
+                    level.random.nextFloat() * 360.0F,
+                    0.0F);
             elite.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null);
             elite.applyGlobalHiveState(level, hive);
             elite.promoteRank(EvolutionRank.ELITE);
             level.addFreshEntity(elite);
         }
 
-        AreaEffectCloud cloud = new AreaEffectCloud(level, corePos.getX() + 0.5, corePos.getY() + 0.5, corePos.getZ() + 0.5);
+        AreaEffectCloud cloud =
+                new AreaEffectCloud(level, corePos.getX() + 0.5, corePos.getY() + 0.5, corePos.getZ() + 0.5);
         cloud.setParticle(ModParticles.SPORE_CLOUD.get());
         cloud.setRadius(4.0F);
         cloud.setDuration(160);
@@ -1333,31 +1411,43 @@ public final class HyphalSiegeDirector {
         cloud.addEffect(new MobEffectInstance(ModEffects.SPORE_ROT, 120, 0));
         level.addFreshEntity(cloud);
 
-        level.sendParticles(ModParticles.HIVE_PULSE.get(),
-                corePos.getX() + 0.5, corePos.getY() + 0.8, corePos.getZ() + 0.5,
-                1, 0.0, 0.0, 0.0, 0.0);
-        level.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                corePos.getX() + 0.5, corePos.getY() + 0.8, corePos.getZ() + 0.5,
-                18, 0.8, 0.6, 0.8, 0.04);
+        level.sendParticles(
+                ModParticles.HIVE_PULSE.get(),
+                corePos.getX() + 0.5,
+                corePos.getY() + 0.8,
+                corePos.getZ() + 0.5,
+                1,
+                0.0,
+                0.0,
+                0.0,
+                0.0);
+        level.sendParticles(
+                ModParticles.SPORE_CLOUD.get(),
+                corePos.getX() + 0.5,
+                corePos.getY() + 0.8,
+                corePos.getZ() + 0.5,
+                18,
+                0.8,
+                0.6,
+                0.8,
+                0.04);
         level.playSound(null, corePos, ModSounds.SPORE_BULB_BURST.get(), SoundSource.HOSTILE, 1.0F, 0.8F);
         level.playSound(null, corePos, ModSounds.MOB_PROMOTE_ELITE.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
 
         for (ServerPlayer sp : level.players()) {
             if (sp.blockPosition().distSqr(corePos) <= 2304.0D) {
                 sp.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.blind_spot_completed",
-                        corePos.getX(), corePos.getY(), corePos.getZ()
-                ).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+                                "message.mycelialmind.blind_spot_completed",
+                                corePos.getX(),
+                                corePos.getY(),
+                                corePos.getZ())
+                        .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
             }
         }
     }
 
     public static void destroyBlindSpotVulnerableCore(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            BlindSpotOutbreakSite site,
-            @Nullable Player player
-    ) {
+            ServerLevel level, HiveMindSavedData hive, BlindSpotOutbreakSite site, @Nullable Player player) {
         BlockPos corePos = site.getCorePos();
         for (BlockPos placed : site.getPlacedBlocks()) {
             if (!level.isLoaded(placed) || hasForeignBlockEntity(level, placed)) {
@@ -1371,8 +1461,8 @@ public final class HyphalSiegeDirector {
                 level.removeBlock(placed, false);
             }
         }
-        for (HyphalVeinEntity strand : level.getEntitiesOfClass(
-                HyphalVeinEntity.class, new AABB(corePos).inflate(4.5D))) {
+        for (HyphalVeinEntity strand :
+                level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(corePos).inflate(4.5D))) {
             hive.severHyphalVein(strand.getRootAnchor(), 0.0, level.getGameTime());
             strand.disintegrateWithSpores();
         }
@@ -1383,25 +1473,37 @@ public final class HyphalSiegeDirector {
         Block.popResource(level, corePos, new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
         Block.popResource(level, corePos, new ItemStack(ModItems.LATENT_SPORE.get()));
 
-        level.sendParticles(ModParticles.CHITIN_SHARD.get(),
-                corePos.getX() + 0.5, corePos.getY() + 0.6, corePos.getZ() + 0.5,
-                14, 0.5, 0.4, 0.5, 0.05);
-        level.sendParticles(ModParticles.PURGE.get(),
-                corePos.getX() + 0.5, corePos.getY() + 0.6, corePos.getZ() + 0.5,
-                10, 0.4, 0.3, 0.4, 0.03);
+        level.sendParticles(
+                ModParticles.CHITIN_SHARD.get(),
+                corePos.getX() + 0.5,
+                corePos.getY() + 0.6,
+                corePos.getZ() + 0.5,
+                14,
+                0.5,
+                0.4,
+                0.5,
+                0.05);
+        level.sendParticles(
+                ModParticles.PURGE.get(),
+                corePos.getX() + 0.5,
+                corePos.getY() + 0.6,
+                corePos.getZ() + 0.5,
+                10,
+                0.4,
+                0.3,
+                0.4,
+                0.03);
         level.playSound(null, corePos, ModSounds.EPHEMERAL_CHITIN_CRUMBLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         if (player != null) {
-            player.displayClientMessage(Component.translatable("message.mycelialmind.blind_spot_core_destroyed")
-                    .withStyle(ChatFormatting.GREEN), true);
+            player.displayClientMessage(
+                    Component.translatable("message.mycelialmind.blind_spot_core_destroyed")
+                            .withStyle(ChatFormatting.GREEN),
+                    true);
         }
     }
 
     public static void witherBlindSpotSite(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            BlindSpotOutbreakSite site,
-            boolean notifyPlayer
-    ) {
+            ServerLevel level, HiveMindSavedData hive, BlindSpotOutbreakSite site, boolean notifyPlayer) {
         BlockPos corePos = site.getCorePos();
         if (level.isLoaded(corePos) && level.getBlockState(corePos).is(ModBlocks.SPORE_BULB.get())) {
             level.removeBlock(corePos, false);
@@ -1418,30 +1520,40 @@ public final class HyphalSiegeDirector {
                 level.removeBlock(placed, false);
             }
         }
-        for (HyphalVeinEntity strand : level.getEntitiesOfClass(
-                HyphalVeinEntity.class, new AABB(corePos).inflate(4.5D))) {
+        for (HyphalVeinEntity strand :
+                level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(corePos).inflate(4.5D))) {
             hive.severHyphalVein(strand.getRootAnchor(), 0.0, level.getGameTime());
             strand.disintegrateWithSpores();
         }
         hive.removeBlindSpotSite(corePos);
 
         if (level.isLoaded(corePos)) {
-            level.sendParticles(ModParticles.PURGE.get(),
-                    corePos.getX() + 0.5, corePos.getY() + 0.5, corePos.getZ() + 0.5,
-                    12, 0.4, 0.3, 0.4, 0.03);
+            level.sendParticles(
+                    ModParticles.PURGE.get(),
+                    corePos.getX() + 0.5,
+                    corePos.getY() + 0.5,
+                    corePos.getZ() + 0.5,
+                    12,
+                    0.4,
+                    0.3,
+                    0.4,
+                    0.03);
         }
         if (notifyPlayer) {
             for (ServerPlayer sp : level.players()) {
                 if (sp.blockPosition().distSqr(corePos) <= 1600.0D) {
-                    sp.displayClientMessage(Component.translatable("message.mycelialmind.blind_spot_withered_light")
-                            .withStyle(ChatFormatting.GOLD), true);
+                    sp.displayClientMessage(
+                            Component.translatable("message.mycelialmind.blind_spot_withered_light")
+                                    .withStyle(ChatFormatting.GOLD),
+                            true);
                 }
             }
         }
     }
 
     public static void checkActiveBlindSpotsForPhotophobia(ServerLevel level, BlockPos lightPos) {
-        if (level.getChunkSource().getLightEngine() instanceof net.minecraft.server.level.ThreadedLevelLightEngine threaded) {
+        if (level.getChunkSource().getLightEngine()
+                instanceof net.minecraft.server.level.ThreadedLevelLightEngine threaded) {
             threaded.tryScheduleUpdate();
         }
         HiveMindSavedData hive = HiveMindSavedData.get(level);
@@ -1460,9 +1572,7 @@ public final class HyphalSiegeDirector {
      */
     public static int measureEffectiveBlockLight(ServerLevel level, BlockPos corePos) {
         int engineLight = Math.max(
-                level.getBrightness(LightLayer.BLOCK, corePos),
-                level.getBrightness(LightLayer.BLOCK, corePos.above())
-        );
+                level.getBrightness(LightLayer.BLOCK, corePos), level.getBrightness(LightLayer.BLOCK, corePos.above()));
         int directEmitterLight = 0;
         boolean anyBrightEmitterNearby = false;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
@@ -1499,7 +1609,7 @@ public final class HyphalSiegeDirector {
                     int attenuated = Math.max(0, emission - dist);
                     if (attenuated > directEmitterLight
                             && (!hasOpaqueBlocker(level, cursor, corePos)
-                            || !hasOpaqueBlocker(level, cursor, corePos.above()))) {
+                                    || !hasOpaqueBlocker(level, cursor, corePos.above()))) {
                         directEmitterLight = attenuated;
                     }
                 }
@@ -1624,10 +1734,7 @@ public final class HyphalSiegeDirector {
     }
 
     private static boolean isNeglectedCornerOrUnprotectedAccess(
-            ServerLevel level,
-            BlockPos pos,
-            PurificationZoneTracker tracker
-    ) {
+            ServerLevel level, BlockPos pos, PurificationZoneTracker tracker) {
         if (tracker.isProtected(pos)) {
             return false;
         }
@@ -1675,18 +1782,20 @@ public final class HyphalSiegeDirector {
     }
 
     public static boolean isSpecializedMycelialTool(ItemStack tool) {
-        return !tool.isEmpty() && (tool.is(ModItems.SYMBIOTIC_BLADE.get())
-                || tool.is(ModItems.ENZYME_LANCE.get())
-                || tool.is(ModItems.BIO_EXTRACTOR.get()));
+        return !tool.isEmpty()
+                && (tool.is(ModItems.SYMBIOTIC_BLADE.get())
+                        || tool.is(ModItems.ENZYME_LANCE.get())
+                        || tool.is(ModItems.BIO_EXTRACTOR.get()));
     }
 
     public static boolean isRightClickSeveringTool(ItemStack tool) {
-        return !tool.isEmpty() && (tool.is(ModItems.SYMBIOTIC_BLADE.get())
-                || tool.is(ModItems.ENZYME_LANCE.get())
-                || tool.is(ModItems.BIO_EXTRACTOR.get())
-                || tool.getItem() instanceof ShearsItem
-                || tool.getItem() instanceof HoeItem
-                || tool.is(ItemTags.HOES));
+        return !tool.isEmpty()
+                && (tool.is(ModItems.SYMBIOTIC_BLADE.get())
+                        || tool.is(ModItems.ENZYME_LANCE.get())
+                        || tool.is(ModItems.BIO_EXTRACTOR.get())
+                        || tool.getItem() instanceof ShearsItem
+                        || tool.getItem() instanceof HoeItem
+                        || tool.is(ItemTags.HOES));
     }
 
     public static boolean isSeveringTool(ItemStack tool) {
@@ -1695,15 +1804,17 @@ public final class HyphalSiegeDirector {
     }
 
     private static boolean isNearHyphalVein(ServerLevel level, HiveMindSavedData hive, BlockPos pos) {
-        if (!level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(1.8D)).isEmpty()) {
+        if (!level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(1.8D))
+                .isEmpty()) {
             return true;
         }
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 for (int dy = -1; dy <= 1; dy++) {
                     BlockPos p = pos.offset(dx, dy, dz);
-                    if (level.isLoaded(p) && (hive.isTrackedHyphalVein(p)
-                            || level.getBlockState(p).is(ModBlocks.CREEPING_MYCELIUM.get()))) {
+                    if (level.isLoaded(p)
+                            && (hive.isTrackedHyphalVein(p)
+                                    || level.getBlockState(p).is(ModBlocks.CREEPING_MYCELIUM.get()))) {
                         return true;
                     }
                 }
@@ -1747,7 +1858,7 @@ public final class HyphalSiegeDirector {
             return ground;
         }
         // Climbing walls / ladders or hanging beneath ceilings
-        for (int dy : new int[]{0, 1}) {
+        for (int dy : new int[] {0, 1}) {
             BlockPos torso = feetPos.offset(0, dy, 0);
             for (Direction dir : Direction.Plane.HORIZONTAL) {
                 BlockPos wall = torso.relative(dir);
@@ -1771,7 +1882,7 @@ public final class HyphalSiegeDirector {
 
     @Nullable
     private static BlockPos findGroundBlock(ServerLevel level, BlockPos feetPos) {
-        for (BlockPos candidate : new BlockPos[]{feetPos.below(), feetPos, feetPos.below(2)}) {
+        for (BlockPos candidate : new BlockPos[] {feetPos.below(), feetPos, feetPos.below(2)}) {
             if (level.isInWorldBounds(candidate) && level.isLoaded(candidate)) {
                 BlockState state = level.getBlockState(candidate);
                 if (!state.isAir() && !state.liquid() && state.isFaceSturdy(level, candidate, Direction.UP)) {
@@ -1784,7 +1895,7 @@ public final class HyphalSiegeDirector {
 
     @Nullable
     private static BlockPos findNaturalVeinGround(ServerLevel level, BlockPos origin) {
-        for (BlockPos candidate : new BlockPos[]{origin.above(), origin, origin.below(), origin.below(2)}) {
+        for (BlockPos candidate : new BlockPos[] {origin.above(), origin, origin.below(), origin.below(2)}) {
             if (level.isInWorldBounds(candidate) && level.isLoaded(candidate)) {
                 BlockState state = level.getBlockState(candidate);
                 BlockState above = level.getBlockState(candidate.above());
@@ -1801,7 +1912,7 @@ public final class HyphalSiegeDirector {
 
     @Nullable
     private static BlockPos resolveCandidateBlindSpotPos(ServerLevel level, int x, int refY, int z) {
-        for (int dy : new int[]{0, 1, -1, -2}) {
+        for (int dy : new int[] {0, 1, -1, -2}) {
             BlockPos local = new BlockPos(x, refY + dy, z);
             if (level.isInWorldBounds(local)
                     && level.isLoaded(local)
@@ -1812,7 +1923,8 @@ public final class HyphalSiegeDirector {
         }
         int surfY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos surface = new BlockPos(x, surfY, z);
-        if (level.isInWorldBounds(surface) && level.isLoaded(surface)
+        if (level.isInWorldBounds(surface)
+                && level.isLoaded(surface)
                 && level.isEmptyBlock(surface)
                 && !level.getBlockState(surface.below()).liquid()
                 && level.getBlockState(surface.below()).isFaceSturdy(level, surface.below(), Direction.UP)) {
@@ -1843,7 +1955,8 @@ public final class HyphalSiegeDirector {
                     if (!level.isInWorldBounds(p) || !level.isLoaded(p) || tracker.isProtected(p)) {
                         continue;
                     }
-                    if (level.isEmptyBlock(p) && level.isEmptyBlock(p.above())
+                    if (level.isEmptyBlock(p)
+                            && level.isEmptyBlock(p.above())
                             && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
                         return p;
                     }
@@ -1870,19 +1983,34 @@ public final class HyphalSiegeDirector {
     }
 
     public static void triggerPressurizedSpray(ServerLevel level, BlockPos pos, float turgor) {
-        level.sendParticles(ModParticles.SPORE_MOTE.get(),
-                pos.getX() + 0.5D, pos.getY() + 0.35D, pos.getZ() + 0.5D,
-                16, 0.45D, 0.35D, 0.45D, 0.08D);
-        level.sendParticles(ModParticles.BIO_LUME.get(),
-                pos.getX() + 0.5D, pos.getY() + 0.35D, pos.getZ() + 0.5D,
-                10, 0.35D, 0.25D, 0.35D, 0.05D);
-        level.playSound(null, pos, ModSounds.SPORE_ARCHITECT_PULSE.get(),
-                SoundSource.BLOCKS, 0.70F, 1.30F);
+        level.sendParticles(
+                ModParticles.SPORE_MOTE.get(),
+                pos.getX() + 0.5D,
+                pos.getY() + 0.35D,
+                pos.getZ() + 0.5D,
+                16,
+                0.45D,
+                0.35D,
+                0.45D,
+                0.08D);
+        level.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                pos.getX() + 0.5D,
+                pos.getY() + 0.35D,
+                pos.getZ() + 0.5D,
+                10,
+                0.35D,
+                0.25D,
+                0.35D,
+                0.05D);
+        level.playSound(null, pos, ModSounds.SPORE_ARCHITECT_PULSE.get(), SoundSource.BLOCKS, 0.70F, 1.30F);
 
         Vec3 center = Vec3.atCenterOf(pos);
         for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(2.5D))) {
-            if (!living.isAlive() || living.isSpectator()
-                    || living instanceof MycelialMob || living instanceof MycelialChimeraEntity) {
+            if (!living.isAlive()
+                    || living.isSpectator()
+                    || living instanceof MycelialMob
+                    || living instanceof MycelialChimeraEntity) {
                 continue;
             }
             Vec3 away = living.position().subtract(center);

@@ -3,15 +3,14 @@ package com.alex.mycelialmind.entity.ai.brain.behaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.function.BiPredicate;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.player.Player;
-
-import java.util.List;
-import java.util.function.BiPredicate;
 
 /**
  * Erases {@code ATTACK_TARGET} (and matching {@link Mob#getTarget()}) when the target dies,
@@ -20,8 +19,7 @@ import java.util.function.BiPredicate;
 public class InvalidateAttackTarget<E extends LivingEntity> extends HiveBehaviour<E> {
     private static final List<Pair<MemoryModuleType<?>, MemoryStatus>> MEMORY_REQUIREMENTS = List.of(
             Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT),
-            Pair.of(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED)
-    );
+            Pair.of(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED));
 
     protected BiPredicate<E, LivingEntity> customPredicate = (entity, target) -> false;
     protected long pathfindingAttentionSpan = 200L;
@@ -51,7 +49,10 @@ public class InvalidateAttackTarget<E extends LivingEntity> extends HiveBehaviou
     @Override
     protected void start(E entity) {
         LivingEntity target = HiveBrainUtils.getMemory(entity, MemoryModuleType.ATTACK_TARGET);
-        if (target == null || isTargetInvalid(entity, target) || isTiredOfPathing(entity) || this.customPredicate.test(entity, target)) {
+        if (target == null
+                || isTargetInvalid(entity, target)
+                || isTiredOfPathing(entity)
+                || this.customPredicate.test(entity, target)) {
             entity.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
             entity.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             if (entity instanceof Mob mob && mob.getTarget() == target) {

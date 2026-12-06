@@ -3,6 +3,7 @@ package com.alex.mycelialmind.registry;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.hive.FieldEngramId;
 import com.alex.mycelialmind.item.FieldEngramItem;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -11,8 +12,6 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.function.Supplier;
 
 /**
  * Creative tab for Mycelial Mind blocks, bio-tools, weapons, and spawn eggs.
@@ -26,14 +25,12 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.mycelialmind"))
                     .icon(() -> new ItemStack(ModItems.BIO_SCANNER.get()))
                     .displayItems((params, output) -> {
-                        acceptAll(output,
-                                ModItems.BIO_SCANNER,
-                                ModItems.BIO_EXTRACTOR,
-                                ModItems.MYCELIAL_CODEX);
+                        acceptAll(output, ModItems.BIO_SCANNER, ModItems.BIO_EXTRACTOR, ModItems.MYCELIAL_CODEX);
                         for (FieldEngramId engramId : FieldEngramId.values()) {
                             output.accept(FieldEngramItem.createStack(engramId));
                         }
-                        acceptAll(output,
+                        acceptAll(
+                                output,
                                 ModItems.ENZYME_LANCE,
                                 ModItems.NEUTRALIZING_SPORE_LAUNCHER,
                                 ModItems.SYMBIOTIC_BLADE,
@@ -125,13 +122,11 @@ public final class ModCreativeTabs {
                                 ModItems.SPORE_GLIDER_SPAWN_EGG,
                                 ModItems.ROOT_KEEPER_SPAWN_EGG,
                                 ModItems.HIVE_CORE_SPAWN_EGG,
-                                ModItems.APEX_MATRIARCH_SPAWN_EGG
-                        );
+                                ModItems.APEX_MATRIARCH_SPAWN_EGG);
                     })
                     .build());
 
-    private ModCreativeTabs() {
-    }
+    private ModCreativeTabs() {}
 
     @SafeVarargs
     private static void acceptAll(CreativeModeTab.Output output, Supplier<? extends ItemLike>... items) {

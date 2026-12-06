@@ -2,7 +2,6 @@ package com.alex.mycelialmind.network;
 
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.util.EnumBitmask;
-
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
@@ -14,8 +13,7 @@ public final class ClientSymbiosisCache {
     private static Set<SymbioticMutagen> mutagens = EnumSet.noneOf(SymbioticMutagen.class);
     private static int infectionLevel = 0;
 
-    private ClientSymbiosisCache() {
-    }
+    private ClientSymbiosisCache() {}
 
     public static void clear() {
         update(Set.of(), 0);

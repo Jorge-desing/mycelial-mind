@@ -12,6 +12,7 @@ import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.util.MycelialClientMixinPolicy;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.ModDimensions;
+import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,15 +21,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nullable;
-
 /**
  * Client-side runtime glue invoked by Mixins under {@code com.alex.mycelialmind.mixin.client.*}.
  * Must remain outside the Mixin package so SpongePowered Mixin does not forbid direct classloading.
  */
 public final class MycelialClientMixinHooks {
-    private MycelialClientMixinHooks() {
-    }
+    private MycelialClientMixinHooks() {}
 
     public static boolean shouldEntityAppearGlowing(Minecraft minecraft, @Nullable Entity entity, boolean original) {
         if (original) {
@@ -44,12 +42,7 @@ public final class MycelialClientMixinHooks {
         }
         boolean isDisguisedMimic = entity instanceof SynapticMimicEntity mimic && !mimic.isUnmasked();
         double distanceSq = viewer.distanceToSqr(entity);
-        return MycelialClientMixinPolicy.shouldSynapticVisionGlow(
-                false,
-                true,
-                true,
-                isDisguisedMimic,
-                distanceSq);
+        return MycelialClientMixinPolicy.shouldSynapticVisionGlow(false, true, true, isDisguisedMimic, distanceSq);
     }
 
     public static int resolveEntityTeamColor(@Nullable Entity entity, int originalColor) {
@@ -63,11 +56,7 @@ public final class MycelialClientMixinHooks {
         boolean isDisguisedMimic = entity instanceof SynapticMimicEntity mimic && !mimic.isUnmasked();
         MycelialClientMixinPolicy.OutlineCategory category = classifyOutlineCategory(entity);
         return MycelialClientMixinPolicy.resolveSynapticOutlineColor(
-                originalColor,
-                hasExplicitTeam,
-                viewerHasSynapticVision,
-                isDisguisedMimic,
-                category);
+                originalColor, hasExplicitTeam, viewerHasSynapticVision, isDisguisedMimic, category);
     }
 
     public static boolean shouldEntityShake(@Nullable LivingEntity entity, boolean originalShaking) {
@@ -77,10 +66,7 @@ public final class MycelialClientMixinHooks {
         boolean hasSporeRot = entity.hasEffect(ModEffects.SPORE_ROT);
         boolean isHostileNonBossMycelial = entity instanceof MycelialMob && !(entity instanceof MycelialBossMob);
         return MycelialClientMixinPolicy.shouldEntityShake(
-                false,
-                hasSporeRot,
-                isHostileNonBossMycelial,
-                ClientHiveCache.getSuppressionSecondsRemaining());
+                false, hasSporeRot, isHostileNonBossMycelial, ClientHiveCache.getSuppressionSecondsRemaining());
     }
 
     public static boolean shouldSuppressVanillaMusic(@Nullable Minecraft mc) {
@@ -88,16 +74,13 @@ public final class MycelialClientMixinHooks {
             return false;
         }
         boolean bossNearby = ClientSoundscapeDirector.isBossNearby();
-        boolean fungalTideOutsidePylon = ClientHiveCache.getFungalTideSecondsRemaining() > 0
-                && !ClientHiveCache.isInProtectedZone();
+        boolean fungalTideOutsidePylon =
+                ClientHiveCache.getFungalTideSecondsRemaining() > 0 && !ClientHiveCache.isInProtectedZone();
         boolean inDeepMycelium = mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL);
-        boolean homeostasisElevated = ClientHiveCache.getHomeostasisStage()
-                != DimensionalHomeostasisEngine.HomeostasisStage.STABLE;
+        boolean homeostasisElevated =
+                ClientHiveCache.getHomeostasisStage() != DimensionalHomeostasisEngine.HomeostasisStage.STABLE;
         return MycelialClientMixinPolicy.shouldSuppressVanillaMusic(
-                bossNearby,
-                fungalTideOutsidePylon,
-                inDeepMycelium,
-                homeostasisElevated);
+                bossNearby, fungalTideOutsidePylon, inDeepMycelium, homeostasisElevated);
     }
 
     public static boolean hasHungerOrSporeRotFoodPenalty(@Nullable Player player, boolean vanillaHasHunger) {
@@ -105,9 +88,7 @@ public final class MycelialClientMixinHooks {
             return vanillaHasHunger;
         }
         return MycelialClientMixinPolicy.shouldShowSporeRotFoodSprites(
-                false,
-                player.hasEffect(ModEffects.SPORE_ROT),
-                ClientHiveCache.isInProtectedZone());
+                false, player.hasEffect(ModEffects.SPORE_ROT), ClientHiveCache.isInProtectedZone());
     }
 
     private static boolean isSynapticVisionTarget(Entity entity) {
@@ -161,9 +142,7 @@ public final class MycelialClientMixinHooks {
             return original;
         }
         MycelialClientMixinPolicy.DiegeticHeartStyle style = MycelialClientMixinPolicy.resolveDiegeticHeartStyle(
-                true,
-                player.hasEffect(ModEffects.SPORE_ROT),
-                player.hasEffect(ModEffects.MYCELIAL_INFECTION));
+                true, player.hasEffect(ModEffects.SPORE_ROT), player.hasEffect(ModEffects.MYCELIAL_INFECTION));
         return switch (style) {
             case SPORE_ROT -> Gui.HeartType.WITHERED;
             case MYCELIAL_INFECTION -> Gui.HeartType.POISIONED;

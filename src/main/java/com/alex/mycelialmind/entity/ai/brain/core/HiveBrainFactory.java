@@ -3,6 +3,15 @@ package com.alex.mycelialmind.entity.ai.brain.core;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,16 +25,6 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nullable;
-import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * Clean-room brain factory operating without Access Transformers or Mixins.
  * Caches declared memories per entity {@link Class} and avoids duplicate compilation
@@ -35,8 +34,7 @@ public final class HiveBrainFactory {
     private static final Map<Class<?>, List<MemoryModuleType<?>>> MEMORY_CACHE = new ConcurrentHashMap<>();
     private static final ThreadLocal<CompiledBrainSpec<?>> PENDING_SPEC = new ThreadLocal<>();
 
-    private HiveBrainFactory() {
-    }
+    private HiveBrainFactory() {}
 
     public static void clearMemoryCache() {
         MEMORY_CACHE.clear();
@@ -99,12 +97,7 @@ public final class HiveBrainFactory {
             }
         }
         HiveBrainRuntime<E> runtime = new HiveBrainRuntime<>(
-                brain,
-                sensors,
-                owner.getActivityPriorities(),
-                groups,
-                owner.getDefaultActivity()
-        );
+                brain, sensors, owner.getActivityPriorities(), groups, owner.getDefaultActivity());
         HiveBrainSchedule schedule = owner.getBrainSchedule();
         if (schedule != null) {
             runtime.setSchedule(schedule);
@@ -133,19 +126,19 @@ public final class HiveBrainFactory {
         } finally {
             PENDING_SPEC.remove();
         }
-        Brain<E> newBrain = provider.makeBrain(new Dynamic<>(NbtOps.INSTANCE, new CompoundTag()));
+        CompoundTag emptyBrainData = new CompoundTag();
+        emptyBrainData.put("memories", new CompoundTag());
+        Brain<E> newBrain = provider.makeBrain(new Dynamic<>(NbtOps.INSTANCE, emptyBrainData));
         if (oldBrain != null) {
             copyPresentMemories(oldBrain, newBrain);
         }
-        applyGroupsToBrain(owner, newBrain, targetGroups != null ? targetGroups : List.of(), owner.getDefaultActivity());
+        applyGroupsToBrain(
+                owner, newBrain, targetGroups != null ? targetGroups : List.of(), owner.getDefaultActivity());
         return newBrain;
     }
 
     private static <E extends LivingEntity & HiveBrainOwner<E>> void applyGroupsToBrain(
-            E owner,
-            Brain<E> brain,
-            List<BrainActivityGroup<E>> groups,
-            @Nullable Activity defaultActivity) {
+            E owner, Brain<E> brain, List<BrainActivityGroup<E>> groups, @Nullable Activity defaultActivity) {
         for (int i = 0, size = groups.size(); i < size; i++) {
             BrainActivityGroup<E> group = groups.get(i);
             if (!group.getBehaviours().isEmpty()
@@ -155,8 +148,7 @@ public final class HiveBrainFactory {
                         group.getActivity(),
                         group.pairBehaviourPriorities(),
                         group.getActivityStartMemoryConditions(),
-                        group.getWipedMemoriesOnFinish()
-                );
+                        group.getWipedMemoriesOnFinish());
             }
         }
         Set<Activity> alwaysRunning = owner.getAlwaysRunningActivities();
@@ -172,7 +164,8 @@ public final class HiveBrainFactory {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static <E extends LivingEntity> void copyPresentMemories(Brain<E> source, Brain<E> target) {
-        for (Map.Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> entry : source.getMemories().entrySet()) {
+        for (Map.Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> entry :
+                source.getMemories().entrySet()) {
             Optional<? extends ExpirableValue<?>> opt = entry.getValue();
             if (opt == null || opt.isEmpty()) {
                 continue;
@@ -218,9 +211,7 @@ public final class HiveBrainFactory {
     }
 
     private static <E extends LivingEntity & HiveBrainOwner<E>> Set<MemoryModuleType<?>> collectDeclaredMemories(
-            E owner,
-            List<BrainActivityGroup<E>> groups,
-            @Nullable List<? extends HiveSensor<? extends E>> sensors) {
+            E owner, List<BrainActivityGroup<E>> groups, @Nullable List<? extends HiveSensor<? extends E>> sensors) {
         Set<MemoryModuleType<?>> memories = new LinkedHashSet<>();
         // Core vanilla navigation/combat/entity memories so standard behaviours & goals never drop state
         memories.add(MemoryModuleType.LOOK_TARGET);
@@ -282,6 +273,7 @@ public final class HiveBrainFactory {
     private static final class CompiledBrainSpec<E extends LivingEntity & HiveBrainOwner<E>> {
         private final WeakReference<Object> ownerRef;
         private final List<BrainActivityGroup<E>> groups;
+
         @Nullable
         private final List<? extends HiveSensor<? extends E>> sensors;
 

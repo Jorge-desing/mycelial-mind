@@ -2,6 +2,11 @@ package com.alex.mycelialmind.entity.ai.brain.behaviour;
 
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -10,19 +15,12 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
-import java.util.function.Predicate;
-
 /**
  * Selects a nearby random walkable position and sets {@code WALK_TARGET}.
  */
 public class SetRandomWalkTarget<E extends PathfinderMob> extends HiveBehaviour<E> {
-    private static final List<Pair<MemoryModuleType<?>, MemoryStatus>> MEMORY_REQUIREMENTS = List.of(
-            Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT)
-    );
+    private static final List<Pair<MemoryModuleType<?>, MemoryStatus>> MEMORY_REQUIREMENTS =
+            List.of(Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
 
     protected BiFunction<E, Vec3, Float> speedModifier = (mob, pos) -> 1.0F;
     protected Predicate<E> avoidWaterPredicate = mob -> true;
@@ -80,10 +78,10 @@ public class SetRandomWalkTarget<E extends PathfinderMob> extends HiveBehaviour<
     protected void start(E mob) {
         Vec3 targetPos = getTargetPos(mob);
         if (targetPos != null && this.positionPredicate.test(mob, targetPos)) {
-            mob.getBrain().setMemory(
-                    MemoryModuleType.WALK_TARGET,
-                    new WalkTarget(targetPos, this.speedModifier.apply(mob, targetPos), 0)
-            );
+            mob.getBrain()
+                    .setMemory(
+                            MemoryModuleType.WALK_TARGET,
+                            new WalkTarget(targetPos, this.speedModifier.apply(mob, targetPos), 0));
         } else {
             mob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
         }

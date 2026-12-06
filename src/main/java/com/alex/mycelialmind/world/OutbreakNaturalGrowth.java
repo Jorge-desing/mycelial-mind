@@ -1,16 +1,15 @@
 package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.registry.ModBlocks;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.ArrayDeque;
-import java.util.HashSet;
-import java.util.Set;
 
 /** Advances a cave outbreak by one exposed, connected floor block per pulse. */
 public final class OutbreakNaturalGrowth {
@@ -32,12 +31,18 @@ public final class OutbreakNaturalGrowth {
         }
         if (!level.getBlockState(seed).is(ModBlocks.CREEPING_MYCELIUM.get())) {
             BlockState original = level.getBlockState(seed);
-            if (tracker.isProtected(seed) || level.getBlockEntity(seed) != null || !level.getFluidState(seed).isEmpty()
-                    || !(original.is(BlockTags.BASE_STONE_OVERWORLD) || original.is(BlockTags.DIRT)
-                    || original.is(ModBlocks.MYCELIAL_STONE.get()))) {
+            if (tracker.isProtected(seed)
+                    || level.getBlockEntity(seed) != null
+                    || !level.getFluidState(seed).isEmpty()
+                    || !(original.is(BlockTags.BASE_STONE_OVERWORLD)
+                            || original.is(BlockTags.DIRT)
+                            || original.is(ModBlocks.MYCELIAL_STONE.get()))) {
                 return null;
             }
-            return level.setBlockAndUpdate(seed, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()) ? seed : null;
+            return level.setBlockAndUpdate(
+                            seed, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())
+                    ? seed
+                    : null;
         }
 
         ArrayDeque<BlockPos> pending = new ArrayDeque<>();
@@ -52,12 +57,14 @@ public final class OutbreakNaturalGrowth {
             BlockPos floor = pending.removeLast();
             for (int step = 0; step < DIRECTIONS.length; step++) {
                 Direction direction = DIRECTIONS[(step + rotation) % DIRECTIONS.length];
-                for (int dy : new int[]{0, 1, -1}) {
+                for (int dy : new int[] {0, 1, -1}) {
                     BlockPos next = floor.relative(direction).offset(0, dy, 0);
                     if (Math.abs(next.getX() - source.getX()) > MAX_DISTANCE
                             || Math.abs(next.getZ() - source.getZ()) > MAX_DISTANCE
                             || Math.abs(next.getY() - source.getY()) > 72
-                            || !level.hasChunkAt(next) || !visited.add(next) || tracker.isProtected(next)) {
+                            || !level.hasChunkAt(next)
+                            || !visited.add(next)
+                            || tracker.isProtected(next)) {
                         continue;
                     }
                     BlockState state = level.getBlockState(next);
@@ -65,10 +72,12 @@ public final class OutbreakNaturalGrowth {
                         pending.addLast(next);
                         continue;
                     }
-                    if (level.isOutsideBuildHeight(next.above(2)) || level.getBlockEntity(next) != null
+                    if (level.isOutsideBuildHeight(next.above(2))
+                            || level.getBlockEntity(next) != null
                             || !level.getFluidState(next).isEmpty()
-                            || !(state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.DIRT)
-                            || state.is(ModBlocks.MYCELIAL_STONE.get()))
+                            || !(state.is(BlockTags.BASE_STONE_OVERWORLD)
+                                    || state.is(BlockTags.DIRT)
+                                    || state.is(ModBlocks.MYCELIAL_STONE.get()))
                             || !state.isFaceSturdy(level, next, Direction.UP)
                             || !level.getBlockState(next.above()).isAir()
                             || !level.getBlockState(next.above(2)).isAir()) {
@@ -83,7 +92,10 @@ public final class OutbreakNaturalGrowth {
                 }
             }
         }
-        return chosen != null && level.setBlockAndUpdate(chosen, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())
-                ? chosen : null;
+        return chosen != null
+                        && level.setBlockAndUpdate(
+                                chosen, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())
+                ? chosen
+                : null;
     }
 }

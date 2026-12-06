@@ -3,6 +3,10 @@ package com.alex.mycelialmind.entity.ai.brain.behaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -12,11 +16,6 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.function.BiPredicate;
-import java.util.function.Predicate;
-
 /**
  * Sets {@code LOOK_TARGET} to a nearby visible player matching the configured predicate.
  */
@@ -24,10 +23,10 @@ public class SetPlayerLookTarget<E extends LivingEntity> extends HiveBehaviour<E
     private static final List<Pair<MemoryModuleType<?>, MemoryStatus>> MEMORY_REQUIREMENTS = List.of(
             Pair.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT),
             Pair.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.REGISTERED),
-            Pair.of(MemoryModuleType.NEAREST_PLAYERS, MemoryStatus.REGISTERED)
-    );
+            Pair.of(MemoryModuleType.NEAREST_PLAYERS, MemoryStatus.REGISTERED));
 
     protected BiPredicate<E, Player> lookPredicate = this::defaultPredicate;
+
     @Nullable
     protected Player target;
 
@@ -50,11 +49,11 @@ public class SetPlayerLookTarget<E extends LivingEntity> extends HiveBehaviour<E
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, E entity) {
         this.target = null;
-        NearestVisibleLivingEntities visible = HiveBrainUtils.getMemory(
-                entity, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+        NearestVisibleLivingEntities visible =
+                HiveBrainUtils.getMemory(entity, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
         if (visible != null) {
             LivingEntity found = visible.findClosest(
-                    candidate -> candidate instanceof Player player && this.lookPredicate.test(entity, player))
+                            candidate -> candidate instanceof Player player && this.lookPredicate.test(entity, player))
                     .orElse(null);
             if (found instanceof Player player) {
                 this.target = player;

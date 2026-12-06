@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.mojang.datafixers.util.Pair;
+import java.util.Collection;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
-
-import javax.annotation.Nullable;
-import java.util.Collection;
-import java.util.List;
 
 /**
  * Parallel composite behaviour that starts every eligible child and ticks all active children concurrently.

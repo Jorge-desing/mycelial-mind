@@ -1,5 +1,8 @@
 package com.alex.mycelialmind.entity.ai.brain.sensor;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.BiPredicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -8,19 +11,13 @@ import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.function.BiPredicate;
-
 /**
  * Scans nearby {@link LivingEntity} instances within a configurable box radius,
  * sorting by distance and populating {@code NEAREST_LIVING_ENTITIES} and {@code NEAREST_VISIBLE_LIVING_ENTITIES}.
  */
 public class NearbyLivingEntitySensor<E extends LivingEntity> extends PredicateSensor<LivingEntity, E> {
-    private static final List<MemoryModuleType<?>> MEMORIES = List.of(
-            MemoryModuleType.NEAREST_LIVING_ENTITIES,
-            MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES
-    );
+    private static final List<MemoryModuleType<?>> MEMORIES =
+            List.of(MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
 
     protected double radiusXZ = 16.0D;
     protected double radiusY = 16.0D;
@@ -60,15 +57,14 @@ public class NearbyLivingEntitySensor<E extends LivingEntity> extends PredicateS
         List<LivingEntity> entities = level.getEntitiesOfClass(
                 LivingEntity.class,
                 entity.getBoundingBox().inflate(this.radiusXZ, this.radiusY, this.radiusXZ),
-                candidate -> candidate != entity && candidate.isAlive() && predicate().test(candidate, entity)
-        );
+                candidate -> candidate != entity
+                        && candidate.isAlive()
+                        && predicate().test(candidate, entity));
         entities.sort(Comparator.comparingDouble(entity::distanceToSqr));
 
         Brain<?> brain = entity.getBrain();
         brain.setMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES, entities);
         brain.setMemory(
-                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-                new NearestVisibleLivingEntities(entity, entities)
-        );
+                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, new NearestVisibleLivingEntities(entity, entities));
     }
 }

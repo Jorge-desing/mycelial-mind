@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.AnimatableMeleeAttack;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.InvalidateAttackTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
@@ -8,8 +7,10 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.SetWalkTargetToAttackTarg
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.DelayedBehaviour;
 import com.alex.mycelialmind.registry.ModEntities;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -27,8 +28,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
 
 /**
  * Heavy brood carrier that releases Sporelings upon death.
@@ -60,9 +59,16 @@ public class GoliathCarrierEntity extends MycelialMob {
             @Override
             protected void doDelayedAction(MycelialMob entity) {
                 if (entity.level() instanceof ServerLevel level) {
-                    level.sendParticles(ModParticles.CHITIN_SHARD.get(),
-                            entity.getX(), entity.getY() + 0.2D, entity.getZ(),
-                            6, 0.8D, 0.2D, 0.8D, 0.02D);
+                    level.sendParticles(
+                            ModParticles.CHITIN_SHARD.get(),
+                            entity.getX(),
+                            entity.getY() + 0.2D,
+                            entity.getZ(),
+                            6,
+                            0.8D,
+                            0.2D,
+                            0.8D,
+                            0.02D);
                 }
             }
         };
@@ -70,31 +76,47 @@ public class GoliathCarrierEntity extends MycelialMob {
 
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
-                new ReactToUnreachableTarget<MycelialMob>()
-                        .afterTicks(45L)
-                        .reaction((level, mob) -> {
-                            mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, false, false));
-                            level.sendParticles(ModParticles.CHITIN_SHARD.get(),
-                                    mob.getX(), mob.getY() + 0.2D, mob.getZ(),
-                                    6, 0.8D, 0.2D, 0.8D, 0.02D);
-                            mob.playSound(ModSounds.GOLIATH_CARRIER_THUD.get(), 0.9F, 0.9F);
-                        }),
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(45L).reaction((level, mob) -> {
+                    mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, false, false));
+                    level.sendParticles(
+                            ModParticles.CHITIN_SHARD.get(),
+                            mob.getX(),
+                            mob.getY() + 0.2D,
+                            mob.getZ(),
+                            6,
+                            0.8D,
+                            0.2D,
+                            0.8D,
+                            0.02D);
+                    mob.playSound(ModSounds.GOLIATH_CARRIER_THUD.get(), 0.9F, 0.9F);
+                }),
                 tremorTelegraph,
                 new SetWalkTargetToAttackTarget<>(),
-                new AnimatableMeleeAttack<>(10)
-        );
+                new AnimatableMeleeAttack<>(10));
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
         LivingEntity target = this.getTarget();
-        if (this.level() instanceof ServerLevel serverLevel && this.tickCount % 110 == 0
-                && target != null && target.isAlive()) {
-            serverLevel.sendParticles(ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY() + 0.2, this.getZ(),
-                    6, 1.5, 0.2, 1.5, 0.02);
+        if (this.level() instanceof ServerLevel serverLevel
+                && this.tickCount % 110 == 0
+                && target != null
+                && target.isAlive()) {
+            serverLevel.sendParticles(
+                    ModParticles.CHITIN_SHARD.get(),
+                    this.getX(),
+                    this.getY() + 0.2,
+                    this.getZ(),
+                    6,
+                    1.5,
+                    0.2,
+                    1.5,
+                    0.02);
             this.playSound(ModSounds.GOLIATH_CARRIER_THUD.get(), 1.0F, 0.9F);
-            for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(5.0D),
+            for (LivingEntity victim : serverLevel.getEntitiesOfClass(
+                    LivingEntity.class,
+                    this.getBoundingBox().inflate(5.0D),
                     e -> !(e instanceof MycelialMob) && e.isAlive())) {
                 victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
                 victim.setDeltaMovement(victim.getDeltaMovement().add(0.0, 0.42, 0.0));
@@ -106,7 +128,9 @@ public class GoliathCarrierEntity extends MycelialMob {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
-        if (hurt && !this.releasedMidFight && this.isAlive()
+        if (hurt
+                && !this.releasedMidFight
+                && this.isAlive()
                 && this.getHealth() <= this.getMaxHealth() * 0.5F
                 && this.level() instanceof ServerLevel serverLevel) {
             this.releasedMidFight = true;
@@ -131,11 +155,12 @@ public class GoliathCarrierEntity extends MycelialMob {
             var center = this.blockPosition().offset((int) Math.round(xOffset), 0, 0);
             var spawnPos = MycelialSpawnUtil.findOpenGroundPosition(serverLevel, sporeling, center, 3, 1);
             if (spawnPos != null) {
-                sporeling.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(spawnPos),
-                        MobSpawnType.REINFORCEMENT, null);
+                sporeling.finalizeSpawn(
+                        serverLevel, serverLevel.getCurrentDifficultyAt(spawnPos), MobSpawnType.REINFORCEMENT, null);
                 if (serverLevel.noCollision(sporeling)) {
                     serverLevel.addFreshEntity(sporeling);
-                    serverLevel.playSound(null, spawnPos, ModSounds.GOLIATH_CARRIER_SPAWN.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
+                    serverLevel.playSound(
+                            null, spawnPos, ModSounds.GOLIATH_CARRIER_SPAWN.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
                 }
             }
         }

@@ -11,6 +11,7 @@ import com.alex.mycelialmind.mixin.LivingEntityAccessor;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -27,14 +28,11 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nullable;
-
 /**
  * Runtime glue invoked by Mycelial Mind Mixins, keeping Mixin targets concise and clean.
  */
 public final class MycelialMixinHooks {
-    private MycelialMixinHooks() {
-    }
+    private MycelialMixinHooks() {}
 
     public static double adjustVisibilityPercent(LivingEntity self, @Nullable Entity lookingEntity, double original) {
         MixinRuntimeProbe.markLivingEntityHookInvoked();
@@ -65,8 +63,8 @@ public final class MycelialMixinHooks {
                 self.tickCount,
                 accessor.mycelialmind$getLastHurtMobTimestamp(),
                 accessor.mycelialmind$getLastHurtByMobTimestamp());
-        boolean infectedOrRotted = self.hasEffect(ModEffects.MYCELIAL_INFECTION)
-                || self.hasEffect(ModEffects.SPORE_ROT);
+        boolean infectedOrRotted =
+                self.hasEffect(ModEffects.MYCELIAL_INFECTION) || self.hasEffect(ModEffects.SPORE_ROT);
 
         return MycelialMixinPolicy.computePheromoneVisibility(
                 original,
@@ -95,12 +93,7 @@ public final class MycelialMixinHooks {
                 || (self instanceof LivingEntity living && living.isFallFlying());
 
         return MycelialMixinPolicy.computeMycelialSpeedFactor(
-                original,
-                onMycelialSurface,
-                isMycelialMob,
-                hasFullChitinSet,
-                hasEvolvedBoots,
-                inLiquidOrAirborne);
+                original, onMycelialSurface, isMycelialMob, hasFullChitinSet, hasEvolvedBoots, inLiquidOrAirborne);
     }
 
     public static int adjustFallDamage(LivingEntity self, int originalDamage, float fallDistance) {
@@ -115,11 +108,7 @@ public final class MycelialMixinHooks {
         }
         ItemStack feet = self.getItemBySlot(EquipmentSlot.FEET);
         boolean wearingChitinBoots = !feet.isEmpty() && feet.getItem() instanceof ChitinArmorItem;
-        return MycelialMixinPolicy.computeMycelialFallDamage(
-                originalDamage,
-                fallDistance,
-                true,
-                wearingChitinBoots);
+        return MycelialMixinPolicy.computeMycelialFallDamage(originalDamage, fallDistance, true, wearingChitinBoots);
     }
 
     private static BlockState resolveSurfaceState(Entity self, Level level) {
@@ -153,11 +142,7 @@ public final class MycelialMixinHooks {
     }
 
     public static boolean allowNaturalMycelialSpawn(
-            boolean originalAllowed,
-            EntityType<?> type,
-            LevelAccessor level,
-            MobSpawnType spawnType,
-            BlockPos pos) {
+            boolean originalAllowed, EntityType<?> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos) {
         if (!originalAllowed) {
             return false;
         }
@@ -210,6 +195,10 @@ public final class MycelialMixinHooks {
         }
         boolean hasSporeRot = self.hasEffect(ModEffects.SPORE_ROT);
         return MycelialMixinPolicy.computeConservedAirSupply(
-                currentAir, decreasedAir, helmetRankLevel, hasSporeRot, self.getRandom().nextDouble());
+                currentAir,
+                decreasedAir,
+                helmetRankLevel,
+                hasSporeRot,
+                self.getRandom().nextDouble());
     }
 }

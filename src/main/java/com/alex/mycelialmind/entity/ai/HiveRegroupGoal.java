@@ -1,18 +1,17 @@
 package com.alex.mycelialmind.entity.ai;
 
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
-import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
+import com.alex.mycelialmind.entity.MycelialMob;
+import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveOrder;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
 
 /**
  * Utility-driven survival goal: guides wounded or displaced MycelialMobs toward the
@@ -74,7 +73,8 @@ public class HiveRegroupGoal extends Goal {
     }
 
     private BlockPos validRallyNode() {
-        if (!(mob.level() instanceof ServerLevel level) || mob.isDesynced()
+        if (!(mob.level() instanceof ServerLevel level)
+                || mob.isDesynced()
                 || HiveBrainBridge.getHiveOrder(mob) != HiveOrder.RALLY_NODE
                 || HiveBlackboard.getOrder(level) != HiveOrder.RALLY_NODE
                 || HiveBlackboard.getRallyNodePos(level) == null) {
@@ -88,7 +88,8 @@ public class HiveRegroupGoal extends Goal {
         if (!(mob.level() instanceof ServerLevel level)) {
             return false;
         }
-        if (node == null || !level.hasChunkAt(node)
+        if (node == null
+                || !level.hasChunkAt(node)
                 || !(level.getBlockEntity(node) instanceof SynapticNodeBlockEntity)) {
             return false;
         }

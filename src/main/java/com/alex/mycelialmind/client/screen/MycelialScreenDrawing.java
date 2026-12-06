@@ -8,8 +8,7 @@ import net.minecraft.network.chat.Component;
  * Shared UI drawing helpers across Mycelial Mind client screens.
  */
 public final class MycelialScreenDrawing {
-    private MycelialScreenDrawing() {
-    }
+    private MycelialScreenDrawing() {}
 
     public static void drawScaledText(
             GuiGraphics graphics, Font font, Component text, int x, int y, int maxWidth, int color, boolean shadow) {

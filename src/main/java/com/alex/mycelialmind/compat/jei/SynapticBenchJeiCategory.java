@@ -75,9 +75,14 @@ public final class SynapticBenchJeiCategory implements IRecipeCategory<SynapticR
     }
 
     @Override
-    public void draw(SynapticRecipeDescriptor recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+    public void draw(
+            SynapticRecipeDescriptor recipe,
+            IRecipeSlotsView recipeSlotsView,
+            GuiGraphics guiGraphics,
+            double mouseX,
+            double mouseY) {
         arrow.draw(guiGraphics, 78, 8);
-        guiGraphics.drawWordWrap(Minecraft.getInstance().font,
-                Component.translatable(recipe.noteKey()), 4, 33, 138, 0xFF3F3F3F);
+        guiGraphics.drawWordWrap(
+                Minecraft.getInstance().font, Component.translatable(recipe.noteKey()), 4, 33, 138, 0xFF3F3F3F);
     }
 }

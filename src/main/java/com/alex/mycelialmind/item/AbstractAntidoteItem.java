@@ -4,6 +4,7 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialParticles;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -17,8 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-
-import java.util.List;
 
 /**
  * Shared base for spore-purging antidote consumables (self-cure helpers, entity cleansing, and tooltips).
@@ -40,8 +39,7 @@ public abstract class AbstractAntidoteItem extends Item {
             int targetRegenTicks,
             int targetRegenAmplifier,
             float targetPitch,
-            String tooltipKey
-    ) {
+            String tooltipKey) {
         super(properties);
         this.concentrated = concentrated;
         this.selfRegenTicks = selfRegenTicks;
@@ -72,8 +70,14 @@ public abstract class AbstractAntidoteItem extends Item {
             target.removeEffectsCuredBy(ModEffects.MYCELIAL_ANTIDOTE_CURE);
             MycelialParticles.antidote(serverLevel, target, concentrated);
             target.addEffect(new MobEffectInstance(MobEffects.REGENERATION, targetRegenTicks, targetRegenAmplifier));
-            player.level().playSound(null, target.blockPosition(), ModSounds.SPORE_ANTIDOTE_CURE.get(),
-                    SoundSource.PLAYERS, concentrated ? 0.9F : 0.85F, targetPitch);
+            player.level()
+                    .playSound(
+                            null,
+                            target.blockPosition(),
+                            ModSounds.SPORE_ANTIDOTE_CURE.get(),
+                            SoundSource.PLAYERS,
+                            concentrated ? 0.9F : 0.85F,
+                            targetPitch);
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

@@ -2,6 +2,7 @@ package com.alex.mycelialmind.registry;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -11,8 +12,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.List;
 
 /**
  * Every particle silhouette used by the mod.
@@ -38,9 +37,11 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PURGE = register("purge");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SCAN = register("scan");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SERUM_MELEE = register("serum_melee");
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SERUM_PROJECTILE = register("serum_projectile");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SERUM_PROJECTILE =
+            register("serum_projectile");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SERUM_FIRE = register("serum_fire");
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SERUM_EXPLOSION = register("serum_explosion");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SERUM_EXPLOSION =
+            register("serum_explosion");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SERUM_MAGIC = register("serum_magic");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ENGRAM = register("engram");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> IMPACT = register("impact");
@@ -64,23 +65,52 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> TIDE_MOTE = register("tide_mote");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HIVE_EMBER = register("hive_ember");
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PURIFIER_CROSS = register("purifier_cross");
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> THERMAL_RETICLE = register("thermal_reticle");
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HISTAMINE_PULSE = register("histamine_pulse");
-    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DESYNC_FRAGMENT = register("desync_fragment");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> THERMAL_RETICLE =
+            register("thermal_reticle");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HISTAMINE_PULSE =
+            register("histamine_pulse");
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> DESYNC_FRAGMENT =
+            register("desync_fragment");
 
     /** Tintable dust used for strain hues, rank auras and chitin debris. */
     public static final DeferredHolder<ParticleType<?>, ParticleType<ColorParticleOption>> HIVE_DUST =
             registerColorable("hive_dust");
 
     private static final List<DeferredHolder<ParticleType<?>, ?>> ALL = List.<DeferredHolder<ParticleType<?>, ?>>of(
-            INFECTION, ROT, INSIGHT, VISION,
-            RECOVERY, PURGE, SCAN,
-            SERUM_MELEE, SERUM_PROJECTILE, SERUM_FIRE, SERUM_EXPLOSION, SERUM_MAGIC, ENGRAM, IMPACT, TRAIL,
-            SPORE_MOTE, SPORE_CLOUD, SPORE_FALL, BIO_LUME, AMBER_GLINT, CHITIN_SHARD,
-            ACID_DROPLET, ACID_SPLASH, NECROTIC_MIST,
-            SYNAPSE_SPARK, HIVE_PULSE, PSYCHIC_WAVE, TIDE_MOTE, HIVE_EMBER,
-            PURIFIER_CROSS, THERMAL_RETICLE, HISTAMINE_PULSE, DESYNC_FRAGMENT, HIVE_DUST
-    );
+            INFECTION,
+            ROT,
+            INSIGHT,
+            VISION,
+            RECOVERY,
+            PURGE,
+            SCAN,
+            SERUM_MELEE,
+            SERUM_PROJECTILE,
+            SERUM_FIRE,
+            SERUM_EXPLOSION,
+            SERUM_MAGIC,
+            ENGRAM,
+            IMPACT,
+            TRAIL,
+            SPORE_MOTE,
+            SPORE_CLOUD,
+            SPORE_FALL,
+            BIO_LUME,
+            AMBER_GLINT,
+            CHITIN_SHARD,
+            ACID_DROPLET,
+            ACID_SPLASH,
+            NECROTIC_MIST,
+            SYNAPSE_SPARK,
+            HIVE_PULSE,
+            PSYCHIC_WAVE,
+            TIDE_MOTE,
+            HIVE_EMBER,
+            PURIFIER_CROSS,
+            THERMAL_RETICLE,
+            HISTAMINE_PULSE,
+            DESYNC_FRAGMENT,
+            HIVE_DUST);
 
     private static DeferredHolder<ParticleType<?>, SimpleParticleType> register(String id) {
         return PARTICLES.register(id, () -> new SimpleParticleType(false));

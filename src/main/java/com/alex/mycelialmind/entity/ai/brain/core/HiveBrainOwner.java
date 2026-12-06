@@ -1,16 +1,15 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.schedule.Activity;
-
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * Contract for entities powered by the native {@link HiveBrain} engine.
@@ -59,28 +58,22 @@ public interface HiveBrainOwner<T extends LivingEntity & HiveBrainOwner<T>> {
         return null;
     }
 
-    default void handleAdditionalBrainSetup(Brain<? extends T> brain) {
-    }
+    default void handleAdditionalBrainSetup(Brain<? extends T> brain) {}
 
-    default void handleAdditionalBrainSetup(HiveBrain<T> hiveBrain) {
-    }
+    default void handleAdditionalBrainSetup(HiveBrain<T> hiveBrain) {}
 
     default boolean shouldTickBrain(ServerLevel level, T entity) {
         return true;
     }
 
-    default void onBrainTickStart(ServerLevel level, T entity, HiveBrain<T> brain) {
-    }
+    default void onBrainTickStart(ServerLevel level, T entity, HiveBrain<T> brain) {}
 
     default void onActivityChanged(
-            ServerLevel level, T entity, @Nullable Activity previousActivity, Activity nextActivity) {
-    }
+            ServerLevel level, T entity, @Nullable Activity previousActivity, Activity nextActivity) {}
 
-    default void onBrainTickEnd(ServerLevel level, T entity, HiveBrain<T> brain) {
-    }
+    default void onBrainTickEnd(ServerLevel level, T entity, HiveBrain<T> brain) {}
 
-    default void onBrainSignal(ServerLevel level, T entity, HiveBrain<T> brain, HiveBrainSignal signal) {
-    }
+    default void onBrainSignal(ServerLevel level, T entity, HiveBrain<T> brain, HiveBrainSignal signal) {}
 
     default Map<String, HiveBrainProfile<T>> getBrainProfiles() {
         return Map.of();
@@ -90,8 +83,7 @@ public interface HiveBrainOwner<T extends LivingEntity & HiveBrainOwner<T>> {
         return List.of();
     }
 
-    default void onProfileChanged(ServerLevel level, T entity, String previousProfile, String nextProfile) {
-    }
+    default void onProfileChanged(ServerLevel level, T entity, String previousProfile, String nextProfile) {}
 
     default boolean applyBrainProfile(ServerLevel level, T entity, @Nullable String profileName) {
         HiveBrain<T> brain = getHiveBrain();
@@ -165,16 +157,20 @@ public interface HiveBrainOwner<T extends LivingEntity & HiveBrainOwner<T>> {
         int lodMultiplier = brain != null ? brain.getLodIntervalMultiplier() : 1;
         boolean activeBrainState = brain != null
                 && (brain.getPendingSignalCount() > 0 || brain.getActiveActivity() != entity.getDefaultActivity());
-        boolean effectiveHighPriority = highPriority
-                || entity.tickCount <= 2
-                || entity.hurtTime > 0
-                || activeBrainState;
+        boolean effectiveHighPriority =
+                highPriority || entity.tickCount <= 2 || entity.hurtTime > 0 || activeBrainState;
         boolean nearPlayer = level.getNearestPlayer(entity, 32.0D) != null;
         if (!HiveBrainGovernor.shouldAllowTick(level, entity.getId(), effectiveHighPriority, nearPlayer)) {
             return false;
         }
         return HiveBrainScheduler.shouldTickBrainWithLod(
-                tickCountVal, entity.getId(), level.getGameTime(), wakeUntil, lodMultiplier, effectiveHighPriority, nearPlayer);
+                tickCountVal,
+                entity.getId(),
+                level.getGameTime(),
+                wakeUntil,
+                lodMultiplier,
+                effectiveHighPriority,
+                nearPlayer);
     }
 
     @SuppressWarnings("unchecked")

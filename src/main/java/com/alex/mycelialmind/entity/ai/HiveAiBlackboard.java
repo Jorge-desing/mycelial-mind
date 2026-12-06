@@ -10,12 +10,11 @@ import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveOrder;
 import com.alex.mycelialmind.hive.MobEpisodicMemory;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-
-import javax.annotation.Nullable;
 
 /**
  * Typed zero-allocation Blackboard fields class for native clean-room {@code HiveBehaviorTree} + Utility AI.
@@ -102,12 +101,10 @@ public final class HiveAiBlackboard {
             this.fungalTideActive = HiveMindSavedData.get(serverLevel).isFungalTideActive(this.gameTime);
 
             MobEpisodicMemory episodic = mob.getEpisodicMemory();
-            this.hasGrenadeTrauma = episodic.hasRecentMemory(
-                    MobEpisodicMemory.KEY_TRAUMA_GRENADE, this.gameTime, 1200L);
-            this.hasPylonTrauma = episodic.hasRecentMemory(
-                    MobEpisodicMemory.KEY_TRAUMA_PYLON, this.gameTime, 1200L);
-            this.hasTargetGrudge = this.hasTarget
-                    && episodic.hasMemory(MobEpisodicMemory.grudgeKey(target.getUUID()));
+            this.hasGrenadeTrauma =
+                    episodic.hasRecentMemory(MobEpisodicMemory.KEY_TRAUMA_GRENADE, this.gameTime, 1200L);
+            this.hasPylonTrauma = episodic.hasRecentMemory(MobEpisodicMemory.KEY_TRAUMA_PYLON, this.gameTime, 1200L);
+            this.hasTargetGrudge = this.hasTarget && episodic.hasMemory(MobEpisodicMemory.grudgeKey(target.getUUID()));
         } else {
             this.doctrine = HiveDoctrine.DORMANT;
             this.influenceTrauma01 = 0.0F;

@@ -57,8 +57,7 @@ public final class AcousticPhysicsEngine {
                 float diffusion,
                 float gainHf,
                 float wetSendGain,
-                float airAbsorptionFactor
-        ) {
+                float airAbsorptionFactor) {
             this.decayTime = decayTime;
             this.decayHfRatio = decayHfRatio;
             this.reflectionsGain = reflectionsGain;
@@ -120,8 +119,7 @@ public final class AcousticPhysicsEngine {
         WATER
     }
 
-    private AcousticPhysicsEngine() {
-    }
+    private AcousticPhysicsEngine() {}
 
     /**
      * Converts cumulative raycast material absorption along a listener-to-source path into a [0, 1] occlusion factor.
@@ -141,11 +139,12 @@ public final class AcousticPhysicsEngine {
     public static float computeEffectiveOcclusion(float wallOcclusion, SubmersionState submersion) {
         float occ = clamp01(wallOcclusion);
         SubmersionState safe = submersion != null ? submersion : SubmersionState.NONE;
-        float mediumFloor = switch (safe) {
-            case NONE -> 0.0F;
-            case SPORE_FOG -> 0.28F;
-            case WATER -> 0.74F;
-        };
+        float mediumFloor =
+                switch (safe) {
+                    case NONE -> 0.0F;
+                    case SPORE_FOG -> 0.28F;
+                    case WATER -> 0.74F;
+                };
         return clamp01(1.0F - (1.0F - occ) * (1.0F - mediumFloor));
     }
 
@@ -199,25 +198,22 @@ public final class AcousticPhysicsEngine {
      * scaled by environment atmospheric density so distant sounds soften naturally while near impacts hit hard.
      */
     public static float computeDistanceAirDamping(
-            float distanceMeters,
-            AcousticEnvironment env,
-            SubmersionState submersion
-    ) {
+            float distanceMeters, AcousticEnvironment env, SubmersionState submersion) {
         if (!Float.isFinite(distanceMeters) || distanceMeters <= 4.0F) {
             return 0.0F;
         }
         float norm = Math.max(0.0F, Math.min(1.0F, (distanceMeters - 4.0F) / 44.0F));
         AcousticEnvironment safeEnv = env != null ? env : AcousticEnvironment.OPEN_AIR;
-        float envDensity = switch (safeEnv) {
-            case OPEN_AIR -> 0.45F;
-            case FOREST_CANOPY -> 0.65F;
-            case SANCTUM_VAULT -> 0.72F;
-            case CAVERN_SINKHOLE -> 0.85F;
-            case DEEP_MYCELIUM_ABYSS -> 1.0F;
-        };
-        float fluidBoost = submersion == SubmersionState.WATER
-                ? 0.0F
-                : (submersion == SubmersionState.SPORE_FOG ? 1.15F : 1.0F);
+        float envDensity =
+                switch (safeEnv) {
+                    case OPEN_AIR -> 0.45F;
+                    case FOREST_CANOPY -> 0.65F;
+                    case SANCTUM_VAULT -> 0.72F;
+                    case CAVERN_SINKHOLE -> 0.85F;
+                    case DEEP_MYCELIUM_ABYSS -> 1.0F;
+                };
+        float fluidBoost =
+                submersion == SubmersionState.WATER ? 0.0F : (submersion == SubmersionState.SPORE_FOG ? 1.15F : 1.0F);
         return Math.max(0.0F, Math.min(0.28F, norm * 0.24F * envDensity * fluidBoost));
     }
 
@@ -275,11 +271,7 @@ public final class AcousticPhysicsEngine {
      * Preserves legendary boss presence at long range by scaling high-frequency air damping to 55%.
      */
     public static float computeBossDistanceAirDamping(
-            float distanceMeters,
-            AcousticEnvironment env,
-            SubmersionState submersion,
-            boolean bossCue
-    ) {
+            float distanceMeters, AcousticEnvironment env, SubmersionState submersion, boolean bossCue) {
         float baseDamp = computeDistanceAirDamping(distanceMeters, env, submersion);
         return bossCue ? baseDamp * 0.55F : baseDamp;
     }
@@ -311,11 +303,7 @@ public final class AcousticPhysicsEngine {
      * Modulates EFX auxiliary reverb slot gain by real-time 6-ray enclosure geometry and user scale.
      */
     public static float computeAdaptiveReverbGain(
-            AcousticEnvironment env,
-            float enclosureRatio,
-            float avgWallDist,
-            float userReverbScale
-    ) {
+            AcousticEnvironment env, float enclosureRatio, float avgWallDist, float userReverbScale) {
         if (env == null || env == AcousticEnvironment.OPEN_AIR) {
             return 0.0F;
         }
@@ -388,14 +376,12 @@ public final class AcousticPhysicsEngine {
      * Layered sidechain ducking multiplier stacking alert ducking with active boss combat suppression.
      */
     public static float computeLayerDuckMultiplier(
-            boolean bossActive,
-            float alertDuckMultiplier,
-            boolean dynamicDuckingEnabled
-    ) {
+            boolean bossActive, float alertDuckMultiplier, boolean dynamicDuckingEnabled) {
         if (!dynamicDuckingEnabled) {
             return 1.0F;
         }
-        float safeAlert = Float.isFinite(alertDuckMultiplier) ? Math.max(0.15F, Math.min(1.0F, alertDuckMultiplier)) : 1.0F;
+        float safeAlert =
+                Float.isFinite(alertDuckMultiplier) ? Math.max(0.15F, Math.min(1.0F, alertDuckMultiplier)) : 1.0F;
         float bossScale = bossActive ? 0.52F : 1.0F;
         return Math.max(0.15F, Math.min(1.0F, safeAlert * bossScale));
     }
@@ -404,14 +390,13 @@ public final class AcousticPhysicsEngine {
      * Computes the adaptive low-intensity Hive tension exploration bed volume (fades out during boss encounters).
      */
     public static float computeAdaptiveExplorationBedVolume(
-            double threatLevel,
-            boolean bossActive,
-            float ambientScale,
-            float layerDuck,
-            boolean enabled
-    ) {
-        if (!enabled || bossActive || !Double.isFinite(threatLevel) || threatLevel < 12.0D
-                || !Float.isFinite(ambientScale) || ambientScale <= 0.01F) {
+            double threatLevel, boolean bossActive, float ambientScale, float layerDuck, boolean enabled) {
+        if (!enabled
+                || bossActive
+                || !Double.isFinite(threatLevel)
+                || threatLevel < 12.0D
+                || !Float.isFinite(ambientScale)
+                || ambientScale <= 0.01F) {
             return 0.0F;
         }
         double norm = Math.max(0.0D, Math.min(1.0D, (threatLevel - 12.0D) / 58.0D));
@@ -429,10 +414,12 @@ public final class AcousticPhysicsEngine {
             boolean bossActive,
             float ambientScale,
             float layerDuck,
-            boolean enabled
-    ) {
-        if (!enabled || bossActive || nearbyHostileCount < 2
-                || !Float.isFinite(ambientScale) || ambientScale <= 0.01F) {
+            boolean enabled) {
+        if (!enabled
+                || bossActive
+                || nearbyHostileCount < 2
+                || !Float.isFinite(ambientScale)
+                || ambientScale <= 0.01F) {
             return 0.0F;
         }
         double countNorm = Math.max(0.0D, Math.min(1.0D, (nearbyHostileCount - 1) / 7.0D));
@@ -451,8 +438,7 @@ public final class AcousticPhysicsEngine {
             boolean inSanctumOrCitadel,
             boolean hasSkyAbove,
             float enclosureRatio,
-            float averageWallDistance
-    ) {
+            float averageWallDistance) {
         float enc = clamp01(enclosureRatio);
         float wallDist = Float.isFinite(averageWallDistance) ? Math.max(0.0F, averageWallDistance) : 16.0F;
 
@@ -483,8 +469,7 @@ public final class AcousticPhysicsEngine {
             boolean inDeepMycelium,
             boolean nearSinkhole,
             boolean efxEnabled,
-            boolean vanillaInMycelialZonesEnabled
-    ) {
+            boolean vanillaInMycelialZonesEnabled) {
         if (!efxEnabled || namespace == null || namespace.isEmpty()) {
             return false;
         }
@@ -550,12 +535,7 @@ public final class AcousticPhysicsEngine {
      * Computes the reactive volume for the Sinkhole updraft ambient bed loop with smooth distance falloff and ducking.
      */
     public static float computeSinkholeUpdraftLoopVolume(
-            double distSq,
-            double maxRadius,
-            float ambientScale,
-            float duckMultiplier,
-            boolean bedEnabled
-    ) {
+            double distSq, double maxRadius, float ambientScale, float duckMultiplier, boolean bedEnabled) {
         if (!bedEnabled || !Double.isFinite(distSq) || !Double.isFinite(maxRadius) || maxRadius <= 0.0D) {
             return 0.0F;
         }
@@ -598,11 +578,12 @@ public final class AcousticPhysicsEngine {
             prune(nowMs);
 
             boolean distant = Double.isFinite(distSq) && distSq > DISTANT_SQ;
-            long sameIdWindow = switch (priority) {
-                case LOW -> LOW_SAME_ID_WINDOW_MS;
-                case NORMAL -> NORMAL_SAME_ID_WINDOW_MS;
-                default -> 90L;
-            };
+            long sameIdWindow =
+                    switch (priority) {
+                        case LOW -> LOW_SAME_ID_WINDOW_MS;
+                        case NORMAL -> NORMAL_SAME_ID_WINDOW_MS;
+                        default -> 90L;
+                    };
             int sameIdCap = (priority == VoicePriority.HIGH) ? 3 : (distant ? 1 : 2);
             Deque<Long> idQueue = bySoundId.computeIfAbsent(soundId, k -> new ArrayDeque<>());
             while (!idQueue.isEmpty() && (nowMs - idQueue.peekFirst()) > sameIdWindow) {
@@ -621,12 +602,13 @@ public final class AcousticPhysicsEngine {
                 }
             }
 
-            int priorityCap = switch (priority) {
-                case HIGH -> distant ? 5 : HIGH_CAP;
-                case NORMAL -> distant ? 3 : NORMAL_CAP;
-                case LOW -> distant ? 2 : LOW_CAP;
-                case CRITICAL -> Integer.MAX_VALUE;
-            };
+            int priorityCap =
+                    switch (priority) {
+                        case HIGH -> distant ? 5 : HIGH_CAP;
+                        case NORMAL -> distant ? 3 : NORMAL_CAP;
+                        case LOW -> distant ? 2 : LOW_CAP;
+                        case CRITICAL -> Integer.MAX_VALUE;
+                    };
             int globalCap = (priority == VoicePriority.HIGH) ? GLOBAL_NON_CRITICAL_CAP + 4 : GLOBAL_NON_CRITICAL_CAP;
 
             if (totalRecent >= globalCap || samePriorityCount >= priorityCap) {
@@ -700,8 +682,7 @@ public final class AcousticPhysicsEngine {
             return recentVoices.size();
         }
 
-        private record VoiceStamp(VoicePriority priority, long timestampMs, double distSq) {
-        }
+        private record VoiceStamp(VoicePriority priority, long timestampMs, double distSq) {}
     }
 
     /**
@@ -749,11 +730,7 @@ public final class AcousticPhysicsEngine {
         }
 
         public synchronized HumanizedPlayback nextForSound(
-                String soundPath,
-                boolean isLoop,
-                boolean isRelative,
-                long nowMs
-        ) {
+                String soundPath, boolean isLoop, boolean isRelative, long nowMs) {
             if (isLoop || isRelative || soundPath == null || soundPath.isEmpty() || soundPath.startsWith("ui_")) {
                 return HumanizedPlayback.IDENTITY;
             }
@@ -782,7 +759,8 @@ public final class AcousticPhysicsEngine {
                 if (Math.abs(candPitch - prev.lastPitch) < minDelta) {
                     float prevOffset = prev.lastPitch - 1.0F;
                     float forcedDir = (prevOffset >= 0.0F) ? -1.0F : 1.0F;
-                    float mag = Math.max(minDelta * 1.15F, Math.min(pitchSpan, Math.abs(pitchOffset) + minDelta * 0.65F));
+                    float mag =
+                            Math.max(minDelta * 1.15F, Math.min(pitchSpan, Math.abs(pitchOffset) + minDelta * 0.65F));
                     pitchOffset = forcedDir * mag;
                 }
                 if (Math.abs(timbreDamping - prev.lastTimbre) < minTimbreDelta) {
@@ -845,8 +823,7 @@ public final class AcousticPhysicsEngine {
             return z ^ (z >>> 31);
         }
 
-        private record RecentPlay(float lastPitch, float lastTimbre, long timestampMs) {
-        }
+        private record RecentPlay(float lastPitch, float lastTimbre, long timestampMs) {}
     }
 
     private static float clamp01(float value) {

@@ -1,12 +1,11 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-
-import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * Lightweight {@link HiveBehaviour} wrapping a one-shot callback on start.

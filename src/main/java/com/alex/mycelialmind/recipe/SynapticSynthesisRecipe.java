@@ -11,6 +11,8 @@ import com.alex.mycelialmind.registry.ModRecipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Locale;
+import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -22,9 +24,6 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-
-import javax.annotation.Nullable;
-import java.util.Locale;
 
 /**
  * Data-driven synthesis recipe for the Synaptic Research Bench, supporting optional catalysts,
@@ -41,8 +40,8 @@ public record SynapticSynthesisRecipe(
         String gatingMode,
         String minAct,
         int minLabTier,
-        int secretIndex
-) implements Recipe<SynapticSynthesisInput> {
+        int secretIndex)
+        implements Recipe<SynapticSynthesisInput> {
     public static final String GATING_NONE = "none";
     public static final String GATING_ACT_OR_LAB = "act_or_lab";
     public static final String GATING_MUTAGEN_OR_SERUM = "mutagen_or_serum";
@@ -113,8 +112,7 @@ public record SynapticSynthesisRecipe(
             SynapticSynthesisInput input,
             @Nullable HiveProgressionTier effectiveAct,
             int effectiveLabTier,
-            boolean hiveCoreDefeated
-    ) {
+            boolean hiveCoreDefeated) {
         HiveProgressionTier safeAct = effectiveAct != null ? effectiveAct : HiveProgressionTier.DORMANT;
         HiveProgressionTier blockedBy = checkBlockedAct(safeAct, effectiveLabTier, hiveCoreDefeated);
         if (blockedBy != null) {
@@ -129,17 +127,20 @@ public record SynapticSynthesisRecipe(
 
     @Nullable
     private HiveProgressionTier checkBlockedAct(
-            HiveProgressionTier safeAct,
-            int effectiveLabTier,
-            boolean hiveCoreDefeated
-    ) {
+            HiveProgressionTier safeAct, int effectiveLabTier, boolean hiveCoreDefeated) {
         return switch (gatingMode) {
             case GATING_BLOOM_DUPLICATION -> AcquisitionDifficultyEngine.canSynthesizeBloomDuplication(
-                    safeAct, effectiveLabTier, hiveCoreDefeated) ? null : HiveProgressionTier.ADAPTIVE;
+                            safeAct, effectiveLabTier, hiveCoreDefeated)
+                    ? null
+                    : HiveProgressionTier.ADAPTIVE;
             case GATING_MUTAGEN_OR_SERUM -> AcquisitionDifficultyEngine.canSynthesizeMutagenOrSerum(
-                    safeAct, effectiveLabTier) ? null : HiveProgressionTier.AWAKENED;
+                            safeAct, effectiveLabTier)
+                    ? null
+                    : HiveProgressionTier.AWAKENED;
             case GATING_CHIMERA_OVUM -> AcquisitionDifficultyEngine.canSynthesizeChimeraOvum(
-                    safeAct, effectiveLabTier, hiveCoreDefeated) ? null : HiveProgressionTier.ADAPTIVE;
+                            safeAct, effectiveLabTier, hiveCoreDefeated)
+                    ? null
+                    : HiveProgressionTier.ADAPTIVE;
             case GATING_ACT_OR_LAB -> {
                 HiveProgressionTier reqAct = parseActTier(minAct);
                 yield (safeAct.meetsRequiredAct(reqAct) || effectiveLabTier >= minLabTier) ? null : reqAct;
@@ -176,21 +177,38 @@ public record SynapticSynthesisRecipe(
     }
 
     public static final class Serializer implements RecipeSerializer<SynapticSynthesisRecipe> {
-        public static final MapCodec<SynapticSynthesisRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
-                instance.group(
-                        Ingredient.CODEC_NONEMPTY.fieldOf("sample").forGetter(SynapticSynthesisRecipe::sample),
-                        Ingredient.CODEC_NONEMPTY.fieldOf("biomass").forGetter(SynapticSynthesisRecipe::biomass),
-                        Ingredient.CODEC.optionalFieldOf("catalyst", Ingredient.EMPTY).forGetter(SynapticSynthesisRecipe::catalyst),
-                        ItemStack.STRICT_CODEC.fieldOf("result").forGetter(SynapticSynthesisRecipe::result),
-                        Codec.BOOL.optionalFieldOf("requires_typed_sample", false).forGetter(SynapticSynthesisRecipe::requiresTypedSample),
-                        Codec.BOOL.optionalFieldOf("copy_trait_from_sample", false).forGetter(SynapticSynthesisRecipe::copyTraitFromSample),
-                        Codec.INT.optionalFieldOf("t3_bonus_count", 0).forGetter(SynapticSynthesisRecipe::t3BonusCount),
-                        Codec.STRING.optionalFieldOf("gating_mode", GATING_NONE).forGetter(SynapticSynthesisRecipe::gatingMode),
-                        Codec.STRING.optionalFieldOf("min_act", "dormant").forGetter(SynapticSynthesisRecipe::minAct),
-                        Codec.INT.optionalFieldOf("min_lab_tier", 1).forGetter(SynapticSynthesisRecipe::minLabTier),
-                        Codec.INT.optionalFieldOf("secret_index", -1).forGetter(SynapticSynthesisRecipe::secretIndex)
-                ).apply(instance, SynapticSynthesisRecipe::new)
-        );
+        public static final MapCodec<SynapticSynthesisRecipe> CODEC =
+                RecordCodecBuilder.mapCodec(instance -> instance.group(
+                                Ingredient.CODEC_NONEMPTY.fieldOf("sample").forGetter(SynapticSynthesisRecipe::sample),
+                                Ingredient.CODEC_NONEMPTY
+                                        .fieldOf("biomass")
+                                        .forGetter(SynapticSynthesisRecipe::biomass),
+                                Ingredient.CODEC
+                                        .optionalFieldOf("catalyst", Ingredient.EMPTY)
+                                        .forGetter(SynapticSynthesisRecipe::catalyst),
+                                ItemStack.STRICT_CODEC.fieldOf("result").forGetter(SynapticSynthesisRecipe::result),
+                                Codec.BOOL
+                                        .optionalFieldOf("requires_typed_sample", false)
+                                        .forGetter(SynapticSynthesisRecipe::requiresTypedSample),
+                                Codec.BOOL
+                                        .optionalFieldOf("copy_trait_from_sample", false)
+                                        .forGetter(SynapticSynthesisRecipe::copyTraitFromSample),
+                                Codec.INT
+                                        .optionalFieldOf("t3_bonus_count", 0)
+                                        .forGetter(SynapticSynthesisRecipe::t3BonusCount),
+                                Codec.STRING
+                                        .optionalFieldOf("gating_mode", GATING_NONE)
+                                        .forGetter(SynapticSynthesisRecipe::gatingMode),
+                                Codec.STRING
+                                        .optionalFieldOf("min_act", "dormant")
+                                        .forGetter(SynapticSynthesisRecipe::minAct),
+                                Codec.INT
+                                        .optionalFieldOf("min_lab_tier", 1)
+                                        .forGetter(SynapticSynthesisRecipe::minLabTier),
+                                Codec.INT
+                                        .optionalFieldOf("secret_index", -1)
+                                        .forGetter(SynapticSynthesisRecipe::secretIndex))
+                        .apply(instance, SynapticSynthesisRecipe::new));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, SynapticSynthesisRecipe> STREAM_CODEC =
                 new StreamCodec<>() {
@@ -208,10 +226,17 @@ public record SynapticSynthesisRecipe(
                         int minLabTier = ByteBufCodecs.VAR_INT.decode(buf);
                         int secretIndex = ByteBufCodecs.VAR_INT.decode(buf);
                         return new SynapticSynthesisRecipe(
-                                sample, biomass, catalyst, result,
-                                requiresTypedSample, copyTraitFromSample, t3BonusCount,
-                                gatingMode, minAct, minLabTier, secretIndex
-                        );
+                                sample,
+                                biomass,
+                                catalyst,
+                                result,
+                                requiresTypedSample,
+                                copyTraitFromSample,
+                                t3BonusCount,
+                                gatingMode,
+                                minAct,
+                                minLabTier,
+                                secretIndex);
                     }
 
                     @Override

@@ -1,7 +1,6 @@
 package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.util.EnumBitmask;
-
 import java.util.EnumSet;
 
 /**

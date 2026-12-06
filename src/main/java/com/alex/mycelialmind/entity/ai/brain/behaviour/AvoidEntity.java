@@ -3,6 +3,9 @@ package com.alex.mycelialmind.entity.ai.brain.behaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -14,10 +17,6 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.function.Predicate;
-
 /**
  * Sets a retreat {@code WALK_TARGET} away from the closest visible entity matching {@link #avoidingPredicate}
  * whenever it enters {@link #noCloserThan} blocks.
@@ -26,6 +25,7 @@ public class AvoidEntity<E extends PathfinderMob> extends HiveBehaviour<E> {
     protected Predicate<LivingEntity> avoidingPredicate = entity -> false;
     protected float noCloserThan = 7.0F;
     protected float speedModifier = 1.2F;
+
     @Nullable
     protected LivingEntity threat;
 
@@ -62,8 +62,7 @@ public class AvoidEntity<E extends PathfinderMob> extends HiveBehaviour<E> {
                 Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT),
                 Pair.of(MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryStatus.REGISTERED),
                 Pair.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.REGISTERED),
-                Pair.of(MemoryModuleType.NEAREST_PLAYERS, MemoryStatus.REGISTERED)
-        );
+                Pair.of(MemoryModuleType.NEAREST_PLAYERS, MemoryStatus.REGISTERED));
     }
 
     @Override
@@ -78,14 +77,14 @@ public class AvoidEntity<E extends PathfinderMob> extends HiveBehaviour<E> {
         LivingEntity best = null;
         double bestDistSqr = maxDistSqr;
 
-        NearestVisibleLivingEntities visible = HiveBrainUtils.getMemory(
-                entity, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+        NearestVisibleLivingEntities visible =
+                HiveBrainUtils.getMemory(entity, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
         if (visible != null) {
-            LivingEntity found = visible.findClosest(candidate ->
-                    candidate != entity
+            LivingEntity found = visible.findClosest(candidate -> candidate != entity
                             && candidate.isAlive()
                             && this.avoidingPredicate.test(candidate)
-                            && entity.distanceToSqr(candidate) <= maxDistSqr).orElse(null);
+                            && entity.distanceToSqr(candidate) <= maxDistSqr)
+                    .orElse(null);
             if (found != null) {
                 best = found;
                 bestDistSqr = entity.distanceToSqr(found);
@@ -132,10 +131,7 @@ public class AvoidEntity<E extends PathfinderMob> extends HiveBehaviour<E> {
         }
         Vec3 away = DefaultRandomPos.getPosAway(entity, 12, 5, this.threat.position());
         if (away != null && away.distanceToSqr(this.threat.position()) > entity.distanceToSqr(this.threat)) {
-            entity.getBrain().setMemory(
-                    MemoryModuleType.WALK_TARGET,
-                    new WalkTarget(away, this.speedModifier, 0)
-            );
+            entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(away, this.speedModifier, 0));
         }
         this.threat = null;
     }

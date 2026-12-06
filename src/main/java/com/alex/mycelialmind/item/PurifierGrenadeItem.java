@@ -1,11 +1,12 @@
 package com.alex.mycelialmind.item;
 
 import com.alex.mycelialmind.entity.projectile.PurifierGrenadeProjectile;
+import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
-import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -16,8 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
 
 /**
  * Throwable grenade that purifies nearby mycelial blocks and strips mob traits.
@@ -41,8 +40,15 @@ public class PurifierGrenadeItem extends Item implements ProjectileItem {
             if (!level.addFreshEntity(grenade)) {
                 return InteractionResultHolder.fail(stack);
             }
-            level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    ModSounds.PURIFIER_GRENADE_THROW.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
+            level.playSound(
+                    null,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    ModSounds.PURIFIER_GRENADE_THROW.get(),
+                    SoundSource.PLAYERS,
+                    0.85F,
+                    1.0F);
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
@@ -52,6 +58,7 @@ public class PurifierGrenadeItem extends Item implements ProjectileItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.purifier_grenade").withStyle(ChatFormatting.AQUA));
+        tooltip.add(
+                Component.translatable("tooltip.mycelialmind.purifier_grenade").withStyle(ChatFormatting.AQUA));
     }
 }

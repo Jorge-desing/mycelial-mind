@@ -1,14 +1,13 @@
 package com.alex.mycelialmind.hive;
 
-import net.minecraft.util.Mth;
-
-import javax.annotation.Nullable;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.util.Mth;
 
 /**
  * Clean-room per-mob ranked multi-target threat table combining damage attribution,
@@ -77,11 +76,7 @@ public final class MobThreatTable {
     }
 
     public double computeEffectiveScore(
-            @Nullable UUID entityId,
-            @Nullable UUID currentTargetId,
-            boolean hasGrudge,
-            long nowTick
-    ) {
+            @Nullable UUID entityId, @Nullable UUID currentTargetId, boolean hasGrudge, long nowTick) {
         if (entityId == null) {
             return 0.0D;
         }
@@ -95,8 +90,9 @@ public final class MobThreatTable {
         }
         double recency = age <= RECENCY_FULL_TICKS
                 ? 1.0D
-                : 1.0D - ((double) (age - RECENCY_FULL_TICKS)
-                / (double) (DEFAULT_MAX_TRACKING_TICKS - RECENCY_FULL_TICKS));
+                : 1.0D
+                        - ((double) (age - RECENCY_FULL_TICKS)
+                                / (double) (DEFAULT_MAX_TRACKING_TICKS - RECENCY_FULL_TICKS));
 
         double dist = Math.sqrt(record.lastDistSqr);
         double proximityScore = Math.max(0.0D, MAX_PROXIMITY_SCORE - dist * 0.5D);
@@ -113,11 +109,7 @@ public final class MobThreatTable {
 
     @Nullable
     public UUID selectHighestThreat(
-            @Nullable UUID currentTargetId,
-            long nowTick,
-            Predicate<UUID> isValid,
-            Predicate<UUID> hasGrudge
-    ) {
+            @Nullable UUID currentTargetId, long nowTick, Predicate<UUID> isValid, Predicate<UUID> hasGrudge) {
         decayAndPrune(nowTick, DEFAULT_MAX_TRACKING_TICKS);
         UUID bestId = null;
         double bestScore = 0.0D;

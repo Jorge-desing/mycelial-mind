@@ -12,17 +12,16 @@ import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-
-import javax.annotation.Nullable;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.UUID;
 
 /**
  * Courier caste goal: chains INPUT chests -> Sovereign Nexus (biomass upkeep) / OUTPUT storage chests
@@ -35,19 +34,25 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
     }
 
     private Phase phase = Phase.PICKUP;
+
     @Nullable
     private ColonyOrder activeOrder;
+
     private int navTicks = 0;
     private int waitTicks = 0;
     private int transferNavTicks;
     private long memoryTransferRetryAfter;
     private int escortWaitTicks;
+
     @Nullable
     private BlockPos activePickupSite;
+
     @Nullable
     private BlockPos activeEscortSite;
+
     @Nullable
     private BlockPos pickupTurnSite;
+
     private boolean waitedForPickupTurn;
     private boolean escortRequested;
     private boolean escortReady;
@@ -103,7 +108,8 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         }
 
         long now = level.getGameTime();
-        if (worker.isPouchEmpty() && !colony.isMemoryTransferAssignedTo(worker.getUUID())
+        if (worker.isPouchEmpty()
+                && !colony.isMemoryTransferAssignedTo(worker.getUUID())
                 && now >= memoryTransferRetryAfter) {
             colony.claimMemoryTransfer(worker.getUUID(), now);
         }
@@ -128,16 +134,22 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
     private void tickPickup(ServerLevel level, SovereignColonyData colony) {
         long now = level.getGameTime();
         if (activeOrder == null || !activeOrder.isReservedBy(worker.getUUID(), now)) {
-            activeOrder = colony.getOrderBoard().claimBestOrder(
-                    worker.getUUID(), SymbiontCaste.COURIER, worker.blockPosition(), now, ColonyOrderBoard.DEFAULT_LEASE_TICKS);
+            activeOrder = colony.getOrderBoard()
+                    .claimBestOrder(
+                            worker.getUUID(),
+                            SymbiontCaste.COURIER,
+                            worker.blockPosition(),
+                            now,
+                            ColonyOrderBoard.DEFAULT_LEASE_TICKS);
             navTicks = 0;
             waitTicks = 0;
         }
 
-        BlockPos targetChest = activeOrder != null ? activeOrder.getTargetPos()
+        BlockPos targetChest = activeOrder != null
+                ? activeOrder.getTargetPos()
                 : colony.getInputChests().stream()
-                .min(Comparator.comparingDouble(p -> p.distSqr(worker.blockPosition())))
-                .orElse(null);
+                        .min(Comparator.comparingDouble(p -> p.distSqr(worker.blockPosition())))
+                        .orElse(null);
 
         if (targetChest == null) {
             if (!worker.isPouchEmpty()) {
@@ -146,7 +158,8 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
             }
             worker.setTaskState("awaiting_cargo");
             BlockPos anchor = colony.getNexusPos();
-            if (worker.blockPosition().distSqr(anchor) > 36.0D && worker.getNavigation().isDone()) {
+            if (worker.blockPosition().distSqr(anchor) > 36.0D
+                    && worker.getNavigation().isDone()) {
                 worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 1.15D);
             }
             return;
@@ -162,7 +175,8 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         if (worker.blockPosition().distSqr(targetChest) > 6.5D) {
             navTicks++;
             if (navTicks % 15 == 1 || worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(targetChest.getX() + 0.5D, targetChest.getY(), targetChest.getZ() + 0.5D, 1.22D);
+                worker.getNavigation()
+                        .moveTo(targetChest.getX() + 0.5D, targetChest.getY(), targetChest.getZ() + 0.5D, 1.22D);
             }
             if (navTicks > 200) {
                 colony.getOrderBoard().releaseWorkerReservations(worker.getUUID());
@@ -173,12 +187,20 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         }
 
         worker.getNavigation().stop();
-        worker.getLookControl().setLookAt(targetChest.getX() + 0.5D, targetChest.getY() + 0.5D, targetChest.getZ() + 0.5D);
+        worker.getLookControl()
+                .setLookAt(targetChest.getX() + 0.5D, targetChest.getY() + 0.5D, targetChest.getZ() + 0.5D);
         ColonySiteMemory siteMemory = site != null ? colony.getSiteMemory(site) : null;
         if (siteMemory != null && siteMemory.observePickupArrival(worker.getUUID(), now)) {
-            level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                    site.getX() + 0.5D, site.getY() + 1.0D, site.getZ() + 0.5D,
-                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(
+                    ModParticles.PSYCHIC_WAVE.get(),
+                    site.getX() + 0.5D,
+                    site.getY() + 1.0D,
+                    site.getZ() + 0.5D,
+                    1,
+                    0.0D,
+                    0.0D,
+                    0.0D,
+                    0.0D);
             SovereignColonySavedData.get(level).setDirty();
         }
         if (siteMemory != null && siteMemory.usesHabit(ColonySiteHabit.STAGGERED_PICKUP)) {
@@ -191,14 +213,18 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
             pickupTurnSite = site;
         }
         int delay = SovereignColonyEngine.computeWorkIntervalTicks(
-                14, worker.getRank(), worker.getTemperament(), colony.getColonyMorale(),
+                14,
+                worker.getRank(),
+                worker.getTemperament(),
+                colony.getColonyMorale(),
                 colony.hasTrait(SovereignTrait.HYPHAL_LOGISTICS));
         waitTicks++;
         if (waitTicks < delay) {
             return;
         }
 
-        boolean pulled = pullFromContainer(level, targetChest, colony.hasTrait(SovereignTrait.HYPHAL_LOGISTICS) ? 2 : 1);
+        boolean pulled =
+                pullFromContainer(level, targetChest, colony.hasTrait(SovereignTrait.HYPHAL_LOGISTICS) ? 2 : 1);
         if (pulled && site != null && colony.getInputChests().contains(targetChest)) {
             worker.rememberCourierChest(level, site, targetChest, true);
         }
@@ -234,9 +260,16 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         navTicks = 0;
         if (pulled || !worker.isPouchEmpty()) {
             phase = Phase.DEPOSIT;
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    targetChest.getX() + 0.5, targetChest.getY() + 1.0, targetChest.getZ() + 0.5,
-                    4, 0.2, 0.2, 0.2, 0.02);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    targetChest.getX() + 0.5,
+                    targetChest.getY() + 1.0,
+                    targetChest.getZ() + 0.5,
+                    4,
+                    0.2,
+                    0.2,
+                    0.2,
+                    0.02);
         }
     }
 
@@ -335,9 +368,16 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
                     memory.clearEscort(worker.getUUID());
                 }
             }
-            level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                    destPos.getX() + 0.5, destPos.getY() + 1.0, destPos.getZ() + 0.5,
-                    5, 0.25, 0.25, 0.25, 0.02);
+            level.sendParticles(
+                    ModParticles.PURIFIER_CROSS.get(),
+                    destPos.getX() + 0.5,
+                    destPos.getY() + 1.0,
+                    destPos.getZ() + 0.5,
+                    5,
+                    0.25,
+                    0.25,
+                    0.25,
+                    0.02);
         }
         phase = Phase.PICKUP;
         navTicks = 0;
@@ -368,8 +408,10 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
             }
         }
         UUID sentinelId = memory.escortSentinel(level.getGameTime());
-        if (sentinelId != null && level.getEntity(sentinelId) instanceof ColonySymbiontEntity sentinel
-                && sentinel.getCaste() == SymbiontCaste.SENTINEL && sentinel.isAlive()
+        if (sentinelId != null
+                && level.getEntity(sentinelId) instanceof ColonySymbiontEntity sentinel
+                && sentinel.getCaste() == SymbiontCaste.SENTINEL
+                && sentinel.isAlive()
                 && sentinel.distanceToSqr(worker) <= 16.0D) {
             escortReady = true;
             return false;
@@ -393,7 +435,8 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         if (!worker.takeCourierDamageForMemory()) {
             return;
         }
-        BlockPos site = activePickupSite != null ? activePickupSite
+        BlockPos site = activePickupSite != null
+                ? activePickupSite
                 : colony.findNearestMemorySite(worker.blockPosition(), 16.0D);
         if (site == null) {
             return;
@@ -406,9 +449,16 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
             }
             memory.clearEscort(worker.getUUID());
             damagedDuringCurrentTrip = true;
-            level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                    site.getX() + 0.5D, site.getY() + 1.0D, site.getZ() + 0.5D,
-                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+            level.sendParticles(
+                    ModParticles.PSYCHIC_WAVE.get(),
+                    site.getX() + 0.5D,
+                    site.getY() + 1.0D,
+                    site.getZ() + 0.5D,
+                    1,
+                    0.0D,
+                    0.0D,
+                    0.0D,
+                    0.0D);
             SovereignColonySavedData.get(level).setDirty();
         }
         activeEscortSite = null;
@@ -416,8 +466,8 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         escortReady = false;
     }
 
-    private void tickMemoryTransfer(ServerLevel level, SovereignColonyData colony,
-                                    SovereignColonyData.MemoryTransferSnapshot transfer) {
+    private void tickMemoryTransfer(
+            ServerLevel level, SovereignColonyData colony, SovereignColonyData.MemoryTransferSnapshot transfer) {
         BlockPos target = transfer.inTransit() ? transfer.targetPos() : transfer.sourcePos();
         worker.setTaskState(transfer.inTransit() ? "memory_teaching" : "memory_learning_route");
         if (!level.isLoaded(target)) {
@@ -433,8 +483,16 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         }
         colony.touchMemoryTransfer(worker.getUUID(), level.getGameTime());
         if (transfer.inTransit() && level.getGameTime() % 20L == 0L) {
-            level.sendParticles(ModParticles.BIO_LUME.get(), worker.getX(), worker.getY() + 0.65D,
-                    worker.getZ(), 1, 0.04D, 0.08D, 0.04D, 0.0D);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    worker.getX(),
+                    worker.getY() + 0.65D,
+                    worker.getZ(),
+                    1,
+                    0.04D,
+                    0.08D,
+                    0.04D,
+                    0.0D);
         }
         if (worker.blockPosition().distSqr(target) > 6.5D) {
             transferNavTicks++;
@@ -455,14 +513,30 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         if (!transfer.inTransit()) {
             colony.markMemoryTransferCollected(worker.getUUID(), level.getGameTime());
             worker.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-            level.sendParticles(ModParticles.BIO_LUME.get(), target.getX() + 0.5D, target.getY() + 1.0D,
-                    target.getZ() + 0.5D, 5, 0.2D, 0.2D, 0.2D, 0.02D);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    target.getX() + 0.5D,
+                    target.getY() + 1.0D,
+                    target.getZ() + 0.5D,
+                    5,
+                    0.2D,
+                    0.2D,
+                    0.2D,
+                    0.02D);
         } else {
             boolean delivered = colony.deliverMemoryTransfer(worker.getUUID(), level.getGameTime());
             if (delivered) {
                 emitMemoryPulse(level, target);
-                level.sendParticles(ModParticles.PURIFIER_CROSS.get(), target.getX() + 0.5D,
-                        target.getY() + 1.0D, target.getZ() + 0.5D, 7, 0.25D, 0.25D, 0.25D, 0.02D);
+                level.sendParticles(
+                        ModParticles.PURIFIER_CROSS.get(),
+                        target.getX() + 0.5D,
+                        target.getY() + 1.0D,
+                        target.getZ() + 0.5D,
+                        7,
+                        0.25D,
+                        0.25D,
+                        0.25D,
+                        0.02D);
                 worker.recordWorkCompleted(level, ColonyOrder.OrderType.COURIER_DEPOSIT, 5);
             } else {
                 colony.cancelMemoryTransfer();
@@ -474,9 +548,16 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
     }
 
     private static void emitMemoryPulse(ServerLevel level, BlockPos sitePos) {
-        level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                sitePos.getX() + 0.5D, sitePos.getY() + 1.0D, sitePos.getZ() + 0.5D,
-                1, 0.0D, 0.0D, 0.0D, 0.0D);
+        level.sendParticles(
+                ModParticles.PSYCHIC_WAVE.get(),
+                sitePos.getX() + 0.5D,
+                sitePos.getY() + 1.0D,
+                sitePos.getZ() + 0.5D,
+                1,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D);
     }
 
     private boolean pullFromContainer(ServerLevel level, BlockPos pos, int maxTransfers) {

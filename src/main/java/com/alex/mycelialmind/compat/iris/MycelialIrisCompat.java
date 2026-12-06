@@ -8,8 +8,7 @@ import net.neoforged.fml.ModList;
  * Only touches IrisApi when the "iris" mod is loaded.
  */
 public final class MycelialIrisCompat {
-    private MycelialIrisCompat() {
-    }
+    private MycelialIrisCompat() {}
 
     public static boolean isIrisLoaded() {
         return ModList.get().isLoaded("iris");

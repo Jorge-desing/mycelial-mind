@@ -6,6 +6,8 @@ import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.util.ClientTooltipHelper;
 import com.alex.mycelialmind.util.MycelialRedstoneTelemetry;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -24,9 +26,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-import javax.annotation.Nullable;
-import java.util.List;
-
 /**
  * Biotechnology workbench for synthesizing Symbiotic Mutagens and targeted Counter-Serums.
  */
@@ -43,8 +42,7 @@ public class SynapticResearchBenchBlock extends Block implements EntityBlock {
             BlockPos pos,
             Player player,
             InteractionHand hand,
-            BlockHitResult hit
-    ) {
+            BlockHitResult hit) {
         if (player.isSecondaryUseActive()
                 && level.getBlockEntity(pos) instanceof SynapticBenchBlockEntity bench
                 && bench.tryUpgradeLab(stack, player)) {
@@ -54,12 +52,14 @@ public class SynapticResearchBenchBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.getMainHandItem().is(ModItems.BIO_SCANNER.get())
                 || player.getOffhandItem().is(ModItems.BIO_SCANNER.get())) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
+        if (!level.isClientSide()
+                && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof SynapticBenchBlockEntity bench) {
             PlayerDiscoveryData.unlockMilestone(serverPlayer, ProgressionGoalEngine.MILESTONE_SYNAPTIC_BENCH);
             serverPlayer.openMenu(bench, pos);
@@ -90,8 +90,7 @@ public class SynapticResearchBenchBlock extends Block implements EntityBlock {
             BlockPos pos,
             Block neighborBlock,
             BlockPos neighborPos,
-            boolean movedByPiston
-    ) {
+            boolean movedByPiston) {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof SynapticBenchBlockEntity bench) {
             bench.refreshOutputSlot();
@@ -119,16 +118,20 @@ public class SynapticResearchBenchBlock extends Block implements EntityBlock {
                     filledInputs++;
                 }
             }
-            boolean hasOutput = !inv.getStackInSlot(SynapticBenchBlockEntity.SLOT_OUTPUT).isEmpty();
+            boolean hasOutput =
+                    !inv.getStackInSlot(SynapticBenchBlockEntity.SLOT_OUTPUT).isEmpty();
             return MycelialRedstoneTelemetry.benchSignal(hasOutput, filledInputs);
         }
         return 0;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.synaptic_research_bench").withStyle(ChatFormatting.LIGHT_PURPLE));
-        ClientTooltipHelper.appendShiftDetails(tooltip,
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.synaptic_research_bench")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
+        ClientTooltipHelper.appendShiftDetails(
+                tooltip,
                 "tooltip.mycelialmind.block.synaptic_research_bench.shift_gate",
                 "tooltip.mycelialmind.block.synaptic_research_bench.shift_amber");
     }

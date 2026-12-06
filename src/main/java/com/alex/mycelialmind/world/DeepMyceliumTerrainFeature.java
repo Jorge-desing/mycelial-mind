@@ -39,11 +39,9 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
     }
 
     public record Config(Variant variant) implements FeatureConfiguration {
-        public static final Codec<Config> CODEC = RecordCodecBuilder.create(instance ->
-                instance.group(
-                        Variant.CODEC.fieldOf("variant").forGetter(Config::variant)
-                ).apply(instance, Config::new)
-        );
+        public static final Codec<Config> CODEC = RecordCodecBuilder.create(
+                instance -> instance.group(Variant.CODEC.fieldOf("variant").forGetter(Config::variant))
+                        .apply(instance, Config::new));
     }
 
     public DeepMyceliumTerrainFeature(Codec<Config> codec) {
@@ -52,15 +50,14 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
 
     @Override
     public boolean place(FeaturePlaceContext<Config> context) {
-        return placeVariant(context.level(), context.origin(), context.random(), context.config().variant());
+        return placeVariant(
+                context.level(),
+                context.origin(),
+                context.random(),
+                context.config().variant());
     }
 
-    public static boolean placeVariant(
-            WorldGenLevel level,
-            BlockPos origin,
-            RandomSource random,
-            Variant variant
-    ) {
+    public static boolean placeVariant(WorldGenLevel level, BlockPos origin, RandomSource random, Variant variant) {
         if (level == null || origin == null || variant == null || level.isOutsideBuildHeight(origin)) {
             return false;
         }
@@ -127,7 +124,7 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
     private static boolean placeCavernStalactites(WorldGenLevel level, BlockPos origin, RandomSource random) {
         BlockPos ceiling = null;
         for (int step = 0; step <= 10; step++) {
-            int[] offsets = step == 0 ? new int[]{0} : new int[]{step, -step};
+            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
             for (int dy : offsets) {
                 BlockPos cand = origin.offset(0, dy, 0);
                 if (!level.isOutsideBuildHeight(cand)
@@ -184,7 +181,9 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
         // Grounded stalagmite beneath when dry cavern floor is within 14 blocks
         if (airBelow < 14) {
             BlockPos floor = ceiling.below(airBelow + 1);
-            if (!level.isOutsideBuildHeight(floor) && isDrySolid(level, floor) && floor.getY() + 3 < ceiling.below(length).getY()) {
+            if (!level.isOutsideBuildHeight(floor)
+                    && isDrySolid(level, floor)
+                    && floor.getY() + 3 < ceiling.below(length).getY()) {
                 safeSetBlock(level, floor.above(), stone);
                 safeSetBlock(level, floor.above(2), pillar);
                 BlockPos sideFloor = floor.east();
@@ -252,9 +251,14 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
             if (!level.isOutsideBuildHeight(side) && isDrySolid(level, side)) {
                 safeSetBlock(level, side, sapMoss);
                 if (isOpenDryAir(level, side.above()) && random.nextFloat() < 0.55F) {
-                    safeSetBlock(level, side.above(), random.nextBoolean()
-                            ? ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get().defaultBlockState()
-                            : ModBlocks.SPORE_BULB.get().defaultBlockState());
+                    safeSetBlock(
+                            level,
+                            side.above(),
+                            random.nextBoolean()
+                                    ? ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP
+                                            .get()
+                                            .defaultBlockState()
+                                    : ModBlocks.SPORE_BULB.get().defaultBlockState());
                 }
             }
         }
@@ -302,9 +306,10 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
         return true;
     }
 
-    private static BlockPos findDryFloorWithHeadroom(WorldGenLevel level, BlockPos origin, int maxDelta, int minHeadroom) {
+    private static BlockPos findDryFloorWithHeadroom(
+            WorldGenLevel level, BlockPos origin, int maxDelta, int minHeadroom) {
         for (int step = 0; step <= maxDelta; step++) {
-            int[] offsets = step == 0 ? new int[]{0} : new int[]{step, -step};
+            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
             for (int dy : offsets) {
                 BlockPos cand = origin.offset(0, dy, 0);
                 if (!level.isOutsideBuildHeight(cand)
@@ -337,7 +342,9 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
     }
 
     private static boolean isOpenDryAir(WorldGenLevel level, BlockPos pos) {
-        if (level.isOutsideBuildHeight(pos) || !level.getFluidState(pos).isEmpty() || level.getBlockEntity(pos) != null) {
+        if (level.isOutsideBuildHeight(pos)
+                || !level.getFluidState(pos).isEmpty()
+                || level.getBlockEntity(pos) != null) {
             return false;
         }
         BlockState state = level.getBlockState(pos);

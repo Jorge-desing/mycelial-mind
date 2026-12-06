@@ -3,14 +3,13 @@ package com.alex.mycelialmind.datagen;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModItems;
+import java.util.List;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
-
-import java.util.List;
 
 /**
  * Generates the 61 boilerplate item models under {@code assets/mycelialmind/models/item/*.json}
@@ -42,16 +41,14 @@ public final class MycelialItemModelProvider extends ItemModelProvider {
             ModBlocks.SPORE_UPDRAFT_VENT,
             ModBlocks.SPORE_VENT,
             ModBlocks.SYMBIOTIC_NODE,
-            ModBlocks.SYNAPTIC_RESEARCH_BENCH
-    );
+            ModBlocks.SYNAPTIC_RESEARCH_BENCH);
 
     private static final List<DeferredItem<?>> BLOCK_PARENTED_VARIANTS = List.of(
             ModItems.RECLAIMED_BLOOM_EXPLOSION,
             ModItems.RECLAIMED_BLOOM_FIRE,
             ModItems.RECLAIMED_BLOOM_MAGIC,
             ModItems.RECLAIMED_BLOOM_MELEE,
-            ModItems.RECLAIMED_BLOOM_PROJECTILE
-    );
+            ModItems.RECLAIMED_BLOOM_PROJECTILE);
 
     private static final List<DeferredItem<?>> GENERATED_ITEMS = List.of(
             ModItems.CANOPY_MEMBRANE,
@@ -59,15 +56,13 @@ public final class MycelialItemModelProvider extends ItemModelProvider {
             ModItems.MYCELIAL_CODEX,
             ModItems.RESONANT_SAP_ELIXIR,
             ModItems.ROOT_HEART_RESIN,
-            ModItems.ROOT_SAP_VIAL
-    );
+            ModItems.ROOT_SAP_VIAL);
 
     private static final List<DeferredBlock<?>> FLAT_BLOCK_ITEMS = List.of(
             ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP,
             ModBlocks.MYCELIAL_RIFT,
             ModBlocks.MYCELIAL_TENDRILS,
-            ModBlocks.SPORE_BULB
-    );
+            ModBlocks.SPORE_BULB);
 
     public MycelialItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
         super(output, MycelialMind.MODID, existingFileHelper);
@@ -104,7 +99,6 @@ public final class MycelialItemModelProvider extends ItemModelProvider {
     }
 
     private void generatedItem(String itemPath, String texturePath) {
-        withExistingParent(itemPath, mcLoc("item/generated"))
-                .texture("layer0", modLoc(texturePath));
+        withExistingParent(itemPath, mcLoc("item/generated")).texture("layer0", modLoc(texturePath));
     }
 }

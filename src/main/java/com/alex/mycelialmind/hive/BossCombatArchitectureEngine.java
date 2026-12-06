@@ -26,8 +26,7 @@ public final class BossCombatArchitectureEngine {
     public static final float MULTIPLAYER_CARAPACE_STEP = 0.25F;
     public static final float MULTIPLAYER_CARAPACE_MAX_BONUS = 1.00F;
 
-    private BossCombatArchitectureEngine() {
-    }
+    private BossCombatArchitectureEngine() {}
 
     public enum BossCombatState {
         IDLE,
@@ -83,23 +82,156 @@ public final class BossCombatArchitectureEngine {
         NONE("none", 1, 0, 0, 0, 0, 0.0D, 0.0D, null, null, false),
 
         // Spore Behemoth (2 phases)
-        BEHEMOTH_SEISMIC_CHARGE("behemoth_seismic_charge", 1, 22, 10, 20, 95, 3.5D, 16.0D, StimulusType.PROJECTILE, PlayerHabit.HIGH_MOBILITY, false),
-        BEHEMOTH_SEISMIC_SLAM("behemoth_seismic_slam", 1, 18, 6, 18, 70, 0.0D, 5.5D, StimulusType.MELEE, PlayerHabit.COMBAT_MEDIC, false),
-        BEHEMOTH_SPORE_RAIN("behemoth_spore_rain", 1, 20, 8, 16, 110, 4.5D, 20.0D, StimulusType.FIRE, PlayerHabit.BASTION_BUILDER, false),
-        BEHEMOTH_MYCELIAL_SHIELD("behemoth_mycelial_shield", 1, 16, 6, 14, 150, 0.0D, 24.0D, StimulusType.EXPLOSION, null, true),
+        BEHEMOTH_SEISMIC_CHARGE(
+                "behemoth_seismic_charge",
+                1,
+                22,
+                10,
+                20,
+                95,
+                3.5D,
+                16.0D,
+                StimulusType.PROJECTILE,
+                PlayerHabit.HIGH_MOBILITY,
+                false),
+        BEHEMOTH_SEISMIC_SLAM(
+                "behemoth_seismic_slam",
+                1,
+                18,
+                6,
+                18,
+                70,
+                0.0D,
+                5.5D,
+                StimulusType.MELEE,
+                PlayerHabit.COMBAT_MEDIC,
+                false),
+        BEHEMOTH_SPORE_RAIN(
+                "behemoth_spore_rain",
+                1,
+                20,
+                8,
+                16,
+                110,
+                4.5D,
+                20.0D,
+                StimulusType.FIRE,
+                PlayerHabit.BASTION_BUILDER,
+                false),
+        BEHEMOTH_MYCELIAL_SHIELD(
+                "behemoth_mycelial_shield", 1, 16, 6, 14, 150, 0.0D, 24.0D, StimulusType.EXPLOSION, null, true),
 
         // Hive Core (3 phases)
-        HIVE_CORE_ACID_FAN("hive_core_acid_fan", 1, 18, 6, 16, 85, 4.0D, 24.0D, StimulusType.PROJECTILE, PlayerHabit.HIGH_MOBILITY, false),
-        HIVE_CORE_SYNAPTIC_SWEEP("hive_core_synaptic_sweep", 1, 16, 6, 16, 75, 0.0D, 6.5D, StimulusType.MELEE, PlayerHabit.SHADOW_INFILTRATOR, false),
-        HIVE_CORE_COMMAND_PULSE("hive_core_command_pulse", 1, 24, 8, 18, 145, 0.0D, 28.0D, StimulusType.MAGIC, PlayerHabit.BASTION_BUILDER, false),
-        HIVE_CORE_ANCHOR_RAY("hive_core_anchor_ray", 2, 24, 8, 18, 85, 0.0D, 28.0D, StimulusType.PROJECTILE, PlayerHabit.HIGH_MOBILITY, false),
-        HIVE_CORE_SPORE_SHOCKWAVE("hive_core_spore_shockwave", 3, 28, 8, 22, 115, 0.0D, 10.5D, StimulusType.MELEE, PlayerHabit.COMBAT_MEDIC, false),
+        HIVE_CORE_ACID_FAN(
+                "hive_core_acid_fan",
+                1,
+                18,
+                6,
+                16,
+                85,
+                4.0D,
+                24.0D,
+                StimulusType.PROJECTILE,
+                PlayerHabit.HIGH_MOBILITY,
+                false),
+        HIVE_CORE_SYNAPTIC_SWEEP(
+                "hive_core_synaptic_sweep",
+                1,
+                16,
+                6,
+                16,
+                75,
+                0.0D,
+                6.5D,
+                StimulusType.MELEE,
+                PlayerHabit.SHADOW_INFILTRATOR,
+                false),
+        HIVE_CORE_COMMAND_PULSE(
+                "hive_core_command_pulse",
+                1,
+                24,
+                8,
+                18,
+                145,
+                0.0D,
+                28.0D,
+                StimulusType.MAGIC,
+                PlayerHabit.BASTION_BUILDER,
+                false),
+        HIVE_CORE_ANCHOR_RAY(
+                "hive_core_anchor_ray",
+                2,
+                24,
+                8,
+                18,
+                85,
+                0.0D,
+                28.0D,
+                StimulusType.PROJECTILE,
+                PlayerHabit.HIGH_MOBILITY,
+                false),
+        HIVE_CORE_SPORE_SHOCKWAVE(
+                "hive_core_spore_shockwave",
+                3,
+                28,
+                8,
+                22,
+                115,
+                0.0D,
+                10.5D,
+                StimulusType.MELEE,
+                PlayerHabit.COMBAT_MEDIC,
+                false),
 
         // Apex Matriarch (3 phases)
-        MATRIARCH_SPORE_BARRAGE("matriarch_spore_barrage", 1, 18, 8, 16, 75, 4.0D, 28.0D, StimulusType.PROJECTILE, PlayerHabit.HIGH_MOBILITY, false),
-        MATRIARCH_ECHO_TELEPORT("matriarch_echo_teleport", 1, 22, 8, 16, 115, 7.0D, 32.0D, StimulusType.PROJECTILE, PlayerHabit.HIGH_MOBILITY, false),
-        MATRIARCH_HOMEOSTATIC_PULSE("matriarch_homeostatic_pulse", 2, 24, 8, 18, 125, 0.0D, 20.0D, StimulusType.EXPLOSION, PlayerHabit.BASTION_BUILDER, false),
-        MATRIARCH_SYNAPTIC_STORM("matriarch_synaptic_storm", 3, 26, 10, 20, 100, 0.0D, 12.0D, StimulusType.MELEE, PlayerHabit.COMBAT_MEDIC, false);
+        MATRIARCH_SPORE_BARRAGE(
+                "matriarch_spore_barrage",
+                1,
+                18,
+                8,
+                16,
+                75,
+                4.0D,
+                28.0D,
+                StimulusType.PROJECTILE,
+                PlayerHabit.HIGH_MOBILITY,
+                false),
+        MATRIARCH_ECHO_TELEPORT(
+                "matriarch_echo_teleport",
+                1,
+                22,
+                8,
+                16,
+                115,
+                7.0D,
+                32.0D,
+                StimulusType.PROJECTILE,
+                PlayerHabit.HIGH_MOBILITY,
+                false),
+        MATRIARCH_HOMEOSTATIC_PULSE(
+                "matriarch_homeostatic_pulse",
+                2,
+                24,
+                8,
+                18,
+                125,
+                0.0D,
+                20.0D,
+                StimulusType.EXPLOSION,
+                PlayerHabit.BASTION_BUILDER,
+                false),
+        MATRIARCH_SYNAPTIC_STORM(
+                "matriarch_synaptic_storm",
+                3,
+                26,
+                10,
+                20,
+                100,
+                0.0D,
+                12.0D,
+                StimulusType.MELEE,
+                PlayerHabit.COMBAT_MEDIC,
+                false);
 
         private final String id;
         private final int minPhase;
@@ -124,8 +256,7 @@ public final class BossCombatArchitectureEngine {
                 double maxRange,
                 StimulusType counterStimulus,
                 PlayerHabit counterHabit,
-                boolean requiresShieldAllowed
-        ) {
+                boolean requiresShieldAllowed) {
             this.id = id;
             this.minPhase = minPhase;
             this.windupTicks = windupTicks;
@@ -208,12 +339,17 @@ public final class BossCombatArchitectureEngine {
             BossAttackId lastAttack,
             StimulusType dominantStimulus,
             Set<PlayerHabit> activeHabits,
-            boolean shieldAllowed
-    ) {
+            boolean shieldAllowed) {
         return selectNextAttack(
-                kit, currentPhase, distance, cooldowns, lastAttack,
-                dominantStimulus, activeHabits, shieldAllowed, 0.0D
-        );
+                kit,
+                currentPhase,
+                distance,
+                cooldowns,
+                lastAttack,
+                dominantStimulus,
+                activeHabits,
+                shieldAllowed,
+                0.0D);
     }
 
     /**
@@ -230,8 +366,7 @@ public final class BossCombatArchitectureEngine {
             StimulusType dominantStimulus,
             Set<PlayerHabit> activeHabits,
             boolean shieldAllowed,
-            double targetHeightDelta
-    ) {
+            double targetHeightDelta) {
         if (kit == null || kit.isEmpty()) {
             return BossAttackId.NONE;
         }
@@ -274,7 +409,9 @@ public final class BossCombatArchitectureEngine {
             if (dominantStimulus != null && candidate.counterStimulus() == dominantStimulus) {
                 score += 3.5D;
             }
-            if (activeHabits != null && candidate.counterHabit() != null && activeHabits.contains(candidate.counterHabit())) {
+            if (activeHabits != null
+                    && candidate.counterHabit() != null
+                    && activeHabits.contains(candidate.counterHabit())) {
                 score += 4.0D;
             }
 
@@ -306,12 +443,12 @@ public final class BossCombatArchitectureEngine {
         }
         return switch (attack) {
             case BEHEMOTH_SPORE_RAIN,
-                 HIVE_CORE_ACID_FAN,
-                 HIVE_CORE_COMMAND_PULSE,
-                 HIVE_CORE_ANCHOR_RAY,
-                 MATRIARCH_SPORE_BARRAGE,
-                 MATRIARCH_ECHO_TELEPORT,
-                 MATRIARCH_HOMEOSTATIC_PULSE -> true;
+                    HIVE_CORE_ACID_FAN,
+                    HIVE_CORE_COMMAND_PULSE,
+                    HIVE_CORE_ANCHOR_RAY,
+                    MATRIARCH_SPORE_BARRAGE,
+                    MATRIARCH_ECHO_TELEPORT,
+                    MATRIARCH_HOMEOSTATIC_PULSE -> true;
             default -> false;
         };
     }
@@ -335,11 +472,7 @@ public final class BossCombatArchitectureEngine {
      * (e.g. one-shotting Hive Core from Phase 1 straight into Phase 3).
      */
     public static float clampPhaseTransitionDamage(
-            float currentHp,
-            float maxHp,
-            float incomingDamage,
-            float nextPhaseThresholdRatio
-    ) {
+            float currentHp, float maxHp, float incomingDamage, float nextPhaseThresholdRatio) {
         if (incomingDamage <= 0.0F || maxHp <= 0.0F || nextPhaseThresholdRatio <= 0.0F) {
             return Math.max(0.0F, incomingDamage);
         }
@@ -355,10 +488,7 @@ public final class BossCombatArchitectureEngine {
      * and active Post-Matriarch Cycle boss HP multiplier.
      */
     public static float computeScaledCarapaceIntegrity(
-            float baseMaxIntegrity,
-            int nearbyPlayers,
-            float cycleHpMultiplier
-    ) {
+            float baseMaxIntegrity, int nearbyPlayers, float cycleHpMultiplier) {
         if (baseMaxIntegrity <= 0.0F) {
             return 0.0F;
         }
@@ -373,11 +503,7 @@ public final class BossCombatArchitectureEngine {
      * in advanced boss phases.
      */
     public static BossAttackId resolveComboFollowUp(
-            BossAttackId completedAttack,
-            int currentPhase,
-            double distance,
-            boolean alreadyChained
-    ) {
+            BossAttackId completedAttack, int currentPhase, double distance, boolean alreadyChained) {
         if (completedAttack == null || alreadyChained) {
             return BossAttackId.NONE;
         }
@@ -452,8 +578,7 @@ public final class BossCombatArchitectureEngine {
             boolean carapaceBroken,
             boolean bypassesArmor,
             boolean isMagic,
-            float baseAmount
-    ) {
+            float baseAmount) {
         if (baseAmount <= 0.0F) {
             return 0.0F;
         }

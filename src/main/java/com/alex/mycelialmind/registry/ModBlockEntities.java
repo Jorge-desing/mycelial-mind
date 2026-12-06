@@ -6,6 +6,7 @@ import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
 import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
 import com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
+import java.util.Arrays;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -15,8 +16,6 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.Arrays;
-
 /**
  * Registers BlockEntityTypes for Mycelial Mind's active Synaptic Nodes.
  */
@@ -25,24 +24,33 @@ public final class ModBlockEntities {
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MycelialMind.MODID);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SynapticNodeBlockEntity>> SYNAPTIC_NODE =
-            register("synaptic_node", SynapticNodeBlockEntity::new,
-                    ModBlocks.MYCELIAL_NODE, ModBlocks.INCUBATOR_NODE, ModBlocks.SENTINEL_NODE, ModBlocks.SYMBIOTIC_NODE);
+            register(
+                    "synaptic_node",
+                    SynapticNodeBlockEntity::new,
+                    ModBlocks.MYCELIAL_NODE,
+                    ModBlocks.INCUBATOR_NODE,
+                    ModBlocks.SENTINEL_NODE,
+                    ModBlocks.SYMBIOTIC_NODE);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SynapticBenchBlockEntity>> SYNAPTIC_BENCH =
             register("synaptic_bench", SynapticBenchBlockEntity::new, ModBlocks.SYNAPTIC_RESEARCH_BENCH);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PurificationTurretBlockEntity>> PURIFICATION_TURRET =
-            register("purification_turret", PurificationTurretBlockEntity::new, ModBlocks.PURIFICATION_TURRET);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PurificationTurretBlockEntity>>
+            PURIFICATION_TURRET =
+                    register("purification_turret", PurificationTurretBlockEntity::new, ModBlocks.PURIFICATION_TURRET);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MonumentFocusBlockEntity>> MONUMENT_FOCUS =
-            register("monument_focus", MonumentFocusBlockEntity::new,
-                    ModBlocks.PURIFICATION_PYLON, ModBlocks.HIVE_ALTAR, ModBlocks.MATRIARCH_ALTAR);
+            register(
+                    "monument_focus",
+                    MonumentFocusBlockEntity::new,
+                    ModBlocks.PURIFICATION_PYLON,
+                    ModBlocks.HIVE_ALTAR,
+                    ModBlocks.MATRIARCH_ALTAR);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SovereignNexusBlockEntity>> SOVEREIGN_NEXUS =
             register("sovereign_nexus", SovereignNexusBlockEntity::new, ModBlocks.SOVEREIGN_NEXUS);
 
-    private ModBlockEntities() {
-    }
+    private ModBlockEntities() {}
 
     private static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> register(
             String name, BlockEntityType.BlockEntitySupplier<T> factory, DeferredBlock<?>... blocks) {

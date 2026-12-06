@@ -2,8 +2,22 @@ package com.alex.mycelialmind.entity;
 
 import com.alex.mycelialmind.entity.ai.EvasiveStrafeGoal;
 import com.alex.mycelialmind.entity.ai.FlankingAmbushGoal;
+import com.alex.mycelialmind.entity.ai.brain.behaviour.FleeTarget;
+import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
+import com.alex.mycelialmind.entity.ai.brain.behaviour.MoveToWalkTarget;
+import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
+import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
+import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.core.FirstApplicableBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
+import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
+import com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.hive.StalkerFlankBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,21 +31,6 @@ import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.FleeTarget;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.MoveToWalkTarget;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
-import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
-import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.core.FirstApplicableBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.hive.StalkerFlankBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
-import com.alex.mycelialmind.registry.ModMemoryTypes;
-
-import java.util.List;
 
 /**
  * Ambush assassin that camouflages itself while standing on Creeping Mycelium.
@@ -45,11 +44,11 @@ public class MycelialStalkerEntity extends MycelialMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new EvasiveStrafeGoal(this));
-        this.goalSelector.addGoal(1, new FlankingAmbushGoal(this, 1.4D));
         this.goalSelector.addGoal(1, new LeapAtTargetGoal(this, 0.45F));
-        this.goalSelector.addGoal(1, new com.alex.mycelialmind.entity.ai.SwarmFlankGoal(this, 1.35D));
-        this.goalSelector.addGoal(2, new com.alex.mycelialmind.entity.ai.HiveRegroupGoal(this, 1.25D));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.35D, false));
+        this.goalSelector.addGoal(2, new FlankingAmbushGoal(this, 1.4D));
+        this.goalSelector.addGoal(2, new com.alex.mycelialmind.entity.ai.SwarmFlankGoal(this, 1.35D));
+        this.goalSelector.addGoal(3, new com.alex.mycelialmind.entity.ai.HiveRegroupGoal(this, 1.25D));
+        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.35D, false));
         registerStandardAmbientGoals(1.0D, 8.0F);
         registerStandardPlayerTargets();
     }
@@ -61,36 +60,31 @@ public class MycelialStalkerEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var fleeLowHp = new FleeTarget<MycelialMob>()
-                .fleeDistance(12.0F)
-                .speedModifier(1.3F);
+        var fleeLowHp = new FleeTarget<MycelialMob>().fleeDistance(12.0F).speedModifier(1.3F);
         fleeLowHp.startCondition(mob -> mob.getHealth() < mob.getMaxHealth() * 0.35F && !mob.isFrenzyActive());
 
-        var projectileSidestep = new CustomBehaviour<MycelialMob>(
-                mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.3F, true));
-        projectileSidestep.startCondition(mob -> !mob.isDesynced()
-                && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        var projectileSidestep =
+                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.3F, true));
+        projectileSidestep.startCondition(mob ->
+                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileSidestep.cooldownFor(mob -> 30);
 
         return BrainActivityGroup.coreTasks(
                 new StalkerFlankBehaviour(),
                 new FirstApplicableBehaviour<>(fleeLowHp, projectileSidestep),
                 new LookAtTarget<>(),
-                new MoveToWalkTarget<>()
-        );
+                new MoveToWalkTarget<>());
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getIdleTasks() {
-        return BrainActivityGroup.idleTasks(new HiveNodeRegenBehaviour()
-                .startCondition(mob -> mob.getTarget() == null));
+        return BrainActivityGroup.idleTasks(
+                new HiveNodeRegenBehaviour().startCondition(mob -> mob.getTarget() == null));
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getFightTasks() {
-        return BrainActivityGroup.fightTasks(
-                new ReactToUnreachableTarget<MycelialMob>().afterTicks(40L)
-        );
+        return BrainActivityGroup.fightTasks(new ReactToUnreachableTarget<MycelialMob>().afterTicks(40L));
     }
 
     @Override
@@ -108,7 +102,9 @@ public class MycelialStalkerEntity extends MycelialMob {
         boolean hit = super.doHurtTarget(target);
         if (hit && !this.level().isClientSide()) {
             this.playSound(ModSounds.STALKER_POUNCE.get(), 0.9F, 1.0F);
-            boolean fromBehind = target.getLookAngle().dot(this.position().subtract(target.position()).normalize()) < -0.25D;
+            boolean fromBehind = target.getLookAngle()
+                            .dot(this.position().subtract(target.position()).normalize())
+                    < -0.25D;
             if (!this.isDesynced() && (this.hasEffect(MobEffects.INVISIBILITY) || fromBehind)) {
                 target.hurt(this.damageSources().mobAttack(this), 3.0F);
             }

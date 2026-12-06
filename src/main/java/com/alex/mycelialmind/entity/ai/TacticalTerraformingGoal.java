@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity.ai;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.EphemeralChitinBlock;
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
 import com.alex.mycelialmind.entity.AcidSpitterEntity;
@@ -10,6 +9,7 @@ import com.alex.mycelialmind.entity.ColonyWardenEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.SporeArchitectEntity;
 import com.alex.mycelialmind.hive.LivingBattlefieldSystem;
+import com.alex.mycelialmind.registry.ModParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
@@ -80,11 +80,10 @@ public class TacticalTerraformingGoal extends Goal {
                 && lastSrc != null
                 && lastSrc.is(DamageTypeTags.IS_PROJECTILE)) {
             boolean placedAny = false;
-            LivingEntity attacker = lastSrc.getEntity() instanceof LivingEntity sourceAttacker
-                    ? sourceAttacker
-                    : target;
-            for (BlockPos bPos : LivingBattlefieldSystem.computeBarricadePositions(
-                    mob.blockPosition(), attacker.position())) {
+            LivingEntity attacker =
+                    lastSrc.getEntity() instanceof LivingEntity sourceAttacker ? sourceAttacker : target;
+            for (BlockPos bPos :
+                    LivingBattlefieldSystem.computeBarricadePositions(mob.blockPosition(), attacker.position())) {
                 if (EphemeralChitinBlock.tryPlaceTemporary(level, bPos)) {
                     placedAny = true;
                 }
@@ -100,9 +99,16 @@ public class TacticalTerraformingGoal extends Goal {
             for (BlockPos p : BlockPos.betweenClosed(center.offset(-6, -2, -6), center.offset(6, 3, 6))) {
                 if (level.getBlockEntity(p) instanceof PurificationTurretBlockEntity turret && !turret.isJammed()) {
                     turret.applyCorrosiveJam(LivingBattlefieldSystem.TURRET_CORROSIVE_JAM_TICKS);
-                    level.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                            p.getX() + 0.5, p.getY() + 1.1, p.getZ() + 0.5,
-                            10, 0.25, 0.25, 0.25, 0.03);
+                    level.sendParticles(
+                            ModParticles.SPORE_CLOUD.get(),
+                            p.getX() + 0.5,
+                            p.getY() + 1.1,
+                            p.getZ() + 0.5,
+                            10,
+                            0.25,
+                            0.25,
+                            0.25,
+                            0.03);
                     nextSabotageTick = now + 160L;
                     break;
                 }

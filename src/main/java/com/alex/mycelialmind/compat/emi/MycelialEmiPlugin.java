@@ -10,12 +10,11 @@ import dev.emi.emi.api.recipe.EmiInfoRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-
-import java.util.List;
 
 /**
  * Optional EMI integration exposing Synaptic Bench 3->1 formulas and localized progression info.
@@ -46,7 +45,6 @@ public final class MycelialEmiPlugin implements EmiPlugin {
         registry.addRecipe(new EmiInfoRecipe(
                 List.of(EmiIngredient.of(Ingredient.of(item))),
                 List.of(Component.translatable(translationKey)),
-                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "/info/" + idPath)
-        ));
+                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "/info/" + idPath)));
     }
 }

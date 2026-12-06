@@ -1,11 +1,10 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-
-import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.Objects;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Reusable {@link HiveBrainModule} unifying HTN 2.0 planning across hostiles,
@@ -60,8 +59,12 @@ public final class HiveHtnPlanModule<E extends LivingEntity & HiveBrainOwner<E>>
             if (!rebuilt.isEmpty()) {
                 brain.getBlackboard().set(HiveHtnPlanner.HTN_QUEUE_KEY, rebuilt);
                 brain.getBlackboard().set(HiveHtnPlanner.HTN_ROOT_TASK_KEY, planState.getRootId());
-                brain.getTacticalPlanner().adoptFromHtn(
-                        planState.getRootId(), planState.getActivePrimitiveKey(), planState.getScore(), gameTime);
+                brain.getTacticalPlanner()
+                        .adoptFromHtn(
+                                planState.getRootId(),
+                                planState.getActivePrimitiveKey(),
+                                planState.getScore(),
+                                gameTime);
                 this.initializedFirstPlan = true;
             }
         }
@@ -74,8 +77,7 @@ public final class HiveHtnPlanModule<E extends LivingEntity & HiveBrainOwner<E>>
         }
 
         boolean shouldSlice = ((Math.abs(entity.getId()) + gameTime) % 10L) == 0L;
-        if (this.initializedFirstPlan && !this.forceReplan
-                && (!shouldSlice || gameTime == this.lastPlanTick)) {
+        if (this.initializedFirstPlan && !this.forceReplan && (!shouldSlice || gameTime == this.lastPlanTick)) {
             return;
         }
 
@@ -83,13 +85,10 @@ public final class HiveHtnPlanModule<E extends LivingEntity & HiveBrainOwner<E>>
         state.set(HiveHtnWorldState.KEY_ARCHETYPE, archetype);
         String rootId = this.contextProvider.resolveRootTaskId(level, entity, brain, state);
         String prevRoot = brain.getBlackboard().get(HiveHtnPlanner.HTN_ROOT_TASK_KEY);
-        ArrayDeque<HiveHtnTask.Primitive> existingQueue =
-                brain.getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY);
+        ArrayDeque<HiveHtnTask.Primitive> existingQueue = brain.getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY);
 
-        boolean needsPlan = this.forceReplan
-                || existingQueue == null
-                || existingQueue.isEmpty()
-                || !rootId.equals(prevRoot);
+        boolean needsPlan =
+                this.forceReplan || existingQueue == null || existingQueue.isEmpty() || !rootId.equals(prevRoot);
 
         if (!needsPlan) {
             this.initializedFirstPlan = true;
@@ -104,8 +103,7 @@ public final class HiveHtnPlanModule<E extends LivingEntity & HiveBrainOwner<E>>
             if (!HiveHtnBudget.tryAcquire(level, gameTime)) {
                 return;
             }
-            HiveHtnScorer scorer = HiveHtnScorer.weighted(
-                    brain.getSynapticWeights(), brain.getHtnMethodWeights());
+            HiveHtnScorer scorer = HiveHtnScorer.weighted(brain.getSynapticWeights(), brain.getHtnMethodWeights());
             chosen = HiveHtnPlanner.planScored(
                     domain, rootId, state, scorer, HiveHtnPlanner.MAX_EXPANSIONS, HiveHtnPlanner.MAX_DEPTH);
             if (!chosen.primitives().isEmpty()) {
@@ -124,13 +122,14 @@ public final class HiveHtnPlanModule<E extends LivingEntity & HiveBrainOwner<E>>
         planState.recordReplan();
 
         HiveHtnTask.Primitive head = queueCopy.peekFirst();
-        brain.getTacticalPlanner().adoptFromHtn(
-                rootId, head != null ? head.behaviourKey() : null, chosen.score(), gameTime);
+        brain.getTacticalPlanner()
+                .adoptFromHtn(rootId, head != null ? head.behaviourKey() : null, chosen.score(), gameTime);
         if (!queueCopy.isEmpty() && (!rootId.equals(prevRoot) || existingQueue == null || existingQueue.isEmpty())) {
-            brain.getTrace().record(
-                    gameTime,
-                    HiveBrainTrace.EventKind.PLAN,
-                    (prevRoot != null ? prevRoot : "NONE") + " -> " + rootId + chosen.methodTrace());
+            brain.getTrace()
+                    .record(
+                            gameTime,
+                            HiveBrainTrace.EventKind.PLAN,
+                            (prevRoot != null ? prevRoot : "NONE") + " -> " + rootId + chosen.methodTrace());
         }
         this.contextProvider.afterPlanUpdated(level, entity, brain, chosen, state, gameTime);
     }

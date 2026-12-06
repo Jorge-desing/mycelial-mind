@@ -20,42 +20,34 @@ public final class MycelialPermissions {
             MycelialMind.MODID,
             "command.status",
             PermissionTypes.BOOLEAN,
-            (player, playerUUID, contexts) ->
-                    MycelialConfig.readBooleanSafe(MycelialConfig.COMMAND_STATUS_PUBLIC)
-                            || (player != null && player.hasPermissions(2))
-    );
+            (player, playerUUID, contexts) -> MycelialConfig.readBooleanSafe(MycelialConfig.COMMAND_STATUS_PUBLIC)
+                    || (player != null && player.hasPermissions(2)));
 
     public static final PermissionNode<Boolean> COMMAND_ADMIN = new PermissionNode<>(
             MycelialMind.MODID,
             "command.admin",
             PermissionTypes.BOOLEAN,
-            (player, playerUUID, contexts) -> player != null && player.hasPermissions(2)
-    );
+            (player, playerUUID, contexts) -> player != null && player.hasPermissions(2));
 
     public static final PermissionNode<Boolean> COMMAND_DEBUG = new PermissionNode<>(
             MycelialMind.MODID,
             "command.debug",
             PermissionTypes.BOOLEAN,
-            (player, playerUUID, contexts) -> player != null && player.hasPermissions(2)
-    );
+            (player, playerUUID, contexts) -> player != null && player.hasPermissions(2));
 
     static {
         COMMAND_STATUS.setInformation(
                 Component.translatable("permission.mycelialmind.command.status"),
-                Component.translatable("permission.mycelialmind.command.status.desc")
-        );
+                Component.translatable("permission.mycelialmind.command.status.desc"));
         COMMAND_ADMIN.setInformation(
                 Component.translatable("permission.mycelialmind.command.admin"),
-                Component.translatable("permission.mycelialmind.command.admin.desc")
-        );
+                Component.translatable("permission.mycelialmind.command.admin.desc"));
         COMMAND_DEBUG.setInformation(
                 Component.translatable("permission.mycelialmind.command.debug"),
-                Component.translatable("permission.mycelialmind.command.debug.desc")
-        );
+                Component.translatable("permission.mycelialmind.command.debug.desc"));
     }
 
-    private MycelialPermissions() {
-    }
+    private MycelialPermissions() {}
 
     @SubscribeEvent
     public static void onGatherPermissions(PermissionGatherEvent.Nodes event) {

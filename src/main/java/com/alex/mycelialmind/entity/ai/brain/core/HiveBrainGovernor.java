@@ -1,11 +1,10 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.server.level.ServerLevel;
-
-import javax.annotation.Nullable;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * Adaptive per-{@link ServerLevel} CPU budget governor and dynamic LOD multiplier calculator
@@ -61,15 +60,10 @@ public final class HiveBrainGovernor {
 
     private static final Map<ServerLevel, LevelState> LEVEL_STATES = new IdentityHashMap<>();
 
-    private HiveBrainGovernor() {
-    }
+    private HiveBrainGovernor() {}
 
     public static int computeGovernorLodMultiplier(
-            int activeBrainsThisTick,
-            int softBudget,
-            int hardBudget,
-            boolean highPriority,
-            boolean nearPlayer) {
+            int activeBrainsThisTick, int softBudget, int hardBudget, boolean highPriority, boolean nearPlayer) {
         if (highPriority) {
             return 1;
         }
@@ -138,11 +132,12 @@ public final class HiveBrainGovernor {
             return "pressure=NOMINAL steps=0 skips=0 cpu=0.0us";
         }
         int pressure = resolvePressureLevel(level);
-        String label = switch (pressure) {
-            case 2 -> "CONSTRAINED";
-            case 1 -> "ELEVATED";
-            default -> "NOMINAL";
-        };
+        String label =
+                switch (pressure) {
+                    case 2 -> "CONSTRAINED";
+                    case 1 -> "ELEVATED";
+                    default -> "NOMINAL";
+                };
         return String.format(
                 Locale.ROOT,
                 "pressure=%s steps=%d skips=%d cpu=%.1fus",

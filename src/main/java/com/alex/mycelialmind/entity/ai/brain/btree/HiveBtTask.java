@@ -1,7 +1,7 @@
 package com.alex.mycelialmind.entity.ai.brain.btree;
 
-import javax.annotation.Nullable;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 
 /**
  * Clean-room Behavior Tree node base operating on a typed blackboard {@code T}
@@ -9,6 +9,7 @@ import java.util.function.Predicate;
  */
 public abstract class HiveBtTask<T> {
     protected HiveBtStatus status = HiveBtStatus.FRESH;
+
     @Nullable
     protected Predicate<T> guard;
 
@@ -30,11 +31,9 @@ public abstract class HiveBtTask<T> {
         return this.guard == null || this.guard.test(blackboard);
     }
 
-    protected void start(T blackboard) {
-    }
+    protected void start(T blackboard) {}
 
-    protected void end(T blackboard) {
-    }
+    protected void end(T blackboard) {}
 
     public final HiveBtStatus step(T blackboard) {
         if (this.status != HiveBtStatus.RUNNING) {

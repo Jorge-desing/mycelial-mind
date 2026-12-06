@@ -10,6 +10,14 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -43,15 +51,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
 /**
  * Optional automated in-game visual smoke harness for Mycelial Mind structures,
  * active only when -Dmycelialmind.structureVisualSmoke=true.
@@ -70,28 +69,63 @@ public final class StructureVisualSmokeClient {
             float pitch,
             int settleTicks,
             BlockPos anchorOffset,
-            BlockPos horizonAnchorOffset
-    ) {
-    }
+            BlockPos horizonAnchorOffset) {}
 
     private static final List<ShotSpec> SHOTS = List.of(
-            new ShotSpec("structure_outbreak_and_hive.png", 0.0, 12.5, -13.0, 0.0F, 13.0F, 12,
-                    new BlockPos(9, 0, 16), new BlockPos(0, -1, 100)),
-            new ShotSpec("structure_hive_sanctum.png", 229.5, 16.5, -10.5, -45.0F, 16.0F, 16,
-                    new BlockPos(251, 3, 11), new BlockPos(310, -1, 70)),
-            new ShotSpec("structure_sanctum_interior.png", 251.5, 5.5, 17.5, 180.0F, 14.0F, 10,
-                    new BlockPos(251, 3, 11), null),
-            new ShotSpec("structure_matriarch_citadel.png", -224.0, 30.0, 64.0, 166.0F, 12.0F, 16,
-                    new BlockPos(-240, 17, 0), new BlockPos(-260, -1, -50)),
-            new ShotSpec("structure_citadel_interior.png", -239.5, 19.5, 16.0, 180.0F, 6.0F, 10,
-                    new BlockPos(-240, 17, 0), null),
-            new ShotSpec("outbreak_surface.png", -13.0, 5.0, 8.0, 0.0F, 22.0F, 16,
-                    new BlockPos(-13, -1, 16), null),
-            new ShotSpec("outbreak_cave.png", -100.0, 22.5, -5.0, 0.0F, 12.0F, 16,
-                    new BlockPos(-100, 20, 0), null),
-            new ShotSpec("outbreak_cave_route.png", -98.5, 22.5, 4.0, -20.0F, 12.0F, 16,
-                    new BlockPos(-100, 20, 10), null)
-    );
+            new ShotSpec(
+                    "structure_outbreak_and_hive.png",
+                    0.0,
+                    12.5,
+                    -13.0,
+                    0.0F,
+                    13.0F,
+                    12,
+                    new BlockPos(9, 0, 16),
+                    new BlockPos(0, -1, 100)),
+            new ShotSpec(
+                    "structure_hive_sanctum.png",
+                    229.5,
+                    16.5,
+                    -10.5,
+                    -45.0F,
+                    16.0F,
+                    16,
+                    new BlockPos(251, 3, 11),
+                    new BlockPos(310, -1, 70)),
+            new ShotSpec(
+                    "structure_sanctum_interior.png",
+                    251.5,
+                    5.5,
+                    17.5,
+                    180.0F,
+                    14.0F,
+                    10,
+                    new BlockPos(251, 3, 11),
+                    null),
+            new ShotSpec(
+                    "structure_matriarch_citadel.png",
+                    -224.0,
+                    30.0,
+                    64.0,
+                    166.0F,
+                    12.0F,
+                    16,
+                    new BlockPos(-240, 17, 0),
+                    new BlockPos(-260, -1, -50)),
+            new ShotSpec(
+                    "structure_citadel_interior.png",
+                    -239.5,
+                    19.5,
+                    16.0,
+                    180.0F,
+                    6.0F,
+                    10,
+                    new BlockPos(-240, 17, 0),
+                    null),
+            new ShotSpec("outbreak_surface.png", -13.0, 5.0, 8.0, 0.0F, 22.0F, 16, new BlockPos(-13, -1, 16), null),
+            new ShotSpec("outbreak_cave.png", -100.0, 22.5, -5.0, 0.0F, 12.0F, 16, new BlockPos(-100, 20, 0), null),
+            new ShotSpec(
+                    "outbreak_cave_route.png", -98.5, 22.5, 4.0, -20.0F, 12.0F, 16, new BlockPos(-100, 20, 10), null));
 
     private static boolean worldRequested = false;
     private static boolean structuresBuilt = false;
@@ -112,15 +146,17 @@ public final class StructureVisualSmokeClient {
     private static volatile int frozenGuardians = 0;
     private static final List<String> capturedShots = new ArrayList<>();
 
-    private StructureVisualSmokeClient() {
-    }
+    private StructureVisualSmokeClient() {}
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!worldRequested && (mc.screen instanceof TitleScreen || mc.screen instanceof AccessibilityOnboardingScreen)) {
+        if (!worldRequested
+                && (mc.screen instanceof TitleScreen || mc.screen instanceof AccessibilityOnboardingScreen)) {
             worldRequested = true;
-            MycelialMind.LOGGER.info("StructureVisualSmoke: creating flat Creative world from {}", mc.screen.getClass().getSimpleName());
+            MycelialMind.LOGGER.info(
+                    "StructureVisualSmoke: creating flat Creative world from {}",
+                    mc.screen.getClass().getSimpleName());
             LevelSettings settings = new LevelSettings(
                     "structure_visual_smoke",
                     GameType.CREATIVE,
@@ -128,15 +164,17 @@ public final class StructureVisualSmokeClient {
                     Difficulty.NORMAL,
                     true,
                     new GameRules(),
-                    WorldDataConfiguration.DEFAULT
-            );
-            mc.createWorldOpenFlows().createFreshLevel(
-                    "structure_visual_smoke_" + System.currentTimeMillis(),
-                    settings,
-                    new WorldOptions(481516L, false, false),
-                    reg -> reg.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
-                    mc.screen
-            );
+                    WorldDataConfiguration.DEFAULT);
+            mc.createWorldOpenFlows()
+                    .createFreshLevel(
+                            "structure_visual_smoke_" + System.currentTimeMillis(),
+                            settings,
+                            new WorldOptions(481516L, false, false),
+                            reg -> reg.lookupOrThrow(Registries.WORLD_PRESET)
+                                    .getOrThrow(WorldPresets.FLAT)
+                                    .value()
+                                    .createWorldDimensions(),
+                            mc.screen);
             return;
         }
 
@@ -147,7 +185,8 @@ public final class StructureVisualSmokeClient {
         inWorldTicks++;
         if (inWorldTicks > WATCHDOG_MAX_TICKS) {
             stopping = true;
-            MycelialMind.LOGGER.error("StructureVisualSmoke WATCHDOG TIMEOUT at tick {} (shotIndex={}).", inWorldTicks, currentShotIndex);
+            MycelialMind.LOGGER.error(
+                    "StructureVisualSmoke WATCHDOG TIMEOUT at tick {} (shotIndex={}).", inWorldTicks, currentShotIndex);
             writeMetadata(mc, true);
             mc.stop();
             return;
@@ -189,7 +228,8 @@ public final class StructureVisualSmokeClient {
             if (shotWaitTicks >= 4) {
                 stopping = true;
                 writeMetadata(mc, false);
-                MycelialMind.LOGGER.info("StructureVisualSmoke COMPLETED ({} structure screenshots captured).", capturedShots.size());
+                MycelialMind.LOGGER.info(
+                        "StructureVisualSmoke COMPLETED ({} structure screenshots captured).", capturedShots.size());
                 mc.stop();
             }
             return;
@@ -210,7 +250,8 @@ public final class StructureVisualSmokeClient {
                         }
                         MycelialMind.LOGGER.info("StructureVisualSmoke: simulated 140 cave growth pulses");
                     }
-                    discardFlatWorldSlimes(level, new BlockPos((int) spec.xOffset(), baseSurfaceY, (int) spec.zOffset()));
+                    discardFlatWorldSlimes(
+                            level, new BlockPos((int) spec.xOffset(), baseSurfaceY, (int) spec.zOffset()));
                     var player = server.getPlayerList().getPlayer(playerId);
                     if (player != null) {
                         positionSpectator(player, level, spec);
@@ -248,8 +289,11 @@ public final class StructureVisualSmokeClient {
         if (shotWaitTicks >= spec.settleTicks()) {
             setClientCamera(mc, spec.yaw(), spec.pitch());
             capturedShots.add(spec.filename());
-            Screenshot.grab(mc.gameDirectory, spec.filename(), mc.getMainRenderTarget(), msg ->
-                    MycelialMind.LOGGER.info("StructureVisualSmoke screenshot: {}", msg.getString()));
+            Screenshot.grab(
+                    mc.gameDirectory,
+                    spec.filename(),
+                    mc.getMainRenderTarget(),
+                    msg -> MycelialMind.LOGGER.info("StructureVisualSmoke screenshot: {}", msg.getString()));
             currentShotIndex++;
             shotMoved = false;
             shotWaitTicks = 0;
@@ -303,13 +347,15 @@ public final class StructureVisualSmokeClient {
         }
     }
 
-    private static void positionSpectator(net.minecraft.server.level.ServerPlayer player, ServerLevel level, ShotSpec spec) {
+    private static void positionSpectator(
+            net.minecraft.server.level.ServerPlayer player, ServerLevel level, ShotSpec spec) {
         player.setGameMode(GameType.SPECTATOR);
         player.getAbilities().flying = true;
         player.onUpdateAbilities();
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
-        player.teleportTo(level, spec.xOffset(), baseSurfaceY + spec.yOffset(), spec.zOffset(), spec.yaw(), spec.pitch());
+        player.teleportTo(
+                level, spec.xOffset(), baseSurfaceY + spec.yOffset(), spec.zOffset(), spec.yaw(), spec.pitch());
     }
 
     private static void setClientCamera(Minecraft mc, float yaw, float pitch) {
@@ -353,7 +399,9 @@ public final class StructureVisualSmokeClient {
                     boolean passage = z >= 3 && z <= 18 && tunnelSide * tunnelSide + vertical < 1.0D;
                     boolean air = relativeHeight >= 1 && (chamber || passage);
                     double rockPattern = Math.sin(x * 0.47D + z * 0.23D) * Math.sin(height * 0.51D + z * 0.31D);
-                    BlockState rock = rockPattern > 0.68D ? Blocks.ANDESITE.defaultBlockState() : Blocks.STONE.defaultBlockState();
+                    BlockState rock = rockPattern > 0.68D
+                            ? Blocks.ANDESITE.defaultBlockState()
+                            : Blocks.STONE.defaultBlockState();
                     level.setBlock(cave.offset(x, height, z), air ? Blocks.AIR.defaultBlockState() : rock, 18);
                 }
             }
@@ -379,14 +427,16 @@ public final class StructureVisualSmokeClient {
                 level.getChunk(cx, cz);
             }
         }
-        ResourceLocation atriumId = ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "hive_sanctum/sanctum_atrium");
+        ResourceLocation atriumId =
+                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "hive_sanctum/sanctum_atrium");
         level.getStructureManager().get(atriumId).ifPresent(template -> {
             StructurePlaceSettings placeSettings = new StructurePlaceSettings()
                     .setMirror(Mirror.NONE)
                     .setRotation(Rotation.NONE)
                     .setIgnoreEntities(true);
             BlockPos atriumOrigin = new BlockPos(240, y, 0);
-            sanctumPlaced = template.placeInWorld(level, atriumOrigin, atriumOrigin, placeSettings, RandomSource.create(0x4D594303L), 2);
+            sanctumPlaced = template.placeInWorld(
+                    level, atriumOrigin, atriumOrigin, placeSettings, RandomSource.create(0x4D594303L), 2);
         });
 
         // Zone C (x = -240, z = 0): MatriarchCitadelPiece procedural 53x50x53 Imperial Fungal Citadel
@@ -399,9 +449,12 @@ public final class StructureVisualSmokeClient {
         }
         MatriarchCitadelPiece citadel = new MatriarchCitadelPiece(citadelCenter);
         BoundingBox fullBox = new BoundingBox(
-                citadelCenter.getX() - 26, citadelCenter.getY() - 20, citadelCenter.getZ() - 26,
-                citadelCenter.getX() + 26, citadelCenter.getY() + 38, citadelCenter.getZ() + 26
-        );
+                citadelCenter.getX() - 26,
+                citadelCenter.getY() - 20,
+                citadelCenter.getZ() - 26,
+                citadelCenter.getX() + 26,
+                citadelCenter.getY() + 38,
+                citadelCenter.getZ() + 26);
         citadel.postProcess(
                 level,
                 level.structureManager(),
@@ -409,8 +462,7 @@ public final class StructureVisualSmokeClient {
                 RandomSource.create(0x4D594304L),
                 fullBox,
                 new ChunkPos(citadelCenter),
-                citadelCenter
-        );
+                citadelCenter);
         citadelPlaced = level.getBlockState(citadelCenter.above(4)).is(ModBlocks.MATRIARCH_ALTAR.get());
 
         // Freeze spawned Citadel guardians in pose for deterministic framing

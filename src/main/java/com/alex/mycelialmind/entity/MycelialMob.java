@@ -1,8 +1,12 @@
 package com.alex.mycelialmind.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
-import com.alex.mycelialmind.util.MycelialParticles;
 import com.alex.mycelialmind.MycelialMind;
+import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.diplomacy.PlayerDiplomacyData;
+import com.alex.mycelialmind.entity.ai.HiveAiBlackboard;
+import com.alex.mycelialmind.entity.ai.HiveTacticalTree;
+import com.alex.mycelialmind.entity.ai.ImminentHazardEvadeGoal;
+import com.alex.mycelialmind.entity.ai.TacticalShelterGoal;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.Idle;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.MoveToWalkTarget;
@@ -15,7 +19,6 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainProfile;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnContextProvider;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule;
@@ -27,14 +30,6 @@ import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveHtnBehaviours;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
-import com.alex.mycelialmind.registry.ModMemoryTypes;
-import com.mojang.serialization.Dynamic;
-import com.alex.mycelialmind.config.MycelialConfig;
-import com.alex.mycelialmind.diplomacy.PlayerDiplomacyData;
-import com.alex.mycelialmind.entity.ai.HiveAiBlackboard;
-import com.alex.mycelialmind.entity.ai.HiveTacticalTree;
-import com.alex.mycelialmind.entity.ai.ImminentHazardEvadeGoal;
-import com.alex.mycelialmind.entity.ai.TacticalShelterGoal;
 import com.alex.mycelialmind.hive.AdaptationCounterWindow;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
@@ -54,11 +49,22 @@ import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
+import com.alex.mycelialmind.registry.ModMemoryTypes;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.EnumBitmask;
+import com.alex.mycelialmind.util.MycelialParticles;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.alex.mycelialmind.world.MycelialLootSystem;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import com.mojang.serialization.Dynamic;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.nbt.CompoundTag;
@@ -97,14 +103,6 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-
-import javax.annotation.Nullable;
-import java.util.EnumSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * Base class for all adaptive Mycelial Mind organisms.
@@ -197,8 +195,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     private long appliedHiveTraitStateRevision = Long.MIN_VALUE;
     private String appliedHiveTraitDimension = "";
     private long escortExpiryTick = -1L;
+
     @Nullable
     private UUID alliedOwnerUuid = null;
+
     private final HiveAiBlackboard aiBlackboard = new HiveAiBlackboard();
     private final MobThreatTable threatTable = new MobThreatTable();
     private final MobEpisodicMemory episodicMemory = new MobEpisodicMemory();
@@ -207,8 +207,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     private String lastLeaderOrderBroadcast = "";
     private boolean exposureFromCauterizationEcho = false;
     private long cauterizationEchoImmuneUntilTick = 0L;
+
     @Nullable
     private HiveBehaviorTree<HiveAiBlackboard> tacticalTree;
+
     @Nullable
     private HiveBrain<MycelialMob> hiveBrain;
 
@@ -217,8 +219,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         if (!level.isClientSide()) {
             this.tacticalTree = HiveTacticalTree.create(this.aiBlackboard);
             if (!(this instanceof AcidSpitterEntity)) {
-                this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(
-                        this, MycelialMob.class, 10, true, false, this::isRivalStrainTarget));
+                this.targetSelector.addGoal(
+                        3,
+                        new NearestAttackableTargetGoal<>(
+                                this, MycelialMob.class, 10, true, false, this::isRivalStrainTarget));
             }
             if (!(this instanceof MycelialBossMob) && !isBossMob() && !(this instanceof AcidSpitterEntity)) {
                 this.goalSelector.addGoal(1, new ImminentHazardEvadeGoal(this));
@@ -359,13 +363,18 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         if (this.level() instanceof ServerLevel serverLevel) {
             if (HiveSquadBlackboard.triggerQuorumFracture(
                     serverLevel, this.getUUID(), Math.min(ticks, 120), serverLevel.getGameTime())) {
-                serverLevel.sendParticles(ModParticles.DESYNC_FRAGMENT.get(),
-                        this.getX(), this.getY() + 1.0D, this.getZ(), 12, 0.45D, 0.45D, 0.45D, 0.04D);
+                serverLevel.sendParticles(
+                        ModParticles.DESYNC_FRAGMENT.get(),
+                        this.getX(),
+                        this.getY() + 1.0D,
+                        this.getZ(),
+                        12,
+                        0.45D,
+                        0.45D,
+                        0.45D,
+                        0.04D);
             }
-            dispatchBrainSignal(
-                    serverLevel,
-                    this,
-                    HiveBrainSignal.desyncTriggered(ticks, serverLevel.getGameTime()));
+            dispatchBrainSignal(serverLevel, this, HiveBrainSignal.desyncTriggered(ticks, serverLevel.getGameTime()));
             applyBrainProfile(serverLevel, this, "desync");
         }
     }
@@ -398,9 +407,12 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                 float pitch = computeTacticalVoicePitchMultiplier(
                         getEvolutionRank(), getHiveStrain(), true, false, getCommandRole(), false);
                 serverLevel.playSound(
-                        null, this.blockPosition(), ModSounds.SWARM_FLANK_CALL.get(),
-                        SoundSource.HOSTILE, 0.72F, pitch
-                );
+                        null,
+                        this.blockPosition(),
+                        ModSounds.SWARM_FLANK_CALL.get(),
+                        SoundSource.HOSTILE,
+                        0.72F,
+                        pitch);
             }
         }
     }
@@ -490,7 +502,9 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             return false;
         }
         if (this.isAlliedEscort()) {
-            if (other.isAlliedEscort() && this.alliedOwnerUuid != null && this.alliedOwnerUuid.equals(other.alliedOwnerUuid)) {
+            if (other.isAlliedEscort()
+                    && this.alliedOwnerUuid != null
+                    && this.alliedOwnerUuid.equals(other.alliedOwnerUuid)) {
                 return false;
             }
             return this.getHiveStrain() != other.getHiveStrain() || !other.isAlliedEscort();
@@ -528,7 +542,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     @Override
     public boolean canAttack(LivingEntity target) {
         if (this.isAlliedEscort() && this.alliedOwnerUuid != null) {
-            if (target instanceof MycelialChimeraEntity chimera && this.alliedOwnerUuid.equals(chimera.getOwnerUUID())) {
+            if (target instanceof MycelialChimeraEntity chimera
+                    && this.alliedOwnerUuid.equals(chimera.getOwnerUUID())) {
                 return false;
             }
             if (target instanceof PurifierDroneEntity drone && this.alliedOwnerUuid.equals(drone.getOwnerUuid())) {
@@ -561,15 +576,14 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                     && !(attacker instanceof Player player && isFriendlyToPlayer(this, player))) {
                 float healthRatio = attacker.getHealth() / Math.max(1.0F, attacker.getMaxHealth());
                 long now = serverLevel.getGameTime();
-                this.threatTable.recordDamage(attacker.getUUID(), amount, this.distanceToSqr(attacker), healthRatio, now);
+                this.threatTable.recordDamage(
+                        attacker.getUUID(), amount, this.distanceToSqr(attacker), healthRatio, now);
                 if (amount >= this.getMaxHealth() * 0.25F || this.getHealth() <= this.getMaxHealth() * 0.35F) {
                     this.episodicMemory.remember(MobEpisodicMemory.grudgeKey(attacker.getUUID()), now);
                 }
             }
             dispatchBrainSignal(
-                    serverLevel,
-                    this,
-                    HiveBrainSignal.damageTaken(attacker, amount, serverLevel.getGameTime()));
+                    serverLevel, this, HiveBrainSignal.damageTaken(attacker, amount, serverLevel.getGameTime()));
         }
         return hurt;
     }
@@ -617,7 +631,9 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         }
         AttributeInstance scale = this.getAttribute(Attributes.SCALE);
         float currentScale = scale != null ? (float) scale.getBaseValue() : previousRank.scale();
-        if (allowTransitionEffects && newRank.id() > previousRank.id() && this.level() instanceof ServerLevel serverLevel) {
+        if (allowTransitionEffects
+                && newRank.id() > previousRank.id()
+                && this.level() instanceof ServerLevel serverLevel) {
             this.scaleFrom = currentScale;
             this.scaleTo = newRank.scale();
             this.scaleLerpRemainingTicks = PROMOTION_SCALE_LERP_TICKS;
@@ -625,9 +641,16 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
 
             MycelialParticles.promotion(serverLevel, this, newRank == EvolutionRank.ELITE);
             if (newRank == EvolutionRank.ELITE) {
-                serverLevel.playSound(null, this.blockPosition(), ModSounds.MOB_PROMOTE_ELITE.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
+                serverLevel.playSound(
+                        null, this.blockPosition(), ModSounds.MOB_PROMOTE_ELITE.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
             } else {
-                serverLevel.playSound(null, this.blockPosition(), ModSounds.MOB_PROMOTE_MUTATED.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
+                serverLevel.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.MOB_PROMOTE_MUTATED.get(),
+                        SoundSource.HOSTILE,
+                        0.9F,
+                        1.0F);
             }
         } else if (scale != null) {
             this.scaleLerpRemainingTicks = 0;
@@ -692,7 +715,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     public boolean hasCurrentGlobalHiveState(ServerLevel serverLevel, HiveMindSavedData hive) {
         return !isBossMob()
                 && appliedHiveTraitStateRevision == hive.getActiveTraitStateRevision()
-                && appliedHiveTraitDimension.equals(serverLevel.dimension().location().toString());
+                && appliedHiveTraitDimension.equals(
+                        serverLevel.dimension().location().toString());
     }
 
     public void applyGlobalHiveState(ServerLevel serverLevel, HiveMindSavedData hive) {
@@ -736,11 +760,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         applyHiveState(traits, EnumSet.noneOf(AdaptationTrait.class), EnumSet.noneOf(HiveSynergy.class));
     }
 
-    public void applyHiveState(
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies
-    ) {
+    public void applyHiveState(Set<AdaptationTrait> traits, Set<AdaptationTrait> tier2, Set<HiveSynergy> synergies) {
         int mask = 0;
         for (AdaptationTrait trait : traits) {
             mask |= (1 << trait.ordinal());
@@ -796,7 +816,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             this.scaleLerpRemainingTicks--;
             float t = 1.0F - ((float) this.scaleLerpRemainingTicks / (float) PROMOTION_SCALE_LERP_TICKS);
             float eased = 1.0F - (float) Math.pow(1.0F - t, 3);
-            float value = this.scaleLerpRemainingTicks == 0 ? this.scaleTo : Mth.lerp(eased, this.scaleFrom, this.scaleTo);
+            float value =
+                    this.scaleLerpRemainingTicks == 0 ? this.scaleTo : Mth.lerp(eased, this.scaleFrom, this.scaleTo);
             AttributeInstance scale = this.getAttribute(Attributes.SCALE);
             if (scale != null) {
                 scale.setBaseValue(value);
@@ -817,55 +838,80 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             }
             if (this.escortExpiryTick > 0L && getEscortClock() >= this.escortExpiryTick) {
                 if (this.level() instanceof ServerLevel sl) {
-                    sl.sendParticles(ModParticles.SPORE_CLOUD.get(), this.getX(), this.getY() + 0.5, this.getZ(), 10, 0.25, 0.25, 0.25, 0.03);
+                    sl.sendParticles(
+                            ModParticles.SPORE_CLOUD.get(),
+                            this.getX(),
+                            this.getY() + 0.5,
+                            this.getZ(),
+                            10,
+                            0.25,
+                            0.25,
+                            0.25,
+                            0.03);
                 }
                 this.discard();
                 return;
             }
         } else if (isAdaptationExposed() && (this.tickCount + this.getId()) % 8 == 0) {
-            this.level().addParticle(ModParticles.SYNAPSE_SPARK.get(),
-                    this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                    this.getY(0.55) + (this.random.nextDouble() - 0.5) * 0.3,
-                    this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                    0.0, 0.03, 0.0);
+            this.level()
+                    .addParticle(
+                            ModParticles.SYNAPSE_SPARK.get(),
+                            this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                            this.getY(0.55) + (this.random.nextDouble() - 0.5) * 0.3,
+                            this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                            0.0,
+                            0.03,
+                            0.0);
         }
         if (getEvolutionRank() == EvolutionRank.ELITE && this.tickCount % 12 == 0) {
             if (this.level().isClientSide()) {
-                this.level().addParticle(ModParticles.NECROTIC_MIST.get(),
-                        this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                        this.getY() + this.random.nextDouble() * this.getBbHeight(),
-                        this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                        0.0, 0.02, 0.0);
+                this.level()
+                        .addParticle(
+                                ModParticles.NECROTIC_MIST.get(),
+                                this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                                this.getY() + this.random.nextDouble() * this.getBbHeight(),
+                                this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                                0.0,
+                                0.02,
+                                0.0);
             }
         }
         HiveStrain strain = getHiveStrain();
         if (strain.isSchismStrain() && this.tickCount % 10 == 0 && this.level().isClientSide()) {
-            this.level().addParticle(
-                    ColorParticleOption.create(ModParticles.HIVE_DUST.get(), strain.argbColor()),
-                    this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                    this.getY() + this.getBbHeight() * 0.65,
-                    this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                    0.0, 0.015, 0.0
-            );
+            this.level()
+                    .addParticle(
+                            ColorParticleOption.create(ModParticles.HIVE_DUST.get(), strain.argbColor()),
+                            this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                            this.getY() + this.getBbHeight() * 0.65,
+                            this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                            0.0,
+                            0.015,
+                            0.0);
         }
         if (isPrimordialVariant()) {
             if (this.level().isClientSide() && this.tickCount % 8 == 0) {
-                this.level().addParticle(
-                        this.random.nextBoolean() ? ModParticles.BIO_LUME.get() : ModParticles.THERMAL_RETICLE.get(),
-                        this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                        this.getY() + this.random.nextDouble() * this.getBbHeight(),
-                        this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                        0.0, 0.025, 0.0
-                );
+                this.level()
+                        .addParticle(
+                                this.random.nextBoolean()
+                                        ? ModParticles.BIO_LUME.get()
+                                        : ModParticles.THERMAL_RETICLE.get(),
+                                this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                                this.getY() + this.random.nextDouble() * this.getBbHeight(),
+                                this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                                0.0,
+                                0.025,
+                                0.0);
             } else if (this.level() instanceof ServerLevel serverLevel && this.tickCount % 40 == 0 && this.isAlive()) {
                 HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-                HiveProgressionTier effectiveTier = HiveProgressionTier.resolveEffectiveTier(
-                        hive.getThreatLevel(), hive.getHighestTierReached());
+                HiveProgressionTier effectiveTier =
+                        HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
                 float healAmt = effectiveTier.primordialAllyHealAmount(
                         hive.isMatriarchRemissionActive(serverLevel.getGameTime()));
-                for (MycelialMob ally : this.level().getEntitiesOfClass(
-                        MycelialMob.class, this.getBoundingBox().inflate(6.0D),
-                        m -> m.isAlive() && !this.isRivalStrainTarget(m))) {
+                for (MycelialMob ally : this.level()
+                        .getEntitiesOfClass(
+                                MycelialMob.class,
+                                this.getBoundingBox().inflate(6.0D),
+                                m -> m.isAlive() && !this.isRivalStrainTarget(m))) {
                     if (ally.getHealth() < ally.getMaxHealth()) {
                         ally.heal(healAmt);
                     }
@@ -889,8 +935,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             ServerLevelAccessor levelAccessor,
             DifficultyInstance difficulty,
             MobSpawnType spawnType,
-            @Nullable SpawnGroupData spawnGroupData
-    ) {
+            @Nullable SpawnGroupData spawnGroupData) {
         SpawnGroupData data = super.finalizeSpawn(levelAccessor, difficulty, spawnType, spawnGroupData);
         if (levelAccessor instanceof ServerLevel serverLevel) {
             if (spawnType == MobSpawnType.NATURAL) {
@@ -926,8 +971,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                 com.alex.mycelialmind.hive.HiveCycleDirector.applyBossCycleScaling(boss, serverLevel);
             }
             if (!isBossMob() && !isAlliedEscort()) {
-                HiveProgressionTier effectiveTier = HiveProgressionTier.resolveEffectiveTier(
-                        hive.getThreatLevel(), hive.getHighestTierReached());
+                HiveProgressionTier effectiveTier =
+                        HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
                 boolean inDeep = serverLevel.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL);
                 boolean inTide = hive.isFungalTideActive(serverLevel.getGameTime());
                 boolean inRemission = hive.isMatriarchRemissionActive(serverLevel.getGameTime());
@@ -952,21 +997,38 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         double armorBonus;
         double speedBonus;
         if (isBossMob()) {
-            healthBonus = tier == HiveProgressionTier.OVERMIND ? 0.20 : (tier == HiveProgressionTier.ADAPTIVE ? 0.10 : 0.0);
+            healthBonus =
+                    tier == HiveProgressionTier.OVERMIND ? 0.20 : (tier == HiveProgressionTier.ADAPTIVE ? 0.10 : 0.0);
             damageBonus = tier == HiveProgressionTier.OVERMIND ? 0.10 : 0.0;
             armorBonus = tier == HiveProgressionTier.OVERMIND ? 2.0 : 0.0;
             speedBonus = 0.0;
         } else {
-            healthBonus = (tier.healthMultiplier() - 1.0) + (inDeepMycelium ? HiveProgressionTier.DEEP_MYCELIUM_HEALTH_BONUS : 0.0);
-            damageBonus = (tier.damageMultiplier() - 1.0) + (inDeepMycelium ? HiveProgressionTier.DEEP_MYCELIUM_DAMAGE_BONUS : 0.0);
+            healthBonus = (tier.healthMultiplier() - 1.0)
+                    + (inDeepMycelium ? HiveProgressionTier.DEEP_MYCELIUM_HEALTH_BONUS : 0.0);
+            damageBonus = (tier.damageMultiplier() - 1.0)
+                    + (inDeepMycelium ? HiveProgressionTier.DEEP_MYCELIUM_DAMAGE_BONUS : 0.0);
             armorBonus = tier.armorBonus() + (inDeepMycelium ? HiveProgressionTier.DEEP_MYCELIUM_ARMOR_BONUS : 0.0);
-            speedBonus = (tier.speedMultiplier() - 1.0) + (inDeepMycelium ? HiveProgressionTier.DEEP_MYCELIUM_SPEED_BONUS : 0.0);
+            speedBonus = (tier.speedMultiplier() - 1.0)
+                    + (inDeepMycelium ? HiveProgressionTier.DEEP_MYCELIUM_SPEED_BONUS : 0.0);
         }
 
-        applyProgressionModifier(Attributes.MAX_HEALTH, THREAT_HEALTH_MODIFIER_ID, healthBonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        applyProgressionModifier(Attributes.ATTACK_DAMAGE, THREAT_DAMAGE_MODIFIER_ID, damageBonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        applyProgressionModifier(Attributes.ARMOR, THREAT_ARMOR_MODIFIER_ID, armorBonus, AttributeModifier.Operation.ADD_VALUE);
-        applyProgressionModifier(Attributes.MOVEMENT_SPEED, THREAT_SPEED_MODIFIER_ID, speedBonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        applyProgressionModifier(
+                Attributes.MAX_HEALTH,
+                THREAT_HEALTH_MODIFIER_ID,
+                healthBonus,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        applyProgressionModifier(
+                Attributes.ATTACK_DAMAGE,
+                THREAT_DAMAGE_MODIFIER_ID,
+                damageBonus,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        applyProgressionModifier(
+                Attributes.ARMOR, THREAT_ARMOR_MODIFIER_ID, armorBonus, AttributeModifier.Operation.ADD_VALUE);
+        applyProgressionModifier(
+                Attributes.MOVEMENT_SPEED,
+                THREAT_SPEED_MODIFIER_ID,
+                speedBonus,
+                AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         this.setHealth(this.getMaxHealth());
     }
 
@@ -974,8 +1036,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
             ResourceLocation id,
             double amount,
-            AttributeModifier.Operation operation
-    ) {
+            AttributeModifier.Operation operation) {
         AttributeInstance instance = this.getAttribute(attribute);
         if (instance == null) {
             return;
@@ -1030,10 +1091,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         EvolutionRank savedRank = tag.contains(TAG_EVOLUTION_RANK)
                 ? EvolutionRank.fromId(tag.getInt(TAG_EVOLUTION_RANK))
                 : EvolutionRank.BASE;
-        baseMaxHealth = readBaseAttribute(tag, TAG_BASE_MAX_HEALTH, Attributes.MAX_HEALTH,
-                savedRank.healthMultiplier(), baseMaxHealth);
-        baseAttackDamage = readBaseAttribute(tag, TAG_BASE_ATTACK_DAMAGE, Attributes.ATTACK_DAMAGE,
-                savedRank.damageMultiplier(), baseAttackDamage);
+        baseMaxHealth = readBaseAttribute(
+                tag, TAG_BASE_MAX_HEALTH, Attributes.MAX_HEALTH, savedRank.healthMultiplier(), baseMaxHealth);
+        baseAttackDamage = readBaseAttribute(
+                tag, TAG_BASE_ATTACK_DAMAGE, Attributes.ATTACK_DAMAGE, savedRank.damageMultiplier(), baseAttackDamage);
         if (tag.contains(TAG_BASE_XP_REWARD)) {
             int savedBaseXp = tag.getInt(TAG_BASE_XP_REWARD);
             if (savedBaseXp > 0) {
@@ -1053,9 +1114,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         if (tag.contains(TAG_SYNERGY_MASK)) {
             setSynergyMask(tag.getInt(TAG_SYNERGY_MASK));
         }
-        appliedHiveTraitStateRevision = tag.contains(TAG_HIVE_TRAIT_REVISION)
-                ? tag.getLong(TAG_HIVE_TRAIT_REVISION)
-                : Long.MIN_VALUE;
+        appliedHiveTraitStateRevision =
+                tag.contains(TAG_HIVE_TRAIT_REVISION) ? tag.getLong(TAG_HIVE_TRAIT_REVISION) : Long.MIN_VALUE;
         appliedHiveTraitDimension = tag.getString(TAG_HIVE_TRAIT_DIMENSION);
         if (tag.contains(TAG_EVOLUTION_RANK)) {
             float savedHealth = this.getHealth();
@@ -1106,8 +1166,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             String key,
             net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
             double rankMultiplier,
-            double constructorBase
-    ) {
+            double constructorBase) {
         if (tag.contains(key)) {
             double savedBase = tag.getDouble(key);
             if (Double.isFinite(savedBase) && savedBase > 0.0D) {
@@ -1125,8 +1184,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
 
     private void migrateLegacyTraitBaseAttribute(
             net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
-            double legacyMinimum
-    ) {
+            double legacyMinimum) {
         AttributeInstance instance = this.getAttribute(attribute);
         if (instance == null) {
             return;
@@ -1175,8 +1233,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             ServerLevelAccessor levelAccessor,
             MobSpawnType spawnType,
             BlockPos pos,
-            RandomSource random
-    ) {
+            RandomSource random) {
         if (levelAccessor.getDifficulty() == Difficulty.PEACEFUL
                 || !Mob.checkMobSpawnRules(type, levelAccessor, spawnType, pos, random)) {
             return false;
@@ -1187,8 +1244,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                 && serverLevel.dimension().equals(Level.OVERWORLD)) {
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
             boolean onMycelial = levelAccessor.getBlockState(pos.below()).is(ModBlocks.CREEPING_MYCELIUM.get())
-                    || !serverLevel.getEntitiesOfClass(HyphalVeinEntity.class,
-                            new net.minecraft.world.phys.AABB(pos).inflate(1.5D)).isEmpty();
+                    || !serverLevel
+                            .getEntitiesOfClass(
+                                    HyphalVeinEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(1.5D))
+                            .isEmpty();
             boolean tideActive = hive.isFungalTideActive(serverLevel.getGameTime());
             if (isOverworldSurface(levelAccessor, pos) && serverLevel.isDay()) {
                 boolean highThreat = hive.getThreatLevel() >= SURFACE_DAY_SPAWN_THREAT_THRESHOLD || tideActive;
@@ -1230,13 +1289,20 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         if (!tracker.getNodesWithin(this.blockPosition(), 24, 1).isEmpty()) {
             return false;
         }
-        serverLevel.sendParticles(ModParticles.SPORE_MOTE.get(),
-                this.getX(), this.getY() + 0.35, this.getZ(),
-                14, 0.35, 0.25, 0.35, 0.04);
-        serverLevel.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                this.getX(), this.getY() + 0.2, this.getZ(),
-                2, 0.25, 0.15, 0.25, 0.02);
-        serverLevel.playSound(null, this.blockPosition(), ModSounds.MOB_DAWN_RETREAT.get(), SoundSource.HOSTILE, 0.7F, 0.9F);
+        serverLevel.sendParticles(
+                ModParticles.SPORE_MOTE.get(),
+                this.getX(),
+                this.getY() + 0.35,
+                this.getZ(),
+                14,
+                0.35,
+                0.25,
+                0.35,
+                0.04);
+        serverLevel.sendParticles(
+                ModParticles.SPORE_CLOUD.get(), this.getX(), this.getY() + 0.2, this.getZ(), 2, 0.25, 0.15, 0.25, 0.02);
+        serverLevel.playSound(
+                null, this.blockPosition(), ModSounds.MOB_DAWN_RETREAT.get(), SoundSource.HOSTILE, 0.7F, 0.9F);
         this.discard();
         return true;
     }
@@ -1277,18 +1343,22 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     @Override
     public Map<String, HiveBrainProfile<MycelialMob>> getBrainProfiles() {
         Map<String, HiveBrainProfile<MycelialMob>> map = new LinkedHashMap<>();
-        map.put("frenzy", HiveBrainProfile.<MycelialMob>builder("frenzy")
-                .lodIntervalMultiplier(0)
-                .activityPriorities(List.of(Activity.FIGHT, Activity.IDLE))
-                .taskGroups(getCoreTasks(), getIdleTasks(), HiveBrainBridge.createFightTasks(4))
-                .build());
-        map.put("desync", HiveBrainProfile.<MycelialMob>builder("desync")
-                .disableSensors(HiveMindSensor.class)
-                .activityPriorities(List.of(Activity.IDLE))
-                .taskGroups(
-                        BrainActivityGroup.coreTasks(new LookAtTarget<>(), new MoveToWalkTarget<>()),
-                        BrainActivityGroup.idleTasks(new Idle<MycelialMob>().runFor(mob -> 30)))
-                .build());
+        map.put(
+                "frenzy",
+                HiveBrainProfile.<MycelialMob>builder("frenzy")
+                        .lodIntervalMultiplier(0)
+                        .activityPriorities(List.of(Activity.FIGHT, Activity.IDLE))
+                        .taskGroups(getCoreTasks(), getIdleTasks(), HiveBrainBridge.createFightTasks(4))
+                        .build());
+        map.put(
+                "desync",
+                HiveBrainProfile.<MycelialMob>builder("desync")
+                        .disableSensors(HiveMindSensor.class)
+                        .activityPriorities(List.of(Activity.IDLE))
+                        .taskGroups(
+                                BrainActivityGroup.coreTasks(new LookAtTarget<>(), new MoveToWalkTarget<>()),
+                                BrainActivityGroup.idleTasks(new Idle<MycelialMob>().runFor(mob -> 30)))
+                        .build());
         return map;
     }
 
@@ -1301,12 +1371,12 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             }
 
             @Override
-            public void tick(
-                    ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain, long gameTime) {
+            public void tick(ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain, long gameTime) {
                 if (entity.tacticalTree == null) {
                     return;
                 }
-                boolean hasTarget = entity.getTarget() != null && entity.getTarget().isAlive();
+                boolean hasTarget =
+                        entity.getTarget() != null && entity.getTarget().isAlive();
                 boolean nearPlayer = level.getNearestPlayer(entity, 24.0D) != null;
                 boolean inAlarmOrFrenzy = entity.isFrenzyActive()
                         || HiveBlackboard.getNearestActiveAlarm(level, entity.blockPosition()) != null;
@@ -1316,8 +1386,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                 if (entity.tickCount >= entity.nextTacticalTreeTick) {
                     entity.aiBlackboard.populateFromMob(entity, entity.getTarget());
                     entity.tacticalTree.step();
-                    int interval = TacticalEvasionEngine.computeAdaptiveAiInterval(
-                            hasTarget, nearPlayer, inAlarmOrFrenzy);
+                    int interval =
+                            TacticalEvasionEngine.computeAdaptiveAiInterval(hasTarget, nearPlayer, inAlarmOrFrenzy);
                     entity.nextTacticalTreeTick = entity.tickCount + interval;
                 }
             }
@@ -1338,8 +1408,7 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             }
 
             @Override
-            public void tick(
-                    ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain, long gameTime) {
+            public void tick(ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain, long gameTime) {
                 LivingEntity target = entity.getTarget();
                 boolean hasLosTarget = target != null && target.isAlive() && entity.hasLineOfSight(target);
                 HiveSensoryCortex cortex = brain.getSensoryCortex();
@@ -1347,8 +1416,12 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                     var vel = target.getDeltaMovement();
                     cortex.recordContact(
                             target.getUUID(),
-                            target.getX(), target.getY(), target.getZ(),
-                            vel.x, vel.y, vel.z,
+                            target.getX(),
+                            target.getY(),
+                            target.getZ(),
+                            vel.x,
+                            vel.y,
+                            vel.z,
                             1.0F,
                             HiveSensoryCortex.Modality.VISUAL,
                             gameTime,
@@ -1366,8 +1439,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             }
         };
 
-        HiveHtnPlanModule<MycelialMob> cortexHtnModule = new HiveHtnPlanModule<MycelialMob>(
-                new HiveHtnContextProvider<MycelialMob>() {
+        HiveHtnPlanModule<MycelialMob> cortexHtnModule =
+                new HiveHtnPlanModule<MycelialMob>(new HiveHtnContextProvider<MycelialMob>() {
                     @Override
                     public String archetypeId(ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain) {
                         return HiveHtnBehaviours.resolveArchetypeId(entity);
@@ -1387,7 +1460,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
 
                     @Override
                     public String resolveRootTaskId(
-                            ServerLevel level, MycelialMob entity, HiveBrain<MycelialMob> brain, HiveHtnWorldState state) {
+                            ServerLevel level,
+                            MycelialMob entity,
+                            HiveBrain<MycelialMob> brain,
+                            HiveHtnWorldState state) {
                         return HiveHtnTask.resolveRootTaskId(state);
                     }
                 });
@@ -1415,26 +1491,24 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                         && !isDesynced()
                         && !isBossMob()
                         && !brain.hasMemory(ModMemoryTypes.SHARED_TARGET_POS.get())) {
-                    brain.setForgettableMemory(
-                            ModMemoryTypes.SHARED_TARGET_POS.get(),
-                            signal.sourcePos(),
-                            160);
+                    brain.setForgettableMemory(ModMemoryTypes.SHARED_TARGET_POS.get(), signal.sourcePos(), 160);
                 }
             }
             case DESYNC_TRIGGERED -> {
                 brain.clearMemory(ModMemoryTypes.STALKER_FLANK_POS.get());
                 brain.clearMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get());
             }
-            default -> { }
+            default -> {}
         }
     }
 
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (this.getTarget() instanceof Player player && !isBossMob()
-                && player.getData(ModAttachments.DIPLOMACY).isProtectedFrom(
-                        getHiveStrain(), getEvolutionRank(), false, this.distanceToSqr(player))
+        if (this.getTarget() instanceof Player player
+                && !isBossMob()
+                && player.getData(ModAttachments.DIPLOMACY)
+                        .isProtectedFrom(getHiveStrain(), getEvolutionRank(), false, this.distanceToSqr(player))
                 && this.getLastHurtByMob() != player) {
             this.setTarget(null);
         }
@@ -1451,21 +1525,27 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             }
             this.lastDesyncTicks = currentDesync;
 
-            if (this.tickCount % 20 == 0 && !(this instanceof MycelialBossMob) && !isBossMob()
+            if (this.tickCount % 20 == 0
+                    && !(this instanceof MycelialBossMob)
+                    && !isBossMob()
                     && PurificationZoneTracker.get(serverLevel).isProtected(this.blockPosition())) {
                 this.episodicMemory.remember(MobEpisodicMemory.KEY_TRAUMA_PYLON, serverLevel.getGameTime());
             }
 
             if (((this.tickCount + this.getId()) % 10) == 0
-                    && !(this instanceof MycelialBossMob) && !isBossMob()
-                    && !isDesynced() && !isAlliedEscort()
+                    && !(this instanceof MycelialBossMob)
+                    && !isBossMob()
+                    && !isDesynced()
+                    && !isAlliedEscort()
                     && !(this instanceof AcidSpitterEntity)) {
                 resolveThreatTableTarget(serverLevel);
             }
-            if (this.tickCount % 100 == 0 && this.isAlive()
+            if (this.tickCount % 100 == 0
+                    && this.isAlive()
                     && com.alex.mycelialmind.config.MycelialConfig.readBooleanSafe(
                             com.alex.mycelialmind.config.MycelialConfig.CHUNK_EPIGENETICS_ENABLED)) {
-                var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(serverLevel, this.blockPosition());
+                var epigenetics =
+                        com.alex.mycelialmind.world.ChunkEpigeneticsData.get(serverLevel, this.blockPosition());
                 epigenetics.applyPassiveDecay(serverLevel.getGameTime());
                 if (this.getHealth() < this.getMaxHealth()) {
                     float regenBonus = epigenetics.computeMobRegenBonusPerPulse();
@@ -1493,7 +1573,10 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     }
 
     public void resolveThreatTableTarget(ServerLevel serverLevel) {
-        if (this instanceof MycelialBossMob || isBossMob() || isDesynced() || isAlliedEscort()
+        if (this instanceof MycelialBossMob
+                || isBossMob()
+                || isDesynced()
+                || isAlliedEscort()
                 || this instanceof AcidSpitterEntity) {
             return;
         }
@@ -1515,9 +1598,9 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                         && this.canAttack(living)
                         && !(living instanceof Player player && isFriendlyToPlayer(this, player))
                         && this.distanceToSqr(living) <= 32.0D * 32.0D,
-                id -> this.episodicMemory.hasMemory(MobEpisodicMemory.grudgeKey(id))
-        );
-        if (bestId != null && !bestId.equals(currentId)
+                id -> this.episodicMemory.hasMemory(MobEpisodicMemory.grudgeKey(id)));
+        if (bestId != null
+                && !bestId.equals(currentId)
                 && serverLevel.getEntity(bestId) instanceof LivingEntity nextTarget) {
             this.setTarget(nextTarget);
         }
@@ -1528,18 +1611,32 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         if (desync > 0) {
             setDesyncTicks(desync - 1);
             if (this.tickCount % 8 == 0) {
-                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                        this.getX(), this.getY(0.85), this.getZ(),
-                        2, 0.25, 0.2, 0.25, 0.02);
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        this.getX(),
+                        this.getY(0.85),
+                        this.getZ(),
+                        2,
+                        0.25,
+                        0.2,
+                        0.25,
+                        0.02);
             }
         }
         int frenzy = getFrenzyTicks();
         if (frenzy > 0) {
             setFrenzyTicks(isDesynced() ? 0 : frenzy - 1);
             if (isFrenzyActive() && this.tickCount % 6 == 0) {
-                serverLevel.sendParticles(ModParticles.NECROTIC_MIST.get(),
-                        this.getX(), this.getY(0.5), this.getZ(),
-                        3, 0.3, 0.3, 0.3, 0.02);
+                serverLevel.sendParticles(
+                        ModParticles.NECROTIC_MIST.get(),
+                        this.getX(),
+                        this.getY(0.5),
+                        this.getZ(),
+                        3,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.02);
             }
         }
 
@@ -1575,14 +1672,20 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         List<MycelialMob> squad = serverLevel.getEntitiesOfClass(
                 MycelialMob.class,
                 this.getBoundingBox().inflate(SynapticCommandSystem.COMMAND_LINK_RADIUS),
-                ally -> ally.isAlive() && !ally.isBossMob() && !ally.isDesynced()
-        );
+                ally -> ally.isAlive() && !ally.isBossMob() && !ally.isDesynced());
         MycelialMob leader = SynapticCommandSystem.selectSquadLeader(squad);
         if (leader == this) {
             setCommandRole(SynapticCommandSystem.CommandRole.LEADER);
-            serverLevel.sendParticles(ModParticles.NECROTIC_MIST.get(),
-                    this.getX(), this.getY() + this.getBbHeight() + 0.35D, this.getZ(),
-                    1, 0.08, 0.05, 0.08, 0.0);
+            serverLevel.sendParticles(
+                    ModParticles.NECROTIC_MIST.get(),
+                    this.getX(),
+                    this.getY() + this.getBbHeight() + 0.35D,
+                    this.getZ(),
+                    1,
+                    0.08,
+                    0.05,
+                    0.08,
+                    0.0);
         } else if (leader != null) {
             setCommandRole(SynapticCommandSystem.CommandRole.LINKED);
             if ((this.tickCount + this.getId()) % 20 == 0) {
@@ -1597,10 +1700,12 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
 
         LivingEntity target = this.getTarget();
         if ((this instanceof ChitinBruteEntity || this instanceof ColonyWardenEntity)
-                && target != null && target.isAlive()) {
+                && target != null
+                && target.isAlive()) {
             boolean hasRangedNearby = false;
             for (MycelialMob ally : squad) {
-                if (ally != this && (ally instanceof AcidSpitterEntity || ally instanceof SynapseWeaverEntity)
+                if (ally != this
+                        && (ally instanceof AcidSpitterEntity || ally instanceof SynapseWeaverEntity)
                         && ally.distanceToSqr(this) <= 144.0D) {
                     hasRangedNearby = true;
                     break;
@@ -1611,12 +1716,14 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             setPhalanxActive(false);
         }
 
-        if (leader != null && !isFrenzyActive()
+        if (leader != null
+                && !isFrenzyActive()
                 && HiveBlackboard.countRecentCasualtiesNear(
-                        serverLevel,
-                        this.blockPosition(),
-                        SynapticCommandSystem.CASUALTY_RADIUS_SQ,
-                        SynapticCommandSystem.CASUALTY_WINDOW_TICKS) >= SynapticCommandSystem.CASUALTY_FRENZY_THRESHOLD) {
+                                serverLevel,
+                                this.blockPosition(),
+                                SynapticCommandSystem.CASUALTY_RADIUS_SQ,
+                                SynapticCommandSystem.CASUALTY_WINDOW_TICKS)
+                        >= SynapticCommandSystem.CASUALTY_FRENZY_THRESHOLD) {
             triggerFrenzy(SynapticCommandSystem.FRENZY_DURATION_TICKS);
         }
 
@@ -1630,12 +1737,11 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             }
         }
         if (leader == this) {
-            String orderState = HiveBlackboard.getOrder(serverLevel).name()
-                    + (isPhalanxActive() ? ":PHALANX" : "");
+            String orderState = HiveBlackboard.getOrder(serverLevel).name() + (isPhalanxActive() ? ":PHALANX" : "");
             if (!orderState.equals(this.lastLeaderOrderBroadcast)) {
                 this.lastLeaderOrderBroadcast = orderState;
-                HiveBrainSignal orderSig = HiveBrainSignal.leaderOrder(
-                        orderState, this.blockPosition(), serverLevel.getGameTime());
+                HiveBrainSignal orderSig =
+                        HiveBrainSignal.leaderOrder(orderState, this.blockPosition(), serverLevel.getGameTime());
                 for (MycelialMob ally : squad) {
                     if (ally != this && ally.isAlive() && !ally.isDesynced()) {
                         ally.enqueueBrainSignal(orderSig);
@@ -1684,17 +1790,12 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             boolean frenzy,
             boolean desynced,
             SynapticCommandSystem.CommandRole role,
-            boolean occluded
-    ) {
+            boolean occluded) {
         return EvolutionRank.computeTacticalVoicePitchMultiplier(rank, strain, frenzy, desynced, role, occluded);
     }
 
     public static float computeTacticalSoundVolumeMultiplier(
-            EvolutionRank rank,
-            boolean frenzy,
-            SynapticCommandSystem.CommandRole role,
-            boolean occluded
-    ) {
+            EvolutionRank rank, boolean frenzy, SynapticCommandSystem.CommandRole role, boolean occluded) {
         return EvolutionRank.computeTacticalSoundVolumeMultiplier(rank, frenzy, role, occluded);
     }
 
@@ -1719,24 +1820,22 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     public float getVoicePitch() {
         boolean desynced = isDesynced();
         float jitter = desynced ? (0.94F + this.random.nextFloat() * 0.14F) : 1.0F;
-        return super.getVoicePitch() * jitter * computeTacticalVoicePitchMultiplier(
-                getEvolutionRank(),
-                getHiveStrain(),
-                isFrenzyActive(),
-                desynced,
-                getCommandRole(),
-                isAudioOccludedToNearestPlayer()
-        );
+        return super.getVoicePitch()
+                * jitter
+                * computeTacticalVoicePitchMultiplier(
+                        getEvolutionRank(),
+                        getHiveStrain(),
+                        isFrenzyActive(),
+                        desynced,
+                        getCommandRole(),
+                        isAudioOccludedToNearestPlayer());
     }
 
     @Override
     protected float getSoundVolume() {
-        return getBaseSoundVolume() * computeTacticalSoundVolumeMultiplier(
-                getEvolutionRank(),
-                isFrenzyActive(),
-                getCommandRole(),
-                isAudioOccludedToNearestPlayer()
-        );
+        return getBaseSoundVolume()
+                * computeTacticalSoundVolumeMultiplier(
+                        getEvolutionRank(), isFrenzyActive(), getCommandRole(), isAudioOccludedToNearestPlayer());
     }
 
     @Override
@@ -1752,10 +1851,11 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     protected void playStepSound(BlockPos pos, BlockState state) {
         EvolutionRank rank = getEvolutionRank();
         boolean occluded = isAudioOccludedToNearestPlayer();
-        float stepVol = getStepSoundVolume() * computeTacticalSoundVolumeMultiplier(
-                rank, isFrenzyActive(), getCommandRole(), occluded);
-        float stepPitch = (0.92F + this.random.nextFloat() * 0.16F) * computeTacticalVoicePitchMultiplier(
-                rank, getHiveStrain(), isFrenzyActive(), isDesynced(), getCommandRole(), occluded);
+        float stepVol = getStepSoundVolume()
+                * computeTacticalSoundVolumeMultiplier(rank, isFrenzyActive(), getCommandRole(), occluded);
+        float stepPitch = (0.92F + this.random.nextFloat() * 0.16F)
+                * computeTacticalVoicePitchMultiplier(
+                        rank, getHiveStrain(), isFrenzyActive(), isDesynced(), getCommandRole(), occluded);
         this.playSound(getStepSoundEvent(), stepVol, stepPitch);
     }
 
@@ -1797,12 +1897,15 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             double py = part.getY() + part.getBbHeight() * 0.5D;
             double pz = part.getZ();
             if (part.getRole() == MycelialBossPart.PartRole.WEAK_POINT) {
-                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(), px, py, pz,
-                        8, 0.25, 0.25, 0.25, 0.05);
-                serverLevel.sendParticles(ModParticles.IMPACT.get(), px, py, pz,
-                        1, 0.0, 0.1, 0.0, 0.15);
-                serverLevel.playSound(null, part.blockPosition(), ModSounds.BOSS_WEAKPOINT_CRIT.get(),
-                        SoundSource.HOSTILE, 0.95F, 1.0F);
+                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(), px, py, pz, 8, 0.25, 0.25, 0.25, 0.05);
+                serverLevel.sendParticles(ModParticles.IMPACT.get(), px, py, pz, 1, 0.0, 0.1, 0.0, 0.15);
+                serverLevel.playSound(
+                        null,
+                        part.blockPosition(),
+                        ModSounds.BOSS_WEAKPOINT_CRIT.get(),
+                        SoundSource.HOSTILE,
+                        0.95F,
+                        1.0F);
                 if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer shooter) {
                     JuiceCuePayload.sendToPlayer(
                             shooter,
@@ -1812,25 +1915,23 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                 }
             } else {
                 boolean carapaceBroken = this instanceof MycelialBossMob boss && boss.isCarapaceBroken();
-                serverLevel.sendParticles(ModParticles.CHITIN_SHARD.get(), px, py, pz,
-                        5, 0.3, 0.2, 0.3, 0.03);
-                SoundEvent partSound = carapaceBroken
-                        ? ModSounds.SYNAPTIC_PULSE.get()
-                        : ModSounds.BOSS_CARAPACE_RICOCHET.get();
-                serverLevel.playSound(null, part.blockPosition(), partSound,
-                        SoundSource.HOSTILE, 0.85F, carapaceBroken ? 1.25F : 1.0F);
+                serverLevel.sendParticles(ModParticles.CHITIN_SHARD.get(), px, py, pz, 5, 0.3, 0.2, 0.3, 0.03);
+                SoundEvent partSound =
+                        carapaceBroken ? ModSounds.SYNAPTIC_PULSE.get() : ModSounds.BOSS_CARAPACE_RICOCHET.get();
+                serverLevel.playSound(
+                        null,
+                        part.blockPosition(),
+                        partSound,
+                        SoundSource.HOSTILE,
+                        0.85F,
+                        carapaceBroken ? 1.25F : 1.0F);
             }
         }
         return hurt;
     }
 
     protected static void positionBossPart(
-            MycelialMob parent,
-            MycelialBossPart part,
-            double forwardOffset,
-            double yOffset,
-            double sideOffset
-    ) {
+            MycelialMob parent, MycelialBossPart part, double forwardOffset, double yOffset, double sideOffset) {
         double yawRad = Math.toRadians(parent.yBodyRot);
         double fx = -Math.sin(yawRad);
         double fz = Math.cos(yawRad);

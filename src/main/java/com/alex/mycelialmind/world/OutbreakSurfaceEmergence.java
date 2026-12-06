@@ -1,6 +1,8 @@
 package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.registry.ModBlocks;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -10,19 +12,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /** Allows a colony that has reached the surface to establish a related structure. */
 public final class OutbreakSurfaceEmergence {
     private OutbreakSurfaceEmergence() {}
 
     public static boolean tryEmerge(ServerLevel level, BlockPos source, BlockPos grown, RandomSource random) {
-        if (!level.dimension().equals(Level.OVERWORLD) || !level.hasChunkAt(grown)
+        if (!level.dimension().equals(Level.OVERWORLD)
+                || !level.hasChunkAt(grown)
                 || !level.getBlockState(grown).is(ModBlocks.CREEPING_MYCELIUM.get())
-                || grown.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                        grown.getX(), grown.getZ()) - 1
-                || grown.getY() - source.getY() < 8 || random.nextInt(100) != 0) {
+                || grown.getY()
+                        < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, grown.getX(), grown.getZ()) - 1
+                || grown.getY() - source.getY() < 8
+                || random.nextInt(100) != 0) {
             return false;
         }
         BlockPos origin = grown.above();
@@ -45,7 +46,8 @@ public final class OutbreakSurfaceEmergence {
         if (built) {
             for (BlockPos floor : grownSoil) {
                 if (level.getBlockState(floor).is(Blocks.STONE) && level.getBlockEntity(floor) == null) {
-                    level.setBlockAndUpdate(floor, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    level.setBlockAndUpdate(
+                            floor, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
                 }
             }
         }
@@ -66,8 +68,10 @@ public final class OutbreakSurfaceEmergence {
                 }
                 for (int dy = bottom; dy <= top; dy++) {
                     BlockPos pos = column.offset(0, dy, 0);
-                    if (level.isOutsideBuildHeight(pos) || tracker.isProtected(pos)
-                            || level.getBlockEntity(pos) != null || !level.getFluidState(pos).isEmpty()) {
+                    if (level.isOutsideBuildHeight(pos)
+                            || tracker.isProtected(pos)
+                            || level.getBlockEntity(pos) != null
+                            || !level.getFluidState(pos).isEmpty()) {
                         return false;
                     }
                     BlockState state = level.getBlockState(pos);
@@ -75,9 +79,14 @@ public final class OutbreakSurfaceEmergence {
                     if (dy != -1 && state.is(ModBlocks.CREEPING_MYCELIUM.get())) {
                         return false;
                     }
-                    if (!(state.isAir() || state.canBeReplaced() || state.is(BlockTags.BASE_STONE_OVERWORLD)
-                            || state.is(BlockTags.DIRT) || state.is(BlockTags.SAND)
-                            || state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.MUD)
+                    if (!(state.isAir()
+                            || state.canBeReplaced()
+                            || state.is(BlockTags.BASE_STONE_OVERWORLD)
+                            || state.is(BlockTags.DIRT)
+                            || state.is(BlockTags.SAND)
+                            || state.is(Blocks.GRAVEL)
+                            || state.is(Blocks.CLAY)
+                            || state.is(Blocks.MUD)
                             || state.is(ModBlocks.MYCELIAL_STONE.get())
                             || state.is(ModBlocks.CREEPING_MYCELIUM.get()))) {
                         return false;

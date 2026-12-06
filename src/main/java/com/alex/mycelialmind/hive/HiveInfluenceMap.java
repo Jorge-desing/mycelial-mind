@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.Iterator;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Iterator;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Coarse O(1) chunk-section spatial influence grid tracking Mycelial control,
@@ -58,8 +57,10 @@ public final class HiveInfluenceMap {
         }
 
         private boolean isEmpty() {
-            return control < PRUNE_EPSILON && threat < PRUNE_EPSILON
-                    && pheromone < PRUNE_EPSILON && trauma < PRUNE_EPSILON;
+            return control < PRUNE_EPSILON
+                    && threat < PRUNE_EPSILON
+                    && pheromone < PRUNE_EPSILON
+                    && trauma < PRUNE_EPSILON;
         }
     }
 

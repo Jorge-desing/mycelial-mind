@@ -3,6 +3,10 @@ package com.alex.mycelialmind.entity.ai.brain.behaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+import java.util.function.ToIntBiFunction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
@@ -12,11 +16,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
-import java.util.List;
-import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
-import java.util.function.ToIntBiFunction;
-
 /**
  * Keeps {@code WALK_TARGET} and {@code LOOK_TARGET} locked onto {@code ATTACK_TARGET}
  * whenever the entity is not yet within close-enough distance.
@@ -25,8 +24,7 @@ public class SetWalkTargetToAttackTarget<E extends Mob> extends HiveBehaviour<E>
     private static final List<Pair<MemoryModuleType<?>, MemoryStatus>> MEMORY_REQUIREMENTS = List.of(
             Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT),
             Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED),
-            Pair.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED)
-    );
+            Pair.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED));
 
     protected BiFunction<E, LivingEntity, Float> speedMod = (mob, target) -> 1.0F;
     protected ToIntBiFunction<E, LivingEntity> closeEnoughWhen = (mob, target) -> 0;
@@ -83,7 +81,7 @@ public class SetWalkTargetToAttackTarget<E extends Mob> extends HiveBehaviour<E>
         brain.setMemory(MemoryModuleType.LOOK_TARGET, tracker);
         brain.setMemory(
                 MemoryModuleType.WALK_TARGET,
-                new WalkTarget(tracker, this.speedMod.apply(mob, target), this.closeEnoughWhen.applyAsInt(mob, target))
-        );
+                new WalkTarget(
+                        tracker, this.speedMod.apply(mob, target), this.closeEnoughWhen.applyAsInt(mob, target)));
     }
 }

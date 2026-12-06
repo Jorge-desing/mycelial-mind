@@ -18,6 +18,7 @@ import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModRecipes;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.structure.StructureProgressionPolicy;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -37,8 +38,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-import javax.annotation.Nullable;
-
 /**
  * BlockEntity for the Synaptic Research Bench.
  * Synthesizes Symbiotic Mutagens, targeted Counter-Serums, Concentrated Antidotes,
@@ -52,8 +51,7 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
 
     private static final String TAG_LAB_TIER = "LabTier";
 
-    public record SynthesisResult(ItemStack output, int secretBit, @Nullable HiveProgressionTier blockedByAct) {
-    }
+    public record SynthesisResult(ItemStack output, int secretBit, @Nullable HiveProgressionTier blockedByAct) {}
 
     private int labTier = 1;
     private boolean outputInputsConsumed = false;
@@ -84,8 +82,7 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
                     || stack.is(ModItems.SPORE_ANTIDOTE.get())
                     || stack.is(ModItems.ROOT_SAP_VIAL.get())
                     || isReclaimedBloom(stack);
-            case SLOT_BIOMASS -> stack.is(ModItems.MYCELIAL_BIOMASS.get())
-                    || stack.is(ModItems.LATENT_SPORE.get());
+            case SLOT_BIOMASS -> stack.is(ModItems.MYCELIAL_BIOMASS.get()) || stack.is(ModItems.LATENT_SPORE.get());
             case SLOT_CATALYST -> stack.is(ModItems.SYNAPTIC_CORE.get())
                     || stack.is(ModItems.PURIFIER_GRENADE.get())
                     || stack.is(Items.AMETHYST_SHARD)
@@ -96,8 +93,7 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
     }
 
     private static boolean isReclaimedBloom(ItemStack stack) {
-        return stack.is(ModBlocks.RECLAIMED_BLOOM.get().asItem())
-                || stack.getItem() instanceof ReclaimedBloomItem;
+        return stack.is(ModBlocks.RECLAIMED_BLOOM.get().asItem()) || stack.getItem() instanceof ReclaimedBloomItem;
     }
 
     public SynapticBenchBlockEntity(BlockPos pos, BlockState state) {
@@ -109,8 +105,8 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
     }
 
     public int getEffectiveLabTier() {
-        boolean hasAmberConduit = this.level != null
-                && LuminescentAmberVeinBlock.hasAdjacentConduit(this.level, this.worldPosition);
+        boolean hasAmberConduit =
+                this.level != null && LuminescentAmberVeinBlock.hasAdjacentConduit(this.level, this.worldPosition);
         return EcosystemPurposeEngine.computeBenchEffectiveLabTier(this.labTier, hasAmberConduit);
     }
 
@@ -140,14 +136,25 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
             stack.shrink(1);
         }
         if (player != null && !player.isCreative()) {
-            SynapticMemoryRouter.routeHabit(
-                    serverLevel, worldPosition, PlayerHabit.BASTION_BUILDER, 3.0D * nextTier);
+            SynapticMemoryRouter.routeHabit(serverLevel, worldPosition, PlayerHabit.BASTION_BUILDER, 3.0D * nextTier);
         }
-        serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.15, worldPosition.getZ() + 0.5,
-                18, 0.3, 0.25, 0.3, 0.04);
-        serverLevel.playSound(null, worldPosition, ModSounds.PURIFICATION_TURRET_UPGRADE.get(),
-                SoundSource.BLOCKS, 0.95F, 1.0F + nextTier * 0.1F);
+        serverLevel.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 1.15,
+                worldPosition.getZ() + 0.5,
+                18,
+                0.3,
+                0.25,
+                0.3,
+                0.04);
+        serverLevel.playSound(
+                null,
+                worldPosition,
+                ModSounds.PURIFICATION_TURRET_UPGRADE.get(),
+                SoundSource.BLOCKS,
+                0.95F,
+                1.0F + nextTier * 0.1F);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("message.mycelialmind.bench_upgraded", nextTier)
                     .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
@@ -193,13 +200,14 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
         }
         HiveProgressionTier safeAct = effectiveAct != null ? effectiveAct : HiveProgressionTier.DORMANT;
         int effectiveLabTier = getEffectiveLabTier();
-        boolean hiveCoreDefeated = this.level instanceof ServerLevel sl
-                && DamageTelemetryTracker.isHiveCoreDefeated(sl, null);
+        boolean hiveCoreDefeated =
+                this.level instanceof ServerLevel sl && DamageTelemetryTracker.isHiveCoreDefeated(sl, null);
         ItemStack s0 = inventory.getStackInSlot(SLOT_SAMPLE);
         ItemStack s1 = inventory.getStackInSlot(SLOT_BIOMASS);
         ItemStack s2 = inventory.getStackInSlot(SLOT_CATALYST);
         SynapticSynthesisInput input = new SynapticSynthesisInput(s0, s1, s2);
-        return this.level.getRecipeManager()
+        return this.level
+                .getRecipeManager()
                 .getRecipeFor(ModRecipes.SYNAPTIC_SYNTHESIS_TYPE.get(), input, this.level)
                 .map(holder -> holder.value().evaluate(input, safeAct, effectiveLabTier, hiveCoreDefeated))
                 .orElseGet(() -> new SynthesisResult(ItemStack.EMPTY, -1, null));
@@ -221,23 +229,24 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
     private void consumeInputIngredientsOnly() {
         boolean reproducingBloom = isReclaimedBloom(inventory.getStackInSlot(SLOT_SAMPLE));
         int effectiveLabTier = getEffectiveLabTier();
-        float preserveBiomassChance = reproducingBloom ? 0.0F : (effectiveLabTier >= 3 ? 0.50F : (effectiveLabTier == 2 ? 0.25F : 0.0F));
+        float preserveBiomassChance =
+                reproducingBloom ? 0.0F : (effectiveLabTier >= 3 ? 0.50F : (effectiveLabTier == 2 ? 0.25F : 0.0F));
         consumingInputs = true;
         try {
-        for (int i = 0; i < SLOT_OUTPUT; i++) {
-            ItemStack stack = inventory.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                if (i == SLOT_BIOMASS
-                        && preserveBiomassChance > 0.0F
-                        && level != null
-                        && !level.isClientSide()
-                        && level.random.nextFloat() < preserveBiomassChance) {
-                    continue;
+            for (int i = 0; i < SLOT_OUTPUT; i++) {
+                ItemStack stack = inventory.getStackInSlot(i);
+                if (!stack.isEmpty()) {
+                    if (i == SLOT_BIOMASS
+                            && preserveBiomassChance > 0.0F
+                            && level != null
+                            && !level.isClientSide()
+                            && level.random.nextFloat() < preserveBiomassChance) {
+                        continue;
+                    }
+                    stack.shrink(1);
+                    inventory.setStackInSlot(i, stack);
                 }
-                stack.shrink(1);
-                inventory.setStackInSlot(i, stack);
             }
-        }
         } finally {
             consumingInputs = false;
         }
@@ -273,14 +282,19 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
             return;
         }
         for (int i = 0; i < SLOT_OUTPUT; i++) {
-            ItemStack stack = inventory.extractItem(i, inventory.getStackInSlot(i).getCount(), false);
+            ItemStack stack =
+                    inventory.extractItem(i, inventory.getStackInSlot(i).getCount(), false);
             if (!stack.isEmpty()) {
-                Containers.dropItemStack(this.level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), stack);
+                Containers.dropItemStack(
+                        this.level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), stack);
             }
         }
         if (outputInputsConsumed) {
-            ItemStack output = inventory.extractItem(SLOT_OUTPUT, inventory.getStackInSlot(SLOT_OUTPUT).getCount(), false);
-            if (!output.isEmpty()) Containers.dropItemStack(this.level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), output);
+            ItemStack output = inventory.extractItem(
+                    SLOT_OUTPUT, inventory.getStackInSlot(SLOT_OUTPUT).getCount(), false);
+            if (!output.isEmpty())
+                Containers.dropItemStack(
+                        this.level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), output);
         }
     }
 

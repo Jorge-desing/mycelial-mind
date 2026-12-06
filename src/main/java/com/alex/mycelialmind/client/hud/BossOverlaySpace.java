@@ -16,7 +16,9 @@ public final class BossOverlaySpace {
 
     private BossOverlaySpace() {}
 
-    public static int bottom() { return bottom; }
+    public static int bottom() {
+        return bottom;
+    }
 
     @SubscribeEvent
     public static void beforeLayer(RenderGuiLayerEvent.Pre event) {

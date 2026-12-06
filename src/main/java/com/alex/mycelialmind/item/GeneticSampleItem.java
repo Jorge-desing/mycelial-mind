@@ -4,16 +4,15 @@ import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.item.tooltip.MycelialTooltipData;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.util.MycelialText;
+import java.util.List;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * Biological tissue sample carrying a coded AdaptationTrait ID for Synaptic Bench synthesis.
@@ -46,8 +45,7 @@ public class GeneticSampleItem extends Item {
         return Optional.of(new MycelialTooltipData.TraitBadgeTooltip(
                 MycelialTooltipData.colorForTrait(trait),
                 MycelialText.trait(trait),
-                MycelialText.stimulus(trait.trigger())
-        ));
+                MycelialText.stimulus(trait.trigger())));
     }
 
     @Override

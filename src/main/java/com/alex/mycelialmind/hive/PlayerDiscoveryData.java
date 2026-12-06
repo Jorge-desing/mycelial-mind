@@ -9,6 +9,7 @@ import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.network.DiscoverySyncPayload;
 import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -22,8 +23,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.INBTSerializable;
-
-import java.util.List;
 
 /**
  * Persistent per-player attachment tracking genetic bestiary completion (17 species),
@@ -59,9 +58,14 @@ public class PlayerDiscoveryData implements INBTSerializable<CompoundTag> {
     private int pinnedExpeditionGoal = 0;
     private BlockPos pinnedEnclave;
 
-    public BlockPos getPinnedEnclave() { return pinnedEnclave; }
+    public BlockPos getPinnedEnclave() {
+        return pinnedEnclave;
+    }
 
-    public void setPinnedEnclave(BlockPos pos) { pinnedEnclave = pos == null ? null : pos.immutable(); }
+    public void setPinnedEnclave(BlockPos pos) {
+        pinnedEnclave = pos == null ? null : pos.immutable();
+    }
+
     private int researchStageMask = 0;
     private int recordedThreatPermille = 0;
     private int lastThreatDropPermille = 0;
@@ -246,7 +250,8 @@ public class PlayerDiscoveryData implements INBTSerializable<CompoundTag> {
     }
 
     public boolean hasSecret(int secretBit) {
-        return secretBit >= 0 && secretBit < ProgressionGoalEngine.TOTAL_SECRETS
+        return secretBit >= 0
+                && secretBit < ProgressionGoalEngine.TOTAL_SECRETS
                 && (discoveredSecretsMask & (1 << secretBit)) != 0;
     }
 
@@ -334,9 +339,9 @@ public class PlayerDiscoveryData implements INBTSerializable<CompoundTag> {
             return false;
         }
         player.sendSystemMessage(Component.translatable(
-                "message.mycelialmind.secret_discovered",
-                Component.translatable("codex.mycelialmind.secret.name." + (secretBit + 1))
-        ).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                        "message.mycelialmind.secret_discovered",
+                        Component.translatable("codex.mycelialmind.secret.name." + (secretBit + 1)))
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         DiscoverySyncPayload.syncToPlayer(player);
         return true;
     }
@@ -356,8 +361,8 @@ public class PlayerDiscoveryData implements INBTSerializable<CompoundTag> {
         if (player.connection != null) {
             player.awardRecipesByKey(List.of(scannerRecipe));
         } else {
-            player.serverLevel().getRecipeManager().byKey(scannerRecipe)
-                    .ifPresent(holder -> player.getRecipeBook().add(holder));
+            player.serverLevel().getRecipeManager().byKey(scannerRecipe).ifPresent(holder -> player.getRecipeBook()
+                    .add(holder));
         }
         PlayerDiscoveryData data = player.getData(ModAttachments.DISCOVERY);
         if (data.markResearchBit(ProgressionGoalEngine.RESEARCH_BIT_SPORE_FOUND)) {
@@ -392,10 +397,12 @@ public class PlayerDiscoveryData implements INBTSerializable<CompoundTag> {
                     continue;
                 }
                 for (BlockEntity be : level.getChunk(cx, cz).getBlockEntities().values()) {
-                    if (be instanceof PurificationTurretBlockEntity turret && turret.getBlockPos().distSqr(anchor) <= 96.0D * 96.0D) {
+                    if (be instanceof PurificationTurretBlockEntity turret
+                            && turret.getBlockPos().distSqr(anchor) <= 96.0D * 96.0D) {
                         turretCount++;
                         maxTurretTier = Math.max(maxTurretTier, turret.getTier());
-                    } else if (be instanceof SynapticBenchBlockEntity bench && bench.getBlockPos().distSqr(anchor) <= 96.0D * 96.0D) {
+                    } else if (be instanceof SynapticBenchBlockEntity bench
+                            && bench.getBlockPos().distSqr(anchor) <= 96.0D * 96.0D) {
                         benchTier = Math.max(benchTier, bench.getLabTier());
                     }
                 }
@@ -405,16 +412,18 @@ public class PlayerDiscoveryData implements INBTSerializable<CompoundTag> {
         int symbioticNodes = tracker.countSymbioticNodes();
         AABB companionBox = new AABB(anchor).inflate(64.0D);
         boolean hasCompanion = !level.getEntitiesOfClass(
-                PurifierDroneEntity.class, companionBox,
-                d -> d.isAlive() && player.getUUID().equals(d.getOwnerUuid())
-        ).isEmpty() || !level.getEntitiesOfClass(
-                MycelialChimeraEntity.class, companionBox,
-                c -> c.isAlive() && player.getUUID().equals(c.getOwnerUUID())
-        ).isEmpty();
+                                PurifierDroneEntity.class,
+                                companionBox,
+                                d -> d.isAlive() && player.getUUID().equals(d.getOwnerUuid()))
+                        .isEmpty()
+                || !level.getEntitiesOfClass(
+                                MycelialChimeraEntity.class,
+                                companionBox,
+                                c -> c.isAlive() && player.getUUID().equals(c.getOwnerUUID()))
+                        .isEmpty();
 
         return ProgressionGoalEngine.computeBastionScore(
-                pylonCount, maxPylonTier, turretCount, maxTurretTier, symbioticNodes, benchTier, hasCompanion
-        );
+                pylonCount, maxPylonTier, turretCount, maxTurretTier, symbioticNodes, benchTier, hasCompanion);
     }
 
     @Override
@@ -450,11 +459,14 @@ public class PlayerDiscoveryData implements INBTSerializable<CompoundTag> {
         discoveredEngramsMask = nbt.getInt(TAG_ENGRAMS) & FieldEngramId.ALL_MASK;
         rareVariantsFound = Math.max(0, nbt.getInt(TAG_RARE_VARIANTS));
         bastionScore = Math.max(0, Math.min(100, nbt.getInt(TAG_BASTION_SCORE)));
-        lastObservationCode = ProgressionGoalEngine.CreatureObservation.byId(nbt.getInt(TAG_LAST_OBSERVATION)).id();
+        lastObservationCode = ProgressionGoalEngine.CreatureObservation.byId(nbt.getInt(TAG_LAST_OBSERVATION))
+                .id();
         lastObservationDimension = nbt.contains(TAG_LAST_OBS_DIM) ? nbt.getString(TAG_LAST_OBS_DIM) : "";
-        pinnedExpeditionGoal = ProgressionGoalEngine.ExpeditionGoal.byId(nbt.getInt(TAG_PINNED_GOAL)).id();
+        pinnedExpeditionGoal = ProgressionGoalEngine.ExpeditionGoal.byId(nbt.getInt(TAG_PINNED_GOAL))
+                .id();
         pinnedEnclave = nbt.contains("PinnedEnclave", net.minecraft.nbt.Tag.TAG_LONG)
-                ? BlockPos.of(nbt.getLong("PinnedEnclave")) : null;
+                ? BlockPos.of(nbt.getLong("PinnedEnclave"))
+                : null;
         researchStageMask = Math.max(0, nbt.getInt(TAG_RESEARCH_STAGE));
         recordedThreatPermille = Math.max(0, Math.min(100_000, nbt.getInt(TAG_RECORDED_THREAT)));
         lastThreatDropPermille = Math.max(0, Math.min(100_000, nbt.getInt(TAG_LAST_THREAT_DROP)));

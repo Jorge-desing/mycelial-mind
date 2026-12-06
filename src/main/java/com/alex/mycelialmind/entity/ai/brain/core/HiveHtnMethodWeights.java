@@ -1,12 +1,11 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-
-import javax.annotation.Nullable;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
 /**
  * Per-entity learned weights for HTN {@code (rootId:methodName)} decompositions,

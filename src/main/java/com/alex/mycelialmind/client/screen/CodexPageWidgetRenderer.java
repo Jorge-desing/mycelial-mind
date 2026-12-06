@@ -3,6 +3,12 @@ package com.alex.mycelialmind.client.screen;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.data.CodexBookData;
 import com.alex.mycelialmind.registry.ModItems;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,13 +33,6 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-
 /**
  * Renders structured Codex page widgets (item spotlight, single/dual crafting recipes, 3D entity specimen chamber,
  * callout boxes, and scrollable markdown body text).
@@ -42,6 +41,7 @@ public final class CodexPageWidgetRenderer {
 
     private final Map<String, LivingEntity> entityPreviewCache = new HashMap<>();
     private boolean loggedPreviewError = false;
+
     @Nullable
     private ItemStack hoveredStack = null;
 
@@ -66,15 +66,22 @@ public final class CodexPageWidgetRenderer {
             int y,
             int contentW,
             int mouseX,
-            int mouseY
-    ) {
+            int mouseY) {
         ItemStack stack = resolveItem(page.itemId());
         int frameX = contentX + 4;
         graphics.blit(atlas, frameX, y, 20, 204, 22, 22, 256, 256);
         graphics.renderItem(stack, frameX + 3, y + 3);
 
         drawScaledText(graphics, font, stack.getHoverName(), frameX + 28, y + 3, contentW - 34, 0xFFFFE6A7, true);
-        drawScaledText(graphics, font, Component.literal(page.itemId()), frameX + 28, y + 13, contentW - 34, 0xFF9D84B7, false);
+        drawScaledText(
+                graphics,
+                font,
+                Component.literal(page.itemId()),
+                frameX + 28,
+                y + 13,
+                contentW - 34,
+                0xFF9D84B7,
+                false);
 
         if (mouseX >= frameX && mouseX < frameX + 22 && mouseY >= y && mouseY < y + 22) {
             this.hoveredStack = stack;
@@ -94,8 +101,7 @@ public final class CodexPageWidgetRenderer {
             int y,
             int contentW,
             int mouseX,
-            int mouseY
-    ) {
+            int mouseY) {
         boolean hasSecond = page.recipeId2() != null && !page.recipeId2().isBlank();
         int boxH = 56;
         graphics.fill(contentX, y, contentX + contentW, y + boxH, 0x88130C21);
@@ -103,11 +109,14 @@ public final class CodexPageWidgetRenderer {
 
         if (hasSecond) {
             int halfW = (contentW - 6) / 2;
-            renderSingleRecipeCard(graphics, font, atlas, page.recipeId(), contentX + 2, y + 2, halfW, mouseX, mouseY, true);
+            renderSingleRecipeCard(
+                    graphics, font, atlas, page.recipeId(), contentX + 2, y + 2, halfW, mouseX, mouseY, true);
             graphics.fill(contentX + halfW + 3, y + 4, contentX + halfW + 4, y + boxH - 4, 0xFF4A306D);
-            renderSingleRecipeCard(graphics, font, atlas, page.recipeId2(), contentX + halfW + 5, y + 2, halfW, mouseX, mouseY, true);
+            renderSingleRecipeCard(
+                    graphics, font, atlas, page.recipeId2(), contentX + halfW + 5, y + 2, halfW, mouseX, mouseY, true);
         } else {
-            renderSingleRecipeCard(graphics, font, atlas, page.recipeId(), contentX + 4, y + 2, contentW - 8, mouseX, mouseY, false);
+            renderSingleRecipeCard(
+                    graphics, font, atlas, page.recipeId(), contentX + 4, y + 2, contentW - 8, mouseX, mouseY, false);
         }
 
         Component badge = Component.translatable("gui.mycelialmind.codex.recipe_badge", page.recipeId());
@@ -125,14 +134,12 @@ public final class CodexPageWidgetRenderer {
             int rw,
             int mouseX,
             int mouseY,
-            boolean compact
-    ) {
+            boolean compact) {
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
         ResourceLocation rl = ResourceLocation.tryParse(recipeIdStr);
-        Optional<RecipeHolder<?>> holderOpt = (level != null && rl != null)
-                ? level.getRecipeManager().byKey(rl)
-                : Optional.empty();
+        Optional<RecipeHolder<?>> holderOpt =
+                (level != null && rl != null) ? level.getRecipeManager().byKey(rl) : Optional.empty();
 
         if (holderOpt.isEmpty() || level == null) {
             ItemStack fallback = resolveItem(recipeIdStr);
@@ -185,7 +192,8 @@ public final class CodexPageWidgetRenderer {
             }
             int arrowX = gx0 + 3 * cell + (compact ? 3 : 8);
             int arrowY = gy0 + cell;
-            graphics.blit(atlas, arrowX, arrowY, Math.round(18 * scale), Math.round(14 * scale), 44, 204, 22, 16, 256, 256);
+            graphics.blit(
+                    atlas, arrowX, arrowY, Math.round(18 * scale), Math.round(14 * scale), 44, 204, 22, 16, 256, 256);
 
             int outX = arrowX + Math.round(20 * scale);
             int outY = gy0 + cell - 2;
@@ -214,8 +222,7 @@ public final class CodexPageWidgetRenderer {
             float scale,
             boolean isOutput,
             int mouseX,
-            int mouseY
-    ) {
+            int mouseY) {
         int boxSize = Math.round((isOutput ? 20 : 16) * scale);
         if (isOutput) {
             graphics.blit(atlas, x, y, boxSize, boxSize, 20, 204, 22, 22, 256, 256);
@@ -260,12 +267,12 @@ public final class CodexPageWidgetRenderer {
             int contentW,
             int mouseX,
             int mouseY,
-            float pulse
-    ) {
+            float pulse) {
         int boxW = 54;
         int boxH = 50;
         graphics.blit(atlas, contentX, y, boxW, boxH, 108, 228, 54, 28, 256, 256);
-        graphics.renderOutline(contentX, y, boxW, boxH, CodexMarkdownFormatter.lerpBioColor(0xFF72EFDD, 0xFFB5E48C, pulse));
+        graphics.renderOutline(
+                contentX, y, boxW, boxH, CodexMarkdownFormatter.lerpBioColor(0xFF72EFDD, 0xFFB5E48C, pulse));
         int scanY = y + 3 + (int) (((System.currentTimeMillis() / 35L) % Math.max(1, boxH - 8)));
         graphics.fill(contentX + 2, scanY, contentX + boxW - 2, scanY + 1, 0x5572EFDD);
 
@@ -279,9 +286,7 @@ public final class CodexPageWidgetRenderer {
                 float angleX = hoverBox
                         ? (float) Math.atan((contentX + boxW / 2.0F - mouseX) / 40.0F)
                         : (float) Math.sin(System.currentTimeMillis() * 0.0012) * 0.55F;
-                float angleY = hoverBox
-                        ? (float) Math.atan((y + boxH / 2.0F - mouseY) / 40.0F)
-                        : -0.08F;
+                float angleY = hoverBox ? (float) Math.atan((y + boxH / 2.0F - mouseY) / 40.0F) : -0.08F;
                 InventoryScreen.renderEntityInInventoryFollowsAngle(
                         graphics,
                         contentX + 2,
@@ -292,8 +297,7 @@ public final class CodexPageWidgetRenderer {
                         0.0625F,
                         angleX,
                         angleY,
-                        living
-                );
+                        living);
             } catch (Exception ex) {
                 if (!this.loggedPreviewError) {
                     this.loggedPreviewError = true;
@@ -315,9 +319,10 @@ public final class CodexPageWidgetRenderer {
         Component badge = Component.translatable("gui.mycelialmind.codex.entity_badge", page.entityId());
         drawScaledText(graphics, font, badge, infoX + 4, y + 5, infoW - 8, 0xFF72EFDD, true);
 
-        Component entityDisplayName = (page.entityNameKey() != null && !page.entityNameKey().isBlank())
-                ? Component.translatable(page.entityNameKey())
-                : (living != null ? living.getName() : Component.literal(page.entityId()));
+        Component entityDisplayName =
+                (page.entityNameKey() != null && !page.entityNameKey().isBlank())
+                        ? Component.translatable(page.entityNameKey())
+                        : (living != null ? living.getName() : Component.literal(page.entityId()));
         drawScaledText(graphics, font, entityDisplayName, infoX + 4, y + 17, infoW - 8, 0xFFEDE7F6, true);
 
         if (living != null) {
@@ -325,7 +330,8 @@ public final class CodexPageWidgetRenderer {
                     + String.format(Locale.ROOT, "%.1fm x %.1fm", living.getBbWidth(), living.getBbHeight());
             drawScaledText(graphics, font, Component.literal(hpText), infoX + 4, y + 29, infoW - 8, 0xFFB5E48C, false);
         }
-        drawScaledText(graphics, font, Component.literal(page.entityId()), infoX + 4, y + 40, infoW - 8, 0xFF9D84B7, false);
+        drawScaledText(
+                graphics, font, Component.literal(page.entityId()), infoX + 4, y + 40, infoW - 8, 0xFF9D84B7, false);
 
         return y + boxH + 4;
     }
@@ -344,10 +350,10 @@ public final class CodexPageWidgetRenderer {
             int textY,
             int contentW,
             int pageBottom,
-            int currentScrollOffset
-    ) {
+            int currentScrollOffset) {
         boolean isCallout = "callout".equals(type);
-        int accentArgb = CodexMarkdownFormatter.parseAccentColor(page.accentColor(), isCallout ? 0xFF9B4DFF : 0xFF72EFDD);
+        int accentArgb =
+                CodexMarkdownFormatter.parseAccentColor(page.accentColor(), isCallout ? 0xFF9B4DFF : 0xFF72EFDD);
         int textX = isCallout ? contentX + 6 : contentX;
         int wrapW = isCallout ? contentW - 12 : contentW;
 
@@ -383,7 +389,7 @@ public final class CodexPageWidgetRenderer {
             int thumbY = barTop + ((barH - thumbH) * clampedScroll) / maxTextScroll;
             graphics.blit(atlas, barX, thumbY, 5, thumbH, 172, 228, 6, 10, 256, 256);
         }
-        return new int[]{maxTextScroll, clampedScroll};
+        return new int[] {maxTextScroll, clampedScroll};
     }
 
     @Nullable
@@ -453,15 +459,7 @@ public final class CodexPageWidgetRenderer {
     }
 
     private static void drawScaledText(
-            GuiGraphics graphics,
-            Font font,
-            Component text,
-            int x,
-            int y,
-            int maxWidth,
-            int color,
-            boolean shadow
-    ) {
+            GuiGraphics graphics, Font font, Component text, int x, int y, int maxWidth, int color, boolean shadow) {
         MycelialScreenDrawing.drawScaledText(graphics, font, text, x, y, maxWidth, color, shadow, 0.62F, 8, 3.5F);
     }
 }

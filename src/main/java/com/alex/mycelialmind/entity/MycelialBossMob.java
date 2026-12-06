@@ -19,6 +19,12 @@ import com.alex.mycelialmind.hive.UxJuiceEngine;
 import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -39,13 +45,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.EnumMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * Shared base class for all Mycelial Mind bosses (Spore Behemoth, Hive Core, Apex Matriarch).
@@ -91,6 +90,7 @@ public abstract class MycelialBossMob extends MycelialMob {
     protected boolean comboChainedThisSequence = false;
     protected int globalIdleDelayTicks = 20;
     private boolean carapaceScaledInitialized = false;
+
     @Nullable
     protected Vec3 telegraphAnchor = null;
 
@@ -122,7 +122,8 @@ public abstract class MycelialBossMob extends MycelialMob {
     protected static class BossStateGatedMeleeGoal extends MeleeAttackGoal {
         private final MycelialBossMob boss;
 
-        public BossStateGatedMeleeGoal(MycelialBossMob boss, double speedModifier, boolean followingTargetEvenIfNotSeen) {
+        public BossStateGatedMeleeGoal(
+                MycelialBossMob boss, double speedModifier, boolean followingTargetEvenIfNotSeen) {
             super(boss, speedModifier, followingTargetEvenIfNotSeen);
             this.boss = boss;
         }
@@ -134,7 +135,8 @@ public abstract class MycelialBossMob extends MycelialMob {
 
         @Override
         public boolean canContinueToUse() {
-            return BossCombatArchitectureEngine.canExecuteMeleeGoal(this.boss.getCombatState()) && super.canContinueToUse();
+            return BossCombatArchitectureEngine.canExecuteMeleeGoal(this.boss.getCombatState())
+                    && super.canContinueToUse();
         }
     }
 
@@ -148,12 +150,17 @@ public abstract class MycelialBossMob extends MycelialMob {
 
     protected abstract void onAttackWindupStart(ServerLevel level, BossAttackId attack, LivingEntity target);
 
-    protected abstract void onAttackWindupTick(ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target);
+    protected abstract void onAttackWindupTick(
+            ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target);
 
     protected abstract void onAttackExecute(ServerLevel level, BossAttackId attack, @Nullable LivingEntity target);
 
-    protected void onAttackActiveTick(ServerLevel level, BossAttackId attack, int ticksRemaining, int totalTicks, @Nullable LivingEntity target) {
-    }
+    protected void onAttackActiveTick(
+            ServerLevel level,
+            BossAttackId attack,
+            int ticksRemaining,
+            int totalTicks,
+            @Nullable LivingEntity target) {}
 
     protected boolean isShieldAttackAllowed(ServerLevel level) {
         return true;
@@ -171,8 +178,7 @@ public abstract class MycelialBossMob extends MycelialMob {
         return -1.0F;
     }
 
-    protected void onCarapaceStateChanged(ServerLevel level, boolean broken) {
-    }
+    protected void onCarapaceStateChanged(ServerLevel level, boolean broken) {}
 
     // --- Synced state getters ---
 
@@ -288,9 +294,16 @@ public abstract class MycelialBossMob extends MycelialMob {
                 this.getNavigation().stop();
                 this.setDeltaMovement(0.0D, Math.min(this.getDeltaMovement().y, 0.0D), 0.0D);
                 if (this.tickCount % 6 == 0) {
-                    level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                            this.getX(), this.getY() + this.getBbHeight() * 0.7D, this.getZ(),
-                            4, 0.55, 0.35, 0.55, 0.04);
+                    level.sendParticles(
+                            ModParticles.SYNAPSE_SPARK.get(),
+                            this.getX(),
+                            this.getY() + this.getBbHeight() * 0.7D,
+                            this.getZ(),
+                            4,
+                            0.55,
+                            0.35,
+                            0.55,
+                            0.04);
                 }
                 if (ticksLeft > 1) {
                     this.entityData.set(DATA_STATE_TICKS, ticksLeft - 1);
@@ -314,12 +327,33 @@ public abstract class MycelialBossMob extends MycelialMob {
                 if (lockedNow && !wasLocked) {
                     this.entityData.set(DATA_TELEGRAPH_LOCKED, true);
                     Vec3 flashPos = this.telegraphAnchor != null ? this.telegraphAnchor : this.position();
-                    level.sendParticles(ModParticles.THERMAL_RETICLE.get(),
-                            flashPos.x, flashPos.y + 0.6D, flashPos.z, 4, 0.35, 0.2, 0.35, 0.02);
-                    level.sendParticles(ModParticles.IMPACT.get(),
-                            this.getX(), this.getY(0.65), this.getZ(), 1, 0.1, 0.1, 0.1, 0.05);
-                    level.playSound(null, this.blockPosition(), ModSounds.BOSS_TELEGRAPH_LOCK.get(),
-                            SoundSource.HOSTILE, 1.15F, 1.0F);
+                    level.sendParticles(
+                            ModParticles.THERMAL_RETICLE.get(),
+                            flashPos.x,
+                            flashPos.y + 0.6D,
+                            flashPos.z,
+                            4,
+                            0.35,
+                            0.2,
+                            0.35,
+                            0.02);
+                    level.sendParticles(
+                            ModParticles.IMPACT.get(),
+                            this.getX(),
+                            this.getY(0.65),
+                            this.getZ(),
+                            1,
+                            0.1,
+                            0.1,
+                            0.1,
+                            0.05);
+                    level.playSound(
+                            null,
+                            this.blockPosition(),
+                            ModSounds.BOSS_TELEGRAPH_LOCK.get(),
+                            SoundSource.HOSTILE,
+                            1.15F,
+                            1.0F);
                     JuiceCuePayload.sendToNearbyPlayers(
                             level, this.position(), 28.0D, UxJuiceEngine.JuiceCueType.BOSS_TELEGRAPH, 1.0F, flashPos);
                 }
@@ -347,7 +381,8 @@ public abstract class MycelialBossMob extends MycelialMob {
                 } else {
                     // Put completed attack on cooldown
                     int baseCd = BossCombatArchitectureEngine.resolveEffectiveCooldownTicks(activeAttack, currentPhase);
-                    double cycleCdScale = com.alex.mycelialmind.hive.HiveCycleDirector.getActiveBossCooldownScale(level);
+                    double cycleCdScale =
+                            com.alex.mycelialmind.hive.HiveCycleDirector.getActiveBossCooldownScale(level);
                     int cd = Math.max(25, (int) Math.round(baseCd * cycleCdScale));
                     attackCooldowns.put(activeAttack, cd);
                     lastCompletedAttack = activeAttack;
@@ -400,8 +435,7 @@ public abstract class MycelialBossMob extends MycelialMob {
                         dominant,
                         habits,
                         isShieldAttackAllowed(level),
-                        targetHeightDelta
-                );
+                        targetHeightDelta);
                 if (chosen != BossAttackId.NONE) {
                     comboChainedThisSequence = false;
                     startAttackWindup(level, chosen, target, currentPhase, false);
@@ -434,12 +468,7 @@ public abstract class MycelialBossMob extends MycelialMob {
     }
 
     public void startAttackWindup(
-            ServerLevel level,
-            BossAttackId attack,
-            LivingEntity target,
-            int currentPhase,
-            boolean isComboFollowUp
-    ) {
+            ServerLevel level, BossAttackId attack, LivingEntity target, int currentPhase, boolean isComboFollowUp) {
         if (attack == null || attack == BossAttackId.NONE) {
             return;
         }
@@ -462,8 +491,8 @@ public abstract class MycelialBossMob extends MycelialMob {
         setCombatState(BossCombatState.STAGGERED, ticks);
         this.getNavigation().stop();
         this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 1, false, true));
-        level.playSound(null, this.blockPosition(), ModSounds.BOSS_STAGGER_BREAK.get(),
-                SoundSource.HOSTILE, 1.35F, 1.0F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.BOSS_STAGGER_BREAK.get(), SoundSource.HOSTILE, 1.35F, 1.0F);
         dispatchBrainSignal(level, this, HiveBrainSignal.phaseShift("staggered", level.getGameTime()));
         applyBrainProfile(level, this, "staggered");
     }
@@ -471,17 +500,23 @@ public abstract class MycelialBossMob extends MycelialMob {
     @Override
     public Map<String, HiveBrainProfile<MycelialMob>> getBrainProfiles() {
         Map<String, HiveBrainProfile<MycelialMob>> map = new LinkedHashMap<>(super.getBrainProfiles());
-        map.put("phase_2", HiveBrainProfile.<MycelialMob>builder("phase_2")
-                .lodIntervalMultiplier(0)
-                .build());
-        map.put("phase_3", HiveBrainProfile.<MycelialMob>builder("phase_3")
-                .lodIntervalMultiplier(0)
-                .build());
-        map.put("staggered", HiveBrainProfile.<MycelialMob>builder("staggered")
-                .disableSensors(IncomingProjectilesSensor.class)
-                .lodIntervalMultiplier(0)
-                .taskGroups(BrainActivityGroup.coreTasks(), BrainActivityGroup.idleTasks())
-                .build());
+        map.put(
+                "phase_2",
+                HiveBrainProfile.<MycelialMob>builder("phase_2")
+                        .lodIntervalMultiplier(0)
+                        .build());
+        map.put(
+                "phase_3",
+                HiveBrainProfile.<MycelialMob>builder("phase_3")
+                        .lodIntervalMultiplier(0)
+                        .build());
+        map.put(
+                "staggered",
+                HiveBrainProfile.<MycelialMob>builder("staggered")
+                        .disableSensors(IncomingProjectilesSensor.class)
+                        .lodIntervalMultiplier(0)
+                        .taskGroups(BrainActivityGroup.coreTasks(), BrainActivityGroup.idleTasks())
+                        .build());
         return map;
     }
 
@@ -513,8 +548,11 @@ public abstract class MycelialBossMob extends MycelialMob {
 
     protected void emitPhaseTransitionShockwave(ServerLevel level) {
         spawnGroundRingTelegraph(level, ModParticles.HIVE_PULSE.get(), this.position(), 5.5D, 18);
-        level.sendParticles(ModParticles.IMPACT.get(), this.getX(), this.getY(0.55), this.getZ(), 3, 0.8, 0.5, 0.8, 0.08);
-        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(6.5D),
+        level.sendParticles(
+                ModParticles.IMPACT.get(), this.getX(), this.getY(0.55), this.getZ(), 3, 0.8, 0.5, 0.8, 0.08);
+        for (LivingEntity entity : level.getEntitiesOfClass(
+                LivingEntity.class,
+                this.getBoundingBox().inflate(6.5D),
                 e -> e != this && !(e instanceof MycelialMob) && e.isAlive())) {
             Vec3 away = entity.position().subtract(this.position());
             if (away.lengthSqr() > 0.01D) {
@@ -525,8 +563,9 @@ public abstract class MycelialBossMob extends MycelialMob {
     }
 
     public void refreshScaledCarapaceMax(ServerLevel level, boolean preserveRatio) {
-        int nearbyPlayers = level.getEntitiesOfClass(Player.class, this.getBoundingBox().inflate(40.0D),
-                p -> p.isAlive() && !p.isSpectator()).size();
+        int nearbyPlayers = level.getEntitiesOfClass(
+                        Player.class, this.getBoundingBox().inflate(40.0D), p -> p.isAlive() && !p.isSpectator())
+                .size();
         float cycleHpMult = 1.0F;
         if (level.getServer() != null) {
             HiveCycleSavedData cycles = HiveCycleSavedData.get(level.getServer().overworld());
@@ -555,10 +594,15 @@ public abstract class MycelialBossMob extends MycelialMob {
         if (wasBroken) {
             onCarapaceStateChanged(level, false);
             if (notify) {
-                level.sendParticles(ModParticles.HIVE_PULSE.get(),
-                        this.getX(), this.getY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-                level.playSound(null, this.blockPosition(), ModSounds.HIVE_CORE_SHIELD.get(),
-                        SoundSource.HOSTILE, 1.15F, 1.25F);
+                level.sendParticles(
+                        ModParticles.HIVE_PULSE.get(), this.getX(), this.getY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                level.playSound(
+                        null,
+                        this.blockPosition(),
+                        ModSounds.HIVE_CORE_SHIELD.get(),
+                        SoundSource.HOSTILE,
+                        1.15F,
+                        1.25F);
             }
         }
     }
@@ -573,14 +617,14 @@ public abstract class MycelialBossMob extends MycelialMob {
         enterStaggeredState(level, profile.staggerTicks());
         onCarapaceStateChanged(level, true);
 
-        level.sendParticles(ModParticles.CHITIN_SHARD.get(),
-                this.getX(), this.getY(0.55), this.getZ(), 24, 0.9, 0.8, 0.9, 0.12);
-        level.sendParticles(ModParticles.IMPACT.get(),
-                this.getX(), this.getY(0.6), this.getZ(), 2, 0.2, 0.2, 0.2, 0.10);
-        level.playSound(null, this.blockPosition(), ModSounds.BOSS_CARAPACE_RICOCHET.get(),
-                SoundSource.HOSTILE, 1.55F, 0.55F);
-        level.playSound(null, this.blockPosition(), ModSounds.BOSS_WEAKPOINT_CRIT.get(),
-                SoundSource.HOSTILE, 1.35F, 1.20F);
+        level.sendParticles(
+                ModParticles.CHITIN_SHARD.get(), this.getX(), this.getY(0.55), this.getZ(), 24, 0.9, 0.8, 0.9, 0.12);
+        level.sendParticles(
+                ModParticles.IMPACT.get(), this.getX(), this.getY(0.6), this.getZ(), 2, 0.2, 0.2, 0.2, 0.10);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.BOSS_CARAPACE_RICOCHET.get(), SoundSource.HOSTILE, 1.55F, 0.55F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.BOSS_WEAKPOINT_CRIT.get(), SoundSource.HOSTILE, 1.35F, 1.20F);
         JuiceCuePayload.sendToNearbyPlayers(
                 level, this.position(), 32.0D, UxJuiceEngine.JuiceCueType.CARAPACE_BREAK, 1.0F, this.position());
         return true;
@@ -602,15 +646,15 @@ public abstract class MycelialBossMob extends MycelialMob {
     @Override
     public boolean hurtFromBossPart(MycelialBossPart part, DamageSource source, float modifiedAmount) {
         boolean hurt = super.hurtFromBossPart(part, source, modifiedAmount);
-        if (hurt && this.level() instanceof ServerLevel serverLevel
+        if (hurt
+                && this.level() instanceof ServerLevel serverLevel
                 && part.getRole() == MycelialBossPart.PartRole.ARMORED_CARAPACE
                 && !isCarapaceBroken()
                 && !isBossInvulnerableToCarapaceDamage(serverLevel)) {
             float carapaceDamage = BossCombatArchitectureEngine.computeCarapaceIntegrityDamage(
                     modifiedAmount,
                     source.is(DamageTypeTags.BYPASSES_ARMOR),
-                    source.is(DamageTypeTags.WITCH_RESISTANT_TO)
-            );
+                    source.is(DamageTypeTags.WITCH_RESISTANT_TO));
             float remaining = Math.max(0.0F, getCarapaceIntegrity() - carapaceDamage);
             this.entityData.set(DATA_CARAPACE_INTEGRITY, remaining);
             if (remaining <= 0.0F) {
@@ -622,7 +666,8 @@ public abstract class MycelialBossMob extends MycelialMob {
 
     // --- Telegraph particle helpers ---
 
-    protected void spawnGroundRingTelegraph(ServerLevel level, ParticleOptions particle, Vec3 center, double radius, int points) {
+    protected void spawnGroundRingTelegraph(
+            ServerLevel level, ParticleOptions particle, Vec3 center, double radius, int points) {
         int count = Math.max(6, points);
         for (int i = 0; i < count; i++) {
             double angle = (Math.PI * 2.0D * i) / count;
@@ -632,16 +677,22 @@ public abstract class MycelialBossMob extends MycelialMob {
         }
     }
 
-    protected void spawnGroundLineTelegraph(ServerLevel level, ParticleOptions particle, Vec3 start, Vec3 end, int steps) {
+    protected void spawnGroundLineTelegraph(
+            ServerLevel level, ParticleOptions particle, Vec3 start, Vec3 end, int steps) {
         int count = Math.max(4, steps);
         Vec3 delta = end.subtract(start);
         for (int i = 1; i <= count; i++) {
             double t = (double) i / (double) count;
-            level.sendParticles(particle,
+            level.sendParticles(
+                    particle,
                     start.x + delta.x * t,
                     start.y + delta.y * t + 0.2D,
                     start.z + delta.z * t,
-                    1, 0.08, 0.05, 0.08, 0.01);
+                    1,
+                    0.08,
+                    0.05,
+                    0.08,
+                    0.01);
         }
     }
 
@@ -660,7 +711,8 @@ public abstract class MycelialBossMob extends MycelialMob {
             this.entityData.set(DATA_MAX_CARAPACE_INTEGRITY, Math.max(1.0F, tag.getFloat(TAG_MAX_CARAPACE_INTEGRITY)));
             this.carapaceScaledInitialized = true;
         } else {
-            this.entityData.set(DATA_MAX_CARAPACE_INTEGRITY, getCarapaceProfile().maxIntegrity());
+            this.entityData.set(
+                    DATA_MAX_CARAPACE_INTEGRITY, getCarapaceProfile().maxIntegrity());
         }
         if (tag.contains(TAG_CARAPACE_INTEGRITY)) {
             this.entityData.set(DATA_CARAPACE_INTEGRITY, Math.max(0.0F, tag.getFloat(TAG_CARAPACE_INTEGRITY)));
@@ -675,12 +727,14 @@ public abstract class MycelialBossMob extends MycelialMob {
     @Nullable
     protected static BlockPos findOpenAnchorPosition(ServerLevel level, BlockPos preferred) {
         for (int distance = 0; distance <= 4; distance++) {
-            int[] offsets = distance == 0 ? new int[]{0} : new int[]{distance, -distance};
+            int[] offsets = distance == 0 ? new int[] {0} : new int[] {distance, -distance};
             for (int offset : offsets) {
                 BlockPos candidate = preferred.offset(0, offset, 0);
-                if (level.isInWorldBounds(candidate) && level.isEmptyBlock(candidate)
+                if (level.isInWorldBounds(candidate)
+                        && level.isEmptyBlock(candidate)
                         && level.getBlockEntity(candidate) == null
-                        && level.getEntitiesOfClass(LivingEntity.class, new AABB(candidate), LivingEntity::isAlive).isEmpty()) {
+                        && level.getEntitiesOfClass(LivingEntity.class, new AABB(candidate), LivingEntity::isAlive)
+                                .isEmpty()) {
                     return candidate;
                 }
             }
@@ -690,10 +744,7 @@ public abstract class MycelialBossMob extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getIdleTasks() {
-        return BrainActivityGroup.idleTasks(
-                new SetPlayerLookTarget<>(),
-                new Idle<MycelialMob>().runFor(mob -> 40)
-        );
+        return BrainActivityGroup.idleTasks(new SetPlayerLookTarget<>(), new Idle<MycelialMob>().runFor(mob -> 40));
     }
 
     protected static void assignBossPartIds(int baseId, MycelialBossPart... parts) {

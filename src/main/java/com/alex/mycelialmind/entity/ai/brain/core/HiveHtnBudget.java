@@ -1,11 +1,10 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.server.level.ServerLevel;
-
-import javax.annotation.Nullable;
 import java.util.IdentityHashMap;
 import java.util.Locale;
 import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 
 /**
  * Per-{@link ServerLevel} global HTN replan budget capping full decompositions per server tick
@@ -37,15 +36,13 @@ public final class HiveHtnBudget {
 
     private static final Map<Object, LevelBudget> LEVEL_BUDGETS = new IdentityHashMap<>();
 
-    private HiveHtnBudget() {
-    }
+    private HiveHtnBudget() {}
 
     public static synchronized boolean tryAcquire(@Nullable ServerLevel level, long gameTime) {
         return tryAcquire(level, gameTime, MAX_PLANS_PER_TICK);
     }
 
-    public static synchronized boolean tryAcquire(
-            @Nullable ServerLevel level, long gameTime, int maxPlansPerTick) {
+    public static synchronized boolean tryAcquire(@Nullable ServerLevel level, long gameTime, int maxPlansPerTick) {
         if (level == null) {
             return true;
         }
@@ -76,8 +73,12 @@ public final class HiveHtnBudget {
         if (state == null) {
             return "htnBudget=0/0";
         }
-        return String.format(Locale.ROOT, "htnBudget=%d/%d(denied=%d)",
-                state.totalGranted, state.totalGranted + state.totalDenied, state.totalDenied);
+        return String.format(
+                Locale.ROOT,
+                "htnBudget=%d/%d(denied=%d)",
+                state.totalGranted,
+                state.totalGranted + state.totalDenied,
+                state.totalDenied);
     }
 
     public static synchronized void clearLevel(@Nullable Object levelOrBucket) {

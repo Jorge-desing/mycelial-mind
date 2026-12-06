@@ -1,22 +1,23 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.SymbioticNodeBlock;
 import com.alex.mycelialmind.diplomacy.PlayerDiplomacyData;
-import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.AlliedEscortSavedData;
+import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.hive.HiveStrain;
 import com.alex.mycelialmind.network.DiplomacySyncPayload;
 import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialText;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,8 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
 
 /**
  * Relic of Chemical Diplomacy:
@@ -61,8 +60,10 @@ public class QuorumSealItem extends Item {
         }
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer sp) {
             if (!consumeTribute(sp)) {
-                sp.displayClientMessage(Component.translatable("message.mycelialmind.quorum_tribute_missing")
-                        .withStyle(ChatFormatting.YELLOW), true);
+                sp.displayClientMessage(
+                        Component.translatable("message.mycelialmind.quorum_tribute_missing")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
                 return InteractionResult.FAIL;
             }
             PlayerDiplomacyData dip = sp.getData(ModAttachments.DIPLOMACY);
@@ -70,11 +71,24 @@ public class QuorumSealItem extends Item {
             com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.adjustReputationWithSeal(dip, sp, strain, 12);
             DiplomacySyncPayload.syncToPlayer(sp);
             sp.getCooldowns().addCooldown(this, 100);
-            serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                    pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 16, 0.4, 0.4, 0.4, 0.04);
+            serverLevel.sendParticles(
+                    ModParticles.PURIFIER_CROSS.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.0,
+                    pos.getZ() + 0.5,
+                    16,
+                    0.4,
+                    0.4,
+                    0.4,
+                    0.04);
             serverLevel.playSound(null, pos, ModSounds.QUORUM_SEAL_PACT.get(), SoundSource.PLAYERS, 1.0F, 1.15F);
-            sp.displayClientMessage(Component.translatable("message.mycelialmind.quorum_tribute_accepted",
-                    MycelialText.strain(strain), dip.getReputation(strain)).withStyle(ChatFormatting.GREEN), true);
+            sp.displayClientMessage(
+                    Component.translatable(
+                                    "message.mycelialmind.quorum_tribute_accepted",
+                                    MycelialText.strain(strain),
+                                    dip.getReputation(strain))
+                            .withStyle(ChatFormatting.GREEN),
+                    true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -88,8 +102,10 @@ public class QuorumSealItem extends Item {
                 return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
             }
             if (!level.isClientSide()) {
-                player.displayClientMessage(Component.translatable("message.mycelialmind.codex_requires_book")
-                        .withStyle(ChatFormatting.YELLOW), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.codex_requires_book")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
             }
             return InteractionResultHolder.pass(stack);
         }
@@ -100,13 +116,22 @@ public class QuorumSealItem extends Item {
             PlayerDiplomacyData dip = sp.getData(ModAttachments.DIPLOMACY);
             HiveStrain strain = dip.getSelectedStrain();
             if (dip.getBetrayalCooldownTicks() > 0) {
-                sp.displayClientMessage(Component.translatable("message.mycelialmind.diplomacy_betrayal_locked",
-                        (dip.getBetrayalCooldownTicks() + 19) / 20).withStyle(ChatFormatting.RED), true);
+                sp.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.diplomacy_betrayal_locked",
+                                        (dip.getBetrayalCooldownTicks() + 19) / 20)
+                                .withStyle(ChatFormatting.RED),
+                        true);
                 return InteractionResultHolder.fail(stack);
             }
             if (dip.getStanding(strain) != PlayerDiplomacyData.Standing.ALLIED) {
-                sp.displayClientMessage(Component.translatable("message.mycelialmind.quorum_requires_alliance",
-                        MycelialText.strain(strain), PlayerDiplomacyData.ALLIED_THRESHOLD).withStyle(ChatFormatting.YELLOW), true);
+                sp.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.quorum_requires_alliance",
+                                        MycelialText.strain(strain),
+                                        PlayerDiplomacyData.ALLIED_THRESHOLD)
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
                 return InteractionResultHolder.fail(stack);
             }
 
@@ -114,7 +139,8 @@ public class QuorumSealItem extends Item {
             long currentTick = serverLevel.getServer().overworld().getGameTime();
             for (ServerLevel candidateLevel : serverLevel.getServer().getAllLevels()) {
                 for (var entity : candidateLevel.getAllEntities()) {
-                    if (entity instanceof MycelialMob escort && escort.isAlive()
+                    if (entity instanceof MycelialMob escort
+                            && escort.isAlive()
                             && escort.isAlliedEscortActive()
                             && sp.getUUID().equals(escort.getAlliedOwnerUuid())) {
                         escort.registerAlliedEscort();
@@ -123,8 +149,10 @@ public class QuorumSealItem extends Item {
             }
             long activeEscorts = escortData.countActiveForOwner(sp.getUUID(), currentTick);
             if (activeEscorts >= MAX_ALLIED_ESCORTS) {
-                sp.displayClientMessage(Component.translatable("message.mycelialmind.quorum_escort_cap",
-                        MAX_ALLIED_ESCORTS).withStyle(ChatFormatting.YELLOW), true);
+                sp.displayClientMessage(
+                        Component.translatable("message.mycelialmind.quorum_escort_cap", MAX_ALLIED_ESCORTS)
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
                 return InteractionResultHolder.fail(stack);
             }
 
@@ -138,8 +166,11 @@ public class QuorumSealItem extends Item {
                 if (escort != null) {
                     double ox = (i == 0 ? -1.5 : 1.5);
                     escort.moveTo(sp.getX() + ox, sp.getY() + 0.2, sp.getZ() + 1.2, sp.getYRot(), 0.0F);
-                    escort.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(sp.blockPosition()),
-                            MobSpawnType.TRIGGERED, null);
+                    escort.finalizeSpawn(
+                            serverLevel,
+                            serverLevel.getCurrentDifficultyAt(sp.blockPosition()),
+                            MobSpawnType.TRIGGERED,
+                            null);
                     escort.setHiveStrain(strain);
                     escort.setAlliedEscort(sp.getUUID(), expiry);
                     if (serverLevel.noCollision(escort) && serverLevel.addFreshEntity(escort)) {
@@ -152,9 +183,15 @@ public class QuorumSealItem extends Item {
                 return InteractionResultHolder.fail(stack);
             }
             sp.getCooldowns().addCooldown(this, ESCORT_COOLDOWN_TICKS);
-            serverLevel.playSound(null, sp.blockPosition(), ModSounds.QUORUM_SEAL_PACT.get(), SoundSource.PLAYERS, 0.95F, 1.0F);
-            sp.displayClientMessage(Component.translatable("message.mycelialmind.quorum_escorts_summoned",
-                    spawned, MycelialText.strain(strain)).withStyle(ChatFormatting.GREEN), true);
+            serverLevel.playSound(
+                    null, sp.blockPosition(), ModSounds.QUORUM_SEAL_PACT.get(), SoundSource.PLAYERS, 0.95F, 1.0F);
+            sp.displayClientMessage(
+                    Component.translatable(
+                                    "message.mycelialmind.quorum_escorts_summoned",
+                                    spawned,
+                                    MycelialText.strain(strain))
+                            .withStyle(ChatFormatting.GREEN),
+                    true);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }

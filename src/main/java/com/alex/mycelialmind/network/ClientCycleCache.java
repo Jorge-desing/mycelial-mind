@@ -1,7 +1,6 @@
 package com.alex.mycelialmind.network;
 
 import com.alex.mycelialmind.hive.HiveCycleMutator;
-
 import java.util.List;
 
 /**
@@ -21,8 +20,7 @@ public final class ClientCycleCache {
     private static int lastCompletedScore = 0;
     private static String lastCompletedGrade = "";
 
-    private ClientCycleCache() {
-    }
+    private ClientCycleCache() {}
 
     public static void clear() {
         initialized = false;
@@ -68,18 +66,19 @@ public final class ClientCycleCache {
         if (!prevActive && cycleActive) {
             com.alex.mycelialmind.client.hud.DiegeticToastManager.enqueue(
                     com.alex.mycelialmind.client.hud.DiegeticToastManager.ToastCategory.CYCLE_EVENT,
-                    net.minecraft.network.chat.Component.translatable("toast.mycelialmind.cycle_started.title", activeCycleNumber),
-                    net.minecraft.network.chat.Component.translatable("toast.mycelialmind.cycle_started.sub",
-                            HiveCycleMutator.countActive(activeMutatorMask))
-            );
+                    net.minecraft.network.chat.Component.translatable(
+                            "toast.mycelialmind.cycle_started.title", activeCycleNumber),
+                    net.minecraft.network.chat.Component.translatable(
+                            "toast.mycelialmind.cycle_started.sub", HiveCycleMutator.countActive(activeMutatorMask)));
         } else if (completedCycles > prevCompleted) {
             com.alex.mycelialmind.client.hud.DiegeticToastManager.enqueue(
                     com.alex.mycelialmind.client.hud.DiegeticToastManager.ToastCategory.CYCLE_EVENT,
-                    net.minecraft.network.chat.Component.translatable("toast.mycelialmind.cycle_completed.title",
-                            Math.max(1, completedCycles), lastCompletedGrade),
-                    net.minecraft.network.chat.Component.translatable("toast.mycelialmind.cycle_completed.sub",
-                            lastCompletedScore)
-            );
+                    net.minecraft.network.chat.Component.translatable(
+                            "toast.mycelialmind.cycle_completed.title",
+                            Math.max(1, completedCycles),
+                            lastCompletedGrade),
+                    net.minecraft.network.chat.Component.translatable(
+                            "toast.mycelialmind.cycle_completed.sub", lastCompletedScore));
         }
     }
 

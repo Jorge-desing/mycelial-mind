@@ -394,7 +394,7 @@ async def get_repo_status(include_worktrees: bool = False, max_dirty_files: int 
     """Read-only Git status summary (branch, upstream, ahead/behind, HEAD SHA, dirty files, and optional worktrees)."""
     limit = max(1, min(100, int(max_dirty_files)))
     status_res, head_res = await asyncio.gather(
-        _s._run_subprocess_async(["git", "status", "--porcelain=v1", "--branch"], timeout_secs=15, tail_lines=500),
+        _s._run_subprocess_async(["git", "status", "--porcelain=v1", "--branch"], timeout_secs=15, tail_lines=5000),
         _s._run_subprocess_async(["git", "rev-parse", "--short", "HEAD"], timeout_secs=10, tail_lines=5),
     )
     head_sha = (head_res.get("stdout_tail") or "").strip().splitlines()[-1] if head_res.get("ok") and head_res.get("stdout_tail") else ""
@@ -439,6 +439,11 @@ async def get_repo_status(include_worktrees: bool = False, max_dirty_files: int 
             if xy[1] != " ":
                 unstaged_count += 1
         dirty_files.append(raw_line)
+
+    if not branch:
+        br_res = await _s._run_subprocess_async(["git", "rev-parse", "--abbrev-ref", "HEAD"], timeout_secs=10, tail_lines=5)
+        if br_res.get("ok") and br_res.get("stdout_tail"):
+            branch = br_res["stdout_tail"].strip().splitlines()[-1]
 
     out: dict[str, Any] = {
         "ok": bool(status_res.get("ok")),

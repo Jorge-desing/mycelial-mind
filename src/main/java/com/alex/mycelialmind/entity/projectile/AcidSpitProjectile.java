@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity.projectile;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
 import com.alex.mycelialmind.compat.claims.ClaimProtectionCompat;
 import com.alex.mycelialmind.entity.MycelialMob;
@@ -11,6 +10,7 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDamageTypes;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import net.minecraft.core.BlockPos;
@@ -44,8 +44,7 @@ public class AcidSpitProjectile extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
-    }
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {}
 
     @Override
     public void tick() {
@@ -62,11 +61,11 @@ public class AcidSpitProjectile extends ThrowableProjectile {
         Entity resolved = hitEntity instanceof PartEntity<?> part ? part.getParent() : hitEntity;
         if (!this.level().isClientSide() && resolved instanceof LivingEntity target) {
             boolean isMycelial = target instanceof MycelialMob;
-            boolean rivalMycelial = isMycelial
-                    && this.getOwner() instanceof MycelialMob shooter
-                    && shooter.isRivalStrainTarget(target);
+            boolean rivalMycelial =
+                    isMycelial && this.getOwner() instanceof MycelialMob shooter && shooter.isRivalStrainTarget(target);
             if (!isMycelial || rivalMycelial) {
-                hitEntity.hurt(ModDamageTypes.source(this.level(), ModDamageTypes.ACID_SPIT, this, this.getOwner()), 5.0F);
+                hitEntity.hurt(
+                        ModDamageTypes.source(this.level(), ModDamageTypes.ACID_SPIT, this, this.getOwner()), 5.0F);
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
                 target.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
                 if (!isMycelial) {
@@ -75,8 +74,16 @@ public class AcidSpitProjectile extends ThrowableProjectile {
                 }
                 if (target instanceof PurifierDroneEntity drone && this.level() instanceof ServerLevel serverLevel) {
                     drone.setJammedTicks(LivingBattlefieldSystem.DRONE_PARASITIC_JAM_TICKS);
-                    serverLevel.sendParticles(ModParticles.ACID_DROPLET.get(),
-                            drone.getX(), drone.getY() + 0.5, drone.getZ(), 8, 0.25, 0.25, 0.25, 0.02);
+                    serverLevel.sendParticles(
+                            ModParticles.ACID_DROPLET.get(),
+                            drone.getX(),
+                            drone.getY() + 0.5,
+                            drone.getZ(),
+                            8,
+                            0.25,
+                            0.25,
+                            0.25,
+                            0.02);
                 }
             }
         }
@@ -90,9 +97,16 @@ public class AcidSpitProjectile extends ThrowableProjectile {
             BlockPos adjacentPos = impactPos.relative(result.getDirection());
             if (serverLevel.getBlockEntity(impactPos) instanceof PurificationTurretBlockEntity turret) {
                 turret.applyCorrosiveJam(LivingBattlefieldSystem.TURRET_CORROSIVE_JAM_TICKS);
-                serverLevel.sendParticles(ModParticles.ACID_DROPLET.get(),
-                        impactPos.getX() + 0.5, impactPos.getY() + 1.1, impactPos.getZ() + 0.5,
-                        8, 0.25, 0.2, 0.25, 0.02);
+                serverLevel.sendParticles(
+                        ModParticles.ACID_DROPLET.get(),
+                        impactPos.getX() + 0.5,
+                        impactPos.getY() + 1.1,
+                        impactPos.getZ() + 0.5,
+                        8,
+                        0.25,
+                        0.2,
+                        0.25,
+                        0.02);
             }
             PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
             if (!tracker.isProtected(impactPos)) {
@@ -109,12 +123,13 @@ public class AcidSpitProjectile extends ThrowableProjectile {
             return;
         }
         BlockState state = level.getBlockState(pos);
-        if (state.is(ModBlocks.REINFORCED_BIO_BARRIER.get())
-                || state.is(ModBlocks.HIVE_PROTECTED_BLOCKS)) {
+        if (state.is(ModBlocks.REINFORCED_BIO_BARRIER.get()) || state.is(ModBlocks.HIVE_PROTECTED_BLOCKS)) {
             return;
         }
-        if (state.is(Blocks.TORCH) || state.is(Blocks.WALL_TORCH)
-                || state.is(Blocks.GLASS) || state.is(Blocks.GLASS_PANE)
+        if (state.is(Blocks.TORCH)
+                || state.is(Blocks.WALL_TORCH)
+                || state.is(Blocks.GLASS)
+                || state.is(Blocks.GLASS_PANE)
                 || state.is(BlockTags.WOODEN_DOORS)) {
             level.destroyBlock(pos, false);
         }
@@ -124,7 +139,13 @@ public class AcidSpitProjectile extends ThrowableProjectile {
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, this.blockPosition(), ModSounds.ACID_SPIT_IMPACT.get(), SoundSource.HOSTILE, 0.75F, 0.95F + this.random.nextFloat() * 0.1F);
+            serverLevel.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSounds.ACID_SPIT_IMPACT.get(),
+                    SoundSource.HOSTILE,
+                    0.75F,
+                    0.95F + this.random.nextFloat() * 0.1F);
             this.discard();
         }
     }

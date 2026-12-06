@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.ai.FlankingAmbushGoal;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.FleeTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
@@ -15,7 +14,10 @@ import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,9 +35,6 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * Fast swarm scout of the Mycelial Mind.
@@ -64,24 +63,21 @@ public class SporelingEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var fleeAloneLowHp = new FleeTarget<MycelialMob>()
-                .fleeDistance(12.0F)
-                .speedModifier(1.3F);
+        var fleeAloneLowHp = new FleeTarget<MycelialMob>().fleeDistance(12.0F).speedModifier(1.3F);
         fleeAloneLowHp.startCondition(mob -> HiveBrainBridge.getNearbyAllyCount(mob) == 0
                 && mob.getHealth() < mob.getMaxHealth() * 0.45F
                 && !mob.isFrenzyActive());
 
-        var projectileSidestep = new CustomBehaviour<MycelialMob>(
-                mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.3F, true));
-        projectileSidestep.startCondition(mob -> !mob.isDesynced()
-                && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        var projectileSidestep =
+                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.3F, true));
+        projectileSidestep.startCondition(mob ->
+                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileSidestep.cooldownFor(mob -> 25);
 
         return BrainActivityGroup.coreTasks(
                 new LookAtTarget<>(),
                 new MoveToWalkTarget<>(),
-                new FirstApplicableBehaviour<>(fleeAloneLowHp, projectileSidestep)
-        );
+                new FirstApplicableBehaviour<>(fleeAloneLowHp, projectileSidestep));
     }
 
     @Override
@@ -99,8 +95,10 @@ public class SporelingEntity extends MycelialMob {
     public void aiStep() {
         super.aiStep();
         if (!this.level().isClientSide() && this.tickCount % 30 == 0) {
-            int packCount = this.level().getEntitiesOfClass(SporelingEntity.class, this.getBoundingBox().inflate(6.0D),
-                    s -> s != this && s.isAlive()).size();
+            int packCount = this.level()
+                    .getEntitiesOfClass(
+                            SporelingEntity.class, this.getBoundingBox().inflate(6.0D), s -> s != this && s.isAlive())
+                    .size();
             if (packCount > 0) {
                 this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, false, false));
             }
@@ -111,8 +109,14 @@ public class SporelingEntity extends MycelialMob {
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit && !this.level().isClientSide()) {
-            int packCount = Math.min(3, this.level().getEntitiesOfClass(SporelingEntity.class, this.getBoundingBox().inflate(6.0D),
-                    s -> s != this && s.isAlive()).size());
+            int packCount = Math.min(
+                    3,
+                    this.level()
+                            .getEntitiesOfClass(
+                                    SporelingEntity.class,
+                                    this.getBoundingBox().inflate(6.0D),
+                                    s -> s != this && s.isAlive())
+                            .size());
             if (packCount > 0) {
                 target.hurt(this.damageSources().mobAttack(this), packCount * 1.0F);
             }
@@ -126,11 +130,19 @@ public class SporelingEntity extends MycelialMob {
         if (this.level() instanceof ServerLevel serverLevel && cause.getEntity() instanceof ServerPlayer player) {
             BlockPos respawn = player.getRespawnPosition();
             if (respawn != null && respawn.distSqr(this.blockPosition()) <= 32.0 * 32.0) {
-                HiveMindSavedData.get(serverLevel).recordStimulus(
-                        StimulusType.MELEE, 5.0, serverLevel.getGameTime());
-                serverLevel.sendParticles(ModParticles.NECROTIC_MIST.get(), this.getX(), this.getY() + 0.4, this.getZ(),
-                        10, 0.3, 0.4, 0.3, 0.04);
-                serverLevel.playSound(null, this.blockPosition(), ModSounds.SPORELING_BURST.get(), SoundSource.HOSTILE, 0.85F, 1.0F);
+                HiveMindSavedData.get(serverLevel).recordStimulus(StimulusType.MELEE, 5.0, serverLevel.getGameTime());
+                serverLevel.sendParticles(
+                        ModParticles.NECROTIC_MIST.get(),
+                        this.getX(),
+                        this.getY() + 0.4,
+                        this.getZ(),
+                        10,
+                        0.3,
+                        0.4,
+                        0.3,
+                        0.04);
+                serverLevel.playSound(
+                        null, this.blockPosition(), ModSounds.SPORELING_BURST.get(), SoundSource.HOSTILE, 0.85F, 1.0F);
             }
         }
     }

@@ -25,8 +25,13 @@ public class GlowOrbProjectileRenderer<T extends Entity> extends EntityRenderer<
     }
 
     @Override
-    public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack,
-                       MultiBufferSource bufferSource, int packedLight) {
+    public void render(
+            T entity,
+            float entityYaw,
+            float partialTick,
+            PoseStack poseStack,
+            MultiBufferSource bufferSource,
+            int packedLight) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.18F, 0.0F);
         poseStack.scale(this.scale, this.scale, this.scale);

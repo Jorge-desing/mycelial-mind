@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.hive;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 
 /**
  * Pure, deterministic algorithms for:
@@ -80,11 +79,9 @@ public final class HyphalAdaptiveArchitectureEngine {
             double typicalRoomSpan,
             double heightToWidthRatio,
             double lightDensity,
-            int sampledBlocksCount
-    ) {
-        public static final ArchitecturalAccentSnapshot EMPTY = new ArchitecturalAccentSnapshot(
-                "", "", 5.0, 1.0, 0.5, 0
-        );
+            int sampledBlocksCount) {
+        public static final ArchitecturalAccentSnapshot EMPTY =
+                new ArchitecturalAccentSnapshot("", "", 5.0, 1.0, 0.5, 0);
 
         public boolean hasCustomAccent() {
             return sampledBlocksCount > 0 && primaryBlockId != null && !primaryBlockId.isBlank();
@@ -109,25 +106,21 @@ public final class HyphalAdaptiveArchitectureEngine {
         HANGING_TENDRIL
     }
 
-    public record BlueprintVoxel(BlockPos pos, BlueprintVoxelRole role) {
-    }
+    public record BlueprintVoxel(BlockPos pos, BlueprintVoxelRole role) {}
 
-    private HyphalAdaptiveArchitectureEngine() {
-    }
+    private HyphalAdaptiveArchitectureEngine() {}
 
     public static double computeRouteDensityDelta(
             double currentDensity,
             int routeTraversalCount,
             boolean inProtectedZone,
             boolean nearSymbioticNode,
-            boolean isCrouching
-    ) {
+            boolean isCrouching) {
         if (inProtectedZone || nearSymbioticNode) {
             return -4.0;
         }
-        double safeCurrent = Double.isFinite(currentDensity)
-                ? Mth.clamp(currentDensity, 0.0, MAX_NETWORK_DENSITY)
-                : 0.0;
+        double safeCurrent =
+                Double.isFinite(currentDensity) ? Mth.clamp(currentDensity, 0.0, MAX_NETWORK_DENSITY) : 0.0;
         double baseGain = isCrouching ? 1.0 : 2.5;
         double repetitionMult = 1.0 + Math.min(1.5, Math.max(0, routeTraversalCount) * 0.25);
         double delta = baseGain * repetitionMult;
@@ -138,10 +131,7 @@ public final class HyphalAdaptiveArchitectureEngine {
     }
 
     public static double computeDecayedRouteDensity(
-            double currentDensity,
-            long ticksSinceLastVisit,
-            double baseDecayAmount
-    ) {
+            double currentDensity, long ticksSinceLastVisit, double baseDecayAmount) {
         if (!Double.isFinite(currentDensity) || currentDensity <= 0.0) {
             return 0.0;
         }
@@ -150,9 +140,7 @@ public final class HyphalAdaptiveArchitectureEngine {
             return clampedCurrent;
         }
         long safeTicks = Math.max(0L, ticksSinceLastVisit);
-        double inactivityFactor = safeTicks >= 1200L
-                ? (1.0 + Math.min(2.0, (safeTicks - 1200L) / 2400.0))
-                : 0.5;
+        double inactivityFactor = safeTicks >= 1200L ? (1.0 + Math.min(2.0, (safeTicks - 1200L) / 2400.0)) : 0.5;
         double next = Math.max(0.0, clampedCurrent - baseDecayAmount * inactivityFactor);
         return next < 0.5 ? 0.0 : next;
     }
@@ -179,11 +167,7 @@ public final class HyphalAdaptiveArchitectureEngine {
     }
 
     public static boolean shouldTriggerTacticalAmbush(
-            double chunkDensity,
-            boolean nearVeinBlock,
-            boolean inProtectedZone,
-            long ticksSinceLastAmbush
-    ) {
+            double chunkDensity, boolean nearVeinBlock, boolean inProtectedZone, long ticksSinceLastAmbush) {
         return !inProtectedZone
                 && nearVeinBlock
                 && Double.isFinite(chunkDensity)
@@ -192,10 +176,7 @@ public final class HyphalAdaptiveArchitectureEngine {
     }
 
     public static double computeOverworldActivityMultiplier(
-            double chunkDensity,
-            boolean nearEnemyNode,
-            boolean fungalTideActive
-    ) {
+            double chunkDensity, boolean nearEnemyNode, boolean fungalTideActive) {
         if (fungalTideActive || nearEnemyNode) {
             return 1.0;
         }
@@ -216,8 +197,7 @@ public final class HyphalAdaptiveArchitectureEngine {
             boolean onMycelialSurface,
             boolean nearEnemyNode,
             boolean fungalTideActive,
-            double randomRoll
-    ) {
+            double randomRoll) {
         if (onMycelialSurface || nearEnemyNode || fungalTideActive) {
             return true;
         }
@@ -229,22 +209,12 @@ public final class HyphalAdaptiveArchitectureEngine {
     }
 
     public static boolean shouldDeferOverworldRaidOutsideNetwork(
-            double chunkDensity,
-            boolean nearEnemyNode,
-            boolean fungalTideActive,
-            boolean hiveHasEstablishedRoutes
-    ) {
-        return !fungalTideActive
-                && !nearEnemyNode
-                && hiveHasEstablishedRoutes
-                && isOutsideHyphalNetwork(chunkDensity);
+            double chunkDensity, boolean nearEnemyNode, boolean fungalTideActive, boolean hiveHasEstablishedRoutes) {
+        return !fungalTideActive && !nearEnemyNode && hiveHasEstablishedRoutes && isOutsideHyphalNetwork(chunkDensity);
     }
 
     public static double computeVeinSeverDensityDrop(
-            boolean isSpecializedMycelialTool,
-            boolean isCuttingTool,
-            int severedBlocksCount
-    ) {
+            boolean isSpecializedMycelialTool, boolean isCuttingTool, int severedBlocksCount) {
         int count = Math.max(1, Math.min(8, severedBlocksCount));
         if (isSpecializedMycelialTool) {
             return 18.0 + count * 4.5;
@@ -255,11 +225,7 @@ public final class HyphalAdaptiveArchitectureEngine {
         return 6.0 + count * 1.5;
     }
 
-    public static List<BlockPos> supercoverLine(
-            @Nullable BlockPos from,
-            @Nullable BlockPos to,
-            int maxSteps
-    ) {
+    public static List<BlockPos> supercoverLine(@Nullable BlockPos from, @Nullable BlockPos to, int maxSteps) {
         return HyphalPhysics.supercoverLine(from, to, maxSteps);
     }
 
@@ -268,10 +234,7 @@ public final class HyphalAdaptiveArchitectureEngine {
      */
     @Deprecated
     public static List<BlockPos> interpolateRouteVeinPositions(
-            @Nullable BlockPos from,
-            @Nullable BlockPos to,
-            int maxSteps
-    ) {
+            @Nullable BlockPos from, @Nullable BlockPos to, int maxSteps) {
         if (from == null) {
             return List.of();
         }
@@ -332,12 +295,7 @@ public final class HyphalAdaptiveArchitectureEngine {
     }
 
     public static double updateRunningMetric(
-            double currentAvg,
-            double newSample,
-            int sampleCount,
-            double minVal,
-            double maxVal
-    ) {
+            double currentAvg, double newSample, int sampleCount, double minVal, double maxVal) {
         double lo = Math.min(minVal, maxVal);
         double hi = Math.max(minVal, maxVal);
         double clampedSample = Double.isFinite(newSample) ? Mth.clamp(newSample, lo, hi) : lo;
@@ -352,7 +310,7 @@ public final class HyphalAdaptiveArchitectureEngine {
         int halfWidth = Mth.clamp((int) Math.round(safeSpan * 0.45), 2, 6);
         int diameter = halfWidth * 2 + 1;
         int height = Mth.clamp((int) Math.round(diameter * safeRatio), 4, 16);
-        return new int[]{halfWidth, height};
+        return new int[] {halfWidth, height};
     }
 
     public static String resolveCompanionPillarBlockId(@Nullable String primaryBlockId) {
@@ -395,10 +353,7 @@ public final class HyphalAdaptiveArchitectureEngine {
     }
 
     public static double computeCombinedLightDensity(
-            int lightBlocksPlaced,
-            int structuralBlocksPlaced,
-            double localAmbientLight
-    ) {
+            int lightBlocksPlaced, int structuralBlocksPlaced, double localAmbientLight) {
         double safeLocal = Double.isFinite(localAmbientLight) ? Mth.clamp(localAmbientLight, 0.0, 1.0) : 0.5;
         if (structuralBlocksPlaced <= 0) {
             return safeLocal;
@@ -414,10 +369,15 @@ public final class HyphalAdaptiveArchitectureEngine {
             boolean inProtectedZone,
             boolean hasSolidFloor,
             boolean hasHeadroom,
-            double distanceToNearestOutbreak
-    ) {
+            double distanceToNearestOutbreak) {
         return evaluateBlindSpotSuitability(
-                chunkRouteDensity, blockLight, inProtectedZone, hasSolidFloor, hasHeadroom, distanceToNearestOutbreak, false);
+                chunkRouteDensity,
+                blockLight,
+                inProtectedZone,
+                hasSolidFloor,
+                hasHeadroom,
+                distanceToNearestOutbreak,
+                false);
     }
 
     public static double evaluateBlindSpotSuitability(
@@ -427,8 +387,7 @@ public final class HyphalAdaptiveArchitectureEngine {
             boolean hasSolidFloor,
             boolean hasHeadroom,
             double distanceToNearestOutbreak,
-            boolean nearNeglectedCornerOrAccess
-    ) {
+            boolean nearNeglectedCornerOrAccess) {
         if (inProtectedZone
                 || !hasSolidFloor
                 || !hasHeadroom
@@ -439,28 +398,26 @@ public final class HyphalAdaptiveArchitectureEngine {
                 || distanceToNearestOutbreak < 16.0) {
             return 0.0;
         }
-        double darknessScore = (BLIND_SPOT_MAX_BLOCK_LIGHT + 1 - Math.max(0, blockLight))
-                / (double) (BLIND_SPOT_MAX_BLOCK_LIGHT + 1);
+        double darknessScore =
+                (BLIND_SPOT_MAX_BLOCK_LIGHT + 1 - Math.max(0, blockLight)) / (double) (BLIND_SPOT_MAX_BLOCK_LIGHT + 1);
         double densityScore = Mth.clamp(chunkRouteDensity / 100.0, 0.25, 1.0);
         double neglectedBonus = nearNeglectedCornerOrAccess ? 0.25 : 0.0;
         return Mth.clamp(darknessScore * 0.6 + densityScore * 0.4 + neglectedBonus, 0.0, 1.0);
     }
 
     public static long computeGrowthStepDelayTicks(
-            @Nullable HiveProgressionTier tier,
-            boolean fungalTideActive,
-            int currentBlockLight
-    ) {
+            @Nullable HiveProgressionTier tier, boolean fungalTideActive, int currentBlockLight) {
         if (currentBlockLight >= PHOTOPHOBIC_STALL_LIGHT) {
             return -1L;
         }
         HiveProgressionTier effective = tier != null ? tier : HiveProgressionTier.DORMANT;
-        double ticks = switch (effective) {
-            case DORMANT -> 1800.0;
-            case AWAKENED -> 1500.0;
-            case ADAPTIVE -> 1200.0;
-            case OVERMIND -> 900.0;
-        };
+        double ticks =
+                switch (effective) {
+                    case DORMANT -> 1800.0;
+                    case AWAKENED -> 1500.0;
+                    case ADAPTIVE -> 1200.0;
+                    case OVERMIND -> 900.0;
+                };
         if (fungalTideActive) {
             ticks *= 0.5;
         }
@@ -475,8 +432,7 @@ public final class HyphalAdaptiveArchitectureEngine {
             @Nullable ArchitecturalProportion proportion,
             double typicalRoomSpan,
             double heightToWidthRatio,
-            double lightDensity
-    ) {
+            double lightDensity) {
         ArchitecturalProportion safeProp = proportion != null ? proportion : ArchitecturalProportion.HALL_GALLERY;
         double safeSpan = Double.isFinite(typicalRoomSpan) ? typicalRoomSpan : 5.0;
         double safeRatio = Double.isFinite(heightToWidthRatio) ? heightToWidthRatio : 1.0;
@@ -504,20 +460,20 @@ public final class HyphalAdaptiveArchitectureEngine {
 
         // Phase 1: 6-connected foundation pad beneath the core (coreOrigin itself stays reserved)
         addVoxel(voxels, seen, coreOrigin.below(), BlueprintVoxelRole.FOUNDATION_MYCELIUM);
-        for (int[] card : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+        for (int[] card : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
             addVoxel(voxels, seen, coreOrigin.offset(card[0], -1, card[1]), BlueprintVoxelRole.FOUNDATION_MYCELIUM);
         }
-        for (int sx : new int[]{-1, 1}) {
-            for (int sz : new int[]{-1, 1}) {
+        for (int sx : new int[] {-1, 1}) {
+            for (int sz : new int[] {-1, 1}) {
                 addVoxel(voxels, seen, coreOrigin.offset(sx, -1, sz), BlueprintVoxelRole.PLAYER_PRIMARY_WALL);
             }
         }
         if (r >= 2) {
-            for (int[] arm : new int[][]{{2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
+            for (int[] arm : new int[][] {{2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
                 addVoxel(voxels, seen, coreOrigin.offset(arm[0], -1, arm[1]), BlueprintVoxelRole.PLAYER_PRIMARY_WALL);
             }
-            for (int sx : new int[]{-2, 2}) {
-                for (int sz : new int[]{-1, 1}) {
+            for (int sx : new int[] {-2, 2}) {
+                for (int sz : new int[] {-1, 1}) {
                     addVoxel(voxels, seen, coreOrigin.offset(sx, -1, sz), BlueprintVoxelRole.PLAYER_PRIMARY_WALL);
                     addVoxel(voxels, seen, coreOrigin.offset(sx, -1, sz * 2), BlueprintVoxelRole.PLAYER_PRIMARY_WALL);
                 }
@@ -526,14 +482,18 @@ public final class HyphalAdaptiveArchitectureEngine {
 
         // Phase 2: 4 corner pillars (leaving cardinal faces at ground height open to strike the core)
         for (int dy = 0; dy < height; dy++) {
-            for (int sx : new int[]{-r, r}) {
-                for (int sz : new int[]{-r, r}) {
+            for (int sx : new int[] {-r, r}) {
+                for (int sz : new int[] {-r, r}) {
                     addVoxel(voxels, seen, coreOrigin.offset(sx, dy, sz), BlueprintVoxelRole.PLAYER_PILLAR_RIB);
                 }
             }
             if (safeProp == ArchitecturalProportion.BUNKER_VAULT && dy == 1) {
-                for (int[] card : new int[][]{{r, 0}, {-r, 0}, {0, r}, {0, -r}}) {
-                    addVoxel(voxels, seen, coreOrigin.offset(card[0], dy, card[1]), BlueprintVoxelRole.PLAYER_PRIMARY_WALL);
+                for (int[] card : new int[][] {{r, 0}, {-r, 0}, {0, r}, {0, -r}}) {
+                    addVoxel(
+                            voxels,
+                            seen,
+                            coreOrigin.offset(card[0], dy, card[1]),
+                            BlueprintVoxelRole.PLAYER_PRIMARY_WALL);
                 }
             }
         }
@@ -563,7 +523,10 @@ public final class HyphalAdaptiveArchitectureEngine {
             }
         }
         // Apex spire block above center of cap
-        addVoxel(voxels, seen, coreOrigin.offset(0, height + 1, 0),
+        addVoxel(
+                voxels,
+                seen,
+                coreOrigin.offset(0, height + 1, 0),
                 lightStyle == ArchitecturalLightStyle.SHADOW_CRYPT
                         ? BlueprintVoxelRole.FUNGAL_CAP
                         : BlueprintVoxelRole.LUMINESCENT_VEIN);
@@ -584,7 +547,8 @@ public final class HyphalAdaptiveArchitectureEngine {
         return voxels;
     }
 
-    private static void addVoxel(List<BlueprintVoxel> voxels, Set<BlockPos> seen, BlockPos pos, BlueprintVoxelRole role) {
+    private static void addVoxel(
+            List<BlueprintVoxel> voxels, Set<BlockPos> seen, BlockPos pos, BlueprintVoxelRole role) {
         BlockPos immutable = pos.immutable();
         if (seen.add(immutable)) {
             voxels.add(new BlueprintVoxel(immutable, role));

@@ -1,9 +1,10 @@
 package com.alex.mycelialmind.block;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -16,8 +17,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.List;
 
 /**
  * Temporary biodegradable chitin bridge/barricade grown during combat.
@@ -43,9 +42,16 @@ public class EphemeralChitinBlock extends Block {
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBlockState(pos).is(this)) {
             level.removeBlock(pos, false);
-            level.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    8, 0.25, 0.25, 0.25, 0.02);
+            level.sendParticles(
+                    ModParticles.SPORE_CLOUD.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5,
+                    8,
+                    0.25,
+                    0.25,
+                    0.25,
+                    0.02);
             level.playSound(null, pos, ModSounds.EPHEMERAL_CHITIN_CRUMBLE.get(), SoundSource.BLOCKS, 0.7F, 1.0F);
         }
     }
@@ -75,7 +81,9 @@ public class EphemeralChitinBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.ephemeral_chitin").withStyle(ChatFormatting.DARK_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.ephemeral_chitin")
+                .withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

@@ -4,6 +4,7 @@ import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.Architectural
 import com.alex.mycelialmind.registry.ModStructures;
 import com.alex.mycelialmind.world.structure.ArchitecturalStructureAdapter.ResolvedPalette;
 import com.mojang.serialization.MapCodec;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldGenLevel;
@@ -16,15 +17,12 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-import javax.annotation.Nullable;
-
 /**
  * Worldgen and template StructureProcessor that substitutes template palette blocks
  * with the player's measured Architectural Accent while preserving block orientations and states.
  */
 public class ArchitecturalAccentProcessor extends StructureProcessor {
-    public static final MapCodec<ArchitecturalAccentProcessor> CODEC =
-            MapCodec.unit(ArchitecturalAccentProcessor::new);
+    public static final MapCodec<ArchitecturalAccentProcessor> CODEC = MapCodec.unit(ArchitecturalAccentProcessor::new);
 
     @Nullable
     private final ArchitecturalAccentSnapshot explicitAccent;
@@ -50,8 +48,7 @@ public class ArchitecturalAccentProcessor extends StructureProcessor {
             BlockPos pos,
             StructureTemplate.StructureBlockInfo blockInfo,
             StructureTemplate.StructureBlockInfo relativeBlockInfo,
-            StructurePlaceSettings settings
-    ) {
+            StructurePlaceSettings settings) {
         ArchitecturalAccentSnapshot accent = explicitAccent != null
                 ? explicitAccent
                 : (level instanceof WorldGenLevel wgl
@@ -82,11 +79,7 @@ public class ArchitecturalAccentProcessor extends StructureProcessor {
         if (replacement == null) {
             return relativeBlockInfo;
         }
-        return new StructureTemplate.StructureBlockInfo(
-                relativeBlockInfo.pos(),
-                replacement,
-                relativeBlockInfo.nbt()
-        );
+        return new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos(), replacement, relativeBlockInfo.nbt());
     }
 
     private static BlockState copySharedProperties(BlockState source, BlockState target) {
@@ -100,10 +93,7 @@ public class ArchitecturalAccentProcessor extends StructureProcessor {
     }
 
     private static <T extends Comparable<T>> BlockState copySingleProperty(
-            BlockState target,
-            BlockState source,
-            Property<T> prop
-    ) {
+            BlockState target, BlockState source, Property<T> prop) {
         T val = source.getValue(prop);
         return prop.getPossibleValues().contains(val) ? target.setValue(prop, val) : target;
     }

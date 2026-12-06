@@ -1,8 +1,7 @@
 package com.alex.mycelialmind.entity.ai.brain.sensor;
 
-import net.minecraft.world.entity.LivingEntity;
-
 import java.util.function.BiPredicate;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * {@link HiveSensor} specialization exposing a configurable predicate filter for sensed targets or events.

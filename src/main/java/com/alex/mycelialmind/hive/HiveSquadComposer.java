@@ -2,19 +2,17 @@ package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.registry.ModEntities;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 
 /**
  * Counter-tactical squad composer: picks MycelialMob types that counter the player's
  * dominant StimulusType, modulated by the active HiveDoctrine.
  */
 public final class HiveSquadComposer {
-    private HiveSquadComposer() {
-    }
+    private HiveSquadComposer() {}
 
     public static StimulusType findDominantStimulus(HiveMindSavedData hive) {
         StimulusType best = StimulusType.MELEE;
@@ -30,11 +28,7 @@ public final class HiveSquadComposer {
     }
 
     public static List<EntityType<? extends MycelialMob>> composeWaveSquad(
-            HiveMindSavedData hive,
-            HiveDoctrine doctrine,
-            int milestone,
-            RandomSource random
-    ) {
+            HiveMindSavedData hive, HiveDoctrine doctrine, int milestone, RandomSource random) {
         return composeWaveSquad(hive, doctrine, milestone, random, HiveBlackboard.PacingPhase.BUILD_UP, 0, false);
     }
 
@@ -45,18 +39,9 @@ public final class HiveSquadComposer {
             RandomSource random,
             HiveBlackboard.PacingPhase pacingPhase,
             int symbioticCount,
-            boolean fungalTideActive
-    ) {
+            boolean fungalTideActive) {
         return composeWaveSquad(
-                hive,
-                doctrine,
-                milestone,
-                random,
-                pacingPhase,
-                symbioticCount,
-                fungalTideActive,
-                null,
-                null);
+                hive, doctrine, milestone, random, pacingPhase, symbioticCount, fungalTideActive, null, null);
     }
 
     public static List<EntityType<? extends MycelialMob>> composeWaveSquad(
@@ -68,15 +53,15 @@ public final class HiveSquadComposer {
             int symbioticCount,
             boolean fungalTideActive,
             @javax.annotation.Nullable HiveCampaignDirector.HiveCampaignOperation operation,
-            @javax.annotation.Nullable StimulusType predictedStimulus
-    ) {
+            @javax.annotation.Nullable StimulusType predictedStimulus) {
         StimulusType dominant = findDominantStimulus(hive);
-        int count = switch (milestone) {
-            case 25 -> 3;
-            case 50 -> 4;
-            case 75 -> 5;
-            default -> 6;
-        };
+        int count =
+                switch (milestone) {
+                    case 25 -> 3;
+                    case 50 -> 4;
+                    case 75 -> 5;
+                    default -> 6;
+                };
         if (doctrine == HiveDoctrine.SIEGE_ASSAULT) {
             count++;
         }
@@ -93,9 +78,10 @@ public final class HiveSquadComposer {
         boolean addedPredictiveCounter = (predictedStimulus == null || predictedStimulus == dominant);
         boolean appliedOpSpecialty = operation == null;
         for (int i = 0; i < count; i++) {
-            if (i == 0 && (doctrine == HiveDoctrine.RECOVERY
-                    || operation == HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION
-                    || (symbioticCount > 0 && doctrine != HiveDoctrine.DORMANT))) {
+            if (i == 0
+                    && (doctrine == HiveDoctrine.RECOVERY
+                            || operation == HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION
+                            || (symbioticCount > 0 && doctrine != HiveDoctrine.DORMANT))) {
                 squad.add(ModEntities.SPORE_ARCHITECT.get());
                 if (operation == HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION) {
                     appliedOpSpecialty = true;
@@ -129,10 +115,7 @@ public final class HiveSquadComposer {
     }
 
     public static List<EntityType<? extends MycelialMob>> composeIncubatorPair(
-            HiveMindSavedData hive,
-            HiveDoctrine doctrine,
-            boolean hasLinks
-    ) {
+            HiveMindSavedData hive, HiveDoctrine doctrine, boolean hasLinks) {
         StimulusType dominant = findDominantStimulus(hive);
         List<EntityType<? extends MycelialMob>> pool = counterPoolFor(dominant);
         EntityType<? extends MycelialMob> lead = doctrine == HiveDoctrine.RECOVERY
@@ -147,30 +130,15 @@ public final class HiveSquadComposer {
     private static List<EntityType<? extends MycelialMob>> counterPoolFor(StimulusType dominant) {
         return switch (dominant) {
             case MELEE -> List.of(
-                    ModEntities.ACID_SPITTER.get(),
-                    ModEntities.MYCELIAL_STALKER.get(),
-                    ModEntities.PYRO_SHROOM.get()
-            );
+                    ModEntities.ACID_SPITTER.get(), ModEntities.MYCELIAL_STALKER.get(), ModEntities.PYRO_SHROOM.get());
             case PROJECTILE -> List.of(
-                    ModEntities.CHITIN_BRUTE.get(),
-                    ModEntities.BURROWER.get(),
-                    ModEntities.MYCELIAL_STALKER.get()
-            );
+                    ModEntities.CHITIN_BRUTE.get(), ModEntities.BURROWER.get(), ModEntities.MYCELIAL_STALKER.get());
             case FIRE -> List.of(
-                    ModEntities.PYRO_SHROOM.get(),
-                    ModEntities.COLONY_WARDEN.get(),
-                    ModEntities.ACID_SPITTER.get()
-            );
+                    ModEntities.PYRO_SHROOM.get(), ModEntities.COLONY_WARDEN.get(), ModEntities.ACID_SPITTER.get());
             case EXPLOSION -> List.of(
-                    ModEntities.GOLIATH_CARRIER.get(),
-                    ModEntities.SPORELING.get(),
-                    ModEntities.BURROWER.get()
-            );
+                    ModEntities.GOLIATH_CARRIER.get(), ModEntities.SPORELING.get(), ModEntities.BURROWER.get());
             case MAGIC -> List.of(
-                    ModEntities.SYNAPSE_WEAVER.get(),
-                    ModEntities.LEECH_PARASITE.get(),
-                    ModEntities.ACID_SPITTER.get()
-            );
+                    ModEntities.SYNAPSE_WEAVER.get(), ModEntities.LEECH_PARASITE.get(), ModEntities.ACID_SPITTER.get());
         };
     }
 }

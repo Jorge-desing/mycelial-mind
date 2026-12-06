@@ -205,14 +205,11 @@ public final class PostMatriarchExpeditionRules {
         }
     }
 
-    public record EnclaveSnapshot(int outcomeId, int x, int z, int stability) {
-    }
+    public record EnclaveSnapshot(int outcomeId, int x, int z, int stability) {}
 
-    public record CorridorLink(int indexA, int indexB, int outcomeA, int outcomeB, int distanceBlocks) {
-    }
+    public record CorridorLink(int indexA, int indexB, int outcomeA, int outcomeB, int distanceBlocks) {}
 
-    private PostMatriarchExpeditionRules() {
-    }
+    private PostMatriarchExpeditionRules() {}
 
     /** The original Matriarch flag is the migration path for worlds created before expeditions existed. */
     public static boolean isUnlocked(HiveMindSavedData hive) {
@@ -247,12 +244,7 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static boolean canStartNextRoutePulse(
-            boolean hasActivePylon,
-            int nearbyHostiles,
-            int pulsesCompleted,
-            long gameTime,
-            long lastPulseGameTime
-    ) {
+            boolean hasActivePylon, int nearbyHostiles, int pulsesCompleted, long gameTime, long lastPulseGameTime) {
         return hasActivePylon
                 && Math.max(0, nearbyHostiles) == 0
                 && pulsesCompleted < REQUIRED_ROUTE_PULSES
@@ -271,10 +263,7 @@ public final class PostMatriarchExpeditionRules {
      * Bounds extra pulse attackers when Cycle pressure coincides with hyper-saturated soil under HYPHAL_OVERLOAD.
      */
     public static int computePulseExtraAttackers(
-            int cycleExtraAttackers,
-            boolean hyperSaturated,
-            boolean hyphalOverloadActive
-    ) {
+            int cycleExtraAttackers, boolean hyperSaturated, boolean hyphalOverloadActive) {
         int base = Math.max(0, cycleExtraAttackers);
         int epigeneticBonus = (hyperSaturated && hyphalOverloadActive) ? 1 : 0;
         return Math.min(MAX_TOTAL_EXTRA_ATTACKERS, base + epigeneticBonus);
@@ -284,10 +273,7 @@ public final class PostMatriarchExpeditionRules {
      * Adjusts pulse wave elite promotion chance from local chunk epigenetics, clamped strictly inside [0.0, 0.95].
      */
     public static double computePulsePromotionChance(
-            double baseChance,
-            boolean cauterizedScar,
-            boolean hyperSaturated
-    ) {
+            double baseChance, boolean cauterizedScar, boolean hyperSaturated) {
         double raw = Double.isFinite(baseChance) ? baseChance : 0.0D;
         if (cauterizedScar && !hyperSaturated) {
             raw -= EPIGENETIC_COUNTER_PROMOTION_REDUCTION;
@@ -314,13 +300,13 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static ExpeditionCounterMeasure selectAdaptiveCounterMeasure(
-            boolean bastionDominant,
-            boolean hyperSaturated,
-            boolean hasActivePylon,
-            int phaseIndex
-    ) {
+            boolean bastionDominant, boolean hyperSaturated, boolean hasActivePylon, int phaseIndex) {
         return selectAdaptiveCounterMeasure(
-                bastionDominant, hyperSaturated, hasActivePylon, phaseIndex, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
+                bastionDominant,
+                hyperSaturated,
+                hasActivePylon,
+                phaseIndex,
+                ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
     }
 
     public static ExpeditionCounterMeasure selectAdaptiveCounterMeasure(
@@ -328,8 +314,7 @@ public final class PostMatriarchExpeditionRules {
             boolean hyperSaturated,
             boolean hasActivePylon,
             int phaseIndex,
-            ExpeditionDimensionHazard hazard
-    ) {
+            ExpeditionDimensionHazard hazard) {
         if (hazard == ExpeditionDimensionHazard.VOID_DESYNC) {
             return (Math.max(0, phaseIndex) % 3 == 2 && hasActivePylon)
                     ? ExpeditionCounterMeasure.PYLON_SIPHON
@@ -341,8 +326,8 @@ public final class PostMatriarchExpeditionRules {
         ExpeditionCounterMeasure primary = (bastionDominant && hasActivePylon)
                 ? ExpeditionCounterMeasure.PYLON_SIPHON
                 : hyperSaturated
-                ? ExpeditionCounterMeasure.OVERPRESSURE_VEIN
-                : ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE;
+                        ? ExpeditionCounterMeasure.OVERPRESSURE_VEIN
+                        : ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE;
         if (Math.max(0, phaseIndex) % 3 == 2 && primary != ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE) {
             return ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE;
         }
@@ -351,7 +336,11 @@ public final class PostMatriarchExpeditionRules {
 
     public static boolean canTriggerCounterMeasure(int triggeredCount, long gameTime, long lastTriggerGameTime) {
         return canTriggerCounterMeasure(
-                triggeredCount, gameTime, lastTriggerGameTime, ExpeditionDirective.NONE, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
+                triggeredCount,
+                gameTime,
+                lastTriggerGameTime,
+                ExpeditionDirective.NONE,
+                ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
     }
 
     public static long computeEffectiveCounterMeasureCooldownTicks(ExpeditionDirective directive) {
@@ -359,9 +348,7 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static long computeEffectiveCounterMeasureCooldownTicks(
-            ExpeditionDirective directive,
-            ExpeditionDimensionHazard hazard
-    ) {
+            ExpeditionDirective directive, ExpeditionDimensionHazard hazard) {
         double raw = COUNTER_MEASURE_COOLDOWN_TICKS;
         if (directive == ExpeditionDirective.THERMAL_SILENCE) {
             raw *= THERMAL_SILENCE_COOLDOWN_SCALE;
@@ -375,11 +362,7 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static boolean canTriggerCounterMeasure(
-            int triggeredCount,
-            long gameTime,
-            long lastTriggerGameTime,
-            ExpeditionDirective directive
-    ) {
+            int triggeredCount, long gameTime, long lastTriggerGameTime, ExpeditionDirective directive) {
         return canTriggerCounterMeasure(
                 triggeredCount, gameTime, lastTriggerGameTime, directive, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
     }
@@ -389,8 +372,7 @@ public final class PostMatriarchExpeditionRules {
             long gameTime,
             long lastTriggerGameTime,
             ExpeditionDirective directive,
-            ExpeditionDimensionHazard hazard
-    ) {
+            ExpeditionDimensionHazard hazard) {
         if (triggeredCount < 0 || triggeredCount >= MAX_COUNTER_MEASURES_PER_EXPEDITION) {
             return false;
         }
@@ -403,8 +385,7 @@ public final class PostMatriarchExpeditionRules {
             int pulsesCompleted,
             boolean pulseInProgress,
             int linkedFloraCount,
-            int synapseSamples
-    ) {
+            int synapseSamples) {
         return hasActiveExpedition
                 && pulsesCompleted <= 0
                 && !pulseInProgress
@@ -488,8 +469,7 @@ public final class PostMatriarchExpeditionRules {
             long immunityUntilGameTime,
             int enclaveStability,
             boolean underFungalTide,
-            boolean triadActive
-    ) {
+            boolean triadActive) {
         if (peaceful || hasActiveSiege || now < immunityUntilGameTime) {
             return false;
         }
@@ -500,11 +480,7 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static boolean canRecordSynapseSample(
-            boolean peacefulDifficulty,
-            boolean fakePlayer,
-            int currentSamples,
-            boolean validStage
-    ) {
+            boolean peacefulDifficulty, boolean fakePlayer, int currentSamples, boolean validStage) {
         return !peacefulDifficulty
                 && !fakePlayer
                 && validStage
@@ -531,8 +507,7 @@ public final class PostMatriarchExpeditionRules {
                 case 1 -> routes.add(snap);
                 case 2 -> gardens.add(snap);
                 case 3 -> synapses.add(snap);
-                default -> {
-                }
+                default -> {}
             }
         }
         for (EnclaveSnapshot r : routes) {
@@ -558,10 +533,7 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static int computeEnclaveStabilityDelta(
-            boolean underFungalTide,
-            boolean pylonProtected,
-            boolean colonyPatrolled
-    ) {
+            boolean underFungalTide, boolean pylonProtected, boolean colonyPatrolled) {
         if (underFungalTide) {
             if (pylonProtected && colonyPatrolled) {
                 return 1;
@@ -581,13 +553,13 @@ public final class PostMatriarchExpeditionRules {
     }
 
     public static int computeEnclaveStabilityDelta(
-            boolean underFungalTide,
-            boolean pylonProtected,
-            boolean colonyPatrolled,
-            boolean strongCorridorNeighbor
-    ) {
+            boolean underFungalTide, boolean pylonProtected, boolean colonyPatrolled, boolean strongCorridorNeighbor) {
         return computeEnclaveStabilityDelta(
-                underFungalTide, pylonProtected, colonyPatrolled, strongCorridorNeighbor, ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
+                underFungalTide,
+                pylonProtected,
+                colonyPatrolled,
+                strongCorridorNeighbor,
+                ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
     }
 
     public static int computeEnclaveStabilityDelta(
@@ -595,8 +567,7 @@ public final class PostMatriarchExpeditionRules {
             boolean pylonProtected,
             boolean colonyPatrolled,
             boolean strongCorridorNeighbor,
-            ExpeditionDimensionHazard hazard
-    ) {
+            ExpeditionDimensionHazard hazard) {
         int base = computeEnclaveStabilityDelta(underFungalTide, pylonProtected, colonyPatrolled);
         int corridor = strongCorridorNeighbor ? base + CORRIDOR_STABILITY_SHARE_BONUS : base;
         if (hazard == ExpeditionDimensionHazard.THERMAL_CORROSION && !pylonProtected && !colonyPatrolled) {

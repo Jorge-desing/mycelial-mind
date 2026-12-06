@@ -11,9 +11,9 @@ import net.neoforged.neoforge.common.conditions.ICondition;
  * to be gated dynamically by boolean {@link MycelialConfig} flags.
  */
 public record MycelialConfigCondition(String flag) implements ICondition {
-    public static final MapCodec<MycelialConfigCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.STRING.fieldOf("flag").forGetter(MycelialConfigCondition::flag)
-    ).apply(instance, MycelialConfigCondition::new));
+    public static final MapCodec<MycelialConfigCondition> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(Codec.STRING.fieldOf("flag").forGetter(MycelialConfigCondition::flag))
+                    .apply(instance, MycelialConfigCondition::new));
 
     @Override
     public boolean test(IContext context) {

@@ -37,8 +37,8 @@ class ModCompatTest {
     private static final Path REPO_ROOT = resolveRepoRoot();
     private static final Path MAIN_DATA = REPO_ROOT.resolve("src/main/resources/data/mycelialmind");
     private static final Path REGISTRY_ROOT = REPO_ROOT.resolve("src/main/java/com/alex/mycelialmind/registry");
-    private static final Pattern REGISTER_BLOCK_PATTERN = Pattern.compile("registerBlock\\(\"([a-z0-9_]+)\"");
-    private static final Pattern REGISTER_ITEM_PATTERN = Pattern.compile("ITEMS\\.register\\(\"([a-z0-9_]+)\"");
+    private static final Pattern REGISTER_BLOCK_PATTERN = Pattern.compile("registerBlock\\(\\s*\"([a-z0-9_]+)\"");
+    private static final Pattern REGISTER_ITEM_PATTERN = Pattern.compile("ITEMS\\.register\\(\\s*\"([a-z0-9_]+)\"");
     private static final Set<String> RESTRICTED_BOSS_OUTPUTS = Set.of(
             "mycelialmind:hive_heart",
             "mycelialmind:overmind_essence",

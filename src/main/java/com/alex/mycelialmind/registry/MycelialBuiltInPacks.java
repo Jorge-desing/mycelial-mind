@@ -3,6 +3,7 @@ package com.alex.mycelialmind.registry;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
+import java.util.Locale;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -13,8 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.gametest.GameTestHooks;
-
-import java.util.Locale;
 
 /**
  * Exposes optional built-in server datapacks ({@code hardcore_overmind} and {@code relaxed_research})
@@ -34,8 +33,7 @@ public final class MycelialBuiltInPacks {
         }
     }
 
-    private MycelialBuiltInPacks() {
-    }
+    private MycelialBuiltInPacks() {}
 
     public static void onAddPackFinders(AddPackFindersEvent event) {
         if (event.getPackType() != PackType.SERVER_DATA || GameTestHooks.isGametestServer()) {
@@ -47,23 +45,18 @@ public final class MycelialBuiltInPacks {
                 Component.translatable("pack.mycelialmind.hardcore_overmind.title"),
                 PackSource.FEATURE,
                 false,
-                Pack.Position.TOP
-        );
+                Pack.Position.TOP);
         event.addPackFinders(
                 ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "packs/relaxed_research"),
                 PackType.SERVER_DATA,
                 Component.translatable("pack.mycelialmind.relaxed_research.title"),
                 PackSource.FEATURE,
                 false,
-                Pack.Position.TOP
-        );
+                Pack.Position.TOP);
     }
 
     public static ActivePreset detectPresetFromValues(
-            int amethystPylonFuel,
-            int concentratedAntidoteAmmo,
-            int biomassNutrient
-    ) {
+            int amethystPylonFuel, int concentratedAntidoteAmmo, int biomassNutrient) {
         if (amethystPylonFuel == 25 && concentratedAntidoteAmmo == 64 && biomassNutrient == 15) {
             return ActivePreset.DEFAULT;
         }

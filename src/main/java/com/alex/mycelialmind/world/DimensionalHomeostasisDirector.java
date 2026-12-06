@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.world;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.AntibodyCystBlock;
 import com.alex.mycelialmind.block.PurificationPylonBlock;
 import com.alex.mycelialmind.block.PurificationTurretBlock;
@@ -28,8 +27,17 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDamageTypes;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,15 +66,6 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-
 /**
  * Coordinates Dimensional Homeostasis inside deep_mycelium:
  * tracks foreign block placements/explosions, escalates per-chunk Immune Response,
@@ -74,17 +73,13 @@ import java.util.UUID;
  */
 public final class DimensionalHomeostasisDirector {
     private static final int CHUNK_STEP_INTERVAL_TICKS = 40; // 2 seconds
-    private static final int ACID_RAIN_INTERVAL_TICKS = 30;  // 1.5 seconds
-    private static final int HUD_SYNC_INTERVAL_TICKS = 20;   // 1 second
+    private static final int ACID_RAIN_INTERVAL_TICKS = 30; // 1.5 seconds
+    private static final int HUD_SYNC_INTERVAL_TICKS = 20; // 1 second
     private static final EquipmentSlot[] ARMOR_SLOTS = {
-            EquipmentSlot.HEAD,
-            EquipmentSlot.CHEST,
-            EquipmentSlot.LEGS,
-            EquipmentSlot.FEET
+        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
 
-    private DimensionalHomeostasisDirector() {
-    }
+    private DimensionalHomeostasisDirector() {}
 
     public static double applyProgressionStressScaling(ServerLevel level, double delta) {
         if (delta == 0.0) {
@@ -115,8 +110,7 @@ public final class DimensionalHomeostasisDirector {
                 id.getPath(),
                 state.isAir(),
                 !state.getFluidState().isEmpty() && state.liquid(),
-                isBedrock
-        );
+                isBedrock);
     }
 
     public static boolean isNaturalCavernCeiling(BlockState state) {
@@ -132,7 +126,8 @@ public final class DimensionalHomeostasisDirector {
                 || !MycelialConfig.HOMEOSTASIS_ENABLED.get()) {
             return;
         }
-        handleForeignPlacement(serverLevel, event.getPos(), event.getPlacedBlock(), event.getEntity() instanceof Player);
+        handleForeignPlacement(
+                serverLevel, event.getPos(), event.getPlacedBlock(), event.getEntity() instanceof Player);
     }
 
     @SubscribeEvent
@@ -146,7 +141,8 @@ public final class DimensionalHomeostasisDirector {
         handleBlockBreak(serverLevel, event.getPos(), event.getState(), event.getPlayer());
     }
 
-    public static void handleBlockBreak(ServerLevel serverLevel, BlockPos pos, BlockState state, @Nullable Player player) {
+    public static void handleBlockBreak(
+            ServerLevel serverLevel, BlockPos pos, BlockState state, @Nullable Player player) {
         if (!MycelialConfig.HOMEOSTASIS_ENABLED.get()) {
             return;
         }
@@ -158,8 +154,7 @@ public final class DimensionalHomeostasisDirector {
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         boolean nearSymbiotic = PurificationZoneTracker.get(serverLevel).hasNearbySymbioticNode(pos, 16);
         double trauma = DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                id.getNamespace(), id.getPath(), nearSymbiotic
-        );
+                id.getNamespace(), id.getPath(), nearSymbiotic);
         if (trauma > 0.0) {
             ChunkPos cp = new ChunkPos(pos);
             double scaled = applyProgressionStressScaling(serverLevel, trauma);
@@ -176,7 +171,11 @@ public final class DimensionalHomeostasisDirector {
             return;
         }
         BlockPos center = BlockPos.containing(event.getExplosion().center());
-        recordExplosionImpact(serverLevel, center, event.getAffectedBlocks().size(), event.getExplosion().radius());
+        recordExplosionImpact(
+                serverLevel,
+                center,
+                event.getAffectedBlocks().size(),
+                event.getExplosion().radius());
     }
 
     @SubscribeEvent
@@ -207,7 +206,8 @@ public final class DimensionalHomeostasisDirector {
         }
     }
 
-    public static void handleForeignPlacement(ServerLevel level, BlockPos pos, BlockState placedState, boolean placedByPlayer) {
+    public static void handleForeignPlacement(
+            ServerLevel level, BlockPos pos, BlockState placedState, boolean placedByPlayer) {
         if (!MycelialConfig.HOMEOSTASIS_ENABLED.get()) {
             return;
         }
@@ -217,7 +217,9 @@ public final class DimensionalHomeostasisDirector {
         long now = level.getGameTime();
 
         if (placedState.getBlock() instanceof SymbioticNodeBlock) {
-            data.sedateArea(chunkPos, 0,
+            data.sedateArea(
+                    chunkPos,
+                    0,
                     DimensionalHomeostasisEngine.SYMBIOTIC_PLACE_CALM,
                     DimensionalHomeostasisEngine.SYMBIOTIC_SENSITIZATION_REDUCTION,
                     now);
@@ -251,8 +253,10 @@ public final class DimensionalHomeostasisDirector {
         if (placedByPlayer && isForeignBlock(placedState)) {
             reconcileForeignBlocksInChunk(level, data, chunkPos);
             data.recordForeignBlock(pos);
-            double next = data.addSensitizedStress(chunkPos,
-                    applyProgressionStressScaling(level, DimensionalHomeostasisEngine.FOREIGN_BLOCK_PLACE_STRESS), now);
+            double next = data.addSensitizedStress(
+                    chunkPos,
+                    applyProgressionStressScaling(level, DimensionalHomeostasisEngine.FOREIGN_BLOCK_PLACE_STRESS),
+                    now);
             checkAndAnnounceTransition(level, chunkPos, next);
         }
     }
@@ -262,8 +266,7 @@ public final class DimensionalHomeostasisDirector {
             return;
         }
         double delta = DimensionalHomeostasisEngine.computeExplosionStress(
-                affectedBlocks, radius, MycelialConfig.HOMEOSTASIS_EXPLOSION_STRESS_SCALE.get()
-        );
+                affectedBlocks, radius, MycelialConfig.HOMEOSTASIS_EXPLOSION_STRESS_SCALE.get());
         DimensionalHomeostasisSavedData data = DimensionalHomeostasisSavedData.get(level);
         ChunkPos epicentre = new ChunkPos(center);
         long now = level.getGameTime();
@@ -275,11 +278,8 @@ public final class DimensionalHomeostasisDirector {
             double spillover = delta * 0.4;
             int cx = epicentre.x;
             int cz = epicentre.z;
-            for (ChunkPos neighbor : new ChunkPos[]{
-                    new ChunkPos(cx + 1, cz),
-                    new ChunkPos(cx - 1, cz),
-                    new ChunkPos(cx, cz + 1),
-                    new ChunkPos(cx, cz - 1)
+            for (ChunkPos neighbor : new ChunkPos[] {
+                new ChunkPos(cx + 1, cz), new ChunkPos(cx - 1, cz), new ChunkPos(cx, cz + 1), new ChunkPos(cx, cz - 1)
             }) {
                 double nStress = data.addSensitizedStress(neighbor, spillover, now);
                 checkAndAnnounceTransition(level, neighbor, nStress);
@@ -316,12 +316,13 @@ public final class DimensionalHomeostasisDirector {
         int nearbyTurrets = countTurretsNear(level, data, anchor, 24);
         int nearbySymbiotic = countSymbioticNodesNear(tracker, anchor, 24);
 
-        double delta = applyProgressionStressScaling(level,
+        double delta = applyProgressionStressScaling(
+                level,
                 DimensionalHomeostasisEngine.computePeriodicStressDelta(
                         activePylons, maxPylonTier, nearbyTurrets, nearbySymbiotic));
         SovereignColonyData nearbyColony = SovereignColonySavedData.get(level).findNearestColony(anchor, null, 24.0D);
-        boolean activeColony = nearbyColony != null
-                && SovereignNexusBlockEntity.isColonyActive(level, nearbyColony.getNexusPos());
+        boolean activeColony =
+                nearbyColony != null && SovereignNexusBlockEntity.isColonyActive(level, nearbyColony.getNexusPos());
         if (activeColony) {
             delta -= 1.5D * nearbyColony.getTier();
         }
@@ -330,11 +331,10 @@ public final class DimensionalHomeostasisDirector {
             epigenetics.applyPassiveDecay(level.getGameTime());
             boolean resonantColony = activeColony
                     && !ColonySymbioticResonance.isAcousticCautionActive(level, nearbyColony, level.getGameTime());
-            delta += applyProgressionStressScaling(level,
+            delta += applyProgressionStressScaling(
+                    level,
                     DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(
-                            epigenetics.getSporeSaturation(),
-                            epigenetics.getPurificationTrauma(),
-                            resonantColony));
+                            epigenetics.getSporeSaturation(), epigenetics.getPurificationTrauma(), resonantColony));
         }
         double currentStress = data.getStress(chunkPos);
         if (currentStress <= 0.0 && delta <= 0.0) {
@@ -348,12 +348,8 @@ public final class DimensionalHomeostasisDirector {
         HomeostasisStage stage = checkAndAnnounceTransition(level, chunkPos, nextStress);
 
         if (stage != HomeostasisStage.STABLE) {
-            HiveBlackboard.getInfluenceMap(level).addInfluence(
-                    anchor,
-                    0.15F,
-                    0.30F,
-                    stage == HomeostasisStage.IMMUNE_RESPONSE ? 0.65F : 0.35F
-            );
+            HiveBlackboard.getInfluenceMap(level)
+                    .addInfluence(anchor, 0.15F, 0.30F, stage == HomeostasisStage.IMMUNE_RESPONSE ? 0.65F : 0.35F);
         }
 
         if (stage == HomeostasisStage.IMMUNE_RESPONSE) {
@@ -369,26 +365,21 @@ public final class DimensionalHomeostasisDirector {
     }
 
     public static int diffuseInflammationToNeighbors(
-            ServerLevel level,
-            DimensionalHomeostasisSavedData data,
-            ChunkPos sourceChunk,
-            double sourceStress
-    ) {
+            ServerLevel level, DimensionalHomeostasisSavedData data, ChunkPos sourceChunk, double sourceStress) {
         if (sourceStress < DimensionalHomeostasisEngine.IMMUNE_THRESHOLD) {
             return 0;
         }
         int diffused = 0;
         long now = level.getGameTime();
-        for (ChunkPos neighbor : new ChunkPos[]{
-                new ChunkPos(sourceChunk.x + 1, sourceChunk.z),
-                new ChunkPos(sourceChunk.x - 1, sourceChunk.z),
-                new ChunkPos(sourceChunk.x, sourceChunk.z + 1),
-                new ChunkPos(sourceChunk.x, sourceChunk.z - 1)
+        for (ChunkPos neighbor : new ChunkPos[] {
+            new ChunkPos(sourceChunk.x + 1, sourceChunk.z),
+            new ChunkPos(sourceChunk.x - 1, sourceChunk.z),
+            new ChunkPos(sourceChunk.x, sourceChunk.z + 1),
+            new ChunkPos(sourceChunk.x, sourceChunk.z - 1)
         }) {
             double neighborStress = data.getStress(neighbor);
             double transfer = DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                    sourceStress, neighborStress, hasLiveForeignBlocks(level, data, neighbor)
-            );
+                    sourceStress, neighborStress, hasLiveForeignBlocks(level, data, neighbor));
             if (transfer > 0.0) {
                 double nextNeighbor = data.addStress(neighbor, transfer, now);
                 checkAndAnnounceTransition(level, neighbor, nextNeighbor);
@@ -399,22 +390,22 @@ public final class DimensionalHomeostasisDirector {
     }
 
     public static int trySpawnLeukocytePatrol(
-            ServerLevel level,
-            DimensionalHomeostasisSavedData data,
-            ChunkPos chunkPos,
-            BlockPos anchor
-    ) {
+            ServerLevel level, DimensionalHomeostasisSavedData data, ChunkPos chunkPos, BlockPos anchor) {
         long now = level.getGameTime();
         long lastWave = data.getLastLeukocyteWaveTick(chunkPos);
         if (lastWave > 0L && (now - lastWave) < DimensionalHomeostasisEngine.LEUKOCYTE_PATROL_COOLDOWN_TICKS) {
             return 0;
         }
-        int nearbyMobs = level.getEntitiesOfClass(MycelialMob.class, new AABB(anchor).inflate(32.0D)).size();
+        int nearbyMobs = level.getEntitiesOfClass(MycelialMob.class, new AABB(anchor).inflate(32.0D))
+                .size();
         if (nearbyMobs >= 10) {
             return 0;
         }
-        boolean hasTarget = !level.getEntitiesOfClass(ServerPlayer.class, new AABB(anchor).inflate(36.0D),
-                p -> !p.isCreative() && !p.isSpectator()).isEmpty()
+        boolean hasTarget = !level.getEntitiesOfClass(
+                                ServerPlayer.class,
+                                new AABB(anchor).inflate(36.0D),
+                                p -> !p.isCreative() && !p.isSpectator())
+                        .isEmpty()
                 || hasLiveForeignBlocks(level, data, chunkPos);
         if (!hasTarget) {
             return 0;
@@ -426,8 +417,7 @@ public final class DimensionalHomeostasisDirector {
                 ModEntities.SPORELING.get(),
                 ModEntities.LEECH_PARASITE.get(),
                 ModEntities.ACID_SPITTER.get(),
-                ModEntities.BURROWER.get()
-        );
+                ModEntities.BURROWER.get());
         for (int i = 0; i < count; i++) {
             BlockPos candidate = findLeukocyteSpawnPos(level, anchor, i);
             if (candidate == null) {
@@ -438,8 +428,12 @@ public final class DimensionalHomeostasisDirector {
             if (mob == null) {
                 continue;
             }
-            mob.moveTo(candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5,
-                    level.random.nextFloat() * 360.0F, 0.0F);
+            mob.moveTo(
+                    candidate.getX() + 0.5,
+                    candidate.getY(),
+                    candidate.getZ() + 0.5,
+                    level.random.nextFloat() * 360.0F,
+                    0.0F);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(candidate), MobSpawnType.EVENT, null);
             mob.setAggressive(true);
             if (!level.getWorldBorder().isWithinBounds(mob.blockPosition())
@@ -447,9 +441,16 @@ public final class DimensionalHomeostasisDirector {
                     || !level.addFreshEntity(mob)) {
                 continue;
             }
-            level.sendParticles(ModParticles.NECROTIC_MIST.get(),
-                    candidate.getX() + 0.5, candidate.getY() + 0.8, candidate.getZ() + 0.5,
-                    10, 0.35, 0.35, 0.35, 0.03);
+            level.sendParticles(
+                    ModParticles.NECROTIC_MIST.get(),
+                    candidate.getX() + 0.5,
+                    candidate.getY() + 0.8,
+                    candidate.getZ() + 0.5,
+                    10,
+                    0.35,
+                    0.35,
+                    0.35,
+                    0.03);
             spawned++;
         }
         if (spawned > 0) {
@@ -477,7 +478,9 @@ public final class DimensionalHomeostasisDirector {
                 }
                 if (level.getBlockState(pos).isAir()
                         && level.getBlockState(pos.above()).isAir()
-                        && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty()) {
+                        && !level.getBlockState(pos.below())
+                                .getCollisionShape(level, pos.below())
+                                .isEmpty()) {
                     return pos;
                 }
             }
@@ -518,7 +521,8 @@ public final class DimensionalHomeostasisDirector {
         }
     }
 
-    public static int tryEncapsulateChunk(ServerLevel level, ChunkPos chunkPos, int maxPlacements, boolean deterministic) {
+    public static int tryEncapsulateChunk(
+            ServerLevel level, ChunkPos chunkPos, int maxPlacements, boolean deterministic) {
         if (maxPlacements <= 0) {
             return 0;
         }
@@ -574,8 +578,7 @@ public final class DimensionalHomeostasisDirector {
             }
 
             List<Direction> dirs = new ArrayList<>(List.of(
-                    Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN
-            ));
+                    Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN));
             if (!deterministic) {
                 Collections.shuffle(dirs, new java.util.Random(level.random.nextLong()));
             }
@@ -594,13 +597,28 @@ public final class DimensionalHomeostasisDirector {
                 if (!level.setBlock(wrapPos, ModBlocks.ANTIBODY_CYST.get().defaultBlockState(), 3)) {
                     continue;
                 }
-                level.sendParticles(ModParticles.NECROTIC_MIST.get(),
-                        wrapPos.getX() + 0.5, wrapPos.getY() + 0.5, wrapPos.getZ() + 0.5,
-                        8, 0.25, 0.25, 0.25, 0.02);
-                level.sendParticles(ModParticles.ACID_DROPLET.get(),
-                        wrapPos.getX() + 0.5, wrapPos.getY() + 0.5, wrapPos.getZ() + 0.5,
-                        6, 0.25, 0.25, 0.25, 0.02);
-                level.playSound(null, wrapPos, ModSounds.ANTIBODY_CYST_ENCAPSULATE.get(), SoundSource.BLOCKS, 0.65F, 0.85F);
+                level.sendParticles(
+                        ModParticles.NECROTIC_MIST.get(),
+                        wrapPos.getX() + 0.5,
+                        wrapPos.getY() + 0.5,
+                        wrapPos.getZ() + 0.5,
+                        8,
+                        0.25,
+                        0.25,
+                        0.25,
+                        0.02);
+                level.sendParticles(
+                        ModParticles.ACID_DROPLET.get(),
+                        wrapPos.getX() + 0.5,
+                        wrapPos.getY() + 0.5,
+                        wrapPos.getZ() + 0.5,
+                        6,
+                        0.25,
+                        0.25,
+                        0.25,
+                        0.02);
+                level.playSound(
+                        null, wrapPos, ModSounds.ANTIBODY_CYST_ENCAPSULATE.get(), SoundSource.BLOCKS, 0.65F, 0.85F);
                 placed++;
 
                 if (level.getBlockEntity(target) instanceof PurificationTurretBlockEntity turret
@@ -640,10 +658,10 @@ public final class DimensionalHomeostasisDirector {
         return hasNearbyBlock(level, pos, ModBlocks.MYCELIAL_RIFT.get(), 2);
     }
 
-    private static boolean hasNearbyBlock(ServerLevel level, BlockPos center, net.minecraft.world.level.block.Block block, int radius) {
+    private static boolean hasNearbyBlock(
+            ServerLevel level, BlockPos center, net.minecraft.world.level.block.Block block, int radius) {
         for (BlockPos p : BlockPos.betweenClosed(
-                center.offset(-radius, -radius, -radius),
-                center.offset(radius, radius, radius))) {
+                center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
             if (level.getBlockState(p).is(block)) {
                 return true;
             }
@@ -668,54 +686,97 @@ public final class DimensionalHomeostasisDirector {
 
             AABB area = player.getBoundingBox().inflate(24.0D);
             for (MycelialMob mob : level.getEntitiesOfClass(MycelialMob.class, area)) {
-                if (mob.isAlive() && affectedEntities.add(mob.getUUID())
+                if (mob.isAlive()
+                        && affectedEntities.add(mob.getUUID())
                         && isExposedToCeilingAcidRain(level, mob.blockPosition())) {
                     mob.heal(1.5F);
                     mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false));
-                    level.sendParticles(ModParticles.SPORE_FALL.get(),
-                            mob.getX(), mob.getY() + 1.0, mob.getZ(), 4, 0.3, 0.3, 0.3, 0.01);
+                    level.sendParticles(
+                            ModParticles.SPORE_FALL.get(),
+                            mob.getX(),
+                            mob.getY() + 1.0,
+                            mob.getZ(),
+                            4,
+                            0.3,
+                            0.3,
+                            0.3,
+                            0.01);
                 }
             }
             for (PurifierDroneEntity drone : level.getEntitiesOfClass(PurifierDroneEntity.class, area)) {
-                if (drone.isAlive() && affectedEntities.add(drone.getUUID())
+                if (drone.isAlive()
+                        && affectedEntities.add(drone.getUUID())
                         && isExposedToCeilingAcidRain(level, drone.blockPosition())) {
                     drone.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), 1.0F);
                     drone.setJammedTicks(Math.max(drone.getJammedTicks(), 60));
                 }
             }
             for (MycelialChimeraEntity chimera : level.getEntitiesOfClass(MycelialChimeraEntity.class, area)) {
-                if (chimera.isAlive() && affectedEntities.add(chimera.getUUID())
+                if (chimera.isAlive()
+                        && affectedEntities.add(chimera.getUUID())
                         && isExposedToCeilingAcidRain(level, chimera.blockPosition())) {
                     float delta = LivingBattlefieldSystem.computeChimeraAcidRainDelta(
                             chimera.hasGene(AdaptationTrait.FIRE_RESISTANT),
-                            chimera.hasGene(AdaptationTrait.MAGIC_CARAPACE)
-                    );
+                            chimera.hasGene(AdaptationTrait.MAGIC_CARAPACE));
                     if (delta > 0.0F) {
                         chimera.heal(delta);
-                        level.sendParticles(ModParticles.SPORE_FALL.get(),
-                                chimera.getX(), chimera.getY() + 1.0, chimera.getZ(), 4, 0.3, 0.3, 0.3, 0.01);
+                        level.sendParticles(
+                                ModParticles.SPORE_FALL.get(),
+                                chimera.getX(),
+                                chimera.getY() + 1.0,
+                                chimera.getZ(),
+                                4,
+                                0.3,
+                                0.3,
+                                0.3,
+                                0.01);
                     } else if (delta < 0.0F) {
                         chimera.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), -delta);
-                        level.sendParticles(ModParticles.ACID_DROPLET.get(),
-                                chimera.getX(), chimera.getY() + 1.0, chimera.getZ(), 4, 0.3, 0.3, 0.3, 0.01);
+                        level.sendParticles(
+                                ModParticles.ACID_DROPLET.get(),
+                                chimera.getX(),
+                                chimera.getY() + 1.0,
+                                chimera.getZ(),
+                                4,
+                                0.3,
+                                0.3,
+                                0.3,
+                                0.01);
                     }
                 }
             }
             for (ColonySymbiontEntity symbiont : level.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
-                if (symbiont.isAlive() && affectedEntities.add(symbiont.getUUID())
+                if (symbiont.isAlive()
+                        && affectedEntities.add(symbiont.getUUID())
                         && isExposedToCeilingAcidRain(level, symbiont.blockPosition())) {
                     SovereignColonyData symbiontColony = symbiont.getColonyData(level);
                     boolean protectedByColony = (symbiontColony != null
-                            && symbiontColony.hasTrait(SovereignTrait.APEX_GUARDIAN_MATRIX))
+                                    && symbiontColony.hasTrait(SovereignTrait.APEX_GUARDIAN_MATRIX))
                             || PurificationZoneTracker.get(level).hasNearbySymbioticNode(symbiont.blockPosition(), 16);
                     if (protectedByColony) {
                         symbiont.heal(1.0F);
-                        level.sendParticles(ModParticles.SPORE_FALL.get(),
-                                symbiont.getX(), symbiont.getY() + 0.8, symbiont.getZ(), 3, 0.25, 0.25, 0.25, 0.01);
+                        level.sendParticles(
+                                ModParticles.SPORE_FALL.get(),
+                                symbiont.getX(),
+                                symbiont.getY() + 0.8,
+                                symbiont.getZ(),
+                                3,
+                                0.25,
+                                0.25,
+                                0.25,
+                                0.01);
                     } else {
                         symbiont.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), 0.5F);
-                        level.sendParticles(ModParticles.ACID_DROPLET.get(),
-                                symbiont.getX(), symbiont.getY() + 0.8, symbiont.getZ(), 3, 0.25, 0.25, 0.25, 0.01);
+                        level.sendParticles(
+                                ModParticles.ACID_DROPLET.get(),
+                                symbiont.getX(),
+                                symbiont.getY() + 0.8,
+                                symbiont.getZ(),
+                                3,
+                                0.25,
+                                0.25,
+                                0.25,
+                                0.01);
                     }
                 }
             }
@@ -742,9 +803,16 @@ public final class DimensionalHomeostasisDirector {
             return false;
         }
         turret.applyCorrosiveJam(80);
-        level.sendParticles(ModParticles.ACID_DROPLET.get(),
-                turretPos.getX() + 0.5, turretPos.getY() + 1.1, turretPos.getZ() + 0.5,
-                5, 0.25, 0.15, 0.25, 0.02);
+        level.sendParticles(
+                ModParticles.ACID_DROPLET.get(),
+                turretPos.getX() + 0.5,
+                turretPos.getY() + 1.1,
+                turretPos.getZ() + 0.5,
+                5,
+                0.25,
+                0.15,
+                0.25,
+                0.02);
         return true;
     }
 
@@ -780,9 +848,16 @@ public final class DimensionalHomeostasisDirector {
             int topY = findCeilingY(level, sample);
             int startY = Math.min(topY, sample.getY() + 10);
             for (int y = startY; y >= sample.getY(); y -= 3) {
-                level.sendParticles(ModParticles.ACID_DROPLET.get(),
-                        sample.getX() + 0.5, y + 0.5, sample.getZ() + 0.5,
-                        1, 0.15, 0.2, 0.15, 0.01);
+                level.sendParticles(
+                        ModParticles.ACID_DROPLET.get(),
+                        sample.getX() + 0.5,
+                        y + 0.5,
+                        sample.getZ() + 0.5,
+                        1,
+                        0.15,
+                        0.2,
+                        0.15,
+                        0.01);
             }
         }
     }
@@ -791,31 +866,25 @@ public final class DimensionalHomeostasisDirector {
         BlockPos feetPos = target.blockPosition();
         if (!isExposedToCeilingAcidRain(level, feetPos)) {
             int shelterY = findCeilingY(level, feetPos) + 2;
-            level.sendParticles(ModParticles.ACID_DROPLET.get(),
-                    target.getX(), shelterY, target.getZ(),
-                    4, 0.35, 0.05, 0.35, 0.02);
+            level.sendParticles(
+                    ModParticles.ACID_DROPLET.get(), target.getX(), shelterY, target.getZ(), 4, 0.35, 0.05, 0.35, 0.02);
             return false;
         }
 
         int ceilingY = findCeilingY(level, feetPos);
         int startY = Math.min(ceilingY, feetPos.getY() + 10);
         for (int y = startY; y >= feetPos.getY() + 1; y -= 2) {
-            level.sendParticles(ModParticles.ACID_DROPLET.get(),
-                    target.getX(), y + 0.4, target.getZ(),
-                    2, 0.2, 0.1, 0.2, 0.01);
-            level.sendParticles(ModParticles.ACID_DROPLET.get(),
-                    target.getX(), y + 0.2, target.getZ(),
-                    1, 0.2, 0.1, 0.2, 0.01);
+            level.sendParticles(
+                    ModParticles.ACID_DROPLET.get(), target.getX(), y + 0.4, target.getZ(), 2, 0.2, 0.1, 0.2, 0.01);
+            level.sendParticles(
+                    ModParticles.ACID_DROPLET.get(), target.getX(), y + 0.2, target.getZ(), 1, 0.2, 0.1, 0.2, 0.01);
         }
         level.playSound(null, feetPos, ModSounds.ACID_RAIN_SIZZLE.get(), SoundSource.WEATHER, 0.45F, 1.55F);
 
         int chitinPieces = ChitinArmorItem.countEquippedPieces(target);
         boolean fullChitin = ChitinArmorItem.hasFullSet(target);
         float dmg = DimensionalHomeostasisEngine.computeAcidRainDamage(
-                MycelialConfig.HOMEOSTASIS_ACID_RAIN_DAMAGE.get().floatValue(),
-                chitinPieces,
-                fullChitin
-        );
+                MycelialConfig.HOMEOSTASIS_ACID_RAIN_DAMAGE.get().floatValue(), chitinPieces, fullChitin);
         if (target instanceof Player player) {
             dmg = com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.applyOvermindCrownAcidRainMitigation(
                     dmg, com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.hasEquippedOvermindCrown(player));
@@ -853,12 +922,7 @@ public final class DimensionalHomeostasisDirector {
     }
 
     public static boolean sedateArea(
-            ServerLevel level,
-            BlockPos origin,
-            int chunkRadius,
-            double amount,
-            @Nullable ServerPlayer actor
-    ) {
+            ServerLevel level, BlockPos origin, int chunkRadius, double amount, @Nullable ServerPlayer actor) {
         return sedateArea(level, origin, chunkRadius, amount, 0, actor);
     }
 
@@ -868,26 +932,32 @@ public final class DimensionalHomeostasisDirector {
             int chunkRadius,
             double amount,
             int sensitizationReduction,
-            @Nullable ServerPlayer actor
-    ) {
+            @Nullable ServerPlayer actor) {
         if (!MycelialConfig.HOMEOSTASIS_ENABLED.get()) {
             return false;
         }
         DimensionalHomeostasisSavedData data = DimensionalHomeostasisSavedData.get(level);
         ChunkPos center = new ChunkPos(origin);
-        boolean calmedFromImmune = data.sedateArea(
-                center, chunkRadius, amount, sensitizationReduction, level.getGameTime()
-        );
+        boolean calmedFromImmune =
+                data.sedateArea(center, chunkRadius, amount, sensitizationReduction, level.getGameTime());
         checkAndAnnounceTransition(level, center, data.getStress(center));
 
-        level.sendParticles(ModParticles.SPORE_FALL.get(),
-                origin.getX() + 0.5, origin.getY() + 1.0, origin.getZ() + 0.5,
-                24, 2.5, 1.0, 2.5, 0.04);
+        level.sendParticles(
+                ModParticles.SPORE_FALL.get(),
+                origin.getX() + 0.5,
+                origin.getY() + 1.0,
+                origin.getZ() + 0.5,
+                24,
+                2.5,
+                1.0,
+                2.5,
+                0.04);
 
         if (calmedFromImmune && actor != null) {
             grantHomeostasisAdvancement(actor);
-            actor.sendSystemMessage(Component.translatable("message.mycelialmind.homeostasis_sedated",
-                    String.format("%.0f", data.getStress(center))).withStyle(ChatFormatting.AQUA));
+            actor.sendSystemMessage(Component.translatable(
+                            "message.mycelialmind.homeostasis_sedated", String.format("%.0f", data.getStress(center)))
+                    .withStyle(ChatFormatting.AQUA));
         }
         for (ServerPlayer sp : level.players()) {
             PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(level, sp));
@@ -905,8 +975,7 @@ public final class DimensionalHomeostasisDirector {
             ServerLevel level,
             DimensionalHomeostasisSavedData data,
             PurificationZoneTracker tracker,
-            ChunkPos chunkPos
-    ) {
+            ChunkPos chunkPos) {
         List<BlockPos> pylons = tracker.getPylonsInChunk(chunkPos.x, chunkPos.z);
         if (!pylons.isEmpty()) {
             return pylons.get(0);
@@ -929,10 +998,7 @@ public final class DimensionalHomeostasisDirector {
     }
 
     private static boolean hasLiveForeignBlocks(
-            ServerLevel level,
-            DimensionalHomeostasisSavedData data,
-            ChunkPos chunkPos
-    ) {
+            ServerLevel level, DimensionalHomeostasisSavedData data, ChunkPos chunkPos) {
         for (BlockPos pos : data.getForeignBlocksSnapshot(chunkPos)) {
             if (!level.isLoaded(pos)) {
                 return true;
@@ -946,10 +1012,7 @@ public final class DimensionalHomeostasisDirector {
     }
 
     private static void reconcileForeignBlocksInChunk(
-            ServerLevel level,
-            DimensionalHomeostasisSavedData data,
-            ChunkPos chunkPos
-    ) {
+            ServerLevel level, DimensionalHomeostasisSavedData data, ChunkPos chunkPos) {
         for (BlockPos pos : data.getForeignBlocksSnapshot(chunkPos)) {
             if (level.isLoaded(pos) && !isForeignBlock(level.getBlockState(pos))) {
                 data.removeForeignBlock(pos);
@@ -958,11 +1021,7 @@ public final class DimensionalHomeostasisDirector {
     }
 
     private static int countTurretsNear(
-            ServerLevel level,
-            DimensionalHomeostasisSavedData data,
-            BlockPos center,
-            int radius
-    ) {
+            ServerLevel level, DimensionalHomeostasisSavedData data, BlockPos center, int radius) {
         int chunkRad = (radius >> 4) + 1;
         ChunkPos originChunk = new ChunkPos(center);
         double maxSq = (double) radius * radius;

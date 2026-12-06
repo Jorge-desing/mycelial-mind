@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.ai.HiveAlertSupportGoal;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.AnimatableMeleeAttack;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.InvalidateAttackTarget;
@@ -8,7 +7,10 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.SetWalkTargetToAttackTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,9 +25,6 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * Mini-boss guardian of Mycelial Nodes.
@@ -50,22 +49,19 @@ public class ColonyWardenEntity extends MycelialMob {
     public BrainActivityGroup<MycelialMob> getFightTasks() {
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
-                new ReactToUnreachableTarget<MycelialMob>()
-                        .afterTicks(45L)
-                        .reaction((level, mob) -> {
-                            if (!mob.isDesynced()) {
-                                mob.playSound(ModSounds.COLONY_WARDEN_BELLOW.get(), 0.9F, 1.05F);
-                                for (MycelialMob ally : level.getEntitiesOfClass(
-                                        MycelialMob.class, mob.getBoundingBox().inflate(10.0D))) {
-                                    if (ally != mob && ally.isAlive() && !mob.isRivalStrainTarget(ally)) {
-                                        ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false));
-                                    }
-                                }
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(45L).reaction((level, mob) -> {
+                    if (!mob.isDesynced()) {
+                        mob.playSound(ModSounds.COLONY_WARDEN_BELLOW.get(), 0.9F, 1.05F);
+                        for (MycelialMob ally : level.getEntitiesOfClass(
+                                MycelialMob.class, mob.getBoundingBox().inflate(10.0D))) {
+                            if (ally != mob && ally.isAlive() && !mob.isRivalStrainTarget(ally)) {
+                                ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false));
                             }
-                        }),
+                        }
+                    }
+                }),
                 new SetWalkTargetToAttackTarget<>(),
-                new AnimatableMeleeAttack<>(10)
-        );
+                new AnimatableMeleeAttack<>(10));
     }
 
     @Override
@@ -86,8 +82,10 @@ public class ColonyWardenEntity extends MycelialMob {
                 && com.alex.mycelialmind.hive.EcosystemPurposeEngine.shouldProjectWardenAura(
                         this.isAlive(), this.isDesynced(), this.isAlliedEscort())) {
             boolean shieldedAny = false;
-            for (MycelialMob ally : serverLevel.getEntitiesOfClass(MycelialMob.class,
-                    this.getBoundingBox().inflate(com.alex.mycelialmind.hive.EcosystemPurposeEngine.WARDEN_AURA_RADIUS))) {
+            for (MycelialMob ally : serverLevel.getEntitiesOfClass(
+                    MycelialMob.class,
+                    this.getBoundingBox()
+                            .inflate(com.alex.mycelialmind.hive.EcosystemPurposeEngine.WARDEN_AURA_RADIUS))) {
                 if (ally != this && ally.isAlive() && !ally.isAlliedEscort() && !this.isRivalStrainTarget(ally)) {
                     ally.addEffect(new MobEffectInstance(
                             MobEffects.DAMAGE_RESISTANCE,
@@ -99,14 +97,23 @@ public class ColonyWardenEntity extends MycelialMob {
                 }
             }
             if (shieldedAny) {
-                serverLevel.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                        this.getX(), this.getY(0.55D), this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
+                serverLevel.sendParticles(
+                        ModParticles.PSYCHIC_WAVE.get(),
+                        this.getX(),
+                        this.getY(0.55D),
+                        this.getZ(),
+                        1,
+                        0.0D,
+                        0.0D,
+                        0.0D,
+                        0.0D);
             }
         }
         LivingEntity target = this.getTarget();
         if (this.level() instanceof ServerLevel serverLevel && target != null && target.isAlive()) {
             if (this.tickCount % 60 == 0) {
-                for (MycelialMob ally : serverLevel.getEntitiesOfClass(MycelialMob.class, this.getBoundingBox().inflate(12.0D))) {
+                for (MycelialMob ally : serverLevel.getEntitiesOfClass(
+                        MycelialMob.class, this.getBoundingBox().inflate(12.0D))) {
                     if (!this.isRivalStrainTarget(ally)
                             && (ally instanceof SporelingEntity || ally instanceof LeechParasiteEntity)) {
                         ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, 0, false, false));
@@ -115,16 +122,28 @@ public class ColonyWardenEntity extends MycelialMob {
             }
             if (this.tickCount % 140 == 0) {
                 this.playSound(ModSounds.COLONY_WARDEN_SHOCKWAVE.get(), 1.0F, 1.0F);
-                serverLevel.sendParticles(ModParticles.NECROTIC_MIST.get(), this.getX(), this.getY(0.6), this.getZ(),
-                        24, 2.5, 0.8, 2.5, 0.05);
-                for (MycelialMob ally : serverLevel.getEntitiesOfClass(MycelialMob.class, this.getBoundingBox().inflate(12.0D))) {
+                serverLevel.sendParticles(
+                        ModParticles.NECROTIC_MIST.get(),
+                        this.getX(),
+                        this.getY(0.6),
+                        this.getZ(),
+                        24,
+                        2.5,
+                        0.8,
+                        2.5,
+                        0.05);
+                for (MycelialMob ally : serverLevel.getEntitiesOfClass(
+                        MycelialMob.class, this.getBoundingBox().inflate(12.0D))) {
                     if (!this.isRivalStrainTarget(ally)) {
                         ally.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0, false, false));
                         ally.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0, false, false));
                     }
                 }
-                for (LivingEntity enemy : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0D),
-                        e -> e.isAlive() && (!(e instanceof MycelialMob mycelial) || this.isRivalStrainTarget(mycelial)))) {
+                for (LivingEntity enemy : serverLevel.getEntitiesOfClass(
+                        LivingEntity.class,
+                        this.getBoundingBox().inflate(4.0D),
+                        e -> e.isAlive()
+                                && (!(e instanceof MycelialMob mycelial) || this.isRivalStrainTarget(mycelial)))) {
                     enemy.knockback(0.9F, this.getX() - enemy.getX(), this.getZ() - enemy.getZ());
                 }
             }

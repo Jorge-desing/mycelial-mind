@@ -14,10 +14,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * Client-to-server action payload for starting, aborting, or refreshing a Post-Matriarch Hive Cycle.
  */
-public record CycleProtocolActionPayload(
-        int action,
-        int mutatorMask
-) implements CustomPacketPayload {
+public record CycleProtocolActionPayload(int action, int mutatorMask) implements CustomPacketPayload {
     public static final int ACTION_START = 1;
     public static final int ACTION_ABORT = 2;
     public static final int ACTION_REQUEST_SYNC = 3;
@@ -30,8 +27,7 @@ public record CycleProtocolActionPayload(
             CycleProtocolActionPayload::action,
             ByteBufCodecs.VAR_INT,
             CycleProtocolActionPayload::mutatorMask,
-            CycleProtocolActionPayload::new
-    );
+            CycleProtocolActionPayload::new);
 
     public static void sendToServer(int action, int mutatorMask) {
         PacketDistributor.sendToServer(new CycleProtocolActionPayload(action, mutatorMask));
@@ -46,8 +42,7 @@ public record CycleProtocolActionPayload(
                 case ACTION_START -> HiveCycleDirector.startCycle(player, player.serverLevel(), payload.mutatorMask());
                 case ACTION_ABORT -> HiveCycleDirector.abortCycle(player, player.serverLevel());
                 case ACTION_REQUEST_SYNC -> CycleProtocolSyncPayload.syncToPlayer(player, false);
-                default -> {
-                }
+                default -> {}
             }
         });
     }

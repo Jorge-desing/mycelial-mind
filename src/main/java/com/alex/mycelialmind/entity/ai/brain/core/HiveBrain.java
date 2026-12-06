@@ -1,16 +1,6 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.behavior.Behavior;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.schedule.Activity;
-
-import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,6 +12,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.schedule.Activity;
 
 /**
  * First-class clean-room AI brain coordinator wrapping a vanilla {@link Brain},
@@ -44,6 +43,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
 
     @Nullable
     private Brain<E> vanillaBrain;
+
     private final List<HiveSensor<? super E>> sensors;
     private final boolean[] sensorEnabled;
     private final List<Activity> defaultActivityPriorities;
@@ -67,23 +67,30 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
 
     @Nullable
     private HiveBrainSchedule defaultSchedule;
+
     @Nullable
     private HiveBrainSchedule schedule;
+
     private boolean prioritizeScheduleAfterFight = true;
 
     @Nullable
     private Activity activeActivity;
+
     @Nullable
     private Activity previousActivity;
+
     @Nullable
     private Activity defaultActivity;
+
     private long lastActivityChangeGameTime = HiveBrainScheduler.INITIAL_TICK_SENTINEL;
     private long brainTickCount = 0L;
     private long skippedLodTickCount = 0L;
     private long lodWakeUntilGameTime = HiveBrainScheduler.INITIAL_TICK_SENTINEL;
     private long signalCount = 0L;
+
     @Nullable
     private HiveBrainSignal lastSignal;
+
     private boolean paused = false;
     private String activeProfile = "default";
     private int lodIntervalMultiplier = 1;
@@ -442,10 +449,11 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
 
         boolean nextHasTaskOverrides = nextProfile != null && nextProfile.hasTaskGroupOverrides();
         if ((nextHasTaskOverrides || this.hasActiveTaskGroupOverride)
-                && this.vanillaBrain != null && level != null && entity != null) {
-            List<BrainActivityGroup<E>> targetGroups = nextHasTaskOverrides
-                    ? nextProfile.taskGroups()
-                    : this.defaultTaskGroups;
+                && this.vanillaBrain != null
+                && level != null
+                && entity != null) {
+            List<BrainActivityGroup<E>> targetGroups =
+                    nextHasTaskOverrides ? nextProfile.taskGroups() : this.defaultTaskGroups;
             this.vanillaBrain.stopAll(level, entity);
             this.resourceArbiter.releaseAll();
             Brain<E> rebuilt = HiveBrainFactory.rebuildBrainForProfile(entity, this.vanillaBrain, targetGroups);
@@ -459,9 +467,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         this.activeActivityPriorities = (nextProfile != null && nextProfile.activityPriorities() != null)
                 ? nextProfile.activityPriorities()
                 : this.defaultActivityPriorities;
-        this.schedule = (nextProfile != null && nextProfile.schedule() != null)
-                ? nextProfile.schedule()
-                : this.defaultSchedule;
+        this.schedule =
+                (nextProfile != null && nextProfile.schedule() != null) ? nextProfile.schedule() : this.defaultSchedule;
 
         Arrays.fill(this.sensorEnabled, true);
         if (nextProfile != null) {
@@ -533,7 +540,9 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
 
     public void onSignal(HiveBrainSignal.SignalType type, SignalListener<E> listener) {
         if (type != null && listener != null) {
-            this.signalListeners.computeIfAbsent(type, unused -> new ArrayList<>(2)).add(listener);
+            this.signalListeners
+                    .computeIfAbsent(type, unused -> new ArrayList<>(2))
+                    .add(listener);
         }
     }
 
@@ -577,10 +586,10 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         entity.onBrainSignal(level, entity, this, signal);
     }
 
-    private void interruptMatchingBehaviours(
-            ServerLevel level, E entity, HiveBrainSignal signal, long gameTime) {
+    private void interruptMatchingBehaviours(ServerLevel level, E entity, HiveBrainSignal signal, long gameTime) {
         for (int i = 0, gSize = this.activeTaskGroups.size(); i < gSize; i++) {
-            List<HiveBehaviour<? super E>> behaviours = this.activeTaskGroups.get(i).getBehaviours();
+            List<HiveBehaviour<? super E>> behaviours =
+                    this.activeTaskGroups.get(i).getBehaviours();
             for (int j = 0, bSize = behaviours.size(); j < bSize; j++) {
                 interruptBehaviourTree(behaviours.get(j), level, entity, signal, gameTime);
             }
@@ -589,11 +598,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
 
     @SuppressWarnings("unchecked")
     private void interruptBehaviourTree(
-            HiveBehaviour<?> behaviour,
-            ServerLevel level,
-            E entity,
-            HiveBrainSignal signal,
-            long gameTime) {
+            HiveBehaviour<?> behaviour, ServerLevel level, E entity, HiveBrainSignal signal, long gameTime) {
         if (behaviour.getStatus() == Behavior.Status.RUNNING && behaviour.isInterruptedBy(signal.type())) {
             HiveBehaviour<E> typed = (HiveBehaviour<E>) behaviour;
             typed.doStop(level, entity, gameTime);
@@ -756,9 +761,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             return;
         }
         CompoundTag stateTag = entityTag.getCompound(NBT_BRAIN_STATE);
-        String savedProfile = stateTag.contains(TAG_PROFILE, Tag.TAG_STRING)
-                ? stateTag.getString(TAG_PROFILE)
-                : "default";
+        String savedProfile =
+                stateTag.contains(TAG_PROFILE, Tag.TAG_STRING) ? stateTag.getString(TAG_PROFILE) : "default";
         setActiveProfile(savedProfile);
         this.pendingProfileSync = !"default".equals(this.activeProfile);
         this.paused = stateTag.getBoolean(TAG_PAUSED);
@@ -773,11 +777,15 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             case ACOUSTIC_PULSE -> {
                 if (signal.sourcePos() != null) {
                     this.sensoryCortex.recordContact(
-                            signal.sourceEntity() != null ? signal.sourceEntity().getUUID() : null,
+                            signal.sourceEntity() != null
+                                    ? signal.sourceEntity().getUUID()
+                                    : null,
                             signal.sourcePos().getX() + 0.5D,
                             signal.sourcePos().getY() + 0.5D,
                             signal.sourcePos().getZ() + 0.5D,
-                            0.0D, 0.0D, 0.0D,
+                            0.0D,
+                            0.0D,
+                            0.0D,
                             Math.max(0.35F, Math.min(0.90F, signal.intensity())),
                             HiveSensoryCortex.Modality.ACOUSTIC,
                             gameTime,
@@ -793,7 +801,9 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
                             signal.sourcePos().getX() + 0.5D,
                             signal.sourcePos().getY() + 0.5D,
                             signal.sourcePos().getZ() + 0.5D,
-                            vel.x, vel.y, vel.z,
+                            vel.x,
+                            vel.y,
+                            vel.z,
                             0.78F,
                             HiveSensoryCortex.Modality.TELEPATHIC,
                             gameTime,
@@ -818,14 +828,16 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
                             signal.sourcePos().getX() + 0.5D,
                             signal.sourcePos().getY() + 0.5D,
                             signal.sourcePos().getZ() + 0.5D,
-                            vel.x, vel.y, vel.z,
+                            vel.x,
+                            vel.y,
+                            vel.z,
                             Math.max(0.25F, signal.intensity()),
                             HiveSensoryCortex.Modality.OLFACTORY,
                             gameTime,
                             false);
                 }
             }
-            default -> { }
+            default -> {}
         }
     }
 
@@ -854,8 +866,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
                 this.tacticalPlanner.formatCompact(),
                 this.synapticWeights.dominantAxis().name(),
                 this.synapticWeights.generation(),
-                this.lastTickDurationNanos / 1000L
-        );
+                this.lastTickDurationNanos / 1000L);
     }
 
     public boolean forceActivity(Activity activity) {
@@ -876,7 +887,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     public void resetToDefaultActivity() {
         if (this.vanillaBrain != null) {
             this.vanillaBrain.useDefaultActivity();
-            if (this.defaultActivity != null && this.vanillaBrain.isActive(this.defaultActivity)
+            if (this.defaultActivity != null
+                    && this.vanillaBrain.isActive(this.defaultActivity)
                     && this.defaultActivity != this.activeActivity) {
                 this.previousActivity = this.activeActivity;
                 this.activeActivity = this.defaultActivity;
@@ -887,7 +899,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     public int getRunningBehaviourCount() {
         int running = 0;
         for (int i = 0, gSize = this.activeTaskGroups.size(); i < gSize; i++) {
-            List<HiveBehaviour<? super E>> behaviours = this.activeTaskGroups.get(i).getBehaviours();
+            List<HiveBehaviour<? super E>> behaviours =
+                    this.activeTaskGroups.get(i).getBehaviours();
             for (int j = 0, bSize = behaviours.size(); j < bSize; j++) {
                 if (behaviours.get(j).getStatus() == Behavior.Status.RUNNING) {
                     running++;

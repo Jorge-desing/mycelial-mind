@@ -10,6 +10,7 @@ import com.alex.mycelialmind.world.MycelialLootSystem;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.alex.mycelialmind.world.structure.ArchitecturalStructureAdapter.ResolvedPalette;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -28,8 +29,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-
-import java.util.Optional;
 
 /**
  * Dimensional citadel piece composed from NBT structure templates parameterized by
@@ -51,10 +50,16 @@ public class TwistedCitadelPiece extends StructurePiece {
     private final BlockPos center;
 
     public TwistedCitadelPiece(BlockPos center) {
-        super(ModStructures.TWISTED_CITADEL_PIECE.get(), 0, new BoundingBox(
-                center.getX() - RADIUS, center.getY() - 12, center.getZ() - RADIUS,
-                center.getX() + RADIUS, center.getY() + 24, center.getZ() + RADIUS
-        ));
+        super(
+                ModStructures.TWISTED_CITADEL_PIECE.get(),
+                0,
+                new BoundingBox(
+                        center.getX() - RADIUS,
+                        center.getY() - 12,
+                        center.getZ() - RADIUS,
+                        center.getX() + RADIUS,
+                        center.getY() + 24,
+                        center.getZ() + RADIUS));
         this.center = center.immutable();
     }
 
@@ -86,16 +91,14 @@ public class TwistedCitadelPiece extends StructurePiece {
             RandomSource random,
             BoundingBox box,
             ChunkPos chunkPos,
-            BlockPos pivot
-    ) {
+            BlockPos pivot) {
         ArchitecturalAccentSnapshot accent = ArchitecturalStructureAdapter.resolveAccentForLevel(level);
         ResolvedPalette palette = ArchitecturalStructureAdapter.resolvePalette(accent);
         ArchitecturalProportion proportion = accent.proportion();
 
         ResourceLocation primaryTemplateId = selectTemplateForProportion(proportion);
-        ResourceLocation wingTemplateId = proportion == ArchitecturalProportion.BUNKER_VAULT
-                ? VAULT_TEMPLATE
-                : SPIRE_TEMPLATE;
+        ResourceLocation wingTemplateId =
+                proportion == ArchitecturalProportion.BUNKER_VAULT ? VAULT_TEMPLATE : SPIRE_TEMPLATE;
 
         StructureTemplateManager tplMgr = level.getLevel().getStructureManager();
         Optional<StructureTemplate> primaryOpt = tplMgr.get(primaryTemplateId);
@@ -114,9 +117,21 @@ public class TwistedCitadelPiece extends StructurePiece {
         int centerHalfX = primaryTpl.getSize().getX() / 2;
         int centerHalfZ = primaryTpl.getSize().getZ() / 2;
         BlockPos primaryOrigin = center.offset(-centerHalfX, 0, -centerHalfZ);
-        clearInteriorIfNeeded(level, box, primaryOrigin, primaryTpl.getSize().getX(), primaryTpl.getSize().getY(), primaryTpl.getSize().getZ());
+        clearInteriorIfNeeded(
+                level,
+                box,
+                primaryOrigin,
+                primaryTpl.getSize().getX(),
+                primaryTpl.getSize().getY(),
+                primaryTpl.getSize().getZ());
         primaryTpl.placeInWorld(level, primaryOrigin, primaryOrigin, settings, random, 2);
-        groundTemplateCorners(level, box, primaryOrigin, primaryTpl.getSize().getX(), primaryTpl.getSize().getZ(), palette);
+        groundTemplateCorners(
+                level,
+                box,
+                primaryOrigin,
+                primaryTpl.getSize().getX(),
+                primaryTpl.getSize().getZ(),
+                palette);
 
         // 2. Place flanking wing templates (West & East, plus North Keep for TOWER_SPIRE) + grounded bridges
         Optional<StructureTemplate> wingOpt = tplMgr.get(wingTemplateId);
@@ -130,11 +145,30 @@ public class TwistedCitadelPiece extends StructurePiece {
             int westDy = probeWingDeltaY(level, westProbe);
             BlockPos westCenter = westProbe.offset(0, westDy, 0);
             BlockPos westOrigin = westCenter.offset(-wingHalfX, 0, -wingHalfZ);
-            clearInteriorIfNeeded(level, box, westOrigin, wingTpl.getSize().getX(), wingTpl.getSize().getY(), wingTpl.getSize().getZ());
+            clearInteriorIfNeeded(
+                    level,
+                    box,
+                    westOrigin,
+                    wingTpl.getSize().getX(),
+                    wingTpl.getSize().getY(),
+                    wingTpl.getSize().getZ());
             wingTpl.placeInWorld(level, westOrigin, westOrigin, settings, random, 2);
-            groundTemplateCorners(level, box, westOrigin, wingTpl.getSize().getX(), wingTpl.getSize().getZ(), palette);
-            placeWalkwayBridgeX(level, box, center.getX() - 15 + wingHalfX - 1, center.getX() - centerHalfX + 1,
-                    westCenter.getY(), center.getY(), center.getZ(), palette);
+            groundTemplateCorners(
+                    level,
+                    box,
+                    westOrigin,
+                    wingTpl.getSize().getX(),
+                    wingTpl.getSize().getZ(),
+                    palette);
+            placeWalkwayBridgeX(
+                    level,
+                    box,
+                    center.getX() - 15 + wingHalfX - 1,
+                    center.getX() - centerHalfX + 1,
+                    westCenter.getY(),
+                    center.getY(),
+                    center.getZ(),
+                    palette);
 
             // East wing centered at (+15, deltaY, 0): asymmetric Sentinel Cloister when available
             StructureTemplate eastTpl = tplMgr.get(CLOISTER_TEMPLATE).orElse(wingTpl);
@@ -144,22 +178,60 @@ public class TwistedCitadelPiece extends StructurePiece {
             int eastDy = probeWingDeltaY(level, eastProbe);
             BlockPos eastCenter = eastProbe.offset(0, eastDy, 0);
             BlockPos eastOrigin = eastCenter.offset(-eastHalfX, 0, -eastHalfZ);
-            clearInteriorIfNeeded(level, box, eastOrigin, eastTpl.getSize().getX(), eastTpl.getSize().getY(), eastTpl.getSize().getZ());
+            clearInteriorIfNeeded(
+                    level,
+                    box,
+                    eastOrigin,
+                    eastTpl.getSize().getX(),
+                    eastTpl.getSize().getY(),
+                    eastTpl.getSize().getZ());
             eastTpl.placeInWorld(level, eastOrigin, eastOrigin, settings, random, 2);
-            groundTemplateCorners(level, box, eastOrigin, eastTpl.getSize().getX(), eastTpl.getSize().getZ(), palette);
-            placeWalkwayBridgeX(level, box, center.getX() + centerHalfX - 1, center.getX() + 15 - eastHalfX + 1,
-                    center.getY(), eastCenter.getY(), center.getZ(), palette);
+            groundTemplateCorners(
+                    level,
+                    box,
+                    eastOrigin,
+                    eastTpl.getSize().getX(),
+                    eastTpl.getSize().getZ(),
+                    palette);
+            placeWalkwayBridgeX(
+                    level,
+                    box,
+                    center.getX() + centerHalfX - 1,
+                    center.getX() + 15 - eastHalfX + 1,
+                    center.getY(),
+                    eastCenter.getY(),
+                    center.getZ(),
+                    palette);
 
             if (proportion == ArchitecturalProportion.TOWER_SPIRE) {
                 BlockPos northProbe = center.offset(0, 0, -15);
                 int northDy = probeWingDeltaY(level, northProbe);
                 BlockPos northCenter = northProbe.offset(0, northDy, 0);
                 BlockPos northOrigin = northCenter.offset(-wingHalfX, 0, -wingHalfZ);
-                clearInteriorIfNeeded(level, box, northOrigin, wingTpl.getSize().getX(), wingTpl.getSize().getY(), wingTpl.getSize().getZ());
+                clearInteriorIfNeeded(
+                        level,
+                        box,
+                        northOrigin,
+                        wingTpl.getSize().getX(),
+                        wingTpl.getSize().getY(),
+                        wingTpl.getSize().getZ());
                 wingTpl.placeInWorld(level, northOrigin, northOrigin, settings, random, 2);
-                groundTemplateCorners(level, box, northOrigin, wingTpl.getSize().getX(), wingTpl.getSize().getZ(), palette);
-                placeWalkwayBridgeZ(level, box, center.getZ() - 15 + wingHalfZ - 1, center.getZ() - centerHalfZ + 1,
-                        northCenter.getY(), center.getY(), center.getX(), palette);
+                groundTemplateCorners(
+                        level,
+                        box,
+                        northOrigin,
+                        wingTpl.getSize().getX(),
+                        wingTpl.getSize().getZ(),
+                        palette);
+                placeWalkwayBridgeZ(
+                        level,
+                        box,
+                        center.getZ() - 15 + wingHalfZ - 1,
+                        center.getZ() - centerHalfZ + 1,
+                        northCenter.getY(),
+                        center.getY(),
+                        center.getX(),
+                        palette);
             }
         }
 
@@ -183,26 +255,20 @@ public class TwistedCitadelPiece extends StructurePiece {
     }
 
     private static void groundTemplateCorners(
-            WorldGenLevel level,
-            BoundingBox box,
-            BlockPos origin,
-            int sizeX,
-            int sizeZ,
-            ResolvedPalette palette
-    ) {
+            WorldGenLevel level, BoundingBox box, BlockPos origin, int sizeX, int sizeZ, ResolvedPalette palette) {
         if (sizeX <= 0 || sizeZ <= 0) {
             return;
         }
         int[][] corners = {
-                {0, 0},
-                {sizeX - 1, 0},
-                {0, sizeZ - 1},
-                {sizeX - 1, sizeZ - 1},
-                {sizeX / 2, 0},
-                {sizeX / 2, sizeZ - 1},
-                {0, sizeZ / 2},
-                {sizeX - 1, sizeZ / 2},
-                {sizeX / 2, sizeZ / 2}
+            {0, 0},
+            {sizeX - 1, 0},
+            {0, sizeZ - 1},
+            {sizeX - 1, sizeZ - 1},
+            {sizeX / 2, 0},
+            {sizeX / 2, sizeZ - 1},
+            {0, sizeZ / 2},
+            {sizeX - 1, sizeZ / 2},
+            {sizeX / 2, sizeZ / 2}
         };
         for (int[] c : corners) {
             BlockPos baseBlock = origin.offset(c[0], 0, c[1]);
@@ -215,7 +281,9 @@ public class TwistedCitadelPiece extends StructurePiece {
                     break;
                 }
                 BlockState existing = level.getBlockState(supportPos);
-                if (!existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()) {
+                if (!existing.isAir()
+                        && existing.isSolid()
+                        && existing.getFluidState().isEmpty()) {
                     break;
                 }
                 level.setBlock(supportPos, (dy % 2 == 0) ? palette.structuralPillar() : palette.primaryWall(), 2);
@@ -224,13 +292,7 @@ public class TwistedCitadelPiece extends StructurePiece {
     }
 
     private static void clearInteriorIfNeeded(
-            WorldGenLevel level,
-            BoundingBox box,
-            BlockPos origin,
-            int sx,
-            int sy,
-            int sz
-    ) {
+            WorldGenLevel level, BoundingBox box, BlockPos origin, int sx, int sy, int sz) {
         for (int x = 0; x < sx; x++) {
             for (int y = 0; y < sy; y++) {
                 for (int z = 0; z < sz; z++) {
@@ -245,7 +307,7 @@ public class TwistedCitadelPiece extends StructurePiece {
 
     private static int probeWingDeltaY(WorldGenLevel level, BlockPos wingProbe) {
         for (int step = 0; step <= 4; step++) {
-            int[] candidates = step == 0 ? new int[]{0} : new int[]{-step, step};
+            int[] candidates = step == 0 ? new int[] {0} : new int[] {-step, step};
             for (int dy : candidates) {
                 BlockPos floorProbe = wingProbe.offset(0, dy - 1, 0);
                 BlockPos headProbe = wingProbe.offset(0, dy, 0);
@@ -269,8 +331,7 @@ public class TwistedCitadelPiece extends StructurePiece {
             int minEndY,
             int maxEndY,
             int centerZ,
-            ResolvedPalette palette
-    ) {
+            ResolvedPalette palette) {
         int lo = Math.min(minX, maxX);
         int hi = Math.max(minX, maxX);
         int startY = (minX <= maxX) ? minEndY : maxEndY;
@@ -290,7 +351,10 @@ public class TwistedCitadelPiece extends StructurePiece {
                     BlockPos floor = new BlockPos(x, sy, centerZ + dz);
                     if (box.isInside(floor)) {
                         boolean top = sy == y;
-                        level.setBlock(floor, (top && dz == 0 && Math.floorMod(x, 2) == 0) ? mycelium : palette.primaryWall(), 2);
+                        level.setBlock(
+                                floor,
+                                (top && dz == 0 && Math.floorMod(x, 2) == 0) ? mycelium : palette.primaryWall(),
+                                2);
                     }
                 }
                 if (dz == 0 && box.isInside(new BlockPos(x, y + 1, centerZ))) {
@@ -300,9 +364,11 @@ public class TwistedCitadelPiece extends StructurePiece {
                     endTop = new BlockPos(x, y + 1, centerZ);
                 }
             }
-            for (int wallZ : new int[]{-1, 1}) {
+            for (int wallZ : new int[] {-1, 1}) {
                 BlockPos parapet = new BlockPos(x, y + 1, centerZ + wallZ);
-                if (box.isInside(parapet) && Math.floorMod(x, 2) == 0 && level.getBlockState(parapet).isAir()) {
+                if (box.isInside(parapet)
+                        && Math.floorMod(x, 2) == 0
+                        && level.getBlockState(parapet).isAir()) {
                     level.setBlock(parapet, palette.wallOrFence(), 2);
                 }
             }
@@ -327,8 +393,7 @@ public class TwistedCitadelPiece extends StructurePiece {
             int minEndY,
             int maxEndY,
             int centerX,
-            ResolvedPalette palette
-    ) {
+            ResolvedPalette palette) {
         int lo = Math.min(minZ, maxZ);
         int hi = Math.max(minZ, maxZ);
         int startY = (minZ <= maxZ) ? minEndY : maxEndY;
@@ -348,7 +413,10 @@ public class TwistedCitadelPiece extends StructurePiece {
                     BlockPos floor = new BlockPos(centerX + dx, sy, z);
                     if (box.isInside(floor)) {
                         boolean top = sy == y;
-                        level.setBlock(floor, (top && dx == 0 && Math.floorMod(z, 2) == 0) ? mycelium : palette.primaryWall(), 2);
+                        level.setBlock(
+                                floor,
+                                (top && dx == 0 && Math.floorMod(z, 2) == 0) ? mycelium : palette.primaryWall(),
+                                2);
                     }
                 }
                 if (dx == 0 && box.isInside(new BlockPos(centerX, y + 1, z))) {
@@ -358,9 +426,11 @@ public class TwistedCitadelPiece extends StructurePiece {
                     endTop = new BlockPos(centerX, y + 1, z);
                 }
             }
-            for (int wallX : new int[]{-1, 1}) {
+            for (int wallX : new int[] {-1, 1}) {
                 BlockPos parapet = new BlockPos(centerX + wallX, y + 1, z);
-                if (box.isInside(parapet) && Math.floorMod(z, 2) == 0 && level.getBlockState(parapet).isAir()) {
+                if (box.isInside(parapet)
+                        && Math.floorMod(z, 2) == 0
+                        && level.getBlockState(parapet).isAir()) {
                     level.setBlock(parapet, palette.wallOrFence(), 2);
                 }
             }
@@ -378,13 +448,7 @@ public class TwistedCitadelPiece extends StructurePiece {
     }
 
     private static void anchorBridgePier(
-            WorldGenLevel level,
-            BoundingBox box,
-            int x,
-            int bridgeY,
-            int z,
-            ResolvedPalette palette
-    ) {
+            WorldGenLevel level, BoundingBox box, int x, int bridgeY, int z, ResolvedPalette palette) {
         BlockPos bridgeFloor = new BlockPos(x, bridgeY, z);
         if (!box.isInside(bridgeFloor) || level.getBlockState(bridgeFloor).isAir()) {
             return;
@@ -395,7 +459,9 @@ public class TwistedCitadelPiece extends StructurePiece {
                 break;
             }
             BlockState existing = level.getBlockState(pierPos);
-            if (!existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()) {
+            if (!existing.isAir()
+                    && existing.isSolid()
+                    && existing.getFluidState().isEmpty()) {
                 break;
             }
             level.setBlock(pierPos, (dy % 2 == 0) ? palette.structuralPillar() : palette.primaryWall(), 2);

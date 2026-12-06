@@ -1,10 +1,9 @@
 package com.alex.mycelialmind.compat.journeymap;
 
 import com.alex.mycelialmind.world.SynapticNodeType;
-import net.minecraft.core.BlockPos;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 
 /**
  * Pure geometry and color helpers for JourneyMap territorial overlays.
@@ -13,8 +12,7 @@ import java.util.List;
 public final class MycelialMapOverlayGeometry {
     public static final int DEFAULT_PYLON_SEGMENTS = 16;
 
-    private MycelialMapOverlayGeometry() {
-    }
+    private MycelialMapOverlayGeometry() {}
 
     /**
      * Builds an approximate circle polygon around {@code center} with the given radius and segment count.
@@ -51,8 +49,7 @@ public final class MycelialMapOverlayGeometry {
                 new BlockPos(x, y, z - r),
                 new BlockPos(x + r, y, z),
                 new BlockPos(x, y, z + r),
-                new BlockPos(x - r, y, z)
-        );
+                new BlockPos(x - r, y, z));
     }
 
     /**
@@ -67,8 +64,7 @@ public final class MycelialMapOverlayGeometry {
                 new BlockPos(minX, y, minZ),
                 new BlockPos(maxX, y, minZ),
                 new BlockPos(maxX, y, maxZ),
-                new BlockPos(minX, y, maxZ)
-        );
+                new BlockPos(minX, y, maxZ));
     }
 
     public static int resolvePylonColor(boolean smothered) {

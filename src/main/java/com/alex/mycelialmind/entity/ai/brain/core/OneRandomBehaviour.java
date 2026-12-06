@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Composite selector that picks an eligible child behaviour using weighted random sampling.
@@ -40,7 +39,8 @@ public final class OneRandomBehaviour<E extends LivingEntity> extends GroupBehav
             for (int i = 0; i < pool.size(); i++) {
                 weights[i] = pool.get(i).getSecond();
             }
-            int pickedIdx = HiveBrainScheduler.selectWeightedIndex(weights, entity.getRandom().nextInt());
+            int pickedIdx = HiveBrainScheduler.selectWeightedIndex(
+                    weights, entity.getRandom().nextInt());
             if (pickedIdx < 0) {
                 return null;
             }

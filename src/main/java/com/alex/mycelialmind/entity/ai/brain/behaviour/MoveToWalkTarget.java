@@ -3,6 +3,8 @@ package com.alex.mycelialmind.entity.ai.brain.behaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
@@ -12,9 +14,6 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.level.pathfinder.Path;
 
-import javax.annotation.Nullable;
-import java.util.List;
-
 /**
  * Drives mob pathfinding toward {@code WALK_TARGET}, clearing it on arrival
  * and recording {@code CANT_REACH_WALK_TARGET_SINCE} if pathfinding fails.
@@ -23,13 +22,14 @@ public class MoveToWalkTarget<E extends PathfinderMob> extends HiveBehaviour<E> 
     private static final List<Pair<MemoryModuleType<?>, MemoryStatus>> MEMORY_REQUIREMENTS = List.of(
             Pair.of(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED),
             Pair.of(MemoryModuleType.PATH, MemoryStatus.VALUE_ABSENT),
-            Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_PRESENT)
-    );
+            Pair.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_PRESENT));
 
     @Nullable
     protected Path path;
+
     @Nullable
     protected BlockPos lastTargetPos;
+
     protected float speedModifier;
     private long nextRetryAtTick = 0L;
 
@@ -123,7 +123,8 @@ public class MoveToWalkTarget<E extends PathfinderMob> extends HiveBehaviour<E> 
             this.nextRetryAtTick = mob.level().getGameTime() + 40L;
         }
         if (!brain.hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)) {
-            brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, mob.level().getGameTime());
+            brain.setMemory(
+                    MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, mob.level().getGameTime());
         }
         if (this.path != null) {
             this.lastTargetPos = targetPos;

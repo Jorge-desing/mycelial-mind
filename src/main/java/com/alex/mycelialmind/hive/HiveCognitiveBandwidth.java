@@ -1,9 +1,8 @@
 package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.world.SynapticNetworkTopology;
-
-import javax.annotation.Nullable;
 import java.util.Locale;
+import javax.annotation.Nullable;
 
 /**
  * Evaluates physical cognitive bandwidth from the active enemy Synaptic Node network topology.
@@ -32,13 +31,7 @@ public final class HiveCognitiveBandwidth {
     }
 
     public record BandwidthSnapshot(
-            CognitiveTier tier,
-            float bandwidth,
-            int enemyNodes,
-            int activeLinks,
-            int clusters,
-            int criticalRelays
-    ) {
+            CognitiveTier tier, float bandwidth, int enemyNodes, int activeLinks, int clusters, int criticalRelays) {
         public static final BandwidthSnapshot EMPTY =
                 new BandwidthSnapshot(CognitiveTier.FRAGMENTED, FRAGMENTED_BANDWIDTH, 0, 0, 0, 0);
 
@@ -55,8 +48,7 @@ public final class HiveCognitiveBandwidth {
         }
     }
 
-    private HiveCognitiveBandwidth() {
-    }
+    private HiveCognitiveBandwidth() {}
 
     /**
      * Pure deterministic evaluator suitable for both runtime updates and headless unit tests.

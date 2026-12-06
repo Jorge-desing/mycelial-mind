@@ -16,12 +16,7 @@ public final class ReactiveLoopSoundInstance extends AbstractTickableSoundInstan
     private boolean fadeOutAndStop = false;
 
     public ReactiveLoopSoundInstance(
-            SoundEvent soundEvent,
-            SoundSource source,
-            boolean positional,
-            float initialPitch,
-            float maxStepPerTick
-    ) {
+            SoundEvent soundEvent, SoundSource source, boolean positional, float initialPitch, float maxStepPerTick) {
         super(soundEvent, source, SoundInstance.createUnseededRandom());
         this.looping = true;
         this.delay = 0;

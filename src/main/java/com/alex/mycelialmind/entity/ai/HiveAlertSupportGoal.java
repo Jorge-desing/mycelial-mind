@@ -2,12 +2,11 @@ package com.alex.mycelialmind.entity.ai;
 
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.hive.AdaptationTrait;
+import java.util.List;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-
-import java.util.List;
 
 /**
  * Tier 2 BLAST_SHIELDED behavioral mutation: coordinates nearby MycelialMobs
@@ -37,11 +36,11 @@ public class HiveAlertSupportGoal extends Goal {
     @Override
     public void start() {
         this.cooldown = 80;
-        List<MycelialMob> allies = mob.level().getEntitiesOfClass(
-                MycelialMob.class,
-                mob.getBoundingBox().inflate(8.0D),
-                other -> other != mob && other.isAlive() && !mob.isRivalStrainTarget(other)
-        );
+        List<MycelialMob> allies = mob.level()
+                .getEntitiesOfClass(
+                        MycelialMob.class,
+                        mob.getBoundingBox().inflate(8.0D),
+                        other -> other != mob && other.isAlive() && !mob.isRivalStrainTarget(other));
         if (!allies.isEmpty()) {
             mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 70, 0, false, false));
             for (MycelialMob ally : allies) {

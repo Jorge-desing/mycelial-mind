@@ -35,8 +35,8 @@ class DataGenIntegrityTest {
     private static final Path MAIN_RESOURCES = REPO_ROOT.resolve("src/main/resources");
     private static final Path GENERATED_RESOURCES = REPO_ROOT.resolve("src/generated/resources");
     private static final Path REGISTRY_ROOT = REPO_ROOT.resolve("src/main/java/com/alex/mycelialmind/registry");
-    private static final Pattern REGISTER_BLOCK_PATTERN = Pattern.compile("registerBlock\\(\"([a-z0-9_]+)\"");
-    private static final Pattern REGISTER_ITEM_PATTERN = Pattern.compile("ITEMS\\.register\\(\"([a-z0-9_]+)\"");
+    private static final Pattern REGISTER_BLOCK_PATTERN = Pattern.compile("registerBlock\\(\\s*\"([a-z0-9_]+)\"");
+    private static final Pattern REGISTER_ITEM_PATTERN = Pattern.compile("ITEMS\\.register\\(\\s*\"([a-z0-9_]+)\"");
     private static final Set<String> BLOCKS_WITHOUT_LOOT_TABLE = Set.of("mycelial_rift", "ephemeral_chitin");
 
     @Test

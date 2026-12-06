@@ -3,22 +3,16 @@ package com.alex.mycelialmind.data;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * Immutable data model for the standalone native Mycelial Codex loaded from
  * data/mycelialmind/codex/codex_book.json.
  */
 public record CodexBookData(
-        String bookId,
-        String titleKey,
-        String subtitleKey,
-        String tooltipKey,
-        List<Chapter> chapters
-) {
+        String bookId, String titleKey, String subtitleKey, String tooltipKey, List<Chapter> chapters) {
     public record Chapter(
             String id,
             int number,
@@ -26,9 +20,7 @@ public record CodexBookData(
             String subtitleKey,
             String iconItem,
             String unlockGate,
-            List<Entry> entries
-    ) {
-    }
+            List<Entry> entries) {}
 
     public record Entry(
             String id,
@@ -40,8 +32,7 @@ public record CodexBookData(
             int x,
             int y,
             List<String> parents,
-            List<Page> pages
-    ) {
+            List<Page> pages) {
         public Entry(
                 String id,
                 int order,
@@ -68,9 +59,7 @@ public record CodexBookData(
             @Nullable String entityId,
             @Nullable String entityNameKey,
             float entityScale,
-            @Nullable String accentColor
-    ) {
-    }
+            @Nullable String accentColor) {}
 
     public static CodexBookData fromJson(JsonObject root) {
         String bookId = getStr(root, "book_id", "mycelialmind:mycelial_codex");
@@ -110,8 +99,7 @@ public record CodexBookData(
                                         getOptStr(pObj, "entity_id"),
                                         getOptStr(pObj, "entity_name_key"),
                                         getFloat(pObj, "entity_scale", 0.85F),
-                                        getOptStr(pObj, "accent_color")
-                                ));
+                                        getOptStr(pObj, "accent_color")));
                             }
                         }
                         List<String> parents = new ArrayList<>();
@@ -137,8 +125,7 @@ public record CodexBookData(
                                 getInt(eObj, "x", 0),
                                 getInt(eObj, "y", 0),
                                 List.copyOf(parents),
-                                List.copyOf(pages)
-                        ));
+                                List.copyOf(pages)));
                     }
                 }
                 chapters.add(new Chapter(
@@ -148,8 +135,7 @@ public record CodexBookData(
                         getStr(chObj, "subtitle_key", ""),
                         getStr(chObj, "icon_item", "mycelialmind:bio_scanner"),
                         getStr(chObj, "unlock_gate", "always"),
-                        List.copyOf(entries)
-                ));
+                        List.copyOf(entries)));
             }
         }
         return new CodexBookData(bookId, titleKey, subtitleKey, tooltipKey, List.copyOf(chapters));

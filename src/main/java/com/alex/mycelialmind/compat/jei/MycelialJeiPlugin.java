@@ -17,8 +17,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 @JeiPlugin
 public final class MycelialJeiPlugin implements IModPlugin {
-    private static final ResourceLocation UID =
-            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "jei_plugin");
+    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "jei_plugin");
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -27,7 +26,8 @@ public final class MycelialJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
-        registration.addRecipeCategories(new SynapticBenchJeiCategory(registration.getJeiHelpers().getGuiHelper()));
+        registration.addRecipeCategories(
+                new SynapticBenchJeiCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override

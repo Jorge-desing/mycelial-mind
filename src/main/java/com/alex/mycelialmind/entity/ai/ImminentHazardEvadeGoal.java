@@ -1,10 +1,13 @@
 package com.alex.mycelialmind.entity.ai;
 
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.MycelialMob;
+import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.projectile.PurifierGrenadeProjectile;
 import com.alex.mycelialmind.hive.MobEpisodicMemory;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine;
+import java.util.EnumSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -13,10 +16,6 @@ import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.EnumSet;
-import java.util.List;
 
 /**
  * Clean-room immediate hazard evasion goal.
@@ -30,8 +29,10 @@ public class ImminentHazardEvadeGoal extends Goal {
     private static final long SCAN_INTERVAL_TICKS = 4L;
 
     private final MycelialMob mob;
+
     @Nullable
     private Entity activeHazard;
+
     private long nextScanTick = Long.MIN_VALUE;
 
     public ImminentHazardEvadeGoal(MycelialMob mob) {
@@ -49,7 +50,9 @@ public class ImminentHazardEvadeGoal extends Goal {
         }
         long now = serverLevel.getGameTime();
         double radius = getEffectiveRadius();
-        if (activeHazard != null && isImminentHazard(activeHazard) && mob.distanceToSqr(activeHazard) <= radius * radius) {
+        if (activeHazard != null
+                && isImminentHazard(activeHazard)
+                && mob.distanceToSqr(activeHazard) <= radius * radius) {
             return true;
         }
         if (now < nextScanTick) {
@@ -85,12 +88,8 @@ public class ImminentHazardEvadeGoal extends Goal {
         BlockPos nearestNode = HiveBrainBridge.getNearestNodePos(mob);
         Vec3 evadeDir = TacticalEvasionEngine.computeHazardEvadeVector(
                 mob.getX(), mob.getZ(), activeHazard.getX(), activeHazard.getZ(), nearestNode);
-        mob.getNavigation().moveTo(
-                mob.getX() + evadeDir.x * 6.0D,
-                mob.getY(),
-                mob.getZ() + evadeDir.z * 6.0D,
-                EVADE_SPEED
-        );
+        mob.getNavigation()
+                .moveTo(mob.getX() + evadeDir.x * 6.0D, mob.getY(), mob.getZ() + evadeDir.z * 6.0D, EVADE_SPEED);
     }
 
     private double getEffectiveRadius() {

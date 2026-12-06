@@ -5,6 +5,7 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.List;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,8 +16,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
 
 /**
  * Renders animated target-tracking turret optics and Tier 2/3 orbital stabilizers on Purification Turrets.
@@ -37,28 +36,29 @@ public class PurificationTurretRenderer implements BlockEntityRenderer<Purificat
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
-    ) {
+            int packedOverlay) {
         if (be.getLevel() == null) {
             return;
         }
         float time = (be.getLevel().getGameTime() + partialTick);
         long gameTime = be.getLevel().getGameTime();
-        if (be.clientAimTargetUpdateTick == Long.MIN_VALUE
-                || gameTime - be.clientAimTargetUpdateTick >= 5L) {
+        if (be.clientAimTargetUpdateTick == Long.MIN_VALUE || gameTime - be.clientAimTargetUpdateTick >= 5L) {
             be.clientAimTargetUpdateTick = gameTime;
             boolean impaired = be.isJammed() || !be.hasAmmo();
             float targetYaw = time * (impaired ? 0.25F : 1.4F);
             double rangeRadius = be.getRangeRadius();
             double rangeSq = rangeRadius * rangeRadius;
             List<? extends Player> nearbyPlayers = be.getLevel().players().stream()
-                    .filter(player -> !player.isSpectator()
-                            && player.blockPosition().distSqr(be.getBlockPos()) <= rangeSq)
+                    .filter(player ->
+                            !player.isSpectator() && player.blockPosition().distSqr(be.getBlockPos()) <= rangeSq)
                     .toList();
-            List<MycelialMob> mobs = impaired ? List.of() : be.getLevel().getEntitiesOfClass(
-                    MycelialMob.class,
-                    new AABB(be.getBlockPos()).inflate(rangeRadius),
-                    MycelialMob::isAlive);
+            List<MycelialMob> mobs = impaired
+                    ? List.of()
+                    : be.getLevel()
+                            .getEntitiesOfClass(
+                                    MycelialMob.class,
+                                    new AABB(be.getBlockPos()).inflate(rangeRadius),
+                                    MycelialMob::isAlive);
             if (!mobs.isEmpty()) {
                 mobs.removeIf(mob -> !PurificationTurretBlockEntity.isEligibleTarget(mob, nearbyPlayers));
             }
@@ -81,13 +81,11 @@ public class PurificationTurretRenderer implements BlockEntityRenderer<Purificat
         float recoilScale = 1.0F + recoilOffset * 0.45F;
 
         var visual = com.alex.mycelialmind.hive.UxJuiceEngine.computeTurretVisualState(
-                ammo,
-                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.TURRET_MAX_AMMO,
-                be.isJammed(),
-                tier);
+                ammo, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.TURRET_MAX_AMMO, be.isJammed(), tier);
         be.clientAimYaw = Mth.rotLerp(visual.aimLerpSpeed(), be.clientAimYaw, be.clientAimTargetYaw);
 
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(MonumentRenderParts.ATLAS_PURIFICATION));
+        VertexConsumer consumer =
+                bufferSource.getBuffer(RenderType.entityTranslucent(MonumentRenderParts.ATLAS_PURIFICATION));
         int tint = visual.tintArgb();
 
         poseStack.pushPose();
@@ -97,10 +95,16 @@ public class PurificationTurretRenderer implements BlockEntityRenderer<Purificat
             poseStack.translate(0.0D, 0.0D, -recoilOffset);
             poseStack.scale(recoilScale, recoilScale, recoilScale);
         }
-        turretParts.getChild("optic_crest").render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
+        turretParts
+                .getChild("optic_crest")
+                .render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
         if (tier >= 2) {
-            turretParts.getChild("tier_wing_r").render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
-            turretParts.getChild("tier_wing_l").render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
+            turretParts
+                    .getChild("tier_wing_r")
+                    .render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
+            turretParts
+                    .getChild("tier_wing_l")
+                    .render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, tint);
         }
         poseStack.popPose();
     }

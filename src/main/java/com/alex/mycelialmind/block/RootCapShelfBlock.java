@@ -2,6 +2,7 @@ package com.alex.mycelialmind.block;
 
 import com.alex.mycelialmind.registry.ModSounds;
 import com.mojang.serialization.MapCodec;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,8 +22,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.List;
 
 /**
  * Elastic fungal wall-shelf forming spiral ledges along the Twilight Throat of a Mycelial Sinkhole.
@@ -93,7 +92,8 @@ public class RootCapShelfBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.mycelialmind.block.root_cap_shelf")
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
     }

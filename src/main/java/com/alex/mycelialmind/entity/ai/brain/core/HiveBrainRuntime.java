@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.schedule.Activity;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Per-entity runtime coordinator extending {@link HiveBrain} for full backwards compatibility

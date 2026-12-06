@@ -32,19 +32,25 @@ public class SynapticNodeRenderer implements BlockEntityRenderer<SynapticNodeBlo
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
-    ) {
+            int packedOverlay) {
         if (be.getLevel() == null || be.getNodeType() != SynapticNodeType.SYMBIOTIC) {
             return;
         }
-        float time = (be.getLevel().getGameTime() + partialTick) + (be.getBlockPos().hashCode() & 63);
+        float time =
+                (be.getLevel().getGameTime() + partialTick) + (be.getBlockPos().hashCode() & 63);
         VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(MonumentRenderParts.ATLAS_HIVE));
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.50D + Math.sin(time * 0.08F) * 0.02D, 0.5D);
         poseStack.mulPose(Axis.YP.rotationDegrees(time * 1.5F));
         poseStack.scale(0.28F, 0.28F, 0.28F);
-        crystalParts.getChild("crystal").render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                FastColor.ARGB32.color(230, 120, 255, 175));
+        crystalParts
+                .getChild("crystal")
+                .render(
+                        poseStack,
+                        consumer,
+                        LightTexture.FULL_BRIGHT,
+                        OverlayTexture.NO_OVERLAY,
+                        FastColor.ARGB32.color(230, 120, 255, 175));
         poseStack.popPose();
     }
 

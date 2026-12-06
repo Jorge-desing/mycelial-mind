@@ -1,9 +1,9 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
+import javax.annotation.Nullable;
 
 /**
  * Pure clean-room multimodal sensory belief buffer with confidence decay and bounded
@@ -36,6 +36,7 @@ public final class HiveSensoryCortex {
     public static final class Contact {
         @Nullable
         private UUID entityId;
+
         private double x;
         private double y;
         private double z;
@@ -168,8 +169,8 @@ public final class HiveSensoryCortex {
             return;
         }
         if (this.count < MAX_CONTACTS) {
-            this.slots[this.count++] = new Contact(
-                    entityId, x, y, z, vx, vy, vz, clamped, modality, gameTime, decoySuspected);
+            this.slots[this.count++] =
+                    new Contact(entityId, x, y, z, vx, vy, vz, clamped, modality, gameTime, decoySuspected);
             return;
         }
         int weakestIdx = 0;
@@ -182,8 +183,7 @@ public final class HiveSensoryCortex {
             }
         }
         if (clamped >= weakestScore) {
-            this.slots[weakestIdx].update(
-                    entityId, x, y, z, vx, vy, vz, clamped, modality, gameTime, decoySuspected);
+            this.slots[weakestIdx].update(entityId, x, y, z, vx, vy, vz, clamped, modality, gameTime, decoySuspected);
         }
     }
 
@@ -214,8 +214,7 @@ public final class HiveSensoryCortex {
             double dz = c.z - z;
             if ((dx * dx + dy * dy + dz * dz) <= rSq) {
                 float lowered = Math.min(c.effectiveConfidence(gameTime), 0.25F);
-                c.update(c.entityId, c.x, c.y, c.z, c.vx, c.vy, c.vz,
-                        lowered, c.modality, gameTime, true);
+                c.update(c.entityId, c.x, c.y, c.z, c.vx, c.vy, c.vz, lowered, c.modality, gameTime, true);
             }
         }
     }
@@ -245,7 +244,7 @@ public final class HiveSensoryCortex {
 
     public static double[] predictPosition(Contact contact, long gameTime) {
         if (contact == null) {
-            return new double[]{0.0D, 0.0D, 0.0D};
+            return new double[] {0.0D, 0.0D, 0.0D};
         }
         long dt = Math.max(0L, Math.min(MAX_EXTRAPOLATION_TICKS, gameTime - contact.lastSeenTick));
         double dx = contact.vx * dt;
@@ -258,7 +257,7 @@ public final class HiveSensoryCortex {
             dx *= scale;
             dz *= scale;
         }
-        return new double[]{contact.x + dx, contact.y + dy, contact.z + dz};
+        return new double[] {contact.x + dx, contact.y + dy, contact.z + dz};
     }
 
     public int contactCount() {
@@ -290,8 +289,7 @@ public final class HiveSensoryCortex {
                 best.decoySuspected ? " [DECOY?]" : "");
     }
 
-    private int findMatchingSlot(
-            @Nullable UUID entityId, double x, double y, double z, Modality modality) {
+    private int findMatchingSlot(@Nullable UUID entityId, double x, double y, double z, Modality modality) {
         for (int i = 0; i < this.count; i++) {
             Contact existing = this.slots[i];
             if (entityId != null && entityId.equals(existing.entityId)) {

@@ -62,42 +62,29 @@ public final class MycelialBossPart extends PartEntity<MycelialMob> {
     }
 
     public static float computePartModifiedDamage(
-            PartRole role,
-            boolean bypassesArmor,
-            boolean isMagic,
-            float baseAmount
-    ) {
+            PartRole role, boolean bypassesArmor, boolean isMagic, float baseAmount) {
         return computePartModifiedDamage(role, false, bypassesArmor, isMagic, baseAmount);
     }
 
     public static float computePartModifiedDamage(
-            PartRole role,
-            boolean carapaceBroken,
-            boolean bypassesArmor,
-            boolean isMagic,
-            float baseAmount
-    ) {
+            PartRole role, boolean carapaceBroken, boolean bypassesArmor, boolean isMagic, float baseAmount) {
         return BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
                 role == PartRole.WEAK_POINT,
                 role == PartRole.ARMORED_CARAPACE,
                 carapaceBroken,
                 bypassesArmor,
                 isMagic,
-                baseAmount
-        );
+                baseAmount);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-    }
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {}
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-    }
+    protected void readAdditionalSaveData(CompoundTag compound) {}
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-    }
+    protected void addAdditionalSaveData(CompoundTag compound) {}
 
     @Override
     public boolean isPickable() {
@@ -115,8 +102,7 @@ public final class MycelialBossPart extends PartEntity<MycelialMob> {
                 carapaceBroken,
                 source.is(DamageTypeTags.BYPASSES_ARMOR),
                 source.is(DamageTypeTags.WITCH_RESISTANT_TO),
-                amount
-        );
+                amount);
         return this.parentMob.hurtFromBossPart(this, source, modified);
     }
 

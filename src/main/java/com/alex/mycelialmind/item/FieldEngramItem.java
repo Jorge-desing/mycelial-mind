@@ -12,6 +12,8 @@ import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -25,9 +27,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Collectible diegetic Field Engram carrying a unique FieldEngramId.
@@ -62,30 +61,54 @@ public class FieldEngramItem extends Item {
             boolean newlyUnlocked = discovery.markEngramDiscovered(engram);
             if (newlyUnlocked) {
                 DiscoverySyncPayload.syncToPlayer(serverPlayer);
-                serverLevel.playSound(null, player.blockPosition(), ModSounds.BIO_SCANNER_PING.get(),
-                        SoundSource.PLAYERS, 0.9F, 1.35F);
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        player.getX(), player.getY(0.6D), player.getZ(),
-                        16, 0.35D, 0.4D, 0.35D, 0.04D);
-                player.displayClientMessage(Component.translatable(
-                        "message.mycelialmind.engram_absorbed",
-                        Component.translatable(engram.titleKey())
-                ).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), true);
+                serverLevel.playSound(
+                        null,
+                        player.blockPosition(),
+                        ModSounds.BIO_SCANNER_PING.get(),
+                        SoundSource.PLAYERS,
+                        0.9F,
+                        1.35F);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        player.getX(),
+                        player.getY(0.6D),
+                        player.getZ(),
+                        16,
+                        0.35D,
+                        0.4D,
+                        0.35D,
+                        0.04D);
+                player.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.engram_absorbed",
+                                        Component.translatable(engram.titleKey()))
+                                .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+                        true);
             } else {
                 player.giveExperiencePoints(EcosystemPurposeEngine.DUPLICATE_ENGRAM_XP);
                 player.addEffect(new MobEffectInstance(
                         ModEffects.SYNAPTIC_INSIGHT, EcosystemPurposeEngine.DUPLICATE_ENGRAM_INSIGHT_TICKS, 0));
-                HiveMindSavedData.get(serverLevel).reduceThreat(EcosystemPurposeEngine.DUPLICATE_ENGRAM_THREAT_REDUCTION);
-                serverLevel.playSound(null, player.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(),
-                        SoundSource.PLAYERS, 0.8F, 1.3F);
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        player.getX(), player.getY(0.6D), player.getZ(),
-                        12, 0.3D, 0.35D, 0.3D, 0.03D);
-                player.displayClientMessage(Component.translatable(
-                        "message.mycelialmind.engram_absorbed_duplicate",
-                        Component.translatable(engram.titleKey()),
-                        EcosystemPurposeEngine.DUPLICATE_ENGRAM_XP
-                ).withStyle(ChatFormatting.GREEN), true);
+                HiveMindSavedData.get(serverLevel)
+                        .reduceThreat(EcosystemPurposeEngine.DUPLICATE_ENGRAM_THREAT_REDUCTION);
+                serverLevel.playSound(
+                        null, player.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.PLAYERS, 0.8F, 1.3F);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        player.getX(),
+                        player.getY(0.6D),
+                        player.getZ(),
+                        12,
+                        0.3D,
+                        0.35D,
+                        0.3D,
+                        0.03D);
+                player.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.engram_absorbed_duplicate",
+                                        Component.translatable(engram.titleKey()),
+                                        EcosystemPurposeEngine.DUPLICATE_ENGRAM_XP)
+                                .withStyle(ChatFormatting.GREEN),
+                        true);
             }
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
@@ -97,8 +120,8 @@ public class FieldEngramItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         FieldEngramId engram = getEngramId(stack);
-        return Component.translatable("item.mycelialmind.field_engram.named",
-                Component.translatable(engram.titleKey()));
+        return Component.translatable(
+                "item.mycelialmind.field_engram.named", Component.translatable(engram.titleKey()));
     }
 
     @Override
@@ -107,8 +130,7 @@ public class FieldEngramItem extends Item {
         return java.util.Optional.of(new MycelialTooltipData.TraitBadgeTooltip(
                 MycelialTooltipData.colorForEngram(engram),
                 Component.translatable(engram.titleKey()),
-                Component.translatable("tooltip.mycelialmind.field_engram.act", engram.actNumber())
-        ));
+                Component.translatable("tooltip.mycelialmind.field_engram.act", engram.actNumber())));
     }
 
     @Override
@@ -117,6 +139,7 @@ public class FieldEngramItem extends Item {
         tooltip.add(Component.translatable("tooltip.mycelialmind.field_engram.act", engram.actNumber())
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.translatable(engram.hintKey()).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.mycelialmind.field_engram.use").withStyle(ChatFormatting.AQUA));
+        tooltip.add(
+                Component.translatable("tooltip.mycelialmind.field_engram.use").withStyle(ChatFormatting.AQUA));
     }
 }

@@ -1,21 +1,20 @@
 package com.alex.mycelialmind.entity.ai;
 
-import com.alex.mycelialmind.entity.ai.brain.core.HiveDeferredPathfinder;
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.SporeArchitectEntity;
 import com.alex.mycelialmind.entity.SporelingEntity;
 import com.alex.mycelialmind.entity.SynapseWeaverEntity;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveDeferredPathfinder;
+import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine;
+import java.util.EnumSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.EnumSet;
-import java.util.List;
 
 /**
  * Clean-room event-driven shelter/retreat goal for fragile/support hive units
@@ -27,8 +26,10 @@ public class TacticalShelterGoal extends Goal {
     private static final double SHELTER_SPEED = 1.22D;
 
     private final MycelialMob mob;
+
     @Nullable
     private HiveBlackboard.TacticalAlarm activeAlarm;
+
     private int ticksRemaining = 0;
     private long cooldownUntilTick = 0L;
 
@@ -52,8 +53,8 @@ public class TacticalShelterGoal extends Goal {
             return false;
         }
         long now = serverLevel.getGameTime();
-        boolean htnBreakLos = com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate
-                .hasActivePrimitive(mob, "BREAK_LOS", now);
+        boolean htnBreakLos =
+                com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.hasActivePrimitive(mob, "BREAK_LOS", now);
         if (now < cooldownUntilTick && !htnBreakLos) {
             return false;
         }
@@ -112,13 +113,18 @@ public class TacticalShelterGoal extends Goal {
         }
 
         if (mob.level() instanceof ServerLevel serverLevel) {
-            List<BlockPos> coverCandidates = HiveDeferredPathfinder.generateCoverCandidates(
-                    mob.blockPosition(), origin, 6);
+            List<BlockPos> coverCandidates =
+                    HiveDeferredPathfinder.generateCoverCandidates(mob.blockPosition(), origin, 6);
             BlockPos bestCover = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                    mob.getX(), mob.getY(), mob.getZ(),
-                    coverCandidates, 6.0D, 3.0D,
+                    mob.getX(),
+                    mob.getY(),
+                    mob.getZ(),
+                    coverCandidates,
+                    6.0D,
+                    3.0D,
                     pos -> HiveDeferredPathfinder.isWalkableColumn(serverLevel, pos),
-                    origin, 8.0D);
+                    origin,
+                    8.0D);
             if (bestCover != null) {
                 HiveDeferredPathfinder.tryNavigateDeferred(
                         mob, bestCover, SHELTER_SPEED, HiveDeferredPathfinder.DEFAULT_PATH_COOLDOWN_TICKS, now);
@@ -128,8 +134,8 @@ public class TacticalShelterGoal extends Goal {
 
         Vec3 awayDir = TacticalEvasionEngine.computeHazardEvadeVector(
                 mob.getX(), mob.getZ(), origin.getX() + 0.5D, origin.getZ() + 0.5D, null);
-        BlockPos fallbackPos = BlockPos.containing(
-                mob.getX() + awayDir.x * 6.0D, mob.getY(), mob.getZ() + awayDir.z * 6.0D);
+        BlockPos fallbackPos =
+                BlockPos.containing(mob.getX() + awayDir.x * 6.0D, mob.getY(), mob.getZ() + awayDir.z * 6.0D);
         HiveDeferredPathfinder.tryNavigateDeferred(
                 mob, fallbackPos, SHELTER_SPEED, HiveDeferredPathfinder.DEFAULT_PATH_COOLDOWN_TICKS, now);
     }

@@ -1,7 +1,6 @@
 package com.alex.mycelialmind.symbiosis;
 
 import com.alex.mycelialmind.hive.AdaptationTrait;
-
 import javax.annotation.Nullable;
 
 /**

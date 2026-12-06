@@ -2,6 +2,12 @@ package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.registry.ModBlocks;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -32,13 +38,6 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.FluidState;
 
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Optional;
-import java.util.OptionalInt;
-import java.util.Set;
-import java.util.function.Predicate;
-
 /**
  * Pure, deterministic terrain-quality and placement-safety rules for Overworld
  * Mycelial features (biome exclusions, permanent spawn safety, vanilla surface
@@ -47,9 +46,7 @@ import java.util.function.Predicate;
  */
 public final class TerrainPlacementPolicy {
     public static final TagKey<Biome> SURFACE_EXCLUDED_BIOMES = TagKey.create(
-            Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "surface_excluded")
-    );
+            Registries.BIOME, ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "surface_excluded"));
 
     private static final Set<ResourceKey<Structure>> PROTECTED_VANILLA_SURFACE_STRUCTURES = Set.of(
             BuiltinStructures.PILLAGER_OUTPOST,
@@ -62,14 +59,11 @@ public final class TerrainPlacementPolicy {
             BuiltinStructures.RUINED_PORTAL_DESERT,
             BuiltinStructures.RUINED_PORTAL_JUNGLE,
             BuiltinStructures.RUINED_PORTAL_SWAMP,
-            BuiltinStructures.RUINED_PORTAL_MOUNTAIN
-    );
+            BuiltinStructures.RUINED_PORTAL_MOUNTAIN);
 
-    public record SlopeEvaluation(int minY, int maxY, int deltaY, boolean valid) {
-    }
+    public record SlopeEvaluation(int minY, int maxY, int deltaY, boolean valid) {}
 
-    public record CavernAnchorResult(int floorY, int headroom, boolean valid) {
-    }
+    public record CavernAnchorResult(int floorY, int headroom, boolean valid) {}
 
     public enum SurfaceBiomeStyle {
         TEMPERATE,
@@ -80,15 +74,9 @@ public final class TerrainPlacementPolicy {
     }
 
     public record BiomeBlendPalette(
-            SurfaceBiomeStyle style,
-            BlockState outerSubFoundation,
-            BlockState rimAccent,
-            BlockState trimStone
-    ) {
-    }
+            SurfaceBiomeStyle style, BlockState outerSubFoundation, BlockState rimAccent, BlockState trimStone) {}
 
-    private TerrainPlacementPolicy() {
-    }
+    private TerrainPlacementPolicy() {}
 
     public static boolean isWithinSpawnSafeZone(int x, int z, int spawnX, int spawnZ, int minDistance) {
         if (minDistance <= 0) {
@@ -173,8 +161,10 @@ public final class TerrainPlacementPolicy {
                         return true;
                     }
                 }
-                for (Map.Entry<Structure, StructureStart> entry : chunk.getAllStarts().entrySet()) {
-                    if (entry.getValue() != null && entry.getValue().isValid()
+                for (Map.Entry<Structure, StructureStart> entry :
+                        chunk.getAllStarts().entrySet()) {
+                    if (entry.getValue() != null
+                            && entry.getValue().isValid()
                             && isProtectedVanillaStructure(structReg, entry.getKey())) {
                         return true;
                     }
@@ -196,7 +186,9 @@ public final class TerrainPlacementPolicy {
         if (PROTECTED_VANILLA_SURFACE_STRUCTURES.contains(key)) {
             return true;
         }
-        return registry.getHolder(key).map(holder -> holder.is(StructureTags.VILLAGE)).orElse(false);
+        return registry.getHolder(key)
+                .map(holder -> holder.is(StructureTags.VILLAGE))
+                .orElse(false);
     }
 
     /**
@@ -209,8 +201,7 @@ public final class TerrainPlacementPolicy {
             int innerRadius,
             int outerRadius,
             int maxSlopeDelta,
-            int maxSearchDelta
-    ) {
+            int maxSearchDelta) {
         if (level == null || origin == null || level.isOutsideBuildHeight(origin)) {
             return false;
         }
@@ -253,20 +244,14 @@ public final class TerrainPlacementPolicy {
     private static int[][] ringOffsets(int r) {
         int safeR = Math.max(1, r);
         int d = Math.max(1, (int) Math.round(safeR * 0.7071D));
-        return new int[][]{
-                {safeR, 0}, {-safeR, 0}, {0, safeR}, {0, -safeR},
-                {d, d}, {d, -d}, {-d, d}, {-d, -d}
+        return new int[][] {
+            {safeR, 0}, {-safeR, 0}, {0, safeR}, {0, -safeR},
+            {d, d}, {d, -d}, {-d, d}, {-d, -d}
         };
     }
 
     private static Integer probeRingColumn(
-            WorldGenLevel level,
-            BlockPos origin,
-            BlockPos ground,
-            int dx,
-            int dz,
-            int maxSearchDelta
-    ) {
+            WorldGenLevel level, BlockPos origin, BlockPos ground, int dx, int dz, int maxSearchDelta) {
         BlockPos airProbe = origin.offset(dx, 0, dz);
         BlockPos gProbe = ground.offset(dx, 0, dz);
         if (level.isOutsideBuildHeight(gProbe)
@@ -275,7 +260,7 @@ public final class TerrainPlacementPolicy {
             return null;
         }
         for (int step = 0; step <= maxSearchDelta; step++) {
-            int[] deltas = step == 0 ? new int[]{0} : new int[]{step, -step};
+            int[] deltas = step == 0 ? new int[] {0} : new int[] {step, -step};
             for (int dy : deltas) {
                 BlockPos cand = gProbe.offset(0, dy, 0);
                 BlockPos above = cand.above();
@@ -359,8 +344,7 @@ public final class TerrainPlacementPolicy {
             int maxDepth,
             BlockState primaryFill,
             BlockState accentFill,
-            Predicate<BlockPos> canOverwrite
-    ) {
+            Predicate<BlockPos> canOverwrite) {
         if (level == null || startPos == null || maxDepth <= 0 || primaryFill == null) {
             return;
         }
@@ -391,13 +375,9 @@ public final class TerrainPlacementPolicy {
      * contiguous dry open blocks above it, picking the valid floor closest to {@code preferredY}.
      */
     public static CavernAnchorResult findCavernFloorInColumn(
-            boolean[] solidByOffset,
-            boolean[] fluidByOffset,
-            int baseY,
-            int minHeadroom,
-            int preferredY
-    ) {
-        if (solidByOffset == null || fluidByOffset == null
+            boolean[] solidByOffset, boolean[] fluidByOffset, int baseY, int minHeadroom, int preferredY) {
+        if (solidByOffset == null
+                || fluidByOffset == null
                 || solidByOffset.length == 0
                 || solidByOffset.length != fluidByOffset.length
                 || minHeadroom <= 0) {
@@ -479,7 +459,8 @@ public final class TerrainPlacementPolicy {
      * Checks whether a subterranean Jigsaw chamber envelope has sufficient dry solid rock
      * and stays free of lava and major aquifers.
      */
-    public static boolean isSubterraneanChamberVolumeSafe(int solidCells, int fluidCells, int lavaCells, int totalCells) {
+    public static boolean isSubterraneanChamberVolumeSafe(
+            int solidCells, int fluidCells, int lavaCells, int totalCells) {
         if (lavaCells > 0 || totalCells <= 0) {
             return false;
         }
@@ -499,18 +480,17 @@ public final class TerrainPlacementPolicy {
             int centerX,
             int centerZ,
             int anchorY,
-            int sampleRadius
-    ) {
+            int sampleRadius) {
         if (generator == null || heightAccessor == null || randomState == null) {
             return false;
         }
         int r = Math.max(2, sampleRadius);
         int[][] probes = {
-                {0, 0},
-                {r, 0},
-                {-r, 0},
-                {0, r},
-                {0, -r}
+            {0, 0},
+            {r, 0},
+            {-r, 0},
+            {0, r},
+            {0, -r}
         };
         int scanMinY = Math.max(heightAccessor.getMinBuildHeight() + 1, anchorY - 4);
         int scanMaxY = Math.min(heightAccessor.getMaxBuildHeight() - 1, anchorY + 12);
@@ -523,8 +503,8 @@ public final class TerrainPlacementPolicy {
         int totalCells = 0;
 
         for (int[] offset : probes) {
-            NoiseColumn column = generator.getBaseColumn(
-                    centerX + offset[0], centerZ + offset[1], heightAccessor, randomState);
+            NoiseColumn column =
+                    generator.getBaseColumn(centerX + offset[0], centerZ + offset[1], heightAccessor, randomState);
             for (int y = scanMinY; y <= scanMaxY; y += 2) {
                 totalCells++;
                 BlockState state = column.getBlock(y);
@@ -550,7 +530,8 @@ public final class TerrainPlacementPolicy {
         if (level == null || center == null || level.isOutsideBuildHeight(center)) {
             return false;
         }
-        if (!level.getFluidState(center).isEmpty() || !level.getFluidState(center.above()).isEmpty()) {
+        if (!level.getFluidState(center).isEmpty()
+                || !level.getFluidState(center.above()).isEmpty()) {
             return false;
         }
         int waterNeighbors = 0;
@@ -585,11 +566,7 @@ public final class TerrainPlacementPolicy {
      * Pure climate classifier for surface structure rim/foundation blending.
      */
     public static SurfaceBiomeStyle classifySurfaceBiomeStyle(
-            boolean isSnowy,
-            boolean isArid,
-            boolean isSwamp,
-            boolean isTaiga
-    ) {
+            boolean isSnowy, boolean isArid, boolean isSwamp, boolean isTaiga) {
         if (isSnowy) {
             return SurfaceBiomeStyle.COLD_SNOW;
         }
@@ -641,32 +618,27 @@ public final class TerrainPlacementPolicy {
                     style,
                     Blocks.PACKED_ICE.defaultBlockState(),
                     Blocks.SNOW_BLOCK.defaultBlockState(),
-                    Blocks.DEEPSLATE_BRICKS.defaultBlockState()
-            );
+                    Blocks.DEEPSLATE_BRICKS.defaultBlockState());
             case ARID_SAND -> new BiomeBlendPalette(
                     style,
                     Blocks.SANDSTONE.defaultBlockState(),
                     Blocks.TERRACOTTA.defaultBlockState(),
-                    Blocks.DEEPSLATE_BRICKS.defaultBlockState()
-            );
+                    Blocks.DEEPSLATE_BRICKS.defaultBlockState());
             case SWAMP_MUD -> new BiomeBlendPalette(
                     style,
                     Blocks.MUD.defaultBlockState(),
                     Blocks.MOSSY_COBBLESTONE.defaultBlockState(),
-                    Blocks.DEEPSLATE_BRICKS.defaultBlockState()
-            );
+                    Blocks.DEEPSLATE_BRICKS.defaultBlockState());
             case TAIGA_PODZOL -> new BiomeBlendPalette(
                     style,
                     Blocks.PODZOL.defaultBlockState(),
                     Blocks.MOSSY_COBBLESTONE.defaultBlockState(),
-                    Blocks.DEEPSLATE_BRICKS.defaultBlockState()
-            );
+                    Blocks.DEEPSLATE_BRICKS.defaultBlockState());
             case TEMPERATE -> new BiomeBlendPalette(
                     style,
                     ModBlocks.MYCELIAL_STONE.get().defaultBlockState(),
                     Blocks.DEEPSLATE_BRICKS.defaultBlockState(),
-                    Blocks.DEEPSLATE_BRICKS.defaultBlockState()
-            );
+                    Blocks.DEEPSLATE_BRICKS.defaultBlockState());
         };
     }
 
@@ -729,23 +701,20 @@ public final class TerrainPlacementPolicy {
             int centerZ,
             int minDryY,
             int sampleRadius,
-            int maxSlope
-    ) {
+            int maxSlope) {
         if (!isEndIslandFootprintSafe(centerX, centerZ)) {
             return OptionalInt.empty();
         }
         int r = Math.max(2, sampleRadius);
-        int[][] offsets = {
-                {0, 0}, {r, 0}, {-r, 0}, {0, r}, {0, -r},
-                {r, r}, {r, -r}, {-r, r}, {-r, -r}
-        };
+        int[][] offsets = {{0, 0}, {r, 0}, {-r, 0}, {0, r}, {0, -r}, {r, r}, {r, -r}, {-r, r}, {-r, -r}};
         int[] validYs = new int[offsets.length];
         int validCount = 0;
         int centerSurface = -1;
         for (int i = 0; i < offsets.length; i++) {
             int sx = centerX + offsets[i][0];
             int sz = centerZ + offsets[i][1];
-            int surfaceY = generator.getBaseHeight(sx, sz, Heightmap.Types.WORLD_SURFACE_WG, heightAccessor, randomState);
+            int surfaceY =
+                    generator.getBaseHeight(sx, sz, Heightmap.Types.WORLD_SURFACE_WG, heightAccessor, randomState);
             if (surfaceY < minDryY) {
                 if (i == 0) {
                     return OptionalInt.empty();
@@ -809,12 +778,19 @@ public final class TerrainPlacementPolicy {
             int maxY,
             int minHeadroom,
             int preferredY,
-            int sampleRadius
-    ) {
+            int sampleRadius) {
         return findCavernPlacementY(
-                generator, heightAccessor, randomState,
-                centerX, centerZ, minY, maxY, minHeadroom, preferredY, sampleRadius, 18
-        );
+                generator,
+                heightAccessor,
+                randomState,
+                centerX,
+                centerZ,
+                minY,
+                maxY,
+                minHeadroom,
+                preferredY,
+                sampleRadius,
+                18);
     }
 
     /**
@@ -833,8 +809,7 @@ public final class TerrainPlacementPolicy {
             int minHeadroom,
             int preferredY,
             int sampleRadius,
-            int maxFloorVariance
-    ) {
+            int maxFloorVariance) {
         if (generator == null || heightAccessor == null || randomState == null) {
             return OptionalInt.empty();
         }
@@ -846,11 +821,7 @@ public final class TerrainPlacementPolicy {
         int span = scanTopY - clampedMinY + 1;
         int r = Math.max(1, sampleRadius);
         int d = Math.max(1, (int) Math.round(r * 0.7071D));
-        int[][] probes = {
-                {0, 0},
-                {r, 0}, {-r, 0}, {0, r}, {0, -r},
-                {d, d}, {d, -d}, {-d, d}, {-d, -d}
-        };
+        int[][] probes = {{0, 0}, {r, 0}, {-r, 0}, {0, r}, {0, -r}, {d, d}, {d, -d}, {-d, d}, {-d, -d}};
         int[] validFloors = new int[probes.length];
         int validCount = 0;
         int cardinalHeadroomOk = 0;
@@ -878,8 +849,8 @@ public final class TerrainPlacementPolicy {
                     cardinalHeadroomOk++;
                 }
             } else if (p >= 1 && p <= 4) {
-                CavernAnchorResult relaxed = findCavernFloorInColumn(
-                        solid, fluid, clampedMinY, minCardinalHeadroom, preferredY);
+                CavernAnchorResult relaxed =
+                        findCavernFloorInColumn(solid, fluid, clampedMinY, minCardinalHeadroom, preferredY);
                 if (relaxed.valid()) {
                     cardinalHeadroomOk++;
                 }
@@ -892,7 +863,8 @@ public final class TerrainPlacementPolicy {
         int[] trimmed = Arrays.copyOf(validFloors, validCount);
         int anchorY = selectBestCavernAnchorY(trimmed, preferredY, minY, maxY);
         int[] cluster = selectConsistentFloorCluster(trimmed, anchorY, maxFloorVariance);
-        if (cluster.length < 4 || !evaluateCavernFloorSpread(cluster, maxFloorVariance).valid()) {
+        if (cluster.length < 4
+                || !evaluateCavernFloorSpread(cluster, maxFloorVariance).valid()) {
             return OptionalInt.empty();
         }
         return OptionalInt.of(selectBestCavernAnchorY(cluster, preferredY, minY, maxY));

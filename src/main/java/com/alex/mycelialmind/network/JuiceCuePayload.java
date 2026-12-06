@@ -3,6 +3,7 @@ package com.alex.mycelialmind.network;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.hive.UxJuiceEngine;
 import io.netty.buffer.ByteBuf;
+import java.util.function.Consumer;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -13,20 +14,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Consumer;
-
 /**
  * Lightweight server->client cue packet for tactile camera/FOV pulses and minimalist directional reticle cues.
  * Strictly common-safe: delegates client execution through a handler registered during client setup.
  */
 public record JuiceCuePayload(
-        byte cueId,
-        float intensity,
-        boolean hasSource,
-        double sourceX,
-        double sourceY,
-        double sourceZ
-) implements CustomPacketPayload {
+        byte cueId, float intensity, boolean hasSource, double sourceX, double sourceY, double sourceZ)
+        implements CustomPacketPayload {
     public static final Type<JuiceCuePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "juice_cue"));
 
@@ -39,8 +33,7 @@ public record JuiceCuePayload(
                     ByteBufCodecs.BOOL.decode(buf),
                     ByteBufCodecs.DOUBLE.decode(buf),
                     ByteBufCodecs.DOUBLE.decode(buf),
-                    ByteBufCodecs.DOUBLE.decode(buf)
-            );
+                    ByteBufCodecs.DOUBLE.decode(buf));
         }
 
         @Override
@@ -60,11 +53,7 @@ public record JuiceCuePayload(
         clientHandler = handler;
     }
 
-    public static JuiceCuePayload of(
-            UxJuiceEngine.JuiceCueType cue,
-            float intensity,
-            @Nullable Vec3 sourcePos
-    ) {
+    public static JuiceCuePayload of(UxJuiceEngine.JuiceCueType cue, float intensity, @Nullable Vec3 sourcePos) {
         UxJuiceEngine.JuiceCueType safeCue = cue != null ? cue : UxJuiceEngine.JuiceCueType.RELIC_PULSE;
         float clampedIntensity = Float.isFinite(intensity) ? Math.max(0.0F, Math.min(1.5F, intensity)) : 1.0F;
         if (sourcePos != null) {
@@ -78,11 +67,7 @@ public record JuiceCuePayload(
     }
 
     public static void sendToPlayer(
-            @Nullable ServerPlayer player,
-            UxJuiceEngine.JuiceCueType cue,
-            float intensity,
-            @Nullable Vec3 sourcePos
-    ) {
+            @Nullable ServerPlayer player, UxJuiceEngine.JuiceCueType cue, float intensity, @Nullable Vec3 sourcePos) {
         if (player == null || player.connection == null) {
             return;
         }
@@ -96,8 +81,7 @@ public record JuiceCuePayload(
             double radius,
             UxJuiceEngine.JuiceCueType cue,
             float intensity,
-            @Nullable Vec3 sourcePos
-    ) {
+            @Nullable Vec3 sourcePos) {
         if (level == null || origin == null || !Double.isFinite(radius) || radius <= 0.0D) {
             return;
         }

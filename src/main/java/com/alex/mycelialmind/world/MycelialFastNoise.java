@@ -9,11 +9,9 @@ import net.minecraft.world.phys.Vec3;
  * Cellular (Worley F1 / Distance2Sub) and Domain-Warped OpenSimplex2 noise.
  */
 public final class MycelialFastNoise {
-    private MycelialFastNoise() {
-    }
+    private MycelialFastNoise() {}
 
-    public record CellularSample(double f1, double edge) {
-    }
+    public record CellularSample(double f1, double edge) {}
 
     private static FastNoiseLite createCellular(long seed, double warpAmp) {
         int s = (int) (seed ^ (seed >>> 32));

@@ -4,6 +4,7 @@ import com.alex.mycelialmind.hive.EcosystemPurposeEngine;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,8 +18,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.List;
 
 /**
  * Bio-energetic amber conduit crystallized from purified mycelium.
@@ -61,24 +60,31 @@ public class LuminescentAmberVeinBlock extends Block {
             if (st.is(ModBlocks.RECLAIMED_BLOOM.get()) && !st.getValue(ReclaimedBloomBlock.MATURE)) {
                 level.setBlockAndUpdate(target, st.setValue(ReclaimedBloomBlock.MATURE, true));
                 level.updateNeighbourForOutputSignal(target, st.getBlock());
-                level.scheduleTick(target, ModBlocks.RECLAIMED_BLOOM.get(), EcosystemPurposeEngine.BLOOM_AURA_INTERVAL_TICKS);
+                level.scheduleTick(
+                        target, ModBlocks.RECLAIMED_BLOOM.get(), EcosystemPurposeEngine.BLOOM_AURA_INTERVAL_TICKS);
                 accelerated = true;
             } else if (st.is(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
                     && !st.getValue(BioluminescentMycelialCapBlock.MATURE)) {
                 level.setBlockAndUpdate(target, st.setValue(BioluminescentMycelialCapBlock.MATURE, true));
                 level.updateNeighbourForOutputSignal(target, st.getBlock());
                 accelerated = true;
-            } else if (st.is(ModBlocks.MYCELIAL_TENDRILS.get())
-                    && !st.getValue(MycelialTendrilsBlock.MATURE)) {
+            } else if (st.is(ModBlocks.MYCELIAL_TENDRILS.get()) && !st.getValue(MycelialTendrilsBlock.MATURE)) {
                 level.setBlockAndUpdate(target, st.setValue(MycelialTendrilsBlock.MATURE, true));
                 level.updateNeighbourForOutputSignal(target, st.getBlock());
                 accelerated = true;
             }
         }
         if (accelerated) {
-            level.sendParticles(ModParticles.AMBER_GLINT.get(),
-                    pos.getX() + 0.5D, pos.getY() + 0.7D, pos.getZ() + 0.5D,
-                    8, 0.45D, 0.35D, 0.45D, 0.02D);
+            level.sendParticles(
+                    ModParticles.AMBER_GLINT.get(),
+                    pos.getX() + 0.5D,
+                    pos.getY() + 0.7D,
+                    pos.getZ() + 0.5D,
+                    8,
+                    0.45D,
+                    0.35D,
+                    0.45D,
+                    0.02D);
             level.playSound(null, pos, ModSounds.AMBER_VEIN_RESONATE.get(), SoundSource.BLOCKS, 0.55F, 1.05F);
         }
     }
@@ -102,7 +108,9 @@ public class LuminescentAmberVeinBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.luminescent_amber_vein").withStyle(ChatFormatting.GOLD));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.luminescent_amber_vein")
+                .withStyle(ChatFormatting.GOLD));
     }
 }

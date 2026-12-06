@@ -1,10 +1,10 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * Bounded LRU cache mapping discretized {@link HiveHtnWorldState} signatures to planned
@@ -20,10 +20,8 @@ public final class HiveHtnPlanCache {
             String role,
             int hpBucket,
             int flagsMask,
-            int bandwidthTierOrdinal
-    ) {
-        public static Signature fromState(
-                String archetype, String rootId, HiveHtnWorldState state) {
+            int bandwidthTierOrdinal) {
+        public static Signature fromState(String archetype, String rootId, HiveHtnWorldState state) {
             float hp = state != null ? state.getFloat(HiveHtnWorldState.KEY_HP_RATIO, 1.0F) : 1.0F;
             int hpBucket = Math.max(0, Math.min(4, (int) Math.floor(hp * 4.99F)));
             int flags = 0;
@@ -94,12 +92,14 @@ public final class HiveHtnPlanCache {
 
     public synchronized void put(@Nullable Signature sig, @Nullable HiveHtnPlanner.HtnPlan plan) {
         if (sig != null && plan != null && !plan.primitives().isEmpty()) {
-            this.cache.put(sig, new HiveHtnPlanner.HtnPlan(
-                    new ArrayDeque<>(plan.primitives()),
-                    plan.rootId(),
-                    List.copyOf(plan.methodTrace()),
-                    plan.score(),
-                    plan.expansionsUsed()));
+            this.cache.put(
+                    sig,
+                    new HiveHtnPlanner.HtnPlan(
+                            new ArrayDeque<>(plan.primitives()),
+                            plan.rootId(),
+                            List.copyOf(plan.methodTrace()),
+                            plan.score(),
+                            plan.expansionsUsed()));
         }
     }
 

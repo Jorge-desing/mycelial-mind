@@ -1,11 +1,8 @@
 package com.alex.mycelialmind.test;
 
 import static com.alex.mycelialmind.test.MycelialGameTestSupport.*;
+
 import com.alex.mycelialmind.MycelialMind;
-import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
-import com.alex.mycelialmind.hive.HiveProgressionTier;
-import com.alex.mycelialmind.hive.ProgressionGoalEngine;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import com.alex.mycelialmind.entity.ApexMatriarchEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
@@ -13,11 +10,11 @@ import com.alex.mycelialmind.entity.projectile.NeutralizingSporeProjectile;
 import com.alex.mycelialmind.entity.projectile.PurifierGrenadeProjectile;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HiveProgressionTier;
+import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.item.OvermindCrownItem;
 import com.alex.mycelialmind.network.HiveSyncPayload;
-import com.alex.mycelialmind.world.SynapticNodeType;
-import net.minecraft.world.level.block.state.BlockState;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
@@ -26,38 +23,34 @@ import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
-import com.alex.mycelialmind.world.ModDimensions;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.entity.EquipmentSlot;
+import com.alex.mycelialmind.world.SynapticNodeType;
 import io.netty.buffer.Unpooled;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import java.util.ArrayList;
-import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Automated NeoForge GameTests for Dimensional Homeostasis and Hyphal Route/Verlet Systems.
  */
 @PrefixGameTestTemplate(false)
 public final class HomeostasisAndHyphalGameTests {
-    private HomeostasisAndHyphalGameTests() {
-    }
+    private HomeostasisAndHyphalGameTests() {}
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "homeostasis")
     public static void homeostasisEscalatesOnPylonExcessAndExplosionAndDecaysWithSymbioticNode(GameTestHelper helper) {
@@ -146,8 +139,10 @@ public final class HomeostasisAndHyphalGameTests {
                     level.setBlock(p2, Blocks.AIR.defaultBlockState(), 18);
                 }
             }
-            level.setBlockAndUpdate(exposedCeiling, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
-            level.setBlockAndUpdate(shelterCeiling, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    exposedCeiling, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    shelterCeiling, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
 
             Player ironPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
             ironPlayer.moveTo(exposedPos.getX() + 0.5, exposedPos.getY(), exposedPos.getZ() + 0.5);
@@ -157,8 +152,8 @@ public final class HomeostasisAndHyphalGameTests {
             boolean hitExposed = DimensionalHomeostasisDirector.applyAcidRainPulseToEntity(level, ironPlayer, 85.0);
             float ironDmgTaken = hpBeforeIron - ironPlayer.getHealth();
             int ironWear = ironPlayer.getItemBySlot(EquipmentSlot.CHEST).getDamageValue();
-            boolean gotEffects = ironPlayer.hasEffect(ModEffects.MYCELIAL_INFECTION)
-                    && ironPlayer.hasEffect(ModEffects.SPORE_ROT);
+            boolean gotEffects =
+                    ironPlayer.hasEffect(ModEffects.MYCELIAL_INFECTION) && ironPlayer.hasEffect(ModEffects.SPORE_ROT);
 
             Player chitinPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
             chitinPlayer.moveTo(exposedPos.getX() + 0.5, exposedPos.getY(), exposedPos.getZ() + 0.5);
@@ -172,17 +167,32 @@ public final class HomeostasisAndHyphalGameTests {
             int chitinWear = chitinPlayer.getItemBySlot(EquipmentSlot.CHEST).getDamageValue();
             boolean noSporeRot = !chitinPlayer.hasEffect(ModEffects.SPORE_ROT);
 
-            level.setBlockAndUpdate(roofPos, ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    roofPos, ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
             chitinPlayer.moveTo(shelterPos.getX() + 0.5, shelterPos.getY(), shelterPos.getZ() + 0.5);
-            boolean hitUnderShelter = DimensionalHomeostasisDirector.applyAcidRainPulseToEntity(level, chitinPlayer, 85.0);
+            boolean hitUnderShelter =
+                    DimensionalHomeostasisDirector.applyAcidRainPulseToEntity(level, chitinPlayer, 85.0);
 
-            if (!hitExposed || ironDmgTaken < 1.5F || ironWear < 1 || !gotEffects
-                    || !hitChitin || chitinDmgTaken >= ironDmgTaken || chitinWear != 0 || !noSporeRot
+            if (!hitExposed
+                    || ironDmgTaken < 1.5F
+                    || ironWear < 1
+                    || !gotEffects
+                    || !hitChitin
+                    || chitinDmgTaken >= ironDmgTaken
+                    || chitinWear != 0
+                    || !noSporeRot
                     || hitUnderShelter) {
                 helper.fail(String.format(
                         "Acid rain check failed: hitExp=%s ironDmg=%.2f wear=%d fx=%s | hitChitin=%s chitinDmg=%.2f cWear=%d noRot=%s | hitRoof=%s",
-                        hitExposed, ironDmgTaken, ironWear, gotEffects,
-                        hitChitin, chitinDmgTaken, chitinWear, noSporeRot, hitUnderShelter));
+                        hitExposed,
+                        ironDmgTaken,
+                        ironWear,
+                        gotEffects,
+                        hitChitin,
+                        chitinDmgTaken,
+                        chitinWear,
+                        noSporeRot,
+                        hitUnderShelter));
                 return;
             }
             helper.succeed();
@@ -218,13 +228,16 @@ public final class HomeostasisAndHyphalGameTests {
 
             level.setBlockAndUpdate(chestPos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
             DimensionalHomeostasisDirector.handleForeignPlacement(level, chestPos, level.getBlockState(chestPos), true);
-            if (level.getBlockEntity(chestPos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+            if (level.getBlockEntity(chestPos)
+                    instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
                 chest.setItem(0, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
             }
 
             level.setBlockAndUpdate(riftPos, ModBlocks.MYCELIAL_RIFT.get().defaultBlockState());
-            level.setBlockAndUpdate(riftNeighborForeign, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState());
-            DimensionalHomeostasisDirector.handleForeignPlacement(level, riftNeighborForeign, level.getBlockState(riftNeighborForeign), true);
+            level.setBlockAndUpdate(
+                    riftNeighborForeign, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState());
+            DimensionalHomeostasisDirector.handleForeignPlacement(
+                    level, riftNeighborForeign, level.getBlockState(riftNeighborForeign), true);
 
             data.setStress(new ChunkPos(pylonPos), 85.0, level.getGameTime());
             data.setStress(new ChunkPos(chestPos), 85.0, level.getGameTime());
@@ -235,7 +248,8 @@ public final class HomeostasisAndHyphalGameTests {
             boolean pylonStillIntact = level.getBlockState(pylonPos).is(ModBlocks.PURIFICATION_PYLON.get());
             boolean smothered = tracker.isPylonSmothered(pylonPos) && !tracker.isProtected(pylonPos.north());
             boolean chestIntact = level.getBlockState(chestPos).is(net.minecraft.world.level.block.Blocks.CHEST)
-                    && level.getBlockEntity(chestPos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity cb
+                    && level.getBlockEntity(chestPos)
+                            instanceof net.minecraft.world.level.block.entity.ChestBlockEntity cb
                     && cb.getItem(0).is(ModItems.SYNAPTIC_CORE.get());
             boolean riftClear = com.alex.mycelialmind.block.AntibodyCystBlock.countAdjacentCysts(level, riftPos) == 0;
 
@@ -252,7 +266,13 @@ public final class HomeostasisAndHyphalGameTests {
             }
             boolean freed = !tracker.isPylonSmothered(pylonPos) && tracker.isProtected(pylonPos.north());
 
-            if (pylonCysts < 4 || chestCysts < 1 || !pylonStillIntact || !smothered || !chestIntact || !riftClear || !freed) {
+            if (pylonCysts < 4
+                    || chestCysts < 1
+                    || !pylonStillIntact
+                    || !smothered
+                    || !chestIntact
+                    || !riftClear
+                    || !freed) {
                 helper.fail(String.format(
                         "Antibody encapsulation check failed: pylonCysts=%d chestCysts=%d intact=%s smothered=%s chestOk=%s riftClear=%s freed=%s",
                         pylonCysts, chestCysts, pylonStillIntact, smothered, chestIntact, riftClear, freed));
@@ -296,17 +316,50 @@ public final class HomeostasisAndHyphalGameTests {
             boolean onCooldown = player.getCooldowns().isOnCooldown(ModItems.BIO_SCANNER.get());
 
             data.setStress(chunk, 85.0, level.getGameTime());
-            DimensionalHomeostasisDirector.sedateArea(level, anchor, 1, DimensionalHomeostasisEngine.SUPPRESSOR_SEDATION, null);
+            DimensionalHomeostasisDirector.sedateArea(
+                    level, anchor, 1, DimensionalHomeostasisEngine.SUPPRESSOR_SEDATION, null);
             double afterSuppressor = data.getStress(chunk);
-            DimensionalHomeostasisDirector.sedateArea(level, anchor, 1, DimensionalHomeostasisEngine.TRUCE_PHEROMONE_SEDATION, null);
+            DimensionalHomeostasisDirector.sedateArea(
+                    level, anchor, 1, DimensionalHomeostasisEngine.TRUCE_PHEROMONE_SEDATION, null);
             double afterPheromone = data.getStress(chunk);
 
             HiveSyncPayload payload = new HiveSyncPayload(
-                    33.0, 0, 0, 0, false, false, BlockPos.ZERO, 0, 0,
-                    0, 0, 0, 0, 0, 0, 0, 24, 28, anchor, List.of(), List.of(), 0,
-                    0, 0, 0, 0, -1, 0, 0, 0.0, 0, 0,
-                    82.5, 2, true, 1
-            );
+                    33.0,
+                    0,
+                    0,
+                    0,
+                    false,
+                    false,
+                    BlockPos.ZERO,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    24,
+                    28,
+                    anchor,
+                    List.of(),
+                    List.of(),
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1,
+                    0,
+                    0,
+                    0.0,
+                    0,
+                    0,
+                    82.5,
+                    2,
+                    true,
+                    1);
             var buf = new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer());
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
             HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
@@ -363,13 +416,17 @@ public final class HomeostasisAndHyphalGameTests {
             double neighborAfter = data.getStress(neighborChunk);
 
             // 3. Acid rain corrosion on exposed turret vs sheltered turret
-            level.setBlockAndUpdate(expCeilingPos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
-            level.setBlockAndUpdate(expTurretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    expCeilingPos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    expTurretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
             boolean expJammed = DimensionalHomeostasisDirector.applyAcidRainCorrosionToTurret(level, expTurretPos);
 
             level.setBlockAndUpdate(shCeilingPos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
-            level.setBlockAndUpdate(shRoofPos, ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
-            level.setBlockAndUpdate(shTurretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    shRoofPos, ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    shTurretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
             boolean shJammed = DimensionalHomeostasisDirector.applyAcidRainCorrosionToTurret(level, shTurretPos);
 
             // 4. AntibodyCyst stepOn + comparator signal (active vs withered)
@@ -379,7 +436,8 @@ public final class HomeostasisAndHyphalGameTests {
             boolean slowed = breaker.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
             int activeSignal = activeState.getAnalogOutputSignal(level, cystPos);
 
-            level.setBlockAndUpdate(cystPos, activeState.setValue(com.alex.mycelialmind.block.AntibodyCystBlock.ACTIVE, false));
+            level.setBlockAndUpdate(
+                    cystPos, activeState.setValue(com.alex.mycelialmind.block.AntibodyCystBlock.ACTIVE, false));
             int witheredSignal = level.getBlockState(cystPos).getAnalogOutputSignal(level, cystPos);
 
             // 5. Cytokine storm leukocyte patrol spawn + cooldown
@@ -387,7 +445,10 @@ public final class HomeostasisAndHyphalGameTests {
             data.recordForeignBlock(patrolTargetPos);
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dz = -4; dz <= 4; dz++) {
-                    level.setBlock(base.offset(dx, -1, dz), ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 18);
+                    level.setBlock(
+                            base.offset(dx, -1, dz),
+                            ModBlocks.MYCELIAL_STONE.get().defaultBlockState(),
+                            18);
                 }
             }
             int patrolCount = DimensionalHomeostasisDirector.trySpawnLeukocytePatrol(level, data, mainChunk, base);
@@ -395,7 +456,10 @@ public final class HomeostasisAndHyphalGameTests {
             spawnedPatrol = level.getEntitiesOfClass(MycelialMob.class, new AABB(base).inflate(16.0D));
 
             // 6. Sedation drops sensitization
-            DimensionalHomeostasisDirector.sedateArea(level, base, 0,
+            DimensionalHomeostasisDirector.sedateArea(
+                    level,
+                    base,
+                    0,
                     DimensionalHomeostasisEngine.SUPPRESSOR_SEDATION,
                     DimensionalHomeostasisEngine.SUPPRESSOR_SENSITIZATION_REDUCTION,
                     null);
@@ -403,13 +467,47 @@ public final class HomeostasisAndHyphalGameTests {
 
             // 7. HiveSyncPayload v12 round-trip with sensitization, smothered pylons & inflamed chunks
             HiveSyncPayload payload = new HiveSyncPayload(
-                    40.0, 0, 0, 0, false, false, BlockPos.ZERO, 0, 0,
-                    0, 0, 0, 0, 0, 0, 1, 24, 28, base, List.of(), List.of(expTurretPos), 0,
-                    0, 0, 0, 0, -1, 0, 0, 0.0, 0, 0,
-                    88.0, 2, true, 1, 70.0, 200.0,
-                    2, List.of(expTurretPos),
-                    List.of(new HiveSyncPayload.InflamedChunkMarker(mainChunk.x, mainChunk.z, 88, 2, 2))
-            );
+                    40.0,
+                    0,
+                    0,
+                    0,
+                    false,
+                    false,
+                    BlockPos.ZERO,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    24,
+                    28,
+                    base,
+                    List.of(),
+                    List.of(expTurretPos),
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1,
+                    0,
+                    0,
+                    0.0,
+                    0,
+                    0,
+                    88.0,
+                    2,
+                    true,
+                    1,
+                    70.0,
+                    200.0,
+                    2,
+                    List.of(expTurretPos),
+                    List.of(new HiveSyncPayload.InflamedChunkMarker(mainChunk.x, mainChunk.z, 88, 2, 2)));
             var buf = new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer());
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
             HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
@@ -420,14 +518,33 @@ public final class HomeostasisAndHyphalGameTests {
                     && decoded.inflamedChunks().size() == 1
                     && decoded.inflamedChunks().get(0).stressPercent() == 88;
 
-            if (traumaStress < 3.0 || sensBefore < 1 || sensAfter >= sensBefore
-                    || neighborAfter <= 0.0 || neighborAfter > 45.01
-                    || !expJammed || shJammed || !slowed || activeSignal <= 0 || witheredSignal != 0
-                    || patrolCount < 1 || cooldownCount != 0 || !syncOk) {
+            if (traumaStress < 3.0
+                    || sensBefore < 1
+                    || sensAfter >= sensBefore
+                    || neighborAfter <= 0.0
+                    || neighborAfter > 45.01
+                    || !expJammed
+                    || shJammed
+                    || !slowed
+                    || activeSignal <= 0
+                    || witheredSignal != 0
+                    || patrolCount < 1
+                    || cooldownCount != 0
+                    || !syncOk) {
                 helper.fail(String.format(
                         "Homeostasis v2 failed: trauma=%.1f sens=%d->%d nbr=%.1f expJam=%s shJam=%s slow=%s sig=%d/%d patrol=%d/%d sync=%s",
-                        traumaStress, sensBefore, sensAfter, neighborAfter, expJammed, shJammed,
-                        slowed, activeSignal, witheredSignal, patrolCount, cooldownCount, syncOk));
+                        traumaStress,
+                        sensBefore,
+                        sensAfter,
+                        neighborAfter,
+                        expJammed,
+                        shJammed,
+                        slowed,
+                        activeSignal,
+                        witheredSignal,
+                        patrolCount,
+                        cooldownCount,
+                        syncOk));
                 return;
             }
             helper.succeed();
@@ -442,7 +559,9 @@ public final class HomeostasisAndHyphalGameTests {
                     level.setBlock(base.offset(dx, -1, dz), Blocks.AIR.defaultBlockState(), 18);
                 }
             }
-            for (BlockPos p : new BlockPos[]{stonePos, expTurretPos, expCeilingPos, shTurretPos, shRoofPos, shCeilingPos, cystPos}) {
+            for (BlockPos p :
+                    new BlockPos[] {stonePos, expTurretPos, expCeilingPos, shTurretPos, shRoofPos, shCeilingPos, cystPos
+                    }) {
                 level.removeBlock(p, false);
             }
             level.removeBlock(patrolTargetPos, false);
@@ -470,7 +589,8 @@ public final class HomeostasisAndHyphalGameTests {
             boolean deepSynced = deepHive.isDeepMyceliumBreached()
                     && deepHive.getThreatLevel() >= 55.0
                     && deepHive.getActiveTraits().contains(AdaptationTrait.FIRE_RESISTANT)
-                    && deepHive.getHighestProgressionTier().level() >= com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE.level();
+                    && deepHive.getHighestProgressionTier().level()
+                            >= com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE.level();
 
             ServerLevel targetLevel = deep != null ? deep : level;
             double scaledBefore = DimensionalHomeostasisDirector.applyProgressionStressScaling(targetLevel, 10.0);
@@ -480,13 +600,50 @@ public final class HomeostasisAndHyphalGameTests {
             double calmedStress = deepHomeo.getStress(new ChunkPos(anchor));
 
             HiveSyncPayload payload = new HiveSyncPayload(
-                    42.0, 1, 0, 0, false, false, BlockPos.ZERO, 0, 0,
-                    0, 0, 0, 0, 0, 0, 0, 24, 28, anchor, List.of(), List.of(), 0,
-                    0, 0, 0, 0, -1, 0, 0, 0.0, 0, 0,
-                    25.0, 0, false, 0, 70.0, 200.0,
-                    1, List.of(), List.of(),
-                    true, true, 1200
-            );
+                    42.0,
+                    1,
+                    0,
+                    0,
+                    false,
+                    false,
+                    BlockPos.ZERO,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    24,
+                    28,
+                    anchor,
+                    List.of(),
+                    List.of(),
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1,
+                    0,
+                    0,
+                    0.0,
+                    0,
+                    0,
+                    25.0,
+                    0,
+                    false,
+                    0,
+                    70.0,
+                    200.0,
+                    1,
+                    List.of(),
+                    List.of(),
+                    true,
+                    true,
+                    1200);
             var buf = new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer());
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
             HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
@@ -496,13 +653,22 @@ public final class HomeostasisAndHyphalGameTests {
                     && decoded.matriarchDefeated()
                     && decoded.matriarchRemissionSecondsRemaining() == 1200;
 
-            if (!deepSynced || scaledBefore <= 10.0
-                    || !deepHive.isMatriarchDefeated() || !deepHive.isMatriarchRemissionActive(targetLevel.getGameTime())
-                    || (deep != null && calmedStress >= 85.0) || scaledAfter >= scaledBefore || !payloadOk) {
+            if (!deepSynced
+                    || scaledBefore <= 10.0
+                    || !deepHive.isMatriarchDefeated()
+                    || !deepHive.isMatriarchRemissionActive(targetLevel.getGameTime())
+                    || (deep != null && calmedStress >= 85.0)
+                    || scaledAfter >= scaledBefore
+                    || !payloadOk) {
                 helper.fail(String.format(
                         "Dimension progression sync failed: synced=%s scale=%.2f->%.2f calm=%.1f def=%s rem=%s payload=%s",
-                        deepSynced, scaledBefore, scaledAfter, calmedStress,
-                        deepHive.isMatriarchDefeated(), deepHive.isMatriarchRemissionActive(targetLevel.getGameTime()), payloadOk));
+                        deepSynced,
+                        scaledBefore,
+                        scaledAfter,
+                        calmedStress,
+                        deepHive.isMatriarchDefeated(),
+                        deepHive.isMatriarchRemissionActive(targetLevel.getGameTime()),
+                        payloadOk));
                 return;
             }
             helper.succeed();
@@ -512,10 +678,14 @@ public final class HomeostasisAndHyphalGameTests {
         }
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hyphal_route_veins")
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_route_veins",
+            timeoutTicks = 400)
     public static void hyphalRouteDensitySproutsVeinsTriggersTacticalAmbushAndToolSeveringWorks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 36, -4, 36);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -12, 36, -12, 36);
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         hive.resetAll();
@@ -530,131 +700,173 @@ public final class HomeostasisAndHyphalGameTests {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.BOW));
 
-        helper.runAfterDelay(2, () -> {
-            try {
-                hive.resetAll();
-                tracker.clearAll();
-                for (int dx = -1; dx <= 7; dx++) {
-                    for (int dy = 3; dy >= 0; dy--) {
-                        for (int dz = -2; dz <= 2; dz++) {
-                            BlockPos cleanPos = pathStart.offset(dx, dy, dz);
-                            if (!level.getBlockState(cleanPos).isAir()) {
-                                level.removeBlock(cleanPos, false);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, pathStart, 12),
+                        "The route and ambush chunks must be entity-ticking before spawning."))
+                .thenExecute(() -> {
+                    try {
+                        hive.resetAll();
+                        tracker.clearAll();
+                        for (int dx = -1; dx <= 7; dx++) {
+                            for (int dy = 3; dy >= 0; dy--) {
+                                for (int dz = -2; dz <= 2; dz++) {
+                                    BlockPos cleanPos = pathStart.offset(dx, dy, dz);
+                                    if (!level.getBlockState(cleanPos).isAir()) {
+                                        level.removeBlock(cleanPos, false);
+                                    }
+                                }
                             }
                         }
-                    }
-                }
-                for (int dx = 0; dx <= 6; dx++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        level.setBlock(pathStart.offset(dx, -1, dz), Blocks.DIRT.defaultBlockState(), 18);
-                        if (dx >= 4) {
-                            level.setBlock(pathStart.offset(dx, 0, dz), Blocks.DIRT.defaultBlockState(), 18);
+                        for (int dx = 0; dx <= 6; dx++) {
+                            for (int dz = -1; dz <= 1; dz++) {
+                                level.setBlock(pathStart.offset(dx, -1, dz), Blocks.DIRT.defaultBlockState(), 18);
+                                if (dx >= 4) {
+                                    level.setBlock(pathStart.offset(dx, 0, dz), Blocks.DIRT.defaultBlockState(), 18);
+                                }
+                            }
                         }
-                    }
-                }
-                level.removeBlock(safePylonPos.above(), false);
-                level.setBlockAndUpdate(safePylonPos.below(), Blocks.STONE.defaultBlockState());
-                level.setBlockAndUpdate(safePylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
-                tracker.addPylon(safePylonPos);
+                        level.removeBlock(safePylonPos.above(), false);
+                        level.setBlockAndUpdate(safePylonPos.below(), Blocks.STONE.defaultBlockState());
+                        level.setBlockAndUpdate(
+                                safePylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
+                        tracker.addPylon(safePylonPos);
 
-                // Walking inside Pylon zone keeps route density at 0
-                player.moveTo(safePylonPos.getX() + 0.5, safePylonPos.getY() + 1.0, safePylonPos.getZ() + 0.5);
-                double protectedDensity = com.alex.mycelialmind.hive.HyphalSiegeDirector.recordPlayerRouteFootstep(level, player);
+                        // Walking inside Pylon zone keeps route density at 0
+                        player.moveTo(safePylonPos.getX() + 0.5, safePylonPos.getY() + 1.0, safePylonPos.getZ() + 0.5);
+                        double protectedDensity =
+                                com.alex.mycelialmind.hive.HyphalSiegeDirector.recordPlayerRouteFootstep(level, player);
 
-                // Repeatedly walking along flat pathStart -> raised 1-block step pathEnd accumulates density and sprouts HYPHAL_VEIN overlays
-                double maxDensity = 0.0;
-                for (int cycle = 0; cycle < 18; cycle++) {
-                    for (BlockPos stop : new BlockPos[]{pathStart, pathMid, pathBeforeStep, pathStep, pathEnd}) {
-                        player.moveTo(stop.getX() + 0.5, stop.getY(), stop.getZ() + 0.5);
-                        maxDensity = Math.max(maxDensity,
-                                com.alex.mycelialmind.hive.HyphalSiegeDirector.recordPlayerRouteFootstep(level, player));
-                    }
-                }
-                ChunkPos routeChunk = new ChunkPos(pathStart);
-                com.alex.mycelialmind.hive.HyphalSiegeDirector.growTrailVeinsNow(level, hive, routeChunk, 12);
-                int sproutedVeins = hive.getActiveVeins(routeChunk).size();
-                var routeStrands = level.getEntitiesOfClass(
-                        com.alex.mycelialmind.entity.HyphalVeinEntity.class,
-                        new AABB(pathStart).inflate(8.0D));
-                boolean hasVeinOverlay = !routeStrands.isEmpty();
-                boolean underlyingDirtIntact = level.getBlockState(pathStart.below()).is(Blocks.DIRT)
-                        && level.getBlockState(pathBeforeStep.below()).is(Blocks.DIRT)
-                        && level.getBlockState(pathStep.below()).is(Blocks.DIRT);
-                boolean climbsStepUp = false;
-                for (var strand : routeStrands) {
-                    boolean nearLow = strand.touchesBlockPos(pathBeforeStep, 1.5D) || strand.touchesBlockPos(pathStart, 1.5D);
-                    boolean nearHigh = strand.touchesBlockPos(pathStep, 1.5D) || strand.touchesBlockPos(pathEnd, 1.5D);
-                    if (nearLow && nearHigh) {
-                        climbsStepUp = true;
-                        break;
-                    }
-                }
-                var shortRgba = com.alex.mycelialmind.hive.HyphalVerletRope.computeColorAndAlphaForLength(2, 0.5D);
-                var longRgba = com.alex.mycelialmind.hive.HyphalVerletRope.computeColorAndAlphaForLength(24, 12.0D);
-                boolean strengthAndColorScale = shortRgba.a() < longRgba.a()
-                        && (shortRgba.r() != longRgba.r() || shortRgba.g() != longRgba.g());
-
-                // Outside the route network, Overworld remains nearly vanilla and raids defer
-                boolean outsideNetworkVanilla = !com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                        .shouldAllowOverworldNaturalSpawn(0.0, false, false, false, 0.5)
-                        && com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                        .shouldDeferOverworldRaidOutsideNetwork(0.0, false, false, hive.hasDenseHyphalRoutes());
-
-                // Triggered ambush spawns SynapticMimic mirroring player's Bow (SPORE_MARKSMAN)
-                var mimics = level.getEntitiesOfClass(com.alex.mycelialmind.entity.SynapticMimicEntity.class,
-                        new AABB(pathStart).inflate(12.0D));
-                boolean mimicMirroredBow = !mimics.isEmpty()
-                        && mimics.get(0).getMimicStance() == com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.SPORE_MARKSMAN;
-
-                // Severing veins with SymbioticBlade clears overlay cleanly, preserves ground dirt, & lowers chunk density
-                double densityBeforeSever = hive.getHyphalDensity(routeChunk);
-                int severed = com.alex.mycelialmind.hive.HyphalSiegeDirector.trySeverHyphalVein(
-                        level, pathStart, player, new ItemStack(ModItems.SYMBIOTIC_BLADE.get()));
-                double densityAfterSever = hive.getHyphalDensity(routeChunk);
-                boolean dirtIntactAfterSever = level.getBlockState(pathStart.below()).is(Blocks.DIRT);
-
-                if (protectedDensity != 0.0 || maxDensity < 35.0 || sproutedVeins <= 0
-                        || !hasVeinOverlay || !underlyingDirtIntact || !climbsStepUp || !strengthAndColorScale
-                        || !outsideNetworkVanilla
-                        || !mimicMirroredBow || severed <= 0 || !dirtIntactAfterSever || densityAfterSever >= densityBeforeSever) {
-                    helper.fail(String.format(
-                            "Hyphal route check failed: prot=%.1f maxDens=%.1f veins=%d overlay=%s dirt=%s climbUp=%s strength=%s outside=%s mimicBow=%s severed=%d dirtAfter=%s dens=%.1f->%.1f",
-                            protectedDensity, maxDensity, sproutedVeins, hasVeinOverlay, underlyingDirtIntact,
-                            climbsStepUp, strengthAndColorScale, outsideNetworkVanilla, mimicMirroredBow, severed, dirtIntactAfterSever,
-                            densityBeforeSever, densityAfterSever));
-                    return;
-                }
-                helper.succeed();
-            } finally {
-                for (var vein : level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class,
-                        AABB.encapsulatingFullBlocks(pathStart, pathEnd).inflate(3.0D))) {
-                    vein.discard();
-                }
-                for (var mob : level.getEntitiesOfClass(com.alex.mycelialmind.entity.MycelialMob.class,
-                        new AABB(pathStart).inflate(20.0D))) {
-                    mob.discard();
-                }
-                for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-                        new AABB(pathStart).inflate(12.0D))) {
-                    item.discard();
-                }
-                for (int dx = -1; dx <= 7; dx++) {
-                    for (int dy = 3; dy >= -1; dy--) {
-                        for (int dz = -2; dz <= 2; dz++) {
-                            level.removeBlock(pathStart.offset(dx, dy, dz), false);
+                        // Repeatedly walking along flat pathStart -> raised 1-block step pathEnd accumulates density
+                        // and sprouts HYPHAL_VEIN overlays
+                        double maxDensity = 0.0;
+                        for (int cycle = 0; cycle < 18; cycle++) {
+                            for (BlockPos stop :
+                                    new BlockPos[] {pathStart, pathMid, pathBeforeStep, pathStep, pathEnd}) {
+                                player.moveTo(stop.getX() + 0.5, stop.getY(), stop.getZ() + 0.5);
+                                maxDensity = Math.max(
+                                        maxDensity,
+                                        com.alex.mycelialmind.hive.HyphalSiegeDirector.recordPlayerRouteFootstep(
+                                                level, player));
+                            }
                         }
+                        ChunkPos routeChunk = new ChunkPos(pathStart);
+                        com.alex.mycelialmind.hive.HyphalSiegeDirector.growTrailVeinsNow(level, hive, routeChunk, 12);
+                        int sproutedVeins = hive.getActiveVeins(routeChunk).size();
+                        var routeStrands = level.getEntitiesOfClass(
+                                com.alex.mycelialmind.entity.HyphalVeinEntity.class, new AABB(pathStart).inflate(8.0D));
+                        boolean hasVeinOverlay = !routeStrands.isEmpty();
+                        boolean underlyingDirtIntact = level.getBlockState(pathStart.below())
+                                        .is(Blocks.DIRT)
+                                && level.getBlockState(pathBeforeStep.below()).is(Blocks.DIRT)
+                                && level.getBlockState(pathStep.below()).is(Blocks.DIRT);
+                        boolean climbsStepUp = false;
+                        for (var strand : routeStrands) {
+                            boolean nearLow = strand.touchesBlockPos(pathBeforeStep, 1.5D)
+                                    || strand.touchesBlockPos(pathStart, 1.5D);
+                            boolean nearHigh =
+                                    strand.touchesBlockPos(pathStep, 1.5D) || strand.touchesBlockPos(pathEnd, 1.5D);
+                            if (nearLow && nearHigh) {
+                                climbsStepUp = true;
+                                break;
+                            }
+                        }
+                        var shortRgba =
+                                com.alex.mycelialmind.hive.HyphalVerletRope.computeColorAndAlphaForLength(2, 0.5D);
+                        var longRgba =
+                                com.alex.mycelialmind.hive.HyphalVerletRope.computeColorAndAlphaForLength(24, 12.0D);
+                        boolean strengthAndColorScale = shortRgba.a() < longRgba.a()
+                                && (shortRgba.r() != longRgba.r() || shortRgba.g() != longRgba.g());
+
+                        // Outside the route network, Overworld remains nearly vanilla and raids defer
+                        boolean outsideNetworkVanilla = !com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
+                                        .shouldAllowOverworldNaturalSpawn(0.0, false, false, false, 0.5)
+                                && com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
+                                        .shouldDeferOverworldRaidOutsideNetwork(
+                                                0.0, false, false, hive.hasDenseHyphalRoutes());
+
+                        // Triggered ambush spawns SynapticMimic mirroring player's Bow (SPORE_MARKSMAN)
+                        var mimics = level.getEntitiesOfClass(
+                                com.alex.mycelialmind.entity.SynapticMimicEntity.class,
+                                new AABB(pathStart).inflate(12.0D));
+                        boolean mimicMirroredBow = !mimics.isEmpty()
+                                && mimics.get(0).getMimicStance()
+                                        == com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.SPORE_MARKSMAN;
+
+                        // Severing veins with SymbioticBlade clears overlay cleanly, preserves ground dirt, & lowers
+                        // chunk density
+                        double densityBeforeSever = hive.getHyphalDensity(routeChunk);
+                        int severed = com.alex.mycelialmind.hive.HyphalSiegeDirector.trySeverHyphalVein(
+                                level, pathStart, player, new ItemStack(ModItems.SYMBIOTIC_BLADE.get()));
+                        double densityAfterSever = hive.getHyphalDensity(routeChunk);
+                        boolean dirtIntactAfterSever =
+                                level.getBlockState(pathStart.below()).is(Blocks.DIRT);
+
+                        if (protectedDensity != 0.0
+                                || maxDensity < 35.0
+                                || sproutedVeins <= 0
+                                || !hasVeinOverlay
+                                || !underlyingDirtIntact
+                                || !climbsStepUp
+                                || !strengthAndColorScale
+                                || !outsideNetworkVanilla
+                                || !mimicMirroredBow
+                                || severed <= 0
+                                || !dirtIntactAfterSever
+                                || densityAfterSever >= densityBeforeSever) {
+                            helper.fail(String.format(
+                                    "Hyphal route check failed: prot=%.1f maxDens=%.1f veins=%d overlay=%s dirt=%s climbUp=%s strength=%s outside=%s mimicBow=%s severed=%d dirtAfter=%s dens=%.1f->%.1f",
+                                    protectedDensity,
+                                    maxDensity,
+                                    sproutedVeins,
+                                    hasVeinOverlay,
+                                    underlyingDirtIntact,
+                                    climbsStepUp,
+                                    strengthAndColorScale,
+                                    outsideNetworkVanilla,
+                                    mimicMirroredBow,
+                                    severed,
+                                    dirtIntactAfterSever,
+                                    densityBeforeSever,
+                                    densityAfterSever));
+                            return;
+                        }
+                        helper.succeed();
+                    } finally {
+                        for (var vein : level.getEntitiesOfClass(
+                                com.alex.mycelialmind.entity.HyphalVeinEntity.class,
+                                AABB.encapsulatingFullBlocks(pathStart, pathEnd).inflate(3.0D))) {
+                            vein.discard();
+                        }
+                        for (var mob : level.getEntitiesOfClass(
+                                com.alex.mycelialmind.entity.MycelialMob.class, new AABB(pathStart).inflate(20.0D))) {
+                            mob.discard();
+                        }
+                        for (var item : level.getEntitiesOfClass(
+                                net.minecraft.world.entity.item.ItemEntity.class, new AABB(pathStart).inflate(12.0D))) {
+                            item.discard();
+                        }
+                        for (int dx = -1; dx <= 7; dx++) {
+                            for (int dy = 3; dy >= -1; dy--) {
+                                for (int dz = -2; dz <= 2; dz++) {
+                                    level.removeBlock(pathStart.offset(dx, dy, dz), false);
+                                }
+                            }
+                        }
+                        tracker.removePylon(safePylonPos);
+                        level.removeBlock(safePylonPos, false);
+                        level.removeBlock(safePylonPos.below(), false);
+                        hive.resetAll();
+                        releaseArenaChunks(level, forcedChunks);
                     }
-                }
-                tracker.removePylon(safePylonPos);
-                level.removeBlock(safePylonPos, false);
-                level.removeBlock(safePylonPos.below(), false);
-                hive.resetAll();
-                releaseArenaChunks(level, forcedChunks);
-            }
-        });
+                });
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hyphal_route_veins", timeoutTicks = 200)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_route_veins",
+            timeoutTicks = 200)
     public static void hyphalEcosystemPurificationAcousticsRemissionAndCodexWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 24, -10, 14);
@@ -666,17 +878,20 @@ public final class HomeostasisAndHyphalGameTests {
         BlockPos v4 = base.south(6);
 
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(entityChunksReady(level, base.east(9), 10),
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, base.east(9), 10),
                         "Hyphal ecosystem arena chunks must be entity-ticking"))
                 .thenExecute(() -> {
                     HiveMindSavedData hive = resetHive(level);
                     PurificationZoneTracker.get(level).clearAll();
                     PurifierDroneEntity drone = null;
-                    java.util.List<com.alex.mycelialmind.entity.HyphalVeinEntity> spawnedStrands = new java.util.ArrayList<>();
+                    java.util.List<com.alex.mycelialmind.entity.HyphalVeinEntity> spawnedStrands =
+                            new java.util.ArrayList<>();
                     try {
                         for (BlockPos vp : List.of(v0, v1, v2, v3, v4)) {
                             level.setBlockAndUpdate(vp.below(), Blocks.STONE.defaultBlockState());
-                            var strand = new com.alex.mycelialmind.entity.HyphalVeinEntity(level, vp, vp, 4, true, 0.75F);
+                            var strand =
+                                    new com.alex.mycelialmind.entity.HyphalVeinEntity(level, vp, vp, 4, true, 0.75F);
                             strand.setStrengthFloor(2);
                             level.addFreshEntity(strand);
                             spawnedStrands.add(strand);
@@ -720,17 +935,24 @@ public final class HomeostasisAndHyphalGameTests {
                         }
 
                         // 4. MycorrhizalAcousticTracker recognizes charged / strength >= 2 Hyphal Vein entities
-                        var weakVein = new com.alex.mycelialmind.entity.HyphalVeinEntity(level, v4, v4, 3, false, 0.40F);
+                        var weakVein =
+                                new com.alex.mycelialmind.entity.HyphalVeinEntity(level, v4, v4, 3, false, 0.40F);
                         weakVein.setStrengthFloor(1);
                         weakVein.setNutrient(2);
-                        var midVein = new com.alex.mycelialmind.entity.HyphalVeinEntity(level, v4, v4, 15, false, 0.40F);
+                        var midVein =
+                                new com.alex.mycelialmind.entity.HyphalVeinEntity(level, v4, v4, 15, false, 0.40F);
                         midVein.setNutrient(2);
-                        var chargedVein = new com.alex.mycelialmind.entity.HyphalVeinEntity(level, v4, v4, 3, true, 0.80F);
-                        boolean acousticsOk = !com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.isChargedHyphalVein(weakVein)
-                                && com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.isChargedHyphalVein(midVein)
-                                && com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.isChargedHyphalVein(chargedVein);
+                        var chargedVein =
+                                new com.alex.mycelialmind.entity.HyphalVeinEntity(level, v4, v4, 3, true, 0.80F);
+                        boolean acousticsOk =
+                                !com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.isChargedHyphalVein(weakVein)
+                                        && com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.isChargedHyphalVein(
+                                                midVein)
+                                        && com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.isChargedHyphalVein(
+                                                chargedVein);
 
-                        // 5. Post-Matriarch Remission pauses Hyphal route ambushes while keeping Act IV Codex gate unlocked
+                        // 5. Post-Matriarch Remission pauses Hyphal route ambushes while keeping Act IV Codex gate
+                        // unlocked
                         hive.promoteHighestTier(HiveProgressionTier.OVERMIND);
                         hive.addThreatPenalty(85.0);
                         hive.setHyphalDensity(new ChunkPos(v4), 70.0, level.getGameTime());
@@ -739,17 +961,31 @@ public final class HomeostasisAndHyphalGameTests {
                         runner.moveTo(v4.getX() + 0.5, v4.getY(), v4.getZ() + 0.5);
                         com.alex.mycelialmind.hive.HyphalSiegeDirector.recordPlayerRouteFootstep(level, runner);
                         boolean noAmbushInRemission = level.getEntitiesOfClass(
-                                com.alex.mycelialmind.entity.SynapticMimicEntity.class, new AABB(v4).inflate(12.0D)).isEmpty();
+                                        com.alex.mycelialmind.entity.SynapticMimicEntity.class,
+                                        new AABB(v4).inflate(12.0D))
+                                .isEmpty();
                         HiveProgressionTier effAct = HiveProgressionTier.resolveEffectiveTier(
                                 hive.getThreatLevel(), hive.getHighestTierReached());
                         boolean codexPreservedAct4 = hive.isMatriarchRemissionActive(level.getGameTime())
-                                && ProgressionGoalEngine.isCodexGateUnlocked("act_4", effAct.actNumber(), false, false, false);
+                                && ProgressionGoalEngine.isCodexGateUnlocked(
+                                        "act_4", effAct.actNumber(), false, false, false);
 
-                        if (!grenadeOk || !sporeOk || !crownOk || !droneOk || !acousticsOk
-                                || !noAmbushInRemission || !codexPreservedAct4) {
+                        if (!grenadeOk
+                                || !sporeOk
+                                || !crownOk
+                                || !droneOk
+                                || !acousticsOk
+                                || !noAmbushInRemission
+                                || !codexPreservedAct4) {
                             helper.fail(String.format(
                                     "Hyphal v2.1 integration failed: grenade=%s spore=%s crown=%s drone=%s acoustics=%s noAmbush=%s codexAct4=%s",
-                                    grenadeOk, sporeOk, crownOk, droneOk, acousticsOk, noAmbushInRemission, codexPreservedAct4));
+                                    grenadeOk,
+                                    sporeOk,
+                                    crownOk,
+                                    droneOk,
+                                    acousticsOk,
+                                    noAmbushInRemission,
+                                    codexPreservedAct4));
                             return;
                         }
                     } finally {
@@ -806,14 +1042,15 @@ public final class HomeostasisAndHyphalGameTests {
             BlockPos step1 = origin.offset(1, 0, 1);
             var diagStrands = level.getEntitiesOfClass(
                     com.alex.mycelialmind.entity.HyphalVeinEntity.class, new AABB(origin).inflate(8.0D));
-            boolean rootOk = diagStrands.stream().anyMatch(s -> s.hasRoot()
-                    && s.getNutrient() == com.alex.mycelialmind.hive.HyphalPhysics.MAX_NUTRIENT
-                    && s.touchesBlockPos(origin, 1.25D));
+            boolean rootOk = diagStrands.stream()
+                    .anyMatch(s -> s.hasRoot()
+                            && s.getNutrient() == com.alex.mycelialmind.hive.HyphalPhysics.MAX_NUTRIENT
+                            && s.touchesBlockPos(origin, 1.25D));
             boolean midDiagOk = diagStrands.stream().anyMatch(s -> s.touchesBlockPos(step1, 1.25D));
             boolean endOk = diagStrands.stream().anyMatch(s -> s.touchesBlockPos(diagEnd, 1.25D));
-            boolean noLCorner = diagStrands.stream().noneMatch(s ->
-                    s.touchesBlockPos(origin.offset(3, 0, 0), 0.75D)
-                    || s.touchesBlockPos(origin.offset(0, 0, 2), 0.75D));
+            boolean noLCorner = diagStrands.stream()
+                    .noneMatch(s -> s.touchesBlockPos(origin.offset(3, 0, 0), 0.75D)
+                            || s.touchesBlockPos(origin.offset(0, 0, 2), 0.75D));
 
             if (!rootOk || !midDiagOk || !endOk || !noLCorner) {
                 helper.fail(String.format(
@@ -821,14 +1058,73 @@ public final class HomeostasisAndHyphalGameTests {
                         diagStrands.size(), rootOk, midDiagOk, endOk, noLCorner));
                 return;
             }
+            var stretched =
+                    new com.alex.mycelialmind.entity.HyphalVeinEntity(level, origin, origin.east(), 3, true, 0.5F);
+            stretched.configureStrand(
+                    new Vec3[] {
+                        Vec3.atCenterOf(origin),
+                        Vec3.atCenterOf(origin.offset(0, 5, 0)),
+                        Vec3.atCenterOf(origin.east().offset(0, 5, 0))
+                    },
+                    origin,
+                    origin.east(),
+                    true,
+                    true,
+                    true,
+                    15,
+                    0.5F,
+                    1.5D);
+            helper.assertTrue(stretched.extendTipTo(origin.east(2)), "A strand may extend along its trail");
+            helper.assertTrue(
+                    stretched.getRestLength() < 3.0F,
+                    "Temporary stretching must not inflate the permanent length when the strand grows");
+            helper.assertFalse(
+                    stretched.extendTipTo(origin.east()),
+                    "A growing strand must not turn back into an already visited anchor");
+            helper.assertFalse(
+                    stretched.extendTipTo(origin.east(6)),
+                    "A growing strand must not jump across multiple trail positions");
+            var savedStrand = new net.minecraft.nbt.CompoundTag();
+            stretched.saveWithoutId(savedStrand);
+            var restoredStrand =
+                    new com.alex.mycelialmind.entity.HyphalVeinEntity(level, origin, origin.east(), 3, true, 0.5F);
+            restoredStrand.load(savedStrand);
+            helper.assertFalse(
+                    restoredStrand.extendTipTo(origin.east()),
+                    "Visited anchors remain unavailable after the strand is reloaded");
+            helper.assertTrue(
+                    restoredStrand.extendTipTo(origin.east(3)),
+                    "The restored strand can still grow to a new adjacent anchor");
+            restoredStrand.severAt(Vec3.atCenterOf(origin.east()), null, ItemStack.EMPTY);
+            var cutStrandTag = new net.minecraft.nbt.CompoundTag();
+            restoredStrand.saveWithoutId(cutStrandTag);
+            helper.assertTrue(
+                    java.util.Arrays.stream(cutStrandTag.getLongArray("GrowthAnchors"))
+                            .anyMatch(anchor -> anchor == origin.east(3).asLong()),
+                    "The rooted half must retain visited anchors after it is cut");
+            savedStrand.putInt("TrailIndex", 0);
+            savedStrand.putFloat("RestLength", 90.0F);
+            var repairedStrand =
+                    new com.alex.mycelialmind.entity.HyphalVeinEntity(level, origin, origin.east(), 3, true, 0.5F);
+            repairedStrand.load(savedStrand);
+            helper.assertTrue(
+                    repairedStrand.getRestLength() < 4.0F,
+                    "A previously bloated route strand must recover a plausible rest length when loaded");
+            savedStrand.putInt("TrailIndex", -1);
+            var nonRoute =
+                    new com.alex.mycelialmind.entity.HyphalVeinEntity(level, origin, origin.east(), 3, true, 0.5F);
+            nonRoute.load(savedStrand);
+            helper.assertTrue(
+                    nonRoute.getRestLength() == 90.0F, "The legacy repair must not rewrite non-route strands");
             helper.succeed();
         } finally {
-            for (var vein : level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class,
+            for (var vein : level.getEntitiesOfClass(
+                    com.alex.mycelialmind.entity.HyphalVeinEntity.class,
                     AABB.encapsulatingFullBlocks(origin, diagEnd).inflate(3.0D))) {
                 vein.discard();
             }
-            for (var mob : level.getEntitiesOfClass(com.alex.mycelialmind.entity.MycelialMob.class,
-                    new AABB(origin).inflate(20.0D))) {
+            for (var mob : level.getEntitiesOfClass(
+                    com.alex.mycelialmind.entity.MycelialMob.class, new AABB(origin).inflate(20.0D))) {
                 mob.discard();
             }
             for (int dx = -1; dx <= 4; dx++) {
@@ -843,7 +1139,11 @@ public final class HomeostasisAndHyphalGameTests {
         }
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hyphal_route_veins", timeoutTicks = 260)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_route_veins",
+            timeoutTicks = 260)
     public static void hyphalSeveredDownstreamBranchWithersProgressivelyWithin90Ticks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 8, 18);
@@ -867,10 +1167,12 @@ public final class HomeostasisAndHyphalGameTests {
                         level.removeBlock(rootPos.offset(dx, 0, 0), false);
                     }
 
-                    var rootStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(level, rootPos, tipPos, 10, true, 0.50F);
+                    var rootStrand =
+                            new com.alex.mycelialmind.entity.HyphalVeinEntity(level, rootPos, tipPos, 10, true, 0.50F);
                     level.addFreshEntity(rootStrand);
 
-                    // Verify precise raycast interaction: aiming away misses with PASS, aiming at cutPos splits with shears
+                    // Verify precise raycast interaction: aiming away misses with PASS, aiming at cutPos splits with
+                    // shears
                     Player cutter = helper.makeMockPlayer(GameType.SURVIVAL);
                     ItemStack shears = new ItemStack(net.minecraft.world.item.Items.SHEARS);
                     cutter.setItemInHand(InteractionHand.MAIN_HAND, shears);
@@ -878,11 +1180,17 @@ public final class HomeostasisAndHyphalGameTests {
                     var missResult = rootStrand.interact(cutter, InteractionHand.MAIN_HAND);
                     cutter.moveTo(cutPos.getX() + 0.5D, cutPos.getY() + 0.8D, cutPos.getZ() + 0.5D, 0.0F, 90.0F);
                     var hitResult = rootStrand.interact(cutter, InteractionHand.MAIN_HAND);
-                    var severedHalves = level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, searchBox,
+                    var severedHalves = level.getEntitiesOfClass(
+                            com.alex.mycelialmind.entity.HyphalVeinEntity.class,
+                            searchBox,
                             e -> e != rootStrand && !e.hasRoot());
-                    if (missResult != net.minecraft.world.InteractionResult.PASS || !hitResult.consumesAction()
-                            || severedHalves.isEmpty() || !rootStrand.isAlive() || !rootStrand.hasRoot()) {
-                        for (var v : level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, searchBox)) {
+                    if (missResult != net.minecraft.world.InteractionResult.PASS
+                            || !hitResult.consumesAction()
+                            || severedHalves.isEmpty()
+                            || !rootStrand.isAlive()
+                            || !rootStrand.hasRoot()) {
+                        for (var v : level.getEntitiesOfClass(
+                                com.alex.mycelialmind.entity.HyphalVeinEntity.class, searchBox)) {
                             v.discard();
                         }
                         for (int dx = -1; dx <= 6; dx++) {
@@ -902,10 +1210,12 @@ public final class HomeostasisAndHyphalGameTests {
                     long deadlineTick = startTick + 90L;
                     boolean[] finished = {false};
                     Runnable cleanup = () -> {
-                        for (var v : level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, searchBox)) {
+                        for (var v : level.getEntitiesOfClass(
+                                com.alex.mycelialmind.entity.HyphalVeinEntity.class, searchBox)) {
                             v.discard();
                         }
-                        for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, searchBox)) {
+                        for (var item :
+                                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, searchBox)) {
                             item.discard();
                         }
                         for (int dx = -1; dx <= 6; dx++) {
@@ -924,7 +1234,8 @@ public final class HomeostasisAndHyphalGameTests {
                         if (!rootAlive) {
                             finished[0] = true;
                             cleanup.run();
-                            helper.fail("Severed branch check failed: the rooted half disappeared before its severed half.");
+                            helper.fail(
+                                    "Severed branch check failed: the rooted half disappeared before its severed half.");
                         } else if (downstreamWithered) {
                             finished[0] = true;
                             cleanup.run();
@@ -941,7 +1252,11 @@ public final class HomeostasisAndHyphalGameTests {
                 });
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hyphal_route_veins", timeoutTicks = 240)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_route_veins",
+            timeoutTicks = 240)
     public static void hyphalWallVeinLosesSupportFallsAndDisintegratesOnLanding(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 16, -4, 16);
@@ -1000,8 +1315,9 @@ public final class HomeostasisAndHyphalGameTests {
                             finished[0] = true;
                             cleanup.run();
                             if (!remainingDrops.isEmpty()) {
-                                helper.fail("Gravity check failed: free-falling hypha should disintegrate without item drops, got "
-                                        + remainingDrops.size());
+                                helper.fail(
+                                        "Gravity check failed: free-falling hypha should disintegrate without item drops, got "
+                                                + remainingDrops.size());
                             } else {
                                 helper.succeed();
                             }
@@ -1048,7 +1364,8 @@ public final class HomeostasisAndHyphalGameTests {
             double sporelingSpeedX = sporeling.getDeltaMovement().x;
 
             Player bootedPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
-            bootedPlayer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.CHITIN_BOOTS.get()));
+            bootedPlayer.setItemSlot(
+                    net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.CHITIN_BOOTS.get()));
             bootedPlayer.setPos(veinPos.getX() + 0.5D, veinPos.getY() + 0.05D, veinPos.getZ() + 0.5D);
             bootedPlayer.setDeltaMovement(0.40D, 0.0D, 0.0D);
             strand.interactWithEntity(bootedPlayer);
@@ -1070,14 +1387,19 @@ public final class HomeostasisAndHyphalGameTests {
         }
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hyphal_route_veins", timeoutTicks = 240)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_route_veins",
+            timeoutTicks = 240)
     public static void hyphalMechanicalWavePropagatesAndAlertsNode(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, 6, 18, 2, 10);
         BlockPos startFloor = helper.absolutePos(new BlockPos(10, 10, 6));
         BlockPos nodePos = startFloor.offset(4, 1, 0);
 
-        final com.alex.mycelialmind.entity.HyphalVeinEntity[] waveStrandRef = new com.alex.mycelialmind.entity.HyphalVeinEntity[1];
+        final com.alex.mycelialmind.entity.HyphalVeinEntity[] waveStrandRef =
+                new com.alex.mycelialmind.entity.HyphalVeinEntity[1];
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
                         entityChunksReady(level, startFloor.offset(2, 1, 0), 4),
@@ -1087,7 +1409,8 @@ public final class HomeostasisAndHyphalGameTests {
                         level.setBlockAndUpdate(startFloor.offset(dx, 0, 0), Blocks.STONE.defaultBlockState());
                         level.removeBlock(startFloor.offset(dx, 1, 0), false);
                     }
-                    level.setBlockAndUpdate(nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
+                    level.setBlockAndUpdate(
+                            nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
                     var waveStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
                             level, startFloor.offset(0, 1, 0), startFloor.offset(3, 1, 0), 5, true, 0.70F);
                     waveStrand.setStrengthFloor(2);
@@ -1097,9 +1420,10 @@ public final class HomeostasisAndHyphalGameTests {
                 })
                 .thenWaitUntil(() -> {
                     boolean nodeAlerted = level.getBlockEntity(nodePos)
-                            instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity node
+                                    instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity node
                             && node.isAlerted();
-                    helper.assertTrue(nodeAlerted,
+                    helper.assertTrue(
+                            nodeAlerted,
                             "Mechanical wave failed to propagate along HyphalVeinEntity and alert adjacent SynapticNode.");
                 })
                 .thenExecute(() -> {
@@ -1159,13 +1483,18 @@ public final class HomeostasisAndHyphalGameTests {
         }
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hyphal_verlet_filament", timeoutTicks = 240)
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 240)
     public static void hyphalFilamentEntitySimulatesVerletAndSnapsWhenAnchorBreaks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, 4, 16, 12, 20);
         BlockPos anchorA = helper.absolutePos(new BlockPos(8, 15, 16));
         BlockPos anchorB = anchorA.offset(4, 0, 0);
-        final com.alex.mycelialmind.entity.HyphalVeinEntity[] strandRef = new com.alex.mycelialmind.entity.HyphalVeinEntity[1];
+        final com.alex.mycelialmind.entity.HyphalVeinEntity[] strandRef =
+                new com.alex.mycelialmind.entity.HyphalVeinEntity[1];
 
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
@@ -1181,7 +1510,8 @@ public final class HomeostasisAndHyphalGameTests {
                     level.setBlockAndUpdate(anchorA, Blocks.STONE.defaultBlockState());
                     level.setBlockAndUpdate(anchorB, Blocks.STONE.defaultBlockState());
 
-                    var strand = new com.alex.mycelialmind.entity.HyphalVeinEntity(level, anchorA, anchorB, 9, true, 0.75F);
+                    var strand =
+                            new com.alex.mycelialmind.entity.HyphalVeinEntity(level, anchorA, anchorB, 9, true, 0.75F);
                     level.addFreshEntity(strand);
                     strandRef[0] = strand;
                 })
@@ -1214,5 +1544,4 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.succeed();
                 });
     }
-
 }

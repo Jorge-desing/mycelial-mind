@@ -1,14 +1,15 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.SymbioticNodeBlock;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
 import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.registry.ModEntities;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialText;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -21,8 +22,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-
-import java.util.List;
 
 /**
  * Bio-forged Chimera Ovum synthesized at the Synaptic Research Bench.
@@ -44,11 +43,11 @@ public class ChimeraOvumItem extends Item {
         BlockPos pos = context.getClickedPos();
         if (!(serverLevel.getBlockState(pos).getBlock() instanceof SymbioticNodeBlock)) {
             if (context.getPlayer() != null) {
-                context.getPlayer().displayClientMessage(
-                        Component.translatable("message.mycelialmind.chimera_requires_symbiotic_node")
-                                .withStyle(ChatFormatting.YELLOW),
-                        true
-                );
+                context.getPlayer()
+                        .displayClientMessage(
+                                Component.translatable("message.mycelialmind.chimera_requires_symbiotic_node")
+                                        .withStyle(ChatFormatting.YELLOW),
+                                true);
             }
             return InteractionResult.PASS;
         }
@@ -62,8 +61,7 @@ public class ChimeraOvumItem extends Item {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.chimera_limit_reached")
                             .withStyle(ChatFormatting.RED),
-                    true
-            );
+                    true);
             return InteractionResult.FAIL;
         }
 
@@ -72,8 +70,7 @@ public class ChimeraOvumItem extends Item {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.chimera_low_stability", STABILITY_COST)
                             .withStyle(ChatFormatting.RED),
-                    true
-            );
+                    true);
             return InteractionResult.FAIL;
         }
 
@@ -94,19 +91,26 @@ public class ChimeraOvumItem extends Item {
         be.setSymbioticStability(be.getSymbioticStability() - STABILITY_COST);
         HiveMindSavedData.get(serverLevel).recordStimulus(StimulusType.MAGIC, 5.0, serverLevel.getGameTime());
 
-        serverLevel.sendParticles(ModParticles.SPORE_MOTE.get(),
-                pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
-                24, 0.5, 0.5, 0.5, 0.04);
+        serverLevel.sendParticles(
+                ModParticles.SPORE_MOTE.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.2,
+                pos.getZ() + 0.5,
+                24,
+                0.5,
+                0.5,
+                0.5,
+                0.04);
         serverLevel.playSound(null, pos, ModSounds.CHIMERA_OVUM_HATCH.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         serverLevel.playSound(null, pos, ModSounds.CHIMERA_ROAR.get(), SoundSource.NEUTRAL, 0.85F, 1.15F);
 
         player.displayClientMessage(
-                Component.translatable("message.mycelialmind.chimera_hatched",
-                        MycelialText.trait(chimera.getChassisGene()),
-                        MycelialText.trait(chimera.getMutationGene()))
+                Component.translatable(
+                                "message.mycelialmind.chimera_hatched",
+                                MycelialText.trait(chimera.getChassisGene()),
+                                MycelialText.trait(chimera.getMutationGene()))
                         .withStyle(ChatFormatting.GREEN),
-                true
-        );
+                true);
 
         if (!player.isCreative()) {
             context.getItemInHand().shrink(1);
@@ -115,8 +119,10 @@ public class ChimeraOvumItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.mycelialmind.chimera_ovum").withStyle(ChatFormatting.GREEN));
+    public void appendHoverText(
+            ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.add(
+                Component.translatable("tooltip.mycelialmind.chimera_ovum").withStyle(ChatFormatting.GREEN));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 }

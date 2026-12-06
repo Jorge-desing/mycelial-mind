@@ -40,8 +40,7 @@ public class NeutralizingSporeProjectile extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
-    }
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {}
 
     @Override
     public void tick() {
@@ -64,15 +63,24 @@ public class NeutralizingSporeProjectile extends ThrowableProjectile {
                     pyro.tryDefuseFuse(serverLevel);
                 }
                 mob.clearAdaptations();
+                boolean wasFractured = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.isMemberFractured(
+                        serverLevel, mob.getUUID(), serverLevel.getGameTime());
                 mob.triggerDesync(SynapticCommandSystem.DESYNC_DURATION_TICKS);
+                if (!wasFractured
+                        && this.getOwner() instanceof net.minecraft.server.level.ServerPlayer
+                        && com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.hasSquadPeers(
+                                serverLevel, mob.getUUID())
+                        && com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.isMemberFractured(
+                                serverLevel, mob.getUUID(), serverLevel.getGameTime())) {
+                    com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
+                            .record(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
+                }
                 mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0));
                 hitEntity.hurt(
                         ModDamageTypes.source(serverLevel, ModDamageTypes.PURIFICATION_PURGE, this, this.getOwner()),
-                        4.0F
-                );
+                        4.0F);
                 emitImpact(serverLevel, result);
-            } else if (target instanceof PurifierDroneEntity drone
-                    && drone.clearJam()) {
+            } else if (target instanceof PurifierDroneEntity drone && drone.clearJam()) {
                 emitImpact(serverLevel, result);
             } else if (target instanceof ColonySymbiontEntity symbiont) {
                 symbiont.heal(4.0F);
@@ -97,7 +105,8 @@ public class NeutralizingSporeProjectile extends ThrowableProjectile {
             if (serverLevel.getBlockState(pos).is(ModBlocks.EPHEMERAL_CHITIN.get())) {
                 serverLevel.removeBlock(pos, false);
                 emitImpact(serverLevel, result);
-            } else if (com.alex.mycelialmind.hive.HyphalSiegeDirector.cleanseHyphalVeinAt(serverLevel, pos.above(), 5.0D)
+            } else if (com.alex.mycelialmind.hive.HyphalSiegeDirector.cleanseHyphalVeinAt(
+                            serverLevel, pos.above(), 5.0D)
                     || com.alex.mycelialmind.hive.HyphalSiegeDirector.cleanseHyphalVeinAt(serverLevel, pos, 5.0D)) {
                 emitImpact(serverLevel, result);
             }
@@ -109,10 +118,19 @@ public class NeutralizingSporeProjectile extends ThrowableProjectile {
     }
 
     private void emitImpact(ServerLevel level, HitResult hit) {
-        net.minecraft.world.phys.Vec3 direction = this.getDeltaMovement().normalize().scale(-1.0);
+        net.minecraft.world.phys.Vec3 direction =
+                this.getDeltaMovement().normalize().scale(-1.0);
         net.minecraft.world.phys.Vec3 position = hit.getLocation();
-        level.sendParticles(ModParticles.IMPACT.get(), position.x, position.y, position.z,
-                0, direction.x, direction.y, direction.z, 1);
+        level.sendParticles(
+                ModParticles.IMPACT.get(),
+                position.x,
+                position.y,
+                position.z,
+                0,
+                direction.x,
+                direction.y,
+                direction.z,
+                1);
     }
 
     @Override
@@ -120,7 +138,13 @@ public class NeutralizingSporeProjectile extends ThrowableProjectile {
         super.onHit(result);
         if (this.level() instanceof ServerLevel serverLevel) {
             HiveBlackboard.purgeCarrionWithin(serverLevel, result.getLocation(), 2.5D);
-            serverLevel.playSound(null, this.blockPosition(), ModSounds.NEUTRALIZING_SPORE_IMPACT.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
+            serverLevel.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSounds.NEUTRALIZING_SPORE_IMPACT.get(),
+                    SoundSource.PLAYERS,
+                    0.75F,
+                    1.0F);
             this.discard();
         }
     }

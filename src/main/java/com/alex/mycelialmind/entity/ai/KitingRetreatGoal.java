@@ -1,16 +1,15 @@
 package com.alex.mycelialmind.entity.ai;
 
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.MycelialMob;
+import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.hive.MobEpisodicMemory;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine.KiteBand;
+import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
 
 /**
  * Tactical kiting: retreats from close/high-utility threats using dual enter/exit
@@ -57,8 +56,7 @@ public class KitingRetreatGoal extends Goal {
     private KiteBand evaluateCurrentBand(LivingEntity target) {
         float kiteUtility = HiveUtilityEvaluator.evaluateKiteUtility(mob, target);
         boolean hasTrauma = mob.getEpisodicMemory().hasMemory(MobEpisodicMemory.KEY_TRAUMA_GRENADE);
-        return TacticalEvasionEngine.evaluateKiteBand(
-                mob.distanceToSqr(target), activeBand, kiteUtility, hasTrauma);
+        return TacticalEvasionEngine.evaluateKiteBand(mob.distanceToSqr(target), activeBand, kiteUtility, hasTrauma);
     }
 
     public Vec3 computeTacticalRetreatDirection(LivingEntity target) {
@@ -81,8 +79,8 @@ public class KitingRetreatGoal extends Goal {
         if (pylon != null) {
             Vec3 awayPylon = new Vec3(mob.getX() - (pylon.getX() + 0.5), 0.0, mob.getZ() - (pylon.getZ() + 0.5));
             if (awayPylon.lengthSqr() > 1.0E-4D) {
-                double pylonWeight = mob.getEpisodicMemory().hasMemory(MobEpisodicMemory.KEY_TRAUMA_PYLON)
-                        ? 1.05D : 0.75D;
+                double pylonWeight =
+                        mob.getEpisodicMemory().hasMemory(MobEpisodicMemory.KEY_TRAUMA_PYLON) ? 1.05D : 0.75D;
                 dir = dir.add(awayPylon.normalize().scale(pylonWeight));
             }
         }
@@ -97,11 +95,6 @@ public class KitingRetreatGoal extends Goal {
         }
         Vec3 flat = computeTacticalRetreatDirection(target);
         double effectiveSpeed = speedModifier * TacticalEvasionEngine.kiteSpeedMultiplier(activeBand);
-        mob.getNavigation().moveTo(
-                mob.getX() + flat.x * 5.0,
-                mob.getY(),
-                mob.getZ() + flat.z * 5.0,
-                effectiveSpeed
-        );
+        mob.getNavigation().moveTo(mob.getX() + flat.x * 5.0, mob.getY(), mob.getZ() + flat.z * 5.0, effectiveSpeed);
     }
 }

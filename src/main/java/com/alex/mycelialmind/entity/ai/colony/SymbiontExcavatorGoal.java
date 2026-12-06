@@ -9,6 +9,10 @@ import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -18,11 +22,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nullable;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-
 /**
  * Excavator caste goal: claims EXCAVATE orders from ColonyOrderBoard within marked MINE zones,
  * mines natural ores and stone safely (never breaking containers, altars, pylons, or nodes),
@@ -31,6 +30,7 @@ import java.util.List;
 public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
     @Nullable
     private ColonyOrder activeOrder;
+
     private int navTicks = 0;
     private int workTimer = 0;
     private boolean depositing = false;
@@ -67,8 +67,13 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
 
         long now = level.getGameTime();
         if (activeOrder == null || !activeOrder.isReservedBy(worker.getUUID(), now)) {
-            activeOrder = colony.getOrderBoard().claimBestOrder(
-                    worker.getUUID(), SymbiontCaste.EXCAVATOR, worker.blockPosition(), now, ColonyOrderBoard.DEFAULT_LEASE_TICKS);
+            activeOrder = colony.getOrderBoard()
+                    .claimBestOrder(
+                            worker.getUUID(),
+                            SymbiontCaste.EXCAVATOR,
+                            worker.blockPosition(),
+                            now,
+                            ColonyOrderBoard.DEFAULT_LEASE_TICKS);
             navTicks = 0;
             workTimer = 0;
         }
@@ -80,7 +85,8 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
             }
             worker.setTaskState("standby_quarry");
             BlockPos anchor = colony.getNexusPos();
-            if (worker.blockPosition().distSqr(anchor) > 64.0D && worker.getNavigation().isDone()) {
+            if (worker.blockPosition().distSqr(anchor) > 64.0D
+                    && worker.getNavigation().isDone()) {
                 worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 1.0D);
             }
             return;
@@ -110,7 +116,10 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
         worker.getNavigation().stop();
         worker.getLookControl().setLookAt(target.getX() + 0.5D, target.getY() + 0.5D, target.getZ() + 0.5D);
         int interval = SovereignColonyEngine.computeWorkIntervalTicks(
-                28, worker.getRank(), worker.getTemperament(), colony.getColonyMorale(),
+                28,
+                worker.getRank(),
+                worker.getTemperament(),
+                colony.getColonyMorale(),
                 colony.hasTrait(SovereignTrait.DEEP_QUARRY_SENSE));
         workTimer++;
         if (workTimer < interval) {
@@ -122,7 +131,8 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
         level.destroyBlock(target, false);
         for (ItemStack drop : drops) {
             if (drop.isEmpty()) continue;
-            if (colony.hasTrait(SovereignTrait.DEEP_QUARRY_SENSE) && worker.getRandom().nextFloat() < 0.25F) {
+            if (colony.hasTrait(SovereignTrait.DEEP_QUARRY_SENSE)
+                    && worker.getRandom().nextFloat() < 0.25F) {
                 drop.grow(1);
             }
             ItemStack rem = worker.insertIntoPouch(drop.copy());
@@ -131,8 +141,16 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
             }
         }
         worker.pickupNearbyDrops(level, 2.5D);
-        level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5, 6, 0.25, 0.25, 0.25, 0.03);
+        level.sendParticles(
+                ModParticles.SYNAPSE_SPARK.get(),
+                target.getX() + 0.5,
+                target.getY() + 0.5,
+                target.getZ() + 0.5,
+                6,
+                0.25,
+                0.25,
+                0.25,
+                0.03);
         worker.recordWorkCompleted(level, ColonyOrder.OrderType.EXCAVATE, 10);
         colony.getOrderBoard().completeOrder(activeOrder.getOrderId(), worker.getUUID());
         activeOrder = null;

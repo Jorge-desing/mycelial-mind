@@ -1,6 +1,9 @@
 package com.alex.mycelialmind.network;
 
 import com.alex.mycelialmind.MycelialMind;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,16 +12,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-import javax.annotation.Nullable;
-import java.util.function.Function;
-import java.util.function.Supplier;
-
 /**
  * Registers custom network payloads for Mycelial Mind.
  */
 public final class ModNetworking {
-    private ModNetworking() {
-    }
+    private ModNetworking() {}
 
     public static void sendToPlayerIfReady(
             @Nullable ServerPlayer player, Supplier<? extends CustomPacketPayload> payloadSupplier) {
@@ -50,60 +48,52 @@ public final class ModNetworking {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(MycelialMind.MODID).versioned("31");
+        PayloadRegistrar registrar = event.registrar(MycelialMind.MODID).versioned("32");
+        registrar.playToClient(
+                CampaignProgressPayload.TYPE,
+                CampaignProgressPayload.STREAM_CODEC,
+                CampaignProgressPayload::handleOnClient);
         registrar.playToClient(JuiceCuePayload.TYPE, JuiceCuePayload.STREAM_CODEC, JuiceCuePayload::handleOnClient);
-        registrar.playToClient(EnclaveDirectoryPayload.TYPE, EnclaveDirectoryPayload.STREAM_CODEC, EnclaveDirectoryPayload::handleOnClient);
-        registrar.playToServer(EnclaveDirectoryRequestPayload.TYPE, EnclaveDirectoryRequestPayload.STREAM_CODEC, EnclaveDirectoryRequestPayload::handleOnServer);
-        registrar.playToServer(EnclaveActionPayload.TYPE, EnclaveActionPayload.STREAM_CODEC, EnclaveActionPayload::handleOnServer);
         registrar.playToClient(
-                HiveSyncPayload.TYPE,
-                HiveSyncPayload.STREAM_CODEC,
-                HiveSyncPayload::handleOnClient
-        );
+                EnclaveDirectoryPayload.TYPE,
+                EnclaveDirectoryPayload.STREAM_CODEC,
+                EnclaveDirectoryPayload::handleOnClient);
+        registrar.playToServer(
+                EnclaveDirectoryRequestPayload.TYPE,
+                EnclaveDirectoryRequestPayload.STREAM_CODEC,
+                EnclaveDirectoryRequestPayload::handleOnServer);
+        registrar.playToServer(
+                EnclaveActionPayload.TYPE, EnclaveActionPayload.STREAM_CODEC, EnclaveActionPayload::handleOnServer);
+        registrar.playToClient(HiveSyncPayload.TYPE, HiveSyncPayload.STREAM_CODEC, HiveSyncPayload::handleOnClient);
         registrar.playToClient(
-                SymbiosisSyncPayload.TYPE,
-                SymbiosisSyncPayload.STREAM_CODEC,
-                SymbiosisSyncPayload::handleOnClient
-        );
+                SymbiosisSyncPayload.TYPE, SymbiosisSyncPayload.STREAM_CODEC, SymbiosisSyncPayload::handleOnClient);
         registrar.playToClient(
-                DiplomacySyncPayload.TYPE,
-                DiplomacySyncPayload.STREAM_CODEC,
-                DiplomacySyncPayload::handleOnClient
-        );
+                DiplomacySyncPayload.TYPE, DiplomacySyncPayload.STREAM_CODEC, DiplomacySyncPayload::handleOnClient);
         registrar.playToClient(
-                DiscoverySyncPayload.TYPE,
-                DiscoverySyncPayload.STREAM_CODEC,
-                DiscoverySyncPayload::handleOnClient
-        );
+                DiscoverySyncPayload.TYPE, DiscoverySyncPayload.STREAM_CODEC, DiscoverySyncPayload::handleOnClient);
         registrar.playToClient(
                 PostMatriarchExpeditionSyncPayload.TYPE,
                 PostMatriarchExpeditionSyncPayload.STREAM_CODEC,
-                PostMatriarchExpeditionSyncPayload::handleOnClient
-        );
+                PostMatriarchExpeditionSyncPayload::handleOnClient);
         registrar.playToClient(
                 CycleProtocolSyncPayload.TYPE,
                 CycleProtocolSyncPayload.STREAM_CODEC,
-                CycleProtocolSyncPayload::handleOnClient
-        );
+                CycleProtocolSyncPayload::handleOnClient);
         registrar.playToServer(
                 CycleProtocolActionPayload.TYPE,
                 CycleProtocolActionPayload.STREAM_CODEC,
-                CycleProtocolActionPayload::handleOnServer
-        );
+                CycleProtocolActionPayload::handleOnServer);
         registrar.playToServer(
                 PinExpeditionGoalPayload.TYPE,
                 PinExpeditionGoalPayload.STREAM_CODEC,
-                PinExpeditionGoalPayload::handleOnServer
-        );
+                PinExpeditionGoalPayload::handleOnServer);
         registrar.playToClient(
                 SovereignColonySyncPayload.TYPE,
                 SovereignColonySyncPayload.STREAM_CODEC,
-                SovereignColonySyncPayload::handleOnClient
-        );
+                SovereignColonySyncPayload::handleOnClient);
         registrar.playToServer(
                 SovereignColonyActionPayload.TYPE,
                 SovereignColonyActionPayload.STREAM_CODEC,
-                SovereignColonyActionPayload::handleOnServer
-        );
+                SovereignColonyActionPayload::handleOnServer);
     }
 }

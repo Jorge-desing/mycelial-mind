@@ -24,10 +24,7 @@ public record PinExpeditionGoalPayload(int goalId) implements CustomPacketPayloa
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "pin_expedition_goal"));
 
     public static final StreamCodec<ByteBuf, PinExpeditionGoalPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT,
-            PinExpeditionGoalPayload::goalId,
-            PinExpeditionGoalPayload::new
-    );
+            ByteBufCodecs.VAR_INT, PinExpeditionGoalPayload::goalId, PinExpeditionGoalPayload::new);
 
     public static void sendToServer(ProgressionGoalEngine.ExpeditionGoal goal) {
         PacketDistributor.sendToServer(new PinExpeditionGoalPayload(goal != null ? goal.id() : 0));
@@ -51,15 +48,14 @@ public record PinExpeditionGoalPayload(int goalId) implements CustomPacketPayloa
                 serverPlayer.displayClientMessage(
                         Component.translatable("message.mycelialmind.expedition_goal_cleared")
                                 .withStyle(ChatFormatting.GRAY),
-                        true
-                );
+                        true);
             } else {
                 serverPlayer.displayClientMessage(
-                        Component.translatable("message.mycelialmind.expedition_goal_pinned",
-                                Component.translatable(goal.translationKey()))
+                        Component.translatable(
+                                        "message.mycelialmind.expedition_goal_pinned",
+                                        Component.translatable(goal.translationKey()))
                                 .withStyle(ChatFormatting.GOLD),
-                        true
-                );
+                        true);
             }
         }
     }

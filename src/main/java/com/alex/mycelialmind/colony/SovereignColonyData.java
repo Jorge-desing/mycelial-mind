@@ -1,13 +1,5 @@
 package com.alex.mycelialmind.colony;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -17,6 +9,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 
 /**
  * Persistent state snapshot for a single player-owned Sovereign Hive Colony anchored at a Sovereign Nexus.
@@ -46,9 +45,7 @@ public final class SovereignColonyData {
             double fatigue,
             double morale,
             boolean standby,
-            int xp
-    ) {
-    }
+            int xp) {}
 
     public record SiteMemorySnapshot(
             BlockPos sitePos,
@@ -58,25 +55,13 @@ public final class SovereignColonyData {
             int successfulTrials,
             int failedTrials,
             int lastIncidentCode,
-            int lastOutcomeCode
-    ) {
-    }
+            int lastOutcomeCode) {}
 
     public record MemoryTransferSnapshot(
-            BlockPos sourcePos,
-            BlockPos targetPos,
-            ColonySiteHabit habit,
-            boolean inTransit
-    ) {
-    }
+            BlockPos sourcePos, BlockPos targetPos, ColonySiteHabit habit, boolean inTransit) {}
 
     public record ReconstructionWitnessSnapshot(
-            UUID witnessId,
-            ColonyWitnessMemory.Type type,
-            BlockPos memoryPos,
-            ColonyReconstructionStatus status
-    ) {
-    }
+            UUID witnessId, ColonyWitnessMemory.Type type, BlockPos memoryPos, ColonyReconstructionStatus status) {}
 
     public record ReconstructionSnapshot(
             BlockPos ruinedSite,
@@ -89,16 +74,16 @@ public final class SovereignColonyData {
             @Nullable UUID lastFailedWitness,
             int lastFailedType,
             int lastFailure,
-            List<ReconstructionWitnessSnapshot> witnesses
-    ) {
-    }
+            List<ReconstructionWitnessSnapshot> witnesses) {}
 
     private static final class MemoryTransfer {
         private final BlockPos sourcePos;
         private final BlockPos targetPos;
         private final ColonySiteHabit habit;
+
         @Nullable
         private UUID courierId;
+
         private boolean collected;
         private long lastProgressTick;
 
@@ -135,10 +120,14 @@ public final class SovereignColonyData {
     private final ColonyOrderBoard orderBoard = new ColonyOrderBoard();
     private final Map<BlockPos, ColonySiteMemory> siteMemories = new LinkedHashMap<>();
     private final Map<BlockPos, ColonyDialect> dialects = new LinkedHashMap<>();
-    @Nullable private ColonyDialectLesson dialectLesson;
+
+    @Nullable
+    private ColonyDialectLesson dialectLesson;
+
     private final Map<ColonyWitnessMemory.Key, ColonyWitnessMemory> witnessMemories = new LinkedHashMap<>();
     private final Map<BlockPos, ColonyReconstruction> reconstructions = new LinkedHashMap<>();
     private int archivedReconstructionCount;
+
     @Nullable
     private MemoryTransfer memoryTransfer;
 
@@ -255,9 +244,7 @@ public final class SovereignColonyData {
     }
 
     public void setColonyMorale(double colonyMorale) {
-        this.colonyMorale = Double.isFinite(colonyMorale)
-                ? Math.max(0.0D, Math.min(100.0D, colonyMorale))
-                : 50.0D;
+        this.colonyMorale = Double.isFinite(colonyMorale) ? Math.max(0.0D, Math.min(100.0D, colonyMorale)) : 50.0D;
     }
 
     public int getEffectiveRadius() {
@@ -348,8 +335,10 @@ public final class SovereignColonyData {
     private void rememberKnownOutpost(BlockPos pos) {
         knownOutposts.add(pos.immutable());
         while (knownOutposts.size() > 32) {
-            BlockPos removable = knownOutposts.stream().filter(known -> !linkedOutposts.contains(known))
-                    .findFirst().orElse(null);
+            BlockPos removable = knownOutposts.stream()
+                    .filter(known -> !linkedOutposts.contains(known))
+                    .findFirst()
+                    .orElse(null);
             if (removable == null) {
                 break;
             }
@@ -373,12 +362,17 @@ public final class SovereignColonyData {
         for (BlockPos site : getMemorySitePositions()) {
             ColonySiteMemory memory = siteMemories.get(site);
             if (memory == null) {
-                snapshots.add(new SiteMemorySnapshot(site, ColonySiteHabit.NONE, ColonySiteHabit.NONE,
-                        0, 0, 0, 0, 0));
+                snapshots.add(new SiteMemorySnapshot(site, ColonySiteHabit.NONE, ColonySiteHabit.NONE, 0, 0, 0, 0, 0));
             } else {
-                snapshots.add(new SiteMemorySnapshot(site, memory.learnedHabit(), memory.trialHabit(),
-                        memory.incidentCount(), memory.successfulTrials(), memory.failedTrials(),
-                        memory.lastIncidentCode(), memory.lastOutcomeCode()));
+                snapshots.add(new SiteMemorySnapshot(
+                        site,
+                        memory.learnedHabit(),
+                        memory.trialHabit(),
+                        memory.incidentCount(),
+                        memory.successfulTrials(),
+                        memory.failedTrials(),
+                        memory.lastIncidentCode(),
+                        memory.lastOutcomeCode()));
             }
         }
         return List.copyOf(snapshots);
@@ -417,8 +411,11 @@ public final class SovereignColonyData {
         BlockPos target = targetPos.immutable();
         ColonySiteMemory sourceMemory = getSiteMemory(source);
         ColonySiteMemory targetMemory = getSiteMemory(target);
-        if (sourceMemory == null || targetMemory == null || source.equals(target)
-                || memoryTransfer != null || sourceMemory.learnedHabit() == ColonySiteHabit.NONE
+        if (sourceMemory == null
+                || targetMemory == null
+                || source.equals(target)
+                || memoryTransfer != null
+                || sourceMemory.learnedHabit() == ColonySiteHabit.NONE
                 || targetMemory.trialHabit() != ColonySiteHabit.NONE) {
             return false;
         }
@@ -434,8 +431,8 @@ public final class SovereignColonyData {
         if (memoryTransfer == null) {
             return null;
         }
-        return new MemoryTransferSnapshot(memoryTransfer.sourcePos, memoryTransfer.targetPos,
-                memoryTransfer.habit, memoryTransfer.collected);
+        return new MemoryTransferSnapshot(
+                memoryTransfer.sourcePos, memoryTransfer.targetPos, memoryTransfer.habit, memoryTransfer.collected);
     }
 
     public boolean claimMemoryTransfer(UUID courierId, long gameTime) {
@@ -477,7 +474,8 @@ public final class SovereignColonyData {
     }
 
     public boolean deliverMemoryTransfer(UUID courierId, long gameTime) {
-        if (!isMemoryTransferAssignedTo(courierId) || !memoryTransfer.collected
+        if (!isMemoryTransferAssignedTo(courierId)
+                || !memoryTransfer.collected
                 || gameTime - memoryTransfer.lastProgressTick >= 600L) {
             return false;
         }
@@ -510,8 +508,8 @@ public final class SovereignColonyData {
     }
 
     @Nullable
-    public BlockPos claimNearestEscortForSentinel(BlockPos sentinelPos, UUID sentinelId, long gameTime,
-                                                   double maxDistance) {
+    public BlockPos claimNearestEscortForSentinel(
+            BlockPos sentinelPos, UUID sentinelId, long gameTime, double maxDistance) {
         BlockPos nearest = null;
         double nearestDistance = maxDistance * maxDistance;
         for (BlockPos site : getMemorySitePositions()) {
@@ -545,16 +543,23 @@ public final class SovereignColonyData {
         }
     }
 
-    public void recordDialectEpisode(net.minecraft.server.level.ServerLevel level, BlockPos sitePos,
-                                     ColonySiteHabit habit, com.alex.mycelialmind.entity.ColonySymbiontEntity actor) {
+    public void recordDialectEpisode(
+            net.minecraft.server.level.ServerLevel level,
+            BlockPos sitePos,
+            ColonySiteHabit habit,
+            com.alex.mycelialmind.entity.ColonySymbiontEntity actor) {
         ColonyDialect dialect = getDialect(sitePos);
         if (dialect == null) return;
         dialect.recordEpisode(habit, actor.getUUID(), level.getGameTime());
-        if (dialectLesson != null && dialectLesson.stage() == ColonyDialectLesson.Stage.OBSERVING
-                && dialectLesson.source().equals(sitePos) && dialectLesson.meaning() == habit
+        if (dialectLesson != null
+                && dialectLesson.stage() == ColonyDialectLesson.Stage.OBSERVING
+                && dialectLesson.source().equals(sitePos)
+                && dialectLesson.meaning() == habit
                 && dialectLesson.teacher().equals(actor.getUUID())
-                && level.getEntity(dialectLesson.apprentice()) instanceof com.alex.mycelialmind.entity.ColonySymbiontEntity apprentice
-                && apprentice.isAlive() && !apprentice.getUUID().equals(actor.getUUID())
+                && level.getEntity(dialectLesson.apprentice())
+                        instanceof com.alex.mycelialmind.entity.ColonySymbiontEntity apprentice
+                && apprentice.isAlive()
+                && !apprentice.getUUID().equals(actor.getUUID())
                 && apprentice.blockPosition().distSqr(sitePos) <= 9.0D
                 && apprentice.distanceToSqr(actor) <= 64.0D) {
             if (dialectLesson.witness(dialect.episode(habit).id())) {
@@ -562,7 +567,8 @@ public final class SovereignColonyData {
                 ColonyDialectCallDirector.notifyNearbyPlayers(
                         level,
                         sitePos,
-                        Component.translatable("message.mycelialmind.colony.dialect_witnessed",
+                        Component.translatable(
+                                "message.mycelialmind.colony.dialect_witnessed",
                                 Component.translatable(habit.translationKey())));
             }
         }
@@ -573,11 +579,25 @@ public final class SovereignColonyData {
         return dialectLesson;
     }
 
-    public boolean startDialectLesson(BlockPos source, BlockPos target, ColonySiteHabit habit, int call,
-                                      UUID apprentice, UUID teacher, boolean coinage) {
-        if (dialectLesson != null || source.equals(target) || !linkedOutposts.contains(source) || !linkedOutposts.contains(target)
-                || habit == ColonySiteHabit.NONE || call < 0 || call >= 9 || apprentice == null
-                || teacher == null || teacher.equals(apprentice) || !roster.containsKey(apprentice)
+    public boolean startDialectLesson(
+            BlockPos source,
+            BlockPos target,
+            ColonySiteHabit habit,
+            int call,
+            UUID apprentice,
+            UUID teacher,
+            boolean coinage) {
+        if (dialectLesson != null
+                || source.equals(target)
+                || !linkedOutposts.contains(source)
+                || !linkedOutposts.contains(target)
+                || habit == ColonySiteHabit.NONE
+                || call < 0
+                || call >= 9
+                || apprentice == null
+                || teacher == null
+                || teacher.equals(apprentice)
+                || !roster.containsKey(apprentice)
                 || !roster.containsKey(teacher)) return false;
         ColonyDialect sourceDialect = getDialect(source);
         ColonyDialect targetDialect = getDialect(target);
@@ -586,9 +606,12 @@ public final class SovereignColonyData {
                 || (!coinage && sourceDialect.callMask(habit) == 0)
                 || (coinage && sourceDialect.call(habit) >= 0)) return false;
         for (ColonySiteHabit other : ColonySiteHabit.values()) {
-            if (other != habit && ((sourceDialect.callMask(other) & (1 << call)) != 0 || (targetDialect.callMask(other) & (1 << call)) != 0)) return false;
+            if (other != habit
+                    && ((sourceDialect.callMask(other) & (1 << call)) != 0
+                            || (targetDialect.callMask(other) & (1 << call)) != 0)) return false;
         }
-        dialectLesson = new ColonyDialectLesson(source, target, habit, call, apprentice, teacher, episode.id(), coinage);
+        dialectLesson =
+                new ColonyDialectLesson(source, target, habit, call, apprentice, teacher, episode.id(), coinage);
         return true;
     }
 
@@ -602,21 +625,24 @@ public final class SovereignColonyData {
         }
         if (dialectLesson != null
                 && dialectLesson.call() == call
-                && (dialectLesson.source().equals(sitePos) || dialectLesson.target().equals(sitePos))) {
+                && (dialectLesson.source().equals(sitePos)
+                        || dialectLesson.target().equals(sitePos))) {
             return false;
         }
         return dialect.clearCall(call);
     }
 
     public boolean finishDialectLesson(UUID apprentice) {
-        if (dialectLesson == null || !dialectLesson.apprentice().equals(apprentice)
+        if (dialectLesson == null
+                || !dialectLesson.apprentice().equals(apprentice)
                 || dialectLesson.stage() != ColonyDialectLesson.Stage.RETURNING) return false;
         ColonyDialect source = getDialect(dialectLesson.source());
         ColonyDialect target = getDialect(dialectLesson.target());
         if (source == null || target == null) return false;
         for (ColonySiteHabit other : ColonySiteHabit.values()) {
             if (other != dialectLesson.meaning()
-                    && ((source.callMask(other) & (1 << dialectLesson.call())) != 0 || (target.callMask(other) & (1 << dialectLesson.call())) != 0)) return false;
+                    && ((source.callMask(other) & (1 << dialectLesson.call())) != 0
+                            || (target.callMask(other) & (1 << dialectLesson.call())) != 0)) return false;
         }
         if (!source.teach(dialectLesson.meaning(), dialectLesson.call())) return false;
         if (!target.teach(dialectLesson.meaning(), dialectLesson.call())) return false;
@@ -892,8 +918,9 @@ public final class SovereignColonyData {
     }
 
     public void onWorkerDeath(UUID workerId) {
-        if (dialectLesson != null && (dialectLesson.apprentice().equals(workerId)
-                || dialectLesson.teacher().equals(workerId))) cancelDialectLesson();
+        if (dialectLesson != null
+                && (dialectLesson.apprentice().equals(workerId)
+                        || dialectLesson.teacher().equals(workerId))) cancelDialectLesson();
         removeWitnessMemories(workerId);
         removeWorker(workerId);
     }
@@ -922,8 +949,7 @@ public final class SovereignColonyData {
                 avgFat,
                 this.linkedOutposts.size(),
                 this.recentRaidVictories,
-                this.recentWorkerLosses
-        );
+                this.recentWorkerLosses);
     }
 
     public CompoundTag save() {
@@ -1049,17 +1075,18 @@ public final class SovereignColonyData {
                 continue;
             }
             UUID wId = w.getUUID("Id");
-            data.roster.put(wId, new WorkerRosterEntry(
+            data.roster.put(
                     wId,
-                    SymbiontCaste.fromIndex(w.getInt("Caste")),
-                    SymbiontRank.fromIndex(w.getInt("Rank")),
-                    SymbiontTemperament.fromIndex(w.getInt("Temp")),
-                    w.getDouble("Nut"),
-                    w.getDouble("Fat"),
-                    w.getDouble("Mor"),
-                    w.getBoolean("Standby"),
-                    w.getInt("Xp")
-            ));
+                    new WorkerRosterEntry(
+                            wId,
+                            SymbiontCaste.fromIndex(w.getInt("Caste")),
+                            SymbiontRank.fromIndex(w.getInt("Rank")),
+                            SymbiontTemperament.fromIndex(w.getInt("Temp")),
+                            w.getDouble("Nut"),
+                            w.getDouble("Fat"),
+                            w.getDouble("Mor"),
+                            w.getBoolean("Standby"),
+                            w.getInt("Xp")));
         }
         ListTag memoriesTag = tag.getList("SiteMemories", Tag.TAG_COMPOUND);
         for (int i = 0; i < memoriesTag.size(); i++) {
@@ -1100,8 +1127,8 @@ public final class SovereignColonyData {
             BlockPos target = BlockPos.of(transferTag.getLong("TargetPos"));
             ColonySiteHabit habit = ColonySiteHabit.fromIndex(transferTag.getInt("Habit"));
             if (!source.equals(target) && habit != ColonySiteHabit.NONE) {
-                MemoryTransfer transfer = new MemoryTransfer(source, target, habit,
-                        transferTag.getLong("LastProgressTick"));
+                MemoryTransfer transfer =
+                        new MemoryTransfer(source, target, habit, transferTag.getLong("LastProgressTick"));
                 transfer.collected = transferTag.getBoolean("Collected");
                 transfer.courierId = transferTag.hasUUID("Courier") ? transferTag.getUUID("Courier") : null;
                 data.memoryTransfer = transfer;

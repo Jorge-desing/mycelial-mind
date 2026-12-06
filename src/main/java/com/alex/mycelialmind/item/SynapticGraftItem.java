@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.IncubatorNodeBlock;
 import com.alex.mycelialmind.block.MycelialNodeBlock;
 import com.alex.mycelialmind.block.SentinelNodeBlock;
@@ -8,14 +7,16 @@ import com.alex.mycelialmind.block.SymbioticNodeBlock;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -25,8 +26,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.List;
 
 /**
  * Reprograms an enemy Synaptic Node (Relay, Incubator, or Sentinel) into an allied
@@ -62,8 +61,7 @@ public class SynapticGraftItem extends Item {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.symbiotic_cap_reached", cap)
                             .withStyle(ChatFormatting.RED),
-                    true
-            );
+                    true);
             return InteractionResult.FAIL;
         }
 
@@ -82,16 +80,20 @@ public class SynapticGraftItem extends Item {
             be.setSymbioticStability(100);
         }
 
-        serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                22, 0.45, 0.45, 0.45, 0.04);
+        serverLevel.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 0.9,
+                pos.getZ() + 0.5,
+                22,
+                0.45,
+                0.45,
+                0.45,
+                0.04);
         serverLevel.playSound(null, pos, ModSounds.SYNAPTIC_GRAFT_SPLICE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 
         player.displayClientMessage(
-                Component.translatable("message.mycelialmind.node_grafted")
-                        .withStyle(ChatFormatting.GREEN),
-                true
-        );
+                Component.translatable("message.mycelialmind.node_grafted").withStyle(ChatFormatting.GREEN), true);
         if (!player.isCreative()) {
             context.getItemInHand().shrink(1);
         }
@@ -99,8 +101,10 @@ public class SynapticGraftItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.mycelialmind.synaptic_graft").withStyle(ChatFormatting.GREEN));
+    public void appendHoverText(
+            ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.add(
+                Component.translatable("tooltip.mycelialmind.synaptic_graft").withStyle(ChatFormatting.GREEN));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 }

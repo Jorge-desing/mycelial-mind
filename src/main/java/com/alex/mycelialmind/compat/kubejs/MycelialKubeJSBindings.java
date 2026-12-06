@@ -7,21 +7,19 @@ import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.List;
+import java.util.Locale;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
-
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Locale;
 
 /**
  * Pure server-side scripting facade exposed to KubeJS scripts under the global
  * {@code MycelialMind} binding. Safe to call and unit-test without KubeJS loaded.
  */
 public final class MycelialKubeJSBindings {
-    private MycelialKubeJSBindings() {
-    }
+    private MycelialKubeJSBindings() {}
 
     @Nullable
     public static StimulusType parseStimulusType(@Nullable String name) {
@@ -199,10 +197,7 @@ public final class MycelialKubeJSBindings {
     }
 
     public static int findShortestNodePathLength(
-            @Nullable ServerLevel level,
-            @Nullable BlockPos from,
-            @Nullable BlockPos to
-    ) {
+            @Nullable ServerLevel level, @Nullable BlockPos from, @Nullable BlockPos to) {
         if (level == null || from == null || to == null) {
             return -1;
         }

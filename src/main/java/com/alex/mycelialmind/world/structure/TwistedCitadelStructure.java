@@ -3,12 +3,11 @@ package com.alex.mycelialmind.world.structure;
 import com.alex.mycelialmind.registry.ModStructures;
 import com.alex.mycelialmind.world.TerrainPlacementPolicy;
 import com.mojang.serialization.MapCodec;
+import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
-
-import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * Dimensional Twisted Citadel structure in deep_mycelium that generates clusters of
@@ -36,8 +35,7 @@ public class TwistedCitadelStructure extends Structure {
                 22,
                 64,
                 10,
-                12
-        );
+                12);
         if (floorY.isEmpty()) {
             return Optional.empty();
         }

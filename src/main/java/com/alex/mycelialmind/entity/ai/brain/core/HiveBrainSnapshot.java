@@ -26,8 +26,7 @@ public record HiveBrainSnapshot(
         String activePlan,
         String dominantSynapse,
         int synapseGeneration,
-        long lastTickMicros
-) {
+        long lastTickMicros) {
     public HiveBrainSnapshot(
             String activeActivity,
             String previousActivity,
@@ -61,8 +60,7 @@ public record HiveBrainSnapshot(
                 "NONE",
                 "PRESSURE",
                 0,
-                0L
-        );
+                0L);
     }
 
     public HiveBrainSnapshot(
@@ -101,8 +99,7 @@ public record HiveBrainSnapshot(
                 "NONE",
                 "PRESSURE",
                 0,
-                0L
-        );
+                0L);
     }
 
     public HiveBrainSnapshot {
@@ -120,7 +117,8 @@ public record HiveBrainSnapshot(
         moduleCount = Math.max(0, moduleCount);
         occupiedChannels = normalize(occupiedChannels, "NONE");
         lastTraceEntry = normalize(lastTraceEntry, "-");
-        sensoryConfidence = Float.isFinite(sensoryConfidence) ? Math.max(0.0F, Math.min(1.0F, sensoryConfidence)) : 0.0F;
+        sensoryConfidence =
+                Float.isFinite(sensoryConfidence) ? Math.max(0.0F, Math.min(1.0F, sensoryConfidence)) : 0.0F;
         activePlan = normalize(activePlan, "NONE");
         dominantSynapse = normalize(dominantSynapse, "PRESSURE");
         synapseGeneration = Math.max(0, synapseGeneration);
@@ -133,12 +131,21 @@ public record HiveBrainSnapshot(
 
     public String formatCompact() {
         StringBuilder sb = new StringBuilder();
-        sb.append("act=").append(this.activeActivity)
-                .append(" | prof=").append(this.activeProfile)
-                .append(" | sig=").append(this.signalCount).append(" (").append(this.lastSignalType).append(')')
-                .append(" | cd=").append(this.activeCooldownCount)
-                .append(" | mod=").append(this.moduleCount)
-                .append(" | lodSkip=").append(this.skippedLodTicks);
+        sb.append("act=")
+                .append(this.activeActivity)
+                .append(" | prof=")
+                .append(this.activeProfile)
+                .append(" | sig=")
+                .append(this.signalCount)
+                .append(" (")
+                .append(this.lastSignalType)
+                .append(')')
+                .append(" | cd=")
+                .append(this.activeCooldownCount)
+                .append(" | mod=")
+                .append(this.moduleCount)
+                .append(" | lodSkip=")
+                .append(this.skippedLodTicks);
         if (!"NONE".equals(this.occupiedChannels)) {
             sb.append(" | ch=").append(this.occupiedChannels);
         }
@@ -146,7 +153,9 @@ public record HiveBrainSnapshot(
             sb.append(" | plan=").append(this.activePlan);
         }
         if (this.sensoryConfidence > 0.0F) {
-            sb.append(" | sens=").append(Math.round(this.sensoryConfidence * 100.0F)).append('%');
+            sb.append(" | sens=")
+                    .append(Math.round(this.sensoryConfidence * 100.0F))
+                    .append('%');
         }
         if (this.synapseGeneration > 0) {
             sb.append(" | syn=").append(this.dominantSynapse).append(" g").append(this.synapseGeneration);

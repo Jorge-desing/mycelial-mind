@@ -1,10 +1,9 @@
 package com.alex.mycelialmind.colony;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-
 import java.util.Locale;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 
 /** A learned, site-specific experience carried by one surviving colony symbiont. */
 public record ColonyWitnessMemory(UUID witnessId, BlockPos sitePos, Type type, BlockPos memoryPos) {
@@ -23,17 +22,17 @@ public record ColonyWitnessMemory(UUID witnessId, BlockPos sitePos, Type type, B
 
         public boolean isHabit() {
             return switch (this) {
-            case HABIT_ESCORTED_COURIER, HABIT_REST_BEFORE_RETURN, HABIT_STAGGERED_PICKUP -> true;
-            default -> false;
+                case HABIT_ESCORTED_COURIER, HABIT_REST_BEFORE_RETURN, HABIT_STAGGERED_PICKUP -> true;
+                default -> false;
             };
         }
 
         public ColonySiteHabit habit() {
             return switch (this) {
-            case HABIT_ESCORTED_COURIER -> ColonySiteHabit.ESCORTED_COURIER;
-            case HABIT_REST_BEFORE_RETURN -> ColonySiteHabit.REST_BEFORE_RETURN;
-            case HABIT_STAGGERED_PICKUP -> ColonySiteHabit.STAGGERED_PICKUP;
-            default -> ColonySiteHabit.NONE;
+                case HABIT_ESCORTED_COURIER -> ColonySiteHabit.ESCORTED_COURIER;
+                case HABIT_REST_BEFORE_RETURN -> ColonySiteHabit.REST_BEFORE_RETURN;
+                case HABIT_STAGGERED_PICKUP -> ColonySiteHabit.STAGGERED_PICKUP;
+                default -> ColonySiteHabit.NONE;
             };
         }
 

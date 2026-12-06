@@ -3,12 +3,11 @@ package com.alex.mycelialmind.world.structure;
 import com.alex.mycelialmind.registry.ModStructures;
 import com.alex.mycelialmind.world.TerrainPlacementPolicy;
 import com.mojang.serialization.MapCodec;
+import java.util.Optional;
+import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
-
-import java.util.Optional;
-import java.util.OptionalInt;
 
 /**
  * Legendary Deep Mycelium mega-structure: the Cathedral-Citadel of the Apex Matriarch.
@@ -35,8 +34,7 @@ public class MatriarchCitadelStructure extends Structure {
                 28,
                 48,
                 12,
-                16
-        );
+                16);
         if (floorY.isEmpty()) {
             return Optional.empty();
         }

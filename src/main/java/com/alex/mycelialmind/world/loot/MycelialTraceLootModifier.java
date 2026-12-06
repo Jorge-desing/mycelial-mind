@@ -16,12 +16,10 @@ import net.neoforged.neoforge.common.loot.LootModifier;
  * Mycelial trace drops into Mineshafts, Dungeons, and Ancient Cities.
  */
 public final class MycelialTraceLootModifier extends LootModifier {
-    public static final MapCodec<MycelialTraceLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst ->
-            codecStart(inst)
-                    .and(Codec.STRING.fieldOf("pool_preset").forGetter(MycelialTraceLootModifier::poolPreset))
-                    .and(Codec.FLOAT.fieldOf("chance").forGetter(MycelialTraceLootModifier::chance))
-                    .apply(inst, MycelialTraceLootModifier::new)
-    );
+    public static final MapCodec<MycelialTraceLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst)
+            .and(Codec.STRING.fieldOf("pool_preset").forGetter(MycelialTraceLootModifier::poolPreset))
+            .and(Codec.FLOAT.fieldOf("chance").forGetter(MycelialTraceLootModifier::chance))
+            .apply(inst, MycelialTraceLootModifier::new));
 
     private final String poolPreset;
     private final float chance;

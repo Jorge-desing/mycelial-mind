@@ -37,10 +37,16 @@ public class EndSpirePiece extends StructurePiece {
     private boolean spawnedGuardians;
 
     public EndSpirePiece(BlockPos center) {
-        super(ModStructures.END_SPIRE_PIECE.get(), 0, new BoundingBox(
-                center.getX() - RADIUS, center.getY() - 8, center.getZ() - RADIUS,
-                center.getX() + RADIUS, center.getY() + 22, center.getZ() + RADIUS
-        ));
+        super(
+                ModStructures.END_SPIRE_PIECE.get(),
+                0,
+                new BoundingBox(
+                        center.getX() - RADIUS,
+                        center.getY() - 8,
+                        center.getZ() - RADIUS,
+                        center.getX() + RADIUS,
+                        center.getY() + 22,
+                        center.getZ() + RADIUS));
         this.center = center;
         this.spawnedGuardians = false;
     }
@@ -64,8 +70,7 @@ public class EndSpirePiece extends StructurePiece {
             RandomSource random,
             BoundingBox box,
             ChunkPos chunkPos,
-            BlockPos pivot
-    ) {
+            BlockPos pivot) {
         BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
         BlockState chitinPillar = ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
         BlockState amberVein = ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
@@ -88,9 +93,8 @@ public class EndSpirePiece extends StructurePiece {
                         setIfInside(level, box, center.offset(dx, dy, dz), air);
                     }
                 }
-                BlockState floorState = dist >= 4.4
-                        ? endBricks
-                        : ((Math.abs(dx) <= 1 || Math.abs(dz) <= 1) ? purpur : archBrick);
+                BlockState floorState =
+                        dist >= 4.4 ? endBricks : ((Math.abs(dx) <= 1 || Math.abs(dz) <= 1) ? purpur : archBrick);
                 setIfInside(level, box, center.offset(dx, 0, dz), floorState);
 
                 for (int dy = -1; dy >= -8; dy--) {
@@ -103,7 +107,10 @@ public class EndSpirePiece extends StructurePiece {
                         break;
                     }
                     BlockState existing = level.getBlockState(below);
-                    if (dy <= -2 && !existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()) {
+                    if (dy <= -2
+                            && !existing.isAir()
+                            && existing.isSolid()
+                            && existing.getFluidState().isEmpty()) {
                         break;
                     }
                     level.setBlock(below, (dy % 2 == 0) ? endBricks : purpur, 2);
@@ -112,7 +119,7 @@ public class EndSpirePiece extends StructurePiece {
         }
 
         // 2) 4 corner buttress towers + perimeter rings at dy=5 & dy=11
-        for (int[] c : new int[][]{{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
+        for (int[] c : new int[][] {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
             for (int dy = 1; dy <= 11; dy++) {
                 setIfInside(level, box, center.offset(c[0], dy, c[1]), (dy % 3 == 0) ? purpurPillar : chitinPillar);
             }
@@ -135,15 +142,16 @@ public class EndSpirePiece extends StructurePiece {
                 if (Math.abs(dx) == 3 && Math.abs(dz) == 3) {
                     continue;
                 }
-                setIfInside(level, box, center.offset(dx, 12, dz),
+                setIfInside(
+                        level,
+                        box,
+                        center.offset(dx, 12, dz),
                         (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) ? purpur : archBrick);
             }
         }
         // Central spinal core dy = 1..20 (grounded directly on floor dy=0 & bridging decks)
         for (int dy = 1; dy <= 20; dy++) {
-            BlockState coreState = dy <= 6
-                    ? obsidian
-                    : (dy <= 14 ? chitinPillar : (dy >= 19 ? amberVein : amethyst));
+            BlockState coreState = dy <= 6 ? obsidian : (dy <= 14 ? chitinPillar : (dy >= 19 ? amberVein : amethyst));
             setIfInside(level, box, center.offset(0, dy, 0), coreState);
             if (dy <= 14 && (dy == 5 || dy == 11)) {
                 setIfInside(level, box, center.offset(1, dy, 0), archBrick);
@@ -154,8 +162,12 @@ public class EndSpirePiece extends StructurePiece {
         }
 
         // Exterior spore bulb brackets mounted cleanly on cardinal deck corners
-        for (int[] bulb : new int[][]{{-2, 12, 0}, {2, 12, 0}}) {
-            setIfInside(level, box, center.offset(bulb[0], bulb[1] + 1, bulb[2]), ModBlocks.SPORE_BULB.get().defaultBlockState());
+        for (int[] bulb : new int[][] {{-2, 12, 0}, {2, 12, 0}}) {
+            setIfInside(
+                    level,
+                    box,
+                    center.offset(bulb[0], bulb[1] + 1, bulb[2]),
+                    ModBlocks.SPORE_BULB.get().defaultBlockState());
         }
 
         // 4) Nodes & Reliquary Chest
@@ -172,8 +184,13 @@ public class EndSpirePiece extends StructurePiece {
             level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
             if (level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
                 MycelialLootSystem.populateStructureChest(
-                        level, chestPos, chest, MycelialLootSystem.END_SPIRE_VAULT, random, HiveProgressionTier.ADAPTIVE, false
-                );
+                        level,
+                        chestPos,
+                        chest,
+                        MycelialLootSystem.END_SPIRE_VAULT,
+                        random,
+                        HiveProgressionTier.ADAPTIVE,
+                        false);
             }
         }
 
@@ -181,11 +198,14 @@ public class EndSpirePiece extends StructurePiece {
         BlockPos guardAnchor = center.offset(-2, 1, 2);
         if (!spawnedGuardians && box.isInside(guardAnchor) && level.getLevel() instanceof ServerLevel serverLevel) {
             spawnedGuardians = true;
-            for (int[] s : new int[][]{{-2, 2}, {2, 2}}) {
-                MycelialStalkerEntity stalker = ModEntities.MYCELIAL_STALKER.get().create(serverLevel);
+            for (int[] s : new int[][] {{-2, 2}, {2, 2}}) {
+                MycelialStalkerEntity stalker =
+                        ModEntities.MYCELIAL_STALKER.get().create(serverLevel);
                 if (stalker != null) {
-                    stalker.moveTo(center.getX() + s[0] + 0.5, center.getY() + 1.0, center.getZ() + s[1] + 0.5, 0.0F, 0.0F);
-                    stalker.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
+                    stalker.moveTo(
+                            center.getX() + s[0] + 0.5, center.getY() + 1.0, center.getZ() + s[1] + 0.5, 0.0F, 0.0F);
+                    stalker.finalizeSpawn(
+                            serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
                     stalker.setPersistenceRequired();
                     serverLevel.addFreshEntity(stalker);
                 }
@@ -193,7 +213,8 @@ public class EndSpirePiece extends StructurePiece {
             ColonyWardenEntity warden = ModEntities.COLONY_WARDEN.get().create(serverLevel);
             if (warden != null) {
                 warden.moveTo(center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 3.5, 180.0F, 0.0F);
-                warden.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
+                warden.finalizeSpawn(
+                        serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
                 warden.promoteRank(EvolutionRank.MUTATED);
                 warden.setPersistenceRequired();
                 serverLevel.addFreshEntity(warden);
@@ -205,7 +226,8 @@ public class EndSpirePiece extends StructurePiece {
         StructurePieceSupport.setIfInside(level, box, pos, state);
     }
 
-    private static void registerNodeIfInside(WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
+    private static void registerNodeIfInside(
+            WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
         StructurePieceSupport.registerNodeIfInside(level, box, pos, type);
     }
 }

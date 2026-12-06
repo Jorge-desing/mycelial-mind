@@ -33,8 +33,7 @@ public final class MycelialClientMixinPolicy {
         ALLY
     }
 
-    private MycelialClientMixinPolicy() {
-    }
+    private MycelialClientMixinPolicy() {}
 
     public static boolean shouldSynapticVisionGlow(
             boolean original,
@@ -57,10 +56,7 @@ public final class MycelialClientMixinPolicy {
     }
 
     public static float computeSynapticNightVisionScale(
-            float vanillaScale,
-            boolean hasSynapticVision,
-            int synapticDurationTicks,
-            float partialTicks) {
+            float vanillaScale, boolean hasSynapticVision, int synapticDurationTicks, float partialTicks) {
         float safeVanilla = Float.isFinite(vanillaScale) ? Math.max(0.0F, vanillaScale) : 0.0F;
         if (!hasSynapticVision || synapticDurationTicks == 0) {
             return safeVanilla;
@@ -70,16 +66,18 @@ public final class MycelialClientMixinPolicy {
             fadeFactor = 1.0F;
         } else {
             float clampedPartial = Float.isFinite(partialTicks) ? Math.max(0.0F, Math.min(1.0F, partialTicks)) : 0.0F;
-            fadeFactor = Math.max(0.0F, Math.min(1.0F, ((float) synapticDurationTicks - clampedPartial) / (float) SYNAPTIC_VISION_FADE_TICKS));
+            fadeFactor = Math.max(
+                    0.0F,
+                    Math.min(
+                            1.0F,
+                            ((float) synapticDurationTicks - clampedPartial) / (float) SYNAPTIC_VISION_FADE_TICKS));
         }
         float synapticScale = SYNAPTIC_VISION_NIGHT_SCALE * fadeFactor;
         return Math.max(safeVanilla, synapticScale);
     }
 
     public static DiegeticHeartStyle resolveDiegeticHeartStyle(
-            boolean isNormalHeart,
-            boolean hasSporeRot,
-            boolean hasMycelialInfection) {
+            boolean isNormalHeart, boolean hasSporeRot, boolean hasMycelialInfection) {
         if (!isNormalHeart) {
             return DiegeticHeartStyle.VANILLA;
         }
@@ -135,9 +133,7 @@ public final class MycelialClientMixinPolicy {
     }
 
     public static boolean shouldShowSporeRotFoodSprites(
-            boolean vanillaHasHunger,
-            boolean hasSporeRot,
-            boolean inProtectedZone) {
+            boolean vanillaHasHunger, boolean hasSporeRot, boolean inProtectedZone) {
         if (vanillaHasHunger) {
             return true;
         }

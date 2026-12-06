@@ -7,8 +7,7 @@ package com.alex.mycelialmind.util;
 public final class MixinRuntimeProbe {
     private static volatile boolean livingEntityHookInvoked = false;
 
-    private MixinRuntimeProbe() {
-    }
+    private MixinRuntimeProbe() {}
 
     public static void markLivingEntityHookInvoked() {
         livingEntityHookInvoked = true;

@@ -14,6 +14,11 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.world.structure.StructureProgressionPolicy;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -34,12 +39,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Coordinates multi-pool structure chest loot tables, tier/trait/strain-aware
@@ -75,8 +74,7 @@ public final class MycelialLootSystem {
             CITADEL_ROYAL_CRYPT,
             SINKHOLE_ROOT_VAULT,
             NETHER_BREACH_RELIQUARY,
-            END_SPIRE_VAULT
-    );
+            END_SPIRE_VAULT);
 
     public static ResourceKey<LootTable> selectSealedBioVaultTable(HiveProgressionTier tier, RandomSource random) {
         if (tier == null) {
@@ -94,21 +92,13 @@ public final class MycelialLootSystem {
      * Pure descriptor for unit testing adaptive drop logic without bootstrapping registries.
      */
     public record AdaptiveDropSpec(
-            String itemId,
-            int count,
-            @Nullable AdaptationTrait sampleTrait,
-            @Nullable EvolutionRank armorRank
-    ) {
-    }
+            String itemId, int count, @Nullable AdaptationTrait sampleTrait, @Nullable EvolutionRank armorRank) {}
 
-    private MycelialLootSystem() {
-    }
+    private MycelialLootSystem() {}
 
     private static ResourceKey<LootTable> chestKey(String path) {
         return ResourceKey.create(
-                Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "chests/" + path)
-        );
+                Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "chests/" + path));
     }
 
     public static ItemStack createCodedSample(@Nullable AdaptationTrait trait) {
@@ -126,8 +116,7 @@ public final class MycelialLootSystem {
             ResourceKey<LootTable> tableKey,
             RandomSource random,
             HiveProgressionTier tier,
-            boolean ensureSurfaceHiveAuditCore
-    ) {
+            boolean ensureSurfaceHiveAuditCore) {
         if (level != null && level.getLevel() instanceof ServerLevel serverLevel) {
             LootTable table = serverLevel.getServer().reloadableRegistries().getLootTable(tableKey);
             if (table != LootTable.EMPTY) {
@@ -253,10 +242,10 @@ public final class MycelialLootSystem {
 
     private static void ensureSurfaceHiveCoreItems(ChestBlockEntity chest) {
         Item[] required = {
-                ModItems.MYCELIAL_BIOMASS.get(),
-                ModItems.CHITIN_PLATE.get(),
-                ModItems.LATENT_SPORE.get(),
-                ModItems.SYNAPTIC_CORE.get()
+            ModItems.MYCELIAL_BIOMASS.get(),
+            ModItems.CHITIN_PLATE.get(),
+            ModItems.LATENT_SPORE.get(),
+            ModItems.SYNAPTIC_CORE.get()
         };
         for (Item item : required) {
             if (containsItem(chest, item)) {
@@ -273,8 +262,10 @@ public final class MycelialLootSystem {
             if (!placed) {
                 for (int i = chest.getContainerSize() - 1; i >= 0; i--) {
                     Item existing = chest.getItem(i).getItem();
-                    if (existing != required[0] && existing != required[1]
-                            && existing != required[2] && existing != required[3]) {
+                    if (existing != required[0]
+                            && existing != required[1]
+                            && existing != required[2]
+                            && existing != required[3]) {
                         chest.setItem(i, new ItemStack(item, 1));
                         break;
                     }
@@ -299,8 +290,7 @@ public final class MycelialLootSystem {
             Set<AdaptationTrait> activeTraits,
             boolean inDeepMycelium,
             int lootingLevel,
-            RandomSource random
-    ) {
+            RandomSource random) {
         return computeAdaptiveMobDropSpecs(
                 rank, strain, tier, activeTraits, inDeepMycelium, lootingLevel, false, random);
     }
@@ -313,8 +303,7 @@ public final class MycelialLootSystem {
             boolean inDeepMycelium,
             int lootingLevel,
             boolean isPrimordial,
-            RandomSource random
-    ) {
+            RandomSource random) {
         List<AdaptiveDropSpec> specs = new ArrayList<>();
         EvolutionRank safeRank = rank != null ? rank : EvolutionRank.BASE;
         HiveStrain safeStrain = strain != null ? strain : HiveStrain.ORTHODOX;
@@ -326,10 +315,11 @@ public final class MycelialLootSystem {
         // 1. Contextual coded genetic sample if traits are active
         if (activeTraits != null && !activeTraits.isEmpty()) {
             float sampleChance = (switch (safeRank) {
-                case ELITE -> 0.35F;
-                case MUTATED -> 0.15F;
-                case BASE -> 0.04F;
-            }) + lootingBonus;
+                        case ELITE -> 0.35F;
+                        case MUTATED -> 0.15F;
+                        case BASE -> 0.04F;
+                    })
+                    + lootingBonus;
             if (random.nextFloat() < sampleChance) {
                 List<AdaptationTrait> eligible = orderedTraits(activeTraits);
                 AdaptationTrait chosen = eligible.get(random.nextInt(eligible.size()));
@@ -342,7 +332,8 @@ public final class MycelialLootSystem {
             case AMBER -> {
                 if (random.nextFloat() < 0.22F + lootingBonus) {
                     if (random.nextFloat() < 0.65F) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:luminescent_amber_vein", 1 + random.nextInt(2), null, null));
+                        specs.add(new AdaptiveDropSpec(
+                                "mycelialmind:luminescent_amber_vein", 1 + random.nextInt(2), null, null));
                     } else {
                         specs.add(new AdaptiveDropSpec("mycelialmind:truce_pheromone", 1, null, null));
                     }
@@ -384,7 +375,8 @@ public final class MycelialLootSystem {
                 if (random.nextFloat() < (0.45F + lootingBonus + tierBonus)) {
                     int w = random.nextInt(100);
                     if (w < 40) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:mycelial_biomass", 1 + random.nextInt(2), null, null));
+                        specs.add(new AdaptiveDropSpec(
+                                "mycelialmind:mycelial_biomass", 1 + random.nextInt(2), null, null));
                     } else if (w < 70) {
                         specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1, null, null));
                     } else if (w < 90) {
@@ -409,20 +401,24 @@ public final class MycelialLootSystem {
                         specs.add(new AdaptiveDropSpec("mycelialmind:neural_echo_core", 1, null, null));
                     }
                 }
-                if ((inDeepMycelium || safeTier == HiveProgressionTier.OVERMIND || safeTier == HiveProgressionTier.ADAPTIVE)
+                if ((inDeepMycelium
+                                || safeTier == HiveProgressionTier.OVERMIND
+                                || safeTier == HiveProgressionTier.ADAPTIVE)
                         && random.nextFloat() < (0.25F + lootingBonus)) {
                     int w2 = random.nextInt(100);
                     if (w2 < 55) {
                         specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1 + random.nextInt(2), null, null));
                     } else if (w2 < 85) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:purifier_grenade", 1 + random.nextInt(2), null, null));
+                        specs.add(new AdaptiveDropSpec(
+                                "mycelialmind:purifier_grenade", 1 + random.nextInt(2), null, null));
                     } else {
-                        String pieceId = switch (random.nextInt(4)) {
-                            case 0 -> "mycelialmind:chitin_helmet";
-                            case 1 -> "mycelialmind:chitin_chestplate";
-                            case 2 -> "mycelialmind:chitin_leggings";
-                            default -> "mycelialmind:chitin_boots";
-                        };
+                        String pieceId =
+                                switch (random.nextInt(4)) {
+                                    case 0 -> "mycelialmind:chitin_helmet";
+                                    case 1 -> "mycelialmind:chitin_chestplate";
+                                    case 2 -> "mycelialmind:chitin_leggings";
+                                    default -> "mycelialmind:chitin_boots";
+                                };
                         specs.add(new AdaptiveDropSpec(pieceId, 1, null, EvolutionRank.MUTATED));
                     }
                 }
@@ -456,7 +452,9 @@ public final class MycelialLootSystem {
                     if (random.nextFloat() < 0.40F) {
                         specs.add(new AdaptiveDropSpec(
                                 random.nextBoolean() ? "mycelialmind:truce_pheromone" : "mycelialmind:neural_echo_core",
-                                1, null, null));
+                                1,
+                                null,
+                                null));
                     }
                 }
             }
@@ -471,10 +469,8 @@ public final class MycelialLootSystem {
             Set<AdaptationTrait> activeTraits,
             boolean inDeepMycelium,
             int lootingLevel,
-            RandomSource random
-    ) {
-        return computeAdaptiveMobDrops(
-                rank, strain, tier, activeTraits, inDeepMycelium, lootingLevel, false, random);
+            RandomSource random) {
+        return computeAdaptiveMobDrops(rank, strain, tier, activeTraits, inDeepMycelium, lootingLevel, false, random);
     }
 
     public static List<ItemStack> computeAdaptiveMobDrops(
@@ -485,11 +481,9 @@ public final class MycelialLootSystem {
             boolean inDeepMycelium,
             int lootingLevel,
             boolean isPrimordial,
-            RandomSource random
-    ) {
+            RandomSource random) {
         List<AdaptiveDropSpec> specs = computeAdaptiveMobDropSpecs(
-                rank, strain, tier, activeTraits, inDeepMycelium, lootingLevel, isPrimordial, random
-        );
+                rank, strain, tier, activeTraits, inDeepMycelium, lootingLevel, isPrimordial, random);
         List<ItemStack> stacks = new ArrayList<>(specs.size());
         for (AdaptiveDropSpec spec : specs) {
             ItemStack stack = materializeSpec(spec);
@@ -506,26 +500,27 @@ public final class MycelialLootSystem {
             sample.setCount(Math.max(1, spec.count()));
             return sample;
         }
-        Item item = switch (spec.itemId()) {
-            case "mycelialmind:mycelial_biomass" -> ModItems.MYCELIAL_BIOMASS.get();
-            case "mycelialmind:chitin_plate" -> ModItems.CHITIN_PLATE.get();
-            case "mycelialmind:latent_spore" -> ModItems.LATENT_SPORE.get();
-            case "mycelialmind:synaptic_core" -> ModItems.SYNAPTIC_CORE.get();
-            case "mycelialmind:luminescent_amber_vein" -> ModBlocks.LUMINESCENT_AMBER_VEIN.asItem();
-            case "mycelialmind:truce_pheromone" -> ModItems.TRUCE_PHEROMONE.get();
-            case "mycelialmind:spore_antidote" -> ModItems.SPORE_ANTIDOTE.get();
-            case "mycelialmind:concentrated_antidote" -> ModItems.CONCENTRATED_ANTIDOTE.get();
-            case "mycelialmind:volatile_engram" -> ModItems.VOLATILE_ENGRAM.get();
-            case "mycelialmind:neural_echo_core" -> ModItems.NEURAL_ECHO_CORE.get();
-            case "mycelialmind:false_engram_injector" -> ModItems.FALSE_ENGRAM_INJECTOR.get();
-            case "mycelialmind:purifier_grenade" -> ModItems.PURIFIER_GRENADE.get();
-            case "mycelialmind:chitin_helmet" -> ModItems.CHITIN_HELMET.get();
-            case "mycelialmind:chitin_chestplate" -> ModItems.CHITIN_CHESTPLATE.get();
-            case "mycelialmind:chitin_leggings" -> ModItems.CHITIN_LEGGINGS.get();
-            case "mycelialmind:chitin_boots" -> ModItems.CHITIN_BOOTS.get();
-            case "minecraft:amethyst_shard" -> Items.AMETHYST_SHARD;
-            default -> Items.AIR;
-        };
+        Item item =
+                switch (spec.itemId()) {
+                    case "mycelialmind:mycelial_biomass" -> ModItems.MYCELIAL_BIOMASS.get();
+                    case "mycelialmind:chitin_plate" -> ModItems.CHITIN_PLATE.get();
+                    case "mycelialmind:latent_spore" -> ModItems.LATENT_SPORE.get();
+                    case "mycelialmind:synaptic_core" -> ModItems.SYNAPTIC_CORE.get();
+                    case "mycelialmind:luminescent_amber_vein" -> ModBlocks.LUMINESCENT_AMBER_VEIN.asItem();
+                    case "mycelialmind:truce_pheromone" -> ModItems.TRUCE_PHEROMONE.get();
+                    case "mycelialmind:spore_antidote" -> ModItems.SPORE_ANTIDOTE.get();
+                    case "mycelialmind:concentrated_antidote" -> ModItems.CONCENTRATED_ANTIDOTE.get();
+                    case "mycelialmind:volatile_engram" -> ModItems.VOLATILE_ENGRAM.get();
+                    case "mycelialmind:neural_echo_core" -> ModItems.NEURAL_ECHO_CORE.get();
+                    case "mycelialmind:false_engram_injector" -> ModItems.FALSE_ENGRAM_INJECTOR.get();
+                    case "mycelialmind:purifier_grenade" -> ModItems.PURIFIER_GRENADE.get();
+                    case "mycelialmind:chitin_helmet" -> ModItems.CHITIN_HELMET.get();
+                    case "mycelialmind:chitin_chestplate" -> ModItems.CHITIN_CHESTPLATE.get();
+                    case "mycelialmind:chitin_leggings" -> ModItems.CHITIN_LEGGINGS.get();
+                    case "mycelialmind:chitin_boots" -> ModItems.CHITIN_BOOTS.get();
+                    case "minecraft:amethyst_shard" -> Items.AMETHYST_SHARD;
+                    default -> Items.AIR;
+                };
         if (item == Items.AIR) {
             return ItemStack.EMPTY;
         }
@@ -552,8 +547,8 @@ public final class MycelialLootSystem {
         combinedTraits.addAll(mob.getTraits());
         combinedTraits.addAll(hive.getActiveTraits());
 
-        HiveProgressionTier tier = HiveProgressionTier.resolveEffectiveTier(
-                hive.getThreatLevel(), hive.getHighestTierReached());
+        HiveProgressionTier tier =
+                HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
         boolean inDeepMycelium = level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL);
 
         List<ItemStack> drops = computeAdaptiveMobDrops(
@@ -564,19 +559,18 @@ public final class MycelialLootSystem {
                 inDeepMycelium,
                 lootingLevel,
                 mob.isPrimordialVariant(),
-                mob.getRandom()
-        );
+                mob.getRandom());
         for (ItemStack drop : drops) {
             if (!drop.isEmpty()) {
                 mob.spawnAtLocation(drop);
             }
         }
         if (mob instanceof com.alex.mycelialmind.entity.SynapticMimicEntity mimic) {
-            String counterId = com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeMimicCounterIntelDropId(
-                    mob.getEvolutionRank(),
-                    mimic.wasUnmaskedByCounterplay(),
-                    mob.getRandom().nextFloat()
-            );
+            String counterId =
+                    com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeMimicCounterIntelDropId(
+                            mob.getEvolutionRank(),
+                            mimic.wasUnmaskedByCounterplay(),
+                            mob.getRandom().nextFloat());
             if (counterId != null) {
                 ItemStack counterDrop = materializeSpec(new AdaptiveDropSpec(counterId, 1, null, null));
                 if (!counterDrop.isEmpty()) {

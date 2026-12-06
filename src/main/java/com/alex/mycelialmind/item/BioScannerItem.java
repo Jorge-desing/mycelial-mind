@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.block.AntibodyCystBlock;
 import com.alex.mycelialmind.block.ReclaimedBloomBlock;
 import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
@@ -47,6 +46,8 @@ import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -72,9 +73,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.neoforge.network.PacketDistributor;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * Diagnostic scanner that reports Hive Mind threat level, active mutations,
@@ -107,26 +105,25 @@ public class BioScannerItem extends Item {
         if (be instanceof PurificationTurretBlockEntity turret) {
             if (level instanceof ServerLevel serverLevel) {
                 PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
-                Component zone = Component.translatable(tracker.isProtected(pos)
-                        ? "status.mycelialmind.protected"
-                        : "status.mycelialmind.exposed");
+                Component zone = Component.translatable(
+                        tracker.isProtected(pos) ? "status.mycelialmind.protected" : "status.mycelialmind.exposed");
                 Component status = turret.isJammed()
-                        ? Component.translatable("status.mycelialmind.jammed",
-                        Math.max(1, (int) Math.ceil(turret.getJammedTicks() / 20.0)))
+                        ? Component.translatable("status.mycelialmind.jammed", Math.max(1, (int)
+                                Math.ceil(turret.getJammedTicks() / 20.0)))
                         : Component.translatable("status.mycelialmind.operational");
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_turret_inspect",
-                        turret.getTier(),
-                        (int) turret.getRangeRadius(),
-                        turret.getFireInterval(serverLevel),
-                        zone,
-                        status
-                ).withStyle(turret.isJammed() ? ChatFormatting.YELLOW : ChatFormatting.AQUA));
+                                "message.mycelialmind.scanner_turret_inspect",
+                                turret.getTier(),
+                                (int) turret.getRangeRadius(),
+                                turret.getFireInterval(serverLevel),
+                                zone,
+                                status)
+                        .withStyle(turret.isJammed() ? ChatFormatting.YELLOW : ChatFormatting.AQUA));
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_turret_ammo",
-                        turret.getAmmo(),
-                        com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.TURRET_MAX_AMMO
-                ).withStyle(turret.hasAmmo() ? ChatFormatting.AQUA : ChatFormatting.RED));
+                                "message.mycelialmind.scanner_turret_ammo",
+                                turret.getAmmo(),
+                                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.TURRET_MAX_AMMO)
+                        .withStyle(turret.hasAmmo() ? ChatFormatting.AQUA : ChatFormatting.RED));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.6F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -134,69 +131,101 @@ public class BioScannerItem extends Item {
         if (be instanceof SynapticNodeBlockEntity nodeBe) {
             if (level instanceof ServerLevel serverLevel) {
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_node_inspect",
-                        MycelialText.nodeType(nodeBe.getNodeType()),
-                        MycelialText.strain(nodeBe.getSchismStrain()),
-                        String.format("%.1f", nodeBe.getVolatileTotal()),
-                        nodeBe.getSymbioticStability()
-                ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                                "message.mycelialmind.scanner_node_inspect",
+                                MycelialText.nodeType(nodeBe.getNodeType()),
+                                MycelialText.strain(nodeBe.getSchismStrain()),
+                                String.format("%.1f", nodeBe.getVolatileTotal()),
+                                nodeBe.getSymbioticStability())
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
                 if (level.getBlockState(pos).is(ModBlocks.SYMBIOTIC_NODE.get())) {
-                    SovereignColonyData colony = SovereignColonySavedData.get(serverLevel).findContainingColony(pos);
+                    SovereignColonyData colony =
+                            SovereignColonySavedData.get(serverLevel).findContainingColony(pos);
                     BlockPos memorySite = colony != null ? colony.findNearestMemorySite(pos, 16.0D) : null;
-                    if (colony != null && memorySite != null && (player.isCreative()
-                            || com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(serverLevel, colony.getNexusPos()))) {
+                    if (colony != null
+                            && memorySite != null
+                            && (player.isCreative()
+                                    || com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(
+                                            serverLevel, colony.getNexusPos()))) {
                         var memory = colony.getExistingSiteMemory(memorySite);
                         ColonySiteHabit learned = memory != null ? memory.learnedHabit() : ColonySiteHabit.NONE;
                         ColonySiteHabit trial = memory != null ? memory.trialHabit() : ColonySiteHabit.NONE;
                         String statusKey = trial != ColonySiteHabit.NONE
                                 ? "message.mycelialmind.scanner_colony_memory_trial"
                                 : learned != ColonySiteHabit.NONE
-                                ? "message.mycelialmind.scanner_colony_memory_learned"
-                                : "message.mycelialmind.scanner_colony_memory_observing";
+                                        ? "message.mycelialmind.scanner_colony_memory_learned"
+                                        : "message.mycelialmind.scanner_colony_memory_observing";
                         player.sendSystemMessage(Component.translatable(
-                                "message.mycelialmind.scanner_colony_memory",
-                                Component.translatable(statusKey),
-                                Component.translatable(learned.translationKey()),
-                                Component.translatable(trial.translationKey()),
-                                memory != null ? memory.successfulTrials() : 0,
-                                memory != null ? memory.incidentCount() : 0
-                        ).withStyle(ChatFormatting.AQUA));
+                                        "message.mycelialmind.scanner_colony_memory",
+                                        Component.translatable(statusKey),
+                                        Component.translatable(learned.translationKey()),
+                                        Component.translatable(trial.translationKey()),
+                                        memory != null ? memory.successfulTrials() : 0,
+                                        memory != null ? memory.incidentCount() : 0)
+                                .withStyle(ChatFormatting.AQUA));
                         if (colony.getLinkedOutposts().contains(memorySite)) {
                             var dialect = colony.getDialect(memorySite);
-                            int knownCalls = Integer.bitCount(
-                                    dialect.callMask(ColonySiteHabit.ESCORTED_COURIER)
-                                            | dialect.callMask(ColonySiteHabit.REST_BEFORE_RETURN)
-                                            | dialect.callMask(ColonySiteHabit.STAGGERED_PICKUP));
+                            int knownCalls = Integer.bitCount(dialect.callMask(ColonySiteHabit.ESCORTED_COURIER)
+                                    | dialect.callMask(ColonySiteHabit.REST_BEFORE_RETURN)
+                                    | dialect.callMask(ColonySiteHabit.STAGGERED_PICKUP));
                             var lesson = colony.getDialectLesson();
                             String stageKey = "gui.mycelialmind.colony.dialect.idle";
-                            if (lesson != null && (lesson.source().equals(memorySite) || lesson.target().equals(memorySite))) {
-                                stageKey = "gui.mycelialmind.colony.dialect." + switch (lesson.stage()) {
-                                    case TRAVELLING -> "travelling";
-                                    case OBSERVING -> "observing";
-                                    case RETURNING -> "returning";
-                                };
+                            if (lesson != null
+                                    && (lesson.source().equals(memorySite)
+                                            || lesson.target().equals(memorySite))) {
+                                stageKey = "gui.mycelialmind.colony.dialect."
+                                        + switch (lesson.stage()) {
+                                            case TRAVELLING -> "travelling";
+                                            case OBSERVING -> "observing";
+                                            case RETURNING -> "returning";
+                                        };
                             }
                             player.sendSystemMessage(Component.translatable(
-                                    "message.mycelialmind.scanner_outpost_dialect",
-                                    knownCalls,
-                                    Component.translatable(stageKey)
-                            ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                                            "message.mycelialmind.scanner_outpost_dialect",
+                                            knownCalls,
+                                            Component.translatable(stageKey))
+                                    .withStyle(ChatFormatting.LIGHT_PURPLE));
                         }
                     }
                 }
                 if (player instanceof ServerPlayer serverPlayer
-                        && !(level.getBlockState(pos).getBlock() instanceof com.alex.mycelialmind.block.SymbioticNodeBlock)) {
+                        && !(level.getBlockState(pos).getBlock()
+                                instanceof com.alex.mycelialmind.block.SymbioticNodeBlock)) {
                     HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
                     PlayerDiscoveryData discovery = serverPlayer.getData(ModAttachments.DISCOVERY);
-                    discovery.recordNodeThreatBaseline(hive.getThreatLevel(), serverLevel.dimension().location().toString());
+                    discovery.recordNodeThreatBaseline(
+                            hive.getThreatLevel(),
+                            serverLevel.dimension().location().toString());
                     serverPlayer.sendSystemMessage(Component.translatable(
-                            "message.mycelialmind.scanner_node_threat_recorded",
-                            String.format("%.1f", hive.getThreatLevel())
-                    ).withStyle(ChatFormatting.AQUA));
+                                    "message.mycelialmind.scanner_node_threat_recorded",
+                                    String.format("%.1f", hive.getThreatLevel()))
+                            .withStyle(ChatFormatting.AQUA));
                     long now = serverLevel.getGameTime();
                     var bw = com.alex.mycelialmind.hive.HiveBlackboard.getCognitiveBandwidth(serverLevel);
-                    var predStr = hive.getPredictiveCortex().formatCompact(
-                            bw.bandwidth(), hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null, now);
+                    var combatBandwidth = com.alex.mycelialmind.hive.HiveCognitiveBandwidth.evaluate(
+                            PurificationZoneTracker.get(serverLevel).getNetworkTopologySummary());
+                    var prediction = hive.getPredictiveCortex()
+                            .predictNext(
+                                    combatBandwidth.bandwidth(),
+                                    hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null,
+                                    now);
+                    if (prediction.active() && prediction.predictedNext() != null) {
+                        serverPlayer.sendSystemMessage(Component.translatable(
+                                        "message.mycelialmind.scanner_prediction_active",
+                                        Component.translatable("stimulus.mycelialmind."
+                                                + prediction.predictedNext().id()))
+                                .withStyle(ChatFormatting.AQUA));
+                    } else {
+                        String key = combatBandwidth.bandwidth()
+                                        < com.alex.mycelialmind.hive.HivePredictiveCortex
+                                                .PREDICTION_CONFIDENCE_THRESHOLD
+                                ? "message.mycelialmind.scanner_prediction_network_weak"
+                                : "message.mycelialmind.scanner_prediction_inactive";
+                        serverPlayer.sendSystemMessage(
+                                Component.translatable(key).withStyle(ChatFormatting.GRAY));
+                    }
+                    var predStr = hive.getPredictiveCortex()
+                            .formatCompact(
+                                    bw.bandwidth(), hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null, now);
                     var op = com.alex.mycelialmind.hive.HiveBlackboard.getActiveCampaignOperation(serverLevel);
                     serverPlayer.sendSystemMessage(Component.literal(
                                     "[HiveMind] " + bw.formatCompact() + " | " + predStr + " | op=" + op.name())
@@ -213,32 +242,37 @@ public class BioScannerItem extends Item {
                 boolean smothered = tracker.isPylonSmothered(pos);
                 int cystFaces = AntibodyCystBlock.countAdjacentCysts(serverLevel, pos);
                 double stress = DimensionalHomeostasisDirector.isHomeostasisDimension(serverLevel)
-                        ? DimensionalHomeostasisSavedData.get(serverLevel).getEffectiveNeighborhoodStress(new ChunkPos(pos))
+                        ? DimensionalHomeostasisSavedData.get(serverLevel)
+                                .getEffectiveNeighborhoodStress(new ChunkPos(pos))
                         : 0.0;
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_pylon_inspect",
-                        Component.translatable(smothered ? "jade.mycelialmind.pylon_smothered" : "jade.mycelialmind.pylon_active"),
-                        cystFaces,
-                        DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD,
-                        String.format("%.0f", stress)
-                ).withStyle(smothered ? ChatFormatting.RED : ChatFormatting.AQUA));
+                                "message.mycelialmind.scanner_pylon_inspect",
+                                Component.translatable(
+                                        smothered
+                                                ? "jade.mycelialmind.pylon_smothered"
+                                                : "jade.mycelialmind.pylon_active"),
+                                cystFaces,
+                                DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD,
+                                String.format("%.0f", stress))
+                        .withStyle(smothered ? ChatFormatting.RED : ChatFormatting.AQUA));
                 int pylonTier = be instanceof MonumentFocusBlockEntity focus ? focus.getTier() : 1;
                 int pylonRadius = be instanceof MonumentFocusBlockEntity focus
                         ? focus.getEffectiveRadius(MycelialConfig.PYLON_PURIFICATION_RADIUS.get())
                         : MycelialConfig.PYLON_PURIFICATION_RADIUS.get();
-                player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_pylon_tier",
-                        pylonTier,
-                        pylonRadius
-                ).withStyle(ChatFormatting.AQUA));
+                player.sendSystemMessage(
+                        Component.translatable("message.mycelialmind.scanner_pylon_tier", pylonTier, pylonRadius)
+                                .withStyle(ChatFormatting.AQUA));
                 int pylonCharge = be instanceof MonumentFocusBlockEntity focus
                         ? focus.getPurificationCharge()
                         : com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE;
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_pylon_charge",
-                        pylonCharge,
-                        com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE
-                ).withStyle(pylonCharge > 20 ? ChatFormatting.AQUA : (pylonCharge > 0 ? ChatFormatting.YELLOW : ChatFormatting.RED)));
+                                "message.mycelialmind.scanner_pylon_charge",
+                                pylonCharge,
+                                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE)
+                        .withStyle(
+                                pylonCharge > 20
+                                        ? ChatFormatting.AQUA
+                                        : (pylonCharge > 0 ? ChatFormatting.YELLOW : ChatFormatting.RED)));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.5F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -246,21 +280,22 @@ public class BioScannerItem extends Item {
         if (level.getBlockState(pos).is(ModBlocks.ANTIBODY_CYST.get())) {
             if (level instanceof ServerLevel serverLevel) {
                 var state = level.getBlockState(pos);
-                boolean active = state.hasProperty(AntibodyCystBlock.ACTIVE) && state.getValue(AntibodyCystBlock.ACTIVE);
+                boolean active =
+                        state.hasProperty(AntibodyCystBlock.ACTIVE) && state.getValue(AntibodyCystBlock.ACTIVE);
                 var homeoData = DimensionalHomeostasisSavedData.get(serverLevel);
                 ChunkPos cp = new ChunkPos(pos);
                 double stress = homeoData.getStress(cp);
                 int sens = homeoData.getSensitization(cp);
                 int signal = com.alex.mycelialmind.util.MycelialRedstoneTelemetry.antibodyCystSignal(
-                        active, stress, AntibodyCystBlock.countAdjacentCysts(serverLevel, pos)
-                );
+                        active, stress, AntibodyCystBlock.countAdjacentCysts(serverLevel, pos));
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_cyst_inspect",
-                        Component.translatable(active ? "jade.mycelialmind.cyst_active" : "jade.mycelialmind.cyst_withered"),
-                        String.format("%.0f", stress),
-                        sens,
-                        signal
-                ).withStyle(active ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY));
+                                "message.mycelialmind.scanner_cyst_inspect",
+                                Component.translatable(
+                                        active ? "jade.mycelialmind.cyst_active" : "jade.mycelialmind.cyst_withered"),
+                                String.format("%.0f", stress),
+                                sens,
+                                signal)
+                        .withStyle(active ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.3F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -269,11 +304,12 @@ public class BioScannerItem extends Item {
             if (level instanceof ServerLevel serverLevel) {
                 boolean protectedZone = PurificationZoneTracker.get(serverLevel).isProtected(pos);
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_ephemeral_inspect",
-                        Component.translatable(protectedZone
-                                ? "jade.mycelialmind.pylon_active"
-                                : "jade.mycelialmind.ephemeral_chitin")
-                ).withStyle(ChatFormatting.DARK_PURPLE));
+                                "message.mycelialmind.scanner_ephemeral_inspect",
+                                Component.translatable(
+                                        protectedZone
+                                                ? "jade.mycelialmind.pylon_active"
+                                                : "jade.mycelialmind.ephemeral_chitin"))
+                        .withStyle(ChatFormatting.DARK_PURPLE));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.35F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -293,14 +329,12 @@ public class BioScannerItem extends Item {
                 } else {
                     outputComp = Component.translatable("jade.mycelialmind.bench_ready");
                 }
-                player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_bench_inspect",
-                        outputComp
-                ).withStyle(details.blockedByAct() != null ? ChatFormatting.GOLD : ChatFormatting.AQUA));
-                player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_bench_tier",
-                        bench.getLabTier()
-                ).withStyle(ChatFormatting.AQUA));
+                player.sendSystemMessage(
+                        Component.translatable("message.mycelialmind.scanner_bench_inspect", outputComp)
+                                .withStyle(details.blockedByAct() != null ? ChatFormatting.GOLD : ChatFormatting.AQUA));
+                player.sendSystemMessage(
+                        Component.translatable("message.mycelialmind.scanner_bench_tier", bench.getLabTier())
+                                .withStyle(ChatFormatting.AQUA));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.45F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -320,14 +354,16 @@ public class BioScannerItem extends Item {
                             : "status.mycelialmind.blind_spot_growing";
                     String paletteId = site.getPrimaryBlockId().isBlank() ? "default" : site.getPrimaryBlockId();
                     player.sendSystemMessage(Component.translatable(
-                            "message.mycelialmind.scanner_blind_spot_inspect",
-                            site.getPlacedSteps(),
-                            site.getTotalSteps(),
-                            paletteId,
-                            light,
-                            Component.translatable(statusKey)
-                    ).withStyle(light >= HyphalAdaptiveArchitectureEngine.PHOTOPHOBIC_STALL_LIGHT
-                            ? ChatFormatting.GOLD : ChatFormatting.RED));
+                                    "message.mycelialmind.scanner_blind_spot_inspect",
+                                    site.getPlacedSteps(),
+                                    site.getTotalSteps(),
+                                    paletteId,
+                                    light,
+                                    Component.translatable(statusKey))
+                            .withStyle(
+                                    light >= HyphalAdaptiveArchitectureEngine.PHOTOPHOBIC_STALL_LIGHT
+                                            ? ChatFormatting.GOLD
+                                            : ChatFormatting.RED));
                     serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.4F);
                     return InteractionResult.sidedSuccess(false);
                 }
@@ -336,18 +372,22 @@ public class BioScannerItem extends Item {
             }
         }
         if (clickedState.is(ModBlocks.CREEPING_MYCELIUM.get())
-                || !level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class,
-                        new net.minecraft.world.phys.AABB(pos).inflate(1.25D)).isEmpty()) {
+                || !level.getEntitiesOfClass(
+                                com.alex.mycelialmind.entity.HyphalVeinEntity.class,
+                                new net.minecraft.world.phys.AABB(pos).inflate(1.25D))
+                        .isEmpty()) {
             if (level instanceof ServerLevel serverLevel) {
                 HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
                 ChunkPos cp = new ChunkPos(pos);
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_hyphal_vein_inspect",
-                        String.format("%.1f", hive.getHyphalDensity(cp)),
-                        hive.getHyphalTraversalCount(cp),
-                        Component.translatable(hive.isTrackedHyphalVein(pos)
-                                ? "message.mycelialmind.yes" : "message.mycelialmind.no")
-                ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                                "message.mycelialmind.scanner_hyphal_vein_inspect",
+                                String.format("%.1f", hive.getHyphalDensity(cp)),
+                                hive.getHyphalTraversalCount(cp),
+                                Component.translatable(
+                                        hive.isTrackedHyphalVein(pos)
+                                                ? "message.mycelialmind.yes"
+                                                : "message.mycelialmind.no"))
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.45F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -363,18 +403,22 @@ public class BioScannerItem extends Item {
                                 : clickedState.getValue(com.alex.mycelialmind.block.MycelialTendrilsBlock.MATURE));
                 int redstoneSignal = MycelialRedstoneTelemetry.regenerativeFloraSignal(mature);
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_flora_inspect",
-                        clickedState.getBlock().getName(),
-                        Component.translatable(mature ? "jade.mycelialmind.flora_mature" : "jade.mycelialmind.flora_regrowing"),
-                        redstoneSignal
-                ).withStyle(mature ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+                                "message.mycelialmind.scanner_flora_inspect",
+                                clickedState.getBlock().getName(),
+                                Component.translatable(
+                                        mature
+                                                ? "jade.mycelialmind.flora_mature"
+                                                : "jade.mycelialmind.flora_regrowing"),
+                                redstoneSignal)
+                        .withStyle(mature ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.45F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
         if (clickedState.is(ModBlocks.SOVEREIGN_NEXUS.get())) {
             if (level instanceof ServerLevel serverLevel) {
-                SovereignColonyData colony = SovereignColonySavedData.get(serverLevel).getByNexus(pos);
+                SovereignColonyData colony =
+                        SovereignColonySavedData.get(serverLevel).getByNexus(pos);
                 int tier = colony != null ? colony.getTier() : 1;
                 int workers = colony != null ? colony.getRoster().size() : 0;
                 int popCap = colony != null ? colony.getPopulationCap() : SovereignColonyEngine.getPopulationCap(1);
@@ -384,9 +428,14 @@ public class BioScannerItem extends Item {
                         ? MycelialRedstoneTelemetry.sovereignNexusSignal(tier, workers, popCap, biomass)
                         : 0;
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_nexus_inspect",
-                        tier, workers, popCap, biomass, morale, redstoneSignal
-                ).withStyle(ChatFormatting.AQUA));
+                                "message.mycelialmind.scanner_nexus_inspect",
+                                tier,
+                                workers,
+                                popCap,
+                                biomass,
+                                morale,
+                                redstoneSignal)
+                        .withStyle(ChatFormatting.AQUA));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.45F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -413,14 +462,18 @@ public class BioScannerItem extends Item {
                         hive.getThreatLevel(), hive.getHighestTierReached());
                 int height = com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftHeight(tier, purified);
                 boolean rootNodeAlive = tracker.findNearestEnemyNode(pos, 28) != null;
-                boolean sealed = com.alex.mycelialmind.world.SinkholeEcosystemEngine.isBreachSealed(rootNodeAlive, purified);
+                boolean sealed =
+                        com.alex.mycelialmind.world.SinkholeEcosystemEngine.isBreachSealed(rootNodeAlive, purified);
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_updraft_inspect",
-                        Component.translatable(purified ? "status.mycelialmind.protected" : "status.mycelialmind.exposed"),
-                        height,
-                        Component.translatable(sealed ? "jade.mycelialmind.spore_updraft_vent_inactive"
-                                : "jade.mycelialmind.spore_updraft_vent_active")
-                ).withStyle(purified ? ChatFormatting.AQUA : ChatFormatting.LIGHT_PURPLE));
+                                "message.mycelialmind.scanner_updraft_inspect",
+                                Component.translatable(
+                                        purified ? "status.mycelialmind.protected" : "status.mycelialmind.exposed"),
+                                height,
+                                Component.translatable(
+                                        sealed
+                                                ? "jade.mycelialmind.spore_updraft_vent_inactive"
+                                                : "jade.mycelialmind.spore_updraft_vent_active"))
+                        .withStyle(purified ? ChatFormatting.AQUA : ChatFormatting.LIGHT_PURPLE));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.35F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -430,11 +483,13 @@ public class BioScannerItem extends Item {
                         && clickedState.getValue(com.alex.mycelialmind.block.RootSapMossBlock.SAP_READY);
                 int signal = clickedState.getAnalogOutputSignal(serverLevel, pos);
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_sap_moss_inspect",
-                        Component.translatable(ready ? "jade.mycelialmind.root_sap_moss_ready"
-                                : "jade.mycelialmind.root_sap_moss_depleted"),
-                        signal
-                ).withStyle(ready ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
+                                "message.mycelialmind.scanner_sap_moss_inspect",
+                                Component.translatable(
+                                        ready
+                                                ? "jade.mycelialmind.root_sap_moss_ready"
+                                                : "jade.mycelialmind.root_sap_moss_depleted"),
+                                signal)
+                        .withStyle(ready ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.4F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -442,10 +497,10 @@ public class BioScannerItem extends Item {
         if (blockInfoKey != null) {
             if (level instanceof ServerLevel serverLevel) {
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_block_inspect",
-                        clickedState.getBlock().getName(),
-                        Component.translatable(blockInfoKey)
-                ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                                "message.mycelialmind.scanner_block_inspect",
+                                clickedState.getBlock().getName(),
+                                Component.translatable(blockInfoKey))
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
                 serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.4F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
@@ -454,7 +509,8 @@ public class BioScannerItem extends Item {
     }
 
     @Override
-    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+    public InteractionResult interactLivingEntity(
+            ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
             PlayerDiscoveryData.unlockMilestone(serverPlayer, ProgressionGoalEngine.MILESTONE_BIO_SCANNER);
         }
@@ -468,50 +524,62 @@ public class BioScannerItem extends Item {
                             ? MycelialText.mutagen(mimic.getParasitizedMutagen())
                             : Component.translatable("message.mycelialmind.none");
                     player.sendSystemMessage(Component.translatable(
-                            "message.mycelialmind.scanner_mimic_inspect",
-                            Component.translatable(mimic.getMimicPersona().translationKey()),
-                            Component.translatable(mimic.getMimicStance().translationKey()),
-                            mutagenComp
-                    ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                                    "message.mycelialmind.scanner_mimic_inspect",
+                                    Component.translatable(
+                                            mimic.getMimicPersona().translationKey()),
+                                    Component.translatable(
+                                            mimic.getMimicStance().translationKey()),
+                                    mutagenComp)
+                            .withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
                 Component tactical = formatMobTacticalStatus(mob);
+                Component quorum = formatQuorumStatus(serverLevel, mob);
+                boolean omitUnlinkedCommand =
+                        quorum != null && tactical.equals(Component.translatable("hud.mycelialmind.squad_unlinked"));
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_mob_inspect",
-                        mob.getDisplayName(),
-                        MycelialText.rank(mob.getEvolutionRank()),
-                        MycelialText.strain(mob.getHiveStrain()),
-                        String.format("%.0f/%.0f", mob.getHealth(), mob.getMaxHealth()),
-                        tactical
-                ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                                omitUnlinkedCommand
+                                        ? "message.mycelialmind.scanner_mob_inspect_quorum"
+                                        : "message.mycelialmind.scanner_mob_inspect",
+                                mob.getDisplayName(),
+                                MycelialText.rank(mob.getEvolutionRank()),
+                                MycelialText.strain(mob.getHiveStrain()),
+                                String.format("%.0f/%.0f", mob.getHealth(), mob.getMaxHealth()),
+                                tactical)
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+                if (quorum != null) {
+                    player.sendSystemMessage(quorum.copy().withStyle(ChatFormatting.AQUA));
+                }
                 if (mob.getThreatTable().size() > 0 || mob.getEpisodicMemory().size() > 0) {
                     player.sendSystemMessage(Component.translatable(
-                            "status.mycelialmind.mob_cognition",
-                            mob.getThreatTable().size(),
-                            mob.getEpisodicMemory().size()
-                    ).withStyle(ChatFormatting.AQUA));
+                                    "status.mycelialmind.mob_cognition",
+                                    mob.getThreatTable().size(),
+                                    mob.getEpisodicMemory().size())
+                            .withStyle(ChatFormatting.AQUA));
                 }
                 sendBrainTelemetryIfPresent(player, serverLevel, mob);
 
                 HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
                 StimulusType dominantStimulus = null;
                 double dominantScore = 0.0D;
-                for (Map.Entry<StimulusType, Double> entry : hive.getStimulusScores().entrySet()) {
+                for (Map.Entry<StimulusType, Double> entry :
+                        hive.getStimulusScores().entrySet()) {
                     if (entry.getValue() > dominantScore) {
                         dominantScore = entry.getValue();
                         dominantStimulus = entry.getKey();
                     }
                 }
                 boolean witnessedDeflection = player instanceof ServerPlayer sp
-                        && sp.getData(ModAttachments.DISCOVERY).hasResearchBit(ProgressionGoalEngine.RESEARCH_BIT_DEFLECTION_WITNESSED);
-                ProgressionGoalEngine.CreatureObservation observation = ProgressionGoalEngine.resolveCreatureObservation(
-                        mob.hasTrait(AdaptationTrait.PROJECTILE_DEFLECT),
-                        hive.hasTrait(AdaptationTrait.PROJECTILE_DEFLECT),
-                        witnessedDeflection,
-                        hive.getStimulusScore(StimulusType.PROJECTILE),
-                        dominantStimulus,
-                        dominantScore,
-                        MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get()
-                );
+                        && sp.getData(ModAttachments.DISCOVERY)
+                                .hasResearchBit(ProgressionGoalEngine.RESEARCH_BIT_DEFLECTION_WITNESSED);
+                ProgressionGoalEngine.CreatureObservation observation =
+                        ProgressionGoalEngine.resolveCreatureObservation(
+                                mob.hasTrait(AdaptationTrait.PROJECTILE_DEFLECT),
+                                hive.hasTrait(AdaptationTrait.PROJECTILE_DEFLECT),
+                                witnessedDeflection,
+                                hive.getStimulusScore(StimulusType.PROJECTILE),
+                                dominantStimulus,
+                                dominantScore,
+                                MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get());
                 sendObservationMessage(player, observation, dominantStimulus);
 
                 if (player instanceof ServerPlayer serverPlayer) {
@@ -520,33 +588,42 @@ public class BioScannerItem extends Item {
                     discovery.recordStrain(mob.getHiveStrain());
                     for (AdaptationTrait trait : mob.getTraits()) {
                         discovery.recordTrait(trait);
+                        com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
+                                .record(
+                                        com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence
+                                                .ADAPTATION_SCANNED);
                     }
-                    discovery.recordCreatureObservation(observation, serverLevel.dimension().location().toString());
+                    discovery.recordCreatureObservation(
+                            observation, serverLevel.dimension().location().toString());
                     if (mob.isPrimordialVariant()) {
                         discovery.incrementRareVariantsFound();
-                        PlayerDiscoveryData.unlockSecret(serverPlayer, ProgressionGoalEngine.SECRET_PRIMORDIAL_SPECIMEN);
-                        player.sendSystemMessage(Component.translatable("message.mycelialmind.scanner_primordial_detected")
-                                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                        PlayerDiscoveryData.unlockSecret(
+                                serverPlayer, ProgressionGoalEngine.SECRET_PRIMORDIAL_SPECIMEN);
+                        player.sendSystemMessage(
+                                Component.translatable("message.mycelialmind.scanner_primordial_detected")
+                                        .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
                     }
                     DiscoverySyncPayload.syncToPlayer(serverPlayer);
                     if (serverPlayer.connection != null) {
-                        PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
+                        PacketDistributor.sendToPlayer(
+                                serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
                     }
                 }
-                serverLevel.playSound(null, mob.blockPosition(), ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.5F);
+                serverLevel.playSound(
+                        null, mob.blockPosition(), ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.5F);
             }
             return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
         if (target instanceof MycelialChimeraEntity chimera) {
             if (player.level() instanceof ServerLevel serverLevel) {
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_chimera_inspect",
-                        String.format("%.0f/%.0f", chimera.getHealth(), chimera.getMaxHealth()),
-                        MycelialText.rank(chimera.getEvolutionRank()),
-                        MycelialText.chimeraMode(chimera.getCommandMode()),
-                        MycelialText.trait(chimera.getChassisGene()),
-                        MycelialText.trait(chimera.getMutationGene())
-                ).withStyle(ChatFormatting.GREEN));
+                                "message.mycelialmind.scanner_chimera_inspect",
+                                String.format("%.0f/%.0f", chimera.getHealth(), chimera.getMaxHealth()),
+                                MycelialText.rank(chimera.getEvolutionRank()),
+                                MycelialText.chimeraMode(chimera.getCommandMode()),
+                                MycelialText.trait(chimera.getChassisGene()),
+                                MycelialText.trait(chimera.getMutationGene()))
+                        .withStyle(ChatFormatting.GREEN));
                 if (player instanceof ServerPlayer serverPlayer) {
                     PlayerDiscoveryData discovery = serverPlayer.getData(ModAttachments.DISCOVERY);
                     discovery.recordSpecies(chimera.getType());
@@ -555,83 +632,105 @@ public class BioScannerItem extends Item {
                     DiscoverySyncPayload.syncToPlayer(serverPlayer);
                 }
                 sendBrainTelemetryIfPresent(player, serverLevel, chimera);
-                serverLevel.playSound(null, chimera.blockPosition(), ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.5F);
+                serverLevel.playSound(
+                        null,
+                        chimera.blockPosition(),
+                        ModSounds.BIO_SCANNER_PING.get(),
+                        SoundSource.PLAYERS,
+                        0.7F,
+                        1.5F);
             }
             return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
         if (target instanceof PurifierDroneEntity drone) {
             if (player.level() instanceof ServerLevel serverLevel) {
-                Component mode = MycelialText.chimeraMode(drone.isPatrolMode()
-                        ? MycelialChimeraEntity.CommandMode.PATROL
-                        : MycelialChimeraEntity.CommandMode.FOLLOW);
+                Component mode = MycelialText.chimeraMode(
+                        drone.isPatrolMode()
+                                ? MycelialChimeraEntity.CommandMode.PATROL
+                                : MycelialChimeraEntity.CommandMode.FOLLOW);
                 Component status = drone.isJammed()
-                        ? Component.translatable("status.mycelialmind.jammed",
-                        Math.max(1, (int) Math.ceil(drone.getJammedTicks() / 20.0)))
+                        ? Component.translatable("status.mycelialmind.jammed", Math.max(1, (int)
+                                Math.ceil(drone.getJammedTicks() / 20.0)))
                         : Component.translatable("status.mycelialmind.operational");
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_drone_inspect",
-                        String.format("%.0f/%.0f", drone.getHealth(), drone.getMaxHealth()),
-                        mode,
-                        status
-                ).withStyle(drone.isJammed() ? ChatFormatting.YELLOW : ChatFormatting.AQUA));
+                                "message.mycelialmind.scanner_drone_inspect",
+                                String.format("%.0f/%.0f", drone.getHealth(), drone.getMaxHealth()),
+                                mode,
+                                status)
+                        .withStyle(drone.isJammed() ? ChatFormatting.YELLOW : ChatFormatting.AQUA));
                 sendBrainTelemetryIfPresent(player, serverLevel, drone);
                 if (player instanceof ServerPlayer serverPlayer) {
                     PlayerDiscoveryData discovery = serverPlayer.getData(ModAttachments.DISCOVERY);
                     discovery.recordSpecies(drone.getType());
                     DiscoverySyncPayload.syncToPlayer(serverPlayer);
                 }
-                serverLevel.playSound(null, drone.blockPosition(), ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.6F);
+                serverLevel.playSound(
+                        null, drone.blockPosition(), ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.6F);
             }
             return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
         if (target instanceof ColonySymbiontEntity symbiont) {
             if (player.level() instanceof ServerLevel serverLevel) {
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_symbiont_inspect",
-                        String.format("%.0f/%.0f", symbiont.getHealth(), symbiont.getMaxHealth()),
-                        Component.translatable(symbiont.getCaste().nameKey()),
-                        Component.translatable(symbiont.getRank().nameKey()),
-                        Math.round(symbiont.getMorale())
-                ).withStyle(ChatFormatting.AQUA));
+                                "message.mycelialmind.scanner_symbiont_inspect",
+                                String.format("%.0f/%.0f", symbiont.getHealth(), symbiont.getMaxHealth()),
+                                Component.translatable(symbiont.getCaste().nameKey()),
+                                Component.translatable(symbiont.getRank().nameKey()),
+                                Math.round(symbiont.getMorale()))
+                        .withStyle(ChatFormatting.AQUA));
                 sendBrainTelemetryIfPresent(player, serverLevel, symbiont);
                 SovereignColonyData colony = symbiont.getColonyData(serverLevel);
                 var lesson = colony != null ? colony.getDialectLesson() : null;
-                if (lesson != null && (symbiont.getUUID().equals(lesson.teacher())
-                        || symbiont.getUUID().equals(lesson.apprentice()))) {
+                if (lesson != null
+                        && (symbiont.getUUID().equals(lesson.teacher())
+                                || symbiont.getUUID().equals(lesson.apprentice()))) {
                     String roleKey = symbiont.getUUID().equals(lesson.teacher())
                             ? "message.mycelialmind.scanner_symbiont_dialect_teacher"
                             : "message.mycelialmind.scanner_symbiont_dialect_apprentice";
-                    String stageKey = "gui.mycelialmind.colony.dialect." + switch (lesson.stage()) {
-                        case TRAVELLING -> "travelling";
-                        case OBSERVING -> "observing";
-                        case RETURNING -> "returning";
-                    };
+                    String stageKey = "gui.mycelialmind.colony.dialect."
+                            + switch (lesson.stage()) {
+                                case TRAVELLING -> "travelling";
+                                case OBSERVING -> "observing";
+                                case RETURNING -> "returning";
+                            };
                     player.sendSystemMessage(Component.translatable(
-                            "message.mycelialmind.scanner_symbiont_dialect_role",
-                            Component.translatable(roleKey),
-                            Component.translatable(lesson.meaning().translationKey()),
-                            (lesson.call() / 3) + 1,
-                            (lesson.call() % 3) + 1,
-                            Component.translatable(stageKey)
-                    ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                                    "message.mycelialmind.scanner_symbiont_dialect_role",
+                                    Component.translatable(roleKey),
+                                    Component.translatable(lesson.meaning().translationKey()),
+                                    (lesson.call() / 3) + 1,
+                                    (lesson.call() % 3) + 1,
+                                    Component.translatable(stageKey))
+                            .withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
                 if (player instanceof ServerPlayer serverPlayer) {
                     PlayerDiscoveryData discovery = serverPlayer.getData(ModAttachments.DISCOVERY);
                     discovery.recordSpecies(symbiont.getType());
                     DiscoverySyncPayload.syncToPlayer(serverPlayer);
                 }
-                serverLevel.playSound(null, symbiont.blockPosition(), ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.55F);
+                serverLevel.playSound(
+                        null,
+                        symbiont.blockPosition(),
+                        ModSounds.BIO_SCANNER_PING.get(),
+                        SoundSource.PLAYERS,
+                        0.7F,
+                        1.55F);
             }
             return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
         if (target instanceof SporeGliderEntity glider) {
             if (player.level() instanceof ServerLevel serverLevel) {
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_glider_inspect",
-                        String.format("%.0f/%.0f", glider.getHealth(), glider.getMaxHealth())
-                ).withStyle(ChatFormatting.AQUA));
+                                "message.mycelialmind.scanner_glider_inspect",
+                                String.format("%.0f/%.0f", glider.getHealth(), glider.getMaxHealth()))
+                        .withStyle(ChatFormatting.AQUA));
                 sendBrainTelemetryIfPresent(player, serverLevel, glider);
-                serverLevel.playSound(null, glider.blockPosition(), ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.7F);
+                serverLevel.playSound(
+                        null,
+                        glider.blockPosition(),
+                        ModSounds.BIO_SCANNER_PING.get(),
+                        SoundSource.PLAYERS,
+                        0.7F,
+                        1.7F);
             }
             return InteractionResult.sidedSuccess(player.level().isClientSide());
         }
@@ -681,13 +780,14 @@ public class BioScannerItem extends Item {
             }
 
             player.sendSystemMessage(Component.translatable(
-                    "message.mycelialmind.scanner_summary",
-                    String.format("%.1f", hive.getThreatLevel()),
-                    Component.translatable(tracker.isProtected(player.blockPosition())
-                            ? "message.mycelialmind.yes"
-                            : "message.mycelialmind.no"),
-                    traitsComp
-            ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                            "message.mycelialmind.scanner_summary",
+                            String.format("%.1f", hive.getThreatLevel()),
+                            Component.translatable(
+                                    tracker.isProtected(player.blockPosition())
+                                            ? "message.mycelialmind.yes"
+                                            : "message.mycelialmind.no"),
+                            traitsComp)
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
 
             if (DimensionalHomeostasisDirector.isHomeostasisDimension(serverLevel)) {
                 var homeoData = DimensionalHomeostasisSavedData.get(serverLevel);
@@ -696,75 +796,85 @@ public class BioScannerItem extends Item {
                 int sens = homeoData.getEffectiveNeighborhoodSensitization(cp);
                 var stage = DimensionalHomeostasisEngine.stageForStress(stress);
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_homeostasis_status",
-                        String.format("%.0f", stress),
-                        MycelialText.homeostasisStage(stage),
-                        sens
-                ).withStyle(ChatFormatting.AQUA));
+                                "message.mycelialmind.scanner_homeostasis_status",
+                                String.format("%.0f", stress),
+                                MycelialText.homeostasisStage(stage),
+                                sens)
+                        .withStyle(ChatFormatting.AQUA));
             }
 
             var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(serverLevel, player.blockPosition());
             epigenetics.applyPassiveDecay(serverLevel.getGameTime());
             player.sendSystemMessage(Component.translatable(
-                    "message.mycelialmind.scanner_chunk_epigenetics",
-                    String.format("%.0f", epigenetics.getSporeSaturation()),
-                    String.format("%.0f", epigenetics.getPurificationTrauma()),
-                    String.format("%.2f", epigenetics.computeSpreadMultiplier())
-            ).withStyle(ChatFormatting.GREEN));
+                            "message.mycelialmind.scanner_chunk_epigenetics",
+                            String.format("%.0f", epigenetics.getSporeSaturation()),
+                            String.format("%.0f", epigenetics.getPurificationTrauma()),
+                            String.format("%.2f", epigenetics.computeSpreadMultiplier()))
+                    .withStyle(ChatFormatting.GREEN));
             var colony = com.alex.mycelialmind.colony.SovereignColonySavedData.get(serverLevel)
                     .findContainingColony(player.blockPosition());
-            if (colony != null && com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(
-                    serverLevel, colony.getNexusPos())) {
+            if (colony != null
+                    && com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(
+                            serverLevel, colony.getNexusPos())) {
                 long now = serverLevel.getGameTime();
-                int cautionSecs = com.alex.mycelialmind.colony.ColonySymbioticResonance
-                        .getCautionRemainingSeconds(serverLevel, colony, now);
-                int echoSecs = com.alex.mycelialmind.colony.ColonySymbioticResonance
-                        .getTacticalEchoRemainingSeconds(serverLevel, colony, now);
+                int cautionSecs = com.alex.mycelialmind.colony.ColonySymbioticResonance.getCautionRemainingSeconds(
+                        serverLevel, colony, now);
+                int echoSecs = com.alex.mycelialmind.colony.ColonySymbioticResonance.getTacticalEchoRemainingSeconds(
+                        serverLevel, colony, now);
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_neuro_epigenetic_circuit",
-                        Component.translatable("mycelialmind.epigenetic_state." + epigenetics.getEpigeneticStateId()),
-                        cautionSecs > 0 ? ("Caution " + cautionSecs + "s") : "Resonance",
-                        echoSecs > 0 ? (echoSecs + "s") : "Inactive"
-                ).withStyle(ChatFormatting.LIGHT_PURPLE));
+                                "message.mycelialmind.scanner_neuro_epigenetic_circuit",
+                                Component.translatable(
+                                        "mycelialmind.epigenetic_state." + epigenetics.getEpigeneticStateId()),
+                                cautionSecs > 0 ? ("Caution " + cautionSecs + "s") : "Resonance",
+                                echoSecs > 0 ? (echoSecs + "s") : "Inactive")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
             }
             var cycles = com.alex.mycelialmind.hive.HiveCycleSavedData.get(serverLevel);
             if (DimensionalHomeostasisDirector.isHomeostasisDimension(serverLevel) || cycles.isCycleActive()) {
-                double pressureMult = com.alex.mycelialmind.hive.HiveCycleDirector
-                        .getActiveEpigeneticSporePressureMultiplier(serverLevel);
+                double pressureMult =
+                        com.alex.mycelialmind.hive.HiveCycleDirector.getActiveEpigeneticSporePressureMultiplier(
+                                serverLevel);
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_endgame_epigenetics",
-                        cycles.isCycleActive() ? ("Cycle " + cycles.getActiveCycleNumber()) : "Inactive",
-                        String.format("%.2f", pressureMult),
-                        Component.translatable("mycelialmind.epigenetic_state." + epigenetics.getEpigeneticStateId())
-                ).withStyle(ChatFormatting.AQUA));
+                                "message.mycelialmind.scanner_endgame_epigenetics",
+                                cycles.isCycleActive() ? ("Cycle " + cycles.getActiveCycleNumber()) : "Inactive",
+                                String.format("%.2f", pressureMult),
+                                Component.translatable(
+                                        "mycelialmind.epigenetic_state." + epigenetics.getEpigeneticStateId()))
+                        .withStyle(ChatFormatting.AQUA));
             }
 
             var accent = hive.getArchitecturalAccent();
             String accentBlock = accent.hasCustomAccent() ? accent.primaryBlockId() : "default";
             player.sendSystemMessage(Component.translatable(
-                    "message.mycelialmind.scanner_hyphal_architecture_summary",
-                    String.format("%.1f", hive.getHyphalDensityAt(player.blockPosition())),
-                    accentBlock,
-                    accent.proportion().id(),
-                    String.format("%.1f", accent.typicalRoomSpan()),
-                    String.format("%.0f", accent.lightDensity() * 100.0),
-                    hive.getBlindSpotSites().size()
-            ).withStyle(ChatFormatting.DARK_AQUA));
+                            "message.mycelialmind.scanner_hyphal_architecture_summary",
+                            String.format("%.1f", hive.getHyphalDensityAt(player.blockPosition())),
+                            accentBlock,
+                            accent.proportion().id(),
+                            String.format("%.1f", accent.typicalRoomSpan()),
+                            String.format("%.0f", accent.lightDensity() * 100.0),
+                            hive.getBlindSpotSites().size())
+                    .withStyle(ChatFormatting.DARK_AQUA));
             if (hive.isDeceptionActive(serverLevel.getGameTime())) {
-                player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_hyphal_deception_active"
-                ).withStyle(ChatFormatting.GOLD));
+                player.sendSystemMessage(Component.translatable("message.mycelialmind.scanner_hyphal_deception_active")
+                        .withStyle(ChatFormatting.GOLD));
             }
 
             BlockPos nearestNode = tracker.findNearestNode(player.blockPosition());
             if (nearestNode != null) {
                 int dist = (int) Math.sqrt(nearestNode.distSqr(player.blockPosition()));
                 player.sendSystemMessage(Component.translatable(
-                        "message.mycelialmind.scanner_nearest_node",
-                        dist, nearestNode.getX(), nearestNode.getY(), nearestNode.getZ()).withStyle(ChatFormatting.AQUA));
-                if (player instanceof ServerPlayer serverPlayer && tracker.findNearestEnemyNode(player.blockPosition()) != null) {
+                                "message.mycelialmind.scanner_nearest_node",
+                                dist,
+                                nearestNode.getX(),
+                                nearestNode.getY(),
+                                nearestNode.getZ())
+                        .withStyle(ChatFormatting.AQUA));
+                if (player instanceof ServerPlayer serverPlayer
+                        && tracker.findNearestEnemyNode(player.blockPosition()) != null) {
                     PlayerDiscoveryData discovery = serverPlayer.getData(ModAttachments.DISCOVERY);
-                    discovery.recordNodeThreatBaseline(hive.getThreatLevel(), serverLevel.dimension().location().toString());
+                    discovery.recordNodeThreatBaseline(
+                            hive.getThreatLevel(),
+                            serverLevel.dimension().location().toString());
                     DiscoverySyncPayload.syncToPlayer(serverPlayer);
                 }
             } else {
@@ -772,8 +882,11 @@ public class BioScannerItem extends Item {
                 if (sanctum != null) {
                     int dist = (int) Math.sqrt(sanctum.distSqr(player.blockPosition()));
                     player.sendSystemMessage(Component.translatable(
-                            "message.mycelialmind.scanner_nearest_sanctum",
-                            dist, sanctum.getX(), sanctum.getZ()).withStyle(ChatFormatting.AQUA));
+                                    "message.mycelialmind.scanner_nearest_sanctum",
+                                    dist,
+                                    sanctum.getX(),
+                                    sanctum.getZ())
+                            .withStyle(ChatFormatting.AQUA));
                 } else {
                     player.sendSystemMessage(Component.translatable("message.mycelialmind.scanner_no_targets")
                             .withStyle(ChatFormatting.GREEN));
@@ -791,29 +904,37 @@ public class BioScannerItem extends Item {
                 0,
                 false,
                 false,
-                true
-        ));
-        level.playSound(null, player.blockPosition(), ModSounds.BIO_SCANNER_THERMAL_PULSE.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                true));
+        level.playSound(
+                null,
+                player.blockPosition(),
+                ModSounds.BIO_SCANNER_THERMAL_PULSE.get(),
+                SoundSource.PLAYERS,
+                0.9F,
+                1.0F);
         MycelialParticles.thermalPulse(level, player);
-        player.displayClientMessage(Component.translatable(
-                "message.mycelialmind.thermal_pulse_activated",
-                DimensionalHomeostasisEngine.THERMAL_PULSE_DURATION_TICKS / 20
-        ).withStyle(ChatFormatting.AQUA), true);
+        player.displayClientMessage(
+                Component.translatable(
+                                "message.mycelialmind.thermal_pulse_activated",
+                                DimensionalHomeostasisEngine.THERMAL_PULSE_DURATION_TICKS / 20)
+                        .withStyle(ChatFormatting.AQUA),
+                true);
 
         BlockPos origin = player.blockPosition();
         for (SynapticMimicEntity mimic : level.getEntitiesOfClass(
                 SynapticMimicEntity.class,
                 new net.minecraft.world.phys.AABB(origin).inflate(16.0D),
-                m -> m.isAlive() && !m.isUnmasked()
-        )) {
+                m -> m.isAlive() && !m.isUnmasked())) {
             mimic.unmaskWithSynapticShock(level, player);
         }
         if (level.dimension().equals(com.alex.mycelialmind.world.ModDimensions.DEEP_MYCELIUM_LEVEL)) {
             var expedition = com.alex.mycelialmind.hive.PostMatriarchExpeditionData.get(level);
             BlockPos garden = expedition.getActivePos();
-            if (garden != null && expedition.getActiveOutcome()
-                    == com.alex.mycelialmind.hive.PostMatriarchExpeditionData.Outcome.GARDEN
-                    && level.isLoaded(garden) && level.getBlockState(garden).is(ModBlocks.SYMBIOTIC_NODE.get())
+            if (garden != null
+                    && expedition.getActiveOutcome()
+                            == com.alex.mycelialmind.hive.PostMatriarchExpeditionData.Outcome.GARDEN
+                    && level.isLoaded(garden)
+                    && level.getBlockState(garden).is(ModBlocks.SYMBIOTIC_NODE.get())
                     && garden.distSqr(origin) <= 48 * 48) {
                 player.sendSystemMessage(Component.translatable("message.mycelialmind.expedition_flora_vision")
                         .withStyle(ChatFormatting.GREEN));
@@ -823,9 +944,12 @@ public class BioScannerItem extends Item {
         if (vaultChest != null) {
             int dist = (int) Math.round(Math.sqrt(vaultChest.distSqr(origin)));
             player.sendSystemMessage(Component.translatable(
-                    "message.mycelialmind.scanner_hidden_vault_detected",
-                    dist, vaultChest.getX(), vaultChest.getY(), vaultChest.getZ()
-            ).withStyle(ChatFormatting.GOLD));
+                            "message.mycelialmind.scanner_hidden_vault_detected",
+                            dist,
+                            vaultChest.getX(),
+                            vaultChest.getY(),
+                            vaultChest.getZ())
+                    .withStyle(ChatFormatting.GOLD));
             if (player instanceof ServerPlayer serverPlayer) {
                 PlayerDiscoveryData.unlockSecret(serverPlayer, ProgressionGoalEngine.SECRET_SEALED_BIO_VAULT);
             }
@@ -846,7 +970,8 @@ public class BioScannerItem extends Item {
         return vaultWalls >= 2;
     }
 
-    private static BlockPos findNearbySealedVaultChest(ServerLevel level, BlockPos origin, int horizRadius, int vertRadius) {
+    private static BlockPos findNearbySealedVaultChest(
+            ServerLevel level, BlockPos origin, int horizRadius, int vertRadius) {
         BlockPos best = null;
         double bestDistSq = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(
@@ -864,10 +989,7 @@ public class BioScannerItem extends Item {
     }
 
     private static void sendObservationMessage(
-            Player player,
-            ProgressionGoalEngine.CreatureObservation observation,
-            StimulusType dominantStimulus
-    ) {
+            Player player, ProgressionGoalEngine.CreatureObservation observation, StimulusType dominantStimulus) {
         switch (observation) {
             case CONFIRMED_PROJECTILE_ADAPTATION -> player.sendSystemMessage(
                     Component.translatable(observation.translationKey()).withStyle(ChatFormatting.GOLD));
@@ -875,22 +997,34 @@ public class BioScannerItem extends Item {
                     Component.translatable(observation.translationKey()).withStyle(ChatFormatting.YELLOW));
             case INSUFFICIENT_EVIDENCE -> player.sendSystemMessage(
                     Component.translatable(observation.translationKey()).withStyle(ChatFormatting.GRAY));
-            case OTHER_DOMINANT_RESPONSE -> player.sendSystemMessage(
-                    Component.translatable(observation.translationKey(),
+            case OTHER_DOMINANT_RESPONSE -> player.sendSystemMessage(Component.translatable(
+                            observation.translationKey(),
                             MycelialText.stimulus(dominantStimulus != null ? dominantStimulus : StimulusType.MELEE))
-                            .withStyle(ChatFormatting.AQUA));
-            case NONE -> { }
+                    .withStyle(ChatFormatting.AQUA));
+            case NONE -> {}
         }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public static Component formatQuorumStatus(ServerLevel level, MycelialMob mob) {
+        if (!HiveSquadBlackboard.hasSquadPeers(level, mob.getUUID())) return null;
+        if (HiveSquadBlackboard.isMemberFractured(level, mob.getUUID(), level.getGameTime())) {
+            return Component.translatable("message.mycelialmind.scanner_quorum_fractured");
+        }
+        return Component.translatable(
+                HiveSquadBlackboard.isSquadAnchor(level, mob.getUUID())
+                        ? "message.mycelialmind.scanner_quorum_anchor"
+                        : "message.mycelialmind.scanner_quorum_member");
     }
 
     public static Component formatMobTacticalStatus(MycelialMob mob) {
         if (mob.isDesynced()) {
-            return Component.translatable("hud.mycelialmind.squad_desynced",
-                    Math.max(1, (int) Math.ceil(mob.getDesyncTicks() / 20.0)));
+            return Component.translatable(
+                    "hud.mycelialmind.squad_desynced", Math.max(1, (int) Math.ceil(mob.getDesyncTicks() / 20.0)));
         }
         if (mob.isFrenzyActive()) {
-            return Component.translatable("hud.mycelialmind.squad_frenzy",
-                    Math.max(1, (int) Math.ceil(mob.getFrenzyTicks() / 20.0)));
+            return Component.translatable(
+                    "hud.mycelialmind.squad_frenzy", Math.max(1, (int) Math.ceil(mob.getFrenzyTicks() / 20.0)));
         }
         if (mob.isPhalanxActive()) {
             return Component.translatable("hud.mycelialmind.squad_phalanx");
@@ -924,11 +1058,13 @@ public class BioScannerItem extends Item {
                     var queue = rawBrain.getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY);
                     var htnState = rawBrain.getHtnPlanState();
                     String rootLabel = htnState.getRootId().isEmpty() ? "-" : htnState.getRootId();
-                    if ((queue != null && !queue.isEmpty()) || !htnState.getRootId().isEmpty()) {
+                    if ((queue != null && !queue.isEmpty())
+                            || !htnState.getRootId().isEmpty()) {
                         extra += " | htn=" + rootLabel + ":" + HiveHtnPlanner.formatQueueCompact(queue);
                         if (!htnState.getActiveBarrierKey().isEmpty()) {
-                            extra += " barrier=" + HiveSquadBlackboard.describeBarrierStatus(
-                                    serverLevel, target.getUUID(), htnState.getActiveBarrierKey(), gameTime);
+                            extra += " barrier="
+                                    + HiveSquadBlackboard.describeBarrierStatus(
+                                            serverLevel, target.getUUID(), htnState.getActiveBarrierKey(), gameTime);
                         }
                     }
                 }

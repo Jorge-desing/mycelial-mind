@@ -6,23 +6,21 @@ import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState;
 import com.alex.mycelialmind.hive.UxJuiceEngine;
 import com.alex.mycelialmind.network.ClientHiveCache;
 import com.alex.mycelialmind.network.JuiceCuePayload;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 /**
  * Client-side controller coordinating quadratic trauma camera shake, directional damage roll,
  * punctual elastic FOV kicks (never breathing continuously), and minimalist crosshair/arc cues.
  */
 public final class ClientJuiceController {
-    public record DirectionalArc(double x, double y, double z, int argb, int ticksLeft, int maxTicks) {
-    }
+    public record DirectionalArc(double x, double y, double z, int argb, int ticksLeft, int maxTicks) {}
 
     private static final int MAX_DIRECTIONAL_ARCS = 3;
 
@@ -39,8 +37,7 @@ public final class ClientJuiceController {
     private static int reticleFlashMaxTicks = 0;
     private static final List<DirectionalArc> directionalArcs = new ArrayList<>(MAX_DIRECTIONAL_ARCS);
 
-    private ClientJuiceController() {
-    }
+    private ClientJuiceController() {}
 
     public static void reset() {
         trauma = 0.0F;
@@ -81,9 +78,8 @@ public final class ClientJuiceController {
             return;
         }
         UxJuiceEngine.JuiceCueType cue = payload.resolveType();
-        float intensity = Float.isFinite(payload.intensity())
-                ? Math.max(0.0F, Math.min(1.5F, payload.intensity()))
-                : 1.0F;
+        float intensity =
+                Float.isFinite(payload.intensity()) ? Math.max(0.0F, Math.min(1.5F, payload.intensity())) : 1.0F;
 
         addTrauma(cue.defaultTrauma() * intensity);
         if (Math.abs(cue.defaultFovKickDeg()) > 0.01F) {
@@ -104,8 +100,7 @@ public final class ClientJuiceController {
                     payload.sourceZ(),
                     cue.reticleArgb(),
                     cue.arcDurationTicks(),
-                    cue.arcDurationTicks()
-            ));
+                    cue.arcDurationTicks()));
         }
         if (MycelialClientConfig.uiAudioFeedbackEnabled()) {
             switch (cue) {
@@ -138,8 +133,10 @@ public final class ClientJuiceController {
                 if (arc.ticksLeft() <= 1) {
                     directionalArcs.remove(i);
                 } else {
-                    directionalArcs.set(i, new DirectionalArc(
-                            arc.x(), arc.y(), arc.z(), arc.argb(), arc.ticksLeft() - 1, arc.maxTicks()));
+                    directionalArcs.set(
+                            i,
+                            new DirectionalArc(
+                                    arc.x(), arc.y(), arc.z(), arc.argb(), arc.ticksLeft() - 1, arc.maxTicks()));
                 }
             }
         }
@@ -172,8 +169,9 @@ public final class ClientJuiceController {
         lastThreat = threat;
 
         if (player.level() != null && ((int) timeTicks & 3) == 0) {
-            for (MycelialBossMob boss : player.level().getEntitiesOfClass(
-                    MycelialBossMob.class, player.getBoundingBox().inflate(24.0D), MycelialBossMob::isAlive)) {
+            for (MycelialBossMob boss : player.level()
+                    .getEntitiesOfClass(
+                            MycelialBossMob.class, player.getBoundingBox().inflate(24.0D), MycelialBossMob::isAlive)) {
                 if (boss.getCombatState() == BossCombatState.ACTIVE) {
                     triggerShake(0.28F);
                     break;
@@ -187,8 +185,7 @@ public final class ClientJuiceController {
         if (trauma <= 0.001F || scale <= 0.0F) {
             return;
         }
-        float[] delta = UxJuiceEngine.computeTraumaShake(
-                trauma, timeTicks + (float) event.getPartialTick(), scale);
+        float[] delta = UxJuiceEngine.computeTraumaShake(trauma, timeTicks + (float) event.getPartialTick(), scale);
         float dirRoll = UxJuiceEngine.computeDirectionalDamageRoll(trauma, lateralRollSign, scale);
         event.setYaw(event.getYaw() + delta[0]);
         event.setPitch(event.getPitch() + delta[1]);

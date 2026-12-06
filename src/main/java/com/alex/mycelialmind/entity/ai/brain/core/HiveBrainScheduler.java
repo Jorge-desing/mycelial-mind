@@ -7,8 +7,7 @@ package com.alex.mycelialmind.entity.ai.brain.core;
 public final class HiveBrainScheduler {
     public static final long INITIAL_TICK_SENTINEL = Long.MIN_VALUE;
 
-    private HiveBrainScheduler() {
-    }
+    private HiveBrainScheduler() {}
 
     /**
      * Returns true when a sensor should execute at {@code gameTime}.

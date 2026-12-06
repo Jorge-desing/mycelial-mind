@@ -19,6 +19,7 @@ import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -37,8 +38,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-import java.util.List;
-
 /**
  * Parasitic disrupter that drains stamina (Hunger / Mining Fatigue) and leeches health on hit.
  */
@@ -56,7 +55,8 @@ public class LeechParasiteEntity extends MycelialMob {
         registerStandardAmbientGoals(1.0D, 8.0F);
         registerStandardPlayerTargets();
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, PurifierDroneEntity.class, true));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.animal.IronGolem.class, true));
+        this.targetSelector.addGoal(
+                3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.animal.IronGolem.class, true));
     }
 
     @Override
@@ -66,39 +66,40 @@ public class LeechParasiteEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var projectileSidestep = new CustomBehaviour<MycelialMob>(
-                mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.35F, true));
-        projectileSidestep.startCondition(mob -> !mob.isDesynced()
-                && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        var projectileSidestep =
+                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.35F, true));
+        projectileSidestep.startCondition(mob ->
+                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileSidestep.cooldownFor(mob -> 20);
 
-        var fleeLowHp = new FleeTarget<MycelialMob>()
-                .fleeDistance(11.0F)
-                .speedModifier(1.35F);
+        var fleeLowHp = new FleeTarget<MycelialMob>().fleeDistance(11.0F).speedModifier(1.35F);
         fleeLowHp.startCondition(mob -> mob.getHealth() < mob.getMaxHealth() * 0.30F && !mob.isFrenzyActive());
 
         return BrainActivityGroup.coreTasks(
                 new LookAtTarget<>(),
                 new MoveToWalkTarget<>(),
-                new FirstApplicableBehaviour<>(projectileSidestep, fleeLowHp)
-        );
+                new FirstApplicableBehaviour<>(projectileSidestep, fleeLowHp));
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getFightTasks() {
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
-                new ReactToUnreachableTarget<MycelialMob>()
-                        .afterTicks(30L)
-                        .reaction((level, mob) -> {
-                            mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 35, 0, false, false));
-                            level.sendParticles(ModParticles.SPORE_MOTE.get(),
-                                    mob.getX(), mob.getY() + 0.25D, mob.getZ(),
-                                    6, 0.3D, 0.2D, 0.3D, 0.02D);
-                        }),
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(30L).reaction((level, mob) -> {
+                    mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 35, 0, false, false));
+                    level.sendParticles(
+                            ModParticles.SPORE_MOTE.get(),
+                            mob.getX(),
+                            mob.getY() + 0.25D,
+                            mob.getZ(),
+                            6,
+                            0.3D,
+                            0.2D,
+                            0.3D,
+                            0.02D);
+                }),
                 new SetWalkTargetToAttackTarget<>(),
-                new AnimatableMeleeAttack<>(6)
-        );
+                new AnimatableMeleeAttack<>(6));
     }
 
     @Override
@@ -108,10 +109,14 @@ public class LeechParasiteEntity extends MycelialMob {
             if (target instanceof PurifierDroneEntity drone) {
                 drone.setJammedTicks(com.alex.mycelialmind.hive.LivingBattlefieldSystem.DRONE_PARASITIC_JAM_TICKS);
             } else if (target instanceof net.minecraft.world.entity.animal.IronGolem golem) {
-                golem.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
-                        com.alex.mycelialmind.hive.LivingBattlefieldSystem.DRONE_PARASITIC_JAM_TICKS, 1));
-                golem.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,
-                        com.alex.mycelialmind.hive.LivingBattlefieldSystem.DRONE_PARASITIC_JAM_TICKS, 0));
+                golem.addEffect(new MobEffectInstance(
+                        MobEffects.MOVEMENT_SLOWDOWN,
+                        com.alex.mycelialmind.hive.LivingBattlefieldSystem.DRONE_PARASITIC_JAM_TICKS,
+                        1));
+                golem.addEffect(new MobEffectInstance(
+                        MobEffects.WEAKNESS,
+                        com.alex.mycelialmind.hive.LivingBattlefieldSystem.DRONE_PARASITIC_JAM_TICKS,
+                        0));
             }
             living.addEffect(new MobEffectInstance(MobEffects.HUNGER, 140, 1));
             living.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 100, 0));
@@ -123,7 +128,8 @@ public class LeechParasiteEntity extends MycelialMob {
             this.heal(2.0F);
             this.playSound(ModSounds.LEECH_PARASITE_SIPHON.get(), 0.85F, 1.0F);
             this.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 140, 0, false, false));
-            for (MycelialMob ally : this.level().getEntitiesOfClass(MycelialMob.class, this.getBoundingBox().inflate(10.0D))) {
+            for (MycelialMob ally : this.level()
+                    .getEntitiesOfClass(MycelialMob.class, this.getBoundingBox().inflate(10.0D))) {
                 if (!this.isRivalStrainTarget(ally)
                         && (ally instanceof ColonyWardenEntity || ally instanceof HiveCoreBossEntity)) {
                     ally.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 140, 0, false, false));
@@ -151,9 +157,16 @@ public class LeechParasiteEntity extends MycelialMob {
                     killer.addEffect(new MobEffectInstance(
                             ModEffects.MYCELIAL_INFECTION, duration, nextAmp, ambient, visible, showIcon));
                 }
-                serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                        killer.getX(), killer.getY(0.75D), killer.getZ(),
-                        8, 0.3D, 0.3D, 0.3D, 0.03D);
+                serverLevel.sendParticles(
+                        ModParticles.PURIFIER_CROSS.get(),
+                        killer.getX(),
+                        killer.getY(0.75D),
+                        killer.getZ(),
+                        8,
+                        0.3D,
+                        0.3D,
+                        0.3D,
+                        0.03D);
             }
         }
         super.die(cause);

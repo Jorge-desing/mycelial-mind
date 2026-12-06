@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.block;
 
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
-
-import java.util.List;
 
 /**
  * Refined mycelial vault masonry treated against biological assimilation:
@@ -19,7 +18,9 @@ public class MycelialArchBrickBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.mycelial_arch_brick").withStyle(ChatFormatting.LIGHT_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.mycelial_arch_brick")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

@@ -13,6 +13,23 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -34,29 +51,10 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import org.apache.commons.statistics.descriptive.Quantile;
 import org.jgrapht.alg.connectivity.ConnectivityInspector;
 import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.SimpleGraph;
-
-import java.nio.file.Path;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Predicate;
 
 /**
  * Optional advanced terrain generation auditor for Mycelial Mind.
@@ -66,16 +64,13 @@ import java.util.function.Predicate;
  */
 public final class WorldgenAuditEngine {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final DateTimeFormatter FILE_TS = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
-            .withZone(ZoneOffset.UTC);
+    private static final DateTimeFormatter FILE_TS =
+            DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(ZoneOffset.UTC);
 
     public static final ResourceKey<StructureSet> HIVE_SANCTUM_SET = ResourceKey.create(
-            Registries.STRUCTURE_SET,
-            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "hive_sanctum")
-    );
+            Registries.STRUCTURE_SET, ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "hive_sanctum"));
 
-    private WorldgenAuditEngine() {
-    }
+    private WorldgenAuditEngine() {}
 
     public record DistanceStats(int count, double min, double mean, double p50, double p90, double max) {
         public static DistanceStats empty() {
@@ -100,8 +95,7 @@ public final class WorldgenAuditEngine {
             int connectedComponents,
             int largestClusterSize,
             int isolatedNodes,
-            double isolationRatio
-    ) {
+            double isolationRatio) {
         public JsonObject toJson() {
             JsonObject obj = new JsonObject();
             obj.addProperty("total_nodes", totalNodes);
@@ -122,8 +116,7 @@ public final class WorldgenAuditEngine {
             boolean hasSentinel,
             boolean hasChestWithExpectedLoot,
             boolean trackerRegistered,
-            boolean valid
-    ) {
+            boolean valid) {
         public JsonObject toJson() {
             JsonObject obj = new JsonObject();
             obj.addProperty("x", origin.getX());
@@ -149,8 +142,7 @@ public final class WorldgenAuditEngine {
             int candidateCount,
             DistanceStats chunkNearestNeighbor,
             DistanceStats blockNearestNeighbor,
-            boolean separationInvariantOk
-    ) {
+            boolean separationInvariantOk) {
         public JsonObject toJson() {
             JsonObject obj = new JsonObject();
             obj.addProperty("structure_set_registered", structureSetRegistered);
@@ -172,8 +164,7 @@ public final class WorldgenAuditEngine {
             int fluidIntrusionViolations,
             int spawnSafeZoneViolations,
             int excludedBiomeViolations,
-            boolean passed
-    ) {
+            boolean passed) {
         public JsonObject toJson() {
             JsonObject obj = new JsonObject();
             obj.addProperty("inspected_surface_sites", inspectedSurfaceSites);
@@ -195,13 +186,9 @@ public final class WorldgenAuditEngine {
             int biomeFeatureBlocks,
             SanctumGridStats matriarchGrid,
             SanctumGridStats twistedGrid,
-            boolean passed
-    ) {
+            boolean passed) {
         public static DeepMyceliumStats inactive() {
-            return new DeepMyceliumStats(
-                    false, 0, 0, 0, 0, 0,
-                    emptyGridStats(), emptyGridStats(), true
-            );
+            return new DeepMyceliumStats(false, 0, 0, 0, 0, 0, emptyGridStats(), emptyGridStats(), true);
         }
 
         public JsonObject toJson() {
@@ -247,10 +234,11 @@ public final class WorldgenAuditEngine {
             TerrainQualityStats terrainQualityStats,
             DeepMyceliumStats deepMyceliumStats,
             List<String> failures,
-            boolean passed
-    ) {
+            boolean passed) {
         public String toCompactAgentLine() {
-            int validHives = (int) hiveIntegrityReports.stream().filter(HiveIntegrityReport::valid).count();
+            int validHives = (int) hiveIntegrityReports.stream()
+                    .filter(HiveIntegrityReport::valid)
+                    .count();
             String base = String.format(
                     Locale.ROOT,
                     "[Mycelial WorldgenAudit] %s | dim=%s | chunks=%d ms=%d | outbreaks=%d(cave=%d,surf=%d) hives=%d(valid=%d/%d) nodes=%d(R=%d,I=%d,S=%d) | nn_xz(outbreak=%.1f/%.1f/%.1f,hive=%.1f,o2h=%.1f) | net(links=%d,clusters=%d,max=%d,iso=%.2f) | sanctum(cand=%d,min_chk=%.1f,sep=%d) | terrain(sites=%d,float=%d,fluid=%d,spawn=%d,biome=%d)",
@@ -284,22 +272,21 @@ public final class WorldgenAuditEngine {
                     terrainQualityStats.floatingFoundationViolations(),
                     terrainQualityStats.fluidIntrusionViolations(),
                     terrainQualityStats.spawnSafeZoneViolations(),
-                    terrainQualityStats.excludedBiomeViolations()
-            );
+                    terrainQualityStats.excludedBiomeViolations());
             if (!deepMyceliumStats.isDeepMycelium()) {
                 return base;
             }
-            return base + String.format(
-                    Locale.ROOT,
-                    " | deep(cols=%d,cavern=%d,tiers=%d,br_err=%d,feat=%d,mat_cand=%d,tw_cand=%d)",
-                    deepMyceliumStats.sampledColumns(),
-                    deepMyceliumStats.cavernColumns(),
-                    deepMyceliumStats.multiTierColumns(),
-                    deepMyceliumStats.bedrockViolations(),
-                    deepMyceliumStats.biomeFeatureBlocks(),
-                    deepMyceliumStats.matriarchGrid().candidateCount(),
-                    deepMyceliumStats.twistedGrid().candidateCount()
-            );
+            return base
+                    + String.format(
+                            Locale.ROOT,
+                            " | deep(cols=%d,cavern=%d,tiers=%d,br_err=%d,feat=%d,mat_cand=%d,tw_cand=%d)",
+                            deepMyceliumStats.sampledColumns(),
+                            deepMyceliumStats.cavernColumns(),
+                            deepMyceliumStats.multiTierColumns(),
+                            deepMyceliumStats.bedrockViolations(),
+                            deepMyceliumStats.biomeFeatureBlocks(),
+                            deepMyceliumStats.matriarchGrid().candidateCount(),
+                            deepMyceliumStats.twistedGrid().candidateCount());
         }
 
         public JsonObject toJson() {
@@ -343,7 +330,11 @@ public final class WorldgenAuditEngine {
 
             JsonObject integrity = new JsonObject();
             integrity.addProperty("inspected_hives", hiveIntegrityReports.size());
-            integrity.addProperty("valid_hives", hiveIntegrityReports.stream().filter(HiveIntegrityReport::valid).count());
+            integrity.addProperty(
+                    "valid_hives",
+                    hiveIntegrityReports.stream()
+                            .filter(HiveIntegrityReport::valid)
+                            .count());
             JsonArray hiveArr = new JsonArray();
             for (HiveIntegrityReport report : hiveIntegrityReports) {
                 hiveArr.add(report.toJson());
@@ -368,7 +359,8 @@ public final class WorldgenAuditEngine {
         }
     }
 
-    public static WorldgenAuditReport runAudit(ServerLevel level, BlockPos origin, int radiusChunks, int sanctumGridChunks) {
+    public static WorldgenAuditReport runAudit(
+            ServerLevel level, BlockPos origin, int radiusChunks, int sanctumGridChunks) {
         long startNs = System.nanoTime();
         ChunkPos centerChunk = new ChunkPos(origin);
 
@@ -389,17 +381,17 @@ public final class WorldgenAuditEngine {
         boolean isNether = Level.NETHER.equals(level.dimension());
         boolean isEnd = Level.END.equals(level.dimension());
 
-        Predicate<BlockState> sectionInteresting = state ->
-                state.is(relayBlock)
-                        || state.is(incubatorBlock)
-                        || state.is(sentinelBlock)
-                        || state.is(myceliumBlock)
-                        || state.is(stoneBlock)
-                        || state.is(ventBlock)
-                        || state.is(capBlock)
-                        || state.is(bulbBlock)
-                        || state.is(tendrilsBlock)
-                        || (isDeepMycelium && (state.is(sapMossBlock)
+        Predicate<BlockState> sectionInteresting = state -> state.is(relayBlock)
+                || state.is(incubatorBlock)
+                || state.is(sentinelBlock)
+                || state.is(myceliumBlock)
+                || state.is(stoneBlock)
+                || state.is(ventBlock)
+                || state.is(capBlock)
+                || state.is(bulbBlock)
+                || state.is(tendrilsBlock)
+                || (isDeepMycelium
+                        && (state.is(sapMossBlock)
                                 || state.is(amberBlock)
                                 || state.is(archBrickBlock)
                                 || state.is(chitinPillarBlock)));
@@ -461,10 +453,16 @@ public final class WorldgenAuditEngine {
                                     myceliumCount++;
                                 } else if (block == stoneBlock) {
                                     stoneCount++;
-                                } else if (block == ventBlock || block == capBlock || block == bulbBlock || block == tendrilsBlock) {
+                                } else if (block == ventBlock
+                                        || block == capBlock
+                                        || block == bulbBlock
+                                        || block == tendrilsBlock) {
                                     floraCount++;
-                                } else if (isDeepMycelium && (block == sapMossBlock || block == amberBlock
-                                        || block == archBrickBlock || block == chitinPillarBlock)) {
+                                } else if (isDeepMycelium
+                                        && (block == sapMossBlock
+                                                || block == amberBlock
+                                                || block == archBrickBlock
+                                                || block == chitinPillarBlock)) {
                                     deepFeatureBlocks++;
                                 }
                             }
@@ -478,7 +476,8 @@ public final class WorldgenAuditEngine {
                         int wx = baseX + col[0];
                         int wz = baseZ + col[1];
                         if (!chunk.getBlockState(probePos.set(wx, 0, wz)).is(Blocks.BEDROCK)
-                                || !chunk.getBlockState(probePos.set(wx, 191, wz)).is(Blocks.BEDROCK)) {
+                                || !chunk.getBlockState(probePos.set(wx, 191, wz))
+                                        .is(Blocks.BEDROCK)) {
                             bedrockViolations++;
                         }
                         int floorBands = 0;
@@ -573,7 +572,8 @@ public final class WorldgenAuditEngine {
         DistanceStats outbreakToHiveNearestXz = computeNearestNeighbor(allOutbreaks, surfaceHives, false, true);
         DistanceStats nodeNearest3d = computeNearestNeighbor(allNodes, allNodes, true, false);
 
-        NetworkStats networkStats = computeNetworkStats(allNodes, MycelialConfig.SYNAPTIC_NODE_LINK_RADIUS.get(), tracker);
+        NetworkStats networkStats =
+                computeNetworkStats(allNodes, MycelialConfig.SYNAPTIC_NODE_LINK_RADIUS.get(), tracker);
         SanctumGridStats sanctumGridStats;
         String activeSetLabel;
         if (isNether) {
@@ -593,8 +593,8 @@ public final class WorldgenAuditEngine {
         if (isDeepMycelium) {
             SanctumGridStats matriarchGrid = auditStructureSetGrid(
                     level, ModWorldgenKeys.MATRIARCH_CITADEL_SET, centerChunk, Math.max(sanctumGridChunks, 96));
-            SanctumGridStats twistedGrid = auditStructureSetGrid(
-                    level, ModWorldgenKeys.TWISTED_CITADEL_SET, centerChunk, sanctumGridChunks);
+            SanctumGridStats twistedGrid =
+                    auditStructureSetGrid(level, ModWorldgenKeys.TWISTED_CITADEL_SET, centerChunk, sanctumGridChunks);
             boolean deepOk = cavernColumns > 0
                     && bedrockViolations == 0
                     && matriarchGrid.structureSetRegistered()
@@ -602,20 +602,29 @@ public final class WorldgenAuditEngine {
                     && twistedGrid.structureSetRegistered()
                     && twistedGrid.separationInvariantOk();
             deepMyceliumStats = new DeepMyceliumStats(
-                    true, sampledColumns, cavernColumns, multiTierColumns, bedrockViolations,
-                    deepFeatureBlocks, matriarchGrid, twistedGrid, deepOk
-            );
+                    true,
+                    sampledColumns,
+                    cavernColumns,
+                    multiTierColumns,
+                    bedrockViolations,
+                    deepFeatureBlocks,
+                    matriarchGrid,
+                    twistedGrid,
+                    deepOk);
         } else {
             deepMyceliumStats = DeepMyceliumStats.inactive();
         }
 
         List<String> failures = new ArrayList<>();
-        if (!isNether && !isEnd && chunksScanned > 0
+        if (!isNether
+                && !isEnd
+                && chunksScanned > 0
                 && detectedNodes.isEmpty()
                 && myceliumCount == 0
                 && stoneCount == 0
                 && floraCount == 0) {
-            failures.add("No Mycelial Mind worldgen content found in scanned chunks; density and integrity checks are inconclusive");
+            failures.add(
+                    "No Mycelial Mind worldgen content found in scanned chunks; density and integrity checks are inconclusive");
         }
         if (detectedNodes.size() != relayNodes + incubatorNodes + sentinelNodes) {
             failures.add("Node type sum mismatch");
@@ -634,25 +643,28 @@ public final class WorldgenAuditEngine {
                     "%s min chunk distance %.1f < separation %d",
                     activeSetLabel,
                     sanctumGridStats.chunkNearestNeighbor().min(),
-                    sanctumGridStats.separationChunks()
-            ));
+                    sanctumGridStats.separationChunks()));
         }
         if (isNether) {
-            boolean netherCustom = level.registryAccess().registry(Registries.STRUCTURE)
+            boolean netherCustom = level.registryAccess()
+                    .registry(Registries.STRUCTURE)
                     .map(reg -> reg.get(ModWorldgenKeys.NETHER_MYCELIAL_BREACH) instanceof NetherBreachStructure)
                     .orElse(false);
             if (!netherCustom) {
-                failures.add("Structure mycelialmind:nether_mycelial_breach is not registered as NetherBreachStructure");
+                failures.add(
+                        "Structure mycelialmind:nether_mycelial_breach is not registered as NetherBreachStructure");
             }
         } else if (isEnd) {
-            boolean endCustom = level.registryAccess().registry(Registries.STRUCTURE)
+            boolean endCustom = level.registryAccess()
+                    .registry(Registries.STRUCTURE)
                     .map(reg -> reg.get(ModWorldgenKeys.END_SPORE_SPIRE) instanceof EndSpireStructure)
                     .orElse(false);
             if (!endCustom) {
                 failures.add("Structure mycelialmind:end_spore_spire is not registered as EndSpireStructure");
             }
         } else {
-            boolean hiveSanctumCustom = level.registryAccess().registry(Registries.STRUCTURE)
+            boolean hiveSanctumCustom = level.registryAccess()
+                    .registry(Registries.STRUCTURE)
                     .map(reg -> reg.get(ModWorldgenKeys.HIVE_SANCTUM) instanceof HiveSanctumStructure)
                     .orElse(false);
             if (!hiveSanctumCustom) {
@@ -666,8 +678,7 @@ public final class WorldgenAuditEngine {
                     terrainQualityStats.floatingFoundationViolations(),
                     terrainQualityStats.fluidIntrusionViolations(),
                     terrainQualityStats.spawnSafeZoneViolations(),
-                    terrainQualityStats.excludedBiomeViolations()
-            ));
+                    terrainQualityStats.excludedBiomeViolations()));
         }
         if (isDeepMycelium && !deepMyceliumStats.passed()) {
             failures.add(String.format(
@@ -677,8 +688,7 @@ public final class WorldgenAuditEngine {
                     deepMyceliumStats.sampledColumns(),
                     deepMyceliumStats.bedrockViolations(),
                     deepMyceliumStats.matriarchGrid().separationInvariantOk(),
-                    deepMyceliumStats.twistedGrid().separationInvariantOk()
-            ));
+                    deepMyceliumStats.twistedGrid().separationInvariantOk()));
         }
 
         long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
@@ -710,15 +720,11 @@ public final class WorldgenAuditEngine {
                 terrainQualityStats,
                 deepMyceliumStats,
                 failures,
-                failures.isEmpty()
-        );
+                failures.isEmpty());
     }
 
     public static TerrainQualityStats auditTerrainQuality(
-            ServerLevel level,
-            List<BlockPos> surfaceHives,
-            List<BlockPos> surfaceOutbreaks
-    ) {
+            ServerLevel level, List<BlockPos> surfaceHives, List<BlockPos> surfaceOutbreaks) {
         boolean isOverworld = Level.OVERWORLD.equals(level.dimension());
         BlockPos spawnPos = level.getSharedSpawnPos();
         HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
@@ -741,7 +747,8 @@ public final class WorldgenAuditEngine {
                     biomeViolations++;
                 }
             }
-            if (!level.getFluidState(origin).isEmpty() || !level.getFluidState(origin.below()).isEmpty()) {
+            if (!level.getFluidState(origin).isEmpty()
+                    || !level.getFluidState(origin.below()).isEmpty()) {
                 fluidViolations++;
             }
             for (int dx = -7; dx <= 7; dx++) {
@@ -767,11 +774,12 @@ public final class WorldgenAuditEngine {
                     biomeViolations++;
                 }
             }
-            if (!level.getFluidState(origin).isEmpty() || !level.getFluidState(origin.below()).isEmpty()) {
+            if (!level.getFluidState(origin).isEmpty()
+                    || !level.getFluidState(origin.below()).isEmpty()) {
                 fluidViolations++;
             }
-            for (int sx : new int[]{-2, 2}) {
-                for (int sz : new int[]{-2, 2}) {
+            for (int sx : new int[] {-2, 2}) {
+                for (int sz : new int[] {-2, 2}) {
                     if (isFloatingStructuralBlock(level, origin.offset(sx, 0, sz))) {
                         floatingViolations++;
                     }
@@ -779,11 +787,9 @@ public final class WorldgenAuditEngine {
             }
         }
 
-        boolean ok = floatingViolations == 0
-                && fluidViolations == 0
-                && spawnViolations == 0
-                && biomeViolations == 0;
-        return new TerrainQualityStats(inspected, floatingViolations, fluidViolations, spawnViolations, biomeViolations, ok);
+        boolean ok = floatingViolations == 0 && fluidViolations == 0 && spawnViolations == 0 && biomeViolations == 0;
+        return new TerrainQualityStats(
+                inspected, floatingViolations, fluidViolations, spawnViolations, biomeViolations, ok);
     }
 
     private static boolean isFloatingStructuralBlock(ServerLevel level, BlockPos pos) {
@@ -803,7 +809,8 @@ public final class WorldgenAuditEngine {
         return !belowState.isFaceSturdy(level, below, Direction.UP) && !belowState.isSolid();
     }
 
-    public static HiveIntegrityReport inspectSurfaceHive(ServerLevel level, PurificationZoneTracker tracker, BlockPos origin) {
+    public static HiveIntegrityReport inspectSurfaceHive(
+            ServerLevel level, PurificationZoneTracker tracker, BlockPos origin) {
         int stoneCount = 0;
         for (int dy = 0; dy <= 10; dy++) {
             for (int dx = -7; dx <= 7; dx++) {
@@ -864,20 +871,11 @@ public final class WorldgenAuditEngine {
                 && trackerRegistered;
 
         return new HiveIntegrityReport(
-                origin,
-                stoneCount,
-                myceliumCount,
-                hasIncubator,
-                hasSentinel,
-                hasChestLoot,
-                trackerRegistered,
-                valid
-        );
+                origin, stoneCount, myceliumCount, hasIncubator, hasSentinel, hasChestLoot, trackerRegistered, valid);
     }
 
     private static SanctumGridStats emptyGridStats() {
-        return new SanctumGridStats(false, 0, 0, 0, "none", 0,
-                DistanceStats.empty(), DistanceStats.empty(), false);
+        return new SanctumGridStats(false, 0, 0, 0, "none", 0, DistanceStats.empty(), DistanceStats.empty(), false);
     }
 
     public static SanctumGridStats auditSanctumJigsawGrid(ServerLevel level, ChunkPos centerChunk, int gridChunks) {
@@ -885,20 +883,16 @@ public final class WorldgenAuditEngine {
     }
 
     public static SanctumGridStats auditStructureSetGrid(
-            ServerLevel level,
-            ResourceKey<StructureSet> setKey,
-            ChunkPos centerChunk,
-            int gridChunks
-    ) {
+            ServerLevel level, ResourceKey<StructureSet> setKey, ChunkPos centerChunk, int gridChunks) {
         Optional<Registry<StructureSet>> optReg = level.registryAccess().registry(Registries.STRUCTURE_SET);
         if (optReg.isEmpty()) {
-            return new SanctumGridStats(false, gridChunks, 0, 0, "none", 0,
-                    DistanceStats.empty(), DistanceStats.empty(), false);
+            return new SanctumGridStats(
+                    false, gridChunks, 0, 0, "none", 0, DistanceStats.empty(), DistanceStats.empty(), false);
         }
         StructureSet set = optReg.get().get(setKey);
         if (set == null || !(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
-            return new SanctumGridStats(false, gridChunks, 0, 0, "none", 0,
-                    DistanceStats.empty(), DistanceStats.empty(), false);
+            return new SanctumGridStats(
+                    false, gridChunks, 0, 0, "none", 0, DistanceStats.empty(), DistanceStats.empty(), false);
         }
 
         int spacing = spread.spacing();
@@ -935,24 +929,11 @@ public final class WorldgenAuditEngine {
         boolean invariantOk = chunkCoords.size() < 2 || chunkNn.min() + 1e-6 >= separation;
 
         return new SanctumGridStats(
-                true,
-                gridChunks,
-                spacing,
-                separation,
-                spreadType,
-                chunkCoords.size(),
-                chunkNn,
-                blockNn,
-                invariantOk
-        );
+                true, gridChunks, spacing, separation, spreadType, chunkCoords.size(), chunkNn, blockNn, invariantOk);
     }
 
     public static DistanceStats computeNearestNeighbor(
-            List<BlockPos> sources,
-            List<BlockPos> targets,
-            boolean excludeSelf,
-            boolean horizontalOnly
-    ) {
+            List<BlockPos> sources, List<BlockPos> targets, boolean excludeSelf, boolean horizontalOnly) {
         if (sources.isEmpty() || targets.isEmpty() || (excludeSelf && sources == targets && sources.size() < 2)) {
             return DistanceStats.empty();
         }
@@ -994,10 +975,7 @@ public final class WorldgenAuditEngine {
     }
 
     public static NetworkStats computeNetworkStats(
-            List<BlockPos> nodes,
-            int linkRadius,
-            PurificationZoneTracker tracker
-    ) {
+            List<BlockPos> nodes, int linkRadius, PurificationZoneTracker tracker) {
         int n = nodes.size();
         if (n == 0) {
             return new NetworkStats(0, 0, 0, 0, 0, 0.0);
@@ -1074,9 +1052,7 @@ public final class WorldgenAuditEngine {
     }
 
     private static double percentile(List<Double> sorted, double q) {
-        return Quantile.withDefaults()
-                .with(Quantile.EstimationMethod.HF7)
-                .evaluate(sorted.size(), sorted::get, q);
+        return Quantile.withDefaults().with(Quantile.EstimationMethod.HF7).evaluate(sorted.size(), sorted::get, q);
     }
 
     private static double round1(double v) {

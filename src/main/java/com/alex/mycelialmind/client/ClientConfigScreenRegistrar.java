@@ -9,8 +9,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
  * Kept in its own class so dedicated servers and headless unit tests never touch Screen classes.
  */
 public final class ClientConfigScreenRegistrar {
-    private ClientConfigScreenRegistrar() {
-    }
+    private ClientConfigScreenRegistrar() {}
 
     public static void register(ModContainer modContainer) {
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);

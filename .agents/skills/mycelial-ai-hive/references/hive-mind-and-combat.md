@@ -85,3 +85,6 @@ Subsistemas de memoria global (`hive/`), progresión en 4 Actos, combate de enja
 - **Director Estratégico de Campaña y Puente hacia `HiveBrain 4.5` (`HiveCampaignDirector`, NBT `"CampaignDirector"`):**
   - Selecciona entre `PROBE_FEINT`, `PINCER_ASSAULT`, `PYLON_ATTRITION` y `SYNAPTIC_CONSOLIDATION` según doctrina, `CognitiveTier`, `PacingPhase`, presión de Pilones y `PlayerHabit` dominante con pesos adaptativos `[0.35F..2.00F]` (actualizados por golpes anticipados, Choques Cognitivos y pérdidas de nodo en `HiveBlackboard`).
   - Alimenta `HiveSquadComposer` (escort contra estímulo predicho + especialista de operación), `HiveHtnWorldState.KEY_CAMPAIGN_OP` en `MycelialMob.cortexHtnModule`, `/mycelial mind [status|predict|campaign]` y el escaneo `[HiveMind]` de nodos en `BioScannerItem`.
+
+## Progreso compartido de campaña
+El estado autoritativo se guarda en el Overworld mediante HiveCampaignProgressData y se sincroniza con CampaignProgressPayload. Las evidencias de escaneo, extracción, interrupción de onda, contrajuego cognitivo y expedición habilitan altares, grieta y primer ciclo; la migración preserva hitos existentes. Verificar que cada evento provenga de la interacción real y que el rechazo no consuma recursos.

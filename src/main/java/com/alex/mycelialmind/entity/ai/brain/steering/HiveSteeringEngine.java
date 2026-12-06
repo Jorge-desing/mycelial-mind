@@ -15,13 +15,10 @@ public final class HiveSteeringEngine {
     public static final double DEFAULT_TIME_TO_TARGET = 0.15D;
     public static final double DEFAULT_SEPARATION_DECAY = 8.0D;
 
-    private HiveSteeringEngine() {
-    }
+    private HiveSteeringEngine() {}
 
     public static Vec3 computeSeparation(
-            double ox, double oz,
-            double[] nx, double[] nz, int count,
-            double decayCoefficient, double maxAccel) {
+            double ox, double oz, double[] nx, double[] nz, int count, double decayCoefficient, double maxAccel) {
         if (count <= 0 || nx == null || nz == null) {
             return Vec3.ZERO;
         }
@@ -44,10 +41,7 @@ public final class HiveSteeringEngine {
         return clampHorizontal(ax, az, safeMax);
     }
 
-    public static Vec3 computeCohesion(
-            double ox, double oz,
-            double[] nx, double[] nz, int count,
-            double maxAccel) {
+    public static Vec3 computeCohesion(double ox, double oz, double[] nx, double[] nz, int count, double maxAccel) {
         if (count <= 0 || nx == null || nz == null) {
             return Vec3.ZERO;
         }
@@ -67,9 +61,7 @@ public final class HiveSteeringEngine {
     }
 
     public static Vec3 computeAlignment(
-            double ovx, double ovz,
-            double[] nvx, double[] nvz, int count,
-            double maxAccel) {
+            double ovx, double ovz, double[] nvx, double[] nvz, int count, double maxAccel) {
         if (count <= 0 || nvx == null || nvz == null) {
             return Vec3.ZERO;
         }
@@ -105,9 +97,12 @@ public final class HiveSteeringEngine {
     }
 
     public static Vec3 computeArrive(
-            double ox, double oz,
-            double ovx, double ovz,
-            double tx, double tz,
+            double ox,
+            double oz,
+            double ovx,
+            double ovz,
+            double tx,
+            double tz,
             double arrivalTolerance,
             double decelerationRadius,
             double maxSpeed,
@@ -130,38 +125,39 @@ public final class HiveSteeringEngine {
     }
 
     public static Vec3 computePursuit(
-            double ox, double oz,
-            double tx, double tz,
-            double tvx, double tvz,
+            double ox,
+            double oz,
+            double tx,
+            double tz,
+            double tvx,
+            double tvz,
             double maxPredictionTicks,
             double maxAccel) {
         double dist = Math.hypot(tx - ox, tz - oz);
         double speed = Math.hypot(tvx, tvz);
-        double prediction = speed > 1.0E-4D
-                ? Math.min(Math.max(0.0D, maxPredictionTicks), dist / Math.max(0.2D, speed))
-                : 0.0D;
+        double prediction =
+                speed > 1.0E-4D ? Math.min(Math.max(0.0D, maxPredictionTicks), dist / Math.max(0.2D, speed)) : 0.0D;
         return computeSeek(ox, oz, tx + tvx * prediction, tz + tvz * prediction, maxAccel);
     }
 
     public static Vec3 computeEvade(
-            double ox, double oz,
-            double tx, double tz,
-            double tvx, double tvz,
+            double ox,
+            double oz,
+            double tx,
+            double tz,
+            double tvx,
+            double tvz,
             double maxPredictionTicks,
             double maxAccel) {
         double dist = Math.hypot(tx - ox, tz - oz);
         double speed = Math.hypot(tvx, tvz);
-        double prediction = speed > 1.0E-4D
-                ? Math.min(Math.max(0.0D, maxPredictionTicks), dist / Math.max(0.2D, speed))
-                : 0.0D;
+        double prediction =
+                speed > 1.0E-4D ? Math.min(Math.max(0.0D, maxPredictionTicks), dist / Math.max(0.2D, speed)) : 0.0D;
         return computeFlee(ox, oz, tx + tvx * prediction, tz + tvz * prediction, maxAccel);
     }
 
     public static Vec3 computePylonRepulsion(
-            double ox, double oz,
-            double pylonX, double pylonZ,
-            double avoidRadius,
-            double strength) {
+            double ox, double oz, double pylonX, double pylonZ, double avoidRadius, double strength) {
         double dx = ox - pylonX;
         double dz = oz - pylonZ;
         double distSq = dx * dx + dz * dz;
@@ -180,37 +176,48 @@ public final class HiveSteeringEngine {
      * without clumping on the exact same voxel.
      */
     public static Vec3 computeAttackSlotPosition(
-            double targetX, double targetY, double targetZ,
-            int slotIndex, int totalSlots,
-            double ringRadius, double baseAngleRad) {
+            double targetX,
+            double targetY,
+            double targetZ,
+            int slotIndex,
+            int totalSlots,
+            double ringRadius,
+            double baseAngleRad) {
         int safeTotal = Math.max(1, totalSlots);
         int normalizedSlot = Math.floorMod(slotIndex, safeTotal);
         double angle = baseAngleRad + (2.0D * Math.PI * normalizedSlot) / safeTotal;
         double safeRadius = Math.max(0.5D, ringRadius);
-        return new Vec3(
-                targetX + Math.cos(angle) * safeRadius,
-                targetY,
-                targetZ + Math.sin(angle) * safeRadius
-        );
+        return new Vec3(targetX + Math.cos(angle) * safeRadius, targetY, targetZ + Math.sin(angle) * safeRadius);
     }
 
     public static Vec3 computeBlendedSwarmSteering(
             boolean includeArrive,
-            double ox, double oz,
-            double ovx, double ovz,
-            double tx, double tz,
-            double[] nx, double[] nz,
-            double[] nvx, double[] nvz,
+            double ox,
+            double oz,
+            double ovx,
+            double ovz,
+            double tx,
+            double tz,
+            double[] nx,
+            double[] nz,
+            double[] nvx,
+            double[] nvz,
             int neighborCount,
             boolean hasPylonRepulsion,
-            double pylonX, double pylonZ,
+            double pylonX,
+            double pylonZ,
             double maxMagnitude) {
         double sumX = 0.0D;
         double sumZ = 0.0D;
 
         if (includeArrive) {
             Vec3 arrive = computeArrive(
-                    ox, oz, ovx, ovz, tx, tz,
+                    ox,
+                    oz,
+                    ovx,
+                    ovz,
+                    tx,
+                    tz,
                     DEFAULT_ARRIVAL_TOLERANCE,
                     DEFAULT_DECELERATION_RADIUS,
                     DEFAULT_MAX_SPEED,

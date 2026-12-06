@@ -1,18 +1,17 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lightweight per-dimension Hive Mind blackboard sharing recent target sightings,
@@ -42,11 +41,9 @@ public final class HiveBlackboard {
         RELAXATION
     }
 
-    public record TacticalAlarm(BlockPos origin, double radiusSqr, long expiresAtTick) {
-    }
+    public record TacticalAlarm(BlockPos origin, double radiusSqr, long expiresAtTick) {}
 
-    public record CarrionSite(Vec3 pos, long expiresAtTick) {
-    }
+    public record CarrionSite(Vec3 pos, long expiresAtTick) {}
 
     public record CarrionSnapshot(boolean existed, List<CarrionSite> sites) {
         public CarrionSnapshot {
@@ -54,22 +51,14 @@ public final class HiveBlackboard {
         }
     }
 
-    private record TargetReport(BlockPos pos, long gameTime) {
-    }
+    private record TargetReport(BlockPos pos, long gameTime) {}
 
-    private record DirectorStressState(float stress, long relaxationUntilTick) {
-    }
+    private record DirectorStressState(float stress, long relaxationUntilTick) {}
 
     private record StrategicState(
-            HiveDoctrine doctrine,
-            HiveOrder order,
-            @Nullable BlockPos rallyNodePos,
-            long nodeLossGameTime
-    ) {
-    }
+            HiveDoctrine doctrine, HiveOrder order, @Nullable BlockPos rallyNodePos, long nodeLossGameTime) {}
 
-    private HiveBlackboard() {
-    }
+    private HiveBlackboard() {}
 
     public static void reportTarget(ServerLevel level, BlockPos targetPos) {
         RECENT_TARGETS.put(level, new TargetReport(targetPos.immutable(), level.getGameTime()));
@@ -137,36 +126,29 @@ public final class HiveBlackboard {
         HiveDoctrine doctrine = HiveDoctrine.evaluate(hive, now, true);
         getInfluenceMap(level).addInfluence(lostNodePos, -0.35F, 0.50F, 0.65F);
         recordCombatStress(level, 0.18F);
-        STRATEGIC_STATES.put(level, new StrategicState(
-                doctrine,
-                doctrine.defaultOrder(),
-                lostNodePos.immutable(),
-                now
-        ));
+        STRATEGIC_STATES.put(
+                level, new StrategicState(doctrine, doctrine.defaultOrder(), lostNodePos.immutable(), now));
         updateCognitiveSnapshot(level, hive, doctrine, now);
     }
 
     public static void updateStrategicState(ServerLevel level, HiveMindSavedData hive) {
         long now = level.getGameTime();
         StrategicState prev = STRATEGIC_STATES.get(level);
-        boolean recentLoss = prev != null && prev.nodeLossGameTime() > 0L
-                && (now - prev.nodeLossGameTime()) <= NODE_LOSS_TTL_TICKS;
+        boolean recentLoss =
+                prev != null && prev.nodeLossGameTime() > 0L && (now - prev.nodeLossGameTime()) <= NODE_LOSS_TTL_TICKS;
         HiveDoctrine doctrine = HiveDoctrine.evaluate(hive, now, recentLoss);
-        STRATEGIC_STATES.put(level, new StrategicState(
-                doctrine,
-                doctrine.defaultOrder(),
-                recentLoss && prev != null ? prev.rallyNodePos() : null,
-                recentLoss && prev != null ? prev.nodeLossGameTime() : 0L
-        ));
+        STRATEGIC_STATES.put(
+                level,
+                new StrategicState(
+                        doctrine,
+                        doctrine.defaultOrder(),
+                        recentLoss && prev != null ? prev.rallyNodePos() : null,
+                        recentLoss && prev != null ? prev.nodeLossGameTime() : 0L));
         updateCognitiveSnapshot(level, hive, doctrine, now);
     }
 
     private static void updateCognitiveSnapshot(
-            ServerLevel level,
-            HiveMindSavedData hive,
-            HiveDoctrine doctrine,
-            long now
-    ) {
+            ServerLevel level, HiveMindSavedData hive, HiveDoctrine doctrine, long now) {
         var tracker = com.alex.mycelialmind.world.PurificationZoneTracker.get(level);
         HiveCognitiveBandwidth.BandwidthSnapshot bw =
                 HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary());
@@ -230,8 +212,8 @@ public final class HiveBlackboard {
 
     public static void recordSquadCasualty(ServerLevel level, BlockPos pos) {
         long now = level.getGameTime();
-        List<TargetReport> list = RECENT_CASUALTIES.computeIfAbsent(level,
-                ignored -> Collections.synchronizedList(new ArrayList<>()));
+        List<TargetReport> list =
+                RECENT_CASUALTIES.computeIfAbsent(level, ignored -> Collections.synchronizedList(new ArrayList<>()));
         synchronized (list) {
             list.removeIf(r -> (now - r.gameTime()) > SynapticCommandSystem.CASUALTY_WINDOW_TICKS);
             if (list.size() >= 32) {
@@ -249,7 +231,8 @@ public final class HiveBlackboard {
         long now = level.getGameTime();
         int count = 0;
         synchronized (list) {
-            list.removeIf(r -> (now - r.gameTime()) > Math.max(windowTicks, SynapticCommandSystem.CASUALTY_WINDOW_TICKS));
+            list.removeIf(
+                    r -> (now - r.gameTime()) > Math.max(windowTicks, SynapticCommandSystem.CASUALTY_WINDOW_TICKS));
             for (TargetReport report : list) {
                 if ((now - report.gameTime()) <= windowTicks && report.pos().distSqr(center) <= radiusSq) {
                     count++;
@@ -261,8 +244,8 @@ public final class HiveBlackboard {
 
     public static void registerCarrion(ServerLevel level, Vec3 pos, int ttlTicks) {
         long now = level.getGameTime();
-        List<CarrionSite> list = RECENT_CARRION.computeIfAbsent(level,
-                ignored -> Collections.synchronizedList(new ArrayList<>()));
+        List<CarrionSite> list =
+                RECENT_CARRION.computeIfAbsent(level, ignored -> Collections.synchronizedList(new ArrayList<>()));
         synchronized (list) {
             list.removeIf(s -> now >= s.expiresAtTick());
             if (list.size() >= 24) {
@@ -291,8 +274,7 @@ public final class HiveBlackboard {
             RECENT_CARRION.remove(level);
             return;
         }
-        RECENT_CARRION.put(level,
-                Collections.synchronizedList(new ArrayList<>(snapshot.sites())));
+        RECENT_CARRION.put(level, Collections.synchronizedList(new ArrayList<>(snapshot.sites())));
     }
 
     @Nullable
@@ -377,8 +359,8 @@ public final class HiveBlackboard {
             return;
         }
         long now = level.getGameTime();
-        List<TacticalAlarm> list = TACTICAL_ALARMS.computeIfAbsent(level,
-                ignored -> Collections.synchronizedList(new ArrayList<>()));
+        List<TacticalAlarm> list =
+                TACTICAL_ALARMS.computeIfAbsent(level, ignored -> Collections.synchronizedList(new ArrayList<>()));
         synchronized (list) {
             list.removeIf(alarm -> now >= alarm.expiresAtTick());
             while (list.size() >= 8) {

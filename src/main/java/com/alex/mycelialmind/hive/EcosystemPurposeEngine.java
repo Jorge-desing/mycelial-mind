@@ -50,8 +50,7 @@ public final class EcosystemPurposeEngine {
     public static final int WARDEN_AURA_INTERVAL_TICKS = 40;
     public static final int WARDEN_AURA_DURATION_TICKS = 60;
 
-    private EcosystemPurposeEngine() {
-    }
+    private EcosystemPurposeEngine() {}
 
     public static BloomAuraKind bloomAuraForPalette(int palette) {
         return switch (palette) {
@@ -92,10 +91,7 @@ public final class EcosystemPurposeEngine {
     }
 
     public static int computePylonEffectiveRadius(
-            int baseEffectiveRadius,
-            boolean hasAdjacentAmberConduit,
-            int adjacentBarrierCount
-    ) {
+            int baseEffectiveRadius, boolean hasAdjacentAmberConduit, int adjacentBarrierCount) {
         int bonus = (hasAdjacentAmberConduit ? AMBER_PYLON_BONUS_RADIUS : 0)
                 + (adjacentBarrierCount >= BARRIER_PYLON_REQUIRED_FACES ? BARRIER_PYLON_BONUS_RADIUS : 0);
         return Math.max(1, baseEffectiveRadius + bonus);
@@ -110,7 +106,8 @@ public final class EcosystemPurposeEngine {
         return isPurifyingProjectile || !ownedByHostileMob;
     }
 
-    public static boolean shouldDefusePyroShroom(int fuseTicks, boolean wetOrWaterDamage, boolean neutralizingSporeHit) {
+    public static boolean shouldDefusePyroShroom(
+            int fuseTicks, boolean wetOrWaterDamage, boolean neutralizingSporeHit) {
         return fuseTicks > 0 && (wetOrWaterDamage || neutralizingSporeHit);
     }
 

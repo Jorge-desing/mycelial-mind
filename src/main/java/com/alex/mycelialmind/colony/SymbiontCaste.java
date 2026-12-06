@@ -1,7 +1,7 @@
 package com.alex.mycelialmind.colony;
 
-import javax.annotation.Nullable;
 import java.util.Locale;
+import javax.annotation.Nullable;
 
 /**
  * Specialized functional castes for polymorphic Colony Symbionts.
@@ -21,13 +21,7 @@ public enum SymbiontCaste {
     private final double baseMoveSpeed;
 
     SymbiontCaste(
-            String id,
-            int index,
-            int accentColor,
-            double baseHealth,
-            double baseAttackDamage,
-            double baseMoveSpeed
-    ) {
+            String id, int index, int accentColor, double baseHealth, double baseAttackDamage, double baseMoveSpeed) {
         this.id = id;
         this.index = index;
         this.accentColor = accentColor;

@@ -1,19 +1,18 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.behavior.Behavior;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
 /**
  * Base composite {@link HiveBehaviour} managing an ordered/weighted list of child behaviours
@@ -21,6 +20,7 @@ import java.util.Set;
  */
 public abstract class GroupBehaviour<E extends LivingEntity> extends HiveBehaviour<E> {
     protected final List<Pair<HiveBehaviour<? super E>, Integer>> behaviours;
+
     @Nullable
     protected HiveBehaviour<? super E> runningBehaviour;
 
@@ -124,8 +124,7 @@ public abstract class GroupBehaviour<E extends LivingEntity> extends HiveBehavio
 
     @Override
     public String debugString() {
-        return getClass().getSimpleName() + (this.runningBehaviour != null
-                ? "[" + this.runningBehaviour.debugString() + "]"
-                : "[]");
+        return getClass().getSimpleName()
+                + (this.runningBehaviour != null ? "[" + this.runningBehaviour.debugString() + "]" : "[]");
     }
 }

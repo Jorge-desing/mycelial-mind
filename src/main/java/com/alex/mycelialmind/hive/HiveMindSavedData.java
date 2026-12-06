@@ -2,18 +2,6 @@ package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.util.EnumBitmask;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.saveddata.SavedData;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -27,6 +15,17 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * Persistent per-dimension Hive Mind memory tracking player combat stimuli,
@@ -68,14 +67,7 @@ public class HiveMindSavedData extends SavedData {
     private static final String TAG_CAMPAIGN_DIRECTOR = "CampaignDirector";
     private static final int MAX_BASE_ANCHORS = 16;
 
-    public record HyphalChunkSnapshot(
-            int chunkX,
-            int chunkZ,
-            double density,
-            int traversalCount,
-            int veinCount
-    ) {
-    }
+    public record HyphalChunkSnapshot(int chunkX, int chunkZ, double density, int traversalCount, int veinCount) {}
 
     public static final class HyphalChunkData {
         private double density;
@@ -126,7 +118,8 @@ public class HiveMindSavedData extends SavedData {
         void recordTrailPoint(BlockPos pos, boolean countTraversal) {
             BlockPos immutable = pos.immutable();
             int maxTrail = HyphalPhysics.getMaxTrailPointsPerChunk();
-            if (orderedTrail.isEmpty() || !orderedTrail.get(orderedTrail.size() - 1).equals(immutable)) {
+            if (orderedTrail.isEmpty()
+                    || !orderedTrail.get(orderedTrail.size() - 1).equals(immutable)) {
                 while (orderedTrail.size() >= maxTrail) {
                     orderedTrail.remove(0);
                 }
@@ -240,13 +233,16 @@ public class HiveMindSavedData extends SavedData {
 
         static HyphalChunkData fromTag(CompoundTag ct) {
             HyphalChunkData data = new HyphalChunkData();
-            data.density = Mth.clamp(ct.getDouble("Density"), 0.0, HyphalAdaptiveArchitectureEngine.MAX_NETWORK_DENSITY);
+            data.density =
+                    Mth.clamp(ct.getDouble("Density"), 0.0, HyphalAdaptiveArchitectureEngine.MAX_NETWORK_DENSITY);
             data.traversalCount = Math.max(0, ct.getInt("Traversals"));
             data.lastVisitTick = Math.max(0L, ct.getLong("LastVisit"));
             data.lastAmbushTick = ct.contains("LastAmbush") ? ct.getLong("LastAmbush") : -1L;
             if (ct.contains("Waypoints", Tag.TAG_LIST)) {
                 ListTag wpList = ct.getList("Waypoints", Tag.TAG_LONG);
-                for (int i = 0; i < wpList.size() && i < HyphalAdaptiveArchitectureEngine.MAX_WAYPOINTS_PER_CHUNK; i++) {
+                for (int i = 0;
+                        i < wpList.size() && i < HyphalAdaptiveArchitectureEngine.MAX_WAYPOINTS_PER_CHUNK;
+                        i++) {
                     data.routeWaypoints.add(BlockPos.of(((LongTag) wpList.get(i)).getAsLong()));
                 }
             }
@@ -302,12 +298,13 @@ public class HiveMindSavedData extends SavedData {
                 double heightToWidthRatio,
                 double lightDensity,
                 int totalSteps,
-                long createdTick
-        ) {
+                long createdTick) {
             this.corePos = corePos.immutable();
             this.primaryBlockId = primaryBlockId != null ? primaryBlockId : "";
             this.pillarBlockId = pillarBlockId != null ? pillarBlockId : "";
-            this.proportion = proportion != null ? proportion : HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY;
+            this.proportion = proportion != null
+                    ? proportion
+                    : HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY;
             this.roomSpan = roomSpan;
             this.heightToWidthRatio = heightToWidthRatio;
             this.lightDensity = lightDensity;
@@ -433,8 +430,7 @@ public class HiveMindSavedData extends SavedData {
                     tag.contains("HWRatio") ? tag.getDouble("HWRatio") : 1.0,
                     tag.contains("LightDensity") ? tag.getDouble("LightDensity") : 0.5,
                     Math.max(1, tag.getInt("TotalSteps")),
-                    tag.getLong("LastStepTick")
-            );
+                    tag.getLong("LastStepTick"));
             site.placedSteps = Math.max(0, tag.getInt("PlacedSteps"));
             site.photophobicStrikes = Math.max(0, tag.getInt("PhotoStrikes"));
             site.completed = tag.getBoolean("Completed");
@@ -457,11 +453,8 @@ public class HiveMindSavedData extends SavedData {
     public static final double DECEPTION_FALSE_BOOST = 150.0;
     public static final int MATRIARCH_REMISSION_DURATION_TICKS = 24000; // 20 minutes
 
-    private static final SavedData.Factory<HiveMindSavedData> FACTORY = new SavedData.Factory<>(
-            HiveMindSavedData::new,
-            HiveMindSavedData::load,
-            null
-    );
+    private static final SavedData.Factory<HiveMindSavedData> FACTORY =
+            new SavedData.Factory<>(HiveMindSavedData::new, HiveMindSavedData::load, null);
 
     private double threatLevel;
     private int lastWaveMilestone;
@@ -476,8 +469,10 @@ public class HiveMindSavedData extends SavedData {
     private StimulusType lastStimulusType;
     private int stimulusStreak;
     private long lastStimulusGameTime;
+
     @Nullable
     private StimulusType falseStimulus;
+
     private long deceptionUntilGameTime;
     private long deceptionCooldownUntilGameTime;
     private double deceptionAppliedBoost;
@@ -528,8 +523,8 @@ public class HiveMindSavedData extends SavedData {
             HiveCycleSavedData cycles = HiveCycleSavedData.get(level);
             data.cycleLearningMultiplier = HiveCycleEngine.computeLearningMultiplier(
                     cycles.isCycleActive(), cycles.getActiveCycleNumber(), cycles.getActiveMutatorMask());
-            data.cycleThresholdScale = HiveCycleEngine.computeThresholdScale(
-                    cycles.isCycleActive(), cycles.getActiveMutatorMask());
+            data.cycleThresholdScale =
+                    HiveCycleEngine.computeThresholdScale(cycles.isCycleActive(), cycles.getActiveMutatorMask());
         }
         if (!data.activeTraitStateInitialized) {
             data.recomputeActiveTraits(level.getGameTime());
@@ -551,13 +546,17 @@ public class HiveMindSavedData extends SavedData {
         double pivotMult = 1.0;
 
         if (lastStimulusType == type) {
-            boolean withinWindow = currentGameTime < 0L || lastStimulusGameTime < 0L
+            boolean withinWindow = currentGameTime < 0L
+                    || lastStimulusGameTime < 0L
                     || (currentGameTime - lastStimulusGameTime) <= 100L;
             stimulusStreak = withinWindow ? Math.min(6, stimulusStreak + 1) : 1;
             momentumMult = 1.0 + Math.min(0.45, stimulusStreak * 0.075);
         } else {
-            boolean realTimeAdvance = currentGameTime < 0L || lastStimulusGameTime < 0L || currentGameTime > lastStimulusGameTime;
-            if (realTimeAdvance && lastStimulusType != null && stimulusScores.getOrDefault(lastStimulusType, 0.0) >= threshold) {
+            boolean realTimeAdvance =
+                    currentGameTime < 0L || lastStimulusGameTime < 0L || currentGameTime > lastStimulusGameTime;
+            if (realTimeAdvance
+                    && lastStimulusType != null
+                    && stimulusScores.getOrDefault(lastStimulusType, 0.0) >= threshold) {
                 pivotMult = 1.35;
             }
             stimulusStreak = 0;
@@ -565,7 +564,11 @@ public class HiveMindSavedData extends SavedData {
         lastStimulusType = type;
         lastStimulusGameTime = currentGameTime;
 
-        double scaled = rawAmount * MycelialConfig.LEARNING_MULTIPLIER.get() * cycleLearningMultiplier * momentumMult * pivotMult;
+        double scaled = rawAmount
+                * MycelialConfig.LEARNING_MULTIPLIER.get()
+                * cycleLearningMultiplier
+                * momentumMult
+                * pivotMult;
         double current = stimulusScores.getOrDefault(type, 0.0);
         double updated = Mth.clamp(current + scaled, 0.0, 1000.0);
         stimulusScores.put(type, updated);
@@ -595,8 +598,8 @@ public class HiveMindSavedData extends SavedData {
             double mastery = getTraitMastery(trait);
             double nextScore = current;
             if (current > 0.0) {
-                double dimScale = 1.0D + PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(
-                        anchoredDimensionMask, type);
+                double dimScale = 1.0D
+                        + PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(anchoredDimensionMask, type);
                 double baseDecay = (current > tier1Threshold ? amount * tier2Mult : amount) * dimScale;
                 double effectiveDecay = baseDecay * (1.0 - 0.50 * mastery);
                 nextScore = Math.max(0.0, current - effectiveDecay);
@@ -648,7 +651,8 @@ public class HiveMindSavedData extends SavedData {
         }
 
         if (!hyphalChunks.isEmpty()) {
-            Iterator<Map.Entry<Long, HyphalChunkData>> hyphalIt = hyphalChunks.entrySet().iterator();
+            Iterator<Map.Entry<Long, HyphalChunkData>> hyphalIt =
+                    hyphalChunks.entrySet().iterator();
             double baseHyphalDecay = Math.max(0.5, amount * 0.75);
             while (hyphalIt.hasNext()) {
                 HyphalChunkData hc = hyphalIt.next().getValue();
@@ -673,7 +677,10 @@ public class HiveMindSavedData extends SavedData {
             }
         }
 
-        if (changed || (currentGameTime >= 0L && suppressedUntilGameTime > 0L && currentGameTime >= suppressedUntilGameTime)) {
+        if (changed
+                || (currentGameTime >= 0L
+                        && suppressedUntilGameTime > 0L
+                        && currentGameTime >= suppressedUntilGameTime)) {
             if (currentGameTime >= 0L && suppressedUntilGameTime > 0L && currentGameTime >= suppressedUntilGameTime) {
                 suppressedUntilGameTime = 0L;
             }
@@ -1198,7 +1205,8 @@ public class HiveMindSavedData extends SavedData {
             HiveHotspot existing = hotspots.get(i);
             if (existing.pos().distSqr(immutable) <= 256.0D) {
                 double merged = Math.min(100.0, existing.intensity() + intensity);
-                StimulusType dominant = intensity >= existing.intensity() * 0.5 ? threatType : existing.dominantThreat();
+                StimulusType dominant =
+                        intensity >= existing.intensity() * 0.5 ? threatType : existing.dominantThreat();
                 hotspots.set(i, new HiveHotspot(immutable, merged, gameTime, dominant));
                 setDirty();
                 return;
@@ -1214,7 +1222,9 @@ public class HiveMindSavedData extends SavedData {
 
     @Nullable
     public HiveHotspot getHottestSpot() {
-        return hotspots.stream().max(Comparator.comparingDouble(HiveHotspot::intensity)).orElse(null);
+        return hotspots.stream()
+                .max(Comparator.comparingDouble(HiveHotspot::intensity))
+                .orElse(null);
     }
 
     public List<HiveHotspot> getHotspots() {
@@ -1388,9 +1398,9 @@ public class HiveMindSavedData extends SavedData {
             boolean inProtectedZone,
             boolean nearSymbioticNode,
             boolean isCrouching,
-            long gameTime
-    ) {
-        return recordRouteStep(chunkPos, groundPos, changedChunk, inProtectedZone, nearSymbioticNode, isCrouching, gameTime, true);
+            long gameTime) {
+        return recordRouteStep(
+                chunkPos, groundPos, changedChunk, inProtectedZone, nearSymbioticNode, isCrouching, gameTime, true);
     }
 
     public synchronized double recordRouteStep(
@@ -1401,8 +1411,7 @@ public class HiveMindSavedData extends SavedData {
             boolean nearSymbioticNode,
             boolean isCrouching,
             long gameTime,
-            boolean recordTrailTraversal
-    ) {
+            boolean recordTrailTraversal) {
         long key = chunkPos.toLong();
         HyphalChunkData chunk = hyphalChunks.get(key);
         if (chunk == null) {
@@ -1438,11 +1447,7 @@ public class HiveMindSavedData extends SavedData {
     }
 
     public synchronized void recordTrailPoint(
-            ChunkPos chunkPos,
-            BlockPos groundPos,
-            boolean countTraversal,
-            long gameTime
-    ) {
+            ChunkPos chunkPos, BlockPos groundPos, boolean countTraversal, long gameTime) {
         if (groundPos == null) {
             return;
         }
@@ -1457,8 +1462,8 @@ public class HiveMindSavedData extends SavedData {
 
     public synchronized void setHyphalDensity(ChunkPos chunkPos, double density, long gameTime) {
         long key = chunkPos.toLong();
-        double clamped = Mth.clamp(Double.isFinite(density) ? density : 0.0,
-                0.0, HyphalAdaptiveArchitectureEngine.MAX_NETWORK_DENSITY);
+        double clamped = Mth.clamp(
+                Double.isFinite(density) ? density : 0.0, 0.0, HyphalAdaptiveArchitectureEngine.MAX_NETWORK_DENSITY);
         HyphalChunkData chunk = hyphalChunks.get(key);
         if (chunk == null && clamped <= 0.0) {
             return;
@@ -1604,7 +1609,8 @@ public class HiveMindSavedData extends SavedData {
         }
     }
 
-    public synchronized List<HyphalChunkSnapshot> getDenseHyphalChunksWithin(ChunkPos center, int chunkRadius, int limit) {
+    public synchronized List<HyphalChunkSnapshot> getDenseHyphalChunksWithin(
+            ChunkPos center, int chunkRadius, int limit) {
         if (chunkRadius < 0 || limit <= 0) {
             return List.of();
         }
@@ -1619,8 +1625,7 @@ public class HiveMindSavedData extends SavedData {
                 out.add(new HyphalChunkSnapshot(cp.x, cp.z, hc.density, hc.traversalCount, hc.activeVeins.size()));
             }
         }
-        out.sort(Comparator
-                .comparingLong((HyphalChunkSnapshot snap) -> {
+        out.sort(Comparator.comparingLong((HyphalChunkSnapshot snap) -> {
                     long dx = (long) snap.chunkX() - center.x;
                     long dz = (long) snap.chunkZ() - center.z;
                     return dx * dx + dz * dz;
@@ -1681,10 +1686,7 @@ public class HiveMindSavedData extends SavedData {
     }
 
     public synchronized void recordArchitecturalBlockPlacement(
-            @Nullable String blockId,
-            boolean isPillarLike,
-            boolean isLightSource
-    ) {
+            @Nullable String blockId, boolean isPillarLike, boolean isLightSource) {
         if (blockId == null || blockId.isBlank()) {
             return;
         }
@@ -1721,8 +1723,8 @@ public class HiveMindSavedData extends SavedData {
             if (isPillarLike) {
                 pillarArchitecturalBlockId = blockId;
             } else if (pillarArchitecturalBlockId.isBlank()) {
-                pillarArchitecturalBlockId = HyphalAdaptiveArchitectureEngine
-                        .resolveCompanionPillarBlockId(primaryArchitecturalBlockId);
+                pillarArchitecturalBlockId =
+                        HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(primaryArchitecturalBlockId);
             }
         }
         setDirty();
@@ -1730,10 +1732,10 @@ public class HiveMindSavedData extends SavedData {
 
     public synchronized void recordArchitecturalGeometry(double roomSpan, double hToWRatio, double lightDensity) {
         int sample = Math.max(1, architecturalSampleCount);
-        typicalRoomSpan = HyphalAdaptiveArchitectureEngine.updateRunningMetric(
-                typicalRoomSpan, roomSpan, sample, 2.0, 16.0);
-        heightToWidthRatio = HyphalAdaptiveArchitectureEngine.updateRunningMetric(
-                heightToWidthRatio, hToWRatio, sample, 0.4, 3.0);
+        typicalRoomSpan =
+                HyphalAdaptiveArchitectureEngine.updateRunningMetric(typicalRoomSpan, roomSpan, sample, 2.0, 16.0);
+        heightToWidthRatio =
+                HyphalAdaptiveArchitectureEngine.updateRunningMetric(heightToWidthRatio, hToWRatio, sample, 0.4, 3.0);
         architecturalLightDensity = HyphalAdaptiveArchitectureEngine.updateRunningMetric(
                 architecturalLightDensity, lightDensity, sample, 0.0, 1.0);
         setDirty();
@@ -1749,8 +1751,7 @@ public class HiveMindSavedData extends SavedData {
                 typicalRoomSpan,
                 heightToWidthRatio,
                 architecturalLightDensity,
-                architecturalSampleCount
-        );
+                architecturalSampleCount);
     }
 
     public synchronized void registerBlindSpotSite(BlindSpotOutbreakSite site) {
@@ -2010,7 +2011,10 @@ public class HiveMindSavedData extends SavedData {
 
         if (tag.contains(TAG_HYPHAL_CHUNKS, Tag.TAG_LIST)) {
             ListTag hyphalList = tag.getList(TAG_HYPHAL_CHUNKS, Tag.TAG_COMPOUND);
-            for (int i = 0; i < hyphalList.size() && data.hyphalChunks.size() < HyphalAdaptiveArchitectureEngine.MAX_TRACKED_ROUTE_CHUNKS; i++) {
+            for (int i = 0;
+                    i < hyphalList.size()
+                            && data.hyphalChunks.size() < HyphalAdaptiveArchitectureEngine.MAX_TRACKED_ROUTE_CHUNKS;
+                    i++) {
                 CompoundTag hcTag = hyphalList.getCompound(i);
                 HyphalChunkData hc = HyphalChunkData.fromTag(hcTag);
                 if (!hc.isEmpty()) {
@@ -2023,15 +2027,12 @@ public class HiveMindSavedData extends SavedData {
             CompoundTag archTag = tag.getCompound(TAG_ARCHITECTURAL_ACCENT);
             data.primaryArchitecturalBlockId = archTag.getString("PrimaryBlock");
             data.pillarArchitecturalBlockId = archTag.getString("PillarBlock");
-            data.typicalRoomSpan = archTag.contains("RoomSpan")
-                    ? Mth.clamp(archTag.getDouble("RoomSpan"), 2.0, 16.0)
-                    : 5.0;
-            data.heightToWidthRatio = archTag.contains("HWRatio")
-                    ? Mth.clamp(archTag.getDouble("HWRatio"), 0.4, 3.0)
-                    : 1.0;
-            data.architecturalLightDensity = archTag.contains("LightDensity")
-                    ? Mth.clamp(archTag.getDouble("LightDensity"), 0.0, 1.0)
-                    : 0.5;
+            data.typicalRoomSpan =
+                    archTag.contains("RoomSpan") ? Mth.clamp(archTag.getDouble("RoomSpan"), 2.0, 16.0) : 5.0;
+            data.heightToWidthRatio =
+                    archTag.contains("HWRatio") ? Mth.clamp(archTag.getDouble("HWRatio"), 0.4, 3.0) : 1.0;
+            data.architecturalLightDensity =
+                    archTag.contains("LightDensity") ? Mth.clamp(archTag.getDouble("LightDensity"), 0.0, 1.0) : 0.5;
             data.architecturalSampleCount = Math.max(0, archTag.getInt("SampleCount"));
             data.architecturalLightBlockCount = Math.max(0, archTag.getInt("LightBlocks"));
             data.architecturalStructuralBlockCount = Math.max(0, archTag.getInt("StructuralBlocks"));
@@ -2055,7 +2056,10 @@ public class HiveMindSavedData extends SavedData {
 
         if (tag.contains(TAG_BLIND_SPOT_SITES, Tag.TAG_LIST)) {
             ListTag blindList = tag.getList(TAG_BLIND_SPOT_SITES, Tag.TAG_COMPOUND);
-            for (int i = 0; i < blindList.size() && data.blindSpotSites.size() < HyphalAdaptiveArchitectureEngine.MAX_ACTIVE_BLIND_SPOTS; i++) {
+            for (int i = 0;
+                    i < blindList.size()
+                            && data.blindSpotSites.size() < HyphalAdaptiveArchitectureEngine.MAX_ACTIVE_BLIND_SPOTS;
+                    i++) {
                 BlindSpotOutbreakSite site = BlindSpotOutbreakSite.fromTag(blindList.getCompound(i));
                 data.blindSpotSites.put(site.getCorePos(), site);
             }

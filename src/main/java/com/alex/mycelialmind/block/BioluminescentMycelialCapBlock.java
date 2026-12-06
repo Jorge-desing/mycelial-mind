@@ -1,13 +1,14 @@
 package com.alex.mycelialmind.block;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.hive.PlayerDiscoveryData;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -39,8 +40,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.List;
 
 /**
  * Bioluminescent mycelial mushroom cap that illuminates caves and outbreaks,
@@ -81,22 +80,30 @@ public class BioluminescentMycelialCapBlock extends Block {
             BlockState below = level.getBlockState(pos.below());
             boolean rich = below.is(ModBlocks.CREEPING_MYCELIUM.get()) || below.is(ModBlocks.MYCELIAL_STONE.get());
             HiveMindSavedData hive = HiveMindSavedData.get(level);
-            HiveProgressionTier act = HiveProgressionTier.resolveEffectiveTier(
-                    hive.getThreatLevel(), hive.getHighestTierReached());
+            HiveProgressionTier act =
+                    HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
             boolean inRemission = hive.isMatriarchRemissionActive(level.getGameTime());
             float chance = Math.min(0.95F, (rich ? 0.50F : 0.25F) * act.floraRegrowthMultiplier(inRemission));
             if (random.nextFloat() < chance) {
                 level.setBlockAndUpdate(pos, state.setValue(MATURE, true));
                 level.updateNeighbourForOutputSignal(pos, this);
-                level.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
-                        4, 0.2, 0.2, 0.2, 0.01);
+                level.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.6,
+                        pos.getZ() + 0.5,
+                        4,
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.01);
             }
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (player.getMainHandItem().is(ModItems.BIO_SCANNER.get())
                 || player.getOffhandItem().is(ModItems.BIO_SCANNER.get())) {
             return InteractionResult.PASS;
@@ -108,8 +115,8 @@ public class BioluminescentMycelialCapBlock extends Block {
             serverLevel.setBlockAndUpdate(pos, state.setValue(MATURE, false));
             serverLevel.updateNeighbourForOutputSignal(pos, this);
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-            HiveProgressionTier act = HiveProgressionTier.resolveEffectiveTier(
-                    hive.getThreatLevel(), hive.getHighestTierReached());
+            HiveProgressionTier act =
+                    HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
             int yieldCount = serverLevel.random.nextFloat() < act.floraBonusYieldChance() ? 2 : 1;
             ItemStack spore = new ItemStack(ModItems.LATENT_SPORE.get(), yieldCount);
             if (!player.getInventory().add(spore)) {
@@ -120,12 +127,21 @@ public class BioluminescentMycelialCapBlock extends Block {
             }
             ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), yieldCount);
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 200, 0, false, false));
-            serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                    pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5,
-                    10, 0.25, 0.25, 0.25, 0.02);
+            serverLevel.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.6,
+                    pos.getZ() + 0.5,
+                    10,
+                    0.25,
+                    0.25,
+                    0.25,
+                    0.02);
             serverLevel.playSound(null, pos, ModSounds.SPORE_ANTIDOTE_CURE.get(), SoundSource.BLOCKS, 0.75F, 1.25F);
-            player.displayClientMessage(Component.translatable("message.mycelialmind.flora_harvested_cap")
-                    .withStyle(ChatFormatting.AQUA), true);
+            player.displayClientMessage(
+                    Component.translatable("message.mycelialmind.flora_harvested_cap")
+                            .withStyle(ChatFormatting.AQUA),
+                    true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -138,19 +154,24 @@ public class BioluminescentMycelialCapBlock extends Block {
             BlockPos pos,
             Player player,
             InteractionHand hand,
-            BlockHitResult hitResult
-    ) {
-        if (!state.getValue(MATURE)
-                && (stack.is(Items.BONE_MEAL) || stack.is(ModItems.MYCELIAL_BIOMASS.get()))) {
+            BlockHitResult hitResult) {
+        if (!state.getValue(MATURE) && (stack.is(Items.BONE_MEAL) || stack.is(ModItems.MYCELIAL_BIOMASS.get()))) {
             if (level instanceof ServerLevel serverLevel) {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
                 serverLevel.setBlockAndUpdate(pos, state.setValue(MATURE, true));
                 serverLevel.updateNeighbourForOutputSignal(pos, this);
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
-                        18, 0.6, 0.5, 0.6, 0.03);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.7,
+                        pos.getZ() + 0.5,
+                        18,
+                        0.6,
+                        0.5,
+                        0.6,
+                        0.03);
                 serverLevel.playSound(null, pos, ModSounds.BLOCK_MYCELIUM_PLACE.get(), SoundSource.BLOCKS, 0.85F, 1.2F);
                 if (player.isAlive()) {
                     player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0));
@@ -164,8 +185,10 @@ public class BioluminescentMycelialCapBlock extends Block {
                 if (player instanceof ServerPlayer serverPlayer) {
                     PlayerDiscoveryData.unlockSecret(serverPlayer, ProgressionGoalEngine.SECRET_SEALED_BIO_VAULT);
                 }
-                player.displayClientMessage(Component.translatable("message.mycelialmind.flora_symbiotic_shower")
-                        .withStyle(ChatFormatting.GREEN), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.flora_symbiotic_shower")
+                                .withStyle(ChatFormatting.GREEN),
+                        true);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
@@ -186,16 +209,21 @@ public class BioluminescentMycelialCapBlock extends Block {
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int chance = state.getValue(MATURE) ? 4 : 14;
         if (random.nextInt(chance) == 0) {
-            level.addParticle(ModParticles.BIO_LUME.get(),
+            level.addParticle(
+                    ModParticles.BIO_LUME.get(),
                     pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.4,
                     pos.getY() + 0.65,
                     pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.4,
-                    0.0, 0.015, 0.0);
+                    0.0,
+                    0.015,
+                    0.0);
         }
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.bioluminescent_mycelial_cap").withStyle(ChatFormatting.AQUA));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.bioluminescent_mycelial_cap")
+                .withStyle(ChatFormatting.AQUA));
     }
 }

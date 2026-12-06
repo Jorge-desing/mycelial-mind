@@ -1,12 +1,11 @@
 package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.config.MycelialConfig;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 /**
  * Pure, world-independent physics and topology primitives for literal-trail Hyphal Veins:
@@ -52,8 +51,7 @@ public final class HyphalPhysics {
     public static final byte FACE_UP = 1 << 5;
     public static final byte ALL_FACES_MASK = FACE_DOWN | FACE_NORTH | FACE_EAST | FACE_SOUTH | FACE_WEST | FACE_UP;
 
-    private HyphalPhysics() {
-    }
+    private HyphalPhysics() {}
 
     public static int getRootTraversalThreshold() {
         return MycelialConfig.SPEC.isLoaded()
@@ -254,12 +252,7 @@ public final class HyphalPhysics {
      * veins amplified by turgor, with 75% penalty mitigation for Chitin Boots or crouching.
      */
     public static float computeEntityDragFactor(
-            int strength,
-            float turgor,
-            boolean isMycelialMob,
-            boolean wearingChitinBoots,
-            boolean isCrouching
-    ) {
+            int strength, float turgor, boolean isMycelialMob, boolean wearingChitinBoots, boolean isCrouching) {
         if (isMycelialMob) {
             return MYCELIAL_MOB_SPEED_BOOST;
         }

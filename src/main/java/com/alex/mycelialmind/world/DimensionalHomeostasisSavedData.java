@@ -2,6 +2,13 @@ package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -12,14 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-
 /**
  * Persists per-chunk dimensional immune stress, active antibody cyst counts,
  * and player-placed foreign blocks in deep_mycelium.
@@ -29,20 +28,11 @@ public class DimensionalHomeostasisSavedData extends SavedData {
     private static final String TAG_CHUNKS = "Chunks";
     private static final int MAX_FOREIGN_BLOCKS_PER_CHUNK = 96;
 
-    private static final SavedData.Factory<DimensionalHomeostasisSavedData> FACTORY = new SavedData.Factory<>(
-            DimensionalHomeostasisSavedData::new,
-            DimensionalHomeostasisSavedData::load,
-            null
-    );
+    private static final SavedData.Factory<DimensionalHomeostasisSavedData> FACTORY =
+            new SavedData.Factory<>(DimensionalHomeostasisSavedData::new, DimensionalHomeostasisSavedData::load, null);
 
     public record InflamedChunkSnapshot(
-            int chunkX,
-            int chunkZ,
-            double stress,
-            HomeostasisStage stage,
-            int sensitization
-    ) {
-    }
+            int chunkX, int chunkZ, double stress, HomeostasisStage stage, int sensitization) {}
 
     public static final class ChunkState {
         private double stress;
@@ -118,10 +108,10 @@ public class DimensionalHomeostasisSavedData extends SavedData {
         int cx = center.x;
         int cz = center.z;
         long[] neighbors = {
-                ChunkPos.asLong(cx + 1, cz),
-                ChunkPos.asLong(cx - 1, cz),
-                ChunkPos.asLong(cx, cz + 1),
-                ChunkPos.asLong(cx, cz - 1)
+            ChunkPos.asLong(cx + 1, cz),
+            ChunkPos.asLong(cx - 1, cz),
+            ChunkPos.asLong(cx, cz + 1),
+            ChunkPos.asLong(cx, cz - 1)
         };
         for (long key : neighbors) {
             ChunkState n = chunks.get(key);
@@ -192,11 +182,11 @@ public class DimensionalHomeostasisSavedData extends SavedData {
         int maxSens = getSensitization(center);
         int cx = center.x;
         int cz = center.z;
-        for (long key : new long[]{
-                ChunkPos.asLong(cx + 1, cz),
-                ChunkPos.asLong(cx - 1, cz),
-                ChunkPos.asLong(cx, cz + 1),
-                ChunkPos.asLong(cx, cz - 1)
+        for (long key : new long[] {
+            ChunkPos.asLong(cx + 1, cz),
+            ChunkPos.asLong(cx - 1, cz),
+            ChunkPos.asLong(cx, cz + 1),
+            ChunkPos.asLong(cx, cz - 1)
         }) {
             ChunkState n = chunks.get(key);
             if (n != null && n.sensitizationLevel > maxSens) {
@@ -261,7 +251,8 @@ public class DimensionalHomeostasisSavedData extends SavedData {
             long lastWaveTick = state.lastLeukocyteWaveTick;
             if (lastWaveTick > 0L
                     && (currentGameTime < lastWaveTick
-                    || currentGameTime - lastWaveTick >= DimensionalHomeostasisEngine.LEUKOCYTE_PATROL_COOLDOWN_TICKS)) {
+                            || currentGameTime - lastWaveTick
+                                    >= DimensionalHomeostasisEngine.LEUKOCYTE_PATROL_COOLDOWN_TICKS)) {
                 state.lastLeukocyteWaveTick = 0L;
                 changed = true;
             }
@@ -282,7 +273,8 @@ public class DimensionalHomeostasisSavedData extends SavedData {
         return state != null && !state.foreignBlocks.isEmpty();
     }
 
-    public synchronized List<InflamedChunkSnapshot> getInflamedChunksWithin(ChunkPos center, int chunkRadius, int limit) {
+    public synchronized List<InflamedChunkSnapshot> getInflamedChunksWithin(
+            ChunkPos center, int chunkRadius, int limit) {
         if (chunkRadius < 0 || limit <= 0) {
             return List.of();
         }
@@ -295,14 +287,14 @@ public class DimensionalHomeostasisSavedData extends SavedData {
             ChunkPos cp = new ChunkPos(entry.getKey());
             if (Math.abs(cp.x - center.x) <= chunkRadius && Math.abs(cp.z - center.z) <= chunkRadius) {
                 out.add(new InflamedChunkSnapshot(
-                        cp.x, cp.z, cs.stress,
+                        cp.x,
+                        cp.z,
+                        cs.stress,
                         DimensionalHomeostasisEngine.stageForStress(cs.stress),
-                        cs.sensitizationLevel
-                ));
+                        cs.sensitizationLevel));
             }
         }
-        out.sort(Comparator
-                .comparingLong((InflamedChunkSnapshot snapshot) -> {
+        out.sort(Comparator.comparingLong((InflamedChunkSnapshot snapshot) -> {
                     long dx = (long) snapshot.chunkX() - center.x;
                     long dz = (long) snapshot.chunkZ() - center.z;
                     return dx * dx + dz * dz;
@@ -342,12 +334,7 @@ public class DimensionalHomeostasisSavedData extends SavedData {
      * Returns true if at least one chunk dropped from IMMUNE_RESPONSE below threshold.
      */
     public synchronized boolean sedateArea(
-            ChunkPos center,
-            int chunkRadius,
-            double amount,
-            int sensitizationReduction,
-            long gameTime
-    ) {
+            ChunkPos center, int chunkRadius, double amount, int sensitizationReduction, long gameTime) {
         if (amount <= 0.0 && sensitizationReduction <= 0) {
             return false;
         }
@@ -356,7 +343,8 @@ public class DimensionalHomeostasisSavedData extends SavedData {
             for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
                 ChunkPos target = new ChunkPos(center.x + dx, center.z + dz);
                 if (sensitizationReduction > 0 && getSensitization(target) > 0) {
-                    int sensDrop = (dx == 0 && dz == 0) ? sensitizationReduction : Math.max(1, sensitizationReduction - 1);
+                    int sensDrop =
+                            (dx == 0 && dz == 0) ? sensitizationReduction : Math.max(1, sensitizationReduction - 1);
                     adjustSensitization(target, -sensDrop);
                 }
                 double before = getStress(target);
@@ -466,8 +454,10 @@ public class DimensionalHomeostasisSavedData extends SavedData {
     }
 
     private static boolean isEmpty(ChunkState state) {
-        return state.stress <= 0.0 && state.foreignBlocks.isEmpty()
-                && state.activeCystCount <= 0 && state.sensitizationLevel <= 0
+        return state.stress <= 0.0
+                && state.foreignBlocks.isEmpty()
+                && state.activeCystCount <= 0
+                && state.sensitizationLevel <= 0
                 && state.lastLeukocyteWaveTick <= 0L
                 && state.lastStageId == HomeostasisStage.STABLE.id();
     }

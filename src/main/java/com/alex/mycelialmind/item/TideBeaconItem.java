@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.hive.HiveBlackboard;
@@ -11,13 +10,15 @@ import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.network.JuiceCuePayload;
 import com.alex.mycelialmind.registry.ModDamageTypes;
 import com.alex.mycelialmind.registry.ModEffects;
+import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -29,8 +30,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
-
-import java.util.List;
 
 /**
  * Relic dropped by the Spore Behemoth.
@@ -53,7 +52,8 @@ public class TideBeaconItem extends Item {
             }
             hive.reduceThreat(10.0);
 
-            for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(18.0D))) {
+            for (LivingEntity entity : serverLevel.getEntitiesOfClass(
+                    LivingEntity.class, player.getBoundingBox().inflate(18.0D))) {
                 if (entity.distanceToSqr(player) > 324.0D) {
                     continue;
                 }
@@ -61,7 +61,9 @@ public class TideBeaconItem extends Item {
                     if (mob.isAlliedEscort()) {
                         continue;
                     }
-                    mob.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.PURIFICATION_PURGE, player, player), 10.0F);
+                    mob.hurt(
+                            ModDamageTypes.source(serverLevel, ModDamageTypes.PURIFICATION_PURGE, player, player),
+                            10.0F);
                     mob.triggerDesync(SynapticCommandSystem.DESYNC_DURATION_TICKS);
                     mob.removeEffect(net.minecraft.world.effect.MobEffects.ABSORPTION);
                     mob.removeEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
@@ -80,13 +82,26 @@ public class TideBeaconItem extends Item {
                         1,
                         DimensionalHomeostasisEngine.SUPPRESSOR_SEDATION * 0.5D,
                         0,
-                        null
-                );
+                        null);
             }
 
-            serverLevel.sendParticles(ModParticles.TIDE_MOTE.get(), player.getX(), player.getY() + 1.0, player.getZ(),
-                    48, 3.0, 1.5, 3.0, 0.08);
-            serverLevel.playSound(null, player.blockPosition(), ModSounds.TIDE_BEACON_ACTIVATE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            serverLevel.sendParticles(
+                    ModParticles.TIDE_MOTE.get(),
+                    player.getX(),
+                    player.getY() + 1.0,
+                    player.getZ(),
+                    48,
+                    3.0,
+                    1.5,
+                    3.0,
+                    0.08);
+            serverLevel.playSound(
+                    null,
+                    player.blockPosition(),
+                    ModSounds.TIDE_BEACON_ACTIVATE.get(),
+                    SoundSource.PLAYERS,
+                    1.0F,
+                    1.0F);
 
             for (ServerPlayer sp : serverLevel.players()) {
                 PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(serverLevel, sp));
@@ -99,7 +114,8 @@ public class TideBeaconItem extends Item {
                 JuiceCuePayload.sendToPlayer(sp, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 0.95F, sp.position());
             }
             player.getCooldowns().addCooldown(this, 100);
-            stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            stack.hurtAndBreak(
+                    1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }

@@ -9,6 +9,10 @@ import com.alex.mycelialmind.colony.SymbiontRank;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.registry.ModParticles;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -18,17 +22,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.phys.AABB;
 
-import javax.annotation.Nullable;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-
 /**
  * Sentinel caste combat & perimeter patrol goal. Also engages attackers directly in self-defense.
  */
 public class SymbiontSentinelGoal extends AbstractSymbiontCasteGoal {
     @Nullable
     private LivingEntity target;
+
     private int attackCooldown = 0;
     private int patrolIndex = 0;
     private int scanCooldown = 0;
@@ -94,11 +94,20 @@ public class SymbiontSentinelGoal extends AbstractSymbiontCasteGoal {
                     float preHp = target.getHealth();
                     if (worker.doHurtTarget(target)) {
                         killed = !target.isAlive() || target.getHealth() <= 0.0F || preHp <= 0.0F;
-                        if (colony != null && (worker.getRank() == SymbiontRank.SOVEREIGN
-                                || colony.hasTrait(SovereignTrait.APEX_GUARDIAN_MATRIX))) {
+                        if (colony != null
+                                && (worker.getRank() == SymbiontRank.SOVEREIGN
+                                        || colony.hasTrait(SovereignTrait.APEX_GUARDIAN_MATRIX))) {
                             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1));
-                            level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                                    target.getX(), target.getY() + 0.8, target.getZ(), 1, 0, 0, 0, 0);
+                            level.sendParticles(
+                                    ModParticles.PSYCHIC_WAVE.get(),
+                                    target.getX(),
+                                    target.getY() + 0.8,
+                                    target.getZ(),
+                                    1,
+                                    0,
+                                    0,
+                                    0,
+                                    0);
                         }
                     }
                     attackCooldown = 16;
@@ -122,7 +131,8 @@ public class SymbiontSentinelGoal extends AbstractSymbiontCasteGoal {
             }
             BlockPos patrolPoint = pickNextPatrolPoint(colony);
             if (worker.blockPosition().distSqr(patrolPoint) > 9.0D) {
-                worker.getNavigation().moveTo(patrolPoint.getX() + 0.5D, patrolPoint.getY(), patrolPoint.getZ() + 0.5D, 1.05D);
+                worker.getNavigation()
+                        .moveTo(patrolPoint.getX() + 0.5D, patrolPoint.getY(), patrolPoint.getZ() + 0.5D, 1.05D);
             } else {
                 BlockPos site = colony.findNearestMemorySite(patrolPoint, 16.0D);
                 if (site != null) {
@@ -148,8 +158,10 @@ public class SymbiontSentinelGoal extends AbstractSymbiontCasteGoal {
             return false;
         }
         var courierId = memory.escortCourier(now);
-        if (courierId == null || !(level.getEntity(courierId) instanceof ColonySymbiontEntity courier)
-                || !courier.isAlive() || courier.getCaste() != SymbiontCaste.COURIER) {
+        if (courierId == null
+                || !(level.getEntity(courierId) instanceof ColonySymbiontEntity courier)
+                || !courier.isAlive()
+                || courier.getCaste() != SymbiontCaste.COURIER) {
             memory.clearEscort(courierId == null ? worker.getUUID() : courierId);
             return false;
         }

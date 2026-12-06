@@ -12,6 +12,10 @@ import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -41,9 +45,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Unified 3D Hyphal Vein entity replacing HyphalVeinBlock and HyphalFilamentEntity.
@@ -94,6 +95,7 @@ public class HyphalVeinEntity extends Entity {
     private static final String TAG_REST_LENGTH = "RestLength";
     private static final String TAG_WITHER = "WitherProgress";
     private static final String TAG_TRAIL_INDEX = "TrailIndex";
+    private static final String TAG_GROWTH_ANCHORS = "GrowthAnchors";
     private static final String TAG_NODES = "Nodes";
     private static final String TAG_VERSION = "Ver";
 
@@ -107,6 +109,7 @@ public class HyphalVeinEntity extends Entity {
     private int localNodeVersion = -1;
     private long lastDialectDisruptedTick = -1000L;
     private int trailIndex = -1;
+    private final Set<Long> growthAnchors = new HashSet<>();
     private int freeFallTicks = 0;
     private int waveDirection = 1;
     private long lastWaveTick = -100L;
@@ -120,13 +123,7 @@ public class HyphalVeinEntity extends Entity {
     }
 
     public HyphalVeinEntity(
-            Level level,
-            BlockPos rootAnchor,
-            BlockPos tipAnchor,
-            int nodeCount,
-            boolean hasRoot,
-            float turgor
-    ) {
+            Level level, BlockPos rootAnchor, BlockPos tipAnchor, int nodeCount, boolean hasRoot, float turgor) {
         this(ModEntities.HYPHAL_VEIN.get(), level);
         Vec3 pA = computeAnchorVec(level, rootAnchor);
         Vec3 pB = computeAnchorVec(level, tipAnchor);
@@ -140,8 +137,7 @@ public class HyphalVeinEntity extends Entity {
                 hasRoot,
                 hasRoot ? HyphalPhysics.MAX_NUTRIENT : 0,
                 turgor,
-                Math.max(1.0D, pA.distanceTo(pB)) * 1.05D
-        );
+                Math.max(1.0D, pA.distanceTo(pB)) * 1.05D);
     }
 
     public HyphalVeinEntity(
@@ -153,8 +149,7 @@ public class HyphalVeinEntity extends Entity {
             boolean pinEnd,
             boolean hasRoot,
             int nutrient,
-            float turgor
-    ) {
+            float turgor) {
         this(ModEntities.HYPHAL_VEIN.get(), level);
         Vec3[] arr = nodePositions.toArray(new Vec3[0]);
         if (arr.length < HyphalVerletRope.MIN_NODE_COUNT) {
@@ -193,11 +188,13 @@ public class HyphalVeinEntity extends Entity {
             boolean hasRoot,
             int nutrient,
             float turgor,
-            double restLength
-    ) {
+            double restLength) {
         this.verletPos = nodes.clone();
         this.verletPrevPos = nodes.clone();
         this.renderPrevPos = nodes.clone();
+        this.growthAnchors.clear();
+        this.growthAnchors.add(rootAnchor.asLong());
+        this.growthAnchors.add(tipAnchor.asLong());
         entityData.set(DATA_ROOT_ANCHOR, rootAnchor.immutable());
         entityData.set(DATA_TIP_ANCHOR, tipAnchor.immutable());
         entityData.set(DATA_PIN_START, pinStart);
@@ -236,10 +233,8 @@ public class HyphalVeinEntity extends Entity {
                 if (count >= HyphalVerletRope.MIN_NODE_COUNT) {
                     Vec3[] loaded = new Vec3[count];
                     for (int i = 0; i < count; i++) {
-                        loaded[i] = new Vec3(
-                                list.getDouble(i * 3),
-                                list.getDouble(i * 3 + 1),
-                                list.getDouble(i * 3 + 2));
+                        loaded[i] =
+                                new Vec3(list.getDouble(i * 3), list.getDouble(i * 3 + 1), list.getDouble(i * 3 + 2));
                     }
                     if (this.verletPos.length == count) {
                         double maxDeltaSq = 0.0D;
@@ -281,7 +276,8 @@ public class HyphalVeinEntity extends Entity {
             if (level.getBlockState(anchor).blocksMotion()) {
                 return Vec3.atCenterOf(anchor);
             }
-            if (level.isLoaded(anchor.below()) && level.getBlockState(anchor.below()).blocksMotion()) {
+            if (level.isLoaded(anchor.below())
+                    && level.getBlockState(anchor.below()).blocksMotion()) {
                 return new Vec3(anchor.getX() + 0.5D, anchor.getY() + 0.06D, anchor.getZ() + 0.5D);
             }
         }
@@ -467,7 +463,9 @@ public class HyphalVeinEntity extends Entity {
 
     public boolean extendTipTo(BlockPos newTipAnchor) {
         syncNodesFromClientDataIfNeeded();
-        if (verletPos.length >= HyphalVerletRope.MAX_NODE_COUNT) {
+        if (verletPos.length >= HyphalVerletRope.MAX_NODE_COUNT
+                || growthAnchors.contains(newTipAnchor.asLong())
+                || getTipAnchor().distSqr(newTipAnchor) > 3.0D) {
             return false;
         }
         Vec3 newTip = computeAnchorVec(level(), newTipAnchor);
@@ -475,14 +473,16 @@ public class HyphalVeinEntity extends Entity {
         if (oldTip.distanceToSqr(newTip) < 0.04D) {
             return false;
         }
-        double addedLen = oldTip.distanceTo(newTip);
+        // Growth follows the trail between anchors. Temporary solver stretching or an
+        // entity impulse must not permanently add the whole stretched rope to its rest length.
+        double addedLen = computeAnchorVec(level(), getTipAnchor()).distanceTo(newTip);
         this.verletPos = HyphalVerletRope.extendRope(this.verletPos, newTip, HyphalVerletRope.MAX_NODE_COUNT);
         this.verletPrevPos = HyphalVerletRope.extendRope(this.verletPrevPos, newTip, HyphalVerletRope.MAX_NODE_COUNT);
         this.renderPrevPos = this.verletPos.clone();
         entityData.set(DATA_TIP_ANCHOR, newTipAnchor.immutable());
+        growthAnchors.add(newTipAnchor.asLong());
         entityData.set(DATA_PIN_END, Boolean.TRUE);
-        entityData.set(DATA_REST_LENGTH, (float) Math.max(getRestLength() + addedLen * 1.03D,
-                HyphalVerletRope.computeTotalLength(verletPos) * 1.02D));
+        entityData.set(DATA_REST_LENGTH, (float) Math.max(0.5D, getRestLength() + addedLen * 1.03D));
         pushNodesToSynchedData();
         recenterEntity();
         return true;
@@ -517,8 +517,15 @@ public class HyphalVeinEntity extends Entity {
         entityData.set(DATA_WAVE_AMP, Math.min(1.0F, amplitude));
         if (amplitude >= 0.65F && level() instanceof ServerLevel serverLevel) {
             Vec3 origin = verletPos[clampedIdx];
-            serverLevel.playSound(null, origin.x, origin.y, origin.z,
-                    ModSounds.MYCORRHIZAL_TREMOR.get(), SoundSource.BLOCKS, 0.35F, 1.30F);
+            serverLevel.playSound(
+                    null,
+                    origin.x,
+                    origin.y,
+                    origin.z,
+                    ModSounds.MYCORRHIZAL_TREMOR.get(),
+                    SoundSource.BLOCKS,
+                    0.35F,
+                    1.30F);
         }
         return true;
     }
@@ -560,10 +567,7 @@ public class HyphalVeinEntity extends Entity {
     }
 
     public void interactWithEntity(Entity entity) {
-        if (entity == this
-                || entity instanceof HyphalVeinEntity
-                || entity.isSpectator()
-                || !entity.isAlive()) {
+        if (entity == this || entity instanceof HyphalVeinEntity || entity.isSpectator() || !entity.isAlive()) {
             return;
         }
         syncNodesFromClientDataIfNeeded();
@@ -577,8 +581,7 @@ public class HyphalVeinEntity extends Entity {
                 && living.getItemBySlot(EquipmentSlot.FEET).is(ModItems.CHITIN_BOOTS.get());
         boolean crouching = entity.isCrouching();
 
-        float drag = HyphalPhysics.computeEntityDragFactor(
-                strength, turgor, isMycelial, wearingChitinBoots, crouching);
+        float drag = HyphalPhysics.computeEntityDragFactor(strength, turgor, isMycelial, wearingChitinBoots, crouching);
         Vec3 vel = entity.getDeltaMovement();
         if (drag > 1.0F) {
             double hSq = vel.x * vel.x + vel.z * vel.z;
@@ -630,15 +633,29 @@ public class HyphalVeinEntity extends Entity {
                 setPinStart(false);
                 unpinned = true;
                 Vec3 lost = computeAnchorVec(level(), rootA);
-                level().playSound(null, lost.x, lost.y, lost.z,
-                        ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(), SoundSource.BLOCKS, 0.40F, 1.15F);
+                level().playSound(
+                                null,
+                                lost.x,
+                                lost.y,
+                                lost.z,
+                                ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                                SoundSource.BLOCKS,
+                                0.40F,
+                                1.15F);
             }
             if (isPinEnd() && !isAnchorSupported(level(), tipB)) {
                 setPinEnd(false);
                 unpinned = true;
                 Vec3 lost = computeAnchorVec(level(), tipB);
-                level().playSound(null, lost.x, lost.y, lost.z,
-                        ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(), SoundSource.BLOCKS, 0.40F, 1.15F);
+                level().playSound(
+                                null,
+                                lost.x,
+                                lost.y,
+                                lost.z,
+                                ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                                SoundSource.BLOCKS,
+                                0.40F,
+                                1.15F);
             }
             if (unpinned) {
                 pushNodesToSynchedData();
@@ -682,8 +699,7 @@ public class HyphalVeinEntity extends Entity {
                 bp -> !(pinA && bp.equals(rootA))
                         && !(pinB && bp.equals(tipB))
                         && level().isLoaded(bp)
-                        && level().getBlockState(bp).blocksMotion()
-        );
+                        && level().getBlockState(bp).blocksMotion());
         recenterEntity();
 
         if (!pinA && !pinB) {
@@ -701,17 +717,26 @@ public class HyphalVeinEntity extends Entity {
                 double densityScale = MycelialClientConfig.particleDensityScale();
                 if (random.nextDouble() < 0.035D * densityScale) {
                     Vec3 n = verletPos[random.nextInt(verletPos.length)];
-                    level().addParticle(ModParticles.SPORE_MOTE.get(),
-                            n.x + (random.nextDouble() - 0.5D) * 0.08D,
-                            n.y - 0.04D,
-                            n.z + (random.nextDouble() - 0.5D) * 0.08D,
-                            0.0D, -0.025D, 0.0D);
+                    level().addParticle(
+                                    ModParticles.SPORE_MOTE.get(),
+                                    n.x + (random.nextDouble() - 0.5D) * 0.08D,
+                                    n.y - 0.04D,
+                                    n.z + (random.nextDouble() - 0.5D) * 0.08D,
+                                    0.0D,
+                                    -0.025D,
+                                    0.0D);
                 }
                 if (random.nextDouble() < 0.004D * densityScale) {
                     Vec3 mid = getMidpointNode();
-                    level().playLocalSound(mid.x, mid.y, mid.z,
-                            ModSounds.CAVERN_SPORE_DRIP.get(), SoundSource.BLOCKS,
-                            0.18F, 1.1F + random.nextFloat() * 0.3F, false);
+                    level().playLocalSound(
+                                    mid.x,
+                                    mid.y,
+                                    mid.z,
+                                    ModSounds.CAVERN_SPORE_DRIP.get(),
+                                    SoundSource.BLOCKS,
+                                    0.18F,
+                                    1.1F + random.nextFloat() * 0.3F,
+                                    false);
                 }
             }
             return;
@@ -726,8 +751,15 @@ public class HyphalVeinEntity extends Entity {
                     lastCreakTick = now;
                     Vec3 mid = getMidpointNode();
                     float creakPitch = 0.95F + (float) Math.min(0.45D, (tension - 1.25D) * 0.4D);
-                    serverLevel.playSound(null, mid.x, mid.y, mid.z,
-                            ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(), SoundSource.BLOCKS, 0.30F, creakPitch);
+                    serverLevel.playSound(
+                            null,
+                            mid.x,
+                            mid.y,
+                            mid.z,
+                            ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                            SoundSource.BLOCKS,
+                            0.30F,
+                            creakPitch);
                 }
             }
             if (pinA && pinB && HyphalVerletRope.shouldSnap(tension, HyphalVerletRope.DEFAULT_MAX_TENSION_RATIO)) {
@@ -738,7 +770,8 @@ public class HyphalVeinEntity extends Entity {
             // Traveling mechanical/seismic wave step every WAVE_STEP_TICKS
             float waveAmp = getWaveAmp();
             float wavePos = getWavePos();
-            if (waveAmp >= HyphalPhysics.WAVE_MIN_AMPLITUDE && wavePos >= 0.0F
+            if (waveAmp >= HyphalPhysics.WAVE_MIN_AMPLITUDE
+                    && wavePos >= 0.0F
                     && tickCount % HyphalPhysics.WAVE_STEP_TICKS == 0) {
                 int idx = Math.max(0, Math.min(verletPos.length - 1, Math.round(wavePos)));
                 Vec3 nodeVec = verletPos[idx];
@@ -751,9 +784,16 @@ public class HyphalVeinEntity extends Entity {
                     entityData.set(DATA_WAVE_POS, -1.0F);
                 } else {
                     int color = waveAmp >= 0.65F ? 0xFFE68A1E : 0xFF7B3FE4;
-                    serverLevel.sendParticles(ColorParticleOption.create(ModParticles.HIVE_DUST.get(), color),
-                            nodeVec.x, nodeVec.y + 0.08D, nodeVec.z,
-                            waveAmp >= 0.65F ? 5 : 2, 0.18D, 0.08D, 0.18D, 0.02D);
+                    serverLevel.sendParticles(
+                            ColorParticleOption.create(ModParticles.HIVE_DUST.get(), color),
+                            nodeVec.x,
+                            nodeVec.y + 0.08D,
+                            nodeVec.z,
+                            waveAmp >= 0.65F ? 5 : 2,
+                            0.18D,
+                            0.08D,
+                            0.18D,
+                            0.02D);
                     alertHiveNearWaveNode(serverLevel, nodeBlock, waveAmp);
 
                     float nextAmp = HyphalPhysics.nextWaveAmplitude(waveAmp);
@@ -790,8 +830,8 @@ public class HyphalVeinEntity extends Entity {
                 entityData.set(DATA_WITHER_PROGRESS, Math.min(1.0F, nextWither));
                 if (tickCount % 10 == 0) {
                     Vec3 mid = getMidpointNode();
-                    serverLevel.sendParticles(ModParticles.SPORE_MOTE.get(),
-                            mid.x, mid.y + 0.08D, mid.z, 3, 0.25D, 0.10D, 0.25D, 0.02D);
+                    serverLevel.sendParticles(
+                            ModParticles.SPORE_MOTE.get(), mid.x, mid.y + 0.08D, mid.z, 3, 0.25D, 0.10D, 0.25D, 0.02D);
                 }
                 if (nextWither >= 1.0F) {
                     disintegrateWithSpores();
@@ -873,14 +913,25 @@ public class HyphalVeinEntity extends Entity {
             return 0;
         }
         syncNodesFromClientDataIfNeeded();
+        boolean interruptedWave = getWavePos() >= 0.0F && getWaveAmp() >= HyphalPhysics.WAVE_MIN_AMPLITUDE;
+        if (interruptedWave) {
+            entityData.set(DATA_WAVE_AMP, 0.0F);
+            entityData.set(DATA_WAVE_POS, -1.0F);
+        }
+        if (interruptedWave
+                && player instanceof net.minecraft.server.level.ServerPlayer
+                && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) {
+            com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
+                    .record(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.SIGNAL_INTERRUPTED);
+        }
         if (HyphalPhysics.isPressurizedForSpray(getTurgor())) {
             HyphalSiegeDirector.triggerPressurizedSpray(serverLevel, BlockPos.containing(hitPos), getTurgor());
         }
 
-        serverLevel.sendParticles(ModParticles.SPORE_MOTE.get(),
-                hitPos.x, hitPos.y + 0.05D, hitPos.z, 5, 0.14D, 0.10D, 0.14D, 0.04D);
-        serverLevel.playSound(null, hitPos.x, hitPos.y, hitPos.z,
-                ModSounds.SPORE_VENT_PUFF.get(), SoundSource.BLOCKS, 0.45F, 1.25F);
+        serverLevel.sendParticles(
+                ModParticles.SPORE_MOTE.get(), hitPos.x, hitPos.y + 0.05D, hitPos.z, 5, 0.14D, 0.10D, 0.14D, 0.04D);
+        serverLevel.playSound(
+                null, hitPos.x, hitPos.y, hitPos.z, ModSounds.SPORE_VENT_PUFF.get(), SoundSource.BLOCKS, 0.45F, 1.25F);
 
         int splitIdx = HyphalVerletRope.findClosestNodeIndex(verletPos, hitPos);
         HyphalVerletRope.SplitResult split = HyphalVerletRope.splitRope(verletPos, splitIdx);
@@ -890,6 +941,7 @@ public class HyphalVeinEntity extends Entity {
             boolean oldPinStart = isPinStart();
             boolean oldPinEnd = isPinEnd();
             float oldTurgor = getTurgor();
+            Set<Long> oldGrowthAnchors = new HashSet<>(growthAnchors);
 
             // Rooted half remains alive, cut end hangs free with outward snapback recoil
             BlockPos newRootTip = BlockPos.containing(split.rootSegment()[split.rootSegment().length - 1]);
@@ -902,8 +954,8 @@ public class HyphalVeinEntity extends Entity {
                     true,
                     HyphalPhysics.MAX_NUTRIENT,
                     oldTurgor,
-                    Math.max(0.6D, HyphalVerletRope.computeTotalLength(split.rootSegment())) * 1.03D
-            );
+                    Math.max(0.6D, HyphalVerletRope.computeTotalLength(split.rootSegment())) * 1.03D);
+            growthAnchors.addAll(oldGrowthAnchors);
             HyphalVerletRope.applySeverRecoil(this.verletPos, this.verletPrevPos, true, hitPos, 0.14D);
             pushNodesToSynchedData();
 
@@ -918,21 +970,19 @@ public class HyphalVeinEntity extends Entity {
                     oldPinEnd,
                     false,
                     0,
-                    oldTurgor * 0.5F
-            );
+                    oldTurgor * 0.5F);
             severedHalf.applyCutRecoil(false, hitPos, 0.16D);
             serverLevel.addFreshEntity(severedHalf);
             if (serverLevel.random.nextFloat() < 0.35F) {
-                Block.popResource(serverLevel, BlockPos.containing(hitPos),
-                        new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
+                Block.popResource(
+                        serverLevel, BlockPos.containing(hitPos), new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
             }
             return split.severedSegment().length;
         }
 
         int count = verletPos.length;
         if (serverLevel.random.nextFloat() < 0.35F) {
-            Block.popResource(serverLevel, BlockPos.containing(hitPos),
-                    new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
+            Block.popResource(serverLevel, BlockPos.containing(hitPos), new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
         }
         HiveMindSavedData.get(serverLevel).severHyphalVein(getRootAnchor(), 0.0, serverLevel.getGameTime());
         disintegrateWithSpores();
@@ -945,12 +995,27 @@ public class HyphalVeinEntity extends Entity {
             int particleCount = HyphalPhysics.isPressurizedForSpray(getTurgor()) ? 6 : 3;
             for (int i = 0; i < verletPos.length; i += Math.max(1, verletPos.length / 4)) {
                 Vec3 node = verletPos[i];
-                serverLevel.sendParticles(ModParticles.SPORE_MOTE.get(),
-                        node.x, node.y + 0.08D, node.z, particleCount, 0.16D, 0.12D, 0.16D, 0.03D);
+                serverLevel.sendParticles(
+                        ModParticles.SPORE_MOTE.get(),
+                        node.x,
+                        node.y + 0.08D,
+                        node.z,
+                        particleCount,
+                        0.16D,
+                        0.12D,
+                        0.16D,
+                        0.03D);
             }
             Vec3 mid = getMidpointNode();
-            serverLevel.playSound(null, mid.x, mid.y, mid.z,
-                    ModSounds.EPHEMERAL_CHITIN_CRUMBLE.get(), SoundSource.BLOCKS, 0.55F, 1.30F);
+            serverLevel.playSound(
+                    null,
+                    mid.x,
+                    mid.y,
+                    mid.z,
+                    ModSounds.EPHEMERAL_CHITIN_CRUMBLE.get(),
+                    SoundSource.BLOCKS,
+                    0.55F,
+                    1.30F);
         }
         discard();
     }
@@ -986,15 +1051,17 @@ public class HyphalVeinEntity extends Entity {
                 BlockPos pos = getRootAnchor();
                 net.minecraft.world.level.ChunkPos cp = new net.minecraft.world.level.ChunkPos(pos);
                 player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
-                        "message.mycelialmind.scanner_hyphal_vein_inspect",
-                        String.format("%.1f", hive.getHyphalDensity(cp)),
-                        hive.getHyphalTraversalCount(cp),
-                        net.minecraft.network.chat.Component.translatable(hive.isTrackedHyphalVein(pos)
-                                ? "message.mycelialmind.yes" : "message.mycelialmind.no")
-                ).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+                                "message.mycelialmind.scanner_hyphal_vein_inspect",
+                                String.format("%.1f", hive.getHyphalDensity(cp)),
+                                hive.getHyphalTraversalCount(cp),
+                                net.minecraft.network.chat.Component.translatable(
+                                        hive.isTrackedHyphalVein(pos)
+                                                ? "message.mycelialmind.yes"
+                                                : "message.mycelialmind.no"))
+                        .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
                 Vec3 hp = hit.hitPoint();
-                serverLevel.playSound(null, hp.x, hp.y, hp.z,
-                        ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.45F);
+                serverLevel.playSound(
+                        null, hp.x, hp.y, hp.z, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.45F);
             }
             return InteractionResult.sidedSuccess(level().isClientSide());
         }
@@ -1003,10 +1070,11 @@ public class HyphalVeinEntity extends Entity {
                 int severed = severAt(hit.hitPoint(), player, held);
                 if (severed > 0) {
                     held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-                    HiveMindSavedData.get(serverLevel).severHyphalVein(
-                            getRootAnchor(),
-                            HyphalSiegeDirector.isSpecializedMycelialTool(held) ? 18.0D : 12.0D,
-                            serverLevel.getGameTime());
+                    HiveMindSavedData.get(serverLevel)
+                            .severHyphalVein(
+                                    getRootAnchor(),
+                                    HyphalSiegeDirector.isSpecializedMycelialTool(held) ? 18.0D : 12.0D,
+                                    serverLevel.getGameTime());
                 }
             }
             return InteractionResult.sidedSuccess(level().isClientSide());
@@ -1063,17 +1131,28 @@ public class HyphalVeinEntity extends Entity {
             if (count >= HyphalVerletRope.MIN_NODE_COUNT) {
                 nodes = new Vec3[count];
                 for (int i = 0; i < count; i++) {
-                    nodes[i] = new Vec3(
-                            list.getDouble(i * 3),
-                            list.getDouble(i * 3 + 1),
-                            list.getDouble(i * 3 + 2));
+                    nodes[i] = new Vec3(list.getDouble(i * 3), list.getDouble(i * 3 + 1), list.getDouble(i * 3 + 2));
                 }
             }
         }
         if (nodes == null) {
-            nodes = HyphalVerletRope.initLine(Vec3.atCenterOf(r), Vec3.atCenterOf(t), HyphalVerletRope.DEFAULT_NODE_COUNT);
+            nodes = HyphalVerletRope.initLine(
+                    Vec3.atCenterOf(r), Vec3.atCenterOf(t), HyphalVerletRope.DEFAULT_NODE_COUNT);
+        }
+        // Older route strands could ratchet transient stretching into a huge rest
+        // length. Only repair impossible route growth; other saved ropes retain their shape.
+        if (root && trailIndex >= 0 && rLen > (nodes.length - 1) * 2.2F) {
+            Vec3 rootPoint = computeAnchorVec(level(), r);
+            Vec3 tipPoint = computeAnchorVec(level(), t);
+            nodes = HyphalVerletRope.initLine(rootPoint, tipPoint, nodes.length);
+            rLen = (float) (Math.max(1.0D, rootPoint.distanceTo(tipPoint)) * 1.05D);
         }
         configureStrand(nodes, r, t, pStart, pEnd, root, nutr, turg, rLen);
+        if (tag.contains(TAG_GROWTH_ANCHORS, Tag.TAG_LONG_ARRAY)) {
+            for (long anchor : tag.getLongArray(TAG_GROWTH_ANCHORS)) {
+                growthAnchors.add(anchor);
+            }
+        }
         setStrengthFloor(sFloor);
         entityData.set(DATA_WITHER_PROGRESS, clamp01(wither));
     }
@@ -1092,6 +1171,9 @@ public class HyphalVeinEntity extends Entity {
         tag.putFloat(TAG_REST_LENGTH, getRestLength());
         tag.putFloat(TAG_WITHER, getWitherProgress());
         tag.putInt(TAG_TRAIL_INDEX, trailIndex);
+        tag.putLongArray(
+                TAG_GROWTH_ANCHORS,
+                growthAnchors.stream().mapToLong(Long::longValue).toArray());
         ListTag list = new ListTag();
         for (Vec3 v : verletPos) {
             list.add(DoubleTag.valueOf(v.x));

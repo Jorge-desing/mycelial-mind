@@ -16,6 +16,7 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -38,8 +39,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.List;
 
 /**
  * Thermal-adapted organism that absorbs fire, cauterizes surrounding organic barriers
@@ -86,9 +85,16 @@ public class PyroShroomEntity extends MycelialMob {
                     @Override
                     protected void start(MycelialMob entity) {
                         if (entity.level() instanceof ServerLevel level) {
-                            level.sendParticles(ModParticles.HIVE_EMBER.get(),
-                                    entity.getX(), entity.getY(0.75D), entity.getZ(),
-                                    4, 0.25D, 0.2D, 0.25D, 0.02D);
+                            level.sendParticles(
+                                    ModParticles.HIVE_EMBER.get(),
+                                    entity.getX(),
+                                    entity.getY(0.75D),
+                                    entity.getZ(),
+                                    4,
+                                    0.25D,
+                                    0.2D,
+                                    0.25D,
+                                    0.02D);
                         }
                     }
 
@@ -97,20 +103,15 @@ public class PyroShroomEntity extends MycelialMob {
                         entity.playSound(ModSounds.PYRO_SHROOM_CRACKLE.get(), 0.7F, 1.2F);
                     }
                 },
-                new SetWalkTargetToAttackTarget<MycelialMob>().speedMod(1.1F)
-        );
+                new SetWalkTargetToAttackTarget<MycelialMob>().speedMod(1.1F));
         thermalTelegraph.cooldownFor(mob -> 60);
 
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
                 new ReactToUnreachableTarget<MycelialMob>().afterTicks(45L),
                 new FirstApplicableBehaviour<>(
-                        retreatWhenDefused,
-                        thermalTelegraph,
-                        new SetWalkTargetToAttackTarget<>()
-                ),
-                new AnimatableMeleeAttack<>(8)
-        );
+                        retreatWhenDefused, thermalTelegraph, new SetWalkTargetToAttackTarget<>()),
+                new AnimatableMeleeAttack<>(8));
     }
 
     public boolean isPrimed() {
@@ -134,14 +135,22 @@ public class PyroShroomEntity extends MycelialMob {
         }
         this.fuseTicks = -1;
         this.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));
-        level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                this.getX(), this.getY(0.6D), this.getZ(),
-                10, 0.35D, 0.35D, 0.35D, 0.03D);
-        level.playSound(null, this.blockPosition(), ModSounds.PYRO_SHROOM_DEFUSE.get(),
-                SoundSource.NEUTRAL, 0.85F, 1.05F);
+        level.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                this.getX(),
+                this.getY(0.6D),
+                this.getZ(),
+                10,
+                0.35D,
+                0.35D,
+                0.35D,
+                0.03D);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.PYRO_SHROOM_DEFUSE.get(), SoundSource.NEUTRAL, 0.85F, 1.05F);
         if (!this.defusedDropClaimed) {
             this.defusedDropClaimed = true;
-            this.spawnAtLocation(new ItemStack(ModBlocks.LUMINESCENT_AMBER_VEIN.get().asItem()));
+            this.spawnAtLocation(
+                    new ItemStack(ModBlocks.LUMINESCENT_AMBER_VEIN.get().asItem()));
         }
         return true;
     }
@@ -158,9 +167,16 @@ public class PyroShroomEntity extends MycelialMob {
             }
         }
         if (removed > 0) {
-            level.sendParticles(ModParticles.HIVE_EMBER.get(),
-                    this.getX(), this.getY(0.5D), this.getZ(),
-                    12, 0.8D, 0.5D, 0.8D, 0.04D);
+            level.sendParticles(
+                    ModParticles.HIVE_EMBER.get(),
+                    this.getX(),
+                    this.getY(0.5D),
+                    this.getZ(),
+                    12,
+                    0.8D,
+                    0.5D,
+                    0.8D,
+                    0.04D);
         }
         return removed;
     }
@@ -170,22 +186,32 @@ public class PyroShroomEntity extends MycelialMob {
         super.aiStep();
         if (this.level() instanceof ServerLevel serverLevel && this.isAlive()) {
             LivingEntity target = this.getTarget();
-            if (fuseTicks < 0 && this.getHealth() <= this.getMaxHealth() * 0.35F
-                    && target != null && target.isAlive()) {
+            if (fuseTicks < 0
+                    && this.getHealth() <= this.getMaxHealth() * 0.35F
+                    && target != null
+                    && target.isAlive()) {
                 igniteFuse(30);
             }
             if (fuseTicks > 0) {
-                if (EcosystemPurposeEngine.shouldDefusePyroShroom(
-                        fuseTicks, this.isInWaterRainOrBubble(), false)) {
+                if (EcosystemPurposeEngine.shouldDefusePyroShroom(fuseTicks, this.isInWaterRainOrBubble(), false)) {
                     tryDefuseFuse(serverLevel);
                     return;
                 }
                 fuseTicks--;
-                serverLevel.sendParticles(ModParticles.HIVE_EMBER.get(), this.getX(), this.getY(0.5), this.getZ(),
-                        5, 0.3, 0.3, 0.3, 0.04);
+                serverLevel.sendParticles(
+                        ModParticles.HIVE_EMBER.get(),
+                        this.getX(),
+                        this.getY(0.5),
+                        this.getZ(),
+                        5,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.04);
                 if (fuseTicks == 0) {
                     cauterizeNearbyTissue(serverLevel);
-                    serverLevel.explode(this, this.getX(), this.getY(), this.getZ(), 2.6F, true, Level.ExplosionInteraction.NONE);
+                    serverLevel.explode(
+                            this, this.getX(), this.getY(), this.getZ(), 2.6F, true, Level.ExplosionInteraction.NONE);
                     this.discard();
                 }
             }
@@ -200,9 +226,7 @@ public class PyroShroomEntity extends MycelialMob {
         }
         if (this.level() instanceof ServerLevel serverLevel
                 && EcosystemPurposeEngine.shouldDefusePyroShroom(
-                        this.fuseTicks,
-                        source.is(DamageTypeTags.IS_DROWNING) || this.isInWaterRainOrBubble(),
-                        false)) {
+                        this.fuseTicks, source.is(DamageTypeTags.IS_DROWNING) || this.isInWaterRainOrBubble(), false)) {
             tryDefuseFuse(serverLevel);
         }
         return super.hurt(source, amount);
@@ -213,7 +237,8 @@ public class PyroShroomEntity extends MycelialMob {
         super.die(cause);
         if (this.level() instanceof ServerLevel serverLevel) {
             cauterizeNearbyTissue(serverLevel);
-            serverLevel.explode(this, this.getX(), this.getY(), this.getZ(), 2.2F, true, Level.ExplosionInteraction.NONE);
+            serverLevel.explode(
+                    this, this.getX(), this.getY(), this.getZ(), 2.2F, true, Level.ExplosionInteraction.NONE);
         }
     }
 

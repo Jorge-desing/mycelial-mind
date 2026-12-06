@@ -1,5 +1,10 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -8,12 +13,6 @@ import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import java.util.HashSet;
-import java.util.Set;
 
 /** Persistent, shared post-Matriarch expedition state for one dimension. */
 public final class PostMatriarchExpeditionData extends SavedData {
@@ -27,11 +26,8 @@ public final class PostMatriarchExpeditionData extends SavedData {
     private static final String LINKED_FLORA = "LinkedFlora";
     private static final String ENCLAVES = "Enclaves";
 
-    private static final SavedData.Factory<PostMatriarchExpeditionData> FACTORY = new SavedData.Factory<>(
-            PostMatriarchExpeditionData::new,
-            PostMatriarchExpeditionData::load,
-            null
-    );
+    private static final SavedData.Factory<PostMatriarchExpeditionData> FACTORY =
+            new SavedData.Factory<>(PostMatriarchExpeditionData::new, PostMatriarchExpeditionData::load, null);
 
     public enum Outcome {
         NONE(0),
@@ -66,8 +62,7 @@ public final class PostMatriarchExpeditionData extends SavedData {
             List<BlockPos> floraPositions,
             String name,
             BlockPos pylon,
-            int stability
-    ) {
+            int stability) {
         public Enclave {
             pos = pos.immutable();
             floraPositions = List.copyOf(floraPositions);
@@ -76,8 +71,21 @@ public final class PostMatriarchExpeditionData extends SavedData {
             stability = Math.max(0, Math.min(PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY, stability));
         }
 
-        public Enclave(BlockPos pos, Outcome outcome, int palette, List<BlockPos> floraPositions, String name, BlockPos pylon) {
-            this(pos, outcome, palette, floraPositions, name, pylon, PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY);
+        public Enclave(
+                BlockPos pos,
+                Outcome outcome,
+                int palette,
+                List<BlockPos> floraPositions,
+                String name,
+                BlockPos pylon) {
+            this(
+                    pos,
+                    outcome,
+                    palette,
+                    floraPositions,
+                    name,
+                    pylon,
+                    PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY);
         }
 
         public Enclave(BlockPos pos, Outcome outcome, int palette, List<BlockPos> floraPositions) {
@@ -210,8 +218,12 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized boolean beginPulse(BlockPos pylon, List<UUID> attackers, long gameTime) {
-        if (!active || activeOutcome != Outcome.ROUTE || pulseInProgress || pylon == null
-                || attackers.isEmpty() || pulsesCompleted >= PostMatriarchExpeditionRules.REQUIRED_ROUTE_PULSES) {
+        if (!active
+                || activeOutcome != Outcome.ROUTE
+                || pulseInProgress
+                || pylon == null
+                || attackers.isEmpty()
+                || pulsesCompleted >= PostMatriarchExpeditionRules.REQUIRED_ROUTE_PULSES) {
             return false;
         }
         defensePylon = pylon.immutable();
@@ -288,8 +300,16 @@ public final class PostMatriarchExpeditionData extends SavedData {
         for (int i = 0; i < enclaves.size(); i++) {
             Enclave enclave = enclaves.get(i);
             if (enclave.pos().equals(pos)) {
-                enclaves.set(i, new Enclave(enclave.pos(), enclave.outcome(), enclave.palette(),
-                        enclave.floraPositions(), name.strip(), enclave.pylon(), enclave.stability()));
+                enclaves.set(
+                        i,
+                        new Enclave(
+                                enclave.pos(),
+                                enclave.outcome(),
+                                enclave.palette(),
+                                enclave.floraPositions(),
+                                name.strip(),
+                                enclave.pylon(),
+                                enclave.stability()));
                 setDirty();
                 return true;
             }
@@ -304,12 +324,21 @@ public final class PostMatriarchExpeditionData extends SavedData {
         for (int i = 0; i < enclaves.size(); i++) {
             Enclave enclave = enclaves.get(i);
             if (enclave.pos().equals(pos)) {
-                int next = Math.max(0, Math.min(PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY, enclave.stability() + delta));
+                int next = Math.max(
+                        0, Math.min(PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY, enclave.stability() + delta));
                 if (next == enclave.stability()) {
                     return false;
                 }
-                enclaves.set(i, new Enclave(enclave.pos(), enclave.outcome(), enclave.palette(),
-                        enclave.floraPositions(), enclave.name(), enclave.pylon(), next));
+                enclaves.set(
+                        i,
+                        new Enclave(
+                                enclave.pos(),
+                                enclave.outcome(),
+                                enclave.palette(),
+                                enclave.floraPositions(),
+                                enclave.name(),
+                                enclave.pylon(),
+                                next));
                 setDirty();
                 return true;
             }
@@ -321,10 +350,7 @@ public final class PostMatriarchExpeditionData extends SavedData {
         List<PostMatriarchExpeditionRules.EnclaveSnapshot> snapshots = new ArrayList<>(enclaves.size());
         for (Enclave enclave : enclaves) {
             snapshots.add(new PostMatriarchExpeditionRules.EnclaveSnapshot(
-                    enclave.outcome().id(),
-                    enclave.pos().getX(),
-                    enclave.pos().getZ(),
-                    enclave.stability()));
+                    enclave.outcome().id(), enclave.pos().getX(), enclave.pos().getZ(), enclave.stability()));
         }
         return snapshots;
     }
@@ -402,8 +428,9 @@ public final class PostMatriarchExpeditionData extends SavedData {
 
     public synchronized boolean isGardenFloraPosition(BlockPos pos) {
         return (active && activeOutcome == Outcome.GARDEN && linkedFlora.contains(pos))
-                || enclaves.stream().anyMatch(enclave -> enclave.outcome() == Outcome.GARDEN
-                && enclave.floraPositions().contains(pos));
+                || enclaves.stream()
+                        .anyMatch(enclave -> enclave.outcome() == Outcome.GARDEN
+                                && enclave.floraPositions().contains(pos));
     }
 
     public synchronized boolean start(BlockPos pos, Outcome outcome, int palette) {
@@ -417,7 +444,8 @@ public final class PostMatriarchExpeditionData extends SavedData {
         active = true;
         activePos = pos.asLong();
         activeOutcome = outcome;
-        activePalette = Math.max(PostMatriarchExpeditionRules.BASE_PALETTE,
+        activePalette = Math.max(
+                PostMatriarchExpeditionRules.BASE_PALETTE,
                 Math.min(PostMatriarchExpeditionRules.MAGIC_PALETTE, palette));
         pulsesCompleted = 0;
         lastPulseGameTime = 0L;
@@ -455,7 +483,8 @@ public final class PostMatriarchExpeditionData extends SavedData {
         return totalDirectivesCompleted;
     }
 
-    public synchronized boolean setActiveDirective(PostMatriarchExpeditionRules.ExpeditionDirective directive, long now) {
+    public synchronized boolean setActiveDirective(
+            PostMatriarchExpeditionRules.ExpeditionDirective directive, long now) {
         if (directive == null
                 || !PostMatriarchExpeditionRules.canSelectDirective(
                         active, pulsesCompleted, pulseInProgress, linkedFlora.size(), synapseSamples)) {
@@ -521,8 +550,11 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized boolean beginSiege(BlockPos enclavePos, List<UUID> attackers, long now) {
-        if (siegeActive || enclavePos == null || !hasCompletedEnclave(enclavePos)
-                || attackers == null || attackers.isEmpty()) {
+        if (siegeActive
+                || enclavePos == null
+                || !hasCompletedEnclave(enclavePos)
+                || attackers == null
+                || attackers.isEmpty()) {
             return false;
         }
         siegeActive = true;
@@ -573,8 +605,13 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized boolean switchOutcome(Outcome outcome) {
-        if (!active || outcome == null || outcome == Outcome.NONE
-                || pulsesCompleted > 0 || pulseInProgress || !linkedFlora.isEmpty() || synapseSamples > 0) {
+        if (!active
+                || outcome == null
+                || outcome == Outcome.NONE
+                || pulsesCompleted > 0
+                || pulseInProgress
+                || !linkedFlora.isEmpty()
+                || synapseSamples > 0) {
             return false;
         }
         if (activeOutcome == outcome) {
@@ -598,15 +635,17 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized boolean recordSynapseSample(int stageBit) {
-        if (!active || activeOutcome != Outcome.SYNAPSE
-                || stageBit < 0 || stageBit >= PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES
+        if (!active
+                || activeOutcome != Outcome.SYNAPSE
+                || stageBit < 0
+                || stageBit >= PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES
                 || hasSynapseStage(stageBit)
                 || synapseSamples >= PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES) {
             return false;
         }
         synapseStageMask |= (1 << stageBit);
-        synapseSamples = Math.min(PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES,
-                Integer.bitCount(synapseStageMask & 0b111));
+        synapseSamples = Math.min(
+                PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES, Integer.bitCount(synapseStageMask & 0b111));
         setDirty();
         return true;
     }
@@ -652,9 +691,7 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized boolean triggerCounterMeasure(
-            PostMatriarchExpeditionRules.ExpeditionCounterMeasure measure,
-            long gameTime
-    ) {
+            PostMatriarchExpeditionRules.ExpeditionCounterMeasure measure, long gameTime) {
         return triggerCounterMeasure(
                 measure, gameTime, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS);
     }
@@ -662,9 +699,10 @@ public final class PostMatriarchExpeditionData extends SavedData {
     public synchronized boolean triggerCounterMeasure(
             PostMatriarchExpeditionRules.ExpeditionCounterMeasure measure,
             long gameTime,
-            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard
-    ) {
-        if (!active || measure == null || measure == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE
+            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard) {
+        if (!active
+                || measure == null
+                || measure == PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE
                 || activeCounterMeasure != PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE
                 || !PostMatriarchExpeditionRules.canTriggerCounterMeasure(
                         counterMeasuresTriggered, gameTime, lastCounterMeasureGameTime, activeDirective, hazard)) {
@@ -690,7 +728,9 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized boolean recordPulse(long gameTime) {
-        if (!active || activeOutcome != Outcome.ROUTE || pulsesCompleted >= PostMatriarchExpeditionRules.REQUIRED_ROUTE_PULSES) {
+        if (!active
+                || activeOutcome != Outcome.ROUTE
+                || pulsesCompleted >= PostMatriarchExpeditionRules.REQUIRED_ROUTE_PULSES) {
             return false;
         }
         pulsesCompleted++;
@@ -700,7 +740,9 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized boolean addFlora(BlockPos pos) {
-        if (!active || activeOutcome != Outcome.GARDEN || linkedFlora.size() >= PostMatriarchExpeditionRules.REQUIRED_GARDEN_FOCI
+        if (!active
+                || activeOutcome != Outcome.GARDEN
+                || linkedFlora.size() >= PostMatriarchExpeditionRules.REQUIRED_GARDEN_FOCI
                 || linkedFlora.contains(pos)) {
             return false;
         }
@@ -710,19 +752,24 @@ public final class PostMatriarchExpeditionData extends SavedData {
     }
 
     public synchronized Enclave complete() {
-        if (!active || activeOutcome == Outcome.NONE
+        if (!active
+                || activeOutcome == Outcome.NONE
                 || (activeOutcome == Outcome.ROUTE
-                && pulsesCompleted < PostMatriarchExpeditionRules.REQUIRED_ROUTE_PULSES)
+                        && pulsesCompleted < PostMatriarchExpeditionRules.REQUIRED_ROUTE_PULSES)
                 || (activeOutcome == Outcome.GARDEN
-                && !PostMatriarchExpeditionRules.gardenIsComplete(linkedFlora.size()))
+                        && !PostMatriarchExpeditionRules.gardenIsComplete(linkedFlora.size()))
                 || (activeOutcome == Outcome.SYNAPSE
-                && !PostMatriarchExpeditionRules.synapseIsComplete(synapseSamples, pulseAttackers.size()))) {
+                        && !PostMatriarchExpeditionRules.synapseIsComplete(synapseSamples, pulseAttackers.size()))) {
             return null;
         }
         Enclave enclave = new Enclave(
-                BlockPos.of(activePos), activeOutcome, activePalette, linkedFlora, "", defensePylon,
-                PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY
-        );
+                BlockPos.of(activePos),
+                activeOutcome,
+                activePalette,
+                linkedFlora,
+                "",
+                defensePylon,
+                PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY);
         enclaves.add(enclave);
         active = false;
         activePos = 0L;
@@ -810,7 +857,8 @@ public final class PostMatriarchExpeditionData extends SavedData {
             entry.putInt(PALETTE, enclave.palette());
             entry.putString("Name", enclave.name());
             entry.putInt("Stability", enclave.stability());
-            if (enclave.pylon() != null) entry.putLong("DefensePylon", enclave.pylon().asLong());
+            if (enclave.pylon() != null)
+                entry.putLong("DefensePylon", enclave.pylon().asLong());
             ListTag flora = new ListTag();
             for (BlockPos pos : enclave.floraPositions()) {
                 flora.add(LongTag.valueOf(pos.asLong()));
@@ -863,21 +911,25 @@ public final class PostMatriarchExpeditionData extends SavedData {
             data.activePos = tag.getLong(ACTIVE_POS);
             data.activeOutcome = Outcome.byId(tag.getInt(OUTCOME));
             data.activePalette = Math.max(0, Math.min(PostMatriarchExpeditionRules.MAGIC_PALETTE, tag.getInt(PALETTE)));
-            data.pulsesCompleted = Math.max(0, Math.min(PostMatriarchExpeditionRules.REQUIRED_ROUTE_PULSES, tag.getInt(PULSES)));
+            data.pulsesCompleted =
+                    Math.max(0, Math.min(PostMatriarchExpeditionRules.REQUIRED_ROUTE_PULSES, tag.getInt(PULSES)));
             data.lastPulseGameTime = Math.max(0L, tag.getLong(LAST_PULSE));
             data.synapseStageMask = tag.getInt("SynapseStageMask") & 0b111;
-            data.synapseSamples = Math.max(0, Math.min(
-                    PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES,
-                    Math.max(tag.getInt("SynapseSamples"), Integer.bitCount(data.synapseStageMask))));
-            data.activeCounterMeasure = PostMatriarchExpeditionRules.ExpeditionCounterMeasure.byId(
-                    tag.getInt("CounterMeasureId"));
-            data.counterMeasuresTriggered = Math.max(0, Math.min(
-                    PostMatriarchExpeditionRules.MAX_COUNTER_MEASURES_PER_EXPEDITION,
-                    tag.getInt("CounterMeasuresTriggered")));
+            data.synapseSamples = Math.max(
+                    0,
+                    Math.min(
+                            PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES,
+                            Math.max(tag.getInt("SynapseSamples"), Integer.bitCount(data.synapseStageMask))));
+            data.activeCounterMeasure =
+                    PostMatriarchExpeditionRules.ExpeditionCounterMeasure.byId(tag.getInt("CounterMeasureId"));
+            data.counterMeasuresTriggered = Math.max(
+                    0,
+                    Math.min(
+                            PostMatriarchExpeditionRules.MAX_COUNTER_MEASURES_PER_EXPEDITION,
+                            tag.getInt("CounterMeasuresTriggered")));
             data.counterMeasuresResolved = Math.max(0, tag.getInt("CounterMeasuresResolved"));
             data.lastCounterMeasureGameTime = Math.max(0L, tag.getLong("LastCounterMeasureGameTime"));
-            data.activeDirective = PostMatriarchExpeditionRules.ExpeditionDirective.byId(
-                    tag.getInt("DirectiveId"));
+            data.activeDirective = PostMatriarchExpeditionRules.ExpeditionDirective.byId(tag.getInt("DirectiveId"));
             data.expeditionStartedGameTime = Math.max(0L, tag.getLong("ExpeditionStartedGameTime"));
             data.directiveFailed = tag.getBoolean("DirectiveFailed");
             if (tag.contains("DefensePylon", Tag.TAG_LONG)) {
@@ -892,7 +944,9 @@ public final class PostMatriarchExpeditionData extends SavedData {
                     data.pulseAttackers.add(entry.getUUID("Id"));
                 }
             }
-            readPositions(tag.getList(LINKED_FLORA, Tag.TAG_LONG), data.linkedFlora,
+            readPositions(
+                    tag.getList(LINKED_FLORA, Tag.TAG_LONG),
+                    data.linkedFlora,
                     PostMatriarchExpeditionRules.REQUIRED_GARDEN_FOCI);
             if (data.activeOutcome == Outcome.NONE) {
                 data.active = false;
@@ -906,16 +960,20 @@ public final class PostMatriarchExpeditionData extends SavedData {
                 continue;
             }
             List<BlockPos> flora = new ArrayList<>();
-            readPositions(entry.getList(LINKED_FLORA, Tag.TAG_LONG), flora,
+            readPositions(
+                    entry.getList(LINKED_FLORA, Tag.TAG_LONG),
+                    flora,
                     PostMatriarchExpeditionRules.REQUIRED_GARDEN_FOCI);
             int palette = Math.max(0, Math.min(PostMatriarchExpeditionRules.MAGIC_PALETTE, entry.getInt(PALETTE)));
             String name = entry.getString("Name");
             if (name.length() > 32 || name.chars().anyMatch(Character::isISOControl)) name = "";
-            BlockPos pylon = entry.contains("DefensePylon", Tag.TAG_LONG) ? BlockPos.of(entry.getLong("DefensePylon")) : null;
+            BlockPos pylon =
+                    entry.contains("DefensePylon", Tag.TAG_LONG) ? BlockPos.of(entry.getLong("DefensePylon")) : null;
             int stability = entry.contains("Stability", Tag.TAG_INT)
                     ? entry.getInt("Stability")
                     : PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY;
-            data.enclaves.add(new Enclave(BlockPos.of(entry.getLong(ACTIVE_POS)), outcome, palette, flora, name, pylon, stability));
+            data.enclaves.add(new Enclave(
+                    BlockPos.of(entry.getLong(ACTIVE_POS)), outcome, palette, flora, name, pylon, stability));
         }
         return data;
     }

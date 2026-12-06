@@ -11,15 +11,14 @@ import com.alex.mycelialmind.hive.SwarmRole;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.EnumSet;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-import java.util.List;
 
 /**
  * Coordinates pincer flanking, dorsal ambush cueing, retreat cutoff,
@@ -51,7 +50,8 @@ public class SwarmFlankGoal extends Goal {
                 return false;
             }
             if (HiveHtnGate.hasActivePrimitive(mob, "FLANK_RING", serverLevel.getGameTime())
-                    && distSq > 9.0D && distSq <= 256.0D) {
+                    && distSq > 9.0D
+                    && distSq <= 256.0D) {
                 return true;
             }
             HiveSquadBlackboard.SquadTacticalRole squadRole =
@@ -87,15 +87,24 @@ public class SwarmFlankGoal extends Goal {
         if (!mob.isDesynced()
                 && mob.getCommandRole() != SynapticCommandSystem.CommandRole.NONE
                 && (mob instanceof MycelialStalkerEntity || mob instanceof BurrowerEntity)
-                && SynapticCommandSystem.isOutsideTargetFov(target.position(), target.getLookAngle(), mob.position(), 0.15D)) {
+                && SynapticCommandSystem.isOutsideTargetFov(
+                        target.position(), target.getLookAngle(), mob.position(), 0.15D)) {
             if (now - lastAmbushCueTick >= 60L) {
                 lastAmbushCueTick = now;
-                mob.level().playSound(null, mob.blockPosition(),
-                        ModSounds.SWARM_FLANK_CALL.get(), SoundSource.HOSTILE, 0.75F, 1.35F);
+                mob.level()
+                        .playSound(
+                                null,
+                                mob.blockPosition(),
+                                ModSounds.SWARM_FLANK_CALL.get(),
+                                SoundSource.HOSTILE,
+                                0.75F,
+                                1.35F);
             }
         }
         if (mob instanceof MycelialStalkerEntity) {
-            BlockPos stalkerPos = mob.getBrain().getMemory(ModMemoryTypes.STALKER_FLANK_POS.get()).orElse(null);
+            BlockPos stalkerPos = mob.getBrain()
+                    .getMemory(ModMemoryTypes.STALKER_FLANK_POS.get())
+                    .orElse(null);
             if (stalkerPos != null) {
                 HiveDeferredPathfinder.tryNavigateDeferred(
                         mob, stalkerPos, speedModifier, HiveDeferredPathfinder.DEFAULT_PATH_COOLDOWN_TICKS, now);
@@ -106,12 +115,19 @@ public class SwarmFlankGoal extends Goal {
             boolean preferRight = (mob.getId() & 1) == 0;
             List<BlockPos> candidates = HiveDeferredPathfinder.generateFlankCandidates(
                     target.blockPosition(), mob.blockPosition(), preferRight, 5);
-            BlockPos pylonPos = mob.getBrain().getMemory(ModMemoryTypes.NEAREST_PYLON_POS.get()).orElse(null);
+            BlockPos pylonPos = mob.getBrain()
+                    .getMemory(ModMemoryTypes.NEAREST_PYLON_POS.get())
+                    .orElse(null);
             BlockPos best = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                    mob.getX(), mob.getY(), mob.getZ(),
-                    candidates, 5.5D, 3.0D,
+                    mob.getX(),
+                    mob.getY(),
+                    mob.getZ(),
+                    candidates,
+                    5.5D,
+                    3.0D,
                     pos -> HiveDeferredPathfinder.isWalkableColumn(serverLevel, pos),
-                    pylonPos, 8.0D);
+                    pylonPos,
+                    8.0D);
             if (best == null) {
                 Vec3 fallback = HiveSwarmCoordinator.computeSwarmApproachPos(mob, target);
                 best = BlockPos.containing(fallback.x, target.getY(), fallback.z);

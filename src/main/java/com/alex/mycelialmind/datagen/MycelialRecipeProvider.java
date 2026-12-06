@@ -7,6 +7,9 @@ import com.alex.mycelialmind.recipe.MycelialConfigCondition;
 import com.alex.mycelialmind.recipe.SynapticSynthesisRecipe;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModItems;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -22,10 +25,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.conditions.IConditionBuilder;
-
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Generates all 59 Mycelial Mind recipes (44 crafting, smelting, smoking, blasting, and
@@ -124,7 +123,8 @@ public final class MycelialRecipeProvider extends RecipeProvider implements ICon
                 .requires(ModItems.SPORE_ANTIDOTE.get())
                 .requires(new DataMapEntryIngredient(DataMapEntryIngredient.MAP_PYLON_FUEL, 20).toVanilla())
                 .unlockedBy(getHasName(ModItems.SPORE_ANTIDOTE.get()), has(ModItems.SPORE_ANTIDOTE.get()))
-                .save(output.withConditions(new MycelialConfigCondition("fe_integration")),
+                .save(
+                        output.withConditions(new MycelialConfigCondition("fe_integration")),
                         modId("concentrated_antidote_from_pylon_fuel"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.PURIFIER_GRENADE.get())
@@ -424,149 +424,223 @@ public final class MycelialRecipeProvider extends RecipeProvider implements ICon
     }
 
     private static void buildCookingAndStonecuttingRecipes(RecipeOutput output) {
-        saveCooking(output, SimpleCookingRecipeBuilder.smelting(
+        saveCooking(
+                output,
+                SimpleCookingRecipeBuilder.smelting(
                         Ingredient.of(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()),
                         RecipeCategory.MISC,
                         ModItems.LATENT_SPORE.get(),
                         0.15F,
-                        200
-                ), ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get(), "smelt_cap_to_latent_spore");
+                        200),
+                ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get(),
+                "smelt_cap_to_latent_spore");
 
-        saveCooking(output, SimpleCookingRecipeBuilder.smoking(
+        saveCooking(
+                output,
+                SimpleCookingRecipeBuilder.smoking(
                         Ingredient.of(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()),
                         RecipeCategory.MISC,
                         ModItems.LATENT_SPORE.get(),
                         0.15F,
-                        100
-                ), ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get(), "smoke_cap_to_latent_spore");
+                        100),
+                ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get(),
+                "smoke_cap_to_latent_spore");
 
-        saveCooking(output, SimpleCookingRecipeBuilder.smelting(
+        saveCooking(
+                output,
+                SimpleCookingRecipeBuilder.smelting(
                         Ingredient.of(ModBlocks.CREEPING_MYCELIUM.get()),
                         RecipeCategory.BUILDING_BLOCKS,
                         ModBlocks.MYCELIAL_STONE.get(),
                         0.10F,
-                        200
-                ), ModBlocks.CREEPING_MYCELIUM.get(), "smelt_creeping_mycelium_to_stone");
+                        200),
+                ModBlocks.CREEPING_MYCELIUM.get(),
+                "smelt_creeping_mycelium_to_stone");
 
-        saveCooking(output, SimpleCookingRecipeBuilder.smelting(
+        saveCooking(
+                output,
+                SimpleCookingRecipeBuilder.smelting(
                         Ingredient.of(ModBlocks.ANTIBODY_CYST.get()),
                         RecipeCategory.MISC,
                         ModItems.CHITIN_PLATE.get(),
                         0.20F,
-                        200
-                ), ModBlocks.ANTIBODY_CYST.get(), "smelt_cyst_to_chitin_plate");
+                        200),
+                ModBlocks.ANTIBODY_CYST.get(),
+                "smelt_cyst_to_chitin_plate");
 
-        saveCooking(output, SimpleCookingRecipeBuilder.blasting(
+        saveCooking(
+                output,
+                SimpleCookingRecipeBuilder.blasting(
                         Ingredient.of(ModBlocks.ANTIBODY_CYST.get()),
                         RecipeCategory.MISC,
                         ModItems.CHITIN_PLATE.get(),
                         0.20F,
-                        100
-                ), ModBlocks.ANTIBODY_CYST.get(), "blast_cyst_to_chitin_plate");
+                        100),
+                ModBlocks.ANTIBODY_CYST.get(),
+                "blast_cyst_to_chitin_plate");
 
-        saveStonecutting(output, ModBlocks.MYCELIAL_STONE.get(), ModBlocks.MYCELIAL_ARCH_BRICK.get(),
+        saveStonecutting(
+                output,
+                ModBlocks.MYCELIAL_STONE.get(),
+                ModBlocks.MYCELIAL_ARCH_BRICK.get(),
                 "stonecut_mycelial_stone_to_arch_brick");
-        saveStonecutting(output, ModBlocks.REINFORCED_BIO_BARRIER.get(), ModBlocks.CHITIN_PILLAR.get(),
+        saveStonecutting(
+                output,
+                ModBlocks.REINFORCED_BIO_BARRIER.get(),
+                ModBlocks.CHITIN_PILLAR.get(),
                 "stonecut_arch_brick_to_chitin_pillar");
-        saveStonecutting(output, ModItems.CHITIN_PLATE.get(), ModBlocks.BIO_CHITIN_LATTICE.get(),
+        saveStonecutting(
+                output,
+                ModItems.CHITIN_PLATE.get(),
+                ModBlocks.BIO_CHITIN_LATTICE.get(),
                 "stonecut_chitin_plate_to_lattice");
     }
 
     private static void saveCooking(
-            RecipeOutput output,
-            SimpleCookingRecipeBuilder builder,
-            ItemLike unlockItem,
-            String id
-    ) {
+            RecipeOutput output, SimpleCookingRecipeBuilder builder, ItemLike unlockItem, String id) {
         builder.unlockedBy(getHasName(unlockItem), has(unlockItem)).save(output, modId(id));
     }
 
-    private static void saveStonecutting(
-            RecipeOutput output,
-            ItemLike input,
-            ItemLike result,
-            String id
-    ) {
+    private static void saveStonecutting(RecipeOutput output, ItemLike input, ItemLike result, String id) {
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.BUILDING_BLOCKS, result)
                 .unlockedBy(getHasName(input), has(input))
                 .save(output, modId(id));
     }
 
     private static void buildSynapticSynthesisRecipes(RecipeOutput output) {
-        saveSynaptic(output, "symbiotic_mutagen",
+        saveSynaptic(
+                output,
+                "symbiotic_mutagen",
                 Ingredient.of(ModItems.GENETIC_SAMPLE.get()),
                 Ingredient.of(ModItems.MYCELIAL_BIOMASS.get()),
                 Ingredient.of(ModItems.SYNAPTIC_CORE.get()),
                 new ItemStack(ModItems.SYMBIOTIC_MUTAGEN.get(), 1),
-                true, true, 0,
-                SynapticSynthesisRecipe.GATING_MUTAGEN_OR_SERUM, "awakened", 2, -1);
+                true,
+                true,
+                0,
+                SynapticSynthesisRecipe.GATING_MUTAGEN_OR_SERUM,
+                "awakened",
+                2,
+                -1);
 
-        saveSynaptic(output, "counter_serum",
+        saveSynaptic(
+                output,
+                "counter_serum",
                 Ingredient.of(ModItems.GENETIC_SAMPLE.get()),
                 Ingredient.of(ModItems.LATENT_SPORE.get()),
                 Ingredient.of(ModItems.PURIFIER_GRENADE.get(), Items.AMETHYST_SHARD),
                 new ItemStack(ModItems.COUNTER_SERUM.get(), 1),
-                true, true, 1,
-                SynapticSynthesisRecipe.GATING_MUTAGEN_OR_SERUM, "awakened", 2, -1);
+                true,
+                true,
+                1,
+                SynapticSynthesisRecipe.GATING_MUTAGEN_OR_SERUM,
+                "awakened",
+                2,
+                -1);
 
-        saveSynaptic(output, "concentrated_antidote",
+        saveSynaptic(
+                output,
+                "concentrated_antidote",
                 Ingredient.of(ModItems.SPORE_ANTIDOTE.get()),
                 Ingredient.of(ModItems.LATENT_SPORE.get()),
                 Ingredient.of(Items.AMETHYST_SHARD),
                 new ItemStack(ModItems.CONCENTRATED_ANTIDOTE.get(), 1),
-                false, false, 1,
-                SynapticSynthesisRecipe.GATING_NONE, "dormant", 1, -1);
+                false,
+                false,
+                1,
+                SynapticSynthesisRecipe.GATING_NONE,
+                "dormant",
+                1,
+                -1);
 
-        saveSynaptic(output, "chimera_ovum",
+        saveSynaptic(
+                output,
+                "chimera_ovum",
                 Ingredient.of(ModItems.GENETIC_SAMPLE.get()),
                 Ingredient.of(ModItems.MYCELIAL_BIOMASS.get()),
                 Ingredient.of(ModItems.NEURAL_ECHO_CORE.get()),
                 new ItemStack(ModItems.CHIMERA_OVUM.get(), 1),
-                true, false, 0,
-                SynapticSynthesisRecipe.GATING_CHIMERA_OVUM, "adaptive", 3, -1);
+                true,
+                false,
+                0,
+                SynapticSynthesisRecipe.GATING_CHIMERA_OVUM,
+                "adaptive",
+                3,
+                -1);
 
-        saveSynaptic(output, "resonant_sap_elixir",
+        saveSynaptic(
+                output,
+                "resonant_sap_elixir",
                 Ingredient.of(ModItems.ROOT_SAP_VIAL.get()),
                 Ingredient.of(ModItems.MYCELIAL_BIOMASS.get()),
                 Ingredient.of(ModItems.ROOT_HEART_RESIN.get()),
                 new ItemStack(ModItems.RESONANT_SAP_ELIXIR.get(), 1),
-                false, false, 1,
-                SynapticSynthesisRecipe.GATING_NONE, "dormant", 1, -1);
+                false,
+                false,
+                1,
+                SynapticSynthesisRecipe.GATING_NONE,
+                "dormant",
+                1,
+                -1);
 
-        saveSynaptic(output, "secret_synaptic_core",
+        saveSynaptic(
+                output,
+                "secret_synaptic_core",
                 Ingredient.of(ModItems.GENETIC_SAMPLE.get()),
                 Ingredient.of(ModItems.MYCELIAL_BIOMASS.get()),
                 Ingredient.of(Items.AMETHYST_SHARD),
                 new ItemStack(ModItems.SYNAPTIC_CORE.get(), 1),
-                true, false, 0,
-                SynapticSynthesisRecipe.GATING_ACT_OR_LAB, "awakened", 2,
+                true,
+                false,
+                0,
+                SynapticSynthesisRecipe.GATING_ACT_OR_LAB,
+                "awakened",
+                2,
                 ProgressionGoalEngine.SECRET_EXP_SYNAPTIC_CORE);
 
-        saveSynaptic(output, "secret_truce_pheromone",
+        saveSynaptic(
+                output,
+                "secret_truce_pheromone",
                 Ingredient.of(ModItems.SPORE_ANTIDOTE.get()),
                 Ingredient.of(ModItems.MYCELIAL_BIOMASS.get()),
                 Ingredient.of(Items.AMETHYST_SHARD),
                 new ItemStack(ModItems.TRUCE_PHEROMONE.get(), 2),
-                false, false, 1,
-                SynapticSynthesisRecipe.GATING_NONE, "dormant", 1,
+                false,
+                false,
+                1,
+                SynapticSynthesisRecipe.GATING_NONE,
+                "dormant",
+                1,
                 ProgressionGoalEngine.SECRET_EXP_TRUCE_PHEROMONE);
 
-        saveSynaptic(output, "secret_volatile_engram",
+        saveSynaptic(
+                output,
+                "secret_volatile_engram",
                 Ingredient.of(ModItems.GENETIC_SAMPLE.get()),
                 Ingredient.of(ModItems.LATENT_SPORE.get()),
                 Ingredient.of(ModItems.SYNAPTIC_CORE.get()),
                 new ItemStack(ModItems.VOLATILE_ENGRAM.get(), 1),
-                true, false, 0,
-                SynapticSynthesisRecipe.GATING_ACT_OR_LAB, "awakened", 2,
+                true,
+                false,
+                0,
+                SynapticSynthesisRecipe.GATING_ACT_OR_LAB,
+                "awakened",
+                2,
                 ProgressionGoalEngine.SECRET_EXP_VOLATILE_ENGRAM);
 
-        saveSynaptic(output, "secret_neural_echo_core",
+        saveSynaptic(
+                output,
+                "secret_neural_echo_core",
                 Ingredient.of(ModItems.SPORE_ANTIDOTE.get()),
                 Ingredient.of(ModItems.LATENT_SPORE.get()),
                 Ingredient.of(ModItems.SYNAPTIC_CORE.get()),
                 new ItemStack(ModItems.NEURAL_ECHO_CORE.get(), 1),
-                false, false, 0,
-                SynapticSynthesisRecipe.GATING_ACT_OR_LAB, "adaptive", 3,
+                false,
+                false,
+                0,
+                SynapticSynthesisRecipe.GATING_ACT_OR_LAB,
+                "adaptive",
+                3,
                 ProgressionGoalEngine.SECRET_EXP_NEURAL_ECHO);
 
         for (Map.Entry<String, ? extends ItemLike> bloom : List.of(
@@ -575,24 +649,26 @@ public final class MycelialRecipeProvider extends RecipeProvider implements ICon
                 Map.entry("bloom_duplication_projectile", ModItems.RECLAIMED_BLOOM_PROJECTILE.get()),
                 Map.entry("bloom_duplication_fire", ModItems.RECLAIMED_BLOOM_FIRE.get()),
                 Map.entry("bloom_duplication_explosion", ModItems.RECLAIMED_BLOOM_EXPLOSION.get()),
-                Map.entry("bloom_duplication_magic", ModItems.RECLAIMED_BLOOM_MAGIC.get())
-        )) {
+                Map.entry("bloom_duplication_magic", ModItems.RECLAIMED_BLOOM_MAGIC.get()))) {
             saveBloomDuplication(output, bloom.getKey(), bloom.getValue());
         }
     }
 
-    private static void saveBloomDuplication(
-            RecipeOutput output,
-            String name,
-            ItemLike bloomItem
-    ) {
-        saveSynaptic(output, name,
+    private static void saveBloomDuplication(RecipeOutput output, String name, ItemLike bloomItem) {
+        saveSynaptic(
+                output,
+                name,
                 Ingredient.of(bloomItem),
                 Ingredient.of(ModItems.MYCELIAL_BIOMASS.get()),
                 Ingredient.EMPTY,
                 new ItemStack(bloomItem, 2),
-                false, false, 0,
-                SynapticSynthesisRecipe.GATING_BLOOM_DUPLICATION, "adaptive", 2, -1);
+                false,
+                false,
+                0,
+                SynapticSynthesisRecipe.GATING_BLOOM_DUPLICATION,
+                "adaptive",
+                2,
+                -1);
     }
 
     private static void saveSynaptic(
@@ -608,13 +684,19 @@ public final class MycelialRecipeProvider extends RecipeProvider implements ICon
             String gatingMode,
             String minAct,
             int minLabTier,
-            int secretIndex
-    ) {
+            int secretIndex) {
         SynapticSynthesisRecipe recipe = new SynapticSynthesisRecipe(
-                sample, biomass, catalyst, result,
-                requiresTypedSample, copyTraitFromSample, t3BonusCount,
-                gatingMode, minAct, minLabTier, secretIndex
-        );
+                sample,
+                biomass,
+                catalyst,
+                result,
+                requiresTypedSample,
+                copyTraitFromSample,
+                t3BonusCount,
+                gatingMode,
+                minAct,
+                minLabTier,
+                secretIndex);
         output.accept(modId("synaptic_synthesis/" + name), recipe, null);
     }
 }

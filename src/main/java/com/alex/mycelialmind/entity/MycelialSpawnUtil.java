@@ -11,16 +11,10 @@ import net.minecraft.world.entity.Entity;
 public final class MycelialSpawnUtil {
     private static final int POSITION_ATTEMPTS = 32;
 
-    private MycelialSpawnUtil() {
-    }
+    private MycelialSpawnUtil() {}
 
     public static BlockPos findOpenGroundPosition(
-            ServerLevel level,
-            Entity entity,
-            BlockPos center,
-            int horizontalRadius,
-            int verticalRadius
-    ) {
+            ServerLevel level, Entity entity, BlockPos center, int horizontalRadius, int verticalRadius) {
         if (entity == null || horizontalRadius < 2 || verticalRadius < 0) {
             return null;
         }
@@ -41,8 +35,12 @@ public final class MycelialSpawnUtil {
                 continue;
             }
 
-            entity.moveTo(candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5,
-                    entity.getYRot(), entity.getXRot());
+            entity.moveTo(
+                    candidate.getX() + 0.5,
+                    candidate.getY(),
+                    candidate.getZ() + 0.5,
+                    entity.getYRot(),
+                    entity.getXRot());
             if (level.noCollision(entity)) {
                 return candidate.immutable();
             }

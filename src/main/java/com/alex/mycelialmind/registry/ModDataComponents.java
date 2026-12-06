@@ -20,9 +20,8 @@ public final class ModDataComponents {
             registerStringComponent("trait_id");
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ARMOR_RANK =
-            DATA_COMPONENTS.registerComponentType("armor_rank", builder -> builder
-                    .persistent(Codec.INT)
-                    .networkSynchronized(ByteBufCodecs.VAR_INT));
+            DATA_COMPONENTS.registerComponentType(
+                    "armor_rank", builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ENGRAM_ID =
             registerStringComponent("engram_id");
@@ -30,13 +29,12 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> STAFF_MODE =
             registerStringComponent("staff_mode");
 
-    private ModDataComponents() {
-    }
+    private ModDataComponents() {}
 
-    private static DeferredHolder<DataComponentType<?>, DataComponentType<String>> registerStringComponent(String name) {
-        return DATA_COMPONENTS.registerComponentType(name, builder -> builder
-                .persistent(Codec.STRING)
-                .networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    private static DeferredHolder<DataComponentType<?>, DataComponentType<String>> registerStringComponent(
+            String name) {
+        return DATA_COMPONENTS.registerComponentType(
+                name, builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     }
 
     public static void register(IEventBus modEventBus) {

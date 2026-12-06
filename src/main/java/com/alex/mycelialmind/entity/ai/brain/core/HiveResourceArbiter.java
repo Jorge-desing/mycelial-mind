@@ -1,8 +1,8 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 
 /**
  * Zero-allocation priority-based channel arbiter preventing conflicting concurrent
@@ -32,11 +32,7 @@ public final class HiveResourceArbiter {
         return true;
     }
 
-    public boolean acquire(
-            Object owner,
-            int channelMask,
-            int priority,
-            @Nullable Consumer<Object> onPreempted) {
+    public boolean acquire(Object owner, int channelMask, int priority, @Nullable Consumer<Object> onPreempted) {
         if (channelMask == 0) {
             return true;
         }

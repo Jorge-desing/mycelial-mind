@@ -3,6 +3,10 @@ package com.alex.mycelialmind.entity.ai.brain.behaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,11 +18,6 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.function.BiPredicate;
-import java.util.function.Predicate;
-
 /**
  * Selects {@code ATTACK_TARGET} from a priority memory (default {@code HURT_BY_ENTITY}) or
  * nearby visible living entities matching {@link #canAttackPredicate}.
@@ -28,16 +27,17 @@ public class TargetOrRetaliate<E extends Mob> extends HiveBehaviour<E> {
             Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT),
             Pair.of(MemoryModuleType.HURT_BY_ENTITY, MemoryStatus.REGISTERED),
             Pair.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.REGISTERED),
-            Pair.of(MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryStatus.REGISTERED)
-    );
+            Pair.of(MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryStatus.REGISTERED));
 
-    protected Predicate<LivingEntity> canAttackPredicate = entity -> entity.isAlive()
-            && (!(entity instanceof Player player) || (!player.isCreative() && !player.isSpectator()));
+    protected Predicate<LivingEntity> canAttackPredicate = entity ->
+            entity.isAlive() && (!(entity instanceof Player player) || (!player.isCreative() && !player.isSpectator()));
     protected BiPredicate<E, Entity> alertAlliesPredicate = (mob, target) -> false;
     protected BiPredicate<E, LivingEntity> allyPredicate = (mob, other) -> mob.getType() == other.getType();
     protected boolean canSwapTarget = true;
+
     @Nullable
     protected LivingEntity toTarget;
+
     protected MemoryModuleType<? extends LivingEntity> priorityTargetMemory = MemoryModuleType.HURT_BY_ENTITY;
 
     public TargetOrRetaliate<E> attackablePredicate(Predicate<LivingEntity> predicate) {
@@ -91,9 +91,11 @@ public class TargetOrRetaliate<E extends Mob> extends HiveBehaviour<E> {
         if (isValidCandidate(mob, priorityTarget)) {
             return priorityTarget;
         }
-        NearestVisibleLivingEntities visible = HiveBrainUtils.getMemory(mob, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+        NearestVisibleLivingEntities visible =
+                HiveBrainUtils.getMemory(mob, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
         if (visible != null) {
-            LivingEntity found = visible.findClosest(candidate -> isValidCandidate(mob, candidate)).orElse(null);
+            LivingEntity found = visible.findClosest(candidate -> isValidCandidate(mob, candidate))
+                    .orElse(null);
             if (found != null) {
                 return found;
             }

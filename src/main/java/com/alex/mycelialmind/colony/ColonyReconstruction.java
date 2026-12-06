@@ -1,10 +1,9 @@
 package com.alex.mycelialmind.colony;
 
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-
-import javax.annotation.Nullable;
-import java.util.UUID;
 
 /** Persistent state for rebuilding one destroyed post-Matriarch outpost from witness memories. */
 public final class ColonyReconstruction {
@@ -12,16 +11,22 @@ public final class ColonyReconstruction {
     private final long createdTick;
     private final int requiredMask;
     private int restoredMask;
+
     @Nullable
     private BlockPos successorSite;
+
     @Nullable
     private UUID activeWitness;
+
     @Nullable
     private ColonyWitnessMemory.Type activeType;
+
     @Nullable
     private UUID lastFailedWitness;
+
     @Nullable
     private ColonyWitnessMemory.Type lastFailedType;
+
     private ColonyReconstructionStatus lastFailure = ColonyReconstructionStatus.READY;
 
     public ColonyReconstruction(BlockPos ruinedSite, long createdTick, int requiredMask) {
@@ -182,8 +187,11 @@ public final class ColonyReconstruction {
 
     @Nullable
     public static ColonyReconstruction load(CompoundTag tag) {
-        ColonyReconstruction entry = new ColonyReconstruction(BlockPos.of(tag.getLong("RuinedSite")),
-                tag.getLong("CreatedTick"), tag.getInt("RequiredMask"), tag.getInt("RestoredMask"));
+        ColonyReconstruction entry = new ColonyReconstruction(
+                BlockPos.of(tag.getLong("RuinedSite")),
+                tag.getLong("CreatedTick"),
+                tag.getInt("RequiredMask"),
+                tag.getInt("RestoredMask"));
         if (tag.contains("SuccessorSite")) {
             BlockPos successor = BlockPos.of(tag.getLong("SuccessorSite"));
             if (!successor.equals(entry.ruinedSite)) {

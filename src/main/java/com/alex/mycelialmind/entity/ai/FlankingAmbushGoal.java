@@ -2,11 +2,10 @@ package com.alex.mycelialmind.entity.ai;
 
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.hive.AdaptationTrait;
+import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
 
 /**
  * Tier 2 MELEE_THORNS behavioral mutation: when the target is looking directly at this mob
@@ -45,8 +44,11 @@ public class FlankingAmbushGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         LivingEntity target = mob.getTarget();
-        if (flankTicks <= 0 || mob.isDesynced() || !mob.hasTier2Trait(AdaptationTrait.MELEE_THORNS)
-                || target == null || !target.isAlive()) {
+        if (flankTicks <= 0
+                || mob.isDesynced()
+                || !mob.hasTier2Trait(AdaptationTrait.MELEE_THORNS)
+                || target == null
+                || !target.isAlive()) {
             return false;
         }
         double distanceSqr = mob.distanceToSqr(target);

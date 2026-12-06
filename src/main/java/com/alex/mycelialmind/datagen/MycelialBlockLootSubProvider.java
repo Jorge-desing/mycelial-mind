@@ -6,6 +6,9 @@ import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModItems;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -39,20 +42,13 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
-import java.util.List;
-import java.util.Set;
-import java.util.function.BiConsumer;
-
 /**
  * Generates block loot tables for all Mycelial Mind blocks with drop tables,
  * plus the explicit {@code blocks/reclaimed_bloom} table for {@link ReclaimedBloomBlock}.
  */
 public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
-    private static final Set<Block> NO_DROP_BLOCKS = Set.of(
-            ModBlocks.RECLAIMED_BLOOM.get(),
-            ModBlocks.EPHEMERAL_CHITIN.get(),
-            ModBlocks.MYCELIAL_RIFT.get()
-    );
+    private static final Set<Block> NO_DROP_BLOCKS =
+            Set.of(ModBlocks.RECLAIMED_BLOOM.get(), ModBlocks.EPHEMERAL_CHITIN.get(), ModBlocks.MYCELIAL_RIFT.get());
 
     private static final List<DeferredBlock<?>> SELF_DROP_BLOCKS = List.of(
             ModBlocks.BIO_CHITIN_LATTICE,
@@ -66,8 +62,7 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
             ModBlocks.ROOT_CAP_SHELF,
             ModBlocks.SOVEREIGN_NEXUS,
             ModBlocks.SPORE_UPDRAFT_VENT,
-            ModBlocks.SYNAPTIC_RESEARCH_BENCH
-    );
+            ModBlocks.SYNAPTIC_RESEARCH_BENCH);
 
     public MycelialBlockLootSubProvider(HolderLookup.Provider registries) {
         super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
@@ -110,22 +105,23 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                 fortuneDrop(ModItems.MYCELIAL_BIOMASS.get(), 1.0F, 2.0F, fortune),
                 0.30F,
                 LootItem.lootTableItem(ModItems.LATENT_SPORE.get()).setWeight(45),
-                LootItem.lootTableItem(Items.GLOWSTONE_DUST).setWeight(35)
+                LootItem.lootTableItem(Items.GLOWSTONE_DUST)
+                        .setWeight(35)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))),
-                LootItem.lootTableItem(Items.AMETHYST_SHARD).setWeight(20)
-        );
+                LootItem.lootTableItem(Items.AMETHYST_SHARD).setWeight(20));
 
         addFloraWithBonus(
                 ModBlocks.LUMINESCENT_AMBER_VEIN.get(),
                 fortuneDrop(Items.AMETHYST_SHARD, 1.0F, 3.0F, fortune),
                 0.35F,
-                LootItem.lootTableItem(Items.GLOWSTONE_DUST).setWeight(45)
+                LootItem.lootTableItem(Items.GLOWSTONE_DUST)
+                        .setWeight(45)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F)))
                         .apply(ApplyBonusCount.addUniformBonusCount(fortune, 1)),
-                LootItem.lootTableItem(ModItems.LATENT_SPORE.get()).setWeight(35)
+                LootItem.lootTableItem(ModItems.LATENT_SPORE.get())
+                        .setWeight(35)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))),
-                LootItem.lootTableItem(ModItems.TRUCE_PHEROMONE.get()).setWeight(20)
-        );
+                LootItem.lootTableItem(ModItems.TRUCE_PHEROMONE.get()).setWeight(20));
 
         addFloraWithBonus(
                 ModBlocks.MYCELIAL_TENDRILS.get(),
@@ -133,8 +129,7 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                 0.30F,
                 LootItem.lootTableItem(ModItems.LATENT_SPORE.get()).setWeight(55),
                 LootItem.lootTableItem(Items.GLOWSTONE_DUST).setWeight(25),
-                LootItem.lootTableItem(ModItems.VOLATILE_ENGRAM.get()).setWeight(20)
-        );
+                LootItem.lootTableItem(ModItems.VOLATILE_ENGRAM.get()).setWeight(20));
 
         addFloraWithBonus(
                 ModBlocks.SPORE_BULB.get(),
@@ -142,18 +137,17 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                 0.34F,
                 LootItem.lootTableItem(ModItems.MYCELIAL_BIOMASS.get()).setWeight(50),
                 LootItem.lootTableItem(ModItems.TRUCE_PHEROMONE.get()).setWeight(28),
-                LootItem.lootTableItem(Items.AMETHYST_SHARD).setWeight(22)
-        );
+                LootItem.lootTableItem(Items.AMETHYST_SHARD).setWeight(22));
 
         addFloraWithBonus(
                 ModBlocks.SPORE_VENT.get(),
                 fortuneDrop(ModItems.LATENT_SPORE.get(), 1.0F, 2.0F, fortune),
                 0.32F,
-                LootItem.lootTableItem(ModItems.MYCELIAL_BIOMASS.get()).setWeight(55)
+                LootItem.lootTableItem(ModItems.MYCELIAL_BIOMASS.get())
+                        .setWeight(55)
                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))),
                 LootItem.lootTableItem(ModItems.SPORE_ANTIDOTE.get()).setWeight(25),
-                LootItem.lootTableItem(ModItems.TRUCE_PHEROMONE.get()).setWeight(20)
-        );
+                LootItem.lootTableItem(ModItems.TRUCE_PHEROMONE.get()).setWeight(20));
 
         // Antibody cyst (3 pools: silk touch, biomass/spore fortune, rare drop)
         add(ModBlocks.ANTIBODY_CYST.get(), block -> LootTable.lootTable()
@@ -176,8 +170,10 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                         .when(doesNotHaveSilkTouch())
                         .when(LootItemRandomChanceCondition.randomChance(0.25F))
                         .add(LootItem.lootTableItem(ModItems.CHITIN_PLATE.get()).setWeight(50))
-                        .add(LootItem.lootTableItem(ModItems.VOLATILE_ENGRAM.get()).setWeight(30))
-                        .add(LootItem.lootTableItem(ModItems.NEURAL_ECHO_CORE.get()).setWeight(20))));
+                        .add(LootItem.lootTableItem(ModItems.VOLATILE_ENGRAM.get())
+                                .setWeight(30))
+                        .add(LootItem.lootTableItem(ModItems.NEURAL_ECHO_CORE.get())
+                                .setWeight(20))));
 
         // Synaptic nodes (3 blocks)
         addNodeTable(
@@ -187,11 +183,11 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                         .when(ExplosionCondition.survivesExplosion())
                         .add(fortuneWeightedDrop(ModItems.MYCELIAL_BIOMASS.get(), 50, 1.0F, 3.0F, fortune))
                         .add(fortuneWeightedDrop(ModItems.LATENT_SPORE.get(), 35, 1.0F, 2.0F, fortune))
-                        .add(LootItem.lootTableItem(ModBlocks.LUMINESCENT_AMBER_VEIN.get()).setWeight(15)),
+                        .add(LootItem.lootTableItem(ModBlocks.LUMINESCENT_AMBER_VEIN.get())
+                                .setWeight(15)),
                 0.20F,
                 LootItem.lootTableItem(ModItems.VOLATILE_ENGRAM.get()).setWeight(60),
-                LootItem.lootTableItem(ModItems.NEURAL_ECHO_CORE.get()).setWeight(40)
-        );
+                LootItem.lootTableItem(ModItems.NEURAL_ECHO_CORE.get()).setWeight(40));
 
         addNodeTable(
                 ModBlocks.INCUBATOR_NODE.get(),
@@ -202,12 +198,12 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                         .add(fortuneWeightedDrop(ModItems.LATENT_SPORE.get(), 35, 2.0F, 3.0F, fortune))
                         .add(fortuneWeightedDrop(ModItems.CHITIN_PLATE.get(), 20, 1.0F, 2.0F, fortune)),
                 0.30F,
-                LootItem.lootTableItem(ModItems.GENETIC_SAMPLE.get()).setWeight(50)
+                LootItem.lootTableItem(ModItems.GENETIC_SAMPLE.get())
+                        .setWeight(50)
                         .apply(SetComponentsFunction.setComponent(
                                 ModDataComponents.TRAIT_ID.get(), AdaptationTrait.MELEE_THORNS.id())),
                 LootItem.lootTableItem(ModItems.VOLATILE_ENGRAM.get()).setWeight(30),
-                LootItem.lootTableItem(ModItems.CHIMERA_OVUM.get()).setWeight(20)
-        );
+                LootItem.lootTableItem(ModItems.CHIMERA_OVUM.get()).setWeight(20));
 
         addNodeTable(
                 ModBlocks.SENTINEL_NODE.get(),
@@ -220,8 +216,7 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                 0.35F,
                 LootItem.lootTableItem(ModItems.NEURAL_ECHO_CORE.get()).setWeight(50),
                 LootItem.lootTableItem(ModItems.VOLATILE_ENGRAM.get()).setWeight(30),
-                LootItem.lootTableItem(ModItems.SYNAPTIC_GRAFT.get()).setWeight(20)
-        );
+                LootItem.lootTableItem(ModItems.SYNAPTIC_GRAFT.get()).setWeight(20));
     }
 
     private Holder<Enchantment> fortuneHolder() {
@@ -238,12 +233,11 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(ExplosionCondition.survivesExplosion())
-                        .add(LootItem.lootTableItem(b)
-                                .when(hasSilkTouch())
-                                .otherwise(nonSilkDrop))));
+                        .add(LootItem.lootTableItem(b).when(hasSilkTouch()).otherwise(nonSilkDrop))));
     }
 
-    private LootPoolSingletonContainer.Builder<?> fortuneDrop(ItemLike item, float min, float max, Holder<Enchantment> fortune) {
+    private LootPoolSingletonContainer.Builder<?> fortuneDrop(
+            ItemLike item, float min, float max, Holder<Enchantment> fortune) {
         return LootItem.lootTableItem(item)
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
                 .apply(ApplyBonusCount.addUniformBonusCount(fortune, 1))
@@ -251,12 +245,7 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
     }
 
     private static LootPoolSingletonContainer.Builder<?> fortuneWeightedDrop(
-            ItemLike item,
-            int weight,
-            float min,
-            float max,
-            Holder<Enchantment> fortune
-    ) {
+            ItemLike item, int weight, float min, float max, Holder<Enchantment> fortune) {
         return LootItem.lootTableItem(item)
                 .setWeight(weight)
                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(min, max)))
@@ -267,8 +256,7 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
             Block block,
             LootPoolEntryContainer.Builder<?> nonSilkDrop,
             float bonusChance,
-            LootPoolEntryContainer.Builder<?>... bonusEntries
-    ) {
+            LootPoolEntryContainer.Builder<?>... bonusEntries) {
         LootPool.Builder bonusPool = LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0F))
                 .when(ExplosionCondition.survivesExplosion())
@@ -281,9 +269,7 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(ExplosionCondition.survivesExplosion())
-                        .add(LootItem.lootTableItem(b)
-                                .when(hasSilkTouch())
-                                .otherwise(nonSilkDrop)))
+                        .add(LootItem.lootTableItem(b).when(hasSilkTouch()).otherwise(nonSilkDrop)))
                 .withPool(bonusPool));
     }
 
@@ -291,8 +277,7 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
             Block block,
             LootPool.Builder mainPool,
             float rareChance,
-            LootPoolEntryContainer.Builder<?>... rareEntries
-    ) {
+            LootPoolEntryContainer.Builder<?>... rareEntries) {
         LootPool.Builder rarePool = LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1.0F))
                 .when(ExplosionCondition.survivesExplosion())
@@ -312,25 +297,26 @@ public final class MycelialBlockLootSubProvider extends BlockLootSubProvider {
     private static final class ReclaimedBloomLootSubProvider implements LootTableSubProvider {
         private static final ResourceKey<LootTable> RECLAIMED_BLOOM_TABLE = ResourceKey.create(
                 Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "blocks/reclaimed_bloom")
-        );
+                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "blocks/reclaimed_bloom"));
 
         @Override
         public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
             Block bloom = ModBlocks.RECLAIMED_BLOOM.get();
             LootPoolEntryContainer.Builder<?>[] alternatives = {
-                    paletteVariant(bloom, 1, ModItems.RECLAIMED_BLOOM_MELEE.get()),
-                    paletteVariant(bloom, 2, ModItems.RECLAIMED_BLOOM_PROJECTILE.get()),
-                    paletteVariant(bloom, 3, ModItems.RECLAIMED_BLOOM_FIRE.get()),
-                    paletteVariant(bloom, 4, ModItems.RECLAIMED_BLOOM_EXPLOSION.get()),
-                    paletteVariant(bloom, 5, ModItems.RECLAIMED_BLOOM_MAGIC.get()),
-                    LootItem.lootTableItem(bloom)
+                paletteVariant(bloom, 1, ModItems.RECLAIMED_BLOOM_MELEE.get()),
+                paletteVariant(bloom, 2, ModItems.RECLAIMED_BLOOM_PROJECTILE.get()),
+                paletteVariant(bloom, 3, ModItems.RECLAIMED_BLOOM_FIRE.get()),
+                paletteVariant(bloom, 4, ModItems.RECLAIMED_BLOOM_EXPLOSION.get()),
+                paletteVariant(bloom, 5, ModItems.RECLAIMED_BLOOM_MAGIC.get()),
+                LootItem.lootTableItem(bloom)
             };
-            output.accept(RECLAIMED_BLOOM_TABLE, LootTable.lootTable()
-                    .withPool(LootPool.lootPool()
-                            .setRolls(ConstantValue.exactly(1.0F))
-                            .when(ExplosionCondition.survivesExplosion())
-                            .add(AlternativesEntry.alternatives(alternatives))));
+            output.accept(
+                    RECLAIMED_BLOOM_TABLE,
+                    LootTable.lootTable()
+                            .withPool(LootPool.lootPool()
+                                    .setRolls(ConstantValue.exactly(1.0F))
+                                    .when(ExplosionCondition.survivesExplosion())
+                                    .add(AlternativesEntry.alternatives(alternatives))));
         }
 
         private static LootPoolEntryContainer.Builder<?> paletteVariant(Block bloom, int palette, Item dropItem) {

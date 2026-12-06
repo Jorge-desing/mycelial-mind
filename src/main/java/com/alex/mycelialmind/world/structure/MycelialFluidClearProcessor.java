@@ -3,6 +3,7 @@ package com.alex.mycelialmind.world.structure;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModStructures;
 import com.mojang.serialization.MapCodec;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelReader;
@@ -15,19 +16,16 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-import javax.annotation.Nullable;
-
 /**
  * Strips waterlogging from placed structural blocks, clears interior aquifer fluid pockets,
  * and seals exposed fluid neighbors around solid structural walls/floors/ceilings within
  * the active worldgen region.
  */
 public class MycelialFluidClearProcessor extends StructureProcessor {
-    public static final MapCodec<MycelialFluidClearProcessor> CODEC =
-            MapCodec.unit(MycelialFluidClearProcessor::new);
+    public static final MapCodec<MycelialFluidClearProcessor> CODEC = MapCodec.unit(MycelialFluidClearProcessor::new);
 
     private static final Direction[] SEAL_DIRECTIONS = {
-            Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP
+        Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP
     };
 
     @Override
@@ -43,11 +41,9 @@ public class MycelialFluidClearProcessor extends StructureProcessor {
             BlockPos pos,
             StructureTemplate.StructureBlockInfo blockInfo,
             StructureTemplate.StructureBlockInfo relativeBlockInfo,
-            StructurePlaceSettings settings
-    ) {
+            StructurePlaceSettings settings) {
         BlockState state = relativeBlockInfo.state();
-        if (state.hasProperty(BlockStateProperties.WATERLOGGED)
-                && state.getValue(BlockStateProperties.WATERLOGGED)) {
+        if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)) {
             state = state.setValue(BlockStateProperties.WATERLOGGED, false);
         }
 

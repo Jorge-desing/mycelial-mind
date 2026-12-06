@@ -4,6 +4,7 @@ import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialParticles;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,8 +23,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
 
 /**
  * Refined subterranean potion synthesized from Root Sap Vial and Root Heart Resin.
@@ -45,11 +44,23 @@ public class ResonantSapElixirItem extends Item {
             entity.addEffect(new MobEffectInstance(ModEffects.SYNAPTIC_INSIGHT, 1200, 0));
 
             MycelialParticles.antidote(serverLevel, entity, true);
-            serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                    entity.getX(), entity.getY(0.5D), entity.getZ(),
-                    14, 0.35D, 0.35D, 0.35D, 0.04D);
-            serverLevel.playSound(null, entity.blockPosition(), ModSounds.RESONANT_ELIXIR_DRINK.get(),
-                    SoundSource.PLAYERS, 0.90F, 1.05F);
+            serverLevel.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    entity.getX(),
+                    entity.getY(0.5D),
+                    entity.getZ(),
+                    14,
+                    0.35D,
+                    0.35D,
+                    0.35D,
+                    0.04D);
+            serverLevel.playSound(
+                    null,
+                    entity.blockPosition(),
+                    ModSounds.RESONANT_ELIXIR_DRINK.get(),
+                    SoundSource.PLAYERS,
+                    0.90F,
+                    1.05F);
         }
 
         if (entity instanceof Player player && !player.getAbilities().instabuild) {

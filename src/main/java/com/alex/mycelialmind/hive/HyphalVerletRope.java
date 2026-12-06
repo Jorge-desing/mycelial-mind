@@ -1,12 +1,11 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.Arrays;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.Arrays;
-import java.util.function.Predicate;
 
 /**
  * Pure, world-independent classic Verlet rope physics solver for unified 3D Hyphal Veins:
@@ -23,8 +22,7 @@ public final class HyphalVerletRope {
     public static final int DEFAULT_CONSTRAINT_ITERATIONS = 5;
     public static final double DEFAULT_MAX_TENSION_RATIO = 1.65D;
 
-    public record SplitResult(Vec3[] rootSegment, Vec3[] severedSegment) {
-    }
+    public record SplitResult(Vec3[] rootSegment, Vec3[] severedSegment) {}
 
     public record StrandRgba(int r, int g, int b, int a) {
         public float alphaNormalized() {
@@ -32,11 +30,9 @@ public final class HyphalVerletRope {
         }
     }
 
-    public record RaycastHit(int segmentIndex, int closestNodeIndex, Vec3 hitPoint, double distance) {
-    }
+    public record RaycastHit(int segmentIndex, int closestNodeIndex, Vec3 hitPoint, double distance) {}
 
-    private HyphalVerletRope() {
-    }
+    private HyphalVerletRope() {}
 
     public static Vec3[] initLine(Vec3 anchorA, Vec3 anchorB, int nodeCount) {
         int n = Math.max(MIN_NODE_COUNT, Math.min(MAX_NODE_COUNT, nodeCount));
@@ -57,10 +53,20 @@ public final class HyphalVerletRope {
             double gravity,
             double damping,
             Vec3 windAccel,
-            int constraintIterations
-    ) {
-        stepVerlet(pos, prevPos, anchorA, anchorB, true, true, restSegmentLen, gravity, damping,
-                windAccel, constraintIterations, null);
+            int constraintIterations) {
+        stepVerlet(
+                pos,
+                prevPos,
+                anchorA,
+                anchorB,
+                true,
+                true,
+                restSegmentLen,
+                gravity,
+                damping,
+                windAccel,
+                constraintIterations,
+                null);
     }
 
     /**
@@ -82,8 +88,7 @@ public final class HyphalVerletRope {
             double damping,
             @Nullable Vec3 windAccel,
             int constraintIterations,
-            @Nullable Predicate<BlockPos> isSolidBlock
-    ) {
+            @Nullable Predicate<BlockPos> isSolidBlock) {
         int n = pos.length;
         if (n < MIN_NODE_COUNT || prevPos.length != n) {
             return false;
@@ -184,13 +189,7 @@ public final class HyphalVerletRope {
         return new Vec3(nx, node.y, nz);
     }
 
-    public static void applyEntityImpulse(
-            Vec3[] pos,
-            Vec3[] prevPos,
-            Vec3 entityPos,
-            Vec3 entityVel,
-            double radius
-    ) {
+    public static void applyEntityImpulse(Vec3[] pos, Vec3[] prevPos, Vec3 entityPos, Vec3 entityVel, double radius) {
         int n = pos.length;
         if (n < 3 || prevPos.length != n || radius <= 0.0D) {
             return;
@@ -248,7 +247,7 @@ public final class HyphalVerletRope {
     public static Vec3[] extendRope(Vec3[] pos, Vec3 newTip, int maxNodes) {
         int cap = Math.max(MIN_NODE_COUNT, Math.min(MAX_NODE_COUNT, maxNodes));
         if (pos == null || pos.length == 0) {
-            return new Vec3[]{newTip, newTip};
+            return new Vec3[] {newTip, newTip};
         }
         if (pos.length >= cap) {
             Vec3[] copy = pos.clone();
@@ -346,12 +345,7 @@ public final class HyphalVerletRope {
      * by shifting {@code prevPos} so the next Verlet integration creates organic snapback.
      */
     public static void applySeverRecoil(
-            Vec3[] pos,
-            Vec3[] prevPos,
-            boolean recoilAtEnd,
-            Vec3 cutPoint,
-            double impulseMagnitude
-    ) {
+            Vec3[] pos, Vec3[] prevPos, boolean recoilAtEnd, Vec3 cutPoint, double impulseMagnitude) {
         int n = pos.length;
         if (n < MIN_NODE_COUNT || prevPos.length != n || impulseMagnitude <= 0.0D) {
             return;
@@ -398,14 +392,13 @@ public final class HyphalVerletRope {
      */
     @Nullable
     public static RaycastHit raycastClosestSegment(
-            Vec3[] pos,
-            Vec3 rayOrigin,
-            Vec3 rayDir,
-            double maxRayDistance,
-            double maxPerpDistance
-    ) {
-        if (pos == null || pos.length < MIN_NODE_COUNT || rayOrigin == null || rayDir == null
-                || maxRayDistance <= 0.0D || maxPerpDistance < 0.0D) {
+            Vec3[] pos, Vec3 rayOrigin, Vec3 rayDir, double maxRayDistance, double maxPerpDistance) {
+        if (pos == null
+                || pos.length < MIN_NODE_COUNT
+                || rayOrigin == null
+                || rayDir == null
+                || maxRayDistance <= 0.0D
+                || maxPerpDistance < 0.0D) {
             return null;
         }
         double dirLenSq = rayDir.lengthSqr();
@@ -457,7 +450,7 @@ public final class HyphalVerletRope {
         double t;
         final double eps = 1.0E-8D;
         if (a <= eps && e <= eps) {
-            return new double[]{0.0D, 0.0D};
+            return new double[] {0.0D, 0.0D};
         }
         if (a <= eps) {
             s = 0.0D;
@@ -485,6 +478,6 @@ public final class HyphalVerletRope {
                 }
             }
         }
-        return new double[]{s, t};
+        return new double[] {s, t};
     }
 }

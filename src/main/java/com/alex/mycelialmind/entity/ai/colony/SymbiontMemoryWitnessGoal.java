@@ -4,11 +4,10 @@ import com.alex.mycelialmind.colony.ColonyReconstruction;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.hive.ColonyReconstructionDirector;
+import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
-
-import java.util.EnumSet;
 
 /** Carries one selected site memory to its chosen successor outpost. */
 public final class SymbiontMemoryWitnessGoal extends Goal {
@@ -22,8 +21,10 @@ public final class SymbiontMemoryWitnessGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!(worker.level() instanceof ServerLevel level) || worker.isStandby()
-                || worker.isResting() || worker.canRetreatToRest()) {
+        if (!(worker.level() instanceof ServerLevel level)
+                || worker.isStandby()
+                || worker.isResting()
+                || worker.canRetreatToRest()) {
             return false;
         }
         long now = level.getGameTime();
@@ -74,8 +75,13 @@ public final class SymbiontMemoryWitnessGoal extends Goal {
             worker.setTaskState("reconstruction_waiting_chunk");
             return;
         }
-        if (!level.getBlockState(successor).getBlock().defaultBlockState().is(com.alex.mycelialmind.registry.ModBlocks.SYMBIOTIC_NODE.get())) {
-            colony.recordReconstructionFailure(entry.ruinedSite(), worker.getUUID(),
+        if (!level.getBlockState(successor)
+                .getBlock()
+                .defaultBlockState()
+                .is(com.alex.mycelialmind.registry.ModBlocks.SYMBIOTIC_NODE.get())) {
+            colony.recordReconstructionFailure(
+                    entry.ruinedSite(),
+                    worker.getUUID(),
                     com.alex.mycelialmind.colony.ColonyReconstructionStatus.SUCCESSOR_UNAVAILABLE);
             worker.setTaskState("idle");
             return;
@@ -93,7 +99,9 @@ public final class SymbiontMemoryWitnessGoal extends Goal {
                 worker.getNavigation().moveTo(successor.getX() + 0.5D, successor.getY(), successor.getZ() + 0.5D, 1.1D);
                 navigationTicks = 0;
             } else if (navigationTicks >= 600) {
-                colony.recordReconstructionFailure(entry.ruinedSite(), worker.getUUID(),
+                colony.recordReconstructionFailure(
+                        entry.ruinedSite(),
+                        worker.getUUID(),
                         com.alex.mycelialmind.colony.ColonyReconstructionStatus.NO_PATH);
                 worker.getNavigation().stop();
                 worker.setTaskState("idle");

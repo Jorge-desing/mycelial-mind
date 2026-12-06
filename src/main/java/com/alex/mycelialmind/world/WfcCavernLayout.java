@@ -15,7 +15,6 @@ public final class WfcCavernLayout {
         MYCELIUM_EDGE(0, 1, 1, 0),
         MYCELIUM_CORE(1, 1, 1, 1),
         VENT_PATCH(1, 1, 1, 1);
-
         final int n, e, s, w;
 
         Tile(int n, int e, int s, int w) {
@@ -26,8 +25,7 @@ public final class WfcCavernLayout {
         }
     }
 
-    private WfcCavernLayout() {
-    }
+    private WfcCavernLayout() {}
 
     public static Tile[][] generate(int width, int height, long seed) {
         int nTiles = Tile.values().length;
@@ -90,7 +88,7 @@ public final class WfcCavernLayout {
                 wave[bestY][bestX] = chosenBit;
 
                 Deque<int[]> stack = new ArrayDeque<>();
-                stack.push(new int[]{bestX, bestY});
+                stack.push(new int[] {bestX, bestY});
                 while (!stack.isEmpty() && !failed) {
                     int[] cur = stack.pop();
                     int cx = cur[0];
@@ -102,12 +100,13 @@ public final class WfcCavernLayout {
                         int ny = cy + d[1];
                         if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
                         int allowed = 0;
-                        int[] table = switch (d[2]) {
-                            case 0 -> compatN;
-                            case 1 -> compatE;
-                            case 2 -> compatS;
-                            default -> compatW;
-                        };
+                        int[] table =
+                                switch (d[2]) {
+                                    case 0 -> compatN;
+                                    case 1 -> compatE;
+                                    case 2 -> compatS;
+                                    default -> compatW;
+                                };
                         for (int t = 0; t < nTiles; t++) {
                             if ((curMask & (1 << t)) != 0) allowed |= table[t];
                         }
@@ -119,7 +118,7 @@ public final class WfcCavernLayout {
                         }
                         if (after != before) {
                             wave[ny][nx] = after;
-                            stack.push(new int[]{nx, ny});
+                            stack.push(new int[] {nx, ny});
                         }
                     }
                 }

@@ -49,61 +49,100 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        PartDefinition part_body_8_0 = root.addOrReplaceChild("body",
+        PartDefinition part_body_8_0 = root.addOrReplaceChild(
+                "body",
                 CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-3.0F, -2.0F, -5.0F, 6.0F, 4.0F, 10.0F)
-                .texOffs(54, 0).addBox(-2.0F, 1.0F, -3.0F, 4.0F, 2.0F, 6.0F)
-                .texOffs(33, 0).addBox(-1.0F, -3.0F, -4.0F, 2.0F, 1.0F, 8.0F)
-                .texOffs(56, 15).addBox(-2.0F, -4.0F, 0.0F, 4.0F, 1.0F, 3.0F)
-                .texOffs(195, 0).addBox(-3.5F, -2.0F, -1.0F, 1.0F, 4.0F, 3.0F)
-                .mirror(true).texOffs(186, 0).addBox(2.5F, -2.0F, -1.0F, 1.0F, 4.0F, 3.0F),
+                        .texOffs(0, 0)
+                        .addBox(-3.0F, -2.0F, -5.0F, 6.0F, 4.0F, 10.0F)
+                        .texOffs(54, 0)
+                        .addBox(-2.0F, 1.0F, -3.0F, 4.0F, 2.0F, 6.0F)
+                        .texOffs(33, 0)
+                        .addBox(-1.0F, -3.0F, -4.0F, 2.0F, 1.0F, 8.0F)
+                        .texOffs(56, 15)
+                        .addBox(-2.0F, -4.0F, 0.0F, 4.0F, 1.0F, 3.0F)
+                        .texOffs(195, 0)
+                        .addBox(-3.5F, -2.0F, -1.0F, 1.0F, 4.0F, 3.0F)
+                        .mirror(true)
+                        .texOffs(186, 0)
+                        .addBox(2.5F, -2.0F, -1.0F, 1.0F, 4.0F, 3.0F),
                 PartPose.offset(0.0F, 15.0F, 0.0F));
-        part_body_8_0.addOrReplaceChild("head",
+        part_body_8_0.addOrReplaceChild(
+                "head",
                 CubeListBuilder.create()
-                .texOffs(75, 0).addBox(-2.5F, -2.5F, -4.0F, 5.0F, 4.0F, 4.0F)
-                .texOffs(21, 15).addBox(-1.5F, -4.0F, -3.0F, 3.0F, 2.0F, 3.0F)
-                .texOffs(94, 15).addBox(-2.0F, -4.0F, -3.5F, 1.0F, 2.0F, 1.0F)
-                .mirror(true).texOffs(89, 15).addBox(1.0F, -4.0F, -3.5F, 1.0F, 2.0F, 1.0F),
+                        .texOffs(75, 0)
+                        .addBox(-2.5F, -2.5F, -4.0F, 5.0F, 4.0F, 4.0F)
+                        .texOffs(21, 15)
+                        .addBox(-1.5F, -4.0F, -3.0F, 3.0F, 2.0F, 3.0F)
+                        .texOffs(94, 15)
+                        .addBox(-2.0F, -4.0F, -3.5F, 1.0F, 2.0F, 1.0F)
+                        .mirror(true)
+                        .texOffs(89, 15)
+                        .addBox(1.0F, -4.0F, -3.5F, 1.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -0.5F, -5.0F));
-        part_body_8_0.addOrReplaceChild("wing_fore_r",
+        part_body_8_0.addOrReplaceChild(
+                "wing_fore_r",
                 CubeListBuilder.create()
-                .texOffs(125, 0).addBox(-9.0F, -0.5F, -3.0F, 9.0F, 1.0F, 6.0F)
-                .texOffs(120, 15).addBox(-9.0F, -1.0F, -3.0F, 9.0F, 1.0F, 1.0F)
-                .texOffs(217, 0).addBox(-7.0F, -1.0F, -2.0F, 1.0F, 1.0F, 5.0F),
+                        .texOffs(125, 0)
+                        .addBox(-9.0F, -0.5F, -3.0F, 9.0F, 1.0F, 6.0F)
+                        .texOffs(120, 15)
+                        .addBox(-9.0F, -1.0F, -3.0F, 9.0F, 1.0F, 1.0F)
+                        .texOffs(217, 0)
+                        .addBox(-7.0F, -1.0F, -2.0F, 1.0F, 1.0F, 5.0F),
                 PartPose.offset(-3.0F, -1.0F, -2.0F));
-        part_body_8_0.addOrReplaceChild("wing_fore_l",
+        part_body_8_0.addOrReplaceChild(
+                "wing_fore_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(94, 0).addBox(0.0F, -0.5F, -3.0F, 9.0F, 1.0F, 6.0F)
-                .texOffs(99, 15).addBox(0.0F, -1.0F, -3.0F, 9.0F, 1.0F, 1.0F)
-                .texOffs(204, 0).addBox(6.0F, -1.0F, -2.0F, 1.0F, 1.0F, 5.0F),
+                        .mirror(true)
+                        .texOffs(94, 0)
+                        .addBox(0.0F, -0.5F, -3.0F, 9.0F, 1.0F, 6.0F)
+                        .texOffs(99, 15)
+                        .addBox(0.0F, -1.0F, -3.0F, 9.0F, 1.0F, 1.0F)
+                        .texOffs(204, 0)
+                        .addBox(6.0F, -1.0F, -2.0F, 1.0F, 1.0F, 5.0F),
                 PartPose.offset(3.0F, -1.0F, -2.0F));
-        part_body_8_0.addOrReplaceChild("wing_aft_r",
+        part_body_8_0.addOrReplaceChild(
+                "wing_aft_r",
                 CubeListBuilder.create()
-                .texOffs(0, 15).addBox(-6.0F, -0.5F, -1.0F, 6.0F, 1.0F, 4.0F)
-                .texOffs(45, 15).addBox(-5.0F, -1.0F, -1.0F, 1.0F, 1.0F, 4.0F),
+                        .texOffs(0, 15)
+                        .addBox(-6.0F, -0.5F, -1.0F, 6.0F, 1.0F, 4.0F)
+                        .texOffs(45, 15)
+                        .addBox(-5.0F, -1.0F, -1.0F, 1.0F, 1.0F, 4.0F),
                 PartPose.offset(-2.5F, 0.0F, 3.0F));
-        part_body_8_0.addOrReplaceChild("wing_aft_l",
+        part_body_8_0.addOrReplaceChild(
+                "wing_aft_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(230, 0).addBox(0.0F, -0.5F, -1.0F, 6.0F, 1.0F, 4.0F)
-                .texOffs(34, 15).addBox(4.0F, -1.0F, -1.0F, 1.0F, 1.0F, 4.0F),
+                        .mirror(true)
+                        .texOffs(230, 0)
+                        .addBox(0.0F, -0.5F, -1.0F, 6.0F, 1.0F, 4.0F)
+                        .texOffs(34, 15)
+                        .addBox(4.0F, -1.0F, -1.0F, 1.0F, 1.0F, 4.0F),
                 PartPose.offset(2.5F, 0.0F, 3.0F));
-        part_body_8_0.addOrReplaceChild("pollen_tail_r",
+        part_body_8_0.addOrReplaceChild(
+                "pollen_tail_r",
                 CubeListBuilder.create()
-                .texOffs(171, 0).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 6.0F)
-                .texOffs(80, 15).addBox(-1.0F, -1.0F, 5.0F, 2.0F, 2.0F, 2.0F),
+                        .texOffs(171, 0)
+                        .addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 6.0F)
+                        .texOffs(80, 15)
+                        .addBox(-1.0F, -1.0F, 5.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(-1.5F, 0.5F, 5.0F));
-        part_body_8_0.addOrReplaceChild("pollen_tail_l",
+        part_body_8_0.addOrReplaceChild(
+                "pollen_tail_l",
                 CubeListBuilder.create()
-                .mirror(true).texOffs(156, 0).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 6.0F)
-                .texOffs(71, 15).addBox(-1.0F, -1.0F, 5.0F, 2.0F, 2.0F, 2.0F),
+                        .mirror(true)
+                        .texOffs(156, 0)
+                        .addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 6.0F)
+                        .texOffs(71, 15)
+                        .addBox(-1.0F, -1.0F, 5.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(1.5F, 0.5F, 5.0F));
 
         return LayerDefinition.create(mesh, 256, 256);
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        float[] sp = this.springState.computeIfAbsent(entity, e -> new float[]{0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
+    public void setupAnim(
+            T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        float[] sp = this.springState.computeIfAbsent(
+                entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
         sp[5] = ageInTicks;
         float dYaw = Mth.wrapDegrees(entity.getYRot() - sp[2]);
@@ -128,7 +167,8 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+    public void renderToBuffer(
+            PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.body.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 }

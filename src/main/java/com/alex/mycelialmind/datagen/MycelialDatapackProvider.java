@@ -1,15 +1,14 @@
 package com.alex.mycelialmind.datagen;
 
 import com.alex.mycelialmind.MycelialMind;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-
-import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * Emits all Mycelial Mind datapack-driven worldgen, dimension, structure, and biome modifier entries.

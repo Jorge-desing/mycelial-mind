@@ -1,17 +1,15 @@
 package com.alex.mycelialmind.util;
 
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.fml.loading.FMLEnvironment;
-
-import java.util.List;
 
 /**
  * Server-safe utility for progressive Shift-expandable item/block tooltips.
  */
 public final class ClientTooltipHelper {
-    private ClientTooltipHelper() {
-    }
+    private ClientTooltipHelper() {}
 
     public static boolean isShiftDown() {
         if (!FMLEnvironment.dist.isClient()) {

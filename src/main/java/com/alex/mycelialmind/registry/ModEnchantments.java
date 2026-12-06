@@ -1,12 +1,11 @@
 package com.alex.mycelialmind.registry;
 
 import com.alex.mycelialmind.MycelialMind;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.enchantment.Enchantment;
-
-import java.util.List;
 
 /**
  * Data-driven 1.21.1 {@link Enchantment} keys and pure {@code Synaptic Harvest} scaling rules.
@@ -16,14 +15,9 @@ public final class ModEnchantments {
     public static final ResourceKey<Enchantment> BIO_WARD = key("bio_ward");
     public static final ResourceKey<Enchantment> SYNAPTIC_HARVEST = key("synaptic_harvest");
 
-    public static final List<ResourceKey<Enchantment>> ALL = List.of(
-            ANTIMYCOTIC,
-            BIO_WARD,
-            SYNAPTIC_HARVEST
-    );
+    public static final List<ResourceKey<Enchantment>> ALL = List.of(ANTIMYCOTIC, BIO_WARD, SYNAPTIC_HARVEST);
 
-    private ModEnchantments() {
-    }
+    private ModEnchantments() {}
 
     public static float computeSynapticHarvestMaxHealthRatio(float baseRatio, int level) {
         if (level <= 0) {
@@ -49,7 +43,7 @@ public final class ModEnchantments {
     }
 
     private static ResourceKey<Enchantment> key(String path) {
-        return ResourceKey.create(Registries.ENCHANTMENT,
-                ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, path));
+        return ResourceKey.create(
+                Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, path));
     }
 }

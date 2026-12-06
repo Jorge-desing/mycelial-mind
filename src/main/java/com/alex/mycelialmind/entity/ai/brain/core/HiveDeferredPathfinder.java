@@ -1,14 +1,13 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockState;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Predicate;
 
 /**
  * Deferred geometry-first pathfinding helper enforcing TPS preservation:
@@ -20,11 +19,9 @@ public final class HiveDeferredPathfinder {
     public static final String COOLDOWN_KEY = "deferred_path_cd";
     public static final int DEFAULT_PATH_COOLDOWN_TICKS = 10;
 
-    public record Candidate(BlockPos pos, double score) {
-    }
+    public record Candidate(BlockPos pos, double score) {}
 
-    private HiveDeferredPathfinder() {
-    }
+    private HiveDeferredPathfinder() {}
 
     public static List<BlockPos> generateFlankCandidates(
             BlockPos targetPos, BlockPos mobPos, boolean preferRight, int ringRadius) {
@@ -34,14 +31,7 @@ public final class HiveDeferredPathfinder {
         double dz = mobPos.getZ() - targetPos.getZ();
         double baseAngle = Math.atan2(dz, dx);
         double sign = preferRight ? 1.0D : -1.0D;
-        double[] offsets = {
-                sign * 1.15D,
-                sign * 1.57D,
-                sign * 2.05D,
-                -sign * 1.57D,
-                sign * 0.65D,
-                Math.PI
-        };
+        double[] offsets = {sign * 1.15D, sign * 1.57D, sign * 2.05D, -sign * 1.57D, sign * 0.65D, Math.PI};
         for (double off : offsets) {
             double ang = baseAngle + off;
             int cx = targetPos.getX() + (int) Math.round(Math.cos(ang) * radius);
@@ -51,8 +41,7 @@ public final class HiveDeferredPathfinder {
         return candidates;
     }
 
-    public static List<BlockPos> generateCoverCandidates(
-            BlockPos mobPos, BlockPos hazardPos, int radius) {
+    public static List<BlockPos> generateCoverCandidates(BlockPos mobPos, BlockPos hazardPos, int radius) {
         List<BlockPos> candidates = new ArrayList<>(6);
         int r = Math.max(3, radius);
         double dx = mobPos.getX() - hazardPos.getX();

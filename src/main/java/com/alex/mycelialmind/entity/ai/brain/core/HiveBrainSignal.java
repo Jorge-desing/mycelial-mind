@@ -1,10 +1,9 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
+import java.util.Objects;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
-
-import javax.annotation.Nullable;
-import java.util.Objects;
 
 /**
  * Immutable reactive signal dispatched immediately or queued onto a {@link HiveBrain}
@@ -17,8 +16,7 @@ public record HiveBrainSignal(
         float intensity,
         String tag,
         boolean urgent,
-        long emittedGameTime
-) {
+        long emittedGameTime) {
     public enum SignalType {
         DAMAGE_TAKEN,
         ALLY_ALERT,
@@ -39,8 +37,7 @@ public record HiveBrainSignal(
         tag = tag != null ? tag : "";
     }
 
-    public static HiveBrainSignal damageTaken(
-            @Nullable LivingEntity attacker, float amount, long gameTime) {
+    public static HiveBrainSignal damageTaken(@Nullable LivingEntity attacker, float amount, long gameTime) {
         return new HiveBrainSignal(
                 SignalType.DAMAGE_TAKEN,
                 attacker != null ? attacker.blockPosition() : null,
@@ -48,83 +45,33 @@ public record HiveBrainSignal(
                 amount,
                 "damage",
                 true,
-                gameTime
-        );
+                gameTime);
     }
 
-    public static HiveBrainSignal allyAlert(
-            BlockPos targetPos, @Nullable LivingEntity target, long gameTime) {
-        return new HiveBrainSignal(
-                SignalType.ALLY_ALERT,
-                targetPos,
-                target,
-                1.0F,
-                "ally_alert",
-                true,
-                gameTime
-        );
+    public static HiveBrainSignal allyAlert(BlockPos targetPos, @Nullable LivingEntity target, long gameTime) {
+        return new HiveBrainSignal(SignalType.ALLY_ALERT, targetPos, target, 1.0F, "ally_alert", true, gameTime);
     }
 
     public static HiveBrainSignal acousticPulse(
             BlockPos origin, @Nullable LivingEntity source, float intensity, long gameTime) {
-        return new HiveBrainSignal(
-                SignalType.ACOUSTIC_PULSE,
-                origin,
-                source,
-                intensity,
-                "acoustic",
-                false,
-                gameTime
-        );
+        return new HiveBrainSignal(SignalType.ACOUSTIC_PULSE, origin, source, intensity, "acoustic", false, gameTime);
     }
 
     public static HiveBrainSignal desyncTriggered(int durationTicks, long gameTime) {
         return new HiveBrainSignal(
-                SignalType.DESYNC_TRIGGERED,
-                null,
-                null,
-                Math.max(0, durationTicks),
-                "desync",
-                true,
-                gameTime
-        );
+                SignalType.DESYNC_TRIGGERED, null, null, Math.max(0, durationTicks), "desync", true, gameTime);
     }
 
-    public static HiveBrainSignal leaderOrder(
-            String orderName, @Nullable BlockPos pos, long gameTime) {
-        return new HiveBrainSignal(
-                SignalType.LEADER_ORDER,
-                pos,
-                null,
-                1.0F,
-                orderName,
-                false,
-                gameTime
-        );
+    public static HiveBrainSignal leaderOrder(String orderName, @Nullable BlockPos pos, long gameTime) {
+        return new HiveBrainSignal(SignalType.LEADER_ORDER, pos, null, 1.0F, orderName, false, gameTime);
     }
 
     public static HiveBrainSignal projectileIncoming(BlockPos pos, long gameTime) {
-        return new HiveBrainSignal(
-                SignalType.PROJECTILE_INCOMING,
-                pos,
-                null,
-                1.0F,
-                "projectile",
-                true,
-                gameTime
-        );
+        return new HiveBrainSignal(SignalType.PROJECTILE_INCOMING, pos, null, 1.0F, "projectile", true, gameTime);
     }
 
     public static HiveBrainSignal phaseShift(String phaseTag, long gameTime) {
-        return new HiveBrainSignal(
-                SignalType.PHASE_SHIFT,
-                null,
-                null,
-                1.0F,
-                phaseTag,
-                true,
-                gameTime
-        );
+        return new HiveBrainSignal(SignalType.PHASE_SHIFT, null, null, 1.0F, phaseTag, true, gameTime);
     }
 
     public static HiveBrainSignal synapticInheritance(
@@ -140,16 +87,11 @@ public record HiveBrainSignal(
                 potency,
                 dominantAxis != null ? dominantAxis : "synapse",
                 false,
-                gameTime
-        );
+                gameTime);
     }
 
     public static HiveBrainSignal sensoryContact(
-            @Nullable BlockPos pos,
-            @Nullable LivingEntity target,
-            float confidence,
-            String modality,
-            long gameTime) {
+            @Nullable BlockPos pos, @Nullable LivingEntity target, float confidence, String modality, long gameTime) {
         return new HiveBrainSignal(
                 SignalType.SENSORY_CONTACT,
                 pos,
@@ -157,8 +99,7 @@ public record HiveBrainSignal(
                 confidence,
                 modality != null ? modality : "sensory",
                 confidence >= 0.75F,
-                gameTime
-        );
+                gameTime);
     }
 
     public static HiveBrainSignal custom(
@@ -168,14 +109,6 @@ public record HiveBrainSignal(
             float intensity,
             boolean urgent,
             long gameTime) {
-        return new HiveBrainSignal(
-                SignalType.CUSTOM,
-                pos,
-                entity,
-                intensity,
-                tag,
-                urgent,
-                gameTime
-        );
+        return new HiveBrainSignal(SignalType.CUSTOM, pos, entity, intensity, tag, urgent, gameTime);
     }
 }

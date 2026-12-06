@@ -2,12 +2,11 @@ package com.alex.mycelialmind.mixin;
 
 import com.alex.mycelialmind.util.MycelialMixinHooks;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-
-import javax.annotation.Nullable;
 
 /**
  * MixinExtras hooks on LivingEntity for pheromone Chitin camouflage and cushioned mycelial landings

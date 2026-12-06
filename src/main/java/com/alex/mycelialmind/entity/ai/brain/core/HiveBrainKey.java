@@ -1,15 +1,14 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-
-import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
 /**
  * Type-safe key for {@link HiveBrainBlackboard} supporting both ephemeral runtime values
@@ -21,8 +20,10 @@ public final class HiveBrainKey<V> {
 
     private final String id;
     private final Class<V> valueType;
+
     @Nullable
     private final BiConsumer<CompoundTag, V> nbtWriter;
+
     @Nullable
     private final Function<CompoundTag, V> nbtReader;
 
@@ -45,10 +46,7 @@ public final class HiveBrainKey<V> {
     }
 
     public static <V> HiveBrainKey<V> persistent(
-            String id,
-            Class<V> valueType,
-            BiConsumer<CompoundTag, V> nbtWriter,
-            Function<CompoundTag, V> nbtReader) {
+            String id, Class<V> valueType, BiConsumer<CompoundTag, V> nbtWriter, Function<CompoundTag, V> nbtReader) {
         Objects.requireNonNull(nbtWriter, "nbtWriter");
         Objects.requireNonNull(nbtReader, "nbtReader");
         HiveBrainKey<V> key = new HiveBrainKey<>(id, valueType, nbtWriter, nbtReader);
@@ -66,8 +64,7 @@ public final class HiveBrainKey<V> {
                 id,
                 Integer.class,
                 (tag, value) -> tag.putInt(VALUE_TAG, value),
-                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getInt(VALUE_TAG) : null
-        );
+                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getInt(VALUE_TAG) : null);
     }
 
     public static HiveBrainKey<Long> persistentLong(String id) {
@@ -75,8 +72,7 @@ public final class HiveBrainKey<V> {
                 id,
                 Long.class,
                 (tag, value) -> tag.putLong(VALUE_TAG, value),
-                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getLong(VALUE_TAG) : null
-        );
+                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getLong(VALUE_TAG) : null);
     }
 
     public static HiveBrainKey<Float> persistentFloat(String id) {
@@ -84,8 +80,7 @@ public final class HiveBrainKey<V> {
                 id,
                 Float.class,
                 (tag, value) -> tag.putFloat(VALUE_TAG, value),
-                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(VALUE_TAG) : null
-        );
+                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getFloat(VALUE_TAG) : null);
     }
 
     public static HiveBrainKey<Double> persistentDouble(String id) {
@@ -93,8 +88,7 @@ public final class HiveBrainKey<V> {
                 id,
                 Double.class,
                 (tag, value) -> tag.putDouble(VALUE_TAG, value),
-                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getDouble(VALUE_TAG) : null
-        );
+                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? tag.getDouble(VALUE_TAG) : null);
     }
 
     public static HiveBrainKey<Boolean> persistentBoolean(String id) {
@@ -102,8 +96,7 @@ public final class HiveBrainKey<V> {
                 id,
                 Boolean.class,
                 (tag, value) -> tag.putBoolean(VALUE_TAG, value),
-                tag -> tag.contains(VALUE_TAG) ? tag.getBoolean(VALUE_TAG) : null
-        );
+                tag -> tag.contains(VALUE_TAG) ? tag.getBoolean(VALUE_TAG) : null);
     }
 
     public static HiveBrainKey<String> persistentString(String id) {
@@ -111,8 +104,7 @@ public final class HiveBrainKey<V> {
                 id,
                 String.class,
                 (tag, value) -> tag.putString(VALUE_TAG, value),
-                tag -> tag.contains(VALUE_TAG, Tag.TAG_STRING) ? tag.getString(VALUE_TAG) : null
-        );
+                tag -> tag.contains(VALUE_TAG, Tag.TAG_STRING) ? tag.getString(VALUE_TAG) : null);
     }
 
     public static HiveBrainKey<BlockPos> persistentBlockPos(String id) {
@@ -120,8 +112,7 @@ public final class HiveBrainKey<V> {
                 id,
                 BlockPos.class,
                 (tag, value) -> tag.putLong(VALUE_TAG, value.asLong()),
-                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? BlockPos.of(tag.getLong(VALUE_TAG)) : null
-        );
+                tag -> tag.contains(VALUE_TAG, Tag.TAG_ANY_NUMERIC) ? BlockPos.of(tag.getLong(VALUE_TAG)) : null);
     }
 
     public static HiveBrainKey<UUID> persistentUuid(String id) {
@@ -129,8 +120,7 @@ public final class HiveBrainKey<V> {
                 id,
                 UUID.class,
                 (tag, value) -> tag.putUUID(VALUE_TAG, value),
-                tag -> tag.hasUUID(VALUE_TAG) ? tag.getUUID(VALUE_TAG) : null
-        );
+                tag -> tag.hasUUID(VALUE_TAG) ? tag.getUUID(VALUE_TAG) : null);
     }
 
     public String id() {
@@ -150,9 +140,8 @@ public final class HiveBrainKey<V> {
             return;
         }
         if (!this.valueType.isInstance(value)) {
-            throw new IllegalArgumentException(
-                    "Invalid value type for HiveBrainKey '" + this.id + "': expected "
-                            + this.valueType.getName() + ", got " + value.getClass().getName());
+            throw new IllegalArgumentException("Invalid value type for HiveBrainKey '" + this.id + "': expected "
+                    + this.valueType.getName() + ", got " + value.getClass().getName());
         }
         this.nbtWriter.accept(tag, this.valueType.cast(value));
     }

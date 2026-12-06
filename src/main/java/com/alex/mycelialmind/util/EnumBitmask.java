@@ -6,8 +6,7 @@ import java.util.EnumSet;
  * Pure-Java helper for compact integer bitmask encoding and decoding of enum sets.
  */
 public final class EnumBitmask {
-    private EnumBitmask() {
-    }
+    private EnumBitmask() {}
 
     public static <E extends Enum<E>> int encode(Iterable<E> values) {
         if (values == null) {

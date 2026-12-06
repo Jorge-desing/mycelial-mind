@@ -3,6 +3,7 @@ package com.alex.mycelialmind.world.structure;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModStructures;
 import com.mojang.serialization.MapCodec;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldGenLevel;
@@ -12,8 +13,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-
-import javax.annotation.Nullable;
 
 /**
  * Grounds overhanging bottom-layer template floor blocks onto solid dry cavern bedrock/stone
@@ -36,8 +35,7 @@ public class MycelialFoundationPillarProcessor extends StructureProcessor {
             BlockPos pos,
             StructureTemplate.StructureBlockInfo blockInfo,
             StructureTemplate.StructureBlockInfo relativeBlockInfo,
-            StructurePlaceSettings settings
-    ) {
+            StructurePlaceSettings settings) {
         if (blockInfo.pos().getY() != 0 || !(level instanceof WorldGenLevel wgl)) {
             return relativeBlockInfo;
         }
@@ -58,7 +56,9 @@ public class MycelialFoundationPillarProcessor extends StructureProcessor {
                 break;
             }
             BlockState existing = wgl.getBlockState(probe);
-            if (!existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()) {
+            if (!existing.isAir()
+                    && existing.isSolid()
+                    && existing.getFluidState().isEmpty()) {
                 break;
             }
             wgl.setBlock(probe, (dy % 2 == 0) ? archBrick : mycelialStone, 2);

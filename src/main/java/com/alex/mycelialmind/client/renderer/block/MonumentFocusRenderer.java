@@ -33,12 +33,12 @@ public class MonumentFocusRenderer implements BlockEntityRenderer<MonumentFocusB
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight,
-            int packedOverlay
-    ) {
+            int packedOverlay) {
         if (be.getLevel() == null) {
             return;
         }
-        float time = (be.getLevel().getGameTime() + partialTick) + (be.getBlockPos().hashCode() & 31);
+        float time =
+                (be.getLevel().getGameTime() + partialTick) + (be.getBlockPos().hashCode() & 31);
         Block block = be.getBlockState().getBlock();
         if (block instanceof HiveAltarBlock || block instanceof MatriarchAltarBlock) {
             // Altars remain grounded in their distinct monolithic 3D geometry without floating crystals.
@@ -55,9 +55,9 @@ public class MonumentFocusRenderer implements BlockEntityRenderer<MonumentFocusB
                 time - be.clientChargePulseTick, 10.0F, 0.09F);
 
         var visual = com.alex.mycelialmind.hive.UxJuiceEngine.computePylonVisualState(
-                charge,
-                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE);
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(MonumentRenderParts.ATLAS_PURIFICATION));
+                charge, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE);
+        VertexConsumer consumer =
+                bufferSource.getBuffer(RenderType.entityTranslucent(MonumentRenderParts.ATLAS_PURIFICATION));
         ModelPart crystal = crystalParts.getChild("crystal");
         poseStack.pushPose();
         double bob = Math.sin(time * 0.06F) * visual.bobAmplitude();

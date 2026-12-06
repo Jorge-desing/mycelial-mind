@@ -1,12 +1,13 @@
 package com.alex.mycelialmind.block;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -34,8 +35,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-
-import java.util.List;
 
 /**
  * Hanging bioluminescent mycelial tendrils that grow from cave ceilings above outbreaks
@@ -76,22 +75,30 @@ public class MycelialTendrilsBlock extends Block {
             BlockState above = level.getBlockState(pos.above());
             boolean rich = above.is(ModBlocks.CREEPING_MYCELIUM.get()) || above.is(ModBlocks.MYCELIAL_STONE.get());
             HiveMindSavedData hive = HiveMindSavedData.get(level);
-            HiveProgressionTier act = HiveProgressionTier.resolveEffectiveTier(
-                    hive.getThreatLevel(), hive.getHighestTierReached());
+            HiveProgressionTier act =
+                    HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
             boolean inRemission = hive.isMatriarchRemissionActive(level.getGameTime());
             float chance = Math.min(0.95F, (rich ? 0.50F : 0.25F) * act.floraRegrowthMultiplier(inRemission));
             if (random.nextFloat() < chance) {
                 level.setBlockAndUpdate(pos, state.setValue(MATURE, true));
                 level.updateNeighbourForOutputSignal(pos, this);
-                level.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                        4, 0.2, 0.2, 0.2, 0.01);
+                level.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.5,
+                        pos.getZ() + 0.5,
+                        4,
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.01);
             }
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (player.getMainHandItem().is(ModItems.BIO_SCANNER.get())
                 || player.getOffhandItem().is(ModItems.BIO_SCANNER.get())) {
             return InteractionResult.PASS;
@@ -103,8 +110,8 @@ public class MycelialTendrilsBlock extends Block {
             serverLevel.setBlockAndUpdate(pos, state.setValue(MATURE, false));
             serverLevel.updateNeighbourForOutputSignal(pos, this);
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-            HiveProgressionTier act = HiveProgressionTier.resolveEffectiveTier(
-                    hive.getThreatLevel(), hive.getHighestTierReached());
+            HiveProgressionTier act =
+                    HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
             int yieldCount = serverLevel.random.nextFloat() < act.floraBonusYieldChance() ? 2 : 1;
             ItemStack biomass = new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), yieldCount);
             if (!player.getInventory().add(biomass)) {
@@ -112,12 +119,21 @@ public class MycelialTendrilsBlock extends Block {
             }
             ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), yieldCount);
             player.addEffect(new MobEffectInstance(ModEffects.SYNAPTIC_INSIGHT, 160, 0, false, false));
-            serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    8, 0.25, 0.25, 0.25, 0.02);
+            serverLevel.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5,
+                    8,
+                    0.25,
+                    0.25,
+                    0.25,
+                    0.02);
             serverLevel.playSound(null, pos, ModSounds.SPORE_ANTIDOTE_CURE.get(), SoundSource.BLOCKS, 0.70F, 1.35F);
-            player.displayClientMessage(Component.translatable("message.mycelialmind.flora_harvested_tendrils")
-                    .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            player.displayClientMessage(
+                    Component.translatable("message.mycelialmind.flora_harvested_tendrils")
+                            .withStyle(ChatFormatting.LIGHT_PURPLE),
+                    true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -130,19 +146,24 @@ public class MycelialTendrilsBlock extends Block {
             BlockPos pos,
             Player player,
             InteractionHand hand,
-            BlockHitResult hitResult
-    ) {
-        if (!state.getValue(MATURE)
-                && (stack.is(Items.BONE_MEAL) || stack.is(ModItems.LATENT_SPORE.get()))) {
+            BlockHitResult hitResult) {
+        if (!state.getValue(MATURE) && (stack.is(Items.BONE_MEAL) || stack.is(ModItems.LATENT_SPORE.get()))) {
             if (level instanceof ServerLevel serverLevel) {
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
                 serverLevel.setBlockAndUpdate(pos, state.setValue(MATURE, true));
                 serverLevel.updateNeighbourForOutputSignal(pos, this);
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                        10, 0.3, 0.3, 0.3, 0.02);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.5,
+                        pos.getZ() + 0.5,
+                        10,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.02);
                 serverLevel.playSound(null, pos, ModSounds.BLOCK_MYCELIUM_PLACE.get(), SoundSource.BLOCKS, 0.8F, 1.15F);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
@@ -161,7 +182,9 @@ public class MycelialTendrilsBlock extends Block {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.mycelial_tendrils").withStyle(ChatFormatting.LIGHT_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.mycelial_tendrils")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

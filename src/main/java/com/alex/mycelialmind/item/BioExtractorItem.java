@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.AntibodyCystBlock;
 import com.alex.mycelialmind.block.MycelialNodeBlock;
 import com.alex.mycelialmind.block.SymbioticNodeBlock;
@@ -17,16 +16,20 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModEnchantments;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.registry.ModStats;
 import com.alex.mycelialmind.util.MycelialText;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,10 +45,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 /**
  * Extracts typed GeneticSample items from adapted MycelialMobs or active Synaptic Nodes.
  */
@@ -55,7 +54,8 @@ public class BioExtractorItem extends Item {
     }
 
     @Override
-    public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+    public InteractionResult interactLivingEntity(
+            ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
         if (!(target instanceof MycelialMob mob)) {
             return InteractionResult.PASS;
         }
@@ -69,8 +69,10 @@ public class BioExtractorItem extends Item {
                     : com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.EXTRACTOR_MAX_HEALTH_RATIO;
             float maxRatio = ModEnchantments.computeSynapticHarvestMaxHealthRatio(baseRatio, harvestLevel);
             if (mob.getHealth() > mob.getMaxHealth() * maxRatio) {
-                player.displayClientMessage(Component.translatable("message.mycelialmind.extractor_target_too_strong")
-                        .withStyle(ChatFormatting.YELLOW), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.extractor_target_too_strong")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
                 return InteractionResult.FAIL;
             }
             List<AdaptationTrait> active = new ArrayList<>(mob.getTraits());
@@ -79,17 +81,24 @@ public class BioExtractorItem extends Item {
                 active.add(findDominantTrait(HiveMindSavedData.get(serverLevel)));
             }
             if (active.isEmpty()) {
-                player.displayClientMessage(Component.translatable("message.mycelialmind.extractor_no_traits")
-                        .withStyle(ChatFormatting.YELLOW), true);
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.extractor_no_traits")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
                 return InteractionResult.FAIL;
             }
             AdaptationTrait sampled = active.get(mob.getRandom().nextInt(active.size()));
             int count = (mob.getEvolutionRank() == EvolutionRank.ELITE ? 2 : 1) + (primordial ? 1 : 0);
-            if (harvestLevel > 0 && serverLevel.getRandom().nextFloat()
-                    < ModEnchantments.computeSynapticHarvestBonusChance(harvestLevel)) {
+            if (harvestLevel > 0
+                    && serverLevel.getRandom().nextFloat()
+                            < ModEnchantments.computeSynapticHarvestBonusChance(harvestLevel)) {
                 count++;
             }
             giveSample(player, sampled, count);
+            if (!mob.getTraits().isEmpty() && player instanceof ServerPlayer) {
+                com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
+                        .record(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.ADAPTED_CREATURE_SAMPLED);
+            }
             if (primordial) {
                 ItemStack extraSpore = new ItemStack(ModItems.LATENT_SPORE.get(), 1);
                 if (!player.getInventory().add(extraSpore)) {
@@ -109,7 +118,8 @@ public class BioExtractorItem extends Item {
                     PlayerDiscoveryData.unlockSecret(serverPlayer, ProgressionGoalEngine.SECRET_PRIMORDIAL_SPECIMEN);
                     PlayerDiscoveryData.onLatentSporeAcquired(serverPlayer);
                     if (!discovery.hasEngram(com.alex.mycelialmind.hive.FieldEngramId.PRIMORDIAL_LINEAGE)) {
-                        ItemStack engramDrop = FieldEngramItem.createStack(com.alex.mycelialmind.hive.FieldEngramId.PRIMORDIAL_LINEAGE);
+                        ItemStack engramDrop = FieldEngramItem.createStack(
+                                com.alex.mycelialmind.hive.FieldEngramId.PRIMORDIAL_LINEAGE);
                         if (!player.getInventory().add(engramDrop)) {
                             player.drop(engramDrop, false);
                         }
@@ -122,12 +132,15 @@ public class BioExtractorItem extends Item {
                 com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.onSynapseBiopsySample(
                         serverPlayer, serverLevel, mob);
             }
-            serverLevel.sendParticles(ModParticles.NECROTIC_MIST.get(), mob.getX(), mob.getY(0.5), mob.getZ(),
-                    12, 0.3, 0.4, 0.3, 0.04);
-            serverLevel.playSound(null, mob.blockPosition(), ModSounds.BIO_EXTRACTOR_DRAW.get(), SoundSource.PLAYERS, 0.9F, 1.2F);
-            player.getCooldowns().addCooldown(this,
-                    ModEnchantments.computeSynapticHarvestCooldown(primordial ? 20 : 40, harvestLevel));
-            stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            serverLevel.sendParticles(
+                    ModParticles.NECROTIC_MIST.get(), mob.getX(), mob.getY(0.5), mob.getZ(), 12, 0.3, 0.4, 0.3, 0.04);
+            serverLevel.playSound(
+                    null, mob.blockPosition(), ModSounds.BIO_EXTRACTOR_DRAW.get(), SoundSource.PLAYERS, 0.9F, 1.2F);
+            player.getCooldowns()
+                    .addCooldown(
+                            this, ModEnchantments.computeSynapticHarvestCooldown(primordial ? 20 : 40, harvestLevel));
+            stack.hurtAndBreak(
+                    1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         }
         return InteractionResult.sidedSuccess(player.level().isClientSide());
     }
@@ -152,14 +165,27 @@ public class BioExtractorItem extends Item {
                 giveSample(player, dominant, 1);
                 serverLevel.setBlockAndUpdate(pos, clickedState.setValue(AntibodyCystBlock.ACTIVE, false));
                 serverLevel.updateNeighbourForOutputSignal(pos, clickedState.getBlock());
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(), pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
-                        12, 0.3, 0.3, 0.3, 0.04);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.8,
+                        pos.getZ() + 0.5,
+                        12,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.04);
                 serverLevel.playSound(null, pos, ModSounds.BIO_EXTRACTOR_DRAW.get(), SoundSource.PLAYERS, 0.9F, 1.3F);
                 int harvestLevel = getSynapticHarvestLevel(serverLevel, context.getItemInHand());
-                player.getCooldowns().addCooldown(this,
-                        ModEnchantments.computeSynapticHarvestCooldown(60, harvestLevel));
-                context.getItemInHand().hurtAndBreak(1, player,
-                        context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+                player.getCooldowns()
+                        .addCooldown(this, ModEnchantments.computeSynapticHarvestCooldown(60, harvestLevel));
+                context.getItemInHand()
+                        .hurtAndBreak(
+                                1,
+                                player,
+                                context.getHand() == InteractionHand.MAIN_HAND
+                                        ? EquipmentSlot.MAINHAND
+                                        : EquipmentSlot.OFFHAND);
                 return InteractionResult.CONSUME;
             }
             if (clickedState.getBlock() instanceof MycelialNodeBlock) {
@@ -187,20 +213,37 @@ public class BioExtractorItem extends Item {
                     return InteractionResult.FAIL;
                 }
                 int harvestLevel = getSynapticHarvestLevel(serverLevel, context.getItemInHand());
-                int count = 1 + (harvestLevel > 0 && serverLevel.getRandom().nextFloat()
-                        < ModEnchantments.computeSynapticHarvestBonusChance(harvestLevel) ? 1 : 0);
+                int count = 1
+                        + (harvestLevel > 0
+                                        && serverLevel.getRandom().nextFloat()
+                                                < ModEnchantments.computeSynapticHarvestBonusChance(harvestLevel)
+                                ? 1
+                                : 0);
                 giveSample(player, dominant, count);
                 if (!(clickedState.getBlock() instanceof SymbioticNodeBlock)) {
                     PurificationZoneTracker.get(serverLevel).alertNearbyNodes(serverLevel, pos, 160);
                     triggerExtractionBacklash(serverLevel, pos, player, null);
                 }
-                serverLevel.sendParticles(ModParticles.BIO_LUME.get(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
-                        12, 0.3, 0.3, 0.3, 0.04);
+                serverLevel.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 1.0,
+                        pos.getZ() + 0.5,
+                        12,
+                        0.3,
+                        0.3,
+                        0.3,
+                        0.04);
                 serverLevel.playSound(null, pos, ModSounds.BIO_EXTRACTOR_DRAW.get(), SoundSource.PLAYERS, 0.9F, 1.1F);
-                player.getCooldowns().addCooldown(this,
-                        ModEnchantments.computeSynapticHarvestCooldown(60, harvestLevel));
-                context.getItemInHand().hurtAndBreak(1, player,
-                        context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+                player.getCooldowns()
+                        .addCooldown(this, ModEnchantments.computeSynapticHarvestCooldown(60, harvestLevel));
+                context.getItemInHand()
+                        .hurtAndBreak(
+                                1,
+                                player,
+                                context.getHand() == InteractionHand.MAIN_HAND
+                                        ? EquipmentSlot.MAINHAND
+                                        : EquipmentSlot.OFFHAND);
                 return InteractionResult.CONSUME;
             }
         }
@@ -211,8 +254,7 @@ public class BioExtractorItem extends Item {
             ServerLevel serverLevel,
             BlockPos origin,
             Player player,
-            @org.jetbrains.annotations.Nullable MycelialMob excludedMob
-    ) {
+            @org.jetbrains.annotations.Nullable MycelialMob excludedMob) {
         if (player.isCreative()) {
             return;
         }
@@ -221,8 +263,8 @@ public class BioExtractorItem extends Item {
         double alertRadius = com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.EXTRACTOR_ALERT_RADIUS;
         net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(origin).inflate(alertRadius);
         double radiusSq = alertRadius * alertRadius;
-        for (MycelialMob nearby : serverLevel.getEntitiesOfClass(MycelialMob.class, box,
-                m -> m.isAlive() && m != excludedMob && !m.isAlliedEscort())) {
+        for (MycelialMob nearby : serverLevel.getEntitiesOfClass(
+                MycelialMob.class, box, m -> m.isAlive() && m != excludedMob && !m.isAlliedEscort())) {
             if (nearby.blockPosition().distSqr(origin) <= radiusSq) {
                 nearby.setTarget(player);
             }
@@ -252,8 +294,9 @@ public class BioExtractorItem extends Item {
         if (!player.getInventory().add(sample)) {
             player.drop(sample, false);
         }
-        player.sendSystemMessage(Component.translatable("message.mycelialmind.sample_extracted", MycelialText.trait(trait))
-                .withStyle(ChatFormatting.AQUA));
+        player.sendSystemMessage(
+                Component.translatable("message.mycelialmind.sample_extracted", MycelialText.trait(trait))
+                        .withStyle(ChatFormatting.AQUA));
         if (player instanceof ServerPlayer serverPlayer) {
             PlayerDiscoveryData discovery = serverPlayer.getData(ModAttachments.DISCOVERY);
             discovery.recordTrait(trait);
@@ -292,7 +335,8 @@ public class BioExtractorItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.bio_extractor").withStyle(ChatFormatting.LIGHT_PURPLE));
+        tooltip.add(
+                Component.translatable("tooltip.mycelialmind.bio_extractor").withStyle(ChatFormatting.LIGHT_PURPLE));
         if (context.registries() != null) {
             int harvestLevel = context.registries()
                     .lookup(Registries.ENCHANTMENT)
@@ -301,17 +345,18 @@ public class BioExtractorItem extends Item {
                     .orElse(0);
             if (harvestLevel > 0) {
                 int maxHpPct = Math.round(ModEnchantments.computeSynapticHarvestMaxHealthRatio(
-                        com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.EXTRACTOR_MAX_HEALTH_RATIO,
-                        harvestLevel) * 100.0F);
+                                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.EXTRACTOR_MAX_HEALTH_RATIO,
+                                harvestLevel)
+                        * 100.0F);
                 int cooldownPct = Math.min(60, harvestLevel * 20);
                 int bonusPct = Math.round(ModEnchantments.computeSynapticHarvestBonusChance(harvestLevel) * 100.0F);
                 tooltip.add(Component.translatable(
-                        "tooltip.mycelialmind.bio_extractor.synaptic_harvest",
-                        maxHpPct, cooldownPct, bonusPct
-                ).withStyle(ChatFormatting.AQUA));
+                                "tooltip.mycelialmind.bio_extractor.synaptic_harvest", maxHpPct, cooldownPct, bonusPct)
+                        .withStyle(ChatFormatting.AQUA));
             }
         }
-        com.alex.mycelialmind.util.ClientTooltipHelper.appendShiftDetails(tooltip,
+        com.alex.mycelialmind.util.ClientTooltipHelper.appendShiftDetails(
+                tooltip,
                 "tooltip.mycelialmind.bio_extractor.shift_rule",
                 "tooltip.mycelialmind.bio_extractor.shift_risk");
     }

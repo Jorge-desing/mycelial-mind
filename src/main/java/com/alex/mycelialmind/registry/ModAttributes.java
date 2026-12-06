@@ -26,16 +26,12 @@ public final class ModAttributes {
     public static final DeferredHolder<Attribute, Attribute> ACID_RESISTANCE =
             registerResistanceAttribute("acid_resistance");
 
-    private ModAttributes() {
-    }
+    private ModAttributes() {}
 
     private static DeferredHolder<Attribute, Attribute> registerResistanceAttribute(String name) {
         return ATTRIBUTES.register(name, () -> new RangedAttribute(
-                "attribute.name." + MycelialMind.MODID + "." + name,
-                0.0D,
-                0.0D,
-                MAX_RESISTANCE
-        ).setSyncable(true));
+                        "attribute.name." + MycelialMind.MODID + "." + name, 0.0D, 0.0D, MAX_RESISTANCE)
+                .setSyncable(true));
     }
 
     public static void register(IEventBus modEventBus) {

@@ -4,6 +4,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
     id 'info.solidsoft.pitest' version '1.19.0'
     id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -93,15 +94,17 @@ neoForge {
 
         visualSmoke {
             client()
-            programArguments.addAll '--width', '1600', '--height', '900' 
-            if (providers.gradleProperty('dialectVisualSmoke').getOrElse('false') == 'true') {
+            programArguments.addAll '--width', providers.gradleProperty('visualWidth').getOrElse('1600'), '--height', providers.gradleProperty('visualHeight').getOrElse('900')
+            if (providers.gradleProperty('campaignBossShieldSmoke').getOrElse('false') == 'true') {
+                gameDirectory = project.file(providers.gradleProperty('campaignBossSmokeDirectory').getOrElse('artifacts/diagnostics/campaign-boss-shield-smoke'))
+            } else if (providers.gradleProperty('dialectVisualSmoke').getOrElse('false') == 'true') {
                 gameDirectory = project.file('artifacts/diagnostics/dialect-visual-client')
             } else if (providers.gradleProperty('relicVisualSmoke').getOrElse('false') == 'true') {
                 gameDirectory = project.file('artifacts/diagnostics/relic-visual-client')
             } else if (providers.gradleProperty('expeditionVisualSmoke').getOrElse('false') == 'true') {
                 gameDirectory = project.file(providers.gradleProperty('expeditionSmokeDirectory').getOrElse('artifacts/diagnostics/expedition-visual-client'))
             } else if (providers.gradleProperty('particleVisualSmoke').getOrElse('false') == 'true') {
-                gameDirectory = project.file('artifacts/diagnostics/particle-visual-client')
+                gameDirectory = project.file(providers.gradleProperty('particleSmokeDirectory').getOrElse('artifacts/diagnostics/particle-visual-client'))
             }
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'mycelialmind.visualSmoke', 'true'
@@ -115,6 +118,12 @@ neoForge {
             systemProperty 'mycelialmind.expeditionForceFailure', providers.gradleProperty('expeditionForceFailure').getOrElse('false')
             systemProperty 'mycelialmind.expeditionReloadWorld', providers.gradleProperty('expeditionReloadWorld').getOrElse('')
             systemProperty 'mycelialmind.expeditionReloadPulse', providers.gradleProperty('expeditionReloadPulse').getOrElse('false')
+            systemProperty 'mycelialmind.campaignPersistenceSmoke', providers.gradleProperty('campaignPersistenceSmoke').getOrElse('false')
+            systemProperty 'mycelialmind.campaignRouteSmoke', providers.gradleProperty('campaignRouteSmoke').getOrElse('false')
+            systemProperty 'mycelialmind.campaignScannerSmoke', providers.gradleProperty('campaignScannerSmoke').getOrElse('false')
+            systemProperty 'mycelialmind.campaignBossShieldSmoke', providers.gradleProperty('campaignBossShieldSmoke').getOrElse('false')
+            systemProperty 'mycelialmind.campaignBossPhaseThree', providers.gradleProperty('campaignBossPhaseThree').getOrElse('false')
+            systemProperty 'mycelialmind.campaignHudEffects', providers.gradleProperty('campaignHudEffects').getOrElse('false')
             jvmArguments.addAll '-XX:TieredStopAtLevel=1', '-Xms512m', '-Xmx2G', '-XX:+UseParallelGC'
             logLevel = org.slf4j.event.Level.INFO
         }
@@ -374,6 +383,16 @@ publishMods {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+spotless {
+    java {
+        target 'src/main/java/**/*.java'
+        removeUnusedImports()
+        palantirJavaFormat('2.50.0')
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
 }
 
 tasks.named('test', Test) {

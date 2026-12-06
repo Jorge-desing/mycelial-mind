@@ -1,6 +1,6 @@
 package com.alex.mycelialmind.block.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.BurrowerEntity;
 import com.alex.mycelialmind.entity.ColonyWardenEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
@@ -12,11 +12,12 @@ import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModBlockEntities;
 import com.alex.mycelialmind.registry.ModDataMaps;
 import com.alex.mycelialmind.registry.ModEntities;
-import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -25,15 +26,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Autonomous base defense BlockEntity that fires NeutralizingSporeProjectiles
@@ -101,7 +100,8 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         this.jammedTicks = Math.max(this.jammedTicks, ticks);
         setChanged();
         if (!wasJammed && this.level instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, this.worldPosition, ModSounds.CORROSIVE_JAM.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
+            serverLevel.playSound(
+                    null, this.worldPosition, ModSounds.CORROSIVE_JAM.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
         }
     }
 
@@ -138,8 +138,13 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
                 boolean crossedLow = previous > 8 && clamped <= 8 && clamped > 0;
                 boolean crossedEmpty = previous > 0 && clamped == 0;
                 if (crossedLow || crossedEmpty) {
-                    serverLevel.playSound(null, this.worldPosition, ModSounds.STATION_UPKEEP_LOW.get(),
-                            SoundSource.BLOCKS, crossedEmpty ? 0.90F : 0.65F, crossedEmpty ? 0.88F : 1.04F);
+                    serverLevel.playSound(
+                            null,
+                            this.worldPosition,
+                            ModSounds.STATION_UPKEEP_LOW.get(),
+                            SoundSource.BLOCKS,
+                            crossedEmpty ? 0.90F : 0.65F,
+                            crossedEmpty ? 0.88F : 1.04F);
                 }
                 syncToClients();
             }
@@ -159,9 +164,8 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             return 0;
         }
         @SuppressWarnings("deprecation")
-        ModDataMaps.TurretAmmoData data = BuiltInRegistries.ITEM
-                .wrapAsHolder(stack.getItem())
-                .getData(ModDataMaps.TURRET_AMMO);
+        ModDataMaps.TurretAmmoData data =
+                BuiltInRegistries.ITEM.wrapAsHolder(stack.getItem()).getData(ModDataMaps.TURRET_AMMO);
         if (data != null) {
             return data.ammoRestore();
         }
@@ -173,8 +177,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         if (stack.isEmpty()) {
             return false;
         }
-        return resolveTurretAmmoGain(stack) > 0
-                && this.ammo < AcquisitionDifficultyEngine.TURRET_MAX_AMMO;
+        return resolveTurretAmmoGain(stack) > 0 && this.ammo < AcquisitionDifficultyEngine.TURRET_MAX_AMMO;
     }
 
     public boolean tryReload(ItemStack stack, @Nullable Player player) {
@@ -189,17 +192,26 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         if (!isCreativeOrInstabuild(player)) {
             stack.shrink(1);
         }
-        serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.25, worldPosition.getZ() + 0.5,
-                8, 0.25, 0.25, 0.25, 0.03);
-        serverLevel.playSound(null, worldPosition, ModSounds.PURIFICATION_TURRET_UPGRADE.get(),
-                SoundSource.BLOCKS, 0.7F, 1.35F);
+        serverLevel.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 1.25,
+                worldPosition.getZ() + 0.5,
+                8,
+                0.25,
+                0.25,
+                0.25,
+                0.03);
+        serverLevel.playSound(
+                null, worldPosition, ModSounds.PURIFICATION_TURRET_UPGRADE.get(), SoundSource.BLOCKS, 0.7F, 1.35F);
         if (player != null) {
-            player.displayClientMessage(Component.translatable(
-                    "message.mycelialmind.turret_reloaded",
-                    this.ammo,
-                    AcquisitionDifficultyEngine.TURRET_MAX_AMMO)
-                    .withStyle(ChatFormatting.AQUA), true);
+            player.displayClientMessage(
+                    Component.translatable(
+                                    "message.mycelialmind.turret_reloaded",
+                                    this.ammo,
+                                    AcquisitionDifficultyEngine.TURRET_MAX_AMMO)
+                            .withStyle(ChatFormatting.AQUA),
+                    true);
         }
         return true;
     }
@@ -230,10 +242,18 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         if (player != null && !player.getAbilities().instabuild) {
             stack.shrink(1);
         }
-        serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
-                14, 0.3, 0.3, 0.3, 0.04);
-        serverLevel.playSound(null, worldPosition, ModSounds.PURIFICATION_TURRET_REPAIR.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
+        serverLevel.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 1.2,
+                worldPosition.getZ() + 0.5,
+                14,
+                0.3,
+                0.3,
+                0.3,
+                0.04);
+        serverLevel.playSound(
+                null, worldPosition, ModSounds.PURIFICATION_TURRET_REPAIR.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("message.mycelialmind.turret_unjammed")
                     .withStyle(ChatFormatting.GREEN));
@@ -254,11 +274,12 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
 
     public int getFireInterval(PurificationZoneTracker tracker) {
         boolean protectedZone = tracker.isProtected(this.worldPosition);
-        int base = switch (tier) {
-            case 2 -> protectedZone ? 16 : 24;
-            case 3 -> protectedZone ? 12 : 18;
-            default -> protectedZone ? 22 : 34;
-        };
+        int base =
+                switch (tier) {
+                    case 2 -> protectedZone ? 16 : 24;
+                    case 3 -> protectedZone ? 12 : 18;
+                    default -> protectedZone ? 22 : 34;
+                };
         return isJammed() ? base * 2 : base;
     }
 
@@ -274,10 +295,23 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         if (player != null && !isCreativeOrInstabuild(player)) {
             stack.shrink(1);
         }
-        serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.3, worldPosition.getZ() + 0.5,
-                22, 0.3, 0.3, 0.3, 0.05);
-        serverLevel.playSound(null, worldPosition, ModSounds.PURIFICATION_TURRET_UPGRADE.get(), SoundSource.BLOCKS, 1.0F, 0.95F + nextTier * 0.1F);
+        serverLevel.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 1.3,
+                worldPosition.getZ() + 0.5,
+                22,
+                0.3,
+                0.3,
+                0.3,
+                0.05);
+        serverLevel.playSound(
+                null,
+                worldPosition,
+                ModSounds.PURIFICATION_TURRET_UPGRADE.get(),
+                SoundSource.BLOCKS,
+                1.0F,
+                0.95F + nextTier * 0.1F);
         if (player != null) {
             player.sendSystemMessage(Component.translatable("message.mycelialmind.turret_upgraded", nextTier)
                     .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
@@ -295,9 +329,16 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
                 be.setChanged();
             }
             if (be.tickCounter % 10 == 0) {
-                serverLevel.sendParticles(ModParticles.HIVE_EMBER.get(),
-                        pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
-                        2, 0.2, 0.2, 0.2, 0.01);
+                serverLevel.sendParticles(
+                        ModParticles.HIVE_EMBER.get(),
+                        pos.getX() + 0.5,
+                        pos.getY() + 1.1,
+                        pos.getZ() + 0.5,
+                        2,
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.01);
             }
         }
         be.tickCounter++;
@@ -306,8 +347,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             be.observedFireInterval = interval;
             be.fireCooldownTicks = interval;
         } else if (interval != be.observedFireInterval) {
-            be.fireCooldownTicks = Math.max(0,
-                    be.fireCooldownTicks + interval - be.observedFireInterval);
+            be.fireCooldownTicks = Math.max(0, be.fireCooldownTicks + interval - be.observedFireInterval);
             be.observedFireInterval = interval;
         }
         if (be.fireCooldownTicks > 0) {
@@ -318,14 +358,28 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         }
         be.fireCooldownTicks = interval;
         if (be.ammo > 0 && be.ammo <= 6 && be.tickCounter % 15 == 0) {
-            serverLevel.sendParticles(ModParticles.HIVE_EMBER.get(),
-                    pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5,
-                    2, 0.16, 0.14, 0.16, 0.01);
+            serverLevel.sendParticles(
+                    ModParticles.HIVE_EMBER.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.15,
+                    pos.getZ() + 0.5,
+                    2,
+                    0.16,
+                    0.14,
+                    0.16,
+                    0.01);
         }
         if (!be.hasAmmo()) {
-            serverLevel.sendParticles(ModParticles.SPORE_FALL.get(),
-                    pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5,
-                    2, 0.18, 0.15, 0.18, 0.01);
+            serverLevel.sendParticles(
+                    ModParticles.SPORE_FALL.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.1,
+                    pos.getZ() + 0.5,
+                    2,
+                    0.18,
+                    0.15,
+                    0.18,
+                    0.01);
             return;
         }
 
@@ -339,8 +393,8 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         List<ServerPlayer> nearbyPlayers = serverLevel.players().stream()
                 .filter(p -> !p.isSpectator() && p.distanceToSqr(centerX, centerY, centerZ) <= rangeSq)
                 .toList();
-        mobs.removeIf(mob -> mob.distanceToSqr(centerX, centerY, centerZ) > rangeSq
-                || !isEligibleTarget(mob, nearbyPlayers));
+        mobs.removeIf(
+                mob -> mob.distanceToSqr(centerX, centerY, centerZ) > rangeSq || !isEligibleTarget(mob, nearbyPlayers));
         if (mobs.isEmpty()) {
             return;
         }
@@ -352,10 +406,8 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             if (target == null) {
                 break;
             }
-            NeutralizingSporeProjectile proj = new NeutralizingSporeProjectile(
-                    ModEntities.NEUTRALIZING_SPORE.get(),
-                    serverLevel
-            );
+            NeutralizingSporeProjectile proj =
+                    new NeutralizingSporeProjectile(ModEntities.NEUTRALIZING_SPORE.get(), serverLevel);
             proj.setPos(pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5);
             double dx = target.getX() - (pos.getX() + 0.5);
             double dy = target.getY(0.5) - (pos.getY() + 1.15);
@@ -370,9 +422,16 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         }
 
         if (firedAny) {
-            serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                    pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
-                    6 + be.tier * 2, 0.15, 0.15, 0.15, 0.02);
+            serverLevel.sendParticles(
+                    ModParticles.PURIFIER_CROSS.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.2,
+                    pos.getZ() + 0.5,
+                    6 + be.tier * 2,
+                    0.15,
+                    0.15,
+                    0.15,
+                    0.02);
             serverLevel.playSound(null, pos, ModSounds.PURIFICATION_TURRET_FIRE.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
         }
     }
@@ -400,8 +459,10 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             return Math.max(0, accepted);
         }
         this.feBuffer += accepted;
-        int fePerAmmo = Math.max(500, com.alex.mycelialmind.config.MycelialConfig.readIntSafe(
-                com.alex.mycelialmind.config.MycelialConfig.FE_PER_TURRET_AMMO));
+        int fePerAmmo = Math.max(
+                500,
+                com.alex.mycelialmind.config.MycelialConfig.readIntSafe(
+                        com.alex.mycelialmind.config.MycelialConfig.FE_PER_TURRET_AMMO));
         while (this.feBuffer >= fePerAmmo && this.ammo < AcquisitionDifficultyEngine.TURRET_MAX_AMMO) {
             this.feBuffer -= fePerAmmo;
             setAmmo(this.ammo + 1);
@@ -431,9 +492,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         }
         this.jammedTicks = tag.contains(TAG_JAMMED_TICKS) ? Math.max(0, tag.getInt(TAG_JAMMED_TICKS)) : 0;
         if (tag.contains(TAG_AMMO)) {
-            this.ammo = Math.max(0, Math.min(
-                    AcquisitionDifficultyEngine.TURRET_MAX_AMMO,
-                    tag.getInt(TAG_AMMO)));
+            this.ammo = Math.max(0, Math.min(AcquisitionDifficultyEngine.TURRET_MAX_AMMO, tag.getInt(TAG_AMMO)));
         } else {
             this.ammo = AcquisitionDifficultyEngine.TURRET_INITIAL_AMMO;
         }
@@ -463,7 +522,8 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             double priorityFactor;
             if (mob instanceof BurrowerEntity || mob instanceof ColonyWardenEntity) {
                 priorityFactor = 0.25;
-            } else if (mob instanceof SynapseWeaverEntity || mob instanceof SporeArchitectEntity
+            } else if (mob instanceof SynapseWeaverEntity
+                    || mob instanceof SporeArchitectEntity
                     || mob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER) {
                 priorityFactor = 0.35;
             } else {

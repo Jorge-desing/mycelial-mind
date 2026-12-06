@@ -14,6 +14,8 @@ import com.alex.mycelialmind.hive.MycorrhizalAcousticTracker;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
@@ -27,16 +29,21 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.List;
-import java.util.Objects;
-
 /** Owns the spitter's target, aim, and navigation for the lifetime of its Brain. */
 public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob> {
     private static final double SHOT_RANGE_SQR = 16 * 16;
     private static final int SHOT_INTERVAL = 35;
     private static final int ROUTE_INTERVAL = 10;
 
-    private enum Action { HOLD, RETREAT, EVADE, SEEK_SHOT, RALLY, PRESSURE, WANDER }
+    private enum Action {
+        HOLD,
+        RETREAT,
+        EVADE,
+        SEEK_SHOT,
+        RALLY,
+        PRESSURE,
+        WANDER
+    }
 
     private final EvasiveStrafeGoal evasiveStrafe;
     private Action action = Action.HOLD;
@@ -72,9 +79,10 @@ public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob>
         if (order != HiveBlackboard.getOrder(level)) {
             order = HiveOrder.NONE;
         }
-        BlockPos rally = order == HiveOrder.RALLY_NODE && !mob.isDesynced()
-                && HiveBlackboard.getRallyNodePos(level) != null
-                ? validNode(level, HiveBrainBridge.getNearestNodePos(mob)) : null;
+        BlockPos rally =
+                order == HiveOrder.RALLY_NODE && !mob.isDesynced() && HiveBlackboard.getRallyNodePos(level) != null
+                        ? validNode(level, HiveBrainBridge.getNearestNodePos(mob))
+                        : null;
         if (target != null) {
             double distanceSqr = mob.distanceToSqr(target);
             mob.getLookControl().setLookAt(target, 30, 30);
@@ -134,7 +142,9 @@ public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob>
             return;
         }
         BlockPos pressure = HiveBrainBridge.getSharedTargetPos(mob);
-        if (order == HiveOrder.PRESSURE_TARGET && !mob.isDesynced() && pressure != null
+        if (order == HiveOrder.PRESSURE_TARGET
+                && !mob.isDesynced()
+                && pressure != null
                 && pressure.equals(HiveBlackboard.getRecentTarget(level))
                 && level.hasChunkAt(pressure)
                 && !PurificationZoneTracker.get(level).isProtected(pressure)) {
@@ -169,7 +179,8 @@ public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob>
         } else if (!isValidTarget(mob, current)
                 || current instanceof MycelialMob && !mob.isRivalStrainTarget(current)) {
             chosen = null;
-            for (LivingEntity nearby : mob.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
+            for (LivingEntity nearby : mob.getBrain()
+                    .getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
                     .orElse(List.of())) {
                 if (isValidTarget(mob, nearby)
                         && (nearby instanceof Player || mob.isRivalStrainTarget(nearby))
@@ -197,31 +208,33 @@ public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob>
 
     private static boolean isValidTarget(AcidSpitterEntity mob, LivingEntity target) {
         double range = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
-        return target != null && target != mob && target.level() == mob.level() && target.isAlive()
-                && mob.distanceToSqr(target) <= range * range && mob.canAttack(target)
+        return target != null
+                && target != mob
+                && target.level() == mob.level()
+                && target.isAlive()
+                && mob.distanceToSqr(target) <= range * range
+                && mob.canAttack(target)
                 && (!(target instanceof Player player) || !player.isSpectator() && !player.isCreative());
     }
 
     private static BlockPos validNode(ServerLevel level, BlockPos position) {
-        if (position == null || !level.hasChunkAt(position)
+        if (position == null
+                || !level.hasChunkAt(position)
                 || !(level.getBlockEntity(position) instanceof SynapticNodeBlockEntity)) {
             return null;
         }
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         return tracker.getNodeType(position) != SynapticNodeType.SYMBIOTIC && !tracker.isProtected(position)
-                ? position : null;
+                ? position
+                : null;
     }
 
     private static Vec3 findRetreatDestination(
-            AcidSpitterEntity mob,
-            LivingEntity target,
-            Vec3 direction,
-            double currentDistSqr
-    ) {
+            AcidSpitterEntity mob, LivingEntity target, Vec3 direction, double currentDistSqr) {
         Vec3 best = null;
         double bestDistSqr = currentDistSqr;
 
-        for (double step : new double[]{6.0D, 4.5D}) {
+        for (double step : new double[] {6.0D, 4.5D}) {
             Vec3 candidate = mob.position().add(direction.scale(step));
             BlockPos candidatePos = BlockPos.containing(candidate.x, mob.getY(), candidate.z);
             var path = mob.getNavigation().createPath(candidatePos, 0);
@@ -240,7 +253,8 @@ public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob>
         }
 
         for (int attempt = 0; attempt < 4; attempt++) {
-            Vec3 candidate = LandRandomPos.getPosTowards(mob, 7, 3, mob.position().add(direction.scale(6.0D)));
+            Vec3 candidate =
+                    LandRandomPos.getPosTowards(mob, 7, 3, mob.position().add(direction.scale(6.0D)));
             if (candidate != null) {
                 double distSqr = candidate.distanceToSqr(target.position());
                 if (distSqr > bestDistSqr) {
@@ -255,10 +269,17 @@ public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob>
     private static Vec3 findShotPosition(ServerLevel level, AcidSpitterEntity mob, LivingEntity target) {
         for (int attempt = 0; attempt < 4; attempt++) {
             Vec3 candidate = LandRandomPos.getPosTowards(mob, 8, 4, target.position());
-            if (candidate != null && candidate.distanceToSqr(target.position()) <= SHOT_RANGE_SQR
+            if (candidate != null
+                    && candidate.distanceToSqr(target.position()) <= SHOT_RANGE_SQR
                     && candidate.distanceToSqr(target.position()) >= 25
-                    && level.clip(new ClipContext(candidate.add(0, mob.getEyeHeight(), 0), target.getEyePosition(),
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getType() == HitResult.Type.MISS) {
+                    && level.clip(new ClipContext(
+                                            candidate.add(0, mob.getEyeHeight(), 0),
+                                            target.getEyePosition(),
+                                            ClipContext.Block.COLLIDER,
+                                            ClipContext.Fluid.NONE,
+                                            mob))
+                                    .getType()
+                            == HitResult.Type.MISS) {
                 return candidate;
             }
         }
@@ -267,8 +288,7 @@ public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob>
 
     private void travelTo(AcidSpitterEntity mob, Action next, BlockPos destination, long gameTime) {
         setAction(mob, next, destination, gameTime);
-        if (gameTime < nextRouteAt || !mob.getNavigation().isDone()
-                || destination.distSqr(mob.blockPosition()) <= 4) {
+        if (gameTime < nextRouteAt || !mob.getNavigation().isDone() || destination.distSqr(mob.blockPosition()) <= 4) {
             return;
         }
         nextRouteAt = gameTime + ROUTE_INTERVAL;

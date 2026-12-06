@@ -58,87 +58,140 @@ public class SporelingModel<T extends Entity> extends EntityModel<T> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        PartDefinition part_body_8_0 = root.addOrReplaceChild("body",
+        PartDefinition part_body_8_0 = root.addOrReplaceChild(
+                "body",
                 CubeListBuilder.create()
-                .texOffs(41, 0).addBox(-3.0F, -5.0F, -4.0F, 6.0F, 5.0F, 8.0F)
-                .texOffs(128, 0).addBox(-2.0F, -3.0F, -3.0F, 4.0F, 3.0F, 6.0F, new CubeDeformation(-0.2F))
-                .texOffs(174, 0).addBox(-2.0F, -6.0F, -2.0F, 4.0F, 2.0F, 4.0F)
-                .texOffs(39, 14).addBox(-3.5F, -1.0F, -3.5F, 2.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(48, 14).addBox(1.5F, -1.0F, -3.5F, 2.0F, 2.0F, 2.0F)
-                .mirror(false).texOffs(21, 14).addBox(-3.5F, -1.0F, 1.5F, 2.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(30, 14).addBox(1.5F, -1.0F, 1.5F, 2.0F, 2.0F, 2.0F)
-                .mirror(false).texOffs(152, 14).addBox(-2.5F, -2.0F, -5.0F, 1.0F, 1.0F, 2.0F)
-                .mirror(true).texOffs(145, 14).addBox(1.5F, -2.0F, -5.0F, 1.0F, 1.0F, 2.0F)
-                .mirror(false).texOffs(84, 14).addBox(-4.0F, -4.0F, -1.0F, 2.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(75, 14).addBox(2.0F, -4.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                        .texOffs(41, 0)
+                        .addBox(-3.0F, -5.0F, -4.0F, 6.0F, 5.0F, 8.0F)
+                        .texOffs(128, 0)
+                        .addBox(-2.0F, -3.0F, -3.0F, 4.0F, 3.0F, 6.0F, new CubeDeformation(-0.2F))
+                        .texOffs(174, 0)
+                        .addBox(-2.0F, -6.0F, -2.0F, 4.0F, 2.0F, 4.0F)
+                        .texOffs(39, 14)
+                        .addBox(-3.5F, -1.0F, -3.5F, 2.0F, 2.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(48, 14)
+                        .addBox(1.5F, -1.0F, -3.5F, 2.0F, 2.0F, 2.0F)
+                        .mirror(false)
+                        .texOffs(21, 14)
+                        .addBox(-3.5F, -1.0F, 1.5F, 2.0F, 2.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(30, 14)
+                        .addBox(1.5F, -1.0F, 1.5F, 2.0F, 2.0F, 2.0F)
+                        .mirror(false)
+                        .texOffs(152, 14)
+                        .addBox(-2.5F, -2.0F, -5.0F, 1.0F, 1.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(145, 14)
+                        .addBox(1.5F, -2.0F, -5.0F, 1.0F, 1.0F, 2.0F)
+                        .mirror(false)
+                        .texOffs(84, 14)
+                        .addBox(-4.0F, -4.0F, -1.0F, 2.0F, 2.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(75, 14)
+                        .addBox(2.0F, -4.0F, -1.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 20.0F, 0.0F));
-        PartDefinition part_cap_8_0 = part_body_8_0.addOrReplaceChild("cap",
+        PartDefinition part_cap_8_0 = part_body_8_0.addOrReplaceChild(
+                "cap",
                 CubeListBuilder.create()
-                .texOffs(70, 0).addBox(-4.0F, -1.0F, -4.0F, 8.0F, 1.0F, 8.0F)
-                .texOffs(0, 0).addBox(-5.0F, -4.0F, -5.0F, 10.0F, 3.0F, 10.0F)
-                .texOffs(103, 0).addBox(-3.0F, -7.0F, -3.0F, 6.0F, 3.0F, 6.0F)
-                .texOffs(12, 14).addBox(-1.0F, -9.0F, -1.0F, 2.0F, 2.0F, 2.0F)
-                .texOffs(138, 14).addBox(-1.0F, -2.0F, -5.0F, 2.0F, 2.0F, 1.0F)
-                .texOffs(131, 14).addBox(-1.0F, -2.0F, 4.0F, 2.0F, 2.0F, 1.0F)
-                .texOffs(93, 14).addBox(-5.0F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(100, 14).addBox(4.0F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F),
+                        .texOffs(70, 0)
+                        .addBox(-4.0F, -1.0F, -4.0F, 8.0F, 1.0F, 8.0F)
+                        .texOffs(0, 0)
+                        .addBox(-5.0F, -4.0F, -5.0F, 10.0F, 3.0F, 10.0F)
+                        .texOffs(103, 0)
+                        .addBox(-3.0F, -7.0F, -3.0F, 6.0F, 3.0F, 6.0F)
+                        .texOffs(12, 14)
+                        .addBox(-1.0F, -9.0F, -1.0F, 2.0F, 2.0F, 2.0F)
+                        .texOffs(138, 14)
+                        .addBox(-1.0F, -2.0F, -5.0F, 2.0F, 2.0F, 1.0F)
+                        .texOffs(131, 14)
+                        .addBox(-1.0F, -2.0F, 4.0F, 2.0F, 2.0F, 1.0F)
+                        .texOffs(93, 14)
+                        .addBox(-5.0F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(100, 14)
+                        .addBox(4.0F, -2.0F, -1.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -5.0F, 0.0F));
-        part_cap_8_0.addOrReplaceChild("mutated_spores",
+        part_cap_8_0.addOrReplaceChild(
+                "mutated_spores",
                 CubeListBuilder.create()
-                .texOffs(66, 14).addBox(-6.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F)
-                .mirror(true).texOffs(57, 14).addBox(4.0F, -1.0F, 1.0F, 2.0F, 2.0F, 2.0F),
+                        .texOffs(66, 14)
+                        .addBox(-6.0F, -1.0F, -1.0F, 2.0F, 2.0F, 2.0F)
+                        .mirror(true)
+                        .texOffs(57, 14)
+                        .addBox(4.0F, -1.0F, 1.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -4.0F, 0.0F));
-        part_cap_8_0.addOrReplaceChild("elite_crown",
+        part_cap_8_0.addOrReplaceChild(
+                "elite_crown",
                 CubeListBuilder.create()
-                .texOffs(114, 14).addBox(-1.0F, -3.0F, -3.0F, 2.0F, 3.0F, 1.0F)
-                .texOffs(107, 14).addBox(-1.0F, -3.0F, 2.0F, 2.0F, 3.0F, 1.0F)
-                .texOffs(149, 0).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 1.0F, 6.0F)
-                .texOffs(126, 14).addBox(2.0F, -4.0F, 0.0F, 1.0F, 3.0F, 1.0F)
-                .mirror(true).texOffs(121, 14).addBox(-3.0F, -4.0F, 0.0F, 1.0F, 3.0F, 1.0F)
-                .mirror(false).texOffs(5, 14).addBox(-1.0F, -5.0F, -1.0F, 2.0F, 4.0F, 1.0F),
+                        .texOffs(114, 14)
+                        .addBox(-1.0F, -3.0F, -3.0F, 2.0F, 3.0F, 1.0F)
+                        .texOffs(107, 14)
+                        .addBox(-1.0F, -3.0F, 2.0F, 2.0F, 3.0F, 1.0F)
+                        .texOffs(149, 0)
+                        .addBox(-3.0F, -1.0F, -3.0F, 6.0F, 1.0F, 6.0F)
+                        .texOffs(126, 14)
+                        .addBox(2.0F, -4.0F, 0.0F, 1.0F, 3.0F, 1.0F)
+                        .mirror(true)
+                        .texOffs(121, 14)
+                        .addBox(-3.0F, -4.0F, 0.0F, 1.0F, 3.0F, 1.0F)
+                        .mirror(false)
+                        .texOffs(5, 14)
+                        .addBox(-1.0F, -5.0F, -1.0F, 2.0F, 4.0F, 1.0F),
                 PartPose.offset(0.0F, -9.0F, 0.0F));
-        part_cap_8_0.addOrReplaceChild("mutated_cap_growth",
+        part_cap_8_0.addOrReplaceChild(
+                "mutated_cap_growth",
                 CubeListBuilder.create()
-                .texOffs(202, 0).addBox(-6.0F, -1.0F, -1.0F, 2.0F, 3.0F, 3.0F)
-                .mirror(true).texOffs(191, 0).addBox(4.0F, -1.0F, -1.0F, 2.0F, 3.0F, 3.0F)
-                .mirror(false).texOffs(159, 14).addBox(0.0F, -2.0F, 4.0F, 2.0F, 2.0F, 1.0F),
+                        .texOffs(202, 0)
+                        .addBox(-6.0F, -1.0F, -1.0F, 2.0F, 3.0F, 3.0F)
+                        .mirror(true)
+                        .texOffs(191, 0)
+                        .addBox(4.0F, -1.0F, -1.0F, 2.0F, 3.0F, 3.0F)
+                        .mirror(false)
+                        .texOffs(159, 14)
+                        .addBox(0.0F, -2.0F, 4.0F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -4.0F, 0.0F));
-        part_cap_8_0.addOrReplaceChild("elite_halo",
+        part_cap_8_0.addOrReplaceChild(
+                "elite_halo",
                 CubeListBuilder.create()
-                .texOffs(166, 14).addBox(-4.0F, -1.0F, -5.0F, 8.0F, 1.0F, 1.0F)
-                .texOffs(185, 14).addBox(-4.0F, -1.0F, 4.0F, 8.0F, 1.0F, 1.0F)
-                .texOffs(204, 14).addBox(-1.0F, -2.0F, -5.0F, 2.0F, 1.0F, 1.0F),
+                        .texOffs(166, 14)
+                        .addBox(-4.0F, -1.0F, -5.0F, 8.0F, 1.0F, 1.0F)
+                        .texOffs(185, 14)
+                        .addBox(-4.0F, -1.0F, 4.0F, 8.0F, 1.0F, 1.0F)
+                        .texOffs(204, 14)
+                        .addBox(-1.0F, -2.0F, -5.0F, 2.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -4.0F, 0.0F));
-        part_body_8_0.addOrReplaceChild("antenna_r",
-                CubeListBuilder.create()
-                .texOffs(0, 14).addBox(-0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F),
+        part_body_8_0.addOrReplaceChild(
+                "antenna_r",
+                CubeListBuilder.create().texOffs(0, 14).addBox(-0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F),
                 PartPose.offsetAndRotation(-2.0F, -4.0F, -4.0F, -0.45F, 0.25F, 0.0F));
-        part_body_8_0.addOrReplaceChild("antenna_l",
-                CubeListBuilder.create()
-                .mirror(true).texOffs(249, 0).addBox(-0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F),
+        part_body_8_0.addOrReplaceChild(
+                "antenna_l",
+                CubeListBuilder.create().mirror(true).texOffs(249, 0).addBox(-0.5F, -5.0F, -0.5F, 1.0F, 5.0F, 1.0F),
                 PartPose.offsetAndRotation(2.0F, -4.0F, -4.0F, -0.45F, -0.25F, 0.0F));
-        root.addOrReplaceChild("leg_fl",
-                CubeListBuilder.create()
-                .texOffs(231, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+        root.addOrReplaceChild(
+                "leg_fl",
+                CubeListBuilder.create().texOffs(231, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(-2.5F, 20.0F, -2.5F));
-        root.addOrReplaceChild("leg_fr",
-                CubeListBuilder.create()
-                .mirror(true).texOffs(240, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+        root.addOrReplaceChild(
+                "leg_fr",
+                CubeListBuilder.create().mirror(true).texOffs(240, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(2.5F, 20.0F, -2.5F));
-        root.addOrReplaceChild("leg_bl",
-                CubeListBuilder.create()
-                .texOffs(213, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+        root.addOrReplaceChild(
+                "leg_bl",
+                CubeListBuilder.create().texOffs(213, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(-2.5F, 20.0F, 2.5F));
-        root.addOrReplaceChild("leg_br",
-                CubeListBuilder.create()
-                .mirror(true).texOffs(222, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+        root.addOrReplaceChild(
+                "leg_br",
+                CubeListBuilder.create().mirror(true).texOffs(222, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(2.5F, 20.0F, 2.5F));
 
         return LayerDefinition.create(mesh, 256, 256);
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(
+            T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         boolean isMutatedOrHigher = false;
         boolean isEliteRank = false;
         if (entity instanceof com.alex.mycelialmind.entity.MycelialMob mycelialMob) {
@@ -150,7 +203,8 @@ public class SporelingModel<T extends Entity> extends EntityModel<T> {
             isMutatedOrHigher = rank != com.alex.mycelialmind.hive.EvolutionRank.BASE;
             isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;
         }
-        float[] sp = this.springState.computeIfAbsent(entity, e -> new float[]{0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
+        float[] sp = this.springState.computeIfAbsent(
+                entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
         sp[5] = ageInTicks;
         float dYaw = Mth.wrapDegrees(entity.getYRot() - sp[2]);
@@ -195,7 +249,8 @@ public class SporelingModel<T extends Entity> extends EntityModel<T> {
     }
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+    public void renderToBuffer(
+            PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         this.body.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.legFl.render(poseStack, buffer, packedLight, packedOverlay, color);
         this.legFr.render(poseStack, buffer, packedLight, packedOverlay, color);

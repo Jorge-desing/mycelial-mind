@@ -21,15 +21,14 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Factory supplying real Brain {@link HiveBehaviour} primitive handlers for hostile
@@ -38,8 +37,7 @@ import java.util.List;
  * {@link HiveDeferredPathfinder} and read shared squad targets without extra raytraces.
  */
 public final class HiveHtnBehaviours {
-    private HiveHtnBehaviours() {
-    }
+    private HiveHtnBehaviours() {}
 
     public static String resolveArchetypeId(MycelialMob mob) {
         if (mob instanceof MycelialStalkerEntity) return HiveHtnDomains.ID_STALKER;
@@ -66,7 +64,9 @@ public final class HiveHtnBehaviours {
         int nearbyAllies = alliesMem != null ? alliesMem : 0;
         boolean hasNode = brain != null && brain.hasMemory(ModMemoryTypes.NEAREST_NODE_POS.get());
         boolean nearPylon = brain != null && brain.hasMemory(ModMemoryTypes.NEAREST_PYLON_POS.get());
-        float trauma = HiveBlackboard.getInfluenceMap(level).sample(entity.blockPosition()).trauma();
+        float trauma = HiveBlackboard.getInfluenceMap(level)
+                .sample(entity.blockPosition())
+                .trauma();
         float sensoryConf = brain != null ? brain.getSensoryCortex().getHighestConfidence(gameTime) : 0.0F;
         var squadRole = HiveSquadBlackboard.getAssignedRole(level, entity.getUUID());
         boolean fractured = HiveSquadBlackboard.isMemberFractured(level, entity.getUUID(), gameTime);
@@ -75,7 +75,9 @@ public final class HiveHtnBehaviours {
 
         return new HiveHtnWorldState()
                 .set(HiveHtnWorldState.KEY_ARCHETYPE, resolveArchetypeId(entity))
-                .set(HiveHtnWorldState.KEY_HAS_TARGET, hasLosTarget || hasSharedTarget || (target != null && target.isAlive()))
+                .set(
+                        HiveHtnWorldState.KEY_HAS_TARGET,
+                        hasLosTarget || hasSharedTarget || (target != null && target.isAlive()))
                 .set(HiveHtnWorldState.KEY_SENSORY_CONF, sensoryConf)
                 .set(HiveHtnWorldState.KEY_HP_RATIO, healthRatio)
                 .set(HiveHtnWorldState.KEY_NEARBY_ALLIES, nearbyAllies)
@@ -94,7 +96,8 @@ public final class HiveHtnBehaviours {
         String arch = resolveArchetypeId(mob);
         HiveHtnExecutorBehaviour<MycelialMob> exec = new HiveHtnExecutorBehaviour<MycelialMob>()
                 .withArchetypeId(arch)
-                .withWorldStateSupplier((lvl, e) -> buildHostileWorldState(lvl, e, e.getHiveBrain(), lvl.getGameTime()));
+                .withWorldStateSupplier(
+                        (lvl, e) -> buildHostileWorldState(lvl, e, e.getHiveBrain(), lvl.getGameTime()));
         exec.registerHandler("FLANK_RING", new FlankRingBehaviour());
         exec.registerHandler("CONVERGE_STRIKE", new ConvergeStrikeBehaviour());
         exec.registerHandler("BREAK_LOS", new BreakLosBehaviour());
@@ -159,14 +162,19 @@ public final class HiveHtnBehaviours {
                 return;
             }
             boolean preferRight = (mob.getId() & 1) == 0;
-            List<BlockPos> candidates = HiveDeferredPathfinder.generateFlankCandidates(
-                    targetPos, mob.blockPosition(), preferRight, 5);
+            List<BlockPos> candidates =
+                    HiveDeferredPathfinder.generateFlankCandidates(targetPos, mob.blockPosition(), preferRight, 5);
             BlockPos pylonPos = HiveBrainBridge.getNearestPylonPos(mob);
             BlockPos best = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                    mob.getX(), mob.getY(), mob.getZ(),
-                    candidates, 5.0D, 3.0D,
+                    mob.getX(),
+                    mob.getY(),
+                    mob.getZ(),
+                    candidates,
+                    5.0D,
+                    3.0D,
                     pos -> HiveDeferredPathfinder.isWalkableColumn(level, pos),
-                    pylonPos, 8.0D);
+                    pylonPos,
+                    8.0D);
             writeWalkTarget(mob, best != null ? best : targetPos, 1.15F, 1);
         }
     }
@@ -207,10 +215,15 @@ public final class HiveHtnBehaviours {
             }
             List<BlockPos> cover = HiveDeferredPathfinder.generateCoverCandidates(mob.blockPosition(), hazard, 6);
             BlockPos best = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                    mob.getX(), mob.getY(), mob.getZ(),
-                    cover, 6.0D, 3.0D,
+                    mob.getX(),
+                    mob.getY(),
+                    mob.getZ(),
+                    cover,
+                    6.0D,
+                    3.0D,
                     pos -> HiveDeferredPathfinder.isWalkableColumn(level, pos),
-                    hazard, 8.0D);
+                    hazard,
+                    8.0D);
             if (best != null) {
                 writeWalkTarget(mob, best, 1.22F, 1);
             }
@@ -238,13 +251,18 @@ public final class HiveHtnBehaviours {
             BlockPos pylon = HiveBrainBridge.getNearestPylonPos(mob);
             BlockPos targetPos = pylon != null ? pylon : resolveObjectivePos(level, mob, gameTime);
             if (targetPos != null) {
-                List<BlockPos> ring = HiveDeferredPathfinder.generateFlankCandidates(
-                        targetPos, mob.blockPosition(), true, 9);
+                List<BlockPos> ring =
+                        HiveDeferredPathfinder.generateFlankCandidates(targetPos, mob.blockPosition(), true, 9);
                 BlockPos best = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                        mob.getX(), mob.getY(), mob.getZ(),
-                        ring, 8.0D, 3.0D,
+                        mob.getX(),
+                        mob.getY(),
+                        mob.getZ(),
+                        ring,
+                        8.0D,
+                        3.0D,
                         pos -> HiveDeferredPathfinder.isWalkableColumn(level, pos),
-                        null, 0.0D);
+                        null,
+                        0.0D);
                 writeWalkTarget(mob, best != null ? best : targetPos, 1.05F, 2);
             }
         }
@@ -309,12 +327,18 @@ public final class HiveHtnBehaviours {
             if (targetPos == null) {
                 return;
             }
-            List<BlockPos> candidates = HiveDeferredPathfinder.generateCoverCandidates(mob.blockPosition(), targetPos, 8);
+            List<BlockPos> candidates =
+                    HiveDeferredPathfinder.generateCoverCandidates(mob.blockPosition(), targetPos, 8);
             BlockPos best = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                    mob.getX(), mob.getY(), mob.getZ(),
-                    candidates, 8.0D, 3.0D,
+                    mob.getX(),
+                    mob.getY(),
+                    mob.getZ(),
+                    candidates,
+                    8.0D,
+                    3.0D,
                     pos -> HiveDeferredPathfinder.isWalkableColumn(level, pos),
-                    targetPos, 9.0D);
+                    targetPos,
+                    9.0D);
             if (best != null) {
                 writeWalkTarget(mob, best, 1.12F, 1);
             }
@@ -324,7 +348,9 @@ public final class HiveHtnBehaviours {
     private static final class SupportAllyBehaviour extends WalkPrimitiveBehaviour {
         @Override
         protected void start(ServerLevel level, MycelialMob mob, long gameTime) {
-            BlockPos supportPos = mob.getBrain().getMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get()).orElse(null);
+            BlockPos supportPos = mob.getBrain()
+                    .getMemory(ModMemoryTypes.WEAVER_SUPPORT_POS.get())
+                    .orElse(null);
             if (supportPos != null) {
                 writeWalkTarget(mob, supportPos, 1.08F, 3);
             }
@@ -338,13 +364,18 @@ public final class HiveHtnBehaviours {
             if (targetPos == null) {
                 return;
             }
-            List<BlockPos> behind = HiveDeferredPathfinder.generateFlankCandidates(
-                    targetPos, mob.blockPosition(), false, 4);
+            List<BlockPos> behind =
+                    HiveDeferredPathfinder.generateFlankCandidates(targetPos, mob.blockPosition(), false, 4);
             BlockPos best = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                    mob.getX(), mob.getY(), mob.getZ(),
-                    behind, 4.0D, 3.0D,
+                    mob.getX(),
+                    mob.getY(),
+                    mob.getZ(),
+                    behind,
+                    4.0D,
+                    3.0D,
                     pos -> HiveDeferredPathfinder.isWalkableColumn(level, pos),
-                    null, 0.0D);
+                    null,
+                    0.0D);
             writeWalkTarget(mob, best != null ? best : targetPos, 1.18F, 1);
         }
     }

@@ -2,9 +2,8 @@ package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
-
-import javax.annotation.Nullable;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * Pure decision and telemetry engine for the Synaptic Mimic architecture:
@@ -49,16 +48,14 @@ public final class SynapticMimicArchitectureEngine {
         }
     }
 
-    private SynapticMimicArchitectureEngine() {
-    }
+    private SynapticMimicArchitectureEngine() {}
 
     public static MimicPersona evaluatePersona(
             boolean unmasked,
             boolean desynced,
             boolean nearSabotageTarget,
             boolean hasNearbyDefensesOrDiplomacy,
-            boolean onMyceliumOrNearDecoy
-    ) {
+            boolean onMyceliumOrNearDecoy) {
         if (unmasked || desynced) {
             return MimicPersona.UNMASKED_DUELIST;
         }
@@ -79,8 +76,7 @@ public final class SynapticMimicArchitectureEngine {
             boolean hasShield,
             int armorValue,
             @Nullable StimulusType dominantStimulus,
-            @Nullable Set<PlayerHabit> activeHabits
-    ) {
+            @Nullable Set<PlayerHabit> activeHabits) {
         if (hasProjectileWeapon) {
             return MimicStance.SPORE_MARKSMAN;
         }
@@ -112,19 +108,23 @@ public final class SynapticMimicArchitectureEngine {
 
     @Nullable
     public static SymbioticMutagen selectParasitizedMutagen(
-            @Nullable Set<SymbioticMutagen> equippedMutagens,
-            @Nullable MimicStance stance,
-            boolean desynced
-    ) {
+            @Nullable Set<SymbioticMutagen> equippedMutagens, @Nullable MimicStance stance, boolean desynced) {
         if (desynced || equippedMutagens == null || equippedMutagens.isEmpty()) {
             return null;
         }
         MimicStance safeStance = stance != null ? stance : MimicStance.BLADE_DANCER;
-        SymbioticMutagen[] priority = switch (safeStance) {
-            case BLADE_DANCER -> new SymbioticMutagen[]{SymbioticMutagen.CHITIN_THORNS, SymbioticMutagen.PYRO_GLAND};
-            case SPORE_MARKSMAN -> new SymbioticMutagen[]{SymbioticMutagen.KINETIC_STRAFE, SymbioticMutagen.PYRO_GLAND};
-            case AEGIS_MIRROR -> new SymbioticMutagen[]{SymbioticMutagen.BLAST_CARAPACE, SymbioticMutagen.ARCANE_SYNAPSE};
-        };
+        SymbioticMutagen[] priority =
+                switch (safeStance) {
+                    case BLADE_DANCER -> new SymbioticMutagen[] {
+                        SymbioticMutagen.CHITIN_THORNS, SymbioticMutagen.PYRO_GLAND
+                    };
+                    case SPORE_MARKSMAN -> new SymbioticMutagen[] {
+                        SymbioticMutagen.KINETIC_STRAFE, SymbioticMutagen.PYRO_GLAND
+                    };
+                    case AEGIS_MIRROR -> new SymbioticMutagen[] {
+                        SymbioticMutagen.BLAST_CARAPACE, SymbioticMutagen.ARCANE_SYNAPSE
+                    };
+                };
         for (SymbioticMutagen candidate : priority) {
             if (equippedMutagens.contains(candidate)) {
                 return candidate;
@@ -139,23 +139,23 @@ public final class SynapticMimicArchitectureEngine {
     }
 
     public static StimulusType selectDeceptiveFalseStimulus(
-            @Nullable MimicStance stance,
-            @Nullable StimulusType actualDominant
-    ) {
+            @Nullable MimicStance stance, @Nullable StimulusType actualDominant) {
         MimicStance safeStance = stance != null ? stance : MimicStance.BLADE_DANCER;
-        StimulusType preferred = switch (safeStance) {
-            case SPORE_MARKSMAN -> StimulusType.PROJECTILE;
-            case AEGIS_MIRROR -> StimulusType.EXPLOSION;
-            case BLADE_DANCER -> StimulusType.MELEE;
-        };
+        StimulusType preferred =
+                switch (safeStance) {
+                    case SPORE_MARKSMAN -> StimulusType.PROJECTILE;
+                    case AEGIS_MIRROR -> StimulusType.EXPLOSION;
+                    case BLADE_DANCER -> StimulusType.MELEE;
+                };
         if (preferred != actualDominant) {
             return preferred;
         }
-        StimulusType secondary = switch (safeStance) {
-            case SPORE_MARKSMAN -> StimulusType.FIRE;
-            case AEGIS_MIRROR -> StimulusType.MAGIC;
-            case BLADE_DANCER -> StimulusType.FIRE;
-        };
+        StimulusType secondary =
+                switch (safeStance) {
+                    case SPORE_MARKSMAN -> StimulusType.FIRE;
+                    case AEGIS_MIRROR -> StimulusType.MAGIC;
+                    case BLADE_DANCER -> StimulusType.FIRE;
+                };
         if (secondary != actualDominant) {
             return secondary;
         }
@@ -169,11 +169,12 @@ public final class SynapticMimicArchitectureEngine {
 
     public static int computeSymbioticStabilityDrain(int currentStability, @Nullable EvolutionRank rank) {
         EvolutionRank safeRank = rank != null ? rank : EvolutionRank.BASE;
-        int drain = switch (safeRank) {
-            case BASE -> 15;
-            case MUTATED -> 20;
-            case ELITE -> 25;
-        };
+        int drain =
+                switch (safeRank) {
+                    case BASE -> 15;
+                    case MUTATED -> 20;
+                    case ELITE -> 25;
+                };
         return Math.max(0, Math.min(100, currentStability) - drain);
     }
 
@@ -189,10 +190,7 @@ public final class SynapticMimicArchitectureEngine {
 
     @Nullable
     public static String computeMimicCounterIntelDropId(
-            @Nullable EvolutionRank rank,
-            boolean unmaskedByScannerOrShock,
-            float roll
-    ) {
+            @Nullable EvolutionRank rank, boolean unmaskedByScannerOrShock, float roll) {
         EvolutionRank safeRank = rank != null ? rank : EvolutionRank.BASE;
         if (!unmaskedByScannerOrShock && safeRank == EvolutionRank.BASE) {
             return null;

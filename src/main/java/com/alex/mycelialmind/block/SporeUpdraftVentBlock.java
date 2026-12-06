@@ -10,6 +10,7 @@ import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SinkholeEcosystemEngine;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -31,8 +32,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Vertical thermal-spore chimney vent anchored in the Root Cavern of a Mycelial Sinkhole.
@@ -64,7 +63,10 @@ public class SporeUpdraftVentBlock extends Block {
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
         super.stepOn(level, pos, state, entity);
-        if (!level.isClientSide() && state.getValue(ACTIVE) && entity instanceof LivingEntity living && !living.isShiftKeyDown()) {
+        if (!level.isClientSide()
+                && state.getValue(ACTIVE)
+                && entity instanceof LivingEntity living
+                && !living.isShiftKeyDown()) {
             Vec3 dm = living.getDeltaMovement();
             if (dm.y < 0.25D) {
                 living.setDeltaMovement(dm.x, 0.34D, dm.z);
@@ -83,20 +85,22 @@ public class SporeUpdraftVentBlock extends Block {
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         boolean purified = tracker.isProtected(pos);
         HiveMindSavedData hive = HiveMindSavedData.get(level);
-        HiveProgressionTier tier = HiveProgressionTier.resolveEffectiveTier(
-                hive.getThreatLevel(), hive.getHighestTierReached());
+        HiveProgressionTier tier =
+                HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
 
         int maxHeight = SinkholeEcosystemEngine.computeUpdraftHeight(tier, purified);
         AABB column = new AABB(
-                pos.getX() - 0.65D, pos.getY() + 0.5D, pos.getZ() - 0.65D,
-                pos.getX() + 1.65D, pos.getY() + 1.0D + maxHeight, pos.getZ() + 1.65D
-        );
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, column,
-                e -> e.isAlive() && !e.isSpectator());
+                pos.getX() - 0.65D,
+                pos.getY() + 0.5D,
+                pos.getZ() - 0.65D,
+                pos.getX() + 1.65D,
+                pos.getY() + 1.0D + maxHeight,
+                pos.getZ() + 1.65D);
+        List<LivingEntity> entities =
+                level.getEntitiesOfClass(LivingEntity.class, column, e -> e.isAlive() && !e.isSpectator());
         long gameTime = level.getGameTime();
-        boolean applyInfectionWindow = !purified
-                && tier.level() >= HiveProgressionTier.ADAPTIVE.level()
-                && (gameTime % 40L) < TICK_INTERVAL;
+        boolean applyInfectionWindow =
+                !purified && tier.level() >= HiveProgressionTier.ADAPTIVE.level() && (gameTime % 40L) < TICK_INTERVAL;
 
         for (LivingEntity entity : entities) {
             double dist = entity.getY() - (pos.getY() + 1.0D);
@@ -116,8 +120,8 @@ public class SporeUpdraftVentBlock extends Block {
                 entity.resetFallDistance();
             }
 
-            boolean elixirProtected = entity.hasEffect(ModEffects.SYNAPTIC_INSIGHT)
-                    && entity.hasEffect(MobEffects.SLOW_FALLING);
+            boolean elixirProtected =
+                    entity.hasEffect(ModEffects.SYNAPTIC_INSIGHT) && entity.hasEffect(MobEffects.SLOW_FALLING);
             if (applyInfectionWindow
                     && !elixirProtected
                     && !(entity instanceof MycelialMob)
@@ -137,9 +141,14 @@ public class SporeUpdraftVentBlock extends Block {
         if ((gameTime & 7L) < TICK_INTERVAL) {
             level.sendParticles(
                     purified ? ModParticles.BIO_LUME.get() : ModParticles.SPORE_MOTE.get(),
-                    pos.getX() + 0.5D, pos.getY() + 1.15D, pos.getZ() + 0.5D,
-                    4, 0.35D, Math.min(4.0D, maxHeight * 0.25D), 0.35D, 0.06D
-            );
+                    pos.getX() + 0.5D,
+                    pos.getY() + 1.15D,
+                    pos.getZ() + 0.5D,
+                    4,
+                    0.35D,
+                    Math.min(4.0D, maxHeight * 0.25D),
+                    0.35D,
+                    0.06D);
         }
 
         long phase = Math.floorMod(pos.asLong() + gameTime, 200L);
@@ -149,8 +158,13 @@ public class SporeUpdraftVentBlock extends Block {
             if (pulse > 0.0D) {
                 hive.addThreatPenalty(pulse);
             }
-            level.playSound(null, pos, ModSounds.SPORE_UPDRAFT_VENT_PULSE.get(), SoundSource.BLOCKS,
-                    0.45F, purified ? 1.25F : 0.92F + random.nextFloat() * 0.12F);
+            level.playSound(
+                    null,
+                    pos,
+                    ModSounds.SPORE_UPDRAFT_VENT_PULSE.get(),
+                    SoundSource.BLOCKS,
+                    0.45F,
+                    purified ? 1.25F : 0.92F + random.nextFloat() * 0.12F);
         }
 
         level.scheduleTick(pos, this, TICK_INTERVAL);
@@ -166,14 +180,16 @@ public class SporeUpdraftVentBlock extends Block {
         if (!state.getValue(ACTIVE)) {
             return 0;
         }
-        if (level instanceof ServerLevel serverLevel && PurificationZoneTracker.get(serverLevel).isProtected(pos)) {
+        if (level instanceof ServerLevel serverLevel
+                && PurificationZoneTracker.get(serverLevel).isProtected(pos)) {
             return 15;
         }
         return 7;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.mycelialmind.block.spore_updraft_vent")
                 .withStyle(ChatFormatting.AQUA));
     }

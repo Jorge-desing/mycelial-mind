@@ -22,19 +22,14 @@ public final class AcquisitionDifficultyEngine {
     public static final int RELIC_BACKLASH_WEAKNESS_TICKS = 80;
     public static final int RELIC_BACKLASH_FOOD_COST = 4;
 
-    private AcquisitionDifficultyEngine() {
-    }
+    private AcquisitionDifficultyEngine() {}
 
     public static HiveProgressionTier requiredActForTier(int nextTier) {
         return nextTier >= 3 ? HiveProgressionTier.ADAPTIVE : HiveProgressionTier.AWAKENED;
     }
 
     public static boolean canUpgradeToTier(
-            int nextTier,
-            HiveProgressionTier effectiveAct,
-            boolean hiveCoreDefeated,
-            boolean bypassCreative
-    ) {
+            int nextTier, HiveProgressionTier effectiveAct, boolean hiveCoreDefeated, boolean bypassCreative) {
         if (bypassCreative) {
             return true;
         }
@@ -49,10 +44,7 @@ public final class AcquisitionDifficultyEngine {
     }
 
     public static boolean canCrystallizeAmber(
-            HiveProgressionTier effectiveAct,
-            boolean hiveCoreDefeated,
-            boolean bypassCreative
-    ) {
+            HiveProgressionTier effectiveAct, boolean hiveCoreDefeated, boolean bypassCreative) {
         if (bypassCreative) {
             return true;
         }
@@ -61,10 +53,7 @@ public final class AcquisitionDifficultyEngine {
     }
 
     public static boolean canOpenRift(
-            HiveProgressionTier effectiveAct,
-            boolean hiveCoreDefeated,
-            boolean bypassCreative
-    ) {
+            HiveProgressionTier effectiveAct, boolean hiveCoreDefeated, boolean bypassCreative) {
         if (bypassCreative) {
             return true;
         }
@@ -73,41 +62,23 @@ public final class AcquisitionDifficultyEngine {
     }
 
     public static boolean canSynthesizeBloomDuplication(
-            HiveProgressionTier effectiveAct,
-            int effectiveLabTier,
-            boolean hiveCoreDefeated
-    ) {
+            HiveProgressionTier effectiveAct, int effectiveLabTier, boolean hiveCoreDefeated) {
         HiveProgressionTier safeAct = effectiveAct != null ? effectiveAct : HiveProgressionTier.DORMANT;
-        return safeAct.meetsRequiredAct(HiveProgressionTier.ADAPTIVE)
-                || hiveCoreDefeated
-                || effectiveLabTier >= 2;
+        return safeAct.meetsRequiredAct(HiveProgressionTier.ADAPTIVE) || hiveCoreDefeated || effectiveLabTier >= 2;
     }
 
-    public static boolean canSynthesizeMutagenOrSerum(
-            HiveProgressionTier effectiveAct,
-            int effectiveLabTier
-    ) {
+    public static boolean canSynthesizeMutagenOrSerum(HiveProgressionTier effectiveAct, int effectiveLabTier) {
         HiveProgressionTier safeAct = effectiveAct != null ? effectiveAct : HiveProgressionTier.DORMANT;
         return safeAct.meetsRequiredAct(HiveProgressionTier.AWAKENED) || effectiveLabTier >= 2;
     }
 
     public static boolean canSynthesizeChimeraOvum(
-            HiveProgressionTier effectiveAct,
-            int effectiveLabTier,
-            boolean hiveCoreDefeated
-    ) {
+            HiveProgressionTier effectiveAct, int effectiveLabTier, boolean hiveCoreDefeated) {
         HiveProgressionTier safeAct = effectiveAct != null ? effectiveAct : HiveProgressionTier.DORMANT;
-        return safeAct.meetsRequiredAct(HiveProgressionTier.ADAPTIVE)
-                || hiveCoreDefeated
-                || effectiveLabTier >= 3;
+        return safeAct.meetsRequiredAct(HiveProgressionTier.ADAPTIVE) || hiveCoreDefeated || effectiveLabTier >= 3;
     }
 
-    public static int computePylonDrain(
-            int tier,
-            boolean purgedAny,
-            boolean inDeepMycelium,
-            boolean hasAmberConduit
-    ) {
+    public static int computePylonDrain(int tier, boolean purgedAny, boolean inDeepMycelium, boolean hasAmberConduit) {
         int rawDrain = 0;
         if (purgedAny) {
             rawDrain = 2;
@@ -150,10 +121,7 @@ public final class AcquisitionDifficultyEngine {
     }
 
     public static boolean shouldBloomConsumeMaturation(
-            int pulsesUsed,
-            boolean hasAdjacentAmber,
-            boolean nearActiveNexus
-    ) {
+            int pulsesUsed, boolean hasAdjacentAmber, boolean nearActiveNexus) {
         if (hasAdjacentAmber || nearActiveNexus) {
             return false;
         }

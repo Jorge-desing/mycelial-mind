@@ -14,16 +14,19 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
-import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.NearbyPlayersSensor;
+import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.mojang.serialization.Dynamic;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -45,10 +48,6 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Map;
-
 /**
  * Peaceful gliding pollinator inhabiting the Twilight Throat and Root Cavern of
  * Mycelial Sinkholes. Transfers luminescence between the surface and subterranean
@@ -61,8 +60,10 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
 
     @Nullable
     private HiveBrain<SporeGliderEntity> hiveBrain;
+
     @Nullable
     private BlockPos homeAnchor;
+
     private int pollinateCooldown = 100;
     private int glidePhase = 0;
 
@@ -116,8 +117,8 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
 
     @Override
     public boolean shouldTickBrain(ServerLevel level, SporeGliderEntity entity) {
-        boolean highPriority = getTarget() != null
-                || HiveBrainUtils.hasMemory(this, ModMemoryTypes.INCOMING_PROJECTILE_POS.get());
+        boolean highPriority =
+                getTarget() != null || HiveBrainUtils.hasMemory(this, ModMemoryTypes.INCOMING_PROJECTILE_POS.get());
         return HiveBrainOwner.evaluateStandardLod(level, entity, highPriority);
     }
 
@@ -126,23 +127,18 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
         return List.of(
                 new IncomingProjectilesSensor<>(),
                 new NearbyPlayersSensor<SporeGliderEntity>().setRadius(12.0D),
-                new HurtBySensor<>()
-        );
+                new HurtBySensor<>());
     }
 
     @Override
     public BrainActivityGroup<SporeGliderEntity> getCoreTasks() {
         var projectileEvade = new CustomBehaviour<SporeGliderEntity>(
                 glider -> HiveBrainBridge.performProjectileSidestep(glider, 1.15F, false));
-        projectileEvade.startCondition(glider ->
-                HiveBrainUtils.hasMemory(glider, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        projectileEvade.startCondition(
+                glider -> HiveBrainUtils.hasMemory(glider, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileEvade.cooldownFor(glider -> 30);
 
-        return BrainActivityGroup.coreTasks(
-                new LookAtTarget<>(),
-                projectileEvade,
-                new MoveToWalkTarget<>()
-        );
+        return BrainActivityGroup.coreTasks(new LookAtTarget<>(), projectileEvade, new MoveToWalkTarget<>());
     }
 
     @Override
@@ -160,19 +156,19 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
             double tz = center.getZ() + 0.5D + Math.sin(angle) * 3.2D;
             Player nearestPlayer = glider.level().getNearestPlayer(glider, 8.0D);
             if (nearestPlayer != null && !nearestPlayer.isSpectator()) {
-                double[] hx = new double[]{nearestPlayer.getX()};
-                double[] hy = new double[]{nearestPlayer.getY(0.5D)};
-                double[] hz = new double[]{nearestPlayer.getZ()};
-                double[] hr = new double[]{5.5D};
+                double[] hx = new double[] {nearestPlayer.getX()};
+                double[] hy = new double[] {nearestPlayer.getY(0.5D)};
+                double[] hz = new double[] {nearestPlayer.getZ()};
+                double[] hr = new double[] {5.5D};
                 net.minecraft.world.phys.Vec3 dir = HiveContextSteering.computeContextDirection3D(
-                        glider.getX(), glider.getY(), glider.getZ(),
-                        tx, ty, tz, hx, hy, hz, hr, 1, 1.5D);
+                        glider.getX(), glider.getY(), glider.getZ(), tx, ty, tz, hx, hy, hz, hr, 1, 1.5D);
                 if (dir.lengthSqr() > 1.0E-4D) {
-                    glider.getNavigation().moveTo(
-                            glider.getX() + dir.x * 3.5D,
-                            glider.getY() + dir.y * 3.5D,
-                            glider.getZ() + dir.z * 3.5D,
-                            1.05D);
+                    glider.getNavigation()
+                            .moveTo(
+                                    glider.getX() + dir.x * 3.5D,
+                                    glider.getY() + dir.y * 3.5D,
+                                    glider.getZ() + dir.z * 3.5D,
+                                    1.05D);
                     return;
                 }
             }
@@ -181,10 +177,7 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
         glideLoop.cooldownFor(glider -> 25);
 
         return BrainActivityGroup.idleTasks(
-                glideLoop,
-                new SetPlayerLookTarget<>(),
-                new Idle<SporeGliderEntity>().runFor(glider -> 30)
-        );
+                glideLoop, new SetPlayerLookTarget<>(), new Idle<SporeGliderEntity>().runFor(glider -> 30));
     }
 
     @Override
@@ -193,8 +186,7 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
                 .onlyStartWithMemoryStatus(MemoryModuleType.HURT_BY_ENTITY, MemoryStatus.VALUE_PRESENT)
                 .behaviours(
                         new FleeTarget<SporeGliderEntity>().fleeDistance(12.0F).speedModifier(1.3F),
-                        new MoveToWalkTarget<>()
-                );
+                        new MoveToWalkTarget<>());
         return Map.of(Activity.PANIC, panicGroup);
     }
 
@@ -213,14 +205,19 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
         LivingEntity threat = entity.getLastHurtByMob();
         if (threat != null && threat.isAlive() && entity.hasLineOfSight(threat)) {
             var vel = threat.getDeltaMovement();
-            brain.getSensoryCortex().recordContact(
-                    threat.getUUID(),
-                    threat.getX(), threat.getY(), threat.getZ(),
-                    vel.x, vel.y, vel.z,
-                    0.95F,
-                    HiveSensoryCortex.Modality.VISUAL,
-                    level.getGameTime(),
-                    false);
+            brain.getSensoryCortex()
+                    .recordContact(
+                            threat.getUUID(),
+                            threat.getX(),
+                            threat.getY(),
+                            threat.getZ(),
+                            vel.x,
+                            vel.y,
+                            vel.z,
+                            0.95F,
+                            HiveSensoryCortex.Modality.VISUAL,
+                            level.getGameTime(),
+                            false);
         }
     }
 
@@ -246,8 +243,15 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
     public void aiStep() {
         super.aiStep();
         if (this.level().isClientSide() && this.tickCount % 10 == 0) {
-            this.level().addParticle(ModParticles.BIO_LUME.get(),
-                    this.getX(), this.getY() + 0.15D, this.getZ(), 0.0D, -0.01D, 0.0D);
+            this.level()
+                    .addParticle(
+                            ModParticles.BIO_LUME.get(),
+                            this.getX(),
+                            this.getY() + 0.15D,
+                            this.getZ(),
+                            0.0D,
+                            -0.01D,
+                            0.0D);
         }
     }
 
@@ -258,9 +262,16 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
             if (state.is(ModBlocks.ROOT_SAP_MOSS.get()) && !state.getValue(RootSapMossBlock.SAP_READY)) {
                 level.setBlockAndUpdate(candidate, state.setValue(RootSapMossBlock.SAP_READY, true));
                 level.updateNeighbourForOutputSignal(candidate, state.getBlock());
-                level.sendParticles(ModParticles.BIO_LUME.get(),
-                        candidate.getX() + 0.5D, candidate.getY() + 1.05D, candidate.getZ() + 0.5D,
-                        8, 0.3D, 0.2D, 0.3D, 0.02D);
+                level.sendParticles(
+                        ModParticles.BIO_LUME.get(),
+                        candidate.getX() + 0.5D,
+                        candidate.getY() + 1.05D,
+                        candidate.getZ() + 0.5D,
+                        8,
+                        0.3D,
+                        0.2D,
+                        0.3D,
+                        0.02D);
                 return true;
             }
         }
@@ -297,7 +308,8 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains(TAG_ANCHOR_X) && tag.contains(TAG_ANCHOR_Y) && tag.contains(TAG_ANCHOR_Z)) {
-            this.homeAnchor = new BlockPos(tag.getInt(TAG_ANCHOR_X), tag.getInt(TAG_ANCHOR_Y), tag.getInt(TAG_ANCHOR_Z));
+            this.homeAnchor =
+                    new BlockPos(tag.getInt(TAG_ANCHOR_X), tag.getInt(TAG_ANCHOR_Y), tag.getInt(TAG_ANCHOR_Z));
         }
         loadBrainState(tag);
     }

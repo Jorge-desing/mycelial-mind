@@ -20,18 +20,14 @@ public final class AdaptationCounterWindow {
     public static final int CAUTERIZATION_ECHO_MOB_IMMUNITY_TICKS = 160;
     public static final float CAUTERIZATION_ECHO_SPORE_PURGE = 6.0F;
 
-    private AdaptationCounterWindow() {
-    }
+    private AdaptationCounterWindow() {}
 
     /**
      * Returns true when an incoming damage stimulus triggers a Counter-Adaptation Break
      * against an actively exposed carapace of a different {@link StimulusType}.
      */
     public static boolean isCounterBreak(
-            @Nullable StimulusType exposedStimulus,
-            int remainingTicks,
-            @Nullable StimulusType incomingStimulus
-    ) {
+            @Nullable StimulusType exposedStimulus, int remainingTicks, @Nullable StimulusType incomingStimulus) {
         return exposedStimulus != null
                 && remainingTicks > 0
                 && incomingStimulus != null
@@ -50,11 +46,7 @@ public final class AdaptationCounterWindow {
      * trigger a non-recursive Cauterization Echo wave across up to 3 nearby non-boss hosts.
      */
     public static boolean canTriggerCauterizationEcho(
-            boolean isCauterizedScar,
-            boolean breakWasFromEcho,
-            long nowTick,
-            long lastChunkEchoTick
-    ) {
+            boolean isCauterizedScar, boolean breakWasFromEcho, long nowTick, long lastChunkEchoTick) {
         if (!isCauterizedScar || breakWasFromEcho) {
             return false;
         }

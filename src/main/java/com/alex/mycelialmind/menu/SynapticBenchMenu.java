@@ -14,6 +14,7 @@ import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModMenuTypes;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.registry.ModStats;
+import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -25,8 +26,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.items.SlotItemHandler;
-
-import javax.annotation.Nullable;
 
 /**
  * Server/Client container menu for the Synaptic Research Bench (3 inputs + 1 synthesis output).
@@ -60,24 +59,39 @@ public class SynapticBenchMenu extends AbstractContainerMenu {
             @Override
             public void onTake(Player player, ItemStack stack) {
                 var details = blockEntity.computeSynthesisDetails();
-                ItemStack inputSample = blockEntity.getInventory().getStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE).copy();
+                ItemStack inputSample = blockEntity
+                        .getInventory()
+                        .getStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE)
+                        .copy();
                 blockEntity.finishManualOutputTake();
                 if (blockEntity.getLevel() != null && !blockEntity.getLevel().isClientSide()) {
-                    blockEntity.getLevel().playSound(null, blockEntity.getBlockPos(),
-                            ModSounds.SYNAPTIC_BENCH_SYNTHESIZE.get(), SoundSource.BLOCKS, 0.85F, 1.0F);
-                    if (player instanceof ServerPlayer serverPlayer && !details.output().isEmpty()) {
+                    blockEntity
+                            .getLevel()
+                            .playSound(
+                                    null,
+                                    blockEntity.getBlockPos(),
+                                    ModSounds.SYNAPTIC_BENCH_SYNTHESIZE.get(),
+                                    SoundSource.BLOCKS,
+                                    0.85F,
+                                    1.0F);
+                    if (player instanceof ServerPlayer serverPlayer
+                            && !details.output().isEmpty()) {
                         PlayerDiscoveryData discovery = serverPlayer.getData(ModAttachments.DISCOVERY);
                         discovery.recordMilestone(ProgressionGoalEngine.MILESTONE_SYNTHESIZED_BIOTECH);
                         if (details.secretBit() >= 0) {
                             PlayerDiscoveryData.unlockSecret(serverPlayer, details.secretBit());
                         }
-                        if (AdaptationTrait.PROJECTILE_DEFLECT.id().equals(details.output().get(ModDataComponents.TRAIT_ID.get()))
+                        if (AdaptationTrait.PROJECTILE_DEFLECT
+                                        .id()
+                                        .equals(details.output().get(ModDataComponents.TRAIT_ID.get()))
                                 || GeneticSampleItem.getTrait(inputSample) == AdaptationTrait.PROJECTILE_DEFLECT) {
                             discovery.markResearchBit(ProgressionGoalEngine.RESEARCH_BIT_BIOTECH_SYNTHESIZED);
                         }
-                        ModCriteriaTriggers.SYNAPTIC_SYNTHESIS.get()
+                        ModCriteriaTriggers.SYNAPTIC_SYNTHESIS
+                                .get()
                                 .trigger(serverPlayer, details.output(), details.secretBit() >= 0);
-                        serverPlayer.awardStat(ModStats.SYNAPTIC_SYNTHESES.get(),
+                        serverPlayer.awardStat(
+                                ModStats.SYNAPTIC_SYNTHESES.get(),
                                 Math.max(1, details.output().getCount()));
                         DiscoverySyncPayload.syncToPlayer(serverPlayer);
                     }

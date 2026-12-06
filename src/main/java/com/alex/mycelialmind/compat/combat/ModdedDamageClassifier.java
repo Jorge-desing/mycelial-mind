@@ -2,12 +2,11 @@ package com.alex.mycelialmind.compat.combat;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.hive.StimulusType;
-import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Pure heuristic classifier for modded {@link net.minecraft.world.damagesource.DamageType} identifiers
@@ -26,25 +25,34 @@ public final class ModdedDamageClassifier {
             "forbidden_arcanus",
             "bloodmagic",
             "cataclysm",
-            "twilightforest"
-    );
+            "twilightforest");
 
-    private static final List<String> FIRE_KEYWORDS = List.of(
-            "fire", "burn", "flame", "flare", "scorch", "magma", "ignite", "pyro"
-    );
-    private static final List<String> EXPLOSION_KEYWORDS = List.of(
-            "explosion", "blast", "detonate", "bomb", "shockwave"
-    );
-    private static final List<String> PROJECTILE_KEYWORDS = List.of(
-            "projectile", "arrow", "bolt", "dart", "spear", "needle", "lance", "icicle", "shot"
-    );
+    private static final List<String> FIRE_KEYWORDS =
+            List.of("fire", "burn", "flame", "flare", "scorch", "magma", "ignite", "pyro");
+    private static final List<String> EXPLOSION_KEYWORDS =
+            List.of("explosion", "blast", "detonate", "bomb", "shockwave");
+    private static final List<String> PROJECTILE_KEYWORDS =
+            List.of("projectile", "arrow", "bolt", "dart", "spear", "needle", "lance", "icicle", "shot");
     private static final List<String> MAGIC_KEYWORDS = List.of(
-            "magic", "spell", "arcane", "eldritch", "evocation", "psychic", "mana",
-            "void", "abyss", "curse", "hex", "spirit", "runic", "sonic", "radiation", "laser", "lightning"
-    );
+            "magic",
+            "spell",
+            "arcane",
+            "eldritch",
+            "evocation",
+            "psychic",
+            "mana",
+            "void",
+            "abyss",
+            "curse",
+            "hex",
+            "spirit",
+            "runic",
+            "sonic",
+            "radiation",
+            "laser",
+            "lightning");
 
-    private ModdedDamageClassifier() {
-    }
+    private ModdedDamageClassifier() {}
 
     /**
      * Maps a modded damage type ID to a {@link StimulusType}, or returns {@code null} for vanilla/own

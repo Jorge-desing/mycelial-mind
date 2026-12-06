@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.block.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.hive.AcquisitionDifficultyEngine;
 import com.alex.mycelialmind.hive.PlayerDiscoveryData;
@@ -12,9 +11,11 @@ import com.alex.mycelialmind.registry.ModBlockEntities;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataMaps;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.MycelialChunkTicketManager;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -27,8 +28,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-
-import javax.annotation.Nullable;
 
 /**
  * BlockEntity anchoring animated 3D BlockEntityRenderers and persistent tier state
@@ -63,7 +62,8 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
                 MycelialChunkTicketManager.syncPylonChunkTicket(serverLevel, this.worldPosition);
             }
             syncToClients();
-            serverLevel.updateNeighbourForOutputSignal(this.worldPosition, getBlockState().getBlock());
+            serverLevel.updateNeighbourForOutputSignal(
+                    this.worldPosition, getBlockState().getBlock());
         }
     }
 
@@ -109,18 +109,30 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
             catalyst.shrink(1);
         }
         if (player != null && !player.isCreative()) {
-            SynapticMemoryRouter.routeHabit(
-                    serverLevel, worldPosition, PlayerHabit.BASTION_BUILDER, 4.0D * nextTier);
+            SynapticMemoryRouter.routeHabit(serverLevel, worldPosition, PlayerHabit.BASTION_BUILDER, 4.0D * nextTier);
         }
         int effectiveRadius = getEffectiveRadius(MycelialConfig.PYLON_PURIFICATION_RADIUS.get());
-        serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5,
-                20, 0.3, 0.3, 0.3, 0.05);
-        serverLevel.playSound(null, worldPosition, ModSounds.PURIFICATION_TURRET_UPGRADE.get(),
-                SoundSource.BLOCKS, 1.0F, 0.95F + nextTier * 0.1F);
+        serverLevel.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                worldPosition.getX() + 0.5,
+                worldPosition.getY() + 1.2,
+                worldPosition.getZ() + 0.5,
+                20,
+                0.3,
+                0.3,
+                0.3,
+                0.05);
+        serverLevel.playSound(
+                null,
+                worldPosition,
+                ModSounds.PURIFICATION_TURRET_UPGRADE.get(),
+                SoundSource.BLOCKS,
+                1.0F,
+                0.95F + nextTier * 0.1F);
         if (player != null) {
-            player.sendSystemMessage(Component.translatable("message.mycelialmind.pylon_upgraded", nextTier, effectiveRadius)
-                    .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+            player.sendSystemMessage(
+                    Component.translatable("message.mycelialmind.pylon_upgraded", nextTier, effectiveRadius)
+                            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
             if (player instanceof ServerPlayer serverPlayer) {
                 PlayerDiscoveryData.unlockMilestone(serverPlayer, ProgressionGoalEngine.MILESTONE_STATION_UPGRADED);
                 if (nextTier >= 3) {
@@ -148,13 +160,17 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
         this.purificationCharge = clamped;
         if (this.level instanceof ServerLevel serverLevel) {
             if (getBlockState().is(ModBlocks.PURIFICATION_PYLON.get())) {
-                PurificationZoneTracker.get(serverLevel)
-                        .setPylonDepleted(getBlockPos(), this.purificationCharge <= 0);
+                PurificationZoneTracker.get(serverLevel).setPylonDepleted(getBlockPos(), this.purificationCharge <= 0);
                 boolean crossedLow = previous > 15 && clamped <= 15 && clamped > 0;
                 boolean crossedEmpty = previous > 0 && clamped == 0;
                 if (crossedLow || crossedEmpty) {
-                    serverLevel.playSound(null, this.worldPosition, ModSounds.STATION_UPKEEP_LOW.get(),
-                            SoundSource.BLOCKS, crossedEmpty ? 0.90F : 0.65F, crossedEmpty ? 0.86F : 1.0F);
+                    serverLevel.playSound(
+                            null,
+                            this.worldPosition,
+                            ModSounds.STATION_UPKEEP_LOW.get(),
+                            SoundSource.BLOCKS,
+                            crossedEmpty ? 0.90F : 0.65F,
+                            crossedEmpty ? 0.86F : 1.0F);
                 }
             }
             syncToClients();
@@ -174,9 +190,8 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
             return 0;
         }
         @SuppressWarnings("deprecation")
-        ModDataMaps.PylonFuelData data = BuiltInRegistries.ITEM
-                .wrapAsHolder(catalyst.getItem())
-                .getData(ModDataMaps.PYLON_FUEL);
+        ModDataMaps.PylonFuelData data =
+                BuiltInRegistries.ITEM.wrapAsHolder(catalyst.getItem()).getData(ModDataMaps.PYLON_FUEL);
         if (data != null) {
             return data.chargeRestore();
         }
@@ -223,8 +238,7 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
                 || !MycelialConfig.readBooleanSafe(MycelialConfig.FE_INTEGRATION_ENABLED)) {
             return 0;
         }
-        if (this.purificationCharge >= AcquisitionDifficultyEngine.PYLON_MAX_CHARGE
-                && this.feBuffer >= MAX_FE_BUFFER) {
+        if (this.purificationCharge >= AcquisitionDifficultyEngine.PYLON_MAX_CHARGE && this.feBuffer >= MAX_FE_BUFFER) {
             return 0;
         }
         int accepted = Math.min(maxReceive, MAX_FE_BUFFER - this.feBuffer);
@@ -233,8 +247,7 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
         }
         this.feBuffer += accepted;
         int fePerUnit = Math.max(200, MycelialConfig.readIntSafe(MycelialConfig.FE_PER_PYLON_ENERGY));
-        while (this.feBuffer >= fePerUnit
-                && this.purificationCharge < AcquisitionDifficultyEngine.PYLON_MAX_CHARGE) {
+        while (this.feBuffer >= fePerUnit && this.purificationCharge < AcquisitionDifficultyEngine.PYLON_MAX_CHARGE) {
             this.feBuffer -= fePerUnit;
             setPurificationCharge(this.purificationCharge + 1);
         }
@@ -263,9 +276,8 @@ public class MonumentFocusBlockEntity extends TieredStationBlockEntity {
             this.tier = 1;
         }
         if (tag.contains(TAG_PURIFICATION_CHARGE)) {
-            this.purificationCharge = Math.max(0, Math.min(
-                    AcquisitionDifficultyEngine.PYLON_MAX_CHARGE,
-                    tag.getInt(TAG_PURIFICATION_CHARGE)));
+            this.purificationCharge = Math.max(
+                    0, Math.min(AcquisitionDifficultyEngine.PYLON_MAX_CHARGE, tag.getInt(TAG_PURIFICATION_CHARGE)));
         } else {
             this.purificationCharge = AcquisitionDifficultyEngine.PYLON_INITIAL_CHARGE;
         }

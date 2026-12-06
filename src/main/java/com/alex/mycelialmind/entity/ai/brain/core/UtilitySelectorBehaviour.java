@@ -1,18 +1,17 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.behavior.Behavior;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 /**
  * Utility-based composite selector that evaluates dynamic scores for eligible children,
@@ -35,10 +34,7 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
         float score(ServerLevel level, E entity);
     }
 
-    public record Entry<E extends LivingEntity>(
-            HiveBehaviour<? super E> behaviour,
-            UtilityScorer<? super E> scorer) {
-    }
+    public record Entry<E extends LivingEntity>(HiveBehaviour<? super E> behaviour, UtilityScorer<? super E> scorer) {}
 
     private final List<HiveBehaviour<? super E>> branches = new ArrayList<>();
     private final List<LevelUtilityScorer<? super E>> scorers = new ArrayList<>();
@@ -79,8 +75,7 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
         return this;
     }
 
-    public UtilitySelectorBehaviour<E> add(
-            HiveBehaviour<? super E> behaviour, UtilityScorer<? super E> scorer) {
+    public UtilitySelectorBehaviour<E> add(HiveBehaviour<? super E> behaviour, UtilityScorer<? super E> scorer) {
         if (behaviour != null && scorer != null) {
             this.branches.add(behaviour);
             this.scorers.add((level, entity) -> scorer.score(entity));
@@ -89,8 +84,7 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
         return this;
     }
 
-    public UtilitySelectorBehaviour<E> add(
-            HiveBehaviour<? super E> behaviour, LevelUtilityScorer<? super E> scorer) {
+    public UtilitySelectorBehaviour<E> add(HiveBehaviour<? super E> behaviour, LevelUtilityScorer<? super E> scorer) {
         if (behaviour != null && scorer != null) {
             this.branches.add(behaviour);
             this.scorers.add(scorer);
@@ -145,8 +139,7 @@ public final class UtilitySelectorBehaviour<E extends LivingEntity> extends Grou
     }
 
     public boolean shouldEvaluateThisTick(E entity, long gameTime) {
-        return this.evalIntervalTicks <= 1
-                || ((Math.abs(entity.getId()) + gameTime) % this.evalIntervalTicks) == 0L;
+        return this.evalIntervalTicks <= 1 || ((Math.abs(entity.getId()) + gameTime) % this.evalIntervalTicks) == 0L;
     }
 
     @Override

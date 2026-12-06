@@ -2,6 +2,7 @@ package com.alex.mycelialmind.registry;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -9,8 +10,6 @@ import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.Optional;
 
 /**
  * Custom Brain MemoryModuleTypes and SensorTypes for the shared Hive Mind blackboard.
@@ -58,8 +57,7 @@ public final class ModMemoryTypes {
     public static final DeferredHolder<SensorType<?>, SensorType<HiveMindSensor>> HIVE_MIND_SENSOR =
             SENSOR_TYPES.register("hive_mind_sensor", () -> new SensorType<>(HiveMindSensor::new));
 
-    private ModMemoryTypes() {
-    }
+    private ModMemoryTypes() {}
 
     public static void register(IEventBus modEventBus) {
         MEMORY_TYPES.register(modEventBus);

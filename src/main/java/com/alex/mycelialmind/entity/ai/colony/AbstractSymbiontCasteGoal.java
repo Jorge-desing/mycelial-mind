@@ -3,10 +3,9 @@ package com.alex.mycelialmind.entity.ai.colony;
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate;
+import java.util.EnumSet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
-
-import java.util.EnumSet;
 
 /**
  * Shared base goal for Sovereign Colony symbiont caste behaviors.
@@ -15,8 +14,7 @@ public abstract class AbstractSymbiontCasteGoal extends Goal {
     protected final ColonySymbiontEntity worker;
     private final SymbiontCaste requiredCaste;
 
-    protected AbstractSymbiontCasteGoal(
-            ColonySymbiontEntity worker, SymbiontCaste requiredCaste, EnumSet<Flag> flags) {
+    protected AbstractSymbiontCasteGoal(ColonySymbiontEntity worker, SymbiontCaste requiredCaste, EnumSet<Flag> flags) {
         this.worker = worker;
         this.requiredCaste = requiredCaste;
         this.setFlags(flags);

@@ -16,14 +16,13 @@ import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
  * PlacementFilter whose 1-in-N chunk rarity scales dynamically with the dimension's {@link HiveProgressionTier}.
  */
 public class HiveTierRarityPlacement extends PlacementFilter {
-    public static final MapCodec<HiveTierRarityPlacement> CODEC = RecordCodecBuilder.mapCodec(instance ->
-            instance.group(
-                    ExtraCodecs.POSITIVE_INT.fieldOf("dormant_chance").forGetter(p -> p.dormantChance),
-                    ExtraCodecs.POSITIVE_INT.fieldOf("awakened_chance").forGetter(p -> p.awakenedChance),
-                    ExtraCodecs.POSITIVE_INT.fieldOf("adaptive_chance").forGetter(p -> p.adaptiveChance),
-                    ExtraCodecs.POSITIVE_INT.fieldOf("overmind_chance").forGetter(p -> p.overmindChance)
-            ).apply(instance, HiveTierRarityPlacement::new)
-    );
+    public static final MapCodec<HiveTierRarityPlacement> CODEC =
+            RecordCodecBuilder.mapCodec(instance -> instance.group(
+                            ExtraCodecs.POSITIVE_INT.fieldOf("dormant_chance").forGetter(p -> p.dormantChance),
+                            ExtraCodecs.POSITIVE_INT.fieldOf("awakened_chance").forGetter(p -> p.awakenedChance),
+                            ExtraCodecs.POSITIVE_INT.fieldOf("adaptive_chance").forGetter(p -> p.adaptiveChance),
+                            ExtraCodecs.POSITIVE_INT.fieldOf("overmind_chance").forGetter(p -> p.overmindChance))
+                    .apply(instance, HiveTierRarityPlacement::new));
 
     private final int dormantChance;
     private final int awakenedChance;

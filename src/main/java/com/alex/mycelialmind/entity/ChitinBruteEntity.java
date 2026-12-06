@@ -13,6 +13,8 @@ import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveHotspotPatrolBehaviour;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -30,9 +32,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * Heavy frontline organism that strongly expresses defensive Hive Mind mutations.
@@ -63,21 +62,17 @@ public class ChitinBruteEntity extends MycelialMob {
                         mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
                     }
                 }),
-                new SetWalkTargetToAttackTarget<MycelialMob>().speedMod(1.12F)
-        );
+                new SetWalkTargetToAttackTarget<MycelialMob>().speedMod(1.12F));
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
-                new ReactToUnreachableTarget<MycelialMob>()
-                        .afterTicks(40L)
-                        .reaction((level, mob) -> {
-                            mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, false, false));
-                            if (mob.getTarget() != null) {
-                                mob.getLookControl().setLookAt(mob.getTarget(), 30.0F, 30.0F);
-                            }
-                        }),
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(40L).reaction((level, mob) -> {
+                    mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0, false, false));
+                    if (mob.getTarget() != null) {
+                        mob.getLookControl().setLookAt(mob.getTarget(), 30.0F, 30.0F);
+                    }
+                }),
                 lookAndPress,
-                new AnimatableMeleeAttack<>(8)
-        );
+                new AnimatableMeleeAttack<>(8));
     }
 
     @Override

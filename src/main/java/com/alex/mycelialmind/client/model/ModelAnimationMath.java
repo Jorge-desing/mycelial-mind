@@ -7,8 +7,7 @@ import net.minecraft.util.Mth;
  * (critically-damped springs and FABRIK / two-bone inverse kinematics).
  */
 public final class ModelAnimationMath {
-    private ModelAnimationMath() {
-    }
+    private ModelAnimationMath() {}
 
     public static float damperExact(float x, float goal, float halflife, float dt) {
         float y = (4.0F * 0.6931472F) / Math.max(1.0E-4F, halflife);

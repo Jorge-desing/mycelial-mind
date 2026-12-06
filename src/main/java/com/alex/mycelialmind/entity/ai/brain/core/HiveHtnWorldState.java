@@ -1,8 +1,8 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * Lightweight key-value world state snapshot read and mutated during forward-decomposition

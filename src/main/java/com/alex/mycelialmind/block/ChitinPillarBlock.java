@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.block;
 
 import com.alex.mycelialmind.registry.ModBlocks;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,8 +12,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-
-import java.util.List;
 
 /**
  * Heavy chitin structural column that damps mycorrhizal seismic footsteps nearby
@@ -25,7 +24,8 @@ public class ChitinPillarBlock extends RotatedPillarBlock {
 
     public static boolean isPlayerStealthDamped(Level level, BlockPos feetPos) {
         Block pillar = ModBlocks.CHITIN_PILLAR.get();
-        if (level.getBlockState(feetPos).is(pillar) || level.getBlockState(feetPos.below()).is(pillar)) {
+        if (level.getBlockState(feetPos).is(pillar)
+                || level.getBlockState(feetPos.below()).is(pillar)) {
             return true;
         }
         for (Direction dir : Direction.Plane.HORIZONTAL) {
@@ -38,7 +38,9 @@ public class ChitinPillarBlock extends RotatedPillarBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.chitin_pillar").withStyle(ChatFormatting.GOLD));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.chitin_pillar")
+                .withStyle(ChatFormatting.GOLD));
     }
 }

@@ -1,7 +1,7 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
-import javax.annotation.Nullable;
 import java.util.Objects;
+import javax.annotation.Nullable;
 
 /**
  * Pure zero-allocation HTN-lite multi-step tactical planner combining sensory confidence,
@@ -59,13 +59,11 @@ public final class HiveTacticalPlanner {
             float traumaAtPos,
             @Nullable HiveSynapticWeights weights) {
         public PlanContext {
-            sensoryConfidence = Float.isFinite(sensoryConfidence)
-                    ? Math.max(0.0F, Math.min(1.0F, sensoryConfidence)) : 0.0F;
-            healthRatio = Float.isFinite(healthRatio)
-                    ? Math.max(0.0F, Math.min(1.0F, healthRatio)) : 1.0F;
+            sensoryConfidence =
+                    Float.isFinite(sensoryConfidence) ? Math.max(0.0F, Math.min(1.0F, sensoryConfidence)) : 0.0F;
+            healthRatio = Float.isFinite(healthRatio) ? Math.max(0.0F, Math.min(1.0F, healthRatio)) : 1.0F;
             nearbyAllies = Math.max(0, nearbyAllies);
-            traumaAtPos = Float.isFinite(traumaAtPos)
-                    ? Math.max(0.0F, Math.min(1.0F, traumaAtPos)) : 0.0F;
+            traumaAtPos = Float.isFinite(traumaAtPos) ? Math.max(0.0F, Math.min(1.0F, traumaAtPos)) : 0.0F;
         }
     }
 
@@ -185,18 +183,14 @@ public final class HiveTacticalPlanner {
             return "NONE";
         }
         StepKind step = getCurrentStep();
-        return this.activePlanId.name() + "[" + (this.stepIndex + 1) + "/" + this.stepCount
-                + ":" + (step != null ? step.name() : "-") + "]";
+        return this.activePlanId.name() + "[" + (this.stepIndex + 1) + "/" + this.stepCount + ":"
+                + (step != null ? step.name() : "-") + "]";
     }
 
     /**
      * Synchronizes this compatibility telemetry facade from an active recursive HTN plan.
      */
-    public void adoptFromHtn(
-            @Nullable String rootId,
-            @Nullable String activePrimitiveKey,
-            float score,
-            long gameTime) {
+    public void adoptFromHtn(@Nullable String rootId, @Nullable String activePrimitiveKey, float score, long gameTime) {
         PlanId mapped = mapHtnRootToPlanId(rootId, activePrimitiveKey);
         if (mapped == PlanId.NONE) {
             clearPlan();
@@ -220,8 +214,7 @@ public final class HiveTacticalPlanner {
     /**
      * Applies Hebbian synaptic reinforcement or penalty driven by real HTN execution outcomes.
      */
-    public void recordHtnOutcome(
-            boolean success, @Nullable HiveSynapticWeights weights, float rewardOrPenalty) {
+    public void recordHtnOutcome(boolean success, @Nullable HiveSynapticWeights weights, float rewardOrPenalty) {
         HiveSynapticWeights.TacticalAxis axis = this.activePlanId.associatedAxis();
         if (success) {
             this.completedPlans++;
@@ -236,8 +229,7 @@ public final class HiveTacticalPlanner {
         }
     }
 
-    public static PlanId mapHtnRootToPlanId(
-            @Nullable String rootId, @Nullable String activePrimitiveKey) {
+    public static PlanId mapHtnRootToPlanId(@Nullable String rootId, @Nullable String activePrimitiveKey) {
         if ("INVESTIGATE_CONTACT".equals(activePrimitiveKey)) {
             return PlanId.SENSORY_SEARCH;
         }
@@ -299,33 +291,34 @@ public final class HiveTacticalPlanner {
 
     private static float scoreCandidate(PlanId plan, PlanContext ctx) {
         HiveSynapticWeights w = ctx.weights();
-        float raw = switch (plan) {
-            case SENSORY_SEARCH -> (!ctx.hasDirectTarget() && ctx.sensoryConfidence() >= 0.12F)
-                    ? 0.60F + 0.35F * ctx.sensoryConfidence()
-                    : 0.0F;
-            case TACTICAL_REGROUP -> (ctx.healthRatio() <= 0.42F && !ctx.frenzy() && ctx.hasNearestNode())
-                    ? (0.55F + (0.45F * (1.0F - ctx.healthRatio())) + 0.25F * ctx.traumaAtPos())
-                    * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.KITING)
-                    : 0.0F;
-            case BASTION_BREACH -> (ctx.nearPylon() && (ctx.hasDirectTarget() || ctx.sensoryConfidence() >= 0.30F))
-                    ? (0.62F + 0.10F * Math.min(3, ctx.nearbyAllies()))
-                    * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.SIEGE)
-                    : 0.0F;
-            case PINCER_CONVERGENCE -> (ctx.hasDirectTarget() && ctx.nearbyAllies() >= 1 && !ctx.frenzy())
-                    ? (0.52F + 0.08F * Math.min(4, ctx.nearbyAllies()))
-                    * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.FLANK)
-                    : 0.0F;
-            case PRESSURE_ASSAULT -> (ctx.hasDirectTarget() || ctx.frenzy())
-                    ? (ctx.frenzy() ? 0.90F : 0.48F + 0.20F * ctx.healthRatio())
-                    * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.PRESSURE)
-                    : 0.0F;
-            case NONE -> 0.0F;
-        };
+        float raw =
+                switch (plan) {
+                    case SENSORY_SEARCH -> (!ctx.hasDirectTarget() && ctx.sensoryConfidence() >= 0.12F)
+                            ? 0.60F + 0.35F * ctx.sensoryConfidence()
+                            : 0.0F;
+                    case TACTICAL_REGROUP -> (ctx.healthRatio() <= 0.42F && !ctx.frenzy() && ctx.hasNearestNode())
+                            ? (0.55F + (0.45F * (1.0F - ctx.healthRatio())) + 0.25F * ctx.traumaAtPos())
+                                    * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.KITING)
+                            : 0.0F;
+                    case BASTION_BREACH -> (ctx.nearPylon()
+                                    && (ctx.hasDirectTarget() || ctx.sensoryConfidence() >= 0.30F))
+                            ? (0.62F + 0.10F * Math.min(3, ctx.nearbyAllies()))
+                                    * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.SIEGE)
+                            : 0.0F;
+                    case PINCER_CONVERGENCE -> (ctx.hasDirectTarget() && ctx.nearbyAllies() >= 1 && !ctx.frenzy())
+                            ? (0.52F + 0.08F * Math.min(4, ctx.nearbyAllies()))
+                                    * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.FLANK)
+                            : 0.0F;
+                    case PRESSURE_ASSAULT -> (ctx.hasDirectTarget() || ctx.frenzy())
+                            ? (ctx.frenzy() ? 0.90F : 0.48F + 0.20F * ctx.healthRatio())
+                                    * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.PRESSURE)
+                            : 0.0F;
+                    case NONE -> 0.0F;
+                };
         return Float.isFinite(raw) ? Math.max(0.0F, raw) : 0.0F;
     }
 
-    private static float weightOrNeutral(
-            @Nullable HiveSynapticWeights weights, HiveSynapticWeights.TacticalAxis axis) {
+    private static float weightOrNeutral(@Nullable HiveSynapticWeights weights, HiveSynapticWeights.TacticalAxis axis) {
         return weights != null ? weights.getWeight(axis) : HiveSynapticWeights.NEUTRAL_WEIGHT;
     }
 }

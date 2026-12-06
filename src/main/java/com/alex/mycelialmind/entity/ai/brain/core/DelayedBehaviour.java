@@ -1,9 +1,8 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
+import java.util.function.Consumer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-
-import java.util.function.Consumer;
 
 /**
  * Timed {@link HiveBehaviour} that waits {@code delayTime} ticks after starting before
@@ -53,6 +52,5 @@ public abstract class DelayedBehaviour<E extends LivingEntity> extends HiveBehav
         stop(entity);
     }
 
-    protected void doDelayedAction(E entity) {
-    }
+    protected void doDelayedAction(E entity) {}
 }

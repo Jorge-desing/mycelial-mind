@@ -19,8 +19,7 @@ public final class CombatPoseTransition<K> {
         if (aggressive) state.lastAggressiveAge = ageInTicks;
         float target = aggressive || ageInTicks - state.lastAggressiveAge < AGGRESSION_HOLD_TICKS ? 1.0F : 0.0F;
         float elapsed = ageInTicks - state.age;
-        state.value = target + (state.value - target)
-                * (float) Math.pow(0.5D, elapsed / HALF_LIFE_TICKS);
+        state.value = target + (state.value - target) * (float) Math.pow(0.5D, elapsed / HALF_LIFE_TICKS);
         state.age = ageInTicks;
         return state.value;
     }

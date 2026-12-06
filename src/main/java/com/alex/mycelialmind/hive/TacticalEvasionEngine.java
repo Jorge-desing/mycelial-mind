@@ -1,9 +1,8 @@
 package com.alex.mycelialmind.hive;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
 
 /**
  * Pure clean-room hysteresis band evaluator, imminent-hazard evade vector solver,
@@ -24,15 +23,10 @@ public final class TacticalEvasionEngine {
     public static final float STANDARD_ENTER_UTILITY = 0.60F;
     public static final float STANDARD_EXIT_UTILITY = 0.42F;
 
-    private TacticalEvasionEngine() {
-    }
+    private TacticalEvasionEngine() {}
 
     public static KiteBand evaluateKiteBand(
-            double distSqr,
-            KiteBand currentBand,
-            float kiteUtility,
-            boolean hasHazardTrauma
-    ) {
+            double distSqr, KiteBand currentBand, float kiteUtility, boolean hasHazardTrauma) {
         KiteBand band = currentBand != null ? currentBand : KiteBand.NONE;
         double emergencyEnterSqr = hasHazardTrauma ? EMERGENCY_TRAUMA_ENTER_DIST_SQR : EMERGENCY_ENTER_DIST_SQR;
         if (distSqr < emergencyEnterSqr || (band == KiteBand.EMERGENCY && distSqr <= EMERGENCY_EXIT_DIST_SQR)) {
@@ -59,12 +53,7 @@ public final class TacticalEvasionEngine {
     }
 
     public static Vec3 computeHazardEvadeVector(
-            double mobX,
-            double mobZ,
-            double hazardX,
-            double hazardZ,
-            @Nullable BlockPos nearestNodePos
-    ) {
+            double mobX, double mobZ, double hazardX, double hazardZ, @Nullable BlockPos nearestNodePos) {
         double dx = mobX - hazardX;
         double dz = mobZ - hazardZ;
         double lenSqr = dx * dx + dz * dz;

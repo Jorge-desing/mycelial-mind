@@ -10,6 +10,7 @@ import com.alex.mycelialmind.network.ClientHiveCache;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,8 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.IItemDecorator;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.function.Function;
 
 /**
  * Diegetic {@link IItemDecorator} badges and live Hive Threat indicator rendered in inventory
@@ -28,19 +27,22 @@ public final class MycelialItemDecorators {
     private static final int PIP_BORDER_COLOR = 0xCC100A18;
     private static final int THREAT_TRACK_COLOR = 0xB0100A18;
 
-    private MycelialItemDecorators() {
-    }
+    private MycelialItemDecorators() {}
 
     public static void register(RegisterItemDecorationsEvent event) {
-        event.register(ModItems.GENETIC_SAMPLE.get(),
+        event.register(
+                ModItems.GENETIC_SAMPLE.get(),
                 codedBadgeDecorator(stack -> colorForTrait(GeneticSampleItem.getTrait(stack))));
-        event.register(ModItems.COUNTER_SERUM.get(),
+        event.register(
+                ModItems.COUNTER_SERUM.get(),
                 codedBadgeDecorator(stack -> colorForTrait(GeneticSampleItem.getTrait(stack))));
-        event.register(ModItems.SYMBIOTIC_MUTAGEN.get(),
+        event.register(
+                ModItems.SYMBIOTIC_MUTAGEN.get(),
                 codedBadgeDecorator(stack -> colorForMutagen(SymbioticMutagenItem.getMutagen(stack))));
-        event.register(ModItems.FIELD_ENGRAM.get(),
-                codedBadgeDecorator(stack -> colorForEngram(
-                        FieldEngramId.byIdOrNull(stack.get(ModDataComponents.ENGRAM_ID.get())))));
+        event.register(
+                ModItems.FIELD_ENGRAM.get(),
+                codedBadgeDecorator(stack ->
+                        colorForEngram(FieldEngramId.byIdOrNull(stack.get(ModDataComponents.ENGRAM_ID.get())))));
         event.register(ModItems.BIO_SCANNER.get(), bioScannerThreatDecorator());
     }
 

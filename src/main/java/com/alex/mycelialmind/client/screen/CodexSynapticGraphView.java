@@ -1,19 +1,18 @@
 package com.alex.mycelialmind.client.screen;
 
 import com.alex.mycelialmind.data.CodexBookData;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Interactive constellation/synaptic web renderer and pure node-layout calculator for Codex chapters.
@@ -23,14 +22,7 @@ public final class CodexSynapticGraphView {
     public static final int NODE_SIZE = 20;
 
     public record GraphNode(
-            int entryIndex,
-            CodexBookData.Entry entry,
-            int x,
-            int y,
-            int size,
-            boolean unlocked,
-            boolean unread
-    ) {
+            int entryIndex, CodexBookData.Entry entry, int x, int y, int size, boolean unlocked, boolean unread) {
         public int centerX() {
             return x + size / 2;
         }
@@ -44,8 +36,7 @@ public final class CodexSynapticGraphView {
         }
     }
 
-    private CodexSynapticGraphView() {
-    }
+    private CodexSynapticGraphView() {}
 
     /**
      * Computes non-overlapping ganglion node coordinates mapped into the supplied canvas rectangle.
@@ -58,8 +49,7 @@ public final class CodexSynapticGraphView {
             int areaW,
             int areaH,
             Predicate<CodexBookData.Entry> unlockedCheck,
-            BiPredicate<String, String> unreadCheck
-    ) {
+            BiPredicate<String, String> unreadCheck) {
         List<CodexBookData.Entry> entries = chapter.entries();
         if (entries.isEmpty()) {
             return List.of();
@@ -119,11 +109,11 @@ public final class CodexSynapticGraphView {
             long nowMs,
             float pulse,
             int mouseX,
-            int mouseY
-    ) {
+            int mouseY) {
         // Dark synaptic membrane backdrop with subtle lattice grid
         graphics.fill(areaX, areaY, areaX + areaW, areaY + areaH, 0xDD0D0816);
-        graphics.renderOutline(areaX, areaY, areaW, areaH, CodexMarkdownFormatter.lerpBioColor(0xFF5A3E85, 0xFF72EFDD, pulse * 0.45F));
+        graphics.renderOutline(
+                areaX, areaY, areaW, areaH, CodexMarkdownFormatter.lerpBioColor(0xFF5A3E85, 0xFF72EFDD, pulse * 0.45F));
 
         for (int gx = areaX + 24; gx < areaX + areaW - 8; gx += 28) {
             graphics.fill(gx, areaY + 2, gx + 1, areaY + areaH - 2, 0x185A3E85);
@@ -150,7 +140,8 @@ public final class CodexSynapticGraphView {
                 int baseColor = edgeActive
                         ? CodexMarkdownFormatter.lerpBioColor(0xFF5E3A94, 0xFF72EFDD, pulse * 0.65F)
                         : 0x553B2B54;
-                drawHyphaLine(graphics, parent.centerX(), parent.centerY(), child.centerX(), child.centerY(), baseColor);
+                drawHyphaLine(
+                        graphics, parent.centerX(), parent.centerY(), child.centerX(), child.centerY(), baseColor);
 
                 if (edgeActive) {
                     float travel = (float) (((nowMs * 0.00095) + edgeIdx * 0.31) % 1.0);
@@ -174,12 +165,15 @@ public final class CodexSynapticGraphView {
             // Sprite frame from Codex atlas
             int frameU = selected || isHovered ? 20 : 0;
             int frameSize = selected || isHovered ? 22 : 18;
-            graphics.blit(atlas, node.x(), node.y(), node.size(), node.size(), frameU, 204, frameSize, frameSize, 256, 256);
+            graphics.blit(
+                    atlas, node.x(), node.y(), node.size(), node.size(), frameU, 204, frameSize, frameSize, 256, 256);
 
             if (!node.unlocked()) {
-                graphics.fill(node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x88140C18);
+                graphics.fill(
+                        node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x88140C18);
             } else if (selected) {
-                graphics.fill(node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x444A2B78);
+                graphics.fill(
+                        node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x444A2B78);
             }
 
             int border;
@@ -196,7 +190,8 @@ public final class CodexSynapticGraphView {
             }
             graphics.renderOutline(node.x(), node.y(), node.size(), node.size(), border);
 
-            graphics.renderItem(CodexPageWidgetRenderer.resolveItem(node.entry().iconItem()), node.x() + 2, node.y() + 2);
+            graphics.renderItem(
+                    CodexPageWidgetRenderer.resolveItem(node.entry().iconItem()), node.x() + 2, node.y() + 2);
 
             if (node.unread()) {
                 int bx = node.x() + node.size() - 6;
@@ -205,20 +200,25 @@ public final class CodexSynapticGraphView {
                 graphics.renderOutline(bx, by, 7, 8, 0xFF72EFDD);
                 graphics.drawString(font, "!", bx + 2, by, 0xFF72EFDD, false);
             } else if (!node.unlocked()) {
-                graphics.drawString(font, "?", node.x() + node.size() - 6, node.y() + node.size() - 8, 0xFFFFB703, true);
+                graphics.drawString(
+                        font, "?", node.x() + node.size() - 6, node.y() + node.size() - 8, 0xFFFFB703, true);
             }
 
             // Short order tag under node
             String tag = "#" + node.entry().order();
-            graphics.drawCenteredString(font, Component.literal(tag), node.centerX(), node.y() + node.size() + 2,
+            graphics.drawCenteredString(
+                    font,
+                    Component.literal(tag),
+                    node.centerX(),
+                    node.y() + node.size() + 2,
                     node.unlocked() ? (selected ? 0xFFB5E48C : 0xFFBFA8DA) : 0xFF8C7355);
         }
 
         // Archive Engram discovery progress banner when viewing Chapter 9
         if ("archivo_engramas".equals(chapter.id())) {
             long unlockedEngrams = nodes.stream().filter(GraphNode::unlocked).count();
-            Component banner = Component.translatable("gui.mycelialmind.codex.engram_archive_progress",
-                    (int) unlockedEngrams, nodes.size());
+            Component banner = Component.translatable(
+                    "gui.mycelialmind.codex.engram_archive_progress", (int) unlockedEngrams, nodes.size());
             int bw = Math.min(areaW - 12, font.width(banner) + 12);
             int bx = areaX + (areaW - bw) / 2;
             int by = areaY + 4;

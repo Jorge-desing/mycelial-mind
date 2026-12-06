@@ -3,11 +3,10 @@ package com.alex.mycelialmind.network;
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.colony.SymbiontRank;
 import com.alex.mycelialmind.colony.SymbiontTemperament;
-import net.minecraft.core.BlockPos;
-
-import javax.annotation.Nullable;
 import java.util.List;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 
 /**
  * Client-side synchronized snapshot of the player's Sovereign Hive Colony.
@@ -29,11 +28,33 @@ public final class ClientColonyCache {
             int lessonStage,
             UUID escortActor,
             UUID restActor,
-            UUID pickupActor
-    ) {
-        public SiteMemorySnapshot(BlockPos pos, int learned, int trial, int incidents, int successes,
-                                  int failures, int incidentCode, int outcomeCode) {
-            this(pos, learned, trial, incidents, successes, failures, incidentCode, outcomeCode, 0, 0, 0, 0, -1, null, null, null);
+            UUID pickupActor) {
+        public SiteMemorySnapshot(
+                BlockPos pos,
+                int learned,
+                int trial,
+                int incidents,
+                int successes,
+                int failures,
+                int incidentCode,
+                int outcomeCode) {
+            this(
+                    pos,
+                    learned,
+                    trial,
+                    incidents,
+                    successes,
+                    failures,
+                    incidentCode,
+                    outcomeCode,
+                    0,
+                    0,
+                    0,
+                    0,
+                    -1,
+                    null,
+                    null,
+                    null);
         }
     }
 
@@ -46,17 +67,9 @@ public final class ClientColonyCache {
             int fatigue,
             int morale,
             boolean standby,
-            int xp
-    ) {
-    }
+            int xp) {}
 
-    public record ReconstructionWitnessSnapshot(
-            UUID witnessId,
-            int type,
-            BlockPos memoryPos,
-            int status
-    ) {
-    }
+    public record ReconstructionWitnessSnapshot(UUID witnessId, int type, BlockPos memoryPos, int status) {}
 
     public record ReconstructionSnapshot(
             BlockPos ruinedSite,
@@ -70,19 +83,38 @@ public final class ClientColonyCache {
             UUID lastFailedWitness,
             int lastFailedType,
             int lastFailure,
-            List<ReconstructionWitnessSnapshot> witnesses
-    ) {
-    }
+            List<ReconstructionWitnessSnapshot> witnesses) {}
 
     private static final SovereignColonySyncPayload EMPTY = new SovereignColonySyncPayload(
-            false, false, BlockPos.ZERO, 1, 24, 4, 0, 0, 0, 70,
-            0, 0, 0, 0, 0, 0, List.of(), List.of(), false,
-            BlockPos.ZERO, BlockPos.ZERO, 0, false, List.of(), false);
+            false,
+            false,
+            BlockPos.ZERO,
+            1,
+            24,
+            4,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            List.of(),
+            List.of(),
+            false,
+            BlockPos.ZERO,
+            BlockPos.ZERO,
+            0,
+            false,
+            List.of(),
+            false);
 
     private static SovereignColonySyncPayload state = EMPTY;
 
-    private ClientColonyCache() {
-    }
+    private ClientColonyCache() {}
 
     public static void update(SovereignColonySyncPayload payload) {
         state = new SovereignColonySyncPayload(
@@ -110,8 +142,7 @@ public final class ClientColonyCache {
                 payload.memoryTransferHabit(),
                 payload.memoryTransferInTransit(),
                 List.copyOf(payload.reconstructions()),
-                payload.openScreen()
-        );
+                payload.openScreen());
     }
 
     public static void reset() {

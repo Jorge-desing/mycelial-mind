@@ -33,20 +33,23 @@ public final class ModRecipes {
             DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, MycelialMind.MODID);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<SynapticSynthesisRecipe>> SYNAPTIC_SYNTHESIS_TYPE =
-            RECIPE_TYPES.register("synaptic_synthesis", () -> RecipeType.simple(
-                    ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "synaptic_synthesis")));
+            RECIPE_TYPES.register(
+                    "synaptic_synthesis",
+                    () -> RecipeType.simple(
+                            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "synaptic_synthesis")));
 
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SynapticSynthesisRecipe>> SYNAPTIC_SYNTHESIS_SERIALIZER =
-            RECIPE_SERIALIZERS.register("synaptic_synthesis", SynapticSynthesisRecipe.Serializer::new);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SynapticSynthesisRecipe>>
+            SYNAPTIC_SYNTHESIS_SERIALIZER =
+                    RECIPE_SERIALIZERS.register("synaptic_synthesis", SynapticSynthesisRecipe.Serializer::new);
 
-    public static final DeferredHolder<IngredientType<?>, IngredientType<DataMapEntryIngredient>> DATA_MAP_ENTRY_INGREDIENT =
-            INGREDIENT_TYPES.register("data_map_entry", () -> new IngredientType<>(DataMapEntryIngredient.CODEC));
+    public static final DeferredHolder<IngredientType<?>, IngredientType<DataMapEntryIngredient>>
+            DATA_MAP_ENTRY_INGREDIENT = INGREDIENT_TYPES.register(
+                    "data_map_entry", () -> new IngredientType<>(DataMapEntryIngredient.CODEC));
 
-    public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<MycelialConfigCondition>> CONFIG_FLAG_CONDITION =
-            CONDITION_CODECS.register("config_flag", () -> MycelialConfigCondition.CODEC);
+    public static final DeferredHolder<MapCodec<? extends ICondition>, MapCodec<MycelialConfigCondition>>
+            CONFIG_FLAG_CONDITION = CONDITION_CODECS.register("config_flag", () -> MycelialConfigCondition.CODEC);
 
-    private ModRecipes() {
-    }
+    private ModRecipes() {}
 
     public static void register(IEventBus modEventBus) {
         RECIPE_TYPES.register(modEventBus);

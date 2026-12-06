@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.Idle;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.SetPlayerLookTarget;
@@ -12,21 +11,29 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
-import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.NearbyLivingEntitySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.NearbyPlayersSensor;
+import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.projectile.NeutralizingSporeProjectile;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.mojang.serialization.Dynamic;
+import java.util.Comparator;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -64,14 +71,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nullable;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-
 /**
  * Allied hovering Purifier Drone deployed by players via PurifierDroneCoreItem.
  * Follows its owner or patrols nearby Pylons, fires NeutralizingSporeProjectiles
@@ -87,9 +86,11 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
 
     @Nullable
     private UUID ownerUuid;
+
     private int fireCooldown = 15;
     private int cleanseCooldown = 20;
     private int jammedTicks = 0;
+
     @Nullable
     private HiveBrain<PurifierDroneEntity> hiveBrain;
 
@@ -105,7 +106,8 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
         boolean wasJammed = isJammed();
         this.jammedTicks = Math.max(this.jammedTicks, Math.max(0, ticks));
         if (!wasJammed && this.jammedTicks > 0 && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, this.blockPosition(), ModSounds.CORROSIVE_JAM.get(), SoundSource.NEUTRAL, 0.85F, 1.2F);
+            serverLevel.playSound(
+                    null, this.blockPosition(), ModSounds.CORROSIVE_JAM.get(), SoundSource.NEUTRAL, 0.85F, 1.2F);
         }
     }
 
@@ -173,30 +175,24 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
                         .setPredicate((target, drone) -> target instanceof MycelialMob mm && !mm.isAlliedEscort()),
                 new NearbyPlayersSensor<PurifierDroneEntity>().setRadius(16.0D),
                 new HurtBySensor<>(),
-                new IncomingProjectilesSensor<>()
-        );
+                new IncomingProjectilesSensor<>());
     }
 
     @Override
     public BrainActivityGroup<PurifierDroneEntity> getCoreTasks() {
         var projectileEvade = new CustomBehaviour<PurifierDroneEntity>(
                 drone -> HiveBrainBridge.performProjectileSidestep(drone, 1.2F, false));
-        projectileEvade.startCondition(drone -> !drone.isJammed()
-                && HiveBrainUtils.hasMemory(drone, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        projectileEvade.startCondition(drone ->
+                !drone.isJammed() && HiveBrainUtils.hasMemory(drone, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileEvade.cooldownFor(drone -> 30);
 
-        return BrainActivityGroup.coreTasks(
-                new LookAtTarget<>(),
-                projectileEvade
-        );
+        return BrainActivityGroup.coreTasks(new LookAtTarget<>(), projectileEvade);
     }
 
     @Override
     public BrainActivityGroup<PurifierDroneEntity> getIdleTasks() {
         return BrainActivityGroup.idleTasks(
-                new SetPlayerLookTarget<>(),
-                new Idle<PurifierDroneEntity>().runFor(drone -> 40)
-        );
+                new SetPlayerLookTarget<>(), new Idle<PurifierDroneEntity>().runFor(drone -> 40));
     }
 
     @Override
@@ -215,8 +211,8 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
     public void syncDroneBrainState(ServerLevel serverLevel) {
         if (isJammed()) {
             if (!HiveBrainUtils.hasMemory(this, MemoryModuleType.HOME)) {
-                HiveBrainUtils.setMemory(this, MemoryModuleType.HOME,
-                        GlobalPos.of(serverLevel.dimension(), this.blockPosition()));
+                HiveBrainUtils.setMemory(
+                        this, MemoryModuleType.HOME, GlobalPos.of(serverLevel.dimension(), this.blockPosition()));
             }
         } else {
             HiveBrainUtils.clearMemory(this, MemoryModuleType.HOME);
@@ -228,14 +224,19 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
         LivingEntity target = entity.getTarget();
         if (target != null && target.isAlive() && entity.hasLineOfSight(target)) {
             var vel = target.getDeltaMovement();
-            brain.getSensoryCortex().recordContact(
-                    target.getUUID(),
-                    target.getX(), target.getY(), target.getZ(),
-                    vel.x, vel.y, vel.z,
-                    1.0F,
-                    HiveSensoryCortex.Modality.VISUAL,
-                    level.getGameTime(),
-                    false);
+            brain.getSensoryCortex()
+                    .recordContact(
+                            target.getUUID(),
+                            target.getX(),
+                            target.getY(),
+                            target.getZ(),
+                            vel.x,
+                            vel.y,
+                            vel.z,
+                            1.0F,
+                            HiveSensoryCortex.Modality.VISUAL,
+                            level.getGameTime(),
+                            false);
         }
     }
 
@@ -301,12 +302,27 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
-                    serverLevel.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                            this.getX(), this.getY() + 0.5, this.getZ(),
-                            14, 0.35, 0.35, 0.35, 0.04);
-                    serverLevel.playSound(null, this.blockPosition(), ModSounds.PURIFICATION_TURRET_REPAIR.get(), SoundSource.NEUTRAL, 0.9F, 1.15F);
-                    player.sendSystemMessage(Component.translatable("message.mycelialmind.drone_repaired",
-                            String.format("%.0f/%.0f", this.getHealth(), this.getMaxHealth())).withStyle(ChatFormatting.GREEN));
+                    serverLevel.sendParticles(
+                            ModParticles.PURIFIER_CROSS.get(),
+                            this.getX(),
+                            this.getY() + 0.5,
+                            this.getZ(),
+                            14,
+                            0.35,
+                            0.35,
+                            0.35,
+                            0.04);
+                    serverLevel.playSound(
+                            null,
+                            this.blockPosition(),
+                            ModSounds.PURIFICATION_TURRET_REPAIR.get(),
+                            SoundSource.NEUTRAL,
+                            0.9F,
+                            1.15F);
+                    player.sendSystemMessage(Component.translatable(
+                                    "message.mycelialmind.drone_repaired",
+                                    String.format("%.0f/%.0f", this.getHealth(), this.getMaxHealth()))
+                            .withStyle(ChatFormatting.GREEN));
                 }
                 return InteractionResult.sidedSuccess(this.level().isClientSide());
             }
@@ -314,9 +330,18 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
                 boolean next = !isPatrolMode();
                 setPatrolMode(next);
                 player.sendSystemMessage(Component.translatable(
-                        next ? "message.mycelialmind.drone_mode_patrol" : "message.mycelialmind.drone_mode_follow")
+                                next
+                                        ? "message.mycelialmind.drone_mode_patrol"
+                                        : "message.mycelialmind.drone_mode_follow")
                         .withStyle(ChatFormatting.AQUA));
-                this.level().playSound(null, this.blockPosition(), ModSounds.PURIFIER_DRONE_DEPLOY.get(), SoundSource.NEUTRAL, 0.7F, 1.3F);
+                this.level()
+                        .playSound(
+                                null,
+                                this.blockPosition(),
+                                ModSounds.PURIFIER_DRONE_DEPLOY.get(),
+                                SoundSource.NEUTRAL,
+                                0.7F,
+                                1.3F);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide());
         }
@@ -328,8 +353,15 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
         super.aiStep();
         if (this.level().isClientSide()) {
             if (this.tickCount % 6 == 0) {
-                this.level().addParticle(ModParticles.PURIFIER_CROSS.get(),
-                        this.getX(), this.getY() + 0.1, this.getZ(), 0.0, -0.02, 0.0);
+                this.level()
+                        .addParticle(
+                                ModParticles.PURIFIER_CROSS.get(),
+                                this.getX(),
+                                this.getY() + 0.1,
+                                this.getZ(),
+                                0.0,
+                                -0.02,
+                                0.0);
             }
             return;
         }
@@ -341,9 +373,16 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
         if (this.jammedTicks > 0) {
             this.jammedTicks--;
             if (this.tickCount % 6 == 0) {
-                serverLevel.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                        this.getX(), this.getY() + 0.3, this.getZ(),
-                        3, 0.2, 0.2, 0.2, 0.02);
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        this.getX(),
+                        this.getY() + 0.3,
+                        this.getZ(),
+                        3,
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.02);
             }
         } else if (this.fireCooldown <= 0) {
             if (tryFireAtNearestMob(serverLevel)) {
@@ -361,11 +400,14 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
     public boolean tryFireAtNearestMob(ServerLevel level) {
         Player owner = this.ownerUuid != null ? level.getPlayerByUUID(this.ownerUuid) : null;
         List<MycelialMob> mobs = level.getEntitiesOfClass(
-                MycelialMob.class, this.getBoundingBox().inflate(20.0D),
-                m -> m.isAlive() && !m.isAlliedEscort() && (owner == null || !MycelialMob.isFriendlyToPlayer(m, owner))
-        );
+                MycelialMob.class,
+                this.getBoundingBox().inflate(20.0D),
+                m -> m.isAlive()
+                        && !m.isAlliedEscort()
+                        && (owner == null || !MycelialMob.isFriendlyToPlayer(m, owner)));
         Optional<MycelialMob> nearest = mobs.stream().min(Comparator.comparingDouble(m -> {
-            double weight = m instanceof LeechParasiteEntity ? 0.30D
+            double weight = m instanceof LeechParasiteEntity
+                    ? 0.30D
                     : (m.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER ? 0.45D : 1.0D);
             return this.distanceToSqr(m) * weight;
         }));
@@ -379,12 +421,13 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
                 target.getX() - this.getX(),
                 target.getY(0.5) - (this.getY() + 0.3),
                 target.getZ() - this.getZ(),
-                1.45F, 1.0F
-        );
+                1.45F,
+                1.0F);
         if (!level.addFreshEntity(proj)) {
             return false;
         }
-        level.playSound(null, this.blockPosition(), ModSounds.PURIFIER_DRONE_FIRE.get(), SoundSource.NEUTRAL, 0.85F, 1.0F);
+        level.playSound(
+                null, this.blockPosition(), ModSounds.PURIFIER_DRONE_FIRE.get(), SoundSource.NEUTRAL, 0.85F, 1.0F);
         return true;
     }
 
@@ -395,22 +438,43 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
             BlockState state = level.getBlockState(check);
             if (state.is(ModBlocks.CREEPING_MYCELIUM.get())) {
                 level.setBlockAndUpdate(check, Blocks.GRASS_BLOCK.defaultBlockState());
-                level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                        check.getX() + 0.5, check.getY() + 1.05, check.getZ() + 0.5,
-                        8, 0.25, 0.15, 0.25, 0.02);
+                level.sendParticles(
+                        ModParticles.PURIFIER_CROSS.get(),
+                        check.getX() + 0.5,
+                        check.getY() + 1.05,
+                        check.getZ() + 0.5,
+                        8,
+                        0.25,
+                        0.15,
+                        0.25,
+                        0.02);
                 return true;
             }
             if (state.is(ModBlocks.EPHEMERAL_CHITIN.get()) || state.is(ModBlocks.ANTIBODY_CYST.get())) {
                 level.removeBlock(check, false);
-                level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                        check.getX() + 0.5, check.getY() + 0.5, check.getZ() + 0.5,
-                        8, 0.25, 0.15, 0.25, 0.02);
+                level.sendParticles(
+                        ModParticles.PURIFIER_CROSS.get(),
+                        check.getX() + 0.5,
+                        check.getY() + 0.5,
+                        check.getZ() + 0.5,
+                        8,
+                        0.25,
+                        0.15,
+                        0.25,
+                        0.02);
                 return true;
             }
             if (com.alex.mycelialmind.hive.HyphalSiegeDirector.cleanseHyphalVeinAt(level, check, 5.0D)) {
-                level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                        check.getX() + 0.5, check.getY() + 0.2, check.getZ() + 0.5,
-                        8, 0.25, 0.15, 0.25, 0.02);
+                level.sendParticles(
+                        ModParticles.PURIFIER_CROSS.get(),
+                        check.getX() + 0.5,
+                        check.getY() + 0.2,
+                        check.getZ() + 0.5,
+                        8,
+                        0.25,
+                        0.15,
+                        0.25,
+                        0.02);
                 return true;
             }
         }
@@ -433,8 +497,7 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
-    }
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {}
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -534,7 +597,8 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
                 return;
             }
             if (this.drone.isPatrolMode()) {
-                var pylons = PurificationZoneTracker.get(serverLevel).getPylonsWithin(this.drone.blockPosition(), 48, 1);
+                var pylons =
+                        PurificationZoneTracker.get(serverLevel).getPylonsWithin(this.drone.blockPosition(), 48, 1);
                 if (!pylons.isEmpty()) {
                     BlockPos p = pylons.get(0);
                     double ang = (this.drone.tickCount * 0.05) % (Math.PI * 2.0);
@@ -553,8 +617,7 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
             }
         }
 
-        private void navigateWith3DContext(
-                ServerLevel level, double goalX, double goalY, double goalZ, double speed) {
+        private void navigateWith3DContext(ServerLevel level, double goalX, double goalY, double goalZ, double speed) {
             List<MycelialMob> threats = level.getEntitiesOfClass(
                     MycelialMob.class,
                     this.drone.getBoundingBox().inflate(7.0D),
@@ -572,16 +635,27 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
                 hr[i] = 4.5D;
             }
             net.minecraft.world.phys.Vec3 dir = HiveContextSteering.computeContextDirection3D(
-                    this.drone.getX(), this.drone.getY(), this.drone.getZ(),
-                    goalX, goalY, goalZ,
-                    hx, hy, hz, hr, count, 0.5D);
+                    this.drone.getX(),
+                    this.drone.getY(),
+                    this.drone.getZ(),
+                    goalX,
+                    goalY,
+                    goalZ,
+                    hx,
+                    hy,
+                    hz,
+                    hr,
+                    count,
+                    0.5D);
             if (dir.lengthSqr() > 1.0E-4D && count > 0) {
                 double step = Math.min(5.0D, Math.max(2.0D, Math.sqrt(this.drone.distanceToSqr(goalX, goalY, goalZ))));
-                this.drone.getNavigation().moveTo(
-                        this.drone.getX() + dir.x * step,
-                        this.drone.getY() + dir.y * step,
-                        this.drone.getZ() + dir.z * step,
-                        speed);
+                this.drone
+                        .getNavigation()
+                        .moveTo(
+                                this.drone.getX() + dir.x * step,
+                                this.drone.getY() + dir.y * step,
+                                this.drone.getZ() + dir.z * step,
+                                speed);
             } else {
                 this.drone.getNavigation().moveTo(goalX, goalY, goalZ, speed);
             }

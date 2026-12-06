@@ -1,9 +1,9 @@
 package com.alex.mycelialmind.hive;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.annotation.Nullable;
 
 /**
  * Post-Matriarch tactical mutators selectable (1..3 active) at the Matriarch Altar

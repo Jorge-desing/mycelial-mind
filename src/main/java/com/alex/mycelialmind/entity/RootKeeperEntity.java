@@ -17,12 +17,13 @@ import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SinkholeEcosystemEngine;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -37,9 +38,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
-
-import java.util.List;
-import java.util.Map;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
  * Territorial guardian anchored to the Root Cavern of a Mycelial Sinkhole.
@@ -75,11 +74,19 @@ public class RootKeeperEntity extends MycelialMob {
                         return;
                     }
                     entity.playSound(ModSounds.ROOT_KEEPER_SLAM.get(), 1.0F, 0.92F);
-                    serverLevel.sendParticles(ModParticles.CHITIN_SHARD.get(),
-                            entity.getX(), entity.getY() + 0.3D, entity.getZ(),
-                            14, 1.4D, 0.25D, 1.4D, 0.05D);
+                    serverLevel.sendParticles(
+                            ModParticles.CHITIN_SHARD.get(),
+                            entity.getX(),
+                            entity.getY() + 0.3D,
+                            entity.getZ(),
+                            14,
+                            1.4D,
+                            0.25D,
+                            1.4D,
+                            0.05D);
                     for (LivingEntity victim : serverLevel.getEntitiesOfClass(
-                            LivingEntity.class, entity.getBoundingBox().inflate(3.5D),
+                            LivingEntity.class,
+                            entity.getBoundingBox().inflate(3.5D),
                             e -> e.isAlive() && !(e instanceof MycelialMob) && !(e instanceof SporeGliderEntity))) {
                         victim.hurt(serverLevel.damageSources().mobAttack(entity), 5.0F);
                         victim.knockback(0.65F, entity.getX() - victim.getX(), entity.getZ() - victim.getZ());
@@ -91,18 +98,22 @@ public class RootKeeperEntity extends MycelialMob {
 
         return BrainActivityGroup.fightTasks(
                 new InvalidateAttackTarget<>(),
-                new ReactToUnreachableTarget<MycelialMob>()
-                        .afterTicks(40L)
-                        .reaction((level, mob) -> {
-                            mob.playSound(ModSounds.ROOT_KEEPER_SLAM.get(), 0.85F, 1.05F);
-                            level.sendParticles(ModParticles.SPORE_CLOUD.get(),
-                                    mob.getX(), mob.getY() + 0.5D, mob.getZ(),
-                                    6, 0.7D, 0.3D, 0.7D, 0.03D);
-                        }),
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(40L).reaction((level, mob) -> {
+                    mob.playSound(ModSounds.ROOT_KEEPER_SLAM.get(), 0.85F, 1.05F);
+                    level.sendParticles(
+                            ModParticles.SPORE_CLOUD.get(),
+                            mob.getX(),
+                            mob.getY() + 0.5D,
+                            mob.getZ(),
+                            6,
+                            0.7D,
+                            0.3D,
+                            0.7D,
+                            0.03D);
+                }),
                 rootSlamTelegraph,
                 new SetWalkTargetToAttackTarget<>(),
-                new AnimatableMeleeAttack<>(12)
-        );
+                new AnimatableMeleeAttack<>(12));
     }
 
     @Override
@@ -121,8 +132,8 @@ public class RootKeeperEntity extends MycelialMob {
         if (this.level() instanceof ServerLevel serverLevel && this.tickCount % 20 == 0) {
             boolean purified = PurificationZoneTracker.get(serverLevel).isProtected(this.blockPosition());
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-            HiveProgressionTier tier = HiveProgressionTier.resolveEffectiveTier(
-                    hive.getThreatLevel(), hive.getHighestTierReached());
+            HiveProgressionTier tier =
+                    HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
             double aggroRange = SinkholeEcosystemEngine.computeRootKeeperAggroRange(tier, purified);
             AttributeInstance followRange = this.getAttribute(Attributes.FOLLOW_RANGE);
             if (followRange != null && Math.abs(followRange.getBaseValue() - aggroRange) > 0.1D) {
@@ -145,8 +156,16 @@ public class RootKeeperEntity extends MycelialMob {
                 PurificationZoneTracker.get(level).isProtected(this.blockPosition()),
                 ChunkEpigeneticsData.get(level, this.blockPosition()).isCauterizedScar())) {
             this.spawnAtLocation(ModItems.ROOT_SAP_VIAL.get());
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    this.getX(), this.getY() + 0.9D, this.getZ(), 10, 0.35D, 0.35D, 0.35D, 0.03D);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    this.getX(),
+                    this.getY() + 0.9D,
+                    this.getZ(),
+                    10,
+                    0.35D,
+                    0.35D,
+                    0.35D,
+                    0.03D);
         }
     }
 

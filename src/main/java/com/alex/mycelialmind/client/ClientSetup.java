@@ -1,7 +1,5 @@
 package com.alex.mycelialmind.client;
 
-import com.alex.mycelialmind.compat.curios.MycelialCuriosCompat;
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.block.AntibodyCystBlock;
 import com.alex.mycelialmind.block.ReclaimedBloomBlock;
@@ -18,8 +16,8 @@ import com.alex.mycelialmind.client.model.HiveCoreModel;
 import com.alex.mycelialmind.client.model.LeechParasiteModel;
 import com.alex.mycelialmind.client.model.MycelialChimeraModel;
 import com.alex.mycelialmind.client.model.MycelialStalkerModel;
-import com.alex.mycelialmind.client.model.PyroShroomModel;
 import com.alex.mycelialmind.client.model.PurifierDroneModel;
+import com.alex.mycelialmind.client.model.PyroShroomModel;
 import com.alex.mycelialmind.client.model.RootKeeperModel;
 import com.alex.mycelialmind.client.model.SporeArchitectModel;
 import com.alex.mycelialmind.client.model.SporeBehemothModel;
@@ -56,39 +54,22 @@ import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModMenuTypes;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.mojang.blaze3d.systems.RenderSystem;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
-import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
-import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -97,18 +78,35 @@ import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
 import net.neoforged.neoforge.client.event.sound.PlayStreamingSourceEvent;
 import net.neoforged.neoforge.client.event.sound.SoundEngineLoadEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 /**
@@ -123,8 +121,7 @@ public final class ClientSetup {
     private static final ResourceLocation PURIFIER_GRENADE_TEX =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "textures/item/purifier_grenade.png");
 
-    private ClientSetup() {
-    }
+    private ClientSetup() {}
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
@@ -150,33 +147,34 @@ public final class ClientSetup {
                 (state, level, pos, tintIndex) -> tintIndex == 0
                         ? ReclaimedBloomBlock.colorForPalette(state.getValue(ReclaimedBloomBlock.PALETTE))
                         : 0xFFFFFFFF,
-                ModBlocks.RECLAIMED_BLOOM.get()
-        );
+                ModBlocks.RECLAIMED_BLOOM.get());
     }
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register((stack, tintIndex) -> {
-            if (tintIndex != 0) {
-                return 0xFFFFFFFF;
-            }
-            if (stack.is(ModItems.RECLAIMED_BLOOM_MELEE.get())) {
-                return ReclaimedBloomBlock.colorForPalette(1);
-            }
-            if (stack.is(ModItems.RECLAIMED_BLOOM_PROJECTILE.get())) {
-                return ReclaimedBloomBlock.colorForPalette(2);
-            }
-            if (stack.is(ModItems.RECLAIMED_BLOOM_FIRE.get())) {
-                return ReclaimedBloomBlock.colorForPalette(3);
-            }
-            if (stack.is(ModItems.RECLAIMED_BLOOM_EXPLOSION.get())) {
-                return ReclaimedBloomBlock.colorForPalette(4);
-            }
-            if (stack.is(ModItems.RECLAIMED_BLOOM_MAGIC.get())) {
-                return ReclaimedBloomBlock.colorForPalette(5);
-            }
-            return ReclaimedBloomBlock.colorForPalette(0);
-        }, ModBlocks.RECLAIMED_BLOOM.get(),
+        event.register(
+                (stack, tintIndex) -> {
+                    if (tintIndex != 0) {
+                        return 0xFFFFFFFF;
+                    }
+                    if (stack.is(ModItems.RECLAIMED_BLOOM_MELEE.get())) {
+                        return ReclaimedBloomBlock.colorForPalette(1);
+                    }
+                    if (stack.is(ModItems.RECLAIMED_BLOOM_PROJECTILE.get())) {
+                        return ReclaimedBloomBlock.colorForPalette(2);
+                    }
+                    if (stack.is(ModItems.RECLAIMED_BLOOM_FIRE.get())) {
+                        return ReclaimedBloomBlock.colorForPalette(3);
+                    }
+                    if (stack.is(ModItems.RECLAIMED_BLOOM_EXPLOSION.get())) {
+                        return ReclaimedBloomBlock.colorForPalette(4);
+                    }
+                    if (stack.is(ModItems.RECLAIMED_BLOOM_MAGIC.get())) {
+                        return ReclaimedBloomBlock.colorForPalette(5);
+                    }
+                    return ReclaimedBloomBlock.colorForPalette(0);
+                },
+                ModBlocks.RECLAIMED_BLOOM.get(),
                 ModItems.RECLAIMED_BLOOM_MELEE.get(),
                 ModItems.RECLAIMED_BLOOM_PROJECTILE.get(),
                 ModItems.RECLAIMED_BLOOM_FIRE.get(),
@@ -256,57 +254,166 @@ public final class ClientSetup {
         event.registerLayerDefinition(SporeGliderModel.LAYER_LOCATION, SporeGliderModel::createBodyLayer);
         event.registerLayerDefinition(RootKeeperModel.LAYER_LOCATION, RootKeeperModel::createBodyLayer);
         event.registerLayerDefinition(MonumentRenderParts.CRYSTAL_LAYER, MonumentRenderParts::createCrystalLayer);
-        event.registerLayerDefinition(MonumentRenderParts.TURRET_HEAD_LAYER, MonumentRenderParts::createTurretHeadLayer);
+        event.registerLayerDefinition(
+                MonumentRenderParts.TURRET_HEAD_LAYER, MonumentRenderParts::createTurretHeadLayer);
     }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.SPORELING.get(),
-                ctx -> buildMobRenderer(ctx, new SporelingModel<>(ctx.bakeLayer(SporelingModel.LAYER_LOCATION)), 0.35F, "sporeling"));
-        event.registerEntityRenderer(ModEntities.LEECH_PARASITE.get(),
-                ctx -> buildMobRenderer(ctx, new LeechParasiteModel<>(ctx.bakeLayer(LeechParasiteModel.LAYER_LOCATION)), 0.28F, "leech_parasite"));
-        event.registerEntityRenderer(ModEntities.CHITIN_BRUTE.get(),
-                ctx -> buildMobRenderer(ctx, new ChitinBruteModel<>(ctx.bakeLayer(ChitinBruteModel.LAYER_LOCATION)), 0.65F, "chitin_brute"));
-        event.registerEntityRenderer(ModEntities.MYCELIAL_STALKER.get(),
-                ctx -> buildMobRenderer(ctx, new MycelialStalkerModel<>(ctx.bakeLayer(MycelialStalkerModel.LAYER_LOCATION)), 0.50F, "mycelial_stalker"));
-        event.registerEntityRenderer(ModEntities.ACID_SPITTER.get(),
-                ctx -> buildMobRenderer(ctx, new AcidSpitterModel<>(ctx.bakeLayer(AcidSpitterModel.LAYER_LOCATION)), 0.60F, "acid_spitter"));
-        event.registerEntityRenderer(ModEntities.BURROWER.get(),
-                ctx -> buildMobRenderer(ctx, new BurrowerModel<>(ctx.bakeLayer(BurrowerModel.LAYER_LOCATION)), 0.70F, "burrower"));
-        event.registerEntityRenderer(ModEntities.PYRO_SHROOM.get(),
-                ctx -> buildMobRenderer(ctx, new PyroShroomModel<>(ctx.bakeLayer(PyroShroomModel.LAYER_LOCATION)), 0.55F, "pyro_shroom"));
-        event.registerEntityRenderer(ModEntities.SYNAPSE_WEAVER.get(),
-                ctx -> buildMobRenderer(ctx, new SynapseWeaverModel<>(ctx.bakeLayer(SynapseWeaverModel.LAYER_LOCATION)), 0.50F, "synapse_weaver"));
-        event.registerEntityRenderer(ModEntities.GOLIATH_CARRIER.get(),
-                ctx -> buildMobRenderer(ctx, new GoliathCarrierModel<>(ctx.bakeLayer(GoliathCarrierModel.LAYER_LOCATION)), 1.05F, "goliath_carrier", true, 1.10F));
-        event.registerEntityRenderer(ModEntities.COLONY_WARDEN.get(),
-                ctx -> buildMobRenderer(ctx, new ColonyWardenModel<>(ctx.bakeLayer(ColonyWardenModel.LAYER_LOCATION)), 1.05F, "colony_warden", true, 1.10F));
-        event.registerEntityRenderer(ModEntities.SPORE_ARCHITECT.get(),
-                ctx -> buildMobRenderer(ctx, new SporeArchitectModel<>(ctx.bakeLayer(SporeArchitectModel.LAYER_LOCATION)), 0.55F, "spore_architect"));
-        event.registerEntityRenderer(ModEntities.SYNAPTIC_MIMIC.get(),
-                ctx -> buildMobRenderer(ctx, new SynapticMimicModel<>(ctx.bakeLayer(SynapticMimicModel.LAYER_LOCATION)), 0.55F, "synaptic_mimic"));
-        event.registerEntityRenderer(ModEntities.SPORE_BEHEMOTH.get(),
-                ctx -> buildMobRenderer(ctx, new SporeBehemothModel<>(ctx.bakeLayer(SporeBehemothModel.LAYER_LOCATION)), 1.45F, "spore_behemoth", true, 1.45F));
-        event.registerEntityRenderer(ModEntities.PURIFIER_DRONE.get(),
-                ctx -> buildMobRenderer(ctx, new PurifierDroneModel<>(ctx.bakeLayer(PurifierDroneModel.LAYER_LOCATION)), 0.40F, "purifier_drone", false, 1.0F));
-        event.registerEntityRenderer(ModEntities.MYCELIAL_CHIMERA.get(),
-                ctx -> buildMobRenderer(ctx, new MycelialChimeraModel<>(ctx.bakeLayer(MycelialChimeraModel.LAYER_LOCATION)), 0.75F, "mycelial_chimera", true, 1.0F));
-        event.registerEntityRenderer(ModEntities.COLONY_SYMBIONT.get(),
-                ClientSetup::buildColonySymbiontRenderer);
-        event.registerEntityRenderer(ModEntities.HIVE_CORE.get(),
-                ctx -> buildMobRenderer(ctx, new HiveCoreModel<>(ctx.bakeLayer(HiveCoreModel.LAYER_LOCATION)), 1.85F, "hive_core", false, 1.70F));
-        event.registerEntityRenderer(ModEntities.APEX_MATRIARCH.get(),
-                ctx -> buildMobRenderer(ctx, new ApexMatriarchModel<>(ctx.bakeLayer(ApexMatriarchModel.LAYER_LOCATION)), 2.35F, "apex_matriarch", false, 1.90F));
-        event.registerEntityRenderer(ModEntities.SPORE_GLIDER.get(),
-                ctx -> buildMobRenderer(ctx, new SporeGliderModel<>(ctx.bakeLayer(SporeGliderModel.LAYER_LOCATION)), 0.45F, "spore_glider", false, 1.0F));
-        event.registerEntityRenderer(ModEntities.ROOT_KEEPER.get(),
-                ctx -> buildMobRenderer(ctx, new RootKeeperModel<>(ctx.bakeLayer(RootKeeperModel.LAYER_LOCATION)), 0.78F, "root_keeper", true, 1.0F));
+        event.registerEntityRenderer(
+                ModEntities.SPORELING.get(),
+                ctx -> buildMobRenderer(
+                        ctx, new SporelingModel<>(ctx.bakeLayer(SporelingModel.LAYER_LOCATION)), 0.35F, "sporeling"));
+        event.registerEntityRenderer(
+                ModEntities.LEECH_PARASITE.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new LeechParasiteModel<>(ctx.bakeLayer(LeechParasiteModel.LAYER_LOCATION)),
+                        0.28F,
+                        "leech_parasite"));
+        event.registerEntityRenderer(
+                ModEntities.CHITIN_BRUTE.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new ChitinBruteModel<>(ctx.bakeLayer(ChitinBruteModel.LAYER_LOCATION)),
+                        0.65F,
+                        "chitin_brute"));
+        event.registerEntityRenderer(
+                ModEntities.MYCELIAL_STALKER.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new MycelialStalkerModel<>(ctx.bakeLayer(MycelialStalkerModel.LAYER_LOCATION)),
+                        0.50F,
+                        "mycelial_stalker"));
+        event.registerEntityRenderer(
+                ModEntities.ACID_SPITTER.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new AcidSpitterModel<>(ctx.bakeLayer(AcidSpitterModel.LAYER_LOCATION)),
+                        0.60F,
+                        "acid_spitter"));
+        event.registerEntityRenderer(
+                ModEntities.BURROWER.get(),
+                ctx -> buildMobRenderer(
+                        ctx, new BurrowerModel<>(ctx.bakeLayer(BurrowerModel.LAYER_LOCATION)), 0.70F, "burrower"));
+        event.registerEntityRenderer(
+                ModEntities.PYRO_SHROOM.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new PyroShroomModel<>(ctx.bakeLayer(PyroShroomModel.LAYER_LOCATION)),
+                        0.55F,
+                        "pyro_shroom"));
+        event.registerEntityRenderer(
+                ModEntities.SYNAPSE_WEAVER.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new SynapseWeaverModel<>(ctx.bakeLayer(SynapseWeaverModel.LAYER_LOCATION)),
+                        0.50F,
+                        "synapse_weaver"));
+        event.registerEntityRenderer(
+                ModEntities.GOLIATH_CARRIER.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new GoliathCarrierModel<>(ctx.bakeLayer(GoliathCarrierModel.LAYER_LOCATION)),
+                        1.05F,
+                        "goliath_carrier",
+                        true,
+                        1.10F));
+        event.registerEntityRenderer(
+                ModEntities.COLONY_WARDEN.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new ColonyWardenModel<>(ctx.bakeLayer(ColonyWardenModel.LAYER_LOCATION)),
+                        1.05F,
+                        "colony_warden",
+                        true,
+                        1.10F));
+        event.registerEntityRenderer(
+                ModEntities.SPORE_ARCHITECT.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new SporeArchitectModel<>(ctx.bakeLayer(SporeArchitectModel.LAYER_LOCATION)),
+                        0.55F,
+                        "spore_architect"));
+        event.registerEntityRenderer(
+                ModEntities.SYNAPTIC_MIMIC.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new SynapticMimicModel<>(ctx.bakeLayer(SynapticMimicModel.LAYER_LOCATION)),
+                        0.55F,
+                        "synaptic_mimic"));
+        event.registerEntityRenderer(
+                ModEntities.SPORE_BEHEMOTH.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new SporeBehemothModel<>(ctx.bakeLayer(SporeBehemothModel.LAYER_LOCATION)),
+                        1.45F,
+                        "spore_behemoth",
+                        true,
+                        1.45F));
+        event.registerEntityRenderer(
+                ModEntities.PURIFIER_DRONE.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new PurifierDroneModel<>(ctx.bakeLayer(PurifierDroneModel.LAYER_LOCATION)),
+                        0.40F,
+                        "purifier_drone",
+                        false,
+                        1.0F));
+        event.registerEntityRenderer(
+                ModEntities.MYCELIAL_CHIMERA.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new MycelialChimeraModel<>(ctx.bakeLayer(MycelialChimeraModel.LAYER_LOCATION)),
+                        0.75F,
+                        "mycelial_chimera",
+                        true,
+                        1.0F));
+        event.registerEntityRenderer(ModEntities.COLONY_SYMBIONT.get(), ClientSetup::buildColonySymbiontRenderer);
+        event.registerEntityRenderer(
+                ModEntities.HIVE_CORE.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new HiveCoreModel<>(ctx.bakeLayer(HiveCoreModel.LAYER_LOCATION)),
+                        1.85F,
+                        "hive_core",
+                        false,
+                        1.70F));
+        event.registerEntityRenderer(
+                ModEntities.APEX_MATRIARCH.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new ApexMatriarchModel<>(ctx.bakeLayer(ApexMatriarchModel.LAYER_LOCATION)),
+                        2.35F,
+                        "apex_matriarch",
+                        false,
+                        1.90F));
+        event.registerEntityRenderer(
+                ModEntities.SPORE_GLIDER.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new SporeGliderModel<>(ctx.bakeLayer(SporeGliderModel.LAYER_LOCATION)),
+                        0.45F,
+                        "spore_glider",
+                        false,
+                        1.0F));
+        event.registerEntityRenderer(
+                ModEntities.ROOT_KEEPER.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new RootKeeperModel<>(ctx.bakeLayer(RootKeeperModel.LAYER_LOCATION)),
+                        0.78F,
+                        "root_keeper",
+                        true,
+                        1.0F));
 
-        event.registerEntityRenderer(ModEntities.ACID_SPIT.get(),
-                ctx -> new GlowOrbProjectileRenderer<>(ctx, ACID_SPIT_TEX, 0.45F));
-        event.registerEntityRenderer(ModEntities.NEUTRALIZING_SPORE.get(),
+        event.registerEntityRenderer(
+                ModEntities.ACID_SPIT.get(), ctx -> new GlowOrbProjectileRenderer<>(ctx, ACID_SPIT_TEX, 0.45F));
+        event.registerEntityRenderer(
+                ModEntities.NEUTRALIZING_SPORE.get(),
                 ctx -> new GlowOrbProjectileRenderer<>(ctx, NEUTRALIZING_SPORE_TEX, 0.45F));
-        event.registerEntityRenderer(ModEntities.PURIFIER_GRENADE.get(),
+        event.registerEntityRenderer(
+                ModEntities.PURIFIER_GRENADE.get(),
                 ctx -> new GlowOrbProjectileRenderer<>(ctx, PURIFIER_GRENADE_TEX, 0.55F));
         event.registerEntityRenderer(ModEntities.HYPHAL_VEIN.get(), HyphalVeinRenderer::new);
 
@@ -327,7 +434,12 @@ public final class ClientSetup {
     }
 
     private static <T extends Mob, M extends EntityModel<T>> MobRenderer<T, M> buildMobRenderer(
-            EntityRendererProvider.Context ctx, M model, float shadow, String id, boolean rankVariants, float renderScale) {
+            EntityRendererProvider.Context ctx,
+            M model,
+            float shadow,
+            String id,
+            boolean rankVariants,
+            float renderScale) {
         ResourceLocation baseTex = entityTex(id);
         ResourceLocation mutatedTex = rankVariants ? entityTex(id + "_mutated") : baseTex;
         ResourceLocation eliteTex = rankVariants ? entityTex(id + "_elite") : baseTex;
@@ -371,9 +483,8 @@ public final class ClientSetup {
         return renderer;
     }
 
-    private static MobRenderer<ColonySymbiontEntity, ColonySymbiontModel<ColonySymbiontEntity>> buildColonySymbiontRenderer(
-            EntityRendererProvider.Context ctx
-    ) {
+    private static MobRenderer<ColonySymbiontEntity, ColonySymbiontModel<ColonySymbiontEntity>>
+            buildColonySymbiontRenderer(EntityRendererProvider.Context ctx) {
         ResourceLocation fallbackTex = entityTex("colony_symbiont");
         RenderType fallbackEmis = RenderType.eyes(entityEmis("colony_symbiont"));
         Map<SymbiontCaste, ResourceLocation> casteTextures = new EnumMap<>(SymbiontCaste.class);
@@ -385,7 +496,8 @@ public final class ClientSetup {
         }
 
         MobRenderer<ColonySymbiontEntity, ColonySymbiontModel<ColonySymbiontEntity>> renderer =
-                new MobRenderer<>(ctx, new ColonySymbiontModel<>(ctx.bakeLayer(ColonySymbiontModel.LAYER_LOCATION)), 0.48F) {
+                new MobRenderer<>(
+                        ctx, new ColonySymbiontModel<>(ctx.bakeLayer(ColonySymbiontModel.LAYER_LOCATION)), 0.48F) {
                     @Override
                     public ResourceLocation getTextureLocation(ColonySymbiontEntity entity) {
                         SymbiontCaste caste = entity.getCaste();
@@ -414,21 +526,17 @@ public final class ClientSetup {
                         float partialTick,
                         float ageInTicks,
                         float netHeadYaw,
-                        float headPitch
-                ) {
+                        float headPitch) {
                     if (entity.isInvisible()) {
                         return;
                     }
                     SymbiontCaste caste = entity.getCaste();
-                    RenderType activeType = caste != null ? casteEmissives.getOrDefault(caste, fallbackEmis) : fallbackEmis;
+                    RenderType activeType =
+                            caste != null ? casteEmissives.getOrDefault(caste, fallbackEmis) : fallbackEmis;
                     VertexConsumer vertexConsumer = bufferSource.getBuffer(activeType);
-                    this.getParentModel().renderToBuffer(
-                            poseStack,
-                            vertexConsumer,
-                            LightTexture.FULL_BRIGHT,
-                            OverlayTexture.NO_OVERLAY,
-                            -1
-                    );
+                    this.getParentModel()
+                            .renderToBuffer(
+                                    poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1);
                 }
             });
         }
@@ -444,8 +552,7 @@ public final class ClientSetup {
                 RenderLayerParent<T, M> parent,
                 ResourceLocation baseEmis,
                 ResourceLocation mutatedEmis,
-                ResourceLocation eliteEmis
-        ) {
+                ResourceLocation eliteEmis) {
             super(parent);
             this.baseRenderType = RenderType.eyes(baseEmis);
             this.mutatedRenderType = RenderType.eyes(mutatedEmis);
@@ -463,8 +570,7 @@ public final class ClientSetup {
                 float partialTick,
                 float ageInTicks,
                 float netHeadYaw,
-                float headPitch
-        ) {
+                float headPitch) {
             RenderType activeType = this.baseRenderType;
             float flashProgress = 0.0F;
             EvolutionRank rank = EvolutionRank.BASE;
@@ -487,13 +593,8 @@ public final class ClientSetup {
             }
 
             VertexConsumer vertexConsumer = bufferSource.getBuffer(activeType);
-            this.getParentModel().renderToBuffer(
-                    poseStack,
-                    vertexConsumer,
-                    LightTexture.FULL_BRIGHT,
-                    OverlayTexture.NO_OVERLAY,
-                    -1
-            );
+            this.getParentModel()
+                    .renderToBuffer(poseStack, vertexConsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, -1);
 
             if (flashProgress > 0.0F) {
                 int targetRgb = rank == EvolutionRank.ELITE ? 0xFF4D8D : 0xFFC857;
@@ -502,20 +603,23 @@ public final class ClientSetup {
                 float tb = (targetRgb & 0xFF) / 255.0F;
                 float mixToRank = 1.0F - flashProgress;
                 float intensity = flashProgress;
-                int r = Math.min(255, Math.max(0, Math.round((1.0F * flashProgress + tr * mixToRank) * intensity * 255.0F)));
-                int g = Math.min(255, Math.max(0, Math.round((1.0F * flashProgress + tg * mixToRank) * intensity * 255.0F)));
-                int b = Math.min(255, Math.max(0, Math.round((1.0F * flashProgress + tb * mixToRank) * intensity * 255.0F)));
+                int r = Math.min(
+                        255, Math.max(0, Math.round((1.0F * flashProgress + tr * mixToRank) * intensity * 255.0F)));
+                int g = Math.min(
+                        255, Math.max(0, Math.round((1.0F * flashProgress + tg * mixToRank) * intensity * 255.0F)));
+                int b = Math.min(
+                        255, Math.max(0, Math.round((1.0F * flashProgress + tb * mixToRank) * intensity * 255.0F)));
                 int a = Math.min(255, Math.max(0, Math.round(intensity * 255.0F)));
                 int flashColor = (a << 24) | (r << 16) | (g << 8) | b;
 
                 VertexConsumer flashConsumer = bufferSource.getBuffer(activeType);
-                this.getParentModel().renderToBuffer(
-                        poseStack,
-                        flashConsumer,
-                        LightTexture.FULL_BRIGHT,
-                        OverlayTexture.NO_OVERLAY,
-                        flashColor
-                );
+                this.getParentModel()
+                        .renderToBuffer(
+                                poseStack,
+                                flashConsumer,
+                                LightTexture.FULL_BRIGHT,
+                                OverlayTexture.NO_OVERLAY,
+                                flashColor);
             }
         }
     }
@@ -534,8 +638,7 @@ public final class ClientSetup {
         private static int cystScanTick = 0;
         private static boolean clientSessionActive = false;
 
-        private ClientAtmosphereHandler() {
-        }
+        private ClientAtmosphereHandler() {}
 
         @SubscribeEvent
         public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
@@ -575,7 +678,8 @@ public final class ClientSetup {
         @SubscribeEvent
         public static void onComputeFogColor(ViewportEvent.ComputeFogColor event) {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.level != null && mc.player != null
+            if (mc.level != null
+                    && mc.player != null
                     && mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
                 HomeostasisStage stage = ClientHiveCache.getHomeostasisStage();
                 if (stage != HomeostasisStage.STABLE) {
@@ -609,14 +713,14 @@ public final class ClientSetup {
             Minecraft mc = Minecraft.getInstance();
             boolean irisActive = com.alex.mycelialmind.compat.iris.MycelialIrisCompat.isShaderPackInUse();
             double fogScale = MycelialClientConfig.sporeFogDensityScale();
-            if (mc.level != null && mc.player != null
+            if (mc.level != null
+                    && mc.player != null
                     && mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
                 HomeostasisStage stage = ClientHiveCache.getHomeostasisStage();
                 if (stage != HomeostasisStage.STABLE) {
                     boolean thermal = mc.player.hasEffect(ModEffects.SYNAPTIC_VISION);
                     var range = DimensionalHomeostasisEngine.computeSporeFogRange(
-                            stage, ClientHiveCache.getHomeostasisStress(), thermal, irisActive
-                    );
+                            stage, ClientHiveCache.getHomeostasisStress(), thermal, irisActive);
                     if (range != null) {
                         float scaledFar = MycelialClientConfig.computeScaledFogFarPlane(
                                 range.farPlane(), range.nearPlane(), fogScale);
@@ -679,10 +783,12 @@ public final class ClientSetup {
                         case OPEN_BOOK -> ClientCodexOpener.openBookCodex();
                         case REQUIRE_BOOK -> mc.player.displayClientMessage(
                                 Component.translatable("message.mycelialmind.codex_requires_book")
-                                        .withStyle(ChatFormatting.YELLOW), true);
+                                        .withStyle(ChatFormatting.YELLOW),
+                                true);
                         case REQUIRE_SCANNER -> mc.player.displayClientMessage(
                                 Component.translatable("message.mycelialmind.codex_requires_scanner")
-                                        .withStyle(ChatFormatting.YELLOW), true);
+                                        .withStyle(ChatFormatting.YELLOW),
+                                true);
                     }
                 }
                 while (MycelialKeyBindings.TOGGLE_HUD_COMPACT.consumeClick()) {
@@ -692,10 +798,12 @@ public final class ClientSetup {
                         MycelialClientConfig.SPEC.save();
                     }
                     mc.player.displayClientMessage(
-                            Component.translatable(next
-                                    ? "message.mycelialmind.hud_compact_on"
-                                    : "message.mycelialmind.hud_compact_off")
-                                    .withStyle(ChatFormatting.AQUA), true);
+                            Component.translatable(
+                                            next
+                                                    ? "message.mycelialmind.hud_compact_on"
+                                                    : "message.mycelialmind.hud_compact_off")
+                                    .withStyle(ChatFormatting.AQUA),
+                            true);
                 }
             }
             if (mc.isPaused()) {
@@ -724,18 +832,23 @@ public final class ClientSetup {
                     gardenScanTick = 0;
                     CACHED_GARDEN_FLORA.clear();
                     BlockPos garden = ClientExpeditionCache.getActivePos();
-                    if (garden != null && ClientExpeditionCache.getOutcomeId() == 2
+                    if (garden != null
+                            && ClientExpeditionCache.getOutcomeId() == 2
                             && mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
                             && mc.level.hasChunkAt(garden)
                             && mc.level.getBlockState(garden).is(ModBlocks.SYMBIOTIC_NODE.get())
                             && garden.distSqr(mc.player.blockPosition()) <= 48 * 48) {
-                        for (BlockPos p : BlockPos.betweenClosed(garden.offset(-24, -24, -24), garden.offset(24, 24, 24))) {
+                        for (BlockPos p :
+                                BlockPos.betweenClosed(garden.offset(-24, -24, -24), garden.offset(24, 24, 24))) {
                             if (p.distSqr(garden) > 24 * 24 || !mc.level.hasChunkAt(p)) continue;
                             var state = mc.level.getBlockState(p);
                             if ((state.is(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
-                                    || state.is(ModBlocks.SPORE_BULB.get())
-                                    || state.is(ModBlocks.MYCELIAL_TENDRILS.get()))
-                                    && ModBlocks.RECLAIMED_BLOOM.get().defaultBlockState().canSurvive(mc.level, p)) {
+                                            || state.is(ModBlocks.SPORE_BULB.get())
+                                            || state.is(ModBlocks.MYCELIAL_TENDRILS.get()))
+                                    && ModBlocks.RECLAIMED_BLOOM
+                                            .get()
+                                            .defaultBlockState()
+                                            .canSurvive(mc.level, p)) {
                                 CACHED_GARDEN_FLORA.add(p.immutable());
                             }
                         }
@@ -756,13 +869,14 @@ public final class ClientSetup {
                     var nexusBlock = ModBlocks.SOVEREIGN_NEXUS.get();
                     var bulbBlock = ModBlocks.SPORE_BULB.get();
                     var updraftBlock = ModBlocks.SPORE_UPDRAFT_VENT.get();
-                    for (HyphalVeinEntity veinEntity : mc.level.getEntitiesOfClass(
-                            HyphalVeinEntity.class, new AABB(origin).inflate(14.0D))) {
+                    for (HyphalVeinEntity veinEntity :
+                            mc.level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(origin).inflate(14.0D))) {
                         if (CACHED_THERMAL_VEINS.size() >= 32) {
                             break;
                         }
                         if (veinEntity.isCharged() || veinEntity.getEffectiveStrength() >= 2) {
-                            CACHED_THERMAL_VEINS.add(BlockPos.containing(veinEntity.getMidpointNode()).immutable());
+                            CACHED_THERMAL_VEINS.add(BlockPos.containing(veinEntity.getMidpointNode())
+                                    .immutable());
                         }
                     }
                     for (BlockPos p : BlockPos.betweenClosed(origin.offset(-14, -6, -14), origin.offset(14, 6, 14))) {
@@ -827,62 +941,143 @@ public final class ClientSetup {
             for (Entity entity : mc.level.getEntities(mc.player, scanBox, e -> e.isAlive())) {
                 if (entity instanceof MycelialMob mob) {
                     if (mob instanceof com.alex.mycelialmind.entity.SynapticMimicEntity mimic) {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.11D),
-                                0.95F, 0.18F * pulse, 1.0F, 0.98F);
+                        LevelRenderer.renderLineBox(
+                                poseStack,
+                                lineConsumer,
+                                entity.getBoundingBox().inflate(0.11D),
+                                0.95F,
+                                0.18F * pulse,
+                                1.0F,
+                                0.98F);
                         if (!mimic.isUnmasked()) {
-                            LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.15D),
-                                    1.0F, 0.55F, 0.95F, 0.90F);
+                            LevelRenderer.renderLineBox(
+                                    poseStack,
+                                    lineConsumer,
+                                    entity.getBoundingBox().inflate(0.15D),
+                                    1.0F,
+                                    0.55F,
+                                    0.95F,
+                                    0.90F);
                         }
                     } else if (mob instanceof com.alex.mycelialmind.entity.MycelialBossMob bossMob
-                            && bossMob.getCombatState() == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.14D),
-                                1.0F, 0.36F * pulse, 0.08F, 0.98F);
+                            && bossMob.getCombatState()
+                                    == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+                        LevelRenderer.renderLineBox(
+                                poseStack,
+                                lineConsumer,
+                                entity.getBoundingBox().inflate(0.14D),
+                                1.0F,
+                                0.36F * pulse,
+                                0.08F,
+                                0.98F);
                     } else if (mob.isPrimordialVariant()) {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.12D),
-                                0.72F, 1.0F, 0.22F * pulse, 0.98F);
+                        LevelRenderer.renderLineBox(
+                                poseStack,
+                                lineConsumer,
+                                entity.getBoundingBox().inflate(0.12D),
+                                0.72F,
+                                1.0F,
+                                0.22F * pulse,
+                                0.98F);
                     } else if (mob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER && !mob.isDesynced()) {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.10D),
-                                0.96F, 0.76F * pulse, 0.24F, 0.96F);
+                        LevelRenderer.renderLineBox(
+                                poseStack,
+                                lineConsumer,
+                                entity.getBoundingBox().inflate(0.10D),
+                                0.96F,
+                                0.76F * pulse,
+                                0.24F,
+                                0.96F);
                     } else {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.06D),
-                                1.0F, 0.28F * pulse, 0.16F, 0.92F);
+                        LevelRenderer.renderLineBox(
+                                poseStack,
+                                lineConsumer,
+                                entity.getBoundingBox().inflate(0.06D),
+                                1.0F,
+                                0.28F * pulse,
+                                0.16F,
+                                0.92F);
                     }
                     if (mob.isMultipartEntity() && mob.getParts() != null) {
-                        boolean bossCarapaceBroken = mob instanceof com.alex.mycelialmind.entity.MycelialBossMob bossMob && bossMob.isCarapaceBroken();
+                        boolean bossCarapaceBroken = mob instanceof com.alex.mycelialmind.entity.MycelialBossMob bossMob
+                                && bossMob.isCarapaceBroken();
                         for (net.neoforged.neoforge.entity.PartEntity<?> part : mob.getParts()) {
                             if (part instanceof com.alex.mycelialmind.entity.MycelialBossPart bossPart) {
-                                if (bossPart.getRole() == com.alex.mycelialmind.entity.MycelialBossPart.PartRole.WEAK_POINT) {
+                                if (bossPart.getRole()
+                                        == com.alex.mycelialmind.entity.MycelialBossPart.PartRole.WEAK_POINT) {
                                     if (bossCarapaceBroken) {
-                                        LevelRenderer.renderLineBox(poseStack, lineConsumer, bossPart.getBoundingBox().inflate(0.10D),
-                                                1.0F, 0.85F * pulse, 0.16F, 1.0F);
+                                        LevelRenderer.renderLineBox(
+                                                poseStack,
+                                                lineConsumer,
+                                                bossPart.getBoundingBox().inflate(0.10D),
+                                                1.0F,
+                                                0.85F * pulse,
+                                                0.16F,
+                                                1.0F);
                                     } else {
-                                        LevelRenderer.renderLineBox(poseStack, lineConsumer, bossPart.getBoundingBox().inflate(0.04D),
-                                                1.0F, 0.20F, 0.90F * pulse, 0.96F);
+                                        LevelRenderer.renderLineBox(
+                                                poseStack,
+                                                lineConsumer,
+                                                bossPart.getBoundingBox().inflate(0.04D),
+                                                1.0F,
+                                                0.20F,
+                                                0.90F * pulse,
+                                                0.96F);
                                     }
                                 } else {
                                     if (bossCarapaceBroken) {
-                                        LevelRenderer.renderLineBox(poseStack, lineConsumer, bossPart.getBoundingBox().inflate(0.01D),
-                                                0.55F, 0.35F, 0.25F, 0.35F);
+                                        LevelRenderer.renderLineBox(
+                                                poseStack,
+                                                lineConsumer,
+                                                bossPart.getBoundingBox().inflate(0.01D),
+                                                0.55F,
+                                                0.35F,
+                                                0.25F,
+                                                0.35F);
                                     } else {
-                                        LevelRenderer.renderLineBox(poseStack, lineConsumer, bossPart.getBoundingBox().inflate(0.02D),
-                                                0.75F, 0.55F, 0.25F, 0.85F);
+                                        LevelRenderer.renderLineBox(
+                                                poseStack,
+                                                lineConsumer,
+                                                bossPart.getBoundingBox().inflate(0.02D),
+                                                0.75F,
+                                                0.55F,
+                                                0.25F,
+                                                0.85F);
                                     }
                                 }
                             }
                         }
                     }
                 } else if (entity instanceof Monster) {
-                    LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.06D),
-                            1.0F, 0.28F * pulse, 0.16F, 0.92F);
+                    LevelRenderer.renderLineBox(
+                            poseStack,
+                            lineConsumer,
+                            entity.getBoundingBox().inflate(0.06D),
+                            1.0F,
+                            0.28F * pulse,
+                            0.16F,
+                            0.92F);
                 } else if (entity instanceof PurifierDroneEntity
                         || entity instanceof MycelialChimeraEntity
                         || entity instanceof com.alex.mycelialmind.entity.ColonySymbiontEntity
                         || entity instanceof Player) {
-                    LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.05D),
-                            0.20F, 0.95F, 0.72F, 0.85F);
+                    LevelRenderer.renderLineBox(
+                            poseStack,
+                            lineConsumer,
+                            entity.getBoundingBox().inflate(0.05D),
+                            0.20F,
+                            0.95F,
+                            0.72F,
+                            0.85F);
                 } else if (entity instanceof com.alex.mycelialmind.entity.SporeGliderEntity) {
-                    LevelRenderer.renderLineBox(poseStack, lineConsumer, entity.getBoundingBox().inflate(0.05D),
-                            0.22F, 0.95F * pulse, 0.78F, 0.88F);
+                    LevelRenderer.renderLineBox(
+                            poseStack,
+                            lineConsumer,
+                            entity.getBoundingBox().inflate(0.05D),
+                            0.22F,
+                            0.95F * pulse,
+                            0.78F,
+                            0.88F);
                 }
             }
 
@@ -891,11 +1086,11 @@ public final class ClientSetup {
                 BlockPos np = marker.pos();
                 if (np.distSqr(playerPos) <= 36.0D * 36.0D) {
                     if (marker.type() == SynapticNodeType.SYMBIOTIC) {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(np).inflate(0.03D),
-                                0.25F, 1.0F, 0.45F, 0.85F);
+                        LevelRenderer.renderLineBox(
+                                poseStack, lineConsumer, new AABB(np).inflate(0.03D), 0.25F, 1.0F, 0.45F, 0.85F);
                     } else {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(np).inflate(0.03D),
-                                0.85F, 0.25F, 1.0F, 0.82F);
+                        LevelRenderer.renderLineBox(
+                                poseStack, lineConsumer, new AABB(np).inflate(0.03D), 0.85F, 0.25F, 1.0F, 0.82F);
                     }
                 }
             }
@@ -905,62 +1100,84 @@ public final class ClientSetup {
                     boolean smothered = AntibodyCystBlock.countAdjacentCysts(mc.level, pylonPos)
                             >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
                     if (smothered) {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D),
-                                1.0F, 0.25F, 0.20F, 0.90F);
+                        LevelRenderer.renderLineBox(
+                                poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D), 1.0F, 0.25F, 0.20F, 0.90F);
                     } else {
-                        LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D),
-                                0.20F, 0.95F, 1.0F, 0.88F);
+                        LevelRenderer.renderLineBox(
+                                poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D), 0.20F, 0.95F, 1.0F, 0.88F);
                     }
                 }
             }
 
             for (BlockPos cystPos : CACHED_THERMAL_CYSTS) {
-                LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(cystPos).inflate(0.01D),
-                        1.0F, 0.76F, 0.15F, 0.75F);
+                LevelRenderer.renderLineBox(
+                        poseStack, lineConsumer, new AABB(cystPos).inflate(0.01D), 1.0F, 0.76F, 0.15F, 0.75F);
             }
 
             for (BlockPos turretPos : CACHED_THERMAL_TURRETS) {
                 boolean jammed = mc.level.getBlockEntity(turretPos) instanceof PurificationTurretBlockEntity tbe
                         && tbe.isJammed();
                 if (jammed) {
-                    LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(turretPos).inflate(0.04D),
-                            1.0F, 0.45F * pulse, 0.10F, 0.92F);
+                    LevelRenderer.renderLineBox(
+                            poseStack,
+                            lineConsumer,
+                            new AABB(turretPos).inflate(0.04D),
+                            1.0F,
+                            0.45F * pulse,
+                            0.10F,
+                            0.92F);
                 } else {
-                    LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(turretPos).inflate(0.04D),
-                            0.20F, 0.95F, 1.0F, 0.85F);
+                    LevelRenderer.renderLineBox(
+                            poseStack, lineConsumer, new AABB(turretPos).inflate(0.04D), 0.20F, 0.95F, 1.0F, 0.85F);
                 }
             }
 
             for (BlockPos nexusPos : CACHED_THERMAL_NEXUSES) {
-                LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(nexusPos).inflate(0.06D),
-                        0.30F, 1.0F, 0.78F * pulse, 0.92F);
+                LevelRenderer.renderLineBox(
+                        poseStack, lineConsumer, new AABB(nexusPos).inflate(0.06D), 0.30F, 1.0F, 0.78F * pulse, 0.92F);
             }
 
             for (BlockPos vaultPos : CACHED_THERMAL_VAULTS) {
-                LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(vaultPos).inflate(0.05D),
-                        1.0F, 0.84F * pulse, 0.18F, 0.95F);
+                LevelRenderer.renderLineBox(
+                        poseStack, lineConsumer, new AABB(vaultPos).inflate(0.05D), 1.0F, 0.84F * pulse, 0.18F, 0.95F);
             }
 
             for (BlockPos veinPos : CACHED_THERMAL_VEINS) {
-                LevelRenderer.renderLineBox(poseStack, lineConsumer,
-                        new AABB(veinPos.getX(), veinPos.getY(), veinPos.getZ(),
-                                veinPos.getX() + 1.0D, veinPos.getY() + 0.12D, veinPos.getZ() + 1.0D),
-                        0.68F, 0.22F * pulse, 1.0F, 0.85F);
+                LevelRenderer.renderLineBox(
+                        poseStack,
+                        lineConsumer,
+                        new AABB(
+                                veinPos.getX(),
+                                veinPos.getY(),
+                                veinPos.getZ(),
+                                veinPos.getX() + 1.0D,
+                                veinPos.getY() + 0.12D,
+                                veinPos.getZ() + 1.0D),
+                        0.68F,
+                        0.22F * pulse,
+                        1.0F,
+                        0.85F);
             }
 
             for (BlockPos blindPos : CACHED_THERMAL_BLIND_SPOTS) {
-                LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(blindPos).inflate(0.06D),
-                        1.0F, 0.18F, 0.72F * pulse, 0.96F);
+                LevelRenderer.renderLineBox(
+                        poseStack, lineConsumer, new AABB(blindPos).inflate(0.06D), 1.0F, 0.18F, 0.72F * pulse, 0.96F);
             }
 
             for (BlockPos updraftPos : CACHED_THERMAL_UPDRAFTS) {
-                LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(updraftPos).inflate(0.05D),
-                        0.20F, 0.92F * pulse, 0.96F, 0.92F);
+                LevelRenderer.renderLineBox(
+                        poseStack,
+                        lineConsumer,
+                        new AABB(updraftPos).inflate(0.05D),
+                        0.20F,
+                        0.92F * pulse,
+                        0.96F,
+                        0.92F);
             }
 
             for (BlockPos flora : CACHED_GARDEN_FLORA) {
-                LevelRenderer.renderLineBox(poseStack, lineConsumer, new AABB(flora).inflate(0.05D),
-                        0.35F, 1.0F, 0.35F, 0.95F);
+                LevelRenderer.renderLineBox(
+                        poseStack, lineConsumer, new AABB(flora).inflate(0.05D), 0.35F, 1.0F, 0.35F, 0.95F);
             }
 
             poseStack.popPose();
@@ -978,8 +1195,8 @@ public final class ClientSetup {
         }
 
         private static boolean isBlindSpotThermalCore(net.minecraft.world.level.Level level, BlockPos pos) {
-            return !level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(2.2D)).isEmpty();
+            return !level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(2.2D))
+                    .isEmpty();
         }
-
     }
 }

@@ -25,9 +25,11 @@ public abstract class MusicManagerMixin {
 
     @WrapOperation(
             method = "tick",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/neoforged/neoforge/client/ClientHooks;selectMusic(Lnet/minecraft/sounds/Music;Lnet/minecraft/client/resources/sounds/SoundInstance;)Lnet/minecraft/sounds/Music;"))
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/neoforged/neoforge/client/ClientHooks;selectMusic(Lnet/minecraft/sounds/Music;Lnet/minecraft/client/resources/sounds/SoundInstance;)Lnet/minecraft/sounds/Music;"))
     private Music mycelialmind$suppressVanillaMusicDuringTenseSoundscape(
             Music music, SoundInstance currentMusic, Operation<Music> original) {
         if (MycelialClientMixinHooks.shouldSuppressVanillaMusic(this.minecraft)) {

@@ -1,9 +1,8 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 /**
  * Coordinates v1.7.0 Living Battlefield AI mechanics:
@@ -18,15 +17,10 @@ public final class LivingBattlefieldSystem {
     public static final int TURRET_CORROSIVE_JAM_TICKS = 120; // 6 seconds
     public static final int DRONE_PARASITIC_JAM_TICKS = 80; // 4 seconds
 
-    private LivingBattlefieldSystem() {
-    }
+    private LivingBattlefieldSystem() {}
 
     public static boolean isSapperUnit(
-            boolean isBurrower,
-            boolean isColonyWarden,
-            EvolutionRank rank,
-            boolean hasBlastShielded
-    ) {
+            boolean isBurrower, boolean isColonyWarden, EvolutionRank rank, boolean hasBlastShielded) {
         return isBurrower || isColonyWarden || rank == EvolutionRank.ELITE || hasBlastShielded;
     }
 
@@ -44,9 +38,7 @@ public final class LivingBattlefieldSystem {
                 : new Vec3(1.0D, 0.0D, 0.0D);
         Vec3 flatEscape = new Vec3(traumaEscapeVec.x, 0.0D, traumaEscapeVec.z);
         Vec3 escapeNorm = flatEscape.lengthSqr() > 1.0E-5D ? flatEscape.normalize() : Vec3.ZERO;
-        return tangent.scale(0.65D)
-                .add(escapeNorm.scale(0.75D))
-                .scale(2.5D * cellTrauma);
+        return tangent.scale(0.65D).add(escapeNorm.scale(0.75D)).scale(2.5D * cellTrauma);
     }
 
     public static List<BlockPos> computeAntiPillarStepPositions(BlockPos mobPos, BlockPos targetPos) {

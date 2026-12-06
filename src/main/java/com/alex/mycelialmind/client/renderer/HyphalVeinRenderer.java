@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -42,13 +41,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
     }
 
     @Override
-    public boolean shouldRender(
-            HyphalVeinEntity entity,
-            Frustum camera,
-            double camX,
-            double camY,
-            double camZ
-    ) {
+    public boolean shouldRender(HyphalVeinEntity entity, Frustum camera, double camX, double camY, double camZ) {
         return camera.isVisible(entity.getStrandBoundingBox().inflate(1.5D));
     }
 
@@ -59,8 +52,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             float partialTick,
             PoseStack poseStack,
             MultiBufferSource bufferSource,
-            int packedLight
-    ) {
+            int packedLight) {
         Vec3[] nodes = entity.getInterpolatedNodePositions(partialTick);
         int n = nodes.length;
         if (n < 2) {
@@ -187,10 +179,36 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             Vec3 kz = nodes[1].subtract(nodes[0]);
             kz = kz.lengthSqr() > 1.0E-6D ? kz.normalize().scale(knotRadius) : new Vec3(0.0D, 0.0D, knotRadius);
 
-            emitRibbonQuad(dotVc, pose, rootLocal.subtract(kz), rootLocal.add(kz),
-                    kx, kx, unitB[0], 0.0F, 1.0F, kr, kg, kb, ka, knotLight);
-            emitRibbonQuad(dotVc, pose, rootLocal.subtract(kz), rootLocal.add(kz),
-                    ky, ky, unitA[0], 0.0F, 1.0F, kr, kg, kb, ka, knotLight);
+            emitRibbonQuad(
+                    dotVc,
+                    pose,
+                    rootLocal.subtract(kz),
+                    rootLocal.add(kz),
+                    kx,
+                    kx,
+                    unitB[0],
+                    0.0F,
+                    1.0F,
+                    kr,
+                    kg,
+                    kb,
+                    ka,
+                    knotLight);
+            emitRibbonQuad(
+                    dotVc,
+                    pose,
+                    rootLocal.subtract(kz),
+                    rootLocal.add(kz),
+                    ky,
+                    ky,
+                    unitA[0],
+                    0.0F,
+                    1.0F,
+                    kr,
+                    kg,
+                    kb,
+                    ka,
+                    knotLight);
         }
 
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
@@ -210,8 +228,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             int g,
             int b,
             int a,
-            int packedLight
-    ) {
+            int packedLight) {
         float nx = (float) normal.x;
         float ny = (float) normal.y;
         float nz = (float) normal.z;

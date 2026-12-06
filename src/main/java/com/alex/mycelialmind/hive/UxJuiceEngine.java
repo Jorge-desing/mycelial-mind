@@ -34,8 +34,7 @@ public final class UxJuiceEngine {
                 float defaultFovKickDeg,
                 int reticleArgb,
                 int flashDurationTicks,
-                int arcDurationTicks
-        ) {
+                int arcDurationTicks) {
             this.id = id;
             this.defaultTrauma = defaultTrauma;
             this.defaultFovKickDeg = defaultFovKickDeg;
@@ -81,17 +80,13 @@ public final class UxJuiceEngine {
         public static final FovPulseState ZERO = new FovPulseState(0.0F, 0.0F);
     }
 
-    public record VignetteState(int argb, float alpha) {
-    }
+    public record VignetteState(int argb, float alpha) {}
 
-    public record StationVisualState(float speedMultiplier, float bobAmplitude, int tintArgb) {
-    }
+    public record StationVisualState(float speedMultiplier, float bobAmplitude, int tintArgb) {}
 
-    public record TurretVisualState(float aimLerpSpeed, int tintArgb) {
-    }
+    public record TurretVisualState(float aimLerpSpeed, int tintArgb) {}
 
-    private UxJuiceEngine() {
-    }
+    private UxJuiceEngine() {}
 
     public static float computeShakeDecay(float current, float decayPerTick) {
         if (!Float.isFinite(current) || current <= 0.0F) {
@@ -103,19 +98,19 @@ public final class UxJuiceEngine {
 
     public static float[] computeShakeAngles(float intensity, float timeTicks, float scale) {
         if (!Float.isFinite(intensity) || !Float.isFinite(scale) || intensity <= 0.0F || scale <= 0.0F) {
-            return new float[]{0.0F, 0.0F, 0.0F};
+            return new float[] {0.0F, 0.0F, 0.0F};
         }
         float clampedIntensity = Math.min(1.0F, intensity);
         float clampedScale = Math.min(1.0F, scale);
         float amplitude = Math.min(MAX_SHAKE_DEGREES, clampedIntensity * clampedScale * MAX_SHAKE_DEGREES);
         if (amplitude <= 0.001F) {
-            return new float[]{0.0F, 0.0F, 0.0F};
+            return new float[] {0.0F, 0.0F, 0.0F};
         }
         float safeTime = Float.isFinite(timeTicks) ? timeTicks : 0.0F;
         float yaw = clampAngle((float) Math.sin(safeTime * 2.7F) * amplitude * 0.65F);
         float pitch = clampAngle((float) Math.cos(safeTime * 3.3F) * amplitude * 0.55F);
         float roll = clampAngle((float) Math.sin(safeTime * 4.1F + 0.8F) * amplitude);
-        return new float[]{yaw, pitch, roll};
+        return new float[] {yaw, pitch, roll};
     }
 
     private static float clampAngle(float angle) {
@@ -136,17 +131,21 @@ public final class UxJuiceEngine {
         float t = clamp01(trauma);
         float s = clamp01(scale);
         if (t <= 0.0F || s <= 0.0F) {
-            return new float[]{0.0F, 0.0F, 0.0F};
+            return new float[] {0.0F, 0.0F, 0.0F};
         }
         float amplitude = Math.min(MAX_SHAKE_DEGREES, (t * t) * s * MAX_SHAKE_DEGREES);
         if (amplitude <= 0.001F) {
-            return new float[]{0.0F, 0.0F, 0.0F};
+            return new float[] {0.0F, 0.0F, 0.0F};
         }
         float safeTime = Float.isFinite(timeTicks) ? timeTicks : 0.0F;
-        float yaw = clampAngle((float) (Math.sin(safeTime * 2.3F) * 0.65D + Math.sin(safeTime * 5.7F) * 0.35D) * amplitude * 0.55F);
-        float pitch = clampAngle((float) (Math.cos(safeTime * 2.9F) * 0.70D + Math.cos(safeTime * 6.1F) * 0.30D) * amplitude * 0.48F);
-        float roll = clampAngle((float) (Math.sin(safeTime * 3.7F + 0.8F) * 0.75D + Math.cos(safeTime * 7.3F) * 0.25D) * amplitude * 0.85F);
-        return new float[]{yaw, pitch, roll};
+        float yaw = clampAngle(
+                (float) (Math.sin(safeTime * 2.3F) * 0.65D + Math.sin(safeTime * 5.7F) * 0.35D) * amplitude * 0.55F);
+        float pitch = clampAngle(
+                (float) (Math.cos(safeTime * 2.9F) * 0.70D + Math.cos(safeTime * 6.1F) * 0.30D) * amplitude * 0.48F);
+        float roll = clampAngle((float) (Math.sin(safeTime * 3.7F + 0.8F) * 0.75D + Math.cos(safeTime * 7.3F) * 0.25D)
+                * amplitude
+                * 0.85F);
+        return new float[] {yaw, pitch, roll};
     }
 
     /**
@@ -174,7 +173,8 @@ public final class UxJuiceEngine {
         float damp = Float.isFinite(damping) && damping > 0.0F ? Math.min(0.99F, damping) : 0.68F;
         float accel = -k * current.offsetDeg();
         float nextVel = (current.velocityDegPerTick() + accel) * damp;
-        float nextOffset = Math.max(-MAX_FOV_PULSE_DEGREES, Math.min(MAX_FOV_PULSE_DEGREES, current.offsetDeg() + nextVel));
+        float nextOffset =
+                Math.max(-MAX_FOV_PULSE_DEGREES, Math.min(MAX_FOV_PULSE_DEGREES, current.offsetDeg() + nextVel));
         if (Math.abs(nextOffset) < 0.02F && Math.abs(nextVel) < 0.02F) {
             return FovPulseState.ZERO;
         }
@@ -220,7 +220,10 @@ public final class UxJuiceEngine {
      * Smooth quadratic fade-out alpha in [0, 1] for brief crosshair cues (returns 0.0F at rest).
      */
     public static float computeReticleFlashAlpha(float ticksRemaining, float maxTicks) {
-        if (!Float.isFinite(ticksRemaining) || !Float.isFinite(maxTicks) || ticksRemaining <= 0.0F || maxTicks <= 0.0F) {
+        if (!Float.isFinite(ticksRemaining)
+                || !Float.isFinite(maxTicks)
+                || ticksRemaining <= 0.0F
+                || maxTicks <= 0.0F) {
             return 0.0F;
         }
         float t = Math.min(1.0F, ticksRemaining / maxTicks);
@@ -231,8 +234,13 @@ public final class UxJuiceEngine {
      * Fast kick and smooth exponential decay for in-world station recoil/recharge animations.
      */
     public static float computeStationRecoilOffset(float ticksSincePulse, float durationTicks, float maxKick) {
-        if (!Float.isFinite(ticksSincePulse) || !Float.isFinite(durationTicks) || !Float.isFinite(maxKick)
-                || ticksSincePulse < 0.0F || durationTicks <= 0.0F || maxKick == 0.0F || ticksSincePulse >= durationTicks) {
+        if (!Float.isFinite(ticksSincePulse)
+                || !Float.isFinite(durationTicks)
+                || !Float.isFinite(maxKick)
+                || ticksSincePulse < 0.0F
+                || durationTicks <= 0.0F
+                || maxKick == 0.0F
+                || ticksSincePulse >= durationTicks) {
             return 0.0F;
         }
         float progress = ticksSincePulse / durationTicks;
@@ -244,13 +252,7 @@ public final class UxJuiceEngine {
      * Computes ultra-subtle static perimeter status vignette (continuous breathing removed).
      */
     public static VignetteState computeVignetteState(
-            boolean infected,
-            boolean sporeRot,
-            boolean suppressed,
-            boolean highThreat,
-            float pulsePhase,
-            float scale
-    ) {
+            boolean infected, boolean sporeRot, boolean suppressed, boolean highThreat, float pulsePhase, float scale) {
         if (!Float.isFinite(scale) || scale <= 0.0F) {
             return new VignetteState(0, 0.0F);
         }
@@ -321,7 +323,8 @@ public final class UxJuiceEngine {
         return new TurretVisualState(tier >= 3 ? 0.24F : 0.18F, healthyTint);
     }
 
-    public static StationVisualState computeBenchVisualState(int effectiveLabTier, boolean hasOutput, boolean blockedByAct) {
+    public static StationVisualState computeBenchVisualState(
+            int effectiveLabTier, boolean hasOutput, boolean blockedByAct) {
         if (blockedByAct) {
             return new StationVisualState(0.60F, 0.008F, 0xEBFFB703);
         }

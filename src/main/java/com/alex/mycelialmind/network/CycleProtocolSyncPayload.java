@@ -28,8 +28,8 @@ public record CycleProtocolSyncPayload(
         int bestCycleNumber,
         int lastCompletedScore,
         String lastCompletedGrade,
-        boolean openScreen
-) implements CustomPacketPayload {
+        boolean openScreen)
+        implements CustomPacketPayload {
     public static final Type<CycleProtocolSyncPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "cycle_protocol_sync"));
 
@@ -48,8 +48,7 @@ public record CycleProtocolSyncPayload(
                     ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.STRING_UTF8.decode(buf),
-                    ByteBufCodecs.BOOL.decode(buf)
-            );
+                    ByteBufCodecs.BOOL.decode(buf));
         }
 
         @Override
@@ -64,7 +63,8 @@ public record CycleProtocolSyncPayload(
             ByteBufCodecs.VAR_INT.encode(buf, payload.bestScore());
             ByteBufCodecs.VAR_INT.encode(buf, payload.bestCycleNumber());
             ByteBufCodecs.VAR_INT.encode(buf, payload.lastCompletedScore());
-            ByteBufCodecs.STRING_UTF8.encode(buf, payload.lastCompletedGrade() != null ? payload.lastCompletedGrade() : "");
+            ByteBufCodecs.STRING_UTF8.encode(
+                    buf, payload.lastCompletedGrade() != null ? payload.lastCompletedGrade() : "");
             ByteBufCodecs.BOOL.encode(buf, payload.openScreen());
         }
     };
@@ -75,9 +75,7 @@ public record CycleProtocolSyncPayload(
                 || HiveMindSavedData.get(level).isMatriarchDefeated();
         HiveCycleSavedData cycles = HiveCycleSavedData.get(overworld);
         long now = overworld.getGameTime();
-        int elapsedSec = cycles.isCycleActive()
-                ? (int) Math.max(0L, (now - cycles.getCycleStartGameTime()) / 20L)
-                : 0;
+        int elapsedSec = cycles.isCycleActive() ? (int) Math.max(0L, (now - cycles.getCycleStartGameTime()) / 20L) : 0;
         return new CycleProtocolSyncPayload(
                 unlocked,
                 cycles.isCycleActive(),
@@ -90,8 +88,7 @@ public record CycleProtocolSyncPayload(
                 cycles.getBestCycleNumber(),
                 cycles.getLastCompletedScore(),
                 cycles.getLastCompletedGrade(),
-                openScreen
-        );
+                openScreen);
     }
 
     public static void syncToPlayer(ServerPlayer player, boolean openScreen) {

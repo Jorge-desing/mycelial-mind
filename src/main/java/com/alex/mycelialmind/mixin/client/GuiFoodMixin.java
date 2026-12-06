@@ -20,9 +20,11 @@ public abstract class GuiFoodMixin {
 
     @WrapOperation(
             method = "renderFood",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/player/Player;hasEffect(Lnet/minecraft/core/Holder;)Z"))
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/entity/player/Player;hasEffect(Lnet/minecraft/core/Holder;)Z"))
     private boolean mycelialmind$showSporeRotFoodSprites(
             Player player, Holder<MobEffect> effect, Operation<Boolean> original) {
         boolean vanillaHasEffect = original.call(player, effect);

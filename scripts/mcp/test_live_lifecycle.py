@@ -247,6 +247,52 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[1][0])
         self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[1][1].get("GRADLE_OPTS", ""))
 
+    async def test_smoke_server_applies_lock_then_tls_fallbacks(self):
+        import os
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            local_home = root / ".gradle-user-home"
+            local_home.mkdir()
+            calls = []
+            processes = [Process(), Process(), Process()]
+
+            def launch(cmd, **kwargs):
+                calls.append((list(cmd), dict(kwargs.get("env") or {})))
+                if len(calls) == 1:
+                    message = b"java.nio.file.AccessDeniedException: C:\\Users\\test\\.gradle\\wrapper\\dists\\gradle.zip.lck\\n"
+                elif len(calls) == 2:
+                    message = b"java.security.KeyManagementException: problem accessing trust store\\n"
+                else:
+                    message = b"RCON running on 127.0.0.1\\n"
+                kwargs["stdout"].write(message)
+                kwargs["stdout"].flush()
+                processes[len(calls) - 1].running = len(calls) == 3
+                return processes[len(calls) - 1]
+
+            clean_env = {key: value for key, value in os.environ.items() if key != "GRADLE_USER_HOME"}
+            with (
+                patch.dict(os.environ, clean_env, clear=True),
+                patch.object(server, "REPO_ROOT", root),
+                patch.object(server.subprocess, "Popen", side_effect=launch),
+                patch.object(server, "_rcon_command_sync", return_value={"ok": True, "response": ""}),
+            ):
+                result = await server.start_smoke_server(timeout_secs=3)
+                session_id = result["session_id"]
+                server._LIVE_SESSIONS[session_id]["log_fh"].close()
+                server._LIVE_SESSIONS.pop(session_id, None)
+
+        self.assertTrue(result["ok"], result)
+        self.assertTrue(result["gradle_home_fallback"])
+        self.assertTrue(result["gradle_tls_fallback"])
+        self.assertEqual(len(calls), 3)
+        self.assertIn("--offline", calls[1][0])
+        self.assertEqual(calls[1][1].get("GRADLE_USER_HOME"), str(local_home))
+        self.assertIn("--offline", calls[2][0])
+        self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[2][0])
+        self.assertEqual(calls[2][1].get("GRADLE_USER_HOME"), str(local_home))
+        self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[2][1].get("GRADLE_OPTS", ""))
+
 
 if __name__ == "__main__":
     unittest.main()

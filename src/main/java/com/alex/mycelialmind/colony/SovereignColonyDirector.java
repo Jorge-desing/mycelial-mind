@@ -13,6 +13,7 @@ import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -31,8 +32,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
-import java.util.List;
-
 /**
  * Coordinates Sovereign Colony passive aura buffs (Chimeras/Drones/Symbionts),
  * Rival Hive Mind probe raids against active colonies, and periodic client syncs.
@@ -40,8 +39,7 @@ import java.util.List;
 public final class SovereignColonyDirector {
     private static final String TAG_RIVAL_COLONY_ID = "MycelialRivalColonyTarget";
 
-    private SovereignColonyDirector() {
-    }
+    private SovereignColonyDirector() {}
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
@@ -64,7 +62,9 @@ public final class SovereignColonyDirector {
         int activeCycle = cycles.isCycleActive() ? cycles.getActiveCycleNumber() : 0;
 
         for (SovereignColonyData colony : saved.getAllColonies()) {
-            if (!level.isLoaded(colony.getNexusPos()) || !com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(level, colony.getNexusPos())) {
+            if (!level.isLoaded(colony.getNexusPos())
+                    || !com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isColonyActive(
+                            level, colony.getNexusPos())) {
                 continue;
             }
             applyGuardianAura(level, colony);
@@ -120,12 +120,10 @@ public final class SovereignColonyDirector {
      * while easing dimensional stress when Acoustic Caution is inactive.
      */
     public static boolean stepEpigeneticAssimilation(
-            ServerLevel level,
-            SovereignColonyData colony,
-            SovereignColonySavedData saved,
-            long now
-    ) {
-        if (level == null || colony == null || saved == null
+            ServerLevel level, SovereignColonyData colony, SovereignColonySavedData saved, long now) {
+        if (level == null
+                || colony == null
+                || saved == null
                 || ColonySymbioticResonance.isAcousticCautionActive(level, colony, now)) {
             return false;
         }
@@ -145,14 +143,22 @@ public final class SovereignColonyDirector {
         }
         int gainedBiomass = ColonySymbioticResonance.computeEpigeneticAssimilationBiomass(drained, colony.getTier());
         colony.addBiomass(gainedBiomass);
-        colony.setColonyMorale(Math.min(100.0D, colony.getColonyMorale() + ColonySymbioticResonance.ASSIMILATION_MORALE_BONUS));
+        colony.setColonyMorale(
+                Math.min(100.0D, colony.getColonyMorale() + ColonySymbioticResonance.ASSIMILATION_MORALE_BONUS));
         saved.setDirty();
-        level.sendParticles(ModParticles.BIO_LUME.get(),
-                nexusPos.getX() + 0.5D, nexusPos.getY() + 1.15D, nexusPos.getZ() + 0.5D,
-                6, 0.45D, 0.30D, 0.45D, 0.02D);
+        level.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                nexusPos.getX() + 0.5D,
+                nexusPos.getY() + 1.15D,
+                nexusPos.getZ() + 0.5D,
+                6,
+                0.45D,
+                0.30D,
+                0.45D,
+                0.02D);
         if (DimensionalHomeostasisDirector.isHomeostasisDimension(level)) {
-            DimensionalHomeostasisSavedData.get(level).addStress(
-                    new ChunkPos(nexusPos), -ColonySymbioticResonance.ASSIMILATION_HOMEOSTASIS_CALM, now);
+            DimensionalHomeostasisSavedData.get(level)
+                    .addStress(new ChunkPos(nexusPos), -ColonySymbioticResonance.ASSIMILATION_HOMEOSTASIS_CALM, now);
         }
         return true;
     }
@@ -162,7 +168,8 @@ public final class SovereignColonyDirector {
             return 0;
         }
         long now = level.getGameTime();
-        int count = SovereignColonyEngine.computeRivalRaidSquadSize(colony.getTier(), colony.getRoster().size(), activeCycle);
+        int count = SovereignColonyEngine.computeRivalRaidSquadSize(
+                colony.getTier(), colony.getRoster().size(), activeCycle);
         BlockPos nexus = colony.getNexusPos();
         int spawned = 0;
         for (int i = 0; i < count; i++) {
@@ -201,8 +208,16 @@ public final class SovereignColonyDirector {
             colony.setActiveRaidRemaining(spawned);
             SovereignColonySavedData.get(level).setDirty();
             level.playSound(null, nexus, ModSounds.COLONY_RAID_HORN.get(), SoundSource.HOSTILE, 1.1F, 1.05F);
-            level.sendParticles(ModParticles.PSYCHIC_WAVE.get(),
-                    nexus.getX() + 0.5, nexus.getY() + 1.2, nexus.getZ() + 0.5, 1, 0, 0, 0, 0);
+            level.sendParticles(
+                    ModParticles.PSYCHIC_WAVE.get(),
+                    nexus.getX() + 0.5,
+                    nexus.getY() + 1.2,
+                    nexus.getZ() + 0.5,
+                    1,
+                    0,
+                    0,
+                    0,
+                    0);
 
             for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(nexus).inflate(64.0D))) {
                 player.displayClientMessage(
@@ -247,13 +262,19 @@ public final class SovereignColonyDirector {
             colony.recordRaidVictory();
             colony.addDomainXp(xpGain);
             colony.recalculateMorale();
-            level.playSound(null, colony.getNexusPos(), ModSounds.COLONY_SYMBIONT_PROMOTE.get(),
-                    SoundSource.BLOCKS, 1.1F, 1.2F);
-            for (ServerPlayer player : level.getEntitiesOfClass(
-                    ServerPlayer.class, new AABB(colony.getNexusPos()).inflate(64.0D))) {
-                player.displayClientMessage(Component.translatable(
-                        "message.mycelialmind.sovereign_rival_raid_defeated", xpGain)
-                        .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD), false);
+            level.playSound(
+                    null,
+                    colony.getNexusPos(),
+                    ModSounds.COLONY_SYMBIONT_PROMOTE.get(),
+                    SoundSource.BLOCKS,
+                    1.1F,
+                    1.2F);
+            for (ServerPlayer player :
+                    level.getEntitiesOfClass(ServerPlayer.class, new AABB(colony.getNexusPos()).inflate(64.0D))) {
+                player.displayClientMessage(
+                        Component.translatable("message.mycelialmind.sovereign_rival_raid_defeated", xpGain)
+                                .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD),
+                        false);
                 SovereignColonySyncPayload.syncToPlayer(player, colony.getNexusPos(), false);
             }
         }

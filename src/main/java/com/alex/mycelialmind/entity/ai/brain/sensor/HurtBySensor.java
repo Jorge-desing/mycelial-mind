@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.entity.ai.brain.sensor;
 
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,17 +11,13 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 
-import java.util.List;
-
 /**
  * Records recent {@link DamageSource} and attacking {@link LivingEntity} into {@code HURT_BY} / {@code HURT_BY_ENTITY},
  * clearing expired or unreachable attackers.
  */
 public class HurtBySensor<E extends Mob> extends PredicateSensor<DamageSource, E> {
-    private static final List<MemoryModuleType<?>> MEMORIES = List.of(
-            MemoryModuleType.HURT_BY,
-            MemoryModuleType.HURT_BY_ENTITY
-    );
+    private static final List<MemoryModuleType<?>> MEMORIES =
+            List.of(MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY);
 
     public HurtBySensor() {
         super((source, mob) -> true);

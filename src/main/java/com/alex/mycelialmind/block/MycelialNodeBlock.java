@@ -8,6 +8,8 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.util.MycelialRedstoneTelemetry;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -23,9 +25,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Synaptic Relay anchor for the Mycelial Network. Amplifies local Hive learning,
@@ -73,7 +72,8 @@ public class MycelialNodeBlock extends Block implements ServerTickingEntityBlock
             if (hive.getThreatLevel() >= 5.0 && level.hasNearbyAlivePlayer(pos.getX(), pos.getY(), pos.getZ(), 48.0)) {
                 SporelingEntity sporeling = ModEntities.SPORELING.get().create(level);
                 if (sporeling != null) {
-                    sporeling.moveTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+                    sporeling.moveTo(
+                            pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
                     sporeling.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.SPAWNER, null);
                     if (level.noCollision(sporeling)) {
                         level.addFreshEntity(sporeling);
@@ -92,7 +92,8 @@ public class MycelialNodeBlock extends Block implements ServerTickingEntityBlock
 
     @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, BlockEntityType<T> type) {
         return ServerTickingEntityBlock.createServerTicker(
                 level, type, ModBlockEntities.SYNAPTIC_NODE.get(), SynapticNodeBlockEntity::serverTick);
     }
@@ -114,7 +115,8 @@ public class MycelialNodeBlock extends Block implements ServerTickingEntityBlock
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable(tooltipKey()).withStyle(tooltipColor()));
     }
 }

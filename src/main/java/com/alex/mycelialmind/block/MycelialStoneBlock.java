@@ -3,6 +3,7 @@ package com.alex.mycelialmind.block;
 import com.alex.mycelialmind.hive.EcosystemPurposeEngine;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -13,8 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-
-import java.util.List;
 
 /**
  * Living subterranean mineral substrate enriched with latent mycelium.
@@ -33,27 +32,36 @@ public class MycelialStoneBlock extends Block {
         boolean matured = false;
         if (above.is(ModBlocks.RECLAIMED_BLOOM.get()) && !above.getValue(ReclaimedBloomBlock.MATURE)) {
             level.setBlockAndUpdate(abovePos, above.setValue(ReclaimedBloomBlock.MATURE, true));
-            level.scheduleTick(abovePos, ModBlocks.RECLAIMED_BLOOM.get(), EcosystemPurposeEngine.BLOOM_AURA_INTERVAL_TICKS);
+            level.scheduleTick(
+                    abovePos, ModBlocks.RECLAIMED_BLOOM.get(), EcosystemPurposeEngine.BLOOM_AURA_INTERVAL_TICKS);
             matured = true;
         } else if (above.is(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
                 && !above.getValue(BioluminescentMycelialCapBlock.MATURE)) {
             level.setBlockAndUpdate(abovePos, above.setValue(BioluminescentMycelialCapBlock.MATURE, true));
             matured = true;
-        } else if (above.is(ModBlocks.MYCELIAL_TENDRILS.get())
-                && !above.getValue(MycelialTendrilsBlock.MATURE)) {
+        } else if (above.is(ModBlocks.MYCELIAL_TENDRILS.get()) && !above.getValue(MycelialTendrilsBlock.MATURE)) {
             level.setBlockAndUpdate(abovePos, above.setValue(MycelialTendrilsBlock.MATURE, true));
             matured = true;
         }
         if (matured) {
             level.updateNeighbourForOutputSignal(abovePos, above.getBlock());
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    abovePos.getX() + 0.5D, abovePos.getY() + 0.45D, abovePos.getZ() + 0.5D,
-                    6, 0.25D, 0.2D, 0.25D, 0.02D);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    abovePos.getX() + 0.5D,
+                    abovePos.getY() + 0.45D,
+                    abovePos.getZ() + 0.5D,
+                    6,
+                    0.25D,
+                    0.2D,
+                    0.25D,
+                    0.02D);
         }
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.mycelialmind.block.mycelial_stone").withStyle(ChatFormatting.DARK_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.mycelialmind.block.mycelial_stone")
+                .withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

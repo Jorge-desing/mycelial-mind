@@ -8,13 +8,12 @@ import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.neoforged.fml.ModList;
-
-import java.util.List;
 
 /** Shows our stonecutting recipes on Create's saw when no Create-EMI bridge is present. */
 final class CreateSawEmiCompat {
@@ -57,7 +56,8 @@ final class CreateSawEmiCompat {
             Class<?> configs = Class.forName("com.simibubi.create.infrastructure.config.AllConfigs");
             Object server = configs.getMethod("server").invoke(null);
             Object recipes = server.getClass().getField("recipes").get(server);
-            Object option = recipes.getClass().getField("allowStonecuttingOnSaw").get(recipes);
+            Object option =
+                    recipes.getClass().getField("allowStonecuttingOnSaw").get(recipes);
             return Boolean.TRUE.equals(option.getClass().getMethod("get").invoke(option));
         } catch (ReflectiveOperationException | LinkageError exception) {
             MycelialMind.LOGGER.warn("Unable to read Create's saw recipe setting", exception);
@@ -66,10 +66,16 @@ final class CreateSawEmiCompat {
     }
 
     private static final class SawRecipe extends BasicEmiRecipe {
-        private SawRecipe(EmiRecipeCategory category, ResourceLocation sourceId, StonecutterRecipe recipe,
-                          net.minecraft.core.HolderLookup.Provider registries) {
-            super(category, ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID,
-                    "/create_saw/" + sourceId.getPath()), 90, 30);
+        private SawRecipe(
+                EmiRecipeCategory category,
+                ResourceLocation sourceId,
+                StonecutterRecipe recipe,
+                net.minecraft.core.HolderLookup.Provider registries) {
+            super(
+                    category,
+                    ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "/create_saw/" + sourceId.getPath()),
+                    90,
+                    30);
             inputs = List.of(EmiIngredient.of(recipe.getIngredients().getFirst()));
             outputs = List.of(EmiStack.of(recipe.getResultItem(registries)));
         }

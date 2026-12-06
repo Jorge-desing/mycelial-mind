@@ -1,15 +1,14 @@
 package com.alex.mycelialmind.entity;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /**
  * Keeps owner assignments for persistent Chimeras, including entities in unloaded chunks.
@@ -20,11 +19,8 @@ public final class ChimeraOwnershipSavedData extends SavedData {
     private static final String TAG_ENTITY = "Entity";
     private static final String TAG_OWNER = "Owner";
 
-    private static final SavedData.Factory<ChimeraOwnershipSavedData> FACTORY = new SavedData.Factory<>(
-            ChimeraOwnershipSavedData::new,
-            ChimeraOwnershipSavedData::load,
-            null
-    );
+    private static final SavedData.Factory<ChimeraOwnershipSavedData> FACTORY =
+            new SavedData.Factory<>(ChimeraOwnershipSavedData::new, ChimeraOwnershipSavedData::load, null);
 
     private final Map<UUID, UUID> ownerByEntity = new HashMap<>();
 

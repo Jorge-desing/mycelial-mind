@@ -12,14 +12,13 @@ import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.EnumSet;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-
-import javax.annotation.Nullable;
-import java.util.EnumSet;
 
 /**
  * Architect caste goal: restores Symbiotic Node stability, clears jammed Purification Turrets,
@@ -28,6 +27,7 @@ import java.util.EnumSet;
 public class SymbiontArchitectGoal extends AbstractSymbiontCasteGoal {
     @Nullable
     private ColonyOrder activeOrder;
+
     private int navTicks = 0;
     private int workTimer = 0;
 
@@ -54,8 +54,13 @@ public class SymbiontArchitectGoal extends AbstractSymbiontCasteGoal {
 
         long now = level.getGameTime();
         if (activeOrder == null || !activeOrder.isReservedBy(worker.getUUID(), now)) {
-            activeOrder = colony.getOrderBoard().claimBestOrder(
-                    worker.getUUID(), SymbiontCaste.ARCHITECT, worker.blockPosition(), now, ColonyOrderBoard.DEFAULT_LEASE_TICKS);
+            activeOrder = colony.getOrderBoard()
+                    .claimBestOrder(
+                            worker.getUUID(),
+                            SymbiontCaste.ARCHITECT,
+                            worker.blockPosition(),
+                            now,
+                            ColonyOrderBoard.DEFAULT_LEASE_TICKS);
             navTicks = 0;
             workTimer = 0;
         }
@@ -63,7 +68,8 @@ public class SymbiontArchitectGoal extends AbstractSymbiontCasteGoal {
         if (activeOrder == null) {
             worker.setTaskState("inspecting_bastion");
             BlockPos anchor = colony.getNexusPos();
-            if (worker.blockPosition().distSqr(anchor) > 49.0D && worker.getNavigation().isDone()) {
+            if (worker.blockPosition().distSqr(anchor) > 49.0D
+                    && worker.getNavigation().isDone()) {
                 worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 1.05D);
             }
             return;
@@ -92,7 +98,10 @@ public class SymbiontArchitectGoal extends AbstractSymbiontCasteGoal {
         worker.getNavigation().stop();
         worker.getLookControl().setLookAt(target.getX() + 0.5D, target.getY() + 0.5D, target.getZ() + 0.5D);
         int interval = SovereignColonyEngine.computeWorkIntervalTicks(
-                22, worker.getRank(), worker.getTemperament(), colony.getColonyMorale(),
+                22,
+                worker.getRank(),
+                worker.getTemperament(),
+                colony.getColonyMorale(),
                 colony.hasTrait(SovereignTrait.LIVING_BULWARK));
         workTimer++;
         if (workTimer < interval) {
@@ -112,19 +121,30 @@ public class SymbiontArchitectGoal extends AbstractSymbiontCasteGoal {
             level.playSound(null, target, ModSounds.SYMBIOTIC_NODE_CHARGE.get(), worker.getSoundSource(), 0.7F, 1.2F);
         } else if (be instanceof PurificationTurretBlockEntity turret && turret.isJammed()) {
             turret.clearCorrosiveJam();
-            level.playSound(null, target, ModSounds.PURIFICATION_TURRET_REPAIR.get(), worker.getSoundSource(), 0.8F, 1.15F);
+            level.playSound(
+                    null, target, ModSounds.PURIFICATION_TURRET_REPAIR.get(), worker.getSoundSource(), 0.8F, 1.15F);
         } else {
             BlockState state = level.getBlockState(target);
             if (state.is(ModBlocks.CREEPING_MYCELIUM.get())) {
                 level.setBlockAndUpdate(target, Blocks.MOSS_BLOCK.defaultBlockState());
-            } else if (colony.getWorkZones(SovereignColonyData.WorkZoneType.BUILD).contains(target)
+            } else if (colony.getWorkZones(SovereignColonyData.WorkZoneType.BUILD)
+                            .contains(target)
                     && (state.isAir() || state.canBeReplaced())
                     && colony.consumeBiomass(1)) {
-                level.setBlockAndUpdate(target, ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
+                level.setBlockAndUpdate(
+                        target, ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
             }
         }
-        level.sendParticles(ModParticles.PURIFIER_CROSS.get(),
-                target.getX() + 0.5, target.getY() + 0.8, target.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.03);
+        level.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                target.getX() + 0.5,
+                target.getY() + 0.8,
+                target.getZ() + 0.5,
+                8,
+                0.3,
+                0.3,
+                0.3,
+                0.03);
         worker.recordWorkCompleted(level, ColonyOrder.OrderType.REPAIR_STRUCTURE, 10);
     }
 

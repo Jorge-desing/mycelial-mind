@@ -8,19 +8,12 @@ import com.alex.mycelialmind.hive.HiveStrain;
  */
 public final class ClientDiplomacyCache {
     private record Snapshot(
-            int amberRep,
-            int crimsonRep,
-            int truceTicks,
-            int betrayalTicks,
-            HiveStrain selectedStrain
-    ) {
-    }
+            int amberRep, int crimsonRep, int truceTicks, int betrayalTicks, HiveStrain selectedStrain) {}
 
     private static final Snapshot EMPTY = new Snapshot(0, 0, 0, 0, HiveStrain.AMBER);
     private static Snapshot state = EMPTY;
 
-    private ClientDiplomacyCache() {
-    }
+    private ClientDiplomacyCache() {}
 
     public static void clear() {
         state = EMPTY;
@@ -33,8 +26,7 @@ public final class ClientDiplomacyCache {
                 payload.crimsonRep(),
                 payload.truceTicks(),
                 payload.betrayalTicks(),
-                strain.isSchismStrain() ? strain : HiveStrain.AMBER
-        );
+                strain.isSchismStrain() ? strain : HiveStrain.AMBER);
     }
 
     public static int getAmberRep() {

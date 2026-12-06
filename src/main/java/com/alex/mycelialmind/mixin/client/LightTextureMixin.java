@@ -21,10 +21,11 @@ public abstract class LightTextureMixin {
 
     @WrapOperation(
             method = "updateLightTexture",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/core/Holder;)Z",
-                    ordinal = 0))
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/core/Holder;)Z",
+                            ordinal = 0))
     private boolean mycelialmind$hasNightVisionOrSynapticVision(
             LocalPlayer player, Holder<MobEffect> effect, Operation<Boolean> original) {
         boolean vanillaHasEffect = original.call(player, effect);
@@ -36,9 +37,11 @@ public abstract class LightTextureMixin {
 
     @WrapOperation(
             method = "updateLightTexture",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/GameRenderer;getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"))
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/renderer/GameRenderer;getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"))
     private float mycelialmind$adjustSynapticNightVisionScale(
             LivingEntity entity, float partialTicks, Operation<Float> original) {
         float vanillaScale = entity != null && entity.hasEffect(MobEffects.NIGHT_VISION)

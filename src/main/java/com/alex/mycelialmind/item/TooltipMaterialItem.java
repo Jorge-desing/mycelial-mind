@@ -1,13 +1,12 @@
 package com.alex.mycelialmind.item;
 
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-
-import javax.annotation.Nullable;
-import java.util.List;
 
 /**
  * Simple progression material item that renders a localized descriptive tooltip.
@@ -15,8 +14,10 @@ import java.util.List;
 public class TooltipMaterialItem extends Item {
     private final String tooltipKey;
     private final ChatFormatting color;
+
     @Nullable
     private final String secondaryTooltipKey;
+
     @Nullable
     private final ChatFormatting secondaryColor;
 
@@ -29,8 +30,7 @@ public class TooltipMaterialItem extends Item {
             String tooltipKey,
             ChatFormatting color,
             @Nullable String secondaryTooltipKey,
-            @Nullable ChatFormatting secondaryColor
-    ) {
+            @Nullable ChatFormatting secondaryColor) {
         super(properties);
         this.tooltipKey = tooltipKey;
         this.color = color;

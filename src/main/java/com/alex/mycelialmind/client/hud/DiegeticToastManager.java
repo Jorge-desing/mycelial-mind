@@ -2,14 +2,13 @@ package com.alex.mycelialmind.client.hud;
 
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-
-import java.util.ArrayDeque;
-import java.util.Deque;
 
 /**
  * Diegetic HUD toast manager displaying Act transitions, absorbed Field Engrams,
@@ -44,20 +43,13 @@ public final class DiegeticToastManager {
         }
     }
 
-    public record ToastEntry(
-            ToastCategory category,
-            Component title,
-            Component subtitle,
-            int durationMs
-    ) {
-    }
+    public record ToastEntry(ToastCategory category, Component title, Component subtitle, int durationMs) {}
 
     private static final Deque<ToastEntry> QUEUE = new ArrayDeque<>();
     private static ToastEntry activeToast = null;
     private static long activeStartMs = 0L;
 
-    private DiegeticToastManager() {
-    }
+    private DiegeticToastManager() {}
 
     public static synchronized void clear() {
         QUEUE.clear();
@@ -70,7 +62,8 @@ public final class DiegeticToastManager {
             return;
         }
         String newTitle = title.getString();
-        if (activeToast != null && activeToast.category() == category
+        if (activeToast != null
+                && activeToast.category() == category
                 && activeToast.title().getString().equals(newTitle)) {
             return;
         }
@@ -79,7 +72,8 @@ public final class DiegeticToastManager {
                 return;
             }
         }
-        ToastEntry entry = new ToastEntry(category, title, subtitle != null ? subtitle : Component.empty(), DEFAULT_DURATION_MS);
+        ToastEntry entry =
+                new ToastEntry(category, title, subtitle != null ? subtitle : Component.empty(), DEFAULT_DURATION_MS);
         boolean highPriority = category == ToastCategory.ACT_TRANSITION || category == ToastCategory.CYCLE_EVENT;
         if (highPriority) {
             if (QUEUE.size() >= MAX_QUEUE) {
@@ -103,7 +97,7 @@ public final class DiegeticToastManager {
      */
     public static float[] computeToastAlphaAndSlide(long elapsedMs, int durationMs) {
         if (elapsedMs < 0L || durationMs <= 0 || elapsedMs >= durationMs) {
-            return new float[]{0.0F, 12.0F};
+            return new float[] {0.0F, 12.0F};
         }
         float alpha = 1.0F;
         float slide = 0.0F;
@@ -116,7 +110,7 @@ public final class DiegeticToastManager {
             alpha = Math.max(0.0F, Math.min(1.0F, rem));
             slide = (1.0F - alpha) * 8.0F;
         }
-        return new float[]{Math.max(0.0F, Math.min(1.0F, alpha)), slide};
+        return new float[] {Math.max(0.0F, Math.min(1.0F, alpha)), slide};
     }
 
     public static void render(GuiGraphics graphics, Font font, int screenW, int screenH) {
@@ -161,7 +155,8 @@ public final class DiegeticToastManager {
 
         int alphaByte = Math.max(8, Math.min(255, Math.round(alpha * 225.0F)));
         int bg = (alphaByte << 24) | 0x150B24;
-        int accent = (Math.max(16, Math.round(alpha * 255.0F)) << 24) | (current.category().accentArgb() & 0xFFFFFF);
+        int accent = (Math.max(16, Math.round(alpha * 255.0F)) << 24)
+                | (current.category().accentArgb() & 0xFFFFFF);
 
         graphics.fill(x, y, x + cardW, y + cardH, bg);
         graphics.renderOutline(x, y, cardW, cardH, accent);
@@ -175,10 +170,22 @@ public final class DiegeticToastManager {
 
         Component tag = Component.translatable(current.category().tagKey());
         drawScaled(graphics, font, tag, x + 7, y + 4, cardW - 14, accent);
-        drawScaled(graphics, font, current.title(), x + 7, y + 14, cardW - 14,
+        drawScaled(
+                graphics,
+                font,
+                current.title(),
+                x + 7,
+                y + 14,
+                cardW - 14,
                 (Math.round(alpha * 255.0F) << 24) | 0xFFFFFF);
         if (!current.subtitle().getString().isEmpty()) {
-            drawScaled(graphics, font, current.subtitle(), x + 7, y + 23, cardW - 14,
+            drawScaled(
+                    graphics,
+                    font,
+                    current.subtitle(),
+                    x + 7,
+                    y + 23,
+                    cardW - 14,
                     (Math.round(alpha * 240.0F) << 24) | 0xC7BCE0);
         }
     }
@@ -203,12 +210,13 @@ public final class DiegeticToastManager {
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && mc.getSoundManager() != null) {
-            float pitch = switch (category) {
-                case ACT_TRANSITION -> 1.15F;
-                case FIELD_ENGRAM -> 1.38F;
-                case SECRET_UNLOCKED -> 1.48F;
-                case CYCLE_EVENT -> 0.92F;
-            };
+            float pitch =
+                    switch (category) {
+                        case ACT_TRANSITION -> 1.15F;
+                        case FIELD_ENGRAM -> 1.38F;
+                        case SECRET_UNLOCKED -> 1.48F;
+                        case CYCLE_EVENT -> 0.92F;
+                    };
             mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SYNAPTIC_PULSE.get(), pitch, 0.55F));
         }
     }

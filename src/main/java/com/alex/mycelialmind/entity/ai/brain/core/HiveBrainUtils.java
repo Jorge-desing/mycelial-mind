@@ -1,21 +1,19 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
-import javax.annotation.Nullable;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-
 /**
  * Null-safe utilities for reading and mutating vanilla {@link Brain} memories and combat targets.
  */
 public final class HiveBrainUtils {
-    private HiveBrainUtils() {
-    }
+    private HiveBrainUtils() {}
 
     public static <T> T memoryOrDefault(LivingEntity entity, MemoryModuleType<T> type, Supplier<T> fallback) {
         return memoryOrDefault(entity.getBrain(), type, fallback);
@@ -87,8 +85,7 @@ public final class HiveBrainUtils {
         setForgettableMemory(entity.getBrain(), type, value, expiryTicks);
     }
 
-    public static <T> void setForgettableMemory(
-            Brain<?> brain, MemoryModuleType<T> type, T value, int expiryTicks) {
+    public static <T> void setForgettableMemory(Brain<?> brain, MemoryModuleType<T> type, T value, int expiryTicks) {
         brain.setMemoryWithExpiry(type, value, Math.max(1, expiryTicks));
     }
 
@@ -139,8 +136,8 @@ public final class HiveBrainUtils {
     }
 
     public static boolean canSee(LivingEntity viewer, LivingEntity target) {
-        Optional<NearestVisibleLivingEntities> visible = viewer.getBrain()
-                .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+        Optional<NearestVisibleLivingEntities> visible =
+                viewer.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
         if (visible.isPresent()) {
             return visible.get().contains(target);
         }

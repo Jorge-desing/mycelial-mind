@@ -30,8 +30,8 @@ public record DiscoverySyncPayload(
         int researchStageMask,
         int recordedThreatPermille,
         int lastThreatDropPermille,
-        int discoveredEngramsMask
-) implements CustomPacketPayload {
+        int discoveredEngramsMask)
+        implements CustomPacketPayload {
     public static final Type<DiscoverySyncPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "discovery_sync"));
 
@@ -43,11 +43,23 @@ public record DiscoverySyncPayload(
             int craftedMilestonesMask,
             int rareVariantsFound,
             int bastionScore,
-            int highestActTier
-    ) {
-        this(scannedSpeciesMask, discoveredTraitsMask, discoveredStrainsMask, discoveredSecretsMask,
-                craftedMilestonesMask, rareVariantsFound, bastionScore, highestActTier,
-                0, "", 0, 0, 0, 0, 0);
+            int highestActTier) {
+        this(
+                scannedSpeciesMask,
+                discoveredTraitsMask,
+                discoveredStrainsMask,
+                discoveredSecretsMask,
+                craftedMilestonesMask,
+                rareVariantsFound,
+                bastionScore,
+                highestActTier,
+                0,
+                "",
+                0,
+                0,
+                0,
+                0,
+                0);
     }
 
     public DiscoverySyncPayload(
@@ -64,12 +76,23 @@ public record DiscoverySyncPayload(
             int pinnedExpeditionGoal,
             int researchStageMask,
             int recordedThreatPermille,
-            int lastThreatDropPermille
-    ) {
-        this(scannedSpeciesMask, discoveredTraitsMask, discoveredStrainsMask, discoveredSecretsMask,
-                craftedMilestonesMask, rareVariantsFound, bastionScore, highestActTier,
-                lastObservationCode, lastObservationDimension, pinnedExpeditionGoal,
-                researchStageMask, recordedThreatPermille, lastThreatDropPermille, 0);
+            int lastThreatDropPermille) {
+        this(
+                scannedSpeciesMask,
+                discoveredTraitsMask,
+                discoveredStrainsMask,
+                discoveredSecretsMask,
+                craftedMilestonesMask,
+                rareVariantsFound,
+                bastionScore,
+                highestActTier,
+                lastObservationCode,
+                lastObservationDimension,
+                pinnedExpeditionGoal,
+                researchStageMask,
+                recordedThreatPermille,
+                lastThreatDropPermille,
+                0);
     }
 
     public static final StreamCodec<ByteBuf, DiscoverySyncPayload> STREAM_CODEC = new StreamCodec<>() {
@@ -90,8 +113,7 @@ public record DiscoverySyncPayload(
                     ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf),
                     ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf)
-            );
+                    ByteBufCodecs.VAR_INT.decode(buf));
         }
 
         @Override
@@ -105,7 +127,8 @@ public record DiscoverySyncPayload(
             ByteBufCodecs.VAR_INT.encode(buf, payload.bastionScore());
             ByteBufCodecs.VAR_INT.encode(buf, payload.highestActTier());
             ByteBufCodecs.VAR_INT.encode(buf, payload.lastObservationCode());
-            ByteBufCodecs.STRING_UTF8.encode(buf, payload.lastObservationDimension() != null ? payload.lastObservationDimension() : "");
+            ByteBufCodecs.STRING_UTF8.encode(
+                    buf, payload.lastObservationDimension() != null ? payload.lastObservationDimension() : "");
             ByteBufCodecs.VAR_INT.encode(buf, payload.pinnedExpeditionGoal());
             ByteBufCodecs.VAR_INT.encode(buf, payload.researchStageMask());
             ByteBufCodecs.VAR_INT.encode(buf, payload.recordedThreatPermille());
@@ -116,7 +139,8 @@ public record DiscoverySyncPayload(
 
     public static DiscoverySyncPayload forPlayer(ServerPlayer player) {
         PlayerDiscoveryData data = player.getData(ModAttachments.DISCOVERY);
-        int highestActTier = StructureProgressionPolicy.resolveTier(player.serverLevel()).level();
+        int highestActTier =
+                StructureProgressionPolicy.resolveTier(player.serverLevel()).level();
         return new DiscoverySyncPayload(
                 data.getScannedSpeciesMask(),
                 data.getDiscoveredTraitsMask(),
@@ -132,8 +156,7 @@ public record DiscoverySyncPayload(
                 data.getResearchStageMask(),
                 data.getRecordedThreatPermille(),
                 data.getLastThreatDropPermille(),
-                data.getDiscoveredEngramsMask()
-        );
+                data.getDiscoveredEngramsMask());
     }
 
     public static void syncToPlayer(ServerPlayer player) {

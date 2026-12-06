@@ -1,5 +1,11 @@
 package com.alex.mycelialmind.world;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
 import org.jgrapht.GraphPath;
 import org.jgrapht.alg.connectivity.BiconnectivityInspector;
@@ -7,25 +13,13 @@ import org.jgrapht.alg.shortestpath.DijkstraShortestPath;
 import org.jgrapht.graph.DefaultWeightedEdge;
 import org.jgrapht.graph.SimpleWeightedGraph;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
-import java.util.function.BiPredicate;
-
 /**
  * Pure JGraphT topology analyzer for the Mycelial Synaptic Network.
  * Computes connected clusters, articulation points (critical relay nodes), and weighted shortest paths.
  */
 public final class SynapticNetworkTopology {
 
-    public record TopologySummary(
-            int nodeCount,
-            int edgeCount,
-            int clusterCount,
-            Set<BlockPos> criticalNodes
-    ) {
+    public record TopologySummary(int nodeCount, int edgeCount, int clusterCount, Set<BlockPos> criticalNodes) {
         public static final TopologySummary EMPTY = new TopologySummary(0, 0, 0, Set.of());
 
         public TopologySummary {
@@ -33,15 +27,11 @@ public final class SynapticNetworkTopology {
         }
     }
 
-    private SynapticNetworkTopology() {
-    }
+    private SynapticNetworkTopology() {}
 
     public static SimpleWeightedGraph<BlockPos, DefaultWeightedEdge> buildGraph(
-            Collection<BlockPos> nodes,
-            BiPredicate<BlockPos, BlockPos> edgePredicate
-    ) {
-        SimpleWeightedGraph<BlockPos, DefaultWeightedEdge> graph =
-                new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
+            Collection<BlockPos> nodes, BiPredicate<BlockPos, BlockPos> edgePredicate) {
+        SimpleWeightedGraph<BlockPos, DefaultWeightedEdge> graph = new SimpleWeightedGraph<>(DefaultWeightedEdge.class);
         if (nodes == null || nodes.isEmpty()) {
             return graph;
         }
@@ -76,23 +66,14 @@ public final class SynapticNetworkTopology {
         if (graph == null || graph.vertexSet().isEmpty()) {
             return TopologySummary.EMPTY;
         }
-        BiconnectivityInspector<BlockPos, DefaultWeightedEdge> inspector =
-                new BiconnectivityInspector<>(graph);
+        BiconnectivityInspector<BlockPos, DefaultWeightedEdge> inspector = new BiconnectivityInspector<>(graph);
         int clusters = inspector.getConnectedComponents().size();
         Set<BlockPos> cutpoints = inspector.getCutpoints();
-        return new TopologySummary(
-                graph.vertexSet().size(),
-                graph.edgeSet().size(),
-                clusters,
-                cutpoints
-        );
+        return new TopologySummary(graph.vertexSet().size(), graph.edgeSet().size(), clusters, cutpoints);
     }
 
     public static List<BlockPos> findShortestPath(
-            SimpleWeightedGraph<BlockPos, DefaultWeightedEdge> graph,
-            BlockPos start,
-            BlockPos goal
-    ) {
+            SimpleWeightedGraph<BlockPos, DefaultWeightedEdge> graph, BlockPos start, BlockPos goal) {
         if (graph == null || start == null || goal == null) {
             return List.of();
         }

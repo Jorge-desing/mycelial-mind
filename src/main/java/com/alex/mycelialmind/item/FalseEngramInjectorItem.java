@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.item;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.IncubatorNodeBlock;
 import com.alex.mycelialmind.block.MycelialNodeBlock;
 import com.alex.mycelialmind.block.SentinelNodeBlock;
@@ -11,8 +10,10 @@ import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.registry.ModDataComponents;
 import com.alex.mycelialmind.registry.ModItems;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialText;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -31,8 +32,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.network.PacketDistributor;
-
-import java.util.List;
 
 /**
  * Pavlovian disinformation injector: Shift+Right-click air to select a false StimulusType,
@@ -70,8 +69,7 @@ public class FalseEngramInjectorItem extends Item {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.false_engram_selected", MycelialText.stimulus(next))
                             .withStyle(ChatFormatting.GOLD),
-                    true
-            );
+                    true);
             return InteractionResultHolder.consume(stack);
         }
         return InteractionResultHolder.pass(stack);
@@ -102,8 +100,7 @@ public class FalseEngramInjectorItem extends Item {
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.false_engram_cooldown", rem)
                             .withStyle(ChatFormatting.RED),
-                    true
-            );
+                    true);
             return InteractionResult.FAIL;
         }
 
@@ -119,17 +116,25 @@ public class FalseEngramInjectorItem extends Item {
             PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(serverLevel, sp));
         }
 
-        serverLevel.sendParticles(ModParticles.ENGRAM.get(), pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-                22, 0.45, 0.45, 0.45, 0.05);
+        serverLevel.sendParticles(
+                ModParticles.ENGRAM.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 0.9,
+                pos.getZ() + 0.5,
+                22,
+                0.45,
+                0.45,
+                0.45,
+                0.05);
         serverLevel.playSound(null, pos, ModSounds.VOLATILE_ENGRAM_PULSE.get(), SoundSource.PLAYERS, 1.0F, 1.15F);
 
         player.displayClientMessage(
                 Component.translatable("message.mycelialmind.false_engram_injected", MycelialText.stimulus(selected))
                         .withStyle(ChatFormatting.LIGHT_PURPLE),
-                true
-        );
+                true);
         if (!player.isCreative()) {
-            EquipmentSlot slot = context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+            EquipmentSlot slot =
+                    context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
             context.getItemInHand().hurtAndBreak(1, player, slot);
         }
         return InteractionResult.CONSUME;
@@ -141,9 +146,11 @@ public class FalseEngramInjectorItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.mycelialmind.false_engram_injector",
-                MycelialText.stimulus(getSelectedStimulus(stack))).withStyle(ChatFormatting.LIGHT_PURPLE));
+    public void appendHoverText(
+            ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltipComponents.add(Component.translatable(
+                        "tooltip.mycelialmind.false_engram_injector", MycelialText.stimulus(getSelectedStimulus(stack)))
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 }

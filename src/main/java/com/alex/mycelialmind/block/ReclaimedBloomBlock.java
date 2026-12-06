@@ -89,7 +89,9 @@ public final class ReclaimedBloomBlock extends Block {
         if (state.getValue(MATURE) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
             emitSanctuaryAura(level, pos, state.getValue(PALETTE));
             BlockState after = level.getBlockState(pos);
-            if (after.is(this) && after.getValue(MATURE) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+            if (after.is(this)
+                    && after.getValue(MATURE)
+                    && !level.getBlockTicks().hasScheduledTick(pos, this)) {
                 level.scheduleTick(pos, this, EcosystemPurposeEngine.BLOOM_AURA_INTERVAL_TICKS);
             }
         }
@@ -151,14 +153,15 @@ public final class ReclaimedBloomBlock extends Block {
             return;
         }
         BloomAuraKind kind = EcosystemPurposeEngine.bloomAuraForPalette(palette);
-        Holder<MobEffect> primaryEffect = switch (kind) {
-            case STRENGTH -> MobEffects.DAMAGE_BOOST;
-            case SPEED -> MobEffects.MOVEMENT_SPEED;
-            case FIRE_RESISTANCE -> MobEffects.FIRE_RESISTANCE;
-            case RESISTANCE -> MobEffects.DAMAGE_RESISTANCE;
-            case INSIGHT -> ModEffects.SYNAPTIC_INSIGHT;
-            case SANCTUARY_REGEN -> MobEffects.REGENERATION;
-        };
+        Holder<MobEffect> primaryEffect =
+                switch (kind) {
+                    case STRENGTH -> MobEffects.DAMAGE_BOOST;
+                    case SPEED -> MobEffects.MOVEMENT_SPEED;
+                    case FIRE_RESISTANCE -> MobEffects.FIRE_RESISTANCE;
+                    case RESISTANCE -> MobEffects.DAMAGE_RESISTANCE;
+                    case INSIGHT -> ModEffects.SYNAPTIC_INSIGHT;
+                    case SANCTUARY_REGEN -> MobEffects.REGENERATION;
+                };
 
         double radius = EcosystemPurposeEngine.BLOOM_AURA_RADIUS;
         double radiusSq = radius * radius;
@@ -176,12 +179,7 @@ public final class ReclaimedBloomBlock extends Block {
                 continue;
             }
             entity.addEffect(new MobEffectInstance(
-                    primaryEffect,
-                    EcosystemPurposeEngine.BLOOM_AURA_DURATION_TICKS,
-                    0,
-                    true,
-                    false
-            ));
+                    primaryEffect, EcosystemPurposeEngine.BLOOM_AURA_DURATION_TICKS, 0, true, false));
             if (kind == BloomAuraKind.INSIGHT && entity instanceof Player) {
                 entity.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, true, false));
             }
@@ -194,18 +192,31 @@ public final class ReclaimedBloomBlock extends Block {
         }
 
         if (kind == BloomAuraKind.SANCTUARY_REGEN && DimensionalHomeostasisDirector.isHomeostasisDimension(level)) {
-            DimensionalHomeostasisSavedData.get(level).sedateArea(
-                    new ChunkPos(pos), 0, EcosystemPurposeEngine.BLOOM_BASE_HOMEOSTASIS_CALM, 0, level.getGameTime());
+            DimensionalHomeostasisSavedData.get(level)
+                    .sedateArea(
+                            new ChunkPos(pos),
+                            0,
+                            EcosystemPurposeEngine.BLOOM_BASE_HOMEOSTASIS_CALM,
+                            0,
+                            level.getGameTime());
         }
 
         if (affectedAny) {
-            level.sendParticles(ModParticles.BIO_LUME.get(),
-                    pos.getX() + 0.5D, pos.getY() + 0.55D, pos.getZ() + 0.5D,
-                    2, 0.3D, 0.2D, 0.3D, 0.01D);
+            level.sendParticles(
+                    ModParticles.BIO_LUME.get(),
+                    pos.getX() + 0.5D,
+                    pos.getY() + 0.55D,
+                    pos.getZ() + 0.5D,
+                    2,
+                    0.3D,
+                    0.2D,
+                    0.3D,
+                    0.01D);
             boolean hasAmber = LuminescentAmberVeinBlock.hasAdjacentConduit(level, pos);
             boolean nearActiveNexus = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level)
                     .hasActiveColonyNear(level, pos, 24.0D);
-            java.util.Map<BlockPos, Integer> pulses = BLOOM_PULSE_COUNTS.computeIfAbsent(level, unused -> new java.util.HashMap<>());
+            java.util.Map<BlockPos, Integer> pulses =
+                    BLOOM_PULSE_COUNTS.computeIfAbsent(level, unused -> new java.util.HashMap<>());
             BlockPos key = pos.immutable();
             int count = pulses.merge(key, 1, Integer::sum);
             if (com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(
@@ -229,8 +240,7 @@ public final class ReclaimedBloomBlock extends Block {
             BlockPos pos,
             Player player,
             InteractionHand hand,
-            BlockHitResult hitResult
-    ) {
+            BlockHitResult hitResult) {
         if (stack.is(ModItems.BIO_SCANNER.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -238,7 +248,8 @@ public final class ReclaimedBloomBlock extends Block {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+    protected InteractionResult useWithoutItem(
+            BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (!state.getValue(MATURE)) {
             return InteractionResult.PASS;
         }
@@ -259,8 +270,16 @@ public final class ReclaimedBloomBlock extends Block {
         level.setBlockAndUpdate(pos, state.setValue(MATURE, false));
         level.updateNeighbourForOutputSignal(pos, this);
         level.scheduleTick(pos, this, 1200);
-        level.sendParticles(ModParticles.BIO_LUME.get(),
-                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.25, 0.25, 0.25, 0.02);
+        level.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
+                6,
+                0.25,
+                0.25,
+                0.25,
+                0.02);
         level.playSound(null, pos, ModSounds.RECLAIMED_BLOOM_HARVEST.get(), SoundSource.BLOCKS, 0.82F, 1.0F);
     }
 

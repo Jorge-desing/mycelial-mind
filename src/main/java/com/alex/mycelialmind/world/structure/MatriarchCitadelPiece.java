@@ -9,6 +9,8 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModStructures;
 import com.alex.mycelialmind.world.MycelialLootSystem;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -28,9 +30,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * Procedural 53x50x53 Organic-Alien Imperial Fungal Citadel for the Apex Matriarch:
  * - Abyssal Hanging Roots & stalactites (dy = -11..-1)
@@ -47,10 +46,16 @@ public class MatriarchCitadelPiece extends StructurePiece {
     private boolean spawnedGuardians;
 
     public MatriarchCitadelPiece(BlockPos center) {
-        super(ModStructures.MATRIARCH_CITADEL_PIECE.get(), 0, new BoundingBox(
-                center.getX() - RADIUS, center.getY() - 32, center.getZ() - RADIUS,
-                center.getX() + RADIUS, center.getY() + 48, center.getZ() + RADIUS
-        ));
+        super(
+                ModStructures.MATRIARCH_CITADEL_PIECE.get(),
+                0,
+                new BoundingBox(
+                        center.getX() - RADIUS,
+                        center.getY() - 32,
+                        center.getZ() - RADIUS,
+                        center.getX() + RADIUS,
+                        center.getY() + 48,
+                        center.getZ() + RADIUS));
         this.center = center;
         this.spawnedGuardians = false;
     }
@@ -74,8 +79,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             RandomSource random,
             BoundingBox box,
             ChunkPos chunkPos,
-            BlockPos pivot
-    ) {
+            BlockPos pivot) {
         BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
         BlockState chitinPillar = ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
         BlockState lattice = ModBlocks.BIO_CHITIN_LATTICE.get().defaultBlockState();
@@ -157,7 +161,8 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     if (!existing.isAir() && existing.isSolid() && !existing.is(ModBlocks.MYCELIAL_ARCH_BRICK.get())) {
                         for (Direction d : Direction.Plane.HORIZONTAL) {
                             BlockPos spread = rp.relative(d);
-                            if (box.isInside(spread) && level.getBlockState(spread).isSolid()) {
+                            if (box.isInside(spread)
+                                    && level.getBlockState(spread).isSolid()) {
                                 level.setBlock(spread, mycelium, 2);
                             }
                         }
@@ -165,8 +170,13 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     }
                 }
             }
-            VoxelStructureOps.placeFaceConnectedPath(level, box, rootWaypoints, step ->
-                    (step % 5 == 0) ? amberVein : ((step % 3 == 0) ? cryingObsidian : ((step % 2 == 0) ? chitinPillar : archBrick)));
+            VoxelStructureOps.placeFaceConnectedPath(
+                    level,
+                    box,
+                    rootWaypoints,
+                    step -> (step % 5 == 0)
+                            ? amberVein
+                            : ((step % 3 == 0) ? cryingObsidian : ((step % 2 == 0) ? chitinPillar : archBrick)));
         }
 
         // 8 vertical 6-connected support buttresses under the mid-arena ring descending onto cavern bedrock/stone
@@ -184,8 +194,11 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     break;
                 }
                 BlockState existing = level.getBlockState(colPos);
-                if (!existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()
-                        && !existing.is(archBrick.getBlock()) && !existing.is(chitinPillar.getBlock())) {
+                if (!existing.isAir()
+                        && existing.isSolid()
+                        && existing.getFluidState().isEmpty()
+                        && !existing.is(archBrick.getBlock())
+                        && !existing.is(chitinPillar.getBlock())) {
                     break;
                 }
                 setIfInside(level, box, colPos, (dy % 3 == 0) ? chitinPillar : archBrick);
@@ -202,7 +215,8 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     }
                     BlockPos p = center.offset(dx, dy, dz);
                     if (dy == -5) {
-                        setIfInside(level, box, p, ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? cryingObsidian : archBrick);
+                        setIfInside(
+                                level, box, p, ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? cryingObsidian : archBrick);
                     } else if (dy == -1) {
                         if (!(Math.abs(dx) == 6 && dz >= -1 && dz <= 2)) {
                             setIfInside(level, box, p, archBrick);
@@ -215,19 +229,23 @@ public class MatriarchCitadelPiece extends StructurePiece {
                 }
             }
         }
-        for (int sx : new int[]{-4, 4}) {
-            for (int sz : new int[]{-4, 4}) {
+        for (int sx : new int[] {-4, 4}) {
+            for (int sz : new int[] {-4, 4}) {
                 for (int dy = -4; dy <= -2; dy++) {
                     setIfInside(level, box, center.offset(sx, dy, sz), chitinPillar);
                 }
             }
         }
-        for (int side : new int[]{-6, 6}) {
+        for (int side : new int[] {-6, 6}) {
             for (int step = 0; step < 4; step++) {
-                setIfInside(level, box, center.offset(side, -step, step - 1),
+                setIfInside(
+                        level,
+                        box,
+                        center.offset(side, -step, step - 1),
                         stairBase.setValue(StairBlock.FACING, Direction.SOUTH));
                 for (int clearY = 1; clearY <= 3; clearY++) {
-                    setIfInside(level, box, center.offset(side, -step + clearY, step - 1), Blocks.AIR.defaultBlockState());
+                    setIfInside(
+                            level, box, center.offset(side, -step + clearY, step - 1), Blocks.AIR.defaultBlockState());
                 }
             }
         }
@@ -238,9 +256,11 @@ public class MatriarchCitadelPiece extends StructurePiece {
                 setIfInside(level, box, center.offset(0, -5, z), amberVein);
             }
         }
-        setIfInside(level, box, center.offset(-2, -4, 0), ModBlocks.SPORE_VENT.get().defaultBlockState());
-        setIfInside(level, box, center.offset(2, -4, 0), ModBlocks.SPORE_VENT.get().defaultBlockState());
-        for (int zSign : new int[]{-1, 1}) {
+        setIfInside(
+                level, box, center.offset(-2, -4, 0), ModBlocks.SPORE_VENT.get().defaultBlockState());
+        setIfInside(
+                level, box, center.offset(2, -4, 0), ModBlocks.SPORE_VENT.get().defaultBlockState());
+        for (int zSign : new int[] {-1, 1}) {
             setIfInside(level, box, center.offset(-1, -4, zSign * 7), archBrick);
             setIfInside(level, box, center.offset(-1, -3, zSign * 7), archBrick);
             setIfInside(level, box, center.offset(1, -4, zSign * 7), archBrick);
@@ -249,8 +269,10 @@ public class MatriarchCitadelPiece extends StructurePiece {
             setIfInside(level, box, center.offset(0, -3, zSign * 8), archBrick);
             setIfInside(level, box, center.offset(0, -4, zSign * 7), amberVein);
             setIfInside(level, box, center.offset(0, -3, zSign * 7), amethyst);
-            setIfInside(level, box, center.offset(0, -4, zSign * 6), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
-            setIfInside(level, box, center.offset(0, -3, zSign * 6), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+            setIfInside(
+                    level, box, center.offset(0, -4, zSign * 6), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+            setIfInside(
+                    level, box, center.offset(0, -3, zSign * 6), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
         }
         BlockPos cryptChestPos = center.offset(0, -4, 0);
         if (box.isInside(cryptChestPos)) {
@@ -342,7 +364,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
         }
 
         // Ceiling root anchor tendons rising from cardinal dome ribs (dy = 32) up to dy = 46 when roof rock is nearby
-        for (int[] tPos : new int[][]{{-7, 0}, {7, 0}, {0, -7}, {0, 7}}) {
+        for (int[] tPos : new int[][] {{-7, 0}, {7, 0}, {0, -7}, {0, 7}}) {
             boolean hasRoof = false;
             for (int dy = 38; dy <= 56; dy++) {
                 BlockPos probe = center.offset(tPos[0], dy, tPos[1]);
@@ -362,7 +384,9 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     }
                     if (dy >= 38) {
                         BlockState existing = level.getBlockState(tp);
-                        if (!existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()) {
+                        if (!existing.isAir()
+                                && existing.isSolid()
+                                && existing.getFluidState().isEmpty()) {
                             break;
                         }
                     }
@@ -379,7 +403,9 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     BlockPos collar = center.offset(dx, 0, dz);
                     if (box.isInside(collar) && !level.isOutsideBuildHeight(collar.below())) {
                         BlockState below = level.getBlockState(collar.below());
-                        if (!below.isAir() && below.isSolid() && below.getFluidState().isEmpty()) {
+                        if (!below.isAir()
+                                && below.isSolid()
+                                && below.getFluidState().isEmpty()) {
                             setIfInside(level, box, collar, stone);
                         }
                     }
@@ -403,15 +429,16 @@ public class MatriarchCitadelPiece extends StructurePiece {
                 }
                 if (waypoints.isEmpty() && ty > 0) {
                     double anchorRad = 20.5;
-                    waypoints.add(center.offset(
-                            (int) Math.round(Math.cos(ang) * anchorRad),
-                            ty,
-                            (int) Math.round(Math.sin(ang) * anchorRad)));
+                    waypoints.add(center.offset((int) Math.round(Math.cos(ang) * anchorRad), ty, (int)
+                            Math.round(Math.sin(ang) * anchorRad)));
                 }
                 waypoints.add(center.offset(tx, ty, tz));
             }
-            VoxelStructureOps.placeFaceConnectedPath(level, box, waypoints, step ->
-                    (step % 6 == 0) ? amberVein : ((step % 3 == 0) ? amethyst : chitinPillar));
+            VoxelStructureOps.placeFaceConnectedPath(
+                    level,
+                    box,
+                    waypoints,
+                    step -> (step % 6 == 0) ? amberVein : ((step % 3 == 0) ? amethyst : chitinPillar));
         }
 
         // 6) South Processional Bridge & Imperial Portico (dz = 16..24) + stepped buttress plinths
@@ -429,15 +456,18 @@ public class MatriarchCitadelPiece extends StructurePiece {
             setIfInside(level, box, center.offset(4, 1, dz), wall);
         }
         // 2 vertical 6-connected approach bridge piers under South Bridge outer corners (dz = 24)
-        for (int px : new int[]{-3, 3}) {
+        for (int px : new int[] {-3, 3}) {
             for (int dy = -1; dy >= -12; dy--) {
                 BlockPos pierPos = center.offset(px, dy, 24);
                 if (!box.isInside(pierPos) || pierPos.getY() <= level.getMinBuildHeight() + 1) {
                     break;
                 }
                 BlockState existing = level.getBlockState(pierPos);
-                if (!existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()
-                        && !existing.is(archBrick.getBlock()) && !existing.is(chitinPillar.getBlock())) {
+                if (!existing.isAir()
+                        && existing.isSolid()
+                        && existing.getFluidState().isEmpty()
+                        && !existing.is(archBrick.getBlock())
+                        && !existing.is(chitinPillar.getBlock())) {
                     break;
                 }
                 setIfInside(level, box, pierPos, (dy % 3 == 0) ? chitinPillar : archBrick);
@@ -456,7 +486,9 @@ public class MatriarchCitadelPiece extends StructurePiece {
                         break;
                     }
                     BlockState existing = level.getBlockState(backPos);
-                    if (!existing.isAir() && existing.isSolid() && existing.getFluidState().isEmpty()
+                    if (!existing.isAir()
+                            && existing.isSolid()
+                            && existing.getFluidState().isEmpty()
                             && !existing.is(archBrick.getBlock())) {
                         break;
                     }
@@ -464,7 +496,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
                 }
             }
         }
-        for (int ox : new int[]{-4, 4}) {
+        for (int ox : new int[] {-4, 4}) {
             for (int dy = 1; dy <= 6; dy++) {
                 setIfInside(level, box, center.offset(ox, dy, 22), chitinPillar);
             }
@@ -473,12 +505,20 @@ public class MatriarchCitadelPiece extends StructurePiece {
         for (int dx = -3; dx <= 3; dx++) {
             setIfInside(level, box, center.offset(dx, 7, 19), archBrick);
         }
-        setIfInside(level, box, center.offset(-2, 6, 19), stairBase.setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
-        setIfInside(level, box, center.offset(2, 6, 19), stairBase.setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
+        setIfInside(
+                level,
+                box,
+                center.offset(-2, 6, 19),
+                stairBase.setValue(StairBlock.FACING, Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
+        setIfInside(
+                level,
+                box,
+                center.offset(2, 6, 19),
+                stairBase.setValue(StairBlock.FACING, Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
 
         // 7) 4 Anatomical Guardian Effigies (center.offset(+-9, 1..8, +-9))
-        for (int ex : new int[]{-9, 9}) {
-            for (int ez : new int[]{-9, 9}) {
+        for (int ex : new int[] {-9, 9}) {
+            for (int ez : new int[] {-9, 9}) {
                 setIfInside(level, box, center.offset(ex, 1, ez), basalt);
                 setIfInside(level, box, center.offset(ex, 2, ez), chitinPillar);
                 setIfInside(level, box, center.offset(ex, 3, ez), bone);
@@ -489,7 +529,13 @@ public class MatriarchCitadelPiece extends StructurePiece {
                 setIfInside(level, box, center.offset(ex, 8, ez), wall);
                 int armDir = ex < 0 ? 1 : -1;
                 setIfInside(level, box, center.offset(ex + armDir, 5, ez), wall);
-                setIfInside(level, box, center.offset(ex + armDir, 4, ez), stairBase.setValue(StairBlock.FACING, ex < 0 ? Direction.WEST : Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
+                setIfInside(
+                        level,
+                        box,
+                        center.offset(ex + armDir, 4, ez),
+                        stairBase
+                                .setValue(StairBlock.FACING, ex < 0 ? Direction.WEST : Direction.EAST)
+                                .setValue(StairBlock.HALF, Half.TOP));
             }
         }
 
@@ -510,11 +556,12 @@ public class MatriarchCitadelPiece extends StructurePiece {
         for (int step = 0; step < 10; step++) {
             int sy = step + 1;
             int sz = -5 + step;
-            for (int wx : new int[]{-15, -14, 14, 15}) {
+            for (int wx : new int[] {-15, -14, 14, 15}) {
                 for (int fillY = 1; fillY < sy; fillY++) {
                     setIfInside(level, box, center.offset(wx, fillY, sz), deepslate);
                 }
-                setIfInside(level, box, center.offset(wx, sy, sz), stairBase.setValue(StairBlock.FACING, Direction.SOUTH));
+                setIfInside(
+                        level, box, center.offset(wx, sy, sz), stairBase.setValue(StairBlock.FACING, Direction.SOUTH));
                 for (int clearY = 1; clearY <= 4; clearY++) {
                     setIfInside(level, box, center.offset(wx, sy + clearY, sz), Blocks.AIR.defaultBlockState());
                 }
@@ -523,8 +570,9 @@ public class MatriarchCitadelPiece extends StructurePiece {
 
         // 9) 5 Monumental Hanging Chandeliers welded to the dome via VoxelStructureOps
         VoxelStructureOps.placeAnchoredChain(level, box, center.offset(0, 36, 0), 8, archBrick, chandelierLight);
-        for (int[] c : new int[][]{{-8, 0}, {8, 0}, {0, -8}, {0, 8}}) {
-            VoxelStructureOps.placeAnchoredChain(level, box, center.offset(c[0], 25, c[1]), 5, archBrick, chandelierLight);
+        for (int[] c : new int[][] {{-8, 0}, {8, 0}, {0, -8}, {0, 8}}) {
+            VoxelStructureOps.placeAnchoredChain(
+                    level, box, center.offset(c[0], 25, c[1]), 5, archBrick, chandelierLight);
         }
 
         // 10) Central Throne Dais + Matriarch Altar
@@ -546,15 +594,9 @@ public class MatriarchCitadelPiece extends StructurePiece {
 
         // 11) Synaptic Nodes on catwalk towers (4 Sentinel + 2 Incubator)
         BlockPos[] sentinels = {
-                center.offset(0, 11, -16),
-                center.offset(0, 11, 16),
-                center.offset(-16, 11, 0),
-                center.offset(16, 11, 0)
+            center.offset(0, 11, -16), center.offset(0, 11, 16), center.offset(-16, 11, 0), center.offset(16, 11, 0)
         };
-        BlockPos[] incubators = {
-                center.offset(-11, 11, -11),
-                center.offset(11, 11, -11)
-        };
+        BlockPos[] incubators = {center.offset(-11, 11, -11), center.offset(11, 11, -11)};
         for (BlockPos sp : sentinels) {
             setIfInside(level, box, sp.below(), archBrick);
             setIfInside(level, box, sp, ModBlocks.SENTINEL_NODE.get().defaultBlockState());
@@ -577,7 +619,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
         VoxelStructureOps.placeSynapticConduit(level, box, center, center.offset(14, 0, -5), basalt, amberVein);
 
         if (customAccent) {
-            for (int[] spireOffset : new int[][]{{-11, -6}, {11, -6}, {-11, 6}, {11, 6}}) {
+            for (int[] spireOffset : new int[][] {{-11, -6}, {11, -6}, {-11, 6}, {11, 6}}) {
                 ArchitecturalStructureAdapter.placeCitadelReflectionSpire(
                         level, box, center.offset(spireOffset[0], 1, spireOffset[1]), accent);
             }
@@ -590,16 +632,18 @@ public class MatriarchCitadelPiece extends StructurePiece {
             SporeBehemothEntity behemoth = ModEntities.SPORE_BEHEMOTH.get().create(serverLevel);
             if (behemoth != null) {
                 behemoth.moveTo(center.getX() + 0.5, center.getY() + 1.5, center.getZ() + 9.5, 180.0F, 0.0F);
-                behemoth.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
+                behemoth.finalizeSpawn(
+                        serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
                 behemoth.setPersistenceRequired();
                 serverLevel.addFreshEntity(behemoth);
             }
             EvolutionRank guardianRank = StructureProgressionPolicy.citadelGuardianRank(tier);
-            for (int side : new int[]{-5, 5}) {
+            for (int side : new int[] {-5, 5}) {
                 ColonyWardenEntity warden = ModEntities.COLONY_WARDEN.get().create(serverLevel);
                 if (warden != null) {
                     warden.moveTo(center.getX() + side + 0.5, center.getY() + 1.5, center.getZ() + 7.5, 180.0F, 0.0F);
-                    warden.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
+                    warden.finalizeSpawn(
+                            serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
                     if (guardianRank != EvolutionRank.BASE) {
                         warden.promoteRank(guardianRank);
                     }
@@ -610,18 +654,25 @@ public class MatriarchCitadelPiece extends StructurePiece {
         }
     }
 
-    private void placeStrainChapel(WorldGenLevel level, BoundingBox box, BlockPos vaultPos, boolean amber, RandomSource random, HiveProgressionTier tier) {
-        BlockState pillar = amber
-                ? ModBlocks.CHITIN_PILLAR.get().defaultBlockState()
-                : Blocks.CRIMSON_HYPHAE.defaultBlockState();
-        BlockState glow = amber
-                ? Blocks.OCHRE_FROGLIGHT.defaultBlockState()
-                : Blocks.SHROOMLIGHT.defaultBlockState();
+    private void placeStrainChapel(
+            WorldGenLevel level,
+            BoundingBox box,
+            BlockPos vaultPos,
+            boolean amber,
+            RandomSource random,
+            HiveProgressionTier tier) {
+        BlockState pillar =
+                amber ? ModBlocks.CHITIN_PILLAR.get().defaultBlockState() : Blocks.CRIMSON_HYPHAE.defaultBlockState();
+        BlockState glow = amber ? Blocks.OCHRE_FROGLIGHT.defaultBlockState() : Blocks.SHROOMLIGHT.defaultBlockState();
         BlockState accent = amber
                 ? ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState()
                 : Blocks.CRYING_OBSIDIAN.defaultBlockState();
 
-        setIfInside(level, box, vaultPos.below(), ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState());
+        setIfInside(
+                level,
+                box,
+                vaultPos.below(),
+                ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState());
         setIfInside(level, box, vaultPos.north(), pillar);
         setIfInside(level, box, vaultPos.south(), pillar);
         setIfInside(level, box, vaultPos.north().above(), accent);
@@ -637,15 +688,23 @@ public class MatriarchCitadelPiece extends StructurePiece {
                         amber ? MycelialLootSystem.CITADEL_AMBER_CHAPEL : MycelialLootSystem.CITADEL_CRIMSON_CHAPEL,
                         random,
                         tier,
-                        false
-                );
+                        false);
             }
         }
     }
 
-    private void placeRoyalApse(WorldGenLevel level, BoundingBox box, BlockPos vaultPos, RandomSource random, HiveProgressionTier tier) {
-        setIfInside(level, box, vaultPos.below(), ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState());
-        setIfInside(level, box, vaultPos.west(), ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
+    private void placeRoyalApse(
+            WorldGenLevel level, BoundingBox box, BlockPos vaultPos, RandomSource random, HiveProgressionTier tier) {
+        setIfInside(
+                level,
+                box,
+                vaultPos.below(),
+                ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState());
+        setIfInside(
+                level,
+                box,
+                vaultPos.west(),
+                ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
         setIfInside(level, box, vaultPos.east(), ModBlocks.SPORE_VENT.get().defaultBlockState());
         if (box.isInside(vaultPos)) {
             level.setBlock(vaultPos, Blocks.CHEST.defaultBlockState(), 2);
@@ -660,7 +719,8 @@ public class MatriarchCitadelPiece extends StructurePiece {
         StructurePieceSupport.setIfInside(level, box, pos, state);
     }
 
-    private static void registerNodeIfInside(WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
+    private static void registerNodeIfInside(
+            WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
         StructurePieceSupport.registerNodeIfInside(level, box, pos, type);
     }
 }

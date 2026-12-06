@@ -28,8 +28,7 @@ public final class ModStats {
     public static final DeferredHolder<ResourceLocation, ResourceLocation> CYCLES_COMPLETED =
             registerStat("cycles_completed");
 
-    private ModStats() {
-    }
+    private ModStats() {}
 
     private static DeferredHolder<ResourceLocation, ResourceLocation> registerStat(String path) {
         return CUSTOM_STATS.register(path, () -> ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, path));

@@ -58,146 +58,141 @@ public final class MycelialClientConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
         builder.push("hud");
-        HUD_ANCHOR = builder
-                .comment("Screen corner anchor for the Bio-Scanner HUD overlay.")
+        HUD_ANCHOR = builder.comment("Screen corner anchor for the Bio-Scanner HUD overlay.")
                 .defineEnum("hudAnchor", HudAnchor.TOP_LEFT);
 
-        HUD_OFFSET_X = builder
-                .comment("Horizontal pixel offset from the selected HUD anchor.")
+        HUD_OFFSET_X = builder.comment("Horizontal pixel offset from the selected HUD anchor.")
                 .defineInRange("hudOffsetX", 0, -200, 200);
 
-        HUD_OFFSET_Y = builder
-                .comment("Vertical pixel offset from the selected HUD anchor.")
+        HUD_OFFSET_Y = builder.comment("Vertical pixel offset from the selected HUD anchor.")
                 .defineInRange("hudOffsetY", 0, -200, 200);
 
-        HUD_COMPACT_MODE = builder
-                .comment("Use a compact summary layout for the Bio-Scanner HUD overlay.")
+        HUD_COMPACT_MODE = builder.comment("Use a compact summary layout for the Bio-Scanner HUD overlay.")
                 .define("hudCompactMode", false);
 
-        HUD_CONTEXTUAL_COMBAT = builder
-                .comment("Automatically switch the Bio-Scanner HUD to compact combat focus during active combat.")
+        HUD_CONTEXTUAL_COMBAT = builder.comment(
+                        "Automatically switch the Bio-Scanner HUD to compact combat focus during active combat.")
                 .define("hudContextualCombat", true);
 
-        HUD_REQUIRE_HELD = builder
-                .comment("If true, the HUD displays only while holding Bio-Scanner or Bio-Extractor; if false, carrying either in the inventory suffices.")
+        HUD_REQUIRE_HELD = builder.comment(
+                        "If true, the HUD displays only while holding Bio-Scanner or Bio-Extractor; if false, carrying either in the inventory suffices.")
                 .define("hudRequireHeld", true);
 
-        SHOW_SYNAPTIC_VISION_BORDER = builder
-                .comment("Show the pulsing cyan perimeter border while Synaptic Thermal Vision is active.")
+        SHOW_SYNAPTIC_VISION_BORDER = builder.comment(
+                        "Show the pulsing cyan perimeter border while Synaptic Thermal Vision is active.")
                 .define("showSynapticVisionBorder", true);
         builder.pop();
 
         builder.push("atmosphere");
-        SPORE_FOG_DENSITY_SCALE = builder
-                .comment("Accessibility scale for Deep Mycelium / Fungal Tide spore fog density (0.25 = gentler fog, 1.0 = full vanilla+ density).")
+        SPORE_FOG_DENSITY_SCALE = builder.comment(
+                        "Accessibility scale for Deep Mycelium / Fungal Tide spore fog density (0.25 = gentler fog, 1.0 = full vanilla+ density).")
                 .defineInRange("sporeFogDensityScale", 1.0, 0.25, 1.0);
         builder.pop();
 
         builder.push("audio");
-        AMBIENT_SOUNDSCAPE_VOLUME = builder
-                .comment("Volume scale for reactive positional soundscapes (Purification Pylon hum, Fungal Tide storm & Homeostasis heartbeat).")
+        AMBIENT_SOUNDSCAPE_VOLUME = builder.comment(
+                        "Volume scale for reactive positional soundscapes (Purification Pylon hum, Fungal Tide storm & Homeostasis heartbeat).")
                 .defineInRange("ambientSoundscapeVolume", 1.0, 0.0, 1.0);
 
-        HIVE_ADAPTATION_AUDIO_ALERTS = builder
-                .comment("Play client audio alerts when the Hive Mind unlocks a new AdaptationTrait, HiveSynergy, or threat milestone.")
+        HIVE_ADAPTATION_AUDIO_ALERTS = builder.comment(
+                        "Play client audio alerts when the Hive Mind unlocks a new AdaptationTrait, HiveSynergy, or threat milestone.")
                 .define("hiveAdaptationAudioAlerts", true);
 
-        CAVE_SOUND_OCCLUSION = builder
-                .comment("Attenuate volume and pitch when Mycelial organisms vocalize behind solid cave walls.")
+        CAVE_SOUND_OCCLUSION = builder.comment(
+                        "Attenuate volume and pitch when Mycelial organisms vocalize behind solid cave walls.")
                 .define("caveSoundOcclusion", true);
 
-        DYNAMIC_AUDIO_DUCKING = builder
-                .comment("Automatically duck ambient soundscape loops during high-priority Hive alerts and boss encounters.")
+        DYNAMIC_AUDIO_DUCKING = builder.comment(
+                        "Automatically duck ambient soundscape loops during high-priority Hive alerts and boss encounters.")
                 .define("dynamicAudioDucking", true);
 
-        BOSS_TENSION_BED_ENABLED = builder
-                .comment("Play a reactive sub-harmonic tension drone bed when fighting Mycelial bosses.")
+        BOSS_TENSION_BED_ENABLED = builder.comment(
+                        "Play a reactive sub-harmonic tension drone bed when fighting Mycelial bosses.")
                 .define("bossTensionBedEnabled", true);
 
-        OPENAL_EFX_ACOUSTICS_ENABLED = builder
-                .comment("Enable native OpenAL EFX cavern/sanctum reverb, material raycast occlusion filtering, and distance air absorption (auto-yields if Sound Physics Remastered is installed).")
+        OPENAL_EFX_ACOUSTICS_ENABLED = builder.comment(
+                        "Enable native OpenAL EFX cavern/sanctum reverb, material raycast occlusion filtering, and distance air absorption (auto-yields if Sound Physics Remastered is installed).")
                 .define("openAlEfxAcousticsEnabled", true);
 
-        OPENAL_EFX_VANILLA_IN_MYCELIAL_ZONES = builder
-                .comment("Extend OpenAL EFX reverb and occlusion to vanilla Minecraft sounds while inside Deep Mycelium or near a Mycelial Sinkhole.")
+        OPENAL_EFX_VANILLA_IN_MYCELIAL_ZONES = builder.comment(
+                        "Extend OpenAL EFX reverb and occlusion to vanilla Minecraft sounds while inside Deep Mycelium or near a Mycelial Sinkhole.")
                 .define("openAlEfxVanillaInMycelialZones", true);
 
-        SWARM_VOICE_LIMITING_ENABLED = builder
-                .comment("Limit redundant simultaneous swarm footsteps and chitters via a sliding-window voice budget while prioritizing bosses, alerts, and UI cues.")
+        SWARM_VOICE_LIMITING_ENABLED = builder.comment(
+                        "Limit redundant simultaneous swarm footsteps and chitters via a sliding-window voice budget while prioritizing bosses, alerts, and UI cues.")
                 .define("swarmVoiceLimitingEnabled", true);
 
-        SINKHOLE_UPDRAFT_BED_ENABLED = builder
-                .comment("Play a reactive vertical spore-wind chimney loop bed near active Sinkhole updraft vents.")
+        SINKHOLE_UPDRAFT_BED_ENABLED = builder.comment(
+                        "Play a reactive vertical spore-wind chimney loop bed near active Sinkhole updraft vents.")
                 .define("sinkholeUpdraftBedEnabled", true);
 
-        OPENAL_EFX_DYNAMIC_TRACKING_ENABLED = builder
-                .comment("Continuously re-evaluate occlusion, underwater/spore-fog submersion, and room EFX reverb on active playing channels.")
+        OPENAL_EFX_DYNAMIC_TRACKING_ENABLED = builder.comment(
+                        "Continuously re-evaluate occlusion, underwater/spore-fog submersion, and room EFX reverb on active playing channels.")
                 .define("openAlEfxDynamicTrackingEnabled", true);
 
-        ADAPTIVE_AMBIENT_LAYERS_ENABLED = builder
-                .comment("Play multi-layer adaptive tension and swarm skirmish loops alongside reactive sidechain ducking.")
+        ADAPTIVE_AMBIENT_LAYERS_ENABLED = builder.comment(
+                        "Play multi-layer adaptive tension and swarm skirmish loops alongside reactive sidechain ducking.")
                 .define("adaptiveAmbientLayersEnabled", true);
 
-        SPATIAL_MICRO_AMBIENCE_ENABLED = builder
-                .comment("Emit periodic directional 3D cavern/sanctum micro-ambience (drips, hyphal creaks, whispers, chimes).")
+        SPATIAL_MICRO_AMBIENCE_ENABLED = builder.comment(
+                        "Emit periodic directional 3D cavern/sanctum micro-ambience (drips, hyphal creaks, whispers, chimes).")
                 .define("spatialMicroAmbienceEnabled", true);
 
-        OPENAL_EFX_REVERB_SCALE = builder
-                .comment("Global scale factor for adaptive OpenAL EFX cavern/sanctum reverb intensity (0.0 = dry, 1.5 = deep cathedral).")
+        OPENAL_EFX_REVERB_SCALE = builder.comment(
+                        "Global scale factor for adaptive OpenAL EFX cavern/sanctum reverb intensity (0.0 = dry, 1.5 = deep cathedral).")
                 .defineInRange("openAlEfxReverbScale", 1.0, 0.0, 1.5);
 
-        OPENAL_EFX_OCCLUSION_SCALE = builder
-                .comment("Global scale factor for wall/material low-pass sound occlusion muffling (0.0 = off, 1.5 = strong muffling).")
+        OPENAL_EFX_OCCLUSION_SCALE = builder.comment(
+                        "Global scale factor for wall/material low-pass sound occlusion muffling (0.0 = off, 1.5 = strong muffling).")
                 .defineInRange("openAlEfxOcclusionScale", 1.0, 0.0, 1.5);
         builder.pop();
 
         builder.push("particles");
-        PARTICLE_DENSITY_SCALE = builder
-                .comment("Accessibility density scale for Mycelial Mind particles (0.25 = sparse, 1.5 = denser).")
+        PARTICLE_DENSITY_SCALE = builder.comment(
+                        "Accessibility density scale for Mycelial Mind particles (0.25 = sparse, 1.5 = denser).")
                 .defineInRange("particleDensityScale", 1.0, 0.25, 1.5);
 
-        ENABLE_ADDITIVE_PARTICLE_GLOW = builder
-                .comment("Render emissive particles with the additive glow pass; disable if a shader pack misbehaves.")
+        ENABLE_ADDITIVE_PARTICLE_GLOW = builder.comment(
+                        "Render emissive particles with the additive glow pass; disable if a shader pack misbehaves.")
                 .define("enableAdditiveParticleGlow", true);
         builder.pop();
 
         builder.push("juice");
-        SCREEN_SHAKE_SCALE = builder
-                .comment("Intensity scale for tactile camera micro-shake on boss impacts, relic discharges, and sudden threat spikes (0.0 = off, 1.0 = full).")
+        SCREEN_SHAKE_SCALE = builder.comment(
+                        "Intensity scale for tactile camera micro-shake on boss impacts, relic discharges, and sudden threat spikes (0.0 = off, 1.0 = full).")
                 .defineInRange("screenShakeScale", 0.65, 0.0, 1.0);
 
-        STATUS_VIGNETTE_ENABLED = builder
-                .comment("Render soft perimeter status vignettes during Spore Rot, Mycelial Infection, Suppressed state, or Overmind threat.")
+        STATUS_VIGNETTE_ENABLED = builder.comment(
+                        "Render soft perimeter status vignettes during Spore Rot, Mycelial Infection, Suppressed state, or Overmind threat.")
                 .define("statusVignetteEnabled", true);
 
-        UI_AUDIO_FEEDBACK_ENABLED = builder
-                .comment("Play crisp audio micro-cues when switching tabs or confirming actions in mod screens.")
+        UI_AUDIO_FEEDBACK_ENABLED = builder.comment(
+                        "Play crisp audio micro-cues when switching tabs or confirming actions in mod screens.")
                 .define("uiAudioFeedbackEnabled", true);
 
-        SMOOTH_HUD_BARS_ENABLED = builder
-                .comment("Smooth Bio-Scanner HUD threat and homeostasis progress bars with subtle change pulses.")
+        SMOOTH_HUD_BARS_ENABLED = builder.comment(
+                        "Smooth Bio-Scanner HUD threat and homeostasis progress bars with subtle change pulses.")
                 .define("smoothHudBarsEnabled", true);
 
-        FOV_PULSE_SCALE = builder
-                .comment("Scale for punctual elastic FOV micro-pulses on relics, carapace breaks, and mycorrhizal travel (0.0 disables FOV pulses; never breathes continuously).")
+        FOV_PULSE_SCALE = builder.comment(
+                        "Scale for punctual elastic FOV micro-pulses on relics, carapace breaks, and mycorrhizal travel (0.0 disables FOV pulses; never breathes continuously).")
                 .defineInRange("fovPulseScale", 0.55, 0.0, 1.0);
 
-        RETICLE_CUES_ENABLED = builder
-                .comment("Show minimalist geometric micro-cues around the crosshair on impacts, deflections, and directional threats (invisible at rest, zero text).")
+        RETICLE_CUES_ENABLED = builder.comment(
+                        "Show minimalist geometric micro-cues around the crosshair on impacts, deflections, and directional threats (invisible at rest, zero text).")
                 .define("reticleCuesEnabled", true);
         builder.pop();
 
         builder.push("integrations");
-        JOURNEYMAP_OVERLAYS_ENABLED = builder
-                .comment("Render Purification Pylon zones, Synaptic Nodes, and inflamed Deep Mycelium chunks on JourneyMap when installed.")
+        JOURNEYMAP_OVERLAYS_ENABLED = builder.comment(
+                        "Render Purification Pylon zones, Synaptic Nodes, and inflamed Deep Mycelium chunks on JourneyMap when installed.")
                 .define("journeymapOverlaysEnabled", true);
         builder.pop();
 
         SPEC = builder.build();
     }
 
-    private MycelialClientConfig() {
-    }
+    private MycelialClientConfig() {}
 
     public static HudAnchor hudAnchor() {
         return SPEC.isLoaded() ? HUD_ANCHOR.get() : HUD_ANCHOR.getDefault();
@@ -220,10 +215,7 @@ public final class MycelialClientConfig {
     }
 
     public static boolean shouldUseCombatCompactHud(
-            boolean contextualCombatEnabled,
-            boolean manualCompact,
-            boolean inActiveCombat
-    ) {
+            boolean contextualCombatEnabled, boolean manualCompact, boolean inActiveCombat) {
         return manualCompact || (contextualCombatEnabled && inActiveCombat);
     }
 
@@ -264,7 +256,9 @@ public final class MycelialClientConfig {
     }
 
     public static boolean openAlEfxVanillaInMycelialZones() {
-        return SPEC.isLoaded() ? OPENAL_EFX_VANILLA_IN_MYCELIAL_ZONES.get() : OPENAL_EFX_VANILLA_IN_MYCELIAL_ZONES.getDefault();
+        return SPEC.isLoaded()
+                ? OPENAL_EFX_VANILLA_IN_MYCELIAL_ZONES.get()
+                : OPENAL_EFX_VANILLA_IN_MYCELIAL_ZONES.getDefault();
     }
 
     public static boolean swarmVoiceLimitingEnabled() {
@@ -276,7 +270,9 @@ public final class MycelialClientConfig {
     }
 
     public static boolean openAlEfxDynamicTrackingEnabled() {
-        return SPEC.isLoaded() ? OPENAL_EFX_DYNAMIC_TRACKING_ENABLED.get() : OPENAL_EFX_DYNAMIC_TRACKING_ENABLED.getDefault();
+        return SPEC.isLoaded()
+                ? OPENAL_EFX_DYNAMIC_TRACKING_ENABLED.get()
+                : OPENAL_EFX_DYNAMIC_TRACKING_ENABLED.getDefault();
     }
 
     public static boolean adaptiveAmbientLayersEnabled() {
@@ -332,29 +328,52 @@ public final class MycelialClientConfig {
     }
 
     public static int[] computeHudPosition(
-            HudAnchor anchor,
-            int screenW,
-            int screenH,
-            int panelW,
-            int panelH,
-            int offsetX,
-            int offsetY
-    ) {
+            HudAnchor anchor, int screenW, int screenH, int panelW, int panelH, int offsetX, int offsetY) {
         final int margin = 10;
         HudAnchor safeAnchor = anchor != null ? anchor : HudAnchor.TOP_LEFT;
-        int rawX = switch (safeAnchor) {
-            case TOP_LEFT, BOTTOM_LEFT -> margin + offsetX;
-            case TOP_RIGHT, BOTTOM_RIGHT -> screenW - panelW - margin + offsetX;
-        };
-        int rawY = switch (safeAnchor) {
-            case TOP_LEFT, TOP_RIGHT -> margin + offsetY;
-            case BOTTOM_LEFT, BOTTOM_RIGHT -> screenH - panelH - margin + offsetY;
-        };
+        int rawX =
+                switch (safeAnchor) {
+                    case TOP_LEFT, BOTTOM_LEFT -> margin + offsetX;
+                    case TOP_RIGHT, BOTTOM_RIGHT -> screenW - panelW - margin + offsetX;
+                };
+        int rawY =
+                switch (safeAnchor) {
+                    case TOP_LEFT, TOP_RIGHT -> margin + offsetY;
+                    case BOTTOM_LEFT, BOTTOM_RIGHT -> screenH - panelH - margin + offsetY;
+                };
         int maxX = Math.max(2, screenW - panelW - 2);
         int maxY = Math.max(2, screenH - panelH - 2);
         int clampedX = Math.max(2, Math.min(maxX, rawX));
         int clampedY = Math.max(2, Math.min(maxY, rawY));
-        return new int[]{clampedX, clampedY};
+        return new int[] {clampedX, clampedY};
+    }
+
+    public static int[] avoidHudOverlap(
+            int[] pos,
+            int width,
+            int height,
+            int screenW,
+            int screenH,
+            int blockerX,
+            int blockerY,
+            int blockerW,
+            int blockerH) {
+        int x = pos[0], y = pos[1];
+        if (blockerW <= 0
+                || blockerH <= 0
+                || x + width <= blockerX
+                || x >= blockerX + blockerW
+                || y + height <= blockerY
+                || y >= blockerY + blockerH) return new int[] {x, y};
+        int below = blockerY + blockerH + 4;
+        if (below + height <= screenH - 2) return new int[] {x, below};
+        int above = blockerY - height - 4;
+        if (above >= 2) return new int[] {x, above};
+        int right = blockerX + blockerW + 4;
+        if (right + width <= screenW - 2) return new int[] {right, y};
+        int left = blockerX - width - 4;
+        if (left >= 2) return new int[] {left, y};
+        return new int[] {x, y};
     }
 
     public static float computeScaledFogFarPlane(float baseFarPlane, float nearPlane, double densityScale) {

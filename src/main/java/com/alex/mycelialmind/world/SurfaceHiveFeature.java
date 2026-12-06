@@ -5,6 +5,8 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.world.structure.StructureProgressionPolicy;
 import com.alex.mycelialmind.world.structure.VoxelStructureOps;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -19,9 +21,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Generates an Organic-Alien Mega-Fungus Capsule (radius 8, height 16) following
@@ -60,9 +59,10 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
         return generateHiveAt(level, origin, random, null);
     }
 
-    public static boolean generateHiveFromOutbreak(WorldGenLevel level, BlockPos origin, BlockPos source,
-                                                    RandomSource random) {
-        if (source == null || source.getY() >= origin.getY() - 8
+    public static boolean generateHiveFromOutbreak(
+            WorldGenLevel level, BlockPos origin, BlockPos source, RandomSource random) {
+        if (source == null
+                || source.getY() >= origin.getY() - 8
                 || TerrainPlacementPolicy.isExcludedSurfaceBiome(level, origin)
                 || TerrainPlacementPolicy.isNearVanillaSurfaceStructure(level, origin, 1)) {
             return false;
@@ -70,16 +70,20 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
         HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
         if (level.getLevel() instanceof ServerLevel serverLevel) {
             BlockPos spawn = serverLevel.getSharedSpawnPos();
-            if (TerrainPlacementPolicy.isWithinSpawnSafeZone(origin.getX(), origin.getZ(),
-                    spawn.getX(), spawn.getZ(), StructureProgressionPolicy.surfaceHiveMinSpawnDistance(tier))) {
+            if (TerrainPlacementPolicy.isWithinSpawnSafeZone(
+                    origin.getX(),
+                    origin.getZ(),
+                    spawn.getX(),
+                    spawn.getZ(),
+                    StructureProgressionPolicy.surfaceHiveMinSpawnDistance(tier))) {
                 return false;
             }
         }
         return generateHiveAt(level, origin, random, source);
     }
 
-    private static boolean generateHiveAt(WorldGenLevel level, BlockPos origin, RandomSource random,
-                                            BlockPos sourceNode) {
+    private static boolean generateHiveAt(
+            WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos sourceNode) {
         if (level.isOutsideBuildHeight(origin) || origin.getY() + 16 >= level.getMaxBuildHeight()) {
             return false;
         }
@@ -107,11 +111,15 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         BoundingBox fullBox = new BoundingBox(
-                origin.getX() - 10, origin.getY() - 6, origin.getZ() - 10,
-                origin.getX() + 10, origin.getY() + 16, origin.getZ() + 10
-        );
+                origin.getX() - 10,
+                origin.getY() - 6,
+                origin.getZ() - 10,
+                origin.getX() + 10,
+                origin.getY() + 16,
+                origin.getZ() + 10);
 
-        BlockState mycelium = sourceNode == null ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()
+        BlockState mycelium = sourceNode == null
+                ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()
                 : Blocks.STONE.defaultBlockState();
         BlockState mycelialStone = ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
         BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
@@ -137,11 +145,7 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 var cell = MycelialFastNoise.domainWarpedCellular2D(
-                        (origin.getX() + dx) * 0.22D,
-                        (origin.getZ() + dz) * 0.22D,
-                        noiseSeed,
-                        0.32D
-                );
+                        (origin.getX() + dx) * 0.22D, (origin.getZ() + dz) * 0.22D, noiseSeed, 0.32D);
                 boolean outerTransition = dist > 8.5;
                 boolean inFootprint = dist <= 6.8
                         || (!outerTransition && dist <= 10.0 && cell.edge() >= 0.40D)
@@ -151,11 +155,13 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                 }
                 BlockPos floorPos = dist <= 6.8
                         ? ground.offset(dx, 0, dz)
-                        : findCarpetFloor(level, origin.getX() + dx, ground.getY(), origin.getZ() + dz, outerTransition ? 3 : 2);
+                        : findCarpetFloor(
+                                level, origin.getX() + dx, ground.getY(), origin.getZ() + dz, outerTransition ? 3 : 2);
                 if (floorPos == null) {
                     continue;
                 }
-                if (isSafeToOverwrite(level, floorPos) && level.getFluidState(floorPos).isEmpty()) {
+                if (isSafeToOverwrite(level, floorPos)
+                        && level.getFluidState(floorPos).isEmpty()) {
                     BlockPos subPos = floorPos.below();
                     boolean alreadySupported = !level.isOutsideBuildHeight(subPos)
                             && level.getFluidState(subPos).isEmpty()
@@ -167,8 +173,7 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                                 outerTransition ? 4 : 8,
                                 outerTransition ? biomePalette.outerSubFoundation() : mycelialStone,
                                 outerTransition ? biomePalette.rimAccent() : deepslateBricks,
-                                pos -> isSafeToOverwrite(level, pos)
-                        );
+                                pos -> isSafeToOverwrite(level, pos));
                     }
                     if (dist >= 5.2 && dist <= 7.8) {
                         safeSetBlock(level, subPos, deepslateBricks);
@@ -208,17 +213,30 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
         }
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos corbel = origin.relative(dir, 3).offset(0, -2, 0);
-            safeSetBlock(level, corbel, stairBase.setValue(StairBlock.FACING, dir).setValue(StairBlock.HALF, Half.TOP));
+            safeSetBlock(
+                    level, corbel, stairBase.setValue(StairBlock.FACING, dir).setValue(StairBlock.HALF, Half.TOP));
         }
         safeSetBlock(level, origin.offset(0, -2, 0), amberVein);
         safeSetBlock(level, origin.offset(-2, -4, 0), ModBlocks.SPORE_VENT.get().defaultBlockState());
         safeSetBlock(level, origin.offset(2, -4, 1), ModBlocks.SPORE_VENT.get().defaultBlockState());
-        safeSetBlock(level, origin.offset(-1, -5, 1), ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
-        safeSetBlock(level, origin.offset(1, -5, -1), ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
+        safeSetBlock(
+                level,
+                origin.offset(-1, -5, 1),
+                ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
+        safeSetBlock(
+                level,
+                origin.offset(1, -5, -1),
+                ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
         safeSetBlock(level, origin.offset(0, -1, 2), deepslateBricks);
-        safeSetBlock(level, origin.offset(0, -2, 2), ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState());
+        safeSetBlock(
+                level,
+                origin.offset(0, -2, 2),
+                ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState());
         safeSetBlock(level, origin.offset(-2, -1, -1), deepslateBricks);
-        safeSetBlock(level, origin.offset(-2, -2, -1), ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState());
+        safeSetBlock(
+                level,
+                origin.offset(-2, -2, -1),
+                ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState());
         // Secret cracked-brick crypt alcove on West side (-4, -4..-3, 0) behind cracked seal at -3
         for (int sy = -4; sy <= -3; sy++) {
             safeSetBlock(level, origin.offset(-5, sy, 0), archBrick);
@@ -272,7 +290,12 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                     BlockPos p = origin.offset(dx, dy, dz);
                     if (dz >= 4 && Math.abs(dx) <= 1 && dy <= 4) {
                         if (dy == 4 && Math.abs(dx) == 1) {
-                            safeSetBlock(level, p, stairBase.setValue(StairBlock.FACING, dx < 0 ? Direction.WEST : Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
+                            safeSetBlock(
+                                    level,
+                                    p,
+                                    stairBase
+                                            .setValue(StairBlock.FACING, dx < 0 ? Direction.WEST : Direction.EAST)
+                                            .setValue(StairBlock.HALF, Half.TOP));
                         } else if (dy == 4 && dx == 0) {
                             safeSetBlock(level, p, amberVein);
                         } else {
@@ -322,8 +345,14 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                             capBlock = ((dy + dx + dz) % 2 == 0) ? deepslateTiles : mycelialStone;
                         }
                         safeSetBlock(level, p, capBlock);
-                        if (dy == 9 && r >= 6.8 && isOpenAirOrReplaceable(level, p.below()) && (Math.abs(dx) + Math.abs(dz)) % 3 == 0) {
-                            safeSetBlock(level, p.below(), ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState());
+                        if (dy == 9
+                                && r >= 6.8
+                                && isOpenAirOrReplaceable(level, p.below())
+                                && (Math.abs(dx) + Math.abs(dz)) % 3 == 0) {
+                            safeSetBlock(
+                                    level,
+                                    p.below(),
+                                    ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState());
                         }
                     } else if (r < Math.max(0.0, effectiveR - 1.6) && dy <= 14) {
                         safeSetBlock(level, p, Blocks.AIR.defaultBlockState());
@@ -353,9 +382,10 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                 BlockPos base = waypoints.get(0);
                 anchorBaseDown(level, base.below(), 8, archBrick);
                 VoxelStructureOps.placeFaceConnectedPath(
-                        level, fullBox, waypoints,
-                        idx -> (idx % 6 == 0) ? amberVein : ((idx % 2 == 0) ? chitinPillar : archBrick)
-                );
+                        level,
+                        fullBox,
+                        waypoints,
+                        idx -> (idx % 6 == 0) ? amberVein : ((idx % 2 == 0) ? chitinPillar : archBrick));
             }
         }
 
@@ -404,7 +434,7 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
             safeSetBlock(level, stairPos.above(2), Blocks.AIR.defaultBlockState());
             safeSetBlock(level, stairPos.above(3), Blocks.AIR.defaultBlockState());
         }
-        for (int cx : new int[]{-3, 3}) {
+        for (int cx : new int[] {-3, 3}) {
             // Weld chandelier anchor directly to solid cap ceiling at dy = 15 -> 14 -> 13..12 -> 11
             safeSetBlock(level, origin.offset(cx, 15, 0), archBrick);
             VoxelStructureOps.placeAnchoredChain(level, fullBox, origin.offset(cx, 14, 0), 2, archBrick, amberVein);
@@ -412,8 +442,10 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
 
         // 7) Synaptic Floor Conduits & Central Spire (INCUBATOR at origin, SENTINEL at origin.above(3))
         // Reach the dy=0 stem wall so the elevated shell is physically tied to its central node.
-        VoxelStructureOps.placeSynapticConduit(level, fullBox, origin.offset(0, -1, 0), origin.offset(-6, -1, 0), archBrick, amberVein);
-        VoxelStructureOps.placeSynapticConduit(level, fullBox, origin.offset(0, -1, 0), origin.offset(0, -1, -6), archBrick, amberVein);
+        VoxelStructureOps.placeSynapticConduit(
+                level, fullBox, origin.offset(0, -1, 0), origin.offset(-6, -1, 0), archBrick, amberVein);
+        VoxelStructureOps.placeSynapticConduit(
+                level, fullBox, origin.offset(0, -1, 0), origin.offset(0, -1, -6), archBrick, amberVein);
 
         BlockPos incubatorPos = origin;
         BlockPos sentinelPos = origin.above(3);
@@ -422,8 +454,14 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
         level.setBlock(origin.above(2), amberVein, 2);
         level.setBlock(sentinelPos, ModBlocks.SENTINEL_NODE.get().defaultBlockState(), 2);
 
-        safeSetBlock(level, origin.offset(-2, 0, 1), ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
-        safeSetBlock(level, origin.offset(2, 0, 1), ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
+        safeSetBlock(
+                level,
+                origin.offset(-2, 0, 1),
+                ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
+        safeSetBlock(
+                level,
+                origin.offset(2, 0, 1),
+                ModBlocks.REINFORCED_BIO_BARRIER.get().defaultBlockState());
         safeSetBlock(level, origin.offset(-3, 0, -2), ModBlocks.SPORE_VENT.get().defaultBlockState());
         safeSetBlock(level, origin.offset(-2, 0, -3), ModBlocks.SPORE_VENT.get().defaultBlockState());
 

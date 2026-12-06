@@ -56,8 +56,7 @@ public final class ProgressionGoalEngine {
             "hive_core",
             "apex_matriarch",
             "purifier_drone",
-            "mycelial_chimera"
-    );
+            "mycelial_chimera");
 
     public enum ShortTermGoal {
         CRAFT_SCANNER("craft_scanner", 0),
@@ -227,8 +226,7 @@ public final class ProgressionGoalEngine {
         }
     }
 
-    private ProgressionGoalEngine() {
-    }
+    private ProgressionGoalEngine() {}
 
     public static int speciesIndex(String speciesId) {
         if (speciesId == null || speciesId.isEmpty()) {
@@ -238,10 +236,7 @@ public final class ProgressionGoalEngine {
     }
 
     public static ShortTermGoal resolveShortTermGoal(
-            int craftedMilestonesMask,
-            int discoveredTraitsMask,
-            int discoveredSecretsMask
-    ) {
+            int craftedMilestonesMask, int discoveredTraitsMask, int discoveredSecretsMask) {
         if ((craftedMilestonesMask & (1 << MILESTONE_BIO_SCANNER)) == 0) {
             return ShortTermGoal.CRAFT_SCANNER;
         }
@@ -263,11 +258,7 @@ public final class ProgressionGoalEngine {
     }
 
     public static int computeShortTermProgressPercent(
-            ShortTermGoal goal,
-            int craftedMilestonesMask,
-            int discoveredTraitsMask,
-            int discoveredSecretsMask
-    ) {
+            ShortTermGoal goal, int craftedMilestonesMask, int discoveredTraitsMask, int discoveredSecretsMask) {
         if (goal == null) {
             return 0;
         }
@@ -291,11 +282,7 @@ public final class ProgressionGoalEngine {
     }
 
     public static MidTermGoal resolveMidTermGoal(
-            HiveProgressionTier tier,
-            int totalPylons,
-            boolean deepBreached,
-            boolean matriarchDefeated
-    ) {
+            HiveProgressionTier tier, int totalPylons, boolean deepBreached, boolean matriarchDefeated) {
         return resolveMidTermGoal(tier, totalPylons, false, deepBreached, matriarchDefeated);
     }
 
@@ -304,18 +291,19 @@ public final class ProgressionGoalEngine {
             int totalPylons,
             boolean hiveCoreDefeated,
             boolean deepBreached,
-            boolean matriarchDefeated
-    ) {
+            boolean matriarchDefeated) {
         if (matriarchDefeated) {
             return MidTermGoal.MAINTAIN_DOMINION;
         }
         if (deepBreached || effectiveTier == HiveProgressionTier.OVERMIND) {
             return MidTermGoal.OVERCOME_TIDE_AND_MATRIARCH;
         }
-        if (hiveCoreDefeated || (effectiveTier != null && effectiveTier.level() >= HiveProgressionTier.ADAPTIVE.level())) {
+        if (hiveCoreDefeated
+                || (effectiveTier != null && effectiveTier.level() >= HiveProgressionTier.ADAPTIVE.level())) {
             return MidTermGoal.BREACH_DEEP_MYCELIUM;
         }
-        if (totalPylons > 0 || (effectiveTier != null && effectiveTier.level() >= HiveProgressionTier.AWAKENED.level())) {
+        if (totalPylons > 0
+                || (effectiveTier != null && effectiveTier.level() >= HiveProgressionTier.AWAKENED.level())) {
             return MidTermGoal.CONQUER_HIVE_SANCTUM;
         }
         return MidTermGoal.ESTABLISH_PERIMETER;
@@ -326,8 +314,7 @@ public final class ProgressionGoalEngine {
             HiveProgressionTier tier,
             int totalPylons,
             boolean deepBreached,
-            boolean matriarchDefeated
-    ) {
+            boolean matriarchDefeated) {
         return computeMidTermProgressPercent(goal, tier, totalPylons, false, deepBreached, matriarchDefeated);
     }
 
@@ -337,8 +324,7 @@ public final class ProgressionGoalEngine {
             int totalPylons,
             boolean hiveCoreDefeated,
             boolean deepBreached,
-            boolean matriarchDefeated
-    ) {
+            boolean matriarchDefeated) {
         if (matriarchDefeated || goal == MidTermGoal.MAINTAIN_DOMINION) {
             return 100;
         }
@@ -349,7 +335,9 @@ public final class ProgressionGoalEngine {
             case ESTABLISH_PERIMETER -> totalPylons > 0 ? 20 : 10;
             case CONQUER_HIVE_SANCTUM -> hiveCoreDefeated
                     ? 50
-                    : ((effectiveTier != null && effectiveTier.level() >= HiveProgressionTier.AWAKENED.level()) ? 45 : 30);
+                    : ((effectiveTier != null && effectiveTier.level() >= HiveProgressionTier.AWAKENED.level())
+                            ? 45
+                            : 30);
             case BREACH_DEEP_MYCELIUM -> deepBreached ? 75 : (hiveCoreDefeated ? 65 : 55);
             case OVERCOME_TIDE_AND_MATRIARCH -> deepBreached ? 85 : 75;
             case MAINTAIN_DOMINION -> 100;
@@ -360,17 +348,18 @@ public final class ProgressionGoalEngine {
             HiveProgressionTier effectiveTier,
             boolean hiveCoreDefeated,
             boolean deepBreached,
-            boolean matriarchDefeated
-    ) {
+            boolean matriarchDefeated) {
         if (matriarchDefeated) {
             return 100;
         }
-        int base = effectiveTier == null ? 10 : switch (effectiveTier) {
-            case DORMANT -> 10;
-            case AWAKENED -> 25;
-            case ADAPTIVE -> 50;
-            case OVERMIND -> 75;
-        };
+        int base = effectiveTier == null
+                ? 10
+                : switch (effectiveTier) {
+                    case DORMANT -> 10;
+                    case AWAKENED -> 25;
+                    case ADAPTIVE -> 50;
+                    case OVERMIND -> 75;
+                };
         int bonus = (hiveCoreDefeated ? 15 : 0) + (deepBreached ? 10 : 0);
         return Math.max(0, Math.min(95, base + bonus));
     }
@@ -382,13 +371,12 @@ public final class ProgressionGoalEngine {
             int maxTurretTier,
             int symbioticNodes,
             int benchTier,
-            boolean hasDroneOrChimera
-    ) {
+            boolean hasDroneOrChimera) {
         int safePylons = Math.max(0, pylonCount);
         int safeTurrets = Math.max(0, turretCount);
         int safeSym = Math.max(0, symbioticNodes);
-        int pylonScore = Math.min(20, safePylons * 10)
-                + (safePylons > 0 ? (Math.max(1, Math.min(3, maxPylonTier)) - 1) * 5 : 0);
+        int pylonScore =
+                Math.min(20, safePylons * 10) + (safePylons > 0 ? (Math.max(1, Math.min(3, maxPylonTier)) - 1) * 5 : 0);
         int turretScore = Math.min(20, safeTurrets * 10)
                 + (safeTurrets > 0 ? (Math.max(1, Math.min(3, maxTurretTier)) - 1) * 5 : 0);
         int symScore = Math.min(15, safeSym * 5);
@@ -398,11 +386,7 @@ public final class ProgressionGoalEngine {
     }
 
     public static int computeLongTermMasteryPercent(
-            int speciesCount,
-            int traitCount,
-            int secretCount,
-            int bastionScore
-    ) {
+            int speciesCount, int traitCount, int secretCount, int bastionScore) {
         int s = Math.max(0, Math.min(TOTAL_SPECIES, speciesCount));
         int t = Math.max(0, Math.min(TOTAL_TRAITS, traitCount));
         int sec = Math.max(0, Math.min(TOTAL_SECRETS, secretCount));
@@ -419,8 +403,7 @@ public final class ProgressionGoalEngine {
             int effectiveActNumber,
             boolean deepMyceliumBreached,
             boolean hasAdminPermission,
-            boolean isCreative
-    ) {
+            boolean isCreative) {
         return isCodexGateUnlocked(
                 gate, effectiveActNumber, deepMyceliumBreached, hasAdminPermission, isCreative, 0, false);
     }
@@ -432,8 +415,7 @@ public final class ProgressionGoalEngine {
             boolean hasAdminPermission,
             boolean isCreative,
             int discoveredEngramsMask,
-            boolean matriarchDefeated
-    ) {
+            boolean matriarchDefeated) {
         if (isCreative || gate == null || gate.isEmpty()) {
             return true;
         }
@@ -459,8 +441,7 @@ public final class ProgressionGoalEngine {
             double projectileScore,
             StimulusType dominantStimulus,
             double dominantScore,
-            double traitActivationThreshold
-    ) {
+            double traitActivationThreshold) {
         if (mobHasProjectileDeflect || (hiveHasProjectileDeflect && witnessedDeflection)) {
             return CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION;
         }
@@ -486,8 +467,7 @@ public final class ProgressionGoalEngine {
             boolean hasLatentSporeInInv,
             boolean hasCatalystInInv,
             boolean hasBenchMilestone,
-            double currentThreat
-    ) {
+            double currentThreat) {
         if ((researchStageMask & RESEARCH_BIT_ADAPTATION_IDENTIFIED) == 0) {
             return ResearchNextStep.AWAITING_FIRST_ADAPTATION;
         }
@@ -510,9 +490,7 @@ public final class ProgressionGoalEngine {
                 }
                 return ResearchNextStep.SAMPLE_READY_TO_SYNTHESIZE;
             }
-            return hasExtractor
-                    ? ResearchNextStep.WEAKEN_AND_EXTRACT_SAMPLE
-                    : ResearchNextStep.MISSING_BIO_EXTRACTOR;
+            return hasExtractor ? ResearchNextStep.WEAKEN_AND_EXTRACT_SAMPLE : ResearchNextStep.MISSING_BIO_EXTRACTOR;
         }
         if ((researchStageMask & RESEARCH_BIT_NODE_DESTROYED) != 0) {
             return ResearchNextStep.COMPLETED_NODE_DESTRUCTION;

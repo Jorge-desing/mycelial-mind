@@ -2,12 +2,11 @@ package com.alex.mycelialmind.client.screen;
 
 import com.alex.mycelialmind.data.CodexBookData;
 import com.alex.mycelialmind.data.CodexReloadListener;
-
-import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * Tracks Codex entries newly unlocked during the current client session
@@ -16,8 +15,7 @@ import java.util.Set;
 public final class ClientUnreadCodexTracker {
     private static final Map<String, Set<String>> UNREAD_BY_CHAPTER = new HashMap<>();
 
-    private ClientUnreadCodexTracker() {
-    }
+    private ClientUnreadCodexTracker() {}
 
     public static synchronized void clear() {
         UNREAD_BY_CHAPTER.clear();

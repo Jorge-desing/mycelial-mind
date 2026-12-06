@@ -38,8 +38,7 @@ public final class DeepMyceliumSpecialEffects extends DimensionSpecialEffects {
             float skyLightModifier,
             int pixelX,
             int pixelY,
-            Vector3f colors
-    ) {
+            Vector3f colors) {
         float blockBrightness = clamp01(pixelX / 15.0F);
         applyBioluminescentLightmapTint(colors, blockBrightness);
     }
@@ -59,8 +58,7 @@ public final class DeepMyceliumSpecialEffects extends DimensionSpecialEffects {
         colors.set(
                 clamp01(colors.x + 0.015F * boost),
                 clamp01(colors.y + 0.025F * boost),
-                clamp01(colors.z + 0.045F * boost)
-        );
+                clamp01(colors.z + 0.045F * boost));
     }
 
     private static float clamp01(float value) {

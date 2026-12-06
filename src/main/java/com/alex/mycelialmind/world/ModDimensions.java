@@ -10,6 +10,8 @@ import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.network.SymbiosisSyncPayload;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -31,29 +33,22 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.List;
-import java.util.Optional;
-
 /**
  * Registers the Deep Mycelium dimension keys and safe portal teleportation helpers.
  */
 public final class ModDimensions {
     public static final ResourceKey<Level> DEEP_MYCELIUM_LEVEL = ResourceKey.create(
-            Registries.DIMENSION,
-            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "deep_mycelium")
-    );
+            Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "deep_mycelium"));
 
     public static final ResourceLocation DEEP_MYCELIUM_EFFECTS =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "deep_mycelium");
 
     public static final ResourceKey<DimensionType> DEEP_MYCELIUM_TYPE = ModWorldgenKeys.DEEP_MYCELIUM_TYPE;
 
-    private ModDimensions() {
-    }
+    private ModDimensions() {}
 
     public static boolean supportsRiftTravel(Level level) {
-        return level.dimension().equals(Level.OVERWORLD)
-                || level.dimension().equals(DEEP_MYCELIUM_LEVEL);
+        return level.dimension().equals(Level.OVERWORLD) || level.dimension().equals(DEEP_MYCELIUM_LEVEL);
     }
 
     public static void teleportPlayer(ServerPlayer player, ServerLevel currentLevel) {
@@ -63,9 +58,8 @@ public final class ModDimensions {
                     .withStyle(ChatFormatting.RED));
             return;
         }
-        ResourceKey<Level> targetKey = currentLevel.dimension().equals(DEEP_MYCELIUM_LEVEL)
-                ? Level.OVERWORLD
-                : DEEP_MYCELIUM_LEVEL;
+        ResourceKey<Level> targetKey =
+                currentLevel.dimension().equals(DEEP_MYCELIUM_LEVEL) ? Level.OVERWORLD : DEEP_MYCELIUM_LEVEL;
         ServerLevel targetLevel = currentLevel.getServer().getLevel(targetKey);
         if (targetLevel == null) {
             player.setPortalCooldown();
@@ -77,8 +71,7 @@ public final class ModDimensions {
         BlockPos targetOrigin = new BlockPos(
                 player.blockPosition().getX(),
                 targetKey.equals(DEEP_MYCELIUM_LEVEL) ? 76 : targetLevel.getSeaLevel() + 2,
-                player.blockPosition().getZ()
-        );
+                player.blockPosition().getZ());
         Optional<SafeArrival> safeArrivalResult = findSafeArrival(targetLevel, targetOrigin, player);
         if (safeArrivalResult.isEmpty()) {
             player.setPortalCooldown();
@@ -88,7 +81,8 @@ public final class ModDimensions {
         }
         SafeArrival safeArrival = safeArrivalResult.orElseThrow();
         BlockPos safePos = safeArrival.floor();
-        if (!targetLevel.setBlockAndUpdate(safeArrival.returnRift(), ModBlocks.MYCELIAL_RIFT.get().defaultBlockState())) {
+        if (!targetLevel.setBlockAndUpdate(
+                safeArrival.returnRift(), ModBlocks.MYCELIAL_RIFT.get().defaultBlockState())) {
             player.setPortalCooldown();
             player.sendSystemMessage(Component.translatable("message.mycelialmind.rift_no_safe_arrival")
                     .withStyle(ChatFormatting.RED));
@@ -97,14 +91,15 @@ public final class ModDimensions {
 
         AABB searchBox = new AABB(player.blockPosition()).inflate(16.0D);
         List<MycelialChimeraEntity> chimeras = currentLevel.getEntitiesOfClass(
-                MycelialChimeraEntity.class, searchBox,
-                c -> c.isAlive() && player.getUUID().equals(c.getOwnerUUID())
-                        && (c.getCommandMode() == MycelialChimeraEntity.CommandMode.FOLLOW || c.hasPassenger(player))
-        );
+                MycelialChimeraEntity.class,
+                searchBox,
+                c -> c.isAlive()
+                        && player.getUUID().equals(c.getOwnerUUID())
+                        && (c.getCommandMode() == MycelialChimeraEntity.CommandMode.FOLLOW || c.hasPassenger(player)));
         List<PurifierDroneEntity> drones = currentLevel.getEntitiesOfClass(
-                PurifierDroneEntity.class, searchBox,
-                d -> d.isAlive() && player.getUUID().equals(d.getOwnerUuid()) && !d.isPatrolMode()
-        );
+                PurifierDroneEntity.class,
+                searchBox,
+                d -> d.isAlive() && player.getUUID().equals(d.getOwnerUuid()) && !d.isPatrolMode());
         if (player.isPassenger() && player.getVehicle() instanceof MycelialChimeraEntity) {
             player.stopRiding();
         }
@@ -113,9 +108,8 @@ public final class ModDimensions {
             ServerLevel overworld = currentLevel.getServer().overworld();
             boolean resonant = syncCrossDimensionProgression(overworld, targetLevel);
             if (!resonant) {
-                DimensionalHomeostasisSavedData.get(targetLevel).addStress(
-                        new ChunkPos(safePos), 25.0, targetLevel.getGameTime()
-                );
+                DimensionalHomeostasisSavedData.get(targetLevel)
+                        .addStress(new ChunkPos(safePos), 25.0, targetLevel.getGameTime());
                 player.sendSystemMessage(Component.translatable("message.mycelialmind.deep_mycelium_premature_entry")
                         .withStyle(ChatFormatting.GOLD));
             }
@@ -128,16 +122,19 @@ public final class ModDimensions {
                 safePos.getY() + 1.0,
                 safePos.getZ() + 0.5,
                 player.getYRot(),
-                player.getXRot()
-        );
+                player.getXRot());
         targetLevel.playSound(null, safePos, ModSounds.MYCELIAL_RIFT_HUM.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
 
         int movedCompanions = 0;
         Vec3 companionDest = new Vec3(safePos.getX() + 0.5, safePos.getY() + 1.0, safePos.getZ() + 0.5);
         for (MycelialChimeraEntity chimera : chimeras) {
             Entity relocated = chimera.changeDimension(new DimensionTransition(
-                    targetLevel, companionDest, Vec3.ZERO, chimera.getYRot(), chimera.getXRot(), DimensionTransition.DO_NOTHING
-            ));
+                    targetLevel,
+                    companionDest,
+                    Vec3.ZERO,
+                    chimera.getYRot(),
+                    chimera.getXRot(),
+                    DimensionTransition.DO_NOTHING));
             if (relocated instanceof MycelialChimeraEntity movedChimera) {
                 movedChimera.setHomePos(safePos);
                 movedCompanions++;
@@ -146,15 +143,20 @@ public final class ModDimensions {
         Vec3 droneDest = companionDest.add(0.0, 1.2, 0.0);
         for (PurifierDroneEntity drone : drones) {
             Entity relocated = drone.changeDimension(new DimensionTransition(
-                    targetLevel, droneDest, Vec3.ZERO, drone.getYRot(), drone.getXRot(), DimensionTransition.DO_NOTHING
-            ));
+                    targetLevel,
+                    droneDest,
+                    Vec3.ZERO,
+                    drone.getYRot(),
+                    drone.getXRot(),
+                    DimensionTransition.DO_NOTHING));
             if (relocated != null) {
                 movedCompanions++;
             }
         }
         if (movedCompanions > 0) {
-            player.sendSystemMessage(Component.translatable("message.mycelialmind.companions_transferred", movedCompanions)
-                    .withStyle(ChatFormatting.AQUA));
+            player.sendSystemMessage(
+                    Component.translatable("message.mycelialmind.companions_transferred", movedCompanions)
+                            .withStyle(ChatFormatting.AQUA));
         }
 
         PacketDistributor.sendToPlayer(player, HiveSyncPayload.forPlayer(targetLevel, player));
@@ -172,9 +174,8 @@ public final class ModDimensions {
         owHive.markDeepMyceliumBreached();
         deepHive.syncProgressionFrom(owHive, overworld.getGameTime(), deepMycelium.getGameTime());
         deepHive.markDeepMyceliumBreached();
-        HiveProgressionTier effectiveTier = HiveProgressionTier.fromThreat(
-                Math.max(owHive.getThreatLevel(), owHive.getHighestProgressionTier().minThreat())
-        );
+        HiveProgressionTier effectiveTier = HiveProgressionTier.fromThreat(Math.max(
+                owHive.getThreatLevel(), owHive.getHighestProgressionTier().minThreat()));
         return HiveProgressionTier.isRiftResonantTier(effectiveTier);
     }
 
@@ -196,8 +197,7 @@ public final class ModDimensions {
                         int upperY = originY + verticalOffset;
                         if (upperY <= maxFloorY) {
                             Optional<SafeArrival> arrival = findSafeArrivalAt(
-                                    level, new BlockPos(origin.getX() + dx, upperY, origin.getZ() + dz), traveler
-                            );
+                                    level, new BlockPos(origin.getX() + dx, upperY, origin.getZ() + dz), traveler);
                             if (arrival.isPresent()) {
                                 return arrival;
                             }
@@ -206,8 +206,7 @@ public final class ModDimensions {
                             int lowerY = originY - verticalOffset;
                             if (lowerY >= minFloorY) {
                                 Optional<SafeArrival> arrival = findSafeArrivalAt(
-                                        level, new BlockPos(origin.getX() + dx, lowerY, origin.getZ() + dz), traveler
-                                );
+                                        level, new BlockPos(origin.getX() + dx, lowerY, origin.getZ() + dz), traveler);
                                 if (arrival.isPresent()) {
                                     return arrival;
                                 }
@@ -226,15 +225,21 @@ public final class ModDimensions {
         double arrivalY = floor.getY() + 1.0D;
         double arrivalZ = floor.getZ() + 0.5D;
         AABB arrivalBox = new AABB(
-                arrivalX - halfWidth, arrivalY, arrivalZ - halfWidth,
-                arrivalX + halfWidth, arrivalY + Math.max(1.8D, traveler.getBbHeight()), arrivalZ + halfWidth
-        );
+                arrivalX - halfWidth,
+                arrivalY,
+                arrivalZ - halfWidth,
+                arrivalX + halfWidth,
+                arrivalY + Math.max(1.8D, traveler.getBbHeight()),
+                arrivalZ + halfWidth);
         if (!isSafeArrivalFloor(level, floor)
                 || !level.isEmptyBlock(floor.above())
                 || !level.isEmptyBlock(floor.above(2))
                 || !level.isEmptyBlock(floor.above(3))
-                || !level.getEntitiesOfClass(LivingEntity.class, arrivalBox,
-                        entity -> entity != traveler && entity.isAlive() && !entity.isSpectator()).isEmpty()) {
+                || !level.getEntitiesOfClass(
+                                LivingEntity.class,
+                                arrivalBox,
+                                entity -> entity != traveler && entity.isAlive() && !entity.isSpectator())
+                        .isEmpty()) {
             return Optional.empty();
         }
 
@@ -268,6 +273,5 @@ public final class ModDimensions {
                 && level.getBlockEntity(floor) == null;
     }
 
-    private record SafeArrival(BlockPos floor, BlockPos returnRift) {
-    }
+    private record SafeArrival(BlockPos floor, BlockPos returnRift) {}
 }

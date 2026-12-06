@@ -4,6 +4,7 @@ import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.registry.ModBlocks;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -12,19 +13,15 @@ import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
 
-import java.util.List;
-
 /**
  * Manages NeoForge chunk-loading tickets for active, unsmothered Tier 3 Purification Pylons.
  */
 public final class MycelialChunkTicketManager {
     public static final TicketController PYLON_TICKET_CONTROLLER = new TicketController(
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "purification_pylon_anchor"),
-            MycelialChunkTicketManager::validateTickets
-    );
+            MycelialChunkTicketManager::validateTickets);
 
-    private MycelialChunkTicketManager() {
-    }
+    private MycelialChunkTicketManager() {}
 
     public static void onRegisterTicketControllers(RegisterTicketControllersEvent event) {
         event.register(PYLON_TICKET_CONTROLLER);

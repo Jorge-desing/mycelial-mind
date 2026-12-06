@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.entity;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.block.CreepingMyceliumBlock;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.AvoidEntity;
@@ -15,9 +14,14 @@ import com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -37,11 +41,6 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nullable;
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-
 /**
  * Autonomous colony builder unit that marches outward from mature nodes,
  * seeds Creeping Mycelium patches, and erects new Relay Nodes outside Pylon protection.
@@ -52,6 +51,7 @@ public class SporeArchitectEntity extends MycelialMob {
 
     @Nullable
     private BlockPos originNodePos;
+
     private int buildCooldownTicks = 40;
 
     public SporeArchitectEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -93,17 +93,16 @@ public class SporeArchitectEntity extends MycelialMob {
                 .speedModifier(1.18F);
         avoidPlayers.startCondition(mob -> !mob.isDesynced());
 
-        var projectileSidestep = new CustomBehaviour<MycelialMob>(
-                mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.15F, true));
-        projectileSidestep.startCondition(mob -> !mob.isDesynced()
-                && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        var projectileSidestep =
+                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.15F, true));
+        projectileSidestep.startCondition(mob ->
+                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
         projectileSidestep.cooldownFor(mob -> 35);
 
         return BrainActivityGroup.coreTasks(
                 new LookAtTarget<>(),
                 new MoveToWalkTarget<>(),
-                new FirstApplicableBehaviour<>(avoidPlayers, projectileSidestep)
-        );
+                new FirstApplicableBehaviour<>(avoidPlayers, projectileSidestep));
     }
 
     @Override
@@ -124,11 +123,15 @@ public class SporeArchitectEntity extends MycelialMob {
             this.buildCooldownTicks--;
         }
         if (this.level().isClientSide() && this.tickCount % 10 == 0) {
-            this.level().addParticle(ModParticles.SPORE_MOTE.get(),
-                    this.getX() + (this.random.nextDouble() - 0.5) * 0.5,
-                    this.getY() + 0.9,
-                    this.getZ() + (this.random.nextDouble() - 0.5) * 0.5,
-                    0.0, 0.02, 0.0);
+            this.level()
+                    .addParticle(
+                            ModParticles.SPORE_MOTE.get(),
+                            this.getX() + (this.random.nextDouble() - 0.5) * 0.5,
+                            this.getY() + 0.9,
+                            this.getZ() + (this.random.nextDouble() - 0.5) * 0.5,
+                            0.0,
+                            0.02,
+                            0.0);
         }
     }
 
@@ -153,13 +156,16 @@ public class SporeArchitectEntity extends MycelialMob {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
                     BlockPos p = groundCenter.offset(dx, 0, dz);
-                    if (!level.hasChunkAt(p) || tracker.isProtected(p) || (mustConnect && !hasAdjacentMycelium(level, p))) {
+                    if (!level.hasChunkAt(p)
+                            || tracker.isProtected(p)
+                            || (mustConnect && !hasAdjacentMycelium(level, p))) {
                         continue;
                     }
                     BlockState state = level.getBlockState(p);
                     if (!state.is(ModBlocks.CREEPING_MYCELIUM.get())
                             && CreepingMyceliumBlock.canInfect(level, p, state)) {
-                        level.setBlockAndUpdate(p, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                        level.setBlockAndUpdate(
+                                p, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
                         seededAny = true;
                         changed = true;
                     }
@@ -171,7 +177,8 @@ public class SporeArchitectEntity extends MycelialMob {
         BlockState atNode = level.getBlockState(nodePos);
         BlockState groundAfter = level.getBlockState(groundCenter);
         boolean solidSupport = !groundAfter.liquid() && groundAfter.isFaceSturdy(level, groundCenter, Direction.UP);
-        if (solidSupport && (!mustConnect || groundAfter.is(ModBlocks.CREEPING_MYCELIUM.get()))
+        if (solidSupport
+                && (!mustConnect || groundAfter.is(ModBlocks.CREEPING_MYCELIUM.get()))
                 && (atNode.isAir() || atNode.canBeReplaced())
                 && level.getBlockEntity(nodePos) == null
                 && tracker.countNodes() < MycelialConfig.MAX_AUTONOMOUS_NODES.get()
@@ -179,13 +186,30 @@ public class SporeArchitectEntity extends MycelialMob {
             level.setBlockAndUpdate(nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
             tracker.addNode(nodePos, SynapticNodeType.RELAY);
             placedNode = true;
-            level.sendParticles(ModParticles.HIVE_PULSE.get(), nodePos.getX() + 0.5, nodePos.getY() + 0.6, nodePos.getZ() + 0.5,
-                    1, 0.0, 0.0, 0.0, 0.0);
-            level.sendParticles(ModParticles.SPORE_MOTE.get(), nodePos.getX() + 0.5, nodePos.getY() + 0.6, nodePos.getZ() + 0.5,
-                    16, 0.4, 0.5, 0.4, 0.05);
+            level.sendParticles(
+                    ModParticles.HIVE_PULSE.get(),
+                    nodePos.getX() + 0.5,
+                    nodePos.getY() + 0.6,
+                    nodePos.getZ() + 0.5,
+                    1,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0);
+            level.sendParticles(
+                    ModParticles.SPORE_MOTE.get(),
+                    nodePos.getX() + 0.5,
+                    nodePos.getY() + 0.6,
+                    nodePos.getZ() + 0.5,
+                    16,
+                    0.4,
+                    0.5,
+                    0.4,
+                    0.05);
             level.playSound(null, nodePos, ModSounds.SPORE_ARCHITECT_CONSTRUCT.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
         } else if (seededAny) {
-            level.playSound(null, groundCenter, ModSounds.SPORE_ARCHITECT_CONSTRUCT.get(), SoundSource.HOSTILE, 0.55F, 1.15F);
+            level.playSound(
+                    null, groundCenter, ModSounds.SPORE_ARCHITECT_CONSTRUCT.get(), SoundSource.HOSTILE, 0.55F, 1.15F);
         }
         if (seededAny || placedNode) {
             this.buildCooldownTicks = 240;
@@ -199,7 +223,8 @@ public class SporeArchitectEntity extends MycelialMob {
             for (int dz = -1; dz <= 1; dz++) {
                 BlockPos p = center.offset(dx, 0, dz);
                 if (level.hasChunkAt(p)
-                        && (level.getBlockState(p).is(ModBlocks.CREEPING_MYCELIUM.get()) || hasAdjacentMycelium(level, p))) {
+                        && (level.getBlockState(p).is(ModBlocks.CREEPING_MYCELIUM.get())
+                                || hasAdjacentMycelium(level, p))) {
                     return true;
                 }
             }
@@ -263,8 +288,10 @@ public class SporeArchitectEntity extends MycelialMob {
 
     private static final class BuildColonyGoal extends Goal {
         private final SporeArchitectEntity mob;
+
         @Nullable
         private BlockPos targetPos;
+
         private int pathTimer;
         private int searchCooldown;
 
@@ -308,7 +335,9 @@ public class SporeArchitectEntity extends MycelialMob {
         public void start() {
             this.pathTimer = 0;
             if (this.targetPos != null) {
-                this.mob.getNavigation().moveTo(this.targetPos.getX() + 0.5, this.targetPos.getY(), this.targetPos.getZ() + 0.5, 1.05D);
+                this.mob
+                        .getNavigation()
+                        .moveTo(this.targetPos.getX() + 0.5, this.targetPos.getY(), this.targetPos.getZ() + 0.5, 1.05D);
             }
         }
 
@@ -323,7 +352,9 @@ public class SporeArchitectEntity extends MycelialMob {
                 this.targetPos = null;
                 this.mob.getNavigation().stop();
             } else if (this.pathTimer % 20 == 0) {
-                this.mob.getNavigation().moveTo(this.targetPos.getX() + 0.5, this.targetPos.getY(), this.targetPos.getZ() + 0.5, 1.05D);
+                this.mob
+                        .getNavigation()
+                        .moveTo(this.targetPos.getX() + 0.5, this.targetPos.getY(), this.targetPos.getZ() + 0.5, 1.05D);
             }
         }
 
@@ -346,11 +377,13 @@ public class SporeArchitectEntity extends MycelialMob {
                     if (!level.hasChunk(x >> 4, z >> 4)) {
                         continue;
                     }
-                    int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    int y = level.getHeight(
+                            net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                     BlockPos candidate = new BlockPos(x, y, z);
                     BlockPos below = candidate.below();
                     BlockState ground = level.getBlockState(below);
-                    if (!tracker.isProtected(candidate) && !ground.liquid()
+                    if (!tracker.isProtected(candidate)
+                            && !ground.liquid()
                             && ground.isFaceSturdy(level, below, Direction.UP)
                             && level.getBlockState(candidate).canBeReplaced()) {
                         return candidate;
@@ -364,11 +397,12 @@ public class SporeArchitectEntity extends MycelialMob {
                 if (!level.hasChunk(x >> 4, z >> 4)) {
                     continue;
                 }
-                for (int offset : new int[]{0, 1, -1, 2, -2, 3, -3}) {
+                for (int offset : new int[] {0, 1, -1, 2, -2, 3, -3}) {
                     BlockPos candidate = new BlockPos(x, anchor.getY() + offset, z);
                     BlockPos belowPos = candidate.below();
                     BlockState belowState = level.getBlockState(belowPos);
-                    if (!tracker.isProtected(candidate) && !belowState.liquid()
+                    if (!tracker.isProtected(candidate)
+                            && !belowState.liquid()
                             && belowState.isFaceSturdy(level, belowPos, Direction.UP)
                             && level.getBlockState(candidate).canBeReplaced()
                             && level.getFluidState(candidate).isEmpty()

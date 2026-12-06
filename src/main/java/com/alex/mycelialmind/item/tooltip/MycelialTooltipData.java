@@ -4,21 +4,18 @@ import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.FieldEngramId;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
+import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
-
-import javax.annotation.Nullable;
 
 /**
  * Common-safe TooltipComponent data records and color lookup helpers for diegetic inventory tooltips.
  */
 public final class MycelialTooltipData {
-    private MycelialTooltipData() {
-    }
+    private MycelialTooltipData() {}
 
     public sealed interface MycelialTooltipComponent extends TooltipComponent
-            permits ThreatBarTooltip, TraitBadgeTooltip {
-    }
+            permits ThreatBarTooltip, TraitBadgeTooltip {}
 
     public record ThreatBarTooltip(float threatPercent, boolean suppressed, int activeTraitCount)
             implements MycelialTooltipComponent {
@@ -35,8 +32,7 @@ public final class MycelialTooltipData {
     }
 
     public record TraitBadgeTooltip(int accentRgb, Component badgeLabel, @Nullable Component subLabel)
-            implements MycelialTooltipComponent {
-    }
+            implements MycelialTooltipComponent {}
 
     public static int colorForStimulus(@Nullable StimulusType stimulus) {
         if (stimulus == null) {

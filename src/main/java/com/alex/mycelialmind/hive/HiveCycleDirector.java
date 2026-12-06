@@ -12,6 +12,8 @@ import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.ModDimensions;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -29,9 +31,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import javax.annotation.Nullable;
-import java.util.List;
-
 /**
  * Server coordinator for Post-Matriarch Hive Cycles and Mutators.
  */
@@ -41,8 +40,7 @@ public final class HiveCycleDirector {
     private static final ResourceLocation CYCLE_DAMAGE_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "cycle_boss_damage");
 
-    private HiveCycleDirector() {
-    }
+    private HiveCycleDirector() {}
 
     public static boolean isCycleUnlocked(ServerLevel level) {
         if (level == null || level.getServer() == null) {
@@ -58,31 +56,52 @@ public final class HiveCycleDirector {
         }
         if (!isCycleUnlocked(level)) {
             if (actor != null) {
-                actor.displayClientMessage(Component.translatable("message.mycelialmind.cycle_locked")
-                        .withStyle(ChatFormatting.YELLOW), true);
+                actor.displayClientMessage(
+                        Component.translatable("message.mycelialmind.cycle_locked")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
             }
             return false;
         }
         if (!HiveCycleEngine.isValidMutatorSelection(mutatorMask)) {
             if (actor != null) {
-                actor.displayClientMessage(Component.translatable("message.mycelialmind.cycle_invalid_mutators")
-                        .withStyle(ChatFormatting.RED), true);
+                actor.displayClientMessage(
+                        Component.translatable("message.mycelialmind.cycle_invalid_mutators")
+                                .withStyle(ChatFormatting.RED),
+                        true);
             }
             return false;
         }
         ServerLevel overworld = level.getServer().overworld();
         HiveCycleSavedData cycles = HiveCycleSavedData.get(overworld);
+        HiveCampaignProgressData campaign = HiveCampaignProgressData.get(level);
+        campaign.migrateWorld(level);
+        if (actor != null
+                && !actor.getAbilities().instabuild
+                && !campaign.isOpen(HiveCampaignProgressData.Gate.CYCLE)
+                && !campaign.has(HiveCampaignProgressData.Evidence.EXPEDITION_COMPLETED)) {
+            if (actor != null) {
+                actor.displayClientMessage(
+                        Component.translatable("message.mycelialmind.campaign_cycle_locked")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
+            }
+            return false;
+        }
         if (cycles.isCycleActive()) {
             if (actor != null) {
-                actor.displayClientMessage(Component.translatable("message.mycelialmind.cycle_already_active",
-                                cycles.getActiveCycleNumber())
-                        .withStyle(ChatFormatting.YELLOW), true);
+                actor.displayClientMessage(
+                        Component.translatable(
+                                        "message.mycelialmind.cycle_already_active", cycles.getActiveCycleNumber())
+                                .withStyle(ChatFormatting.YELLOW),
+                        true);
             }
             return false;
         }
         if (!cycles.startCycle(mutatorMask, overworld.getGameTime())) {
             return false;
         }
+        campaign.open(HiveCampaignProgressData.Gate.CYCLE);
         clearRemissionAcrossDimensions(level);
         syncHiveModifiersAcrossDimensions(level);
 
@@ -97,10 +116,16 @@ public final class HiveCycleDirector {
         }
 
         for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
-            sp.sendSystemMessage(Component.translatable("message.mycelialmind.cycle_started",
-                    cycleNum, mutListComp).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
-            sp.serverLevel().playSound(null, sp.blockPosition(), ModSounds.MATRIARCH_ALTAR_AWAKEN.get(),
-                    SoundSource.HOSTILE, 0.9F, 1.15F);
+            sp.sendSystemMessage(Component.translatable("message.mycelialmind.cycle_started", cycleNum, mutListComp)
+                    .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+            sp.serverLevel()
+                    .playSound(
+                            null,
+                            sp.blockPosition(),
+                            ModSounds.MATRIARCH_ALTAR_AWAKEN.get(),
+                            SoundSource.HOSTILE,
+                            0.9F,
+                            1.15F);
             PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(sp.serverLevel(), sp));
         }
         CycleProtocolSyncPayload.syncToAll(level);
@@ -114,15 +139,17 @@ public final class HiveCycleDirector {
         HiveCycleSavedData cycles = HiveCycleSavedData.get(level);
         if (!cycles.abortCycle()) {
             if (actor != null) {
-                actor.displayClientMessage(Component.translatable("message.mycelialmind.cycle_none_active")
-                        .withStyle(ChatFormatting.GRAY), true);
+                actor.displayClientMessage(
+                        Component.translatable("message.mycelialmind.cycle_none_active")
+                                .withStyle(ChatFormatting.GRAY),
+                        true);
             }
             return false;
         }
         syncHiveModifiersAcrossDimensions(level);
         for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
-            sp.sendSystemMessage(Component.translatable("message.mycelialmind.cycle_aborted")
-                    .withStyle(ChatFormatting.YELLOW));
+            sp.sendSystemMessage(
+                    Component.translatable("message.mycelialmind.cycle_aborted").withStyle(ChatFormatting.YELLOW));
         }
         CycleProtocolSyncPayload.syncToAll(level);
         return true;
@@ -142,14 +169,15 @@ public final class HiveCycleDirector {
         long elapsed = Math.max(1L, nowOverworld - cycles.getCycleStartGameTime());
         ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(sourceLevel, pos);
         epigenetics.applyPassiveDecay(sourceLevel.getGameTime());
-        SovereignColonyData nearestColony = SovereignColonySavedData.get(sourceLevel)
-                .findNearestColony(pos, null, 128.0D);
+        SovereignColonyData nearestColony =
+                SovereignColonySavedData.get(sourceLevel).findNearestColony(pos, null, 128.0D);
         boolean tacticalEchoActive = nearestColony != null
                 && ColonySymbioticResonance.isTacticalEchoImprintActive(
                         sourceLevel, nearestColony, sourceLevel.getGameTime());
         ServerLevel deep = sourceLevel.getServer().getLevel(ModDimensions.DEEP_MYCELIUM_LEVEL);
         PostMatriarchExpeditionData expeditionData = deep != null ? PostMatriarchExpeditionData.get(deep) : null;
-        int completedEnclaves = expeditionData != null ? expeditionData.getEnclaves().size() : 0;
+        int completedEnclaves =
+                expeditionData != null ? expeditionData.getEnclaves().size() : 0;
         boolean triadActive = expeditionData != null && expeditionData.hasResonantTriad();
         int counterMeasuresResolved = expeditionData != null ? expeditionData.getTotalCounterMeasuresResolved() : 0;
         int activeCorridors = expeditionData != null ? expeditionData.getActiveCorridorCount() : 0;
@@ -157,8 +185,17 @@ public final class HiveCycleDirector {
         int directivesCompleted = expeditionData != null ? expeditionData.getTotalDirectivesCompleted() : 0;
         int anchorMask = PostMatriarchExpeditionDirector.computeAnchoredDimensionMask(sourceLevel.getServer());
         int synthesisBonus = HiveCycleEngine.computeEndgameSynthesisBonus(
-                true, elapsed, epigenetics.isCauterizedScar(), tacticalEchoActive, completedEnclaves,
-                triadActive, counterMeasuresResolved, activeCorridors, siegesRepelled, directivesCompleted, anchorMask);
+                true,
+                elapsed,
+                epigenetics.isCauterizedScar(),
+                tacticalEchoActive,
+                completedEnclaves,
+                triadActive,
+                counterMeasuresResolved,
+                activeCorridors,
+                siegesRepelled,
+                directivesCompleted,
+                anchorMask);
 
         HiveCycleSavedData.CycleCompletionResult result = cycles.completeCycle(nowOverworld, synthesisBonus);
         syncHiveModifiersAcrossDimensions(sourceLevel);
@@ -172,17 +209,19 @@ public final class HiveCycleDirector {
         }
 
         ItemStack cycleEngram = FieldEngramItem.createStack(FieldEngramId.OVERMIND_CYCLE);
-        ItemEntity dropped = new ItemEntity(
-                sourceLevel,
-                pos.getX() + 0.5D,
-                pos.getY() + 0.8D,
-                pos.getZ() + 0.5D,
-                cycleEngram
-        );
+        ItemEntity dropped =
+                new ItemEntity(sourceLevel, pos.getX() + 0.5D, pos.getY() + 0.8D, pos.getZ() + 0.5D, cycleEngram);
         sourceLevel.addFreshEntity(dropped);
-        sourceLevel.sendParticles(ModParticles.HIVE_PULSE.get(),
-                pos.getX() + 0.5D, pos.getY() + 1.2D, pos.getZ() + 0.5D,
-                1, 0.0D, 0.0D, 0.0D, 0.0D);
+        sourceLevel.sendParticles(
+                ModParticles.HIVE_PULSE.get(),
+                pos.getX() + 0.5D,
+                pos.getY() + 1.2D,
+                pos.getZ() + 0.5D,
+                1,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D);
 
         String messageKey = result.newRecord()
                 ? "message.mycelialmind.cycle_completed_record"
@@ -190,17 +229,21 @@ public final class HiveCycleDirector {
         for (ServerPlayer sp : sourceLevel.getServer().getPlayerList().getPlayers()) {
             sp.awardStat(com.alex.mycelialmind.registry.ModStats.CYCLES_COMPLETED.get());
             sp.sendSystemMessage(Component.translatable(
-                    messageKey,
-                    result.cycleNumber(),
-                    result.score(),
-                    result.grade()
-            ).withStyle(result.newRecord() ? ChatFormatting.GOLD : ChatFormatting.GREEN, ChatFormatting.BOLD));
+                            messageKey, result.cycleNumber(), result.score(), result.grade())
+                    .withStyle(result.newRecord() ? ChatFormatting.GOLD : ChatFormatting.GREEN, ChatFormatting.BOLD));
             if (synthesisBonus > 0) {
-                sp.sendSystemMessage(Component.translatable("message.mycelialmind.cycle_synthesis_bonus", synthesisBonus)
-                        .withStyle(ChatFormatting.AQUA));
+                sp.sendSystemMessage(
+                        Component.translatable("message.mycelialmind.cycle_synthesis_bonus", synthesisBonus)
+                                .withStyle(ChatFormatting.AQUA));
             }
-            sp.serverLevel().playSound(null, sp.blockPosition(), ModSounds.HIVE_SYNERGY_UNLOCK.get(),
-                    SoundSource.PLAYERS, 1.0F, 1.15F);
+            sp.serverLevel()
+                    .playSound(
+                            null,
+                            sp.blockPosition(),
+                            ModSounds.HIVE_SYNERGY_UNLOCK.get(),
+                            SoundSource.PLAYERS,
+                            1.0F,
+                            1.15F);
         }
         CycleProtocolSyncPayload.syncToAll(sourceLevel);
     }
@@ -337,22 +380,21 @@ public final class HiveCycleDirector {
     }
 
     private static void applyMultiplierModifier(
-            @Nullable AttributeInstance instance,
-            ResourceLocation id,
-            double bonus
-    ) {
+            @Nullable AttributeInstance instance, ResourceLocation id, double bonus) {
         if (instance == null) {
             return;
         }
         instance.removeModifier(id);
         if (bonus > 0.0001D) {
-            instance.addPermanentModifier(new AttributeModifier(id, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            instance.addPermanentModifier(
+                    new AttributeModifier(id, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
 
     @SubscribeEvent
     public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer serverPlayer && serverPlayer.level() instanceof ServerLevel level) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer
+                && serverPlayer.level() instanceof ServerLevel level) {
             syncHiveModifiersAcrossDimensions(level);
             CycleProtocolSyncPayload.syncToPlayer(serverPlayer, false);
         }
@@ -360,7 +402,8 @@ public final class HiveCycleDirector {
 
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer serverPlayer && serverPlayer.level() instanceof ServerLevel level) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer
+                && serverPlayer.level() instanceof ServerLevel level) {
             syncHiveModifiersAcrossDimensions(level);
             CycleProtocolSyncPayload.syncToPlayer(serverPlayer, false);
         }
@@ -381,7 +424,8 @@ public final class HiveCycleDirector {
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer serverPlayer && serverPlayer.level() instanceof ServerLevel level) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer
+                && serverPlayer.level() instanceof ServerLevel level) {
             HiveCycleSavedData cycles = HiveCycleSavedData.get(level);
             if (cycles.isCycleActive()) {
                 cycles.recordDeath();

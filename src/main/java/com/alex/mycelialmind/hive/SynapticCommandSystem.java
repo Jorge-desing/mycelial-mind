@@ -1,20 +1,19 @@
 package com.alex.mycelialmind.hive;
 
-import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.entity.ColonyWardenEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.SynapseWeaverEntity;
+import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import java.util.List;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.function.Predicate;
 
 /**
  * Coordinates interruptible telepathic squad command chains, combined-arms Phalanx
@@ -89,10 +88,10 @@ public final class SynapticCommandSystem {
         }
     }
 
-    private SynapticCommandSystem() {
-    }
+    private SynapticCommandSystem() {}
 
-    public static int leaderPriority(boolean isSynapseWeaver, boolean isColonyWarden, EvolutionRank rank, boolean isBoss) {
+    public static int leaderPriority(
+            boolean isSynapseWeaver, boolean isColonyWarden, EvolutionRank rank, boolean isBoss) {
         if (isBoss) {
             return -1;
         }
@@ -113,8 +112,7 @@ public final class SynapticCommandSystem {
                 mob instanceof SynapseWeaverEntity,
                 mob instanceof ColonyWardenEntity,
                 mob.getEvolutionRank(),
-                mob.isBossMob()
-        );
+                mob.isBossMob());
     }
 
     @Nullable
@@ -129,9 +127,12 @@ public final class SynapticCommandSystem {
             if (priority <= 0) {
                 continue;
             }
-            if (best == null || priority > bestPriority
-                    || (priority == bestPriority && (candidate.getHealth() > best.getHealth()
-                    || (candidate.getHealth() == best.getHealth() && candidate.getId() < best.getId())))) {
+            if (best == null
+                    || priority > bestPriority
+                    || (priority == bestPriority
+                            && (candidate.getHealth() > best.getHealth()
+                                    || (candidate.getHealth() == best.getHealth()
+                                            && candidate.getId() < best.getId())))) {
                 best = candidate;
                 bestPriority = priority;
             }
@@ -180,7 +181,8 @@ public final class SynapticCommandSystem {
      * Computes a retreat-cutoff intercept point between targetPos and safeAnchorPos
      * (Purification Pylon or Symbiotic Node) to block the target's escape route.
      */
-    public static Vec3 computeRetreatCutoffPos(Vec3 targetPos, Vec3 targetVelocity, Vec3 safeAnchorPos, double interceptAhead) {
+    public static Vec3 computeRetreatCutoffPos(
+            Vec3 targetPos, Vec3 targetVelocity, Vec3 safeAnchorPos, double interceptAhead) {
         Vec3 toAnchor = new Vec3(safeAnchorPos.x - targetPos.x, 0.0D, safeAnchorPos.z - targetPos.z);
         double distToAnchor = toAnchor.length();
         if (distToAnchor < 1.5D) {
@@ -201,12 +203,7 @@ public final class SynapticCommandSystem {
      * Computes bounded predictive aim target position using target velocity.
      */
     public static Vec3 computeBallisticLeadPos(
-            Vec3 shooterPos,
-            Vec3 targetPos,
-            Vec3 targetVel,
-            double projectileSpeed,
-            double maxLeadSeconds
-    ) {
+            Vec3 shooterPos, Vec3 targetPos, Vec3 targetVel, double projectileSpeed, double maxLeadSeconds) {
         if (maxLeadSeconds <= 0.0D || projectileSpeed <= 0.05D) {
             return targetPos;
         }
@@ -239,13 +236,15 @@ public final class SynapticCommandSystem {
         return propagateLeaderDesync(level, fallenLeader, desyncTicks, ally -> true);
     }
 
-    public static int propagateLeaderDesync(ServerLevel level, MycelialMob fallenLeader, int desyncTicks,
-                                            Predicate<MycelialMob> allyFilter) {
+    public static int propagateLeaderDesync(
+            ServerLevel level, MycelialMob fallenLeader, int desyncTicks, Predicate<MycelialMob> allyFilter) {
         if (fallenLeader.isBossMob()) {
             return 0;
         }
         AABB box = fallenLeader.getBoundingBox().inflate(COMMAND_LINK_RADIUS);
-        List<MycelialMob> allies = level.getEntitiesOfClass(MycelialMob.class, box,
+        List<MycelialMob> allies = level.getEntitiesOfClass(
+                MycelialMob.class,
+                box,
                 ally -> ally != fallenLeader && ally.isAlive() && !ally.isBossMob() && allyFilter.test(ally));
         int affected = 0;
         for (MycelialMob ally : allies) {
@@ -253,11 +252,18 @@ public final class SynapticCommandSystem {
             affected++;
         }
         if (affected > 0) {
-            level.sendParticles(ModParticles.SYNAPSE_SPARK.get(),
-                    fallenLeader.getX(), fallenLeader.getY(0.6), fallenLeader.getZ(),
-                    18, 0.7, 0.5, 0.7, 0.08);
-            level.playSound(null, fallenLeader.blockPosition(),
-                    ModSounds.SQUAD_DESYNC.get(), SoundSource.HOSTILE, 0.9F, 0.95F);
+            level.sendParticles(
+                    ModParticles.SYNAPSE_SPARK.get(),
+                    fallenLeader.getX(),
+                    fallenLeader.getY(0.6),
+                    fallenLeader.getZ(),
+                    18,
+                    0.7,
+                    0.5,
+                    0.7,
+                    0.08);
+            level.playSound(
+                    null, fallenLeader.blockPosition(), ModSounds.SQUAD_DESYNC.get(), SoundSource.HOSTILE, 0.9F, 0.95F);
         }
         return affected;
     }
@@ -268,10 +274,9 @@ public final class SynapticCommandSystem {
      */
     public static int[] summarizeSquadAround(ServerLevel level, BlockPos center, double radius) {
         AABB box = new AABB(center).inflate(radius);
-        List<MycelialMob> mobs = level.getEntitiesOfClass(MycelialMob.class, box,
-                m -> m.isAlive() && !m.isBossMob());
+        List<MycelialMob> mobs = level.getEntitiesOfClass(MycelialMob.class, box, m -> m.isAlive() && !m.isBossMob());
         if (mobs.isEmpty()) {
-            return new int[]{SquadTacticalStatus.NONE.id(), 0};
+            return new int[] {SquadTacticalStatus.NONE.id(), 0};
         }
         int maxFrenzy = 0;
         int maxDesync = 0;
@@ -289,15 +294,15 @@ public final class SynapticCommandSystem {
             }
         }
         if (maxFrenzy > 0) {
-            return new int[]{SquadTacticalStatus.FRENZY.id(), (maxFrenzy + 19) / 20};
+            return new int[] {SquadTacticalStatus.FRENZY.id(), (maxFrenzy + 19) / 20};
         }
         if (maxDesync > 0) {
-            return new int[]{SquadTacticalStatus.DESYNCED.id(), (maxDesync + 19) / 20};
+            return new int[] {SquadTacticalStatus.DESYNCED.id(), (maxDesync + 19) / 20};
         }
         if (hasSynced) {
-            return new int[]{SquadTacticalStatus.SYNCED.id(), 0};
+            return new int[] {SquadTacticalStatus.SYNCED.id(), 0};
         }
-        return new int[]{SquadTacticalStatus.NONE.id(), 0};
+        return new int[] {SquadTacticalStatus.NONE.id(), 0};
     }
 
     public static final float BOSS_WEAK_POINT_MULTIPLIER = 1.35F;
@@ -307,12 +312,7 @@ public final class SynapticCommandSystem {
      * Pure damage multiplier calculation for multi-part boss sub-hitboxes.
      */
     public static float computeBossPartDamage(
-            boolean isWeakPoint,
-            boolean isArmoredCarapace,
-            boolean bypassesArmor,
-            boolean isMagic,
-            float baseAmount
-    ) {
+            boolean isWeakPoint, boolean isArmoredCarapace, boolean bypassesArmor, boolean isMagic, float baseAmount) {
         if (Float.isNaN(baseAmount) || baseAmount <= 0.0F) {
             return 0.0F;
         }

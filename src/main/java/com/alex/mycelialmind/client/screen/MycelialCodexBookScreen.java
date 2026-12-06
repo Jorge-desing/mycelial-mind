@@ -12,6 +12,13 @@ import com.alex.mycelialmind.network.ClientHiveCache;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialText;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,14 +35,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
-
-import javax.annotation.Nullable;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.function.Supplier;
 
 /**
  * Custom evolving bio-mycelial dual-mode Codex Book GUI rendering {@code codex_book.json}
@@ -98,6 +97,7 @@ public class MycelialCodexBookScreen extends Screen {
 
     @Nullable
     private CodexBookData book;
+
     private int chapterIdx = savedChapterIdx;
     private int entryIdx = savedEntryIdx;
     private int pageIdx = savedPageIdx;
@@ -112,8 +112,10 @@ public class MycelialCodexBookScreen extends Screen {
 
     @Nullable
     private EditBox searchBox;
+
     @Nullable
     private CodexButton prevPageBtn;
+
     @Nullable
     private CodexButton nextPageBtn;
 
@@ -123,10 +125,12 @@ public class MycelialCodexBookScreen extends Screen {
     private final List<FilterChipHitbox> filterChips = new ArrayList<>();
     private final List<RelatedLinkHitbox> relatedLinks = new ArrayList<>();
     private List<CodexSynapticGraphView.GraphNode> graphNodes = List.of();
+
     @Nullable
     private List<Component> hoveredTooltipLines = null;
 
-    private record ChapterTabHitbox(int index, int x, int y, int w, int h, CodexBookData.Chapter chapter, ItemStack icon) {
+    private record ChapterTabHitbox(
+            int index, int x, int y, int w, int h, CodexBookData.Chapter chapter, ItemStack icon) {
         boolean contains(double mx, double my) {
             return mx >= x && mx < x + w && my >= y && my < y + h;
         }
@@ -142,8 +146,7 @@ public class MycelialCodexBookScreen extends Screen {
             CodexBookData.Entry entry,
             ItemStack icon,
             boolean unlocked,
-            boolean fromSearch
-    ) {
+            boolean fromSearch) {
         boolean contains(double mx, double my) {
             return mx >= x && mx < x + w && my >= y && my < y + h;
         }
@@ -155,7 +158,8 @@ public class MycelialCodexBookScreen extends Screen {
         }
     }
 
-    private record RelatedLinkHitbox(int entryIndex, int x, int y, int w, int h, CodexBookData.Entry entry, boolean isParent) {
+    private record RelatedLinkHitbox(
+            int entryIndex, int x, int y, int w, int h, CodexBookData.Entry entry, boolean isParent) {
         boolean contains(double mx, double my) {
             return mx >= x && mx < x + w && my >= y && my < y + h;
         }
@@ -168,8 +172,15 @@ public class MycelialCodexBookScreen extends Screen {
         private final boolean accent;
         private final Supplier<ResourceLocation> atlasSupplier;
 
-        CodexButton(int x, int y, int w, int h, Component message, OnPress onPress, boolean accent,
-                    Supplier<ResourceLocation> atlasSupplier) {
+        CodexButton(
+                int x,
+                int y,
+                int w,
+                int h,
+                Component message,
+                OnPress onPress,
+                boolean accent,
+                Supplier<ResourceLocation> atlasSupplier) {
             super(x, y, w, h, message, onPress, DEFAULT_NARRATION);
             this.accent = accent;
             this.atlasSupplier = atlasSupplier;
@@ -249,8 +260,7 @@ public class MycelialCodexBookScreen extends Screen {
     private HiveProgressionTier resolveEffectiveHiveTier() {
         return HiveProgressionTier.resolveEffectiveTier(
                 ClientHiveCache.getThreatLevel(),
-                ClientDiscoveryCache.getEffectiveActTier().level()
-        );
+                ClientDiscoveryCache.getEffectiveActTier().level());
     }
 
     private HiveProgressionTier resolveDisplayedTier() {
@@ -324,8 +334,15 @@ public class MycelialCodexBookScreen extends Screen {
         this.textScrollOffset = 0;
 
         if (book == null || book.chapters().isEmpty()) {
-            this.addRenderableWidget(new CodexButton(width / 2 - 40, height / 2 + 60, 80, 20,
-                    CommonComponents.GUI_DONE, b -> onClose(), true, this::getActiveAtlas));
+            this.addRenderableWidget(new CodexButton(
+                    width / 2 - 40,
+                    height / 2 + 60,
+                    80,
+                    20,
+                    CommonComponents.GUI_DONE,
+                    b -> onClose(),
+                    true,
+                    this::getActiveAtlas));
             return;
         }
 
@@ -333,35 +350,67 @@ public class MycelialCodexBookScreen extends Screen {
         int top = (this.height - PANEL_H) / 2;
 
         // Top-bar Chapter < / > cycle buttons + Dual-Mode Web/Read toggle
-        this.addRenderableWidget(new CodexButton(left + 10, top + 8, 46, 16,
+        this.addRenderableWidget(new CodexButton(
+                left + 10,
+                top + 8,
+                46,
+                16,
                 Component.translatable("gui.mycelialmind.codex.prev_chapter"),
-                b -> selectChapter((chapterIdx - 1 + book.chapters().size()) % book.chapters().size()), false, this::getActiveAtlas));
+                b -> selectChapter((chapterIdx - 1 + book.chapters().size())
+                        % book.chapters().size()),
+                false,
+                this::getActiveAtlas));
 
-        this.addRenderableWidget(new CodexButton(left + 59, top + 8, 46, 16,
+        this.addRenderableWidget(new CodexButton(
+                left + 59,
+                top + 8,
+                46,
+                16,
                 Component.translatable("gui.mycelialmind.codex.next_chapter"),
-                b -> selectChapter((chapterIdx + 1) % book.chapters().size()), false, this::getActiveAtlas));
+                b -> selectChapter((chapterIdx + 1) % book.chapters().size()),
+                false,
+                this::getActiveAtlas));
 
-        this.addRenderableWidget(new CodexButton(left + 110, top + 8, 48, 16,
-                Component.translatable(this.viewMode == ViewMode.SYNAPTIC_WEB
-                        ? "gui.mycelialmind.codex.view_read"
-                        : "gui.mycelialmind.codex.view_web"),
-                b -> toggleViewMode(), this.viewMode == ViewMode.SYNAPTIC_WEB, this::getActiveAtlas));
+        this.addRenderableWidget(new CodexButton(
+                left + 110,
+                top + 8,
+                48,
+                16,
+                Component.translatable(
+                        this.viewMode == ViewMode.SYNAPTIC_WEB
+                                ? "gui.mycelialmind.codex.view_read"
+                                : "gui.mycelialmind.codex.view_web"),
+                b -> toggleViewMode(),
+                this.viewMode == ViewMode.SYNAPTIC_WEB,
+                this::getActiveAtlas));
 
         // Spoiler toggle button
-        this.addRenderableWidget(new CodexButton(left + PANEL_W - 114, top + 8, 82, 16,
-                Component.translatable(showSpoilers
-                        ? "gui.mycelialmind.codex.spoilers_on"
-                        : "gui.mycelialmind.codex.spoilers_off"),
+        this.addRenderableWidget(new CodexButton(
+                left + PANEL_W - 114,
+                top + 8,
+                82,
+                16,
+                Component.translatable(
+                        showSpoilers ? "gui.mycelialmind.codex.spoilers_on" : "gui.mycelialmind.codex.spoilers_off"),
                 b -> {
                     showSpoilers = !showSpoilers;
                     persistReadingPosition();
                     playUiSound(ModSounds.BIO_SCANNER_PING.get(), 1.15F);
                     rebuildNav();
-                }, showSpoilers, this::getActiveAtlas));
+                },
+                showSpoilers,
+                this::getActiveAtlas));
 
         // Close button
-        this.addRenderableWidget(new CodexButton(left + PANEL_W - 28, top + 8, 18, 16,
-                Component.literal("X"), b -> onClose(), false, this::getActiveAtlas));
+        this.addRenderableWidget(new CodexButton(
+                left + PANEL_W - 28,
+                top + 8,
+                18,
+                16,
+                Component.literal("X"),
+                b -> onClose(),
+                false,
+                this::getActiveAtlas));
 
         // 9 Chapter Ribbon Tabs centered along the top spine edge (32px wide, stride 36)
         List<CodexBookData.Chapter> chapters = book.chapters();
@@ -377,14 +426,22 @@ public class MycelialCodexBookScreen extends Screen {
 
         // Bidirectional Bio-Scanner telemetry shortcut
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && (mc.player.isCreative() || hasItemInInventory(mc.player, ModItems.BIO_SCANNER.get())
-                || MycelialCuriosCompat.hasEquippedScanner(mc.player))) {
-            this.addRenderableWidget(new CodexButton(left + 14, top + PANEL_H - 25, 108, 16,
+        if (mc.player != null
+                && (mc.player.isCreative()
+                        || hasItemInInventory(mc.player, ModItems.BIO_SCANNER.get())
+                        || MycelialCuriosCompat.hasEquippedScanner(mc.player))) {
+            this.addRenderableWidget(new CodexButton(
+                    left + 14,
+                    top + PANEL_H - 25,
+                    108,
+                    16,
                     Component.translatable("gui.mycelialmind.codex.open_scanner"),
                     b -> {
                         playUiSound(ModSounds.BIO_SCANNER_PING.get(), 1.0F);
                         ClientCodexOpener.openBioCodex();
-                    }, true, this::getActiveAtlas));
+                    },
+                    true,
+                    this::getActiveAtlas));
         }
 
         if (this.viewMode == ViewMode.SYNAPTIC_WEB) {
@@ -394,7 +451,12 @@ public class MycelialCodexBookScreen extends Screen {
             rebuildGraphNodes(left, top);
         } else {
             this.graphNodes = List.of();
-            this.searchBox = new EditBox(this.font, left + INDEX_X_OFFSET + 4, top + 47, INDEX_W - 8, 13,
+            this.searchBox = new EditBox(
+                    this.font,
+                    left + INDEX_X_OFFSET + 4,
+                    top + 47,
+                    INDEX_W - 8,
+                    13,
                     Component.translatable("gui.mycelialmind.codex.search_placeholder"));
             this.searchBox.setMaxLength(40);
             this.searchBox.setBordered(false);
@@ -410,16 +472,31 @@ public class MycelialCodexBookScreen extends Screen {
             EntryFilter[] filters = EntryFilter.values();
             int chipY = top + 62;
             for (int i = 0; i < filters.length; i++) {
-                this.filterChips.add(new FilterChipHitbox(filters[i], left + INDEX_X_OFFSET + 3 + i * 27, chipY, 25, 11));
+                this.filterChips.add(
+                        new FilterChipHitbox(filters[i], left + INDEX_X_OFFSET + 3 + i * 27, chipY, 25, 11));
             }
 
             rebuildEntryCards(left, top);
             rebuildRelatedLinks(left, top);
 
-            this.prevPageBtn = this.addRenderableWidget(new CodexButton(left + PAGE_X_OFFSET + 6, top + PANEL_H - 25, 28, 16,
-                    Component.literal("<"), b -> turnPage(-1), false, this::getActiveAtlas));
-            this.nextPageBtn = this.addRenderableWidget(new CodexButton(left + PANEL_W - 42, top + PANEL_H - 25, 28, 16,
-                    Component.literal(">"), b -> turnPage(1), false, this::getActiveAtlas));
+            this.prevPageBtn = this.addRenderableWidget(new CodexButton(
+                    left + PAGE_X_OFFSET + 6,
+                    top + PANEL_H - 25,
+                    28,
+                    16,
+                    Component.literal("<"),
+                    b -> turnPage(-1),
+                    false,
+                    this::getActiveAtlas));
+            this.nextPageBtn = this.addRenderableWidget(new CodexButton(
+                    left + PANEL_W - 42,
+                    top + PANEL_H - 25,
+                    28,
+                    16,
+                    Component.literal(">"),
+                    b -> turnPage(1),
+                    false,
+                    this::getActiveAtlas));
             updatePageButtonStates();
         }
     }
@@ -437,8 +514,7 @@ public class MycelialCodexBookScreen extends Screen {
                 PANEL_W - 32,
                 PANEL_H - 64,
                 entry -> isGateUnlocked(entry.unlockGate()),
-                ClientUnreadCodexTracker::isEntryUnread
-        );
+                ClientUnreadCodexTracker::isEntryUnread);
     }
 
     private void rebuildRelatedLinks(int left, int top) {
@@ -450,7 +526,8 @@ public class MycelialCodexBookScreen extends Screen {
         if (ch.entries().isEmpty()) {
             return;
         }
-        CodexBookData.Entry current = ch.entries().get(Math.min(this.entryIdx, ch.entries().size() - 1));
+        CodexBookData.Entry current =
+                ch.entries().get(Math.min(this.entryIdx, ch.entries().size() - 1));
         List<int[]> candidates = new ArrayList<>();
         Set<String> seenIds = new LinkedHashSet<>();
 
@@ -460,7 +537,7 @@ public class MycelialCodexBookScreen extends Screen {
             }
             for (int i = 0; i < ch.entries().size(); i++) {
                 if (ch.entries().get(i).id().equals(parentId)) {
-                    candidates.add(new int[]{i, 1});
+                    candidates.add(new int[] {i, 1});
                     break;
                 }
             }
@@ -468,7 +545,7 @@ public class MycelialCodexBookScreen extends Screen {
         for (int i = 0; i < ch.entries().size(); i++) {
             CodexBookData.Entry other = ch.entries().get(i);
             if (!other.id().equals(current.id()) && other.parents().contains(current.id()) && seenIds.add(other.id())) {
-                candidates.add(new int[]{i, 0});
+                candidates.add(new int[] {i, 0});
             }
         }
 
@@ -485,7 +562,8 @@ public class MycelialCodexBookScreen extends Screen {
             int targetIdx = candidates.get(i)[0];
             boolean isParent = candidates.get(i)[1] == 1;
             int px = contentX + labelReserve + i * (pillW + 3);
-            this.relatedLinks.add(new RelatedLinkHitbox(targetIdx, px, pillY, pillW, 11, ch.entries().get(targetIdx), isParent));
+            this.relatedLinks.add(new RelatedLinkHitbox(
+                    targetIdx, px, pillY, pillW, 11, ch.entries().get(targetIdx), isParent));
         }
     }
 
@@ -508,7 +586,7 @@ public class MycelialCodexBookScreen extends Screen {
                     CodexBookData.Entry e = ch.entries().get(ei);
                     boolean unlocked = isGateUnlocked(e.unlockGate());
                     if (matchesQuery(ch, e, query) && matchesFilter(e, this.activeFilter, unlocked)) {
-                        matches.add(new int[]{ci, ei});
+                        matches.add(new int[] {ci, ei});
                     }
                 }
             }
@@ -517,7 +595,7 @@ public class MycelialCodexBookScreen extends Screen {
             for (int ei = 0; ei < entries.size(); ei++) {
                 CodexBookData.Entry e = entries.get(ei);
                 if (matchesFilter(e, this.activeFilter, isGateUnlocked(e.unlockGate()))) {
-                    matches.add(new int[]{chapterIdx, ei});
+                    matches.add(new int[] {chapterIdx, ei});
                 }
             }
         }
@@ -530,20 +608,36 @@ public class MycelialCodexBookScreen extends Screen {
             CodexBookData.Entry e = book.chapters().get(pair[0]).entries().get(pair[1]);
             boolean unlocked = isGateUnlocked(e.unlockGate());
             entryCards.add(new EntryCardHitbox(
-                    pair[0], pair[1], cardX, cardY + slot * 19, cardW, cardH,
-                    e, CodexPageWidgetRenderer.resolveItem(e.iconItem()), unlocked, fromSearch
-            ));
+                    pair[0],
+                    pair[1],
+                    cardX,
+                    cardY + slot * 19,
+                    cardW,
+                    cardH,
+                    e,
+                    CodexPageWidgetRenderer.resolveItem(e.iconItem()),
+                    unlocked,
+                    fromSearch));
         }
     }
 
     private static boolean matchesQuery(CodexBookData.Chapter ch, CodexBookData.Entry entry, String query) {
         if (entry.id().toLowerCase(Locale.ROOT).contains(query)
-                || Component.translatable(entry.titleKey()).getString().toLowerCase(Locale.ROOT).contains(query)
-                || Component.translatable(ch.titleKey()).getString().toLowerCase(Locale.ROOT).contains(query)) {
+                || Component.translatable(entry.titleKey())
+                        .getString()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(query)
+                || Component.translatable(ch.titleKey())
+                        .getString()
+                        .toLowerCase(Locale.ROOT)
+                        .contains(query)) {
             return true;
         }
         for (CodexBookData.Page p : entry.pages()) {
-            if (Component.translatable(p.titleKey()).getString().toLowerCase(Locale.ROOT).contains(query)) {
+            if (Component.translatable(p.titleKey())
+                    .getString()
+                    .toLowerCase(Locale.ROOT)
+                    .contains(query)) {
                 return true;
             }
             if (p.itemId() != null && p.itemId().toLowerCase(Locale.ROOT).contains(query)) {
@@ -557,7 +651,10 @@ public class MycelialCodexBookScreen extends Screen {
     }
 
     private void updatePageButtonStates() {
-        if (this.prevPageBtn == null || this.nextPageBtn == null || book == null || book.chapters().isEmpty()) {
+        if (this.prevPageBtn == null
+                || this.nextPageBtn == null
+                || book == null
+                || book.chapters().isEmpty()) {
             return;
         }
         List<CodexBookData.Entry> entries = book.chapters().get(chapterIdx).entries();
@@ -666,8 +763,7 @@ public class MycelialCodexBookScreen extends Screen {
                 mc.player != null && mc.player.hasPermissions(2),
                 mc.player != null && mc.player.isCreative(),
                 ClientDiscoveryCache.getDiscoveredEngramsMask(),
-                ClientHiveCache.isMatriarchDefeated()
-        );
+                ClientHiveCache.isMatriarchDefeated());
     }
 
     @Override
@@ -680,8 +776,12 @@ public class MycelialCodexBookScreen extends Screen {
             int telX = left + HEADER_INFO_X_OFFSET;
             int telY = top + 8;
             boolean clickedMedallion = this.viewMode == ViewMode.READING_SPREAD
-                    && mouseX >= medX && mouseX < medX + 18 && mouseY >= medY && mouseY < medY + 18;
-            boolean clickedTelemetry = mouseX >= telX && mouseX < telX + HEADER_INFO_W && mouseY >= telY && mouseY < telY + 19;
+                    && mouseX >= medX
+                    && mouseX < medX + 18
+                    && mouseY >= medY
+                    && mouseY < medY + 18;
+            boolean clickedTelemetry =
+                    mouseX >= telX && mouseX < telX + HEADER_INFO_W && mouseY >= telY && mouseY < telY + 19;
             if (clickedMedallion || clickedTelemetry) {
                 Minecraft mc = Minecraft.getInstance();
                 boolean allowAll = this.showSpoilers || (mc.player != null && mc.player.isCreative());
@@ -798,7 +898,9 @@ public class MycelialCodexBookScreen extends Screen {
                 selectEntry(this.chapterIdx, this.entryIdx - 1);
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_DOWN && book != null && !book.chapters().isEmpty()) {
+            if (keyCode == GLFW.GLFW_KEY_DOWN
+                    && book != null
+                    && !book.chapters().isEmpty()) {
                 int count = book.chapters().get(chapterIdx).entries().size();
                 if (this.entryIdx + 1 < count) {
                     selectEntry(this.chapterIdx, this.entryIdx + 1);
@@ -828,21 +930,29 @@ public class MycelialCodexBookScreen extends Screen {
         renderBookTomeFrame(graphics, atlas, left, top, threatLevel, pulse);
 
         if (book == null || book.chapters().isEmpty()) {
-            graphics.drawCenteredString(this.font,
+            graphics.drawCenteredString(
+                    this.font,
                     Component.translatable("gui.mycelialmind.codex.not_loaded"),
-                    this.width / 2, this.height / 2, 0xFFFF5555);
+                    this.width / 2,
+                    this.height / 2,
+                    0xFFFF5555);
             super.render(graphics, mouseX, mouseY, partialTick);
             return;
         }
 
         CodexBookData.Chapter ch = book.chapters().get(chapterIdx);
-        Component chHeader = Component.translatable("gui.mycelialmind.codex.chapter_header",
-                ch.number(), Component.translatable(ch.titleKey()));
+        Component chHeader = Component.translatable(
+                "gui.mycelialmind.codex.chapter_header", ch.number(), Component.translatable(ch.titleKey()));
         drawScaledText(graphics, chHeader, left + HEADER_INFO_X_OFFSET, top + 8, HEADER_INFO_W, 0xFFE0C3FC, true);
-        renderSynapticHeaderTelemetry(graphics, left + HEADER_INFO_X_OFFSET, top + 18, HEADER_INFO_W, displayedTier, threatLevel, pulse);
-        if (mouseX >= left + HEADER_INFO_X_OFFSET && mouseX < left + HEADER_INFO_X_OFFSET + HEADER_INFO_W
-                && mouseY >= top + 8 && mouseY < top + 27) {
-            this.hoveredTooltipLines = List.of(buildActTooltip(displayedTier));
+        renderSynapticHeaderTelemetry(
+                graphics, left + HEADER_INFO_X_OFFSET, top + 18, HEADER_INFO_W, displayedTier, threatLevel, pulse);
+        if (mouseX >= left + HEADER_INFO_X_OFFSET
+                && mouseX < left + HEADER_INFO_X_OFFSET + HEADER_INFO_W
+                && mouseY >= top + 8
+                && mouseY < top + 27) {
+            this.hoveredTooltipLines = List.of(
+                    buildActTooltip(displayedTier),
+                    Component.translatable(ClientDiscoveryCache.nextCampaignRequirementKey()));
         }
 
         if (this.viewMode == ViewMode.SYNAPTIC_WEB) {
@@ -850,21 +960,36 @@ public class MycelialCodexBookScreen extends Screen {
                 rebuildGraphNodes(left, top);
             }
             CodexSynapticGraphView.GraphNode hoveredNode = CodexSynapticGraphView.renderSynapticWeb(
-                    graphics, this.font, atlas, ch, this.graphNodes,
-                    left + 16, top + 32, PANEL_W - 32, PANEL_H - 64,
-                    this.entryIdx, nowMs, pulse, mouseX, mouseY
-            );
+                    graphics,
+                    this.font,
+                    atlas,
+                    ch,
+                    this.graphNodes,
+                    left + 16,
+                    top + 32,
+                    PANEL_W - 32,
+                    PANEL_H - 64,
+                    this.entryIdx,
+                    nowMs,
+                    pulse,
+                    mouseX,
+                    mouseY);
             if (hoveredNode != null) {
                 List<Component> tip = new ArrayList<>();
                 tip.add(Component.translatable(hoveredNode.entry().titleKey())
                         .withStyle(hoveredNode.unlocked() ? ChatFormatting.AQUA : ChatFormatting.GOLD));
-                tip.add(Component.translatable(hoveredNode.entry().subtitleKey()).withStyle(ChatFormatting.GRAY));
+                tip.add(Component.translatable(hoveredNode.entry().subtitleKey())
+                        .withStyle(ChatFormatting.GRAY));
                 if (!hoveredNode.unlocked()) {
-                    tip.add(buildLockedEntryMessage(hoveredNode.entry().unlockGate()).copy().withStyle(ChatFormatting.RED));
+                    tip.add(buildLockedEntryMessage(hoveredNode.entry().unlockGate())
+                            .copy()
+                            .withStyle(ChatFormatting.RED));
                 }
                 this.hoveredTooltipLines = tip;
             }
-            int unlockedCount = (int) ch.entries().stream().filter(e -> isGateUnlocked(e.unlockGate())).count();
+            int unlockedCount = (int) ch.entries().stream()
+                    .filter(e -> isGateUnlocked(e.unlockGate()))
+                    .count();
             String progress = "[" + unlockedCount + " / " + ch.entries().size() + "]";
             graphics.drawCenteredString(this.font, progress, left + PANEL_W - 60, top + PANEL_H - 21, 0xFFB5E48C);
         } else {
@@ -874,9 +999,12 @@ public class MycelialCodexBookScreen extends Screen {
 
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        if (this.searchBox != null && this.viewMode == ViewMode.READING_SPREAD
-                && this.searchQuery.isEmpty() && !this.searchBox.isFocused()) {
-            graphics.drawString(this.font, "...", this.searchBox.getX() + 2, this.searchBox.getY() + 1, 0xFF7B6796, false);
+        if (this.searchBox != null
+                && this.viewMode == ViewMode.READING_SPREAD
+                && this.searchQuery.isEmpty()
+                && !this.searchBox.isFocused()) {
+            graphics.drawString(
+                    this.font, "...", this.searchBox.getX() + 2, this.searchBox.getY() + 1, 0xFF7B6796, false);
         }
 
         ItemStack hoveredStack = this.pageRenderer.getHoveredStack();
@@ -925,11 +1053,12 @@ public class MycelialCodexBookScreen extends Screen {
             visible[i] = true;
             int size = (i % 5 == 0) ? 3 : 2;
             int alpha = Math.round(60 + 75 * pulse) << 24;
-            int rgb = switch (i % 3) {
-                case 0 -> 0xB5E48C;
-                case 1 -> 0x72EFDD;
-                default -> 0x9B4DFF;
-            };
+            int rgb =
+                    switch (i % 3) {
+                        case 0 -> 0xB5E48C;
+                        case 1 -> 0x72EFDD;
+                        default -> 0x9B4DFF;
+                    };
             graphics.fill(sx, sy, sx + size, sy + size, alpha | rgb);
         }
         if (stage >= 1) {
@@ -957,7 +1086,8 @@ public class MycelialCodexBookScreen extends Screen {
         }
     }
 
-    private void renderChapterRibbonTabs(GuiGraphics graphics, ResourceLocation atlas, int mouseX, int mouseY, float pulse) {
+    private void renderChapterRibbonTabs(
+            GuiGraphics graphics, ResourceLocation atlas, int mouseX, int mouseY, float pulse) {
         for (ChapterTabHitbox tab : this.chapterTabs) {
             boolean active = tab.index() == this.chapterIdx;
             boolean hovered = tab.contains(mouseX, mouseY);
@@ -965,7 +1095,12 @@ public class MycelialCodexBookScreen extends Screen {
             int ty = active ? tab.y() - 2 : (hovered ? tab.y() - 1 : tab.y());
             int u = active ? 90 : 68;
             graphics.blit(atlas, tab.x(), ty, u, 204, 20, 18, 256, 256);
-            graphics.fill(tab.x() + 20, ty, tab.x() + tab.w(), ty + 18, active ? 0xFF5A3286 : (isArchive ? 0xFF332048 : 0xFF281D3A));
+            graphics.fill(
+                    tab.x() + 20,
+                    ty,
+                    tab.x() + tab.w(),
+                    ty + 18,
+                    active ? 0xFF5A3286 : (isArchive ? 0xFF332048 : 0xFF281D3A));
             if (active || hovered || isArchive) {
                 int outline = active
                         ? CodexMarkdownFormatter.lerpBioColor(0xFFB5E48C, 0xFF72EFDD, pulse)
@@ -986,19 +1121,23 @@ public class MycelialCodexBookScreen extends Screen {
             }
 
             if (hovered) {
-                this.hoveredTooltipLines = List.of(Component.translatable("gui.mycelialmind.codex.chapter_header",
-                        tab.chapter().number(), Component.translatable(tab.chapter().titleKey())));
+                this.hoveredTooltipLines = List.of(Component.translatable(
+                        "gui.mycelialmind.codex.chapter_header",
+                        tab.chapter().number(),
+                        Component.translatable(tab.chapter().titleKey())));
             }
         }
     }
 
-    private void renderBookTomeFrame(GuiGraphics graphics, ResourceLocation atlas, int left, int top, float threatLevel, float pulse) {
+    private void renderBookTomeFrame(
+            GuiGraphics graphics, ResourceLocation atlas, int left, int top, float threatLevel, float pulse) {
         graphics.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xCC09060E);
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF171124);
         int outerBorder = threatLevel >= 50.0F
                 ? CodexMarkdownFormatter.lerpBioColor(0xFF7B2CBF, 0xFF72EFDD, pulse)
                 : CodexMarkdownFormatter.lerpBioColor(0xFF5A3E85, 0xFF9B4DFF, pulse);
-        int innerBorder = CodexMarkdownFormatter.lerpBioColor(0xFF9D75CB, 0xFFB5E48C, pulse * (threatLevel >= 50.0F ? 0.55F : 0.30F));
+        int innerBorder = CodexMarkdownFormatter.lerpBioColor(
+                0xFF9D75CB, 0xFFB5E48C, pulse * (threatLevel >= 50.0F ? 0.55F : 0.30F));
         graphics.renderOutline(left, top, PANEL_W, PANEL_H, outerBorder);
         graphics.renderOutline(left + 2, top + 2, PANEL_W - 4, PANEL_H - 4, innerBorder);
 
@@ -1033,8 +1172,16 @@ public class MycelialCodexBookScreen extends Screen {
         graphics.blit(atlas, left + PANEL_W - 11, top + PANEL_H - 11, 243, 187, 10, 10, 256, 256);
     }
 
-    private void renderLeftIndexSpread(GuiGraphics graphics, ResourceLocation atlas, int left, int top,
-                                       CodexBookData.Chapter ch, HiveProgressionTier displayedTier, int mouseX, int mouseY, float pulse) {
+    private void renderLeftIndexSpread(
+            GuiGraphics graphics,
+            ResourceLocation atlas,
+            int left,
+            int top,
+            CodexBookData.Chapter ch,
+            HiveProgressionTier displayedTier,
+            int mouseX,
+            int mouseY,
+            float pulse) {
         int indexX = left + INDEX_X_OFFSET;
         int indexY = top + 28;
 
@@ -1046,7 +1193,8 @@ public class MycelialCodexBookScreen extends Screen {
         }
         int medU = 112 + displayedTier.level() * 18;
         graphics.blit(atlas, indexX + 3, indexY + 2, 14, 14, medU, 204, 16, 16, 256, 256);
-        String chBadge = "#" + ch.number() + "  [" + unlockedCount + "/" + ch.entries().size() + "]";
+        String chBadge =
+                "#" + ch.number() + "  [" + unlockedCount + "/" + ch.entries().size() + "]";
         drawScaledText(graphics, Component.literal(chBadge), indexX + 20, indexY + 5, INDEX_W - 24, 0xFFD8B4F8, true);
 
         if (mouseX >= indexX + 3 && mouseX < indexX + 19 && mouseY >= indexY + 2 && mouseY < indexY + 18) {
@@ -1058,20 +1206,35 @@ public class MycelialCodexBookScreen extends Screen {
         int sw = INDEX_W - 6;
         graphics.blit(atlas, sx, sy, sw, 15, 0, 228, 106, 15, 256, 256);
         boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
-        int searchBorder = searchFocused ? CodexMarkdownFormatter.lerpBioColor(0xFFB5E48C, 0xFF72EFDD, pulse) : 0xFF5A3E85;
+        int searchBorder =
+                searchFocused ? CodexMarkdownFormatter.lerpBioColor(0xFFB5E48C, 0xFF72EFDD, pulse) : 0xFF5A3E85;
         graphics.renderOutline(sx, sy, sw, 15, searchBorder);
 
         // Quick Filter Chips
         for (FilterChipHitbox chip : this.filterChips) {
             boolean selected = chip.filter() == this.activeFilter;
             boolean hovered = chip.contains(mouseX, mouseY);
-            graphics.fill(chip.x(), chip.y(), chip.x() + chip.w(), chip.y() + chip.h(),
+            graphics.fill(
+                    chip.x(),
+                    chip.y(),
+                    chip.x() + chip.w(),
+                    chip.y() + chip.h(),
                     selected ? 0xAA4A2B78 : (hovered ? 0x66352056 : 0x77130C20));
-            graphics.renderOutline(chip.x(), chip.y(), chip.w(), chip.h(),
+            graphics.renderOutline(
+                    chip.x(),
+                    chip.y(),
+                    chip.w(),
+                    chip.h(),
                     selected ? 0xFFB5E48C : (hovered ? 0xFF72EFDD : 0xFF473168));
             Component chipLabel = Component.translatable(chip.filter().translationKey());
-            drawScaledText(graphics, chipLabel, chip.x() + 2, chip.y() + 2, chip.w() - 4,
-                    selected ? 0xFFB5E48C : 0xFFD8B4F8, false);
+            drawScaledText(
+                    graphics,
+                    chipLabel,
+                    chip.x() + 2,
+                    chip.y() + 2,
+                    chip.w() - 4,
+                    selected ? 0xFFB5E48C : 0xFFD8B4F8,
+                    false);
             if (hovered) {
                 this.hoveredTooltipLines = List.of(chipLabel);
             }
@@ -1100,12 +1263,14 @@ public class MycelialCodexBookScreen extends Screen {
             graphics.renderItem(card.icon(), 0, 0);
             graphics.pose().popPose();
 
-            boolean unread = card.unlocked() && ClientUnreadCodexTracker.isEntryUnread(
-                    book.chapters().get(card.chapterIndex()).id(), card.entry().id());
-            String prefix = card.fromSearch()
-                    ? ("#" + (card.chapterIndex() + 1) + " ")
-                    : (card.unlocked() ? "" : "[?] ");
-            Component titleComp = Component.literal(prefix).append(Component.translatable(card.entry().titleKey()));
+            boolean unread = card.unlocked()
+                    && ClientUnreadCodexTracker.isEntryUnread(
+                            book.chapters().get(card.chapterIndex()).id(),
+                            card.entry().id());
+            String prefix =
+                    card.fromSearch() ? ("#" + (card.chapterIndex() + 1) + " ") : (card.unlocked() ? "" : "[?] ");
+            Component titleComp = Component.literal(prefix)
+                    .append(Component.translatable(card.entry().titleKey()));
             int textColor = !card.unlocked() ? 0xFFFFB703 : (selected ? 0xFFB5E48C : 0xFFEDE7F6);
             int badgeReserve = 0;
             if (unread) {
@@ -1118,10 +1283,18 @@ public class MycelialCodexBookScreen extends Screen {
                 graphics.drawString(this.font, newBadge, bx + 3, by + 1, 0xFF72EFDD, false);
                 badgeReserve = bw + 4;
             }
-            drawClippedOrScaledText(graphics, titleComp, card.x() + 18, card.y() + 5, card.w() - 21 - badgeReserve, textColor, selected);
+            drawClippedOrScaledText(
+                    graphics,
+                    titleComp,
+                    card.x() + 18,
+                    card.y() + 5,
+                    card.w() - 21 - badgeReserve,
+                    textColor,
+                    selected);
 
             if (hovered) {
-                this.hoveredTooltipLines = List.of(Component.translatable(card.entry().titleKey()));
+                this.hoveredTooltipLines =
+                        List.of(Component.translatable(card.entry().titleKey()));
             }
         }
     }
@@ -1137,15 +1310,15 @@ public class MycelialCodexBookScreen extends Screen {
                 tier.healthMultiplier(),
                 tier.damageMultiplier(),
                 tier.armorBonus(),
-                tier.speedMultiplier()
-        ));
+                tier.speedMultiplier()));
     }
 
     private static Component buildLockedEntryMessage(String gate) {
         if (gate != null && gate.startsWith("engram:")) {
             FieldEngramId engram = FieldEngramId.byIdOrNull(gate.substring("engram:".length()));
             if (engram != null) {
-                return Component.translatable("gui.mycelialmind.codex.locked.engram",
+                return Component.translatable(
+                        "gui.mycelialmind.codex.locked.engram",
                         Component.translatable(engram.titleKey()),
                         Component.translatable(engram.hintKey()));
             }
@@ -1155,13 +1328,22 @@ public class MycelialCodexBookScreen extends Screen {
         return Component.translatable("gui.mycelialmind.codex.locked", gate == null ? "" : gate);
     }
 
-    private void renderRightReadingSpread(GuiGraphics graphics, ResourceLocation atlas, int left, int top,
-                                          CodexBookData.Chapter ch, HiveProgressionTier displayedTier, int mouseX, int mouseY, float pulse) {
+    private void renderRightReadingSpread(
+            GuiGraphics graphics,
+            ResourceLocation atlas,
+            int left,
+            int top,
+            CodexBookData.Chapter ch,
+            HiveProgressionTier displayedTier,
+            int mouseX,
+            int mouseY,
+            float pulse) {
         if (ch.entries().isEmpty()) {
             return;
         }
 
-        CodexBookData.Entry entry = ch.entries().get(Math.min(entryIdx, ch.entries().size() - 1));
+        CodexBookData.Entry entry =
+                ch.entries().get(Math.min(entryIdx, ch.entries().size() - 1));
         int contentX = left + PAGE_X_OFFSET + 8;
         int contentW = PAGE_W - 16;
         int pageTop = top + 33;
@@ -1170,7 +1352,14 @@ public class MycelialCodexBookScreen extends Screen {
         if (!isGateUnlocked(entry.unlockGate())) {
             int medU = 112 + displayedTier.level() * 18;
             graphics.blit(atlas, contentX, pageTop, 16, 16, medU, 204, 16, 16, 256, 256);
-            drawScaledText(graphics, Component.translatable(entry.titleKey()), contentX + 20, pageTop + 4, contentW - 22, 0xFFFFB703, true);
+            drawScaledText(
+                    graphics,
+                    Component.translatable(entry.titleKey()),
+                    contentX + 20,
+                    pageTop + 4,
+                    contentW - 22,
+                    0xFFFFB703,
+                    true);
             graphics.fill(contentX, pageTop + 20, contentX + contentW, pageTop + 21, 0xFF7B2CBF);
 
             Component lockedMsg = buildLockedEntryMessage(entry.unlockGate());
@@ -1190,15 +1379,24 @@ public class MycelialCodexBookScreen extends Screen {
             return;
         }
 
-        CodexBookData.Page page = entry.pages().get(Math.min(pageIdx, entry.pages().size() - 1));
-        ItemStack headerIcon = CodexPageWidgetRenderer.resolveItem(page.itemId() != null ? page.itemId() : entry.iconItem());
+        CodexBookData.Page page =
+                entry.pages().get(Math.min(pageIdx, entry.pages().size() - 1));
+        ItemStack headerIcon =
+                CodexPageWidgetRenderer.resolveItem(page.itemId() != null ? page.itemId() : entry.iconItem());
         graphics.pose().pushPose();
         graphics.pose().translate(contentX, pageTop - 1, 0);
         graphics.pose().scale(0.85F, 0.85F, 1.0F);
         graphics.renderItem(headerIcon, 0, 0);
         graphics.pose().popPose();
 
-        drawScaledText(graphics, Component.translatable(page.titleKey()), contentX + 17, pageTop + 3, contentW - 18, 0xFF72EFDD, true);
+        drawScaledText(
+                graphics,
+                Component.translatable(page.titleKey()),
+                contentX + 17,
+                pageTop + 3,
+                contentW - 18,
+                0xFF72EFDD,
+                true);
         int ruleColor = CodexMarkdownFormatter.lerpBioColor(0xFF5A3E85, 0xFF9B4DFF, pulse);
         graphics.fill(contentX, pageTop + 15, contentX + contentW, pageTop + 16, ruleColor);
         graphics.fill(contentX + contentW / 2 - 8, pageTop + 15, contentX + contentW / 2 + 8, pageTop + 16, 0xFFB5E48C);
@@ -1207,25 +1405,37 @@ public class MycelialCodexBookScreen extends Screen {
         String type = page.type() != null ? page.type() : "text";
 
         if ("spotlight".equals(type) && page.itemId() != null) {
-            textY = this.pageRenderer.renderSpotlightWidget(graphics, this.font, atlas, page, contentX, textY, contentW, mouseX, mouseY);
+            textY = this.pageRenderer.renderSpotlightWidget(
+                    graphics, this.font, atlas, page, contentX, textY, contentW, mouseX, mouseY);
         } else if ("recipe".equals(type) && page.recipeId() != null) {
-            textY = this.pageRenderer.renderRecipeWidget(graphics, this.font, atlas, page, contentX, textY, contentW, mouseX, mouseY);
+            textY = this.pageRenderer.renderRecipeWidget(
+                    graphics, this.font, atlas, page, contentX, textY, contentW, mouseX, mouseY);
         } else if ("entity".equals(type) && page.entityId() != null) {
-            textY = this.pageRenderer.renderEntityWidget(graphics, this.font, atlas, page, contentX, textY, contentW, mouseX, mouseY, pulse);
+            textY = this.pageRenderer.renderEntityWidget(
+                    graphics, this.font, atlas, page, contentX, textY, contentW, mouseX, mouseY, pulse);
         }
 
         if (page.isSpoiler() && !showSpoilers) {
             graphics.fill(contentX, textY, contentX + contentW, textY + 26, 0xAA2A1810);
             graphics.renderOutline(contentX, textY, contentW, 26, 0xFFFFB703);
-            List<FormattedCharSequence> spLines = this.font.split(
-                    Component.translatable("gui.mycelialmind.codex.spoiler_hidden"), contentW - 8);
+            List<FormattedCharSequence> spLines =
+                    this.font.split(Component.translatable("gui.mycelialmind.codex.spoiler_hidden"), contentW - 8);
             for (int i = 0; i < spLines.size() && i < 2; i++) {
                 graphics.drawString(this.font, spLines.get(i), contentX + 4, textY + 4 + i * 10, 0xFFFFB703, false);
             }
             this.maxTextScroll = 0;
         } else {
             int[] scrollState = this.pageRenderer.renderFormattedBodyText(
-                    graphics, this.font, atlas, page, type, contentX, textY, contentW, pageBottom, this.textScrollOffset);
+                    graphics,
+                    this.font,
+                    atlas,
+                    page,
+                    type,
+                    contentX,
+                    textY,
+                    contentW,
+                    pageBottom,
+                    this.textScrollOffset);
             this.maxTextScroll = scrollState[0];
             this.textScrollOffset = scrollState[1];
         }
@@ -1233,7 +1443,8 @@ public class MycelialCodexBookScreen extends Screen {
         renderRelatedLinksStrip(graphics, contentX, mouseX, mouseY);
 
         String pageCounter = (pageIdx + 1) + " / " + entry.pages().size();
-        graphics.drawCenteredString(this.font, pageCounter, left + PAGE_X_OFFSET + PAGE_W / 2, top + PANEL_H - 21, 0xFFD8B4F8);
+        graphics.drawCenteredString(
+                this.font, pageCounter, left + PAGE_X_OFFSET + PAGE_W / 2, top + PANEL_H - 21, 0xFFD8B4F8);
     }
 
     private void renderRelatedLinksStrip(GuiGraphics graphics, int contentX, int mouseX, int mouseY) {
@@ -1241,34 +1452,56 @@ public class MycelialCodexBookScreen extends Screen {
             return;
         }
         int stripY = this.relatedLinks.get(0).y();
-        drawScaledText(graphics, Component.translatable("gui.mycelialmind.codex.related_entries"),
-                contentX, stripY + 2, 62, 0xFF9D84B7, false);
+        drawScaledText(
+                graphics,
+                Component.translatable("gui.mycelialmind.codex.related_entries"),
+                contentX,
+                stripY + 2,
+                62,
+                0xFF9D84B7,
+                false);
         for (RelatedLinkHitbox link : this.relatedLinks) {
             boolean hovered = link.contains(mouseX, mouseY);
-            graphics.fill(link.x(), link.y(), link.x() + link.w(), link.y() + link.h(), hovered ? 0x993B2261 : 0x771A102A);
-            graphics.renderOutline(link.x(), link.y(), link.w(), link.h(), hovered ? 0xFF72EFDD : (link.isParent() ? 0xFF9B4DFF : 0xFF5A8A68));
+            graphics.fill(
+                    link.x(), link.y(), link.x() + link.w(), link.y() + link.h(), hovered ? 0x993B2261 : 0x771A102A);
+            graphics.renderOutline(
+                    link.x(),
+                    link.y(),
+                    link.w(),
+                    link.h(),
+                    hovered ? 0xFF72EFDD : (link.isParent() ? 0xFF9B4DFF : 0xFF5A8A68));
             String prefix = link.isParent() ? "< " : "> ";
-            Component title = Component.literal(prefix).append(Component.translatable(link.entry().titleKey()));
-            drawClippedOrScaledText(graphics, title, link.x() + 3, link.y() + 2, link.w() - 6,
-                    hovered ? 0xFFFFFFFF : 0xFF72EFDD, false);
+            Component title = Component.literal(prefix)
+                    .append(Component.translatable(link.entry().titleKey()));
+            drawClippedOrScaledText(
+                    graphics,
+                    title,
+                    link.x() + 3,
+                    link.y() + 2,
+                    link.w() - 6,
+                    hovered ? 0xFFFFFFFF : 0xFF72EFDD,
+                    false);
             if (hovered) {
-                this.hoveredTooltipLines = List.of(Component.translatable(link.entry().titleKey()));
+                this.hoveredTooltipLines =
+                        List.of(Component.translatable(link.entry().titleKey()));
             }
         }
     }
 
-    private void renderSynapticHeaderTelemetry(GuiGraphics graphics, int x, int y, int width, HiveProgressionTier tier, float threatLevel, float pulse) {
+    private void renderSynapticHeaderTelemetry(
+            GuiGraphics graphics, int x, int y, int width, HiveProgressionTier tier, float threatLevel, float pulse) {
         float fillFrac = Mth.clamp(threatLevel / 100.0F, 0.0F, 1.0F);
         int barH = 4;
         graphics.fill(x, y, x + width, y + barH, 0xCC110B1D);
         graphics.renderOutline(x, y, width, barH, 0xFF4A3270);
         int fillW = Math.max(fillFrac > 0.01F ? 2 : 0, Math.round((width - 2) * fillFrac));
-        int fillColor = switch (tier) {
-            case DORMANT -> CodexMarkdownFormatter.lerpBioColor(0xFF4CC9F0, 0xFF72EFDD, pulse);
-            case AWAKENED -> CodexMarkdownFormatter.lerpBioColor(0xFF80ED99, 0xFFB5E48C, pulse);
-            case ADAPTIVE -> CodexMarkdownFormatter.lerpBioColor(0xFF9B4DFF, 0xFFC77DFF, pulse);
-            case OVERMIND -> CodexMarkdownFormatter.lerpBioColor(0xFFC77DFF, 0xFF72EFDD, pulse);
-        };
+        int fillColor =
+                switch (tier) {
+                    case DORMANT -> CodexMarkdownFormatter.lerpBioColor(0xFF4CC9F0, 0xFF72EFDD, pulse);
+                    case AWAKENED -> CodexMarkdownFormatter.lerpBioColor(0xFF80ED99, 0xFFB5E48C, pulse);
+                    case ADAPTIVE -> CodexMarkdownFormatter.lerpBioColor(0xFF9B4DFF, 0xFFC77DFF, pulse);
+                    case OVERMIND -> CodexMarkdownFormatter.lerpBioColor(0xFFC77DFF, 0xFF72EFDD, pulse);
+                };
         if (fillW > 0) {
             graphics.fill(x + 1, y + 1, x + 1 + fillW, y + barH - 1, fillColor);
         }
@@ -1289,11 +1522,13 @@ public class MycelialCodexBookScreen extends Screen {
         return CodexMarkdownFormatter.parseAccentColor(hex, fallback);
     }
 
-    private void drawScaledText(GuiGraphics graphics, Component text, int x, int y, int maxWidth, int color, boolean shadow) {
+    private void drawScaledText(
+            GuiGraphics graphics, Component text, int x, int y, int maxWidth, int color, boolean shadow) {
         MycelialScreenDrawing.drawScaledText(graphics, this.font, text, x, y, maxWidth, color, shadow, 0.62F, 8, 3.5F);
     }
 
-    private void drawClippedOrScaledText(GuiGraphics graphics, Component text, int x, int y, int maxWidth, int color, boolean shadow) {
+    private void drawClippedOrScaledText(
+            GuiGraphics graphics, Component text, int x, int y, int maxWidth, int color, boolean shadow) {
         int w = this.font.width(text);
         if (w <= maxWidth) {
             graphics.drawString(this.font, text, x, y, color, shadow);
