@@ -40,7 +40,7 @@ def _read(rel_path: str) -> str:
 def _client_renderers() -> dict[str, dict[str, float]]:
     text = _read("src/main/java/com/alex/mycelialmind/client/ClientSetup.java")
     pattern = re.compile(
-        r'buildMobRenderer\(ctx,\s*new (\w+)Model<>\(ctx\.bakeLayer\(\1Model\.LAYER_LOCATION\)\),'
+        r'buildMobRenderer\(\s*ctx,\s*new (\w+)Model<>\(ctx\.bakeLayer\(\1Model\.LAYER_LOCATION\)\),'
         r'\s*([\d.]+)F,\s*"([a-z_]+)"(?:,\s*(?:true|false),\s*([\d.]+)F)?\)',
         re.DOTALL,
     )
@@ -56,7 +56,7 @@ def _client_renderers() -> dict[str, dict[str, float]]:
 def _entity_hitboxes() -> dict[str, tuple[float, float]]:
     text = _read("src/main/java/com/alex/mycelialmind/registry/ModEntities.java")
     pattern = re.compile(
-        r'ENTITY_TYPES\.register\("([a-z_]+)",[\s\S]*?\.sized\(([\d.]+)F,\s*([\d.]+)F\)'
+        r'ENTITY_TYPES\.register\(\s*"([a-z_]+)",[\s\S]*?\.sized\(([\d.]+)F,\s*([\d.]+)F\)'
     )
     return {m.group(1): (float(m.group(2)), float(m.group(3))) for m in pattern.finditer(text)}
 

@@ -7311,3 +7311,10 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Resumen:** Separadas las instrucciones obligatorias del contexto técnico bajo demanda, con entrada desde README. Se conserva el protocolo append-only de `MEMORY.md`; el respaldo `AGENTS.anterior.md` permanece fuera del repositorio. La reparación de aislamiento se integró en PR #63 (`3daaabc`).
 - **Verificación:** Diff del parche de contexto revisado y `git diff --check` limpio; validación de 8 skills, sincronización de CodeMode, 53 pruebas Python y Renovate correctas; 237 GameTests y publicación simulada aprobados antes de integrar la reparación. CI del commit integrado pendiente al registrar esta entrada.
 - **Skills:** revisadas `mycelial-codemode` y `neoforge-gametest`; no requieren cambios.
+
+
+## [2026-12-05 23:14] — Reparación de regexes de entidades en model_studio tras Spotless
+- **Tipo:** `CORRECCIÓN` | `VERIFICACIÓN`
+- **Resumen:** En CI (`47616289610`), `Build and GameTests` aprobó tras el merge con `origin/main` (`471fab2e`), pero `Asset checks` y `Validate automation config` fallaron en `test_entity_specs.py::test_runtime_render_scale_shadow_and_hitbox_sync` porque `palantirJavaFormat('2.50.0')` envolvió `buildMobRenderer(\n ctx, ...)` en `ClientSetup.java` y `ENTITY_TYPES.register(\n ...)` en `ModEntities.java`. Se añadió `\s*` tras `\(` en `_client_renderers()` y `_entity_hitboxes()` de `scripts/model_studio/tests/test_entity_specs.py`.
+- **Archivos / Símbolos:** `scripts/model_studio/tests/test_entity_specs.py` (`_client_renderers`, `_entity_hitboxes`).
+- **Estado / Siguiente paso:** `run_model_studio` (`58/58 OK`), `run_texture_studio` (`ok=true`) y `run_particle_studio` (`ok=true`) verificados en CodeMode; skills revisadas sin requerir cambios. Listo para commit, push y re-verificación completa de CI.
