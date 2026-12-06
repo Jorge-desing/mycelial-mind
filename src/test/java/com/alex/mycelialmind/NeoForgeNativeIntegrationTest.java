@@ -21,7 +21,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -211,7 +210,7 @@ class NeoForgeNativeIntegrationTest {
     }
 
     @Test
-    void wave3EnchantmentsBuiltInPacksAndLogoAssetsAreValid() throws IOException {
+    void wave3EnchantmentsBuiltInPacksAndLogoAssetsAreValid() throws Exception {
         assertEquals(3, ModEnchantments.ALL.size());
         assertEquals(0.50F, ModEnchantments.computeSynapticHarvestMaxHealthRatio(0.50F, 0), 1.0e-5F);
         assertEquals(0.62F, ModEnchantments.computeSynapticHarvestMaxHealthRatio(0.50F, 1), 1.0e-5F);
@@ -279,7 +278,7 @@ class NeoForgeNativeIntegrationTest {
     }
 
     @Test
-    void chunkEpigeneticsConfigFlagsPermissionsAndGeneratedCustomRecipeWork() throws IOException {
+    void chunkEpigeneticsConfigFlagsPermissionsAndGeneratedCustomRecipeWork() throws Exception {
         var epigenetics = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
         assertEquals(1.0D, epigenetics.computeSpreadMultiplier(), 1.0e-6);
         assertEquals(0.0F, epigenetics.computeMobRegenBonusPerPulse(), 1.0e-6F);

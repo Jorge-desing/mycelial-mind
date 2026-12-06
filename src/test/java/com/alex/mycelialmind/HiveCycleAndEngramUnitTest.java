@@ -22,7 +22,7 @@ class HiveCycleAndEngramUnitTest {
     @Test
     void fieldEngramCatalogHasTenUniqueBitsAndLookup() {
         assertEquals(10, FieldEngramId.TOTAL_COUNT);
-        assertEquals((1 << 10) - 1, FieldEngramId.ALL_MASK);
+        assertEquals(FieldEngramId.ALL_MASK, (1 << 10) - 1);
 
         Set<String> ids = new HashSet<>();
         Set<Integer> bits = new HashSet<>();
@@ -56,7 +56,7 @@ class HiveCycleAndEngramUnitTest {
     void hiveCycleMutatorsAndEngineScalingCoverAllTiersAndGrades() {
         assertEquals(6, HiveCycleMutator.values().length);
         assertEquals(3, HiveCycleMutator.MAX_ACTIVE_MUTATORS);
-        assertEquals((1 << 6) - 1, HiveCycleMutator.ALL_MASK);
+        assertEquals(HiveCycleMutator.ALL_MASK, (1 << 6) - 1);
 
         assertFalse(HiveCycleEngine.isValidMutatorSelection(0));
         assertFalse(HiveCycleEngine.isValidMutatorSelection(1 << 6));

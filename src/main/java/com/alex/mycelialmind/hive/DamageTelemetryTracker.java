@@ -862,9 +862,9 @@ public final class DamageTelemetryTracker {
             targetType = ModEntities.CHITIN_BRUTE.get();
         } else if (victim instanceof Villager villager) {
             VillagerProfession prof = villager.getVillagerData().getProfession();
-            targetType = (prof == VillagerProfession.ARMORER
+            targetType = prof == VillagerProfession.ARMORER
                             || prof == VillagerProfession.WEAPONSMITH
-                            || prof == VillagerProfession.TOOLSMITH)
+                            || prof == VillagerProfession.TOOLSMITH
                     ? ModEntities.CHITIN_BRUTE.get()
                     : ModEntities.MYCELIAL_STALKER.get();
         } else if (victim instanceof WanderingTrader) {
@@ -1039,9 +1039,9 @@ public final class DamageTelemetryTracker {
                 int stableSynapse =
                         PostMatriarchExpeditionDirector.countTotalStableSynapseEnclaves(serverLevel.getServer());
                 anchorMask = PostMatriarchExpeditionDirector.computeAnchoredDimensionMask(serverLevel.getServer());
-                decayAmount *= (1.0D
+                decayAmount *= 1.0D
                         + PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(stableSynapse)
-                        + PostMatriarchExpeditionRules.computeInterdimensionalDecayBonus(anchorMask));
+                        + PostMatriarchExpeditionRules.computeInterdimensionalDecayBonus(anchorMask);
             }
             HiveMindSavedData.get(serverLevel).tickDecay(decayAmount, gameTime, anchorMask);
         }

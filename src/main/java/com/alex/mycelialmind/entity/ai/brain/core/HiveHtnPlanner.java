@@ -128,11 +128,10 @@ public final class HiveHtnPlanner {
         if (domain == null || currentState == null) {
             return HtnPlan.EMPTY;
         }
-        String rootId = (current != null
-                        && current.rootId() != null
-                        && !current.rootId().isBlank())
-                ? current.rootId()
-                : HiveHtnTask.resolveRootTaskId(currentState);
+        String rootId =
+                current != null && current.rootId() != null && !current.rootId().isBlank()
+                        ? current.rootId()
+                        : HiveHtnTask.resolveRootTaskId(currentState);
         return planScored(domain, rootId, currentState, scorer, budgetExpansions, MAX_DEPTH);
     }
 

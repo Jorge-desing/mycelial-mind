@@ -220,11 +220,11 @@ public final class HyphalPhysics {
     }
 
     public static int diagonalDx(byte bit) {
-        return (bit == DIAG_NE || bit == DIAG_SE) ? 1 : ((bit == DIAG_NW || bit == DIAG_SW) ? -1 : 0);
+        return bit == DIAG_NE || bit == DIAG_SE ? 1 : (bit == DIAG_NW || bit == DIAG_SW ? -1 : 0);
     }
 
     public static int diagonalDz(byte bit) {
-        return (bit == DIAG_SE || bit == DIAG_SW) ? 1 : ((bit == DIAG_NE || bit == DIAG_NW) ? -1 : 0);
+        return bit == DIAG_SE || bit == DIAG_SW ? 1 : (bit == DIAG_NE || bit == DIAG_NW ? -1 : 0);
     }
 
     public static byte faceBit(Direction attachDir) {

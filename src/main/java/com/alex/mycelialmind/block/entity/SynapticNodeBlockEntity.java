@@ -188,7 +188,7 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                     MycelialMob.class, box, mob -> mob.isAlive() && !mob.isAlliedEscort() && !mob.isBossMob());
             for (int i = 0; i < mobs.size(); i++) {
                 MycelialMob mob = mobs.get(i);
-                HiveStrain assigned = (i % 3 == 2) ? strain.oppositeSchism() : strain;
+                HiveStrain assigned = i % 3 == 2 ? strain.oppositeSchism() : strain;
                 mob.infectWithSchism(assigned, durationTicks);
             }
         }

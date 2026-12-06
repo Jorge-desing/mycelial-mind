@@ -109,7 +109,7 @@ public abstract class HiveBehaviour<E extends LivingEntity> implements BehaviorC
         if (types != null) {
             for (HiveBrainSignal.SignalType type : types) {
                 if (type != null) {
-                    mask |= (1 << type.ordinal());
+                    mask |= 1 << type.ordinal();
                 }
             }
         }

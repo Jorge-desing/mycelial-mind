@@ -74,8 +74,8 @@ public final class HiveUtilityEvaluator {
                 ? 0.15F
                 : (mob.getEvolutionRank() == EvolutionRank.MUTATED ? 0.08F : 0.0F);
         var order = HiveBrainBridge.getHiveOrder(mob);
-        float orderBonus = (order == com.alex.mycelialmind.hive.HiveOrder.PRESSURE_TARGET
-                        || order == com.alex.mycelialmind.hive.HiveOrder.FLANK_PERIMETER)
+        float orderBonus = order == com.alex.mycelialmind.hive.HiveOrder.PRESSURE_TARGET
+                        || order == com.alex.mycelialmind.hive.HiveOrder.FLANK_PERIMETER
                 ? 0.18F
                 : 0.0F;
         float cohesionBonus = HiveBrainBridge.getNearbyAllyCount(mob) >= 2 ? 0.12F : 0.0F;
@@ -113,7 +113,7 @@ public final class HiveUtilityEvaluator {
     }
 
     public static float stimulusRegroupBonus(@Nullable StimulusType lastStimulus, int combatXp) {
-        float stimBonus = (lastStimulus == StimulusType.EXPLOSION || lastStimulus == StimulusType.FIRE) ? 0.08F : 0.0F;
+        float stimBonus = lastStimulus == StimulusType.EXPLOSION || lastStimulus == StimulusType.FIRE ? 0.08F : 0.0F;
         return stimBonus + Math.min(0.06F, Math.max(0, combatXp) / 1500.0F);
     }
 

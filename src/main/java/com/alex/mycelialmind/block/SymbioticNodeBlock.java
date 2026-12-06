@@ -239,7 +239,7 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
         int range = MycelialConfig.MYCORRHIZAL_TRAVEL_RANGE.get();
         List<BlockPos> linked = tracker.getLinkedSymbioticNodes(pos, range);
         int stability =
-                (level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be) ? be.getSymbioticStability() : 100;
+                level.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be ? be.getSymbioticStability() : 100;
 
         if (!player.isSecondaryUseActive()) {
             player.displayClientMessage(

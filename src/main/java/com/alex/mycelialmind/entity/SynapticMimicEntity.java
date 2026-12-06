@@ -182,7 +182,7 @@ public class SynapticMimicEntity extends MycelialMob {
     public SymbioticMutagen getParasitizedMutagen() {
         int ord = this.entityData.get(DATA_PARASITIZED_MUTAGEN);
         SymbioticMutagen[] all = SymbioticMutagen.values();
-        return (ord >= 0 && ord < all.length) ? all[ord] : null;
+        return ord >= 0 && ord < all.length ? all[ord] : null;
     }
 
     public void setParasitizedMutagen(@Nullable SymbioticMutagen mutagen) {
@@ -299,11 +299,11 @@ public class SynapticMimicEntity extends MycelialMob {
                 new MoveToWalkTarget<>(),
                 new UtilitySelectorBehaviour<MycelialMob>()
                         .hysteresisBonus(0.10F)
-                        .add(shockedFlee, mob -> (isUnmasked() && getShockTicks() > 0) ? 1.0F : 0.0F)
+                        .add(shockedFlee, mob -> isUnmasked() && getShockTicks() > 0 ? 1.0F : 0.0F)
                         .add(
                                 marksmanStrafe,
-                                mob -> (!isDesynced() && getMimicStance() == MimicStance.SPORE_MARKSMAN) ? 0.75F : 0.0F)
-                        .add(covertObservation, mob -> (!isUnmasked() && !isDesynced()) ? 0.45F : 0.0F));
+                                mob -> !isDesynced() && getMimicStance() == MimicStance.SPORE_MARKSMAN ? 0.75F : 0.0F)
+                        .add(covertObservation, mob -> !isUnmasked() && !isDesynced() ? 0.45F : 0.0F));
     }
 
     public MimicStance evaluateTargetStance(LivingEntity target) {
@@ -784,10 +784,9 @@ public class SynapticMimicEntity extends MycelialMob {
                     && source.getEntity() instanceof LivingEntity attacker
                     && attacker != this
                     && !(attacker instanceof MycelialMob)) {
-                float ratio =
-                        (mirrored == SymbioticMutagen.BLAST_CARAPACE || mirrored == SymbioticMutagen.CHITIN_THORNS)
-                                ? 0.45F
-                                : 0.35F;
+                float ratio = mirrored == SymbioticMutagen.BLAST_CARAPACE || mirrored == SymbioticMutagen.CHITIN_THORNS
+                        ? 0.45F
+                        : 0.35F;
                 float reflected = Math.max(1.0F, adjusted * ratio);
                 attacker.hurt(this.damageSources().thorns(this), reflected);
                 if (mirrored == SymbioticMutagen.ARCANE_SYNAPSE) {

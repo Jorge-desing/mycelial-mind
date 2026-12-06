@@ -318,7 +318,7 @@ public class SporeBehemothEntity extends MycelialBossMob {
             return;
         }
         Vec3 anchor =
-                (!isTelegraphLocked() && target != null && target.isAlive()) ? target.position() : this.telegraphAnchor;
+                !isTelegraphLocked() && target != null && target.isAlive() ? target.position() : this.telegraphAnchor;
         switch (attack) {
             case BEHEMOTH_SEISMIC_CHARGE -> {
                 if (anchor != null) {

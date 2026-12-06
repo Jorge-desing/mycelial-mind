@@ -38,7 +38,7 @@ public class PurificationTurretRenderer implements BlockEntityRenderer<Purificat
         if (be.getLevel() == null) {
             return;
         }
-        float time = (be.getLevel().getGameTime() + partialTick);
+        float time = be.getLevel().getGameTime() + partialTick;
         long gameTime = be.getLevel().getGameTime();
         if (be.clientAimTargetUpdateTick == Long.MIN_VALUE || gameTime - be.clientAimTargetUpdateTick >= 5L) {
             be.clientAimTargetUpdateTick = gameTime;

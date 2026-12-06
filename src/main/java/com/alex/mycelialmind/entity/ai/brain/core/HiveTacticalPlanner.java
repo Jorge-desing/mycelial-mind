@@ -293,23 +293,23 @@ public final class HiveTacticalPlanner {
         HiveSynapticWeights w = ctx.weights();
         float raw =
                 switch (plan) {
-                    case SENSORY_SEARCH -> (!ctx.hasDirectTarget() && ctx.sensoryConfidence() >= 0.12F)
+                    case SENSORY_SEARCH -> !ctx.hasDirectTarget() && ctx.sensoryConfidence() >= 0.12F
                             ? 0.60F + 0.35F * ctx.sensoryConfidence()
                             : 0.0F;
-                    case TACTICAL_REGROUP -> (ctx.healthRatio() <= 0.42F && !ctx.frenzy() && ctx.hasNearestNode())
+                    case TACTICAL_REGROUP -> ctx.healthRatio() <= 0.42F && !ctx.frenzy() && ctx.hasNearestNode()
                             ? (0.55F + (0.45F * (1.0F - ctx.healthRatio())) + 0.25F * ctx.traumaAtPos())
                                     * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.KITING)
                             : 0.0F;
-                    case BASTION_BREACH -> (ctx.nearPylon()
-                                    && (ctx.hasDirectTarget() || ctx.sensoryConfidence() >= 0.30F))
+                    case BASTION_BREACH -> ctx.nearPylon()
+                                    && (ctx.hasDirectTarget() || ctx.sensoryConfidence() >= 0.30F)
                             ? (0.62F + 0.10F * Math.min(3, ctx.nearbyAllies()))
                                     * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.SIEGE)
                             : 0.0F;
-                    case PINCER_CONVERGENCE -> (ctx.hasDirectTarget() && ctx.nearbyAllies() >= 1 && !ctx.frenzy())
+                    case PINCER_CONVERGENCE -> ctx.hasDirectTarget() && ctx.nearbyAllies() >= 1 && !ctx.frenzy()
                             ? (0.52F + 0.08F * Math.min(4, ctx.nearbyAllies()))
                                     * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.FLANK)
                             : 0.0F;
-                    case PRESSURE_ASSAULT -> (ctx.hasDirectTarget() || ctx.frenzy())
+                    case PRESSURE_ASSAULT -> ctx.hasDirectTarget() || ctx.frenzy()
                             ? (ctx.frenzy() ? 0.90F : 0.48F + 0.20F * ctx.healthRatio())
                                     * weightOrNeutral(w, HiveSynapticWeights.TacticalAxis.PRESSURE)
                             : 0.0F;

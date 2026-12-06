@@ -38,7 +38,7 @@ public final class DimensionalHomeostasisEngine {
         }
 
         public static HomeostasisStage byId(int id) {
-            return (id >= 0 && id < BY_ID.length) ? BY_ID[id] : STABLE;
+            return id >= 0 && id < BY_ID.length ? BY_ID[id] : STABLE;
         }
     }
 

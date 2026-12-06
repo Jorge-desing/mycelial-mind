@@ -172,7 +172,7 @@ public final class ColonySymbioticResonance {
      * Pure damage multiplier for colony allies hitting an Adaptation-Exposed target during a Tactical Echo Imprint.
      */
     public static float computeAllyCounterStrikeMultiplier(boolean targetExposed, boolean tacticalEchoActive) {
-        return (targetExposed && tacticalEchoActive) ? TACTICAL_ECHO_ALLY_BONUS_MULTIPLIER : 1.0F;
+        return targetExposed && tacticalEchoActive ? TACTICAL_ECHO_ALLY_BONUS_MULTIPLIER : 1.0F;
     }
 
     /**

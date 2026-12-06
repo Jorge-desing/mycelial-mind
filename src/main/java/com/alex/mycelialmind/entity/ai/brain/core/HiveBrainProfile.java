@@ -47,7 +47,7 @@ public final class HiveBrainProfile<E extends LivingEntity & HiveBrainOwner<E>> 
         this.enabledSensors = Collections.unmodifiableSet(new LinkedHashSet<>(builder.enabledSensors));
         this.lodIntervalMultiplier = Math.max(0, builder.lodIntervalMultiplier);
         this.taskGroups =
-                (builder.taskGroups != null && !builder.taskGroups.isEmpty()) ? List.copyOf(builder.taskGroups) : null;
+                builder.taskGroups != null && !builder.taskGroups.isEmpty() ? List.copyOf(builder.taskGroups) : null;
         this.onEnter = builder.onEnter;
         this.onExit = builder.onExit;
     }
@@ -182,7 +182,7 @@ public final class HiveBrainProfile<E extends LivingEntity & HiveBrainOwner<E>> 
         }
 
         public Builder<E> taskGroups(@Nullable List<BrainActivityGroup<E>> groups) {
-            this.taskGroups = (groups != null && !groups.isEmpty()) ? List.copyOf(groups) : null;
+            this.taskGroups = groups != null && !groups.isEmpty() ? List.copyOf(groups) : null;
             return this;
         }
 

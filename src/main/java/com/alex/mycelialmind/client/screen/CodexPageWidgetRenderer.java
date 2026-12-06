@@ -139,7 +139,7 @@ public final class CodexPageWidgetRenderer {
         Level level = mc.level;
         ResourceLocation rl = ResourceLocation.tryParse(recipeIdStr);
         Optional<RecipeHolder<?>> holderOpt =
-                (level != null && rl != null) ? level.getRecipeManager().byKey(rl) : Optional.empty();
+                level != null && rl != null ? level.getRecipeManager().byKey(rl) : Optional.empty();
 
         if (holderOpt.isEmpty() || level == null) {
             ItemStack fallback = resolveItem(recipeIdStr);
@@ -320,7 +320,7 @@ public final class CodexPageWidgetRenderer {
         drawScaledText(graphics, font, badge, infoX + 4, y + 5, infoW - 8, 0xFF72EFDD, true);
 
         Component entityDisplayName =
-                (page.entityNameKey() != null && !page.entityNameKey().isBlank())
+                page.entityNameKey() != null && !page.entityNameKey().isBlank()
                         ? Component.translatable(page.entityNameKey())
                         : (living != null ? living.getName() : Component.literal(page.entityId()));
         drawScaledText(graphics, font, entityDisplayName, infoX + 4, y + 17, infoW - 8, 0xFFEDE7F6, true);

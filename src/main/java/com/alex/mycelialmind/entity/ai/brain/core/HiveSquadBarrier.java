@@ -51,7 +51,7 @@ public final class HiveSquadBarrier {
     public synchronized void breakBarrier(@Nullable String reason) {
         this.broken = true;
         this.released = false;
-        this.breakReason = (reason != null && !reason.isBlank()) ? reason : "quorum_fracture";
+        this.breakReason = reason != null && !reason.isBlank() ? reason : "quorum_fracture";
     }
 
     public synchronized boolean isBroken() {

@@ -185,7 +185,7 @@ public final class HivePredictiveCortex {
     }
 
     public synchronized float getTransitionWeight(StimulusType from, StimulusType to) {
-        return (from != null && to != null) ? this.transitions[from.ordinal()][to.ordinal()] : 0.0F;
+        return from != null && to != null ? this.transitions[from.ordinal()][to.ordinal()] : 0.0F;
     }
 
     public synchronized String formatCompact(

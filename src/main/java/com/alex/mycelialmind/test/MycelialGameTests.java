@@ -1883,7 +1883,7 @@ public final class MycelialGameTests {
         boolean pulsedNoisy =
                 com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.tryEmitSeismicPulse(level, pulsePos, player);
         int chargeAfterPulse =
-                (level.getBlockEntity(nodePos) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be)
+                level.getBlockEntity(nodePos) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be
                         ? be.getBiomassCharge()
                         : 0;
 
@@ -2119,7 +2119,7 @@ public final class MycelialGameTests {
                 level, nodePos.offset(2, 0, 2), StimulusType.FIRE, 20.0);
         double directFire = hive.getStimulusScore(StimulusType.FIRE);
         double nodeBuffer =
-                (level.getBlockEntity(nodePos) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be)
+                level.getBlockEntity(nodePos) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be
                         ? be.getVolatileTotal()
                         : 0.0;
 

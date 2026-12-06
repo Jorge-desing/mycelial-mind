@@ -54,10 +54,10 @@ public final class WfcCavernLayout {
 
     private static void populateTileCompatibility(Tile[] all, int[][] compat, int i, int nTiles) {
         for (int j = 0; j < nTiles; j++) {
-            if (all[i].n == all[j].s) compat[0][i] |= (1 << j);
-            if (all[i].e == all[j].w) compat[1][i] |= (1 << j);
-            if (all[i].s == all[j].n) compat[2][i] |= (1 << j);
-            if (all[i].w == all[j].e) compat[3][i] |= (1 << j);
+            if (all[i].n == all[j].s) compat[0][i] |= 1 << j;
+            if (all[i].e == all[j].w) compat[1][i] |= 1 << j;
+            if (all[i].s == all[j].n) compat[2][i] |= 1 << j;
+            if (all[i].w == all[j].e) compat[3][i] |= 1 << j;
         }
     }
 

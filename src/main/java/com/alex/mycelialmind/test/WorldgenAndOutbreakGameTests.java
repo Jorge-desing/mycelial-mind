@@ -1461,7 +1461,7 @@ public final class WorldgenAndOutbreakGameTests {
                         BlockPos p = hiveOrigin.offset(dx, dy, dz);
                         level.setBlock(
                                 p,
-                                (dy == -1 || dy == -2)
+                                dy == -1 || dy == -2
                                         ? Blocks.STONE.defaultBlockState()
                                         : Blocks.AIR.defaultBlockState(),
                                 18);

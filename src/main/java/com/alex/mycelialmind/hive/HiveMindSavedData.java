@@ -1765,7 +1765,7 @@ public class HiveMindSavedData extends SavedData {
     }
 
     public synchronized HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot getArchitecturalAccent() {
-        String resolvedPillar = (pillarArchitecturalBlockId == null || pillarArchitecturalBlockId.isBlank())
+        String resolvedPillar = pillarArchitecturalBlockId == null || pillarArchitecturalBlockId.isBlank()
                 ? HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(primaryArchitecturalBlockId)
                 : pillarArchitecturalBlockId;
         return new HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot(

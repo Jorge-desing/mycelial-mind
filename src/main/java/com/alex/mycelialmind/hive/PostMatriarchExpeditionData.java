@@ -647,7 +647,7 @@ public final class PostMatriarchExpeditionData extends SavedData {
                 || synapseSamples >= PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES) {
             return false;
         }
-        synapseStageMask |= (1 << stageBit);
+        synapseStageMask |= 1 << stageBit;
         synapseSamples = Math.min(
                 PostMatriarchExpeditionRules.REQUIRED_SYNAPSE_SAMPLES, Integer.bitCount(synapseStageMask & 0b111));
         setDirty();

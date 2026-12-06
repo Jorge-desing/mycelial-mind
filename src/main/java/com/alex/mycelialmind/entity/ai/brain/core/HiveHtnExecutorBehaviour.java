@@ -165,7 +165,7 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
     @Override
     public float getUtility(ServerLevel level, E entity) {
         ArrayDeque<HiveHtnTask.Primitive> queue = getQueue(entity);
-        return (queue != null && !queue.isEmpty()) ? 0.65F : 0.0F;
+        return queue != null && !queue.isEmpty() ? 0.65F : 0.0F;
     }
 
     @Nullable

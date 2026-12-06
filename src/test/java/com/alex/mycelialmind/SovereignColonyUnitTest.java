@@ -45,7 +45,7 @@ class SovereignColonyUnitTest {
         assertTrue(SymbiontRank.SOVEREIGN.visualScale() > SymbiontRank.NOVICE.visualScale());
 
         assertEquals(5, SovereignTrait.values().length);
-        assertEquals((1 << 5) - 1, SovereignTrait.ALL_MASK);
+        assertEquals(SovereignTrait.ALL_MASK, (1 << 5) - 1);
         assertEquals(0, SovereignTrait.computeUnlockedMask(50));
         int unlockedAt500 = SovereignTrait.computeUnlockedMask(500);
         assertTrue(SovereignTrait.SYMBIOTIC_HARVEST.isUnlockedIn(unlockedAt500));

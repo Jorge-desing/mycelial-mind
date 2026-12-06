@@ -288,7 +288,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                         && existing.getFluidState().isEmpty()) {
                     break;
                 }
-                level.setBlock(supportPos, (dy % 2 == 0) ? palette.structuralPillar() : palette.primaryWall(), 2);
+                level.setBlock(supportPos, dy % 2 == 0 ? palette.structuralPillar() : palette.primaryWall(), 2);
             }
         }
     }
@@ -337,8 +337,8 @@ public class TwistedCitadelPiece extends StructurePiece {
             ResolvedPalette palette) {
         int lo = Math.min(minCoord, maxCoord);
         int hi = Math.max(minCoord, maxCoord);
-        int startY = (minCoord <= maxCoord) ? minEndY : maxEndY;
-        int endY = (minCoord <= maxCoord) ? maxEndY : minEndY;
+        int startY = minCoord <= maxCoord ? minEndY : maxEndY;
+        int endY = minCoord <= maxCoord ? maxEndY : minEndY;
         int span = Math.max(1, hi - lo);
         BlockState mycelium = ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState();
         BlockPos startTop = null;
@@ -419,7 +419,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                     && existing.getFluidState().isEmpty()) {
                 break;
             }
-            level.setBlock(pierPos, (dy % 2 == 0) ? palette.structuralPillar() : palette.primaryWall(), 2);
+            level.setBlock(pierPos, dy % 2 == 0 ? palette.structuralPillar() : palette.primaryWall(), 2);
         }
     }
 }

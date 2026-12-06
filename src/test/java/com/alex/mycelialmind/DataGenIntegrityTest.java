@@ -39,7 +39,7 @@ class DataGenIntegrityTest {
     private static final Set<String> BLOCKS_WITHOUT_LOOT_TABLE = Set.of("mycelial_rift", "ephemeral_chitin");
 
     @Test
-    void zeroFileOverlapsBetweenMainAndGeneratedResources() throws IOException {
+    void zeroFileOverlapsBetweenMainAndGeneratedResources() throws Exception {
         Set<String> mainFiles = new HashSet<>();
         collectRelativeFiles(MAIN_RESOURCES, "data", mainFiles);
         collectRelativeFiles(MAIN_RESOURCES, "assets", mainFiles);
@@ -54,7 +54,7 @@ class DataGenIntegrityTest {
     }
 
     @Test
-    void allBlockstatesReferenceExistingBlockModels() throws IOException {
+    void allBlockstatesReferenceExistingBlockModels() throws Exception {
         Map<String, Path> blockstates = collectJsonByName("assets/mycelialmind/blockstates");
         assertEquals(28, blockstates.size(), "Expected 28 blockstate files across main + generated resources");
 
@@ -80,7 +80,7 @@ class DataGenIntegrityTest {
     }
 
     @Test
-    void allAdvancementsHaveValidParentsAndBilingualLangKeys() throws IOException {
+    void allAdvancementsHaveValidParentsAndBilingualLangKeys() throws Exception {
         Map<String, Path> advancements = collectJsonByName("data/mycelialmind/advancement");
         assertEquals(35, advancements.size(), "Expected 35 progression advancements across main + generated resources");
 
@@ -115,7 +115,7 @@ class DataGenIntegrityTest {
     }
 
     @Test
-    void pythonStudioOwnedAssetsStayExclusiveToMainResources() throws IOException {
+    void pythonStudioOwnedAssetsStayExclusiveToMainResources() throws Exception {
         Path mainModAssets = MAIN_RESOURCES.resolve("assets/mycelialmind");
         Path genModAssets = GENERATED_RESOURCES.resolve("assets/mycelialmind");
 
@@ -142,7 +142,7 @@ class DataGenIntegrityTest {
     }
 
     @Test
-    void allRegisteredBlocksHaveBlockstatesAndExpectedLootTables() throws IOException {
+    void allRegisteredBlocksHaveBlockstatesAndExpectedLootTables() throws Exception {
         Set<String> registeredBlocks = extractMatches(REGISTRY_ROOT.resolve("ModBlocks.java"), REGISTER_BLOCK_PATTERN);
         assertEquals(28, registeredBlocks.size(), "Expected 28 registered blocks in ModBlocks.java");
 
@@ -166,7 +166,7 @@ class DataGenIntegrityTest {
     }
 
     @Test
-    void allRegisteredItemsAndBlockItemsHaveItemModels() throws IOException {
+    void allRegisteredItemsAndBlockItemsHaveItemModels() throws Exception {
         Set<String> registeredItems = new TreeSet<>();
         registeredItems.addAll(extractMatches(REGISTRY_ROOT.resolve("ModBlocks.java"), REGISTER_BLOCK_PATTERN));
         registeredItems.addAll(extractMatches(REGISTRY_ROOT.resolve("ModItems.java"), REGISTER_ITEM_PATTERN));
@@ -184,7 +184,7 @@ class DataGenIntegrityTest {
     }
 
     @Test
-    void allGeneratedDataJsonFilesParseCleanly() throws IOException {
+    void allGeneratedDataJsonFilesParseCleanly() throws Exception {
         Path genModData = GENERATED_RESOURCES.resolve("data/mycelialmind");
         List<String> categories = List.of(
                 "recipe",

@@ -126,7 +126,7 @@ public record HiveBrainSnapshot(
     }
 
     private static String normalize(String value, String fallback) {
-        return (value == null || value.isBlank()) ? fallback : value;
+        return value == null || value.isBlank() ? fallback : value;
     }
 
     public String formatCompact() {

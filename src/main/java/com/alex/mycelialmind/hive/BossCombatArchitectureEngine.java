@@ -508,13 +508,13 @@ public final class BossCombatArchitectureEngine {
             return BossAttackId.NONE;
         }
         return switch (completedAttack) {
-            case BEHEMOTH_SEISMIC_CHARGE -> (currentPhase >= 2 && distance <= 7.0D)
+            case BEHEMOTH_SEISMIC_CHARGE -> currentPhase >= 2 && distance <= 7.0D
                     ? BossAttackId.BEHEMOTH_SEISMIC_SLAM
                     : BossAttackId.NONE;
-            case HIVE_CORE_SYNAPTIC_SWEEP -> (currentPhase >= 3 && distance <= 9.0D)
+            case HIVE_CORE_SYNAPTIC_SWEEP -> currentPhase >= 3 && distance <= 9.0D
                     ? BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE
                     : BossAttackId.NONE;
-            case MATRIARCH_ECHO_TELEPORT -> (currentPhase >= 3 && distance <= 10.0D)
+            case MATRIARCH_ECHO_TELEPORT -> currentPhase >= 3 && distance <= 10.0D
                     ? BossAttackId.MATRIARCH_SYNAPTIC_STORM
                     : BossAttackId.NONE;
             default -> BossAttackId.NONE;
@@ -563,7 +563,7 @@ public final class BossCombatArchitectureEngine {
         if (baseAmount <= 0.0F) {
             return 0.0F;
         }
-        float factor = (bypassesArmor || isMagic) ? 1.25F : 1.0F;
+        float factor = bypassesArmor || isMagic ? 1.25F : 1.0F;
         return baseAmount * factor;
     }
 

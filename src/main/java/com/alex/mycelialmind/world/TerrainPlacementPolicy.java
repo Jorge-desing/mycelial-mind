@@ -353,7 +353,7 @@ public final class TerrainPlacementPolicy {
                 return;
             }
             if (canOverwrite == null || canOverwrite.test(probe)) {
-                BlockState fill = (d % 3 == 1 && accentFill != null) ? accentFill : primaryFill;
+                BlockState fill = d % 3 == 1 && accentFill != null ? accentFill : primaryFill;
                 level.setBlock(probe, fill, 2);
             }
             if (sturdyDry) {
@@ -534,7 +534,7 @@ public final class TerrainPlacementPolicy {
                 continue;
             }
             FluidState f0 = level.getFluidState(side);
-            FluidState f1 = !level.isOutsideBuildHeight(side.above()) ? level.getFluidState(side.above()) : f0;
+            FluidState f1 = level.isOutsideBuildHeight(side.above()) ? f0 : level.getFluidState(side.above());
             if (f0.is(FluidTags.LAVA) || f1.is(FluidTags.LAVA)) {
                 return false;
             }

@@ -77,7 +77,7 @@ public final class ArchitecturalStructureAdapter {
         }
         BlockState primary = resolveSolidBlock(accent.primaryBlockId(), Blocks.DEEPSLATE_BRICKS);
         String pillarId =
-                (accent.pillarBlockId() == null || accent.pillarBlockId().isBlank())
+                accent.pillarBlockId() == null || accent.pillarBlockId().isBlank()
                         ? HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(accent.primaryBlockId())
                         : accent.pillarBlockId();
         BlockState pillar = resolveSolidBlock(pillarId, primary.getBlock());
@@ -230,7 +230,7 @@ public final class ArchitecturalStructureAdapter {
         for (int dx = -hw; dx <= hw; dx++) {
             for (int dz = -hw; dz <= hw; dz++) {
                 boolean border = Math.abs(dx) == hw || Math.abs(dz) == hw;
-                BlockState floorBlock = (!border && (Math.abs(dx) + Math.abs(dz)) % 3 == 0)
+                BlockState floorBlock = !border && (Math.abs(dx) + Math.abs(dz)) % 3 == 0
                         ? mycelium
                         : ctx.palette().primaryWall();
                 setIfInside(level, box, origin.offset(dx, 0, dz), floorBlock);
@@ -257,7 +257,7 @@ public final class ArchitecturalStructureAdapter {
             return Blocks.AIR.defaultBlockState();
         }
         if (Math.abs(dx) == hw && Math.abs(dz) == hw) {
-            return (dy % 4 == 0) ? ctx.chitinPillar() : ctx.palette().structuralPillar();
+            return dy % 4 == 0 ? ctx.chitinPillar() : ctx.palette().structuralPillar();
         }
         if (dy == ctx.bodyHeight() || (dy % 3 == 0 && (dx == 0 || dz == 0))) {
             boolean radiant = ctx.lightStyle() == ArchitecturalLightStyle.RADIANT_CANOPY
@@ -279,7 +279,7 @@ public final class ArchitecturalStructureAdapter {
                 && (Math.abs(dx) == 1 || Math.abs(dz) == 1)) {
             return ModBlocks.BIO_CHITIN_LATTICE.get().defaultBlockState();
         }
-        return ((Math.abs(dx) + Math.abs(dz) + dy) % 5 == 0)
+        return (Math.abs(dx) + Math.abs(dz) + dy) % 5 == 0
                 ? ctx.archBrick()
                 : ctx.palette().primaryWall();
     }
@@ -303,7 +303,7 @@ public final class ArchitecturalStructureAdapter {
                         level,
                         box,
                         origin.offset(dx, roofBaseY + 1, dz),
-                        (dx == 0 && dz == 0) ? ctx.amberVein() : ctx.mycelialStone());
+                        dx == 0 && dz == 0 ? ctx.amberVein() : ctx.mycelialStone());
             }
         }
     }
@@ -340,9 +340,9 @@ public final class ArchitecturalStructureAdapter {
                     : ctx.palette().glowBlock();
         }
         if (outerRim) {
-            return (Math.abs(dx + dz) % 2 == 0) ? ctx.palette().slab() : ctx.mycelialStone();
+            return Math.abs(dx + dz) % 2 == 0 ? ctx.palette().slab() : ctx.mycelialStone();
         }
-        return ((Math.abs(dx) + Math.abs(dz)) % 3 == 0)
+        return (Math.abs(dx) + Math.abs(dz)) % 3 == 0
                 ? ctx.archBrick()
                 : ctx.palette().primaryWall();
     }
@@ -357,7 +357,7 @@ public final class ArchitecturalStructureAdapter {
                 origin.offset(hw, ctx.bodyHeight(), hw),
                 origin.offset(0, roofBaseY, hw));
         VoxelStructureOps.placeFaceConnectedPath(
-                level, box, coilWaypoints, step -> (step % 3 == 0) ? ctx.amberVein() : ctx.chitinPillar());
+                level, box, coilWaypoints, step -> step % 3 == 0 ? ctx.amberVein() : ctx.chitinPillar());
         if (ctx.proportion() == ArchitecturalProportion.BUNKER_VAULT) {
             BlockState sporeVent = ModBlocks.SPORE_VENT.get().defaultBlockState();
             setIfInside(level, box, origin.offset(-hw + 1, 1, -hw + 1), sporeVent);
@@ -399,9 +399,8 @@ public final class ArchitecturalStructureAdapter {
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 boolean isCorner = Math.abs(dx) == 1 && Math.abs(dz) == 1;
-                BlockState base = isCorner
-                        ? palette.structuralPillar()
-                        : ((dx == 0 && dz == 0) ? mycelium : palette.primaryWall());
+                BlockState base =
+                        isCorner ? palette.structuralPillar() : (dx == 0 && dz == 0 ? mycelium : palette.primaryWall());
                 setIfInside(level, box, anchor.offset(dx, 0, dz), base);
             }
         }
@@ -412,7 +411,7 @@ public final class ArchitecturalStructureAdapter {
                     level,
                     box,
                     anchor.above(dy),
-                    (dy == spireHeight && lightStyle != ArchitecturalLightStyle.SHADOW_CRYPT)
+                    dy == spireHeight && lightStyle != ArchitecturalLightStyle.SHADOW_CRYPT
                             ? palette.glowBlock()
                             : palette.primaryWall());
             if (dy <= spireHeight - 1) {
@@ -422,7 +421,7 @@ public final class ArchitecturalStructureAdapter {
                                 level,
                                 box,
                                 anchor.offset(sx, dy, sz),
-                                (dy % 3 == 0) ? chitinPillar : palette.structuralPillar());
+                                dy % 3 == 0 ? chitinPillar : palette.structuralPillar());
                     }
                 }
             }

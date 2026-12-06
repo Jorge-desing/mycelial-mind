@@ -821,7 +821,7 @@ public class ColonySymbiontEntity extends AbstractHiveBrainPathfinderMob<ColonyS
             return;
         }
         if (this.tickCount % 100 == 0) {
-            float passiveFatigue = (isStandby() || resting) ? -1.5F : 0.4F;
+            float passiveFatigue = isStandby() || resting ? -1.5F : 0.4F;
             setFatigue(getFatigue() + passiveFatigue);
             if (!resting) {
                 setNutrition(getNutrition() - 0.35F);

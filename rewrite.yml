@@ -1,0 +1,28 @@
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: com.mod.CleanupAISlop
+displayName: Clean up AI code slop safely in Mycelial Mind
+description: Removes unused private methods (excluding Mixin, GameTest, and test packages), unused locals, redundant boolean logic/parentheses, and applies JUnit 5 best practices.
+recipeList:
+  - com.mod.RemoveUnusedPrivateMethodsSafe
+  - org.openrewrite.staticanalysis.RemoveUnusedLocalVariables
+  - org.openrewrite.staticanalysis.SimplifyBooleanExpression
+  - org.openrewrite.staticanalysis.SimplifyBooleanReturn
+  - org.openrewrite.staticanalysis.UnnecessaryParentheses
+  - org.openrewrite.java.testing.junit5.JUnit5BestPractices
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: com.mod.RemoveUnusedPrivateMethodsSafe
+displayName: Remove unused private methods outside Mixins, GameTests, and tests
+description: Runs RemoveUnusedPrivateMethods only on production Java sources outside mixin, gametest, and test packages.
+preconditions:
+  - org.openrewrite.FindSourceFiles:
+      filePattern: "src/main/java/**/*.java"
+  - org.openrewrite.FindSourceFiles:
+      filePattern: "!(**/mixin/**)"
+  - org.openrewrite.FindSourceFiles:
+      filePattern: "!(**/gametest/**)"
+  - org.openrewrite.FindSourceFiles:
+      filePattern: "!(**/test/**)"
+recipeList:
+  - org.openrewrite.staticanalysis.RemoveUnusedPrivateMethods

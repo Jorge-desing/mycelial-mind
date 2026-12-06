@@ -32,7 +32,7 @@ import org.lwjgl.openal.SOFTLoopback;
  * directly against a real native OpenAL EFX pipeline and verifies acoustic responses via FFT.
  */
 @Execution(ExecutionMode.SAME_THREAD)
-public class OpenAlEfxLoopbackTest {
+class OpenAlEfxLoopbackTest {
 
     private static final int SAMPLE_RATE = 44100;
     private static final int CHANNELS = 2;

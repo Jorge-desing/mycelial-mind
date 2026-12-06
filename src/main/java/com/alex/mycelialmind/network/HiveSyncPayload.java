@@ -524,7 +524,7 @@ public record HiveSyncPayload(
         List<NodeMarker> nodes = NetworkCodecSupport.decodeBoundedList(buf, MAX_SYNC_NODES, "nearby nodes", b -> {
             BlockPos pos = BlockPos.STREAM_CODEC.decode(b);
             int ord = ByteBufCodecs.VAR_INT.decode(b);
-            SynapticNodeType type = (ord >= 0 && ord < types.length) ? types[ord] : SynapticNodeType.RELAY;
+            SynapticNodeType type = ord >= 0 && ord < types.length ? types[ord] : SynapticNodeType.RELAY;
             return new NodeMarker(pos, type);
         });
         List<BlockPos> pylons = NetworkCodecSupport.decodeBoundedList(

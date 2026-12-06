@@ -15,7 +15,7 @@ public final class EnumBitmask {
         int mask = 0;
         for (E value : values) {
             if (value != null) {
-                mask |= (1 << value.ordinal());
+                mask |= 1 << value.ordinal();
             }
         }
         return mask;

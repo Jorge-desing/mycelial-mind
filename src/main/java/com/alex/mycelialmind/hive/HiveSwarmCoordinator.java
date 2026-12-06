@@ -230,7 +230,7 @@ public final class HiveSwarmCoordinator {
     @javax.annotation.Nullable
     private static BlockPos resolveNearbyPylon(MycelialMob mob, double maxDistSq) {
         BlockPos pylonPos = mob.isDesynced() ? null : HiveBrainBridge.getNearestPylonPos(mob);
-        return (pylonPos != null && mob.blockPosition().distSqr(pylonPos) < maxDistSq) ? pylonPos : null;
+        return pylonPos != null && mob.blockPosition().distSqr(pylonPos) < maxDistSq ? pylonPos : null;
     }
 
     private static Vec3 computeSwarmSteeringInternal(

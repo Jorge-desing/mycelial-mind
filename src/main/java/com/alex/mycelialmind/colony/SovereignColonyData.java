@@ -1047,7 +1047,7 @@ public final class SovereignColonyData {
         data.setTier(tag.getInt("Tier"));
         data.setBiomassStored(tag.getInt("Biomass"));
         data.setDomainXp(tag.getInt("DomainXp"));
-        data.unlockedTraitMask |= (tag.getInt("TraitMask") & SovereignTrait.ALL_MASK);
+        data.unlockedTraitMask |= tag.getInt("TraitMask") & SovereignTrait.ALL_MASK;
         data.setColonyMorale(tag.contains("Morale") ? tag.getDouble("Morale") : 70.0D);
         data.recentRaidVictories = Math.max(0, tag.getInt("RaidVictories"));
         data.recentWorkerLosses = Math.max(0, tag.getInt("WorkerLosses"));

@@ -420,7 +420,7 @@ public final class EntityAiAndCombatGameTests {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
                 boolean border = x == -2 || x == 17 || z == -3 || z == 8;
                 for (int y = 1; y <= 4; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), (border && y <= 2) ? Blocks.STONE : Blocks.AIR);
+                    helper.setBlock(new BlockPos(x, y, z), border && y <= 2 ? Blocks.STONE : Blocks.AIR);
                 }
             }
         }

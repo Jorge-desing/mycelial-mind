@@ -123,7 +123,7 @@ public interface HiveBrainOwner<T extends LivingEntity & HiveBrainOwner<T>> {
     }
 
     default void saveBrainState(CompoundTag tag) {
-        long gameTime = (this instanceof LivingEntity living && living.level() != null)
+        long gameTime = this instanceof LivingEntity living && living.level() != null
                 ? living.level().getGameTime()
                 : -1L;
         saveBrainState(tag, gameTime);

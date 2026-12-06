@@ -146,11 +146,11 @@ public class QuorumSealItem extends Item {
             long expiry = serverLevel.getGameTime() + ESCORT_DURATION_TICKS;
             int spawned = 0;
             for (int i = 0; i < toSpawn; i++) {
-                MycelialMob escort = (i == 0)
+                MycelialMob escort = i == 0
                         ? ModEntities.MYCELIAL_STALKER.get().create(serverLevel)
                         : ModEntities.SPORELING.get().create(serverLevel);
                 if (escort != null) {
-                    double ox = (i == 0 ? -1.5 : 1.5);
+                    double ox = i == 0 ? -1.5 : 1.5;
                     escort.moveTo(sp.getX() + ox, sp.getY() + 0.2, sp.getZ() + 1.2, sp.getYRot(), 0.0F);
                     escort.finalizeSpawn(
                             serverLevel,

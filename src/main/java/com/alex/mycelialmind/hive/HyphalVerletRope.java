@@ -100,7 +100,7 @@ public final class HyphalVerletRope {
         for (int i = 0; i < n; i++) {
             boolean pinned = (i == 0 && pinStart) || (i == n - 1 && pinEnd);
             if (pinned) {
-                Vec3 pin = (i == 0) ? anchorA : anchorB;
+                Vec3 pin = i == 0 ? anchorA : anchorB;
                 pos[i] = pin;
                 prevPos[i] = pin;
             } else {
@@ -130,8 +130,8 @@ public final class HyphalVerletRope {
                     continue;
                 }
                 double diff = (dist - safeSeg) / dist;
-                boolean pA = (i == 0 && pinStart);
-                boolean pB = (i + 1 == n - 1 && pinEnd);
+                boolean pA = i == 0 && pinStart;
+                boolean pB = i + 1 == n - 1 && pinEnd;
                 if (pA && pB) {
                     continue;
                 } else if (pA) {

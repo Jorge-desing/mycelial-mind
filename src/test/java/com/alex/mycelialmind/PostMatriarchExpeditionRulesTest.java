@@ -1,8 +1,6 @@
 package com.alex.mycelialmind;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import com.alex.mycelialmind.hive.PostMatriarchExpeditionRules;
 import com.alex.mycelialmind.hive.StimulusType;
@@ -199,7 +197,7 @@ class PostMatriarchExpeditionRulesTest {
         assertEquals(
                 PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC,
                 PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("minecraft:the_end"));
-        assertEquals(null, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("custom:unknown"));
+        assertNull(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("custom:unknown"));
 
         assertEquals(
                 128L,

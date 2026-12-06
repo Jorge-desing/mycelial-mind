@@ -53,7 +53,7 @@ public abstract class HiveSensor<E extends LivingEntity> extends Sensor<E> {
         }
         boolean initialScan = this.nextTickTime == HiveBrainScheduler.INITIAL_TICK_SENTINEL;
         int rate = Math.max(1, this.scanRate.apply(entity));
-        this.nextTickTime = (initialScan && this.phaseOffsetByEntityId)
+        this.nextTickTime = initialScan && this.phaseOffsetByEntityId
                 ? HiveBrainScheduler.computePhasedFirstTickTime(gameTime, rate, entity.getId())
                 : HiveBrainScheduler.computeNextTickTime(gameTime, rate);
         scan(level, entity);

@@ -265,7 +265,7 @@ public final class PostMatriarchExpeditionRules {
     public static int computePulseExtraAttackers(
             int cycleExtraAttackers, boolean hyperSaturated, boolean hyphalOverloadActive) {
         int base = Math.max(0, cycleExtraAttackers);
-        int epigeneticBonus = (hyperSaturated && hyphalOverloadActive) ? 1 : 0;
+        int epigeneticBonus = hyperSaturated && hyphalOverloadActive ? 1 : 0;
         return Math.min(MAX_TOTAL_EXTRA_ATTACKERS, base + epigeneticBonus);
     }
 
@@ -294,7 +294,7 @@ public final class PostMatriarchExpeditionRules {
      * Grants homeostasis stress relief only when a Garden focus actually metabolizes real chunk spore saturation.
      */
     public static double computeGardenHomeostasisRelief(float actualSporeDrained) {
-        return (Float.isFinite(actualSporeDrained) && actualSporeDrained >= GARDEN_FOCUS_MIN_REAL_DRAIN)
+        return Float.isFinite(actualSporeDrained) && actualSporeDrained >= GARDEN_FOCUS_MIN_REAL_DRAIN
                 ? GARDEN_FOCUS_HOMEOSTASIS_CALM
                 : 0.0D;
     }
@@ -316,14 +316,14 @@ public final class PostMatriarchExpeditionRules {
             int phaseIndex,
             ExpeditionDimensionHazard hazard) {
         if (hazard == ExpeditionDimensionHazard.VOID_DESYNC) {
-            return (Math.max(0, phaseIndex) % 3 == 2 && hasActivePylon)
+            return Math.max(0, phaseIndex) % 3 == 2 && hasActivePylon
                     ? ExpeditionCounterMeasure.PYLON_SIPHON
                     : ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE;
         }
         if (hazard == ExpeditionDimensionHazard.THERMAL_CORROSION && (!bastionDominant || !hasActivePylon)) {
             return ExpeditionCounterMeasure.OVERPRESSURE_VEIN;
         }
-        ExpeditionCounterMeasure primary = (bastionDominant && hasActivePylon)
+        ExpeditionCounterMeasure primary = bastionDominant && hasActivePylon
                 ? ExpeditionCounterMeasure.PYLON_SIPHON
                 : hyperSaturated
                         ? ExpeditionCounterMeasure.OVERPRESSURE_VEIN

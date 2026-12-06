@@ -143,7 +143,7 @@ public record SynapticSynthesisRecipe(
                     : HiveProgressionTier.ADAPTIVE;
             case GATING_ACT_OR_LAB -> {
                 HiveProgressionTier reqAct = parseActTier(minAct);
-                yield (safeAct.meetsRequiredAct(reqAct) || effectiveLabTier >= minLabTier) ? null : reqAct;
+                yield safeAct.meetsRequiredAct(reqAct) || effectiveLabTier >= minLabTier ? null : reqAct;
             }
             default -> null;
         };

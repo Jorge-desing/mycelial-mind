@@ -61,7 +61,7 @@ public class MycelialFoundationPillarProcessor extends StructureProcessor {
                     && existing.getFluidState().isEmpty()) {
                 break;
             }
-            wgl.setBlock(probe, (dy % 2 == 0) ? archBrick : mycelialStone, 2);
+            wgl.setBlock(probe, dy % 2 == 0 ? archBrick : mycelialStone, 2);
         }
         return relativeBlockInfo;
     }

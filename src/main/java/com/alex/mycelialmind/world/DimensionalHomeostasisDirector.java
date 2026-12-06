@@ -467,7 +467,7 @@ public final class DimensionalHomeostasisDirector {
             int dx = level.random.nextIntBetweenInclusive(-6, 6);
             int dz = level.random.nextIntBetweenInclusive(-6, 6);
             if (Math.abs(dx) < 2 && Math.abs(dz) < 2) {
-                dx = (attemptSeed % 2 == 0 ? 3 : -3);
+                dx = attemptSeed % 2 == 0 ? 3 : -3;
             }
             for (int dy = 2; dy >= -2; dy--) {
                 BlockPos pos = anchor.offset(dx, dy, dz);

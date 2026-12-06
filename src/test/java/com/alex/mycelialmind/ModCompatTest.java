@@ -155,7 +155,7 @@ class ModCompatTest {
     }
 
     @Test
-    void curiosPlayerSlotsDeclareBeltHeadAndCharm() throws IOException {
+    void curiosPlayerSlotsDeclareBeltHeadAndCharm() throws Exception {
         Path playerJson = MAIN_DATA.resolve("curios/entities/player.json");
         assertTrue(Files.isRegularFile(playerJson), "Missing curios/entities/player.json");
         JsonObject obj = JsonParser.parseString(Files.readString(playerJson, StandardCharsets.UTF_8))
@@ -170,7 +170,7 @@ class ModCompatTest {
     }
 
     @Test
-    void allCompatRecipesHaveModLoadedConditionsValidModItemIdsAndRespectActGating() throws IOException {
+    void allCompatRecipesHaveModLoadedConditionsValidModItemIdsAndRespectActGating() throws Exception {
         Set<String> validModIds = new TreeSet<>();
         validModIds.addAll(extractMatches(REGISTRY_ROOT.resolve("ModBlocks.java"), REGISTER_BLOCK_PATTERN));
         validModIds.addAll(extractMatches(REGISTRY_ROOT.resolve("ModItems.java"), REGISTER_ITEM_PATTERN));
@@ -221,7 +221,7 @@ class ModCompatTest {
     }
 
     @Test
-    void betterCombatWeaponAttributesParseCleanly() throws IOException {
+    void betterCombatWeaponAttributesParseCleanly() throws Exception {
         Path weaponAttrDir = MAIN_DATA.resolve("weapon_attributes");
         for (String weapon : List.of("enzyme_lance.json", "symbiotic_blade.json")) {
             Path file = weaponAttrDir.resolve(weapon);
@@ -234,7 +234,7 @@ class ModCompatTest {
     }
 
     @Test
-    void epicFightCapabilitiesParseCleanly() throws IOException {
+    void epicFightCapabilitiesParseCleanly() throws Exception {
         Path weaponsDir = MAIN_DATA.resolve("capabilities/weapons");
         for (String weapon : List.of("enzyme_lance.json", "symbiotic_blade.json")) {
             Path file = weaponsDir.resolve(weapon);
@@ -262,7 +262,7 @@ class ModCompatTest {
     }
 
     @Test
-    void silentGearAndColdSweatDataFilesParseCleanly() throws IOException {
+    void silentGearAndColdSweatDataFilesParseCleanly() throws Exception {
         Path sgFile = MAIN_DATA.resolve("silentgear_materials/chitin_plate.json");
         assertTrue(Files.isRegularFile(sgFile), "Missing Silent Gear material file: " + sgFile);
         JsonObject sgObj = JsonParser.parseString(Files.readString(sgFile, StandardCharsets.UTF_8))
@@ -288,7 +288,7 @@ class ModCompatTest {
     }
 
     @Test
-    void createSawEmiCompatCoversAllGeneratedStonecuttingRecipesAndLangKeys() throws IOException {
+    void createSawEmiCompatCoversAllGeneratedStonecuttingRecipesAndLangKeys() throws Exception {
         Path generatedRecipeDir = REPO_ROOT.resolve("src/generated/resources/data/mycelialmind/recipe");
         Set<String> generatedStonecutIds = new TreeSet<>();
         try (Stream<Path> stream = Files.list(generatedRecipeDir)) {

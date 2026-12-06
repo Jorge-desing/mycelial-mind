@@ -519,8 +519,8 @@ public class MycelialChimeraEntity extends AbstractHiveBrainPathfinderMob<Myceli
 
         double baseHp = (chassis == AdaptationTrait.BLAST_SHIELDED ? 68.0D : 52.0D) * rankMult;
         double baseDmg = (chassis == AdaptationTrait.MELEE_THORNS ? 8.5D : 5.5D) * rankMult;
-        double baseArmor = (chassis == AdaptationTrait.BLAST_SHIELDED ? 8.0D : 4.0D);
-        double baseSpeed = (chassis == AdaptationTrait.PROJECTILE_DEFLECT ? 0.35D : 0.30D);
+        double baseArmor = chassis == AdaptationTrait.BLAST_SHIELDED ? 8.0D : 4.0D;
+        double baseSpeed = chassis == AdaptationTrait.PROJECTILE_DEFLECT ? 0.35D : 0.30D;
 
         setAttr(Attributes.MAX_HEALTH, baseHp);
         setAttr(Attributes.ATTACK_DAMAGE, baseDmg);

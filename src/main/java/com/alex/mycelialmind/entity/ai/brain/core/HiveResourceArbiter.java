@@ -102,7 +102,7 @@ public final class HiveResourceArbiter {
         int mask = 0;
         for (int i = 0; i < CHANNEL_COUNT; i++) {
             if (this.owners[i] != null) {
-                mask |= (1 << i);
+                mask |= 1 << i;
             }
         }
         return mask;

@@ -63,7 +63,7 @@ public class FlankingAmbushGoal extends Goal {
     @Override
     public void start() {
         this.flankTicks = 24;
-        this.flankSide = (mob.getId() % 2 == 0) ? 1 : -1;
+        this.flankSide = mob.getId() % 2 == 0 ? 1 : -1;
     }
 
     @Override

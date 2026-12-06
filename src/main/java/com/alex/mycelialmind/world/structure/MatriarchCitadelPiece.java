@@ -176,7 +176,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             double innerR = 18.5 + (dy + 1) * 0.5;
             double outerR = 22.5 + (dy + 1) * 0.75;
             if (dist >= innerR && dist <= outerR) {
-                setIfInside(level, box, center.offset(dx, dy, dz), (dy <= -3) ? p.archBrick() : p.basalt());
+                setIfInside(level, box, center.offset(dx, dy, dz), dy <= -3 ? p.archBrick() : p.basalt());
             }
         }
     }
@@ -250,7 +250,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
         if (step % 3 == 0) {
             return p.cryingObsidian();
         }
-        return (step % 2 == 0) ? p.chitinPillar() : p.archBrick();
+        return step % 2 == 0 ? p.chitinPillar() : p.archBrick();
     }
 
     private void buildMidArenaButtresses(WorldGenLevel level, BoundingBox box, CitadelPalette p) {
@@ -274,7 +274,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             if (isSolidNonCitadelSupport(level.getBlockState(colPos), p)) {
                 break;
             }
-            setIfInside(level, box, colPos, (dy % 3 == 0) ? p.chitinPillar() : p.archBrick());
+            setIfInside(level, box, colPos, dy % 3 == 0 ? p.chitinPillar() : p.archBrick());
         }
     }
 
@@ -306,7 +306,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             WorldGenLevel level, BoundingBox box, int dx, int dy, int dz, double r, CitadelPalette p) {
         BlockPos pos = center.offset(dx, dy, dz);
         if (dy == -5) {
-            setIfInside(level, box, pos, ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? p.cryingObsidian() : p.archBrick());
+            setIfInside(level, box, pos, (Math.abs(dx) + Math.abs(dz)) % 3 == 0 ? p.cryingObsidian() : p.archBrick());
             return;
         }
         if (dy == -1) {
@@ -316,7 +316,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             return;
         }
         if (r >= 6.4) {
-            setIfInside(level, box, pos, (Math.abs(dx) == 5 && Math.abs(dz) == 5) ? p.chitinPillar() : p.archBrick());
+            setIfInside(level, box, pos, Math.abs(dx) == 5 && Math.abs(dz) == 5 ? p.chitinPillar() : p.archBrick());
             return;
         }
         setIfInside(level, box, pos, Blocks.AIR.defaultBlockState());
@@ -401,15 +401,15 @@ public class MatriarchCitadelPiece extends StructurePiece {
     private static BlockState selectStemBlock(int dx, int dy, int dz, CitadelPalette p) {
         double ribFactor = Math.abs(Math.sin(Math.atan2(dz, dx) * 4.0));
         if (ribFactor < 0.22) {
-            return (dy % 3 == 0) ? p.chitinPillar() : p.archBrick();
+            return dy % 3 == 0 ? p.chitinPillar() : p.archBrick();
         }
         if (dy >= 5 && dy <= 10 && ribFactor > 0.72) {
-            return (dy % 2 == 0) ? p.purpleGlass() : p.lattice();
+            return dy % 2 == 0 ? p.purpleGlass() : p.lattice();
         }
         if (dy <= 2) {
             return p.basalt();
         }
-        return (dy % 2 == 0) ? p.deepslateTiles() : p.stone();
+        return dy % 2 == 0 ? p.deepslateTiles() : p.stone();
     }
 
     private void buildMainFungalCap(WorldGenLevel level, BoundingBox box, CitadelPalette p) {
@@ -418,7 +418,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             for (int dx = -25; dx <= 25; dx++) {
                 for (int dz = -25; dz <= 25; dz++) {
                     double angle = Math.atan2(dz, dx);
-                    double effR = capR + ((dy <= 17) ? 1.1 * Math.sin(angle * 8.0) : 0.0);
+                    double effR = capR + (dy <= 17 ? 1.1 * Math.sin(angle * 8.0) : 0.0);
                     double r = Math.sqrt(dx * dx + dz * dz);
                     if (r <= effR && r >= Math.max(0.0, effR - 3.2)) {
                         setIfInside(level, box, center.offset(dx, dy, dz), selectMainCapBlock(dy, r, angle, p));
@@ -430,18 +430,18 @@ public class MatriarchCitadelPiece extends StructurePiece {
 
     private static BlockState selectMainCapBlock(int dy, double r, double angle, CitadelPalette p) {
         if (dy == 14 && r >= 20.0) {
-            return (Math.abs(Math.sin(angle * 4.0)) < 0.25) ? p.amethyst() : p.purpleGlass();
+            return Math.abs(Math.sin(angle * 4.0)) < 0.25 ? p.amethyst() : p.purpleGlass();
         }
         if (Math.abs(Math.sin(angle * 4.0)) < 0.18) {
-            return (dy % 4 == 0) ? p.amberVein() : p.archBrick();
+            return dy % 4 == 0 ? p.amberVein() : p.archBrick();
         }
-        return (dy == 18 || dy == 23) ? p.deepslateTiles() : p.stone();
+        return dy == 18 || dy == 23 ? p.deepslateTiles() : p.stone();
     }
 
     private void buildUpperCrownCap(WorldGenLevel level, BoundingBox box, CitadelPalette p) {
         for (int dy = 27; dy <= 37; dy++) {
             double crownR = 11.5 * Math.cos(((dy - 27) / 10.0) * Math.PI * 0.46);
-            double minR = (dy == 27) ? 4.0 : Math.max(0.0, crownR - 2.8);
+            double minR = dy == 27 ? 4.0 : Math.max(0.0, crownR - 2.8);
             for (int dx = -12; dx <= 12; dx++) {
                 for (int dz = -12; dz <= 12; dz++) {
                     double r = Math.sqrt(dx * dx + dz * dz);
@@ -456,12 +456,12 @@ public class MatriarchCitadelPiece extends StructurePiece {
 
     private static BlockState selectCrownBlock(int dy, double r, double angle, CitadelPalette p) {
         if (dy >= 35) {
-            return (r <= 1.5) ? p.amberVein() : p.amethyst();
+            return r <= 1.5 ? p.amberVein() : p.amethyst();
         }
         if (dy == 27) {
             return p.purpleGlass();
         }
-        return (Math.abs(Math.sin(angle * 4.0)) < 0.18) ? p.archBrick() : p.deepslateTiles();
+        return Math.abs(Math.sin(angle * 4.0)) < 0.18 ? p.archBrick() : p.deepslateTiles();
     }
 
     private void buildCeilingAnchorTendons(WorldGenLevel level, BoundingBox box, CitadelPalette p) {
@@ -500,7 +500,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     break;
                 }
             }
-            setIfInside(level, box, tp, (dy % 4 == 0) ? p.amberVein() : p.chitinPillar());
+            setIfInside(level, box, tp, dy % 4 == 0 ? p.amberVein() : p.chitinPillar());
         }
     }
 
@@ -531,7 +531,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     level,
                     box,
                     waypoints,
-                    step -> (step % 6 == 0) ? p.amberVein() : ((step % 3 == 0) ? p.amethyst() : p.chitinPillar()));
+                    step -> step % 6 == 0 ? p.amberVein() : (step % 3 == 0 ? p.amethyst() : p.chitinPillar()));
         }
     }
 
@@ -567,7 +567,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
         }
         for (int dz = 16; dz <= 24; dz++) {
             for (int dx = -3; dx <= 3; dx++) {
-                setIfInside(level, box, center.offset(dx, 0, dz), (Math.abs(dx) <= 1) ? p.basalt() : p.deepslate());
+                setIfInside(level, box, center.offset(dx, 0, dz), Math.abs(dx) <= 1 ? p.basalt() : p.deepslate());
             }
             setIfInside(level, box, center.offset(-4, 1, dz), p.wall());
             setIfInside(level, box, center.offset(4, 1, dz), p.wall());
@@ -585,7 +585,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             for (int step = 0; step < 2; step++) {
                 int dz = 25 + step;
                 int topY = -1 - step;
-                setIfInside(level, box, center.offset(dx, topY, dz), (Math.abs(dx) <= 1) ? p.basalt() : p.archBrick());
+                setIfInside(level, box, center.offset(dx, topY, dz), Math.abs(dx) <= 1 ? p.basalt() : p.archBrick());
                 fillApproachRampBacking(level, box, dx, topY, dz, p.archBrick());
             }
         }
@@ -660,7 +660,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             for (int dz = -18; dz <= 18; dz++) {
                 double dist = Math.sqrt(dx * dx + dz * dz);
                 if (dist >= 14.5 && dist <= 17.5) {
-                    BlockState catwalk = ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? p.lattice() : p.slab();
+                    BlockState catwalk = (Math.abs(dx) + Math.abs(dz)) % 3 == 0 ? p.lattice() : p.slab();
                     setIfInside(level, box, center.offset(dx, 10, dz), catwalk);
                     if (dist <= 15.3 && (Math.abs(dx) + Math.abs(dz)) % 2 == 0) {
                         setIfInside(level, box, center.offset(dx, 11, dz), p.wall());
@@ -711,7 +711,7 @@ public class MatriarchCitadelPiece extends StructurePiece {
             setIfInside(level, box, center.offset(dx, 2, dz), p.bone());
         }
         if (d <= 1.5) {
-            setIfInside(level, box, center.offset(dx, 3, dz), (dx == 0 && dz == 0) ? p.amberVein() : p.archBrick());
+            setIfInside(level, box, center.offset(dx, 3, dz), dx == 0 && dz == 0 ? p.amberVein() : p.archBrick());
         }
     }
 

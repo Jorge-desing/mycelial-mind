@@ -415,7 +415,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             int compactExtra = (infectionLevel > 0 ? 1 : 0) + squadLine + homeoLines + extraEffectLines + extraHudLines;
             return 73 + compactExtra * 10;
         }
-        int extraLines = (suppressedSec > 0 || !synergies.isEmpty()) ? 1 + synergies.size() : 0;
+        int extraLines = suppressedSec > 0 || !synergies.isEmpty() ? 1 + synergies.size() : 0;
         int symLines = 1
                 + mutagens.size()
                 + (infectionLevel > 0 ? 1 : 0)

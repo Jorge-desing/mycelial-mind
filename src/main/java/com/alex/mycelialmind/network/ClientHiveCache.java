@@ -241,7 +241,7 @@ public final class ClientHiveCache {
     @Nullable
     public static StimulusType getFalseStimulus() {
         StimulusType[] vals = StimulusType.values();
-        return (falseStimulusOrdinal >= 0 && falseStimulusOrdinal < vals.length) ? vals[falseStimulusOrdinal] : null;
+        return falseStimulusOrdinal >= 0 && falseStimulusOrdinal < vals.length ? vals[falseStimulusOrdinal] : null;
     }
 
     public static int getDeceptionSecondsRemaining() {

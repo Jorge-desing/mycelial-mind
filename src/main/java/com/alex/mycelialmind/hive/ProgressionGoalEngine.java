@@ -335,7 +335,7 @@ public final class ProgressionGoalEngine {
             case ESTABLISH_PERIMETER -> totalPylons > 0 ? 20 : 10;
             case CONQUER_HIVE_SANCTUM -> hiveCoreDefeated
                     ? 50
-                    : ((effectiveTier != null && effectiveTier.level() >= HiveProgressionTier.AWAKENED.level())
+                    : (effectiveTier != null && effectiveTier.level() >= HiveProgressionTier.AWAKENED.level()
                             ? 45
                             : 30);
             case BREACH_DEEP_MYCELIUM -> deepBreached ? 75 : (hiveCoreDefeated ? 65 : 55);

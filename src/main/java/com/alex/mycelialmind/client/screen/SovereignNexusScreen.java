@@ -122,8 +122,8 @@ public class SovereignNexusScreen extends Screen {
             nextPage = (currentPage + 1) % 3;
         }
         if (nextPage >= 0 && nextPage != currentPage) {
-            memoryPage = (nextPage == 1);
-            dialectPage = (nextPage == 2);
+            memoryPage = nextPage == 1;
+            dialectPage = nextPage == 2;
             ClientUiAudio.playTabClick();
             rebuildColonyWidgets();
             return true;

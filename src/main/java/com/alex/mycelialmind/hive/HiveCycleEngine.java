@@ -79,7 +79,7 @@ public final class HiveCycleEngine {
     }
 
     public static double computeThresholdScale(boolean active, int mutatorMask) {
-        return (active && HiveCycleMutator.HYPER_ADAPTATION.isActiveIn(mutatorMask)) ? 0.85D : 1.0D;
+        return active && HiveCycleMutator.HYPER_ADAPTATION.isActiveIn(mutatorMask) ? 0.85D : 1.0D;
     }
 
     public static double computeHomeostasisStressMultiplier(boolean active, int cycleNumber, int mutatorMask) {
@@ -101,7 +101,7 @@ public final class HiveCycleEngine {
     }
 
     public static double computeTideDurationMultiplier(boolean active, int mutatorMask) {
-        return (active && HiveCycleMutator.PERPETUAL_TIDE.isActiveIn(mutatorMask)) ? 1.50D : 1.0D;
+        return active && HiveCycleMutator.PERPETUAL_TIDE.isActiveIn(mutatorMask) ? 1.50D : 1.0D;
     }
 
     /**

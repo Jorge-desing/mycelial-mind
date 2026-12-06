@@ -104,17 +104,17 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
                 BlockPos surface = floor.offset(dx, 0, dz);
                 if (dist <= 2.35) {
                     safeSetBlock(level, surface.below(2), stone);
-                    safeSetBlock(level, surface.below(), (Math.abs(dx) + Math.abs(dz) <= 1) ? amber : stone);
+                    safeSetBlock(level, surface.below(), Math.abs(dx) + Math.abs(dz) <= 1 ? amber : stone);
                     safeSetBlock(level, surface, water);
                     safeSetBlock(level, surface.above(), Blocks.AIR.defaultBlockState());
                 } else if (dist <= 3.6) {
                     safeSetBlock(level, surface.below(), stone);
-                    safeSetBlock(level, surface, (random.nextInt(4) == 0) ? moss : stone);
+                    safeSetBlock(level, surface, random.nextInt(4) == 0 ? moss : stone);
                     if (random.nextInt(6) == 0 && isOpenDryAir(level, surface.above())) {
                         safeSetBlock(level, surface.above(), random.nextBoolean() ? cap : bulb);
                     }
                 } else {
-                    safeSetBlock(level, surface, (random.nextInt(3) == 0) ? moss : stone);
+                    safeSetBlock(level, surface, random.nextInt(3) == 0 ? moss : stone);
                 }
             }
         }
@@ -154,7 +154,7 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
         int length = Math.min(airBelow - 2, 3 + random.nextInt(4));
         for (int d = 1; d <= length; d++) {
             BlockPos tipPos = ceiling.below(d);
-            BlockState st = (d == length) ? amber : ((d % 2 == 0) ? pillar : stone);
+            BlockState st = d == length ? amber : (d % 2 == 0 ? pillar : stone);
             safeSetBlock(level, tipPos, st);
         }
         if (isOpenDryAir(level, ceiling.below(length + 1))) {
@@ -165,7 +165,7 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
             if (isDrySolid(level, sideCeil) && isOpenDryAir(level, sideCeil.below())) {
                 safeSetBlock(level, sideCeil.below(), stone);
                 if (length >= 4 && isOpenDryAir(level, sideCeil.below(2))) {
-                    safeSetBlock(level, sideCeil.below(2), (random.nextFloat() < 0.35F) ? tendrils : pillar);
+                    safeSetBlock(level, sideCeil.below(2), random.nextFloat() < 0.35F ? tendrils : pillar);
                 }
             }
         }
@@ -229,7 +229,7 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
                 }
                 BlockPos rim = capCenter.offset(dx, 0, dz);
                 if (isOpenDryAir(level, rim)) {
-                    BlockState b = ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? archBrick : stone;
+                    BlockState b = (Math.abs(dx) + Math.abs(dz)) % 3 == 0 ? archBrick : stone;
                     safeSetBlock(level, rim, b);
                     if (r >= 1.8D && isOpenDryAir(level, rim.below()) && ((Math.abs(dx) + Math.abs(dz)) % 2 == 0)) {
                         safeSetBlock(level, rim.below(), tendrils);
@@ -292,7 +292,7 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos wing = floor.relative(dir).above();
             if (isOpenDryAir(level, wing)) {
-                safeSetBlock(level, wing, (random.nextBoolean() ? deepslateTiles : archBrick));
+                safeSetBlock(level, wing, random.nextBoolean() ? deepslateTiles : archBrick);
             }
         }
         return true;

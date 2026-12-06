@@ -344,14 +344,14 @@ public class DimensionalHomeostasisSavedData extends SavedData {
                 ChunkPos target = new ChunkPos(center.x + dx, center.z + dz);
                 if (sensitizationReduction > 0 && getSensitization(target) > 0) {
                     int sensDrop =
-                            (dx == 0 && dz == 0) ? sensitizationReduction : Math.max(1, sensitizationReduction - 1);
+                            dx == 0 && dz == 0 ? sensitizationReduction : Math.max(1, sensitizationReduction - 1);
                     adjustSensitization(target, -sensDrop);
                 }
                 double before = getStress(target);
                 if (before <= 0.0 || amount <= 0.0) {
                     continue;
                 }
-                double factor = (dx == 0 && dz == 0) ? 1.0 : 0.5;
+                double factor = dx == 0 && dz == 0 ? 1.0 : 0.5;
                 double after = addStress(target, -(amount * factor), gameTime);
                 if (before >= DimensionalHomeostasisEngine.IMMUNE_THRESHOLD
                         && after < DimensionalHomeostasisEngine.IMMUNE_THRESHOLD) {

@@ -165,7 +165,7 @@ public final class HiveBrainScheduler {
             if (Float.isNaN(raw) || raw < minThreshold) {
                 continue;
             }
-            float effective = (i == currentRunningIndex) ? (raw + effectiveHysteresis) : raw;
+            float effective = i == currentRunningIndex ? (raw + effectiveHysteresis) : raw;
             if (bestIndex == -1 || effective > bestScore) {
                 bestIndex = i;
                 bestScore = effective;

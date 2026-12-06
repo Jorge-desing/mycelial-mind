@@ -38,7 +38,7 @@ public final class MycelialChunkTicketManager {
         if (!level.getBlockState(pos).is(ModBlocks.PURIFICATION_PYLON.get())) {
             return false;
         }
-        int tier = (level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity focus)
+        int tier = level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity focus
                 ? focus.getTier()
                 : tracker.getPylonTier(pos);
         return tier >= 3;

@@ -1069,8 +1069,8 @@ public final class HyphalSiegeDirector {
         int south = scanWallDistance(level, pos, Direction.SOUTH, 12);
 
         double spanX =
-                (east > 0 && west > 0) ? (east + west + 1) : (east > 0 ? east * 2.0 : (west > 0 ? west * 2.0 : 5.0));
-        double spanZ = (north > 0 && south > 0)
+                east > 0 && west > 0 ? (east + west + 1) : (east > 0 ? east * 2.0 : (west > 0 ? west * 2.0 : 5.0));
+        double spanZ = north > 0 && south > 0
                 ? (north + south + 1)
                 : (north > 0 ? north * 2.0 : (south > 0 ? south * 2.0 : 5.0));
         double roomSpan = Mth.clamp((spanX + spanZ) * 0.5, 3.0, 14.0);

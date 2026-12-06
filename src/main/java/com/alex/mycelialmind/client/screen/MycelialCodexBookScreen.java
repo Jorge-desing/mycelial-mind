@@ -189,7 +189,7 @@ public class MycelialCodexBookScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             boolean hovered = this.isHoveredOrFocused() && this.active;
-            int u = (hovered || (accent && this.active)) ? 220 : 184;
+            int u = hovered || (accent && this.active) ? 220 : 184;
             graphics.blit(this.atlasSupplier.get(), getX(), getY(), width, height, u, 204, 36, 16, 256, 256);
             int textColor;
             if (!this.active) {
@@ -317,7 +317,7 @@ public class MycelialCodexBookScreen extends Screen {
     }
 
     private void toggleViewMode() {
-        this.viewMode = (this.viewMode == ViewMode.SYNAPTIC_WEB) ? ViewMode.READING_SPREAD : ViewMode.SYNAPTIC_WEB;
+        this.viewMode = this.viewMode == ViewMode.SYNAPTIC_WEB ? ViewMode.READING_SPREAD : ViewMode.SYNAPTIC_WEB;
         if (this.viewMode == ViewMode.READING_SPREAD) {
             clampReadingPosition();
         }
@@ -1051,7 +1051,7 @@ public class MycelialCodexBookScreen extends Screen {
                 continue;
             }
             visible[i] = true;
-            int size = (i % 5 == 0) ? 3 : 2;
+            int size = i % 5 == 0 ? 3 : 2;
             int alpha = Math.round(60 + 75 * pulse) << 24;
             int rgb =
                     switch (i % 3) {
@@ -1073,7 +1073,7 @@ public class MycelialCodexBookScreen extends Screen {
                     int dx = xs[j] - xs[i];
                     int dy = ys[j] - ys[i];
                     if (dx * dx + dy * dy <= maxDistSq) {
-                        int linkCol = linkAlpha | ((linksDrawn % 2 == 0) ? 0x72EFDD : 0xB5E48C);
+                        int linkCol = linkAlpha | (linksDrawn % 2 == 0 ? 0x72EFDD : 0xB5E48C);
                         for (int s = 1; s < 5; s++) {
                             int lx = xs[i] + (dx * s) / 5;
                             int ly = ys[i] + (dy * s) / 5;
@@ -1271,7 +1271,7 @@ public class MycelialCodexBookScreen extends Screen {
                     card.fromSearch() ? ("#" + (card.chapterIndex() + 1) + " ") : (card.unlocked() ? "" : "[?] ");
             Component titleComp = Component.literal(prefix)
                     .append(Component.translatable(card.entry().titleKey()));
-            int textColor = !card.unlocked() ? 0xFFFFB703 : (selected ? 0xFFB5E48C : 0xFFEDE7F6);
+            int textColor = card.unlocked() ? (selected ? 0xFFB5E48C : 0xFFEDE7F6) : 0xFFFFB703;
             int badgeReserve = 0;
             if (unread) {
                 Component newBadge = Component.translatable("gui.mycelialmind.codex.new_badge");

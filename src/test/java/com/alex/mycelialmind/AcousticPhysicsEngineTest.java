@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
  * Pure JUnit 5 verification for OpenAL EFX acoustic physics, material raycast occlusion curves,
  * environment classification, swarm anti-cacophony voice budget, and client audio v4 config defaults.
  */
-public class AcousticPhysicsEngineTest {
+class AcousticPhysicsEngineTest {
 
     @Test
     void materialAbsorptionOrderingAndOcclusionCurveAreMonotonicAndBounded() {

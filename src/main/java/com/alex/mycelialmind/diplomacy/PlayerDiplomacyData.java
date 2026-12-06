@@ -109,7 +109,7 @@ public class PlayerDiplomacyData implements INBTSerializable<CompoundTag> {
     }
 
     public void toggleSelectedStrain() {
-        selectedStrain = (selectedStrain == HiveStrain.AMBER) ? HiveStrain.CRIMSON : HiveStrain.AMBER;
+        selectedStrain = selectedStrain == HiveStrain.AMBER ? HiveStrain.CRIMSON : HiveStrain.AMBER;
     }
 
     public void setSelectedStrain(HiveStrain strain) {

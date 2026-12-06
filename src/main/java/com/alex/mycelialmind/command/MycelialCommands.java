@@ -2393,11 +2393,10 @@ public final class MycelialCommands {
         int cd = snap != null ? snap.activeCooldownCount() : 0;
         long lodSkip = snap != null ? snap.skippedLodTicks() : 0L;
         int modCount = snap != null ? snap.moduleCount() : 0;
-        String ch = (snap != null && !"NONE".equals(snap.occupiedChannels())) ? " | ch=" + snap.occupiedChannels() : "";
-        String run = (snap != null && !snap.runningBehaviours().isEmpty())
-                ? String.join(",", snap.runningBehaviours())
-                : "-";
-        String paused = (snap != null && snap.paused()) ? " [PAUSED]" : "";
+        String ch = snap != null && !"NONE".equals(snap.occupiedChannels()) ? " | ch=" + snap.occupiedChannels() : "";
+        String run =
+                snap != null && !snap.runningBehaviours().isEmpty() ? String.join(",", snap.runningBehaviours()) : "-";
+        String paused = snap != null && snap.paused() ? " [PAUSED]" : "";
         return String.format(
                 Locale.ROOT,
                 " - %s #%d | act=%s | prof=%s | sig=%d | cd=%d | mod=%d | lodSkip=%d%s | run=%s%s%s",
@@ -2518,7 +2517,7 @@ public final class MycelialCommands {
         if (rawBrain == null) {
             return fail(source, "[Mycelial AI] Target entity has null HiveBrain.");
         }
-        String normalized = (profileName == null || profileName.isBlank()) ? "default" : profileName;
+        String normalized = profileName == null || profileName.isBlank() ? "default" : profileName;
         if (!"default".equals(normalized)
                 && !rawBrain.getRegisteredProfileNames().contains(normalized)) {
             return fail(

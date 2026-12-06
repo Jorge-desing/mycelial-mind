@@ -284,7 +284,7 @@ public final class AcousticPhysicsEngine {
         float c = clamp01(centerOcc);
         float l = clamp01(leftOcc);
         float r = clamp01(rightOcc);
-        float blended = (c > 0.35F && Math.min(l, r) < c * 0.5F)
+        float blended = c > 0.35F && Math.min(l, r) < c * 0.5F
                 ? (0.38F * c + 0.31F * l + 0.31F * r)
                 : (0.50F * c + 0.25F * l + 0.25F * r);
         return clamp01(blended);
@@ -582,7 +582,7 @@ public final class AcousticPhysicsEngine {
                         case NORMAL -> NORMAL_SAME_ID_WINDOW_MS;
                         default -> 90L;
                     };
-            int sameIdCap = (priority == VoicePriority.HIGH) ? 3 : (distant ? 1 : 2);
+            int sameIdCap = priority == VoicePriority.HIGH ? 3 : (distant ? 1 : 2);
             Deque<Long> idQueue = bySoundId.computeIfAbsent(soundId, k -> new ArrayDeque<>());
             while (!idQueue.isEmpty() && (nowMs - idQueue.peekFirst()) > sameIdWindow) {
                 idQueue.pollFirst();
@@ -607,7 +607,7 @@ public final class AcousticPhysicsEngine {
                         case LOW -> distant ? 2 : LOW_CAP;
                         case CRITICAL -> Integer.MAX_VALUE;
                     };
-            int globalCap = (priority == VoicePriority.HIGH) ? GLOBAL_NON_CRITICAL_CAP + 4 : GLOBAL_NON_CRITICAL_CAP;
+            int globalCap = priority == VoicePriority.HIGH ? GLOBAL_NON_CRITICAL_CAP + 4 : GLOBAL_NON_CRITICAL_CAP;
 
             if (totalRecent >= globalCap || samePriorityCount >= priorityCap) {
                 boolean needSamePriority = samePriorityCount >= priorityCap;
@@ -745,7 +745,7 @@ public final class AcousticPhysicsEngine {
             long h3 = splitMix64(h2 ^ 0x94D049BB133111EBL);
             float uPitch = (((h1 >>> 40) & 0xFFFFFFL) / (float) 0xFFFFFFL) * 2.0F - 1.0F;
             float uGain = (((h2 >>> 40) & 0xFFFFFFL) / (float) 0xFFFFFFL) * 2.0F - 1.0F;
-            float uTimbre = (((h3 >>> 40) & 0xFFFFFFL) / (float) 0xFFFFFFL);
+            float uTimbre = ((h3 >>> 40) & 0xFFFFFFL) / (float) 0xFFFFFFL;
 
             float pitchOffset = uPitch * pitchSpan;
             float gainOffset = uGain * gainSpan;
@@ -756,13 +756,13 @@ public final class AcousticPhysicsEngine {
                 float candPitch = 1.0F + pitchOffset;
                 if (Math.abs(candPitch - prev.lastPitch) < minDelta) {
                     float prevOffset = prev.lastPitch - 1.0F;
-                    float forcedDir = (prevOffset >= 0.0F) ? -1.0F : 1.0F;
+                    float forcedDir = prevOffset >= 0.0F ? -1.0F : 1.0F;
                     float mag =
                             Math.max(minDelta * 1.15F, Math.min(pitchSpan, Math.abs(pitchOffset) + minDelta * 0.65F));
                     pitchOffset = forcedDir * mag;
                 }
                 if (Math.abs(timbreDamping - prev.lastTimbre) < minTimbreDelta) {
-                    timbreDamping = (prev.lastTimbre >= timbreSpan * 0.5F)
+                    timbreDamping = prev.lastTimbre >= timbreSpan * 0.5F
                             ? Math.max(0.0F, prev.lastTimbre - minTimbreDelta * 1.25F)
                             : Math.min(timbreSpan, prev.lastTimbre + minTimbreDelta * 1.25F);
                 }

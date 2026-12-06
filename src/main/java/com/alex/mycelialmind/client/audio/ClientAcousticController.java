@@ -159,7 +159,7 @@ public final class ClientAcousticController {
         boolean denseHomeostasisFog = inDeepMycelium
                 && ClientHiveCache.getHomeostasisStage() != DimensionalHomeostasisEngine.HomeostasisStage.STABLE;
         boolean tideFog = ClientHiveCache.getFungalTideSecondsRemaining() > 0 && !ClientHiveCache.isInProtectedZone();
-        return (denseHomeostasisFog || tideFog) ? SubmersionState.SPORE_FOG : SubmersionState.NONE;
+        return denseHomeostasisFog || tideFog ? SubmersionState.SPORE_FOG : SubmersionState.NONE;
     }
 
     public static void onClientTick(Minecraft mc) {
@@ -602,8 +602,8 @@ public final class ClientAcousticController {
         double dx = sourcePos.x - listenerEye.x;
         double dz = sourcePos.z - listenerEye.z;
         double horizLen = Math.hypot(dx, dz);
-        double px = (horizLen > 0.25D) ? (-dz / horizLen) * 0.65D : 0.65D;
-        double pz = (horizLen > 0.25D) ? (dx / horizLen) * 0.65D : 0.0D;
+        double px = horizLen > 0.25D ? (-dz / horizLen) * 0.65D : 0.65D;
+        double pz = horizLen > 0.25D ? (dx / horizLen) * 0.65D : 0.0D;
         float leftOcc = traceSingleRayOcclusion(
                 level,
                 listenerEye.x + px,

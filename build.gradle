@@ -7,6 +7,7 @@ plugins {
     id 'com.diffplug.spotless' version '8.12.0'
     id 'pmd'
     id 'org.danilopianini.cpd' version '3.0.19'
+    id 'org.openrewrite.rewrite' version '7.39.0'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -340,6 +341,10 @@ dependencies {
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
+
+    rewrite(platform('org.openrewrite.recipe:rewrite-recipe-bom:3.37.0'))
+    rewrite('org.openrewrite.recipe:rewrite-static-analysis')
+    rewrite('org.openrewrite.recipe:rewrite-testing-frameworks')
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
@@ -477,6 +482,13 @@ tasks.register('cpdProductionCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
         xml.required = true
         xml.outputLocation = layout.buildDirectory.file('reports/cpd/cpdProductionCheck.xml')
     }
+}
+
+rewrite {
+    activeRecipe('com.mod.CleanupAISlop')
+    exclusion('src/generated/**')
+    exclusion('**/world/noise/FastNoiseLite.java')
+    exclusion('**/client/model/*Model.java')
 }
 
 afterEvaluate {

@@ -164,7 +164,7 @@ public class NetherBreachPiece extends AbstractGuardedStructurePiece {
                     && existing.getFluidState().isEmpty()) {
                 break;
             }
-            level.setBlock(probe, (dy % 2 == 0) ? archBrick : basalt, 2);
+            level.setBlock(probe, dy % 2 == 0 ? archBrick : basalt, 2);
         }
     }
 
@@ -190,7 +190,7 @@ public class NetherBreachPiece extends AbstractGuardedStructurePiece {
             WorldGenLevel level, BoundingBox box, BlockState chitinPillar, BlockState basalt) {
         for (int[] col : new int[][] {{-5, 0}, {5, 0}, {0, -5}, {0, 5}}) {
             for (int dy = 1; dy <= 8; dy++) {
-                BlockState colBlock = (dy == 1 || dy == 8) ? basalt : chitinPillar;
+                BlockState colBlock = dy == 1 || dy == 8 ? basalt : chitinPillar;
                 setIfInside(level, box, center.offset(col[0], dy, col[1]), colBlock);
             }
         }
@@ -204,7 +204,7 @@ public class NetherBreachPiece extends AbstractGuardedStructurePiece {
             BlockState cryingObsidian) {
         for (int d = -5; d <= 5; d++) {
             int archY = Math.abs(d) >= 4 ? 8 : 9;
-            BlockState rib = (d == 0) ? cryingObsidian : archBrick;
+            BlockState rib = d == 0 ? cryingObsidian : archBrick;
             setIfInside(level, box, center.offset(d, archY, 0), rib);
             setIfInside(level, box, center.offset(0, archY, d), rib);
             if (Math.abs(d) == 2 || Math.abs(d) == 3) {
@@ -220,7 +220,7 @@ public class NetherBreachPiece extends AbstractGuardedStructurePiece {
             if (hasCeilingAbove(level, anchor[0], anchor[1])) {
                 for (int dy = 10; dy <= 14; dy++) {
                     setIfInside(
-                            level, box, center.offset(anchor[0], dy, anchor[1]), (dy == 12) ? amberVein : chitinPillar);
+                            level, box, center.offset(anchor[0], dy, anchor[1]), dy == 12 ? amberVein : chitinPillar);
                 }
             }
         }

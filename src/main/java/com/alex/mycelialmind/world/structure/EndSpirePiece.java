@@ -116,7 +116,7 @@ public class EndSpirePiece extends AbstractGuardedStructurePiece {
         if (dist >= 4.4) {
             return endBricks;
         }
-        return (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) ? purpur : archBrick;
+        return Math.abs(dx) <= 1 || Math.abs(dz) <= 1 ? purpur : archBrick;
     }
 
     private void placeSkirtColumn(
@@ -143,7 +143,7 @@ public class EndSpirePiece extends AbstractGuardedStructurePiece {
                     && existing.getFluidState().isEmpty()) {
                 break;
             }
-            level.setBlock(below, (dy % 2 == 0) ? endBricks : purpur, 2);
+            level.setBlock(below, dy % 2 == 0 ? endBricks : purpur, 2);
         }
     }
 
@@ -156,7 +156,7 @@ public class EndSpirePiece extends AbstractGuardedStructurePiece {
             BlockState purpur) {
         for (int[] c : new int[][] {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
             for (int dy = 1; dy <= 11; dy++) {
-                setIfInside(level, box, center.offset(c[0], dy, c[1]), (dy % 3 == 0) ? purpurPillar : chitinPillar);
+                setIfInside(level, box, center.offset(c[0], dy, c[1]), dy % 3 == 0 ? purpurPillar : chitinPillar);
             }
         }
         for (int k = -3; k <= 3; k++) {
@@ -198,7 +198,7 @@ public class EndSpirePiece extends AbstractGuardedStructurePiece {
                 if (Math.abs(dx) == 3 && Math.abs(dz) == 3) {
                     continue;
                 }
-                BlockState deckBlock = (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) ? purpur : archBrick;
+                BlockState deckBlock = Math.abs(dx) <= 1 && Math.abs(dz) <= 1 ? purpur : archBrick;
                 setIfInside(level, box, center.offset(dx, 12, dz), deckBlock);
             }
         }

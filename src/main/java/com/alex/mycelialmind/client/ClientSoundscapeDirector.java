@@ -488,7 +488,7 @@ public final class ClientSoundscapeDirector {
 
     private static void updateBossAndCombatBeds(Minecraft mc, float envVol, float alertDuck) {
         refreshBossProximityState(mc, envVol);
-        float bossBedVol = (envVol > 0.01F && MycelialClientConfig.bossTensionBedEnabled() && lastBossNearby)
+        float bossBedVol = envVol > 0.01F && MycelialClientConfig.bossTensionBedEnabled() && lastBossNearby
                 ? EvolutionRank.computeBossTensionBedVolume(true, lastBossHpRatio, envVol, alertDuck)
                 : 0.0F;
         float bossBedPitch = 0.96F + 0.10F * (1.0F - Math.max(0.0F, Math.min(1.0F, lastBossHpRatio)));

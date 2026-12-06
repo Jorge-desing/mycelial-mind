@@ -19,7 +19,7 @@ public final class MycelialRateLimiter {
     public MycelialRateLimiter(long capacity, long refillTokens, Duration refillPeriod, TimeMeter timeMeter) {
         long safeCapacity = Math.max(1L, capacity);
         long safeRefill = Math.max(1L, refillTokens);
-        Duration safePeriod = (refillPeriod == null || refillPeriod.isZero() || refillPeriod.isNegative())
+        Duration safePeriod = refillPeriod == null || refillPeriod.isZero() || refillPeriod.isNegative()
                 ? Duration.ofSeconds(1)
                 : refillPeriod;
         LocalBucketBuilder builder =

@@ -210,7 +210,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
 
     private static void placeInnerCraterRim(
             WorldGenLevel level, BlockPos floorPos, double dist, RandomSource random, SinkholePalette p) {
-        BlockState rimMat = (dist <= 4.7D && random.nextFloat() < 0.35F) ? p.archBrick() : p.stone();
+        BlockState rimMat = dist <= 4.7D && random.nextFloat() < 0.35F ? p.archBrick() : p.stone();
         WorldgenFeatureSupport.safeSetBlock(level, floorPos, rimMat);
         TerrainPlacementPolicy.anchorOrganicFoundation(
                 level, floorPos.below(), 8, p.stone(), p.archBrick(), pos -> isSafeToOverwrite(level, pos));
@@ -242,7 +242,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                 level,
                 floorPos.below(),
                 dist <= 8.0D ? 6 : 4,
-                (outerBiomeBlend || slopedRim) ? biomePalette.outerSubFoundation() : p.stone(),
+                outerBiomeBlend || slopedRim ? biomePalette.outerSubFoundation() : p.stone(),
                 outerBiomeBlend ? biomePalette.rimAccent() : null,
                 pos -> isSafeToOverwrite(level, pos));
         BlockPos top = floorPos.above();
@@ -415,7 +415,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                 || (!doorway && dy == -26 && Math.abs(dx) >= 3)
                 || (doorway && Math.abs(dx) == 2 && dy == -26);
         if (outerShell) {
-            BlockState shellMat = (!doorway && dy >= -29 && dy <= -26 && random.nextFloat() < 0.16F)
+            BlockState shellMat = !doorway && dy >= -29 && dy <= -26 && random.nextFloat() < 0.16F
                     ? p.amberVein()
                     : (random.nextFloat() < 0.18F ? p.archBrick() : p.stone());
             WorldgenFeatureSupport.safeSetBlock(level, pos, shellMat);
@@ -457,7 +457,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
 
     private static void buildSouthRootTunnel(
             WorldGenLevel level, BlockPos origin, RandomSource random, SinkholePalette p) {
-        int floorDelta = findSouthCaveTargetFloorDy(level, origin) - (-31);
+        int floorDelta = findSouthCaveTargetFloorDy(level, origin) - -31;
         for (int dz = 7; dz <= 21; dz++) {
             int cx = dz <= 9 ? 0 : (int) Math.round(Math.sin((dz - 9) * 0.45D) * 1.5D);
             int floorDy =
@@ -513,7 +513,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
     private static BlockState selectTunnelShellState(
             int ox, int dy, int floorDy, boolean pillarRib, RandomSource random, SinkholePalette p) {
         if (dy == floorDy) {
-            return (Math.abs(ox) == 1 && random.nextFloat() < 0.25F) ? p.mycelium() : p.stone();
+            return Math.abs(ox) == 1 && random.nextFloat() < 0.25F ? p.mycelium() : p.stone();
         }
         if (pillarRib && Math.abs(ox) == 2 && dy >= floorDy + 1 && dy <= floorDy + 4) {
             return p.pillar();
@@ -699,7 +699,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                             && isOpenAirOrReplaceable(level, floor.above(1))
                             && isOpenAirOrReplaceable(level, floor.above(2))
                             && isOpenAirOrReplaceable(level, floor.above(3))) {
-                        int dist = Math.abs(dy - (-31));
+                        int dist = Math.abs(dy - -31);
                         if (dist < bestDist) {
                             bestDist = dist;
                             bestDy = dy;

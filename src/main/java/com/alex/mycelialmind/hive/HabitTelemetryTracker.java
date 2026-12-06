@@ -46,7 +46,7 @@ public final class HabitTelemetryTracker {
     @SubscribeEvent
     public static void onLivingHeal(LivingHealEvent event) {
         if (event.isCanceled()
-                || !(event.getAmount() > 0.0F)
+                || event.getAmount() <= 0.0F
                 || !(event.getEntity() instanceof Player player)
                 || !(player.level() instanceof ServerLevel serverLevel)) {
             return;

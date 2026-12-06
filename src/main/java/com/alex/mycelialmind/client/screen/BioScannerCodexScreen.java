@@ -207,7 +207,7 @@ public class BioScannerCodexScreen extends Screen {
     }
 
     private void toggleExpeditionGoal(ProgressionGoalEngine.ExpeditionGoal target) {
-        ProgressionGoalEngine.ExpeditionGoal next = (ClientDiscoveryCache.getPinnedExpeditionGoal() == target)
+        ProgressionGoalEngine.ExpeditionGoal next = ClientDiscoveryCache.getPinnedExpeditionGoal() == target
                 ? ProgressionGoalEngine.ExpeditionGoal.NONE
                 : target;
         ClientDiscoveryCache.setClientPinnedExpeditionGoal(next.id());
@@ -313,9 +313,9 @@ public class BioScannerCodexScreen extends Screen {
                 && mouseX < left + 298
                 && mouseY >= campaignHintY
                 && mouseY < campaignHintY + 10) {
-            String hint = !ClientDiscoveryCache.hasCampaignGate(2)
-                    ? "codex.mycelialmind.campaign.signal_hint"
-                    : "codex.mycelialmind.campaign.counterplay_hint";
+            String hint = ClientDiscoveryCache.hasCampaignGate(2)
+                    ? "codex.mycelialmind.campaign.counterplay_hint"
+                    : "codex.mycelialmind.campaign.signal_hint";
             graphics.renderTooltip(this.font, this.font.split(Component.translatable(hint), 200), mouseX, mouseY);
         }
     }
@@ -485,7 +485,7 @@ public class BioScannerCodexScreen extends Screen {
         int decSec = ClientHiveCache.getDeceptionSecondsRemaining();
         int decCd = ClientHiveCache.getDeceptionCooldownSecondsRemaining();
         String bufStr = String.format("%.1f", ClientHiveCache.getNearestVolatileBuffer());
-        Component decText = (falseType != null && decSec > 0)
+        Component decText = falseType != null && decSec > 0
                 ? Component.translatable(
                         "codex.mycelialmind.telemetry.deception_active",
                         MycelialText.stimulus(falseType),
@@ -1398,7 +1398,7 @@ public class BioScannerCodexScreen extends Screen {
             renderProgressionGoalsPage(graphics, x, y);
             return;
         }
-        boolean isPage1 = (guidePage == 1);
+        boolean isPage1 = guidePage == 1;
         Component header = Component.translatable(
                 isPage1 ? "codex.mycelialmind.guide.header1" : "codex.mycelialmind.guide.header2");
         graphics.drawString(this.font, header, x, y, isPage1 ? 0xFFFFD166 : 0xFF72EFDD, true);
@@ -1463,8 +1463,8 @@ public class BioScannerCodexScreen extends Screen {
                 : Component.translatable(step.translationKey());
         int stepColor = step.isWarning()
                 ? 0xFFFF758F
-                : ((step == ProgressionGoalEngine.ResearchNextStep.COMPLETED_BIOTECH_SYNTHESIS
-                                || step == ProgressionGoalEngine.ResearchNextStep.COMPLETED_NODE_DESTRUCTION)
+                : (step == ProgressionGoalEngine.ResearchNextStep.COMPLETED_BIOTECH_SYNTHESIS
+                                || step == ProgressionGoalEngine.ResearchNextStep.COMPLETED_NODE_DESTRUCTION
                         ? 0xFF72EFDD
                         : 0xFF9DE0AD);
         List<FormattedCharSequence> stepLines =
@@ -1715,7 +1715,7 @@ public class BioScannerCodexScreen extends Screen {
                     : Component.translatable(
                             "codex.mycelialmind.secret.locked",
                             Component.translatable("codex.mycelialmind.secret.hint." + (i + 1)));
-            int maxW = (i == ProgressionGoalEngine.TOTAL_SECRETS - 1) ? 210 : 286;
+            int maxW = i == ProgressionGoalEngine.TOTAL_SECRETS - 1 ? 210 : 286;
             graphics.pose().pushPose();
             graphics.pose().translate(x, y, 0);
             graphics.pose().scale(0.8F, 0.8F, 1.0F);

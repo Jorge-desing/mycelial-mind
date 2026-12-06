@@ -181,12 +181,12 @@ public class CycleProtocolScreen extends Screen {
                     ClientCycleCache.getCycleDeaths());
             statusColor = 0xFFFF758F;
         } else {
-            statusLine = !hasCampaignAccess()
-                    ? Component.translatable("message.mycelialmind.campaign_cycle_locked")
-                    : Component.translatable(
+            statusLine = hasCampaignAccess()
+                    ? Component.translatable(
                             "gui.mycelialmind.cycle.status_idle",
                             ClientCycleCache.getActiveCycleNumber(),
-                            ClientCycleCache.getCompletedCycles());
+                            ClientCycleCache.getCompletedCycles())
+                    : Component.translatable("message.mycelialmind.campaign_cycle_locked");
             statusColor = 0xFF72EFDD;
         }
         drawScaled(graphics, statusLine, infoX + 6, infoY + 5, infoW - 12, statusColor);

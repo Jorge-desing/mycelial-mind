@@ -271,7 +271,7 @@ public class PurificationPylonBlock extends AbstractZoneFocusBlock {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
-        MonumentFocusBlockEntity focus = (level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity mf) ? mf : null;
+        MonumentFocusBlockEntity focus = level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity mf ? mf : null;
         if (updatePylonStateAndCheckInactive(level, state, pos, tracker, focus)) {
             level.scheduleTick(pos, this, 40);
             return;
@@ -405,7 +405,7 @@ public class PurificationPylonBlock extends AbstractZoneFocusBlock {
         int bonusRadius = syncAdjacentArchitectureBonus(level, pos, tracker);
         int radius = EcosystemPurposeEngine.computePylonEffectiveRadius(
                 tierRadius, hasAmberConduit, countAdjacentBarriers(level, pos));
-        return (bonusRadius > 0 && radius < tierRadius + bonusRadius) ? tierRadius + bonusRadius : radius;
+        return bonusRadius > 0 && radius < tierRadius + bonusRadius ? tierRadius + bonusRadius : radius;
     }
 
     private static boolean purifyNearbyMobs(
@@ -513,7 +513,7 @@ public class PurificationPylonBlock extends AbstractZoneFocusBlock {
                                 || PurificationZoneTracker.get(sl).isPylonDepleted(pos)))
                 || AntibodyCystBlock.countAdjacentCysts(level, pos)
                         >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
-        int tier = (level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity focus) ? focus.getTier() : 1;
+        int tier = level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity focus ? focus.getTier() : 1;
         return MycelialRedstoneTelemetry.pylonSignal(inactive, tier);
     }
 

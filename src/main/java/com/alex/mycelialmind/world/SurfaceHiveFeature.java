@@ -257,7 +257,7 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos cp = origin.offset(dx, dy, dz);
         if (dy == -5) {
             WorldgenFeatureSupport.safeSetBlock(
-                    level, cp, ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? p.mycelium() : p.deepslateBricks());
+                    level, cp, (Math.abs(dx) + Math.abs(dz)) % 3 == 0 ? p.mycelium() : p.deepslateBricks());
         } else if (rSq >= 12.5) {
             boolean isCorner = Math.abs(dx) == 3 && Math.abs(dz) == 3;
             WorldgenFeatureSupport.safeSetBlock(level, cp, isCorner ? p.chitinPillar() : p.archBrick());
@@ -354,7 +354,7 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                                 .setValue(StairBlock.HALF, Half.TOP));
             } else {
                 WorldgenFeatureSupport.safeSetBlock(
-                        level, pos, (dy == 4 && dx == 0) ? p.amberVein() : Blocks.AIR.defaultBlockState());
+                        level, pos, dy == 4 && dx == 0 ? p.amberVein() : Blocks.AIR.defaultBlockState());
             }
             return;
         }
@@ -368,15 +368,15 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState selectHiveStemWallBlock(int dx, int dy, int dz, HivePalette p) {
         if ((dx == 0 || dz == 0) && dy >= 3 && dy <= 6) {
-            return (dy % 2 == 0) ? p.purpleGlass() : p.lattice();
+            return dy % 2 == 0 ? p.purpleGlass() : p.lattice();
         }
         if (Math.abs(Math.abs(dx) - Math.abs(dz)) <= 1) {
-            return (dy % 2 == 0) ? p.chitinPillar() : p.archBrick();
+            return dy % 2 == 0 ? p.chitinPillar() : p.archBrick();
         }
         if (dy <= 1) {
             return p.polishedBasalt();
         }
-        return (dy % 2 == 0) ? p.deepslateTiles() : p.mycelialStone();
+        return dy % 2 == 0 ? p.deepslateTiles() : p.mycelialStone();
     }
 
     private static void buildFungalCap(WorldGenLevel level, BlockPos origin, HivePalette p) {
@@ -412,15 +412,15 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
 
     private static BlockState selectHiveCapBlock(int dx, int dy, int dz, double r, HivePalette p) {
         if (dy >= 15) {
-            return (r <= 1.2) ? p.amberVein() : p.amethyst();
+            return r <= 1.2 ? p.amberVein() : p.amethyst();
         }
         if (dy == 9) {
-            return ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? p.amethyst() : p.archBrick();
+            return (Math.abs(dx) + Math.abs(dz)) % 3 == 0 ? p.amethyst() : p.archBrick();
         }
         if ((Math.abs(dx) + Math.abs(dz)) % 5 == 0) {
             return p.cryingObsidian();
         }
-        return ((dy + dx + dz) % 2 == 0) ? p.deepslateTiles() : p.mycelialStone();
+        return (dy + dx + dz) % 2 == 0 ? p.deepslateTiles() : p.mycelialStone();
     }
 
     private static void buildCoilingTentaclesAndPortal(
@@ -433,7 +433,7 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                         level,
                         fullBox,
                         waypoints,
-                        idx -> (idx % 6 == 0) ? p.amberVein() : ((idx % 2 == 0) ? p.chitinPillar() : p.archBrick()));
+                        idx -> idx % 6 == 0 ? p.amberVein() : (idx % 2 == 0 ? p.chitinPillar() : p.archBrick()));
             }
         }
         for (int dy = 0; dy <= 4; dy++) {
@@ -477,7 +477,7 @@ public class SurfaceHiveFeature extends Feature<NoneFeatureConfiguration> {
                 double rSq = dx * dx + dz * dz;
                 if (rSq >= 10.5 && rSq <= 26.0 && !(dz >= 3 && Math.abs(dx) <= 2)) {
                     BlockPos galleryPos = origin.offset(dx, 4, dz);
-                    BlockState galleryBlock = ((Math.abs(dx) + Math.abs(dz)) % 3 == 0)
+                    BlockState galleryBlock = (Math.abs(dx) + Math.abs(dz)) % 3 == 0
                             ? p.lattice()
                             : Blocks.DEEPSLATE_BRICK_SLAB.defaultBlockState();
                     WorldgenFeatureSupport.safeSetBlock(level, galleryPos, galleryBlock);

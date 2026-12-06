@@ -763,15 +763,15 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     public void applyHiveState(Set<AdaptationTrait> traits, Set<AdaptationTrait> tier2, Set<HiveSynergy> synergies) {
         int mask = 0;
         for (AdaptationTrait trait : traits) {
-            mask |= (1 << trait.ordinal());
+            mask |= 1 << trait.ordinal();
         }
         int t2Mask = 0;
         for (AdaptationTrait trait : tier2) {
-            t2Mask |= (1 << trait.ordinal());
+            t2Mask |= 1 << trait.ordinal();
         }
         int synMask = 0;
         for (HiveSynergy synergy : synergies) {
-            synMask |= (1 << synergy.ordinal());
+            synMask |= 1 << synergy.ordinal();
         }
         this.entityData.set(DATA_TRAIT_MASK, mask);
         setTier2Mask(t2Mask);

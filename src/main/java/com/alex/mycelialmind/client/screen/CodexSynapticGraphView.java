@@ -80,8 +80,8 @@ public final class CodexSynapticGraphView {
         List<GraphNode> nodes = new ArrayList<>(entries.size());
         for (int i = 0; i < entries.size(); i++) {
             CodexBookData.Entry entry = entries.get(i);
-            float normX = (maxX == minX) ? 0.5F : (float) (entry.x() - minX) / (float) spanX;
-            float normY = (maxY == minY) ? 0.5F : (float) (entry.y() - minY) / (float) spanY;
+            float normX = maxX == minX ? 0.5F : (float) (entry.x() - minX) / (float) spanX;
+            float normY = maxY == minY ? 0.5F : (float) (entry.y() - minY) / (float) spanY;
             int nx = Mth.clamp(areaX + padX + Math.round(normX * usableW), minLeft, maxLeft);
             int ny = Mth.clamp(areaY + padTop + Math.round(normY * usableH), minTop, maxTop);
             boolean unlocked = unlockedCheck.test(entry);

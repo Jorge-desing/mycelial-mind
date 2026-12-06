@@ -335,13 +335,13 @@ public final class OpenAlEfxBridge {
                 humanizedApplied = safeTimbre > 1e-4F;
                 if (Math.abs(pMul - 1.0F) > 1e-4F) {
                     float basePitch = AL10.alGetSourcef(sourceId, AL10.AL_PITCH);
-                    float safeBasePitch = (Float.isFinite(basePitch) && basePitch > 0.05F) ? basePitch : 1.0F;
+                    float safeBasePitch = Float.isFinite(basePitch) && basePitch > 0.05F ? basePitch : 1.0F;
                     AL10.alSourcef(sourceId, AL10.AL_PITCH, Math.max(0.5F, Math.min(2.0F, safeBasePitch * pMul)));
                     humanizedApplied = true;
                 }
                 if (Math.abs(gMul - 1.0F) > 1e-4F) {
                     float baseGain = AL10.alGetSourcef(sourceId, AL10.AL_GAIN);
-                    float safeBaseGain = (Float.isFinite(baseGain) && baseGain > 0.0F) ? baseGain : 1.0F;
+                    float safeBaseGain = Float.isFinite(baseGain) && baseGain > 0.0F ? baseGain : 1.0F;
                     AL10.alSourcef(sourceId, AL10.AL_GAIN, Math.max(0.02F, Math.min(1.5F, safeBaseGain * gMul)));
                     humanizedApplied = true;
                 }
@@ -361,14 +361,13 @@ public final class OpenAlEfxBridge {
                     OCCLUSION_BUCKETS - 1, Math.max(0, Math.round(effectiveSendOcc * (OCCLUSION_BUCKETS - 1))));
 
             // 1) Direct path material occlusion, submersion & per-hit HF timbre low-pass filter
-            int directFilter = (directBucket > 0) ? DIRECT_LPF_POOL[directBucket] : EXTEfx.AL_FILTER_NULL;
+            int directFilter = directBucket > 0 ? DIRECT_LPF_POOL[directBucket] : EXTEfx.AL_FILTER_NULL;
             AL10.alSourcei(sourceId, EXTEfx.AL_DIRECT_FILTER, directFilter);
 
             // 2) Auxiliary EAXReverb send (skipped for relative/UI or OPEN_AIR)
             AcousticEnvironment env =
                     snapshot.environment() != null ? snapshot.environment() : AcousticEnvironment.OPEN_AIR;
-            Integer auxSlot =
-                    (snapshot.applyReverb() && env != AcousticEnvironment.OPEN_AIR) ? AUX_SLOTS.get(env) : null;
+            Integer auxSlot = snapshot.applyReverb() && env != AcousticEnvironment.OPEN_AIR ? AUX_SLOTS.get(env) : null;
             if (auxSlot != null && auxSlot > 0) {
                 int sendFilter = SEND_LPF_POOL[sendBucket];
                 AL11.alSource3i(sourceId, EXTEfx.AL_AUXILIARY_SEND_FILTER, auxSlot, 0, sendFilter);
@@ -488,7 +487,7 @@ public final class OpenAlEfxBridge {
             return false;
         }
 
-        boolean contextChanged = (ctx != boundContext);
+        boolean contextChanged = ctx != boundContext;
         if (initialized && !contextChanged && !REINIT_REQUESTED.get()) {
             return efxSupported;
         }

@@ -75,7 +75,7 @@ public final class HiveSquadComposer {
         List<EntityType<? extends MycelialMob>> pool = counterPoolFor(dominant);
         List<EntityType<? extends MycelialMob>> squad = new ArrayList<>(count);
         boolean addedDominantCounter = false;
-        boolean addedPredictiveCounter = (predictedStimulus == null || predictedStimulus == dominant);
+        boolean addedPredictiveCounter = predictedStimulus == null || predictedStimulus == dominant;
         boolean appliedOpSpecialty = operation == null;
         for (int i = 0; i < count; i++) {
             if (i == 0
@@ -121,7 +121,7 @@ public final class HiveSquadComposer {
         EntityType<? extends MycelialMob> lead = doctrine == HiveDoctrine.RECOVERY
                 ? ModEntities.SPORE_ARCHITECT.get()
                 : (hive.getThreatLevel() >= 50.0 && hasLinks ? ModEntities.SYNAPTIC_MIMIC.get() : pool.get(0));
-        EntityType<? extends MycelialMob> escort = (hasLinks && doctrine == HiveDoctrine.SIEGE_ASSAULT)
+        EntityType<? extends MycelialMob> escort = hasLinks && doctrine == HiveDoctrine.SIEGE_ASSAULT
                 ? ModEntities.SYNAPSE_WEAVER.get()
                 : pool.get(Math.min(1, pool.size() - 1));
         return List.of(lead, escort);

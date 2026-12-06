@@ -440,11 +440,11 @@ public final class PostMatriarchExpeditionDirector {
         WaveSpawnResult wave = spawnPulseWave(level, pylon, pos, pulse);
         List<UUID> attackers = wave.attackers();
         if (attackers.isEmpty()) {
-            String reason = !wave.foundSpace()
-                    ? "message.mycelialmind.expedition_no_space"
-                    : !wave.foundTarget()
-                            ? "message.mycelialmind.expedition_no_target"
-                            : "message.mycelialmind.expedition_spawn_failed";
+            String reason = wave.foundSpace()
+                    ? wave.foundTarget()
+                            ? "message.mycelialmind.expedition_spawn_failed"
+                            : "message.mycelialmind.expedition_no_target"
+                    : "message.mycelialmind.expedition_no_space";
             player.displayClientMessage(Component.translatable(reason).withStyle(ChatFormatting.YELLOW), true);
             return;
         }

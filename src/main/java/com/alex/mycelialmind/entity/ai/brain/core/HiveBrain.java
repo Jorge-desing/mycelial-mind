@@ -430,7 +430,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     }
 
     public boolean applyProfile(ServerLevel level, E entity, @Nullable String profileName) {
-        String targetName = (profileName == null || profileName.isBlank()) ? "default" : profileName;
+        String targetName = profileName == null || profileName.isBlank() ? "default" : profileName;
         if (!"default".equals(targetName) && !this.profiles.containsKey(targetName)) {
             return false;
         }
@@ -466,11 +466,11 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             }
         }
 
-        this.activeActivityPriorities = (nextProfile != null && nextProfile.activityPriorities() != null)
+        this.activeActivityPriorities = nextProfile != null && nextProfile.activityPriorities() != null
                 ? nextProfile.activityPriorities()
                 : this.defaultActivityPriorities;
         this.schedule =
-                (nextProfile != null && nextProfile.schedule() != null) ? nextProfile.schedule() : this.defaultSchedule;
+                nextProfile != null && nextProfile.schedule() != null ? nextProfile.schedule() : this.defaultSchedule;
 
         Arrays.fill(this.sensorEnabled, true);
         if (nextProfile != null) {
@@ -679,7 +679,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     }
 
     public void setActiveProfile(@Nullable String profile) {
-        this.activeProfile = (profile == null || profile.isBlank()) ? "default" : profile;
+        this.activeProfile = profile == null || profile.isBlank() ? "default" : profile;
     }
 
     public int setSensorEnabled(Class<?> sensorClass, boolean enabled) {

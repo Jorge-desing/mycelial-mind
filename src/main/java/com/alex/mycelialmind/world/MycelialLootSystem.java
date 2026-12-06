@@ -84,7 +84,7 @@ public final class MycelialLootSystem {
             case DORMANT -> OUTBREAK_SEALED_VAULT;
             case AWAKENED -> SANCTUM_SPORE_VAULT;
             case ADAPTIVE -> SANCTUM_FORBIDDEN_LAB;
-            case OVERMIND -> (random != null && random.nextBoolean()) ? CITADEL_AMBER_CHAPEL : CITADEL_CRIMSON_CHAPEL;
+            case OVERMIND -> random != null && random.nextBoolean() ? CITADEL_AMBER_CHAPEL : CITADEL_CRIMSON_CHAPEL;
         };
     }
 
