@@ -412,24 +412,50 @@ public class SovereignNexusBlockEntity extends BlockEntity {
 
     private void scanHarvestCube(
             ServerLevel level, SovereignColonyData colony, BlockPos center, int rx, int ry, int priority, long now) {
-        int posted = 0;
-        for (BlockPos p : BlockPos.betweenClosed(center.offset(-rx, -ry, -rx), center.offset(rx, ry, rx))) {
-            if (SymbiontHarvesterGoal.isHarvestable(level.getBlockState(p))) {
-                colony.getOrderBoard().postOrRefreshOrder(ColonyOrder.OrderType.HARVEST, p, priority, now);
-                if (++posted >= 10) {
-                    return;
-                }
-            }
-        }
+        scanOrderCube(
+                level,
+                colony,
+                center,
+                rx,
+                ry,
+                priority,
+                now,
+                ColonyOrder.OrderType.HARVEST,
+                10,
+                (lvl, pos) -> SymbiontHarvesterGoal.isHarvestable(lvl.getBlockState(pos)));
     }
 
     private void scanMineCube(
             ServerLevel level, SovereignColonyData colony, BlockPos center, int rx, int ry, int priority, long now) {
+        scanOrderCube(
+                level,
+                colony,
+                center,
+                rx,
+                ry,
+                priority,
+                now,
+                ColonyOrder.OrderType.EXCAVATE,
+                12,
+                (lvl, pos) -> SymbiontExcavatorGoal.isSafeExcavatable(lvl, pos, lvl.getBlockState(pos)));
+    }
+
+    private void scanOrderCube(
+            ServerLevel level,
+            SovereignColonyData colony,
+            BlockPos center,
+            int rx,
+            int ry,
+            int priority,
+            long now,
+            ColonyOrder.OrderType orderType,
+            int maxOrders,
+            java.util.function.BiPredicate<ServerLevel, BlockPos> predicate) {
         int posted = 0;
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-rx, -ry, -rx), center.offset(rx, ry, rx))) {
-            if (SymbiontExcavatorGoal.isSafeExcavatable(level, p, level.getBlockState(p))) {
-                colony.getOrderBoard().postOrRefreshOrder(ColonyOrder.OrderType.EXCAVATE, p, priority, now);
-                if (++posted >= 12) {
+            if (predicate.test(level, p)) {
+                colony.getOrderBoard().postOrRefreshOrder(orderType, p, priority, now);
+                if (++posted >= maxOrders) {
                     return;
                 }
             }

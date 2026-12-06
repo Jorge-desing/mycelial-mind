@@ -5,9 +5,11 @@ import com.alex.mycelialmind.colony.ColonyOrderBoard;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
+import com.alex.mycelialmind.registry.ModItems;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Shared colony worker goal cleanup and order-navigation utilities.
@@ -54,5 +56,28 @@ final class ColonyGoalSupport {
             return -2;
         }
         return nextTicks;
+    }
+
+    static void orbitAnchorIfFar(ColonySymbiontEntity worker, BlockPos anchor, double distSqThreshold, double speed) {
+        if (worker.blockPosition().distSqr(anchor) > distSqThreshold
+                && worker.getNavigation().isDone()) {
+            worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, speed);
+        }
+    }
+
+    static boolean depositBiomassFromPouch(ColonySymbiontEntity worker, SovereignColonyData colony) {
+        boolean moved = false;
+        for (int i = 0; i < worker.getPouch().getSlots(); i++) {
+            ItemStack st = worker.getPouch().getStackInSlot(i);
+            if (!st.isEmpty() && st.is(ModItems.MYCELIAL_BIOMASS.get())) {
+                int accepted = colony.addBiomass(st.getCount());
+                if (accepted > 0) {
+                    st.shrink(accepted);
+                    worker.getPouch().setStackInSlot(i, st);
+                    moved = true;
+                }
+            }
+        }
+        return moved;
     }
 }

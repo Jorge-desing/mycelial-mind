@@ -5,9 +5,7 @@ import net.minecraft.core.BlockPos;
 
 /** Client snapshot of the shared post-Matriarch expedition state. */
 public final class ClientExpeditionCache {
-    private static final PostMatriarchExpeditionSyncPayload EMPTY = new PostMatriarchExpeditionSyncPayload(
-            false, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of(), 0, 0, false, 0, false, 0, 0, false, null, 0,
-            0, 0);
+    private static final PostMatriarchExpeditionSyncPayload EMPTY = PostMatriarchExpeditionSyncPayload.empty(false);
 
     private static PostMatriarchExpeditionSyncPayload state = EMPTY;
     private static EnclaveDirectoryPayload directory = new EnclaveDirectoryPayload(0, 0, List.of(), null);
@@ -20,32 +18,7 @@ public final class ClientExpeditionCache {
     }
 
     public static void update(PostMatriarchExpeditionSyncPayload payload) {
-        state = new PostMatriarchExpeditionSyncPayload(
-                payload.unlocked(),
-                payload.active(),
-                payload.activePos(),
-                payload.outcomeId(),
-                payload.palette(),
-                payload.progress(),
-                payload.linkedFlora(),
-                payload.siteStress(),
-                payload.siteFlags(),
-                payload.defensePylon(),
-                payload.pulseInProgress(),
-                payload.attackersRemaining(),
-                List.copyOf(payload.enclaves()),
-                payload.synapseSamples(),
-                payload.counterMeasureId(),
-                payload.triadActive(),
-                payload.directiveId(),
-                payload.directiveFailed(),
-                payload.directiveRemainingSeconds(),
-                payload.corridorCount(),
-                payload.siegeActive(),
-                payload.siegePos(),
-                payload.siegeAttackersRemaining(),
-                payload.dimensionHazardId(),
-                payload.anchoredDimensionMask());
+        state = payload != null ? payload : EMPTY;
     }
 
     public static boolean isUnlocked() {

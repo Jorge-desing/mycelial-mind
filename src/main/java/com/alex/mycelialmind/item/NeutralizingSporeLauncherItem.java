@@ -1,7 +1,6 @@
 package com.alex.mycelialmind.item;
 
 import com.alex.mycelialmind.entity.projectile.NeutralizingSporeProjectile;
-import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModSounds;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -81,7 +80,7 @@ public class NeutralizingSporeLauncherItem extends Item {
 
     @Override
     public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-        return repair.is(ModItems.CHITIN_PLATE.get()) || repair.is(ModItems.MYCELIAL_BIOMASS.get());
+        return MycelialItemSupport.isChitinOrBiomassRepair(repair);
     }
 
     @Override

@@ -19,14 +19,12 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.SetPlayerLookTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnContextProvider;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.NearbyLivingEntitySensor;
@@ -42,7 +40,6 @@ import com.alex.mycelialmind.entity.ai.colony.SymbiontSentinelGoal;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
-import com.mojang.serialization.Dynamic;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,7 +61,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -94,7 +90,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  * Polymorphic player-aligned Sovereign Colony worker mob specializing into 5 Castes
  * with Rank progression, Temperament modifiers, internal biological state, and spatial memory.
  */
-public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwner<ColonySymbiontEntity> {
+public class ColonySymbiontEntity extends AbstractHiveBrainPathfinderMob<ColonySymbiontEntity> {
     public static final int POUCH_SLOTS = 4;
 
     private static final EntityDataAccessor<Integer> DATA_CASTE =
@@ -152,36 +148,9 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
 
     private final ItemStackHandler pouch = new ItemStackHandler(POUCH_SLOTS);
 
-    @Nullable
-    private HiveBrain<ColonySymbiontEntity> hiveBrain;
-
     public ColonySymbiontEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
         this.setPersistenceRequired();
-    }
-
-    @Override
-    protected Brain.Provider<?> brainProvider() {
-        return HiveBrainFactory.createProvider(this);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        Brain<?> brain = super.makeBrain(dynamic);
-        this.hiveBrain = HiveBrainFactory.initializeBrain(this, (Brain<ColonySymbiontEntity>) brain);
-        return brain;
-    }
-
-    @Override
-    @Nullable
-    public HiveBrain<ColonySymbiontEntity> getHiveBrain() {
-        return this.hiveBrain;
-    }
-
-    @Override
-    public void setHiveBrain(@Nullable HiveBrain<ColonySymbiontEntity> brain) {
-        this.hiveBrain = brain;
     }
 
     @Override
@@ -246,23 +215,7 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
     @Override
     public void onBrainTickStart(
             ServerLevel level, ColonySymbiontEntity entity, HiveBrain<ColonySymbiontEntity> brain) {
-        LivingEntity threat = entity.getLastHurtByMob();
-        if (threat != null && threat.isAlive() && entity.hasLineOfSight(threat)) {
-            var vel = threat.getDeltaMovement();
-            brain.getSensoryCortex()
-                    .recordContact(
-                            threat.getUUID(),
-                            threat.getX(),
-                            threat.getY(),
-                            threat.getZ(),
-                            vel.x,
-                            vel.y,
-                            vel.z,
-                            0.95F,
-                            HiveSensoryCortex.Modality.VISUAL,
-                            level.getGameTime(),
-                            false);
-        }
+        recordVisualContact(level, entity, entity.getLastHurtByMob(), brain, 0.95F);
     }
 
     @Override
@@ -539,8 +492,16 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         if (xpGain <= 0) {
             return false;
         }
+        if (applyWorkerXpAndPromotion(level, xpGain)) {
+            return true;
+        }
+        syncRosterToColony();
+        return false;
+    }
+
+    private boolean applyWorkerXpAndPromotion(ServerLevel level, int xpDelta) {
         SymbiontRank before = getRank();
-        this.workerXp = Math.max(0, this.workerXp + xpGain);
+        this.workerXp = Math.max(0, this.workerXp + xpDelta);
         SymbiontRank after = SymbiontRank.forXp(this.workerXp);
         if (after != before) {
             setRank(after);
@@ -555,7 +516,6 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
                     ModParticles.BIO_LUME.get(), this.getX(), this.getY() + 0.9, this.getZ(), 14, 0.4, 0.5, 0.4, 0.04);
             return true;
         }
-        syncRosterToColony();
         return false;
     }
 
@@ -777,21 +737,7 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         setNutrition(getNutrition() - 2.2F);
         setMorale(getMorale() + (float) (0.8D * temp.moraleStabilityMultiplier()));
 
-        SymbiontRank before = getRank();
-        this.workerXp = Math.max(0, this.workerXp + Math.max(1, workerXpGain));
-        SymbiontRank after = SymbiontRank.forXp(this.workerXp);
-        if (after != before) {
-            setRank(after);
-            level.playSound(
-                    null,
-                    this.blockPosition(),
-                    ModSounds.COLONY_SYMBIONT_PROMOTE.get(),
-                    this.getSoundSource(),
-                    0.9F,
-                    1.15F);
-            level.sendParticles(
-                    ModParticles.BIO_LUME.get(), this.getX(), this.getY() + 0.9, this.getZ(), 14, 0.4, 0.5, 0.4, 0.04);
-        } else {
+        if (!applyWorkerXpAndPromotion(level, Math.max(1, workerXpGain))) {
             level.playSound(
                     null,
                     this.blockPosition(),

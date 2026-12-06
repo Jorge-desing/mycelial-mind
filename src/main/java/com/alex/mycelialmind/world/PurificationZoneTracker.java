@@ -569,25 +569,21 @@ public class PurificationZoneTracker extends SavedData {
     }
 
     public synchronized List<BlockPos> getLinkedSymbioticNodes(BlockPos origin, int maxRange) {
+        return collectSymbioticNodes(origin, maxRange, true);
+    }
+
+    public synchronized List<BlockPos> getNearbySymbioticOutposts(BlockPos origin, int maxRange) {
+        return collectSymbioticNodes(origin, maxRange, false);
+    }
+
+    private List<BlockPos> collectSymbioticNodes(BlockPos origin, int maxRange, boolean requireUnblocked) {
         List<BlockPos> out = new ArrayList<>();
         double maxSq = (double) maxRange * maxRange;
         for (BlockPos pos : nodePositions) {
             if (!pos.equals(origin)
                     && getNodeType(pos) == SynapticNodeType.SYMBIOTIC
                     && pos.distSqr(origin) <= maxSq
-                    && !isSegmentBlockedByPylon(origin, pos)) {
-                out.add(pos);
-            }
-        }
-        out.sort((a, b) -> Double.compare(a.distSqr(origin), b.distSqr(origin)));
-        return out;
-    }
-
-    public synchronized List<BlockPos> getNearbySymbioticOutposts(BlockPos origin, int maxRange) {
-        List<BlockPos> out = new ArrayList<>();
-        double maxSq = (double) maxRange * maxRange;
-        for (BlockPos pos : nodePositions) {
-            if (!pos.equals(origin) && getNodeType(pos) == SynapticNodeType.SYMBIOTIC && pos.distSqr(origin) <= maxSq) {
+                    && (!requireUnblocked || !isSegmentBlockedByPylon(origin, pos))) {
                 out.add(pos);
             }
         }

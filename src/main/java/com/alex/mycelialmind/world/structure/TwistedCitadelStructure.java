@@ -1,11 +1,8 @@
 package com.alex.mycelialmind.world.structure;
 
 import com.alex.mycelialmind.registry.ModStructures;
-import com.alex.mycelialmind.world.TerrainPlacementPolicy;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
-import java.util.OptionalInt;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
@@ -22,25 +19,9 @@ public class TwistedCitadelStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        int x = context.chunkPos().getMiddleBlockX();
-        int z = context.chunkPos().getMiddleBlockZ();
-        OptionalInt floorY = TerrainPlacementPolicy.findCavernPlacementY(
-                context.chunkGenerator(),
-                context.heightAccessor(),
-                context.randomState(),
-                x,
-                z,
-                28,
-                144,
-                22,
-                64,
-                10,
-                12);
-        if (floorY.isEmpty()) {
-            return Optional.empty();
-        }
-        BlockPos center = new BlockPos(x, floorY.getAsInt() + 1, z);
-        return Optional.of(new GenerationStub(center, builder -> builder.addPiece(new TwistedCitadelPiece(center))));
+        return StructurePieceSupport.findCavernCenter(context, 28, 144, 22, 64, 10, 12, Integer.MIN_VALUE)
+                .map(center ->
+                        new GenerationStub(center, builder -> builder.addPiece(new TwistedCitadelPiece(center))));
     }
 
     @Override

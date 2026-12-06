@@ -139,6 +139,12 @@ public final class PostMatriarchExpeditionData extends SavedData {
     public synchronized boolean abandon(BlockPos expectedPos) {
         if (!active || expectedPos == null || activePos != expectedPos.asLong()) return false;
         retiredAttackers.addAll(pulseAttackers);
+        resetActiveExpeditionFields();
+        setDirty();
+        return true;
+    }
+
+    private void resetActiveExpeditionFields() {
         active = false;
         activePos = 0L;
         activeOutcome = Outcome.NONE;
@@ -159,8 +165,6 @@ public final class PostMatriarchExpeditionData extends SavedData {
         activeDirective = PostMatriarchExpeditionRules.ExpeditionDirective.NONE;
         expeditionStartedGameTime = 0L;
         directiveFailed = false;
-        setDirty();
-        return true;
     }
 
     public synchronized boolean removeEnclave(BlockPos pos) {
@@ -771,26 +775,7 @@ public final class PostMatriarchExpeditionData extends SavedData {
                 defensePylon,
                 PostMatriarchExpeditionRules.ENCLAVE_MAX_STABILITY);
         enclaves.add(enclave);
-        active = false;
-        activePos = 0L;
-        activeOutcome = Outcome.NONE;
-        activePalette = PostMatriarchExpeditionRules.BASE_PALETTE;
-        pulsesCompleted = 0;
-        lastPulseGameTime = 0L;
-        defensePylon = null;
-        pulseInProgress = false;
-        pulsePaused = false;
-        pulseAttackers.clear();
-        linkedFlora.clear();
-        synapseSamples = 0;
-        synapseStageMask = 0;
-        activeCounterMeasure = PostMatriarchExpeditionRules.ExpeditionCounterMeasure.NONE;
-        counterMeasuresTriggered = 0;
-        counterMeasuresResolved = 0;
-        lastCounterMeasureGameTime = 0L;
-        activeDirective = PostMatriarchExpeditionRules.ExpeditionDirective.NONE;
-        expeditionStartedGameTime = 0L;
-        directiveFailed = false;
+        resetActiveExpeditionFields();
         setDirty();
         return enclave;
     }

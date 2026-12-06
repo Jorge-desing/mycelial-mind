@@ -212,15 +212,19 @@ public class HyphalVeinEntity extends Entity {
         CompoundTag tag = new CompoundTag();
         int nextVer = Math.max(0, localNodeVersion) + 1;
         tag.putInt(TAG_VERSION, nextVer);
+        tag.put(TAG_NODES, serializeVerletNodes());
+        this.localNodeVersion = nextVer;
+        entityData.set(DATA_PACKED_NODES, tag);
+    }
+
+    private ListTag serializeVerletNodes() {
         ListTag list = new ListTag();
         for (Vec3 v : verletPos) {
             list.add(DoubleTag.valueOf(v.x));
             list.add(DoubleTag.valueOf(v.y));
             list.add(DoubleTag.valueOf(v.z));
         }
-        tag.put(TAG_NODES, list);
-        this.localNodeVersion = nextVer;
-        entityData.set(DATA_PACKED_NODES, tag);
+        return list;
     }
 
     private void syncNodesFromClientDataIfNeeded() {
@@ -1209,13 +1213,7 @@ public class HyphalVeinEntity extends Entity {
         tag.putLongArray(
                 TAG_GROWTH_ANCHORS,
                 growthAnchors.stream().mapToLong(Long::longValue).toArray());
-        ListTag list = new ListTag();
-        for (Vec3 v : verletPos) {
-            list.add(DoubleTag.valueOf(v.x));
-            list.add(DoubleTag.valueOf(v.y));
-            list.add(DoubleTag.valueOf(v.z));
-        }
-        tag.put(TAG_NODES, list);
+        tag.put(TAG_NODES, serializeVerletNodes());
     }
 
     private static float clamp01(float v) {

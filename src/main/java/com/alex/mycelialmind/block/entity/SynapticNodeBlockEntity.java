@@ -656,7 +656,17 @@ public class SynapticNodeBlockEntity extends BlockEntity {
     }
 
     private static void spawnLinkParticles(ServerLevel level, BlockPos a, BlockPos b, boolean alerted) {
-        int steps = 6;
+        spawnParticleBeam(
+                level, a, b, 6, alerted ? ModParticles.NECROTIC_MIST.get() : ModParticles.HIVE_PULSE.get(), 0.02);
+    }
+
+    private static void spawnParticleBeam(
+            ServerLevel level,
+            BlockPos a,
+            BlockPos b,
+            int steps,
+            net.minecraft.core.particles.ParticleOptions particle,
+            double speed) {
         double ax = a.getX() + 0.5;
         double ay = a.getY() + 0.7;
         double az = a.getZ() + 0.5;
@@ -665,16 +675,7 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         double dz = (b.getZ() + 0.5) - az;
         for (int i = 1; i < steps; i++) {
             double t = (double) i / steps;
-            level.sendParticles(
-                    alerted ? ModParticles.NECROTIC_MIST.get() : ModParticles.HIVE_PULSE.get(),
-                    ax + dx * t,
-                    ay + dy * t,
-                    az + dz * t,
-                    1,
-                    0.02,
-                    0.02,
-                    0.02,
-                    0.0);
+            level.sendParticles(particle, ax + dx * t, ay + dy * t, az + dz * t, 1, 0.02, 0.02, 0.02, speed);
         }
     }
 
@@ -747,18 +748,7 @@ public class SynapticNodeBlockEntity extends BlockEntity {
     }
 
     private static void spawnSymbioticLinkParticles(ServerLevel level, BlockPos a, BlockPos b) {
-        int steps = 8;
-        double ax = a.getX() + 0.5;
-        double ay = a.getY() + 0.7;
-        double az = a.getZ() + 0.5;
-        double dx = (b.getX() + 0.5) - ax;
-        double dy = (b.getY() + 0.7) - ay;
-        double dz = (b.getZ() + 0.5) - az;
-        for (int i = 1; i < steps; i++) {
-            double t = (double) i / steps;
-            level.sendParticles(
-                    ModParticles.BIO_LUME.get(), ax + dx * t, ay + dy * t, az + dz * t, 1, 0.02, 0.02, 0.02, 0.0);
-        }
+        spawnParticleBeam(level, a, b, 8, ModParticles.BIO_LUME.get(), 0.0);
     }
 
     @Override

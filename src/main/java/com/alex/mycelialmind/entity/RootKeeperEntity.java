@@ -123,7 +123,7 @@ public class RootKeeperEntity extends MycelialMob {
 
     @Override
     public List<Activity> getActivityPriorities() {
-        return List.of(Activity.FIGHT, Activity.INVESTIGATE, Activity.IDLE);
+        return HiveBrainBridge.FIGHT_INVESTIGATE_IDLE_PRIORITIES;
     }
 
     @Override

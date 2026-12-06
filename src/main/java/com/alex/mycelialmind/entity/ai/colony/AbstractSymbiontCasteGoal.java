@@ -41,4 +41,13 @@ public abstract class AbstractSymbiontCasteGoal extends Goal {
     protected final void releaseOrderReservationAndIdle(boolean hasActiveOrder) {
         ColonyGoalSupport.releaseOrderReservationAndReset(worker, hasActiveOrder);
     }
+
+    @javax.annotation.Nullable
+    protected final com.alex.mycelialmind.colony.SovereignColonyData resolveColony(ServerLevel level) {
+        var colony = worker.getColonyData(level);
+        if (colony == null) {
+            worker.setTaskState("no_colony");
+        }
+        return colony;
+    }
 }

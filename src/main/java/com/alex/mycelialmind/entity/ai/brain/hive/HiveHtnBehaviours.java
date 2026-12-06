@@ -152,6 +152,18 @@ public final class HiveHtnBehaviours {
         protected boolean allowsWhileDesynced() {
             return false;
         }
+
+        protected final void chaseTargetOrObjective(
+                ServerLevel level, MycelialMob mob, long gameTime, float speed, int closeEnough, boolean fallback) {
+            LivingEntity target = mob.getTarget();
+            if (target != null && target.isAlive()) {
+                mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
+                writeWalkTarget(mob, target.blockPosition(), speed, closeEnough);
+            } else if (fallback) {
+                BlockPos obj = resolveObjectivePos(level, mob, gameTime);
+                writeWalkTarget(mob, obj, 1.15F, 1);
+            }
+        }
     }
 
     private static final class FlankRingBehaviour extends WalkPrimitiveBehaviour {
@@ -187,14 +199,7 @@ public final class HiveHtnBehaviours {
 
         @Override
         protected void start(ServerLevel level, MycelialMob mob, long gameTime) {
-            LivingEntity target = mob.getTarget();
-            if (target != null && target.isAlive()) {
-                mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
-                writeWalkTarget(mob, target.blockPosition(), 1.20F, 0);
-            } else {
-                BlockPos obj = resolveObjectivePos(level, mob, gameTime);
-                writeWalkTarget(mob, obj, 1.15F, 1);
-            }
+            chaseTargetOrObjective(level, mob, gameTime, 1.20F, 0, true);
         }
     }
 
@@ -312,11 +317,7 @@ public final class HiveHtnBehaviours {
 
         @Override
         protected void start(ServerLevel level, MycelialMob mob, long gameTime) {
-            LivingEntity target = mob.getTarget();
-            if (target != null && target.isAlive()) {
-                mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, target);
-                writeWalkTarget(mob, target.blockPosition(), 1.15F, 1);
-            }
+            chaseTargetOrObjective(level, mob, gameTime, 1.15F, 1, false);
         }
     }
 

@@ -159,7 +159,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                     wingTpl.getSize().getX(),
                     wingTpl.getSize().getZ(),
                     palette);
-            placeWalkwayBridgeX(
+            placeWalkwayBridge(
                     level,
                     box,
                     center.getX() - 15 + wingHalfX - 1,
@@ -167,6 +167,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                     westCenter.getY(),
                     center.getY(),
                     center.getZ(),
+                    true,
                     palette);
 
             // East wing centered at (+15, deltaY, 0): asymmetric Sentinel Cloister when available
@@ -192,7 +193,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                     eastTpl.getSize().getX(),
                     eastTpl.getSize().getZ(),
                     palette);
-            placeWalkwayBridgeX(
+            placeWalkwayBridge(
                     level,
                     box,
                     center.getX() + centerHalfX - 1,
@@ -200,6 +201,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                     center.getY(),
                     eastCenter.getY(),
                     center.getZ(),
+                    true,
                     palette);
 
             if (proportion == ArchitecturalProportion.TOWER_SPIRE) {
@@ -222,7 +224,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                         wingTpl.getSize().getX(),
                         wingTpl.getSize().getZ(),
                         palette);
-                placeWalkwayBridgeZ(
+                placeWalkwayBridge(
                         level,
                         box,
                         center.getZ() - 15 + wingHalfZ - 1,
@@ -230,6 +232,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                         northCenter.getY(),
                         center.getY(),
                         center.getX(),
+                        false,
                         palette);
             }
         }
@@ -322,61 +325,42 @@ public class TwistedCitadelPiece extends StructurePiece {
         return 0;
     }
 
-    private static void placeWalkwayBridgeX(
+    private static void placeWalkwayBridge(
             WorldGenLevel level,
             BoundingBox box,
-            int minX,
-            int maxX,
+            int minCoord,
+            int maxCoord,
             int minEndY,
             int maxEndY,
-            int centerZ,
+            int fixedCoord,
+            boolean alongX,
             ResolvedPalette palette) {
-        int lo = Math.min(minX, maxX);
-        int hi = Math.max(minX, maxX);
-        int startY = (minX <= maxX) ? minEndY : maxEndY;
-        int endY = (minX <= maxX) ? maxEndY : minEndY;
+        int lo = Math.min(minCoord, maxCoord);
+        int hi = Math.max(minCoord, maxCoord);
+        int startY = (minCoord <= maxCoord) ? minEndY : maxEndY;
+        int endY = (minCoord <= maxCoord) ? maxEndY : minEndY;
         int span = Math.max(1, hi - lo);
         BlockState mycelium = ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState();
         BlockPos startTop = null;
         BlockPos endTop = null;
         int prevY = startY;
-        for (int x = lo; x <= hi; x++) {
-            double t = (double) (x - lo) / (double) span;
+        for (int c = lo; c <= hi; c++) {
+            double t = (double) (c - lo) / (double) span;
             int y = (int) Math.round(startY + (endY - startY) * t);
-            int stepLoY = Math.min(prevY, y);
-            int stepHiY = Math.max(prevY, y);
-            for (int dz = -1; dz <= 1; dz++) {
-                for (int sy = stepLoY; sy <= stepHiY; sy++) {
-                    BlockPos floor = new BlockPos(x, sy, centerZ + dz);
-                    if (box.isInside(floor)) {
-                        boolean top = sy == y;
-                        level.setBlock(
-                                floor,
-                                (top && dz == 0 && Math.floorMod(x, 2) == 0) ? mycelium : palette.primaryWall(),
-                                2);
-                    }
+            placeBridgeSlice(level, box, c, y, prevY, fixedCoord, alongX, mycelium, palette);
+            BlockPos topPos = bridgeCoord(c, y + 1, 0, fixedCoord, alongX);
+            if (box.isInside(topPos)) {
+                if (startTop == null) {
+                    startTop = topPos;
                 }
-                if (dz == 0 && box.isInside(new BlockPos(x, y + 1, centerZ))) {
-                    if (startTop == null) {
-                        startTop = new BlockPos(x, y + 1, centerZ);
-                    }
-                    endTop = new BlockPos(x, y + 1, centerZ);
-                }
-            }
-            for (int wallZ : new int[] {-1, 1}) {
-                BlockPos parapet = new BlockPos(x, y + 1, centerZ + wallZ);
-                if (box.isInside(parapet)
-                        && Math.floorMod(x, 2) == 0
-                        && level.getBlockState(parapet).isAir()) {
-                    level.setBlock(parapet, palette.wallOrFence(), 2);
-                }
+                endTop = topPos;
             }
             prevY = y;
         }
         if (startTop != null && endTop != null && !startTop.equals(endTop)) {
-            int midX = (lo + hi) / 2;
+            int midCoord = (lo + hi) / 2;
             int midY = (startY + endY) / 2;
-            anchorBridgePier(level, box, midX, midY, centerZ, palette);
+            anchorBridgePier(level, box, alongX ? midCoord : fixedCoord, midY, alongX ? fixedCoord : midCoord, palette);
             int nodes = Math.max(4, Math.min(24, (hi - lo) + 2));
             HyphalVeinEntity strand = new HyphalVeinEntity(level.getLevel(), startTop, endTop, nodes, true, 0.80F);
             strand.setStrengthFloor(3);
@@ -384,66 +368,38 @@ public class TwistedCitadelPiece extends StructurePiece {
         }
     }
 
-    private static void placeWalkwayBridgeZ(
+    private static void placeBridgeSlice(
             WorldGenLevel level,
             BoundingBox box,
-            int minZ,
-            int maxZ,
-            int minEndY,
-            int maxEndY,
-            int centerX,
+            int coord,
+            int y,
+            int prevY,
+            int fixedCoord,
+            boolean alongX,
+            BlockState mycelium,
             ResolvedPalette palette) {
-        int lo = Math.min(minZ, maxZ);
-        int hi = Math.max(minZ, maxZ);
-        int startY = (minZ <= maxZ) ? minEndY : maxEndY;
-        int endY = (minZ <= maxZ) ? maxEndY : minEndY;
-        int span = Math.max(1, hi - lo);
-        BlockState mycelium = ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState();
-        BlockPos startTop = null;
-        BlockPos endTop = null;
-        int prevY = startY;
-        for (int z = lo; z <= hi; z++) {
-            double t = (double) (z - lo) / (double) span;
-            int y = (int) Math.round(startY + (endY - startY) * t);
-            int stepLoY = Math.min(prevY, y);
-            int stepHiY = Math.max(prevY, y);
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int sy = stepLoY; sy <= stepHiY; sy++) {
-                    BlockPos floor = new BlockPos(centerX + dx, sy, z);
-                    if (box.isInside(floor)) {
-                        boolean top = sy == y;
-                        level.setBlock(
-                                floor,
-                                (top && dx == 0 && Math.floorMod(z, 2) == 0) ? mycelium : palette.primaryWall(),
-                                2);
-                    }
-                }
-                if (dx == 0 && box.isInside(new BlockPos(centerX, y + 1, z))) {
-                    if (startTop == null) {
-                        startTop = new BlockPos(centerX, y + 1, z);
-                    }
-                    endTop = new BlockPos(centerX, y + 1, z);
+        int stepLoY = Math.min(prevY, y);
+        int stepHiY = Math.max(prevY, y);
+        boolean evenCoord = Math.floorMod(coord, 2) == 0;
+        for (int side = -1; side <= 1; side++) {
+            for (int sy = stepLoY; sy <= stepHiY; sy++) {
+                BlockPos floor = bridgeCoord(coord, sy, side, fixedCoord, alongX);
+                if (box.isInside(floor)) {
+                    boolean useMycelium = sy == y && side == 0 && evenCoord;
+                    level.setBlock(floor, useMycelium ? mycelium : palette.primaryWall(), 2);
                 }
             }
-            for (int wallX : new int[] {-1, 1}) {
-                BlockPos parapet = new BlockPos(centerX + wallX, y + 1, z);
-                if (box.isInside(parapet)
-                        && Math.floorMod(z, 2) == 0
-                        && level.getBlockState(parapet).isAir()) {
+            if (side != 0 && evenCoord) {
+                BlockPos parapet = bridgeCoord(coord, y + 1, side, fixedCoord, alongX);
+                if (box.isInside(parapet) && level.getBlockState(parapet).isAir()) {
                     level.setBlock(parapet, palette.wallOrFence(), 2);
                 }
             }
-            prevY = y;
         }
-        if (startTop != null && endTop != null && !startTop.equals(endTop)) {
-            int midZ = (lo + hi) / 2;
-            int midY = (startY + endY) / 2;
-            anchorBridgePier(level, box, centerX, midY, midZ, palette);
-            int nodes = Math.max(4, Math.min(24, (hi - lo) + 2));
-            HyphalVeinEntity strand = new HyphalVeinEntity(level.getLevel(), startTop, endTop, nodes, true, 0.80F);
-            strand.setStrengthFloor(3);
-            level.addFreshEntity(strand);
-        }
+    }
+
+    private static BlockPos bridgeCoord(int c, int y, int sideOffset, int fixedCoord, boolean alongX) {
+        return alongX ? new BlockPos(c, y, fixedCoord + sideOffset) : new BlockPos(fixedCoord + sideOffset, y, c);
     }
 
     private static void anchorBridgePier(

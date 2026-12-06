@@ -1,5 +1,10 @@
 package com.alex.mycelialmind.world;
 
+import static com.alex.mycelialmind.world.WorldgenFeatureSupport.anchorBaseDown;
+import static com.alex.mycelialmind.world.WorldgenFeatureSupport.findSurfaceFloor;
+import static com.alex.mycelialmind.world.WorldgenFeatureSupport.isOpenAirOrReplaceable;
+import static com.alex.mycelialmind.world.WorldgenFeatureSupport.isSafeToOverwrite;
+
 import com.alex.mycelialmind.block.RootCapShelfBlock;
 import com.alex.mycelialmind.block.RootSapMossBlock;
 import com.alex.mycelialmind.entity.RootKeeperEntity;
@@ -40,22 +45,10 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        WorldGenLevel level = context.level();
-        BlockPos origin = context.origin();
-        if (TerrainPlacementPolicy.isExcludedSurfaceBiome(level, origin)
-                || TerrainPlacementPolicy.isNearVanillaSurfaceStructure(level, origin, 1)) {
-            return false;
-        }
-        HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
-        int minSpawnDist = StructureProgressionPolicy.sinkholeMinSpawnDistance(tier);
-        if (minSpawnDist > 0 && level.getLevel() instanceof ServerLevel serverLevel) {
-            BlockPos spawn = serverLevel.getSharedSpawnPos();
-            if (TerrainPlacementPolicy.isWithinSpawnSafeZone(
-                    origin.getX(), origin.getZ(), spawn.getX(), spawn.getZ(), minSpawnDist)) {
-                return false;
-            }
-        }
-        return generateSinkholeAt(level, origin, context.random());
+        return WorldgenFeatureSupport.placeSurfaceFeature(
+                context,
+                StructureProgressionPolicy::sinkholeMinSpawnDistance,
+                MycelialSinkholeFeature::generateSinkholeAt);
     }
 
     public static boolean generateSinkholeAt(WorldGenLevel level, BlockPos origin, RandomSource random) {
@@ -64,23 +57,12 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
 
     public static boolean generateSinkholeFromOutbreak(
             WorldGenLevel level, BlockPos origin, BlockPos source, RandomSource random) {
+        HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
         if (source == null
                 || source.getY() > origin.getY() - 40
-                || TerrainPlacementPolicy.isExcludedSurfaceBiome(level, origin)
-                || TerrainPlacementPolicy.isNearVanillaSurfaceStructure(level, origin, 1)) {
+                || !WorldgenFeatureSupport.canPassSurfacePlacementGates(
+                        level, origin, StructureProgressionPolicy.sinkholeMinSpawnDistance(tier))) {
             return false;
-        }
-        HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
-        if (level.getLevel() instanceof ServerLevel serverLevel) {
-            BlockPos spawn = serverLevel.getSharedSpawnPos();
-            if (TerrainPlacementPolicy.isWithinSpawnSafeZone(
-                    origin.getX(),
-                    origin.getZ(),
-                    spawn.getX(),
-                    spawn.getZ(),
-                    StructureProgressionPolicy.sinkholeMinSpawnDistance(tier))) {
-                return false;
-            }
         }
         return generateSinkholeAt(level, origin, random, source);
     }
@@ -100,15 +82,15 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             BlockState updraftVent,
             BlockState water) {
         static SinkholePalette create(BlockPos sourceNode) {
+            WorldgenFeatureSupport.SharedMycelialBlocks base =
+                    WorldgenFeatureSupport.SharedMycelialBlocks.create(sourceNode);
             return new SinkholePalette(
                     Blocks.AIR.defaultBlockState(),
-                    sourceNode == null
-                            ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()
-                            : Blocks.STONE.defaultBlockState(),
-                    ModBlocks.MYCELIAL_STONE.get().defaultBlockState(),
-                    ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState(),
-                    ModBlocks.CHITIN_PILLAR.get().defaultBlockState(),
-                    ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState(),
+                    base.mycelium(),
+                    base.stone(),
+                    base.archBrick(),
+                    base.chitinPillar(),
+                    base.amberVein(),
                     ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState(),
                     ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get().defaultBlockState(),
                     ModBlocks.SPORE_BULB.get().defaultBlockState(),
@@ -147,12 +129,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                 || origin.getY() - 34 < level.getMinBuildHeight() + 4) {
             return false;
         }
-        BlockPos ground = origin.below();
-        BlockState groundState = level.getBlockState(ground);
-        return !groundState.liquid()
-                && level.getFluidState(origin).isEmpty()
-                && level.getFluidState(ground).isEmpty()
-                && groundState.isFaceSturdy(level, ground, Direction.UP)
+        return WorldgenFeatureSupport.isDrySturdySurfaceOrigin(level, origin)
                 && TerrainPlacementPolicy.hasSuitableTwoRingSurfaceTerrain(level, origin, 4, 8, 4, 4)
                 && TerrainPlacementPolicy.hasSafeSubterraneanSinkholeColumn(level, origin);
     }
@@ -192,15 +169,15 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             BlockPos probe = origin.relative(dir, 6);
             BlockPos floor = findSurfaceFloor(level, probe.getX(), origin.getY() - 1, probe.getZ(), 3);
             if (floor != null && isOpenAirOrReplaceable(level, floor.above())) {
-                safeSetBlock(level, floor, p.stone());
-                safeSetBlock(level, floor.above(), p.sporeVent());
+                WorldgenFeatureSupport.safeSetBlock(level, floor, p.stone());
+                WorldgenFeatureSupport.safeSetBlock(level, floor.above(), p.sporeVent());
             }
         }
     }
 
     private static void clearCraterColumn(WorldGenLevel level, BlockPos origin, int dx, int dz, BlockState air) {
         for (int dy = 0; dy <= 5; dy++) {
-            safeSetBlock(level, origin.offset(dx, dy, dz), air);
+            WorldgenFeatureSupport.safeSetBlock(level, origin.offset(dx, dy, dz), air);
         }
     }
 
@@ -234,13 +211,14 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
     private static void placeInnerCraterRim(
             WorldGenLevel level, BlockPos floorPos, double dist, RandomSource random, SinkholePalette p) {
         BlockState rimMat = (dist <= 4.7D && random.nextFloat() < 0.35F) ? p.archBrick() : p.stone();
-        safeSetBlock(level, floorPos, rimMat);
+        WorldgenFeatureSupport.safeSetBlock(level, floorPos, rimMat);
         TerrainPlacementPolicy.anchorOrganicFoundation(
                 level, floorPos.below(), 8, p.stone(), p.archBrick(), pos -> isSafeToOverwrite(level, pos));
         if (dist <= 5.2D && random.nextFloat() < 0.45F) {
             BlockPos crownLip = floorPos.above();
             if (isOpenAirOrReplaceable(level, crownLip)) {
-                safeSetBlock(level, crownLip, random.nextFloat() < 0.25F ? p.archBrick() : p.mycelium());
+                WorldgenFeatureSupport.safeSetBlock(
+                        level, crownLip, random.nextFloat() < 0.25F ? p.archBrick() : p.mycelium());
             }
         }
     }
@@ -256,7 +234,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             int spawnedRimStrands) {
         boolean outerBiomeBlend = dist > 7.2D;
         boolean slopedRim = Math.abs(floorPos.getY() - (origin.getY() - 1)) >= 1;
-        safeSetBlock(
+        WorldgenFeatureSupport.safeSetBlock(
                 level,
                 floorPos,
                 random.nextFloat() < 0.72F ? p.mycelium() : (slopedRim ? biomePalette.trimStone() : p.stone()));
@@ -281,7 +259,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             return spawnedRimStrands + 1;
         }
         if (dist <= 7.0D && random.nextFloat() < 0.08F) {
-            safeSetBlock(level, top, p.sporeVent());
+            WorldgenFeatureSupport.safeSetBlock(level, top, p.sporeVent());
         }
         return spawnedRimStrands;
     }
@@ -313,9 +291,10 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                 double dist = Math.hypot(dx - twistX, dz - twistZ);
                 BlockPos pos = origin.offset(dx, dy, dz);
                 if (dist <= 3.35D) {
-                    safeSetBlock(level, pos, p.air());
+                    WorldgenFeatureSupport.safeSetBlock(level, pos, p.air());
                 } else if (dist <= 5.25D) {
-                    safeSetBlock(level, pos, selectThroatWallState(dx, dz, pillarBand, amberBand, random, p));
+                    WorldgenFeatureSupport.safeSetBlock(
+                            level, pos, selectThroatWallState(dx, dz, pillarBand, amberBand, random, p));
                 }
             }
         }
@@ -342,12 +321,12 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         Direction towardCenter = horizontalFacingTowardCenter(lx, lz);
         BlockState shelf =
                 ModBlocks.ROOT_CAP_SHELF.get().defaultBlockState().setValue(RootCapShelfBlock.FACING, towardCenter);
-        safeSetBlock(level, ledgePos.relative(towardCenter.getOpposite()), stone);
-        safeSetBlock(level, ledgePos, shelf);
+        WorldgenFeatureSupport.safeSetBlock(level, ledgePos.relative(towardCenter.getOpposite()), stone);
+        WorldgenFeatureSupport.safeSetBlock(level, ledgePos, shelf);
         BlockPos sideLedge = ledgePos.relative(towardCenter.getClockWise());
         if (sideLedge.getX() != origin.getX() || sideLedge.getZ() != origin.getZ()) {
-            safeSetBlock(level, sideLedge.relative(towardCenter.getOpposite()), stone);
-            safeSetBlock(level, sideLedge, shelf);
+            WorldgenFeatureSupport.safeSetBlock(level, sideLedge.relative(towardCenter.getOpposite()), stone);
+            WorldgenFeatureSupport.safeSetBlock(level, sideLedge, shelf);
         }
     }
 
@@ -379,14 +358,14 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos pos = origin.offset(dx, dy, dz);
         if (dy == -32) {
             if (nx * nx + nz * nz <= 1.05D) {
-                safeSetBlock(level, pos, p.stone());
+                WorldgenFeatureSupport.safeSetBlock(level, pos, p.stone());
             }
             return;
         }
         if (dy == -31) {
             double rHoriz = Math.sqrt(dx * dx + dz * dz);
             if (rHoriz <= 9.2D) {
-                safeSetBlock(
+                WorldgenFeatureSupport.safeSetBlock(
                         level,
                         pos,
                         rHoriz <= 6.2D ? p.sapMoss() : (random.nextFloat() < 0.65F ? p.mycelium() : p.stone()));
@@ -394,7 +373,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             return;
         }
         if (ellip <= 0.78D) {
-            safeSetBlock(level, pos, p.air());
+            WorldgenFeatureSupport.safeSetBlock(level, pos, p.air());
         } else if (ellip <= 1.16D) {
             boolean throatOpen = dy >= -23 && Math.hypot(dx, dz) <= 3.35D;
             BlockState shellMat = throatOpen
@@ -402,7 +381,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                     : (random.nextFloat() < 0.14F
                             ? p.amberVein()
                             : (random.nextFloat() < 0.22F ? p.archBrick() : p.stone()));
-            safeSetBlock(level, pos, shellMat);
+            WorldgenFeatureSupport.safeSetBlock(level, pos, shellMat);
         }
     }
 
@@ -439,15 +418,15 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             BlockState shellMat = (!doorway && dy >= -29 && dy <= -26 && random.nextFloat() < 0.16F)
                     ? p.amberVein()
                     : (random.nextFloat() < 0.18F ? p.archBrick() : p.stone());
-            safeSetBlock(level, pos, shellMat);
+            WorldgenFeatureSupport.safeSetBlock(level, pos, shellMat);
             if (dy == -32) {
                 anchorBaseDown(level, pos.below(), 3, p.stone());
             }
         } else if (dy == -31) {
             boolean inSpring = !doorway && Math.abs(dx) <= 2 && dz <= -12 && dz >= -14;
-            safeSetBlock(level, pos, inSpring ? p.water() : p.sapMoss());
+            WorldgenFeatureSupport.safeSetBlock(level, pos, inSpring ? p.water() : p.sapMoss());
         } else {
-            safeSetBlock(level, pos, p.air());
+            WorldgenFeatureSupport.safeSetBlock(level, pos, p.air());
         }
     }
 
@@ -463,13 +442,14 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                         && isOpenAirOrReplaceable(level, floor.above())
                         && (Math.abs(dx) == 4 || dz == -16)
                         && random.nextFloat() < 0.35F) {
-                    safeSetBlock(level, floor.above(), random.nextFloat() < 0.65F ? p.cap() : p.sporeBulb());
+                    WorldgenFeatureSupport.safeSetBlock(
+                            level, floor.above(), random.nextFloat() < 0.65F ? p.cap() : p.sporeBulb());
                 }
                 BlockPos ceilHang = origin.offset(dx, -26, dz);
                 if (isOpenAirOrReplaceable(level, ceilHang)
                         && level.getBlockState(ceilHang.above()).isSolid()
                         && random.nextFloat() < 0.20F) {
-                    safeSetBlock(level, ceilHang, p.tendrils());
+                    WorldgenFeatureSupport.safeSetBlock(level, ceilHang, p.tendrils());
                 }
             }
         }
@@ -512,22 +492,22 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         boolean insidePassage =
                 (Math.abs(ox) <= 1 && dy >= floorDy + 1 && dy <= floorDy + 3) || (ox == 0 && dy == floorDy + 4);
         if (insidePassage) {
-            safeSetBlock(level, pos, p.air());
+            WorldgenFeatureSupport.safeSetBlock(level, pos, p.air());
             return;
         }
         if (southMouth) {
             if (dy == floorDy && Math.abs(ox) <= 1) {
-                safeSetBlock(level, pos, p.stone());
+                WorldgenFeatureSupport.safeSetBlock(level, pos, p.stone());
                 anchorBaseDown(level, pos.below(), 3, p.stone());
             }
             return;
         }
         if (dy == floorDy - 1) {
-            safeSetBlock(level, pos, p.stone());
+            WorldgenFeatureSupport.safeSetBlock(level, pos, p.stone());
             anchorBaseDown(level, pos.below(), 3, p.stone());
             return;
         }
-        safeSetBlock(level, pos, selectTunnelShellState(ox, dy, floorDy, pillarRib, random, p));
+        WorldgenFeatureSupport.safeSetBlock(level, pos, selectTunnelShellState(ox, dy, floorDy, pillarRib, random, p));
     }
 
     private static BlockState selectTunnelShellState(
@@ -561,7 +541,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         if (dz == 15) {
             BlockPos ventTunnelPos = origin.offset(cx + 1, floorDy + 1, dz);
             if (level.getBlockState(ventTunnelPos.below()).isSolid()) {
-                safeSetBlock(level, ventTunnelPos, p.sporeVent());
+                WorldgenFeatureSupport.safeSetBlock(level, ventTunnelPos, p.sporeVent());
             }
         }
     }
@@ -580,7 +560,8 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                     if (level.getBlockState(floor).isSolid()
                             && isOpenAirOrReplaceable(level, floraPos)
                             && random.nextFloat() < 0.14F) {
-                        safeSetBlock(level, floraPos, random.nextFloat() < 0.65F ? p.cap() : p.sporeBulb());
+                        WorldgenFeatureSupport.safeSetBlock(
+                                level, floraPos, random.nextFloat() < 0.65F ? p.cap() : p.sporeBulb());
                     }
                 }
             }
@@ -594,20 +575,24 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             if (isOpenAirOrReplaceable(level, pos)
                     && level.getBlockState(pos.above()).isSolid()
                     && random.nextFloat() < 0.16F) {
-                safeSetBlock(level, pos, tendrils);
+                WorldgenFeatureSupport.safeSetBlock(level, pos, tendrils);
             }
         }
     }
 
     private static void buildRootVaultAndFeatures(
             WorldGenLevel level, BlockPos origin, RandomSource random, HiveProgressionTier tier, SinkholePalette p) {
-        safeSetBlock(level, origin.offset(3, -31, -16), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
-        safeSetBlock(level, origin.offset(3, -30, -16), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
-        safeSetBlock(level, origin.offset(4, -31, -15), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
-        safeSetBlock(level, origin.offset(4, -30, -15), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
-        safeSetBlock(level, origin.offset(4, -32, -16), p.stone());
+        WorldgenFeatureSupport.safeSetBlock(
+                level, origin.offset(3, -31, -16), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+        WorldgenFeatureSupport.safeSetBlock(
+                level, origin.offset(3, -30, -16), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+        WorldgenFeatureSupport.safeSetBlock(
+                level, origin.offset(4, -31, -15), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+        WorldgenFeatureSupport.safeSetBlock(
+                level, origin.offset(4, -30, -15), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
+        WorldgenFeatureSupport.safeSetBlock(level, origin.offset(4, -32, -16), p.stone());
         BlockPos sapVaultPos = origin.offset(4, -31, -16);
-        if (safeSetBlock(level, sapVaultPos, Blocks.CHEST.defaultBlockState())
+        if (WorldgenFeatureSupport.safeSetBlock(level, sapVaultPos, Blocks.CHEST.defaultBlockState())
                 && level.getBlockEntity(sapVaultPos) instanceof ChestBlockEntity sapChest) {
             MycelialLootSystem.populateStructureChest(
                     level,
@@ -620,21 +605,21 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         BlockPos ventPos = origin.below(30);
-        safeSetBlock(level, ventPos.below(), p.archBrick());
+        WorldgenFeatureSupport.safeSetBlock(level, ventPos.below(), p.archBrick());
         for (Direction dir : Direction.Plane.HORIZONTAL) {
-            safeSetBlock(level, ventPos.relative(dir).below(), p.archBrick());
+            WorldgenFeatureSupport.safeSetBlock(level, ventPos.relative(dir).below(), p.archBrick());
         }
-        safeSetBlock(level, ventPos, p.updraftVent());
+        WorldgenFeatureSupport.safeSetBlock(level, ventPos, p.updraftVent());
         for (int dy = -29; dy <= 2; dy++) {
-            safeSetBlock(level, origin.offset(0, dy, 0), p.air());
+            WorldgenFeatureSupport.safeSetBlock(level, origin.offset(0, dy, 0), p.air());
         }
 
         BlockPos nodePedestal = origin.offset(4, -30, 0);
         BlockPos nodePos = nodePedestal.above();
-        safeSetBlock(level, nodePedestal.below(), p.archBrick());
-        safeSetBlock(level, nodePedestal, p.archBrick());
+        WorldgenFeatureSupport.safeSetBlock(level, nodePedestal.below(), p.archBrick());
+        WorldgenFeatureSupport.safeSetBlock(level, nodePedestal, p.archBrick());
         SynapticNodeType nodeType = StructureProgressionPolicy.pickOutbreakNodeType(tier, random.nextFloat());
-        safeSetBlock(level, nodePos, resolveNodeBlockState(nodeType));
+        WorldgenFeatureSupport.safeSetBlock(level, nodePos, resolveNodeBlockState(nodeType));
         if (level.getLevel() instanceof ServerLevel serverLevel) {
             PurificationZoneTracker.get(serverLevel).addNode(nodePos, nodeType);
         }
@@ -650,9 +635,9 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
 
         BlockPos chestPlinth = origin.offset(-4, -31, 0);
         BlockPos chestPos = chestPlinth.above();
-        safeSetBlock(level, chestPlinth, p.archBrick());
+        WorldgenFeatureSupport.safeSetBlock(level, chestPlinth, p.archBrick());
         BlockState chestState = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST);
-        if (safeSetBlock(level, chestPos, chestState)
+        if (WorldgenFeatureSupport.safeSetBlock(level, chestPos, chestState)
                 && level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             MycelialLootSystem.populateStructureChest(
                     level, chestPos, chest, MycelialLootSystem.SINKHOLE_ROOT_VAULT, random, tier, false);
@@ -731,25 +716,5 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             return lx >= 0 ? Direction.WEST : Direction.EAST;
         }
         return lz >= 0 ? Direction.NORTH : Direction.SOUTH;
-    }
-
-    private static BlockPos findSurfaceFloor(WorldGenLevel level, int x, int baseY, int z, int maxDeltaY) {
-        return WorldgenFeatureSupport.findSurfaceFloor(level, x, baseY, z, maxDeltaY);
-    }
-
-    private static void anchorBaseDown(WorldGenLevel level, BlockPos startPos, int maxDepth, BlockState fill) {
-        WorldgenFeatureSupport.anchorBaseDown(level, startPos, maxDepth, fill);
-    }
-
-    private static boolean safeSetBlock(WorldGenLevel level, BlockPos pos, BlockState state) {
-        return WorldgenFeatureSupport.safeSetBlock(level, pos, state);
-    }
-
-    private static boolean isSafeToOverwrite(WorldGenLevel level, BlockPos pos) {
-        return WorldgenFeatureSupport.isSafeToOverwrite(level, pos);
-    }
-
-    private static boolean isOpenAirOrReplaceable(WorldGenLevel level, BlockPos pos) {
-        return WorldgenFeatureSupport.isOpenAirOrReplaceable(level, pos);
     }
 }

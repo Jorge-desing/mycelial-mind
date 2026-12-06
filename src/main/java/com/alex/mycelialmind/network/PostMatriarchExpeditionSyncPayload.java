@@ -50,143 +50,196 @@ public record PostMatriarchExpeditionSyncPayload(
         int dimensionHazardId,
         int anchoredDimensionMask)
         implements CustomPacketPayload {
-    public PostMatriarchExpeditionSyncPayload(
-            boolean unlocked,
-            boolean active,
-            long activePos,
-            int outcomeId,
-            int palette,
-            int progress,
-            int linkedFlora,
-            int siteStress,
-            int siteFlags,
-            BlockPos defensePylon,
-            boolean pulseInProgress,
-            int attackersRemaining,
-            List<Marker> enclaves) {
-        this(
-                unlocked,
-                active,
-                activePos,
-                outcomeId,
-                palette,
-                progress,
-                linkedFlora,
-                siteStress,
-                siteFlags,
-                defensePylon,
-                pulseInProgress,
-                attackersRemaining,
-                enclaves,
-                0,
-                0,
-                false,
-                0,
-                false,
-                0,
-                0,
-                false,
-                null,
-                0,
-                0,
-                0);
+    public PostMatriarchExpeditionSyncPayload {
+        enclaves = enclaves == null ? List.of() : List.copyOf(enclaves);
     }
 
-    public PostMatriarchExpeditionSyncPayload(
-            boolean unlocked,
-            boolean active,
-            long activePos,
-            int outcomeId,
-            int palette,
-            int progress,
-            int linkedFlora,
-            int siteStress,
-            int siteFlags,
-            BlockPos defensePylon,
-            boolean pulseInProgress,
-            int attackersRemaining,
-            List<Marker> enclaves,
-            int synapseSamples,
-            int counterMeasureId,
-            boolean triadActive) {
-        this(
-                unlocked,
-                active,
-                activePos,
-                outcomeId,
-                palette,
-                progress,
-                linkedFlora,
-                siteStress,
-                siteFlags,
-                defensePylon,
-                pulseInProgress,
-                attackersRemaining,
-                enclaves,
-                synapseSamples,
-                counterMeasureId,
-                triadActive,
-                0,
-                false,
-                0,
-                0,
-                false,
-                null,
-                0,
-                0,
-                0);
+    public static Builder builder() {
+        return new Builder();
     }
 
-    public PostMatriarchExpeditionSyncPayload(
-            boolean unlocked,
-            boolean active,
-            long activePos,
-            int outcomeId,
-            int palette,
-            int progress,
-            int linkedFlora,
-            int siteStress,
-            int siteFlags,
-            BlockPos defensePylon,
-            boolean pulseInProgress,
-            int attackersRemaining,
-            List<Marker> enclaves,
-            int synapseSamples,
-            int counterMeasureId,
-            boolean triadActive,
-            int directiveId,
-            boolean directiveFailed,
-            int directiveRemainingSeconds,
-            int corridorCount,
-            boolean siegeActive,
-            BlockPos siegePos,
-            int siegeAttackersRemaining) {
-        this(
-                unlocked,
-                active,
-                activePos,
-                outcomeId,
-                palette,
-                progress,
-                linkedFlora,
-                siteStress,
-                siteFlags,
-                defensePylon,
-                pulseInProgress,
-                attackersRemaining,
-                enclaves,
-                synapseSamples,
-                counterMeasureId,
-                triadActive,
-                directiveId,
-                directiveFailed,
-                directiveRemainingSeconds,
-                corridorCount,
-                siegeActive,
-                siegePos,
-                siegeAttackersRemaining,
-                0,
-                0);
+    public static final class Builder {
+        private boolean unlocked;
+        private boolean active;
+        private long activePos;
+        private int outcomeId;
+        private int palette;
+        private int progress;
+        private int linkedFlora;
+        private int siteStress;
+        private int siteFlags;
+        private BlockPos defensePylon;
+        private boolean pulseInProgress;
+        private int attackersRemaining;
+        private List<Marker> enclaves = List.of();
+        private int synapseSamples;
+        private int counterMeasureId;
+        private boolean triadActive;
+        private int directiveId;
+        private boolean directiveFailed;
+        private int directiveRemainingSeconds;
+        private int corridorCount;
+        private boolean siegeActive;
+        private BlockPos siegePos;
+        private int siegeAttackersRemaining;
+        private int dimensionHazardId;
+        private int anchoredDimensionMask;
+
+        private Builder() {}
+
+        public Builder unlocked(boolean unlocked) {
+            this.unlocked = unlocked;
+            return this;
+        }
+
+        public Builder active(boolean active) {
+            this.active = active;
+            return this;
+        }
+
+        public Builder activePos(long activePos) {
+            this.activePos = activePos;
+            return this;
+        }
+
+        public Builder outcomeId(int outcomeId) {
+            this.outcomeId = outcomeId;
+            return this;
+        }
+
+        public Builder palette(int palette) {
+            this.palette = palette;
+            return this;
+        }
+
+        public Builder progress(int progress) {
+            this.progress = progress;
+            return this;
+        }
+
+        public Builder linkedFlora(int linkedFlora) {
+            this.linkedFlora = linkedFlora;
+            return this;
+        }
+
+        public Builder siteStress(int siteStress) {
+            this.siteStress = siteStress;
+            return this;
+        }
+
+        public Builder siteFlags(int siteFlags) {
+            this.siteFlags = siteFlags;
+            return this;
+        }
+
+        public Builder defensePylon(BlockPos defensePylon) {
+            this.defensePylon = defensePylon;
+            return this;
+        }
+
+        public Builder pulseInProgress(boolean pulseInProgress) {
+            this.pulseInProgress = pulseInProgress;
+            return this;
+        }
+
+        public Builder attackersRemaining(int attackersRemaining) {
+            this.attackersRemaining = attackersRemaining;
+            return this;
+        }
+
+        public Builder enclaves(List<Marker> enclaves) {
+            this.enclaves = enclaves != null ? enclaves : List.of();
+            return this;
+        }
+
+        public Builder synapseSamples(int synapseSamples) {
+            this.synapseSamples = synapseSamples;
+            return this;
+        }
+
+        public Builder counterMeasureId(int counterMeasureId) {
+            this.counterMeasureId = counterMeasureId;
+            return this;
+        }
+
+        public Builder triadActive(boolean triadActive) {
+            this.triadActive = triadActive;
+            return this;
+        }
+
+        public Builder directiveId(int directiveId) {
+            this.directiveId = directiveId;
+            return this;
+        }
+
+        public Builder directiveFailed(boolean directiveFailed) {
+            this.directiveFailed = directiveFailed;
+            return this;
+        }
+
+        public Builder directiveRemainingSeconds(int directiveRemainingSeconds) {
+            this.directiveRemainingSeconds = directiveRemainingSeconds;
+            return this;
+        }
+
+        public Builder corridorCount(int corridorCount) {
+            this.corridorCount = corridorCount;
+            return this;
+        }
+
+        public Builder siegeActive(boolean siegeActive) {
+            this.siegeActive = siegeActive;
+            return this;
+        }
+
+        public Builder siegePos(BlockPos siegePos) {
+            this.siegePos = siegePos;
+            return this;
+        }
+
+        public Builder siegeAttackersRemaining(int siegeAttackersRemaining) {
+            this.siegeAttackersRemaining = siegeAttackersRemaining;
+            return this;
+        }
+
+        public Builder dimensionHazardId(int dimensionHazardId) {
+            this.dimensionHazardId = dimensionHazardId;
+            return this;
+        }
+
+        public Builder anchoredDimensionMask(int anchoredDimensionMask) {
+            this.anchoredDimensionMask = anchoredDimensionMask;
+            return this;
+        }
+
+        public PostMatriarchExpeditionSyncPayload build() {
+            return new PostMatriarchExpeditionSyncPayload(
+                    unlocked,
+                    active,
+                    activePos,
+                    outcomeId,
+                    palette,
+                    progress,
+                    linkedFlora,
+                    siteStress,
+                    siteFlags,
+                    defensePylon,
+                    pulseInProgress,
+                    attackersRemaining,
+                    enclaves,
+                    synapseSamples,
+                    counterMeasureId,
+                    triadActive,
+                    directiveId,
+                    directiveFailed,
+                    directiveRemainingSeconds,
+                    corridorCount,
+                    siegeActive,
+                    siegePos,
+                    siegeAttackersRemaining,
+                    dimensionHazardId,
+                    anchoredDimensionMask);
+        }
     }
 
     public static final int TIDE = 1;
@@ -390,8 +443,8 @@ public record PostMatriarchExpeditionSyncPayload(
         }
     }
 
-    private static PostMatriarchExpeditionSyncPayload empty(boolean unlocked) {
-        return new PostMatriarchExpeditionSyncPayload(unlocked, false, 0L, 0, 0, 0, 0, 0, 0, null, false, 0, List.of());
+    public static PostMatriarchExpeditionSyncPayload empty(boolean unlocked) {
+        return builder().unlocked(unlocked).build();
     }
 
     public static void handleOnClient(PostMatriarchExpeditionSyncPayload payload, IPayloadContext context) {

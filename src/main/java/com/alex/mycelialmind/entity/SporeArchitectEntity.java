@@ -2,13 +2,10 @@ package com.alex.mycelialmind.entity;
 
 import com.alex.mycelialmind.block.CreepingMyceliumBlock;
 import com.alex.mycelialmind.config.MycelialConfig;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.AvoidEntity;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.MoveToWalkTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
-import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.FirstApplicableBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
@@ -32,11 +29,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,8 +64,7 @@ public class SporeArchitectEntity extends MycelialMob {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new com.alex.mycelialmind.entity.ai.TacticalTerraformingGoal(this));
+        registerCombatGoalPreamble(true, false);
         this.goalSelector.addGoal(2, new BuildColonyGoal(this));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.0D, false));
         registerStandardAmbientGoals(0.9D, 8.0F);
@@ -84,21 +78,8 @@ public class SporeArchitectEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var avoidPlayers = new AvoidEntity<MycelialMob>()
-                .avoiding(candidate -> candidate instanceof Player player
-                        && !player.isCreative()
-                        && !player.isSpectator()
-                        && !MycelialMob.isFriendlyToPlayer(this, player))
-                .noCloserThan(7.0F)
-                .speedModifier(1.18F);
-        avoidPlayers.startCondition(mob -> !mob.isDesynced());
-
-        var projectileSidestep =
-                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.15F, true));
-        projectileSidestep.startCondition(mob ->
-                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
-        projectileSidestep.cooldownFor(mob -> 35);
-
+        var avoidPlayers = HiveBrainBridge.createAvoidNonFriendlyPlayersBehaviour(this, 7.0F, 1.18F);
+        var projectileSidestep = HiveBrainBridge.createProjectileSidestepBehaviour(1.15F, 35);
         return BrainActivityGroup.coreTasks(
                 new LookAtTarget<>(),
                 new MoveToWalkTarget<>(),

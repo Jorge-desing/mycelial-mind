@@ -12,10 +12,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
-import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Sets a retreat {@code WALK_TARGET} away from the closest visible entity matching {@link #avoidingPredicate}
@@ -126,13 +123,7 @@ public class AvoidEntity<E extends PathfinderMob> extends HiveBehaviour<E> {
 
     @Override
     protected void start(E entity) {
-        if (this.threat == null) {
-            return;
-        }
-        Vec3 away = DefaultRandomPos.getPosAway(entity, 12, 5, this.threat.position());
-        if (away != null && away.distanceToSqr(this.threat.position()) > entity.distanceToSqr(this.threat)) {
-            entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(away, this.speedModifier, 0));
-        }
+        HiveBrainUtils.fleeFromThreat(entity, this.threat, 12, 5, this.speedModifier);
         this.threat = null;
     }
 }

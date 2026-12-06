@@ -2,7 +2,6 @@ package com.alex.mycelialmind.entity;
 
 import com.alex.mycelialmind.compat.claims.ClaimProtectionCompat;
 import com.alex.mycelialmind.config.MycelialConfig;
-import com.alex.mycelialmind.entity.ai.HiveAlertSupportGoal;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.AnimatableMeleeAttack;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.InvalidateAttackTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
@@ -28,7 +27,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -46,9 +44,7 @@ public class BurrowerEntity extends MycelialMob {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new com.alex.mycelialmind.entity.ai.TacticalTerraformingGoal(this));
-        this.goalSelector.addGoal(1, new HiveAlertSupportGoal(this));
+        registerCombatGoalPreamble(true, true);
         this.goalSelector.addGoal(1, new com.alex.mycelialmind.entity.ai.SwarmFlankGoal(this, 1.15D));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.05D, false));
         registerStandardAmbientGoals(0.85D, 8.0F);
@@ -210,10 +206,7 @@ public class BurrowerEntity extends MycelialMob {
                 || state.is(ModBlocks.PURIFICATION_PYLON.get())
                 || state.is(ModBlocks.PURIFICATION_TURRET.get())
                 || state.is(ModBlocks.SYNAPTIC_RESEARCH_BENCH.get())
-                || state.is(ModBlocks.MYCELIAL_NODE.get())
-                || state.is(ModBlocks.INCUBATOR_NODE.get())
-                || state.is(ModBlocks.SENTINEL_NODE.get())
-                || state.is(ModBlocks.SYMBIOTIC_NODE.get())
+                || com.alex.mycelialmind.util.MycelialBlockChecks.isMycelialNode(state)
                 || state.is(ModBlocks.SOVEREIGN_NEXUS.get())
                 || state.is(ModBlocks.RECLAIMED_BLOOM.get())
                 || state.is(ModBlocks.EPHEMERAL_CHITIN.get())

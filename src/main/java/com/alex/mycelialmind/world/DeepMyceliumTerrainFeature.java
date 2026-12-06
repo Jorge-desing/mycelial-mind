@@ -122,23 +122,15 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
     }
 
     private static boolean placeCavernStalactites(WorldGenLevel level, BlockPos origin, RandomSource random) {
-        BlockPos ceiling = null;
-        for (int step = 0; step <= 10; step++) {
-            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
-            for (int dy : offsets) {
-                BlockPos cand = origin.offset(0, dy, 0);
-                if (!level.isOutsideBuildHeight(cand)
+        BlockPos ceiling = WorldgenFeatureSupport.findVerticalCandidate(
+                origin.getX(),
+                origin.getY(),
+                origin.getZ(),
+                10,
+                cand -> !level.isOutsideBuildHeight(cand)
                         && !level.isOutsideBuildHeight(cand.below(5))
                         && isDrySolid(level, cand)
-                        && hasVerticalAirSpan(level, cand.below(), -1, 5)) {
-                    ceiling = cand;
-                    break;
-                }
-            }
-            if (ceiling != null) {
-                break;
-            }
-        }
+                        && hasVerticalAirSpan(level, cand.below(), -1, 5));
         if (ceiling == null) {
             return false;
         }
@@ -308,19 +300,15 @@ public class DeepMyceliumTerrainFeature extends Feature<DeepMyceliumTerrainFeatu
 
     private static BlockPos findDryFloorWithHeadroom(
             WorldGenLevel level, BlockPos origin, int maxDelta, int minHeadroom) {
-        for (int step = 0; step <= maxDelta; step++) {
-            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
-            for (int dy : offsets) {
-                BlockPos cand = origin.offset(0, dy, 0);
-                if (!level.isOutsideBuildHeight(cand)
+        return WorldgenFeatureSupport.findVerticalCandidate(
+                origin.getX(),
+                origin.getY(),
+                origin.getZ(),
+                maxDelta,
+                cand -> !level.isOutsideBuildHeight(cand)
                         && !level.isOutsideBuildHeight(cand.above(minHeadroom))
                         && isDrySolid(level, cand)
-                        && hasVerticalAirSpan(level, cand.above(), 1, minHeadroom)) {
-                    return cand;
-                }
-            }
-        }
-        return null;
+                        && hasVerticalAirSpan(level, cand.above(), 1, minHeadroom));
     }
 
     private static boolean hasVerticalAirSpan(WorldGenLevel level, BlockPos start, int stepY, int count) {

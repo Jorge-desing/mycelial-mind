@@ -4,6 +4,7 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import com.alex.mycelialmind.world.WorldgenFeatureSupport;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -63,17 +64,8 @@ public class EphemeralChitinBlock extends Block {
         if (!level.isInWorldBounds(pos)) {
             return false;
         }
-        if (PurificationZoneTracker.get(level).isProtected(pos)) {
-            return false;
-        }
-        if (level.getBlockEntity(pos) != null) {
-            return false;
-        }
-        BlockState existing = level.getBlockState(pos);
-        if (!existing.isAir() && !existing.canBeReplaced()) {
-            return false;
-        }
-        if (!existing.getFluidState().isEmpty()) {
+        if (PurificationZoneTracker.get(level).isProtected(pos)
+                || !WorldgenFeatureSupport.isDryReplaceablePosition(level, pos)) {
             return false;
         }
         level.setBlock(pos, ModBlocks.EPHEMERAL_CHITIN.get().defaultBlockState(), 3);

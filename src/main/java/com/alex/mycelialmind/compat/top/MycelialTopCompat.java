@@ -3,20 +3,13 @@ package com.alex.mycelialmind.compat.top;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.block.AntibodyCystBlock;
 import com.alex.mycelialmind.block.BioluminescentMycelialCapBlock;
-import com.alex.mycelialmind.block.EphemeralChitinBlock;
-import com.alex.mycelialmind.block.HiveAltarBlock;
 import com.alex.mycelialmind.block.LuminescentAmberVeinBlock;
-import com.alex.mycelialmind.block.MatriarchAltarBlock;
-import com.alex.mycelialmind.block.MycelialRiftBlock;
 import com.alex.mycelialmind.block.MycelialTendrilsBlock;
 import com.alex.mycelialmind.block.PurificationPylonBlock;
 import com.alex.mycelialmind.block.ReclaimedBloomBlock;
-import com.alex.mycelialmind.block.RootCapShelfBlock;
 import com.alex.mycelialmind.block.RootSapMossBlock;
 import com.alex.mycelialmind.block.SovereignNexusBlock;
-import com.alex.mycelialmind.block.SporeBulbBlock;
 import com.alex.mycelialmind.block.SporeUpdraftVentBlock;
-import com.alex.mycelialmind.block.SporeVentBlock;
 import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
 import com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity;
@@ -32,9 +25,7 @@ import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.SporeGliderEntity;
 import com.alex.mycelialmind.entity.SynapticMimicEntity;
 import com.alex.mycelialmind.hive.AcquisitionDifficultyEngine;
-import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
-import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEffects;
@@ -157,41 +148,19 @@ public final class MycelialTopCompat {
             }
 
             private static void appendMobTraitsInfo(IProbeInfo probeInfo, MycelialMob mob) {
-                var traits = mob.getTraits();
-                if (traits.isEmpty()) {
-                    return;
+                MutableComponent list =
+                        com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.formatMobTraitsList(mob);
+                if (list != null) {
+                    probeInfo.mcText(Component.translatable("jade.mycelialmind.traits", list));
                 }
-                var tier2 = mob.getTier2Traits();
-                MutableComponent list = Component.empty();
-                boolean first = true;
-                for (AdaptationTrait t : traits) {
-                    if (!first) {
-                        list.append(", ");
-                    }
-                    list.append(MycelialText.trait(t));
-                    if (tier2.contains(t)) {
-                        list.append(" [N2]");
-                    }
-                    first = false;
-                }
-                probeInfo.mcText(Component.translatable("jade.mycelialmind.traits", list));
             }
 
             private static void appendMobSynergiesInfo(IProbeInfo probeInfo, MycelialMob mob) {
-                var synergies = mob.getSynergies();
-                if (synergies.isEmpty()) {
-                    return;
+                MutableComponent synList =
+                        com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.formatMobSynergiesList(mob);
+                if (synList != null) {
+                    probeInfo.mcText(Component.translatable("jade.mycelialmind.synergies", synList));
                 }
-                MutableComponent synList = Component.empty();
-                boolean first = true;
-                for (HiveSynergy s : synergies) {
-                    if (!first) {
-                        synList.append(", ");
-                    }
-                    synList.append(MycelialText.synergy(s));
-                    first = false;
-                }
-                probeInfo.mcText(Component.translatable("jade.mycelialmind.synergies", synList));
             }
 
             private static void appendMobCommandAndMimicInfo(IProbeInfo probeInfo, MycelialMob mob) {
@@ -494,28 +463,7 @@ public final class MycelialTopCompat {
 
             @org.jetbrains.annotations.Nullable
             private static String resolveStaticBlockKey(Block block) {
-                if (block instanceof SporeBulbBlock) {
-                    return "jade.mycelialmind.spore_bulb";
-                }
-                if (block instanceof EphemeralChitinBlock) {
-                    return "jade.mycelialmind.ephemeral_chitin";
-                }
-                if (block instanceof MycelialRiftBlock) {
-                    return "jade.mycelialmind.mycelial_rift";
-                }
-                if (block instanceof HiveAltarBlock) {
-                    return "jade.mycelialmind.hive_altar";
-                }
-                if (block instanceof MatriarchAltarBlock) {
-                    return "jade.mycelialmind.matriarch_altar";
-                }
-                if (block instanceof SporeVentBlock) {
-                    return "jade.mycelialmind.spore_vent";
-                }
-                if (block instanceof RootCapShelfBlock) {
-                    return "jade.mycelialmind.root_cap_shelf";
-                }
-                return null;
+                return com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.resolveStaticBlockTooltipKey(block);
             }
         }
     }

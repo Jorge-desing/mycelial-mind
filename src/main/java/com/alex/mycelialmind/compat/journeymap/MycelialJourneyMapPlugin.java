@@ -137,11 +137,7 @@ public final class MycelialJourneyMapPlugin implements IClientPlugin {
                 != null) {
             List<PostMatriarchExpeditionSyncPayload.Marker> markers = ClientExpeditionCache.getEnclaves();
             List<com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot> snapshots =
-                    new java.util.ArrayList<>(markers.size());
-            for (var m : markers) {
-                snapshots.add(new com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot(
-                        m.outcomeId(), m.pos().getX(), m.pos().getZ(), m.stability()));
-            }
+                    com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.toEnclaveSnapshots(markers);
             BlockPos siegePos = ClientExpeditionCache.isSiegeActive() ? ClientExpeditionCache.getSiegePos() : null;
             for (int i = 0; i < markers.size(); i++) {
                 PostMatriarchExpeditionSyncPayload.Marker enclave = markers.get(i);

@@ -913,16 +913,14 @@ public final class MycelialGameTests {
             return;
         }
 
-        HiveSyncPayload original = new HiveSyncPayload(
-                hive.getThreatLevel(),
-                HiveSyncPayload.encodeTraits(hive.getActiveTraits()),
-                HiveSyncPayload.encodeTraits(hive.getTier2Traits()),
-                HiveSyncPayload.encodeSynergies(hive.getActiveSynergies()),
-                false,
-                false,
-                BlockPos.ZERO,
-                3,
-                hive.getSuppressionRemainingSeconds(100L));
+        HiveSyncPayload original = HiveSyncPayload.builder()
+                .threatLevel(hive.getThreatLevel())
+                .traits(hive.getActiveTraits())
+                .tier2Traits(hive.getTier2Traits())
+                .synergies(hive.getActiveSynergies())
+                .activeNetworkLinks(3)
+                .suppressionSecondsRemaining(hive.getSuppressionRemainingSeconds(100L))
+                .build();
         var buf = Unpooled.buffer();
         HiveSyncPayload.STREAM_CODEC.encode(buf, original);
         HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
@@ -3254,92 +3252,27 @@ public final class MycelialGameTests {
         BlockPos benchPos = helper.absolutePos(new BlockPos(2, 1, 2));
         try {
             // 1. HiveSyncPayload v11 threshold sync round-trip & ClientHiveCache update
-            HiveSyncPayload payload = new HiveSyncPayload(
-                    35.0,
-                    1,
-                    0,
-                    0,
-                    false,
-                    false,
-                    BlockPos.ZERO,
-                    1,
-                    0,
-                    50.0,
-                    20.0,
-                    10.0,
-                    5.0,
-                    0.0,
-                    2,
-                    1,
-                    24,
-                    28,
-                    benchPos,
-                    List.of(),
-                    List.of(),
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    -1,
-                    0,
-                    0,
-                    0.0,
-                    0,
-                    0,
-                    12.0,
-                    0,
-                    false,
-                    0,
-                    42.5,
-                    165.0);
+            HiveSyncPayload payload = HiveSyncPayload.builder()
+                    .threatLevel(35.0)
+                    .traitMask(1)
+                    .activeNetworkLinks(1)
+                    .meleeScore(50.0)
+                    .projectileScore(20.0)
+                    .fireScore(10.0)
+                    .explosionScore(5.0)
+                    .totalNodes(2)
+                    .totalPylons(1)
+                    .playerAnchorPos(benchPos)
+                    .homeostasisStress(12.0)
+                    .traitActivationThreshold(42.5)
+                    .tier2ActivationThreshold(165.0)
+                    .build();
             var buf = new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer());
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
             HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
             buf.release();
 
-            ClientHiveCache.update(
-                    decoded.threatLevel(),
-                    decoded.decodeTraits(),
-                    decoded.decodeTier2Traits(),
-                    decoded.decodeSynergies(),
-                    decoded.inProtectedZone(),
-                    null,
-                    decoded.activeNetworkLinks(),
-                    decoded.suppressionSecondsRemaining(),
-                    new double[] {
-                        decoded.meleeScore(),
-                        decoded.projectileScore(),
-                        decoded.fireScore(),
-                        decoded.explosionScore(),
-                        decoded.magicScore()
-                    },
-                    decoded.totalNodes(),
-                    decoded.totalPylons(),
-                    decoded.pylonRadius(),
-                    decoded.linkRadius(),
-                    decoded.playerAnchorPos(),
-                    decoded.nearbyNodes(),
-                    decoded.nearbyPylons(),
-                    decoded.fungalTideSecondsRemaining(),
-                    new double[] {
-                        decoded.medicHabitScore(),
-                        decoded.mobilityHabitScore(),
-                        decoded.bastionHabitScore(),
-                        decoded.shadowHabitScore()
-                    },
-                    decoded.falseStimulusOrdinal(),
-                    decoded.deceptionSecondsRemaining(),
-                    decoded.deceptionCooldownSecondsRemaining(),
-                    decoded.nearestVolatileBuffer(),
-                    decoded.squadTacticalStatus(),
-                    decoded.squadStatusSecondsRemaining(),
-                    decoded.homeostasisStress(),
-                    decoded.homeostasisStage(),
-                    decoded.acidRainExposed(),
-                    decoded.smotheredPylonCount(),
-                    decoded.traitActivationThreshold(),
-                    decoded.tier2ActivationThreshold());
+            ClientHiveCache.apply(decoded);
             boolean syncOk = Math.abs(ClientHiveCache.getTraitActivationThreshold() - 42.5) < 0.01
                     && Math.abs(ClientHiveCache.getTier2ActivationThreshold() - 165.0) < 0.01;
 
@@ -3430,8 +3363,7 @@ public final class MycelialGameTests {
             }
             helper.succeed();
         } finally {
-            ClientHiveCache.update(
-                    0.0, java.util.Set.of(), java.util.Set.of(), java.util.Set.of(), false, null, 0, 0, new double[5]);
+            ClientHiveCache.clear();
             level.removeBlock(benchPos, false);
         }
     }

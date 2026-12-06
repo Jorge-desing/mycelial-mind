@@ -115,4 +115,18 @@ final class NetworkCodecSupport {
         }
         return items;
     }
+
+    static void encodeVarInts(ByteBuf buf, int... values) {
+        for (int value : values) {
+            ByteBufCodecs.VAR_INT.encode(buf, value);
+        }
+    }
+
+    static int[] decodeVarInts(ByteBuf buf, int count) {
+        int[] values = new int[count];
+        for (int i = 0; i < count; i++) {
+            values[i] = ByteBufCodecs.VAR_INT.decode(buf);
+        }
+        return values;
+    }
 }

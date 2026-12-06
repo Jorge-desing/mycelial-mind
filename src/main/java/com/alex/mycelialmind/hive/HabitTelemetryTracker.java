@@ -120,9 +120,7 @@ public final class HabitTelemetryTracker {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.isCanceled()
-                || !(event.getAmount() > 0.0F)
-                || event.getEntity().level().isClientSide()) {
+        if (!DamageTelemetryTracker.isActionableServerDamage(event)) {
             return;
         }
         // 1) Mob hitting player -> apply COMBAT_MEDIC / HIGH_MOBILITY counter-adaptations

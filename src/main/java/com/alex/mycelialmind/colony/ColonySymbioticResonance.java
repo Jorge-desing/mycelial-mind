@@ -92,37 +92,11 @@ public final class ColonySymbioticResonance {
     }
 
     public static boolean isAcousticCautionActive(ServerLevel level, SovereignColonyData colony, long nowTick) {
-        if (level == null || colony == null) {
-            return false;
-        }
-        Map<UUID, Long> perDim = CAUTION_UNTIL.get(level.dimension());
-        if (perDim == null) {
-            return false;
-        }
-        Long until = perDim.get(colony.getColonyId());
-        if (until == null) {
-            return false;
-        }
-        if (nowTick >= until) {
-            perDim.remove(colony.getColonyId(), until);
-            return false;
-        }
-        return true;
+        return isTimedEffectActive(CAUTION_UNTIL, level, colony, nowTick);
     }
 
     public static int getCautionRemainingSeconds(ServerLevel level, SovereignColonyData colony, long nowTick) {
-        if (level == null || colony == null) {
-            return 0;
-        }
-        Map<UUID, Long> perDim = CAUTION_UNTIL.get(level.dimension());
-        if (perDim == null) {
-            return 0;
-        }
-        Long until = perDim.get(colony.getColonyId());
-        if (until == null || nowTick >= until) {
-            return 0;
-        }
-        return (int) Math.max(1L, (until - nowTick + 19L) / 20L);
+        return getTimedEffectRemainingSeconds(CAUTION_UNTIL, level, colony, nowTick);
     }
 
     public static void recordTacticalEchoImprint(ServerLevel level, SovereignColonyData colony, long nowTick) {
@@ -135,10 +109,22 @@ public final class ColonySymbioticResonance {
     }
 
     public static boolean isTacticalEchoImprintActive(ServerLevel level, SovereignColonyData colony, long nowTick) {
+        return isTimedEffectActive(TACTICAL_ECHO_UNTIL, level, colony, nowTick);
+    }
+
+    public static int getTacticalEchoRemainingSeconds(ServerLevel level, SovereignColonyData colony, long nowTick) {
+        return getTimedEffectRemainingSeconds(TACTICAL_ECHO_UNTIL, level, colony, nowTick);
+    }
+
+    private static boolean isTimedEffectActive(
+            Map<ResourceKey<Level>, Map<UUID, Long>> store,
+            ServerLevel level,
+            SovereignColonyData colony,
+            long nowTick) {
         if (level == null || colony == null) {
             return false;
         }
-        Map<UUID, Long> perDim = TACTICAL_ECHO_UNTIL.get(level.dimension());
+        Map<UUID, Long> perDim = store.get(level.dimension());
         if (perDim == null) {
             return false;
         }
@@ -153,11 +139,15 @@ public final class ColonySymbioticResonance {
         return true;
     }
 
-    public static int getTacticalEchoRemainingSeconds(ServerLevel level, SovereignColonyData colony, long nowTick) {
+    private static int getTimedEffectRemainingSeconds(
+            Map<ResourceKey<Level>, Map<UUID, Long>> store,
+            ServerLevel level,
+            SovereignColonyData colony,
+            long nowTick) {
         if (level == null || colony == null) {
             return 0;
         }
-        Map<UUID, Long> perDim = TACTICAL_ECHO_UNTIL.get(level.dimension());
+        Map<UUID, Long> perDim = store.get(level.dimension());
         if (perDim == null) {
             return 0;
         }

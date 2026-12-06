@@ -287,49 +287,43 @@ public final class TerrainPlacementPolicy {
         if (level == null || origin == null) {
             return false;
         }
-        int waterBlocks = 0;
-        int lavaBlocks = 0;
-        int totalSamples = 0;
-
-        for (int dy = -1; dy >= -21; dy -= 2) {
-            for (int dx = -4; dx <= 4; dx += 2) {
-                for (int dz = -4; dz <= 4; dz += 2) {
-                    BlockPos p = origin.offset(dx, dy, dz);
-                    if (level.isOutsideBuildHeight(p)) {
-                        continue;
-                    }
-                    totalSamples++;
-                    FluidState fluid = level.getFluidState(p);
-                    if (fluid.is(FluidTags.LAVA)) {
-                        lavaBlocks++;
-                    } else if (fluid.is(FluidTags.WATER)) {
-                        waterBlocks++;
-                    }
-                }
-            }
-        }
+        int[] counts = new int[3];
+        int[] upperCoords = {-4, -2, 0, 2, 4};
+        accumulateSinkholeFluids(level, origin, -1, -21, -2, upperCoords, upperCoords, counts);
 
         int[] dxSamples = {-6, -3, 0, 3, 6};
         int[] dzSamples = {-12, -8, -4, 0, 4, 8, 12};
-        for (int dy = -22; dy >= -32; dy -= 2) {
-            for (int dx : dxSamples) {
-                for (int dz : dzSamples) {
+        accumulateSinkholeFluids(level, origin, -22, -32, -2, dxSamples, dzSamples, counts);
+
+        return isSubterraneanFluidSafe(counts[1], counts[2], counts[0]);
+    }
+
+    private static void accumulateSinkholeFluids(
+            WorldGenLevel level,
+            BlockPos origin,
+            int yStart,
+            int yEnd,
+            int yStep,
+            int[] dxValues,
+            int[] dzValues,
+            int[] counts) {
+        for (int dy = yStart; dy >= yEnd; dy += yStep) {
+            for (int dx : dxValues) {
+                for (int dz : dzValues) {
                     BlockPos p = origin.offset(dx, dy, dz);
                     if (level.isOutsideBuildHeight(p)) {
                         continue;
                     }
-                    totalSamples++;
+                    counts[0]++;
                     FluidState fluid = level.getFluidState(p);
                     if (fluid.is(FluidTags.LAVA)) {
-                        lavaBlocks++;
+                        counts[2]++;
                     } else if (fluid.is(FluidTags.WATER)) {
-                        waterBlocks++;
+                        counts[1]++;
                     }
                 }
             }
         }
-
-        return isSubterraneanFluidSafe(waterBlocks, lavaBlocks, totalSamples);
     }
 
     /**

@@ -181,11 +181,9 @@ public final class HiveSwarmCoordinator {
      */
     public static Vec3 computeContextApproachVector(
             MycelialMob mob, Vec3 targetPos, ServerLevel level, float flankBiasRadians) {
-        AABB box = mob.getBoundingBox().inflate(5.5D);
-        List<MycelialMob> allies =
-                level.getEntitiesOfClass(MycelialMob.class, box, ally -> ally != mob && ally.isAlive());
-        BlockPos pylonPos = mob.isDesynced() ? null : HiveBrainBridge.getNearestPylonPos(mob);
-        boolean hasPylon = pylonPos != null && mob.blockPosition().distSqr(pylonPos) < 144.0D;
+        List<MycelialMob> allies = findNearbyAllies(mob, level);
+        BlockPos pylonPos = resolveNearbyPylon(mob, 144.0D);
+        boolean hasPylon = pylonPos != null;
 
         NeighborScratch scratch = NEIGHBOR_SCRATCH.get();
         int allyCount = Math.min(allies.size(), MAX_STEERING_NEIGHBORS);
@@ -224,13 +222,22 @@ public final class HiveSwarmCoordinator {
         return computeSwarmSteeringInternal(mob, level, false, mob.position());
     }
 
+    private static List<MycelialMob> findNearbyAllies(MycelialMob mob, ServerLevel level) {
+        return level.getEntitiesOfClass(
+                MycelialMob.class, mob.getBoundingBox().inflate(5.5D), ally -> ally != mob && ally.isAlive());
+    }
+
+    @javax.annotation.Nullable
+    private static BlockPos resolveNearbyPylon(MycelialMob mob, double maxDistSq) {
+        BlockPos pylonPos = mob.isDesynced() ? null : HiveBrainBridge.getNearestPylonPos(mob);
+        return (pylonPos != null && mob.blockPosition().distSqr(pylonPos) < maxDistSq) ? pylonPos : null;
+    }
+
     private static Vec3 computeSwarmSteeringInternal(
             MycelialMob mob, ServerLevel level, boolean includeArrive, Vec3 targetPos) {
-        AABB box = mob.getBoundingBox().inflate(5.5D);
-        List<MycelialMob> allies =
-                level.getEntitiesOfClass(MycelialMob.class, box, ally -> ally != mob && ally.isAlive());
-        BlockPos pylonPos = mob.isDesynced() ? null : HiveBrainBridge.getNearestPylonPos(mob);
-        boolean hasPylon = pylonPos != null && mob.blockPosition().distSqr(pylonPos) < 100.0D;
+        List<MycelialMob> allies = findNearbyAllies(mob, level);
+        BlockPos pylonPos = resolveNearbyPylon(mob, 100.0D);
+        boolean hasPylon = pylonPos != null;
 
         if (allies.isEmpty() && !includeArrive && !hasPylon) {
             return Vec3.ZERO;

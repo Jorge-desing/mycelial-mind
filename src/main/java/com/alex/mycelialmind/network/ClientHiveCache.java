@@ -76,550 +76,66 @@ public final class ClientHiveCache {
     private ClientHiveCache() {}
 
     public static void clear() {
-        update(
-                0.0,
-                Set.of(),
-                Set.of(),
-                Set.of(),
-                false,
-                null,
-                0,
-                0,
-                new double[StimulusType.values().length],
-                0,
-                0,
-                24,
-                28,
-                BlockPos.ZERO,
-                List.of(),
-                List.of(),
-                0,
-                new double[PlayerHabit.values().length],
-                -1,
-                0,
-                0,
-                0.0,
-                0,
-                0,
-                0.0,
-                0,
-                false,
-                0,
-                70.0,
-                200.0,
-                0,
-                List.of(),
-                List.of(),
-                false,
-                false,
-                0);
+        apply(HiveSyncPayload.EMPTY);
     }
 
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores) {
-        update(
-                threat,
-                traits,
-                tier2,
-                synergies,
-                protectedZone,
-                nearestNode,
-                networkLinks,
-                suppressionSeconds,
-                scores,
-                0,
-                0,
-                24,
-                28,
-                BlockPos.ZERO,
-                List.of(),
-                List.of(),
-                0);
-    }
-
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores,
-            int nodesTotal,
-            int pylonsTotal,
-            int pylonRad,
-            int linkRad,
-            BlockPos anchorPos,
-            List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons) {
-        update(
-                threat,
-                traits,
-                tier2,
-                synergies,
-                protectedZone,
-                nearestNode,
-                networkLinks,
-                suppressionSeconds,
-                scores,
-                nodesTotal,
-                pylonsTotal,
-                pylonRad,
-                linkRad,
-                anchorPos,
-                nodes,
-                pylons,
-                0);
-    }
-
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores,
-            int nodesTotal,
-            int pylonsTotal,
-            int pylonRad,
-            int linkRad,
-            BlockPos anchorPos,
-            List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons,
-            int tideSeconds) {
-        update(
-                threat,
-                traits,
-                tier2,
-                synergies,
-                protectedZone,
-                nearestNode,
-                networkLinks,
-                suppressionSeconds,
-                scores,
-                nodesTotal,
-                pylonsTotal,
-                pylonRad,
-                linkRad,
-                anchorPos,
-                nodes,
-                pylons,
-                tideSeconds,
-                new double[4],
-                -1,
-                0,
-                0,
-                0.0,
-                0,
-                0);
-    }
-
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores,
-            int nodesTotal,
-            int pylonsTotal,
-            int pylonRad,
-            int linkRad,
-            BlockPos anchorPos,
-            List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons,
-            int tideSeconds,
-            double[] habits,
-            int falseOrd,
-            int decSec,
-            int decCdSec,
-            double nearestVol) {
-        update(
-                threat,
-                traits,
-                tier2,
-                synergies,
-                protectedZone,
-                nearestNode,
-                networkLinks,
-                suppressionSeconds,
-                scores,
-                nodesTotal,
-                pylonsTotal,
-                pylonRad,
-                linkRad,
-                anchorPos,
-                nodes,
-                pylons,
-                tideSeconds,
-                habits,
-                falseOrd,
-                decSec,
-                decCdSec,
-                nearestVol,
-                0,
-                0);
-    }
-
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores,
-            int nodesTotal,
-            int pylonsTotal,
-            int pylonRad,
-            int linkRad,
-            BlockPos anchorPos,
-            List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons,
-            int tideSeconds,
-            double[] habits,
-            int falseOrd,
-            int decSec,
-            int decCdSec,
-            double nearestVol,
-            int squadStatus,
-            int squadSec) {
-        update(
-                threat,
-                traits,
-                tier2,
-                synergies,
-                protectedZone,
-                nearestNode,
-                networkLinks,
-                suppressionSeconds,
-                scores,
-                nodesTotal,
-                pylonsTotal,
-                pylonRad,
-                linkRad,
-                anchorPos,
-                nodes,
-                pylons,
-                tideSeconds,
-                habits,
-                falseOrd,
-                decSec,
-                decCdSec,
-                nearestVol,
-                squadStatus,
-                squadSec,
-                0.0,
-                0,
-                false,
-                0);
-    }
-
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores,
-            int nodesTotal,
-            int pylonsTotal,
-            int pylonRad,
-            int linkRad,
-            BlockPos anchorPos,
-            List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons,
-            int tideSeconds,
-            double[] habits,
-            int falseOrd,
-            int decSec,
-            int decCdSec,
-            double nearestVol,
-            int squadStatus,
-            int squadSec,
-            double homeoStress,
-            int homeoStage,
-            boolean acidExposed,
-            int smotheredPylons) {
-        update(
-                threat,
-                traits,
-                tier2,
-                synergies,
-                protectedZone,
-                nearestNode,
-                networkLinks,
-                suppressionSeconds,
-                scores,
-                nodesTotal,
-                pylonsTotal,
-                pylonRad,
-                linkRad,
-                anchorPos,
-                nodes,
-                pylons,
-                tideSeconds,
-                habits,
-                falseOrd,
-                decSec,
-                decCdSec,
-                nearestVol,
-                squadStatus,
-                squadSec,
-                homeoStress,
-                homeoStage,
-                acidExposed,
-                smotheredPylons,
-                70.0,
-                200.0);
-    }
-
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores,
-            int nodesTotal,
-            int pylonsTotal,
-            int pylonRad,
-            int linkRad,
-            BlockPos anchorPos,
-            List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons,
-            int tideSeconds,
-            double[] habits,
-            int falseOrd,
-            int decSec,
-            int decCdSec,
-            double nearestVol,
-            int squadStatus,
-            int squadSec,
-            double homeoStress,
-            int homeoStage,
-            boolean acidExposed,
-            int smotheredPylonsCount,
-            double traitThreshold,
-            double tier2Threshold) {
-        update(
-                threat,
-                traits,
-                tier2,
-                synergies,
-                protectedZone,
-                nearestNode,
-                networkLinks,
-                suppressionSeconds,
-                scores,
-                nodesTotal,
-                pylonsTotal,
-                pylonRad,
-                linkRad,
-                anchorPos,
-                nodes,
-                pylons,
-                tideSeconds,
-                habits,
-                falseOrd,
-                decSec,
-                decCdSec,
-                nearestVol,
-                squadStatus,
-                squadSec,
-                homeoStress,
-                homeoStage,
-                acidExposed,
-                smotheredPylonsCount,
-                traitThreshold,
-                tier2Threshold,
-                0,
-                List.of(),
-                List.of());
-    }
-
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores,
-            int nodesTotal,
-            int pylonsTotal,
-            int pylonRad,
-            int linkRad,
-            BlockPos anchorPos,
-            List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons,
-            int tideSeconds,
-            double[] habits,
-            int falseOrd,
-            int decSec,
-            int decCdSec,
-            double nearestVol,
-            int squadStatus,
-            int squadSec,
-            double homeoStress,
-            int homeoStage,
-            boolean acidExposed,
-            int smotheredPylonsCount,
-            double traitThreshold,
-            double tier2Threshold,
-            int homeoSensitization,
-            List<BlockPos> smotheredPylonList,
-            List<HiveSyncPayload.InflamedChunkMarker> inflamedChunkList) {
-        update(
-                threat,
-                traits,
-                tier2,
-                synergies,
-                protectedZone,
-                nearestNode,
-                networkLinks,
-                suppressionSeconds,
-                scores,
-                nodesTotal,
-                pylonsTotal,
-                pylonRad,
-                linkRad,
-                anchorPos,
-                nodes,
-                pylons,
-                tideSeconds,
-                habits,
-                falseOrd,
-                decSec,
-                decCdSec,
-                nearestVol,
-                squadStatus,
-                squadSec,
-                homeoStress,
-                homeoStage,
-                acidExposed,
-                smotheredPylonsCount,
-                traitThreshold,
-                tier2Threshold,
-                homeoSensitization,
-                smotheredPylonList,
-                inflamedChunkList,
-                false,
-                false,
-                0);
-    }
-
-    public static void update(
-            double threat,
-            Set<AdaptationTrait> traits,
-            Set<AdaptationTrait> tier2,
-            Set<HiveSynergy> synergies,
-            boolean protectedZone,
-            @Nullable BlockPos nearestNode,
-            int networkLinks,
-            int suppressionSeconds,
-            double[] scores,
-            int nodesTotal,
-            int pylonsTotal,
-            int pylonRad,
-            int linkRad,
-            BlockPos anchorPos,
-            List<HiveSyncPayload.NodeMarker> nodes,
-            List<BlockPos> pylons,
-            int tideSeconds,
-            double[] habits,
-            int falseOrd,
-            int decSec,
-            int decCdSec,
-            double nearestVol,
-            int squadStatus,
-            int squadSec,
-            double homeoStress,
-            int homeoStage,
-            boolean acidExposed,
-            int smotheredPylonsCount,
-            double traitThreshold,
-            double tier2Threshold,
-            int homeoSensitization,
-            List<BlockPos> smotheredPylonList,
-            List<HiveSyncPayload.InflamedChunkMarker> inflamedChunkList,
-            boolean breached,
-            boolean defeated,
-            int remissionSeconds) {
-        threatLevel = threat;
+    public static void apply(HiveSyncPayload payload) {
+        HiveSyncPayload safe = payload != null ? payload : HiveSyncPayload.EMPTY;
+        threatLevel = safe.threatLevel();
+        Set<AdaptationTrait> traits = safe.decodeTraits();
         activeTraits = traits.isEmpty() ? EnumSet.noneOf(AdaptationTrait.class) : EnumSet.copyOf(traits);
+        Set<AdaptationTrait> tier2 = safe.decodeTier2Traits();
         tier2Traits = tier2.isEmpty() ? EnumSet.noneOf(AdaptationTrait.class) : EnumSet.copyOf(tier2);
+        Set<HiveSynergy> synergies = safe.decodeSynergies();
         activeSynergies = synergies.isEmpty() ? EnumSet.noneOf(HiveSynergy.class) : EnumSet.copyOf(synergies);
-        inProtectedZone = protectedZone;
-        nearestNodePos = nearestNode;
-        activeNetworkLinks = networkLinks;
-        suppressionSecondsRemaining = suppressionSeconds;
-        StimulusType[] types = StimulusType.values();
-        for (int i = 0; i < types.length && i < scores.length; i++) {
-            stimulusScores.put(types[i], scores[i]);
-        }
-        totalNodes = nodesTotal;
-        totalPylons = pylonsTotal;
-        pylonRadius = pylonRad;
-        linkRadius = linkRad;
-        playerAnchorPos = anchorPos;
-        nearbyNodes = List.copyOf(nodes);
-        nearbyPylons = List.copyOf(pylons);
-        fungalTideSecondsRemaining = tideSeconds;
-        PlayerHabit[] habitVals = PlayerHabit.values();
-        for (int i = 0; i < habitVals.length && i < habits.length; i++) {
-            habitScores.put(habitVals[i], habits[i]);
-        }
-        falseStimulusOrdinal = falseOrd;
-        deceptionSecondsRemaining = decSec;
-        deceptionCooldownSecondsRemaining = decCdSec;
-        nearestVolatileBuffer = nearestVol;
-        squadTacticalStatus = squadStatus;
-        squadStatusSecondsRemaining = squadSec;
-        homeostasisStress = homeoStress;
-        homeostasisStage = homeoStage;
-        acidRainExposed = acidExposed;
-        smotheredPylonCount = smotheredPylonsCount;
-        double safeN1 = Double.isFinite(traitThreshold) ? Math.max(1.0, traitThreshold) : 70.0;
-        double safeN2 = Double.isFinite(tier2Threshold)
-                ? Math.max(safeN1 + 1.0, tier2Threshold)
+        inProtectedZone = safe.inProtectedZone();
+        nearestNodePos = safe.hasNearestNode() ? safe.nearestNodePos() : null;
+        activeNetworkLinks = safe.activeNetworkLinks();
+        suppressionSecondsRemaining = safe.suppressionSecondsRemaining();
+        stimulusScores.put(StimulusType.MELEE, safe.meleeScore());
+        stimulusScores.put(StimulusType.PROJECTILE, safe.projectileScore());
+        stimulusScores.put(StimulusType.FIRE, safe.fireScore());
+        stimulusScores.put(StimulusType.EXPLOSION, safe.explosionScore());
+        stimulusScores.put(StimulusType.MAGIC, safe.magicScore());
+        totalNodes = safe.totalNodes();
+        totalPylons = safe.totalPylons();
+        pylonRadius = safe.pylonRadius();
+        linkRadius = safe.linkRadius();
+        playerAnchorPos = safe.playerAnchorPos() != null ? safe.playerAnchorPos() : BlockPos.ZERO;
+        nearbyNodes = safe.nearbyNodes() != null ? List.copyOf(safe.nearbyNodes()) : List.of();
+        nearbyPylons = safe.nearbyPylons() != null ? List.copyOf(safe.nearbyPylons()) : List.of();
+        fungalTideSecondsRemaining = safe.fungalTideSecondsRemaining();
+        habitScores.put(PlayerHabit.COMBAT_MEDIC, safe.medicHabitScore());
+        habitScores.put(PlayerHabit.HIGH_MOBILITY, safe.mobilityHabitScore());
+        habitScores.put(PlayerHabit.BASTION_BUILDER, safe.bastionHabitScore());
+        habitScores.put(PlayerHabit.SHADOW_INFILTRATOR, safe.shadowHabitScore());
+        falseStimulusOrdinal = safe.falseStimulusOrdinal();
+        deceptionSecondsRemaining = safe.deceptionSecondsRemaining();
+        deceptionCooldownSecondsRemaining = safe.deceptionCooldownSecondsRemaining();
+        nearestVolatileBuffer = safe.nearestVolatileBuffer();
+        squadTacticalStatus = safe.squadTacticalStatus();
+        squadStatusSecondsRemaining = safe.squadStatusSecondsRemaining();
+        homeostasisStress = safe.homeostasisStress();
+        homeostasisStage = safe.homeostasisStage();
+        acidRainExposed = safe.acidRainExposed();
+        smotheredPylonCount = safe.smotheredPylonCount();
+        double safeN1 = Double.isFinite(safe.traitActivationThreshold())
+                ? Math.max(1.0, safe.traitActivationThreshold())
+                : 70.0;
+        double safeN2 = Double.isFinite(safe.tier2ActivationThreshold())
+                ? Math.max(safeN1 + 1.0, safe.tier2ActivationThreshold())
                 : Math.max(safeN1 + 1.0, 200.0);
         traitActivationThreshold = safeN1;
         tier2ActivationThreshold = safeN2;
-        homeostasisSensitization = Math.max(0, Math.min(3, homeoSensitization));
-        smotheredPylons = smotheredPylonList == null || smotheredPylonList.isEmpty()
-                ? Set.of()
-                : Set.copyOf(new HashSet<>(smotheredPylonList));
-        inflamedChunks = inflamedChunkList == null ? List.of() : List.copyOf(inflamedChunkList);
-        deepMyceliumBreached = breached;
-        matriarchDefeated = defeated;
-        matriarchRemissionSecondsRemaining = Math.max(0, remissionSeconds);
+        homeostasisSensitization = Math.max(0, Math.min(3, safe.homeostasisSensitization()));
+        List<BlockPos> smotheredList = safe.smotheredPylons();
+        smotheredPylons =
+                smotheredList == null || smotheredList.isEmpty() ? Set.of() : Set.copyOf(new HashSet<>(smotheredList));
+        List<HiveSyncPayload.InflamedChunkMarker> inflamedList = safe.inflamedChunks();
+        inflamedChunks = inflamedList == null ? List.of() : List.copyOf(inflamedList);
+        deepMyceliumBreached = safe.deepMyceliumBreached();
+        matriarchDefeated = safe.matriarchDefeated();
+        matriarchRemissionSecondsRemaining = Math.max(0, safe.matriarchRemissionSecondsRemaining());
         notifyUpdateListeners();
     }
 

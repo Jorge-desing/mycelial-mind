@@ -323,43 +323,14 @@ public final class HomeostasisAndHyphalGameTests {
                     level, anchor, 1, DimensionalHomeostasisEngine.TRUCE_PHEROMONE_SEDATION, null);
             double afterPheromone = data.getStress(chunk);
 
-            HiveSyncPayload payload = new HiveSyncPayload(
-                    33.0,
-                    0,
-                    0,
-                    0,
-                    false,
-                    false,
-                    BlockPos.ZERO,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    24,
-                    28,
-                    anchor,
-                    List.of(),
-                    List.of(),
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    -1,
-                    0,
-                    0,
-                    0.0,
-                    0,
-                    0,
-                    82.5,
-                    2,
-                    true,
-                    1);
+            HiveSyncPayload payload = HiveSyncPayload.builder()
+                    .threatLevel(33.0)
+                    .playerAnchorPos(anchor)
+                    .homeostasisStress(82.5)
+                    .homeostasisStage(2)
+                    .acidRainExposed(true)
+                    .smotheredPylonCount(1)
+                    .build();
             var buf = new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer());
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
             HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
@@ -466,48 +437,20 @@ public final class HomeostasisAndHyphalGameTests {
             int sensAfter = data.getSensitization(mainChunk);
 
             // 7. HiveSyncPayload v12 round-trip with sensitization, smothered pylons & inflamed chunks
-            HiveSyncPayload payload = new HiveSyncPayload(
-                    40.0,
-                    0,
-                    0,
-                    0,
-                    false,
-                    false,
-                    BlockPos.ZERO,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    1,
-                    24,
-                    28,
-                    base,
-                    List.of(),
-                    List.of(expTurretPos),
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    -1,
-                    0,
-                    0,
-                    0.0,
-                    0,
-                    0,
-                    88.0,
-                    2,
-                    true,
-                    1,
-                    70.0,
-                    200.0,
-                    2,
-                    List.of(expTurretPos),
-                    List.of(new HiveSyncPayload.InflamedChunkMarker(mainChunk.x, mainChunk.z, 88, 2, 2)));
+            HiveSyncPayload payload = HiveSyncPayload.builder()
+                    .threatLevel(40.0)
+                    .totalPylons(1)
+                    .playerAnchorPos(base)
+                    .nearbyPylons(List.of(expTurretPos))
+                    .homeostasisStress(88.0)
+                    .homeostasisStage(2)
+                    .acidRainExposed(true)
+                    .smotheredPylonCount(1)
+                    .homeostasisSensitization(2)
+                    .smotheredPylons(List.of(expTurretPos))
+                    .inflamedChunks(
+                            List.of(new HiveSyncPayload.InflamedChunkMarker(mainChunk.x, mainChunk.z, 88, 2, 2)))
+                    .build();
             var buf = new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer());
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
             HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
@@ -599,51 +542,16 @@ public final class HomeostasisAndHyphalGameTests {
             double scaledAfter = DimensionalHomeostasisDirector.applyProgressionStressScaling(targetLevel, 10.0);
             double calmedStress = deepHomeo.getStress(new ChunkPos(anchor));
 
-            HiveSyncPayload payload = new HiveSyncPayload(
-                    42.0,
-                    1,
-                    0,
-                    0,
-                    false,
-                    false,
-                    BlockPos.ZERO,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    24,
-                    28,
-                    anchor,
-                    List.of(),
-                    List.of(),
-                    0,
-                    0,
-                    0,
-                    0,
-                    0,
-                    -1,
-                    0,
-                    0,
-                    0.0,
-                    0,
-                    0,
-                    25.0,
-                    0,
-                    false,
-                    0,
-                    70.0,
-                    200.0,
-                    1,
-                    List.of(),
-                    List.of(),
-                    true,
-                    true,
-                    1200);
+            HiveSyncPayload payload = HiveSyncPayload.builder()
+                    .threatLevel(42.0)
+                    .traitMask(1)
+                    .playerAnchorPos(anchor)
+                    .homeostasisStress(25.0)
+                    .homeostasisSensitization(1)
+                    .deepMyceliumBreached(true)
+                    .matriarchDefeated(true)
+                    .matriarchRemissionSecondsRemaining(1200)
+                    .build();
             var buf = new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer());
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
             HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);

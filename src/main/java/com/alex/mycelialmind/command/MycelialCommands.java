@@ -1532,78 +1532,33 @@ public final class MycelialCommands {
         var genericDmg = level.damageSources().generic();
         for (EntityType<? extends MycelialMob> type : mycelialTypes) {
             MycelialMob mob = type.create(level);
-            if (mob == null) {
-                entitySoundsOk = false;
-                break;
-            }
-            try {
-                SoundEvent amb = mob.resolveAmbientSound();
-                SoundEvent hurt = mob.resolveHurtSound(genericDmg);
-                SoundEvent death = mob.resolveDeathSound();
-                if (amb == null
-                        || hurt == null
-                        || death == null
-                        || !MycelialMind.MODID.equals(amb.getLocation().getNamespace())
-                        || !MycelialMind.MODID.equals(hurt.getLocation().getNamespace())
-                        || !MycelialMind.MODID.equals(death.getLocation().getNamespace())) {
-                    entitySoundsOk = false;
-                } else {
-                    distinctAmbient.add(amb.getLocation());
-                    distinctHurt.add(hurt.getLocation());
-                    distinctDeath.add(death.getLocation());
-                }
-            } finally {
-                mob.discard();
-            }
+            entitySoundsOk &= recordEntitySoundSet(
+                    mob,
+                    mob == null ? null : mob::resolveAmbientSound,
+                    mob == null ? null : () -> mob.resolveHurtSound(genericDmg),
+                    mob == null ? null : mob::resolveDeathSound,
+                    distinctAmbient,
+                    distinctHurt,
+                    distinctDeath);
         }
         PurifierDroneEntity drone = ModEntities.PURIFIER_DRONE.get().create(level);
-        if (drone == null) {
-            entitySoundsOk = false;
-        } else {
-            try {
-                SoundEvent amb = drone.resolveAmbientSound();
-                SoundEvent hurt = drone.resolveHurtSound(genericDmg);
-                SoundEvent death = drone.resolveDeathSound();
-                if (amb == null
-                        || hurt == null
-                        || death == null
-                        || !MycelialMind.MODID.equals(amb.getLocation().getNamespace())
-                        || !MycelialMind.MODID.equals(hurt.getLocation().getNamespace())
-                        || !MycelialMind.MODID.equals(death.getLocation().getNamespace())) {
-                    entitySoundsOk = false;
-                } else {
-                    distinctAmbient.add(amb.getLocation());
-                    distinctHurt.add(hurt.getLocation());
-                    distinctDeath.add(death.getLocation());
-                }
-            } finally {
-                drone.discard();
-            }
-        }
+        entitySoundsOk &= recordEntitySoundSet(
+                drone,
+                drone == null ? null : drone::resolveAmbientSound,
+                drone == null ? null : () -> drone.resolveHurtSound(genericDmg),
+                drone == null ? null : drone::resolveDeathSound,
+                distinctAmbient,
+                distinctHurt,
+                distinctDeath);
         MycelialChimeraEntity chimera = ModEntities.MYCELIAL_CHIMERA.get().create(level);
-        if (chimera == null) {
-            entitySoundsOk = false;
-        } else {
-            try {
-                SoundEvent amb = chimera.resolveAmbientSound();
-                SoundEvent hurt = chimera.resolveHurtSound(genericDmg);
-                SoundEvent death = chimera.resolveDeathSound();
-                if (amb == null
-                        || hurt == null
-                        || death == null
-                        || !MycelialMind.MODID.equals(amb.getLocation().getNamespace())
-                        || !MycelialMind.MODID.equals(hurt.getLocation().getNamespace())
-                        || !MycelialMind.MODID.equals(death.getLocation().getNamespace())) {
-                    entitySoundsOk = false;
-                } else {
-                    distinctAmbient.add(amb.getLocation());
-                    distinctHurt.add(hurt.getLocation());
-                    distinctDeath.add(death.getLocation());
-                }
-            } finally {
-                chimera.discard();
-            }
-        }
+        entitySoundsOk &= recordEntitySoundSet(
+                chimera,
+                chimera == null ? null : chimera::resolveAmbientSound,
+                chimera == null ? null : () -> chimera.resolveHurtSound(genericDmg),
+                chimera == null ? null : chimera::resolveDeathSound,
+                distinctAmbient,
+                distinctHurt,
+                distinctDeath);
 
         var cBosses = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("c", "bosses"));
         boolean equipmentTagsOk = new ItemStack(ModItems.SYMBIOTIC_BLADE.get()).is(ItemTags.SWORDS)
@@ -2182,11 +2137,46 @@ public final class MycelialCommands {
         }
     }
 
+    private static boolean recordEntitySoundSet(
+            @javax.annotation.Nullable net.minecraft.world.entity.Entity entity,
+            @javax.annotation.Nullable java.util.function.Supplier<SoundEvent> ambient,
+            @javax.annotation.Nullable java.util.function.Supplier<SoundEvent> hurt,
+            @javax.annotation.Nullable java.util.function.Supplier<SoundEvent> death,
+            Set<ResourceLocation> distinctAmbient,
+            Set<ResourceLocation> distinctHurt,
+            Set<ResourceLocation> distinctDeath) {
+        if (entity == null || ambient == null || hurt == null || death == null) {
+            return false;
+        }
+        try {
+            SoundEvent amb = ambient.get();
+            SoundEvent hur = hurt.get();
+            SoundEvent dea = death.get();
+            if (amb == null
+                    || hur == null
+                    || dea == null
+                    || !MycelialMind.MODID.equals(amb.getLocation().getNamespace())
+                    || !MycelialMind.MODID.equals(hur.getLocation().getNamespace())
+                    || !MycelialMind.MODID.equals(dea.getLocation().getNamespace())) {
+                return false;
+            }
+            distinctAmbient.add(amb.getLocation());
+            distinctHurt.add(hur.getLocation());
+            distinctDeath.add(dea.getLocation());
+            return true;
+        } finally {
+            entity.discard();
+        }
+    }
+
+    private static com.alex.mycelialmind.colony.SovereignColonyData findNearestColony256(CommandSourceStack source) {
+        return com.alex.mycelialmind.colony.SovereignColonySavedData.get(source.getLevel())
+                .findNearestColony(BlockPos.containing(source.getPosition()), null, 256.0D);
+    }
+
     private static int reportColonyStatus(CommandSourceStack source) {
-        ServerLevel level = source.getLevel();
-        BlockPos origin = BlockPos.containing(source.getPosition());
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        var nearest = saved.findNearestColony(origin, null, 256.0D);
+        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(source.getLevel());
+        var nearest = findNearestColony256(source);
         if (nearest == null) {
             source.sendSuccess(
                     () -> Component.literal("[Colony] No Sovereign Colony found within 256 blocks. Total in dim: "
@@ -2221,9 +2211,7 @@ public final class MycelialCommands {
                             + ". Valid: harvester, excavator, courier, architect, sentinel");
         }
         ServerLevel level = source.getLevel();
-        BlockPos origin = BlockPos.containing(source.getPosition());
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        var nearest = saved.findNearestColony(origin, null, 256.0D);
+        var nearest = findNearestColony256(source);
         if (nearest == null
                 || !(level.getBlockEntity(nearest.getNexusPos())
                         instanceof com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity nexus)) {
@@ -2245,9 +2233,7 @@ public final class MycelialCommands {
 
     private static int upgradeColonyCmd(CommandSourceStack source) {
         ServerLevel level = source.getLevel();
-        BlockPos origin = BlockPos.containing(source.getPosition());
-        var nearest = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level)
-                .findNearestColony(origin, null, 256.0D);
+        var nearest = findNearestColony256(source);
         if (nearest == null
                 || !(level.getBlockEntity(nearest.getNexusPos())
                         instanceof com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity nexus)) {
@@ -2265,16 +2251,14 @@ public final class MycelialCommands {
     }
 
     private static int addColonyBiomassCmd(CommandSourceStack source, int amount) {
-        ServerLevel level = source.getLevel();
-        BlockPos origin = BlockPos.containing(source.getPosition());
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        var nearest = saved.findNearestColony(origin, null, 256.0D);
+        var nearest = findNearestColony256(source);
         if (nearest == null) {
             return fail(source, "[Colony] No Sovereign Nexus found within 256 blocks.");
         }
         nearest.enableAdministrativeOverride();
         int added = nearest.addBiomass(amount);
-        saved.setDirty();
+        com.alex.mycelialmind.colony.SovereignColonySavedData.get(source.getLevel())
+                .setDirty();
         source.sendSuccess(
                 () -> Component.literal(
                                 "[Colony] Added " + added + " biomass (Total=" + nearest.getBiomassStored() + ").")
@@ -2550,20 +2534,33 @@ public final class MycelialCommands {
                         + " profile=" + rawBrain.getActiveProfile() + (changed ? " (switched)" : " (unchanged)"));
     }
 
-    private static int setAiPausedCommand(CommandSourceStack source, boolean paused, int radius) {
+    private record AiBrainTarget(LivingEntity entity, HiveBrain<?> brain, String label) {}
+
+    @javax.annotation.Nullable
+    private static AiBrainTarget resolveNearestAiBrainTarget(CommandSourceStack source, int radius) {
         LivingEntity nearest = findNearestBrainOwner(source, radius);
         if (nearest == null) {
-            return fail(source, "[Mycelial AI] No HiveBrainOwner within " + radius + "m.");
+            fail(source, "[Mycelial AI] No HiveBrainOwner within " + radius + "m.");
+            return null;
         }
         HiveBrain<?> brain = ((HiveBrainOwner<?>) nearest).getHiveBrain();
         if (brain == null) {
-            return fail(source, "[Mycelial AI] Target entity has null HiveBrain.");
+            fail(source, "[Mycelial AI] Target entity has null HiveBrain.");
+            return null;
         }
-        brain.setPaused(paused, source.getLevel().getGameTime());
+        return new AiBrainTarget(
+                nearest, brain, nearest.getType().getDescription().getString() + " #" + nearest.getId());
+    }
+
+    private static int setAiPausedCommand(CommandSourceStack source, boolean paused, int radius) {
+        AiBrainTarget target = resolveNearestAiBrainTarget(source, radius);
+        if (target == null) {
+            return 0;
+        }
+        target.brain().setPaused(paused, source.getLevel().getGameTime());
         source.sendSuccess(
-                () -> Component.literal("[Mycelial AI] "
-                                + nearest.getType().getDescription().getString() + " #" + nearest.getId()
-                                + " paused=" + brain.isPaused())
+                () -> Component.literal("[Mycelial AI] " + target.label() + " paused="
+                                + target.brain().isPaused())
                         .withStyle(ChatFormatting.YELLOW),
                 false);
         return 1;
@@ -2608,45 +2605,36 @@ public final class MycelialCommands {
     }
 
     private static int reportAiCortex(CommandSourceStack source, int radius) {
-        LivingEntity nearest = findNearestBrainOwner(source, radius);
-        if (nearest == null) {
-            return fail(source, "[Mycelial AI] No HiveBrainOwner within " + radius + "m.");
-        }
-        HiveBrain<?> brain = ((HiveBrainOwner<?>) nearest).getHiveBrain();
-        if (brain == null) {
-            return fail(source, "[Mycelial AI] Target entity has null HiveBrain.");
+        AiBrainTarget target = resolveNearestAiBrainTarget(source, radius);
+        if (target == null) {
+            return 0;
         }
         long now = source.getLevel().getGameTime();
-        String entityLabel = nearest.getType().getDescription().getString() + " #" + nearest.getId();
         source.sendSuccess(
-                () -> Component.literal("[Mycelial AI Cortex] " + entityLabel
-                                + " | " + brain.getSensoryCortex().formatCompact(now)
-                                + " | syn={" + brain.getSynapticWeights().formatAll() + "}")
+                () -> Component.literal("[Mycelial AI Cortex] " + target.label()
+                                + " | " + target.brain().getSensoryCortex().formatCompact(now)
+                                + " | syn={"
+                                + target.brain().getSynapticWeights().formatAll() + "}")
                         .withStyle(ChatFormatting.AQUA),
                 false);
         return 1;
     }
 
     private static int reportAiPlan(CommandSourceStack source, int radius) {
-        LivingEntity nearest = findNearestBrainOwner(source, radius);
-        if (nearest == null) {
-            return fail(source, "[Mycelial AI] No HiveBrainOwner within " + radius + "m.");
+        AiBrainTarget target = resolveNearestAiBrainTarget(source, radius);
+        if (target == null) {
+            return 0;
         }
-        HiveBrain<?> brain = ((HiveBrainOwner<?>) nearest).getHiveBrain();
-        if (brain == null) {
-            return fail(source, "[Mycelial AI] Target entity has null HiveBrain.");
-        }
-        String entityLabel = nearest.getType().getDescription().getString() + " #" + nearest.getId();
-        var planner = brain.getTacticalPlanner();
+        var planner = target.brain().getTacticalPlanner();
         source.sendSuccess(
-                () -> Component.literal("[Mycelial AI Plan] " + entityLabel
+                () -> Component.literal("[Mycelial AI Plan] " + target.label()
                                 + " | active=" + planner.formatCompact()
                                 + " | score=" + String.format(Locale.ROOT, "%.2f", planner.getActivePlanScore())
                                 + " | done=" + planner.getCompletedPlans()
                                 + " aborted=" + planner.getAbortedPlans())
                         .withStyle(ChatFormatting.AQUA),
                 false);
-        for (HiveBrainTrace.Entry entry : brain.getTrace().recentEntries()) {
+        for (HiveBrainTrace.Entry entry : target.brain().getTrace().recentEntries()) {
             if (entry.kind() == HiveBrainTrace.EventKind.PLAN || entry.kind() == HiveBrainTrace.EventKind.SYNAPSE) {
                 source.sendSuccess(
                         () -> Component.literal(" - " + entry.format()).withStyle(ChatFormatting.GRAY), false);
@@ -2739,32 +2727,39 @@ public final class MycelialCommands {
         return 1;
     }
 
-    private static int reportMindStatus(CommandSourceStack source) {
+    private record MindPredictionSnapshot(
+            HiveMindSavedData hive,
+            com.alex.mycelialmind.hive.HiveCognitiveBandwidth.BandwidthSnapshot bandwidth,
+            String predictionSummary) {}
+
+    private static MindPredictionSnapshot captureMindPredictionSnapshot(CommandSourceStack source) {
         ServerLevel level = source.getLevel();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         long now = level.getGameTime();
         var bw = com.alex.mycelialmind.hive.HiveBlackboard.getCognitiveBandwidth(level);
         var falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
-        String pred = hive.getPredictiveCortex().formatCompact(bw.bandwidth(), falseHint, now);
-        String camp = hive.getCampaignDirector().formatCompact();
+        return new MindPredictionSnapshot(
+                hive, bw, hive.getPredictiveCortex().formatCompact(bw.bandwidth(), falseHint, now));
+    }
+
+    private static int reportMindStatus(CommandSourceStack source) {
+        MindPredictionSnapshot snap = captureMindPredictionSnapshot(source);
+        String camp = snap.hive().getCampaignDirector().formatCompact();
         source.sendSuccess(
-                () -> Component.literal("[Mycelial Mind] " + bw.formatCompact() + " | " + pred + " | " + camp)
+                () -> Component.literal("[Mycelial Mind] " + snap.bandwidth().formatCompact() + " | "
+                                + snap.predictionSummary() + " | " + camp)
                         .withStyle(ChatFormatting.LIGHT_PURPLE),
                 false);
         return 1;
     }
 
     private static int reportMindPredict(CommandSourceStack source) {
-        ServerLevel level = source.getLevel();
-        HiveMindSavedData hive = HiveMindSavedData.get(level);
-        long now = level.getGameTime();
-        var bw = com.alex.mycelialmind.hive.HiveBlackboard.getCognitiveBandwidth(level);
-        var falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
-        var cortex = hive.getPredictiveCortex();
+        MindPredictionSnapshot snap = captureMindPredictionSnapshot(source);
         source.sendSuccess(
-                () -> Component.literal("[Mycelial Predict] bw=" + String.format(Locale.ROOT, "%.2f", bw.bandwidth())
-                                + " (" + bw.tier().name() + ") | "
-                                + cortex.formatCompact(bw.bandwidth(), falseHint, now))
+                () -> Component.literal("[Mycelial Predict] bw="
+                                + String.format(
+                                        Locale.ROOT, "%.2f", snap.bandwidth().bandwidth())
+                                + " (" + snap.bandwidth().tier().name() + ") | " + snap.predictionSummary())
                         .withStyle(ChatFormatting.AQUA),
                 false);
         return 1;

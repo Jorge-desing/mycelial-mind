@@ -87,13 +87,7 @@ public final class ReclaimedBloomBlock extends Block {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(MATURE) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
-            emitSanctuaryAura(level, pos, state.getValue(PALETTE));
-            BlockState after = level.getBlockState(pos);
-            if (after.is(this)
-                    && after.getValue(MATURE)
-                    && !level.getBlockTicks().hasScheduledTick(pos, this)) {
-                level.scheduleTick(pos, this, EcosystemPurposeEngine.BLOOM_AURA_INTERVAL_TICKS);
-            }
+            pulseSanctuaryAuraAndReschedule(state, level, pos);
         }
     }
 
@@ -107,6 +101,10 @@ public final class ReclaimedBloomBlock extends Block {
             level.scheduleTick(pos, this, EcosystemPurposeEngine.BLOOM_AURA_INTERVAL_TICKS);
             return;
         }
+        pulseSanctuaryAuraAndReschedule(state, level, pos);
+    }
+
+    private void pulseSanctuaryAuraAndReschedule(BlockState state, ServerLevel level, BlockPos pos) {
         emitSanctuaryAura(level, pos, state.getValue(PALETTE));
         BlockState after = level.getBlockState(pos);
         if (after.is(this) && after.getValue(MATURE) && !level.getBlockTicks().hasScheduledTick(pos, this)) {

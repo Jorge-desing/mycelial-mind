@@ -28,50 +28,30 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Bioluminescent mycelial mushroom cap that illuminates caves and outbreaks,
  * and supports regenerative right-click harvesting and symbiotic fertilization showers.
  */
-public class BioluminescentMycelialCapBlock extends Block {
-    public static final BooleanProperty MATURE = BooleanProperty.create("mature");
+public class BioluminescentMycelialCapBlock extends AbstractRegenerativeFloraBlock {
     private static final VoxelShape SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 11.0D, 13.0D);
 
     public BioluminescentMycelialCapBlock(Properties properties) {
-        super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(MATURE, true));
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(MATURE);
-    }
-
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        super(properties, SHAPE);
     }
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return level.getBlockState(pos.below()).isSolid();
-    }
-
-    @Override
-    protected boolean isRandomlyTicking(BlockState state) {
-        return !state.getValue(MATURE);
     }
 
     @Override
@@ -201,52 +181,29 @@ public class BioluminescentMycelialCapBlock extends Block {
             BlockHitResult hitResult) {
         if (!state.getValue(MATURE) && (stack.is(Items.BONE_MEAL) || stack.is(ModItems.MYCELIAL_BIOMASS.get()))) {
             if (level instanceof ServerLevel serverLevel) {
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
-                serverLevel.setBlockAndUpdate(pos, state.setValue(MATURE, true));
-                serverLevel.updateNeighbourForOutputSignal(pos, this);
-                serverLevel.sendParticles(
-                        ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5,
-                        pos.getY() + 0.7,
-                        pos.getZ() + 0.5,
-                        18,
-                        0.6,
-                        0.5,
-                        0.6,
-                        0.03);
-                serverLevel.playSound(null, pos, ModSounds.BLOCK_MYCELIUM_PLACE.get(), SoundSource.BLOCKS, 0.85F, 1.2F);
-                if (player.isAlive()) {
-                    player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0));
-                    player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, false, false));
-                }
-                AABB showerBox = new AABB(pos).inflate(4.0D);
-                for (Player nearby : serverLevel.getEntitiesOfClass(Player.class, showerBox, LivingEntity::isAlive)) {
-                    nearby.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0));
-                    nearby.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, false, false));
-                }
-                if (player instanceof ServerPlayer serverPlayer) {
-                    PlayerDiscoveryData.unlockSecret(serverPlayer, ProgressionGoalEngine.SECRET_SEALED_BIO_VAULT);
-                }
-                player.displayClientMessage(
-                        Component.translatable("message.mycelialmind.flora_symbiotic_shower")
-                                .withStyle(ChatFormatting.GREEN),
-                        true);
+                fertilizeMature(state, serverLevel, pos, player, stack, 0.7D, 18, 0.6D, 0.03D, 0.85F, 1.2F, () -> {
+                    if (player.isAlive()) {
+                        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0));
+                        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, false, false));
+                    }
+                    AABB showerBox = new AABB(pos).inflate(4.0D);
+                    for (Player nearby :
+                            serverLevel.getEntitiesOfClass(Player.class, showerBox, LivingEntity::isAlive)) {
+                        nearby.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0));
+                        nearby.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, false, false));
+                    }
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        PlayerDiscoveryData.unlockSecret(serverPlayer, ProgressionGoalEngine.SECRET_SEALED_BIO_VAULT);
+                    }
+                    player.displayClientMessage(
+                            Component.translatable("message.mycelialmind.flora_symbiotic_shower")
+                                    .withStyle(ChatFormatting.GREEN),
+                            true);
+                });
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
-    }
-
-    @Override
-    protected boolean hasAnalogOutputSignal(BlockState state) {
-        return true;
-    }
-
-    @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
-        return com.alex.mycelialmind.util.MycelialRedstoneTelemetry.regenerativeFloraSignal(state.getValue(MATURE));
     }
 
     @Override

@@ -1,13 +1,10 @@
 package com.alex.mycelialmind.entity;
 
 import com.alex.mycelialmind.entity.ai.FlankingAmbushGoal;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.FleeTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.MoveToWalkTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
-import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.FirstApplicableBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveHotspotPatrolBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
@@ -63,17 +60,13 @@ public class SporelingEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var fleeAloneLowHp = new FleeTarget<MycelialMob>().fleeDistance(12.0F).speedModifier(1.3F);
-        fleeAloneLowHp.startCondition(mob -> HiveBrainBridge.getNearbyAllyCount(mob) == 0
-                && mob.getHealth() < mob.getMaxHealth() * 0.45F
-                && !mob.isFrenzyActive());
-
-        var projectileSidestep =
-                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.3F, true));
-        projectileSidestep.startCondition(mob ->
-                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
-        projectileSidestep.cooldownFor(mob -> 25);
-
+        var fleeAloneLowHp = HiveBrainBridge.createFleeTargetBehaviour(
+                12.0F,
+                1.3F,
+                mob -> HiveBrainBridge.getNearbyAllyCount(mob) == 0
+                        && mob.getHealth() < mob.getMaxHealth() * 0.45F
+                        && !mob.isFrenzyActive());
+        var projectileSidestep = HiveBrainBridge.createProjectileSidestepBehaviour(1.3F, 25);
         return BrainActivityGroup.coreTasks(
                 new LookAtTarget<>(),
                 new MoveToWalkTarget<>(),

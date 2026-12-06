@@ -12,7 +12,6 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
@@ -23,7 +22,6 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
-import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -34,7 +32,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -53,13 +50,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * Mycelial Sinkholes. Transfers luminescence between the surface and subterranean
  * moss, replenishing depleted Root Sap Moss.
  */
-public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<SporeGliderEntity> {
+public class SporeGliderEntity extends AbstractHiveBrainPathfinderMob<SporeGliderEntity> {
     private static final String TAG_ANCHOR_X = "SinkholeAnchorX";
     private static final String TAG_ANCHOR_Y = "SinkholeAnchorY";
     private static final String TAG_ANCHOR_Z = "SinkholeAnchorZ";
-
-    @Nullable
-    private HiveBrain<SporeGliderEntity> hiveBrain;
 
     @Nullable
     private BlockPos homeAnchor;
@@ -80,30 +74,6 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
     @Nullable
     public BlockPos getHomeAnchor() {
         return homeAnchor;
-    }
-
-    @Override
-    protected Brain.Provider<?> brainProvider() {
-        return HiveBrainFactory.createProvider(this);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        Brain<?> brain = super.makeBrain(dynamic);
-        this.hiveBrain = HiveBrainFactory.initializeBrain(this, (Brain<SporeGliderEntity>) brain);
-        return brain;
-    }
-
-    @Override
-    @Nullable
-    public HiveBrain<SporeGliderEntity> getHiveBrain() {
-        return this.hiveBrain;
-    }
-
-    @Override
-    public void setHiveBrain(@Nullable HiveBrain<SporeGliderEntity> brain) {
-        this.hiveBrain = brain;
     }
 
     @Override
@@ -202,23 +172,7 @@ public class SporeGliderEntity extends PathfinderMob implements HiveBrainOwner<S
 
     @Override
     public void onBrainTickStart(ServerLevel level, SporeGliderEntity entity, HiveBrain<SporeGliderEntity> brain) {
-        LivingEntity threat = entity.getLastHurtByMob();
-        if (threat != null && threat.isAlive() && entity.hasLineOfSight(threat)) {
-            var vel = threat.getDeltaMovement();
-            brain.getSensoryCortex()
-                    .recordContact(
-                            threat.getUUID(),
-                            threat.getX(),
-                            threat.getY(),
-                            threat.getZ(),
-                            vel.x,
-                            vel.y,
-                            vel.z,
-                            0.95F,
-                            HiveSensoryCortex.Modality.VISUAL,
-                            level.getGameTime(),
-                            false);
-        }
+        recordVisualContact(level, entity, entity.getLastHurtByMob(), brain, 0.95F);
     }
 
     @Override

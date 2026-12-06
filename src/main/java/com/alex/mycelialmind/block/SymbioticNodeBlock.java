@@ -38,7 +38,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -206,23 +205,7 @@ public class SymbioticNodeBlock extends MycelialNodeBlock {
                 be.setSymbioticStability(nextStability);
                 PostMatriarchExpeditionDirector.infuseEnclaveWithSap(serverLevel, pos, isElixir);
                 DimensionalHomeostasisSavedData.get(serverLevel).addStress(new ChunkPos(pos), -calm, now);
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                    ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-                    if (!player.getInventory().add(bottle)) {
-                        player.drop(bottle, false);
-                    }
-                }
-                serverLevel.sendParticles(
-                        ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5,
-                        pos.getY() + 0.9,
-                        pos.getZ() + 0.5,
-                        12,
-                        0.4,
-                        0.35,
-                        0.4,
-                        0.03);
+                MycelialBlockSupport.consumeFlaskAndSpawnBioLume(serverLevel, pos, player, stack, 0.9, 12, 0.4, 0.35);
                 serverLevel.sendParticles(
                         ModParticles.SYNAPSE_SPARK.get(),
                         pos.getX() + 0.5,

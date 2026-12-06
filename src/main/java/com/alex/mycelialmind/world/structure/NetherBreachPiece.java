@@ -1,8 +1,9 @@
 package com.alex.mycelialmind.world.structure;
 
-import com.alex.mycelialmind.entity.ColonyWardenEntity;
+import static com.alex.mycelialmind.world.structure.StructurePieceSupport.registerNodeIfInside;
+import static com.alex.mycelialmind.world.structure.StructurePieceSupport.setIfInside;
+
 import com.alex.mycelialmind.entity.PyroShroomEntity;
-import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEntities;
@@ -22,18 +23,14 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
  * Procedural 19x25x19 Nether Mycelial Breach anchored above the lava sea ({@code Y >= 33})
  * with floor foundation piers, four-way chitin arches, optional ceiling anchor tendrils,
  * sentinel sanctuary node, reliquary chest, and Pyro-Shroom / Colony Warden guardians.
  */
-public class NetherBreachPiece extends StructurePiece {
+public class NetherBreachPiece extends AbstractGuardedStructurePiece {
     private static final int RADIUS = 9;
-    private final BlockPos center;
-    private boolean spawnedGuardians;
 
     public NetherBreachPiece(BlockPos center) {
         super(
@@ -45,20 +42,12 @@ public class NetherBreachPiece extends StructurePiece {
                         center.getZ() - RADIUS,
                         center.getX() + RADIUS,
                         center.getY() + 14,
-                        center.getZ() + RADIUS));
-        this.center = center;
-        this.spawnedGuardians = false;
+                        center.getZ() + RADIUS),
+                center);
     }
 
     public NetherBreachPiece(CompoundTag tag) {
         super(ModStructures.NETHER_BREACH_PIECE.get(), tag);
-        this.center = StructurePieceSupport.loadCenter(tag);
-        this.spawnedGuardians = StructurePieceSupport.loadGuardians(tag);
-    }
-
-    @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-        StructurePieceSupport.saveCenterAndGuardians(tag, center, spawnedGuardians);
     }
 
     @Override
@@ -70,15 +59,16 @@ public class NetherBreachPiece extends StructurePiece {
             BoundingBox box,
             ChunkPos chunkPos,
             BlockPos pivot) {
-        BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
-        BlockState chitinPillar = ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
-        BlockState amberVein = ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
+        PieceBasePalette base = PieceBasePalette.create();
+        BlockState archBrick = base.archBrick();
+        BlockState chitinPillar = base.chitinPillar();
+        BlockState amberVein = base.amberVein();
         BlockState basalt = Blocks.POLISHED_BASALT.defaultBlockState();
         BlockState netherBricks = Blocks.NETHER_BRICKS.defaultBlockState();
         BlockState crimsonNylium = Blocks.CRIMSON_NYLIUM.defaultBlockState();
         BlockState cryingObsidian = Blocks.CRYING_OBSIDIAN.defaultBlockState();
         BlockState shroomlight = Blocks.SHROOMLIGHT.defaultBlockState();
-        BlockState air = Blocks.AIR.defaultBlockState();
+        BlockState air = base.air();
 
         buildFloorPlinthAndHeadroom(level, box, archBrick, basalt, netherBricks, crimsonNylium, air);
         buildBasaltPiers(level, box, archBrick, basalt);
@@ -289,22 +279,6 @@ public class NetherBreachPiece extends StructurePiece {
                 serverLevel.addFreshEntity(pyro);
             }
         }
-        ColonyWardenEntity warden = ModEntities.COLONY_WARDEN.get().create(serverLevel);
-        if (warden != null) {
-            warden.moveTo(center.getX() + 3.5, center.getY() + 1.0, center.getZ() + 0.5, 90.0F, 0.0F);
-            warden.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
-            warden.promoteRank(EvolutionRank.MUTATED);
-            warden.setPersistenceRequired();
-            serverLevel.addFreshEntity(warden);
-        }
-    }
-
-    private static void setIfInside(WorldGenLevel level, BoundingBox box, BlockPos pos, BlockState state) {
-        StructurePieceSupport.setIfInside(level, box, pos, state);
-    }
-
-    private static void registerNodeIfInside(
-            WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
-        StructurePieceSupport.registerNodeIfInside(level, box, pos, type);
+        StructurePieceSupport.spawnMutatedWarden(serverLevel, center, 3.5, 1.0, 0.5, 90.0F);
     }
 }

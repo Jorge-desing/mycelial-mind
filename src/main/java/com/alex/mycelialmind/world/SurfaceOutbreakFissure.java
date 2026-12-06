@@ -202,16 +202,8 @@ public final class SurfaceOutbreakFissure {
 
     private static boolean safeRouteCell(WorldGenLevel level, PurificationZoneTracker tracker, BlockPos floor) {
         for (int height = 0; height <= 3; height++) {
-            BlockPos pos = floor.above(height);
-            if (!WorldgenFeatureSupport.isSafeToOverwrite(level, pos)
-                    || tracker.isProtected(pos)
-                    || level.getBlockState(pos).is(ModBlocks.HIVE_PROTECTED_BLOCKS)
-                    || !level.getFluidState(pos).isEmpty()
-                    || !natural(level.getBlockState(pos))) return false;
-            for (Direction direction : Direction.values()) {
-                BlockPos neighbor = pos.relative(direction);
-                if (level.isOutsideBuildHeight(neighbor)
-                        || !level.getFluidState(neighbor).isEmpty()) return false;
+            if (!safeExcavation(level, tracker, floor.above(height))) {
+                return false;
             }
         }
         return true;

@@ -92,14 +92,7 @@ public class OvermindCrownItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (player.isShiftKeyDown()) {
-            return MycelialCodexItem.tryOpenCodexFromShiftUse(level, player, stack);
-        }
-        if (player.getCooldowns().isOnCooldown(this)) {
-            return InteractionResultHolder.fail(stack);
-        }
-        if (level instanceof ServerLevel serverLevel) {
+        return MycelialItemSupport.useRelic(this, level, player, hand, (serverLevel, stack) -> {
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
             hive.reduceThreat(15.0);
             player.removeEffect(ModEffects.MYCELIAL_INFECTION);
@@ -149,8 +142,8 @@ public class OvermindCrownItem extends Item {
                             "message.mycelialmind.overmind_purge", String.format("%.1f", hive.getThreatLevel()))
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
             player.getCooldowns().addCooldown(this, 1200);
-        }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+            return null;
+        });
     }
 
     public static int cleanseMyceliumRadius(ServerLevel level, BlockPos center, int radius) {

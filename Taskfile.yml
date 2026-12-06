@@ -98,6 +98,12 @@ tasks:
     cmds:
       - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat cpdCheck --console=plain --max-workers=1"
 
+  lint:cpd:prod:
+    desc: Detecta duplicación en código de producción real (>= 60 tokens, excluyendo test/, datagen/ y modelos 3D)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat cpdProductionCheck --console=plain --max-workers=1"
+
   lint:
     desc: Ejecuta PMD 7.7.0 y CPD (estricto, bajo demanda)
     dir: '{{.ROOT_DIR}}'

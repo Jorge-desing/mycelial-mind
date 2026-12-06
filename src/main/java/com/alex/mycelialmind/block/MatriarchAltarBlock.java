@@ -86,16 +86,13 @@ public class MatriarchAltarBlock extends Block implements EntityBlock {
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            var campaign = com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel);
-            campaign.migrateWorld(serverLevel);
-            if (!player.getAbilities().instabuild
-                    && !campaign.isOpen(com.alex.mycelialmind.hive.HiveCampaignProgressData.Gate.MATRIARCH)
-                    && !campaign.has(
-                            com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY)) {
-                player.displayClientMessage(
-                        Component.translatable("message.mycelialmind.campaign_matriarch_locked")
-                                .withStyle(ChatFormatting.YELLOW),
-                        true);
+            if (!MycelialBlockSupport.ensureCampaignGateOpen(
+                    serverLevel,
+                    player,
+                    com.alex.mycelialmind.hive.HiveCampaignProgressData.Gate.MATRIARCH,
+                    campaign -> campaign.has(
+                            com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY),
+                    "message.mycelialmind.campaign_matriarch_locked")) {
                 return ItemInteractionResult.FAIL;
             }
             boolean alreadyActive = !serverLevel
@@ -121,7 +118,8 @@ public class MatriarchAltarBlock extends Block implements EntityBlock {
                 if (!serverLevel.addFreshEntity(matriarch)) {
                     return ItemInteractionResult.FAIL;
                 }
-                campaign.open(com.alex.mycelialmind.hive.HiveCampaignProgressData.Gate.MATRIARCH);
+                com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
+                        .open(com.alex.mycelialmind.hive.HiveCampaignProgressData.Gate.MATRIARCH);
 
                 HiveMindSavedData.get(serverLevel).promoteHighestTier(HiveProgressionTier.OVERMIND);
                 HiveMindSavedData.get(serverLevel.getServer().overworld())

@@ -840,17 +840,8 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     ClientDiscoveryCache.getLongTermMasteryPercent());
             color = 0xFFFFD166;
         }
-        int textW = font.width(goalLine);
-        if (textW > maxWidth && textW > 0) {
-            float scale = (float) maxWidth / (float) textW;
-            graphics.pose().pushPose();
-            graphics.pose().translate(x, y, 0);
-            graphics.pose().scale(scale, scale, 1.0F);
-            graphics.drawString(font, goalLine, 0, 0, color, true);
-            graphics.pose().popPose();
-        } else {
-            graphics.drawString(font, goalLine, x, y, color, true);
-        }
+        com.alex.mycelialmind.client.screen.MycelialScreenDrawing.drawScaledText(
+                graphics, font, goalLine, x, y, maxWidth, color, true);
     }
 
     private static boolean renderNearbyBossTelemetryBar(

@@ -381,19 +381,7 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
     }
 
     private boolean depositBiomassIntoNexus(SovereignColonyData colony) {
-        boolean moved = false;
-        for (int i = 0; i < worker.getPouch().getSlots(); i++) {
-            ItemStack st = worker.getPouch().getStackInSlot(i);
-            if (!st.isEmpty() && st.is(ModItems.MYCELIAL_BIOMASS.get())) {
-                int accepted = colony.addBiomass(st.getCount());
-                if (accepted > 0) {
-                    st.shrink(accepted);
-                    worker.getPouch().setStackInSlot(i, st);
-                    moved = true;
-                }
-            }
-        }
-        return moved;
+        return ColonyGoalSupport.depositBiomassFromPouch(worker, colony);
     }
 
     private boolean shouldContinueToOutputChest(

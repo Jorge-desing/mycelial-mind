@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -631,17 +632,9 @@ public final class DimensionalHomeostasisDirector {
     }
 
     private static boolean canPlaceAntibodyCyst(ServerLevel level, BlockPos pos) {
-        if (!level.isInWorldBounds(pos) || !level.isLoaded(pos)) {
-            return false;
-        }
-        if (level.getBlockEntity(pos) != null) {
-            return false;
-        }
-        BlockState existing = level.getBlockState(pos);
-        if (!existing.isAir() && !existing.canBeReplaced()) {
-            return false;
-        }
-        if (!existing.getFluidState().isEmpty()) {
+        if (!level.isInWorldBounds(pos)
+                || !level.isLoaded(pos)
+                || !WorldgenFeatureSupport.isDryReplaceablePosition(level, pos)) {
             return false;
         }
         if (hasNearbyBlock(level, pos, ModBlocks.MYCELIAL_RIFT.get(), 2)) {
@@ -801,27 +794,26 @@ public final class DimensionalHomeostasisDirector {
     }
 
     public static boolean isExposedToCeilingAcidRain(ServerLevel level, BlockPos feetPos) {
-        int maxScan = level.getMaxBuildHeight() - 1;
-        for (int y = feetPos.getY() + 2; y <= maxScan; y++) {
-            BlockPos scanPos = new BlockPos(feetPos.getX(), y, feetPos.getZ());
-            BlockState state = level.getBlockState(scanPos);
-            if (!state.getCollisionShape(level, scanPos).isEmpty()) {
-                return isNaturalCavernCeiling(state);
-            }
-        }
-        return true;
+        OptionalInt hitY = findFirstSolidYAbove(level, feetPos);
+        return hitY.isEmpty() || isNaturalCavernCeiling(level.getBlockState(feetPos.atY(hitY.getAsInt())));
     }
 
     public static int findCeilingY(ServerLevel level, BlockPos feetPos) {
+        int maxFallback = Math.min(level.getMaxBuildHeight() - 2, feetPos.getY() + 18);
+        OptionalInt hitY = findFirstSolidYAbove(level, feetPos);
+        return hitY.isPresent() ? hitY.getAsInt() - 1 : maxFallback;
+    }
+
+    private static OptionalInt findFirstSolidYAbove(ServerLevel level, BlockPos feetPos) {
         int maxScan = level.getMaxBuildHeight() - 1;
         for (int y = feetPos.getY() + 2; y <= maxScan; y++) {
             BlockPos scanPos = new BlockPos(feetPos.getX(), y, feetPos.getZ());
             BlockState state = level.getBlockState(scanPos);
             if (!state.getCollisionShape(level, scanPos).isEmpty()) {
-                return y - 1;
+                return OptionalInt.of(y);
             }
         }
-        return Math.min(level.getMaxBuildHeight() - 2, feetPos.getY() + 18);
+        return OptionalInt.empty();
     }
 
     private static void spawnAmbientCeilingAcidColumns(ServerLevel level, BlockPos center) {

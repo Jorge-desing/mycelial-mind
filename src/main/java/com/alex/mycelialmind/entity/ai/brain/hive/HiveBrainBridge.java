@@ -4,6 +4,8 @@ import com.alex.mycelialmind.entity.ApexMatriarchEntity;
 import com.alex.mycelialmind.entity.HiveCoreBossEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.AnimatableMeleeAttack;
+import com.alex.mycelialmind.entity.ai.brain.behaviour.AvoidEntity;
+import com.alex.mycelialmind.entity.ai.brain.behaviour.FleeTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.Idle;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.InvalidateAttackTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
@@ -16,6 +18,7 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.SetWalkTargetToAttackTarg
 import com.alex.mycelialmind.entity.ai.brain.behaviour.TargetOrRetaliate;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.core.DelayedBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.FirstApplicableBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
@@ -31,8 +34,11 @@ import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveOrder;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
+import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -50,6 +56,9 @@ import net.minecraft.world.phys.Vec3;
  * combat XP self-promotion, and default sensor/activity presets.
  */
 public final class HiveBrainBridge {
+    public static final List<Activity> FIGHT_INVESTIGATE_IDLE_PRIORITIES =
+            List.of(Activity.FIGHT, Activity.INVESTIGATE, Activity.IDLE);
+
     private HiveBrainBridge() {}
 
     public static List<HiveSensor<MycelialMob>> createDefaultHiveSensors() {
@@ -229,5 +238,57 @@ public final class HiveBrainBridge {
     public static Map<Activity, BrainActivityGroup<? extends MycelialMob>> createNodeInvestigateTasks() {
         return createInvestigateTasks(
                 ModMemoryTypes.NEAREST_NODE_POS.get(), new SetPlayerLookTarget<>(), new HiveNodeRegenBehaviour());
+    }
+
+    public static AvoidEntity<MycelialMob> createAvoidNonFriendlyPlayersBehaviour(
+            MycelialMob self, float distance, float speed) {
+        var avoid = new AvoidEntity<MycelialMob>()
+                .avoiding(candidate -> candidate instanceof Player player
+                        && !player.isCreative()
+                        && !player.isSpectator()
+                        && !MycelialMob.isFriendlyToPlayer(self, player))
+                .noCloserThan(distance)
+                .speedModifier(speed);
+        avoid.startCondition(mob -> !mob.isDesynced());
+        return avoid;
+    }
+
+    public static FleeTarget<MycelialMob> createFleeTargetBehaviour(
+            float fleeDistance, float speed, Predicate<MycelialMob> condition) {
+        var flee = new FleeTarget<MycelialMob>().fleeDistance(fleeDistance).speedModifier(speed);
+        flee.startCondition(condition);
+        return flee;
+    }
+
+    public static CustomBehaviour<MycelialMob> createProjectileSidestepBehaviour(float speed, int cooldownTicks) {
+        var sidestep = new CustomBehaviour<MycelialMob>(mob -> performProjectileSidestep(mob, speed, true));
+        sidestep.startCondition(mob ->
+                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
+        sidestep.cooldownFor(mob -> cooldownTicks);
+        return sidestep;
+    }
+
+    public static BrainActivityGroup<MycelialMob> createNodeRegenIdleTasks() {
+        return BrainActivityGroup.idleTasks(
+                new HiveNodeRegenBehaviour().startCondition(mob -> mob.getTarget() == null));
+    }
+
+    public static BrainActivityGroup<MycelialMob> createReactFightTasks(long afterTicks) {
+        return BrainActivityGroup.fightTasks(new ReactToUnreachableTarget<MycelialMob>().afterTicks(afterTicks));
+    }
+
+    public static DelayedBehaviour<MycelialMob> createAttackTargetDelayedBehaviour(
+            int delayTicks, Consumer<MycelialMob> action) {
+        return new DelayedBehaviour<>(delayTicks) {
+            @Override
+            protected List<Pair<MemoryModuleType<?>, MemoryStatus>> getMemoryRequirements() {
+                return List.of(Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));
+            }
+
+            @Override
+            protected void doDelayedAction(MycelialMob entity) {
+                action.accept(entity);
+            }
+        };
     }
 }

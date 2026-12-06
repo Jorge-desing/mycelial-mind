@@ -46,9 +46,8 @@ public class SymbiontArchitectGoal extends AbstractSymbiontCasteGoal {
         if (!(worker.level() instanceof ServerLevel level)) {
             return;
         }
-        SovereignColonyData colony = worker.getColonyData(level);
+        SovereignColonyData colony = resolveColony(level);
         if (colony == null) {
-            worker.setTaskState("no_colony");
             return;
         }
 
@@ -67,11 +66,7 @@ public class SymbiontArchitectGoal extends AbstractSymbiontCasteGoal {
 
         if (activeOrder == null) {
             worker.setTaskState("inspecting_bastion");
-            BlockPos anchor = colony.getNexusPos();
-            if (worker.blockPosition().distSqr(anchor) > 49.0D
-                    && worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 1.05D);
-            }
+            ColonyGoalSupport.orbitAnchorIfFar(worker, colony.getNexusPos(), 49.0D, 1.05D);
             return;
         }
 

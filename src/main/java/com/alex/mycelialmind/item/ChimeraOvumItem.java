@@ -104,18 +104,14 @@ public class ChimeraOvumItem extends Item {
         serverLevel.playSound(null, pos, ModSounds.CHIMERA_OVUM_HATCH.get(), SoundSource.NEUTRAL, 1.0F, 1.0F);
         serverLevel.playSound(null, pos, ModSounds.CHIMERA_ROAR.get(), SoundSource.NEUTRAL, 0.85F, 1.15F);
 
-        player.displayClientMessage(
+        return MycelialItemSupport.notifyAndConsumePlacementItem(
+                player,
+                context.getItemInHand(),
                 Component.translatable(
                                 "message.mycelialmind.chimera_hatched",
                                 MycelialText.trait(chimera.getChassisGene()),
                                 MycelialText.trait(chimera.getMutationGene()))
-                        .withStyle(ChatFormatting.GREEN),
-                true);
-
-        if (!player.isCreative()) {
-            context.getItemInHand().shrink(1);
-        }
-        return InteractionResult.CONSUME;
+                        .withStyle(ChatFormatting.GREEN));
     }
 
     @Override

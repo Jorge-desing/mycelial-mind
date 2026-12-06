@@ -5,12 +5,9 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.InvalidateAttackTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.SetWalkTargetToAttackTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
-import com.alex.mycelialmind.entity.ai.brain.core.DelayedBehaviour;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
-import com.mojang.datafixers.util.Pair;
-import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -22,10 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 
@@ -41,7 +35,7 @@ public class GoliathCarrierEntity extends MycelialMob {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        registerCombatGoalPreamble(false, false);
         this.goalSelector.addGoal(1, new com.alex.mycelialmind.entity.ai.NecrophagyGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 0.85D, false));
         registerStandardAmbientGoals(0.75D, 8.0F);
@@ -50,28 +44,22 @@ public class GoliathCarrierEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getFightTasks() {
-        var tremorTelegraph = new DelayedBehaviour<MycelialMob>(18) {
-            @Override
-            protected List<Pair<MemoryModuleType<?>, MemoryStatus>> getMemoryRequirements() {
-                return List.of(Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));
-            }
-
-            @Override
-            protected void doDelayedAction(MycelialMob entity) {
-                if (entity.level() instanceof ServerLevel level) {
-                    level.sendParticles(
-                            ModParticles.CHITIN_SHARD.get(),
-                            entity.getX(),
-                            entity.getY() + 0.2D,
-                            entity.getZ(),
-                            6,
-                            0.8D,
-                            0.2D,
-                            0.8D,
-                            0.02D);
-                }
-            }
-        };
+        var tremorTelegraph =
+                com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.createAttackTargetDelayedBehaviour(
+                        18, entity -> {
+                            if (entity.level() instanceof ServerLevel level) {
+                                level.sendParticles(
+                                        ModParticles.CHITIN_SHARD.get(),
+                                        entity.getX(),
+                                        entity.getY() + 0.2D,
+                                        entity.getZ(),
+                                        6,
+                                        0.8D,
+                                        0.2D,
+                                        0.8D,
+                                        0.02D);
+                            }
+                        });
         tremorTelegraph.cooldownFor(mob -> 90);
 
         return BrainActivityGroup.fightTasks(

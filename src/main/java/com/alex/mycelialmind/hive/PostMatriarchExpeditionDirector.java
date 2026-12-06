@@ -1238,22 +1238,29 @@ public final class PostMatriarchExpeditionDirector {
     }
 
     private static BlockPos findActivePylon(ServerLevel level, BlockPos center) {
+        List<BlockPos> found = collectNearbyActivePylons(level, center, false);
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    private static List<BlockPos> collectNearbyActivePylons(ServerLevel level, BlockPos center, boolean requireLoaded) {
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         int centerChunkX = center.getX() >> 4;
         int centerChunkZ = center.getZ() >> 4;
         double rangeSqr = (double) PYLON_RANGE * PYLON_RANGE;
+        List<BlockPos> matches = new java.util.ArrayList<>();
         for (int chunkX = centerChunkX - 1; chunkX <= centerChunkX + 1; chunkX++) {
             for (int chunkZ = centerChunkZ - 1; chunkZ <= centerChunkZ + 1; chunkZ++) {
                 for (BlockPos pylon : tracker.getPylonsInChunk(chunkX, chunkZ)) {
                     if (!tracker.isPylonSmothered(pylon)
                             && pylon.distSqr(center) <= rangeSqr
+                            && (!requireLoaded || level.isLoaded(pylon))
                             && level.getBlockState(pylon).is(ModBlocks.PURIFICATION_PYLON.get())) {
-                        return pylon;
+                        matches.add(pylon);
                     }
                 }
             }
         }
-        return null;
+        return matches;
     }
 
     private static boolean isActivePylon(ServerLevel level, BlockPos pylon) {
@@ -1660,24 +1667,7 @@ public final class PostMatriarchExpeditionDirector {
     }
 
     private static int countNearbyActivePylons(ServerLevel level, BlockPos center) {
-        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
-        int centerChunkX = center.getX() >> 4;
-        int centerChunkZ = center.getZ() >> 4;
-        double rangeSqr = (double) PYLON_RANGE * PYLON_RANGE;
-        int count = 0;
-        for (int chunkX = centerChunkX - 1; chunkX <= centerChunkX + 1; chunkX++) {
-            for (int chunkZ = centerChunkZ - 1; chunkZ <= centerChunkZ + 1; chunkZ++) {
-                for (BlockPos pylon : tracker.getPylonsInChunk(chunkX, chunkZ)) {
-                    if (!tracker.isPylonSmothered(pylon)
-                            && pylon.distSqr(center) <= rangeSqr
-                            && level.isLoaded(pylon)
-                            && level.getBlockState(pylon).is(ModBlocks.PURIFICATION_PYLON.get())) {
-                        count++;
-                    }
-                }
-            }
-        }
-        return count;
+        return collectNearbyActivePylons(level, center, true).size();
     }
 
     private static void evaluateActiveDirectiveConstraints(ServerLevel level, PostMatriarchExpeditionData data) {

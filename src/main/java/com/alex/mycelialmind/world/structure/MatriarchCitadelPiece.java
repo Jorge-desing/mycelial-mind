@@ -1,5 +1,8 @@
 package com.alex.mycelialmind.world.structure;
 
+import static com.alex.mycelialmind.world.structure.StructurePieceSupport.registerNodeIfInside;
+import static com.alex.mycelialmind.world.structure.StructurePieceSupport.setIfInside;
+
 import com.alex.mycelialmind.entity.ColonyWardenEntity;
 import com.alex.mycelialmind.entity.SporeBehemothEntity;
 import com.alex.mycelialmind.hive.EvolutionRank;
@@ -840,14 +843,5 @@ public class MatriarchCitadelPiece extends StructurePiece {
                         level, vaultPos, chest, MycelialLootSystem.CITADEL_ROYAL_CRYPT, random, tier, false);
             }
         }
-    }
-
-    private static void setIfInside(WorldGenLevel level, BoundingBox box, BlockPos pos, BlockState state) {
-        StructurePieceSupport.setIfInside(level, box, pos, state);
-    }
-
-    private static void registerNodeIfInside(
-            WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
-        StructurePieceSupport.registerNodeIfInside(level, box, pos, type);
     }
 }

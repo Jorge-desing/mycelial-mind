@@ -2,14 +2,12 @@ package com.alex.mycelialmind.entity;
 
 import com.alex.mycelialmind.entity.ai.EvasiveStrafeGoal;
 import com.alex.mycelialmind.entity.ai.WeaverSupportGoal;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.AvoidEntity;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.MoveToWalkTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.SetPlayerLookTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.AllApplicableBehaviours;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
-import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.core.UtilitySelectorBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
@@ -34,7 +32,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
@@ -62,21 +59,8 @@ public class SynapseWeaverEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var avoidPlayers = new AvoidEntity<MycelialMob>()
-                .avoiding(candidate -> candidate instanceof Player player
-                        && !player.isCreative()
-                        && !player.isSpectator()
-                        && !MycelialMob.isFriendlyToPlayer(this, player))
-                .noCloserThan(6.5F)
-                .speedModifier(1.18F);
-        avoidPlayers.startCondition(mob -> !mob.isDesynced());
-
-        var projectileSidestep =
-                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.15F, true));
-        projectileSidestep.startCondition(mob ->
-                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
-        projectileSidestep.cooldownFor(mob -> 35);
-
+        var avoidPlayers = HiveBrainBridge.createAvoidNonFriendlyPlayersBehaviour(this, 6.5F, 1.18F);
+        var projectileSidestep = HiveBrainBridge.createProjectileSidestepBehaviour(1.15F, 35);
         return BrainActivityGroup.coreTasks(
                 new WeaverSupportBehaviour(),
                 new UtilitySelectorBehaviour<MycelialMob>()

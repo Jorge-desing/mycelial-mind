@@ -96,522 +96,348 @@ public record HiveSyncPayload(
     public static final StreamCodec<ByteBuf, HiveSyncPayload> STREAM_CODEC =
             StreamCodec.of(HiveSyncPayload::encode, HiveSyncPayload::decode);
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos) {
-        this(threatLevel, traitMask, 0, 0, inProtectedZone, hasNearestNode, nearestNodePos, 0, 0);
+    public static final HiveSyncPayload EMPTY = builder().build();
+
+    public static Builder builder() {
+        return new Builder();
     }
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            int tier2Mask,
-            int synergyMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos,
-            int activeNetworkLinks,
-            int suppressionSecondsRemaining) {
-        this(
-                threatLevel,
-                traitMask,
-                tier2Mask,
-                synergyMask,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                activeNetworkLinks,
-                suppressionSecondsRemaining,
-                0,
-                0,
-                0,
-                0,
-                0);
-    }
+    public static final class Builder {
+        private double threatLevel;
+        private int traitMask;
+        private int tier2Mask;
+        private int synergyMask;
+        private boolean inProtectedZone;
+        private boolean hasNearestNode;
+        private BlockPos nearestNodePos = BlockPos.ZERO;
+        private int activeNetworkLinks;
+        private int suppressionSecondsRemaining;
+        private double meleeScore;
+        private double projectileScore;
+        private double fireScore;
+        private double explosionScore;
+        private double magicScore;
+        private int totalNodes;
+        private int totalPylons;
+        private int pylonRadius = 24;
+        private int linkRadius = 28;
+        private BlockPos playerAnchorPos = BlockPos.ZERO;
+        private List<NodeMarker> nearbyNodes = List.of();
+        private List<BlockPos> nearbyPylons = List.of();
+        private int fungalTideSecondsRemaining;
+        private double medicHabitScore;
+        private double mobilityHabitScore;
+        private double bastionHabitScore;
+        private double shadowHabitScore;
+        private int falseStimulusOrdinal = -1;
+        private int deceptionSecondsRemaining;
+        private int deceptionCooldownSecondsRemaining;
+        private double nearestVolatileBuffer;
+        private int squadTacticalStatus;
+        private int squadStatusSecondsRemaining;
+        private double homeostasisStress;
+        private int homeostasisStage;
+        private boolean acidRainExposed;
+        private int smotheredPylonCount;
+        private double traitActivationThreshold = 70.0;
+        private double tier2ActivationThreshold = 200.0;
+        private int homeostasisSensitization;
+        private List<BlockPos> smotheredPylons = List.of();
+        private List<InflamedChunkMarker> inflamedChunks = List.of();
+        private boolean deepMyceliumBreached;
+        private boolean matriarchDefeated;
+        private int matriarchRemissionSecondsRemaining;
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            int tier2Mask,
-            int synergyMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos,
-            int activeNetworkLinks,
-            int suppressionSecondsRemaining,
-            double meleeScore,
-            double projectileScore,
-            double fireScore,
-            double explosionScore,
-            double magicScore,
-            int totalNodes,
-            int totalPylons,
-            int pylonRadius,
-            int linkRadius,
-            BlockPos playerAnchorPos,
-            List<NodeMarker> nearbyNodes,
-            List<BlockPos> nearbyPylons,
-            int fungalTideSecondsRemaining,
-            double medicHabitScore,
-            double mobilityHabitScore,
-            double bastionHabitScore,
-            double shadowHabitScore,
-            int falseStimulusOrdinal,
-            int deceptionSecondsRemaining,
-            int deceptionCooldownSecondsRemaining,
-            double nearestVolatileBuffer) {
-        this(
-                threatLevel,
-                traitMask,
-                tier2Mask,
-                synergyMask,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                activeNetworkLinks,
-                suppressionSecondsRemaining,
-                meleeScore,
-                projectileScore,
-                fireScore,
-                explosionScore,
-                magicScore,
-                totalNodes,
-                totalPylons,
-                pylonRadius,
-                linkRadius,
-                playerAnchorPos,
-                nearbyNodes,
-                nearbyPylons,
-                fungalTideSecondsRemaining,
-                medicHabitScore,
-                mobilityHabitScore,
-                bastionHabitScore,
-                shadowHabitScore,
-                falseStimulusOrdinal,
-                deceptionSecondsRemaining,
-                deceptionCooldownSecondsRemaining,
-                nearestVolatileBuffer,
-                0,
-                0);
-    }
+        private Builder() {}
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            int tier2Mask,
-            int synergyMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos,
-            int activeNetworkLinks,
-            int suppressionSecondsRemaining,
-            double meleeScore,
-            double projectileScore,
-            double fireScore,
-            double explosionScore,
-            double magicScore,
-            int totalNodes,
-            int totalPylons,
-            int pylonRadius,
-            int linkRadius,
-            BlockPos playerAnchorPos,
-            List<NodeMarker> nearbyNodes,
-            List<BlockPos> nearbyPylons,
-            int fungalTideSecondsRemaining,
-            double medicHabitScore,
-            double mobilityHabitScore,
-            double bastionHabitScore,
-            double shadowHabitScore,
-            int falseStimulusOrdinal,
-            int deceptionSecondsRemaining,
-            int deceptionCooldownSecondsRemaining,
-            double nearestVolatileBuffer,
-            int squadTacticalStatus,
-            int squadStatusSecondsRemaining) {
-        this(
-                threatLevel,
-                traitMask,
-                tier2Mask,
-                synergyMask,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                activeNetworkLinks,
-                suppressionSecondsRemaining,
-                meleeScore,
-                projectileScore,
-                fireScore,
-                explosionScore,
-                magicScore,
-                totalNodes,
-                totalPylons,
-                pylonRadius,
-                linkRadius,
-                playerAnchorPos,
-                nearbyNodes,
-                nearbyPylons,
-                fungalTideSecondsRemaining,
-                medicHabitScore,
-                mobilityHabitScore,
-                bastionHabitScore,
-                shadowHabitScore,
-                falseStimulusOrdinal,
-                deceptionSecondsRemaining,
-                deceptionCooldownSecondsRemaining,
-                nearestVolatileBuffer,
-                squadTacticalStatus,
-                squadStatusSecondsRemaining,
-                0.0,
-                0,
-                false,
-                0);
-    }
+        public Builder threatLevel(double threatLevel) {
+            this.threatLevel = threatLevel;
+            return this;
+        }
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            int tier2Mask,
-            int synergyMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos,
-            int activeNetworkLinks,
-            int suppressionSecondsRemaining,
-            double meleeScore,
-            double projectileScore,
-            double fireScore,
-            double explosionScore,
-            double magicScore) {
-        this(
-                threatLevel,
-                traitMask,
-                tier2Mask,
-                synergyMask,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                activeNetworkLinks,
-                suppressionSecondsRemaining,
-                meleeScore,
-                projectileScore,
-                fireScore,
-                explosionScore,
-                magicScore,
-                0,
-                0,
-                24,
-                28,
-                BlockPos.ZERO,
-                List.of(),
-                List.of());
-    }
+        public Builder traitMask(int traitMask) {
+            this.traitMask = traitMask;
+            return this;
+        }
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            int tier2Mask,
-            int synergyMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos,
-            int activeNetworkLinks,
-            int suppressionSecondsRemaining,
-            double meleeScore,
-            double projectileScore,
-            double fireScore,
-            double explosionScore,
-            double magicScore,
-            int totalNodes,
-            int totalPylons,
-            int pylonRadius,
-            int linkRadius,
-            BlockPos playerAnchorPos,
-            List<NodeMarker> nearbyNodes,
-            List<BlockPos> nearbyPylons) {
-        this(
-                threatLevel,
-                traitMask,
-                tier2Mask,
-                synergyMask,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                activeNetworkLinks,
-                suppressionSecondsRemaining,
-                meleeScore,
-                projectileScore,
-                fireScore,
-                explosionScore,
-                magicScore,
-                totalNodes,
-                totalPylons,
-                pylonRadius,
-                linkRadius,
-                playerAnchorPos,
-                nearbyNodes,
-                nearbyPylons,
-                0,
-                0,
-                0,
-                0,
-                0,
-                -1,
-                0,
-                0,
-                0);
-    }
+        public Builder traits(Set<AdaptationTrait> traits) {
+            this.traitMask = encodeTraits(traits != null ? traits : Set.of());
+            return this;
+        }
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            int tier2Mask,
-            int synergyMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos,
-            int activeNetworkLinks,
-            int suppressionSecondsRemaining,
-            double meleeScore,
-            double projectileScore,
-            double fireScore,
-            double explosionScore,
-            double magicScore,
-            int totalNodes,
-            int totalPylons,
-            int pylonRadius,
-            int linkRadius,
-            BlockPos playerAnchorPos,
-            List<NodeMarker> nearbyNodes,
-            List<BlockPos> nearbyPylons,
-            int fungalTideSecondsRemaining,
-            double medicHabitScore,
-            double mobilityHabitScore,
-            double bastionHabitScore,
-            double shadowHabitScore,
-            int falseStimulusOrdinal,
-            int deceptionSecondsRemaining,
-            int deceptionCooldownSecondsRemaining,
-            double nearestVolatileBuffer,
-            int squadTacticalStatus,
-            int squadStatusSecondsRemaining,
-            double homeostasisStress,
-            int homeostasisStage,
-            boolean acidRainExposed,
-            int smotheredPylonCount) {
-        this(
-                threatLevel,
-                traitMask,
-                tier2Mask,
-                synergyMask,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                activeNetworkLinks,
-                suppressionSecondsRemaining,
-                meleeScore,
-                projectileScore,
-                fireScore,
-                explosionScore,
-                magicScore,
-                totalNodes,
-                totalPylons,
-                pylonRadius,
-                linkRadius,
-                playerAnchorPos,
-                nearbyNodes,
-                nearbyPylons,
-                fungalTideSecondsRemaining,
-                medicHabitScore,
-                mobilityHabitScore,
-                bastionHabitScore,
-                shadowHabitScore,
-                falseStimulusOrdinal,
-                deceptionSecondsRemaining,
-                deceptionCooldownSecondsRemaining,
-                nearestVolatileBuffer,
-                squadTacticalStatus,
-                squadStatusSecondsRemaining,
-                homeostasisStress,
-                homeostasisStage,
-                acidRainExposed,
-                smotheredPylonCount,
-                70.0,
-                200.0);
-    }
+        public Builder tier2Mask(int tier2Mask) {
+            this.tier2Mask = tier2Mask;
+            return this;
+        }
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            int tier2Mask,
-            int synergyMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos,
-            int activeNetworkLinks,
-            int suppressionSecondsRemaining,
-            double meleeScore,
-            double projectileScore,
-            double fireScore,
-            double explosionScore,
-            double magicScore,
-            int totalNodes,
-            int totalPylons,
-            int pylonRadius,
-            int linkRadius,
-            BlockPos playerAnchorPos,
-            List<NodeMarker> nearbyNodes,
-            List<BlockPos> nearbyPylons,
-            int fungalTideSecondsRemaining,
-            double medicHabitScore,
-            double mobilityHabitScore,
-            double bastionHabitScore,
-            double shadowHabitScore,
-            int falseStimulusOrdinal,
-            int deceptionSecondsRemaining,
-            int deceptionCooldownSecondsRemaining,
-            double nearestVolatileBuffer,
-            int squadTacticalStatus,
-            int squadStatusSecondsRemaining,
-            double homeostasisStress,
-            int homeostasisStage,
-            boolean acidRainExposed,
-            int smotheredPylonCount,
-            double traitActivationThreshold,
-            double tier2ActivationThreshold) {
-        this(
-                threatLevel,
-                traitMask,
-                tier2Mask,
-                synergyMask,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                activeNetworkLinks,
-                suppressionSecondsRemaining,
-                meleeScore,
-                projectileScore,
-                fireScore,
-                explosionScore,
-                magicScore,
-                totalNodes,
-                totalPylons,
-                pylonRadius,
-                linkRadius,
-                playerAnchorPos,
-                nearbyNodes,
-                nearbyPylons,
-                fungalTideSecondsRemaining,
-                medicHabitScore,
-                mobilityHabitScore,
-                bastionHabitScore,
-                shadowHabitScore,
-                falseStimulusOrdinal,
-                deceptionSecondsRemaining,
-                deceptionCooldownSecondsRemaining,
-                nearestVolatileBuffer,
-                squadTacticalStatus,
-                squadStatusSecondsRemaining,
-                homeostasisStress,
-                homeostasisStage,
-                acidRainExposed,
-                smotheredPylonCount,
-                traitActivationThreshold,
-                tier2ActivationThreshold,
-                0,
-                List.of(),
-                List.of());
-    }
+        public Builder tier2Traits(Set<AdaptationTrait> traits) {
+            this.tier2Mask = encodeTraits(traits != null ? traits : Set.of());
+            return this;
+        }
 
-    public HiveSyncPayload(
-            double threatLevel,
-            int traitMask,
-            int tier2Mask,
-            int synergyMask,
-            boolean inProtectedZone,
-            boolean hasNearestNode,
-            BlockPos nearestNodePos,
-            int activeNetworkLinks,
-            int suppressionSecondsRemaining,
-            double meleeScore,
-            double projectileScore,
-            double fireScore,
-            double explosionScore,
-            double magicScore,
-            int totalNodes,
-            int totalPylons,
-            int pylonRadius,
-            int linkRadius,
-            BlockPos playerAnchorPos,
-            List<NodeMarker> nearbyNodes,
-            List<BlockPos> nearbyPylons,
-            int fungalTideSecondsRemaining,
-            double medicHabitScore,
-            double mobilityHabitScore,
-            double bastionHabitScore,
-            double shadowHabitScore,
-            int falseStimulusOrdinal,
-            int deceptionSecondsRemaining,
-            int deceptionCooldownSecondsRemaining,
-            double nearestVolatileBuffer,
-            int squadTacticalStatus,
-            int squadStatusSecondsRemaining,
-            double homeostasisStress,
-            int homeostasisStage,
-            boolean acidRainExposed,
-            int smotheredPylonCount,
-            double traitActivationThreshold,
-            double tier2ActivationThreshold,
-            int homeostasisSensitization,
-            List<BlockPos> smotheredPylons,
-            List<InflamedChunkMarker> inflamedChunks) {
-        this(
-                threatLevel,
-                traitMask,
-                tier2Mask,
-                synergyMask,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                activeNetworkLinks,
-                suppressionSecondsRemaining,
-                meleeScore,
-                projectileScore,
-                fireScore,
-                explosionScore,
-                magicScore,
-                totalNodes,
-                totalPylons,
-                pylonRadius,
-                linkRadius,
-                playerAnchorPos,
-                nearbyNodes,
-                nearbyPylons,
-                fungalTideSecondsRemaining,
-                medicHabitScore,
-                mobilityHabitScore,
-                bastionHabitScore,
-                shadowHabitScore,
-                falseStimulusOrdinal,
-                deceptionSecondsRemaining,
-                deceptionCooldownSecondsRemaining,
-                nearestVolatileBuffer,
-                squadTacticalStatus,
-                squadStatusSecondsRemaining,
-                homeostasisStress,
-                homeostasisStage,
-                acidRainExposed,
-                smotheredPylonCount,
-                traitActivationThreshold,
-                tier2ActivationThreshold,
-                homeostasisSensitization,
-                smotheredPylons,
-                inflamedChunks,
-                false,
-                false,
-                0);
+        public Builder synergyMask(int synergyMask) {
+            this.synergyMask = synergyMask;
+            return this;
+        }
+
+        public Builder synergies(Set<HiveSynergy> synergies) {
+            this.synergyMask = encodeSynergies(synergies != null ? synergies : Set.of());
+            return this;
+        }
+
+        public Builder inProtectedZone(boolean inProtectedZone) {
+            this.inProtectedZone = inProtectedZone;
+            return this;
+        }
+
+        public Builder hasNearestNode(boolean hasNearestNode) {
+            this.hasNearestNode = hasNearestNode;
+            return this;
+        }
+
+        public Builder nearestNodePos(BlockPos nearestNodePos) {
+            this.nearestNodePos = nearestNodePos != null ? nearestNodePos : BlockPos.ZERO;
+            return this;
+        }
+
+        public Builder nearestNode(BlockPos nearestNodePos) {
+            this.hasNearestNode = nearestNodePos != null;
+            this.nearestNodePos = nearestNodePos != null ? nearestNodePos : BlockPos.ZERO;
+            return this;
+        }
+
+        public Builder activeNetworkLinks(int activeNetworkLinks) {
+            this.activeNetworkLinks = activeNetworkLinks;
+            return this;
+        }
+
+        public Builder suppressionSecondsRemaining(int suppressionSecondsRemaining) {
+            this.suppressionSecondsRemaining = suppressionSecondsRemaining;
+            return this;
+        }
+
+        public Builder meleeScore(double meleeScore) {
+            this.meleeScore = meleeScore;
+            return this;
+        }
+
+        public Builder projectileScore(double projectileScore) {
+            this.projectileScore = projectileScore;
+            return this;
+        }
+
+        public Builder fireScore(double fireScore) {
+            this.fireScore = fireScore;
+            return this;
+        }
+
+        public Builder explosionScore(double explosionScore) {
+            this.explosionScore = explosionScore;
+            return this;
+        }
+
+        public Builder magicScore(double magicScore) {
+            this.magicScore = magicScore;
+            return this;
+        }
+
+        public Builder totalNodes(int totalNodes) {
+            this.totalNodes = totalNodes;
+            return this;
+        }
+
+        public Builder totalPylons(int totalPylons) {
+            this.totalPylons = totalPylons;
+            return this;
+        }
+
+        public Builder pylonRadius(int pylonRadius) {
+            this.pylonRadius = pylonRadius;
+            return this;
+        }
+
+        public Builder linkRadius(int linkRadius) {
+            this.linkRadius = linkRadius;
+            return this;
+        }
+
+        public Builder playerAnchorPos(BlockPos playerAnchorPos) {
+            this.playerAnchorPos = playerAnchorPos != null ? playerAnchorPos : BlockPos.ZERO;
+            return this;
+        }
+
+        public Builder nearbyNodes(List<NodeMarker> nearbyNodes) {
+            this.nearbyNodes = nearbyNodes != null ? nearbyNodes : List.of();
+            return this;
+        }
+
+        public Builder nearbyPylons(List<BlockPos> nearbyPylons) {
+            this.nearbyPylons = nearbyPylons != null ? nearbyPylons : List.of();
+            return this;
+        }
+
+        public Builder fungalTideSecondsRemaining(int fungalTideSecondsRemaining) {
+            this.fungalTideSecondsRemaining = fungalTideSecondsRemaining;
+            return this;
+        }
+
+        public Builder medicHabitScore(double medicHabitScore) {
+            this.medicHabitScore = medicHabitScore;
+            return this;
+        }
+
+        public Builder mobilityHabitScore(double mobilityHabitScore) {
+            this.mobilityHabitScore = mobilityHabitScore;
+            return this;
+        }
+
+        public Builder bastionHabitScore(double bastionHabitScore) {
+            this.bastionHabitScore = bastionHabitScore;
+            return this;
+        }
+
+        public Builder shadowHabitScore(double shadowHabitScore) {
+            this.shadowHabitScore = shadowHabitScore;
+            return this;
+        }
+
+        public Builder falseStimulusOrdinal(int falseStimulusOrdinal) {
+            this.falseStimulusOrdinal = falseStimulusOrdinal;
+            return this;
+        }
+
+        public Builder deceptionSecondsRemaining(int deceptionSecondsRemaining) {
+            this.deceptionSecondsRemaining = deceptionSecondsRemaining;
+            return this;
+        }
+
+        public Builder deceptionCooldownSecondsRemaining(int deceptionCooldownSecondsRemaining) {
+            this.deceptionCooldownSecondsRemaining = deceptionCooldownSecondsRemaining;
+            return this;
+        }
+
+        public Builder nearestVolatileBuffer(double nearestVolatileBuffer) {
+            this.nearestVolatileBuffer = nearestVolatileBuffer;
+            return this;
+        }
+
+        public Builder squadTacticalStatus(int squadTacticalStatus) {
+            this.squadTacticalStatus = squadTacticalStatus;
+            return this;
+        }
+
+        public Builder squadStatusSecondsRemaining(int squadStatusSecondsRemaining) {
+            this.squadStatusSecondsRemaining = squadStatusSecondsRemaining;
+            return this;
+        }
+
+        public Builder homeostasisStress(double homeostasisStress) {
+            this.homeostasisStress = homeostasisStress;
+            return this;
+        }
+
+        public Builder homeostasisStage(int homeostasisStage) {
+            this.homeostasisStage = homeostasisStage;
+            return this;
+        }
+
+        public Builder acidRainExposed(boolean acidRainExposed) {
+            this.acidRainExposed = acidRainExposed;
+            return this;
+        }
+
+        public Builder smotheredPylonCount(int smotheredPylonCount) {
+            this.smotheredPylonCount = smotheredPylonCount;
+            return this;
+        }
+
+        public Builder traitActivationThreshold(double traitActivationThreshold) {
+            this.traitActivationThreshold = traitActivationThreshold;
+            return this;
+        }
+
+        public Builder tier2ActivationThreshold(double tier2ActivationThreshold) {
+            this.tier2ActivationThreshold = tier2ActivationThreshold;
+            return this;
+        }
+
+        public Builder homeostasisSensitization(int homeostasisSensitization) {
+            this.homeostasisSensitization = homeostasisSensitization;
+            return this;
+        }
+
+        public Builder smotheredPylons(List<BlockPos> smotheredPylons) {
+            this.smotheredPylons = smotheredPylons != null ? smotheredPylons : List.of();
+            return this;
+        }
+
+        public Builder inflamedChunks(List<InflamedChunkMarker> inflamedChunks) {
+            this.inflamedChunks = inflamedChunks != null ? inflamedChunks : List.of();
+            return this;
+        }
+
+        public Builder deepMyceliumBreached(boolean deepMyceliumBreached) {
+            this.deepMyceliumBreached = deepMyceliumBreached;
+            return this;
+        }
+
+        public Builder matriarchDefeated(boolean matriarchDefeated) {
+            this.matriarchDefeated = matriarchDefeated;
+            return this;
+        }
+
+        public Builder matriarchRemissionSecondsRemaining(int matriarchRemissionSecondsRemaining) {
+            this.matriarchRemissionSecondsRemaining = matriarchRemissionSecondsRemaining;
+            return this;
+        }
+
+        public HiveSyncPayload build() {
+            return new HiveSyncPayload(
+                    threatLevel,
+                    traitMask,
+                    tier2Mask,
+                    synergyMask,
+                    inProtectedZone,
+                    hasNearestNode,
+                    nearestNodePos,
+                    activeNetworkLinks,
+                    suppressionSecondsRemaining,
+                    meleeScore,
+                    projectileScore,
+                    fireScore,
+                    explosionScore,
+                    magicScore,
+                    totalNodes,
+                    totalPylons,
+                    pylonRadius,
+                    linkRadius,
+                    playerAnchorPos,
+                    nearbyNodes,
+                    nearbyPylons,
+                    fungalTideSecondsRemaining,
+                    medicHabitScore,
+                    mobilityHabitScore,
+                    bastionHabitScore,
+                    shadowHabitScore,
+                    falseStimulusOrdinal,
+                    deceptionSecondsRemaining,
+                    deceptionCooldownSecondsRemaining,
+                    nearestVolatileBuffer,
+                    squadTacticalStatus,
+                    squadStatusSecondsRemaining,
+                    homeostasisStress,
+                    homeostasisStage,
+                    acidRainExposed,
+                    smotheredPylonCount,
+                    traitActivationThreshold,
+                    tier2ActivationThreshold,
+                    homeostasisSensitization,
+                    smotheredPylons,
+                    inflamedChunks,
+                    deepMyceliumBreached,
+                    matriarchDefeated,
+                    matriarchRemissionSecondsRemaining);
+        }
     }
 
     private static void encode(ByteBuf buf, HiveSyncPayload payload) {
@@ -784,21 +610,17 @@ public record HiveSyncPayload(
     }
 
     public static HiveSyncPayload fromSavedData(HiveMindSavedData data) {
-        return new HiveSyncPayload(
-                data.getThreatLevel(),
-                encodeTraits(data.getActiveTraits()),
-                encodeTraits(data.getTier2Traits()),
-                encodeSynergies(data.getActiveSynergies()),
-                false,
-                false,
-                BlockPos.ZERO,
-                0,
-                0,
-                data.getStimulusScore(StimulusType.MELEE),
-                data.getStimulusScore(StimulusType.PROJECTILE),
-                data.getStimulusScore(StimulusType.FIRE),
-                data.getStimulusScore(StimulusType.EXPLOSION),
-                data.getStimulusScore(StimulusType.MAGIC));
+        return builder()
+                .threatLevel(data.getThreatLevel())
+                .traits(data.getActiveTraits())
+                .tier2Traits(data.getTier2Traits())
+                .synergies(data.getActiveSynergies())
+                .meleeScore(data.getStimulusScore(StimulusType.MELEE))
+                .projectileScore(data.getStimulusScore(StimulusType.PROJECTILE))
+                .fireScore(data.getStimulusScore(StimulusType.FIRE))
+                .explosionScore(data.getStimulusScore(StimulusType.EXPLOSION))
+                .magicScore(data.getStimulusScore(StimulusType.MAGIC))
+                .build();
     }
 
     public static HiveSyncPayload forPlayer(ServerLevel level, ServerPlayer player) {
@@ -949,55 +771,6 @@ public record HiveSyncPayload(
     }
 
     public static void handleOnClient(HiveSyncPayload payload, IPayloadContext context) {
-        double[] scores = {
-            payload.meleeScore(),
-            payload.projectileScore(),
-            payload.fireScore(),
-            payload.explosionScore(),
-            payload.magicScore()
-        };
-        double[] habits = {
-            payload.medicHabitScore(),
-            payload.mobilityHabitScore(),
-            payload.bastionHabitScore(),
-            payload.shadowHabitScore()
-        };
-        context.enqueueWork(() -> ClientHiveCache.update(
-                payload.threatLevel(),
-                payload.decodeTraits(),
-                payload.decodeTier2Traits(),
-                payload.decodeSynergies(),
-                payload.inProtectedZone(),
-                payload.hasNearestNode() ? payload.nearestNodePos() : null,
-                payload.activeNetworkLinks(),
-                payload.suppressionSecondsRemaining(),
-                scores,
-                payload.totalNodes(),
-                payload.totalPylons(),
-                payload.pylonRadius(),
-                payload.linkRadius(),
-                payload.playerAnchorPos(),
-                payload.nearbyNodes(),
-                payload.nearbyPylons(),
-                payload.fungalTideSecondsRemaining(),
-                habits,
-                payload.falseStimulusOrdinal(),
-                payload.deceptionSecondsRemaining(),
-                payload.deceptionCooldownSecondsRemaining(),
-                payload.nearestVolatileBuffer(),
-                payload.squadTacticalStatus(),
-                payload.squadStatusSecondsRemaining(),
-                payload.homeostasisStress(),
-                payload.homeostasisStage(),
-                payload.acidRainExposed(),
-                payload.smotheredPylonCount(),
-                payload.traitActivationThreshold(),
-                payload.tier2ActivationThreshold(),
-                payload.homeostasisSensitization(),
-                payload.smotheredPylons(),
-                payload.inflamedChunks(),
-                payload.deepMyceliumBreached(),
-                payload.matriarchDefeated(),
-                payload.matriarchRemissionSecondsRemaining()));
+        context.enqueueWork(() -> ClientHiveCache.apply(payload));
     }
 }

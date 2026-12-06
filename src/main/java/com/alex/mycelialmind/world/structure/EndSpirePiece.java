@@ -1,8 +1,9 @@
 package com.alex.mycelialmind.world.structure;
 
-import com.alex.mycelialmind.entity.ColonyWardenEntity;
+import static com.alex.mycelialmind.world.structure.StructurePieceSupport.registerNodeIfInside;
+import static com.alex.mycelialmind.world.structure.StructurePieceSupport.setIfInside;
+
 import com.alex.mycelialmind.entity.MycelialStalkerEntity;
-import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEntities;
@@ -22,8 +23,6 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
  * Procedural 17x31x17 Outer End Spore Spire anchored onto solid outer End islands
@@ -31,10 +30,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  * four purpur-chitin buttresses, dual-tier sanctuary galleries, beacon spire,
  * Incubator + Sentinel nodes, treasure vault, and Stalker / Warden guardians.
  */
-public class EndSpirePiece extends StructurePiece {
+public class EndSpirePiece extends AbstractGuardedStructurePiece {
     private static final int RADIUS = 8;
-    private final BlockPos center;
-    private boolean spawnedGuardians;
 
     public EndSpirePiece(BlockPos center) {
         super(
@@ -46,20 +43,12 @@ public class EndSpirePiece extends StructurePiece {
                         center.getZ() - RADIUS,
                         center.getX() + RADIUS,
                         center.getY() + 22,
-                        center.getZ() + RADIUS));
-        this.center = center;
-        this.spawnedGuardians = false;
+                        center.getZ() + RADIUS),
+                center);
     }
 
     public EndSpirePiece(CompoundTag tag) {
         super(ModStructures.END_SPIRE_PIECE.get(), tag);
-        this.center = StructurePieceSupport.loadCenter(tag);
-        this.spawnedGuardians = StructurePieceSupport.loadGuardians(tag);
-    }
-
-    @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-        StructurePieceSupport.saveCenterAndGuardians(tag, center, spawnedGuardians);
     }
 
     @Override
@@ -71,19 +60,17 @@ public class EndSpirePiece extends StructurePiece {
             BoundingBox box,
             ChunkPos chunkPos,
             BlockPos pivot) {
-        BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
-        BlockState chitinPillar = ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
-        BlockState amberVein = ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
+        PieceBasePalette base = PieceBasePalette.create();
         BlockState endBricks = Blocks.END_STONE_BRICKS.defaultBlockState();
         BlockState purpur = Blocks.PURPUR_BLOCK.defaultBlockState();
         BlockState purpurPillar = Blocks.PURPUR_PILLAR.defaultBlockState();
         BlockState amethyst = Blocks.AMETHYST_BLOCK.defaultBlockState();
         BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
-        BlockState air = Blocks.AIR.defaultBlockState();
 
-        buildDaisAndSkirt(level, box, archBrick, endBricks, purpur, air);
-        buildCornerTowersAndRings(level, box, chitinPillar, purpurPillar, archBrick, purpur);
-        buildObservatoryAndSpinalCore(level, box, archBrick, purpur, obsidian, chitinPillar, amethyst, amberVein);
+        buildDaisAndSkirt(level, box, base.archBrick(), endBricks, purpur, base.air());
+        buildCornerTowersAndRings(level, box, base.chitinPillar(), purpurPillar, base.archBrick(), purpur);
+        buildObservatoryAndSpinalCore(
+                level, box, base.archBrick(), purpur, obsidian, base.chitinPillar(), amethyst, base.amberVein());
         placeNodesAndReliquary(level, box, random);
         spawnEndSpireGuardiansIfNeeded(level, box);
     }
@@ -292,22 +279,6 @@ public class EndSpirePiece extends StructurePiece {
                 serverLevel.addFreshEntity(stalker);
             }
         }
-        ColonyWardenEntity warden = ModEntities.COLONY_WARDEN.get().create(serverLevel);
-        if (warden != null) {
-            warden.moveTo(center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 3.5, 180.0F, 0.0F);
-            warden.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
-            warden.promoteRank(EvolutionRank.MUTATED);
-            warden.setPersistenceRequired();
-            serverLevel.addFreshEntity(warden);
-        }
-    }
-
-    private static void setIfInside(WorldGenLevel level, BoundingBox box, BlockPos pos, BlockState state) {
-        StructurePieceSupport.setIfInside(level, box, pos, state);
-    }
-
-    private static void registerNodeIfInside(
-            WorldGenLevel level, BoundingBox box, BlockPos pos, SynapticNodeType type) {
-        StructurePieceSupport.registerNodeIfInside(level, box, pos, type);
+        StructurePieceSupport.spawnMutatedWarden(serverLevel, center, 0.5, 1.0, 3.5, 180.0F);
     }
 }

@@ -26,6 +26,14 @@ public final class OneRandomBehaviour<E extends LivingEntity> extends GroupBehav
         super(behaviours);
     }
 
+    private static <E extends LivingEntity> int[] extractWeights(List<Pair<HiveBehaviour<? super E>, Integer>> pool) {
+        int[] weights = new int[pool.size()];
+        for (int i = 0; i < pool.size(); i++) {
+            weights[i] = pool.get(i).getSecond();
+        }
+        return weights;
+    }
+
     @Override
     @Nullable
     protected HiveBehaviour<? super E> pickBehaviour(
@@ -35,12 +43,8 @@ public final class OneRandomBehaviour<E extends LivingEntity> extends GroupBehav
         }
         List<Pair<HiveBehaviour<? super E>, Integer>> pool = new ArrayList<>(entries);
         while (!pool.isEmpty()) {
-            int[] weights = new int[pool.size()];
-            for (int i = 0; i < pool.size(); i++) {
-                weights[i] = pool.get(i).getSecond();
-            }
             int pickedIdx = HiveBrainScheduler.selectWeightedIndex(
-                    weights, entity.getRandom().nextInt());
+                    extractWeights(pool), entity.getRandom().nextInt());
             if (pickedIdx < 0) {
                 return null;
             }

@@ -1,6 +1,5 @@
 package com.alex.mycelialmind.block;
 
-import com.alex.mycelialmind.block.entity.MonumentFocusBlockEntity;
 import com.alex.mycelialmind.entity.HiveCoreBossEntity;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
@@ -11,7 +10,6 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
-import com.alex.mycelialmind.world.PurificationZoneTracker;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -26,43 +24,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Sanctum altar block that anchors the Hive Heart Sanctum and summons the Hive Core Boss
  * when activated with a Synaptic Core.
  */
-public class HiveAltarBlock extends Block implements EntityBlock {
+public class HiveAltarBlock extends AbstractZoneFocusBlock {
     public HiveAltarBlock(Properties properties) {
         super(properties);
-    }
-
-    @Nullable
-    @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new MonumentFocusBlockEntity(pos, state);
-    }
-
-    @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (level instanceof ServerLevel serverLevel) {
-            PurificationZoneTracker.get(serverLevel).addNode(pos);
-        }
-    }
-
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
-            PurificationZoneTracker.get(serverLevel).removeNode(pos);
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override
@@ -85,18 +57,16 @@ public class HiveAltarBlock extends Block implements EntityBlock {
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            var campaign = com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel);
-            campaign.migrateWorld(serverLevel);
-            if (!player.getAbilities().instabuild
-                    && !campaign.isOpen(com.alex.mycelialmind.hive.HiveCampaignProgressData.Gate.HIVE_CORE)
-                    && (!campaign.has(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.ADAPTATION_SCANNED)
-                            || !campaign.has(
+            if (!MycelialBlockSupport.ensureCampaignGateOpen(
+                    serverLevel,
+                    player,
+                    com.alex.mycelialmind.hive.HiveCampaignProgressData.Gate.HIVE_CORE,
+                    campaign -> campaign.has(
+                                    com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.ADAPTATION_SCANNED)
+                            && campaign.has(
                                     com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence
-                                            .ADAPTED_CREATURE_SAMPLED))) {
-                player.displayClientMessage(
-                        Component.translatable("message.mycelialmind.campaign_core_locked")
-                                .withStyle(ChatFormatting.YELLOW),
-                        true);
+                                            .ADAPTED_CREATURE_SAMPLED),
+                    "message.mycelialmind.campaign_core_locked")) {
                 return ItemInteractionResult.FAIL;
             }
             boolean bossAlreadyNearby = !serverLevel
@@ -118,7 +88,8 @@ public class HiveAltarBlock extends Block implements EntityBlock {
                 if (!serverLevel.addFreshEntity(boss)) {
                     return ItemInteractionResult.FAIL;
                 }
-                campaign.open(com.alex.mycelialmind.hive.HiveCampaignProgressData.Gate.HIVE_CORE);
+                com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
+                        .open(com.alex.mycelialmind.hive.HiveCampaignProgressData.Gate.HIVE_CORE);
 
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);

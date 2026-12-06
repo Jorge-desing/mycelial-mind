@@ -13,6 +13,7 @@ import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.network.ClientHiveCache;
+import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
@@ -110,16 +111,13 @@ class OpenSourceApisIntegrationTest {
         Runnable listener = calls::incrementAndGet;
         ClientHiveCache.addUpdateListener(listener);
         try {
-            ClientHiveCache.update(
-                    12.5,
-                    Set.of(AdaptationTrait.FIRE_RESISTANT),
-                    Set.of(),
-                    Set.of(),
-                    true,
-                    new BlockPos(4, 64, 4),
-                    2,
-                    0,
-                    new double[StimulusType.values().length]);
+            ClientHiveCache.apply(HiveSyncPayload.builder()
+                    .threatLevel(12.5)
+                    .traits(Set.of(AdaptationTrait.FIRE_RESISTANT))
+                    .inProtectedZone(true)
+                    .nearestNode(new BlockPos(4, 64, 4))
+                    .activeNetworkLinks(2)
+                    .build());
             assertEquals(1, calls.get());
 
             ClientHiveCache.clear();

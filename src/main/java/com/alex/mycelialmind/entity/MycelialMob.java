@@ -866,41 +866,22 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         if (getEvolutionRank() == EvolutionRank.ELITE
                 && this.tickCount % 12 == 0
                 && this.level().isClientSide()) {
-            this.level()
-                    .addParticle(
-                            ModParticles.NECROTIC_MIST.get(),
-                            this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                            this.getY() + this.random.nextDouble() * this.getBbHeight(),
-                            this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                            0.0,
-                            0.02,
-                            0.0);
+            spawnClientAuraParticle(
+                    ModParticles.NECROTIC_MIST.get(), this.random.nextDouble() * this.getBbHeight(), 0.02D);
         }
         HiveStrain strain = getHiveStrain();
         if (strain.isSchismStrain() && this.tickCount % 10 == 0 && this.level().isClientSide()) {
-            this.level()
-                    .addParticle(
-                            ColorParticleOption.create(ModParticles.HIVE_DUST.get(), strain.argbColor()),
-                            this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                            this.getY() + this.getBbHeight() * 0.65,
-                            this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                            0.0,
-                            0.015,
-                            0.0);
+            spawnClientAuraParticle(
+                    ColorParticleOption.create(ModParticles.HIVE_DUST.get(), strain.argbColor()),
+                    this.getBbHeight() * 0.65,
+                    0.015D);
         }
         if (isPrimordialVariant()) {
             if (this.level().isClientSide() && this.tickCount % 8 == 0) {
-                this.level()
-                        .addParticle(
-                                this.random.nextBoolean()
-                                        ? ModParticles.BIO_LUME.get()
-                                        : ModParticles.THERMAL_RETICLE.get(),
-                                this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                                this.getY() + this.random.nextDouble() * this.getBbHeight(),
-                                this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
-                                0.0,
-                                0.025,
-                                0.0);
+                spawnClientAuraParticle(
+                        this.random.nextBoolean() ? ModParticles.BIO_LUME.get() : ModParticles.THERMAL_RETICLE.get(),
+                        this.random.nextDouble() * this.getBbHeight(),
+                        0.025D);
             } else if (this.level() instanceof ServerLevel serverLevel && this.tickCount % 40 == 0 && this.isAlive()) {
                 HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
                 HiveProgressionTier effectiveTier =
@@ -1973,6 +1954,29 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         part.yOld = part.yo;
         part.zOld = part.zo;
         part.setPos(px, py, pz);
+    }
+
+    private void spawnClientAuraParticle(
+            net.minecraft.core.particles.ParticleOptions particle, double yOffset, double vy) {
+        this.level()
+                .addParticle(
+                        particle,
+                        this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                        this.getY() + yOffset,
+                        this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth(),
+                        0.0,
+                        vy,
+                        0.0);
+    }
+
+    protected final void registerCombatGoalPreamble(boolean terraforming, boolean alertSupport) {
+        this.goalSelector.addGoal(0, new net.minecraft.world.entity.ai.goal.FloatGoal(this));
+        if (terraforming) {
+            this.goalSelector.addGoal(1, new com.alex.mycelialmind.entity.ai.TacticalTerraformingGoal(this));
+        }
+        if (alertSupport) {
+            this.goalSelector.addGoal(1, new com.alex.mycelialmind.entity.ai.HiveAlertSupportGoal(this));
+        }
     }
 
     protected final void registerStandardAmbientGoals(double strollSpeed, float lookRange) {

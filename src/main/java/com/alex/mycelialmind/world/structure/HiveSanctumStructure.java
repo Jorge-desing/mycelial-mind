@@ -10,40 +10,27 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
-import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pools.DimensionPadding;
-import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
-import net.minecraft.world.level.levelgen.structure.pools.alias.PoolAliasLookup;
-import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 
 /**
  * Custom subterranean Jigsaw structure for {@code hive_sanctum} that enforces spawn-safe
  * distance and probes {@code NoiseColumn} rock/fluid envelopes before committing Jigsaw layout.
  */
-public class HiveSanctumStructure extends Structure {
+public class HiveSanctumStructure extends AbstractMycelialJigsawStructure {
     public static final MapCodec<HiveSanctumStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                     settingsCodec(instance),
                     StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
                     Codec.intRange(1, 20).fieldOf("size").forGetter(s -> s.maxDepth),
                     HeightProvider.CODEC.fieldOf("start_height").forGetter(s -> s.startHeight),
-                    Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter(s -> s.maxDistanceFromCenter),
-                    DimensionPadding.CODEC
-                            .optionalFieldOf("dimension_padding", JigsawStructure.DEFAULT_DIMENSION_PADDING)
-                            .forGetter(s -> s.dimensionPadding),
-                    LiquidSettings.CODEC
-                            .optionalFieldOf("liquid_settings", LiquidSettings.IGNORE_WATERLOGGING)
-                            .forGetter(s -> s.liquidSettings))
+                    maxDistanceField(),
+                    dimensionPaddingField(),
+                    liquidSettingsField())
             .apply(instance, HiveSanctumStructure::new));
 
-    private final Holder<StructureTemplatePool> startPool;
-    private final int maxDepth;
     private final HeightProvider startHeight;
-    private final int maxDistanceFromCenter;
-    private final DimensionPadding dimensionPadding;
-    private final LiquidSettings liquidSettings;
 
     public HiveSanctumStructure(
             StructureSettings settings,
@@ -53,13 +40,8 @@ public class HiveSanctumStructure extends Structure {
             int maxDistanceFromCenter,
             DimensionPadding dimensionPadding,
             LiquidSettings liquidSettings) {
-        super(settings);
-        this.startPool = startPool;
-        this.maxDepth = maxDepth;
+        super(settings, startPool, maxDepth, maxDistanceFromCenter, dimensionPadding, liquidSettings);
         this.startHeight = startHeight;
-        this.maxDistanceFromCenter = maxDistanceFromCenter;
-        this.dimensionPadding = dimensionPadding;
-        this.liquidSettings = liquidSettings;
     }
 
     @Override
@@ -94,19 +76,7 @@ public class HiveSanctumStructure extends Structure {
             return Optional.empty();
         }
 
-        BlockPos anchor = new BlockPos(x, chosenY, z);
-        return JigsawPlacement.addPieces(
-                context,
-                startPool,
-                Optional.empty(),
-                maxDepth,
-                anchor,
-                false,
-                Optional.empty(),
-                maxDistanceFromCenter,
-                PoolAliasLookup.EMPTY,
-                dimensionPadding,
-                liquidSettings);
+        return addJigsawPieces(context, new BlockPos(x, chosenY, z));
     }
 
     @Override

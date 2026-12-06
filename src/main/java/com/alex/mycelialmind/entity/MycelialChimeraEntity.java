@@ -6,7 +6,6 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.SetPlayerLookTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainProfile;
@@ -15,7 +14,6 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnContextProvider;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
@@ -34,7 +32,6 @@ import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialText;
-import com.mojang.serialization.Dynamic;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -61,7 +58,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -88,7 +84,7 @@ import net.minecraft.world.phys.Vec3;
  * Randomizes 2 genes (Chassis + Autonomous Active Mutation) on hatch and supports
  * live re-mutation, rank evolution (BASE -> MUTATED -> ELITE), and 3 command modes.
  */
-public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwner<MycelialChimeraEntity> {
+public class MycelialChimeraEntity extends AbstractHiveBrainPathfinderMob<MycelialChimeraEntity> {
     public enum CommandMode {
         FOLLOW(0, "FOLLOW"),
         PATROL(1, "PATROL"),
@@ -156,44 +152,8 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
     private int rerollCooldownTicks = 0;
     private int healCooldownTicks = 0;
 
-    @Nullable
-    private HiveBrain<MycelialChimeraEntity> hiveBrain;
-
     public MycelialChimeraEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
-    }
-
-    @Override
-    protected Brain.Provider<?> brainProvider() {
-        return HiveBrainFactory.createProvider(this);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        Brain<?> brain = super.makeBrain(dynamic);
-        this.hiveBrain = HiveBrainFactory.initializeBrain(this, (Brain<MycelialChimeraEntity>) brain);
-        return brain;
-    }
-
-    @Override
-    @Nullable
-    public HiveBrain<MycelialChimeraEntity> getHiveBrain() {
-        return this.hiveBrain;
-    }
-
-    @Override
-    public void setHiveBrain(@Nullable HiveBrain<MycelialChimeraEntity> brain) {
-        this.hiveBrain = brain;
-    }
-
-    @Override
-    public boolean replaceVanillaBrain(Brain<MycelialChimeraEntity> newBrain) {
-        if (newBrain == null) {
-            return false;
-        }
-        this.brain = newBrain;
-        return true;
     }
 
     @Override
@@ -343,23 +303,7 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
     @Override
     public void onBrainTickStart(
             ServerLevel level, MycelialChimeraEntity entity, HiveBrain<MycelialChimeraEntity> brain) {
-        LivingEntity target = entity.getTarget();
-        if (target != null && target.isAlive() && entity.hasLineOfSight(target)) {
-            var vel = target.getDeltaMovement();
-            brain.getSensoryCortex()
-                    .recordContact(
-                            target.getUUID(),
-                            target.getX(),
-                            target.getY(),
-                            target.getZ(),
-                            vel.x,
-                            vel.y,
-                            vel.z,
-                            1.0F,
-                            HiveSensoryCortex.Modality.VISUAL,
-                            level.getGameTime(),
-                            false);
-        }
+        recordVisualContact(level, entity, entity.getTarget(), brain, 1.0F);
     }
 
     @Override
@@ -1126,18 +1070,6 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
     @Override
     protected SoundEvent getDeathSound() {
         return ModSounds.MYCELIAL_CHIMERA_DEATH.get();
-    }
-
-    public SoundEvent resolveAmbientSound() {
-        return getAmbientSound();
-    }
-
-    public SoundEvent resolveHurtSound(DamageSource damageSource) {
-        return getHurtSound(damageSource);
-    }
-
-    public SoundEvent resolveDeathSound() {
-        return getDeathSound();
     }
 
     public static AttributeSupplier.Builder createAttributes() {

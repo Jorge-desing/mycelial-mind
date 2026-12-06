@@ -50,17 +50,15 @@ public class MycelialNodeBlock extends Block implements ServerTickingEntityBlock
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         super.onPlace(state, level, pos, oldState, movedByPiston);
+        MycelialBlockSupport.registerZoneNode(level, pos, nodeType());
         if (level instanceof ServerLevel serverLevel) {
-            PurificationZoneTracker.get(serverLevel).addNode(pos, nodeType());
             serverLevel.scheduleTick(pos, this, 200);
         }
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
-            PurificationZoneTracker.get(serverLevel).removeNode(pos);
-        }
+        MycelialBlockSupport.removeZoneNode(state, newState, level, pos);
         super.onRemove(state, level, pos, newState, movedByPiston);
     }
 

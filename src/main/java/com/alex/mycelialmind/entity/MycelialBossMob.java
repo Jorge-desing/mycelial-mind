@@ -28,10 +28,15 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -45,6 +50,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * Shared base class for all Mycelial Mind bosses (Spore Behemoth, Hive Core, Apex Matriarch).
@@ -90,15 +96,80 @@ public abstract class MycelialBossMob extends MycelialMob {
     protected boolean comboChainedThisSequence = false;
     protected int globalIdleDelayTicks = 20;
     private boolean carapaceScaledInitialized = false;
+    protected final ServerBossEvent bossEvent;
+    protected MycelialBossPart weakPointPart;
+    protected MycelialBossPart carapacePart;
+    protected MycelialBossPart[] bossParts = new MycelialBossPart[0];
 
     @Nullable
     protected Vec3 telegraphAnchor = null;
 
     protected MycelialBossMob(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
+        this.bossEvent = createBossEvent();
         float baseMax = getCarapaceProfile().maxIntegrity();
         this.entityData.set(DATA_MAX_CARAPACE_INTEGRITY, baseMax);
         this.entityData.set(DATA_CARAPACE_INTEGRITY, baseMax);
+    }
+
+    protected abstract ServerBossEvent createBossEvent();
+
+    protected final void initBossParts(MycelialBossPart weakPoint, MycelialBossPart carapace) {
+        this.weakPointPart = weakPoint;
+        this.carapacePart = carapace;
+        this.bossParts = new MycelialBossPart[] {weakPoint, carapace};
+        this.setId(ENTITY_COUNTER.getAndAdd(this.bossParts.length + 1) + 1);
+    }
+
+    protected final void positionBossParts(double weakFwd, double weakY, double carapaceFwd, double carapaceY) {
+        if (this.weakPointPart != null) {
+            positionBossPart(this, this.weakPointPart, weakFwd, weakY, 0.0D);
+        }
+        if (this.carapacePart != null) {
+            positionBossPart(this, this.carapacePart, carapaceFwd, carapaceY, 0.0D);
+        }
+    }
+
+    protected final float syncBossBarProgress() {
+        float ratio = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
+        this.bossEvent.setProgress(ratio);
+        return ratio;
+    }
+
+    protected static void readBlockPosListTag(CompoundTag tag, String key, List<BlockPos> target) {
+        target.clear();
+        ListTag list = tag.getList(key, Tag.TAG_LONG);
+        for (int i = 0; i < list.size(); i++) {
+            target.add(BlockPos.of(((LongTag) list.get(i)).getAsLong()));
+        }
+    }
+
+    @Override
+    public boolean isMultipartEntity() {
+        return true;
+    }
+
+    @Override
+    public PartEntity<?>[] getParts() {
+        return this.bossParts;
+    }
+
+    @Override
+    public void setId(int id) {
+        super.setId(id);
+        assignBossPartIds(id, this.bossParts);
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        this.bossEvent.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        this.bossEvent.removePlayer(player);
     }
 
     @Override

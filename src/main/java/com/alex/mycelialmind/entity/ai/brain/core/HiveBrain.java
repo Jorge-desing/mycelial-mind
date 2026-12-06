@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
@@ -21,6 +22,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * First-class clean-room AI brain coordinator wrapping a vanilla {@link Brain},
@@ -587,11 +589,16 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     }
 
     private void interruptMatchingBehaviours(ServerLevel level, E entity, HiveBrainSignal signal, long gameTime) {
+        forEachActiveBehaviour(
+                (group, behaviour) -> interruptBehaviourTree(behaviour, level, entity, signal, gameTime));
+    }
+
+    private void forEachActiveBehaviour(BiConsumer<BrainActivityGroup<E>, HiveBehaviour<? super E>> visitor) {
         for (int i = 0, gSize = this.activeTaskGroups.size(); i < gSize; i++) {
-            List<HiveBehaviour<? super E>> behaviours =
-                    this.activeTaskGroups.get(i).getBehaviours();
+            BrainActivityGroup<E> group = this.activeTaskGroups.get(i);
+            List<HiveBehaviour<? super E>> behaviours = group.getBehaviours();
             for (int j = 0, bSize = behaviours.size(); j < bSize; j++) {
-                interruptBehaviourTree(behaviours.get(j), level, entity, signal, gameTime);
+                visitor.accept(group, behaviours.get(j));
             }
         }
     }
@@ -772,44 +779,41 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         this.htnPlanState.loadFromNbt(stateTag);
     }
 
+    private void recordSignalContact(
+            HiveBrainSignal signal,
+            float confidence,
+            HiveSensoryCortex.Modality modality,
+            long gameTime,
+            boolean includeVelocity) {
+        if (signal.sourcePos() == null) {
+            return;
+        }
+        LivingEntity src = signal.sourceEntity();
+        Vec3 vel = includeVelocity && src != null ? src.getDeltaMovement() : Vec3.ZERO;
+        this.sensoryCortex.recordContact(
+                src != null ? src.getUUID() : null,
+                signal.sourcePos().getX() + 0.5D,
+                signal.sourcePos().getY() + 0.5D,
+                signal.sourcePos().getZ() + 0.5D,
+                vel.x,
+                vel.y,
+                vel.z,
+                confidence,
+                modality,
+                gameTime,
+                false);
+    }
+
     private void recordCoreSignalEffects(HiveBrainSignal signal, long gameTime) {
         switch (signal.type()) {
-            case ACOUSTIC_PULSE -> {
-                if (signal.sourcePos() != null) {
-                    this.sensoryCortex.recordContact(
-                            signal.sourceEntity() != null
-                                    ? signal.sourceEntity().getUUID()
-                                    : null,
-                            signal.sourcePos().getX() + 0.5D,
-                            signal.sourcePos().getY() + 0.5D,
-                            signal.sourcePos().getZ() + 0.5D,
-                            0.0D,
-                            0.0D,
-                            0.0D,
-                            Math.max(0.35F, Math.min(0.90F, signal.intensity())),
-                            HiveSensoryCortex.Modality.ACOUSTIC,
-                            gameTime,
-                            false);
-                }
-            }
-            case ALLY_ALERT -> {
-                if (signal.sourcePos() != null) {
-                    LivingEntity src = signal.sourceEntity();
-                    var vel = src != null ? src.getDeltaMovement() : net.minecraft.world.phys.Vec3.ZERO;
-                    this.sensoryCortex.recordContact(
-                            src != null ? src.getUUID() : null,
-                            signal.sourcePos().getX() + 0.5D,
-                            signal.sourcePos().getY() + 0.5D,
-                            signal.sourcePos().getZ() + 0.5D,
-                            vel.x,
-                            vel.y,
-                            vel.z,
-                            0.78F,
-                            HiveSensoryCortex.Modality.TELEPATHIC,
-                            gameTime,
-                            false);
-                }
-            }
+            case ACOUSTIC_PULSE -> recordSignalContact(
+                    signal,
+                    Math.max(0.35F, Math.min(0.90F, signal.intensity())),
+                    HiveSensoryCortex.Modality.ACOUSTIC,
+                    gameTime,
+                    false);
+            case ALLY_ALERT -> recordSignalContact(
+                    signal, 0.78F, HiveSensoryCortex.Modality.TELEPATHIC, gameTime, true);
             case DESYNC_TRIGGERED -> {
                 if (this.tacticalPlanner.interruptAndClear(gameTime, "desync")) {
                     this.trace.record(gameTime, HiveBrainTrace.EventKind.PLAN, "ABORTED:desync");
@@ -819,24 +823,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
                     gameTime,
                     HiveBrainTrace.EventKind.SYNAPSE,
                     "inherit axis=" + signal.tag() + " g" + this.synapticWeights.generation());
-            case SENSORY_CONTACT -> {
-                if (signal.sourcePos() != null) {
-                    LivingEntity src = signal.sourceEntity();
-                    var vel = src != null ? src.getDeltaMovement() : net.minecraft.world.phys.Vec3.ZERO;
-                    this.sensoryCortex.recordContact(
-                            src != null ? src.getUUID() : null,
-                            signal.sourcePos().getX() + 0.5D,
-                            signal.sourcePos().getY() + 0.5D,
-                            signal.sourcePos().getZ() + 0.5D,
-                            vel.x,
-                            vel.y,
-                            vel.z,
-                            Math.max(0.25F, signal.intensity()),
-                            HiveSensoryCortex.Modality.OLFACTORY,
-                            gameTime,
-                            false);
-                }
-            }
+            case SENSORY_CONTACT -> recordSignalContact(
+                    signal, Math.max(0.25F, signal.intensity()), HiveSensoryCortex.Modality.OLFACTORY, gameTime, true);
             default -> {}
         }
     }
@@ -897,31 +885,22 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     }
 
     public int getRunningBehaviourCount() {
-        int running = 0;
-        for (int i = 0, gSize = this.activeTaskGroups.size(); i < gSize; i++) {
-            List<HiveBehaviour<? super E>> behaviours =
-                    this.activeTaskGroups.get(i).getBehaviours();
-            for (int j = 0, bSize = behaviours.size(); j < bSize; j++) {
-                if (behaviours.get(j).getStatus() == Behavior.Status.RUNNING) {
-                    running++;
-                }
+        int[] running = {0};
+        forEachActiveBehaviour((group, behaviour) -> {
+            if (behaviour.getStatus() == Behavior.Status.RUNNING) {
+                running[0]++;
             }
-        }
-        return running;
+        });
+        return running[0];
     }
 
     public List<String> describeRunningBehaviours() {
         List<String> active = new ArrayList<>();
-        for (int i = 0, gSize = this.activeTaskGroups.size(); i < gSize; i++) {
-            BrainActivityGroup<E> group = this.activeTaskGroups.get(i);
-            List<HiveBehaviour<? super E>> behaviours = group.getBehaviours();
-            for (int j = 0, bSize = behaviours.size(); j < bSize; j++) {
-                HiveBehaviour<? super E> behaviour = behaviours.get(j);
-                if (behaviour.getStatus() == Behavior.Status.RUNNING) {
-                    active.add(group.getActivity().getName() + ":" + behaviour.debugString());
-                }
+        forEachActiveBehaviour((group, behaviour) -> {
+            if (behaviour.getStatus() == Behavior.Status.RUNNING) {
+                active.add(group.getActivity().getName() + ":" + behaviour.debugString());
             }
-        }
+        });
         return active;
     }
 

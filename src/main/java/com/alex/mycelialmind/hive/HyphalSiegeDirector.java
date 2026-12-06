@@ -193,7 +193,8 @@ public final class HyphalSiegeDirector {
 
     @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel serverLevel)) {
+        ServerLevel serverLevel = DamageTelemetryTracker.serverBreakLevel(event);
+        if (serverLevel == null) {
             return;
         }
         BlockPos pos = event.getPos();
@@ -1521,24 +1522,7 @@ public final class HyphalSiegeDirector {
     public static void destroyBlindSpotVulnerableCore(
             ServerLevel level, HiveMindSavedData hive, BlindSpotOutbreakSite site, @Nullable Player player) {
         BlockPos corePos = site.getCorePos();
-        for (BlockPos placed : site.getPlacedBlocks()) {
-            if (!level.isLoaded(placed) || hasForeignBlockEntity(level, placed)) {
-                continue;
-            }
-            if (placed.getY() <= corePos.getY() - 1) {
-                if (level.getBlockState(placed).is(ModBlocks.CREEPING_MYCELIUM.get())) {
-                    level.setBlockAndUpdate(placed, Blocks.COARSE_DIRT.defaultBlockState());
-                }
-            } else if (!placed.equals(corePos)) {
-                level.removeBlock(placed, false);
-            }
-        }
-        for (HyphalVeinEntity strand :
-                level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(corePos).inflate(4.5D))) {
-            hive.severHyphalVein(strand.getRootAnchor(), 0.0, level.getGameTime());
-            strand.disintegrateWithSpores();
-        }
-        hive.removeBlindSpotSite(corePos);
+        cleanupBlindSpotSite(level, hive, site, corePos, true);
         hive.severHyphalVein(corePos, 25.0, level.getGameTime());
         hive.reduceThreat(2.0);
 
@@ -1580,24 +1564,7 @@ public final class HyphalSiegeDirector {
         if (level.isLoaded(corePos) && level.getBlockState(corePos).is(ModBlocks.SPORE_BULB.get())) {
             level.removeBlock(corePos, false);
         }
-        for (BlockPos placed : site.getPlacedBlocks()) {
-            if (!level.isLoaded(placed) || hasForeignBlockEntity(level, placed)) {
-                continue;
-            }
-            if (placed.getY() <= corePos.getY() - 1) {
-                if (level.getBlockState(placed).is(ModBlocks.CREEPING_MYCELIUM.get())) {
-                    level.setBlockAndUpdate(placed, Blocks.COARSE_DIRT.defaultBlockState());
-                }
-            } else {
-                level.removeBlock(placed, false);
-            }
-        }
-        for (HyphalVeinEntity strand :
-                level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(corePos).inflate(4.5D))) {
-            hive.severHyphalVein(strand.getRootAnchor(), 0.0, level.getGameTime());
-            strand.disintegrateWithSpores();
-        }
-        hive.removeBlindSpotSite(corePos);
+        cleanupBlindSpotSite(level, hive, site, corePos, false);
 
         if (level.isLoaded(corePos)) {
             level.sendParticles(
@@ -1621,6 +1588,32 @@ public final class HyphalSiegeDirector {
                 }
             }
         }
+    }
+
+    private static void cleanupBlindSpotSite(
+            ServerLevel level,
+            HiveMindSavedData hive,
+            BlindSpotOutbreakSite site,
+            BlockPos corePos,
+            boolean preserveCorePos) {
+        for (BlockPos placed : site.getPlacedBlocks()) {
+            if (!level.isLoaded(placed) || hasForeignBlockEntity(level, placed)) {
+                continue;
+            }
+            if (placed.getY() <= corePos.getY() - 1) {
+                if (level.getBlockState(placed).is(ModBlocks.CREEPING_MYCELIUM.get())) {
+                    level.setBlockAndUpdate(placed, Blocks.COARSE_DIRT.defaultBlockState());
+                }
+            } else if (!preserveCorePos || !placed.equals(corePos)) {
+                level.removeBlock(placed, false);
+            }
+        }
+        for (HyphalVeinEntity strand :
+                level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(corePos).inflate(4.5D))) {
+            hive.severHyphalVein(strand.getRootAnchor(), 0.0, level.getGameTime());
+            strand.disintegrateWithSpores();
+        }
+        hive.removeBlindSpotSite(corePos);
     }
 
     public static void checkActiveBlindSpotsForPhotophobia(ServerLevel level, BlockPos lightPos) {

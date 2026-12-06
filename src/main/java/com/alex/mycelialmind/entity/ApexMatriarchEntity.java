@@ -6,7 +6,6 @@ import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.core.DelayedBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
@@ -27,7 +26,6 @@ import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
 import com.alex.mycelialmind.world.ModDimensions;
-import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -37,7 +35,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -60,14 +57,12 @@ import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -90,27 +85,23 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             BossAttackId.MATRIARCH_HOMEOSTATIC_PULSE,
             BossAttackId.MATRIARCH_SYNAPTIC_STORM);
 
-    private final ServerBossEvent bossEvent = new ServerBossEvent(
-            Component.translatable("entity.mycelialmind.apex_matriarch"),
-            BossEvent.BossBarColor.PINK,
-            BossEvent.BossBarOverlay.NOTCHED_12);
-
-    private final MycelialBossPart weakPointPart;
-    private final MycelialBossPart carapacePart;
-    private final MycelialBossPart[] bossParts;
-
     private boolean phase2Triggered = false;
     private final List<BlockPos> phaseTwoSentinelPositions = new ArrayList<>();
 
     public ApexMatriarchEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 750;
-        this.weakPointPart =
-                new MycelialBossPart(this, "apex_reliquary", MycelialBossPart.PartRole.WEAK_POINT, 1.6F, 1.4F);
-        this.carapacePart =
-                new MycelialBossPart(this, "thorax_shield", MycelialBossPart.PartRole.ARMORED_CARAPACE, 2.2F, 2.0F);
-        this.bossParts = new MycelialBossPart[] {this.weakPointPart, this.carapacePart};
-        this.setId(ENTITY_COUNTER.getAndAdd(this.bossParts.length + 1) + 1);
+        initBossParts(
+                new MycelialBossPart(this, "apex_reliquary", MycelialBossPart.PartRole.WEAK_POINT, 1.6F, 1.4F),
+                new MycelialBossPart(this, "thorax_shield", MycelialBossPart.PartRole.ARMORED_CARAPACE, 2.2F, 2.0F));
+    }
+
+    @Override
+    protected ServerBossEvent createBossEvent() {
+        return new ServerBossEvent(
+                Component.translatable("entity.mycelialmind.apex_matriarch"),
+                BossEvent.BossBarColor.PINK,
+                BossEvent.BossBarOverlay.NOTCHED_12);
     }
 
     @Override
@@ -146,28 +137,11 @@ public class ApexMatriarchEntity extends MycelialBossMob {
     }
 
     @Override
-    public boolean isMultipartEntity() {
-        return true;
-    }
-
-    @Override
-    public PartEntity<?>[] getParts() {
-        return this.bossParts;
-    }
-
-    @Override
-    public void setId(int id) {
-        super.setId(id);
-        assignBossPartIds(id, this.bossParts);
-    }
-
-    @Override
     public void aiStep() {
         super.aiStep();
         double weakY = 4.10D + getWeakPointLowerOffset();
         double weakFwd = isCarapaceBroken() ? 0.45D : 0.0D;
-        positionBossPart(this, this.weakPointPart, weakFwd, weakY, 0.0D);
-        positionBossPart(this, this.carapacePart, 0.95D, 0.40D, 0.0D);
+        positionBossParts(weakFwd, weakY, 0.95D, 0.40D);
     }
 
     @Override
@@ -251,28 +225,20 @@ public class ApexMatriarchEntity extends MycelialBossMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getFightTasks() {
-        var psychicPresence = new DelayedBehaviour<MycelialMob>(20) {
-            @Override
-            protected List<Pair<MemoryModuleType<?>, MemoryStatus>> getMemoryRequirements() {
-                return List.of(Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));
+        var psychicPresence = HiveBrainBridge.createAttackTargetDelayedBehaviour(20, entity -> {
+            if (entity.level() instanceof ServerLevel level && !entity.isDesynced()) {
+                level.sendParticles(
+                        ModParticles.PSYCHIC_WAVE.get(),
+                        entity.getX(),
+                        entity.getY(0.8D),
+                        entity.getZ(),
+                        1,
+                        0.0D,
+                        0.0D,
+                        0.0D,
+                        0.0D);
             }
-
-            @Override
-            protected void doDelayedAction(MycelialMob entity) {
-                if (entity.level() instanceof ServerLevel level && !entity.isDesynced()) {
-                    level.sendParticles(
-                            ModParticles.PSYCHIC_WAVE.get(),
-                            entity.getX(),
-                            entity.getY(0.8D),
-                            entity.getZ(),
-                            1,
-                            0.0D,
-                            0.0D,
-                            0.0D,
-                            0.0D);
-                }
-            }
-        };
+        });
         psychicPresence.cooldownFor(mob -> 100);
 
         return BrainActivityGroup.fightTasks(
@@ -284,13 +250,11 @@ public class ApexMatriarchEntity extends MycelialBossMob {
     @Override
     public void customServerAiStep() {
         super.customServerAiStep();
-        this.bossEvent.setProgress(this.getHealth() / Math.max(1.0F, this.getMaxHealth()));
+        float hpRatio = syncBossBarProgress();
 
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-
-        float hpRatio = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
         int resolvedPhase = BossCombatArchitectureEngine.resolveMatriarchPhase(hpRatio);
         if (getMatriarchPhase() == 1 && resolvedPhase >= 2) {
             enterPhaseTwo(serverLevel);
@@ -644,24 +608,8 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             setMatriarchPhase(tag.getInt("MatriarchPhase"));
         }
         this.phase2Triggered = tag.getBoolean("Phase2Triggered");
-        phaseTwoSentinelPositions.clear();
-        ListTag sentinels = tag.getList(TAG_PHASE_TWO_SENTINELS, Tag.TAG_LONG);
-        for (int i = 0; i < sentinels.size(); i++) {
-            phaseTwoSentinelPositions.add(BlockPos.of(((LongTag) sentinels.get(i)).getAsLong()));
-        }
+        readBlockPosListTag(tag, TAG_PHASE_TWO_SENTINELS, phaseTwoSentinelPositions);
         updateBossBarAppearance();
-    }
-
-    @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        this.bossEvent.removePlayer(player);
     }
 
     @Override

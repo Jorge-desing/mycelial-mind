@@ -282,35 +282,24 @@ public final class ClientAcousticController {
      * Runs on the OpenAL SoundEngine executor thread right after static source playback begins.
      */
     public static void onPlaySoundSource(PlaySoundSourceEvent event) {
-        Channel channel = event.getChannel();
-        OpenAlEfxBridge.SourceAcousticSnapshot snap = PENDING_SNAPSHOTS.remove(event.getSound());
-        if (channel == null) {
-            return;
-        }
-        if (snap != null) {
-            if (OpenAlEfxBridge.applyToChannel(channel, snap)) {
-                trackActiveChannel(channel, event.getSound(), snap);
-            } else {
-                TRACKED_CHANNELS.remove(channel);
-            }
-        } else {
-            TRACKED_CHANNELS.remove(channel);
-            OpenAlEfxBridge.resetChannel(channel);
-        }
+        applyPendingSnapshot(event.getChannel(), event.getSound());
     }
 
     /**
      * Runs on the OpenAL SoundEngine executor thread right after streaming source playback begins.
      */
     public static void onPlayStreamingSource(PlayStreamingSourceEvent event) {
-        Channel channel = event.getChannel();
-        OpenAlEfxBridge.SourceAcousticSnapshot snap = PENDING_SNAPSHOTS.remove(event.getSound());
+        applyPendingSnapshot(event.getChannel(), event.getSound());
+    }
+
+    private static void applyPendingSnapshot(Channel channel, SoundInstance sound) {
+        OpenAlEfxBridge.SourceAcousticSnapshot snap = PENDING_SNAPSHOTS.remove(sound);
         if (channel == null) {
             return;
         }
         if (snap != null) {
             if (OpenAlEfxBridge.applyToChannel(channel, snap)) {
-                trackActiveChannel(channel, event.getSound(), snap);
+                trackActiveChannel(channel, sound, snap);
             } else {
                 TRACKED_CHANNELS.remove(channel);
             }
@@ -714,10 +703,7 @@ public final class ClientAcousticController {
         }
         if (state.is(BlockTags.LOGS)
                 || state.is(BlockTags.PLANKS)
-                || state.is(ModBlocks.MYCELIAL_NODE.get())
-                || state.is(ModBlocks.INCUBATOR_NODE.get())
-                || state.is(ModBlocks.SENTINEL_NODE.get())
-                || state.is(ModBlocks.SYMBIOTIC_NODE.get())
+                || com.alex.mycelialmind.util.MycelialBlockChecks.isMycelialNode(state)
                 || state.is(ModBlocks.CHITIN_PILLAR.get())
                 || state.is(ModBlocks.EPHEMERAL_CHITIN.get())) {
             return MaterialAbsorption.CHITIN_WOOD_BONE;

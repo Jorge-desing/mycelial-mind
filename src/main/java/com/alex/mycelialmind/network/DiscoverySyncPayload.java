@@ -98,42 +98,49 @@ public record DiscoverySyncPayload(
     public static final StreamCodec<ByteBuf, DiscoverySyncPayload> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public DiscoverySyncPayload decode(ByteBuf buf) {
+            int[] head = NetworkCodecSupport.decodeVarInts(buf, 9);
+            String lastObservationDimension = ByteBufCodecs.STRING_UTF8.decode(buf);
+            int[] tail = NetworkCodecSupport.decodeVarInts(buf, 5);
             return new DiscoverySyncPayload(
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.STRING_UTF8.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf));
+                    head[0],
+                    head[1],
+                    head[2],
+                    head[3],
+                    head[4],
+                    head[5],
+                    head[6],
+                    head[7],
+                    head[8],
+                    lastObservationDimension,
+                    tail[0],
+                    tail[1],
+                    tail[2],
+                    tail[3],
+                    tail[4]);
         }
 
         @Override
         public void encode(ByteBuf buf, DiscoverySyncPayload payload) {
-            ByteBufCodecs.VAR_INT.encode(buf, payload.scannedSpeciesMask());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.discoveredTraitsMask());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.discoveredStrainsMask());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.discoveredSecretsMask());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.craftedMilestonesMask());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.rareVariantsFound());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.bastionScore());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.highestActTier());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.lastObservationCode());
+            NetworkCodecSupport.encodeVarInts(
+                    buf,
+                    payload.scannedSpeciesMask(),
+                    payload.discoveredTraitsMask(),
+                    payload.discoveredStrainsMask(),
+                    payload.discoveredSecretsMask(),
+                    payload.craftedMilestonesMask(),
+                    payload.rareVariantsFound(),
+                    payload.bastionScore(),
+                    payload.highestActTier(),
+                    payload.lastObservationCode());
             ByteBufCodecs.STRING_UTF8.encode(
                     buf, payload.lastObservationDimension() != null ? payload.lastObservationDimension() : "");
-            ByteBufCodecs.VAR_INT.encode(buf, payload.pinnedExpeditionGoal());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.researchStageMask());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.recordedThreatPermille());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.lastThreatDropPermille());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.discoveredEngramsMask());
+            NetworkCodecSupport.encodeVarInts(
+                    buf,
+                    payload.pinnedExpeditionGoal(),
+                    payload.researchStageMask(),
+                    payload.recordedThreatPermille(),
+                    payload.lastThreatDropPermille(),
+                    payload.discoveredEngramsMask());
         }
     };
 

@@ -1,13 +1,7 @@
 package com.alex.mycelialmind.block;
 
 import com.alex.mycelialmind.block.entity.PurificationTurretBlockEntity;
-import com.alex.mycelialmind.hive.PlayerDiscoveryData;
-import com.alex.mycelialmind.hive.PlayerHabit;
-import com.alex.mycelialmind.hive.ProgressionGoalEngine;
-import com.alex.mycelialmind.hive.SynapticMemoryRouter;
-import com.alex.mycelialmind.registry.ModAdvancements;
 import com.alex.mycelialmind.registry.ModBlockEntities;
-import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.util.ClientTooltipHelper;
 import com.alex.mycelialmind.util.MycelialRedstoneTelemetry;
 import java.util.List;
@@ -16,7 +10,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -62,7 +55,7 @@ public class PurificationTurretBlock extends Block implements ServerTickingEntit
             Player player,
             InteractionHand hand,
             BlockHitResult hitResult) {
-        if (stack.is(ModItems.BIO_SCANNER.get())) {
+        if (MycelialBlockSupport.isBioScanner(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.getBlockEntity(pos) instanceof PurificationTurretBlockEntity turret) {
@@ -71,17 +64,7 @@ public class PurificationTurretBlock extends Block implements ServerTickingEntit
             }
             if (turret.resolveNextTierForCatalyst(stack) > 0) {
                 if (turret.tryUpgrade(stack, player)) {
-                    if (level instanceof ServerLevel serverLevel && !player.isCreative()) {
-                        SynapticMemoryRouter.routeHabit(
-                                serverLevel, pos, PlayerHabit.BASTION_BUILDER, 4.0D * turret.getTier());
-                    }
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        PlayerDiscoveryData.unlockMilestone(
-                                serverPlayer, ProgressionGoalEngine.MILESTONE_STATION_UPGRADED);
-                        if (turret.getTier() >= 3) {
-                            ModAdvancements.award(serverPlayer, ModAdvancements.BASTION_TIER3);
-                        }
-                    }
+                    MycelialBlockSupport.recordBastionUpgrade(level, pos, player, turret.getTier());
                     return ItemInteractionResult.sidedSuccess(level.isClientSide());
                 }
                 if (level instanceof ServerLevel) {

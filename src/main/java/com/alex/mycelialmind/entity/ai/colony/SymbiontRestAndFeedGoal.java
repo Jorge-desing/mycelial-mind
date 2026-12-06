@@ -31,15 +31,7 @@ public class SymbiontRestAndFeedGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!(worker.level() instanceof ServerLevel level)) {
-            return false;
-        }
-        if (worker.isStandby()
-                || !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
-                        worker, "REST_AND_FEED", level.getGameTime())) {
-            return false;
-        }
-        SovereignColonyData colony = worker.getColonyData(level);
+        SovereignColonyData colony = resolveColonyIfAllowed();
         if (colony == null) {
             return false;
         }
@@ -55,17 +47,23 @@ public class SymbiontRestAndFeedGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (!(worker.level() instanceof ServerLevel level)) {
-            return false;
-        }
-        if (worker.isStandby()
-                || !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
-                        worker, "REST_AND_FEED", level.getGameTime())) {
+        if (resolveColonyIfAllowed() == null) {
             return false;
         }
         boolean recovered = SovereignColonyEngine.isRecoveredFromRest(worker.getFatigue(), worker.getNutrition())
                 && worker.getHealth() >= worker.getMaxHealth() * 0.85F;
-        return (!recovered || restTicks == 0) && restTicks < 240 && worker.getColonyData(level) != null;
+        return (!recovered || restTicks == 0) && restTicks < 240;
+    }
+
+    @javax.annotation.Nullable
+    private SovereignColonyData resolveColonyIfAllowed() {
+        if (!(worker.level() instanceof ServerLevel level)
+                || worker.isStandby()
+                || !com.alex.mycelialmind.entity.ai.brain.core.HiveHtnGate.allows(
+                        worker, "REST_AND_FEED", level.getGameTime())) {
+            return null;
+        }
+        return worker.getColonyData(level);
     }
 
     @Override

@@ -133,11 +133,8 @@ public final class HiveSteeringEngine {
             double tvz,
             double maxPredictionTicks,
             double maxAccel) {
-        double dist = Math.hypot(tx - ox, tz - oz);
-        double speed = Math.hypot(tvx, tvz);
-        double prediction =
-                speed > 1.0E-4D ? Math.min(Math.max(0.0D, maxPredictionTicks), dist / Math.max(0.2D, speed)) : 0.0D;
-        return computeSeek(ox, oz, tx + tvx * prediction, tz + tvz * prediction, maxAccel);
+        Vec3 predicted = predictTargetXZ(ox, oz, tx, tz, tvx, tvz, maxPredictionTicks);
+        return computeSeek(ox, oz, predicted.x, predicted.z, maxAccel);
     }
 
     public static Vec3 computeEvade(
@@ -149,11 +146,17 @@ public final class HiveSteeringEngine {
             double tvz,
             double maxPredictionTicks,
             double maxAccel) {
+        Vec3 predicted = predictTargetXZ(ox, oz, tx, tz, tvx, tvz, maxPredictionTicks);
+        return computeFlee(ox, oz, predicted.x, predicted.z, maxAccel);
+    }
+
+    private static Vec3 predictTargetXZ(
+            double ox, double oz, double tx, double tz, double tvx, double tvz, double maxPredictionTicks) {
         double dist = Math.hypot(tx - ox, tz - oz);
         double speed = Math.hypot(tvx, tvz);
         double prediction =
                 speed > 1.0E-4D ? Math.min(Math.max(0.0D, maxPredictionTicks), dist / Math.max(0.2D, speed)) : 0.0D;
-        return computeFlee(ox, oz, tx + tvx * prediction, tz + tvz * prediction, maxAccel);
+        return new Vec3(tx + tvx * prediction, 0.0D, tz + tvz * prediction);
     }
 
     public static Vec3 computePylonRepulsion(

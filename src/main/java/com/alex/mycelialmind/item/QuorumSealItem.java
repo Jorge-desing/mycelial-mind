@@ -95,14 +95,10 @@ public class QuorumSealItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (player.isShiftKeyDown()) {
-            return MycelialCodexItem.tryOpenCodexFromShiftUse(level, player, stack);
-        }
-        if (player.getCooldowns().isOnCooldown(this)) {
-            return InteractionResultHolder.fail(stack);
-        }
-        if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer sp) {
+        return MycelialItemSupport.useRelic(this, level, player, hand, (serverLevel, stack) -> {
+            if (!(player instanceof ServerPlayer sp)) {
+                return null;
+            }
             PlayerDiplomacyData dip = sp.getData(ModAttachments.DIPLOMACY);
             HiveStrain strain = dip.getSelectedStrain();
             if (dip.getBetrayalCooldownTicks() > 0) {
@@ -182,8 +178,8 @@ public class QuorumSealItem extends Item {
                                     MycelialText.strain(strain))
                             .withStyle(ChatFormatting.GREEN),
                     true);
-        }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+            return null;
+        });
     }
 
     private static boolean consumeTribute(ServerPlayer player) {

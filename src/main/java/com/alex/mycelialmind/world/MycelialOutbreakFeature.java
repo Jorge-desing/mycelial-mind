@@ -57,19 +57,10 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         if (isOverworld && !isSubterranean) {
-            if (enforceWorldgenGates) {
-                if (TerrainPlacementPolicy.isExcludedSurfaceBiome(level, center)
-                        || TerrainPlacementPolicy.isNearVanillaSurfaceStructure(level, center, 1)) {
-                    return false;
-                }
-                int minSpawnDist = StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tier);
-                if (level.getLevel() instanceof ServerLevel serverLevel) {
-                    BlockPos spawn = serverLevel.getSharedSpawnPos();
-                    if (TerrainPlacementPolicy.isWithinSpawnSafeZone(
-                            center.getX(), center.getZ(), spawn.getX(), spawn.getZ(), minSpawnDist)) {
-                        return false;
-                    }
-                }
+            if (enforceWorldgenGates
+                    && !WorldgenFeatureSupport.canPassSurfacePlacementGates(
+                            level, center, StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tier))) {
+                return false;
             }
             if (!TerrainPlacementPolicy.hasSuitableTwoRingSurfaceTerrain(level, center, 2, 4, 3, 3)) {
                 return false;
@@ -248,20 +239,15 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
         }
         BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
         BlockState amberVein = ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    BlockPos p = vaultCenter.offset(dx, dy, dz);
-                    if (level.isOutsideBuildHeight(p) || !isSafeToOverwrite(level, p)) {
-                        continue;
-                    }
-                    if (dx == 0 && dy == 0 && dz == 0) {
-                        continue;
-                    }
-                    boolean isCorner = Math.abs(dx) == 1 && Math.abs(dy) == 1 && Math.abs(dz) == 1;
-                    level.setBlock(p, isCorner ? amberVein : archBrick, 2);
-                }
+        for (BlockPos raw : BlockPos.betweenClosed(vaultCenter.offset(-1, -1, -1), vaultCenter.offset(1, 1, 1))) {
+            BlockPos p = raw.immutable();
+            if (p.equals(vaultCenter) || level.isOutsideBuildHeight(p) || !isSafeToOverwrite(level, p)) {
+                continue;
             }
+            boolean isCorner = Math.abs(p.getX() - vaultCenter.getX()) == 1
+                    && Math.abs(p.getY() - vaultCenter.getY()) == 1
+                    && Math.abs(p.getZ() - vaultCenter.getZ()) == 1;
+            level.setBlock(p, isCorner ? amberVein : archBrick, 2);
         }
         if (!level.isOutsideBuildHeight(vaultCenter.above(2)) && isSafeToOverwrite(level, vaultCenter.above(2))) {
             level.setBlock(vaultCenter.above(2), amberVein, 2);
@@ -287,61 +273,48 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         int solidShell = 0;
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    BlockPos p = vaultCenter.offset(dx, dy, dz);
-                    if (level.isOutsideBuildHeight(p)
-                            || !isSafeToOverwrite(level, p)
-                            || !level.getFluidState(p).isEmpty()) {
-                        return false;
-                    }
-                    boolean solid = level.getBlockState(p).isSolid();
-                    if (dy == -1 && !solid) {
-                        return false;
-                    }
-                    if (!(dx == 0 && dy == 0 && dz == 0) && solid) {
-                        solidShell++;
-                    }
-                }
+        for (BlockPos p : BlockPos.betweenClosed(vaultCenter.offset(-1, -1, -1), vaultCenter.offset(1, 1, 1))) {
+            if (level.isOutsideBuildHeight(p)
+                    || !isSafeToOverwrite(level, p)
+                    || !level.getFluidState(p).isEmpty()) {
+                return false;
+            }
+            boolean solid = level.getBlockState(p).isSolid();
+            if (p.getY() == vaultCenter.getY() - 1 && !solid) {
+                return false;
+            }
+            if (!p.equals(vaultCenter) && solid) {
+                solidShell++;
             }
         }
         return solidShell >= 20;
     }
 
     private static BlockPos findAnchor(WorldGenLevel level, BlockPos origin) {
-        for (int step = 0; step <= 16; step++) {
-            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
-            for (int dy : offsets) {
-                BlockPos candidate = origin.offset(0, dy, 0);
-                if (!level.isOutsideBuildHeight(candidate)
+        return WorldgenFeatureSupport.findVerticalCandidate(
+                origin.getX(),
+                origin.getY(),
+                origin.getZ(),
+                16,
+                candidate -> !level.isOutsideBuildHeight(candidate)
                         && !level.isOutsideBuildHeight(candidate.above())
                         && isSafeToOverwrite(level, candidate)
                         && canReplaceGround(level.getBlockState(candidate))
                         && isOpenAirOrReplaceable(level, candidate.above())
-                        && level.getFluidState(candidate.above()).isEmpty()) {
-                    return candidate;
-                }
-            }
-        }
-        return null;
+                        && level.getFluidState(candidate.above()).isEmpty());
     }
 
     private static BlockPos findSlopeFloor(WorldGenLevel level, int x, int baseY, int z, int maxDeltaY) {
-        for (int step = 0; step <= maxDeltaY; step++) {
-            int[] offsets = step == 0 ? new int[] {0} : new int[] {step, -step};
-            for (int dy : offsets) {
-                BlockPos p = new BlockPos(x, baseY + dy, z);
-                if (!level.isOutsideBuildHeight(p)
+        return WorldgenFeatureSupport.findVerticalCandidate(
+                x,
+                baseY,
+                z,
+                maxDeltaY,
+                p -> !level.isOutsideBuildHeight(p)
                         && !level.isOutsideBuildHeight(p.above())
                         && isSafeToOverwrite(level, p)
                         && canReplaceGround(level.getBlockState(p))
-                        && isOpenAirOrReplaceable(level, p.above())) {
-                    return p;
-                }
-            }
-        }
-        return null;
+                        && isOpenAirOrReplaceable(level, p.above()));
     }
 
     private static boolean isSafeToOverwrite(WorldGenLevel level, BlockPos pos) {

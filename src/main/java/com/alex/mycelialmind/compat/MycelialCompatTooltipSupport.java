@@ -1,0 +1,105 @@
+package com.alex.mycelialmind.compat;
+
+import com.alex.mycelialmind.block.EphemeralChitinBlock;
+import com.alex.mycelialmind.block.HiveAltarBlock;
+import com.alex.mycelialmind.block.MatriarchAltarBlock;
+import com.alex.mycelialmind.block.MycelialRiftBlock;
+import com.alex.mycelialmind.block.RootCapShelfBlock;
+import com.alex.mycelialmind.block.SporeBulbBlock;
+import com.alex.mycelialmind.block.SporeVentBlock;
+import com.alex.mycelialmind.entity.MycelialMob;
+import com.alex.mycelialmind.hive.AdaptationTrait;
+import com.alex.mycelialmind.hive.HiveSynergy;
+import com.alex.mycelialmind.hive.PostMatriarchExpeditionRules;
+import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
+import com.alex.mycelialmind.util.MycelialText;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * Shared common-safe HUD/tooltip formatting helpers for Jade, The One Probe, and JourneyMap integrations.
+ * Intentionally carries zero third-party compat imports to preserve ArchUnit mod isolation boundaries.
+ */
+public final class MycelialCompatTooltipSupport {
+    private MycelialCompatTooltipSupport() {}
+
+    @Nullable
+    public static MutableComponent formatMobTraitsList(MycelialMob mob) {
+        var traits = mob.getTraits();
+        if (traits.isEmpty()) {
+            return null;
+        }
+        var tier2 = mob.getTier2Traits();
+        MutableComponent list = Component.empty();
+        boolean first = true;
+        for (AdaptationTrait trait : traits) {
+            if (!first) {
+                list.append(", ");
+            }
+            list.append(MycelialText.trait(trait));
+            if (tier2.contains(trait)) {
+                list.append(" [N2]");
+            }
+            first = false;
+        }
+        return list;
+    }
+
+    @Nullable
+    public static MutableComponent formatMobSynergiesList(MycelialMob mob) {
+        var synergies = mob.getSynergies();
+        if (synergies.isEmpty()) {
+            return null;
+        }
+        MutableComponent list = Component.empty();
+        boolean first = true;
+        for (HiveSynergy synergy : synergies) {
+            if (!first) {
+                list.append(", ");
+            }
+            list.append(MycelialText.synergy(synergy));
+            first = false;
+        }
+        return list;
+    }
+
+    @Nullable
+    public static String resolveStaticBlockTooltipKey(Block block) {
+        if (block instanceof SporeBulbBlock) {
+            return "jade.mycelialmind.spore_bulb";
+        }
+        if (block instanceof EphemeralChitinBlock) {
+            return "jade.mycelialmind.ephemeral_chitin";
+        }
+        if (block instanceof MycelialRiftBlock) {
+            return "jade.mycelialmind.mycelial_rift";
+        }
+        if (block instanceof HiveAltarBlock) {
+            return "jade.mycelialmind.hive_altar";
+        }
+        if (block instanceof MatriarchAltarBlock) {
+            return "jade.mycelialmind.matriarch_altar";
+        }
+        if (block instanceof SporeVentBlock) {
+            return "jade.mycelialmind.spore_vent";
+        }
+        if (block instanceof RootCapShelfBlock) {
+            return "jade.mycelialmind.root_cap_shelf";
+        }
+        return null;
+    }
+
+    public static List<PostMatriarchExpeditionRules.EnclaveSnapshot> toEnclaveSnapshots(
+            List<PostMatriarchExpeditionSyncPayload.Marker> markers) {
+        List<PostMatriarchExpeditionRules.EnclaveSnapshot> snapshots = new ArrayList<>(markers.size());
+        for (var marker : markers) {
+            snapshots.add(new PostMatriarchExpeditionRules.EnclaveSnapshot(
+                    marker.outcomeId(), marker.pos().getX(), marker.pos().getZ(), marker.stability()));
+        }
+        return snapshots;
+    }
+}

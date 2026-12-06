@@ -2,20 +2,14 @@ package com.alex.mycelialmind.entity;
 
 import com.alex.mycelialmind.entity.ai.EvasiveStrafeGoal;
 import com.alex.mycelialmind.entity.ai.FlankingAmbushGoal;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.FleeTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.LookAtTarget;
 import com.alex.mycelialmind.entity.ai.brain.behaviour.MoveToWalkTarget;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
-import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.FirstApplicableBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.hive.StalkerFlankBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.registry.ModBlocks;
-import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModSounds;
 import java.util.List;
 import net.minecraft.sounds.SoundEvent;
@@ -26,7 +20,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
@@ -42,7 +35,7 @@ public class MycelialStalkerEntity extends MycelialMob {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        registerCombatGoalPreamble(false, false);
         this.goalSelector.addGoal(1, new EvasiveStrafeGoal(this));
         this.goalSelector.addGoal(1, new LeapAtTargetGoal(this, 0.45F));
         this.goalSelector.addGoal(2, new FlankingAmbushGoal(this, 1.4D));
@@ -60,15 +53,9 @@ public class MycelialStalkerEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getCoreTasks() {
-        var fleeLowHp = new FleeTarget<MycelialMob>().fleeDistance(12.0F).speedModifier(1.3F);
-        fleeLowHp.startCondition(mob -> mob.getHealth() < mob.getMaxHealth() * 0.35F && !mob.isFrenzyActive());
-
-        var projectileSidestep =
-                new CustomBehaviour<MycelialMob>(mob -> HiveBrainBridge.performProjectileSidestep(mob, 1.3F, true));
-        projectileSidestep.startCondition(mob ->
-                !mob.isDesynced() && HiveBrainUtils.hasMemory(mob, ModMemoryTypes.INCOMING_PROJECTILE_POS.get()));
-        projectileSidestep.cooldownFor(mob -> 30);
-
+        var fleeLowHp = HiveBrainBridge.createFleeTargetBehaviour(
+                12.0F, 1.3F, mob -> mob.getHealth() < mob.getMaxHealth() * 0.35F && !mob.isFrenzyActive());
+        var projectileSidestep = HiveBrainBridge.createProjectileSidestepBehaviour(1.3F, 30);
         return BrainActivityGroup.coreTasks(
                 new StalkerFlankBehaviour(),
                 new FirstApplicableBehaviour<>(fleeLowHp, projectileSidestep),
@@ -78,13 +65,12 @@ public class MycelialStalkerEntity extends MycelialMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getIdleTasks() {
-        return BrainActivityGroup.idleTasks(
-                new HiveNodeRegenBehaviour().startCondition(mob -> mob.getTarget() == null));
+        return HiveBrainBridge.createNodeRegenIdleTasks();
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getFightTasks() {
-        return BrainActivityGroup.fightTasks(new ReactToUnreachableTarget<MycelialMob>().afterTicks(40L));
+        return HiveBrainBridge.createReactFightTasks(40L);
     }
 
     @Override

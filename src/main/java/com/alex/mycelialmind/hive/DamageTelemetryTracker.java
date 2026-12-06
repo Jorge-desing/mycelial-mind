@@ -110,11 +110,20 @@ public final class DamageTelemetryTracker {
         }
     }
 
+    static boolean isActionableServerDamage(LivingIncomingDamageEvent event) {
+        return !event.isCanceled()
+                && event.getAmount() > 0.0F
+                && !event.getEntity().level().isClientSide();
+    }
+
+    @javax.annotation.Nullable
+    static ServerLevel serverBreakLevel(BlockEvent.BreakEvent event) {
+        return !event.isCanceled() && event.getLevel() instanceof ServerLevel sl ? sl : null;
+    }
+
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (event.isCanceled()
-                || !(event.getAmount() > 0.0F)
-                || event.getEntity().level().isClientSide()) {
+        if (!isActionableServerDamage(event)) {
             return;
         }
         if (event.getEntity() instanceof Player player) {
@@ -910,7 +919,8 @@ public final class DamageTelemetryTracker {
 
     @SubscribeEvent
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel serverLevel)) {
+        ServerLevel serverLevel = serverBreakLevel(event);
+        if (serverLevel == null) {
             return;
         }
         BlockPos pos = event.getPos();

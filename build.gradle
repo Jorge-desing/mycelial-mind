@@ -458,13 +458,35 @@ tasks.register('cpdTestCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
     }
 }
 
+tasks.register('cpdProductionCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
+    description = 'Checks for copy-paste duplication in production sources (minimum 60 tokens, excluding test/datagen/models).'
+    group = 'verification'
+    language = 'java'
+    minimumTokenCount = 60
+    ignoreFailures = false
+    pmdClasspath = configurations.named('cpd').get()
+    source = fileTree('src/main/java') {
+        include '**/*.java'
+        exclude '**/world/noise/FastNoiseLite.java'
+        exclude '**/client/model/*Model.java'
+        exclude '**/test/**'
+        exclude '**/datagen/**'
+        exclude '**/client/VisualSmokeClient.java'
+    }
+    reports {
+        xml.required = true
+        xml.outputLocation = layout.buildDirectory.file('reports/cpd/cpdProductionCheck.xml')
+    }
+}
+
 afterEvaluate {
     tasks.named('check').configure {
         setDependsOn([
                 tasks.named('test'),
                 tasks.named('spotlessCheck'),
                 tasks.named('pmdTest'),
-                tasks.named('cpdTestCheck')
+                tasks.named('cpdTestCheck'),
+                tasks.named('cpdProductionCheck')
         ])
     }
 }

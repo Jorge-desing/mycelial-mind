@@ -5,31 +5,25 @@ import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.hive.MobEpisodicMemory;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine.KiteBand;
-import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Tactical kiting: retreats from close/high-utility threats using dual enter/exit
  * hysteresis bands while steering toward nearby MycelialNodes and away from PurificationPylons.
  */
-public class KitingRetreatGoal extends Goal {
-    private final MycelialMob mob;
-    private final double speedModifier;
+public class KitingRetreatGoal extends AbstractMycelialTargetGoal {
     private KiteBand activeBand = KiteBand.NONE;
 
     public KitingRetreatGoal(MycelialMob mob, double speedModifier) {
-        this.mob = mob;
-        this.speedModifier = speedModifier;
-        this.setFlags(EnumSet.of(Flag.MOVE));
+        super(mob, speedModifier);
     }
 
     @Override
     public boolean canUse() {
-        LivingEntity target = mob.getTarget();
-        if (target == null || !target.isAlive()) {
+        LivingEntity target = getAliveTarget();
+        if (target == null) {
             activeBand = KiteBand.NONE;
             return false;
         }
@@ -39,8 +33,8 @@ public class KitingRetreatGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        LivingEntity target = mob.getTarget();
-        if (target == null || !target.isAlive()) {
+        LivingEntity target = getAliveTarget();
+        if (target == null) {
             activeBand = KiteBand.NONE;
             return false;
         }

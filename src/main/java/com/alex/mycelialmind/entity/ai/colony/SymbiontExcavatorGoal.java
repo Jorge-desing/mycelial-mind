@@ -8,10 +8,8 @@ import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -26,71 +24,27 @@ import net.minecraft.world.level.block.state.BlockState;
  * mines natural ores and stone safely (never breaking containers, altars, pylons, or nodes),
  * and deposits spoils into INPUT chests.
  */
-public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
-    @Nullable
-    private ColonyOrder activeOrder;
-
-    private int navTicks = 0;
-    private int workTimer = 0;
-    private boolean depositing = false;
-
+public class SymbiontExcavatorGoal extends AbstractSymbiontPouchOrderGoal {
     public SymbiontExcavatorGoal(ColonySymbiontEntity worker) {
         super(worker, SymbiontCaste.EXCAVATOR, EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     @Override
-    public void stop() {
-        releaseOrderReservationAndIdle(activeOrder != null);
-        activeOrder = null;
-        depositing = false;
+    protected String idleTaskState() {
+        return "standby_quarry";
     }
 
     @Override
-    public void tick() {
-        if (!(worker.level() instanceof ServerLevel level)) {
-            return;
-        }
-        SovereignColonyData colony = worker.getColonyData(level);
-        if (colony == null) {
-            worker.setTaskState("no_colony");
-            return;
-        }
+    protected double idleOrbitDistSq() {
+        return 64.0D;
+    }
 
-        if (worker.isPouchFull()) {
-            depositing = true;
-        }
-        if (depositing) {
-            tickDeposit(level, colony);
-            return;
-        }
-
-        long now = level.getGameTime();
-        ColonyOrder claimed =
-                ColonyGoalSupport.ensureClaimedOrder(worker, colony, activeOrder, SymbiontCaste.EXCAVATOR, now);
-        if (claimed != activeOrder) {
-            activeOrder = claimed;
-            navTicks = 0;
-            workTimer = 0;
-        }
-
-        if (activeOrder == null) {
-            if (!worker.isPouchEmpty()) {
-                depositing = true;
-                return;
-            }
-            worker.setTaskState("standby_quarry");
-            BlockPos anchor = colony.getNexusPos();
-            if (worker.blockPosition().distSqr(anchor) > 64.0D
-                    && worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 1.0D);
-            }
-            return;
-        }
-
-        BlockPos target = activeOrder.getTargetPos();
+    @Override
+    protected void executeOrderTick(ServerLevel level, SovereignColonyData colony, ColonyOrder order) {
+        BlockPos target = order.getTargetPos();
         BlockState state = level.getBlockState(target);
         if (!isSafeExcavatable(level, target, state)) {
-            colony.getOrderBoard().completeOrder(activeOrder.getOrderId(), worker.getUUID());
+            colony.getOrderBoard().completeOrder(order.getOrderId(), worker.getUUID());
             activeOrder = null;
             return;
         }
@@ -145,7 +99,7 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
                 0.25,
                 0.03);
         worker.recordWorkCompleted(level, ColonyOrder.OrderType.EXCAVATE, 10);
-        colony.getOrderBoard().completeOrder(activeOrder.getOrderId(), worker.getUUID());
+        colony.getOrderBoard().completeOrder(order.getOrderId(), worker.getUUID());
         activeOrder = null;
         workTimer = 0;
         if (!worker.isPouchEmpty()) {
@@ -153,30 +107,9 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
         }
     }
 
-    private void tickDeposit(ServerLevel level, SovereignColonyData colony) {
-        worker.setTaskState("depositing");
-        BlockPos chestPos = colony.getInputChests().stream()
-                .min(Comparator.comparingDouble(p -> p.distSqr(worker.blockPosition())))
-                .orElse(null);
-        if (chestPos == null) {
-            depositing = false;
-            return;
-        }
-        if (worker.blockPosition().distSqr(chestPos) > 6.5D) {
-            navTicks++;
-            if (navTicks % 15 == 1 || worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(chestPos.getX() + 0.5D, chestPos.getY(), chestPos.getZ() + 0.5D, 1.1D);
-            }
-            if (navTicks > 200) {
-                depositing = false;
-                navTicks = 0;
-            }
-            return;
-        }
-        worker.getNavigation().stop();
+    @Override
+    protected void onArrivedAtDeposit(ServerLevel level, SovereignColonyData colony, BlockPos chestPos) {
         worker.depositPouchToContainer(level, chestPos);
-        depositing = false;
-        navTicks = 0;
     }
 
     public static boolean isSafeExcavatable(ServerLevel level, BlockPos pos, BlockState state) {

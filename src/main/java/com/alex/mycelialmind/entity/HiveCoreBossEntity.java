@@ -32,14 +32,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -59,7 +57,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.PartEntity;
 
 /**
  * Sanctuary Boss: The Hive Core (350 HP, 3 Phases).
@@ -91,15 +88,6 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             BossAttackId.HIVE_CORE_COMMAND_PULSE,
             BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE);
 
-    private final ServerBossEvent bossEvent = new ServerBossEvent(
-            Component.translatable("entity.mycelialmind.hive_core"),
-            BossEvent.BossBarColor.PURPLE,
-            BossEvent.BossBarOverlay.NOTCHED_10);
-
-    private final MycelialBossPart weakPointPart;
-    private final MycelialBossPart carapacePart;
-    private final MycelialBossPart[] bossParts;
-
     private final List<BlockPos> anchorPositions = new ArrayList<>();
     private boolean phase2ShieldBroken = false;
     private int synergyRotationIndex = 0;
@@ -107,12 +95,17 @@ public class HiveCoreBossEntity extends MycelialBossMob {
     public HiveCoreBossEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 350;
-        this.weakPointPart =
-                new MycelialBossPart(this, "synaptic_crown", MycelialBossPart.PartRole.WEAK_POINT, 1.5F, 1.3F);
-        this.carapacePart =
-                new MycelialBossPart(this, "chitin_bastion", MycelialBossPart.PartRole.ARMORED_CARAPACE, 2.0F, 1.8F);
-        this.bossParts = new MycelialBossPart[] {this.weakPointPart, this.carapacePart};
-        this.setId(ENTITY_COUNTER.getAndAdd(this.bossParts.length + 1) + 1);
+        initBossParts(
+                new MycelialBossPart(this, "synaptic_crown", MycelialBossPart.PartRole.WEAK_POINT, 1.5F, 1.3F),
+                new MycelialBossPart(this, "chitin_bastion", MycelialBossPart.PartRole.ARMORED_CARAPACE, 2.0F, 1.8F));
+    }
+
+    @Override
+    protected ServerBossEvent createBossEvent() {
+        return new ServerBossEvent(
+                Component.translatable("entity.mycelialmind.hive_core"),
+                BossEvent.BossBarColor.PURPLE,
+                BossEvent.BossBarOverlay.NOTCHED_10);
     }
 
     @Override
@@ -157,28 +150,11 @@ public class HiveCoreBossEntity extends MycelialBossMob {
     }
 
     @Override
-    public boolean isMultipartEntity() {
-        return true;
-    }
-
-    @Override
-    public PartEntity<?>[] getParts() {
-        return this.bossParts;
-    }
-
-    @Override
-    public void setId(int id) {
-        super.setId(id);
-        assignBossPartIds(id, this.bossParts);
-    }
-
-    @Override
     public void aiStep() {
         super.aiStep();
         double weakY = 3.20D + getWeakPointLowerOffset();
         double weakFwd = isCarapaceBroken() ? 0.35D : 0.0D;
-        positionBossPart(this, this.weakPointPart, weakFwd, weakY, 0.0D);
-        positionBossPart(this, this.carapacePart, 0.85D, 0.30D, 0.0D);
+        positionBossParts(weakFwd, weakY, 0.85D, 0.30D);
     }
 
     @Override
@@ -267,13 +243,11 @@ public class HiveCoreBossEntity extends MycelialBossMob {
     @Override
     public void customServerAiStep() {
         super.customServerAiStep();
-        this.bossEvent.setProgress(this.getHealth() / Math.max(1.0F, this.getMaxHealth()));
+        float hpRatio = syncBossBarProgress();
 
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-
-        float hpRatio = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
         int currentPhase = getBossPhase();
 
         if (currentPhase == 1 && BossCombatArchitectureEngine.resolveHiveCorePhase(hpRatio, false) >= 2) {
@@ -716,24 +690,8 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             setBossPhase(tag.getInt(TAG_PHASE));
         }
         this.phase2ShieldBroken = tag.getBoolean(TAG_PHASE2_DONE);
-        anchorPositions.clear();
-        ListTag list = tag.getList(TAG_ANCHORS, Tag.TAG_LONG);
-        for (int i = 0; i < list.size(); i++) {
-            anchorPositions.add(BlockPos.of(((LongTag) list.get(i)).getAsLong()));
-        }
+        readBlockPosListTag(tag, TAG_ANCHORS, anchorPositions);
         updateBossBarAppearance();
-    }
-
-    @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        this.bossEvent.removePlayer(player);
     }
 
     @Override

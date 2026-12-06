@@ -330,7 +330,7 @@ public class BioExtractorItem extends Item {
 
     @Override
     public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
-        return repair.is(ModItems.CHITIN_PLATE.get()) || repair.is(ModItems.MYCELIAL_BIOMASS.get());
+        return MycelialItemSupport.isChitinOrBiomassRepair(repair);
     }
 
     @Override

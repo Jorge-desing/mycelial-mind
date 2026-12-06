@@ -14,6 +14,7 @@ import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -22,7 +23,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,7 +34,7 @@ import net.neoforged.neoforge.entity.PartEntity;
 /**
  * Corrosive projectile launched by Acid Spitters.
  */
-public class AcidSpitProjectile extends ThrowableProjectile {
+public class AcidSpitProjectile extends AbstractMycelialProjectile {
     public AcidSpitProjectile(EntityType<? extends AcidSpitProjectile> type, Level level) {
         super(type, level);
     }
@@ -44,14 +44,8 @@ public class AcidSpitProjectile extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {}
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.level().addParticle(ModParticles.ACID_DROPLET.get(), this.getX(), this.getY(), this.getZ(), 0, 0, 0);
-        }
+    protected ParticleOptions trailParticle() {
+        return ModParticles.ACID_DROPLET.get();
     }
 
     @Override

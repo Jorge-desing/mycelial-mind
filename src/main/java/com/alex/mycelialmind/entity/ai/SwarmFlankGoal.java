@@ -11,34 +11,28 @@ import com.alex.mycelialmind.hive.SwarmRole;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModSounds;
-import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Coordinates pincer flanking, dorsal ambush cueing, retreat cutoff,
  * Phalanx escort positioning, and desync scatter for MycelialMobs.
  */
-public class SwarmFlankGoal extends Goal {
-    private final MycelialMob mob;
-    private final double speedModifier;
+public class SwarmFlankGoal extends AbstractMycelialTargetGoal {
     private long lastAmbushCueTick = -100L;
 
     public SwarmFlankGoal(MycelialMob mob, double speedModifier) {
-        this.mob = mob;
-        this.speedModifier = speedModifier;
-        this.setFlags(EnumSet.of(Flag.MOVE));
+        super(mob, speedModifier);
     }
 
     @Override
     public boolean canUse() {
-        LivingEntity target = mob.getTarget();
-        if (target == null || !target.isAlive() || !mob.canAttack(target)) {
+        LivingEntity target = getAliveTarget();
+        if (target == null || !mob.canAttack(target)) {
             return false;
         }
         double distSq = mob.distanceToSqr(target);

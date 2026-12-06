@@ -5,9 +5,13 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Null-safe utilities for reading and mutating vanilla {@link Brain} memories and combat targets.
@@ -142,5 +146,16 @@ public final class HiveBrainUtils {
             return visible.get().contains(target);
         }
         return viewer.hasLineOfSight(target);
+    }
+
+    public static void fleeFromThreat(
+            PathfinderMob entity, @Nullable LivingEntity threat, int maxDist, int verticalDist, float speedModifier) {
+        if (threat == null) {
+            return;
+        }
+        Vec3 away = DefaultRandomPos.getPosAway(entity, maxDist, verticalDist, threat.position());
+        if (away != null && away.distanceToSqr(threat.position()) > entity.distanceToSqr(threat)) {
+            entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(away, speedModifier, 0));
+        }
     }
 }

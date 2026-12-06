@@ -25,6 +25,7 @@ import com.alex.mycelialmind.world.WorldgenAuditEngine;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -190,28 +191,21 @@ class MigratedGameTestLogicTest {
         BlockPos anchor = new BlockPos(10, 64, 10);
         BlockPos nodePos = new BlockPos(20, 64, 15);
         BlockPos pylonPos = new BlockPos(5, 64, 5);
-        HiveSyncPayload payload = new HiveSyncPayload(
-                42.0,
-                1 << AdaptationTrait.PROJECTILE_DEFLECT.ordinal(),
-                0,
-                0,
-                true,
-                true,
-                nodePos,
-                2,
-                0,
-                10,
-                20,
-                5,
-                0,
-                0,
-                3,
-                1,
-                24,
-                28,
-                anchor,
-                List.of(new HiveSyncPayload.NodeMarker(nodePos, SynapticNodeType.INCUBATOR)),
-                List.of(pylonPos));
+        HiveSyncPayload payload = HiveSyncPayload.builder()
+                .threatLevel(42.0)
+                .traits(Set.of(AdaptationTrait.PROJECTILE_DEFLECT))
+                .inProtectedZone(true)
+                .nearestNode(nodePos)
+                .activeNetworkLinks(2)
+                .meleeScore(10)
+                .projectileScore(20)
+                .fireScore(5)
+                .totalNodes(3)
+                .totalPylons(1)
+                .playerAnchorPos(anchor)
+                .nearbyNodes(List.of(new HiveSyncPayload.NodeMarker(nodePos, SynapticNodeType.INCUBATOR)))
+                .nearbyPylons(List.of(pylonPos))
+                .build();
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
@@ -235,37 +229,17 @@ class MigratedGameTestLogicTest {
 
     @Test
     void hiveSyncPayloadV6PreservesFungalTideSeconds() {
-        HiveSyncPayload payload = new HiveSyncPayload(
-                82.0,
-                1,
-                0,
-                0,
-                false,
-                false,
-                BlockPos.ZERO,
-                2,
-                0,
-                10,
-                20,
-                30,
-                0,
-                0,
-                4,
-                1,
-                24,
-                28,
-                BlockPos.ZERO,
-                List.of(),
-                List.of(),
-                275,
-                0,
-                0,
-                0,
-                0,
-                -1,
-                0,
-                0,
-                0);
+        HiveSyncPayload payload = HiveSyncPayload.builder()
+                .threatLevel(82.0)
+                .traitMask(1)
+                .activeNetworkLinks(2)
+                .meleeScore(10)
+                .projectileScore(20)
+                .fireScore(30)
+                .totalNodes(4)
+                .totalPylons(1)
+                .fungalTideSecondsRemaining(275)
+                .build();
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
@@ -380,39 +354,16 @@ class MigratedGameTestLogicTest {
 
     @Test
     void hiveSyncPayloadV9PreservesSquadTacticalStatus() {
-        HiveSyncPayload original = new HiveSyncPayload(
-                55.0,
-                1,
-                0,
-                0,
-                false,
-                false,
-                BlockPos.ZERO,
-                2,
-                0,
-                10,
-                20,
-                0,
-                0,
-                0,
-                1,
-                0,
-                24,
-                28,
-                BlockPos.ZERO,
-                List.of(),
-                List.of(),
-                0,
-                0,
-                0,
-                0,
-                0,
-                -1,
-                0,
-                0,
-                0.0,
-                SynapticCommandSystem.SquadTacticalStatus.FRENZY.id(),
-                8);
+        HiveSyncPayload original = HiveSyncPayload.builder()
+                .threatLevel(55.0)
+                .traitMask(1)
+                .activeNetworkLinks(2)
+                .meleeScore(10)
+                .projectileScore(20)
+                .totalNodes(1)
+                .squadTacticalStatus(SynapticCommandSystem.SquadTacticalStatus.FRENZY.id())
+                .squadStatusSecondsRemaining(8)
+                .build();
         ByteBuf buf = Unpooled.buffer();
         try {
             HiveSyncPayload.STREAM_CODEC.encode(buf, original);

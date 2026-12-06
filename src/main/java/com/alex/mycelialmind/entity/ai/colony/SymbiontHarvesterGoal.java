@@ -11,10 +11,8 @@ import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -22,72 +20,38 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 /**
  * Harvester caste goal: claims HARVEST orders from ColonyOrderBoard, harvests mature
  * vanilla crops or bioluminescent mycelial flora, replants crops, collects drops, and
  * deposits yields into marked INPUT chests or Nexus biomass buffer.
  */
-public class SymbiontHarvesterGoal extends AbstractSymbiontCasteGoal {
-    @Nullable
-    private ColonyOrder activeOrder;
-
-    private int navTicks = 0;
-    private int workTimer = 0;
-    private boolean depositing = false;
-
+public class SymbiontHarvesterGoal extends AbstractSymbiontPouchOrderGoal {
     public SymbiontHarvesterGoal(ColonySymbiontEntity worker) {
         super(worker, SymbiontCaste.HARVESTER, EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
     @Override
-    public void stop() {
-        releaseOrderReservationAndIdle(activeOrder != null);
-        activeOrder = null;
-        depositing = false;
+    protected String idleTaskState() {
+        return "patrol_fields";
     }
 
     @Override
-    public void tick() {
-        if (!(worker.level() instanceof ServerLevel level)) {
-            return;
-        }
-        SovereignColonyData colony = worker.getColonyData(level);
-        if (colony == null) {
-            worker.setTaskState("no_colony");
-            return;
-        }
+    protected double idleOrbitDistSq() {
+        return 49.0D;
+    }
 
-        if (worker.isPouchFull()) {
-            depositing = true;
-        }
-        if (depositing) {
-            tickDeposit(level, colony);
-            return;
-        }
+    @Override
+    protected BlockPos fallbackDepositPos(SovereignColonyData colony) {
+        return colony.getNexusPos();
+    }
 
-        long now = level.getGameTime();
-        ColonyOrder claimed =
-                ColonyGoalSupport.ensureClaimedOrder(worker, colony, activeOrder, SymbiontCaste.HARVESTER, now);
-        if (claimed != activeOrder) {
-            activeOrder = claimed;
-            navTicks = 0;
-            workTimer = 0;
-        }
-
-        if (activeOrder == null) {
-            if (!worker.isPouchEmpty()) {
-                depositing = true;
-                return;
-            }
-            worker.setTaskState("patrol_fields");
-            orbitHomeIdle(colony);
-            return;
-        }
-
-        BlockPos target = activeOrder.getTargetPos();
+    @Override
+    protected void executeOrderTick(ServerLevel level, SovereignColonyData colony, ColonyOrder order) {
+        BlockPos target = order.getTargetPos();
         if (!isHarvestable(level.getBlockState(target))) {
-            colony.getOrderBoard().completeOrder(activeOrder.getOrderId(), worker.getUUID());
+            colony.getOrderBoard().completeOrder(order.getOrderId(), worker.getUUID());
             activeOrder = null;
             return;
         }
@@ -117,7 +81,7 @@ public class SymbiontHarvesterGoal extends AbstractSymbiontCasteGoal {
         }
 
         executeHarvest(level, colony, target);
-        colony.getOrderBoard().completeOrder(activeOrder.getOrderId(), worker.getUUID());
+        colony.getOrderBoard().completeOrder(order.getOrderId(), worker.getUUID());
         activeOrder = null;
         workTimer = 0;
         if (!worker.isPouchEmpty()) {
@@ -125,42 +89,23 @@ public class SymbiontHarvesterGoal extends AbstractSymbiontCasteGoal {
         }
     }
 
-    private void tickDeposit(ServerLevel level, SovereignColonyData colony) {
-        worker.setTaskState("depositing");
-        BlockPos chestPos = colony.getInputChests().stream()
-                .min(Comparator.comparingDouble(p -> p.distSqr(worker.blockPosition())))
-                .orElse(colony.getNexusPos());
-
-        if (worker.blockPosition().distSqr(chestPos) > 6.5D) {
-            navTicks++;
-            if (navTicks % 15 == 1 || worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(chestPos.getX() + 0.5D, chestPos.getY(), chestPos.getZ() + 0.5D, 1.1D);
-            }
-            if (navTicks > 200) {
-                depositing = false;
-                navTicks = 0;
-            }
-            return;
-        }
-
-        worker.getNavigation().stop();
+    @Override
+    protected void onArrivedAtDeposit(ServerLevel level, SovereignColonyData colony, BlockPos chestPos) {
         if (!chestPos.equals(colony.getNexusPos())) {
             worker.depositPouchToContainer(level, chestPos);
         } else {
-            // Convert any mycelial biomass in pouch directly into Nexus reserve if no INPUT chest exists
-            for (int i = 0; i < worker.getPouch().getSlots(); i++) {
-                ItemStack st = worker.getPouch().getStackInSlot(i);
-                if (!st.isEmpty() && st.is(ModItems.MYCELIAL_BIOMASS.get())) {
-                    int accepted = colony.addBiomass(st.getCount());
-                    if (accepted > 0) {
-                        st.shrink(accepted);
-                        worker.getPouch().setStackInSlot(i, st);
-                    }
-                }
-            }
+            ColonyGoalSupport.depositBiomassFromPouch(worker, colony);
         }
-        depositing = false;
-        navTicks = 0;
+    }
+
+    private void harvestMatureBiomass(
+            ServerLevel level, BlockPos target, BlockState state, BooleanProperty matureProp, boolean bonusTrait) {
+        level.setBlockAndUpdate(target, state.setValue(matureProp, false));
+        int yield = bonusTrait ? 2 : 1;
+        ItemStack rem = worker.insertIntoPouch(new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), yield));
+        if (!rem.isEmpty()) {
+            Block.popResource(level, target, rem);
+        }
     }
 
     private void executeHarvest(ServerLevel level, SovereignColonyData colony, BlockPos target) {
@@ -181,19 +126,9 @@ public class SymbiontHarvesterGoal extends AbstractSymbiontCasteGoal {
             level.setBlockAndUpdate(target, crop.getStateForAge(0));
         } else if (state.getBlock() instanceof BioluminescentMycelialCapBlock
                 && state.getValue(BioluminescentMycelialCapBlock.MATURE)) {
-            level.setBlockAndUpdate(target, state.setValue(BioluminescentMycelialCapBlock.MATURE, false));
-            int yield = bonusTrait ? 2 : 1;
-            ItemStack rem = worker.insertIntoPouch(new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), yield));
-            if (!rem.isEmpty()) {
-                Block.popResource(level, target, rem);
-            }
+            harvestMatureBiomass(level, target, state, BioluminescentMycelialCapBlock.MATURE, bonusTrait);
         } else if (state.getBlock() instanceof MycelialTendrilsBlock && state.getValue(MycelialTendrilsBlock.MATURE)) {
-            level.setBlockAndUpdate(target, state.setValue(MycelialTendrilsBlock.MATURE, false));
-            int yield = bonusTrait ? 2 : 1;
-            ItemStack rem = worker.insertIntoPouch(new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), yield));
-            if (!rem.isEmpty()) {
-                Block.popResource(level, target, rem);
-            }
+            harvestMatureBiomass(level, target, state, MycelialTendrilsBlock.MATURE, bonusTrait);
         } else if (state.getBlock() instanceof ReclaimedBloomBlock && state.getValue(ReclaimedBloomBlock.MATURE)) {
             int palette = state.getValue(ReclaimedBloomBlock.PALETTE);
             level.setBlockAndUpdate(target, state.setValue(ReclaimedBloomBlock.MATURE, false));
@@ -234,13 +169,5 @@ public class SymbiontHarvesterGoal extends AbstractSymbiontCasteGoal {
             return state.getValue(ReclaimedBloomBlock.MATURE);
         }
         return false;
-    }
-
-    private void orbitHomeIdle(SovereignColonyData colony) {
-        BlockPos anchor = colony.getNexusPos();
-        if (worker.blockPosition().distSqr(anchor) > 49.0D
-                && worker.getNavigation().isDone()) {
-            worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 1.0D);
-        }
     }
 }

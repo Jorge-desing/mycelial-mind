@@ -443,20 +443,20 @@ public final class PostMatriarchExpeditionGameTests {
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void expeditionClientCacheClearsBetweenWorlds(GameTestHelper helper) {
         var pos = new BlockPos(12, 50, -32);
-        com.alex.mycelialmind.network.ClientExpeditionCache.update(new PostMatriarchExpeditionSyncPayload(
-                true,
-                true,
-                pos.asLong(),
-                1,
-                2,
-                1,
-                0,
-                50,
-                1,
-                pos,
-                true,
-                2,
-                List.of(new PostMatriarchExpeditionSyncPayload.Marker(pos, 1, 2, 0, true))));
+        com.alex.mycelialmind.network.ClientExpeditionCache.update(PostMatriarchExpeditionSyncPayload.builder()
+                .unlocked(true)
+                .active(true)
+                .activePos(pos.asLong())
+                .outcomeId(1)
+                .palette(2)
+                .progress(1)
+                .siteStress(50)
+                .siteFlags(1)
+                .defensePylon(pos)
+                .pulseInProgress(true)
+                .attackersRemaining(2)
+                .enclaves(List.of(new PostMatriarchExpeditionSyncPayload.Marker(pos, 1, 2, 0, true)))
+                .build());
         com.alex.mycelialmind.network.ClientExpeditionCache.updateDirectory(
                 new EnclaveDirectoryPayload(1, 7, List.of(new EnclaveDirectoryPayload.Entry(pos, 1, 2, "Route")), pos));
         com.alex.mycelialmind.network.ClientExpeditionCache.clear();
@@ -543,8 +543,20 @@ public final class PostMatriarchExpeditionGameTests {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         var marker = new PostMatriarchExpeditionSyncPayload.Marker(pos, 1, 2, 0, true);
         int flags = PostMatriarchExpeditionSyncPayload.TIDE | PostMatriarchExpeditionSyncPayload.PYLON_SMOTHERED;
-        var original = new PostMatriarchExpeditionSyncPayload(
-                true, true, pos.asLong(), 1, 2, 1, 0, 87, flags, pos.offset(3, 0, 0), true, 2, List.of(marker));
+        var original = PostMatriarchExpeditionSyncPayload.builder()
+                .unlocked(true)
+                .active(true)
+                .activePos(pos.asLong())
+                .outcomeId(1)
+                .palette(2)
+                .progress(1)
+                .siteStress(87)
+                .siteFlags(flags)
+                .defensePylon(pos.offset(3, 0, 0))
+                .pulseInProgress(true)
+                .attackersRemaining(2)
+                .enclaves(List.of(marker))
+                .build();
         var buffer = Unpooled.buffer();
         try {
             PostMatriarchExpeditionSyncPayload.STREAM_CODEC.encode(buffer, original);
@@ -931,30 +943,23 @@ public final class PostMatriarchExpeditionGameTests {
 
         // Packet codec round-trip with new fields
         var marker = new PostMatriarchExpeditionSyncPayload.Marker(synapsePos, 3, 2, 0, true, 85);
-        var pkt = new PostMatriarchExpeditionSyncPayload(
-                true,
-                true,
-                synapsePos.asLong(),
-                3,
-                2,
-                0,
-                0,
-                42,
-                0,
-                null,
-                false,
-                0,
-                List.of(marker),
-                2,
-                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE.id(),
-                true,
-                PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE.id(),
-                false,
-                0,
-                2,
-                true,
-                routePos,
-                3);
+        var pkt = PostMatriarchExpeditionSyncPayload.builder()
+                .unlocked(true)
+                .active(true)
+                .activePos(synapsePos.asLong())
+                .outcomeId(3)
+                .palette(2)
+                .siteStress(42)
+                .enclaves(List.of(marker))
+                .synapseSamples(2)
+                .counterMeasureId(PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE.id())
+                .triadActive(true)
+                .directiveId(PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE.id())
+                .corridorCount(2)
+                .siegeActive(true)
+                .siegePos(routePos)
+                .siegeAttackersRemaining(3)
+                .build();
         var buf = Unpooled.buffer();
         try {
             PostMatriarchExpeditionSyncPayload.STREAM_CODEC.encode(buf, pkt);
@@ -1104,32 +1109,18 @@ public final class PostMatriarchExpeditionGameTests {
                 !data.hasStableAnchorEnclave(), "Degraded enclave below 50 stability ceases to anchor the dimension");
 
         var marker = new PostMatriarchExpeditionSyncPayload.Marker(site, 1, 0, 0, true, 90);
-        var pkt = new PostMatriarchExpeditionSyncPayload(
-                true,
-                true,
-                site.asLong(),
-                1,
-                0,
-                1,
-                0,
-                15,
-                0,
-                null,
-                false,
-                0,
-                List.of(marker),
-                0,
-                0,
-                false,
-                0,
-                false,
-                0,
-                1,
-                false,
-                null,
-                0,
-                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION.id(),
-                PostMatriarchExpeditionRules.ALL_ANCHOR_MASK);
+        var pkt = PostMatriarchExpeditionSyncPayload.builder()
+                .unlocked(true)
+                .active(true)
+                .activePos(site.asLong())
+                .outcomeId(1)
+                .progress(1)
+                .siteStress(15)
+                .enclaves(List.of(marker))
+                .corridorCount(1)
+                .dimensionHazardId(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION.id())
+                .anchoredDimensionMask(PostMatriarchExpeditionRules.ALL_ANCHOR_MASK)
+                .build();
         var buf = Unpooled.buffer();
         try {
             PostMatriarchExpeditionSyncPayload.STREAM_CODEC.encode(buf, pkt);

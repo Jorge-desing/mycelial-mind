@@ -1,7 +1,6 @@
 package com.alex.mycelialmind.entity;
 
 import com.alex.mycelialmind.entity.ai.TacticalTerraformingGoal;
-import com.alex.mycelialmind.entity.ai.brain.behaviour.ReactToUnreachableTarget;
 import com.alex.mycelialmind.entity.ai.brain.core.AllApplicableBehaviours;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
@@ -9,7 +8,6 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
 import com.alex.mycelialmind.entity.ai.brain.hive.AcidSpitterCombatBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor;
-import com.alex.mycelialmind.entity.ai.brain.hive.HiveNodeRegenBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
@@ -104,13 +102,12 @@ public class AcidSpitterEntity extends MycelialMob implements RangedAttackMob {
 
     @Override
     public BrainActivityGroup<MycelialMob> getIdleTasks() {
-        return BrainActivityGroup.idleTasks(
-                new HiveNodeRegenBehaviour().startCondition(mob -> mob.getTarget() == null));
+        return HiveBrainBridge.createNodeRegenIdleTasks();
     }
 
     @Override
     public BrainActivityGroup<MycelialMob> getFightTasks() {
-        return BrainActivityGroup.fightTasks(new ReactToUnreachableTarget<MycelialMob>().afterTicks(45L));
+        return HiveBrainBridge.createReactFightTasks(45L);
     }
 
     @Override

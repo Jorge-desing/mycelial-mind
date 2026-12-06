@@ -13,11 +13,11 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Purifying grenade that cleanses Creeping Mycelium and Spore Vents in a 4-block radius.
  */
-public class PurifierGrenadeProjectile extends ThrowableProjectile {
+public class PurifierGrenadeProjectile extends AbstractMycelialProjectile {
     public PurifierGrenadeProjectile(EntityType<? extends PurifierGrenadeProjectile> type, Level level) {
         super(type, level);
     }
@@ -42,15 +42,13 @@ public class PurifierGrenadeProjectile extends ThrowableProjectile {
     }
 
     @Override
-    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {}
+    protected ParticleOptions trailParticle() {
+        return ModParticles.PURIFIER_CROSS.get();
+    }
 
     @Override
-    public void tick() {
-        super.tick();
-        if (this.level().isClientSide()) {
-            this.level()
-                    .addParticle(ModParticles.PURIFIER_CROSS.get(), this.getX(), this.getY(), this.getZ(), 0, 0.01, 0);
-        }
+    protected double trailYSpeed() {
+        return 0.01D;
     }
 
     @Override

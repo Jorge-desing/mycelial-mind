@@ -58,7 +58,6 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.entity.PartEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -78,24 +77,21 @@ public class SporeBehemothEntity extends MycelialBossMob {
             BossAttackId.BEHEMOTH_SPORE_RAIN,
             BossAttackId.BEHEMOTH_MYCELIAL_SHIELD);
 
-    private final ServerBossEvent bossEvent = new ServerBossEvent(
-            this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
-
-    private final MycelialBossPart weakPointPart;
-    private final MycelialBossPart carapacePart;
-    private final MycelialBossPart[] bossParts;
-
     private boolean lowHpShieldTriggered = false;
     private final Set<UUID> chargeHitEntities = new HashSet<>();
 
     public SporeBehemothEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 45;
-        this.weakPointPart = new MycelialBossPart(this, "dorsal_sac", MycelialBossPart.PartRole.WEAK_POINT, 1.3F, 1.1F);
-        this.carapacePart =
-                new MycelialBossPart(this, "frontal_carapace", MycelialBossPart.PartRole.ARMORED_CARAPACE, 1.6F, 1.7F);
-        this.bossParts = new MycelialBossPart[] {this.weakPointPart, this.carapacePart};
-        this.setId(ENTITY_COUNTER.getAndAdd(this.bossParts.length + 1) + 1);
+        initBossParts(
+                new MycelialBossPart(this, "dorsal_sac", MycelialBossPart.PartRole.WEAK_POINT, 1.3F, 1.1F),
+                new MycelialBossPart(this, "frontal_carapace", MycelialBossPart.PartRole.ARMORED_CARAPACE, 1.6F, 1.7F));
+    }
+
+    @Override
+    protected ServerBossEvent createBossEvent() {
+        return new ServerBossEvent(
+                this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_6);
     }
 
     @Override
@@ -138,28 +134,11 @@ public class SporeBehemothEntity extends MycelialBossMob {
     }
 
     @Override
-    public boolean isMultipartEntity() {
-        return true;
-    }
-
-    @Override
-    public PartEntity<?>[] getParts() {
-        return this.bossParts;
-    }
-
-    @Override
-    public void setId(int id) {
-        super.setId(id);
-        assignBossPartIds(id, this.bossParts);
-    }
-
-    @Override
     public void aiStep() {
         super.aiStep();
         double weakY = 2.85D + getWeakPointLowerOffset();
         double weakFwd = isCarapaceBroken() ? 0.15D : -0.35D;
-        positionBossPart(this, this.weakPointPart, weakFwd, weakY, 0.0D);
-        positionBossPart(this, this.carapacePart, 0.75D, 0.25D, 0.0D);
+        positionBossParts(weakFwd, weakY, 0.75D, 0.25D);
     }
 
     @Override
@@ -248,12 +227,10 @@ public class SporeBehemothEntity extends MycelialBossMob {
     @Override
     public void customServerAiStep() {
         super.customServerAiStep();
-        this.bossEvent.setProgress(this.getHealth() / Math.max(1.0F, this.getMaxHealth()));
+        float hpRatio = syncBossBarProgress();
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-
-        float hpRatio = this.getHealth() / Math.max(1.0F, this.getMaxHealth());
         if (getBehemothPhase() == 1 && BossCombatArchitectureEngine.resolveBehemothPhase(hpRatio) == 2) {
             enterPhaseTwo(serverLevel);
         }
@@ -507,18 +484,6 @@ public class SporeBehemothEntity extends MycelialBossMob {
             setBehemothPhase(tag.getInt(TAG_PHASE));
         }
         updateBossBarAppearance();
-    }
-
-    @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        this.bossEvent.removePlayer(player);
     }
 
     @Override

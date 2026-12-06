@@ -92,12 +92,10 @@ public class SynapticGraftItem extends Item {
                 0.04);
         serverLevel.playSound(null, pos, ModSounds.SYNAPTIC_GRAFT_SPLICE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        player.displayClientMessage(
-                Component.translatable("message.mycelialmind.node_grafted").withStyle(ChatFormatting.GREEN), true);
-        if (!player.isCreative()) {
-            context.getItemInHand().shrink(1);
-        }
-        return InteractionResult.CONSUME;
+        return MycelialItemSupport.notifyAndConsumePlacementItem(
+                player,
+                context.getItemInHand(),
+                Component.translatable("message.mycelialmind.node_grafted").withStyle(ChatFormatting.GREEN));
     }
 
     @Override

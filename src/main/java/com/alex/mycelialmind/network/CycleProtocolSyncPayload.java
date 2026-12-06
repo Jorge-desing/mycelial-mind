@@ -36,33 +36,40 @@ public record CycleProtocolSyncPayload(
     public static final StreamCodec<ByteBuf, CycleProtocolSyncPayload> STREAM_CODEC = new StreamCodec<>() {
         @Override
         public CycleProtocolSyncPayload decode(ByteBuf buf) {
+            boolean unlocked = ByteBufCodecs.BOOL.decode(buf);
+            boolean cycleActive = ByteBufCodecs.BOOL.decode(buf);
+            int[] ints = NetworkCodecSupport.decodeVarInts(buf, 8);
+            String lastCompletedGrade = ByteBufCodecs.STRING_UTF8.decode(buf);
+            boolean openScreen = ByteBufCodecs.BOOL.decode(buf);
             return new CycleProtocolSyncPayload(
-                    ByteBufCodecs.BOOL.decode(buf),
-                    ByteBufCodecs.BOOL.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.VAR_INT.decode(buf),
-                    ByteBufCodecs.STRING_UTF8.decode(buf),
-                    ByteBufCodecs.BOOL.decode(buf));
+                    unlocked,
+                    cycleActive,
+                    ints[0],
+                    ints[1],
+                    ints[2],
+                    ints[3],
+                    ints[4],
+                    ints[5],
+                    ints[6],
+                    ints[7],
+                    lastCompletedGrade,
+                    openScreen);
         }
 
         @Override
         public void encode(ByteBuf buf, CycleProtocolSyncPayload payload) {
             ByteBufCodecs.BOOL.encode(buf, payload.unlocked());
             ByteBufCodecs.BOOL.encode(buf, payload.cycleActive());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.activeCycleNumber());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.activeMutatorMask());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.elapsedSeconds());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.cycleDeaths());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.completedCycles());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.bestScore());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.bestCycleNumber());
-            ByteBufCodecs.VAR_INT.encode(buf, payload.lastCompletedScore());
+            NetworkCodecSupport.encodeVarInts(
+                    buf,
+                    payload.activeCycleNumber(),
+                    payload.activeMutatorMask(),
+                    payload.elapsedSeconds(),
+                    payload.cycleDeaths(),
+                    payload.completedCycles(),
+                    payload.bestScore(),
+                    payload.bestCycleNumber(),
+                    payload.lastCompletedScore());
             ByteBufCodecs.STRING_UTF8.encode(
                     buf, payload.lastCompletedGrade() != null ? payload.lastCompletedGrade() : "");
             ByteBufCodecs.BOOL.encode(buf, payload.openScreen());

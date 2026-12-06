@@ -9,7 +9,6 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainFactory;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainOwner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainUtils;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HurtBySensor;
@@ -26,7 +25,6 @@ import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
-import com.mojang.serialization.Dynamic;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -51,9 +49,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
@@ -76,7 +72,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Follows its owner or patrols nearby Pylons, fires NeutralizingSporeProjectiles
  * at MycelialMobs, and cleanses Creeping Mycelium beneath it.
  */
-public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner<PurifierDroneEntity> {
+public class PurifierDroneEntity extends AbstractHiveBrainPathfinderMob<PurifierDroneEntity> {
     private static final EntityDataAccessor<Boolean> DATA_PATROL_MODE =
             SynchedEntityData.defineId(PurifierDroneEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -90,9 +86,6 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
     private int fireCooldown = 15;
     private int cleanseCooldown = 20;
     private int jammedTicks = 0;
-
-    @Nullable
-    private HiveBrain<PurifierDroneEntity> hiveBrain;
 
     public int getJammedTicks() {
         return jammedTicks;
@@ -123,39 +116,6 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 20, true);
         this.setNoGravity(true);
-    }
-
-    @Override
-    protected Brain.Provider<?> brainProvider() {
-        return HiveBrainFactory.createProvider(this);
-    }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        Brain<?> brain = super.makeBrain(dynamic);
-        this.hiveBrain = HiveBrainFactory.initializeBrain(this, (Brain<PurifierDroneEntity>) brain);
-        return brain;
-    }
-
-    @Override
-    @Nullable
-    public HiveBrain<PurifierDroneEntity> getHiveBrain() {
-        return this.hiveBrain;
-    }
-
-    @Override
-    public void setHiveBrain(@Nullable HiveBrain<PurifierDroneEntity> brain) {
-        this.hiveBrain = brain;
-    }
-
-    @Override
-    public boolean replaceVanillaBrain(Brain<PurifierDroneEntity> newBrain) {
-        if (newBrain == null) {
-            return false;
-        }
-        this.brain = newBrain;
-        return true;
     }
 
     @Override
@@ -221,23 +181,7 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
 
     @Override
     public void onBrainTickStart(ServerLevel level, PurifierDroneEntity entity, HiveBrain<PurifierDroneEntity> brain) {
-        LivingEntity target = entity.getTarget();
-        if (target != null && target.isAlive() && entity.hasLineOfSight(target)) {
-            var vel = target.getDeltaMovement();
-            brain.getSensoryCortex()
-                    .recordContact(
-                            target.getUUID(),
-                            target.getX(),
-                            target.getY(),
-                            target.getZ(),
-                            vel.x,
-                            vel.y,
-                            vel.z,
-                            1.0F,
-                            HiveSensoryCortex.Modality.VISUAL,
-                            level.getGameTime(),
-                            false);
-        }
+        recordVisualContact(level, entity, entity.getTarget(), brain, 1.0F);
     }
 
     @Override
@@ -553,18 +497,6 @@ public class PurifierDroneEntity extends PathfinderMob implements HiveBrainOwner
     @Override
     protected SoundEvent getDeathSound() {
         return ModSounds.PURIFIER_DRONE_DEATH.get();
-    }
-
-    public SoundEvent resolveAmbientSound() {
-        return getAmbientSound();
-    }
-
-    public SoundEvent resolveHurtSound(DamageSource damageSource) {
-        return getHurtSound(damageSource);
-    }
-
-    public SoundEvent resolveDeathSound() {
-        return getDeathSound();
     }
 
     public static AttributeSupplier.Builder createAttributes() {

@@ -44,36 +44,24 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Defensive containment pylon that halts mycelial spread and weakens adaptive organisms within its radius.
  */
-public class PurificationPylonBlock extends Block implements EntityBlock {
+public class PurificationPylonBlock extends AbstractZoneFocusBlock {
     public PurificationPylonBlock(Properties properties) {
         super(properties);
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new MonumentFocusBlockEntity(pos, state);
-    }
-
-    @Override
-    protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, level, pos, oldState, movedByPiston);
-        if (level instanceof ServerLevel serverLevel) {
-            PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
-            tracker.addPylon(pos);
-            syncAdjacentArchitectureBonus(serverLevel, pos, tracker);
-            serverLevel.scheduleTick(pos, this, 40);
-        }
+    protected void onZoneFocusPlaced(ServerLevel serverLevel, BlockPos pos) {
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
+        tracker.addPylon(pos);
+        syncAdjacentArchitectureBonus(serverLevel, pos, tracker);
+        serverLevel.scheduleTick(pos, this, 40);
     }
 
     @Override
@@ -113,13 +101,10 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level instanceof ServerLevel serverLevel) {
-            PostMatriarchExpeditionDirector.onDefensePylonDisabled(serverLevel, pos);
-            MycelialChunkTicketManager.syncPylonChunkTicket(serverLevel, pos, false);
-            PurificationZoneTracker.get(serverLevel).removePylon(pos);
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+    protected void onZoneFocusRemoved(ServerLevel serverLevel, BlockPos pos) {
+        PostMatriarchExpeditionDirector.onDefensePylonDisabled(serverLevel, pos);
+        MycelialChunkTicketManager.syncPylonChunkTicket(serverLevel, pos, false);
+        PurificationZoneTracker.get(serverLevel).removePylon(pos);
     }
 
     @Override
@@ -131,17 +116,16 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
             Player player,
             InteractionHand hand,
             BlockHitResult hitResult) {
-        if (stack.is(ModItems.BIO_SCANNER.get())) {
+        if (MycelialBlockSupport.isBioScanner(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity focus) {
             if (focus.resolveNextTierForCatalyst(stack) > 0) {
-                if (focus.tryUpgrade(stack, player)) {
-                    return ItemInteractionResult.sidedSuccess(level.isClientSide());
-                }
-                if (level instanceof ServerLevel) {
-                    return ItemInteractionResult.FAIL;
-                }
+                return focus.tryUpgrade(stack, player)
+                        ? ItemInteractionResult.sidedSuccess(level.isClientSide())
+                        : (level instanceof ServerLevel
+                                ? ItemInteractionResult.FAIL
+                                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION);
             }
             if (focus.tryRecharge(stack, player)) {
                 if (level instanceof ServerLevel serverLevel) {

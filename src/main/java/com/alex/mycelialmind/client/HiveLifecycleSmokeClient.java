@@ -305,13 +305,20 @@ public final class HiveLifecycleSmokeClient {
         return blockedArrival && correct && blocked;
     }
 
-    private static boolean verifyDialectSiege(ServerLevel level) {
-        BlockPos pos = new BlockPos(32, 70, 16);
+    private static com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity placeSovereignNexusForVerify(
+            ServerLevel level, BlockPos pos) {
         level.setBlockAndUpdate(
                 pos,
                 com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
-        if (!(level.getBlockEntity(pos) instanceof com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity nexus))
-            return false;
+        return level.getBlockEntity(pos) instanceof com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity nexus
+                ? nexus
+                : null;
+    }
+
+    private static boolean verifyDialectSiege(ServerLevel level) {
+        BlockPos pos = new BlockPos(32, 70, 16);
+        var nexus = placeSovereignNexusForVerify(level, pos);
+        if (nexus == null) return false;
         var colony = nexus.getOrCreateColony(level);
         var data = com.alex.mycelialmind.hive.PostMatriarchExpeditionData.get(level);
         if (!data.start(pos, com.alex.mycelialmind.hive.PostMatriarchExpeditionData.Outcome.ROUTE, 0, 1L)) return false;
@@ -353,11 +360,8 @@ public final class HiveLifecycleSmokeClient {
     private static boolean verifyNexusInfusions(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
         if (player == null || level.getGameTime() <= 0L) return false;
         BlockPos pos = new BlockPos(24, 70, 16);
-        level.setBlockAndUpdate(
-                pos,
-                com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
-        if (!(level.getBlockEntity(pos) instanceof com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity nexus))
-            return false;
+        var nexus = placeSovereignNexusForVerify(level, pos);
+        if (nexus == null) return false;
         var colony = nexus.getOrCreateColony(level);
         int before = colony.getBiomassStored();
         var hit = new net.minecraft.world.phys.BlockHitResult(

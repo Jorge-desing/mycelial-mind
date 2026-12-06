@@ -38,9 +38,7 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.SporeGliderEntity;
 import com.alex.mycelialmind.entity.SynapticMimicEntity;
-import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.EvolutionRank;
-import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.network.ClientDiscoveryCache;
 import com.alex.mycelialmind.network.ClientExpeditionCache;
@@ -172,41 +170,18 @@ public final class MycelialJadePlugin implements IWailaPlugin {
         }
 
         private static void appendMobTraitsTooltip(ITooltip tooltip, MycelialMob mob) {
-            var traits = mob.getTraits();
-            if (traits.isEmpty()) {
-                return;
+            MutableComponent list = com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.formatMobTraitsList(mob);
+            if (list != null) {
+                tooltip.add(Component.translatable("jade.mycelialmind.traits", list));
             }
-            var tier2 = mob.getTier2Traits();
-            MutableComponent list = Component.empty();
-            boolean first = true;
-            for (AdaptationTrait t : traits) {
-                if (!first) {
-                    list.append(", ");
-                }
-                list.append(MycelialText.trait(t));
-                if (tier2.contains(t)) {
-                    list.append(" [N2]");
-                }
-                first = false;
-            }
-            tooltip.add(Component.translatable("jade.mycelialmind.traits", list));
         }
 
         private static void appendMobSynergiesTooltip(ITooltip tooltip, MycelialMob mob) {
-            var synergies = mob.getSynergies();
-            if (synergies.isEmpty()) {
-                return;
+            MutableComponent synList =
+                    com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.formatMobSynergiesList(mob);
+            if (synList != null) {
+                tooltip.add(Component.translatable("jade.mycelialmind.synergies", synList));
             }
-            MutableComponent synList = Component.empty();
-            boolean first = true;
-            for (HiveSynergy s : synergies) {
-                if (!first) {
-                    synList.append(", ");
-                }
-                synList.append(MycelialText.synergy(s));
-                first = false;
-            }
-            tooltip.add(Component.translatable("jade.mycelialmind.synergies", synList));
         }
 
         private static void appendMobCommandAndExposure(ITooltip tooltip, MycelialMob mob) {
@@ -571,28 +546,7 @@ public final class MycelialJadePlugin implements IWailaPlugin {
 
         @org.jetbrains.annotations.Nullable
         private static String resolveStaticBlockKey(net.minecraft.world.level.block.Block block) {
-            if (block instanceof SporeBulbBlock) {
-                return "jade.mycelialmind.spore_bulb";
-            }
-            if (block instanceof EphemeralChitinBlock) {
-                return "jade.mycelialmind.ephemeral_chitin";
-            }
-            if (block instanceof MycelialRiftBlock) {
-                return "jade.mycelialmind.mycelial_rift";
-            }
-            if (block instanceof HiveAltarBlock) {
-                return "jade.mycelialmind.hive_altar";
-            }
-            if (block instanceof MatriarchAltarBlock) {
-                return "jade.mycelialmind.matriarch_altar";
-            }
-            if (block instanceof SporeVentBlock) {
-                return "jade.mycelialmind.spore_vent";
-            }
-            if (block instanceof RootCapShelfBlock) {
-                return "jade.mycelialmind.root_cap_shelf";
-            }
-            return null;
+            return com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.resolveStaticBlockTooltipKey(block);
         }
 
         private static void appendActiveExpeditionTooltip(ITooltip tooltip, BlockAccessor accessor) {
@@ -666,12 +620,7 @@ public final class MycelialJadePlugin implements IWailaPlugin {
             if (foundIdx < 0) {
                 return;
             }
-            var snapshots = new java.util.ArrayList<
-                    com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot>(markers.size());
-            for (var m : markers) {
-                snapshots.add(new com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot(
-                        m.outcomeId(), m.pos().getX(), m.pos().getZ(), m.stability()));
-            }
+            var snapshots = com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.toEnclaveSnapshots(markers);
             int corridors =
                     com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.countCorridorsForIndex(snapshots, foundIdx);
             tooltip.add(Component.translatable(
@@ -736,17 +685,22 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                     "TacticalEchoSecs",
                     ColonySymbioticResonance.getTacticalEchoRemainingSeconds(
                             serverLevel, colony, serverLevel.getGameTime()));
-            ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(serverLevel, accessor.getPosition());
-            epigenetics.applyPassiveDecay(serverLevel.getGameTime());
-            data.putInt("ChunkSpore", Math.round(epigenetics.getSporeSaturation()));
-            data.putInt("ChunkTrauma", Math.round(epigenetics.getPurificationTrauma()));
-            data.putString("EpigeneticState", epigenetics.getEpigeneticStateId());
+            appendChunkEpigeneticsTag(data, serverLevel, accessor.getPosition());
         }
 
         @Override
         public ResourceLocation getUid() {
             return NEXUS_DATA_UID;
         }
+    }
+
+    private static void appendChunkEpigeneticsTag(
+            CompoundTag data, ServerLevel serverLevel, net.minecraft.core.BlockPos pos) {
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(serverLevel, pos);
+        epigenetics.applyPassiveDecay(serverLevel.getGameTime());
+        data.putInt("ChunkSpore", Math.round(epigenetics.getSporeSaturation()));
+        data.putInt("ChunkTrauma", Math.round(epigenetics.getPurificationTrauma()));
+        data.putString("EpigeneticState", epigenetics.getEpigeneticStateId());
     }
 
     public enum EpigeneticsServerDataProvider implements IServerDataProvider<BlockAccessor> {
@@ -757,11 +711,7 @@ public final class MycelialJadePlugin implements IWailaPlugin {
             if (!(accessor.getLevel() instanceof ServerLevel serverLevel)) {
                 return;
             }
-            ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(serverLevel, accessor.getPosition());
-            epigenetics.applyPassiveDecay(serverLevel.getGameTime());
-            data.putInt("ChunkSpore", Math.round(epigenetics.getSporeSaturation()));
-            data.putInt("ChunkTrauma", Math.round(epigenetics.getPurificationTrauma()));
-            data.putString("EpigeneticState", epigenetics.getEpigeneticStateId());
+            appendChunkEpigeneticsTag(data, serverLevel, accessor.getPosition());
         }
 
         @Override

@@ -847,6 +847,17 @@ public class SovereignNexusScreen extends Screen {
     private boolean lastTransferActive;
     private int lastReconstructionHash;
 
+    private void syncColonyCacheAndRebuildWidgets() {
+        lastWorkerCount = ClientColonyCache.getWorkers().size();
+        lastBiomass = ClientColonyCache.getBiomass();
+        lastTier = ClientColonyCache.getTier();
+        lastTraitMask = ClientColonyCache.getTraitMask();
+        lastMemoryHash = ClientColonyCache.getSiteMemories().hashCode();
+        lastTransferActive = ClientColonyCache.hasMemoryTransfer();
+        lastReconstructionHash = ClientColonyCache.getReconstructions().hashCode();
+        rebuildColonyWidgets();
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -858,27 +869,13 @@ public class SovereignNexusScreen extends Screen {
                 || lastTransferActive != ClientColonyCache.hasMemoryTransfer()
                 || lastReconstructionHash
                         != ClientColonyCache.getReconstructions().hashCode()) {
-            lastWorkerCount = ClientColonyCache.getWorkers().size();
-            lastBiomass = ClientColonyCache.getBiomass();
-            lastTier = ClientColonyCache.getTier();
-            lastTraitMask = ClientColonyCache.getTraitMask();
-            lastMemoryHash = ClientColonyCache.getSiteMemories().hashCode();
-            lastTransferActive = ClientColonyCache.hasMemoryTransfer();
-            lastReconstructionHash = ClientColonyCache.getReconstructions().hashCode();
-            rebuildColonyWidgets();
+            syncColonyCacheAndRebuildWidgets();
         }
     }
 
     @Override
     protected void rebuildWidgets() {
-        lastWorkerCount = ClientColonyCache.getWorkers().size();
-        lastBiomass = ClientColonyCache.getBiomass();
-        lastTier = ClientColonyCache.getTier();
-        lastTraitMask = ClientColonyCache.getTraitMask();
-        lastMemoryHash = ClientColonyCache.getSiteMemories().hashCode();
-        lastTransferActive = ClientColonyCache.hasMemoryTransfer();
-        lastReconstructionHash = ClientColonyCache.getReconstructions().hashCode();
-        rebuildColonyWidgets();
+        syncColonyCacheAndRebuildWidgets();
     }
 
     @Override
