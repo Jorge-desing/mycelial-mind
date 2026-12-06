@@ -1,5 +1,11 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.colony.ColonyOrder;
 import com.alex.mycelialmind.colony.ColonyOrderBoard;
 import com.alex.mycelialmind.colony.ColonySiteHabit;
@@ -10,18 +16,11 @@ import com.alex.mycelialmind.colony.SovereignTrait;
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.colony.SymbiontRank;
 import com.alex.mycelialmind.colony.SymbiontTemperament;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SovereignColonyUnitTest {
 
@@ -134,7 +133,8 @@ class SovereignColonyUnitTest {
         assertFalse(shortClaim.isReserved(160L));
 
         // Reclaim and complete removes order
-        ColonyOrder reclaimed = board.claimBestOrder(w2, SymbiontCaste.HARVESTER, shortClaim.getTargetPos(), 165L, 100L);
+        ColonyOrder reclaimed =
+                board.claimBestOrder(w2, SymbiontCaste.HARVESTER, shortClaim.getTargetPos(), 165L, 100L);
         assertNotNull(reclaimed);
         assertTrue(board.completeOrder(reclaimed.getOrderId(), w2));
         assertEquals(2, board.size());
@@ -156,8 +156,15 @@ class SovereignColonyUnitTest {
 
         UUID workerId = UUID.randomUUID();
         data.upsertWorker(new SovereignColonyData.WorkerRosterEntry(
-                workerId, SymbiontCaste.ARCHITECT, SymbiontRank.ADEPT, SymbiontTemperament.CURIOUS,
-                88.0D, 12.0D, 91.5D, false, 145));
+                workerId,
+                SymbiontCaste.ARCHITECT,
+                SymbiontRank.ADEPT,
+                SymbiontTemperament.CURIOUS,
+                88.0D,
+                12.0D,
+                91.5D,
+                false,
+                145));
 
         CompoundTag saved = data.save();
         SovereignColonyData loaded = SovereignColonyData.load(saved);
@@ -175,9 +182,11 @@ class SovereignColonyUnitTest {
         assertEquals(52, loaded.getEffectiveRadius()); // tier 2 base 36 + 2*8 = 52
         assertEquals(1, loaded.getInputChests().size());
         assertEquals(1, loaded.getOutputChests().size());
-        assertEquals(1, loaded.getWorkZones(SovereignColonyData.WorkZoneType.HARVEST).size());
+        assertEquals(
+                1, loaded.getWorkZones(SovereignColonyData.WorkZoneType.HARVEST).size());
         assertEquals(1, loaded.getRoster().size());
-        SovereignColonyData.WorkerRosterEntry restoredWorker = loaded.getRoster().get(workerId);
+        SovereignColonyData.WorkerRosterEntry restoredWorker =
+                loaded.getRoster().get(workerId);
         assertNotNull(restoredWorker);
         assertEquals(SymbiontCaste.ARCHITECT, restoredWorker.caste());
         assertEquals(SymbiontRank.ADEPT, restoredWorker.rank());

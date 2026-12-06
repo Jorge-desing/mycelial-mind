@@ -1,5 +1,10 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.client.MycelialClientMixinHooks;
 import com.alex.mycelialmind.mixin.EntityMixin;
 import com.alex.mycelialmind.mixin.FoodDataMixin;
@@ -24,13 +29,6 @@ import com.alex.mycelialmind.util.MycelialMixinPolicy;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import org.junit.jupiter.api.Test;
-import org.objectweb.asm.AnnotationVisitor;
-import org.objectweb.asm.ClassReader;
-import org.objectweb.asm.ClassVisitor;
-import org.objectweb.asm.MethodVisitor;
-import org.objectweb.asm.Opcodes;
-
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,11 +37,12 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.AnnotationVisitor;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
 
 class MixinInfrastructureTest {
 
@@ -60,28 +59,32 @@ class MixinInfrastructureTest {
         JsonArray mixins = root.getAsJsonArray("mixins");
         Set<String> declared = new HashSet<>();
         mixins.forEach(elem -> declared.add(elem.getAsString()));
-        assertEquals(Set.of(
-                "LivingEntityMixin",
-                "EntityMixin",
-                "MonsterMixin",
-                "FoodDataMixin",
-                "LivingEntityAccessor",
-                "MobAccessor"), declared);
+        assertEquals(
+                Set.of(
+                        "LivingEntityMixin",
+                        "EntityMixin",
+                        "MonsterMixin",
+                        "FoodDataMixin",
+                        "LivingEntityAccessor",
+                        "MobAccessor"),
+                declared);
 
         JsonArray clientMixins = root.getAsJsonArray("client");
         Set<String> declaredClient = new HashSet<>();
         clientMixins.forEach(elem -> declaredClient.add(elem.getAsString()));
-        assertEquals(Set.of(
-                "client.MinecraftMixin",
-                "client.LightTextureMixin",
-                "client.GuiHeartTypeMixin",
-                "client.GuiFoodMixin",
-                "client.EntityColorMixin",
-                "client.LivingEntityRendererMixin",
-                "client.MusicManagerMixin",
-                "client.ChannelAccessor",
-                "client.SoundManagerAccessor",
-                "client.SoundEngineAccessor"), declaredClient);
+        assertEquals(
+                Set.of(
+                        "client.MinecraftMixin",
+                        "client.LightTextureMixin",
+                        "client.GuiHeartTypeMixin",
+                        "client.GuiFoodMixin",
+                        "client.EntityColorMixin",
+                        "client.LivingEntityRendererMixin",
+                        "client.MusicManagerMixin",
+                        "client.ChannelAccessor",
+                        "client.SoundManagerAccessor",
+                        "client.SoundEngineAccessor"),
+                declaredClient);
 
         assertEquals(1, root.getAsJsonObject("injectors").get("defaultRequire").getAsInt());
         assertTrue(root.getAsJsonObject("overwrites").get("requireAnnotations").getAsBoolean());
@@ -90,112 +93,145 @@ class MixinInfrastructureTest {
     @Test
     void modsTomlEnablesMycelialMixinConfig() throws Exception {
         String toml = Files.readString(Path.of("src/main/templates/META-INF/neoforge.mods.toml"));
-        assertTrue(toml.contains("\n[[mixins]]") || toml.startsWith("[[mixins]]"),
+        assertTrue(
+                toml.contains("\n[[mixins]]") || toml.startsWith("[[mixins]]"),
                 "neoforge.mods.toml must uncomment [[mixins]]");
-        assertTrue(toml.contains("config=\"${mod_id}.mixins.json\""),
+        assertTrue(
+                toml.contains("config=\"${mod_id}.mixins.json\""),
                 "neoforge.mods.toml must declare mycelialmind.mixins.json");
     }
 
     @Test
     void mixinsAndAccessorsCarryExpectedAnnotationsAndHelpersStayOutsideMixinPackage() throws Exception {
-        for (Class<?> helper : new Class<?>[]{
-                MixinRuntimeProbe.class,
-                MycelialMixinPolicy.class,
-                MycelialMixinHooks.class,
-                MycelialClientMixinPolicy.class,
-                MycelialClientMixinHooks.class}) {
-            assertFalse(helper.getPackageName().startsWith("com.alex.mycelialmind.mixin"),
+        for (Class<?> helper : new Class<?>[] {
+            MixinRuntimeProbe.class,
+            MycelialMixinPolicy.class,
+            MycelialMixinHooks.class,
+            MycelialClientMixinPolicy.class,
+            MycelialClientMixinHooks.class
+        }) {
+            assertFalse(
+                    helper.getPackageName().startsWith("com.alex.mycelialmind.mixin"),
                     helper.getSimpleName() + " must live outside com.alex.mycelialmind.mixin.*");
         }
 
         Map<String, Set<String>> livingMethods = inspectMethodAnnotations(LivingEntityMixin.class);
-        assertTrue(livingMethods.getOrDefault("mycelialmind$adjustVisibilityPercent", Set.of())
+        assertTrue(livingMethods
+                .getOrDefault("mycelialmind$adjustVisibilityPercent", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
-        assertTrue(livingMethods.getOrDefault("mycelialmind$softenMycelialFallDamage", Set.of())
+        assertTrue(livingMethods
+                .getOrDefault("mycelialmind$softenMycelialFallDamage", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
-        assertTrue(livingMethods.getOrDefault("mycelialmind$applyChitinFreezeImmunity", Set.of())
+        assertTrue(livingMethods
+                .getOrDefault("mycelialmind$applyChitinFreezeImmunity", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
-        assertTrue(livingMethods.getOrDefault("mycelialmind$applyChitinAirConservation", Set.of())
+        assertTrue(livingMethods
+                .getOrDefault("mycelialmind$applyChitinAirConservation", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
 
         Map<String, Set<String>> entityMethods = inspectMethodAnnotations(EntityMixin.class);
-        assertTrue(entityMethods.getOrDefault("mycelialmind$applyMycelialTraction", Set.of())
+        assertTrue(entityMethods
+                .getOrDefault("mycelialmind$applyMycelialTraction", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
 
         Map<String, Set<String>> monsterMethods = inspectMethodAnnotations(MonsterMixin.class);
-        assertTrue(monsterMethods.getOrDefault("mycelialmind$filterNaturalMycelialSpawn", Set.of())
+        assertTrue(monsterMethods
+                .getOrDefault("mycelialmind$filterNaturalMycelialSpawn", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
-        assertTrue(monsterMethods.getOrDefault("mycelialmind$filterAnyLightMycelialSpawn", Set.of())
+        assertTrue(monsterMethods
+                .getOrDefault("mycelialmind$filterAnyLightMycelialSpawn", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
 
         Map<String, Set<String>> foodMethods = inspectMethodAnnotations(FoodDataMixin.class);
-        assertTrue(foodMethods.getOrDefault("mycelialmind$scaleSporeRotNaturalHeal", Set.of())
+        assertTrue(foodMethods
+                .getOrDefault("mycelialmind$scaleSporeRotNaturalHeal", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;"));
 
         Map<String, Set<String>> livingAccMethods = inspectMethodAnnotations(LivingEntityAccessor.class);
-        assertTrue(livingAccMethods.getOrDefault("mycelialmind$getLastHurtByMobTimestamp", Set.of())
+        assertTrue(livingAccMethods
+                .getOrDefault("mycelialmind$getLastHurtByMobTimestamp", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
-        assertTrue(livingAccMethods.getOrDefault("mycelialmind$getLastHurtMobTimestamp", Set.of())
+        assertTrue(livingAccMethods
+                .getOrDefault("mycelialmind$getLastHurtMobTimestamp", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
-        assertTrue(livingAccMethods.getOrDefault("mycelialmind$invokeGetBlockSpeedFactor", Set.of())
+        assertTrue(livingAccMethods
+                .getOrDefault("mycelialmind$invokeGetBlockSpeedFactor", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Invoker;"));
-        assertTrue(livingAccMethods.getOrDefault("mycelialmind$invokeDecreaseAirSupply", Set.of())
+        assertTrue(livingAccMethods
+                .getOrDefault("mycelialmind$invokeDecreaseAirSupply", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Invoker;"));
 
         Map<String, Set<String>> mobAccMethods = inspectMethodAnnotations(MobAccessor.class);
-        assertTrue(mobAccMethods.getOrDefault("mycelialmind$getGoalSelector", Set.of())
+        assertTrue(mobAccMethods
+                .getOrDefault("mycelialmind$getGoalSelector", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
-        assertTrue(mobAccMethods.getOrDefault("mycelialmind$getTargetSelector", Set.of())
+        assertTrue(mobAccMethods
+                .getOrDefault("mycelialmind$getTargetSelector", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
-        assertTrue(mobAccMethods.getOrDefault("mycelialmind$getSensing", Set.of())
+        assertTrue(mobAccMethods
+                .getOrDefault("mycelialmind$getSensing", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
-        assertTrue(mobAccMethods.getOrDefault("mycelialmind$invokeResetAmbientSoundTime", Set.of())
+        assertTrue(mobAccMethods
+                .getOrDefault("mycelialmind$invokeResetAmbientSoundTime", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Invoker;"));
 
         Map<String, Set<String>> soundAccMethods = inspectMethodAnnotations(SoundEngineAccessor.class);
-        assertTrue(soundAccMethods.getOrDefault("mycelialmind$isLoaded", Set.of())
+        assertTrue(soundAccMethods
+                .getOrDefault("mycelialmind$isLoaded", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
-        assertTrue(soundAccMethods.getOrDefault("mycelialmind$getInstanceToChannel", Set.of())
+        assertTrue(soundAccMethods
+                .getOrDefault("mycelialmind$getInstanceToChannel", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
-        assertTrue(soundAccMethods.getOrDefault("mycelialmind$getExecutor", Set.of())
+        assertTrue(soundAccMethods
+                .getOrDefault("mycelialmind$getExecutor", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
 
         Map<String, Set<String>> minecraftClientMethods = inspectMethodAnnotations(MinecraftMixin.class);
-        assertTrue(minecraftClientMethods.getOrDefault("mycelialmind$applySynapticVisionGlow", Set.of())
+        assertTrue(minecraftClientMethods
+                .getOrDefault("mycelialmind$applySynapticVisionGlow", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
 
         Map<String, Set<String>> lightTextureMethods = inspectMethodAnnotations(LightTextureMixin.class);
-        assertTrue(lightTextureMethods.getOrDefault("mycelialmind$hasNightVisionOrSynapticVision", Set.of())
+        assertTrue(lightTextureMethods
+                .getOrDefault("mycelialmind$hasNightVisionOrSynapticVision", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;"));
-        assertTrue(lightTextureMethods.getOrDefault("mycelialmind$adjustSynapticNightVisionScale", Set.of())
+        assertTrue(lightTextureMethods
+                .getOrDefault("mycelialmind$adjustSynapticNightVisionScale", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;"));
 
         Map<String, Set<String>> heartTypeMethods = inspectMethodAnnotations(GuiHeartTypeMixin.class);
-        assertTrue(heartTypeMethods.getOrDefault("mycelialmind$applyMycelialHeartType", Set.of())
+        assertTrue(heartTypeMethods
+                .getOrDefault("mycelialmind$applyMycelialHeartType", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
 
         Map<String, Set<String>> soundManagerAccMethods = inspectMethodAnnotations(SoundManagerAccessor.class);
-        assertTrue(soundManagerAccMethods.getOrDefault("mycelialmind$getSoundEngine", Set.of())
+        assertTrue(soundManagerAccMethods
+                .getOrDefault("mycelialmind$getSoundEngine", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
 
         Map<String, Set<String>> channelAccMethods = inspectMethodAnnotations(ChannelAccessor.class);
-        assertTrue(channelAccMethods.getOrDefault("mycelialmind$getSource", Set.of())
+        assertTrue(channelAccMethods
+                .getOrDefault("mycelialmind$getSource", Set.of())
                 .contains("Lorg/spongepowered/asm/mixin/gen/Accessor;"));
 
         Map<String, Set<String>> entityColorMethods = inspectMethodAnnotations(EntityColorMixin.class);
-        assertTrue(entityColorMethods.getOrDefault("mycelialmind$applySynapticVisionTeamColor", Set.of())
+        assertTrue(entityColorMethods
+                .getOrDefault("mycelialmind$applySynapticVisionTeamColor", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
 
         Map<String, Set<String>> livingRendererMethods = inspectMethodAnnotations(LivingEntityRendererMixin.class);
-        assertTrue(livingRendererMethods.getOrDefault("mycelialmind$applyDiegeticShake", Set.of())
+        assertTrue(livingRendererMethods
+                .getOrDefault("mycelialmind$applyDiegeticShake", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/ModifyReturnValue;"));
 
         Map<String, Set<String>> musicManagerMethods = inspectMethodAnnotations(MusicManagerMixin.class);
-        assertTrue(musicManagerMethods.getOrDefault("mycelialmind$suppressVanillaMusicDuringTenseSoundscape", Set.of())
+        assertTrue(musicManagerMethods
+                .getOrDefault("mycelialmind$suppressVanillaMusicDuringTenseSoundscape", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;"));
 
         Map<String, Set<String>> guiFoodMethods = inspectMethodAnnotations(GuiFoodMixin.class);
-        assertTrue(guiFoodMethods.getOrDefault("mycelialmind$showSporeRotFoodSprites", Set.of())
+        assertTrue(guiFoodMethods
+                .getOrDefault("mycelialmind$showSporeRotFoodSprites", Set.of())
                 .contains("Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;"));
     }
 
@@ -216,17 +252,31 @@ class MixinInfrastructureTest {
 
     @Test
     void pheromoneCamouflageRespectsCapAndAntiCheeseLockouts() {
-        double stealth = MycelialMixinPolicy.computePheromoneVisibility(
-                1.0D, true, 4, 4, false, false, false, false);
+        double stealth = MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, false, false, false, false);
         assertEquals(0.56D, stealth, 1e-6);
         assertTrue(stealth >= MycelialMixinPolicy.MIN_VISIBILITY_FLOOR);
 
         // Sprinting, burning, infection/rot, active combat, or boss/non-mycelial observers disable camouflage.
-        assertEquals(1.0D, MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, true, false, false, false), 1e-6);
-        assertEquals(1.0D, MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, false, true, false, false), 1e-6);
-        assertEquals(1.0D, MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, false, false, true, false), 1e-6);
-        assertEquals(1.0D, MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, false, false, false, true), 1e-6);
-        assertEquals(1.0D, MycelialMixinPolicy.computePheromoneVisibility(1.0D, false, 4, 4, false, false, false, false), 1e-6);
+        assertEquals(
+                1.0D,
+                MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, true, false, false, false),
+                1e-6);
+        assertEquals(
+                1.0D,
+                MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, false, true, false, false),
+                1e-6);
+        assertEquals(
+                1.0D,
+                MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, false, false, true, false),
+                1e-6);
+        assertEquals(
+                1.0D,
+                MycelialMixinPolicy.computePheromoneVisibility(1.0D, true, 4, 4, false, false, false, true),
+                1e-6);
+        assertEquals(
+                1.0D,
+                MycelialMixinPolicy.computePheromoneVisibility(1.0D, false, 4, 4, false, false, false, false),
+                1e-6);
     }
 
     @Test
@@ -238,13 +288,17 @@ class MixinInfrastructureTest {
 
     @Test
     void mycelialTractionIsBoundedAndIgnoredInAirOrLiquid() {
-        assertEquals(1.08F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.0F, true, true, false, false, false), 1e-5);
-        assertEquals(1.10F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.0F, true, false, true, false, false), 1e-5);
-        assertEquals(1.06F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.0F, true, false, false, true, false), 1e-5);
+        assertEquals(
+                1.08F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.0F, true, true, false, false, false), 1e-5);
+        assertEquals(
+                1.10F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.0F, true, false, true, false, false), 1e-5);
+        assertEquals(
+                1.06F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.0F, true, false, false, true, false), 1e-5);
         // Anti-cheese: airborne, liquid, or already >= cap returns unchanged speed factor.
         assertEquals(1.0F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.0F, true, true, true, true, true), 1e-5);
         assertEquals(1.0F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.0F, false, true, true, true, false), 1e-5);
-        assertEquals(1.25F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.25F, true, false, true, false, false), 1e-5);
+        assertEquals(
+                1.25F, MycelialMixinPolicy.computeMycelialSpeedFactor(1.25F, true, false, true, false, false), 1e-5);
     }
 
     @Test
@@ -332,47 +386,70 @@ class MixinInfrastructureTest {
 
     @Test
     void diegeticHeartStyleAppliesOnlyToNormalHeartsWithRotPriority() {
-        assertEquals(MycelialClientMixinPolicy.DiegeticHeartStyle.SPORE_ROT,
+        assertEquals(
+                MycelialClientMixinPolicy.DiegeticHeartStyle.SPORE_ROT,
                 MycelialClientMixinPolicy.resolveDiegeticHeartStyle(true, true, true));
-        assertEquals(MycelialClientMixinPolicy.DiegeticHeartStyle.MYCELIAL_INFECTION,
+        assertEquals(
+                MycelialClientMixinPolicy.DiegeticHeartStyle.MYCELIAL_INFECTION,
                 MycelialClientMixinPolicy.resolveDiegeticHeartStyle(true, false, true));
-        assertEquals(MycelialClientMixinPolicy.DiegeticHeartStyle.VANILLA,
+        assertEquals(
+                MycelialClientMixinPolicy.DiegeticHeartStyle.VANILLA,
                 MycelialClientMixinPolicy.resolveDiegeticHeartStyle(true, false, false));
         // Already special vanilla hearts (frozen/absorbing/withered/poisoned/container) stay untouched.
-        assertEquals(MycelialClientMixinPolicy.DiegeticHeartStyle.VANILLA,
+        assertEquals(
+                MycelialClientMixinPolicy.DiegeticHeartStyle.VANILLA,
                 MycelialClientMixinPolicy.resolveDiegeticHeartStyle(false, true, true));
     }
 
     @Test
     void clientMixinPolicyClassAvoidsClientClassLoadingDependencies() throws Exception {
-        String source = Files.readString(Path.of("src/main/java/com/alex/mycelialmind/util/MycelialClientMixinPolicy.java"));
-        assertFalse(source.contains("import net.minecraft.client."),
+        String source =
+                Files.readString(Path.of("src/main/java/com/alex/mycelialmind/util/MycelialClientMixinPolicy.java"));
+        assertFalse(
+                source.contains("import net.minecraft.client."),
                 "Pure client mixin policy must stay headless and free of net.minecraft.client.* imports");
-        assertFalse(source.contains("import net.neoforged.neoforge.client."),
+        assertFalse(
+                source.contains("import net.neoforged.neoforge.client."),
                 "Pure client mixin policy must stay headless and free of client NeoForge imports");
     }
 
     @Test
     void synapticOutlineColorMapsRolesAndRespectsVanillaTeamsAndMimicDisguise() {
         int vanillaColor = 0xFFFFFF;
-        assertEquals(MycelialClientMixinPolicy.OUTLINE_COLOR_BOSS,
-                MycelialClientMixinPolicy.resolveSynapticOutlineColor(vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.BOSS));
-        assertEquals(MycelialClientMixinPolicy.OUTLINE_COLOR_ELITE,
-                MycelialClientMixinPolicy.resolveSynapticOutlineColor(vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.ELITE));
-        assertEquals(MycelialClientMixinPolicy.OUTLINE_COLOR_MUTATED,
-                MycelialClientMixinPolicy.resolveSynapticOutlineColor(vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.MUTATED));
-        assertEquals(MycelialClientMixinPolicy.OUTLINE_COLOR_BASE,
-                MycelialClientMixinPolicy.resolveSynapticOutlineColor(vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.BASE));
-        assertEquals(MycelialClientMixinPolicy.OUTLINE_COLOR_ALLY,
-                MycelialClientMixinPolicy.resolveSynapticOutlineColor(vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.ALLY));
+        assertEquals(
+                MycelialClientMixinPolicy.OUTLINE_COLOR_BOSS,
+                MycelialClientMixinPolicy.resolveSynapticOutlineColor(
+                        vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.BOSS));
+        assertEquals(
+                MycelialClientMixinPolicy.OUTLINE_COLOR_ELITE,
+                MycelialClientMixinPolicy.resolveSynapticOutlineColor(
+                        vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.ELITE));
+        assertEquals(
+                MycelialClientMixinPolicy.OUTLINE_COLOR_MUTATED,
+                MycelialClientMixinPolicy.resolveSynapticOutlineColor(
+                        vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.MUTATED));
+        assertEquals(
+                MycelialClientMixinPolicy.OUTLINE_COLOR_BASE,
+                MycelialClientMixinPolicy.resolveSynapticOutlineColor(
+                        vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.BASE));
+        assertEquals(
+                MycelialClientMixinPolicy.OUTLINE_COLOR_ALLY,
+                MycelialClientMixinPolicy.resolveSynapticOutlineColor(
+                        vanillaColor, false, true, false, MycelialClientMixinPolicy.OutlineCategory.ALLY));
 
         // Explicit vanilla scoreboard team, missing Synaptic Vision, or disguised mimic keeps vanilla color.
-        assertEquals(0xFF5555,
-                MycelialClientMixinPolicy.resolveSynapticOutlineColor(0xFF5555, true, true, false, MycelialClientMixinPolicy.OutlineCategory.ELITE));
-        assertEquals(vanillaColor,
-                MycelialClientMixinPolicy.resolveSynapticOutlineColor(vanillaColor, false, false, false, MycelialClientMixinPolicy.OutlineCategory.BOSS));
-        assertEquals(vanillaColor,
-                MycelialClientMixinPolicy.resolveSynapticOutlineColor(vanillaColor, false, true, true, MycelialClientMixinPolicy.OutlineCategory.ELITE));
+        assertEquals(
+                0xFF5555,
+                MycelialClientMixinPolicy.resolveSynapticOutlineColor(
+                        0xFF5555, true, true, false, MycelialClientMixinPolicy.OutlineCategory.ELITE));
+        assertEquals(
+                vanillaColor,
+                MycelialClientMixinPolicy.resolveSynapticOutlineColor(
+                        vanillaColor, false, false, false, MycelialClientMixinPolicy.OutlineCategory.BOSS));
+        assertEquals(
+                vanillaColor,
+                MycelialClientMixinPolicy.resolveSynapticOutlineColor(
+                        vanillaColor, false, true, true, MycelialClientMixinPolicy.OutlineCategory.ELITE));
     }
 
     @Test
@@ -409,19 +486,28 @@ class MixinInfrastructureTest {
         Map<String, Set<String>> methodAnnotations = new HashMap<>();
         try (InputStream stream = clazz.getResourceAsStream(clazz.getSimpleName() + ".class")) {
             assertNotNull(stream, "Compiled class must exist on test classpath: " + clazz.getName());
-            new ClassReader(stream).accept(new ClassVisitor(Opcodes.ASM9) {
-                @Override
-                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-                    Set<String> annotations = methodAnnotations.computeIfAbsent(name, ignored -> new HashSet<>());
-                    return new MethodVisitor(Opcodes.ASM9) {
-                        @Override
-                        public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
-                            annotations.add(desc);
-                            return null;
-                        }
-                    };
-                }
-            }, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            new ClassReader(stream)
+                    .accept(
+                            new ClassVisitor(Opcodes.ASM9) {
+                                @Override
+                                public MethodVisitor visitMethod(
+                                        int access,
+                                        String name,
+                                        String descriptor,
+                                        String signature,
+                                        String[] exceptions) {
+                                    Set<String> annotations =
+                                            methodAnnotations.computeIfAbsent(name, ignored -> new HashSet<>());
+                                    return new MethodVisitor(Opcodes.ASM9) {
+                                        @Override
+                                        public AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                                            annotations.add(desc);
+                                            return null;
+                                        }
+                                    };
+                                }
+                            },
+                            ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         }
         return methodAnnotations;
     }

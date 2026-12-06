@@ -1,9 +1,17 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.client.audio.OpenAlEfxBridge;
 import com.alex.mycelialmind.client.audio.OpenAlEfxBridge.SourceAcousticSnapshot;
 import com.alex.mycelialmind.hive.AcousticPhysicsEngine;
 import com.alex.mycelialmind.hive.AcousticPhysicsEngine.AcousticEnvironment;
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.nio.ShortBuffer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,15 +27,6 @@ import org.lwjgl.openal.ALCapabilities;
 import org.lwjgl.openal.EXTEfx;
 import org.lwjgl.openal.SOFTLoopback;
 
-import java.nio.ByteBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.nio.ShortBuffer;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 /**
  * Headless OpenAL Soft ({@code ALC_SOFT_loopback}) integration test that drives {@link OpenAlEfxBridge}
  * directly against a real native OpenAL EFX pipeline and verifies acoustic responses via FFT.
@@ -42,11 +41,9 @@ public class OpenAlEfxLoopbackTest {
     private long device;
     private long context;
 
-    private record SpectralMeasurement(double lowPower, double highPower) {
-    }
+    private record SpectralMeasurement(double lowPower, double highPower) {}
 
-    private record TailMeasurement(double earlyRms, double lateRms, double earlyFftPower) {
-    }
+    private record TailMeasurement(double earlyRms, double lateRms, double earlyFftPower) {}
 
     @BeforeEach
     void setUpLoopback() {
@@ -58,13 +55,8 @@ public class OpenAlEfxLoopbackTest {
         assertTrue(ALC10.alcIsExtensionPresent(device, "ALC_EXT_EFX"), "ALC_EXT_EFX extension must be supported");
         assertTrue(
                 SOFTLoopback.alcIsRenderFormatSupportedSOFT(
-                        device,
-                        SAMPLE_RATE,
-                        SOFTLoopback.ALC_STEREO_SOFT,
-                        SOFTLoopback.ALC_FLOAT_SOFT
-                ),
-                "Stereo Float32 44100 Hz loopback render format must be supported"
-        );
+                        device, SAMPLE_RATE, SOFTLoopback.ALC_STEREO_SOFT, SOFTLoopback.ALC_FLOAT_SOFT),
+                "Stereo Float32 44100 Hz loopback render format must be supported");
 
         IntBuffer attrs = BufferUtils.createIntBuffer(9);
         attrs.put(SOFTLoopback.ALC_FORMAT_CHANNELS_SOFT).put(SOFTLoopback.ALC_STEREO_SOFT);
@@ -84,7 +76,7 @@ public class OpenAlEfxLoopbackTest {
         AL10.alListener3f(AL10.AL_POSITION, 0.0F, 0.0F, 0.0F);
         AL10.alListener3f(AL10.AL_VELOCITY, 0.0F, 0.0F, 0.0F);
         FloatBuffer orientation = BufferUtils.createFloatBuffer(6);
-        orientation.put(new float[]{0.0F, 0.0F, -1.0F, 0.0F, 1.0F, 0.0F}).flip();
+        orientation.put(new float[] {0.0F, 0.0F, -1.0F, 0.0F, 1.0F, 0.0F}).flip();
         AL10.alListenerfv(AL10.AL_ORIENTATION, orientation);
         AL10.alListenerf(AL10.AL_GAIN, 1.0F);
         AL10.alGetError();
@@ -112,20 +104,13 @@ public class OpenAlEfxLoopbackTest {
     @Test
     void occlusionFactor08AttenuatesHighFrequenciesAbove2kHz() {
         short[] multiTonePcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE / 2,
-                new double[]{300.0D, 600.0D, 3500.0D, 5500.0D, 8000.0D},
-                0.18D
-        );
+                SAMPLE_RATE / 2, new double[] {300.0D, 600.0D, 3500.0D, 5500.0D, 8000.0D}, 0.18D);
         int bufferId = createMono16Buffer(multiTonePcm);
         try {
             SpectralMeasurement unoccluded = measurePlaybackSpectrum(
-                    bufferId,
-                    new SourceAcousticSnapshot(AcousticEnvironment.OPEN_AIR, 0.0F, false, false, 0L)
-            );
+                    bufferId, new SourceAcousticSnapshot(AcousticEnvironment.OPEN_AIR, 0.0F, false, false, 0L));
             SpectralMeasurement occluded = measurePlaybackSpectrum(
-                    bufferId,
-                    new SourceAcousticSnapshot(AcousticEnvironment.OPEN_AIR, 0.8F, false, false, 0L)
-            );
+                    bufferId, new SourceAcousticSnapshot(AcousticEnvironment.OPEN_AIR, 0.8F, false, false, 0L));
 
             assertTrue(unoccluded.lowPower() > 1e-4D, "Unoccluded low-frequency power must be present");
             assertTrue(unoccluded.highPower() > 1e-4D, "Unoccluded >2 kHz power must be present");
@@ -138,12 +123,12 @@ public class OpenAlEfxLoopbackTest {
 
             assertTrue(
                     hfDropDb >= 10.0D,
-                    () -> String.format("Expected >2 kHz drop >= 10 dB at occlusion 0.8, got %.2f dB", hfDropDb)
-            );
+                    () -> String.format("Expected >2 kHz drop >= 10 dB at occlusion 0.8, got %.2f dB", hfDropDb));
             assertTrue(
                     tiltDropDb >= 6.0D,
-                    () -> String.format("Expected HF/LF spectral tilt drop >= 6 dB (low-pass selectivity), got %.2f dB", tiltDropDb)
-            );
+                    () -> String.format(
+                            "Expected HF/LF spectral tilt drop >= 6 dB (low-pass selectivity), got %.2f dB",
+                            tiltDropDb));
         } finally {
             AL10.alDeleteBuffers(bufferId);
         }
@@ -151,11 +136,7 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void deepMyceliumAbyssProducesDecayingReverbTailAfterSourceCutoff() {
-        short[] burstPcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE / 4,
-                new double[]{440.0D, 1200.0D, 2600.0D},
-                0.25D
-        );
+        short[] burstPcm = synthesizeMultiTonePcm(SAMPLE_RATE / 4, new double[] {440.0D, 1200.0D, 2600.0D}, 0.25D);
         int bufferId = createMono16Buffer(burstPcm);
         try {
             // Run OPEN_AIR dry baseline first so the shared EFX aux reverb slots start cold.
@@ -164,29 +145,31 @@ public class OpenAlEfxLoopbackTest {
 
             assertTrue(
                     dry.earlyRms() < 1e-4D,
-                    () -> String.format("Dry OPEN_AIR post-cutoff tail should be silent, got RMS=%.6f", dry.earlyRms())
-            );
+                    () -> String.format(
+                            "Dry OPEN_AIR post-cutoff tail should be silent, got RMS=%.6f", dry.earlyRms()));
             assertTrue(
                     dry.earlyFftPower() < 1e-7D,
-                    () -> String.format("Dry OPEN_AIR post-cutoff FFT power should be ~0, got %.9f", dry.earlyFftPower())
-            );
+                    () -> String.format(
+                            "Dry OPEN_AIR post-cutoff FFT power should be ~0, got %.9f", dry.earlyFftPower()));
 
             assertTrue(
                     abyss.earlyRms() > 5e-3D,
-                    () -> String.format("Expected audible DEEP_MYCELIUM_ABYSS reverb tail RMS > 5e-3, got %.6f", abyss.earlyRms())
-            );
+                    () -> String.format(
+                            "Expected audible DEEP_MYCELIUM_ABYSS reverb tail RMS > 5e-3, got %.6f", abyss.earlyRms()));
             assertTrue(
                     abyss.earlyRms() > dry.earlyRms() * 50.0D,
-                    () -> String.format("Reverb tail RMS (%.6f) should vastly exceed dry floor (%.6f)", abyss.earlyRms(), dry.earlyRms())
-            );
+                    () -> String.format(
+                            "Reverb tail RMS (%.6f) should vastly exceed dry floor (%.6f)",
+                            abyss.earlyRms(), dry.earlyRms()));
             assertTrue(
                     abyss.earlyFftPower() > 1e-5D,
-                    () -> String.format("Expected measurable FFT energy in reverb tail, got %.8f", abyss.earlyFftPower())
-            );
+                    () -> String.format(
+                            "Expected measurable FFT energy in reverb tail, got %.8f", abyss.earlyFftPower()));
             assertTrue(
                     abyss.lateRms() > 1e-3D && abyss.lateRms() < abyss.earlyRms(),
-                    () -> String.format("Expected decaying reverb tail (early=%.6f, late=%.6f)", abyss.earlyRms(), abyss.lateRms())
-            );
+                    () -> String.format(
+                            "Expected decaying reverb tail (early=%.6f, late=%.6f)",
+                            abyss.earlyRms(), abyss.lateRms()));
         } finally {
             AL10.alDeleteBuffers(bufferId);
         }
@@ -194,37 +177,32 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void combinedAbyssReverbAndOcclusionApplySimultaneouslyWithoutAlErrors() {
-        short[] signalPcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE / 2,
-                new double[]{350.0D, 700.0D, 3500.0D, 6500.0D},
-                0.20D
-        );
+        short[] signalPcm =
+                synthesizeMultiTonePcm(SAMPLE_RATE / 2, new double[] {350.0D, 700.0D, 3500.0D, 6500.0D}, 0.20D);
         int bufferId = createMono16Buffer(signalPcm);
         try {
             SpectralMeasurement clearAbyss = measurePlaybackSpectrum(
                     bufferId,
-                    new SourceAcousticSnapshot(AcousticEnvironment.DEEP_MYCELIUM_ABYSS, 0.0F, false, true, 0L)
-            );
+                    new SourceAcousticSnapshot(AcousticEnvironment.DEEP_MYCELIUM_ABYSS, 0.0F, false, true, 0L));
             SpectralMeasurement occludedAbyss = measurePlaybackSpectrum(
                     bufferId,
-                    new SourceAcousticSnapshot(AcousticEnvironment.DEEP_MYCELIUM_ABYSS, 0.8F, false, true, 0L)
-            );
+                    new SourceAcousticSnapshot(AcousticEnvironment.DEEP_MYCELIUM_ABYSS, 0.8F, false, true, 0L));
 
             double hfDropDb = 10.0D * Math.log10(clearAbyss.highPower() / Math.max(1e-18D, occludedAbyss.highPower()));
             assertTrue(
                     hfDropDb >= 8.0D,
-                    () -> String.format("Expected >2 kHz attenuation >= 8 dB with occlusion + abyss reverb, got %.2f dB", hfDropDb)
-            );
+                    () -> String.format(
+                            "Expected >2 kHz attenuation >= 8 dB with occlusion + abyss reverb, got %.2f dB",
+                            hfDropDb));
 
             int sourceId = createUnitSource(bufferId);
             try {
                 assertTrue(
                         OpenAlEfxBridge.applyToSource(
                                 sourceId,
-                                new SourceAcousticSnapshot(AcousticEnvironment.DEEP_MYCELIUM_ABYSS, 0.8F, false, true, 0L)
-                        ),
-                        "OpenAlEfxBridge.applyToSource should accept combined reverb + occlusion"
-                );
+                                new SourceAcousticSnapshot(
+                                        AcousticEnvironment.DEEP_MYCELIUM_ABYSS, 0.8F, false, true, 0L)),
+                        "OpenAlEfxBridge.applyToSource should accept combined reverb + occlusion");
                 assertEquals(AL10.AL_NO_ERROR, AL10.alGetError(), "Combined EFX application must leave AL_NO_ERROR");
 
                 AL10.alSourcePlay(sourceId);
@@ -237,8 +215,8 @@ public class OpenAlEfxLoopbackTest {
                 double tailRms = rms(tail);
                 assertTrue(
                         tailRms > 2e-3D,
-                        () -> String.format("Expected surviving reverb tail RMS > 2e-3 when occluded, got %.6f", tailRms)
-                );
+                        () -> String.format(
+                                "Expected surviving reverb tail RMS > 2e-3 when occluded, got %.6f", tailRms));
                 assertEquals(AL10.AL_NO_ERROR, AL10.alGetError(), "Loopback rendering must leave AL_NO_ERROR");
             } finally {
                 AL10.alSourceStop(sourceId);
@@ -251,11 +229,7 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void dynamicOcclusionTransitionOnActiveSourceUpdatesSpectrumLive() {
-        short[] pcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE * 2,
-                new double[]{220.0D, 440.0D, 3500.0D, 6200.0D},
-                0.22D
-        );
+        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE * 2, new double[] {220.0D, 440.0D, 3500.0D, 6200.0D}, 0.22D);
         int bufferId = createMono16Buffer(pcm);
         int sourceId = createUnitSource(bufferId);
         try {
@@ -267,11 +241,8 @@ public class OpenAlEfxLoopbackTest {
                                     0.0F,
                                     AcousticPhysicsEngine.SubmersionState.NONE,
                                     false,
-                                    0L
-                            )
-                    ),
-                    "Initial applyToSource should succeed"
-            );
+                                    0L)),
+                    "Initial applyToSource should succeed");
             AL10.alSourcePlay(sourceId);
             renderStereoFrames(2048);
 
@@ -289,11 +260,8 @@ public class OpenAlEfxLoopbackTest {
                                     0.85F,
                                     AcousticPhysicsEngine.SubmersionState.NONE,
                                     false,
-                                    1L
-                            )
-                    ),
-                    "Live updateActiveSource must succeed on actively playing source"
-            );
+                                    1L)),
+                    "Live updateActiveSource must succeed on actively playing source");
             assertTrue(OpenAlEfxBridge.getDynamicUpdatesCount() > updatesBefore);
             assertEquals(AL10.AL_NO_ERROR, AL10.alGetError(), "Live EFX update must leave AL_NO_ERROR");
 
@@ -305,7 +273,9 @@ public class OpenAlEfxLoopbackTest {
             assertEquals(AL10.AL_PLAYING, AL10.alGetSourcei(sourceId, AL10.AL_SOURCE_STATE));
             assertTrue(clearHighPower > 1e-6D, "Clear spectrum must preserve >2 kHz energy");
             double dropDb = 10.0D * Math.log10(clearHighPower / Math.max(occHighPower, 1e-12D));
-            assertTrue(dropDb >= 8.0D, "Live transition to 0.85 occlusion must attenuate >2 kHz by >= 8 dB, got " + dropDb);
+            assertTrue(
+                    dropDb >= 8.0D,
+                    "Live transition to 0.85 occlusion must attenuate >2 kHz by >= 8 dB, got " + dropDb);
         } finally {
             AL10.alSourceStop(sourceId);
             AL10.alDeleteSources(sourceId);
@@ -315,35 +285,42 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void waterAndSporeFogSubmersionApplyProgressiveLowPassDamping() {
-        short[] pcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE,
-                new double[]{220.0D, 440.0D, 3200.0D, 6500.0D},
-                0.22D
-        );
+        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE, new double[] {220.0D, 440.0D, 3200.0D, 6500.0D}, 0.22D);
         int bufferId = createMono16Buffer(pcm);
         try {
             SpectralMeasurement clear = measurePlaybackSpectrum(
                     bufferId,
-                    new SourceAcousticSnapshot(AcousticEnvironment.OPEN_AIR, 0.0F, AcousticPhysicsEngine.SubmersionState.NONE, false, 0L)
-            );
+                    new SourceAcousticSnapshot(
+                            AcousticEnvironment.OPEN_AIR, 0.0F, AcousticPhysicsEngine.SubmersionState.NONE, false, 0L));
             SpectralMeasurement sporeFog = measurePlaybackSpectrum(
                     bufferId,
-                    new SourceAcousticSnapshot(AcousticEnvironment.OPEN_AIR, 0.0F, AcousticPhysicsEngine.SubmersionState.SPORE_FOG, false, 0L)
-            );
+                    new SourceAcousticSnapshot(
+                            AcousticEnvironment.OPEN_AIR,
+                            0.0F,
+                            AcousticPhysicsEngine.SubmersionState.SPORE_FOG,
+                            false,
+                            0L));
             SpectralMeasurement water = measurePlaybackSpectrum(
                     bufferId,
-                    new SourceAcousticSnapshot(AcousticEnvironment.OPEN_AIR, 0.0F, AcousticPhysicsEngine.SubmersionState.WATER, false, 0L)
-            );
+                    new SourceAcousticSnapshot(
+                            AcousticEnvironment.OPEN_AIR,
+                            0.0F,
+                            AcousticPhysicsEngine.SubmersionState.WATER,
+                            false,
+                            0L));
 
-            assertTrue(clear.highPower() > sporeFog.highPower() * 2.0D,
+            assertTrue(
+                    clear.highPower() > sporeFog.highPower() * 2.0D,
                     "SPORE_FOG must noticeably damp >2 kHz energy vs clear air");
-            assertTrue(sporeFog.highPower() > water.highPower() * 2.5D,
+            assertTrue(
+                    sporeFog.highPower() > water.highPower() * 2.5D,
                     "WATER must heavily damp >2 kHz energy vs SPORE_FOG");
 
             double clearRatio = clear.highPower() / Math.max(clear.lowPower(), 1e-12D);
             double fogRatio = sporeFog.highPower() / Math.max(sporeFog.lowPower(), 1e-12D);
             double waterRatio = water.highPower() / Math.max(water.lowPower(), 1e-12D);
-            assertTrue(clearRatio > fogRatio && fogRatio > waterRatio,
+            assertTrue(
+                    clearRatio > fogRatio && fogRatio > waterRatio,
                     "Expected strictly progressive HF/LF tilt reduction NONE > SPORE_FOG > WATER");
         } finally {
             AL10.alDeleteBuffers(bufferId);
@@ -352,11 +329,7 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void reverbTailDecayOrdersAcrossEnvironmentsFromCanopyToAbyss() {
-        short[] impulseBurst = synthesizeMultiTonePcm(
-                8820,
-                new double[]{280.0D, 640.0D, 1320.0D},
-                0.28D
-        );
+        short[] impulseBurst = synthesizeMultiTonePcm(8820, new double[] {280.0D, 640.0D, 1320.0D}, 0.28D);
         int bufferId = createMono16Buffer(impulseBurst);
         try {
             TailMeasurement canopy = measurePostCutoffTail(bufferId, AcousticEnvironment.FOREST_CANOPY, true);
@@ -365,16 +338,20 @@ public class OpenAlEfxLoopbackTest {
             renderStereoFrames(8192);
             TailMeasurement abyss = measurePostCutoffTail(bufferId, AcousticEnvironment.DEEP_MYCELIUM_ABYSS, true);
 
-            assertTrue(canopy.earlyRms() > 1e-4D,
+            assertTrue(
+                    canopy.earlyRms() > 1e-4D,
                     "FOREST_CANOPY must produce audible early reverb tail, got " + canopy.earlyRms());
-            assertTrue(canopy.earlyRms() < cavern.earlyRms() && cavern.earlyRms() < abyss.earlyRms(),
-                    "Expected early reverb RMS ordering CANOPY < CAVERN < ABYSS, got canopy="
-                            + canopy.earlyRms() + " cavern=" + cavern.earlyRms() + " abyss=" + abyss.earlyRms());
-            assertTrue(canopy.earlyFftPower() < cavern.earlyFftPower() && cavern.earlyFftPower() < abyss.earlyFftPower(),
+            assertTrue(
+                    canopy.earlyRms() < cavern.earlyRms() && cavern.earlyRms() < abyss.earlyRms(),
+                    "Expected early reverb RMS ordering CANOPY < CAVERN < ABYSS, got canopy=" + canopy.earlyRms()
+                            + " cavern=" + cavern.earlyRms() + " abyss=" + abyss.earlyRms());
+            assertTrue(
+                    canopy.earlyFftPower() < cavern.earlyFftPower() && cavern.earlyFftPower() < abyss.earlyFftPower(),
                     "Expected early FFT power ordering CANOPY < CAVERN < ABYSS");
-            assertTrue(canopy.lateRms() < abyss.lateRms() && cavern.lateRms() < abyss.lateRms(),
-                    "Expected late tail energy to sustain longer in DEEP_MYCELIUM_ABYSS, got canopy="
-                            + canopy.lateRms() + " cavern=" + cavern.lateRms() + " abyss=" + abyss.lateRms());
+            assertTrue(
+                    canopy.lateRms() < abyss.lateRms() && cavern.lateRms() < abyss.lateRms(),
+                    "Expected late tail energy to sustain longer in DEEP_MYCELIUM_ABYSS, got canopy=" + canopy.lateRms()
+                            + " cavern=" + cavern.lateRms() + " abyss=" + abyss.lateRms());
         } finally {
             AL10.alDeleteBuffers(bufferId);
         }
@@ -382,11 +359,7 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void playbackHumanizerAppliesPitchAndGainWithoutCompoundingOnLiveUpdates() {
-        short[] pcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE,
-                new double[]{440.0D},
-                0.35D
-        );
+        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE, new double[] {440.0D}, 0.35D);
         int bufferId = createMono16Buffer(pcm);
         int sourceId = AL10.alGenSources();
         assertNotEquals(0, sourceId);
@@ -405,9 +378,9 @@ public class OpenAlEfxLoopbackTest {
                     false,
                     10L,
                     1.12F,
-                    0.85F
-            );
-            assertTrue(OpenAlEfxBridge.applyToSource(sourceId, initialSnap),
+                    0.85F);
+            assertTrue(
+                    OpenAlEfxBridge.applyToSource(sourceId, initialSnap),
                     "Initial applyToSource with humanizer must succeed");
             assertTrue(OpenAlEfxBridge.getHumanizedSourcesCount() > humanizedBefore);
             assertEquals(1.12F, AL10.alGetSourcef(sourceId, AL10.AL_PITCH), 1e-4F);
@@ -419,17 +392,24 @@ public class OpenAlEfxLoopbackTest {
             double[] spec = computeStereoPowerSpectrum(shiftedFrames, 0, FFT_SIZE);
             double origBand = bandPower(spec, 425.0D, 455.0D);
             double shiftedBand = bandPower(spec, 478.0D, 508.0D);
-            assertTrue(shiftedBand > origBand * 4.0D,
-                    "1.12x pitch multiplier should shift 440 Hz tone into ~493 Hz bin (orig="
-                            + origBand + ", shifted=" + shiftedBand + ")");
+            assertTrue(
+                    shiftedBand > origBand * 4.0D,
+                    "1.12x pitch multiplier should shift 440 Hz tone into ~493 Hz bin (orig=" + origBand + ", shifted="
+                            + shiftedBand + ")");
 
             // Simulate 4 live dynamic tracking updates; pitch and gain must NOT compound!
             for (int i = 0; i < 4; i++) {
                 assertTrue(OpenAlEfxBridge.updateActiveSource(sourceId, initialSnap));
             }
-            assertEquals(1.12F, AL10.alGetSourcef(sourceId, AL10.AL_PITCH), 1e-4F,
+            assertEquals(
+                    1.12F,
+                    AL10.alGetSourcef(sourceId, AL10.AL_PITCH),
+                    1e-4F,
                     "updateActiveSource must not compound initial AL_PITCH humanization");
-            assertEquals(0.85F, AL10.alGetSourcef(sourceId, AL10.AL_GAIN), 1e-4F,
+            assertEquals(
+                    0.85F,
+                    AL10.alGetSourcef(sourceId, AL10.AL_GAIN),
+                    1e-4F,
                     "updateActiveSource must not compound initial AL_GAIN humanization");
             assertEquals(AL10.AL_NO_ERROR, AL10.alGetError());
         } finally {
@@ -441,11 +421,7 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void perHitTimbreDampingShapesHighFrequencyColorWithoutCompounding() {
-        short[] pcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE,
-                new double[]{280.0D, 900.0D, 4200.0D, 7200.0D},
-                0.24D
-        );
+        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE, new double[] {280.0D, 900.0D, 4200.0D, 7200.0D}, 0.24D);
         int bufferId = createMono16Buffer(pcm);
         try {
             SpectralMeasurement bright = measurePlaybackSpectrum(
@@ -458,9 +434,7 @@ public class OpenAlEfxLoopbackTest {
                             20L,
                             1.0F,
                             1.0F,
-                            0.0F
-                    )
-            );
+                            0.0F));
             SpectralMeasurement damped = measurePlaybackSpectrum(
                     bufferId,
                     new SourceAcousticSnapshot(
@@ -471,12 +445,11 @@ public class OpenAlEfxLoopbackTest {
                             21L,
                             1.0F,
                             1.0F,
-                            0.22F
-                    )
-            );
-            assertTrue(bright.highPower() > damped.highPower() * 1.15D,
-                    "timbreDamping=0.22F must subtly attenuate >2 kHz energy vs 0.0F (bright="
-                            + bright.highPower() + ", damped=" + damped.highPower() + ")");
+                            0.22F));
+            assertTrue(
+                    bright.highPower() > damped.highPower() * 1.15D,
+                    "timbreDamping=0.22F must subtly attenuate >2 kHz energy vs 0.0F (bright=" + bright.highPower()
+                            + ", damped=" + damped.highPower() + ")");
             assertEquals(AL10.AL_NO_ERROR, AL10.alGetError());
 
             int src = AL10.alGenSources();
@@ -491,8 +464,7 @@ public class OpenAlEfxLoopbackTest {
                         22L,
                         1.03F,
                         0.94F,
-                        0.18F
-                );
+                        0.18F);
                 assertTrue(OpenAlEfxBridge.applyToSource(src, snap));
                 AL10.alSourcePlay(src);
                 renderStereoFrames(1024);
@@ -507,7 +479,8 @@ public class OpenAlEfxLoopbackTest {
                 double hfAfter = bandPower(computeStereoPowerSpectrum(after, 0, FFT_SIZE), 2000.0D, 16000.0D);
                 assertEquals(1.03F, AL10.alGetSourcef(src, AL10.AL_PITCH), 1e-4F);
                 assertEquals(0.94F, AL10.alGetSourcef(src, AL10.AL_GAIN), 1e-4F);
-                assertTrue(Math.abs(hfFirst - hfAfter) <= Math.max(hfFirst, hfAfter) * 0.20D + 1e-6D,
+                assertTrue(
+                        Math.abs(hfFirst - hfAfter) <= Math.max(hfFirst, hfAfter) * 0.20D + 1e-6D,
                         "Live updates must preserve stable timbre damping without compounding");
             } finally {
                 AL10.alSourceStop(src);
@@ -520,11 +493,7 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void resetSourceClearsStaleReverbAndOcclusionAndIgnoresPriorAlErrors() {
-        short[] pcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE,
-                new double[]{260.0D, 850.0D, 4200.0D, 7600.0D},
-                0.24D
-        );
+        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE, new double[] {260.0D, 850.0D, 4200.0D, 7600.0D}, 0.24D);
         int bufferId = createMono16Buffer(pcm);
         int src = createUnitSource(bufferId);
         try {
@@ -538,9 +507,9 @@ public class OpenAlEfxLoopbackTest {
                     30L,
                     1.0F,
                     1.0F,
-                    0.20F
-            );
-            assertTrue(OpenAlEfxBridge.applyToSource(src, occludedReverb),
+                    0.20F);
+            assertTrue(
+                    OpenAlEfxBridge.applyToSource(src, occludedReverb),
                     "applyToSource must drain prior AL errors and configure EFX cleanly");
             assertEquals(AL10.AL_NO_ERROR, AL10.alGetError());
             assertTrue(AL10.alGetSourcef(src, EXTEfx.AL_AIR_ABSORPTION_FACTOR) > 0.0F);
@@ -548,11 +517,8 @@ public class OpenAlEfxLoopbackTest {
             AL10.alSourcei(src, AL10.AL_LOOPING, AL10.AL_TRUE);
             AL10.alSourcePlay(src);
             renderStereoFrames(2048);
-            double muffledHf = bandPower(
-                    computeStereoPowerSpectrum(renderStereoFrames(FFT_SIZE), 0, FFT_SIZE),
-                    2000.0D,
-                    16000.0D
-            );
+            double muffledHf =
+                    bandPower(computeStereoPowerSpectrum(renderStereoFrames(FFT_SIZE), 0, FFT_SIZE), 2000.0D, 16000.0D);
             AL10.alSourceStop(src);
 
             // Simulate channel pooling reuse by a vanilla/non-EFX sound via resetSource(src).
@@ -564,14 +530,12 @@ public class OpenAlEfxLoopbackTest {
 
             AL10.alSourcePlay(src);
             renderStereoFrames(2048);
-            double cleanHf = bandPower(
-                    computeStereoPowerSpectrum(renderStereoFrames(FFT_SIZE), 0, FFT_SIZE),
-                    2000.0D,
-                    16000.0D
-            );
-            assertTrue(cleanHf > muffledHf * 4.0D,
-                    "resetSource must remove stale direct LPF muffling on reused sources (muffledHf="
-                            + muffledHf + ", cleanHf=" + cleanHf + ")");
+            double cleanHf =
+                    bandPower(computeStereoPowerSpectrum(renderStereoFrames(FFT_SIZE), 0, FFT_SIZE), 2000.0D, 16000.0D);
+            assertTrue(
+                    cleanHf > muffledHf * 4.0D,
+                    "resetSource must remove stale direct LPF muffling on reused sources (muffledHf=" + muffledHf
+                            + ", cleanHf=" + cleanHf + ")");
         } finally {
             AL10.alSourceStop(src);
             AL10.alDeleteSources(src);
@@ -581,11 +545,7 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void farDistanceAttenuatesHighFrequenciesMoreThanNearFieldOnSameSource() {
-        short[] pcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE,
-                new double[]{260.0D, 850.0D, 4200.0D, 7600.0D},
-                0.24D
-        );
+        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE, new double[] {260.0D, 850.0D, 4200.0D, 7600.0D}, 0.24D);
         int bufferId = createMono16Buffer(pcm);
         try {
             SpectralMeasurement near = measurePlaybackSpectrum(
@@ -599,9 +559,7 @@ public class OpenAlEfxLoopbackTest {
                             1.0F,
                             1.0F,
                             0.0F,
-                            1.0F
-                    )
-            );
+                            1.0F));
             SpectralMeasurement far = measurePlaybackSpectrum(
                     bufferId,
                     new SourceAcousticSnapshot(
@@ -613,10 +571,9 @@ public class OpenAlEfxLoopbackTest {
                             1.0F,
                             1.0F,
                             0.0F,
-                            40.0F
-                    )
-            );
-            assertTrue(near.highPower() > far.highPower() * 1.20D,
+                            40.0F));
+            assertTrue(
+                    near.highPower() > far.highPower() * 1.20D,
                     "Far distance (40 m) must damp HF air absorption more than near field (1 m) (near="
                             + near.highPower() + ", far=" + far.highPower() + ")");
             assertEquals(AL10.AL_NO_ERROR, AL10.alGetError());
@@ -627,11 +584,7 @@ public class OpenAlEfxLoopbackTest {
 
     @Test
     void bossLegendaryCueRetainsBrighterLongRangePresenceAndCavernReverbInOpenAir() {
-        short[] pcm = synthesizeMultiTonePcm(
-                SAMPLE_RATE,
-                new double[]{260.0D, 850.0D, 4200.0D, 7600.0D},
-                0.24D
-        );
+        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE, new double[] {260.0D, 850.0D, 4200.0D, 7600.0D}, 0.24D);
         int bufferId = createMono16Buffer(pcm);
         try {
             SpectralMeasurement regularFar = measurePlaybackSpectrum(
@@ -646,9 +599,7 @@ public class OpenAlEfxLoopbackTest {
                             1.0F,
                             0.0F,
                             40.0F,
-                            false
-                    )
-            );
+                            false));
             SpectralMeasurement bossFar = measurePlaybackSpectrum(
                     bufferId,
                     new SourceAcousticSnapshot(
@@ -661,24 +612,20 @@ public class OpenAlEfxLoopbackTest {
                             1.0F,
                             0.0F,
                             40.0F,
-                            true
-                    )
-            );
-            assertTrue(bossFar.highPower() > regularFar.highPower() * 1.05D,
+                            true));
+            assertTrue(
+                    bossFar.highPower() > regularFar.highPower() * 1.05D,
                     "Legendary boss cue at 40 m must preserve more HF clarity than normal source (regular="
                             + regularFar.highPower() + ", boss=" + bossFar.highPower() + ")");
 
             TailMeasurement openAirBossTail = measurePostCutoffTail(
                     bufferId,
-                    AcousticPhysicsEngine.resolveEffectiveEnvironment(AcousticEnvironment.OPEN_AIR, "spore_behemoth_roar"),
-                    true
-            );
-            TailMeasurement openAirDryTail = measurePostCutoffTail(
-                    bufferId,
-                    AcousticEnvironment.OPEN_AIR,
-                    true
-            );
-            assertTrue(openAirBossTail.lateRms() > openAirDryTail.lateRms() * 2.0D,
+                    AcousticPhysicsEngine.resolveEffectiveEnvironment(
+                            AcousticEnvironment.OPEN_AIR, "spore_behemoth_roar"),
+                    true);
+            TailMeasurement openAirDryTail = measurePostCutoffTail(bufferId, AcousticEnvironment.OPEN_AIR, true);
+            assertTrue(
+                    openAirBossTail.lateRms() > openAirDryTail.lateRms() * 2.0D,
                     "Boss cues above ground must gain cavern reverb tail via resolveEffectiveEnvironment (boss="
                             + openAirBossTail.lateRms() + ", dry=" + openAirDryTail.lateRms() + ")");
             assertEquals(AL10.AL_NO_ERROR, AL10.alGetError());
@@ -691,27 +638,28 @@ public class OpenAlEfxLoopbackTest {
     void v10ThirtyTwoBucketSmoothLpfAndAdaptiveReverbGainModulateRenderedTail() {
         assertEquals(32, OpenAlEfxBridge.getOcclusionBucketCount(), "Expected 32 smooth LPF buckets");
 
-        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE / 4, new double[]{320.0D, 840.0D}, 0.25D);
+        short[] pcm = synthesizeMultiTonePcm(SAMPLE_RATE / 4, new double[] {320.0D, 840.0D}, 0.25D);
         int bufferId = createMono16Buffer(pcm);
         try {
-            assertTrue(OpenAlEfxBridge.updateEnvironmentReverbGain(AcousticEnvironment.CAVERN_SINKHOLE, 0.12F),
+            assertTrue(
+                    OpenAlEfxBridge.updateEnvironmentReverbGain(AcousticEnvironment.CAVERN_SINKHOLE, 0.12F),
                     "Dry room gain update should succeed");
             TailMeasurement dryRoom = measurePostCutoffTail(bufferId, AcousticEnvironment.CAVERN_SINKHOLE, true);
 
-            assertTrue(OpenAlEfxBridge.updateEnvironmentReverbGain(AcousticEnvironment.CAVERN_SINKHOLE, 0.72F),
+            assertTrue(
+                    OpenAlEfxBridge.updateEnvironmentReverbGain(AcousticEnvironment.CAVERN_SINKHOLE, 0.72F),
                     "Grand cavern gain update should succeed");
             TailMeasurement wetCavern = measurePostCutoffTail(bufferId, AcousticEnvironment.CAVERN_SINKHOLE, true);
 
-            assertTrue(wetCavern.lateRms() > dryRoom.lateRms() * 1.8D,
-                    "Adaptive reverb gain increase must amplify rendered cavern reverb tail (dry="
-                            + dryRoom.lateRms() + ", wet=" + wetCavern.lateRms() + ")");
+            assertTrue(
+                    wetCavern.lateRms() > dryRoom.lateRms() * 1.8D,
+                    "Adaptive reverb gain increase must amplify rendered cavern reverb tail (dry=" + dryRoom.lateRms()
+                            + ", wet=" + wetCavern.lateRms() + ")");
             assertTrue(OpenAlEfxBridge.getReverbGainUpdatesCount() >= 2L);
             assertEquals(AL10.AL_NO_ERROR, AL10.alGetError());
         } finally {
             OpenAlEfxBridge.updateEnvironmentReverbGain(
-                    AcousticEnvironment.CAVERN_SINKHOLE,
-                    AcousticEnvironment.CAVERN_SINKHOLE.wetSendGain()
-            );
+                    AcousticEnvironment.CAVERN_SINKHOLE, AcousticEnvironment.CAVERN_SINKHOLE.wetSendGain());
             AL10.alDeleteBuffers(bufferId);
         }
     }
@@ -743,11 +691,8 @@ public class OpenAlEfxLoopbackTest {
         try {
             assertTrue(
                     OpenAlEfxBridge.applyToSource(
-                            sourceId,
-                            new SourceAcousticSnapshot(env, 0.0F, false, applyReverb, 0L)
-                    ),
-                    "applyToSource should succeed for " + env
-            );
+                            sourceId, new SourceAcousticSnapshot(env, 0.0F, false, applyReverb, 0L)),
+                    "applyToSource should succeed for " + env);
             assertEquals(AL10.AL_NO_ERROR, AL10.alGetError(), "applyToSource must leave AL_NO_ERROR");
 
             AL10.alSourcePlay(sourceId);
@@ -758,7 +703,7 @@ public class OpenAlEfxLoopbackTest {
 
             renderStereoFrames(1323); // 30 ms settling window after source stop
             float[] earlyTail = renderStereoFrames(16384); // ~371 ms early reverb tail
-            float[] lateTail = renderStereoFrames(16384);  // ~371 ms late reverb tail
+            float[] lateTail = renderStereoFrames(16384); // ~371 ms late reverb tail
 
             double[] earlySpec = computeStereoPowerSpectrum(earlyTail, 0, FFT_SIZE);
             double earlyFftPower = bandPower(earlySpec, 100.0D, 12000.0D);

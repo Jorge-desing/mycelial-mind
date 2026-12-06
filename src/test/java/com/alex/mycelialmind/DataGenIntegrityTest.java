@@ -1,10 +1,13 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import org.junit.jupiter.api.Test;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -20,11 +23,7 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
 /**
  * Headless structural integrity checks guarding the boundary between hand-maintained/Python-studio
@@ -59,7 +58,8 @@ class DataGenIntegrityTest {
         Map<String, Path> blockstates = collectJsonByName("assets/mycelialmind/blockstates");
         assertEquals(28, blockstates.size(), "Expected 28 blockstate files across main + generated resources");
 
-        Set<String> blockModels = collectJsonByName("assets/mycelialmind/models/block").keySet();
+        Set<String> blockModels =
+                collectJsonByName("assets/mycelialmind/models/block").keySet();
         assertEquals(37, blockModels.size(), "Expected 37 static block model files in models/block");
 
         for (Map.Entry<String, Path> entry : blockstates.entrySet()) {
@@ -68,10 +68,12 @@ class DataGenIntegrityTest {
             collectModelStrings(parsed, referencedModels);
             assertFalse(referencedModels.isEmpty(), "Blockstate has no model references: " + entry.getKey());
             for (String modelRef : referencedModels) {
-                assertTrue(modelRef.startsWith("mycelialmind:block/"),
+                assertTrue(
+                        modelRef.startsWith("mycelialmind:block/"),
                         "Unexpected model namespace in blockstate " + entry.getKey() + ": " + modelRef);
                 String modelId = modelRef.substring("mycelialmind:block/".length());
-                assertTrue(blockModels.contains(modelId),
+                assertTrue(
+                        blockModels.contains(modelId),
                         "Blockstate " + entry.getKey() + " references missing block model: " + modelRef);
             }
         }
@@ -82,17 +84,21 @@ class DataGenIntegrityTest {
         Map<String, Path> advancements = collectJsonByName("data/mycelialmind/advancement");
         assertEquals(35, advancements.size(), "Expected 35 progression advancements across main + generated resources");
 
-        JsonObject enLang = parseJson(MAIN_RESOURCES.resolve("assets/mycelialmind/lang/en_us.json")).getAsJsonObject();
-        JsonObject esLang = parseJson(MAIN_RESOURCES.resolve("assets/mycelialmind/lang/es_es.json")).getAsJsonObject();
+        JsonObject enLang = parseJson(MAIN_RESOURCES.resolve("assets/mycelialmind/lang/en_us.json"))
+                .getAsJsonObject();
+        JsonObject esLang = parseJson(MAIN_RESOURCES.resolve("assets/mycelialmind/lang/es_es.json"))
+                .getAsJsonObject();
 
         for (Map.Entry<String, Path> entry : advancements.entrySet()) {
             JsonObject adv = parseJson(entry.getValue()).getAsJsonObject();
             if (adv.has("parent")) {
                 String parent = adv.get("parent").getAsString();
-                assertTrue(parent.startsWith("mycelialmind:"),
+                assertTrue(
+                        parent.startsWith("mycelialmind:"),
                         "Advancement " + entry.getKey() + " has non-mod parent: " + parent);
                 String parentId = parent.substring("mycelialmind:".length());
-                assertTrue(advancements.containsKey(parentId),
+                assertTrue(
+                        advancements.containsKey(parentId),
                         "Advancement " + entry.getKey() + " references missing parent: " + parent);
             }
             JsonObject display = adv.getAsJsonObject("display");
@@ -122,13 +128,16 @@ class DataGenIntegrityTest {
 
         long particleJsonCount;
         try (Stream<Path> stream = Files.list(mainModAssets.resolve("particles"))) {
-            particleJsonCount = stream.filter(p -> p.getFileName().toString().endsWith(".json")).count();
+            particleJsonCount = stream.filter(p -> p.getFileName().toString().endsWith(".json"))
+                    .count();
         }
         assertTrue(particleJsonCount >= 34, "Expected >= 34 particle descriptors in main resources");
 
-        assertTrue(Files.isRegularFile(GENERATED_RESOURCES.resolve("assets/minecraft/atlases/blocks.json")),
+        assertTrue(
+                Files.isRegularFile(GENERATED_RESOURCES.resolve("assets/minecraft/atlases/blocks.json")),
                 "Expected generated blocks atlas under src/generated/resources");
-        assertFalse(Files.exists(MAIN_RESOURCES.resolve("assets/minecraft/atlases/blocks.json")),
+        assertFalse(
+                Files.exists(MAIN_RESOURCES.resolve("assets/minecraft/atlases/blocks.json")),
                 "Duplicate static blocks.json atlas found under src/main/resources");
     }
 
@@ -137,19 +146,22 @@ class DataGenIntegrityTest {
         Set<String> registeredBlocks = extractMatches(REGISTRY_ROOT.resolve("ModBlocks.java"), REGISTER_BLOCK_PATTERN);
         assertEquals(28, registeredBlocks.size(), "Expected 28 registered blocks in ModBlocks.java");
 
-        Set<String> blockstates = collectJsonByName("assets/mycelialmind/blockstates").keySet();
+        Set<String> blockstates =
+                collectJsonByName("assets/mycelialmind/blockstates").keySet();
         Set<String> missingBlockstates = new TreeSet<>(registeredBlocks);
         missingBlockstates.removeAll(blockstates);
         assertTrue(missingBlockstates.isEmpty(), "Registered blocks missing blockstate JSON: " + missingBlockstates);
 
-        Set<String> blockLootTables = collectJsonByName("data/mycelialmind/loot_table/blocks").keySet();
+        Set<String> blockLootTables =
+                collectJsonByName("data/mycelialmind/loot_table/blocks").keySet();
         Set<String> expectedLootBlocks = new TreeSet<>(registeredBlocks);
         expectedLootBlocks.removeAll(BLOCKS_WITHOUT_LOOT_TABLE);
 
         Set<String> missingLoot = new TreeSet<>(expectedLootBlocks);
         missingLoot.removeAll(blockLootTables);
         assertTrue(missingLoot.isEmpty(), "Blocks missing loot table JSON: " + missingLoot);
-        assertTrue(Collections.disjoint(BLOCKS_WITHOUT_LOOT_TABLE, blockLootTables),
+        assertTrue(
+                Collections.disjoint(BLOCKS_WITHOUT_LOOT_TABLE, blockLootTables),
                 "Blocks intentionally without loot tables unexpectedly have loot JSONs");
     }
 
@@ -160,7 +172,8 @@ class DataGenIntegrityTest {
         registeredItems.addAll(extractMatches(REGISTRY_ROOT.resolve("ModItems.java"), REGISTER_ITEM_PATTERN));
         assertEquals(96, registeredItems.size(), "Expected 96 unique registered item + block-item IDs");
 
-        Set<String> itemModels = collectJsonByName("assets/mycelialmind/models/item").keySet();
+        Set<String> itemModels =
+                collectJsonByName("assets/mycelialmind/models/item").keySet();
         Set<String> missingModels = new TreeSet<>(registeredItems);
         missingModels.removeAll(itemModels);
         assertTrue(missingModels.isEmpty(), "Registered items missing item model JSON: " + missingModels);
@@ -174,7 +187,14 @@ class DataGenIntegrityTest {
     void allGeneratedDataJsonFilesParseCleanly() throws IOException {
         Path genModData = GENERATED_RESOURCES.resolve("data/mycelialmind");
         List<String> categories = List.of(
-                "recipe", "loot_table", "worldgen", "dimension", "dimension_type", "damage_type", "enchantment", "neoforge");
+                "recipe",
+                "loot_table",
+                "worldgen",
+                "dimension",
+                "dimension_type",
+                "damage_type",
+                "enchantment",
+                "neoforge");
         int parsedFiles = 0;
 
         for (String category : categories) {
@@ -189,13 +209,16 @@ class DataGenIntegrityTest {
             assertFalse(jsonFiles.isEmpty(), "Empty generated category directory: " + category);
             for (Path file : jsonFiles) {
                 JsonElement parsed = parseJson(file);
-                assertTrue(parsed.isJsonObject() && !parsed.getAsJsonObject().isEmpty(),
+                assertTrue(
+                        parsed.isJsonObject() && !parsed.getAsJsonObject().isEmpty(),
                         "Generated JSON must be a non-empty JSON object: " + genModData.relativize(file));
                 parsedFiles++;
             }
         }
 
-        assertEquals(176, parsedFiles,
+        assertEquals(
+                176,
+                parsedFiles,
                 "Expected 176 generated JSON files across recipes/loot/worldgen/dimension/damage_type/enchantment/neoforge");
 
         Path synapticRecipesDir = genModData.resolve("recipe/synaptic_synthesis");
@@ -209,7 +232,9 @@ class DataGenIntegrityTest {
         assertEquals(15, synapticFiles.size(), "Expected 15 generated synaptic_synthesis recipes");
         for (Path synapticFile : synapticFiles) {
             JsonObject obj = parseJson(synapticFile).getAsJsonObject();
-            assertEquals("mycelialmind:synaptic_synthesis", obj.get("type").getAsString(),
+            assertEquals(
+                    "mycelialmind:synaptic_synthesis",
+                    obj.get("type").getAsString(),
                     "Unexpected recipe type in " + synapticFile.getFileName());
         }
 
@@ -217,12 +242,12 @@ class DataGenIntegrityTest {
                 "data_maps/damage_type/damage_stimulus.json",
                 "data_maps/item/symbiotic_nutrient.json",
                 "data_maps/item/pylon_fuel.json",
-                "data_maps/item/turret_ammo.json"
-        )) {
+                "data_maps/item/turret_ammo.json")) {
             Path path = genModData.resolve(customDataMap);
             assertTrue(Files.isRegularFile(path), "Missing custom DataMap JSON: " + customDataMap);
             JsonElement parsed = parseJson(path);
-            assertTrue(parsed.isJsonObject() && parsed.getAsJsonObject().has("values"),
+            assertTrue(
+                    parsed.isJsonObject() && parsed.getAsJsonObject().has("values"),
                     "Custom DataMap JSON must have 'values' object: " + customDataMap);
         }
     }

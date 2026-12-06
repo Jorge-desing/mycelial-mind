@@ -1,5 +1,10 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.client.hud.DiegeticToastManager;
 import com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker;
 import com.alex.mycelialmind.config.MycelialClientConfig;
@@ -7,16 +12,10 @@ import com.alex.mycelialmind.hive.FieldEngramId;
 import com.alex.mycelialmind.hive.HiveCycleEngine;
 import com.alex.mycelialmind.hive.HiveCycleMutator;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
-import net.minecraft.network.chat.Component;
-import org.junit.jupiter.api.Test;
-
 import java.util.HashSet;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import net.minecraft.network.chat.Component;
+import org.junit.jupiter.api.Test;
 
 class HiveCycleAndEngramUnitTest {
 
@@ -81,24 +80,61 @@ class HiveCycleAndEngramUnitTest {
         assertEquals(1.0D, HiveCycleEngine.computeBossDamageMultiplier(false, 5, threeMutators), 1.0E-6);
         assertEquals(1.0D, HiveCycleEngine.computeBossCooldownScale(false, 5, threeMutators), 1.0E-6);
 
-        assertEquals(1.25D, HiveCycleEngine.computeBossHealthMultiplier(true, 1, HiveCycleMutator.PRIMORDIAL_APEX.bitMask()), 1.0E-6);
-        assertEquals(1.15D, HiveCycleEngine.computeBossDamageMultiplier(true, 1, HiveCycleMutator.PRIMORDIAL_APEX.bitMask()), 1.0E-6);
-        assertEquals(0.70D, HiveCycleEngine.computeBossCooldownScale(true, 20, HiveCycleMutator.PRIMORDIAL_APEX.bitMask()), 1.0E-6);
-        assertEquals(0.80D, HiveCycleEngine.computeBossCooldownScale(true, 20, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()), 1.0E-6);
+        assertEquals(
+                1.25D,
+                HiveCycleEngine.computeBossHealthMultiplier(true, 1, HiveCycleMutator.PRIMORDIAL_APEX.bitMask()),
+                1.0E-6);
+        assertEquals(
+                1.15D,
+                HiveCycleEngine.computeBossDamageMultiplier(true, 1, HiveCycleMutator.PRIMORDIAL_APEX.bitMask()),
+                1.0E-6);
+        assertEquals(
+                0.70D,
+                HiveCycleEngine.computeBossCooldownScale(true, 20, HiveCycleMutator.PRIMORDIAL_APEX.bitMask()),
+                1.0E-6);
+        assertEquals(
+                0.80D,
+                HiveCycleEngine.computeBossCooldownScale(true, 20, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()),
+                1.0E-6);
 
         assertEquals(0, HiveCycleEngine.computeExpeditionExtraAttackers(false, 4, threeMutators));
-        assertEquals(1, HiveCycleEngine.computeExpeditionExtraAttackers(true, 1, HiveCycleMutator.SYNAPTIC_SWARM.bitMask()));
-        assertEquals(2, HiveCycleEngine.computeExpeditionExtraAttackers(true, 3, HiveCycleMutator.SYNAPTIC_SWARM.bitMask()));
-        assertEquals(0.45D, HiveCycleEngine.computeExpeditionEliteBonus(true, 10, HiveCycleMutator.SYNAPTIC_SWARM.bitMask()), 1.0E-6);
+        assertEquals(
+                1, HiveCycleEngine.computeExpeditionExtraAttackers(true, 1, HiveCycleMutator.SYNAPTIC_SWARM.bitMask()));
+        assertEquals(
+                2, HiveCycleEngine.computeExpeditionExtraAttackers(true, 3, HiveCycleMutator.SYNAPTIC_SWARM.bitMask()));
+        assertEquals(
+                0.45D,
+                HiveCycleEngine.computeExpeditionEliteBonus(true, 10, HiveCycleMutator.SYNAPTIC_SWARM.bitMask()),
+                1.0E-6);
 
-        assertEquals(1.45D, HiveCycleEngine.computeLearningMultiplier(true, 1, HiveCycleMutator.HYPER_ADAPTATION.bitMask()), 1.0E-6);
-        assertEquals(0.85D, HiveCycleEngine.computeThresholdScale(true, HiveCycleMutator.HYPER_ADAPTATION.bitMask()), 1.0E-6);
-        assertEquals(1.0D, HiveCycleEngine.computeThresholdScale(true, HiveCycleMutator.PERPETUAL_TIDE.bitMask()), 1.0E-6);
+        assertEquals(
+                1.45D,
+                HiveCycleEngine.computeLearningMultiplier(true, 1, HiveCycleMutator.HYPER_ADAPTATION.bitMask()),
+                1.0E-6);
+        assertEquals(
+                0.85D,
+                HiveCycleEngine.computeThresholdScale(true, HiveCycleMutator.HYPER_ADAPTATION.bitMask()),
+                1.0E-6);
+        assertEquals(
+                1.0D, HiveCycleEngine.computeThresholdScale(true, HiveCycleMutator.PERPETUAL_TIDE.bitMask()), 1.0E-6);
 
-        assertEquals(1.40D, HiveCycleEngine.computeHomeostasisStressMultiplier(true, 1, HiveCycleMutator.ACUTE_HOMEOSTASIS.bitMask()), 1.0E-6);
-        assertEquals(1.35D, HiveCycleEngine.computeHyphalPressureMultiplier(true, 1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()), 1.0E-6);
-        assertEquals(1.50D, HiveCycleEngine.computeTideDurationMultiplier(true, HiveCycleMutator.PERPETUAL_TIDE.bitMask()), 1.0E-6);
-        assertEquals(1.0D, HiveCycleEngine.computeTideDurationMultiplier(true, HiveCycleMutator.HYPER_ADAPTATION.bitMask()), 1.0E-6);
+        assertEquals(
+                1.40D,
+                HiveCycleEngine.computeHomeostasisStressMultiplier(
+                        true, 1, HiveCycleMutator.ACUTE_HOMEOSTASIS.bitMask()),
+                1.0E-6);
+        assertEquals(
+                1.35D,
+                HiveCycleEngine.computeHyphalPressureMultiplier(true, 1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()),
+                1.0E-6);
+        assertEquals(
+                1.50D,
+                HiveCycleEngine.computeTideDurationMultiplier(true, HiveCycleMutator.PERPETUAL_TIDE.bitMask()),
+                1.0E-6);
+        assertEquals(
+                1.0D,
+                HiveCycleEngine.computeTideDurationMultiplier(true, HiveCycleMutator.HYPER_ADAPTATION.bitMask()),
+                1.0E-6);
 
         int highScore = HiveCycleEngine.computeCycleScore(3, threeMutators, 0L, 0);
         assertTrue(highScore >= 2600);
@@ -108,17 +144,34 @@ class HiveCycleAndEngramUnitTest {
         assertEquals("B", HiveCycleEngine.resolveRankGrade(1000));
         assertEquals("C", HiveCycleEngine.resolveRankGrade(999));
 
-        int flooredScore = HiveCycleEngine.computeCycleScore(1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask(), 50_000L, 20);
+        int flooredScore =
+                HiveCycleEngine.computeCycleScore(1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask(), 50_000L, 20);
         assertEquals(HiveCycleEngine.MIN_CYCLE_SCORE, flooredScore);
 
-        assertEquals(1.0D, HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
-                false, 4, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()), 1.0E-6);
-        assertEquals(1.25D, HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
-                true, 1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()), 1.0E-6);
-        assertEquals(1.40D, HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
-                true, 1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask() | HiveCycleMutator.ACUTE_HOMEOSTASIS.bitMask()), 1.0E-6);
-        assertEquals(1.50D, HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
-                true, 10, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask() | HiveCycleMutator.ACUTE_HOMEOSTASIS.bitMask()), 1.0E-6);
+        assertEquals(
+                1.0D,
+                HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                        false, 4, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()),
+                1.0E-6);
+        assertEquals(
+                1.25D,
+                HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                        true, 1, HiveCycleMutator.HYPHAL_OVERLOAD.bitMask()),
+                1.0E-6);
+        assertEquals(
+                1.40D,
+                HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                        true,
+                        1,
+                        HiveCycleMutator.HYPHAL_OVERLOAD.bitMask() | HiveCycleMutator.ACUTE_HOMEOSTASIS.bitMask()),
+                1.0E-6);
+        assertEquals(
+                1.50D,
+                HiveCycleEngine.computeEpigeneticSporePressureMultiplier(
+                        true,
+                        10,
+                        HiveCycleMutator.HYPHAL_OVERLOAD.bitMask() | HiveCycleMutator.ACUTE_HOMEOSTASIS.bitMask()),
+                1.0E-6);
 
         assertEquals(0, HiveCycleEngine.computeEndgameSynthesisBonus(true, 199L, true, true, 5));
         assertEquals(0, HiveCycleEngine.computeEndgameSynthesisBonus(false, 600L, true, true, 5));
@@ -127,11 +180,23 @@ class HiveCycleAndEngramUnitTest {
         // Triad (+60) + resolved countermeasures (+15 each, up to 3) add bounded bonus without exceeding 200
         assertEquals(155, HiveCycleEngine.computeEndgameSynthesisBonus(true, 300L, false, true, 1, true, 1));
         assertEquals(115, HiveCycleEngine.computeEndgameSynthesisBonus(true, 300L, false, false, 1, false, 0, 2, 1, 1));
-        assertEquals(130, HiveCycleEngine.computeEndgameSynthesisBonus(
-                true, 300L, false, false, 1, false, 0, 0, 0, 0,
-                com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ALL_ANCHOR_MASK));
+        assertEquals(
+                130,
+                HiveCycleEngine.computeEndgameSynthesisBonus(
+                        true,
+                        300L,
+                        false,
+                        false,
+                        1,
+                        false,
+                        0,
+                        0,
+                        0,
+                        0,
+                        com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ALL_ANCHOR_MASK));
         assertEquals(200, HiveCycleEngine.computeEndgameSynthesisBonus(true, 300L, true, true, 3, true, 5, 3, 2, 2));
-        assertEquals(1000 + 500 + 200,
+        assertEquals(
+                1000 + 500 + 200,
                 HiveCycleEngine.computeCycleScore(1, HiveCycleMutator.HYPER_ADAPTATION.bitMask(), 0L, 0, 999)
                         - (int) Math.round(HiveCycleEngine.BASE_CYCLE_SCORE * 0.35D));
     }
@@ -139,19 +204,16 @@ class HiveCycleAndEngramUnitTest {
     @Test
     void codexGatesSupportEngramsAndPostMatriarch() {
         int mask = FieldEngramId.TIDE_PRESSURE.bitMask();
-        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked(
-                "engram:tide_pressure", 1, false, false, false, mask, false));
-        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked(
-                "engram:overmind_cycle", 4, true, true, false, mask, true));
+        assertTrue(
+                ProgressionGoalEngine.isCodexGateUnlocked("engram:tide_pressure", 1, false, false, false, mask, false));
+        assertFalse(
+                ProgressionGoalEngine.isCodexGateUnlocked("engram:overmind_cycle", 4, true, true, false, mask, true));
         assertFalse(ProgressionGoalEngine.isCodexGateUnlocked(
                 "engram:unknown_key", 4, true, true, false, FieldEngramId.ALL_MASK, true));
-        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked(
-                "engram:unknown_key", 1, false, false, true, 0, false));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("engram:unknown_key", 1, false, false, true, 0, false));
 
-        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked(
-                "post_matriarch", 4, true, true, false, 0, false));
-        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked(
-                "post_matriarch", 4, true, false, false, 0, true));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("post_matriarch", 4, true, true, false, 0, false));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("post_matriarch", 4, true, false, false, 0, true));
     }
 
     @Test
@@ -175,9 +237,7 @@ class HiveCycleAndEngramUnitTest {
 
         DiegeticToastManager.clear();
         DiegeticToastManager.enqueue(
-                DiegeticToastManager.ToastCategory.FIELD_ENGRAM,
-                Component.literal("Title"),
-                Component.literal("Sub"));
+                DiegeticToastManager.ToastCategory.FIELD_ENGRAM, Component.literal("Title"), Component.literal("Sub"));
         assertEquals(1, DiegeticToastManager.getPendingCount());
         DiegeticToastManager.clear();
         assertEquals(0, DiegeticToastManager.getPendingCount());

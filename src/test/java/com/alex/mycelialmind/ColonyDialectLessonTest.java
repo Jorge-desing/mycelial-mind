@@ -1,14 +1,13 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.alex.mycelialmind.colony.ColonyDialect;
 import com.alex.mycelialmind.colony.ColonyDialectLesson;
 import com.alex.mycelialmind.colony.ColonySiteHabit;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
-
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class ColonyDialectLessonTest {
     @Test
@@ -17,8 +16,15 @@ class ColonyDialectLessonTest {
         UUID apprentice = UUID.randomUUID();
         UUID baseline = UUID.randomUUID();
         UUID demonstration = UUID.randomUUID();
-        ColonyDialectLesson lesson = new ColonyDialectLesson(new BlockPos(1, 64, 1), new BlockPos(9, 64, 1),
-                ColonySiteHabit.ESCORTED_COURIER, 5, apprentice, teacher, baseline, true);
+        ColonyDialectLesson lesson = new ColonyDialectLesson(
+                new BlockPos(1, 64, 1),
+                new BlockPos(9, 64, 1),
+                ColonySiteHabit.ESCORTED_COURIER,
+                5,
+                apprentice,
+                teacher,
+                baseline,
+                true);
         assertFalse(lesson.witness(demonstration));
         lesson.arriveAtSource();
         assertFalse(lesson.witness(baseline));
@@ -122,15 +128,21 @@ class ColonyDialectLessonTest {
                     com.alex.mycelialmind.colony.SymbiontCaste.COURIER,
                     com.alex.mycelialmind.colony.SymbiontRank.NOVICE,
                     com.alex.mycelialmind.colony.SymbiontTemperament.DILIGENT,
-                    100.0D, 0.0D, 80.0D, false, 0));
+                    100.0D,
+                    0.0D,
+                    80.0D,
+                    false,
+                    0));
         }
 
         colony.getDialect(source).recordEpisode(ColonySiteHabit.ESCORTED_COURIER, protagonistId, 100L);
         assertTrue(colony.getDialect(target).teach(ColonySiteHabit.REST_BEFORE_RETURN, 4));
-        assertFalse(colony.startDialectLesson(source, target, ColonySiteHabit.ESCORTED_COURIER, 4, apprenticeId, altTeacherId, true));
+        assertFalse(colony.startDialectLesson(
+                source, target, ColonySiteHabit.ESCORTED_COURIER, 4, apprenticeId, altTeacherId, true));
         assertTrue(colony.clearDialectCall(target, 4));
         assertEquals(-1, colony.getDialect(target).call(ColonySiteHabit.REST_BEFORE_RETURN));
-        assertTrue(colony.startDialectLesson(source, target, ColonySiteHabit.ESCORTED_COURIER, 4, apprenticeId, altTeacherId, true));
+        assertTrue(colony.startDialectLesson(
+                source, target, ColonySiteHabit.ESCORTED_COURIER, 4, apprenticeId, altTeacherId, true));
         assertEquals(altTeacherId, colony.getDialectLesson().teacher());
         assertFalse(colony.clearDialectCall(target, 4));
     }

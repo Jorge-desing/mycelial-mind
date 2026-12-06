@@ -1,34 +1,34 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.client.screen.CodexSynapticGraphView;
 import com.alex.mycelialmind.client.screen.MycelialCodexBookScreen;
 import com.alex.mycelialmind.data.CodexBookData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.item.MycelialCodexItem;
 import com.google.gson.JsonParser;
-import net.minecraft.network.chat.Component;
-import org.junit.jupiter.api.Test;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import net.minecraft.network.chat.Component;
+import org.junit.jupiter.api.Test;
 
 class CodexBookScreenLogicTest {
 
     @Test
     void parseMarkdownComponentStripsMarkersAndAppliesStyles() {
         Component parsed = MycelialCodexBookScreen.parseMarkdownComponent(
-                "Activa **Visión Sináptica** con `/mycelial status` — prueba • ok"
-        );
+                "Activa **Visión Sináptica** con `/mycelial status` — prueba • ok");
         assertEquals("Activa Visión Sináptica con /mycelial status - prueba * ok", parsed.getString());
-        boolean sawBold = parsed.getSiblings().stream().anyMatch(c -> c.getStyle().isBold());
+        boolean sawBold =
+                parsed.getSiblings().stream().anyMatch(c -> c.getStyle().isBold());
         boolean sawCode = parsed.getSiblings().stream()
-                .anyMatch(c -> c.getStyle().getColor() != null && c.getStyle().getColor().getValue() == 0x72EFDD);
+                .anyMatch(c -> c.getStyle().getColor() != null
+                        && c.getStyle().getColor().getValue() == 0x72EFDD);
         assertTrue(sawBold, "Expected bold sibling for **...**");
         assertTrue(sawCode, "Expected cyan code sibling for `...`");
     }
@@ -37,8 +37,10 @@ class CodexBookScreenLogicTest {
     void parseMarkdownComponentHandlesEmptyNullAndUnclosedMarkers() {
         assertEquals("", MycelialCodexBookScreen.parseMarkdownComponent(null).getString());
         assertEquals("", MycelialCodexBookScreen.parseMarkdownComponent("").getString());
-        assertEquals("Sin cerrar **texto y `codigo",
-                MycelialCodexBookScreen.parseMarkdownComponent("Sin cerrar **texto y `codigo").getString());
+        assertEquals(
+                "Sin cerrar **texto y `codigo",
+                MycelialCodexBookScreen.parseMarkdownComponent("Sin cerrar **texto y `codigo")
+                        .getString());
     }
 
     @Test
@@ -69,15 +71,24 @@ class CodexBookScreenLogicTest {
 
     @Test
     void atlasForTierAndPreviewCyclingCoverAllFourEvolutionStages() {
-        assertEquals("mycelialmind:textures/gui/codex_book.png",
-                MycelialCodexBookScreen.atlasForTier(HiveProgressionTier.DORMANT).toString());
-        assertEquals("mycelialmind:textures/gui/codex_book_awakened.png",
-                MycelialCodexBookScreen.atlasForTier(HiveProgressionTier.AWAKENED).toString());
-        assertEquals("mycelialmind:textures/gui/codex_book_adaptive.png",
-                MycelialCodexBookScreen.atlasForTier(HiveProgressionTier.ADAPTIVE).toString());
-        assertEquals("mycelialmind:textures/gui/codex_book_overmind.png",
-                MycelialCodexBookScreen.atlasForTier(HiveProgressionTier.OVERMIND).toString());
-        assertEquals("mycelialmind:textures/gui/codex_book.png",
+        assertEquals(
+                "mycelialmind:textures/gui/codex_book.png",
+                MycelialCodexBookScreen.atlasForTier(HiveProgressionTier.DORMANT)
+                        .toString());
+        assertEquals(
+                "mycelialmind:textures/gui/codex_book_awakened.png",
+                MycelialCodexBookScreen.atlasForTier(HiveProgressionTier.AWAKENED)
+                        .toString());
+        assertEquals(
+                "mycelialmind:textures/gui/codex_book_adaptive.png",
+                MycelialCodexBookScreen.atlasForTier(HiveProgressionTier.ADAPTIVE)
+                        .toString());
+        assertEquals(
+                "mycelialmind:textures/gui/codex_book_overmind.png",
+                MycelialCodexBookScreen.atlasForTier(HiveProgressionTier.OVERMIND)
+                        .toString());
+        assertEquals(
+                "mycelialmind:textures/gui/codex_book.png",
                 MycelialCodexBookScreen.atlasForTier(null).toString());
 
         // Unlocked up to Act II (effectiveLevel=1), allowAllActs=false
@@ -95,7 +106,8 @@ class CodexBookScreenLogicTest {
 
     @Test
     void codexBookDataFromJsonParsesDualRecipesEntityScaleAndCalloutAccent() {
-        String json = """
+        String json =
+                """
                 {
                   "book_id": "mycelialmind:mycelial_codex",
                   "title_key": "book.title",
@@ -177,18 +189,25 @@ class CodexBookScreenLogicTest {
     @Test
     void synapticGraphLayoutMapsDistinctCoordinatesInsideBounds() {
         List<CodexBookData.Entry> entries = List.of(
-                new CodexBookData.Entry("n1", 1, "t1", "s1", "mycelialmind:bio_scanner", "always", 0, 0, List.of(), List.of()),
-                new CodexBookData.Entry("n2", 2, "t2", "s2", "mycelialmind:mycelial_codex", "act_2", 3, 1, List.of("n1"), List.of()),
-                new CodexBookData.Entry("n3", 3, "t3", "s3", "mycelialmind:spore_lantern", "post_matriarch", 6, 3, List.of("n2"), List.of())
-        );
+                new CodexBookData.Entry(
+                        "n1", 1, "t1", "s1", "mycelialmind:bio_scanner", "always", 0, 0, List.of(), List.of()),
+                new CodexBookData.Entry(
+                        "n2", 2, "t2", "s2", "mycelialmind:mycelial_codex", "act_2", 3, 1, List.of("n1"), List.of()),
+                new CodexBookData.Entry(
+                        "n3",
+                        3,
+                        "t3",
+                        "s3",
+                        "mycelialmind:spore_lantern",
+                        "post_matriarch",
+                        6,
+                        3,
+                        List.of("n2"),
+                        List.of()));
         CodexBookData.Chapter ch = new CodexBookData.Chapter(
-                "archivo_engramas", 9, "ch.name", "ch.desc", "mycelialmind:mycelial_codex", "always", entries
-        );
+                "archivo_engramas", 9, "ch.name", "ch.desc", "mycelialmind:mycelial_codex", "always", entries);
         List<CodexSynapticGraphView.GraphNode> nodes = CodexSynapticGraphView.computeNodeLayout(
-                ch, 100, 50, 320, 160,
-                e -> !"post_matriarch".equals(e.unlockGate()),
-                (cid, eid) -> "n2".equals(eid)
-        );
+                ch, 100, 50, 320, 160, e -> !"post_matriarch".equals(e.unlockGate()), (cid, eid) -> "n2".equals(eid));
         assertEquals(3, nodes.size());
         Set<Long> positions = new HashSet<>();
         for (CodexSynapticGraphView.GraphNode node : nodes) {
@@ -206,46 +225,102 @@ class CodexBookScreenLogicTest {
     @Test
     void entryFilterMatchesAllUnlockedRecipesAndEntities() {
         CodexBookData.Page recipePage = new CodexBookData.Page(
-                1, "rp", "recipe", "t", "txt", false, null, "mycelialmind:bio_scanner", null, null, null, null, 1.0F, null);
+                1,
+                "rp",
+                "recipe",
+                "t",
+                "txt",
+                false,
+                null,
+                "mycelialmind:bio_scanner",
+                null,
+                null,
+                null,
+                null,
+                1.0F,
+                null);
         CodexBookData.Page entityPage = new CodexBookData.Page(
-                1, "ep", "entity", "t", "txt", false, null, null, null, null, "mycelialmind:sporeling", null, 1.0F, null);
+                1,
+                "ep",
+                "entity",
+                "t",
+                "txt",
+                false,
+                null,
+                null,
+                null,
+                null,
+                "mycelialmind:sporeling",
+                null,
+                1.0F,
+                null);
         CodexBookData.Entry hybridEntry = new CodexBookData.Entry(
-                "hybrid", 1, "t", "s", "mycelialmind:bio_scanner", "act_2", 0, 0, List.of(), List.of(recipePage, entityPage));
+                "hybrid",
+                1,
+                "t",
+                "s",
+                "mycelialmind:bio_scanner",
+                "act_2",
+                0,
+                0,
+                List.of(),
+                List.of(recipePage, entityPage));
         CodexBookData.Entry lockedRecipe = new CodexBookData.Entry(
-                "locked", 2, "t", "s", "mycelialmind:bio_scanner", "post_matriarch", 1, 0, List.of(), List.of(recipePage));
+                "locked",
+                2,
+                "t",
+                "s",
+                "mycelialmind:bio_scanner",
+                "post_matriarch",
+                1,
+                0,
+                List.of(),
+                List.of(recipePage));
 
         assertTrue(MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.ALL, true));
-        assertTrue(MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.UNLOCKED, true));
-        assertFalse(MycelialCodexBookScreen.matchesFilter(lockedRecipe, MycelialCodexBookScreen.EntryFilter.UNLOCKED, false));
-        assertTrue(MycelialCodexBookScreen.matchesFilter(lockedRecipe, MycelialCodexBookScreen.EntryFilter.RECIPES, false));
-        assertFalse(MycelialCodexBookScreen.matchesFilter(lockedRecipe, MycelialCodexBookScreen.EntryFilter.ENTITIES, false));
-        assertTrue(MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.ENTITIES, true));
+        assertTrue(
+                MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.UNLOCKED, true));
+        assertFalse(MycelialCodexBookScreen.matchesFilter(
+                lockedRecipe, MycelialCodexBookScreen.EntryFilter.UNLOCKED, false));
+        assertTrue(MycelialCodexBookScreen.matchesFilter(
+                lockedRecipe, MycelialCodexBookScreen.EntryFilter.RECIPES, false));
+        assertFalse(MycelialCodexBookScreen.matchesFilter(
+                lockedRecipe, MycelialCodexBookScreen.EntryFilter.ENTITIES, false));
+        assertTrue(
+                MycelialCodexBookScreen.matchesFilter(hybridEntry, MycelialCodexBookScreen.EntryFilter.ENTITIES, true));
     }
 
     @Test
     void codexAccessoryAccessRequiresBookInSurvival() {
         // Bio-Scanner present -> opens scanner UI (which gates the Codex book button internally)
-        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_SCANNER,
+        assertEquals(
+                MycelialCodexItem.CodexKeyAction.OPEN_SCANNER,
                 MycelialCodexItem.resolveCodexKeyAction(false, true, false, false));
-        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_SCANNER,
+        assertEquals(
+                MycelialCodexItem.CodexKeyAction.OPEN_SCANNER,
                 MycelialCodexItem.resolveCodexKeyAction(false, true, true, true));
 
         // Non-scanner accessory (Crown/Seal) WITHOUT Codex book in Survival -> blocked with REQUIRE_BOOK
-        assertEquals(MycelialCodexItem.CodexKeyAction.REQUIRE_BOOK,
+        assertEquals(
+                MycelialCodexItem.CodexKeyAction.REQUIRE_BOOK,
                 MycelialCodexItem.resolveCodexKeyAction(false, false, true, false));
 
         // Accessory or direct book WITH Codex book in Survival -> opens Codex book
-        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
+        assertEquals(
+                MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
                 MycelialCodexItem.resolveCodexKeyAction(false, false, true, true));
-        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
+        assertEquals(
+                MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
                 MycelialCodexItem.resolveCodexKeyAction(false, false, false, true));
 
         // Creative mode bypasses physical book requirement
-        assertEquals(MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
+        assertEquals(
+                MycelialCodexItem.CodexKeyAction.OPEN_BOOK,
                 MycelialCodexItem.resolveCodexKeyAction(true, false, false, false));
 
         // Nothing equipped or carried -> prompts for Bio-Scanner
-        assertEquals(MycelialCodexItem.CodexKeyAction.REQUIRE_SCANNER,
+        assertEquals(
+                MycelialCodexItem.CodexKeyAction.REQUIRE_SCANNER,
                 MycelialCodexItem.resolveCodexKeyAction(false, false, false, false));
     }
 }

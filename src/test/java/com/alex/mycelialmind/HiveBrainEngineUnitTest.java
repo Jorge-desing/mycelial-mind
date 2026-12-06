@@ -1,5 +1,11 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.ai.HiveAiBlackboard;
 import com.alex.mycelialmind.entity.ai.HiveTacticalTree;
@@ -32,10 +38,10 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnScorer;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnTask;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBarrier;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceArbiter;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceChannel;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSensoryCortex;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBarrier;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
@@ -45,20 +51,13 @@ import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveDoctrine;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HiveBrainEngineUnitTest {
 
@@ -90,12 +89,9 @@ class HiveBrainEngineUnitTest {
         assertTrue(HiveBrainScheduler.isOnCooldown(89L, cooldownEnd));
         assertFalse(HiveBrainScheduler.isOnCooldown(90L, cooldownEnd));
 
-        assertEquals(HiveBrainScheduler.INITIAL_TICK_SENTINEL,
-                HiveBrainScheduler.computeCooldownFinishedAt(50L, 0));
-        assertEquals(HiveBrainScheduler.INITIAL_TICK_SENTINEL,
-                HiveBrainScheduler.computeCooldownFinishedAt(50L, -10));
-        assertEquals(Long.MAX_VALUE,
-                HiveBrainScheduler.computeCooldownFinishedAt(Long.MAX_VALUE - 2L, 10));
+        assertEquals(HiveBrainScheduler.INITIAL_TICK_SENTINEL, HiveBrainScheduler.computeCooldownFinishedAt(50L, 0));
+        assertEquals(HiveBrainScheduler.INITIAL_TICK_SENTINEL, HiveBrainScheduler.computeCooldownFinishedAt(50L, -10));
+        assertEquals(Long.MAX_VALUE, HiveBrainScheduler.computeCooldownFinishedAt(Long.MAX_VALUE - 2L, 10));
 
         // Timeout handling including Integer.MAX_VALUE (noTimeout) and zero runtime
         long noTimeoutEnd = HiveBrainScheduler.computeEndTimestamp(100L, Integer.MAX_VALUE);
@@ -116,7 +112,7 @@ class HiveBrainEngineUnitTest {
     void weightedSelectionAndSequentialProgressionAreDeterministic() {
         assertEquals(-1, HiveBrainScheduler.selectWeightedIndex(null, 0));
         assertEquals(-1, HiveBrainScheduler.selectWeightedIndex(new int[0], 0));
-        assertEquals(-1, HiveBrainScheduler.selectWeightedIndex(new int[]{0, -3, 0}, 5));
+        assertEquals(-1, HiveBrainScheduler.selectWeightedIndex(new int[] {0, -3, 0}, 5));
 
         int[] weights = {1, 0, 3, -2, 2}; // total positive weight = 6 (indices 0:[0], 2:[1,2,3], 4:[4,5])
         assertEquals(0, HiveBrainScheduler.selectWeightedIndex(weights, 0));
@@ -165,33 +161,28 @@ class HiveBrainEngineUnitTest {
 
     @Test
     void newBehavioursSensorsAndMemoryIdExposeConfiguredPropertiesAndFluentChains() {
-        IncomingProjectilesSensor<MycelialMob> sensor = new IncomingProjectilesSensor<MycelialMob>()
-                .setRadius(18.5D);
+        IncomingProjectilesSensor<MycelialMob> sensor = new IncomingProjectilesSensor<MycelialMob>().setRadius(18.5D);
         assertEquals(18.5D, sensor.getRadius(), 1.0E-4D);
         sensor.setRadius(0.1D);
         assertEquals(1.0D, sensor.getRadius(), 1.0E-4D);
 
-        ReactToUnreachableTarget<MycelialMob> react = new ReactToUnreachableTarget<MycelialMob>()
-                .afterTicks(25L)
-                .clearAttackTarget(true);
+        ReactToUnreachableTarget<MycelialMob> react =
+                new ReactToUnreachableTarget<MycelialMob>().afterTicks(25L).clearAttackTarget(true);
         assertEquals(25L, react.getUnreachableThresholdTicks());
         assertTrue(react.isClearAttackTarget());
 
-        StrafeTarget<MycelialMob> strafe = new StrafeTarget<MycelialMob>()
-                .strafeDistance(14.0F)
-                .speedMod(1.15F);
+        StrafeTarget<MycelialMob> strafe =
+                new StrafeTarget<MycelialMob>().strafeDistance(14.0F).speedMod(1.15F);
         assertEquals(14.0F, strafe.getStrafeDistance(), 1.0E-4F);
         assertEquals(1.15F, strafe.getSpeedMod(), 1.0E-4F);
 
-        AvoidEntity<MycelialMob> avoid = new AvoidEntity<MycelialMob>()
-                .noCloserThan(9.5F)
-                .speedModifier(1.3F);
+        AvoidEntity<MycelialMob> avoid =
+                new AvoidEntity<MycelialMob>().noCloserThan(9.5F).speedModifier(1.3F);
         assertEquals(9.5F, avoid.getNoCloserThan(), 1.0E-4F);
         assertEquals(1.3F, avoid.getSpeedModifier(), 1.0E-4F);
 
-        FleeTarget<MycelialMob> flee = new FleeTarget<MycelialMob>()
-                .fleeDistance(15.0F)
-                .speedModifier(1.4F);
+        FleeTarget<MycelialMob> flee =
+                new FleeTarget<MycelialMob>().fleeDistance(15.0F).speedModifier(1.4F);
         assertEquals(15.0F, flee.getFleeDistance(), 1.0E-4F);
         assertEquals(1.4F, flee.getSpeedModifier(), 1.0E-4F);
 
@@ -218,7 +209,7 @@ class HiveBrainEngineUnitTest {
 
         // Utility selection with threshold, hysteresis bonus, NaN handling, and preemption
         assertEquals(-1, HiveBrainScheduler.selectHighestUtilityIndex(null, -1, 0.1F, 0.1F));
-        assertEquals(-1, HiveBrainScheduler.selectHighestUtilityIndex(new float[]{0.05F, Float.NaN}, -1, 0.1F, 0.1F));
+        assertEquals(-1, HiveBrainScheduler.selectHighestUtilityIndex(new float[] {0.05F, Float.NaN}, -1, 0.1F, 0.1F));
 
         float[] scores = {0.60F, 0.65F, Float.NaN};
         assertEquals(1, HiveBrainScheduler.selectHighestUtilityIndex(scores, -1, 0.1F, 0.10F));
@@ -294,9 +285,8 @@ class HiveBrainEngineUnitTest {
             }
         };
 
-        var dynamic = new HiveBtDynamicGuardSelector<TestBb>()
-                .addChild(highLeaf)
-                .addChild(lowLeaf);
+        var dynamic =
+                new HiveBtDynamicGuardSelector<TestBb>().addChild(highLeaf).addChild(lowLeaf);
         var tree = new HiveBehaviorTree<>(dynamic, bb);
 
         assertEquals(HiveBtStatus.RUNNING, tree.step());
@@ -351,12 +341,12 @@ class HiveBrainEngineUnitTest {
         Vec3 coh = HiveSteeringEngine.computeCohesion(0.0D, 0.0D, nx, nz, 1, 2.0D);
         assertEquals(2.0D, coh.x, 1.0E-5D);
 
-        Vec3 arriveFar = HiveSteeringEngine.computeArrive(
-                0.0D, 0.0D, 0.0D, 0.0D, 10.0D, 0.0D, 0.6D, 3.5D, 2.2D, 4.0D, 0.15D);
+        Vec3 arriveFar =
+                HiveSteeringEngine.computeArrive(0.0D, 0.0D, 0.0D, 0.0D, 10.0D, 0.0D, 0.6D, 3.5D, 2.2D, 4.0D, 0.15D);
         assertEquals(4.0D, arriveFar.x, 1.0E-5D);
 
-        Vec3 arriveInside = HiveSteeringEngine.computeArrive(
-                0.0D, 0.0D, 0.0D, 0.0D, 0.2D, 0.0D, 0.6D, 3.5D, 2.2D, 4.0D, 0.15D);
+        Vec3 arriveInside =
+                HiveSteeringEngine.computeArrive(0.0D, 0.0D, 0.0D, 0.0D, 0.2D, 0.0D, 0.6D, 3.5D, 2.2D, 4.0D, 0.15D);
         assertEquals(0.0D, arriveInside.length(), 1.0E-6D);
 
         Vec3 pursuit = HiveSteeringEngine.computePursuit(0.0D, 0.0D, 5.0D, 0.0D, 0.0D, 1.0D, 2.0D, 3.0D);
@@ -374,9 +364,22 @@ class HiveBrainEngineUnitTest {
         assertEquals(12.0D, slot1.z, 1.0E-5D);
 
         Vec3 blended = HiveSteeringEngine.computeBlendedSwarmSteering(
-                true, 0.0D, 0.0D, 0.0D, 0.0D, 8.0D, 0.0D,
-                nx, nz, new double[]{0.0D}, new double[]{0.0D}, 1,
-                true, 0.0D, 2.0D, 2.2D);
+                true,
+                0.0D,
+                0.0D,
+                0.0D,
+                0.0D,
+                8.0D,
+                0.0D,
+                nx,
+                nz,
+                new double[] {0.0D},
+                new double[] {0.0D},
+                1,
+                true,
+                0.0D,
+                2.0D,
+                2.2D);
         assertTrue(blended.length() <= 2.2001D);
     }
 
@@ -478,8 +481,8 @@ class HiveBrainEngineUnitTest {
         assertTrue(HiveBrainScheduler.shouldTickBrainWithLod(10L, 2, 139L, wakeUntil, false, false));
         assertFalse(HiveBrainScheduler.shouldTickBrainWithLod(10L, 2, 141L, wakeUntil, false, false));
 
-        HiveBrainSnapshot snapshot = new HiveBrainSnapshot(
-                "", null, 12L, 50L, 6L, 3L, null, "", List.of("fight:Melee"), 2, 4, true);
+        HiveBrainSnapshot snapshot =
+                new HiveBrainSnapshot("", null, 12L, 50L, 6L, 3L, null, "", List.of("fight:Melee"), 2, 4, true);
         String formatted = snapshot.formatCompact();
         assertTrue(formatted.contains("act=none"));
         assertTrue(formatted.contains("prof=default"));
@@ -565,9 +568,7 @@ class HiveBrainEngineUnitTest {
         HiveSensoryCortex cortex = new HiveSensoryCortex();
         UUID playerId = UUID.randomUUID();
         cortex.recordContact(
-                playerId, 10.0D, 64.0D, 20.0D,
-                0.5D, 0.0D, 0.0D,
-                1.0F, HiveSensoryCortex.Modality.VISUAL, 100L, false);
+                playerId, 10.0D, 64.0D, 20.0D, 0.5D, 0.0D, 0.0D, 1.0F, HiveSensoryCortex.Modality.VISUAL, 100L, false);
         assertEquals(1, cortex.contactCount());
 
         HiveSensoryCortex.Contact top = cortex.getStrongestContact(100L);
@@ -607,8 +608,10 @@ class HiveBrainEngineUnitTest {
         receiver.saveToNbt(stateTag);
         HiveSynapticWeights restored = new HiveSynapticWeights();
         restored.loadFromNbt(stateTag);
-        assertEquals(receiver.getWeight(HiveSynapticWeights.TacticalAxis.FLANK),
-                restored.getWeight(HiveSynapticWeights.TacticalAxis.FLANK), 1.0E-4F);
+        assertEquals(
+                receiver.getWeight(HiveSynapticWeights.TacticalAxis.FLANK),
+                restored.getWeight(HiveSynapticWeights.TacticalAxis.FLANK),
+                1.0E-4F);
         assertEquals(1, restored.generation());
 
         restored.applyHomeostaticDecay(0.5F);
@@ -622,8 +625,8 @@ class HiveBrainEngineUnitTest {
         weights.reinforce(HiveSynapticWeights.TacticalAxis.FLANK, 2.5F);
         HiveTacticalPlanner planner = new HiveTacticalPlanner();
 
-        HiveTacticalPlanner.PlanContext pincerCtx = new HiveTacticalPlanner.PlanContext(
-                true, 1.0F, 0.90F, 3, true, false, false, false, 0.0F, weights);
+        HiveTacticalPlanner.PlanContext pincerCtx =
+                new HiveTacticalPlanner.PlanContext(true, 1.0F, 0.90F, 3, true, false, false, false, 0.0F, weights);
         assertTrue(planner.selectPlan(pincerCtx, 100L));
         assertEquals(HiveTacticalPlanner.PlanId.PINCER_CONVERGENCE, planner.getActivePlanId());
         assertEquals(HiveTacticalPlanner.StepKind.FLANK_RING, planner.getCurrentStep());
@@ -636,8 +639,8 @@ class HiveBrainEngineUnitTest {
         assertEquals(HiveTacticalPlanner.PlanId.NONE, planner.getActivePlanId());
         assertEquals(1L, planner.getCompletedPlans());
 
-        HiveTacticalPlanner.PlanContext searchCtx = new HiveTacticalPlanner.PlanContext(
-                false, 0.65F, 0.85F, 0, false, false, false, false, 0.0F, weights);
+        HiveTacticalPlanner.PlanContext searchCtx =
+                new HiveTacticalPlanner.PlanContext(false, 0.65F, 0.85F, 0, false, false, false, false, 0.0F, weights);
         assertTrue(planner.selectPlan(searchCtx, 130L));
         assertEquals(HiveTacticalPlanner.PlanId.SENSORY_SEARCH, planner.getActivePlanId());
         assertTrue(planner.interruptAndClear(135L, "desync"));
@@ -653,17 +656,13 @@ class HiveBrainEngineUnitTest {
         double[] hr = {6.0D};
 
         Vec3 dir2d = HiveContextSteering.computeContextDirection2D(
-                0.0D, 0.0D, 10.0D, 0.0D,
-                hx, hz, hr, 1,
-                null, null, 0, 0.0F);
+                0.0D, 0.0D, 10.0D, 0.0D, hx, hz, hr, 1, null, null, 0, 0.0F);
         assertTrue(dir2d.lengthSqr() > 0.95D && dir2d.lengthSqr() < 1.05D);
         // Should steer laterally/away from direct central hazard rather than straight into +X
         assertTrue(Math.abs(dir2d.z) > 0.1D || dir2d.x < 0.95D);
 
         Vec3 dir3d = HiveContextSteering.computeContextDirection3D(
-                0.0D, 64.0D, 0.0D,
-                10.0D, 64.0D, 0.0D,
-                hx, hy, hz, hr, 1, 2.0D);
+                0.0D, 64.0D, 0.0D, 10.0D, 64.0D, 0.0D, hx, hy, hz, hr, 1, 2.0D);
         assertTrue(dir3d.lengthSqr() > 0.95D && dir3d.lengthSqr() < 1.05D);
         assertTrue(dir3d.y > 0.2D, "3D context steering must lift over horizontal hazard");
     }
@@ -691,13 +690,17 @@ class HiveBrainEngineUnitTest {
 
         // Current branch (index 0) at 0.55 + 0.15 inertia = 0.70 beats challenger at 0.65 (no thrash)
         float[] holdScores = {0.55F, 0.65F};
-        assertEquals(0, HiveBrainScheduler.selectHighestUtilityIndex(
-                holdScores, 0, selector.getMinScoreThreshold(), selector.getHysteresisBonus()));
+        assertEquals(
+                0,
+                HiveBrainScheduler.selectHighestUtilityIndex(
+                        holdScores, 0, selector.getMinScoreThreshold(), selector.getHysteresisBonus()));
 
         // Challenger reaching 0.80 > 0.70 wins cleanly
         float[] switchScores = {0.55F, 0.80F};
-        assertEquals(1, HiveBrainScheduler.selectHighestUtilityIndex(
-                switchScores, 0, selector.getMinScoreThreshold(), selector.getHysteresisBonus()));
+        assertEquals(
+                1,
+                HiveBrainScheduler.selectHighestUtilityIndex(
+                        switchScores, 0, selector.getMinScoreThreshold(), selector.getHysteresisBonus()));
     }
 
     @Test
@@ -743,8 +746,7 @@ class HiveBrainEngineUnitTest {
                 new HiveSquadBlackboard.MemberCandidate(u1, 100, false, false),
                 new HiveSquadBlackboard.MemberCandidate(u2, 50, true, false),
                 new HiveSquadBlackboard.MemberCandidate(u3, 40, false, true),
-                new HiveSquadBlackboard.MemberCandidate(u4, 10, false, false)
-        );
+                new HiveSquadBlackboard.MemberCandidate(u4, 10, false, false));
         var roles = HiveSquadBlackboard.assignRolesForMembers(squad);
         assertEquals(HiveSquadBlackboard.SquadTacticalRole.VANGUARD, roles.get(u1));
         assertEquals(HiveSquadBlackboard.SquadTacticalRole.RANGED_SUPPORT, roles.get(u2));
@@ -757,16 +759,21 @@ class HiveBrainEngineUnitTest {
         BlockPos mobPos = new BlockPos(0, 64, 0);
         BlockPos hazardPos = new BlockPos(5, 64, 0);
         List<BlockPos> candidates = List.of(
-                new BlockPos(2, 72, 0),    // rejected by maxDeltaY (8 > 3)
-                new BlockPos(4, 64, 0),    // too close to hazard (1m < 8m)
-                new BlockPos(-6, 64, 0),   // walkable and far from hazard
-                new BlockPos(10, 64, 10)   // blocked by walkable predicate
-        );
+                new BlockPos(2, 72, 0), // rejected by maxDeltaY (8 > 3)
+                new BlockPos(4, 64, 0), // too close to hazard (1m < 8m)
+                new BlockPos(-6, 64, 0), // walkable and far from hazard
+                new BlockPos(10, 64, 10) // blocked by walkable predicate
+                );
         BlockPos chosen = HiveDeferredPathfinder.selectBestGeometricCandidate(
-                mobPos.getX() + 0.5D, mobPos.getY(), mobPos.getZ() + 0.5D,
-                candidates, 6.0D, 3.0D,
+                mobPos.getX() + 0.5D,
+                mobPos.getY(),
+                mobPos.getZ() + 0.5D,
+                candidates,
+                6.0D,
+                3.0D,
                 pos -> !(pos.getX() == 10 && pos.getZ() == 10),
-                hazardPos, 8.0D);
+                hazardPos,
+                8.0D);
         assertEquals(new BlockPos(-6, 64, 0), chosen);
     }
 
@@ -794,18 +801,35 @@ class HiveBrainEngineUnitTest {
     void scoredPlannerPicksHigherUtilityMethodAndRespectsBudget() {
         HiveHtnTask.HiveHtnDomain domain = new HiveHtnTask.HiveHtnDomain();
         domain.register(new HiveHtnTask.Primitive(
-                "LOW_STEP", s -> true, s -> {}, "LOW_STEP",
-                0.10F, 40, HiveHtnTask.SyncKind.NONE, s -> false, s -> true, s -> 0.25D));
+                "LOW_STEP",
+                s -> true,
+                s -> {},
+                "LOW_STEP",
+                0.10F,
+                40,
+                HiveHtnTask.SyncKind.NONE,
+                s -> false,
+                s -> true,
+                s -> 0.25D));
         domain.register(new HiveHtnTask.Primitive(
-                "HIGH_STEP", s -> true, s -> {}, "HIGH_STEP",
-                0.10F, 40, HiveHtnTask.SyncKind.NONE, s -> false, s -> true, s -> 0.95D));
-        domain.register(new HiveHtnTask.Compound("ROOT", List.of(
-                new HiveHtnTask.Method("low_method", s -> true, List.of("LOW_STEP"), 0.05F, ""),
-                new HiveHtnTask.Method("high_method", s -> true, List.of("HIGH_STEP"), 0.05F, ""))));
+                "HIGH_STEP",
+                s -> true,
+                s -> {},
+                "HIGH_STEP",
+                0.10F,
+                40,
+                HiveHtnTask.SyncKind.NONE,
+                s -> false,
+                s -> true,
+                s -> 0.95D));
+        domain.register(new HiveHtnTask.Compound(
+                "ROOT",
+                List.of(
+                        new HiveHtnTask.Method("low_method", s -> true, List.of("LOW_STEP"), 0.05F, ""),
+                        new HiveHtnTask.Method("high_method", s -> true, List.of("HIGH_STEP"), 0.05F, ""))));
 
         HiveHtnWorldState state = new HiveHtnWorldState().set(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 2);
-        HiveHtnPlanner.HtnPlan chosen = HiveHtnPlanner.planScored(
-                domain, "ROOT", state, HiveHtnScorer.NEUTRAL, 24, 6);
+        HiveHtnPlanner.HtnPlan chosen = HiveHtnPlanner.planScored(domain, "ROOT", state, HiveHtnScorer.NEUTRAL, 24, 6);
         assertEquals("HIGH_STEP", chosen.primitives().peekFirst().id());
         assertTrue(chosen.score() > 0.5F);
         assertTrue(chosen.expansionsUsed() <= 24);
@@ -815,23 +839,41 @@ class HiveBrainEngineUnitTest {
     void plannerDegradesWithCognitiveBandwidthTiers() {
         HiveHtnTask.HiveHtnDomain domain = new HiveHtnTask.HiveHtnDomain();
         domain.register(new HiveHtnTask.Primitive(
-                "FIRST_PRIM", s -> true, s -> {}, "FIRST_PRIM",
-                0.20F, 40, HiveHtnTask.SyncKind.NONE, s -> false, s -> true, s -> 0.30D));
+                "FIRST_PRIM",
+                s -> true,
+                s -> {},
+                "FIRST_PRIM",
+                0.20F,
+                40,
+                HiveHtnTask.SyncKind.NONE,
+                s -> false,
+                s -> true,
+                s -> 0.30D));
         domain.register(new HiveHtnTask.Primitive(
-                "BETTER_PRIM", s -> true, s -> {}, "BETTER_PRIM",
-                0.05F, 40, HiveHtnTask.SyncKind.NONE, s -> false, s -> true, s -> 0.95D));
-        domain.register(new HiveHtnTask.Compound("ROOT", List.of(
-                new HiveHtnTask.Method("m1", s -> true, List.of("FIRST_PRIM"), 0.10F, ""),
-                new HiveHtnTask.Method("m2", s -> true, List.of("BETTER_PRIM"), 0.05F, ""))));
+                "BETTER_PRIM",
+                s -> true,
+                s -> {},
+                "BETTER_PRIM",
+                0.05F,
+                40,
+                HiveHtnTask.SyncKind.NONE,
+                s -> false,
+                s -> true,
+                s -> 0.95D));
+        domain.register(new HiveHtnTask.Compound(
+                "ROOT",
+                List.of(
+                        new HiveHtnTask.Method("m1", s -> true, List.of("FIRST_PRIM"), 0.10F, ""),
+                        new HiveHtnTask.Method("m2", s -> true, List.of("BETTER_PRIM"), 0.05F, ""))));
 
         HiveHtnWorldState degraded = new HiveHtnWorldState().set(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 0);
-        HiveHtnPlanner.HtnPlan tier0Plan = HiveHtnPlanner.planScored(
-                domain, "ROOT", degraded, HiveHtnScorer.NEUTRAL, 24, 6);
+        HiveHtnPlanner.HtnPlan tier0Plan =
+                HiveHtnPlanner.planScored(domain, "ROOT", degraded, HiveHtnScorer.NEUTRAL, 24, 6);
         assertEquals("FIRST_PRIM", tier0Plan.primitives().peekFirst().id());
 
         HiveHtnWorldState predictive = new HiveHtnWorldState().set(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 2);
-        HiveHtnPlanner.HtnPlan tier2Plan = HiveHtnPlanner.planScored(
-                domain, "ROOT", predictive, HiveHtnScorer.NEUTRAL, 24, 6);
+        HiveHtnPlanner.HtnPlan tier2Plan =
+                HiveHtnPlanner.planScored(domain, "ROOT", predictive, HiveHtnScorer.NEUTRAL, 24, 6);
         assertEquals("BETTER_PRIM", tier2Plan.primitives().peekFirst().id());
         assertTrue(tier2Plan.score() > tier0Plan.score());
     }
@@ -847,11 +889,10 @@ class HiveBrainEngineUnitTest {
                 stalkerDomain, HiveHtnTask.TASK_PREPARE_AMBUSH, intact, HiveHtnScorer.NEUTRAL, 24, 6);
         assertTrue(initial.primitives().stream().anyMatch(p -> "HOLD_AMBUSH_COVER".equals(p.id())));
 
-        HiveHtnWorldState fractured = intact.copy()
-                .set(HiveHtnWorldState.KEY_FRACTURED, true)
-                .set(HiveHtnWorldState.KEY_AT_FLANK, true);
-        HiveHtnPlanner.HtnPlan repaired = HiveHtnPlanner.repair(
-                initial, 1, stalkerDomain, fractured, HiveHtnScorer.NEUTRAL, 24);
+        HiveHtnWorldState fractured =
+                intact.copy().set(HiveHtnWorldState.KEY_FRACTURED, true).set(HiveHtnWorldState.KEY_AT_FLANK, true);
+        HiveHtnPlanner.HtnPlan repaired =
+                HiveHtnPlanner.repair(initial, 1, stalkerDomain, fractured, HiveHtnScorer.NEUTRAL, 24);
         assertFalse(repaired.primitives().isEmpty());
         assertTrue(repaired.primitives().stream().anyMatch(p -> "SOLO_FLANK_STRIKE".equals(p.id())));
     }
@@ -868,16 +909,20 @@ class HiveBrainEngineUnitTest {
                 .set(HiveHtnWorldState.KEY_HP_RATIO, 0.90F)
                 .set(HiveHtnWorldState.KEY_SQUAD_ROLE, "FLANKER");
 
-        HiveHtnPlanCache.Signature sig1 = HiveHtnPlanCache.Signature.fromState(
-                HiveHtnDomains.ID_STALKER, HiveHtnTask.TASK_PREPARE_AMBUSH, s1);
-        HiveHtnPlanCache.Signature sig2 = HiveHtnPlanCache.Signature.fromState(
-                HiveHtnDomains.ID_STALKER, HiveHtnTask.TASK_PREPARE_AMBUSH, s2);
+        HiveHtnPlanCache.Signature sig1 =
+                HiveHtnPlanCache.Signature.fromState(HiveHtnDomains.ID_STALKER, HiveHtnTask.TASK_PREPARE_AMBUSH, s1);
+        HiveHtnPlanCache.Signature sig2 =
+                HiveHtnPlanCache.Signature.fromState(HiveHtnDomains.ID_STALKER, HiveHtnTask.TASK_PREPARE_AMBUSH, s2);
         assertEquals(sig1, sig2);
 
         assertNull(cache.get(sig1));
         HiveHtnPlanner.HtnPlan plan = HiveHtnPlanner.planScored(
                 HiveHtnDomains.forArchetype(HiveHtnDomains.ID_STALKER),
-                HiveHtnTask.TASK_PREPARE_AMBUSH, s1, HiveHtnScorer.NEUTRAL, 24, 6);
+                HiveHtnTask.TASK_PREPARE_AMBUSH,
+                s1,
+                HiveHtnScorer.NEUTRAL,
+                24,
+                6);
         cache.put(sig1, plan);
         HiveHtnPlanner.HtnPlan cached = cache.get(sig2);
         assertNotNull(cached);
@@ -941,10 +986,8 @@ class HiveBrainEngineUnitTest {
 
         assertNotNull(stalker.getTask(HiveHtnTask.TASK_HUNT_PLAYER));
         assertNotNull(stalker.getTask(HiveHtnTask.TASK_ASSAULT_REFUGE));
-        HiveHtnTask.Compound stalkerAmbush =
-                (HiveHtnTask.Compound) stalker.getTask(HiveHtnTask.TASK_PREPARE_AMBUSH);
-        HiveHtnTask.Compound baseAmbush =
-                (HiveHtnTask.Compound) base.getTask(HiveHtnTask.TASK_PREPARE_AMBUSH);
+        HiveHtnTask.Compound stalkerAmbush = (HiveHtnTask.Compound) stalker.getTask(HiveHtnTask.TASK_PREPARE_AMBUSH);
+        HiveHtnTask.Compound baseAmbush = (HiveHtnTask.Compound) base.getTask(HiveHtnTask.TASK_PREPARE_AMBUSH);
         assertEquals("dorsal_ambush", stalkerAmbush.methods().get(0).name());
         assertEquals("stealth_flank_ambush", baseAmbush.methods().get(0).name());
     }
@@ -992,15 +1035,20 @@ class HiveBrainEngineUnitTest {
 
     @Test
     void tacticalPlannerFacadeMapsHtnRootsAndKeepsLegacyApi() {
-        assertEquals(HiveTacticalPlanner.PlanId.BASTION_BREACH,
+        assertEquals(
+                HiveTacticalPlanner.PlanId.BASTION_BREACH,
                 HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_ASSAULT_REFUGE, null));
-        assertEquals(HiveTacticalPlanner.PlanId.PINCER_CONVERGENCE,
+        assertEquals(
+                HiveTacticalPlanner.PlanId.PINCER_CONVERGENCE,
                 HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_PREPARE_AMBUSH, null));
-        assertEquals(HiveTacticalPlanner.PlanId.TACTICAL_REGROUP,
+        assertEquals(
+                HiveTacticalPlanner.PlanId.TACTICAL_REGROUP,
                 HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_REGROUP_RECOVERY, null));
-        assertEquals(HiveTacticalPlanner.PlanId.PRESSURE_ASSAULT,
+        assertEquals(
+                HiveTacticalPlanner.PlanId.PRESSURE_ASSAULT,
                 HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_HUNT_PLAYER, null));
-        assertEquals(HiveTacticalPlanner.PlanId.SENSORY_SEARCH,
+        assertEquals(
+                HiveTacticalPlanner.PlanId.SENSORY_SEARCH,
                 HiveTacticalPlanner.mapHtnRootToPlanId(HiveHtnTask.TASK_HUNT_PLAYER, "INVESTIGATE_CONTACT"));
 
         HiveTacticalPlanner planner = new HiveTacticalPlanner();

@@ -673,25 +673,40 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             sys.path.insert(0, str(repo_root))
         from scripts import git_hook_runner
 
-        unrelated = git_hook_runner.plan_pre_commit_checks(["README.md", "src/main/java/Foo.java"])
+        unrelated = git_hook_runner.plan_pre_commit_checks(["README.md", "docs/notes.md"])
         self.assertEqual(unrelated["blocked_tmp"], [])
         self.assertFalse(unrelated["run_skills_check"])
         self.assertFalse(unrelated["run_mcp_unit_tests"])
+        self.assertFalse(unrelated["run_spotless_check"])
         self.assertEqual(unrelated["py_compile_targets"], [])
+
+        java_main = git_hook_runner.plan_pre_commit_checks(["src/main/java/Foo.java"])
+        self.assertTrue(java_main["run_spotless_check"])
+        self.assertFalse(java_main["run_skills_check"])
+        self.assertFalse(java_main["run_mcp_unit_tests"])
+
+        java_test = git_hook_runner.plan_pre_commit_checks(["src/test/java/BarTest.java"])
+        self.assertTrue(java_test["run_spotless_check"])
 
         skill_only = git_hook_runner.plan_pre_commit_checks([".agents/skills/mycelial-codemode/SKILL.md"])
         self.assertTrue(skill_only["run_skills_check"])
         self.assertFalse(skill_only["run_mcp_unit_tests"])
+        self.assertFalse(skill_only["run_spotless_check"])
 
         mcp_edit = git_hook_runner.plan_pre_commit_checks(["scripts/mcp/server.py", "scripts/git_hook_runner.py"])
         self.assertTrue(mcp_edit["run_skills_check"])
         self.assertTrue(mcp_edit["run_mcp_unit_tests"])
+        self.assertFalse(mcp_edit["run_spotless_check"])
         self.assertEqual(
             mcp_edit["py_compile_targets"],
             ["scripts/mcp/server.py", "scripts/git_hook_runner.py"],
         )
 
         self.assertEqual(git_hook_runner.run_pre_commit(staged_files=[".agent-tmp/scratch.py"]), 1)
+
+        with patch.object(git_hook_runner, "_execute_step", return_value=False) as spotless_fail_mock:
+            self.assertEqual(git_hook_runner.run_pre_commit(staged_files=["src/test/java/BarTest.java"]), 1)
+        self.assertEqual([call.args[0] for call in spotless_fail_mock.call_args_list], ["spotlessCheck"])
 
         with patch.object(git_hook_runner, "_execute_step", return_value=True) as exec_mock:
             push_rc = git_hook_runner.run_pre_push(repo_root=repo_root)

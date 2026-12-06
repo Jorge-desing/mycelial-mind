@@ -1,5 +1,9 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.client.DeepMyceliumSpecialEffects;
 import com.alex.mycelialmind.client.MycelialItemDecorators;
 import com.alex.mycelialmind.compat.vanilla.MycelialVanillaIntegration;
@@ -16,12 +20,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
-import org.junit.jupiter.api.Test;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -29,11 +27,11 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.junit.jupiter.api.Test;
 
 /**
  * Headless JUnit 5 coverage for NeoForge 21.1.267 native codecs, custom dimension visual
@@ -44,7 +42,8 @@ class NeoForgeNativeIntegrationTest {
     void customDataMapCodecsRoundTripAndRejectInvalidValues() {
         for (StimulusType stimulus : StimulusType.values()) {
             ModDataMaps.DamageStimulusData data = new ModDataMaps.DamageStimulusData(stimulus, 2.25F);
-            JsonElement encoded = ModDataMaps.DamageStimulusData.CODEC.encodeStart(JsonOps.INSTANCE, data)
+            JsonElement encoded = ModDataMaps.DamageStimulusData.CODEC
+                    .encodeStart(JsonOps.INSTANCE, data)
                     .getOrThrow();
             ModDataMaps.DamageStimulusData decoded = ModDataMaps.DamageStimulusData.CODEC
                     .parse(JsonOps.INSTANCE, encoded)
@@ -62,37 +61,69 @@ class NeoForgeNativeIntegrationTest {
 
         JsonObject badStimulus = new JsonObject();
         badStimulus.addProperty("stimulus", "unknown_kind");
-        assertTrue(ModDataMaps.DamageStimulusData.CODEC.parse(JsonOps.INSTANCE, badStimulus).error().isPresent());
+        assertTrue(ModDataMaps.DamageStimulusData.CODEC
+                .parse(JsonOps.INSTANCE, badStimulus)
+                .error()
+                .isPresent());
 
         JsonObject badWeight = new JsonObject();
         badWeight.addProperty("stimulus", "magic");
         badWeight.addProperty("weight_multiplier", 25.0F);
-        assertTrue(ModDataMaps.DamageStimulusData.CODEC.parse(JsonOps.INSTANCE, badWeight).error().isPresent());
+        assertTrue(ModDataMaps.DamageStimulusData.CODEC
+                .parse(JsonOps.INSTANCE, badWeight)
+                .error()
+                .isPresent());
 
         ModDataMaps.SymbioticNutrientData nutrient = new ModDataMaps.SymbioticNutrientData(18);
-        JsonElement encodedNutrient = ModDataMaps.SymbioticNutrientData.CODEC.encodeStart(JsonOps.INSTANCE, nutrient)
+        JsonElement encodedNutrient = ModDataMaps.SymbioticNutrientData.CODEC
+                .encodeStart(JsonOps.INSTANCE, nutrient)
                 .getOrThrow();
-        assertEquals(nutrient, ModDataMaps.SymbioticNutrientData.CODEC.parse(JsonOps.INSTANCE, encodedNutrient).getOrThrow());
+        assertEquals(
+                nutrient,
+                ModDataMaps.SymbioticNutrientData.CODEC
+                        .parse(JsonOps.INSTANCE, encodedNutrient)
+                        .getOrThrow());
 
         JsonObject badNutrient = new JsonObject();
         badNutrient.addProperty("stability_restore", 0);
-        assertTrue(ModDataMaps.SymbioticNutrientData.CODEC.parse(JsonOps.INSTANCE, badNutrient).error().isPresent());
+        assertTrue(ModDataMaps.SymbioticNutrientData.CODEC
+                .parse(JsonOps.INSTANCE, badNutrient)
+                .error()
+                .isPresent());
 
         ModDataMaps.PylonFuelData pylonFuel = new ModDataMaps.PylonFuelData(40);
-        JsonElement encodedFuel = ModDataMaps.PylonFuelData.CODEC.encodeStart(JsonOps.INSTANCE, pylonFuel).getOrThrow();
-        assertEquals(pylonFuel, ModDataMaps.PylonFuelData.CODEC.parse(JsonOps.INSTANCE, encodedFuel).getOrThrow());
+        JsonElement encodedFuel = ModDataMaps.PylonFuelData.CODEC
+                .encodeStart(JsonOps.INSTANCE, pylonFuel)
+                .getOrThrow();
+        assertEquals(
+                pylonFuel,
+                ModDataMaps.PylonFuelData.CODEC
+                        .parse(JsonOps.INSTANCE, encodedFuel)
+                        .getOrThrow());
 
         JsonObject badFuel = new JsonObject();
         badFuel.addProperty("charge_restore", 150);
-        assertTrue(ModDataMaps.PylonFuelData.CODEC.parse(JsonOps.INSTANCE, badFuel).error().isPresent());
+        assertTrue(ModDataMaps.PylonFuelData.CODEC
+                .parse(JsonOps.INSTANCE, badFuel)
+                .error()
+                .isPresent());
 
         ModDataMaps.TurretAmmoData turretAmmo = new ModDataMaps.TurretAmmoData(32);
-        JsonElement encodedAmmo = ModDataMaps.TurretAmmoData.CODEC.encodeStart(JsonOps.INSTANCE, turretAmmo).getOrThrow();
-        assertEquals(turretAmmo, ModDataMaps.TurretAmmoData.CODEC.parse(JsonOps.INSTANCE, encodedAmmo).getOrThrow());
+        JsonElement encodedAmmo = ModDataMaps.TurretAmmoData.CODEC
+                .encodeStart(JsonOps.INSTANCE, turretAmmo)
+                .getOrThrow();
+        assertEquals(
+                turretAmmo,
+                ModDataMaps.TurretAmmoData.CODEC
+                        .parse(JsonOps.INSTANCE, encodedAmmo)
+                        .getOrThrow());
 
         JsonObject badAmmo = new JsonObject();
         badAmmo.addProperty("ammo_restore", 100);
-        assertTrue(ModDataMaps.TurretAmmoData.CODEC.parse(JsonOps.INSTANCE, badAmmo).error().isPresent());
+        assertTrue(ModDataMaps.TurretAmmoData.CODEC
+                .parse(JsonOps.INSTANCE, badAmmo)
+                .error()
+                .isPresent());
     }
 
     @Test
@@ -134,11 +165,13 @@ class NeoForgeNativeIntegrationTest {
         assertEquals(StimulusType.values().length, stimulusColors.size());
 
         for (AdaptationTrait trait : AdaptationTrait.values()) {
-            assertEquals(MycelialItemDecorators.colorForStimulus(trait.trigger()),
+            assertEquals(
+                    MycelialItemDecorators.colorForStimulus(trait.trigger()),
                     MycelialItemDecorators.colorForTrait(trait));
         }
         for (SymbioticMutagen mutagen : SymbioticMutagen.values()) {
-            assertEquals(MycelialItemDecorators.colorForTrait(mutagen.sourceTrait()),
+            assertEquals(
+                    MycelialItemDecorators.colorForTrait(mutagen.sourceTrait()),
                     MycelialItemDecorators.colorForMutagen(mutagen));
         }
         for (FieldEngramId engram : FieldEngramId.values()) {
@@ -147,7 +180,8 @@ class NeoForgeNativeIntegrationTest {
 
         assertEquals(0, MycelialItemDecorators.threatBarWidth(-5.0D));
         assertEquals(13, MycelialItemDecorators.threatBarWidth(150.0D));
-        assertTrue(MycelialItemDecorators.threatBarWidth(50.0D) >= 6 && MycelialItemDecorators.threatBarWidth(50.0D) <= 7);
+        assertTrue(
+                MycelialItemDecorators.threatBarWidth(50.0D) >= 6 && MycelialItemDecorators.threatBarWidth(50.0D) <= 7);
 
         int lowColor = MycelialItemDecorators.threatBarColor(10.0D);
         int midColor = MycelialItemDecorators.threatBarColor(35.0D);
@@ -161,18 +195,17 @@ class NeoForgeNativeIntegrationTest {
         assertEquals(60.0D, DimensionalHomeostasisEngine.computeAttributeMitigatedValue(100.0D, 0.40D, 20.0D), 1.0e-5D);
         assertEquals(20.0D, DimensionalHomeostasisEngine.computeAttributeMitigatedValue(100.0D, 0.90D, 20.0D), 1.0e-5D);
         assertEquals(20.0D, DimensionalHomeostasisEngine.computeAttributeMitigatedValue(100.0D, 2.50D, 20.0D), 1.0e-5D);
-        assertEquals(100.0D, DimensionalHomeostasisEngine.computeAttributeMitigatedValue(100.0D, -0.50D, 20.0D), 1.0e-5D);
+        assertEquals(
+                100.0D, DimensionalHomeostasisEngine.computeAttributeMitigatedValue(100.0D, -0.50D, 20.0D), 1.0e-5D);
 
-        MycelialTooltipData.ThreatBarTooltip threatTooltip =
-                new MycelialTooltipData.ThreatBarTooltip(125.0F, true, -2);
+        MycelialTooltipData.ThreatBarTooltip threatTooltip = new MycelialTooltipData.ThreatBarTooltip(125.0F, true, -2);
         assertEquals(100.0F, threatTooltip.clampedThreat(), 1.0e-5F);
         assertEquals(0, threatTooltip.clampedTraitCount());
 
         MycelialTooltipData.TraitBadgeTooltip badge = new MycelialTooltipData.TraitBadgeTooltip(
                 MycelialTooltipData.colorForTrait(AdaptationTrait.FIRE_RESISTANT),
                 Component.literal("Pyro Surge"),
-                null
-        );
+                null);
         assertTrue(badge.accentRgb() != 0);
     }
 
@@ -194,14 +227,15 @@ class NeoForgeNativeIntegrationTest {
         assertEquals(0.70F, ModEnchantments.computeSynapticHarvestBonusChance(2), 1.0e-5F);
         assertFalse(MycelialVanillaIntegration.isNativelyImmuneToMycelialDebuffs(null));
 
-        assertEquals(MycelialBuiltInPacks.ActivePreset.DEFAULT,
-                MycelialBuiltInPacks.detectPresetFromValues(25, 64, 15));
-        assertEquals(MycelialBuiltInPacks.ActivePreset.HARDCORE_OVERMIND,
+        assertEquals(
+                MycelialBuiltInPacks.ActivePreset.DEFAULT, MycelialBuiltInPacks.detectPresetFromValues(25, 64, 15));
+        assertEquals(
+                MycelialBuiltInPacks.ActivePreset.HARDCORE_OVERMIND,
                 MycelialBuiltInPacks.detectPresetFromValues(16, 42, 10));
-        assertEquals(MycelialBuiltInPacks.ActivePreset.RELAXED_RESEARCH,
+        assertEquals(
+                MycelialBuiltInPacks.ActivePreset.RELAXED_RESEARCH,
                 MycelialBuiltInPacks.detectPresetFromValues(38, 64, 24));
-        assertEquals(MycelialBuiltInPacks.ActivePreset.CUSTOM,
-                MycelialBuiltInPacks.detectPresetFromValues(99, 64, 15));
+        assertEquals(MycelialBuiltInPacks.ActivePreset.CUSTOM, MycelialBuiltInPacks.detectPresetFromValues(99, 64, 15));
 
         Path repoRoot = TestRepoPaths.resolveRepoRoot();
         Path logo = repoRoot.resolve("src/main/resources/mycelialmind_logo.png");
@@ -209,9 +243,11 @@ class NeoForgeNativeIntegrationTest {
 
         for (String bossLoot : List.of("spore_behemoth.json", "hive_core.json", "apex_matriarch.json")) {
             String json = Files.readString(
-                    repoRoot.resolve("src/generated/resources/data/mycelialmind/loot_table/entities").resolve(bossLoot),
+                    repoRoot.resolve("src/generated/resources/data/mycelialmind/loot_table/entities")
+                            .resolve(bossLoot),
                     StandardCharsets.UTF_8);
-            assertTrue(json.contains("minecraft:enchant_randomly")
+            assertTrue(
+                    json.contains("minecraft:enchant_randomly")
                             && json.contains("mycelialmind:antimycotic")
                             && json.contains("mycelialmind:bio_ward")
                             && json.contains("mycelialmind:synaptic_harvest"),
@@ -221,18 +257,21 @@ class NeoForgeNativeIntegrationTest {
         for (String packName : List.of("hardcore_overmind", "relaxed_research")) {
             Path packRoot = repoRoot.resolve("src/main/resources/packs").resolve(packName);
             JsonObject packMeta = JsonParser.parseString(
-                    Files.readString(packRoot.resolve("pack.mcmeta"), StandardCharsets.UTF_8)).getAsJsonObject();
+                            Files.readString(packRoot.resolve("pack.mcmeta"), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
             assertEquals(48, packMeta.getAsJsonObject("pack").get("pack_format").getAsInt());
 
             for (String relMap : List.of(
                     "data/mycelialmind/data_maps/damage_type/damage_stimulus.json",
                     "data/mycelialmind/data_maps/item/pylon_fuel.json",
                     "data/mycelialmind/data_maps/item/turret_ammo.json",
-                    "data/mycelialmind/data_maps/item/symbiotic_nutrient.json"
-            )) {
+                    "data/mycelialmind/data_maps/item/symbiotic_nutrient.json")) {
                 JsonObject mapObj = JsonParser.parseString(
-                        Files.readString(packRoot.resolve(relMap), StandardCharsets.UTF_8)).getAsJsonObject();
-                assertTrue(mapObj.has("values") && !mapObj.getAsJsonObject("values").isEmpty(),
+                                Files.readString(packRoot.resolve(relMap), StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+                assertTrue(
+                        mapObj.has("values")
+                                && !mapObj.getAsJsonObject("values").isEmpty(),
                         "Built-in pack " + packName + " missing values in " + relMap);
             }
         }
@@ -269,17 +308,26 @@ class NeoForgeNativeIntegrationTest {
 
         // Counter-Adaptation Window & Cauterization Echo pure rules
         assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(null, 60, StimulusType.MELEE));
-        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 0, StimulusType.MELEE));
-        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, StimulusType.PROJECTILE));
-        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, null));
-        assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, StimulusType.MELEE));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(
+                StimulusType.PROJECTILE, 0, StimulusType.MELEE));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(
+                StimulusType.PROJECTILE, 40, StimulusType.PROJECTILE));
+        assertFalse(
+                com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(StimulusType.PROJECTILE, 40, null));
+        assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.isCounterBreak(
+                StimulusType.PROJECTILE, 40, StimulusType.MELEE));
         assertEquals(1.35F, com.alex.mycelialmind.hive.AdaptationCounterWindow.computeBreakMultiplier(false), 1.0e-5F);
         assertEquals(1.20F, com.alex.mycelialmind.hive.AdaptationCounterWindow.computeBreakMultiplier(true), 1.0e-5F);
-        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(false, false, 200L, -1L));
-        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, true, 200L, -1L));
-        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, false, 200L, 120L));
-        assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, false, 200L, -1L));
-        assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, false, 240L, 120L));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(
+                false, false, 200L, -1L));
+        assertFalse(
+                com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, true, 200L, -1L));
+        assertFalse(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(
+                true, false, 200L, 120L));
+        assertTrue(
+                com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(true, false, 200L, -1L));
+        assertTrue(com.alex.mycelialmind.hive.AdaptationCounterWindow.canTriggerCauterizationEcho(
+                true, false, 240L, 120L));
 
         assertFalse(hotChunk.tryConsumeCauterizationEcho(300L));
         assertTrue(epigenetics.tryConsumeCauterizationEcho(500L));
@@ -287,14 +335,25 @@ class NeoForgeNativeIntegrationTest {
         assertTrue(epigenetics.tryConsumeCauterizationEcho(620L));
 
         // Colony Symbiotic Resonance pure math (>= 1.0 floor always)
-        assertEquals(1.15D, com.alex.mycelialmind.colony.ColonySymbioticResonance
-                .computeResonantThreatAmplifier(1.30D, true, false), 1.0e-6D);
-        assertEquals(1.30D, com.alex.mycelialmind.colony.ColonySymbioticResonance
-                .computeResonantThreatAmplifier(1.30D, false, false), 1.0e-6D);
-        assertEquals(1.30D, com.alex.mycelialmind.colony.ColonySymbioticResonance
-                .computeResonantThreatAmplifier(1.30D, true, true), 1.0e-6D);
-        assertEquals(1.0D, com.alex.mycelialmind.colony.ColonySymbioticResonance
-                .computeResonantThreatAmplifier(0.75D, true, false), 1.0e-6D);
+        assertEquals(
+                1.15D,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeResonantThreatAmplifier(
+                        1.30D, true, false),
+                1.0e-6D);
+        assertEquals(
+                1.30D,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeResonantThreatAmplifier(
+                        1.30D, false, false),
+                1.0e-6D);
+        assertEquals(
+                1.30D,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeResonantThreatAmplifier(1.30D, true, true),
+                1.0e-6D);
+        assertEquals(
+                1.0D,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeResonantThreatAmplifier(
+                        0.75D, true, false),
+                1.0e-6D);
 
         var restored = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
         restored.deserializeNBT(null, epigenetics.serializeNBT(null));
@@ -306,11 +365,14 @@ class NeoForgeNativeIntegrationTest {
         assertFalse(com.alex.mycelialmind.config.MycelialConfig.evaluateConfigFlag("nonexistent_flag"));
         assertTrue(new com.alex.mycelialmind.recipe.MycelialConfigCondition("fe_integration").test(null));
 
-        assertEquals("mycelialmind.command.status",
+        assertEquals(
+                "mycelialmind.command.status",
                 com.alex.mycelialmind.command.MycelialPermissions.COMMAND_STATUS.getNodeName());
-        assertEquals("mycelialmind.command.admin",
+        assertEquals(
+                "mycelialmind.command.admin",
                 com.alex.mycelialmind.command.MycelialPermissions.COMMAND_ADMIN.getNodeName());
-        assertEquals("mycelialmind.command.debug",
+        assertEquals(
+                "mycelialmind.command.debug",
                 com.alex.mycelialmind.command.MycelialPermissions.COMMAND_DEBUG.getNodeName());
 
         Path repoRoot = TestRepoPaths.resolveRepoRoot();
@@ -340,43 +402,70 @@ class NeoForgeNativeIntegrationTest {
         scar.recordPurificationTrauma(80.0F, 50L);
         assertEquals("cauterized_scar", scar.getEpigeneticStateId());
 
-        assertEquals(0, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeEpigeneticAssimilationBiomass(0.0F, 2));
-        assertEquals(12, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeEpigeneticAssimilationBiomass(12.0F, 2));
-        assertEquals(1.25F, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, true), 1.0e-5F);
-        assertEquals(1.0F, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, false), 1.0e-5F);
-        assertEquals(1.0F, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(false, true), 1.0e-5F);
+        assertEquals(
+                0, com.alex.mycelialmind.colony.ColonySymbioticResonance.computeEpigeneticAssimilationBiomass(0.0F, 2));
+        assertEquals(
+                12,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeEpigeneticAssimilationBiomass(12.0F, 2));
+        assertEquals(
+                1.25F,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, true),
+                1.0e-5F);
+        assertEquals(
+                1.0F,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, false),
+                1.0e-5F);
+        assertEquals(
+                1.0F,
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(false, true),
+                1.0e-5F);
 
-        double scarStress = com.alex.mycelialmind.world.DimensionalHomeostasisEngine
-                .computeEpigeneticHomeostasisDelta(10.0F, 100.0F, false);
+        double scarStress = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(
+                10.0F, 100.0F, false);
         assertEquals(1.8D, scarStress, 1.0e-6D);
-        double scarBuffered = com.alex.mycelialmind.world.DimensionalHomeostasisEngine
-                .computeEpigeneticHomeostasisDelta(10.0F, 100.0F, true);
+        double scarBuffered =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(
+                        10.0F, 100.0F, true);
         assertEquals(1.0D, scarBuffered, 1.0e-6D);
-        double hyperResonant = com.alex.mycelialmind.world.DimensionalHomeostasisEngine
-                .computeEpigeneticHomeostasisDelta(75.0F, 0.0F, true);
+        double hyperResonant =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(
+                        75.0F, 0.0F, true);
         assertEquals(-1.2D, hyperResonant, 1.0e-6D);
     }
 
     @Test
     void hyphalSignalWarfarePureRulesWorkEndToEnd() {
-        assertEquals(0.0D,
+        assertEquals(
+                0.0D,
                 com.alex.mycelialmind.colony.ColonySymbioticResonance.computeDialectHyphalDisruptionDrop(0, 2),
                 1.0e-6D);
-        assertEquals(11.5D,
+        assertEquals(
+                11.5D,
                 com.alex.mycelialmind.colony.ColonySymbioticResonance.computeDialectHyphalDisruptionDrop(2, 3),
                 1.0e-6D);
-        assertEquals(24.0D,
+        assertEquals(
+                24.0D,
                 com.alex.mycelialmind.colony.ColonySymbioticResonance.computeDialectHyphalDisruptionDrop(12, 3),
                 1.0e-6D);
-        assertTrue(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true));
-        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(false));
-        assertTrue(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true, 1, true));
-        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true, 2, true));
-        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true, 0, false));
-        assertTrue(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, true, 5.0F));
-        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(false, true, true, 5.0F));
-        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, false, true, 5.0F));
-        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, false, 5.0F));
-        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, true, 0.5F));
+        assertTrue(
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(true));
+        assertFalse(
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(false));
+        assertTrue(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(
+                true, 1, true));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(
+                true, 2, true));
+        assertFalse(com.alex.mycelialmind.colony.ColonySymbioticResonance.shouldSuppressHyphalAmbushUnderDeception(
+                true, 0, false));
+        assertTrue(
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, true, 5.0F));
+        assertFalse(
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(false, true, true, 5.0F));
+        assertFalse(
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, false, true, 5.0F));
+        assertFalse(
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, false, 5.0F));
+        assertFalse(
+                com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, true, 0.5F));
     }
 }

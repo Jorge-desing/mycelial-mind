@@ -1,5 +1,9 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.hive.HiveCombatTelemetryStats;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.util.MycelialRateLimiter;
@@ -8,16 +12,11 @@ import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNetworkTopology;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import io.github.bucket4j.TimeMeter;
-import net.minecraft.core.BlockPos;
-import org.junit.jupiter.api.Test;
-
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import net.minecraft.core.BlockPos;
+import org.junit.jupiter.api.Test;
 
 class JavaCoreLibrariesIntegrationTest {
 

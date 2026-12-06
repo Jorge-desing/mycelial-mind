@@ -1,10 +1,10 @@
 package com.alex.mycelialmind;
 
-import com.alex.mycelialmind.client.model.ModelAnimationMath;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+import com.alex.mycelialmind.client.model.ModelAnimationMath;
+import org.junit.jupiter.api.Test;
 
 class SpringAnimationTest {
     @Test

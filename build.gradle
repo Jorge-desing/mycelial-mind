@@ -388,7 +388,8 @@ tasks.withType(JavaCompile).configureEach {
 
 spotless {
     java {
-        target 'src/main/java/**/*.java'
+        target 'src/main/java/**/*.java', 'src/test/java/**/*.java'
+        toggleOffOn()
         removeUnusedImports()
         palantirJavaFormat('2.50.0')
         trimTrailingWhitespace()

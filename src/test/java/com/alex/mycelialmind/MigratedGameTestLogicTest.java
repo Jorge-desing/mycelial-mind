@@ -1,16 +1,18 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.alex.mycelialmind.colony.ColonySiteHabit;
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.colony.SymbiontRank;
 import com.alex.mycelialmind.colony.SymbiontTemperament;
-import com.alex.mycelialmind.network.ClientColonyCache;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
+import com.alex.mycelialmind.network.ClientColonyCache;
 import com.alex.mycelialmind.network.DiscoverySyncPayload;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.network.PinExpeditionGoalPayload;
@@ -22,15 +24,12 @@ import com.alex.mycelialmind.world.SynapticNodeType;
 import com.alex.mycelialmind.world.WorldgenAuditEngine;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.nbt.CompoundTag;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import org.junit.jupiter.api.Test;
 
 /**
  * Pure-logic tests migrated from MycelialGameTests so they execute in headless
@@ -44,21 +43,47 @@ class MigratedGameTestLogicTest {
         BlockPos outpost = new BlockPos(20, 64, -8);
         UUID courierId = UUID.fromString("f7a71d64-fec4-4c35-b2fc-42d43eaf6710");
         var courier = new ClientColonyCache.WorkerSnapshot(
-                courierId, SymbiontCaste.COURIER, SymbiontRank.ADEPT,
-                SymbiontTemperament.CURIOUS, 82, 17, 91, false, 125);
+                courierId,
+                SymbiontCaste.COURIER,
+                SymbiontRank.ADEPT,
+                SymbiontTemperament.CURIOUS,
+                82,
+                17,
+                91,
+                false,
+                125);
         var memory = new ClientColonyCache.SiteMemorySnapshot(
-                nexus, ColonySiteHabit.ESCORTED_COURIER.ordinal(), ColonySiteHabit.NONE.ordinal(),
-                2, 2, 0, 1, 2);
+                nexus, ColonySiteHabit.ESCORTED_COURIER.ordinal(), ColonySiteHabit.NONE.ordinal(), 2, 2, 0, 1, 2);
         var reconstructionWitness = new ClientColonyCache.ReconstructionWitnessSnapshot(
                 courierId, ColonySiteHabit.ESCORTED_COURIER.ordinal(), outpost, 2);
         var reconstruction = new ClientColonyCache.ReconstructionSnapshot(
-                outpost, nexus, true, 123L, 0b101, 0b001, courierId, 1,
-                null, 0, 0, List.of(reconstructionWitness));
+                outpost, nexus, true, 123L, 0b101, 0b001, courierId, 1, null, 0, 0, List.of(reconstructionWitness));
         SovereignColonySyncPayload original = new SovereignColonySyncPayload(
-                true, true, nexus, 2, 40, 8, 96, 250, 3, 91,
-                1, 1, 0, 2, 1, 0,
-                List.of(courier), List.of(memory), true, nexus, outpost,
-                ColonySiteHabit.ESCORTED_COURIER.ordinal(), true, List.of(reconstruction), true);
+                true,
+                true,
+                nexus,
+                2,
+                40,
+                8,
+                96,
+                250,
+                3,
+                91,
+                1,
+                1,
+                0,
+                2,
+                1,
+                0,
+                List.of(courier),
+                List.of(memory),
+                true,
+                nexus,
+                outpost,
+                ColonySiteHabit.ESCORTED_COURIER.ordinal(),
+                true,
+                List.of(reconstruction),
+                true);
         ByteBuf buf = Unpooled.buffer();
         try {
             SovereignColonySyncPayload.STREAM_CODEC.encode(buf, original);
@@ -84,8 +109,7 @@ class MigratedGameTestLogicTest {
         hive.recordStimulus(StimulusType.MAGIC, Double.NaN, 5L);
         hive.recordStimulus(StimulusType.EXPLOSION, -50.0, 6L);
         for (int i = 0; i < 30; i++) {
-            hive.recordCombatHotspot(new BlockPos(i * 32, 64, i * 32), 10.0 + i, i,
-                    StimulusType.FIRE);
+            hive.recordCombatHotspot(new BlockPos(i * 32, 64, i * 32), 10.0 + i, i, StimulusType.FIRE);
         }
         hive.recordMobCasualty(StimulusType.PROJECTILE);
         hive.recordMobCasualty(StimulusType.PROJECTILE);
@@ -123,8 +147,10 @@ class MigratedGameTestLogicTest {
         assertEquals(StimulusType.FIRE, loaded.getHottestSpot().dominantThreat());
         assertEquals(2, loaded.getCasualties(StimulusType.PROJECTILE));
         assertEquals(StimulusType.PROJECTILE, loaded.getMostLethalStimulus());
-        assertEquals(hive.getTraitMastery(AdaptationTrait.MELEE_THORNS),
-                loaded.getTraitMastery(AdaptationTrait.MELEE_THORNS), 1.0E-6);
+        assertEquals(
+                hive.getTraitMastery(AdaptationTrait.MELEE_THORNS),
+                loaded.getTraitMastery(AdaptationTrait.MELEE_THORNS),
+                1.0E-6);
         assertEquals(12L, loaded.getActiveTraitStateRevision());
         assertTrue(loaded.hasTrait(AdaptationTrait.FIRE_RESISTANT));
         assertTrue(loaded.hasTier2Trait(AdaptationTrait.FIRE_RESISTANT));
@@ -165,12 +191,27 @@ class MigratedGameTestLogicTest {
         BlockPos nodePos = new BlockPos(20, 64, 15);
         BlockPos pylonPos = new BlockPos(5, 64, 5);
         HiveSyncPayload payload = new HiveSyncPayload(
-                42.0, 1 << AdaptationTrait.PROJECTILE_DEFLECT.ordinal(), 0, 0, true, true, nodePos, 2, 0,
-                10, 20, 5, 0, 0,
-                3, 1, 24, 28, anchor,
+                42.0,
+                1 << AdaptationTrait.PROJECTILE_DEFLECT.ordinal(),
+                0,
+                0,
+                true,
+                true,
+                nodePos,
+                2,
+                0,
+                10,
+                20,
+                5,
+                0,
+                0,
+                3,
+                1,
+                24,
+                28,
+                anchor,
                 List.of(new HiveSyncPayload.NodeMarker(nodePos, SynapticNodeType.INCUBATOR)),
-                List.of(pylonPos)
-        );
+                List.of(pylonPos));
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
@@ -183,7 +224,8 @@ class MigratedGameTestLogicTest {
             assertEquals(3, decoded.totalNodes());
             assertEquals(1, decoded.totalPylons());
             assertEquals(1, decoded.nearbyNodes().size());
-            assertEquals(SynapticNodeType.INCUBATOR, decoded.nearbyNodes().get(0).type());
+            assertEquals(
+                    SynapticNodeType.INCUBATOR, decoded.nearbyNodes().get(0).type());
             assertEquals(1, decoded.nearbyPylons().size());
             assertEquals(pylonPos, decoded.nearbyPylons().get(0));
         } finally {
@@ -194,11 +236,36 @@ class MigratedGameTestLogicTest {
     @Test
     void hiveSyncPayloadV6PreservesFungalTideSeconds() {
         HiveSyncPayload payload = new HiveSyncPayload(
-                82.0, 1, 0, 0, false, false, BlockPos.ZERO, 2, 0,
-                10, 20, 30, 0, 0,
-                4, 1, 24, 28, BlockPos.ZERO, List.of(), List.of(), 275,
-                0, 0, 0, 0, -1, 0, 0, 0
-        );
+                82.0,
+                1,
+                0,
+                0,
+                false,
+                false,
+                BlockPos.ZERO,
+                2,
+                0,
+                10,
+                20,
+                30,
+                0,
+                0,
+                4,
+                1,
+                24,
+                28,
+                BlockPos.ZERO,
+                List.of(),
+                List.of(),
+                275,
+                0,
+                0,
+                0,
+                0,
+                -1,
+                0,
+                0,
+                0);
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             HiveSyncPayload.STREAM_CODEC.encode(buf, payload);
@@ -211,22 +278,14 @@ class MigratedGameTestLogicTest {
 
     @Test
     void worldgenAuditSpatialSpacingAndClusterMetrics() {
-        List<BlockPos> outbreaks = List.of(
-                new BlockPos(0, 64, 0),
-                new BlockPos(30, 64, 0),
-                new BlockPos(100, 64, 0)
-        );
+        List<BlockPos> outbreaks = List.of(new BlockPos(0, 64, 0), new BlockPos(30, 64, 0), new BlockPos(100, 64, 0));
         var nnStats = WorldgenAuditEngine.computeNearestNeighbor(outbreaks, outbreaks, true, true);
         assertEquals(3, nnStats.count());
         assertEquals(30.0, nnStats.min(), 0.1);
         assertEquals(30.0, nnStats.p50(), 0.1);
         assertEquals(70.0, nnStats.max(), 0.1);
 
-        List<BlockPos> nodes = List.of(
-                new BlockPos(0, 64, 0),
-                new BlockPos(20, 64, 0),
-                new BlockPos(80, 64, 0)
-        );
+        List<BlockPos> nodes = List.of(new BlockPos(0, 64, 0), new BlockPos(20, 64, 0), new BlockPos(80, 64, 0));
         var netStats = WorldgenAuditEngine.computeNetworkStats(nodes, 28, null);
         assertEquals(1, netStats.activeLinks());
         assertEquals(2, netStats.connectedComponents());
@@ -238,13 +297,13 @@ class MigratedGameTestLogicTest {
     void worldgenAuditPreservesQuantilesAndDisconnectedNodes() {
         var empty = WorldgenAuditEngine.computeNearestNeighbor(List.of(), List.of(), false, true);
         assertEquals(0, empty.count());
-        var sources = List.of(new BlockPos(1, 0, 0), new BlockPos(2, 0, 0),
-                new BlockPos(4, 0, 0), new BlockPos(8, 0, 0));
+        var sources =
+                List.of(new BlockPos(1, 0, 0), new BlockPos(2, 0, 0), new BlockPos(4, 0, 0), new BlockPos(8, 0, 0));
         var stats = WorldgenAuditEngine.computeNearestNeighbor(sources, List.of(BlockPos.ZERO), false, true);
         assertEquals(3.0, stats.p50(), 1e-12);
         assertEquals(6.8, stats.p90(), 1e-12);
-        var single = WorldgenAuditEngine.computeNearestNeighbor(List.of(new BlockPos(7, 0, 0)),
-                List.of(BlockPos.ZERO), false, true);
+        var single = WorldgenAuditEngine.computeNearestNeighbor(
+                List.of(new BlockPos(7, 0, 0)), List.of(BlockPos.ZERO), false, true);
         assertEquals(7.0, single.p90(), 1e-12);
         var noNodes = WorldgenAuditEngine.computeNetworkStats(List.of(), 1, null);
         assertEquals(0, noNodes.connectedComponents());
@@ -270,7 +329,8 @@ class MigratedGameTestLogicTest {
             int links = 0;
             for (int i = 0; i < count; i++) {
                 for (int j = i + 1; j < count; j++) {
-                    if (com.alex.mycelialmind.world.PurificationZoneTracker.isWithinLinkRange(nodes.get(i), nodes.get(j), radius)) {
+                    if (com.alex.mycelialmind.world.PurificationZoneTracker.isWithinLinkRange(
+                            nodes.get(i), nodes.get(j), radius)) {
                         links++;
                         int a = i, b = j;
                         while (parents[a] != a) a = parents[a];
@@ -288,7 +348,8 @@ class MigratedGameTestLogicTest {
             var result = WorldgenAuditEngine.computeNetworkStats(nodes, radius, null);
             assertEquals(links, result.activeLinks());
             assertEquals(sizes.size(), result.connectedComponents());
-            assertEquals(sizes.values().stream().mapToInt(Integer::intValue).max().orElse(0), result.largestClusterSize());
+            assertEquals(
+                    sizes.values().stream().mapToInt(Integer::intValue).max().orElse(0), result.largestClusterSize());
             assertEquals(sizes.values().stream().filter(size -> size == 1).count(), result.isolatedNodes());
         }
     }
@@ -307,7 +368,7 @@ class MigratedGameTestLogicTest {
             }
             java.util.Collections.sort(distances);
             var stats = WorldgenAuditEngine.computeNearestNeighbor(sources, List.of(BlockPos.ZERO), false, true);
-            for (double q : new double[]{0.5, 0.9}) {
+            for (double q : new double[] {0.5, 0.9}) {
                 double index = q * (count - 1);
                 int lo = (int) Math.floor(index), hi = (int) Math.ceil(index);
                 double fraction = index - lo;
@@ -320,12 +381,38 @@ class MigratedGameTestLogicTest {
     @Test
     void hiveSyncPayloadV9PreservesSquadTacticalStatus() {
         HiveSyncPayload original = new HiveSyncPayload(
-                55.0, 1, 0, 0, false, false, BlockPos.ZERO, 2, 0,
-                10, 20, 0, 0, 0, 1, 0, 24, 28, BlockPos.ZERO, List.of(), List.of(), 0,
-                0, 0, 0, 0, -1, 0, 0, 0.0,
+                55.0,
+                1,
+                0,
+                0,
+                false,
+                false,
+                BlockPos.ZERO,
+                2,
+                0,
+                10,
+                20,
+                0,
+                0,
+                0,
+                1,
+                0,
+                24,
+                28,
+                BlockPos.ZERO,
+                List.of(),
+                List.of(),
+                0,
+                0,
+                0,
+                0,
+                0,
+                -1,
+                0,
+                0,
+                0.0,
                 SynapticCommandSystem.SquadTacticalStatus.FRENZY.id(),
-                8
-        );
+                8);
         ByteBuf buf = Unpooled.buffer();
         try {
             HiveSyncPayload.STREAM_CODEC.encode(buf, original);
@@ -340,7 +427,14 @@ class MigratedGameTestLogicTest {
     @Test
     void discoverySyncAndPinExpeditionGoalPayloadsRoundTrip() {
         DiscoverySyncPayload original = new DiscoverySyncPayload(
-                0x15, 0x02, 0x01, 0x04, 0x07, 2, 65, 2,
+                0x15,
+                0x02,
+                0x01,
+                0x04,
+                0x07,
+                2,
+                65,
+                2,
                 ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION.id(),
                 "minecraft:overworld",
                 ProgressionGoalEngine.ExpeditionGoal.USE_TO_ADVANTAGE.id(),
@@ -349,8 +443,7 @@ class MigratedGameTestLogicTest {
                         | ProgressionGoalEngine.RESEARCH_BIT_ADAPTATION_IDENTIFIED,
                 14500,
                 2500,
-                0x19
-        );
+                0x19);
         ByteBuf buf = Unpooled.buffer();
         try {
             DiscoverySyncPayload.STREAM_CODEC.encode(buf, original);
@@ -363,8 +456,8 @@ class MigratedGameTestLogicTest {
             buf.release();
         }
 
-        PinExpeditionGoalPayload pinOrig = new PinExpeditionGoalPayload(
-                ProgressionGoalEngine.ExpeditionGoal.RECLAIM_CAVE.id());
+        PinExpeditionGoalPayload pinOrig =
+                new PinExpeditionGoalPayload(ProgressionGoalEngine.ExpeditionGoal.RECLAIM_CAVE.id());
         ByteBuf pinBuf = Unpooled.buffer();
         try {
             PinExpeditionGoalPayload.STREAM_CODEC.encode(pinBuf, pinOrig);
@@ -377,8 +470,7 @@ class MigratedGameTestLogicTest {
 
     @Test
     void gameTestRegistryFilterMatchesBatchClassMethodAndGlobs() {
-        assertTrue(MycelialGameTestRegistry.matchesFilter(
-                "", "MycelialGameTests", "anyTest", "defaultBatch"));
+        assertTrue(MycelialGameTestRegistry.matchesFilter("", "MycelialGameTests", "anyTest", "defaultBatch"));
         assertTrue(MycelialGameTestRegistry.matchesFilter(
                 "homeostasis", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
         assertTrue(MycelialGameTestRegistry.matchesFilter(
@@ -386,7 +478,10 @@ class MigratedGameTestLogicTest {
         assertTrue(MycelialGameTestRegistry.matchesFilter(
                 "acidRainTest", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
         assertTrue(MycelialGameTestRegistry.matchesFilter(
-                "HomeostasisAndHyphalGameTests.acidRainTest", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
+                "HomeostasisAndHyphalGameTests.acidRainTest",
+                "HomeostasisAndHyphalGameTests",
+                "acidRainTest",
+                "homeostasis"));
         assertTrue(MycelialGameTestRegistry.matchesFilter(
                 "other,*Rain*,nope", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
         assertTrue(MycelialGameTestRegistry.matchesFilter(

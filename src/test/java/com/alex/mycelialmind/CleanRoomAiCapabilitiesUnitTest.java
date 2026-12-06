@@ -1,17 +1,16 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.alex.mycelialmind.hive.MobEpisodicMemory;
 import com.alex.mycelialmind.hive.MobThreatTable;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine;
 import com.alex.mycelialmind.hive.TacticalEvasionEngine.KiteBand;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
-
-import java.util.UUID;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class CleanRoomAiCapabilitiesUnitTest {
     @Test
@@ -37,7 +36,8 @@ class CleanRoomAiCapabilitiesUnitTest {
         assertEquals(b, tied.selectHighestThreat(a, 205L, id -> true, id -> id.equals(b)));
 
         // Expiration & pruning after DEFAULT_MAX_TRACKING_TICKS
-        assertNull(tied.selectHighestThreat(a, 200L + MobThreatTable.DEFAULT_MAX_TRACKING_TICKS, id -> true, id -> false));
+        assertNull(
+                tied.selectHighestThreat(a, 200L + MobThreatTable.DEFAULT_MAX_TRACKING_TICKS, id -> true, id -> false));
         assertEquals(0, tied.size());
 
         // Invalidation removes entry
@@ -100,16 +100,20 @@ class CleanRoomAiCapabilitiesUnitTest {
         assertEquals(KiteBand.NONE, TacticalEvasionEngine.evaluateKiteBand(26.0D, KiteBand.NONE, 0.10F, false));
         assertEquals(KiteBand.STANDARD, TacticalEvasionEngine.evaluateKiteBand(18.0D, KiteBand.NONE, 0.10F, false));
         assertEquals(KiteBand.EMERGENCY, TacticalEvasionEngine.evaluateKiteBand(18.0D, KiteBand.NONE, 0.10F, true));
-        assertEquals(KiteBand.EMERGENCY, TacticalEvasionEngine.evaluateKiteBand(24.0D, KiteBand.EMERGENCY, 0.10F, false));
-        assertEquals(KiteBand.STANDARD, TacticalEvasionEngine.evaluateKiteBand(32.0D, KiteBand.EMERGENCY, 0.10F, false));
+        assertEquals(
+                KiteBand.EMERGENCY, TacticalEvasionEngine.evaluateKiteBand(24.0D, KiteBand.EMERGENCY, 0.10F, false));
+        assertEquals(
+                KiteBand.STANDARD, TacticalEvasionEngine.evaluateKiteBand(32.0D, KiteBand.EMERGENCY, 0.10F, false));
 
         assertTrue(TacticalEvasionEngine.kiteSpeedMultiplier(KiteBand.EMERGENCY)
                 > TacticalEvasionEngine.kiteSpeedMultiplier(KiteBand.STANDARD));
 
         // Hazard evade vector steers away from hazard and biases toward safe rear node, ignoring hazard-side node
-        Vec3 awayWithSafeNode = TacticalEvasionEngine.computeHazardEvadeVector(10.0D, 0.0D, 0.0D, 0.0D, new BlockPos(20, 64, 10));
+        Vec3 awayWithSafeNode =
+                TacticalEvasionEngine.computeHazardEvadeVector(10.0D, 0.0D, 0.0D, 0.0D, new BlockPos(20, 64, 10));
         assertTrue(awayWithSafeNode.x > 0.7D && awayWithSafeNode.z > 0.15D);
-        Vec3 awayIgnoringUnsafeNode = TacticalEvasionEngine.computeHazardEvadeVector(10.0D, 0.0D, 0.0D, 0.0D, new BlockPos(-10, 64, 10));
+        Vec3 awayIgnoringUnsafeNode =
+                TacticalEvasionEngine.computeHazardEvadeVector(10.0D, 0.0D, 0.0D, 0.0D, new BlockPos(-10, 64, 10));
         assertEquals(1.0D, awayIgnoringUnsafeNode.x, 0.001D);
         assertEquals(0.0D, awayIgnoringUnsafeNode.z, 0.001D);
 

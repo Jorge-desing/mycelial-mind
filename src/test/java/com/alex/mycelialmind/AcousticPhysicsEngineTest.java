@@ -1,5 +1,9 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.hive.AcousticPhysicsEngine;
 import com.alex.mycelialmind.hive.AcousticPhysicsEngine.AcousticEnvironment;
@@ -7,10 +11,6 @@ import com.alex.mycelialmind.hive.AcousticPhysicsEngine.MaterialAbsorption;
 import com.alex.mycelialmind.hive.AcousticPhysicsEngine.SwarmVoiceBudget;
 import com.alex.mycelialmind.hive.AcousticPhysicsEngine.VoicePriority;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Pure JUnit 5 verification for OpenAL EFX acoustic physics, material raycast occlusion curves,
@@ -34,10 +34,14 @@ public class AcousticPhysicsEngineTest {
         assertEquals(0.0F, AcousticPhysicsEngine.computeOcclusionFactor(-1.5F), 1e-6F);
         assertEquals(0.0F, AcousticPhysicsEngine.computeOcclusionFactor(Float.NaN), 1e-6F);
 
-        float occLeaves = AcousticPhysicsEngine.computeOcclusionFactor(MaterialAbsorption.FOLIAGE_GLASS_WATER.absorptionPerBlock());
-        float occStone1 = AcousticPhysicsEngine.computeOcclusionFactor(MaterialAbsorption.STONE_DEEPSLATE_METAL.absorptionPerBlock());
-        float occStone2 = AcousticPhysicsEngine.computeOcclusionFactor(MaterialAbsorption.STONE_DEEPSLATE_METAL.absorptionPerBlock() * 2.0F);
-        float occDense = AcousticPhysicsEngine.computeOcclusionFactor(MaterialAbsorption.DENSE_BARRIER_OBSIDIAN.absorptionPerBlock() * 3.0F);
+        float occLeaves = AcousticPhysicsEngine.computeOcclusionFactor(
+                MaterialAbsorption.FOLIAGE_GLASS_WATER.absorptionPerBlock());
+        float occStone1 = AcousticPhysicsEngine.computeOcclusionFactor(
+                MaterialAbsorption.STONE_DEEPSLATE_METAL.absorptionPerBlock());
+        float occStone2 = AcousticPhysicsEngine.computeOcclusionFactor(
+                MaterialAbsorption.STONE_DEEPSLATE_METAL.absorptionPerBlock() * 2.0F);
+        float occDense = AcousticPhysicsEngine.computeOcclusionFactor(
+                MaterialAbsorption.DENSE_BARRIER_OBSIDIAN.absorptionPerBlock() * 3.0F);
 
         assertTrue(occLeaves > 0.05F && occLeaves < occStone1);
         assertTrue(occStone1 < occStone2 && occStone2 < occDense && occDense <= 1.0F);
@@ -55,19 +59,26 @@ public class AcousticPhysicsEngineTest {
 
     @Test
     void environmentClassificationAndAirAbsorptionRespectBiomeAndGeometry() {
-        assertEquals(AcousticEnvironment.OPEN_AIR,
+        assertEquals(
+                AcousticEnvironment.OPEN_AIR,
                 AcousticPhysicsEngine.classifyEnvironment(false, false, false, true, 0.0F, 14.0F));
-        assertEquals(AcousticEnvironment.FOREST_CANOPY,
+        assertEquals(
+                AcousticEnvironment.FOREST_CANOPY,
                 AcousticPhysicsEngine.classifyEnvironment(false, false, false, true, 0.35F, 8.0F));
-        assertEquals(AcousticEnvironment.CAVERN_SINKHOLE,
+        assertEquals(
+                AcousticEnvironment.CAVERN_SINKHOLE,
                 AcousticPhysicsEngine.classifyEnvironment(false, true, false, true, 0.20F, 10.0F));
-        assertEquals(AcousticEnvironment.CAVERN_SINKHOLE,
+        assertEquals(
+                AcousticEnvironment.CAVERN_SINKHOLE,
                 AcousticPhysicsEngine.classifyEnvironment(false, false, false, false, 0.65F, 6.0F));
-        assertEquals(AcousticEnvironment.SANCTUM_VAULT,
+        assertEquals(
+                AcousticEnvironment.SANCTUM_VAULT,
                 AcousticPhysicsEngine.classifyEnvironment(false, false, false, false, 0.70F, 11.5F));
-        assertEquals(AcousticEnvironment.SANCTUM_VAULT,
+        assertEquals(
+                AcousticEnvironment.SANCTUM_VAULT,
                 AcousticPhysicsEngine.classifyEnvironment(true, false, true, false, 0.50F, 8.0F));
-        assertEquals(AcousticEnvironment.DEEP_MYCELIUM_ABYSS,
+        assertEquals(
+                AcousticEnvironment.DEEP_MYCELIUM_ABYSS,
                 AcousticPhysicsEngine.classifyEnvironment(true, false, false, false, 0.20F, 12.0F));
 
         assertTrue(AcousticPhysicsEngine.computeAirAbsorptionFactor(AcousticEnvironment.OPEN_AIR, false)
@@ -93,11 +104,16 @@ public class AcousticPhysicsEngineTest {
     @Test
     void voicePriorityAndSwarmAntiCacophonyBudgetDropSpamButPreserveCriticalCues() {
         assertEquals(VoicePriority.CRITICAL, AcousticPhysicsEngine.classifySoundPriority("ui_codex_tab", false, true));
-        assertEquals(VoicePriority.CRITICAL, AcousticPhysicsEngine.classifySoundPriority("boss_stagger_break", false, false));
-        assertEquals(VoicePriority.CRITICAL, AcousticPhysicsEngine.classifySoundPriority("sinkhole_updraft_loop", true, false));
+        assertEquals(
+                VoicePriority.CRITICAL,
+                AcousticPhysicsEngine.classifySoundPriority("boss_stagger_break", false, false));
+        assertEquals(
+                VoicePriority.CRITICAL,
+                AcousticPhysicsEngine.classifySoundPriority("sinkhole_updraft_loop", true, false));
         assertEquals(VoicePriority.LOW, AcousticPhysicsEngine.classifySoundPriority("mob_step_chitin", false, false));
         assertEquals(VoicePriority.LOW, AcousticPhysicsEngine.classifySoundPriority("sporeling_chitter", false, false));
-        assertEquals(VoicePriority.NORMAL, AcousticPhysicsEngine.classifySoundPriority("chitin_brute_growl", false, false));
+        assertEquals(
+                VoicePriority.NORMAL, AcousticPhysicsEngine.classifySoundPriority("chitin_brute_growl", false, false));
         assertEquals(VoicePriority.HIGH, AcousticPhysicsEngine.classifySoundPriority("brute_wall_stun", false, false));
 
         SwarmVoiceBudget budget = new SwarmVoiceBudget();
@@ -147,11 +163,15 @@ public class AcousticPhysicsEngineTest {
 
     @Test
     void v5SubmersionSmoothingAdaptiveBedsAndLayeredDuckingAreMonotonic() {
-        float clearOcc = AcousticPhysicsEngine.computeEffectiveOcclusion(0.0F, AcousticPhysicsEngine.SubmersionState.NONE);
-        float fogOcc = AcousticPhysicsEngine.computeEffectiveOcclusion(0.0F, AcousticPhysicsEngine.SubmersionState.SPORE_FOG);
-        float waterOcc = AcousticPhysicsEngine.computeEffectiveOcclusion(0.0F, AcousticPhysicsEngine.SubmersionState.WATER);
+        float clearOcc =
+                AcousticPhysicsEngine.computeEffectiveOcclusion(0.0F, AcousticPhysicsEngine.SubmersionState.NONE);
+        float fogOcc =
+                AcousticPhysicsEngine.computeEffectiveOcclusion(0.0F, AcousticPhysicsEngine.SubmersionState.SPORE_FOG);
+        float waterOcc =
+                AcousticPhysicsEngine.computeEffectiveOcclusion(0.0F, AcousticPhysicsEngine.SubmersionState.WATER);
         assertTrue(clearOcc < fogOcc && fogOcc < waterOcc && waterOcc <= 1.0F);
-        assertTrue(AcousticPhysicsEngine.computeEffectiveOcclusion(0.5F, AcousticPhysicsEngine.SubmersionState.SPORE_FOG)
+        assertTrue(AcousticPhysicsEngine.computeEffectiveOcclusion(
+                        0.5F, AcousticPhysicsEngine.SubmersionState.SPORE_FOG)
                 < AcousticPhysicsEngine.computeEffectiveOcclusion(0.5F, AcousticPhysicsEngine.SubmersionState.WATER));
 
         float smoothed = AcousticPhysicsEngine.smoothOcclusion(0.0F, 0.80F, 0.50F);
@@ -165,11 +185,13 @@ public class AcousticPhysicsEngineTest {
         assertTrue(bossDuck < normalDuck && stackedDuck < bossDuck && stackedDuck >= 0.15F);
         assertEquals(1.0F, AcousticPhysicsEngine.computeLayerDuckMultiplier(true, 0.4F, false), 1e-5F);
 
-        assertEquals(0.0F, AcousticPhysicsEngine.computeAdaptiveExplorationBedVolume(5.0D, false, 1.0F, 1.0F, true), 1e-6F);
+        assertEquals(
+                0.0F, AcousticPhysicsEngine.computeAdaptiveExplorationBedVolume(5.0D, false, 1.0F, 1.0F, true), 1e-6F);
         float expLow = AcousticPhysicsEngine.computeAdaptiveExplorationBedVolume(20.0D, false, 1.0F, 1.0F, true);
         float expHigh = AcousticPhysicsEngine.computeAdaptiveExplorationBedVolume(75.0D, false, 1.0F, 1.0F, true);
         assertTrue(expLow > 0.0F && expHigh > expLow);
-        assertEquals(0.0F, AcousticPhysicsEngine.computeAdaptiveExplorationBedVolume(75.0D, true, 1.0F, 1.0F, true), 1e-6F);
+        assertEquals(
+                0.0F, AcousticPhysicsEngine.computeAdaptiveExplorationBedVolume(75.0D, true, 1.0F, 1.0F, true), 1e-6F);
 
         assertEquals(0.0F, AcousticPhysicsEngine.computeSwarmCombatBedVolume(1, 50.0D, false, 1.0F, 1.0F, true), 1e-6F);
         float swarmSmall = AcousticPhysicsEngine.computeSwarmCombatBedVolume(2, 30.0D, false, 1.0F, 1.0F, true);
@@ -178,9 +200,14 @@ public class AcousticPhysicsEngineTest {
         assertEquals(0.0F, AcousticPhysicsEngine.computeSwarmCombatBedVolume(7, 80.0D, true, 1.0F, 1.0F, true), 1e-6F);
 
         assertEquals(VoicePriority.LOW, AcousticPhysicsEngine.classifySoundPriority("cavern_spore_drip", false, false));
-        assertEquals(VoicePriority.LOW, AcousticPhysicsEngine.classifySoundPriority("sanctum_harmonic_chime", false, false));
-        assertEquals(VoicePriority.CRITICAL, AcousticPhysicsEngine.classifySoundPriority("hive_tension_bed_low", true, false));
-        assertEquals(VoicePriority.CRITICAL, AcousticPhysicsEngine.classifySoundPriority("hive_swarm_combat_bed", true, false));
+        assertEquals(
+                VoicePriority.LOW, AcousticPhysicsEngine.classifySoundPriority("sanctum_harmonic_chime", false, false));
+        assertEquals(
+                VoicePriority.CRITICAL,
+                AcousticPhysicsEngine.classifySoundPriority("hive_tension_bed_low", true, false));
+        assertEquals(
+                VoicePriority.CRITICAL,
+                AcousticPhysicsEngine.classifySoundPriority("hive_swarm_combat_bed", true, false));
     }
 
     @Test
@@ -189,23 +216,21 @@ public class AcousticPhysicsEngineTest {
 
         assertEquals(
                 AcousticPhysicsEngine.HumanizedPlayback.IDENTITY,
-                humanizer.nextForSound("sporeling_chitter", true, false, 1000L)
-        );
+                humanizer.nextForSound("sporeling_chitter", true, false, 1000L));
         assertEquals(
                 AcousticPhysicsEngine.HumanizedPlayback.IDENTITY,
-                humanizer.nextForSound("sporeling_chitter", false, true, 1010L)
-        );
+                humanizer.nextForSound("sporeling_chitter", false, true, 1010L));
         assertEquals(
                 AcousticPhysicsEngine.HumanizedPlayback.IDENTITY,
-                humanizer.nextForSound("ui_codex_tab", false, false, 1020L)
-        );
+                humanizer.nextForSound("ui_codex_tab", false, false, 1020L));
         assertEquals(0L, humanizer.getHumanizedCount());
 
         AcousticPhysicsEngine.HumanizedPlayback step1 = humanizer.nextForSound("mob_step_chitin", false, false, 2000L);
         AcousticPhysicsEngine.HumanizedPlayback step2 = humanizer.nextForSound("mob_step_chitin", false, false, 2180L);
         AcousticPhysicsEngine.HumanizedPlayback step3 = humanizer.nextForSound("mob_step_chitin", false, false, 2360L);
         assertTrue(Math.abs(step1.pitchMultiplier() - 1.0F) <= 0.06F);
-        assertTrue(Math.abs(step2.pitchMultiplier() - step1.pitchMultiplier()) >= 0.025F,
+        assertTrue(
+                Math.abs(step2.pitchMultiplier() - step1.pitchMultiplier()) >= 0.025F,
                 "Consecutive footsteps must step apart to prevent machine-gunning");
         assertTrue(Math.abs(step3.pitchMultiplier() - step2.pitchMultiplier()) >= 0.025F);
         assertTrue(step1.gainMultiplier() >= 0.88F && step1.gainMultiplier() <= 1.06F);
@@ -213,7 +238,8 @@ public class AcousticPhysicsEngineTest {
         for (int i = 0; i < 8; i++) {
             AcousticPhysicsEngine.HumanizedPlayback tech =
                     humanizer.nextForSound("purifier_drone_fire", false, false, 3000L + i * 120L);
-            assertTrue(Math.abs(tech.pitchMultiplier() - 1.0F) <= 0.016F,
+            assertTrue(
+                    Math.abs(tech.pitchMultiplier() - 1.0F) <= 0.016F,
                     "Clean Purifier tech must preserve tighter pitch stability");
         }
         assertTrue(humanizer.getHumanizedCount() >= 10L);
@@ -226,20 +252,33 @@ public class AcousticPhysicsEngineTest {
         assertEquals(0.0F, AcousticPhysicsEngine.HumanizedPlayback.IDENTITY.timbreDamping(), 1e-6F);
         AcousticPhysicsEngine.PlaybackHumanizer humanizer = new AcousticPhysicsEngine.PlaybackHumanizer(202607L);
 
-        assertEquals(0.0F, humanizer.nextForSound("mob_step_chitin", true, false, 100L).timbreDamping(), 1e-6F);
-        assertEquals(0.0F, humanizer.nextForSound("mob_step_chitin", false, true, 110L).timbreDamping(), 1e-6F);
-        assertEquals(0.0F, humanizer.nextForSound("ui_action_confirm", false, false, 120L).timbreDamping(), 1e-6F);
+        assertEquals(
+                0.0F,
+                humanizer.nextForSound("mob_step_chitin", true, false, 100L).timbreDamping(),
+                1e-6F);
+        assertEquals(
+                0.0F,
+                humanizer.nextForSound("mob_step_chitin", false, true, 110L).timbreDamping(),
+                1e-6F);
+        assertEquals(
+                0.0F,
+                humanizer.nextForSound("ui_action_confirm", false, false, 120L).timbreDamping(),
+                1e-6F);
 
         AcousticPhysicsEngine.HumanizedPlayback h1 = humanizer.nextForSound("mob_step_chitin", false, false, 500L);
         AcousticPhysicsEngine.HumanizedPlayback h2 = humanizer.nextForSound("mob_step_chitin", false, false, 700L);
         assertTrue(h1.timbreDamping() >= 0.0F && h1.timbreDamping() <= 0.1801F);
         assertTrue(h2.timbreDamping() >= 0.0F && h2.timbreDamping() <= 0.1801F);
-        assertTrue(Math.abs(h2.timbreDamping() - h1.timbreDamping()) >= 0.050F,
+        assertTrue(
+                Math.abs(h2.timbreDamping() - h1.timbreDamping()) >= 0.050F,
                 "Consecutive organic hits must vary HF timbre damping");
 
         for (int i = 0; i < 6; i++) {
-            float td = humanizer.nextForSound("purification_turret_fire", false, false, 1200L + i * 100L).timbreDamping();
-            assertTrue(td >= 0.0F && td <= 0.0601F,
+            float td = humanizer
+                    .nextForSound("purification_turret_fire", false, false, 1200L + i * 100L)
+                    .timbreDamping();
+            assertTrue(
+                    td >= 0.0F && td <= 0.0601F,
                     "Copper-amethyst Purifier tech must stay brighter with bounded timbreDamping <= 0.06");
         }
 
@@ -252,10 +291,16 @@ public class AcousticPhysicsEngineTest {
 
     @Test
     void v8DistanceAirDampingAndNearFieldSendBiasFollowPhysicalOrdering() {
-        assertEquals(0.0F, AcousticPhysicsEngine.computeDistanceAirDamping(
-                -1.0F, AcousticEnvironment.DEEP_MYCELIUM_ABYSS, AcousticPhysicsEngine.SubmersionState.NONE), 1e-6F);
-        assertEquals(0.0F, AcousticPhysicsEngine.computeDistanceAirDamping(
-                2.0F, AcousticEnvironment.DEEP_MYCELIUM_ABYSS, AcousticPhysicsEngine.SubmersionState.NONE), 1e-6F);
+        assertEquals(
+                0.0F,
+                AcousticPhysicsEngine.computeDistanceAirDamping(
+                        -1.0F, AcousticEnvironment.DEEP_MYCELIUM_ABYSS, AcousticPhysicsEngine.SubmersionState.NONE),
+                1e-6F);
+        assertEquals(
+                0.0F,
+                AcousticPhysicsEngine.computeDistanceAirDamping(
+                        2.0F, AcousticEnvironment.DEEP_MYCELIUM_ABYSS, AcousticPhysicsEngine.SubmersionState.NONE),
+                1e-6F);
         assertEquals(0.0F, AcousticPhysicsEngine.computeDistanceSendBias(-1.0F), 1e-6F);
 
         float farOpen = AcousticPhysicsEngine.computeDistanceAirDamping(
@@ -282,13 +327,19 @@ public class AcousticPhysicsEngineTest {
         assertTrue(AcousticPhysicsEngine.isBossLegendaryCue("fungal_tide_horn"));
         assertFalse(AcousticPhysicsEngine.isBossLegendaryCue("sporeling_chitter"));
 
-        assertEquals(AcousticEnvironment.CAVERN_SINKHOLE,
+        assertEquals(
+                AcousticEnvironment.CAVERN_SINKHOLE,
                 AcousticPhysicsEngine.resolveEffectiveEnvironment(AcousticEnvironment.OPEN_AIR, "spore_behemoth_roar"));
-        assertEquals(AcousticEnvironment.CAVERN_SINKHOLE,
-                AcousticPhysicsEngine.resolveEffectiveEnvironment(AcousticEnvironment.FOREST_CANOPY, "hive_core_resonance"));
-        assertEquals(AcousticEnvironment.SANCTUM_VAULT,
-                AcousticPhysicsEngine.resolveEffectiveEnvironment(AcousticEnvironment.SANCTUM_VAULT, "apex_matriarch_wail"));
-        assertEquals(AcousticEnvironment.OPEN_AIR,
+        assertEquals(
+                AcousticEnvironment.CAVERN_SINKHOLE,
+                AcousticPhysicsEngine.resolveEffectiveEnvironment(
+                        AcousticEnvironment.FOREST_CANOPY, "hive_core_resonance"));
+        assertEquals(
+                AcousticEnvironment.SANCTUM_VAULT,
+                AcousticPhysicsEngine.resolveEffectiveEnvironment(
+                        AcousticEnvironment.SANCTUM_VAULT, "apex_matriarch_wail"));
+        assertEquals(
+                AcousticEnvironment.OPEN_AIR,
                 AcousticPhysicsEngine.resolveEffectiveEnvironment(AcousticEnvironment.OPEN_AIR, "sporeling_chitter"));
 
         float normalFar = AcousticPhysicsEngine.computeBossDistanceAirDamping(
@@ -303,7 +354,8 @@ public class AcousticPhysicsEngineTest {
     void v10DiffractedOcclusionAndStrengthScalingHandleCornersCleanly() {
         float pillarEdge = AcousticPhysicsEngine.computeDiffractedOcclusion(0.80F, 0.0F, 0.0F);
         float solidWall = AcousticPhysicsEngine.computeDiffractedOcclusion(0.80F, 0.80F, 0.80F);
-        assertTrue(pillarEdge > 0.20F && pillarEdge < 0.45F,
+        assertTrue(
+                pillarEdge > 0.20F && pillarEdge < 0.45F,
                 "Thin pillar / corner diffraction must bend around edges, got " + pillarEdge);
         assertEquals(0.80F, solidWall, 1e-5F);
         assertEquals(0.0F, AcousticPhysicsEngine.computeDiffractedOcclusion(Float.NaN, -1.0F, 0.0F), 1e-5F);
@@ -324,10 +376,9 @@ public class AcousticPhysicsEngineTest {
         assertEquals(AcousticEnvironment.CAVERN_SINKHOLE, hysteresis.update(AcousticEnvironment.OPEN_AIR));
         assertEquals(AcousticEnvironment.CAVERN_SINKHOLE, hysteresis.update(AcousticEnvironment.CAVERN_SINKHOLE));
 
-        assertEquals(AcousticEnvironment.DEEP_MYCELIUM_ABYSS,
-                hysteresis.update(AcousticEnvironment.DEEP_MYCELIUM_ABYSS));
-        assertEquals(AcousticEnvironment.CAVERN_SINKHOLE,
-                hysteresis.update(AcousticEnvironment.CAVERN_SINKHOLE));
+        assertEquals(
+                AcousticEnvironment.DEEP_MYCELIUM_ABYSS, hysteresis.update(AcousticEnvironment.DEEP_MYCELIUM_ABYSS));
+        assertEquals(AcousticEnvironment.CAVERN_SINKHOLE, hysteresis.update(AcousticEnvironment.CAVERN_SINKHOLE));
 
         hysteresis.reset();
         assertEquals(AcousticEnvironment.OPEN_AIR, hysteresis.getCurrent());
@@ -335,15 +386,20 @@ public class AcousticPhysicsEngineTest {
 
     @Test
     void v10AdaptiveReverbGainScalesWithRoomSizeAndUserConfig() {
-        assertEquals(0.0F, AcousticPhysicsEngine.computeAdaptiveReverbGain(
-                AcousticEnvironment.OPEN_AIR, 0.8F, 10.0F, 1.0F), 1e-5F);
-        float smallTunnel = AcousticPhysicsEngine.computeAdaptiveReverbGain(
-                AcousticEnvironment.CAVERN_SINKHOLE, 0.50F, 2.0F, 1.0F);
+        assertEquals(
+                0.0F,
+                AcousticPhysicsEngine.computeAdaptiveReverbGain(AcousticEnvironment.OPEN_AIR, 0.8F, 10.0F, 1.0F),
+                1e-5F);
+        float smallTunnel =
+                AcousticPhysicsEngine.computeAdaptiveReverbGain(AcousticEnvironment.CAVERN_SINKHOLE, 0.50F, 2.0F, 1.0F);
         float grandCavern = AcousticPhysicsEngine.computeAdaptiveReverbGain(
                 AcousticEnvironment.CAVERN_SINKHOLE, 1.00F, 13.0F, 1.0F);
         assertTrue(smallTunnel > 0.0F && smallTunnel < grandCavern && grandCavern <= 1.0F);
-        assertEquals(0.0F, AcousticPhysicsEngine.computeAdaptiveReverbGain(
-                AcousticEnvironment.CAVERN_SINKHOLE, 1.00F, 13.0F, 0.0F), 1e-5F);
+        assertEquals(
+                0.0F,
+                AcousticPhysicsEngine.computeAdaptiveReverbGain(
+                        AcousticEnvironment.CAVERN_SINKHOLE, 1.00F, 13.0F, 0.0F),
+                1e-5F);
         assertEquals(1.0D, MycelialClientConfig.openAlEfxReverbScale(), 1e-6D);
         assertEquals(1.0D, MycelialClientConfig.openAlEfxOcclusionScale(), 1e-6D);
     }
@@ -367,9 +423,11 @@ public class AcousticPhysicsEngineTest {
         for (int i = 0; i < 2; i++) {
             assertTrue(budget.evaluate("close_high_" + i, VoicePriority.HIGH, 9.0D * 9.0D, now + 40 + i));
         }
-        assertFalse(budget.evaluate("distant_extra", VoicePriority.LOW, 26.0D * 26.0D, now + 50),
+        assertFalse(
+                budget.evaluate("distant_extra", VoicePriority.LOW, 26.0D * 26.0D, now + 50),
                 "Distant LOW sound must be suppressed at global cap");
-        assertTrue(budget.evaluate("chitin_brute_growl", VoicePriority.NORMAL, 4.0D * 4.0D, now + 55),
+        assertTrue(
+                budget.evaluate("chitin_brute_growl", VoicePriority.NORMAL, 4.0D * 4.0D, now + 55),
                 "Close NORMAL threat within 8m must steal a distant LOW slot");
         assertTrue(budget.getStolenCount() >= 1L);
     }

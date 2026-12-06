@@ -17,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 _AGENT_TMP_RE = re.compile(r"^(?:.*/)?\.agent-tmp(?:/|$)")
 _SKILL_OR_AUTOMATION_PREFIXES = (".agents/", "scripts/mcp/", ".githooks/")
+_SPOTLESS_JAVA_PREFIXES = ("src/main/java/", "src/test/java/")
 _SKILL_OR_AUTOMATION_EXACT = frozenset({
     "scripts/validate_agent_skills.py",
     "scripts/git_hook_runner.py",
@@ -217,17 +218,55 @@ def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
         p.startswith("scripts/mcp/") or p == "scripts/git_hook_runner.py"
         for p in normalized
     )
+    touches_spotless_java = any(
+        p.endswith(".java")
+        and any(p.startswith(prefix) for prefix in _SPOTLESS_JAVA_PREFIXES)
+        for p in normalized
+    )
 
     return {
         "blocked_tmp": blocked_tmp,
         "run_skills_check": touches_skills_or_automation,
         "py_compile_targets": mcp_or_hook_py,
         "run_mcp_unit_tests": touches_mcp_or_hook,
+        "run_spotless_check": touches_spotless_java,
     }
 
 
-def _execute_step(name: str, cmd: list[str], *, repo_root: Path = REPO_ROOT) -> bool:
-    res = _run_cmd(cmd, repo_root=repo_root)
+def _resolve_spotless_check_command(repo_root: Path = REPO_ROOT) -> list[str]:
+    """Return the Gradle spotlessCheck invocation for the active OS."""
+    if _is_windows():
+        return [
+            "cmd.exe",
+            "/d",
+            "/c",
+            "gradlew.bat",
+            "spotlessCheck",
+            "--console=plain",
+            "--max-workers=1",
+        ]
+    return ["./gradlew", "spotlessCheck", "--console=plain", "--max-workers=1"]
+
+
+def _build_gradle_env(base_env: Mapping[str, str] | None = None) -> dict[str, str]:
+    """Ensure JDK 21 is selected when invoking Gradle on Windows hosts with newer defaults."""
+    env = dict(base_env if base_env is not None else os.environ)
+    if _is_windows():
+        jdk21_dir = Path(r"C:\Program Files\Java\jdk-21")
+        if (jdk21_dir / "bin" / "java.exe").is_file() and "jdk-21" not in env.get("JAVA_HOME", "").lower():
+            env["JAVA_HOME"] = str(jdk21_dir)
+            env["PATH"] = f"{jdk21_dir / 'bin'}{os.pathsep}{env.get('PATH', '')}"
+    return env
+
+
+def _execute_step(
+    name: str,
+    cmd: list[str],
+    *,
+    repo_root: Path = REPO_ROOT,
+    env: dict[str, str] | None = None,
+) -> bool:
+    res = _run_cmd(cmd, repo_root=repo_root, env=env)
     if res.returncode == 0:
         print(f"[git-hook] OK: {name}")
         return True
@@ -256,20 +295,28 @@ def run_pre_commit(
         )
         return 1
 
-    steps: list[tuple[str, list[str]]] = []
+    steps: list[tuple[str, list[str], dict[str, str] | None]] = []
     if plan["run_skills_check"]:
-        steps.append(("validate_agent_skills", [sys.executable, "scripts/validate_agent_skills.py"]))
+        steps.append(("validate_agent_skills", [sys.executable, "scripts/validate_agent_skills.py"], None))
     if plan["py_compile_targets"]:
-        steps.append(("py_compile", [sys.executable, "-m", "py_compile", *plan["py_compile_targets"]]))
+        steps.append(("py_compile", [sys.executable, "-m", "py_compile", *plan["py_compile_targets"]], None))
     if plan["run_mcp_unit_tests"]:
-        steps.append(("mcp_unit_tests", _resolve_mcp_unittest_command(repo_root=repo_root)))
+        steps.append(("mcp_unit_tests", _resolve_mcp_unittest_command(repo_root=repo_root), None))
+    if plan["run_spotless_check"]:
+        steps.append(("spotlessCheck", _resolve_spotless_check_command(repo_root=repo_root), _build_gradle_env()))
 
     if not steps:
-        print("[git-hook] pre-commit: no matching automation/skill changes staged; skipping heavy checks.")
+        print("[git-hook] pre-commit: no matching automation/skill/Java changes staged; skipping heavy checks.")
         return 0
 
-    for name, cmd in steps:
-        if not _execute_step(name, cmd, repo_root=repo_root):
+    for name, cmd, step_env in steps:
+        ok = _execute_step(name, cmd, repo_root=repo_root, env=step_env) if step_env is not None else _execute_step(name, cmd, repo_root=repo_root)
+        if not ok:
+            if name == "spotlessCheck":
+                print(
+                    "[git-hook] Java formatting check failed. Run: task format (or .\\gradlew.bat spotlessApply)",
+                    file=sys.stderr,
+                )
             return 1
     return 0
 

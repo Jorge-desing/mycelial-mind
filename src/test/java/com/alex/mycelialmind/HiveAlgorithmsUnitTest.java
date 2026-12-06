@@ -1,5 +1,7 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.alex.mycelialmind.block.MyceliumSpreadPolicy;
 import com.alex.mycelialmind.client.particle.ParticleSpec;
 import com.alex.mycelialmind.entity.ai.HiveAiBlackboard;
@@ -16,17 +18,14 @@ import com.alex.mycelialmind.hive.HivePredictiveCortex;
 import com.alex.mycelialmind.hive.PlayerHabit;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
-import com.alex.mycelialmind.world.SynapticNetworkTopology;
-import net.minecraft.nbt.CompoundTag;
 import com.alex.mycelialmind.util.ParticleEmissionBudget;
 import com.alex.mycelialmind.world.MycelialFastNoise;
+import com.alex.mycelialmind.world.SynapticNetworkTopology;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class HiveAlgorithmsUnitTest {
     @Test
@@ -278,8 +277,7 @@ class HiveAlgorithmsUnitTest {
                 new Vec3(40.0D, 64.0D, 0.0D),
                 vel,
                 1.35D,
-                SynapticCommandSystem.MAX_SYNCED_LEAD_SECONDS
-        );
+                SynapticCommandSystem.MAX_SYNCED_LEAD_SECONDS);
         // Capped at 0.75s * 20 ticks = 15 ticks -> 15 * 0.30 = 4.50
         assertEquals(4.50D, syncedLead.z, 0.05D);
 
@@ -360,18 +358,23 @@ class HiveAlgorithmsUnitTest {
         assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveNodeClearance(dormant)
                 > com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveNodeClearance(overmind));
 
-        assertEquals(com.alex.mycelialmind.world.SynapticNodeType.RELAY,
+        assertEquals(
+                com.alex.mycelialmind.world.SynapticNodeType.RELAY,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.pickOutbreakNodeType(dormant, 0.30F));
-        assertEquals(com.alex.mycelialmind.world.SynapticNodeType.SENTINEL,
+        assertEquals(
+                com.alex.mycelialmind.world.SynapticNodeType.SENTINEL,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.pickOutbreakNodeType(overmind, 0.30F));
 
         assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.chestBonusCount(overmind)
                 > com.alex.mycelialmind.world.structure.StructureProgressionPolicy.chestBonusCount(dormant));
-        assertEquals(com.alex.mycelialmind.hive.EvolutionRank.BASE,
+        assertEquals(
+                com.alex.mycelialmind.hive.EvolutionRank.BASE,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.citadelGuardianRank(dormant));
-        assertEquals(com.alex.mycelialmind.hive.EvolutionRank.MUTATED,
+        assertEquals(
+                com.alex.mycelialmind.hive.EvolutionRank.MUTATED,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.citadelGuardianRank(adaptive));
-        assertEquals(com.alex.mycelialmind.hive.EvolutionRank.ELITE,
+        assertEquals(
+                com.alex.mycelialmind.hive.EvolutionRank.ELITE,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.citadelGuardianRank(overmind));
     }
 
@@ -408,7 +411,8 @@ class HiveAlgorithmsUnitTest {
         assertEquals(65, steps.get(1).getY());
 
         assertTrue(com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeAntiPillarStepPositions(
-                new BlockPos(0, 64, 0), new BlockPos(2, 65, 0)).isEmpty());
+                        new BlockPos(0, 64, 0), new BlockPos(2, 65, 0))
+                .isEmpty());
 
         assertTrue(com.alex.mycelialmind.hive.LivingBattlefieldSystem.shouldDropCarrion(false, false, false));
         assertFalse(com.alex.mycelialmind.hive.LivingBattlefieldSystem.shouldDropCarrion(true, false, false));
@@ -434,8 +438,7 @@ class HiveAlgorithmsUnitTest {
                     java.util.Set.of(),
                     false,
                     0,
-                    baseRng
-            ));
+                    baseRng));
             eliteDrops.addAll(com.alex.mycelialmind.world.MycelialLootSystem.computeAdaptiveMobDropSpecs(
                     EvolutionRank.ELITE,
                     com.alex.mycelialmind.hive.HiveStrain.AMBER,
@@ -443,8 +446,7 @@ class HiveAlgorithmsUnitTest {
                     java.util.Set.of(com.alex.mycelialmind.hive.AdaptationTrait.FIRE_RESISTANT),
                     true,
                     3,
-                    eliteRng
-            ));
+                    eliteRng));
             crimsonDrops.addAll(com.alex.mycelialmind.world.MycelialLootSystem.computeAdaptiveMobDropSpecs(
                     EvolutionRank.MUTATED,
                     com.alex.mycelialmind.hive.HiveStrain.CRIMSON,
@@ -452,19 +454,18 @@ class HiveAlgorithmsUnitTest {
                     java.util.Set.of(com.alex.mycelialmind.hive.AdaptationTrait.MELEE_THORNS),
                     false,
                     2,
-                    crimsonRng
-            ));
+                    crimsonRng));
         }
 
         assertTrue(eliteDrops.size() > baseDrops.size());
-        assertTrue(eliteDrops.stream().anyMatch(s ->
-                "mycelialmind:genetic_sample".equals(s.itemId())
+        assertTrue(eliteDrops.stream()
+                .anyMatch(s -> "mycelialmind:genetic_sample".equals(s.itemId())
                         && s.sampleTrait() == com.alex.mycelialmind.hive.AdaptationTrait.FIRE_RESISTANT));
-        assertTrue(eliteDrops.stream().anyMatch(s ->
-                "mycelialmind:luminescent_amber_vein".equals(s.itemId())
+        assertTrue(eliteDrops.stream()
+                .anyMatch(s -> "mycelialmind:luminescent_amber_vein".equals(s.itemId())
                         || "mycelialmind:truce_pheromone".equals(s.itemId())));
-        assertTrue(crimsonDrops.stream().anyMatch(s ->
-                "mycelialmind:spore_antidote".equals(s.itemId())
+        assertTrue(crimsonDrops.stream()
+                .anyMatch(s -> "mycelialmind:spore_antidote".equals(s.itemId())
                         || "mycelialmind:volatile_engram".equals(s.itemId())));
         assertTrue(eliteDrops.stream().anyMatch(s -> s.armorRank() == EvolutionRank.MUTATED));
 
@@ -476,8 +477,7 @@ class HiveAlgorithmsUnitTest {
                 java.util.Set.of(com.alex.mycelialmind.hive.AdaptationTrait.FIRE_RESISTANT),
                 true,
                 3,
-                net.minecraft.util.RandomSource.create(77L)
-        );
+                net.minecraft.util.RandomSource.create(77L));
         var det2 = com.alex.mycelialmind.world.MycelialLootSystem.computeAdaptiveMobDropSpecs(
                 EvolutionRank.ELITE,
                 com.alex.mycelialmind.hive.HiveStrain.AMBER,
@@ -485,29 +485,37 @@ class HiveAlgorithmsUnitTest {
                 java.util.Set.of(com.alex.mycelialmind.hive.AdaptationTrait.FIRE_RESISTANT),
                 true,
                 3,
-                net.minecraft.util.RandomSource.create(77L)
-        );
+                net.minecraft.util.RandomSource.create(77L));
         assertEquals(det1, det2);
     }
 
     @Test
     void dimensionalHomeostasisStressDecayAcidAndFogMath() {
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.stageForStress(15.0));
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.stageForStress(40.0));
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.stageForStress(70.0));
 
-        double expStress = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeExplosionStress(24, 4.0F, 1.0);
+        double expStress =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeExplosionStress(24, 4.0F, 1.0);
         assertTrue(expStress >= 35.0 && expStress <= 55.0);
 
-        double excessPylonDelta = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(2, 0, 0);
+        double excessPylonDelta =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(2, 0, 0);
         double calmDecay = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(1, 2, 0);
-        double t2CalmDecay = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(1, 2, 2, 0);
-        double t3CalmDecay = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(1, 3, 2, 0);
-        double t3ExcessDelta = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(2, 3, 0, 0);
-        double symbioticDecay = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(1, 2, 2);
+        double t2CalmDecay =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(1, 2, 2, 0);
+        double t3CalmDecay =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(1, 3, 2, 0);
+        double t3ExcessDelta =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(2, 3, 0, 0);
+        double symbioticDecay =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(1, 2, 2);
         assertTrue(excessPylonDelta > 0.0);
         assertTrue(t3ExcessDelta > 0.0 && t3ExcessDelta < excessPylonDelta);
         assertTrue(calmDecay < 0.0);
@@ -530,17 +538,26 @@ class HiveAlgorithmsUnitTest {
         assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isNaturalCavernCeilingId(
                 "minecraft", "cobblestone"));
 
-        float unarmoredAcid = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(2.0F, 0, false);
-        float partialAcid = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(2.0F, 2, false);
-        float fullChitinAcid = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(2.0F, 4, true);
+        float unarmoredAcid =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(2.0F, 0, false);
+        float partialAcid =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(2.0F, 2, false);
+        float fullChitinAcid =
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(2.0F, 4, true);
         assertTrue(unarmoredAcid > partialAcid && partialAcid > fullChitinAcid);
 
         assertNull(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE, 10.0, false, false));
         var immuneFog = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE, 85.0, false, false);
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
+                85.0,
+                false,
+                false);
         var thermalFog = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE, 85.0, true, false);
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
+                85.0,
+                true,
+                false);
         assertNotNull(immuneFog);
         assertNotNull(thermalFog);
         assertTrue(immuneFog.farPlane() <= 8.0F);
@@ -560,30 +577,39 @@ class HiveAlgorithmsUnitTest {
         assertEquals(1.0F, HiveUtilityEvaluator.inverseLerp01((float) n2, 0.0F, (float) n2), 1.0E-5F);
 
         var hive = new com.alex.mycelialmind.hive.HiveMindSavedData();
-        assertEquals(com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
                 com.alex.mycelialmind.hive.HiveDoctrine.evaluate(hive, 100L, false));
 
         hive.addThreatPenalty(20.0);
-        assertEquals(com.alex.mycelialmind.hive.HiveDoctrine.FORAGING,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveDoctrine.FORAGING,
                 com.alex.mycelialmind.hive.HiveDoctrine.evaluate(hive, 100L, false));
-        assertEquals(com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY,
                 com.alex.mycelialmind.hive.HiveDoctrine.evaluate(hive, 100L, true));
 
         hive.addThreatPenalty(25.0);
-        assertEquals(com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT,
                 com.alex.mycelialmind.hive.HiveDoctrine.evaluate(hive, 100L, false));
 
         hive.triggerFungalTide(100L, 400);
-        assertEquals(com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT,
                 com.alex.mycelialmind.hive.HiveDoctrine.evaluate(hive, 150L, false));
 
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(24.9));
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(25.0));
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE,
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(50.0));
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND,
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(75.0));
     }
 
@@ -669,39 +695,63 @@ class HiveAlgorithmsUnitTest {
     void clientHudPositionAndSporeFogScalingRespectBounds() {
         var topLeft = com.alex.mycelialmind.config.MycelialClientConfig.computeHudPosition(
                 com.alex.mycelialmind.config.MycelialClientConfig.HudAnchor.TOP_LEFT, 480, 270, 204, 100, 0, 0);
-        assertArrayEquals(new int[]{10, 10}, topLeft);
+        assertArrayEquals(new int[] {10, 10}, topLeft);
 
         var topRight = com.alex.mycelialmind.config.MycelialClientConfig.computeHudPosition(
                 com.alex.mycelialmind.config.MycelialClientConfig.HudAnchor.TOP_RIGHT, 480, 270, 204, 100, 0, 0);
-        assertArrayEquals(new int[]{480 - 204 - 10, 10}, topRight);
+        assertArrayEquals(new int[] {480 - 204 - 10, 10}, topRight);
 
         var bottomLeft = com.alex.mycelialmind.config.MycelialClientConfig.computeHudPosition(
                 com.alex.mycelialmind.config.MycelialClientConfig.HudAnchor.BOTTOM_LEFT, 480, 270, 204, 100, -50, 50);
-        assertArrayEquals(new int[]{2, 270 - 100 - 2}, bottomLeft);
+        assertArrayEquals(new int[] {2, 270 - 100 - 2}, bottomLeft);
 
         var bottomRight = com.alex.mycelialmind.config.MycelialClientConfig.computeHudPosition(
                 com.alex.mycelialmind.config.MycelialClientConfig.HudAnchor.BOTTOM_RIGHT, 480, 270, 204, 100, 50, -20);
-        assertArrayEquals(new int[]{480 - 204 - 2, 270 - 100 - 30}, bottomRight);
+        assertArrayEquals(new int[] {480 - 204 - 2, 270 - 100 - 30}, bottomRight);
 
-        assertArrayEquals(new int[]{10, 82}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
-                new int[]{10, 10}, 204, 100, 480, 270, 160, 40, 228, 38));
-        assertArrayEquals(new int[]{10, 10}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
-                new int[]{10, 10}, 100, 50, 480, 270, 160, 40, 228, 38));
-        assertArrayEquals(new int[]{10, 66}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
-                new int[]{10, 100}, 204, 100, 480, 270, 160, 170, 228, 38));
+        assertArrayEquals(
+                new int[] {10, 82},
+                com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                        new int[] {10, 10}, 204, 100, 480, 270, 160, 40, 228, 38));
+        assertArrayEquals(
+                new int[] {10, 10},
+                com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                        new int[] {10, 10}, 100, 50, 480, 270, 160, 40, 228, 38));
+        assertArrayEquals(
+                new int[] {10, 66},
+                com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                        new int[] {10, 100}, 204, 100, 480, 270, 160, 170, 228, 38));
 
         // When neither vertical direction fits, use a side only if the whole panel fits.
-        assertArrayEquals(new int[]{184, 20}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
-                new int[]{120, 20}, 80, 150, 320, 180, 100, 10, 80, 160));
-        assertArrayEquals(new int[]{16, 20}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
-                new int[]{120, 20}, 80, 150, 220, 180, 100, 10, 100, 160));
-        assertArrayEquals(new int[]{10, 20}, com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
-                new int[]{10, 20}, 180, 150, 200, 180, 10, 10, 180, 160));
+        assertArrayEquals(
+                new int[] {184, 20},
+                com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                        new int[] {120, 20}, 80, 150, 320, 180, 100, 10, 80, 160));
+        assertArrayEquals(
+                new int[] {16, 20},
+                com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                        new int[] {120, 20}, 80, 150, 220, 180, 100, 10, 100, 160));
+        assertArrayEquals(
+                new int[] {10, 20},
+                com.alex.mycelialmind.config.MycelialClientConfig.avoidHudOverlap(
+                        new int[] {10, 20}, 180, 150, 200, 180, 10, 10, 180, 160));
 
-        assertEquals(72.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 1.0D), 1.0E-4F);
-        assertEquals(180.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 0.25D), 1.0E-4F);
-        assertEquals(180.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 0.05D), 1.0E-4F);
-        assertEquals(9.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(2.0F, 8.0F, 0.5D), 1.0E-4F);
+        assertEquals(
+                72.0F,
+                com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 1.0D),
+                1.0E-4F);
+        assertEquals(
+                180.0F,
+                com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 0.25D),
+                1.0E-4F);
+        assertEquals(
+                180.0F,
+                com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(72.0F, 8.0F, 0.05D),
+                1.0E-4F);
+        assertEquals(
+                9.0F,
+                com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(2.0F, 8.0F, 0.5D),
+                1.0E-4F);
     }
 
     @Test
@@ -709,56 +759,95 @@ class HiveAlgorithmsUnitTest {
         assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.clampStress(Double.NaN));
         assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.clampStress(-5.0));
         assertEquals(100.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.clampStress(150.0));
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.stageForStress(39.9));
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.stageForStress(40.0));
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.stageForStress(69.9));
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.stageForStress(70.0));
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.byId(-1));
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.STABLE,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.byId(99));
 
-        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isForeignBlockId("minecraft", "stone", true, false, false));
-        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isForeignBlockId("minecraft", "water", false, true, false));
-        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isForeignBlockId("minecraft", "bedrock", false, false, true));
-        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isForeignBlockId(null, "stone", false, false, false));
-        assertTrue(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isNaturalCavernCeilingId("minecraft", "bedrock"));
-        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isNaturalCavernCeilingId("mycelialmind", null));
+        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isForeignBlockId(
+                "minecraft", "stone", true, false, false));
+        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isForeignBlockId(
+                "minecraft", "water", false, true, false));
+        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isForeignBlockId(
+                "minecraft", "bedrock", false, false, true));
+        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isForeignBlockId(
+                null, "stone", false, false, false));
+        assertTrue(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isNaturalCavernCeilingId(
+                "minecraft", "bedrock"));
+        assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isNaturalCavernCeilingId(
+                "mycelialmind", null));
 
-        assertEquals(0.25F, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(0.1F, 4, true), 1.0E-5F);
-        assertEquals(1.0F, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(1.0F, 0, false), 1.0E-5F);
+        assertEquals(
+                0.25F,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(0.1F, 4, true),
+                1.0E-5F);
+        assertEquals(
+                1.0F,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(1.0F, 0, false),
+                1.0E-5F);
         assertNotNull(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED, 55.0, false, true));
-        assertNull(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(null, 50.0, false, false));
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
+                55.0,
+                false,
+                true));
+        assertNull(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
+                null, 50.0, false, false));
 
-        assertTrue(com.alex.mycelialmind.hive.LivingBattlefieldSystem.isSapperUnit(true, false, EvolutionRank.BASE, false));
-        assertTrue(com.alex.mycelialmind.hive.LivingBattlefieldSystem.isSapperUnit(false, false, EvolutionRank.ELITE, false));
-        assertFalse(com.alex.mycelialmind.hive.LivingBattlefieldSystem.isSapperUnit(false, false, EvolutionRank.BASE, false));
-        assertEquals(Vec3.ZERO, com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeTraumaDetourVector(
-                new Vec3(1, 0, 0), Vec3.ZERO, 0.40F));
+        assertTrue(com.alex.mycelialmind.hive.LivingBattlefieldSystem.isSapperUnit(
+                true, false, EvolutionRank.BASE, false));
+        assertTrue(com.alex.mycelialmind.hive.LivingBattlefieldSystem.isSapperUnit(
+                false, false, EvolutionRank.ELITE, false));
+        assertFalse(com.alex.mycelialmind.hive.LivingBattlefieldSystem.isSapperUnit(
+                false, false, EvolutionRank.BASE, false));
+        assertEquals(
+                Vec3.ZERO,
+                com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeTraumaDetourVector(
+                        new Vec3(1, 0, 0), Vec3.ZERO, 0.40F));
         assertTrue(com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeTraumaDetourVector(
-                Vec3.ZERO, Vec3.ZERO, 0.80F).lengthSqr() > 0.1D);
-        assertEquals(2, com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeBarricadePositions(
-                new BlockPos(5, 64, 5), new Vec3(5.0, 64.0, 5.0)).size());
+                                Vec3.ZERO, Vec3.ZERO, 0.80F)
+                        .lengthSqr()
+                > 0.1D);
+        assertEquals(
+                2,
+                com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeBarricadePositions(
+                                new BlockPos(5, 64, 5), new Vec3(5.0, 64.0, 5.0))
+                        .size());
         assertFalse(com.alex.mycelialmind.hive.LivingBattlefieldSystem.shouldDropCarrion(false, true, false));
 
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(Double.NaN));
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
                 com.alex.mycelialmind.hive.HiveProgressionTier.fromThreat(-5.0));
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
-                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.resolveTier((net.minecraft.server.level.ServerLevel) null));
-        assertEquals(com.alex.mycelialmind.world.SynapticNodeType.SENTINEL,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.resolveTier(
+                        (net.minecraft.server.level.ServerLevel) null));
+        assertEquals(
+                com.alex.mycelialmind.world.SynapticNodeType.SENTINEL,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.pickOutbreakNodeType(
                         com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0.01F));
-        assertEquals(com.alex.mycelialmind.world.SynapticNodeType.INCUBATOR,
+        assertEquals(
+                com.alex.mycelialmind.world.SynapticNodeType.INCUBATOR,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.pickOutbreakNodeType(
                         com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED, 0.25F));
-        assertEquals(com.alex.mycelialmind.hive.EvolutionRank.BASE,
+        assertEquals(
+                com.alex.mycelialmind.hive.EvolutionRank.BASE,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.citadelGuardianRank(
                         com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED));
     }
@@ -808,10 +897,7 @@ class HiveAlgorithmsUnitTest {
         map.addInfluence(origin, 0.4F, 0.2F, 0.8F);
 
         BlockPos[] cardinals = {
-                origin.offset(16, 0, 0),
-                origin.offset(-16, 0, 0),
-                origin.offset(0, 0, 16),
-                origin.offset(0, 0, -16)
+            origin.offset(16, 0, 0), origin.offset(-16, 0, 0), origin.offset(0, 0, 16), origin.offset(0, 0, -16)
         };
         for (BlockPos n : cardinals) {
             var c = map.sample(n);
@@ -874,70 +960,100 @@ class HiveAlgorithmsUnitTest {
 
     @Test
     void homeostasisMathFogCurvesAndProgressionTierGettersAreExact() {
-        assertEquals(36.5D,
+        assertEquals(
+                36.5D,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeExplosionStress(10, 4.0F, 1.0D),
                 1.0E-4D);
-        assertEquals(55.0D,
+        assertEquals(
+                55.0D,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeExplosionStress(100, 10.0F, 1.0D),
                 1.0E-4D);
-        assertEquals(2.2D,
+        assertEquals(
+                2.2D,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeExplosionStress(0, 0.0F, 0.0D),
                 1.0E-4D);
 
-        assertEquals(-4.0D,
+        assertEquals(
+                -4.0D,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(1, 2, 1),
                 1.0E-4D);
-        assertEquals(8.5D,
+        assertEquals(
+                8.5D,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(3, 4, 1),
                 1.0E-4D);
-        assertEquals(0.5D,
+        assertEquals(
+                0.5D,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computePeriodicStressDelta(2, 2, 10),
                 1.0E-4D);
 
-        assertEquals(4.0F,
+        assertEquals(
+                4.0F,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(4.0F, 0, false),
                 1.0E-4F);
-        assertEquals(3.28F,
+        assertEquals(
+                3.28F,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(4.0F, 1, false),
                 1.0E-4F);
-        assertEquals(2.56F,
+        assertEquals(
+                2.56F,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(4.0F, 2, false),
                 1.0E-4F);
-        assertEquals(0.5F,
+        assertEquals(
+                0.5F,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(0.5F, 3, false),
                 1.0E-4F);
-        assertEquals(1.0F,
+        assertEquals(
+                1.0F,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeAcidRainDamage(4.0F, 0, true),
                 1.0E-4F);
 
         var irrNoIris = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED, 55.0D, false, false);
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
+                55.0D,
+                false,
+                false);
         assertEquals(3.5F, irrNoIris.nearPlane(), 1.0E-4F);
         assertEquals(19.0F, irrNoIris.farPlane(), 1.0E-4F);
         var irrIris = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED, 55.0D, false, true);
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
+                55.0D,
+                false,
+                true);
         assertEquals(5.0F, irrIris.nearPlane(), 1.0E-4F);
         assertEquals(25.0F, irrIris.farPlane(), 1.0E-4F);
 
         var immNoIris = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE, 85.0D, false, false);
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
+                85.0D,
+                false,
+                false);
         assertEquals(1.2F, immNoIris.nearPlane(), 1.0E-4F);
         assertEquals(6.5F, immNoIris.farPlane(), 1.0E-4F);
         var immIris = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE, 85.0D, false, true);
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
+                85.0D,
+                false,
+                true);
         assertEquals(2.0F, immIris.nearPlane(), 1.0E-4F);
         assertEquals(9.5F, immIris.farPlane(), 1.0E-4F);
 
         var thermalNoIris = com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSporeFogRange(
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE, 85.0D, true, false);
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE,
+                85.0D,
+                true,
+                false);
         assertEquals(6.0F, thermalNoIris.nearPlane(), 1.0E-4F);
         assertEquals(32.0F, thermalNoIris.farPlane(), 1.0E-4F);
 
-        assertEquals("IMMUNE RESPONSE",
-                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE.displayLabel());
-        assertEquals(0xFFFF3366,
+        assertEquals(
+                "IMMUNE RESPONSE",
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE
+                        .displayLabel());
+        assertEquals(
+                0xFFFF3366,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE.argbColor());
-        assertEquals(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
+        assertEquals(
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED,
                 com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.byId(1));
 
         for (var tier : com.alex.mycelialmind.hive.HiveProgressionTier.values()) {
@@ -947,66 +1063,123 @@ class HiveAlgorithmsUnitTest {
             assertTrue(tier.armorBonus() >= 0.0D && tier.speedMultiplier() >= 1.0D);
             assertTrue(tier.wavePromotionBonus() >= 0.0D);
             assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakRarityChance(tier) > 0);
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(tier) > 0);
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(tier) > 0);
+            assertTrue(
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(tier)
+                            > 0);
+            assertTrue(
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(
+                                    tier)
+                            > 0);
             assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakMinSpacing(tier) > 0);
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveRarityChance(tier) > 0);
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpacing(tier) > 0);
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveNodeClearance(tier) > 0);
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tier) >= 48);
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(tier) >= 72);
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeMinSpawnDistance(tier) >= 80);
-            assertEquals(tier.level(), com.alex.mycelialmind.world.structure.StructureProgressionPolicy.chestBonusCount(tier));
+            assertTrue(
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveRarityChance(tier) > 0);
+            assertTrue(
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpacing(tier) > 0);
+            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveNodeClearance(tier)
+                    > 0);
+            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
+                            tier)
+                    >= 48);
+            assertTrue(
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(tier)
+                            >= 72);
+            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeMinSpawnDistance(tier)
+                    >= 80);
+            assertEquals(
+                    tier.level(),
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.chestBonusCount(tier));
         }
-        assertEquals(28, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakRarityChance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
-        assertEquals(192, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
-        assertEquals(32, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                28,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakRarityChance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                192,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                32,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
         var tiers = com.alex.mycelialmind.hive.HiveProgressionTier.values();
         int[][] expectedOutbreakRarities = {
-                {28, 192, 32},
-                {20, 128, 24},
-                {14, 88, 18},
-                {10, 56, 12}
+            {28, 192, 32},
+            {20, 128, 24},
+            {14, 88, 18},
+            {10, 56, 12}
         };
         for (int i = 0; i < tiers.length; i++) {
-            assertEquals(expectedOutbreakRarities[i][0],
+            assertEquals(
+                    expectedOutbreakRarities[i][0],
                     com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakRarityChance(tiers[i]));
-            assertEquals(expectedOutbreakRarities[i][1],
-                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(tiers[i]));
-            assertEquals(expectedOutbreakRarities[i][2],
-                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(tiers[i]));
+            assertEquals(
+                    expectedOutbreakRarities[i][1],
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(
+                            tiers[i]));
+            assertEquals(
+                    expectedOutbreakRarities[i][2],
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(
+                            tiers[i]));
         }
-        assertEquals(220, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveRarityChance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
-        assertEquals(64, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
-        assertEquals(128, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                220,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveRarityChance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                64,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                128,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
         assertEquals(28, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakRarityChance(null));
-        assertEquals(192, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(null));
-        assertEquals(32, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(null));
-        assertEquals(64, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(null));
-        assertEquals(128, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(null));
+        assertEquals(
+                192,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(null));
+        assertEquals(
+                32,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(
+                        null));
+        assertEquals(
+                64,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(null));
+        assertEquals(
+                128,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(null));
         for (int i = 1; i < tiers.length; i++) {
             assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakRarityChance(tiers[i])
-                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakRarityChance(tiers[i - 1]));
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(tiers[i])
-                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(tiers[i - 1]));
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(tiers[i])
-                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(tiers[i - 1]));
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveRarityChance(tiers[i])
-                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveRarityChance(tiers[i - 1]));
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tiers[i])
-                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tiers[i - 1]));
-            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(tiers[i])
-                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(tiers[i - 1]));
+                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.outbreakRarityChance(
+                            tiers[i - 1]));
+            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(
+                            tiers[i])
+                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakRarityChance(
+                            tiers[i - 1]));
+            assertTrue(
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.deepMyceliumOutbreakRarityChance(
+                                    tiers[i])
+                            <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy
+                                    .deepMyceliumOutbreakRarityChance(tiers[i - 1]));
+            assertTrue(
+                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveRarityChance(tiers[i])
+                            <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveRarityChance(
+                                    tiers[i - 1]));
+            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
+                            tiers[i])
+                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
+                            tiers[i - 1]));
+            assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(
+                            tiers[i])
+                    <= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(
+                            tiers[i - 1]));
             assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceBreachChance(tiers[i])
-                    >= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceBreachChance(tiers[i - 1]));
+                    >= com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceBreachChance(
+                            tiers[i - 1]));
         }
-        assertEquals(0.35F, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceBreachChance(null), 1.0E-5F);
+        assertEquals(
+                0.35F,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceBreachChance(null),
+                1.0E-5F);
         assertTrue(com.alex.mycelialmind.world.PurificationZoneTracker.isWithinLinkRange(
                 new BlockPos(0, 20, 0), new BlockPos(28, 20, 0), 28));
         assertFalse(com.alex.mycelialmind.world.PurificationZoneTracker.isWithinLinkRange(
@@ -1017,13 +1190,16 @@ class HiveAlgorithmsUnitTest {
                 new BlockPos(0, 20, 0), new BlockPos(4, 104, 4), 28));
         assertFalse(com.alex.mycelialmind.world.PurificationZoneTracker.isWithinLinkRange(
                 new BlockPos(0, 20, 0), new BlockPos(15, 68, 0), 28));
-        assertEquals(com.alex.mycelialmind.world.SynapticNodeType.SENTINEL,
+        assertEquals(
+                com.alex.mycelialmind.world.SynapticNodeType.SENTINEL,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.pickOutbreakNodeType(
                         com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0.049F));
-        assertEquals(com.alex.mycelialmind.world.SynapticNodeType.INCUBATOR,
+        assertEquals(
+                com.alex.mycelialmind.world.SynapticNodeType.INCUBATOR,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.pickOutbreakNodeType(
                         com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0.05F));
-        assertEquals(com.alex.mycelialmind.world.SynapticNodeType.RELAY,
+        assertEquals(
+                com.alex.mycelialmind.world.SynapticNodeType.RELAY,
                 com.alex.mycelialmind.world.structure.StructureProgressionPolicy.pickOutbreakNodeType(
                         com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0.20F));
     }
@@ -1040,7 +1216,8 @@ class HiveAlgorithmsUnitTest {
         assertEquals(1.925D, detourBoundary.z, 1.0E-4D);
 
         assertTrue(com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeAntiPillarStepPositions(
-                new BlockPos(0, 64, 0), new BlockPos(0, 65, 0)).isEmpty());
+                        new BlockPos(0, 64, 0), new BlockPos(0, 65, 0))
+                .isEmpty());
         var steps = com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeAntiPillarStepPositions(
                 new BlockPos(0, 64, 0), new BlockPos(0, 66, 0));
         assertEquals(List.of(new BlockPos(1, 64, 0), new BlockPos(2, 65, 0)), steps);
@@ -1065,31 +1242,70 @@ class HiveAlgorithmsUnitTest {
         assertFalse(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isCytokineStorm(84.9));
         assertTrue(com.alex.mycelialmind.world.DimensionalHomeostasisEngine.isCytokineStorm(85.0));
 
-        assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSensitizedStressDelta(0.0, 2), 1.0E-6);
-        assertEquals(14.5, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSensitizedStressDelta(10.0, 3), 1.0E-6);
-        assertEquals(-6.4, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSensitizedStressDelta(-10.0, 3), 1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSensitizedStressDelta(0.0, 2),
+                1.0E-6);
+        assertEquals(
+                14.5,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSensitizedStressDelta(10.0, 3),
+                1.0E-6);
+        assertEquals(
+                -6.4,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeSensitizedStressDelta(-10.0, 3),
+                1.0E-6);
 
-        assertEquals(4.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                "mycelialmind", "mycelial_node", false), 1.0E-6);
-        assertEquals(2.8, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                "mycelialmind", "luminescent_amber_vein", false), 1.0E-6);
-        assertEquals(1.2, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                "mycelialmind", "mycelial_stone", false), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                "mycelialmind", "mycelial_node", true), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                "minecraft", "stone", false), 1.0E-6);
+        assertEquals(
+                4.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
+                        "mycelialmind", "mycelial_node", false),
+                1.0E-6);
+        assertEquals(
+                2.8,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
+                        "mycelialmind", "luminescent_amber_vein", false),
+                1.0E-6);
+        assertEquals(
+                1.2,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
+                        "mycelialmind", "mycelial_stone", false),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
+                        "mycelialmind", "mycelial_node", true),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
+                        "minecraft", "stone", false),
+                1.0E-6);
 
-        assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                69.9, 10.0, false), 1.0E-6);
-        assertEquals(1.8, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                90.0, 10.0, false), 1.0E-6);
-        assertEquals(0.5, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                90.0, 44.5, false), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                90.0, 45.0, false), 1.0E-6);
-        assertEquals(1.8, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                90.0, 50.0, true), 1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        69.9, 10.0, false),
+                1.0E-6);
+        assertEquals(
+                1.8,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        90.0, 10.0, false),
+                1.0E-6);
+        assertEquals(
+                0.5,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        90.0, 44.5, false),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        90.0, 45.0, false),
+                1.0E-6);
+        assertEquals(
+                1.8,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        90.0, 50.0, true),
+                1.0E-6);
 
         assertEquals(0, com.alex.mycelialmind.util.MycelialRedstoneTelemetry.antibodyCystSignal(false, 95.0, 6));
         assertEquals(3, com.alex.mycelialmind.util.MycelialRedstoneTelemetry.antibodyCystSignal(true, 0.0, 0));
@@ -1125,10 +1341,22 @@ class HiveAlgorithmsUnitTest {
 
     @Test
     void chimeraAcidRainGeneMitigationRulesHold() {
-        assertEquals(-0.75F, com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeChimeraAcidRainDelta(false, false), 1.0E-6F);
-        assertEquals(0.0F, com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeChimeraAcidRainDelta(true, false), 1.0E-6F);
-        assertEquals(0.0F, com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeChimeraAcidRainDelta(false, true), 1.0E-6F);
-        assertEquals(0.8F, com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeChimeraAcidRainDelta(true, true), 1.0E-6F);
+        assertEquals(
+                -0.75F,
+                com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeChimeraAcidRainDelta(false, false),
+                1.0E-6F);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeChimeraAcidRainDelta(true, false),
+                1.0E-6F);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeChimeraAcidRainDelta(false, true),
+                1.0E-6F);
+        assertEquals(
+                0.8F,
+                com.alex.mycelialmind.hive.LivingBattlefieldSystem.computeChimeraAcidRainDelta(true, true),
+                1.0E-6F);
     }
 
     @Test
@@ -1137,30 +1365,63 @@ class HiveAlgorithmsUnitTest {
         assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.clampStress(-5.0), 1.0E-6);
         assertEquals(100.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.clampStress(140.0), 1.0E-6);
 
-        assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                70.0, 45.0, false), 1.0E-6);
-        assertEquals(0.6, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                70.0, 20.0, false), 1.0E-6);
-        assertEquals(2.4, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                100.0, 95.0, true), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
-                100.0, 100.0, true), 1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        70.0, 45.0, false),
+                1.0E-6);
+        assertEquals(
+                0.6,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        70.0, 20.0, false),
+                1.0E-6);
+        assertEquals(
+                2.4,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        100.0, 95.0, true),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeInflammatoryNeighborDiffusion(
+                        100.0, 100.0, true),
+                1.0E-6);
 
-        assertEquals(2.8, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                "mycelialmind", "spore_vent", false), 1.0E-6);
-        assertEquals(1.8, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                "mycelialmind", "creeping_mycelium", false), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
-                "mycelialmind", "creeping_mycelium", true), 1.0E-6);
+        assertEquals(
+                2.8,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
+                        "mycelialmind", "spore_vent", false),
+                1.0E-6);
+        assertEquals(
+                1.8,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
+                        "mycelialmind", "creeping_mycelium", false),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.world.DimensionalHomeostasisEngine.computeNativeTissueTraumaStress(
+                        "mycelialmind", "creeping_mycelium", true),
+                1.0E-6);
 
         assertEquals(3, com.alex.mycelialmind.util.MycelialRedstoneTelemetry.antibodyCystSignal(true, -10.0, -2));
         assertEquals(11, com.alex.mycelialmind.util.MycelialRedstoneTelemetry.antibodyCystSignal(true, 60.0, 6));
         assertEquals(6, com.alex.mycelialmind.util.MycelialRedstoneTelemetry.antibodyCystSignal(true, Double.NaN, 10));
 
-        assertEquals(20.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(20.0F, 5.0F, Double.NaN), 1.0E-5F);
-        assertEquals(20.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(20.0F, 5.0F, 1.0D), 1.0E-5F);
-        assertEquals(50.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(20.0F, 5.0F, 0.25D), 1.0E-5F);
-        assertEquals(11.0F, com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(2.0F, 10.0F, 0.50D), 1.0E-5F);
+        assertEquals(
+                20.0F,
+                com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(20.0F, 5.0F, Double.NaN),
+                1.0E-5F);
+        assertEquals(
+                20.0F,
+                com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(20.0F, 5.0F, 1.0D),
+                1.0E-5F);
+        assertEquals(
+                50.0F,
+                com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(20.0F, 5.0F, 0.25D),
+                1.0E-5F);
+        assertEquals(
+                11.0F,
+                com.alex.mycelialmind.config.MycelialClientConfig.computeScaledFogFarPlane(2.0F, 10.0F, 0.50D),
+                1.0E-5F);
     }
 
     @Test
@@ -1169,8 +1430,8 @@ class HiveAlgorithmsUnitTest {
         float mutPitch = com.alex.mycelialmind.hive.EvolutionRank.MUTATED.voicePitchMultiplier();
         float elitePitch = com.alex.mycelialmind.hive.EvolutionRank.ELITE.voicePitchMultiplier();
         assertEquals(1.0F, basePitch, 1.0E-6F);
-        assertEquals(com.alex.mycelialmind.hive.EvolutionRank.BASE,
-                com.alex.mycelialmind.hive.EvolutionRank.fromId(-1));
+        assertEquals(
+                com.alex.mycelialmind.hive.EvolutionRank.BASE, com.alex.mycelialmind.hive.EvolutionRank.fromId(-1));
         assertTrue(elitePitch < mutPitch && mutPitch < basePitch);
 
         float baseVol = com.alex.mycelialmind.hive.EvolutionRank.BASE.soundVolumeMultiplier();
@@ -1182,31 +1443,29 @@ class HiveAlgorithmsUnitTest {
         float amberFrenzyPitch = com.alex.mycelialmind.hive.EvolutionRank.computeTacticalVoicePitchMultiplier(
                 com.alex.mycelialmind.hive.EvolutionRank.BASE,
                 com.alex.mycelialmind.hive.HiveStrain.AMBER,
-                true, false,
+                true,
+                false,
                 com.alex.mycelialmind.hive.SynapticCommandSystem.CommandRole.NONE,
-                false
-        );
+                false);
         float crimsonLeaderOccludedPitch = com.alex.mycelialmind.hive.EvolutionRank.computeTacticalVoicePitchMultiplier(
                 com.alex.mycelialmind.hive.EvolutionRank.BASE,
                 com.alex.mycelialmind.hive.HiveStrain.CRIMSON,
-                false, false,
+                false,
+                false,
                 com.alex.mycelialmind.hive.SynapticCommandSystem.CommandRole.LEADER,
-                true
-        );
+                true);
         assertTrue(amberFrenzyPitch > 1.10F && crimsonLeaderOccludedPitch < 0.85F);
 
         float leaderUnoccludedVol = com.alex.mycelialmind.hive.EvolutionRank.computeTacticalSoundVolumeMultiplier(
                 com.alex.mycelialmind.hive.EvolutionRank.MUTATED,
                 true,
                 com.alex.mycelialmind.hive.SynapticCommandSystem.CommandRole.LEADER,
-                false
-        );
+                false);
         float occludedVol = com.alex.mycelialmind.hive.EvolutionRank.computeTacticalSoundVolumeMultiplier(
                 com.alex.mycelialmind.hive.EvolutionRank.MUTATED,
                 false,
                 com.alex.mycelialmind.hive.SynapticCommandSystem.CommandRole.NONE,
-                true
-        );
+                true);
         assertTrue(leaderUnoccludedVol > mutVol && occludedVol < mutVol);
         assertEquals(0, com.alex.mycelialmind.hive.EvolutionRank.computeThreatMilestone(15.0));
         assertEquals(50, com.alex.mycelialmind.hive.EvolutionRank.computeThreatMilestone(64.0));
@@ -1215,8 +1474,10 @@ class HiveAlgorithmsUnitTest {
         assertTrue(com.alex.mycelialmind.hive.EvolutionRank.shouldTriggerImmuneSurgeAlert(true, 1, 2, 2));
         assertFalse(com.alex.mycelialmind.hive.EvolutionRank.shouldTriggerImmuneSurgeAlert(false, 1, 2, 2));
         assertFalse(com.alex.mycelialmind.hive.EvolutionRank.shouldTriggerImmuneSurgeAlert(true, 2, 2, 2));
-        assertEquals(0.0F, com.alex.mycelialmind.hive.EvolutionRank.computeAcidRainSizzleVolume(85.0, true, 1.0), 1.0E-5F);
-        assertEquals(0.0F, com.alex.mycelialmind.hive.EvolutionRank.computeAcidRainSizzleVolume(85.0, false, 0.0), 1.0E-5F);
+        assertEquals(
+                0.0F, com.alex.mycelialmind.hive.EvolutionRank.computeAcidRainSizzleVolume(85.0, true, 1.0), 1.0E-5F);
+        assertEquals(
+                0.0F, com.alex.mycelialmind.hive.EvolutionRank.computeAcidRainSizzleVolume(85.0, false, 0.0), 1.0E-5F);
         float sizzleHigh = com.alex.mycelialmind.hive.EvolutionRank.computeAcidRainSizzleVolume(100.0, false, 1.0);
         float sizzleLow = com.alex.mycelialmind.hive.EvolutionRank.computeAcidRainSizzleVolume(25.0, false, 1.0);
         assertTrue(sizzleHigh > sizzleLow && sizzleHigh <= 0.5001F);
@@ -1235,9 +1496,12 @@ class HiveAlgorithmsUnitTest {
         assertEquals("craft_scanner", engineShort.id());
         assertEquals(0, engineShort.stepIndex());
         assertEquals("codex.mycelialmind.goal.short.craft_scanner", engineShort.translationKey());
-        assertEquals("maintain_dominion", com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.MAINTAIN_DOMINION.id());
+        assertEquals(
+                "maintain_dominion",
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.MAINTAIN_DOMINION.id());
         assertEquals(4, com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.MAINTAIN_DOMINION.stepIndex());
-        assertEquals("codex.mycelialmind.goal.mid.maintain_dominion",
+        assertEquals(
+                "codex.mycelialmind.goal.mid.maintain_dominion",
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.MAINTAIN_DOMINION.translationKey());
 
         assertEquals(17, com.alex.mycelialmind.hive.ProgressionGoalEngine.BESTIARY_SPECIES_IDS.size());
@@ -1248,114 +1512,213 @@ class HiveAlgorithmsUnitTest {
         assertEquals(-1, com.alex.mycelialmind.hive.ProgressionGoalEngine.speciesIndex("unknown_mob"));
 
         int m0 = 0;
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.CRAFT_SCANNER,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.CRAFT_SCANNER,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveShortTermGoal(m0, 0, 0));
-        assertEquals(0, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.CRAFT_SCANNER, m0, 0, 0));
+        assertEquals(
+                0,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.CRAFT_SCANNER, m0, 0, 0));
 
         int m1 = 1 << com.alex.mycelialmind.hive.ProgressionGoalEngine.MILESTONE_BIO_SCANNER;
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.BUILD_RESEARCH_BENCH,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.BUILD_RESEARCH_BENCH,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveShortTermGoal(m1, 0, 0));
-        assertEquals(20, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.BUILD_RESEARCH_BENCH, m1, 0, 0));
+        assertEquals(
+                20,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.BUILD_RESEARCH_BENCH, m1, 0, 0));
 
         int m2 = m1 | (1 << com.alex.mycelialmind.hive.ProgressionGoalEngine.MILESTONE_SYNAPTIC_BENCH);
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.EXTRACT_GENETIC_SAMPLE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.EXTRACT_GENETIC_SAMPLE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveShortTermGoal(m2, 0, 0));
-        assertEquals(40, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.EXTRACT_GENETIC_SAMPLE, m2, 0, 0));
+        assertEquals(
+                40,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.EXTRACT_GENETIC_SAMPLE,
+                        m2,
+                        0,
+                        0));
         // Discovering a trait directly advances past EXTRACT_GENETIC_SAMPLE even without extractor milestone
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.SYNTHESIZE_BIOTECH,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.SYNTHESIZE_BIOTECH,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveShortTermGoal(m2, 1, 0));
 
         int m3 = m2 | (1 << com.alex.mycelialmind.hive.ProgressionGoalEngine.MILESTONE_BIO_EXTRACTOR);
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.SYNTHESIZE_BIOTECH,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.SYNTHESIZE_BIOTECH,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveShortTermGoal(m3, 0, 0));
-        assertEquals(60, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.SYNTHESIZE_BIOTECH, m3, 0, 0));
+        assertEquals(
+                60,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.SYNTHESIZE_BIOTECH, m3, 0, 0));
 
         int m4 = m3 | (1 << com.alex.mycelialmind.hive.ProgressionGoalEngine.MILESTONE_SYNTHESIZED_BIOTECH);
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.UPGRADE_GEAR_OR_STATION,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.UPGRADE_GEAR_OR_STATION,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveShortTermGoal(m4, 0, 0));
-        assertEquals(80, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.UPGRADE_GEAR_OR_STATION, m4, 0, 0));
+        assertEquals(
+                80,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.UPGRADE_GEAR_OR_STATION,
+                        m4,
+                        0,
+                        0));
 
         int m5 = m4 | (1 << com.alex.mycelialmind.hive.ProgressionGoalEngine.MILESTONE_CHITIN_EVOLVED);
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.MASTER_EXPERIMENTS,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.MASTER_EXPERIMENTS,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveShortTermGoal(m5, 0, 0));
-        assertEquals(80, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.MASTER_EXPERIMENTS, m5, 0, 0));
-        assertEquals(100, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.MASTER_EXPERIMENTS, m5, 0x1F, 0xFF));
-        assertEquals(0, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
-                null, m5, 0x1F, 0xFF));
+        assertEquals(
+                80,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.MASTER_EXPERIMENTS, m5, 0, 0));
+        assertEquals(
+                100,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.ShortTermGoal.MASTER_EXPERIMENTS,
+                        m5,
+                        0x1F,
+                        0xFF));
+        assertEquals(
+                0,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeShortTermProgressPercent(null, m5, 0x1F, 0xFF));
 
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.ESTABLISH_PERIMETER,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.ESTABLISH_PERIMETER,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveMidTermGoal(
                         com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0, false, false));
-        assertEquals(10, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.ESTABLISH_PERIMETER,
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0, false, false));
-        assertEquals(20, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.ESTABLISH_PERIMETER,
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 1, false, false));
+        assertEquals(
+                10,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.ESTABLISH_PERIMETER,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+                        0,
+                        false,
+                        false));
+        assertEquals(
+                20,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.ESTABLISH_PERIMETER,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+                        1,
+                        false,
+                        false));
 
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.CONQUER_HIVE_SANCTUM,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.CONQUER_HIVE_SANCTUM,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveMidTermGoal(
                         com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 1, false, false));
-        assertEquals(30, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.CONQUER_HIVE_SANCTUM,
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 1, false, false));
-        assertEquals(45, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.CONQUER_HIVE_SANCTUM,
-                com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED, 1, false, false));
+        assertEquals(
+                30,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.CONQUER_HIVE_SANCTUM,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+                        1,
+                        false,
+                        false));
+        assertEquals(
+                45,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.CONQUER_HIVE_SANCTUM,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
+                        1,
+                        false,
+                        false));
 
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveMidTermGoal(
                         com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, 2, false, false));
-        assertEquals(55, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+        assertEquals(
+                55,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE,
+                        2,
+                        false,
+                        false));
+        assertEquals(
+                65,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE,
+                        2,
+                        true,
+                        false,
+                        false));
+        assertEquals(
+                75,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE,
+                        2,
+                        true,
+                        false));
+        assertEquals(
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
-                com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, 2, false, false));
-        assertEquals(65, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
-                com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, 2, true, false, false));
-        assertEquals(75, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
-                com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, 2, true, false));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.BREACH_DEEP_MYCELIUM,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveMidTermGoal(
                         com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED, 1, true, false, false));
-        assertEquals(50, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.CONQUER_HIVE_SANCTUM,
-                com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED, 1, true, false, false));
+        assertEquals(
+                50,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.CONQUER_HIVE_SANCTUM,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
+                        1,
+                        true,
+                        false,
+                        false));
 
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.OVERCOME_TIDE_AND_MATRIARCH,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.OVERCOME_TIDE_AND_MATRIARCH,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveMidTermGoal(
                         com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, 2, true, false));
-        assertEquals(85, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.OVERCOME_TIDE_AND_MATRIARCH,
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, 2, true, false));
-        assertEquals(75, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.OVERCOME_TIDE_AND_MATRIARCH,
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, 2, false, false));
+        assertEquals(
+                85,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.OVERCOME_TIDE_AND_MATRIARCH,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND,
+                        2,
+                        true,
+                        false));
+        assertEquals(
+                75,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.OVERCOME_TIDE_AND_MATRIARCH,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND,
+                        2,
+                        false,
+                        false));
 
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.MAINTAIN_DOMINION,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.MAINTAIN_DOMINION,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveMidTermGoal(
                         com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, 2, true, true));
-        assertEquals(100, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.MAINTAIN_DOMINION,
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0, false, false));
-        assertEquals(0, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
-                null, com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0, false, false));
+        assertEquals(
+                100,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        com.alex.mycelialmind.hive.ProgressionGoalEngine.MidTermGoal.MAINTAIN_DOMINION,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+                        0,
+                        false,
+                        false));
+        assertEquals(
+                0,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeMidTermProgressPercent(
+                        null, com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 0, false, false));
 
         assertEquals(0, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeBastionScore(0, 3, 0, 3, 0, 0, false));
-        assertEquals(5, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeBastionScore(-2, 0, -1, 0, -5, 1, false));
+        assertEquals(
+                5, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeBastionScore(-2, 0, -1, 0, -5, 1, false));
         assertEquals(30, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeBastionScore(1, 2, 1, 1, 0, 1, false));
         assertEquals(65, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeBastionScore(2, 2, 1, 2, 1, 2, true));
         assertEquals(100, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeBastionScore(5, 9, 4, 9, 5, 3, true));
 
-        assertEquals(0, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeLongTermMasteryPercent(-1, -1, -1, -10));
-        assertEquals(100, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeLongTermMasteryPercent(99, 99, 99, 500));
+        assertEquals(
+                0, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeLongTermMasteryPercent(-1, -1, -1, -10));
+        assertEquals(
+                100, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeLongTermMasteryPercent(99, 99, 99, 500));
         int midLong = com.alex.mycelialmind.hive.ProgressionGoalEngine.computeLongTermMasteryPercent(17, 0, 0, 0);
         assertEquals(35, midLong);
 
@@ -1366,16 +1729,26 @@ class HiveAlgorithmsUnitTest {
         assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.hasMilestone(0, -1));
         assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.hasMilestone(0xFFFF, 16));
 
-        assertEquals(10, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
-                null, false, false, false));
-        assertEquals(25, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
-                com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED, false, false, false));
-        assertEquals(65, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
-                com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, true, false, false));
-        assertEquals(95, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true, true, false));
-        assertEquals(100, com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, false, true));
+        assertEquals(
+                10,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
+                        null, false, false, false));
+        assertEquals(
+                25,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED, false, false, false));
+        assertEquals(
+                65,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, true, false, false));
+        assertEquals(
+                95,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true, true, false));
+        assertEquals(
+                100,
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.computeActCampaignCompletionPercent(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, false, true));
 
         var act1 = com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT;
         var act2 = com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED;
@@ -1405,33 +1778,48 @@ class HiveAlgorithmsUnitTest {
         assertEquals(act3, com.alex.mycelialmind.hive.HiveProgressionTier.requiredActForSecret(3));
         assertEquals(act1, com.alex.mycelialmind.hive.HiveProgressionTier.requiredActForSecret(1));
 
-        assertEquals(0.20F, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(null), 1.0E-5F);
-        assertEquals(0.20F, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(act1), 1.0E-5F);
-        assertEquals(0.35F, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(act2), 1.0E-5F);
-        assertEquals(0.45F, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(act3), 1.0E-5F);
-        assertEquals(0.55F, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(act4), 1.0E-5F);
+        assertEquals(
+                0.20F,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(null),
+                1.0E-5F);
+        assertEquals(
+                0.20F,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(act1),
+                1.0E-5F);
+        assertEquals(
+                0.35F,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(act2),
+                1.0E-5F);
+        assertEquals(
+                0.45F,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(act3),
+                1.0E-5F);
+        assertEquals(
+                0.55F,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sealedBioVaultChance(act4),
+                1.0E-5F);
     }
 
     @Test
     void hyphalRouteDensityAccumulatesDecaysThresholdsAndVeinInterpolationWork() {
-        double gainNormal = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(10.0, 4, false, false, false);
-        double gainCrouch = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(10.0, 0, false, false, true);
-        double gainUncappedRep = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(10.0, 10, false, false, false);
-        double gainBeforeDamp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(84.9, 0, false, false, false);
-        double gainAtDamp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(85.0, 0, false, false, false);
-        double gainNearCap = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(99.0, 0, false, false, false);
-        double gainNan = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(Double.NaN, -3, false, false, false);
-        double protectedPenalty = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(50.0, 4, true, false, false);
-        double symbioticPenalty = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeRouteDensityDelta(50.0, 4, false, true, false);
+        double gainNormal = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                10.0, 4, false, false, false);
+        double gainCrouch = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                10.0, 0, false, false, true);
+        double gainUncappedRep = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                10.0, 10, false, false, false);
+        double gainBeforeDamp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                84.9, 0, false, false, false);
+        double gainAtDamp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                85.0, 0, false, false, false);
+        double gainNearCap = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                99.0, 0, false, false, false);
+        double gainNan = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                Double.NaN, -3, false, false, false);
+        double protectedPenalty = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                50.0, 4, true, false, false);
+        double symbioticPenalty = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
+                50.0, 4, false, true, false);
         assertEquals(5.0, gainNormal, 1.0E-6);
         assertEquals(1.0, gainCrouch, 1.0E-6);
         assertEquals(6.25, gainUncappedRep, 1.0E-6);
@@ -1442,266 +1830,437 @@ class HiveAlgorithmsUnitTest {
         assertEquals(-4.0, protectedPenalty, 1.0E-6);
         assertEquals(-4.0, symbioticPenalty, 1.0E-6);
 
-        double recentDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(50.0, 1199L, 2.0);
-        double negativeTickDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(50.0, -5L, 2.0);
-        double boundaryDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(50.0, 1200L, 2.0);
-        double midDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(50.0, 3600L, 2.0);
-        double maxStaleDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(150.0, 10000L, 2.0);
+        double recentDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                50.0, 1199L, 2.0);
+        double negativeTickDecay =
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(50.0, -5L, 2.0);
+        double boundaryDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                50.0, 1200L, 2.0);
+        double midDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                50.0, 3600L, 2.0);
+        double maxStaleDecay = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                150.0, 10000L, 2.0);
         assertEquals(49.0, recentDecay, 1.0E-6);
         assertEquals(49.0, negativeTickDecay, 1.0E-6);
         assertEquals(48.0, boundaryDecay, 1.0E-6);
         assertEquals(46.0, midDecay, 1.0E-6);
         assertEquals(94.0, maxStaleDecay, 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(-1.0, 2400L, 1.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(Double.NaN, 2400L, 1.0), 1.0E-6);
-        assertEquals(20.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(20.0, 2400L, 0.0), 1.0E-6);
-        assertEquals(20.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(20.0, 2400L, Double.NaN), 1.0E-6);
-        assertEquals(0.5, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(1.0, 1200L, 0.5), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeDecayedRouteDensity(1.0, 1200L, 0.51), 1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                        -1.0, 2400L, 1.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                        Double.NaN, 2400L, 1.0),
+                1.0E-6);
+        assertEquals(
+                20.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                        20.0, 2400L, 0.0),
+                1.0E-6);
+        assertEquals(
+                20.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                        20.0, 2400L, Double.NaN),
+                1.0E-6);
+        assertEquals(
+                0.5,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(1.0, 1200L, 0.5),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
+                        1.0, 1200L, 0.51),
+                1.0E-6);
 
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.isOutsideHyphalNetwork(Double.NaN));
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.isOutsideHyphalNetwork(19.99));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.isOutsideHyphalNetwork(20.0));
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(35.0, false));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(34.99, false));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(Double.NaN, false));
+        assertFalse(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(Double.NaN, false));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(35.0, true));
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldTriggerTacticalAmbush(60.0, true, false, 1200L));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldTriggerTacticalAmbush(59.99, true, false, 1200L));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldTriggerTacticalAmbush(Double.NaN, true, false, 1200L));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldTriggerTacticalAmbush(60.0, false, false, 1200L));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldTriggerTacticalAmbush(60.0, true, true, 1200L));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldTriggerTacticalAmbush(60.0, true, false, 1199L));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
+                60.0, true, false, 1200L));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
+                59.99, true, false, 1200L));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
+                Double.NaN, true, false, 1200L));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
+                60.0, false, false, 1200L));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
+                60.0, true, true, 1200L));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
+                60.0, true, false, 1199L));
 
-        assertEquals(22.5, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeVeinSeverDensityDrop(true, false, 0), 1.0E-6);
-        assertEquals(31.5, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeVeinSeverDensityDrop(true, true, 3), 1.0E-6);
-        assertEquals(54.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeVeinSeverDensityDrop(true, true, 12), 1.0E-6);
-        assertEquals(21.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeVeinSeverDensityDrop(false, true, 3), 1.0E-6);
-        assertEquals(7.5, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeVeinSeverDensityDrop(false, false, 0), 1.0E-6);
-        assertEquals(10.5, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeVeinSeverDensityDrop(false, false, 3), 1.0E-6);
+        assertEquals(
+                22.5,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(true, false, 0),
+                1.0E-6);
+        assertEquals(
+                31.5,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(true, true, 3),
+                1.0E-6);
+        assertEquals(
+                54.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(true, true, 12),
+                1.0E-6);
+        assertEquals(
+                21.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(false, true, 3),
+                1.0E-6);
+        assertEquals(
+                7.5,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(
+                        false, false, 0),
+                1.0E-6);
+        assertEquals(
+                10.5,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(
+                        false, false, 3),
+                1.0E-6);
 
         BlockPos from = new BlockPos(0, 64, 0);
         BlockPos to = new BlockPos(3, 64, 2);
-        List<BlockPos> path = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .interpolateRouteVeinPositions(from, to, 16);
+        List<BlockPos> path =
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.interpolateRouteVeinPositions(from, to, 16);
         assertEquals(6, path.size());
         assertEquals(from, path.get(0));
         assertEquals(to, path.get(path.size() - 1));
         for (int i = 1; i < path.size(); i++) {
             assertEquals(1, path.get(i).distManhattan(path.get(i - 1)));
         }
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .interpolateRouteVeinPositions(null, to, 8).isEmpty());
-        assertEquals(List.of(from), com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .interpolateRouteVeinPositions(from, null, 8));
-        assertEquals(17, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .interpolateRouteVeinPositions(from, new BlockPos(16, 64, 0), 20).size());
-        assertEquals(List.of(from), com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .interpolateRouteVeinPositions(from, new BlockPos(16, 64, 1), 20));
-        assertEquals(4, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .interpolateRouteVeinPositions(from, new BlockPos(0, 67, 0), 10).size());
-        assertEquals(2, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .interpolateRouteVeinPositions(from, new BlockPos(3, 64, 0), 0).size());
+        assertTrue(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.interpolateRouteVeinPositions(null, to, 8)
+                        .isEmpty());
+        assertEquals(
+                List.of(from),
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.interpolateRouteVeinPositions(
+                        from, null, 8));
+        assertEquals(
+                17,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.interpolateRouteVeinPositions(
+                                from, new BlockPos(16, 64, 0), 20)
+                        .size());
+        assertEquals(
+                List.of(from),
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.interpolateRouteVeinPositions(
+                        from, new BlockPos(16, 64, 1), 20));
+        assertEquals(
+                4,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.interpolateRouteVeinPositions(
+                                from, new BlockPos(0, 67, 0), 10)
+                        .size());
+        assertEquals(
+                2,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.interpolateRouteVeinPositions(
+                                from, new BlockPos(3, 64, 0), 0)
+                        .size());
     }
 
     @Test
     void architecturalAccentClassifiesProportionsLightStylesAndCompanionBlocks() {
-        assertEquals("tower_spire",
+        assertEquals(
+                "tower_spire",
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE.id());
-        assertEquals("hall_gallery",
+        assertEquals(
+                "hall_gallery",
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY.id());
-        assertEquals("bunker_vault",
+        assertEquals(
+                "bunker_vault",
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.BUNKER_VAULT.id());
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE,
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.fromId("tower_spire"));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.BUNKER_VAULT,
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.fromId("BUNKER_VAULT"));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.fromId(
+                        "tower_spire"));
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.BUNKER_VAULT,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.fromId(
+                        "BUNKER_VAULT"));
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.fromId("unknown"));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.fromId(null));
 
-        assertEquals("shadow_crypt",
+        assertEquals(
+                "shadow_crypt",
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.SHADOW_CRYPT.id());
-        assertEquals("balanced_glow",
+        assertEquals(
+                "balanced_glow",
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.BALANCED_GLOW.id());
-        assertEquals("radiant_canopy",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.RADIANT_CANOPY.id());
+        assertEquals(
+                "radiant_canopy",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.RADIANT_CANOPY
+                        .id());
 
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyProportion(1.35));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyProportion(1.34));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.BUNKER_VAULT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.BUNKER_VAULT,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyProportion(0.75));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyProportion(0.76));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.HALL_GALLERY,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyProportion(Double.NaN));
 
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.SHADOW_CRYPT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.SHADOW_CRYPT,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyLightStyle(0.29));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.BALANCED_GLOW,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.BALANCED_GLOW,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyLightStyle(0.30));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.RADIANT_CANOPY,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.RADIANT_CANOPY,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyLightStyle(0.68));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.BALANCED_GLOW,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.BALANCED_GLOW,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyLightStyle(0.67));
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.BALANCED_GLOW,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.BALANCED_GLOW,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.classifyLightStyle(Double.NaN));
 
-        assertEquals("minecraft:polished_basalt",
+        assertEquals(
+                "minecraft:polished_basalt",
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(null));
-        assertEquals("minecraft:polished_basalt",
+        assertEquals(
+                "minecraft:polished_basalt",
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("   "));
-        assertEquals("minecraft:dark_oak_log",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:dark_oak_planks"));
-        assertEquals("minecraft:oak_log",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("oak_planks"));
-        assertEquals("minecraft:_planks",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:_planks"));
-        assertEquals("minecraft:crimson_stem",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:crimson_planks"));
-        assertEquals("minecraft:warped_stem",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:warped_planks"));
-        assertEquals("minecraft:chiseled_stone_bricks",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:stone_bricks"));
-        assertEquals("minecraft:deepslate_tiles",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:deepslate_bricks"));
-        assertEquals("minecraft:mossy_cobblestone",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:cobblestone"));
-        assertEquals("minecraft:quartz_pillar",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:quartz_block"));
-        assertEquals("minecraft:cut_copper",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("minecraft:copper_block"));
-        assertEquals("custom:slate",
-                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId("custom:slate"));
+        assertEquals(
+                "minecraft:dark_oak_log",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:dark_oak_planks"));
+        assertEquals(
+                "minecraft:oak_log",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "oak_planks"));
+        assertEquals(
+                "minecraft:_planks",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:_planks"));
+        assertEquals(
+                "minecraft:crimson_stem",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:crimson_planks"));
+        assertEquals(
+                "minecraft:warped_stem",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:warped_planks"));
+        assertEquals(
+                "minecraft:chiseled_stone_bricks",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:stone_bricks"));
+        assertEquals(
+                "minecraft:deepslate_tiles",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:deepslate_bricks"));
+        assertEquals(
+                "minecraft:mossy_cobblestone",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:cobblestone"));
+        assertEquals(
+                "minecraft:quartz_pillar",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:quartz_block"));
+        assertEquals(
+                "minecraft:cut_copper",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "minecraft:copper_block"));
+        assertEquals(
+                "custom:slate",
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.resolveCompanionPillarBlockId(
+                        "custom:slate"));
 
         int[] towerDims = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeScaledDimensions(4.0, 2.0);
-        int[] bunkerDims = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeScaledDimensions(10.0, 0.5);
-        int[] nanDims = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeScaledDimensions(Double.NaN, Double.NaN);
+        int[] bunkerDims =
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeScaledDimensions(10.0, 0.5);
+        int[] nanDims = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeScaledDimensions(
+                Double.NaN, Double.NaN);
         int[] maxDims = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeScaledDimensions(20.0, 3.0);
-        assertArrayEquals(new int[]{2, 10}, towerDims);
-        assertArrayEquals(new int[]{5, 6}, bunkerDims);
-        assertArrayEquals(new int[]{2, 5}, nanDims);
-        assertArrayEquals(new int[]{6, 16}, maxDims);
+        assertArrayEquals(new int[] {2, 10}, towerDims);
+        assertArrayEquals(new int[] {5, 6}, bunkerDims);
+        assertArrayEquals(new int[] {2, 5}, nanDims);
+        assertArrayEquals(new int[] {6, 16}, maxDims);
 
-        assertEquals(12.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .updateRunningMetric(5.0, 12.0, 1, 2.0, 16.0), 1.0E-6);
-        assertEquals(8.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .updateRunningMetric(5.0, 11.0, 2, 2.0, 16.0), 1.0E-6);
-        assertEquals(5.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .updateRunningMetric(4.0, 8.0, 10, 2.0, 16.0), 1.0E-6);
-        assertEquals(2.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .updateRunningMetric(Double.NaN, Double.NaN, 1, 16.0, 2.0), 1.0E-6);
+        assertEquals(
+                12.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.updateRunningMetric(
+                        5.0, 12.0, 1, 2.0, 16.0),
+                1.0E-6);
+        assertEquals(
+                8.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.updateRunningMetric(
+                        5.0, 11.0, 2, 2.0, 16.0),
+                1.0E-6);
+        assertEquals(
+                5.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.updateRunningMetric(
+                        4.0, 8.0, 10, 2.0, 16.0),
+                1.0E-6);
+        assertEquals(
+                2.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.updateRunningMetric(
+                        Double.NaN, Double.NaN, 1, 16.0, 2.0),
+                1.0E-6);
 
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot.EMPTY.hasCustomAccent());
+        assertFalse(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot.EMPTY
+                        .hasCustomAccent());
         assertFalse(new com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot(
-                "minecraft:oak_planks", "minecraft:oak_log", 4.0, 1.5, 0.2, 0).hasCustomAccent());
+                        "minecraft:oak_planks", "minecraft:oak_log", 4.0, 1.5, 0.2, 0)
+                .hasCustomAccent());
         assertFalse(new com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot(
-                " ", "minecraft:oak_log", 4.0, 1.5, 0.2, 3).hasCustomAccent());
+                        " ", "minecraft:oak_log", 4.0, 1.5, 0.2, 3)
+                .hasCustomAccent());
         assertFalse(new com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot(
-                null, "minecraft:oak_log", 4.0, 1.5, 0.2, 3).hasCustomAccent());
+                        null, "minecraft:oak_log", 4.0, 1.5, 0.2, 3)
+                .hasCustomAccent());
         var validAccent = new com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot(
                 "minecraft:oak_planks", "minecraft:oak_log", 4.0, 1.5, 0.2, 3);
         assertTrue(validAccent.hasCustomAccent());
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE,
                 validAccent.proportion());
-        assertEquals(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.SHADOW_CRYPT,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle.SHADOW_CRYPT,
                 validAccent.lightStyle());
     }
 
     @Test
     void blindSpotSuitabilityGrowthDelaysPhotophobicStallAndBlueprintConnectivityWork() {
-        assertEquals(0.92, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(80.0, 0, false, true, true, 16.0), 1.0E-6);
-        assertEquals(0.22, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(25.0, 4, false, true, true, 16.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(24.99, 4, false, true, true, 16.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(80.0, 5, false, true, true, 16.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(80.0, 0, true, true, true, 16.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(80.0, 0, false, false, true, 16.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(80.0, 0, false, true, false, 16.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(80.0, 0, false, true, true, 15.99), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(Double.NaN, 0, false, true, true, 16.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(80.0, 0, false, true, true, Double.NaN), 1.0E-6);
+        assertEquals(
+                0.92,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        80.0, 0, false, true, true, 16.0),
+                1.0E-6);
+        assertEquals(
+                0.22,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        25.0, 4, false, true, true, 16.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        24.99, 4, false, true, true, 16.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        80.0, 5, false, true, true, 16.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        80.0, 0, true, true, true, 16.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        80.0, 0, false, false, true, 16.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        80.0, 0, false, true, false, 16.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        80.0, 0, false, true, true, 15.99),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        Double.NaN, 0, false, true, true, 16.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        80.0, 0, false, true, true, Double.NaN),
+                1.0E-6);
 
-        assertEquals(-1L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, 9));
-        assertEquals(2700L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, 5));
-        assertEquals(2700L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, 8));
-        assertEquals(1800L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(null, false, 4));
-        assertEquals(1500L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED, false, 0));
-        assertEquals(1200L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, false, 0));
-        assertEquals(900L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false, 0));
-        assertEquals(450L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true, 0));
-        assertEquals(675L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true, 5));
-        assertEquals(900L, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeGrowthStepDelayTicks(com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, true, 0));
+        assertEquals(
+                -1L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, 9));
+        assertEquals(
+                2700L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, 5));
+        assertEquals(
+                2700L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, 8));
+        assertEquals(
+                1800L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        null, false, 4));
+        assertEquals(
+                1500L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED, false, 0));
+        assertEquals(
+                1200L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE, false, 0));
+        assertEquals(
+                900L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false, 0));
+        assertEquals(
+                450L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true, 0));
+        assertEquals(
+                675L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true, 5));
+        assertEquals(
+                900L,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeGrowthStepDelayTicks(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, true, 0));
 
-        assertEquals(1.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(80.0, 0, false, true, true, 16.0, true), 1.0E-6);
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(30.0, 4, false, true, true, 16.0, true)
-                > com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .evaluateBlindSpotSuitability(30.0, 4, false, true, true, 16.0, false));
+        assertEquals(
+                1.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        80.0, 0, false, true, true, 16.0, true),
+                1.0E-6);
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        30.0, 4, false, true, true, 16.0, true)
+                > com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
+                        30.0, 4, false, true, true, 16.0, false));
 
         BlockPos core = new BlockPos(10, 65, 10);
         var towerBp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.generateBlindSpotBlueprint(
                 core,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE,
-                4.5, 1.9, 0.80);
+                4.5,
+                1.9,
+                0.80);
         var wideTowerBp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.generateBlindSpotBlueprint(
                 core,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.TOWER_SPIRE,
-                6.5, 1.35, 0.50);
+                6.5,
+                1.35,
+                0.50);
         var hallBp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.generateBlindSpotBlueprint(
-                core,
-                null,
-                Double.NaN, Double.NaN, Double.NaN);
+                core, null, Double.NaN, Double.NaN, Double.NaN);
         var bunkerBp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.generateBlindSpotBlueprint(
                 core,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.BUNKER_VAULT,
-                8.0, 0.6, 0.15);
+                8.0,
+                0.6,
+                0.15);
 
         int maxTowerY = towerBp.stream().mapToInt(v -> v.pos().getY()).max().orElse(0);
         int maxBunkerY = bunkerBp.stream().mapToInt(v -> v.pos().getY()).max().orElse(0);
@@ -1711,13 +2270,19 @@ class HiveAlgorithmsUnitTest {
         assertFalse(hallBp.isEmpty());
 
         long towerLumCount = towerBp.stream()
-                .filter(v -> v.role() == com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole.LUMINESCENT_VEIN)
+                .filter(v -> v.role()
+                        == com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole
+                                .LUMINESCENT_VEIN)
                 .count();
         long wideBalancedLumCount = wideTowerBp.stream()
-                .filter(v -> v.role() == com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole.LUMINESCENT_VEIN)
+                .filter(v -> v.role()
+                        == com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole
+                                .LUMINESCENT_VEIN)
                 .count();
         long bunkerLumCount = bunkerBp.stream()
-                .filter(v -> v.role() == com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole.LUMINESCENT_VEIN)
+                .filter(v -> v.role()
+                        == com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole
+                                .LUMINESCENT_VEIN)
                 .count();
         assertEquals(6L, towerLumCount);
         assertEquals(2L, wideBalancedLumCount);
@@ -1730,7 +2295,9 @@ class HiveAlgorithmsUnitTest {
                 placedSet.add(v.pos());
             }
             for (var v : bp) {
-                if (v.role() == com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole.HANGING_TENDRIL) {
+                if (v.role()
+                        == com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BlueprintVoxelRole
+                                .HANGING_TENDRIL) {
                     assertTrue(placedSet.contains(v.pos().above()));
                 }
             }
@@ -1753,63 +2320,100 @@ class HiveAlgorithmsUnitTest {
 
     @Test
     void overworldNetworkGatingAndCombinedLightingPoliciesWork() {
-        assertEquals(0.08, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeOverworldActivityMultiplier(0.0, false, false), 1.0E-6);
-        assertEquals(0.08, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeOverworldActivityMultiplier(19.99, false, false), 1.0E-6);
-        assertEquals(0.08, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeOverworldActivityMultiplier(Double.NaN, false, false), 1.0E-6);
-        assertEquals(0.45, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeOverworldActivityMultiplier(20.0, false, false), 1.0E-6);
-        assertEquals(1.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeOverworldActivityMultiplier(35.0, false, false), 1.0E-6);
-        assertEquals(1.35, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeOverworldActivityMultiplier(60.0, false, false), 1.0E-6);
-        assertEquals(1.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeOverworldActivityMultiplier(0.0, true, false), 1.0E-6);
-        assertEquals(1.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeOverworldActivityMultiplier(0.0, false, true), 1.0E-6);
+        assertEquals(
+                0.08,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
+                        0.0, false, false),
+                1.0E-6);
+        assertEquals(
+                0.08,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
+                        19.99, false, false),
+                1.0E-6);
+        assertEquals(
+                0.08,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
+                        Double.NaN, false, false),
+                1.0E-6);
+        assertEquals(
+                0.45,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
+                        20.0, false, false),
+                1.0E-6);
+        assertEquals(
+                1.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
+                        35.0, false, false),
+                1.0E-6);
+        assertEquals(
+                1.35,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
+                        60.0, false, false),
+                1.0E-6);
+        assertEquals(
+                1.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
+                        0.0, true, false),
+                1.0E-6);
+        assertEquals(
+                1.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
+                        0.0, false, true),
+                1.0E-6);
 
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldAllowOverworldNaturalSpawn(0.0, true, false, false, 0.99));
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldAllowOverworldNaturalSpawn(0.0, false, true, false, 0.99));
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldAllowOverworldNaturalSpawn(0.0, false, false, true, 0.99));
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldAllowOverworldNaturalSpawn(35.0, false, false, false, 0.99));
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldAllowOverworldNaturalSpawn(0.0, false, false, false, 0.079));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldAllowOverworldNaturalSpawn(0.0, false, false, false, 0.08));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldAllowOverworldNaturalSpawn(0.0, false, false, false, -0.01));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldAllowOverworldNaturalSpawn(0.0, false, false, false, Double.NaN));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
+                0.0, true, false, false, 0.99));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
+                0.0, false, true, false, 0.99));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
+                0.0, false, false, true, 0.99));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
+                35.0, false, false, false, 0.99));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
+                0.0, false, false, false, 0.079));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
+                0.0, false, false, false, 0.08));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
+                0.0, false, false, false, -0.01));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
+                0.0, false, false, false, Double.NaN));
 
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldDeferOverworldRaidOutsideNetwork(0.0, false, false, true));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldDeferOverworldRaidOutsideNetwork(20.0, false, false, true));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldDeferOverworldRaidOutsideNetwork(0.0, true, false, true));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldDeferOverworldRaidOutsideNetwork(0.0, false, true, true));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .shouldDeferOverworldRaidOutsideNetwork(0.0, false, false, false));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
+                0.0, false, false, true));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
+                20.0, false, false, true));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
+                0.0, true, false, true));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
+                0.0, false, true, true));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
+                0.0, false, false, false));
 
-        assertEquals(0.4, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeCombinedLightDensity(0, 0, 0.4), 1.0E-6);
-        assertEquals(0.5, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeCombinedLightDensity(0, 0, Double.NaN), 1.0E-6);
-        assertEquals(1.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeCombinedLightDensity(0, 0, 2.0), 1.0E-6);
-        assertEquals(0.0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeCombinedLightDensity(0, 0, -1.0), 1.0E-6);
-        assertEquals(0.79, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeCombinedLightDensity(5, 30, 0.4), 1.0E-6);
-        assertEquals(0.07, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine
-                .computeCombinedLightDensity(0, 20, 0.2), 1.0E-6);
+        assertEquals(
+                0.4,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeCombinedLightDensity(0, 0, 0.4),
+                1.0E-6);
+        assertEquals(
+                0.5,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeCombinedLightDensity(
+                        0, 0, Double.NaN),
+                1.0E-6);
+        assertEquals(
+                1.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeCombinedLightDensity(0, 0, 2.0),
+                1.0E-6);
+        assertEquals(
+                0.0,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeCombinedLightDensity(0, 0, -1.0),
+                1.0E-6);
+        assertEquals(
+                0.79,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeCombinedLightDensity(5, 30, 0.4),
+                1.0E-6);
+        assertEquals(
+                0.07,
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeCombinedLightDensity(0, 20, 0.2),
+                1.0E-6);
 
         assertEquals(0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(Double.NaN));
         assertEquals(0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(0.0));
@@ -1836,18 +2440,30 @@ class HiveAlgorithmsUnitTest {
 
         assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked(null, 1, false, false, false));
         assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("", 1, false, false, false));
-        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_4", 1, false, false, true));
-        assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_2", 1, false, false, false));
-        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_2", 2, false, false, false));
-        assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_3", 2, false, false, false));
-        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_3", 3, false, false, false));
-        assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_4", 3, false, false, false));
-        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_4", 4, false, false, false));
-        assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("deep_mycelium", 4, false, false, false));
-        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("deep_mycelium", 1, true, false, false));
-        assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("admin", 4, true, false, false));
-        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("admin", 1, false, true, false));
-        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("custom", 1, false, false, false));
+        assertTrue(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_4", 1, false, false, true));
+        assertFalse(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_2", 1, false, false, false));
+        assertTrue(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_2", 2, false, false, false));
+        assertFalse(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_3", 2, false, false, false));
+        assertTrue(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_3", 3, false, false, false));
+        assertFalse(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_4", 3, false, false, false));
+        assertTrue(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("act_4", 4, false, false, false));
+        assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked(
+                "deep_mycelium", 4, false, false, false));
+        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked(
+                "deep_mycelium", 1, true, false, false));
+        assertFalse(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("admin", 4, true, false, false));
+        assertTrue(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("admin", 1, false, true, false));
+        assertTrue(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("custom", 1, false, false, false));
     }
 
     @Test
@@ -1893,11 +2509,14 @@ class HiveAlgorithmsUnitTest {
         assertTrue(com.alex.mycelialmind.hive.HyphalPhysics.chargedForNutrient(8));
 
         // Diagonal & face masks
-        assertEquals(com.alex.mycelialmind.hive.HyphalPhysics.DIAG_SE,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalPhysics.DIAG_SE,
                 com.alex.mycelialmind.hive.HyphalPhysics.diagonalBit(1, 1));
-        assertEquals(com.alex.mycelialmind.hive.HyphalPhysics.DIAG_NW,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalPhysics.DIAG_NW,
                 com.alex.mycelialmind.hive.HyphalPhysics.oppositeDiagonalBit(1, 1));
-        assertEquals(com.alex.mycelialmind.hive.HyphalPhysics.FACE_DOWN,
+        assertEquals(
+                com.alex.mycelialmind.hive.HyphalPhysics.FACE_DOWN,
                 com.alex.mycelialmind.hive.HyphalPhysics.effectiveFaces((byte) 0));
     }
 
@@ -1922,154 +2541,247 @@ class HiveAlgorithmsUnitTest {
         assertNull(com.alex.mycelialmind.world.MycelialLootSystem.rollTraceDropSpec("unknown", rng));
         assertNull(com.alex.mycelialmind.world.MycelialLootSystem.rollTraceDropSpec("underground_traces", null));
 
-        assertEquals(13.5F, SynapticCommandSystem.computeBossPartDamage(
-                true, false, false, false, 10.0F), 1.0E-4F);
-        assertEquals(7.5F, SynapticCommandSystem.computeBossPartDamage(
-                false, true, false, false, 10.0F), 1.0E-4F);
-        assertEquals(10.0F, SynapticCommandSystem.computeBossPartDamage(
-                false, true, true, false, 10.0F), 1.0E-4F);
-        assertEquals(10.0F, SynapticCommandSystem.computeBossPartDamage(
-                false, true, false, true, 10.0F), 1.0E-4F);
-        assertEquals(0.0F, SynapticCommandSystem.computeBossPartDamage(
-                true, false, false, false, -5.0F), 1.0E-4F);
-        assertEquals(0.0F, SynapticCommandSystem.computeBossPartDamage(
-                true, false, false, false, Float.NaN), 1.0E-4F);
+        assertEquals(13.5F, SynapticCommandSystem.computeBossPartDamage(true, false, false, false, 10.0F), 1.0E-4F);
+        assertEquals(7.5F, SynapticCommandSystem.computeBossPartDamage(false, true, false, false, 10.0F), 1.0E-4F);
+        assertEquals(10.0F, SynapticCommandSystem.computeBossPartDamage(false, true, true, false, 10.0F), 1.0E-4F);
+        assertEquals(10.0F, SynapticCommandSystem.computeBossPartDamage(false, true, false, true, 10.0F), 1.0E-4F);
+        assertEquals(0.0F, SynapticCommandSystem.computeBossPartDamage(true, false, false, false, -5.0F), 1.0E-4F);
+        assertEquals(0.0F, SynapticCommandSystem.computeBossPartDamage(true, false, false, false, Float.NaN), 1.0E-4F);
     }
 
     @Test
     void ongoingResearchObservationAndNextStepEvaluationHoldAllBranches() {
         // CreatureObservation & ExpeditionGoal id mapping
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.NONE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.NONE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.byId(-99));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.byId(3));
-        assertEquals("message.mycelialmind.scanner_obs.confirmed_projectile",
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION.translationKey());
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.NONE,
+        assertEquals(
+                "message.mycelialmind.scanner_obs.confirmed_projectile",
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION
+                        .translationKey());
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.NONE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.byId(99));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.USE_TO_ADVANTAGE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.USE_TO_ADVANTAGE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.byId(1));
-        assertEquals("use_to_advantage",
+        assertEquals(
+                "use_to_advantage",
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.USE_TO_ADVANTAGE.key());
-        assertEquals("codex.mycelialmind.research.goal.reclaim_cave",
+        assertEquals(
+                "codex.mycelialmind.research.goal.reclaim_cave",
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.RECLAIM_CAVE.translationKey());
 
         // Observations across pre-combat, learning, confirmed, and other dominant stimulus
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.INSUFFICIENT_EVIDENCE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.INSUFFICIENT_EVIDENCE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
                         false, false, false, 0.0D, null, 0.0D, 70.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.INSUFFICIENT_EVIDENCE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.INSUFFICIENT_EVIDENCE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
                         false, false, false, 5.0D, com.alex.mycelialmind.hive.StimulusType.PROJECTILE, 9.9D, 70.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.LEARNING_PROJECTILE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.LEARNING_PROJECTILE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
                         false, false, false, 10.0D, com.alex.mycelialmind.hive.StimulusType.PROJECTILE, 10.0D, 70.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.LEARNING_PROJECTILE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.LEARNING_PROJECTILE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
                         false, true, false, 75.0D, com.alex.mycelialmind.hive.StimulusType.PROJECTILE, 75.0D, 70.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.LEARNING_PROJECTILE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.LEARNING_PROJECTILE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
                         false, false, true, 12.0D, com.alex.mycelialmind.hive.StimulusType.MELEE, 25.0D, 70.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.OTHER_DOMINANT_RESPONSE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.OTHER_DOMINANT_RESPONSE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
                         false, false, false, 0.0D, com.alex.mycelialmind.hive.StimulusType.MELEE, 25.0D, 70.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.OTHER_DOMINANT_RESPONSE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.OTHER_DOMINANT_RESPONSE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
-                        false, false, false, Double.NaN, com.alex.mycelialmind.hive.StimulusType.FIRE, 75.0D, Double.NaN));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION,
+                        false,
+                        false,
+                        false,
+                        Double.NaN,
+                        com.alex.mycelialmind.hive.StimulusType.FIRE,
+                        75.0D,
+                        Double.NaN));
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
                         true, false, false, 70.0D, com.alex.mycelialmind.hive.StimulusType.PROJECTILE, 70.0D, 70.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.CreatureObservation.CONFIRMED_PROJECTILE_ADAPTATION,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveCreatureObservation(
                         false, true, true, 75.0D, com.alex.mycelialmind.hive.StimulusType.PROJECTILE, 75.0D, 70.0D));
 
         // Next steps: pre-adaptation and unpinned
         int identified = com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_ADAPTATION_IDENTIFIED;
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.AWAITING_FIRST_ADAPTATION,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.AWAITING_FIRST_ADAPTATION,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.USE_TO_ADVANTAGE,
-                        0, true, true, true, true, true, true, true, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.CHOOSE_EXPEDITION_GOAL,
+                        0,
+                        true,
+                        true,
+                        true,
+                        true,
+                        true,
+                        true,
+                        true,
+                        20.0D));
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.CHOOSE_EXPEDITION_GOAL,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         null, identified, true, true, false, false, false, false, false, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.CHOOSE_EXPEDITION_GOAL,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.CHOOSE_EXPEDITION_GOAL,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.NONE,
-                        identified, true, true, false, false, false, false, false, 20.0D));
+                        identified,
+                        true,
+                        true,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        20.0D));
 
         // USE_TO_ADVANTAGE branch
         var goalAdv = com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.USE_TO_ADVANTAGE;
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.MISSING_BIO_EXTRACTOR,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.MISSING_BIO_EXTRACTOR,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalAdv, identified, false, true, false, false, false, false, false, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.WEAKEN_AND_EXTRACT_SAMPLE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.WEAKEN_AND_EXTRACT_SAMPLE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalAdv, identified, true, true, false, false, false, false, false, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalAdv, identified, true, true, true, false, true, true, true, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_CATALYST,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_CATALYST,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
-                        goalAdv, identified | com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_SAMPLE_EXTRACTED,
-                        true, true, false, true, false, false, true, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BENCH,
+                        goalAdv,
+                        identified | com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_SAMPLE_EXTRACTED,
+                        true,
+                        true,
+                        false,
+                        true,
+                        false,
+                        false,
+                        true,
+                        20.0D));
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BENCH,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalAdv, identified, true, true, true, true, false, true, false, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_TO_SYNTHESIZE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_TO_SYNTHESIZE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalAdv, identified, true, true, true, true, false, true, true, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.COMPLETED_BIOTECH_SYNTHESIS,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.COMPLETED_BIOTECH_SYNTHESIS,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
-                        goalAdv, identified | com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_BIOTECH_SYNTHESIZED,
-                        false, false, false, false, false, false, false, 20.0D));
+                        goalAdv,
+                        identified | com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_BIOTECH_SYNTHESIZED,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        20.0D));
 
         // RECLAIM_CAVE branch
         var goalCave = com.alex.mycelialmind.hive.ProgressionGoalEngine.ExpeditionGoal.RECLAIM_CAVE;
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.MISSING_BIO_SCANNER,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.MISSING_BIO_SCANNER,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalCave, identified, true, false, false, false, false, false, false, 20.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.THREAT_ALREADY_ZERO,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.THREAT_ALREADY_ZERO,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalCave, identified, true, true, false, false, false, false, false, 0.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.THREAT_ALREADY_ZERO,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.THREAT_ALREADY_ZERO,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalCave, identified, true, true, false, false, false, false, false, Double.NaN));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.LOCATE_NODE_AND_RECORD_THREAT,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.LOCATE_NODE_AND_RECORD_THREAT,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
                         goalCave, identified, true, true, false, false, false, false, false, 15.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.DESTROY_LOCATED_NODE,
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.DESTROY_LOCATED_NODE,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
-                        goalCave, identified | com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_NODE_THREAT_RECORDED,
-                        true, true, false, false, false, false, false, 15.0D));
-        assertEquals(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.COMPLETED_NODE_DESTRUCTION,
+                        goalCave,
+                        identified | com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_NODE_THREAT_RECORDED,
+                        true,
+                        true,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        15.0D));
+        assertEquals(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.COMPLETED_NODE_DESTRUCTION,
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.resolveResearchNextStep(
-                        goalCave, identified | com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_NODE_DESTROYED,
-                        true, false, false, false, false, false, false, 0.0D));
+                        goalCave,
+                        identified | com.alex.mycelialmind.hive.ProgressionGoalEngine.RESEARCH_BIT_NODE_DESTROYED,
+                        true,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        false,
+                        0.0D));
 
-        assertTrue(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS.isWarning());
-        assertFalse(com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.WEAKEN_AND_EXTRACT_SAMPLE.isWarning());
-        assertEquals("sample_ready_missing_biomass",
+        assertTrue(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS
+                        .isWarning());
+        assertFalse(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.WEAKEN_AND_EXTRACT_SAMPLE
+                        .isWarning());
+        assertEquals(
+                "sample_ready_missing_biomass",
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS.id());
-        assertEquals("codex.mycelialmind.research.step.sample_ready_missing_biomass",
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS.translationKey());
-        assertEquals("hud.mycelialmind.research.step.sample_ready_missing_biomass",
-                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS.hudTranslationKey());
+        assertEquals(
+                "codex.mycelialmind.research.step.sample_ready_missing_biomass",
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS
+                        .translationKey());
+        assertEquals(
+                "hud.mycelialmind.research.step.sample_ready_missing_biomass",
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.ResearchNextStep.SAMPLE_READY_MISSING_BIOMASS
+                        .hudTranslationKey());
     }
 
     @Test
     void synapticMimicArchitecturePersonaStanceMutagenAndSabotageRulesHold() {
         var unmasked = com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.evaluatePersona(
                 true, false, true, true, true);
-        assertEquals(com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.UNMASKED_DUELIST, unmasked);
+        assertEquals(
+                com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.UNMASKED_DUELIST, unmasked);
         assertFalse(unmasked.isCovert());
 
         var desynced = com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.evaluatePersona(
                 false, true, true, false, false);
-        assertEquals(com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.UNMASKED_DUELIST, desynced);
+        assertEquals(
+                com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.UNMASKED_DUELIST, desynced);
 
         var saboteur = com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.evaluatePersona(
                 false, false, true, true, false);
-        assertEquals(com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.NETWORK_SABOTEUR, saboteur);
+        assertEquals(
+                com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.NETWORK_SABOTEUR, saboteur);
 
         var spoof = com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.evaluatePersona(
                 false, false, false, true, true);
@@ -2082,15 +2794,22 @@ class HiveAlgorithmsUnitTest {
         assertTrue(lure.isCovert());
 
         // Habit counter-stance selection when gear is neutral
-        assertEquals(com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.SPORE_MARKSMAN,
+        assertEquals(
+                com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.SPORE_MARKSMAN,
                 com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.evaluateCombatStance(
                         false, false, 0, null, java.util.Set.of(com.alex.mycelialmind.hive.PlayerHabit.HIGH_MOBILITY)));
-        assertEquals(com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.AEGIS_MIRROR,
+        assertEquals(
+                com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.AEGIS_MIRROR,
                 com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.evaluateCombatStance(
-                        false, false, 0, null, java.util.Set.of(com.alex.mycelialmind.hive.PlayerHabit.SHADOW_INFILTRATOR)));
+                        false,
+                        false,
+                        0,
+                        null,
+                        java.util.Set.of(com.alex.mycelialmind.hive.PlayerHabit.SHADOW_INFILTRATOR)));
 
         // Parasitized SymbioticMutagen mirror selection & clearing on Desync
-        assertEquals(com.alex.mycelialmind.symbiosis.SymbioticMutagen.KINETIC_STRAFE,
+        assertEquals(
+                com.alex.mycelialmind.symbiosis.SymbioticMutagen.KINETIC_STRAFE,
                 com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.selectParasitizedMutagen(
                         java.util.Set.of(
                                 com.alex.mycelialmind.symbiosis.SymbioticMutagen.CHITIN_THORNS,
@@ -2103,17 +2822,27 @@ class HiveAlgorithmsUnitTest {
                 true));
 
         // Deceptive false stimulus avoids repeating actual dominant
-        assertNotEquals(com.alex.mycelialmind.hive.StimulusType.PROJECTILE,
+        assertNotEquals(
+                com.alex.mycelialmind.hive.StimulusType.PROJECTILE,
                 com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.selectDeceptiveFalseStimulus(
                         com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.SPORE_MARKSMAN,
                         com.alex.mycelialmind.hive.StimulusType.PROJECTILE));
 
-        assertEquals(85, com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeSymbioticStabilityDrain(100,
-                com.alex.mycelialmind.hive.EvolutionRank.BASE));
-        assertEquals(75, com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeSymbioticStabilityDrain(100,
-                com.alex.mycelialmind.hive.EvolutionRank.ELITE));
-        assertEquals(1.25F, com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeUnmaskShockDamageMultiplier(true, true), 1.0E-4F);
-        assertEquals("mycelialmind:false_engram_injector",
+        assertEquals(
+                85,
+                com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeSymbioticStabilityDrain(
+                        100, com.alex.mycelialmind.hive.EvolutionRank.BASE));
+        assertEquals(
+                75,
+                com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeSymbioticStabilityDrain(
+                        100, com.alex.mycelialmind.hive.EvolutionRank.ELITE));
+        assertEquals(
+                1.25F,
+                com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeUnmaskShockDamageMultiplier(
+                        true, true),
+                1.0E-4F);
+        assertEquals(
+                "mycelialmind:false_engram_injector",
                 com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.computeMimicCounterIntelDropId(
                         com.alex.mycelialmind.hive.EvolutionRank.ELITE, true, 0.10F));
     }
@@ -2124,8 +2853,7 @@ class HiveAlgorithmsUnitTest {
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE,
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_SLAM,
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SPORE_RAIN,
-                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_MYCELIAL_SHIELD
-        );
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_MYCELIAL_SHIELD);
 
         // Adaptive utility selection: RANGED_KITER + PROJECTILE at 10m favors Seismic Charge gap-closer
         var pickedRanged = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.selectNextAttack(
@@ -2136,9 +2864,10 @@ class HiveAlgorithmsUnitTest {
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.NONE,
                 com.alex.mycelialmind.hive.StimulusType.PROJECTILE,
                 java.util.Set.of(com.alex.mycelialmind.hive.PlayerHabit.HIGH_MOBILITY),
-                false
-        );
-        assertEquals(com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE, pickedRanged);
+                false);
+        assertEquals(
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE,
+                pickedRanged);
 
         // Anti-spam penalty shifts selection away from lastAttack when another eligible option exists
         var pickedAntiSpam = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.selectNextAttack(
@@ -2149,36 +2878,69 @@ class HiveAlgorithmsUnitTest {
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE,
                 com.alex.mycelialmind.hive.StimulusType.FIRE,
                 java.util.Set.of(),
-                false
-        );
-        assertEquals(com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SPORE_RAIN, pickedAntiSpam);
+                false);
+        assertEquals(
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SPORE_RAIN,
+                pickedAntiSpam);
 
         // Single-step combo chaining in advanced phases only
-        assertEquals(com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.NONE,
+        assertEquals(
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.NONE,
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.resolveComboFollowUp(
-                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE, 1, 5.0D, false));
-        assertEquals(com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_SLAM,
+                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE,
+                        1,
+                        5.0D,
+                        false));
+        assertEquals(
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_SLAM,
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.resolveComboFollowUp(
-                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE, 2, 5.0D, false));
-        assertEquals(com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.NONE,
+                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE,
+                        2,
+                        5.0D,
+                        false));
+        assertEquals(
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.NONE,
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.resolveComboFollowUp(
-                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE, 2, 5.0D, true));
-        assertEquals(com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE,
+                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE,
+                        2,
+                        5.0D,
+                        true));
+        assertEquals(
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE,
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.resolveComboFollowUp(
-                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.HIVE_CORE_SYNAPTIC_SWEEP, 3, 6.0D, false));
-        assertEquals(com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.MATRIARCH_SYNAPTIC_STORM,
+                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.HIVE_CORE_SYNAPTIC_SWEEP,
+                        3,
+                        6.0D,
+                        false));
+        assertEquals(
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.MATRIARCH_SYNAPTIC_STORM,
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.resolveComboFollowUp(
-                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.MATRIARCH_ECHO_TELEPORT, 3, 6.0D, false));
+                        com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.MATRIARCH_ECHO_TELEPORT,
+                        3,
+                        6.0D,
+                        false));
 
         // Carapace intact vs broken damage multipliers
-        assertEquals(7.5F, com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
-                false, true, false, false, false, 10.0F), 1.0E-4F);
-        assertEquals(10.0F, com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
-                false, true, true, false, false, 10.0F), 1.0E-4F);
-        assertEquals(13.5F, com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
-                true, false, false, false, false, 10.0F), 1.0E-4F);
-        assertEquals(15.5F, com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
-                true, false, true, false, false, 10.0F), 1.0E-4F);
+        assertEquals(
+                7.5F,
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
+                        false, true, false, false, false, 10.0F),
+                1.0E-4F);
+        assertEquals(
+                10.0F,
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
+                        false, true, true, false, false, 10.0F),
+                1.0E-4F);
+        assertEquals(
+                13.5F,
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
+                        true, false, false, false, false, 10.0F),
+                1.0E-4F);
+        assertEquals(
+                15.5F,
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeBossPartDamageWithCarapace(
+                        true, false, true, false, false, 10.0F),
+                1.0E-4F);
 
         // Phase thresholds
         assertEquals(1, com.alex.mycelialmind.hive.BossCombatArchitectureEngine.resolveBehemothPhase(0.55F));
@@ -2199,20 +2961,37 @@ class HiveAlgorithmsUnitTest {
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.STAGGERED));
 
         var antiPillarPick = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.selectNextAttack(
-                kit, 1, 5.0D, java.util.Map.of(),
+                kit,
+                1,
+                5.0D,
+                java.util.Map.of(),
                 com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.NONE,
-                null, java.util.Set.of(), false, 5.0D
-        );
-        assertEquals(com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SPORE_RAIN, antiPillarPick);
+                null,
+                java.util.Set.of(),
+                false,
+                5.0D);
+        assertEquals(
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SPORE_RAIN,
+                antiPillarPick);
 
         // Phase-skip clamp prevents a single 180-damage hit from skipping Behemoth's 50% phase threshold
-        float clamped = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.clampPhaseTransitionDamage(200.0F, 200.0F, 180.0F, 0.50F);
+        float clamped = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.clampPhaseTransitionDamage(
+                200.0F, 200.0F, 180.0F, 0.50F);
         assertEquals(100.5F, clamped, 1.0E-4F);
 
         // Dynamic carapace scaling: solo 1.0x, 2 players +25%, 6 players capped at +100%, multiplied by cycle scale
-        assertEquals(80.0F, com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeScaledCarapaceIntegrity(80.0F, 1, 1.0F), 1.0E-4F);
-        assertEquals(100.0F, com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeScaledCarapaceIntegrity(80.0F, 2, 1.0F), 1.0E-4F);
-        assertEquals(200.0F, com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeScaledCarapaceIntegrity(80.0F, 6, 1.25F), 1.0E-4F);
+        assertEquals(
+                80.0F,
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeScaledCarapaceIntegrity(80.0F, 1, 1.0F),
+                1.0E-4F);
+        assertEquals(
+                100.0F,
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeScaledCarapaceIntegrity(80.0F, 2, 1.0F),
+                1.0E-4F);
+        assertEquals(
+                200.0F,
+                com.alex.mycelialmind.hive.BossCombatArchitectureEngine.computeScaledCarapaceIntegrity(80.0F, 6, 1.25F),
+                1.0E-4F);
     }
 
     @Test
@@ -2233,14 +3012,25 @@ class HiveAlgorithmsUnitTest {
         assertEquals(0.10F, HiveUtilityEvaluator.combatXpChargeBonus(100), 1.0E-6F);
         assertEquals(0.10F, HiveUtilityEvaluator.combatXpChargeBonus(999), 1.0E-6F);
 
-        assertEquals(0.08F, HiveUtilityEvaluator.stimulusKiteOffset(com.alex.mycelialmind.hive.StimulusType.MELEE), 1.0E-6F);
-        assertEquals(-0.05F, HiveUtilityEvaluator.stimulusKiteOffset(com.alex.mycelialmind.hive.StimulusType.PROJECTILE), 1.0E-6F);
-        assertEquals(0.0F, HiveUtilityEvaluator.stimulusKiteOffset(com.alex.mycelialmind.hive.StimulusType.MAGIC), 1.0E-6F);
+        assertEquals(
+                0.08F, HiveUtilityEvaluator.stimulusKiteOffset(com.alex.mycelialmind.hive.StimulusType.MELEE), 1.0E-6F);
+        assertEquals(
+                -0.05F,
+                HiveUtilityEvaluator.stimulusKiteOffset(com.alex.mycelialmind.hive.StimulusType.PROJECTILE),
+                1.0E-6F);
+        assertEquals(
+                0.0F, HiveUtilityEvaluator.stimulusKiteOffset(com.alex.mycelialmind.hive.StimulusType.MAGIC), 1.0E-6F);
         assertEquals(0.0F, HiveUtilityEvaluator.stimulusKiteOffset(null), 1.0E-6F);
 
         assertEquals(0.0F, HiveUtilityEvaluator.stimulusRegroupBonus(null, 0), 1.0E-6F);
-        assertEquals(0.08F, HiveUtilityEvaluator.stimulusRegroupBonus(com.alex.mycelialmind.hive.StimulusType.FIRE, 0), 1.0E-6F);
-        assertEquals(0.14F, HiveUtilityEvaluator.stimulusRegroupBonus(com.alex.mycelialmind.hive.StimulusType.EXPLOSION, 150), 1.0E-6F);
+        assertEquals(
+                0.08F,
+                HiveUtilityEvaluator.stimulusRegroupBonus(com.alex.mycelialmind.hive.StimulusType.FIRE, 0),
+                1.0E-6F);
+        assertEquals(
+                0.14F,
+                HiveUtilityEvaluator.stimulusRegroupBonus(com.alex.mycelialmind.hive.StimulusType.EXPLOSION, 150),
+                1.0E-6F);
     }
 
     @Test
@@ -2269,22 +3059,35 @@ class HiveAlgorithmsUnitTest {
 
     @Test
     void ecosystemPurposeEngineMapsBlocksBloomsItemsAndCounterplayCleanly() {
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAntiAssimilationBlockPath("mycelialmind", "mycelial_arch_brick"));
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAntiAssimilationBlockPath("mycelialmind", "reinforced_bio_barrier"));
-        assertFalse(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAntiAssimilationBlockPath("minecraft", "stone"));
-        assertFalse(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAntiAssimilationBlockPath("mycelialmind", "mycelial_stone"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAntiAssimilationBlockPath(
+                "mycelialmind", "mycelial_arch_brick"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAntiAssimilationBlockPath(
+                "mycelialmind", "reinforced_bio_barrier"));
+        assertFalse(
+                com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAntiAssimilationBlockPath("minecraft", "stone"));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAntiAssimilationBlockPath(
+                "mycelialmind", "mycelial_stone"));
 
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isSeismicDamperBlockPath("mycelialmind", "chitin_pillar"));
-        assertFalse(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isSeismicDamperBlockPath("mycelialmind", "mycelial_arch_brick"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isSeismicDamperBlockPath(
+                "mycelialmind", "chitin_pillar"));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isSeismicDamperBlockPath(
+                "mycelialmind", "mycelial_arch_brick"));
 
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isFertileSubstrateBlockPath("mycelialmind", "mycelial_stone"));
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isFertileSubstrateBlockPath("mycelialmind", "luminescent_amber_vein"));
-        assertFalse(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isFertileSubstrateBlockPath("mycelialmind", "chitin_pillar"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isFertileSubstrateBlockPath(
+                "mycelialmind", "mycelial_stone"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isFertileSubstrateBlockPath(
+                "mycelialmind", "luminescent_amber_vein"));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isFertileSubstrateBlockPath(
+                "mycelialmind", "chitin_pillar"));
 
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isBruteStunBarrierPath("mycelialmind", "chitin_pillar"));
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isBruteStunBarrierPath("mycelialmind", "reinforced_bio_barrier"));
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isPermeableEmbrasurePath("mycelialmind", "bio_chitin_lattice"));
-        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAmberConduitPath("mycelialmind", "luminescent_amber_vein"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isBruteStunBarrierPath(
+                "mycelialmind", "chitin_pillar"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isBruteStunBarrierPath(
+                "mycelialmind", "reinforced_bio_barrier"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isPermeableEmbrasurePath(
+                "mycelialmind", "bio_chitin_lattice"));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.isAmberConduitPath(
+                "mycelialmind", "luminescent_amber_vein"));
 
         assertEquals(24, com.alex.mycelialmind.hive.EcosystemPurposeEngine.computePylonEffectiveRadius(24, false, 1));
         assertEquals(28, com.alex.mycelialmind.hive.EcosystemPurposeEngine.computePylonEffectiveRadius(24, true, 0));
@@ -2296,17 +3099,23 @@ class HiveAlgorithmsUnitTest {
         assertEquals(3, com.alex.mycelialmind.hive.EcosystemPurposeEngine.computeBenchEffectiveLabTier(2, true));
         assertEquals(3, com.alex.mycelialmind.hive.EcosystemPurposeEngine.computeBenchEffectiveLabTier(3, true));
 
-        assertEquals(com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.SANCTUARY_REGEN,
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.SANCTUARY_REGEN,
                 com.alex.mycelialmind.hive.EcosystemPurposeEngine.bloomAuraForPalette(0));
-        assertEquals(com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.STRENGTH,
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.STRENGTH,
                 com.alex.mycelialmind.hive.EcosystemPurposeEngine.bloomAuraForPalette(1));
-        assertEquals(com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.SPEED,
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.SPEED,
                 com.alex.mycelialmind.hive.EcosystemPurposeEngine.bloomAuraForPalette(2));
-        assertEquals(com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.FIRE_RESISTANCE,
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.FIRE_RESISTANCE,
                 com.alex.mycelialmind.hive.EcosystemPurposeEngine.bloomAuraForPalette(3));
-        assertEquals(com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.RESISTANCE,
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.RESISTANCE,
                 com.alex.mycelialmind.hive.EcosystemPurposeEngine.bloomAuraForPalette(4));
-        assertEquals(com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.INSIGHT,
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemPurposeEngine.BloomAuraKind.INSIGHT,
                 com.alex.mycelialmind.hive.EcosystemPurposeEngine.bloomAuraForPalette(5));
 
         assertTrue(com.alex.mycelialmind.hive.EcosystemPurposeEngine.shouldProjectilePassThroughLattice(true, true));
@@ -2347,9 +3156,11 @@ class HiveAlgorithmsUnitTest {
         assertTrue(com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.canUpgradeToTier(
                 3, com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, true));
 
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
                 com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.requiredActForTier(2));
-        assertEquals(com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE,
+        assertEquals(
+                com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE,
                 com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.requiredActForTier(3));
 
         assertFalse(com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.canCrystallizeAmber(
@@ -2387,28 +3198,37 @@ class HiveAlgorithmsUnitTest {
         assertTrue(com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.canSynthesizeChimeraOvum(
                 com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, 1, true));
 
-        assertEquals(0, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.computePylonDrain(1, false, false, false));
-        assertEquals(1, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.computePylonDrain(2, false, false, false));
+        assertEquals(
+                0, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.computePylonDrain(1, false, false, false));
+        assertEquals(
+                1, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.computePylonDrain(2, false, false, false));
         assertEquals(0, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.computePylonDrain(2, false, true, true));
-        assertEquals(2, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.computePylonDrain(1, true, false, false));
+        assertEquals(
+                2, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.computePylonDrain(1, true, false, false));
         assertEquals(1, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.computePylonDrain(1, true, true, true));
 
         assertEquals(25, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.pylonRechargeAmount("amethyst_shard"));
         assertEquals(15, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.pylonRechargeAmount("latent_spore"));
-        assertEquals(10, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.pylonRechargeAmount("mycelial_biomass"));
+        assertEquals(
+                10, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.pylonRechargeAmount("mycelial_biomass"));
         assertEquals(100, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.pylonRechargeAmount("synaptic_core"));
         assertEquals(0, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.pylonRechargeAmount("dirt"));
 
         assertEquals(16, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.turretAmmoGain("latent_spore"));
         assertEquals(24, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.turretAmmoGain("amethyst_shard"));
         assertEquals(32, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.turretAmmoGain("spore_antidote"));
-        assertEquals(64, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.turretAmmoGain("concentrated_antidote"));
+        assertEquals(
+                64, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.turretAmmoGain("concentrated_antidote"));
         assertEquals(0, com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.turretAmmoGain("stone"));
 
-        assertFalse(com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(5, false, false));
-        assertTrue(com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(6, false, false));
-        assertFalse(com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(12, true, false));
-        assertFalse(com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(12, false, true));
+        assertFalse(
+                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(5, false, false));
+        assertTrue(
+                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(6, false, false));
+        assertFalse(
+                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(12, true, false));
+        assertFalse(
+                com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.shouldBloomConsumeMaturation(12, false, true));
     }
 
     @Test
@@ -2424,17 +3244,18 @@ class HiveAlgorithmsUnitTest {
             assertTrue(Math.abs(ang) <= com.alex.mycelialmind.hive.UxJuiceEngine.MAX_SHAKE_DEGREES + 1e-4F);
         }
 
-        var rotVignette = com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(
-                true, true, true, true, 0.0F, 1.0F);
-        var rotVignetteOtherPhase = com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(
-                true, true, true, true, 1.7F, 1.0F);
+        var rotVignette =
+                com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(true, true, true, true, 0.0F, 1.0F);
+        var rotVignetteOtherPhase =
+                com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(true, true, true, true, 1.7F, 1.0F);
         assertEquals(0x9D4EDD, rotVignette.argb() & 0x00FFFFFF);
-        assertTrue(rotVignette.alpha() > 0.0F && rotVignette.alpha() <= com.alex.mycelialmind.hive.UxJuiceEngine.MAX_VIGNETTE_ALPHA);
+        assertTrue(rotVignette.alpha() > 0.0F
+                && rotVignette.alpha() <= com.alex.mycelialmind.hive.UxJuiceEngine.MAX_VIGNETTE_ALPHA);
         assertEquals(rotVignette.alpha(), rotVignetteOtherPhase.alpha(), 1e-6F);
         assertTrue(com.alex.mycelialmind.hive.UxJuiceEngine.MAX_VIGNETTE_ALPHA <= 0.20F + 1e-6F);
 
-        var clearVignette = com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(
-                false, false, false, false, 0.5F, 1.0F);
+        var clearVignette =
+                com.alex.mycelialmind.hive.UxJuiceEngine.computeVignetteState(false, false, false, false, 0.5F, 1.0F);
         assertEquals(0.0F, clearVignette.alpha());
 
         float lerped = com.alex.mycelialmind.hive.UxJuiceEngine.lerpBarValue(10.0F, 50.0F, 0.25F);
@@ -2491,24 +3312,39 @@ class HiveAlgorithmsUnitTest {
                 1e-4F);
 
         // Relative threat bearing in Minecraft yaw convention (yaw=0 looks toward +Z, right is -X)
-        assertEquals(0.0F, com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 0.0D, 10.0D), 1e-4F);
-        assertEquals((float) (Math.PI / 2.0D), com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, -10.0D, 0.0D), 1e-4F);
-        assertEquals((float) (-Math.PI / 2.0D), com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 10.0D, 0.0D), 1e-4F);
-        assertEquals((float) Math.PI, Math.abs(com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 0.0D, -10.0D)), 1e-4F);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 0.0D, 10.0D),
+                1e-4F);
+        assertEquals(
+                (float) (Math.PI / 2.0D),
+                com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, -10.0D, 0.0D),
+                1e-4F);
+        assertEquals(
+                (float) (-Math.PI / 2.0D),
+                com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 10.0D, 0.0D),
+                1e-4F);
+        assertEquals(
+                (float) Math.PI,
+                Math.abs(com.alex.mycelialmind.hive.UxJuiceEngine.computeRelativeThreatBearingRad(0.0D, 0.0D, -10.0D)),
+                1e-4F);
 
         // Reticle flash alpha: 0 at rest, quadratic decay
         assertEquals(0.0F, com.alex.mycelialmind.hive.UxJuiceEngine.computeReticleFlashAlpha(0.0F, 6.0F));
         assertEquals(0.25F, com.alex.mycelialmind.hive.UxJuiceEngine.computeReticleFlashAlpha(3.0F, 6.0F), 1e-4F);
 
         // Station recoil pulse: peaks at t=0, settles cleanly at 0
-        assertEquals(0.14F, com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(0.0F, 7.0F, 0.14F), 1e-4F);
-        assertEquals(0.0F, com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(7.0F, 7.0F, 0.14F), 1e-4F);
+        assertEquals(
+                0.14F, com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(0.0F, 7.0F, 0.14F), 1e-4F);
+        assertEquals(
+                0.0F, com.alex.mycelialmind.hive.UxJuiceEngine.computeStationRecoilOffset(7.0F, 7.0F, 0.14F), 1e-4F);
 
         // JuiceCueType round-trip, bounds, & config defaults
         for (var cue : com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.values()) {
             assertEquals(cue.ordinal(), cue.id() & 0xFF);
             assertEquals(cue, com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.fromId(cue.id()));
-            assertTrue(Float.isFinite(cue.defaultTrauma()) && cue.defaultTrauma() >= 0.0F && cue.defaultTrauma() <= 1.0F);
+            assertTrue(
+                    Float.isFinite(cue.defaultTrauma()) && cue.defaultTrauma() >= 0.0F && cue.defaultTrauma() <= 1.0F);
             assertTrue(Float.isFinite(cue.defaultFovKickDeg()));
             assertTrue(cue.flashDurationTicks() >= 0 && cue.arcDurationTicks() >= 0);
             assertTrue(cue.reticleArgb() != 0);
@@ -2522,38 +3358,55 @@ class HiveAlgorithmsUnitTest {
 
     @Test
     void sinkholeEcosystemEngineCoversUpdraftAggroThreatAndPolicy() {
-        assertEquals(14, com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftHeight(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false));
-        assertEquals(26, com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftHeight(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false));
-        assertEquals(com.alex.mycelialmind.world.SinkholeEcosystemEngine.PURIFIED_UPDRAFT_HEIGHT,
+        assertEquals(
+                14,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftHeight(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false));
+        assertEquals(
+                26,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftHeight(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false));
+        assertEquals(
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.PURIFIED_UPDRAFT_HEIGHT,
                 com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftHeight(
                         com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true));
 
-        double liftBase = com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(0.0D, 20, false);
-        double liftTop = com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(20.0D, 20, false);
-        double sneakDescent = com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(5.0D, 20, true);
+        double liftBase =
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(0.0D, 20, false);
+        double liftTop =
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(20.0D, 20, false);
+        double sneakDescent =
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(5.0D, 20, true);
         assertTrue(liftBase > liftTop && liftTop > 0.0D);
         assertEquals(-0.06D, sneakDescent, 1e-6D);
-        assertEquals(0.0D, com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(-1.0D, 20, false));
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(-1.0D, 20, false));
 
         assertTrue(com.alex.mycelialmind.world.SinkholeEcosystemEngine.computePassiveThreatPulse(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false, true)
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false, true)
                 > com.alex.mycelialmind.world.SinkholeEcosystemEngine.computePassiveThreatPulse(
                         com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT, false, true));
-        assertEquals(0.0D, com.alex.mycelialmind.world.SinkholeEcosystemEngine.computePassiveThreatPulse(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true, true));
-        assertEquals(0.0D, com.alex.mycelialmind.world.SinkholeEcosystemEngine.computePassiveThreatPulse(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false, false));
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computePassiveThreatPulse(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true, true));
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computePassiveThreatPulse(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false, false));
 
-        assertEquals(28.0D, com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeRootKeeperAggroRange(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false));
-        assertEquals(com.alex.mycelialmind.world.SinkholeEcosystemEngine.PURIFIED_AGGRO_RANGE,
+        assertEquals(
+                28.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeRootKeeperAggroRange(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, false));
+        assertEquals(
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.PURIFIED_AGGRO_RANGE,
                 com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeRootKeeperAggroRange(
                         com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND, true));
 
         assertTrue(com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeSapRegrowthChance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND)
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND)
                 > com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeSapRegrowthChance(
                         com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
 
@@ -2562,17 +3415,25 @@ class HiveAlgorithmsUnitTest {
         assertTrue(com.alex.mycelialmind.world.SinkholeEcosystemEngine.isBreachSealed(true, true));
 
         assertTrue(com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeRarityChance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT)
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT)
                 > com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeRarityChance(
                         com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
-        assertEquals(320, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeMinSpacing(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
-        assertEquals(160, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
-        assertEquals(80, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
-        assertEquals(64, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeNodeClearance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
+        assertEquals(
+                320,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeMinSpacing(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                160,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                80,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
+        assertEquals(
+                64,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.sinkholeNodeClearance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
     }
 
     @Test
@@ -2581,19 +3442,21 @@ class HiveAlgorithmsUnitTest {
         assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.isWithinSpawnSafeZone(64, 0, 0, 0, 64));
         assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.isWithinSpawnSafeZone(0, 0, 0, 0, 0));
 
-        var flatSlope = com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateSlopeMetrics(
-                new int[]{64, 65, 67, 64}, 3);
+        var flatSlope =
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateSlopeMetrics(new int[] {64, 65, 67, 64}, 3);
         assertTrue(flatSlope.valid());
         assertEquals(64, flatSlope.minY());
         assertEquals(67, flatSlope.maxY());
         assertEquals(3, flatSlope.deltaY());
 
-        var cliffSlope = com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateSlopeMetrics(
-                new int[]{64, 68, 64}, 3);
+        var cliffSlope =
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateSlopeMetrics(new int[] {64, 68, 64}, 3);
         assertFalse(cliffSlope.valid());
         assertEquals(4, cliffSlope.deltaY());
-        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateSlopeMetrics(null, 3).valid());
-        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateSlopeMetrics(new int[]{}, 3).valid());
+        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateSlopeMetrics(null, 3)
+                .valid());
+        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateSlopeMetrics(new int[] {}, 3)
+                .valid());
 
         assertTrue(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanFluidSafe(0, 0, 100));
         assertTrue(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanFluidSafe(4, 0, 100));
@@ -2605,16 +3468,26 @@ class HiveAlgorithmsUnitTest {
         assertEquals(3, com.alex.mycelialmind.world.TerrainPlacementPolicy.computeAdaptiveFoundationDepth(64, 61, 8));
         assertEquals(8, com.alex.mycelialmind.world.TerrainPlacementPolicy.computeAdaptiveFoundationDepth(64, 50, 8));
 
-        assertEquals(64, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
-        assertEquals(56, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED));
-        assertEquals(48, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE));
-        assertEquals(48, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
-        assertEquals(72, com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(
-                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
+        assertEquals(
+                64,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT));
+        assertEquals(
+                56,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED));
+        assertEquals(
+                48,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.ADAPTIVE));
+        assertEquals(
+                48,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
+        assertEquals(
+                72,
+                com.alex.mycelialmind.world.structure.StructureProgressionPolicy.surfaceHiveMinSpawnDistance(
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND));
     }
 
     @Test
@@ -2638,39 +3511,44 @@ class HiveAlgorithmsUnitTest {
         solid[98] = true;
         solid[99] = true;
 
-        var mainRes = com.alex.mycelialmind.world.TerrainPlacementPolicy.findCavernFloorInColumn(
-                solid, fluid, baseY, 20, 64);
+        var mainRes =
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.findCavernFloorInColumn(solid, fluid, baseY, 20, 64);
         assertTrue(mainRes.valid());
         assertEquals(60, mainRes.floorY());
         assertEquals(32, mainRes.headroom());
 
-        var upperRes = com.alex.mycelialmind.world.TerrainPlacementPolicy.findCavernFloorInColumn(
-                solid, fluid, baseY, 20, 92);
+        var upperRes =
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.findCavernFloorInColumn(solid, fluid, baseY, 20, 92);
         assertTrue(upperRes.valid());
         assertEquals(95, upperRes.floorY());
         assertEquals(22, upperRes.headroom());
 
-        var crampedRes = com.alex.mycelialmind.world.TerrainPlacementPolicy.findCavernFloorInColumn(
-                solid, fluid, baseY, 40, 64);
+        var crampedRes =
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.findCavernFloorInColumn(solid, fluid, baseY, 40, 64);
         assertFalse(crampedRes.valid());
 
-        assertEquals(52, com.alex.mycelialmind.world.TerrainPlacementPolicy.selectBestCavernAnchorY(
-                new int[]{32, 60, 48, 70, 52}, 40, 28, 128));
-        assertEquals(50, com.alex.mycelialmind.world.TerrainPlacementPolicy.selectBestCavernAnchorY(
-                new int[]{60, 70, 52}, 40, 28, 50));
-        assertEquals(44, com.alex.mycelialmind.world.TerrainPlacementPolicy.selectBestCavernAnchorY(
-                new int[]{}, 44, 28, 128));
+        assertEquals(
+                52,
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectBestCavernAnchorY(
+                        new int[] {32, 60, 48, 70, 52}, 40, 28, 128));
+        assertEquals(
+                50,
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectBestCavernAnchorY(
+                        new int[] {60, 70, 52}, 40, 28, 50));
+        assertEquals(
+                44,
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectBestCavernAnchorY(new int[] {}, 44, 28, 128));
     }
 
     @Test
     void cavernFloorSpreadRejectsSteepVarianceAndAcceptsLevelChamber() {
         var flat = com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateCavernFloorSpread(
-                new int[]{46, 48, 50, 47, 52}, 12);
+                new int[] {46, 48, 50, 47, 52}, 12);
         assertTrue(flat.valid());
         assertEquals(6, flat.deltaY());
 
         var cliff = com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateCavernFloorSpread(
-                new int[]{34, 48, 62, 50, 44}, 12);
+                new int[] {34, 48, 62, 50, 44}, 12);
         assertFalse(cliff.valid());
         assertEquals(28, cliff.deltaY());
 
@@ -2678,38 +3556,45 @@ class HiveAlgorithmsUnitTest {
         int[] clusterOk = com.alex.mycelialmind.world.TerrainPlacementPolicy.selectConsistentFloorCluster(
                 withShelfOutlier, 49, 14);
         assertEquals(4, clusterOk.length);
-        assertTrue(com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateCavernFloorSpread(clusterOk, 14).valid());
+        assertTrue(com.alex.mycelialmind.world.TerrainPlacementPolicy.evaluateCavernFloorSpread(clusterOk, 14)
+                .valid());
 
         int[] scatteredSlope = {30, 40, 50, 65, 80};
-        int[] clusterRejected = com.alex.mycelialmind.world.TerrainPlacementPolicy.selectConsistentFloorCluster(
-                scatteredSlope, 50, 14);
+        int[] clusterRejected =
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectConsistentFloorCluster(scatteredSlope, 50, 14);
         assertTrue(clusterRejected.length < 4);
     }
 
     @Test
     void subterraneanChamberVolumeSafetyRejectsLavaAndVoid() {
-        assertTrue(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanChamberVolumeSafe(
-                60, 4, 0, 100));
-        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanChamberVolumeSafe(
-                60, 4, 1, 100));
-        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanChamberVolumeSafe(
-                60, 16, 0, 100));
-        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanChamberVolumeSafe(
-                20, 0, 0, 100));
+        assertTrue(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanChamberVolumeSafe(60, 4, 0, 100));
+        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanChamberVolumeSafe(60, 4, 1, 100));
+        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanChamberVolumeSafe(60, 16, 0, 100));
+        assertFalse(com.alex.mycelialmind.world.TerrainPlacementPolicy.isSubterraneanChamberVolumeSafe(20, 0, 0, 100));
     }
 
     @Test
     void surfaceBiomeStyleClassifierMapsAllClimates() {
-        assertEquals(com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.COLD_SNOW,
-                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(true, false, false, false));
-        assertEquals(com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.ARID_SAND,
-                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(false, true, false, false));
-        assertEquals(com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.SWAMP_MUD,
-                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(false, false, true, false));
-        assertEquals(com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.TAIGA_PODZOL,
-                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(false, false, false, true));
-        assertEquals(com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.TEMPERATE,
-                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(false, false, false, false));
+        assertEquals(
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.COLD_SNOW,
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(
+                        true, false, false, false));
+        assertEquals(
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.ARID_SAND,
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(
+                        false, true, false, false));
+        assertEquals(
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.SWAMP_MUD,
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(
+                        false, false, true, false));
+        assertEquals(
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.TAIGA_PODZOL,
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(
+                        false, false, false, true));
+        assertEquals(
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.SurfaceBiomeStyle.TEMPERATE,
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.classifySurfaceBiomeStyle(
+                        false, false, false, false));
     }
 
     @Test
@@ -2723,22 +3608,40 @@ class HiveAlgorithmsUnitTest {
     @Test
     void caveBiomeDegradeSelectsDistinctBlocksForAllArchetypes() {
         String base = "minecraft:deepslate_bricks";
-        assertEquals("minecraft:moss_block",
+        assertEquals(
+                "minecraft:moss_block",
                 com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
                         com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH, base, 0, 0));
-        assertEquals("minecraft:dripstone_block",
+        assertEquals(
+                "minecraft:dripstone_block",
                 com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
-                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DRIPSTONE, base, 1, 0));
-        assertEquals("minecraft:sculk",
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DRIPSTONE,
+                        base,
+                        1,
+                        0));
+        assertEquals(
+                "minecraft:sculk",
                 com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
-                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_DARK, base, 0, 0));
-        assertEquals("mycelialmind:creeping_mycelium",
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_DARK,
+                        base,
+                        0,
+                        0));
+        assertEquals(
+                "mycelialmind:creeping_mycelium",
                 com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
-                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_MYCELIUM, base, 0, 0));
-        assertEquals(base,
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_MYCELIUM,
+                        base,
+                        0,
+                        0));
+        assertEquals(
+                base,
                 com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
-                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE, base, 0, 0));
-        assertEquals(base,
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                        base,
+                        0,
+                        0));
+        assertEquals(
+                base,
                 com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
                         com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH, base, 0, 5));
     }
@@ -2749,13 +3652,13 @@ class HiveAlgorithmsUnitTest {
         assertEquals(HiveCognitiveBandwidth.CognitiveTier.FRAGMENTED, fragmented.tier());
         assertEquals(HiveCognitiveBandwidth.FRAGMENTED_BANDWIDTH, fragmented.bandwidth(), 1.0E-5F);
 
-        var reactive = HiveCognitiveBandwidth.evaluate(new SynapticNetworkTopology.TopologySummary(
-                2, 1, 1, java.util.Set.of()));
+        var reactive = HiveCognitiveBandwidth.evaluate(
+                new SynapticNetworkTopology.TopologySummary(2, 1, 1, java.util.Set.of()));
         assertEquals(HiveCognitiveBandwidth.CognitiveTier.REACTIVE, reactive.tier());
         assertTrue(reactive.bandwidth() >= 0.45F && reactive.bandwidth() <= 0.65F);
 
-        var predictive = HiveCognitiveBandwidth.evaluate(new SynapticNetworkTopology.TopologySummary(
-                4, 4, 1, java.util.Set.of(new BlockPos(0, 64, 0))));
+        var predictive = HiveCognitiveBandwidth.evaluate(
+                new SynapticNetworkTopology.TopologySummary(4, 4, 1, java.util.Set.of(new BlockPos(0, 64, 0))));
         assertEquals(HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE, predictive.tier());
         assertTrue(predictive.bandwidth() >= 0.85F && predictive.bandwidth() <= 1.00F);
         assertEquals(1, predictive.criticalRelays());
@@ -2820,27 +3723,33 @@ class HiveAlgorithmsUnitTest {
         HivePredictiveCortex loadedCortex = new HivePredictiveCortex();
         loadedCortex.loadFromTag(cortexTag);
         assertEquals(StimulusType.FIRE, loadedCortex.getLastObserved());
-        assertEquals(cortex.getTransitionWeight(StimulusType.MELEE, StimulusType.FIRE),
-                loadedCortex.getTransitionWeight(StimulusType.MELEE, StimulusType.FIRE), 1.0E-5F);
+        assertEquals(
+                cortex.getTransitionWeight(StimulusType.MELEE, StimulusType.FIRE),
+                loadedCortex.getTransitionWeight(StimulusType.MELEE, StimulusType.FIRE),
+                1.0E-5F);
 
         HiveCampaignDirector director = new HiveCampaignDirector();
         director.recordOutcome(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT, true);
         director.recordOutcome(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION, false);
-        director.selectOperation(new HiveCampaignDirector.CampaignContext(
-                HiveDoctrine.ADAPTIVE_HUNT,
-                HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE,
-                HiveBlackboard.PacingPhase.PEAK,
-                65.0D,
-                PlayerHabit.HIGH_MOBILITY,
-                true,
-                false,
-                false), 200L);
+        director.selectOperation(
+                new HiveCampaignDirector.CampaignContext(
+                        HiveDoctrine.ADAPTIVE_HUNT,
+                        HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE,
+                        HiveBlackboard.PacingPhase.PEAK,
+                        65.0D,
+                        PlayerHabit.HIGH_MOBILITY,
+                        true,
+                        false,
+                        false),
+                200L);
         CompoundTag campTag = director.saveToTag();
         HiveCampaignDirector loadedDirector = new HiveCampaignDirector();
         loadedDirector.loadFromTag(campTag);
         assertEquals(director.getActiveOperation(), loadedDirector.getActiveOperation());
-        assertEquals(director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT),
-                loadedDirector.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT), 1.0E-5F);
+        assertEquals(
+                director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT),
+                loadedDirector.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT),
+                1.0E-5F);
         assertEquals(1, loadedDirector.getCompletedOps());
         assertEquals(1, loadedDirector.getFailedOps());
     }
@@ -2852,28 +3761,32 @@ class HiveAlgorithmsUnitTest {
         director.recordOutcome(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION, true);
         assertTrue(director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION) > before);
 
-        var opSiege = director.selectOperation(new HiveCampaignDirector.CampaignContext(
-                HiveDoctrine.SIEGE_ASSAULT,
-                HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE,
-                HiveBlackboard.PacingPhase.PEAK,
-                82.0D,
-                PlayerHabit.BASTION_BUILDER,
-                true,
-                true,
-                true), 100L);
+        var opSiege = director.selectOperation(
+                new HiveCampaignDirector.CampaignContext(
+                        HiveDoctrine.SIEGE_ASSAULT,
+                        HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE,
+                        HiveBlackboard.PacingPhase.PEAK,
+                        82.0D,
+                        PlayerHabit.BASTION_BUILDER,
+                        true,
+                        true,
+                        true),
+                100L);
         assertEquals(HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION, opSiege);
 
         // Recovery doctrine overrides even heavily trained PYLON_ATTRITION back toward consolidation
         director.recordOutcome(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT, false);
-        var opRecovery = director.selectOperation(new HiveCampaignDirector.CampaignContext(
-                HiveDoctrine.RECOVERY,
-                HiveCognitiveBandwidth.CognitiveTier.REACTIVE,
-                HiveBlackboard.PacingPhase.BUILD_UP,
-                50.0D,
-                null,
-                true,
-                false,
-                false), 200L);
+        var opRecovery = director.selectOperation(
+                new HiveCampaignDirector.CampaignContext(
+                        HiveDoctrine.RECOVERY,
+                        HiveCognitiveBandwidth.CognitiveTier.REACTIVE,
+                        HiveBlackboard.PacingPhase.BUILD_UP,
+                        50.0D,
+                        null,
+                        true,
+                        false,
+                        false),
+                200L);
         assertEquals(HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION, opRecovery);
     }
 }

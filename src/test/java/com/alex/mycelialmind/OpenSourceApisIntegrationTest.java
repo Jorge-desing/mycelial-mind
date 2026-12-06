@@ -1,5 +1,11 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.alex.mycelialmind.compat.journeymap.MycelialMapOverlayGeometry;
 import com.alex.mycelialmind.compat.kubejs.MycelialKubeJSBindings;
 import com.alex.mycelialmind.compat.top.MycelialTopCompat;
@@ -10,18 +16,11 @@ import com.alex.mycelialmind.network.ClientHiveCache;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
-import net.minecraft.core.BlockPos;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import net.minecraft.core.BlockPos;
+import org.junit.jupiter.api.Test;
 
 class OpenSourceApisIntegrationTest {
 
@@ -111,8 +110,16 @@ class OpenSourceApisIntegrationTest {
         Runnable listener = calls::incrementAndGet;
         ClientHiveCache.addUpdateListener(listener);
         try {
-            ClientHiveCache.update(12.5, Set.of(AdaptationTrait.FIRE_RESISTANT), Set.of(), Set.of(),
-                    true, new BlockPos(4, 64, 4), 2, 0, new double[StimulusType.values().length]);
+            ClientHiveCache.update(
+                    12.5,
+                    Set.of(AdaptationTrait.FIRE_RESISTANT),
+                    Set.of(),
+                    Set.of(),
+                    true,
+                    new BlockPos(4, 64, 4),
+                    2,
+                    0,
+                    new double[StimulusType.values().length]);
             assertEquals(1, calls.get());
 
             ClientHiveCache.clear();

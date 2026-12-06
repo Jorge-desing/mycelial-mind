@@ -1,20 +1,20 @@
 package com.alex.mycelialmind;
 
-import com.alex.mycelialmind.hive.PostMatriarchExpeditionRules;
-import com.alex.mycelialmind.hive.StimulusType;
-import org.junit.jupiter.api.Test;
-
-import java.util.EnumMap;
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.alex.mycelialmind.hive.PostMatriarchExpeditionRules;
+import com.alex.mycelialmind.hive.StimulusType;
+import java.util.EnumMap;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
 class PostMatriarchExpeditionRulesTest {
     @Test
     void dominantStimulusSelectsStableFloraPalette() {
-        assertEquals(PostMatriarchExpeditionRules.BASE_PALETTE, PostMatriarchExpeditionRules.paletteForStimuli(Map.of()));
+        assertEquals(
+                PostMatriarchExpeditionRules.BASE_PALETTE, PostMatriarchExpeditionRules.paletteForStimuli(Map.of()));
 
         Map<StimulusType, Double> scores = new EnumMap<>(StimulusType.class);
         scores.put(StimulusType.PROJECTILE, 25.0);
@@ -22,7 +22,9 @@ class PostMatriarchExpeditionRulesTest {
         assertEquals(PostMatriarchExpeditionRules.FIRE_PALETTE, PostMatriarchExpeditionRules.paletteForStimuli(scores));
 
         scores.put(StimulusType.MAGIC, 40.0);
-        assertEquals(PostMatriarchExpeditionRules.FIRE_PALETTE, PostMatriarchExpeditionRules.paletteForStimuli(scores),
+        assertEquals(
+                PostMatriarchExpeditionRules.FIRE_PALETTE,
+                PostMatriarchExpeditionRules.paletteForStimuli(scores),
                 "Tied scores keep the first StimulusType order for a repeatable color.");
     }
 
@@ -31,8 +33,7 @@ class PostMatriarchExpeditionRulesTest {
         assertFalse(PostMatriarchExpeditionRules.canStartNextRoutePulse(false, 0, 0, 0L, 0L));
         assertFalse(PostMatriarchExpeditionRules.canStartNextRoutePulse(true, 1, 0, 0L, 0L));
         assertTrue(PostMatriarchExpeditionRules.canStartNextRoutePulse(true, 0, 0, 0L, 0L));
-        assertFalse(PostMatriarchExpeditionRules.canStartNextRoutePulse(
-                true, 0, 1, 99L, 0L));
+        assertFalse(PostMatriarchExpeditionRules.canStartNextRoutePulse(true, 0, 1, 99L, 0L));
         assertTrue(PostMatriarchExpeditionRules.canStartNextRoutePulse(
                 true, 0, 1, PostMatriarchExpeditionRules.ROUTE_PULSE_COOLDOWN_TICKS, 0L));
         assertFalse(PostMatriarchExpeditionRules.canStartNextRoutePulse(
@@ -52,29 +53,28 @@ class PostMatriarchExpeditionRulesTest {
     void epigeneticPulseAndGardenRulesRespectBoundsAndAntiCheese() {
         assertEquals(1, PostMatriarchExpeditionRules.computePulseExtraAttackers(1, false, true));
         assertEquals(2, PostMatriarchExpeditionRules.computePulseExtraAttackers(1, true, true));
-        assertEquals(PostMatriarchExpeditionRules.MAX_TOTAL_EXTRA_ATTACKERS,
+        assertEquals(
+                PostMatriarchExpeditionRules.MAX_TOTAL_EXTRA_ATTACKERS,
                 PostMatriarchExpeditionRules.computePulseExtraAttackers(5, true, true));
 
-        assertEquals(0.18D,
-                PostMatriarchExpeditionRules.computePulsePromotionChance(0.30D, true, false), 1.0E-6);
-        assertEquals(0.40D,
-                PostMatriarchExpeditionRules.computePulsePromotionChance(0.30D, false, true), 1.0E-6);
-        assertEquals(0.0D,
-                PostMatriarchExpeditionRules.computePulsePromotionChance(0.05D, true, false), 1.0E-6);
-        assertEquals(0.95D,
-                PostMatriarchExpeditionRules.computePulsePromotionChance(0.92D, false, true), 1.0E-6);
-        assertEquals(0.0D,
-                PostMatriarchExpeditionRules.computePulsePromotionChance(Double.NaN, false, false), 1.0E-6);
+        assertEquals(0.18D, PostMatriarchExpeditionRules.computePulsePromotionChance(0.30D, true, false), 1.0E-6);
+        assertEquals(0.40D, PostMatriarchExpeditionRules.computePulsePromotionChance(0.30D, false, true), 1.0E-6);
+        assertEquals(0.0D, PostMatriarchExpeditionRules.computePulsePromotionChance(0.05D, true, false), 1.0E-6);
+        assertEquals(0.95D, PostMatriarchExpeditionRules.computePulsePromotionChance(0.92D, false, true), 1.0E-6);
+        assertEquals(0.0D, PostMatriarchExpeditionRules.computePulsePromotionChance(Double.NaN, false, false), 1.0E-6);
 
-        assertEquals(PostMatriarchExpeditionRules.MAX_EPIGENETIC_COUNTER_TARGETS,
+        assertEquals(
+                PostMatriarchExpeditionRules.MAX_EPIGENETIC_COUNTER_TARGETS,
                 PostMatriarchExpeditionRules.computeEpigeneticCounterTargetCap(true));
         assertEquals(0, PostMatriarchExpeditionRules.computeEpigeneticCounterTargetCap(false));
 
         assertEquals(0.0D, PostMatriarchExpeditionRules.computeGardenHomeostasisRelief(0.0F), 1.0E-6);
         assertEquals(0.0D, PostMatriarchExpeditionRules.computeGardenHomeostasisRelief(0.9F), 1.0E-6);
         assertEquals(0.0D, PostMatriarchExpeditionRules.computeGardenHomeostasisRelief(Float.NaN), 1.0E-6);
-        assertEquals(PostMatriarchExpeditionRules.GARDEN_FOCUS_HOMEOSTASIS_CALM,
-                PostMatriarchExpeditionRules.computeGardenHomeostasisRelief(4.5F), 1.0E-6);
+        assertEquals(
+                PostMatriarchExpeditionRules.GARDEN_FOCUS_HOMEOSTASIS_CALM,
+                PostMatriarchExpeditionRules.computeGardenHomeostasisRelief(4.5F),
+                1.0E-6);
     }
 
     @Test
@@ -127,8 +127,10 @@ class PostMatriarchExpeditionRulesTest {
         assertEquals(-4, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(true, false, false));
         assertEquals(5, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(false, true, true));
         assertEquals(7, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(false, true, true, true));
-        assertEquals(PostMatriarchExpeditionRules.SYNAPSE_STIMULUS_DECAY_BONUS,
-                PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(1), 1.0E-6);
+        assertEquals(
+                PostMatriarchExpeditionRules.SYNAPSE_STIMULUS_DECAY_BONUS,
+                PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(1),
+                1.0E-6);
         assertEquals(0.0D, PostMatriarchExpeditionRules.computeSynapseStimulusDecayBonus(0), 1.0E-6);
     }
 
@@ -155,12 +157,18 @@ class PostMatriarchExpeditionRulesTest {
         assertFalse(PostMatriarchExpeditionRules.canSelectDirective(true, 0, false, 1, 0));
         assertFalse(PostMatriarchExpeditionRules.canSelectDirective(true, 0, false, 0, 1));
 
-        assertEquals(160L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
-                PostMatriarchExpeditionRules.ExpeditionDirective.NONE));
-        assertEquals(112L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
-                PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE));
-        assertEquals(120L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
-                PostMatriarchExpeditionRules.ExpeditionDirective.EPIGENETIC_OVERDRIVE));
+        assertEquals(
+                160L,
+                PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                        PostMatriarchExpeditionRules.ExpeditionDirective.NONE));
+        assertEquals(
+                112L,
+                PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                        PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE));
+        assertEquals(
+                120L,
+                PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                        PostMatriarchExpeditionRules.ExpeditionDirective.EPIGENETIC_OVERDRIVE));
         assertTrue(PostMatriarchExpeditionRules.canTriggerCounterMeasure(
                 1, 112L, 0L, PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE));
 
@@ -169,48 +177,85 @@ class PostMatriarchExpeditionRulesTest {
 
         assertFalse(PostMatriarchExpeditionRules.canStartEnclaveSiege(true, false, 5000L, 0L, 0L, 20, false, false));
         assertFalse(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, true, 5000L, 0L, 0L, 20, false, false));
-        assertFalse(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 3000L, 0L, 4000L, 20, false, false));
-        assertFalse(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 2000L, 1000L, 0L, 20, false, false));
+        assertFalse(
+                PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 3000L, 0L, 4000L, 20, false, false));
+        assertFalse(
+                PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 2000L, 1000L, 0L, 20, false, false));
         assertTrue(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 5000L, 1000L, 0L, 45, false, false));
         assertTrue(PostMatriarchExpeditionRules.canStartEnclaveSiege(false, false, 5000L, 1000L, 0L, 90, true, true));
     }
 
     @Test
     void interdimensionalHazardsAndResonantAnchorsEnforceBounds() {
-        assertEquals(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS,
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS,
                 PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("mycelialmind:deep_mycelium"));
-        assertEquals(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.BREACH_CONTAGION,
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.BREACH_CONTAGION,
                 PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("minecraft:overworld"));
-        assertEquals(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION,
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION,
                 PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("minecraft:the_nether"));
-        assertEquals(PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC,
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC,
                 PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("minecraft:the_end"));
         assertEquals(null, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId("custom:unknown"));
 
-        assertEquals(128L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
-                PostMatriarchExpeditionRules.ExpeditionDirective.NONE,
-                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
-        assertEquals(90L, PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
-                PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE,
-                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+        assertEquals(
+                128L,
+                PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                        PostMatriarchExpeditionRules.ExpeditionDirective.NONE,
+                        PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+        assertEquals(
+                90L,
+                PostMatriarchExpeditionRules.computeEffectiveCounterMeasureCooldownTicks(
+                        PostMatriarchExpeditionRules.ExpeditionDirective.THERMAL_SILENCE,
+                        PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
 
-        assertEquals(PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE,
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.SYNAPTIC_INTERFERENCE,
                 PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(
                         true, true, true, 0, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC));
-        assertEquals(PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN,
+        assertEquals(
+                PostMatriarchExpeditionRules.ExpeditionCounterMeasure.OVERPRESSURE_VEIN,
                 PostMatriarchExpeditionRules.selectAdaptiveCounterMeasure(
-                        false, false, false, 0, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+                        false,
+                        false,
+                        false,
+                        0,
+                        PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
 
-        assertEquals(-6, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(
-                true, false, false, false, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
-        assertEquals(5, PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(
-                false, true, true, false, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
-        assertEquals(0.30D, PostMatriarchExpeditionRules.computeSiegePromotionChance(
-                0.15D, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC), 1.0E-6);
-        assertEquals(0.95D, PostMatriarchExpeditionRules.computeSiegePromotionChance(
-                0.90D, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC), 1.0E-6);
-        assertEquals(1.20D, PostMatriarchExpeditionRules.computeColonyRewardScale(
-                PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION), 1.0E-6);
+        assertEquals(
+                -6,
+                PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(
+                        true,
+                        false,
+                        false,
+                        false,
+                        PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+        assertEquals(
+                5,
+                PostMatriarchExpeditionRules.computeEnclaveStabilityDelta(
+                        false,
+                        true,
+                        true,
+                        false,
+                        PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
+        assertEquals(
+                0.30D,
+                PostMatriarchExpeditionRules.computeSiegePromotionChance(
+                        0.15D, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC),
+                1.0E-6);
+        assertEquals(
+                0.95D,
+                PostMatriarchExpeditionRules.computeSiegePromotionChance(
+                        0.90D, PostMatriarchExpeditionRules.ExpeditionDimensionHazard.VOID_DESYNC),
+                1.0E-6);
+        assertEquals(
+                1.20D,
+                PostMatriarchExpeditionRules.computeColonyRewardScale(
+                        PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION),
+                1.0E-6);
 
         int oneDim = PostMatriarchExpeditionRules.ExpeditionDimensionHazard.CORE_HOMEOSTASIS.anchorBit();
         int twoDims = oneDim | PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION.anchorBit();
@@ -224,12 +269,18 @@ class PostMatriarchExpeditionRulesTest {
         assertEquals(30, PostMatriarchExpeditionRules.computeInterdimensionalAnchorSynthesisBonus(twoDims));
         assertEquals(90, PostMatriarchExpeditionRules.computeInterdimensionalAnchorSynthesisBonus(fourDims));
         assertEquals(0.30D, PostMatriarchExpeditionRules.computeInterdimensionalDecayBonus(fourDims), 1.0E-6);
-        assertEquals(PostMatriarchExpeditionRules.DIMENSION_SPECIALIZED_DECAY_BONUS,
-                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(twoDims, StimulusType.FIRE), 1.0E-6);
-        assertEquals(0.0D,
-                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(twoDims, StimulusType.MAGIC), 1.0E-6);
-        assertEquals(PostMatriarchExpeditionRules.DIMENSION_SPECIALIZED_DECAY_BONUS,
-                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(fourDims, StimulusType.MAGIC), 1.0E-6);
+        assertEquals(
+                PostMatriarchExpeditionRules.DIMENSION_SPECIALIZED_DECAY_BONUS,
+                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(twoDims, StimulusType.FIRE),
+                1.0E-6);
+        assertEquals(
+                0.0D,
+                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(twoDims, StimulusType.MAGIC),
+                1.0E-6);
+        assertEquals(
+                PostMatriarchExpeditionRules.DIMENSION_SPECIALIZED_DECAY_BONUS,
+                PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(fourDims, StimulusType.MAGIC),
+                1.0E-6);
     }
 
     @Test
@@ -269,23 +320,36 @@ class PostMatriarchExpeditionRulesTest {
         assertEquals(3.0D, arcaneEnd.completionThreatCalm(), 1.0E-6);
 
         // Contextual loot tiers & Act 1 milestone-25 promotion cap
-        assertEquals(com.alex.mycelialmind.hive.EcosystemSynergyEngine.DimensionalRewardTier.NETHER_RESIN,
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.DimensionalRewardTier.NETHER_RESIN,
                 com.alex.mycelialmind.hive.EcosystemSynergyEngine.rewardTierForHazard(
                         PostMatriarchExpeditionRules.ExpeditionDimensionHazard.THERMAL_CORROSION));
         assertEquals(1, com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeContextualLootCount(false, false));
         assertEquals(2, com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeContextualLootCount(true, true));
-        assertEquals(com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT1_FIRST_WAVE_PROMO_CAP,
-                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 25, false), 1.0E-6);
-        assertEquals(0.45D,
-                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 25, true), 1.0E-6);
-        assertEquals(0.45D,
-                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 75, false), 1.0E-6);
-        assertEquals(com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT2_SECOND_WAVE_PROMO_CAP,
-                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 50, false), 1.0E-6);
-        assertEquals(com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT2_SECOND_WAVE_PROMO_CAP,
-                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.65D, 50, false, false), 1.0E-6);
-        assertEquals(0.65D,
-                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.65D, 50, false, true), 1.0E-6);
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT1_FIRST_WAVE_PROMO_CAP,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 25, false),
+                1.0E-6);
+        assertEquals(
+                0.45D,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 25, true),
+                1.0E-6);
+        assertEquals(
+                0.45D,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 75, false),
+                1.0E-6);
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT2_SECOND_WAVE_PROMO_CAP,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.45D, 50, false),
+                1.0E-6);
+        assertEquals(
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.ACT2_SECOND_WAVE_PROMO_CAP,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.65D, 50, false, false),
+                1.0E-6);
+        assertEquals(
+                0.65D,
+                com.alex.mycelialmind.hive.EcosystemSynergyEngine.calibrateWavePromotionChance(0.65D, 50, false, true),
+                1.0E-6);
 
         // Wave-2 field synergies: Deception backlash, Dialect siege desync cooldown, and Tactical Boss loot
         var decCalm = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeDeceptionSiegeModifiers(true, 30.0D);
@@ -299,10 +363,15 @@ class PostMatriarchExpeditionRulesTest {
         assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.canDisruptSiegeByDialect(false, 1000L, 1599L));
         assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.canDisruptSiegeByDialect(false, 1000L, 1600L));
 
-        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(true, false, true, false));
-        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(false, false, true, true));
-        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(true, true, true, true));
-        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantRootKeeperPurifiedBonus(true, false, false, true));
-        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantRootKeeperPurifiedBonus(true, false, false, false));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(
+                true, false, true, false));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(
+                false, false, true, true));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantBehemothTacticalBonus(
+                true, true, true, true));
+        assertTrue(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantRootKeeperPurifiedBonus(
+                true, false, false, true));
+        assertFalse(com.alex.mycelialmind.hive.EcosystemSynergyEngine.shouldGrantRootKeeperPurifiedBonus(
+                true, false, false, false));
     }
 }

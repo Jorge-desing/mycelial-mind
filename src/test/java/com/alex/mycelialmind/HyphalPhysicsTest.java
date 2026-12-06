@@ -1,11 +1,11 @@
 package com.alex.mycelialmind;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.alex.mycelialmind.hive.HyphalPhysics;
 import com.alex.mycelialmind.hive.HyphalVerletRope;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Pure headless JUnit 5 tests for Hyphal entity drag, mechanical wave decay,
@@ -30,10 +30,8 @@ class HyphalPhysicsTest {
 
     @Test
     void entityDragSlowsNonMycelialBoostsMycelialAndMitigatesBootsOrSneak() {
-        assertEquals(1.10F,
-                HyphalPhysics.computeEntityDragFactor(3, 1.0F, true, false, false), 1.0E-4F);
-        assertEquals(1.0F,
-                HyphalPhysics.computeEntityDragFactor(1, 1.0F, false, false, false), 1.0E-4F);
+        assertEquals(1.10F, HyphalPhysics.computeEntityDragFactor(3, 1.0F, true, false, false), 1.0E-4F);
+        assertEquals(1.0F, HyphalPhysics.computeEntityDragFactor(1, 1.0F, false, false, false), 1.0E-4F);
 
         float denseBare = HyphalPhysics.computeEntityDragFactor(3, 0.80F, false, false, false);
         float denseBoots = HyphalPhysics.computeEntityDragFactor(3, 0.80F, false, true, false);
@@ -90,7 +88,11 @@ class HyphalPhysicsTest {
 
         for (int step = 0; step < 15; step++) {
             HyphalVerletRope.stepVerlet(
-                    pos, prev, anchorA, anchorB, segLen,
+                    pos,
+                    prev,
+                    anchorA,
+                    anchorB,
+                    segLen,
                     HyphalVerletRope.DEFAULT_GRAVITY,
                     HyphalVerletRope.DEFAULT_DAMPING,
                     Vec3.ZERO,
@@ -108,13 +110,18 @@ class HyphalPhysicsTest {
         // Overstretch beyond max tension ratio -> snap threshold reached
         Vec3 pulledB = new Vec3(12.5D, 10.5D, 0.5D);
         HyphalVerletRope.stepVerlet(
-                pos, prev, anchorA, pulledB, segLen,
+                pos,
+                prev,
+                anchorA,
+                pulledB,
+                segLen,
                 HyphalVerletRope.DEFAULT_GRAVITY,
                 HyphalVerletRope.DEFAULT_DAMPING,
                 Vec3.ZERO,
                 1);
         double tension = HyphalVerletRope.computeTensionRatio(pos, restLength);
-        assertTrue(HyphalVerletRope.shouldSnap(tension, HyphalVerletRope.DEFAULT_MAX_TENSION_RATIO),
+        assertTrue(
+                HyphalVerletRope.shouldSnap(tension, HyphalVerletRope.DEFAULT_MAX_TENSION_RATIO),
                 "Overstretched rope should exceed tension snap threshold");
     }
 
@@ -130,8 +137,12 @@ class HyphalPhysicsTest {
         boolean touchedAny = false;
         for (int step = 0; step < 30; step++) {
             boolean hit = HyphalVerletRope.stepVerlet(
-                    pos, prev, anchorA, anchorB,
-                    true, false,
+                    pos,
+                    prev,
+                    anchorA,
+                    anchorB,
+                    true,
+                    false,
                     segLen,
                     HyphalVerletRope.DEFAULT_GRAVITY,
                     HyphalVerletRope.DEFAULT_DAMPING,
@@ -167,7 +178,8 @@ class HyphalPhysicsTest {
         assertEquals(new Vec3(3, 10, 0), grown[3]);
         assertEquals(3, HyphalVerletRope.findClosestNodeIndex(grown, new Vec3(3.1, 10, 0)));
 
-        Vec3[] capped = HyphalVerletRope.initLine(new Vec3(0, 10, 0), new Vec3(15, 10, 0), HyphalVerletRope.MAX_NODE_COUNT);
+        Vec3[] capped =
+                HyphalVerletRope.initLine(new Vec3(0, 10, 0), new Vec3(15, 10, 0), HyphalVerletRope.MAX_NODE_COUNT);
         Vec3[] afterCap = HyphalVerletRope.extendRope(capped, new Vec3(16, 10, 0), HyphalVerletRope.MAX_NODE_COUNT);
         assertEquals(HyphalVerletRope.MAX_NODE_COUNT, afterCap.length, "extendRope must not exceed MAX_NODE_COUNT");
     }
@@ -200,7 +212,8 @@ class HyphalPhysicsTest {
         HyphalVerletRope.RaycastHit midHit = HyphalVerletRope.raycastClosestSegment(
                 diagonal, new Vec3(2.5D, 11.8D, 2.5D), new Vec3(0.0D, -1.0D, 0.0D), 6.0D, 0.45D);
         assertNotNull(midHit, "Ray aimed directly at diagonal midpoint must hit");
-        assertTrue(midHit.distance() < 0.05D, "Midpoint raycast distance should be near zero, got " + midHit.distance());
+        assertTrue(
+                midHit.distance() < 0.05D, "Midpoint raycast distance should be near zero, got " + midHit.distance());
         assertEquals(4, midHit.closestNodeIndex());
 
         // Aim into the empty corner of the diagonal AABB (4.2, 10.06, 0.8) -> >2.3m away from strand

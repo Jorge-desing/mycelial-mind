@@ -1,10 +1,10 @@
 package com.alex.mycelialmind;
 
-import com.alex.mycelialmind.client.model.CombatPoseTransition;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.alex.mycelialmind.client.model.CombatPoseTransition;
+import org.junit.jupiter.api.Test;
 
 class CombatPoseTransitionTest {
     @Test

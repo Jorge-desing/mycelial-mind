@@ -7,8 +7,7 @@ import java.nio.file.Path;
  * Shared repository path locator for pure-Java JUnit suites.
  */
 final class TestRepoPaths {
-    private TestRepoPaths() {
-    }
+    private TestRepoPaths() {}
 
     static Path resolveRepoRoot() {
         Path cursor = Path.of("").toAbsolutePath().normalize();
