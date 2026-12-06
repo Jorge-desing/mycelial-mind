@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 from ..compositor import channels_to_labpbr_s, normals_to_labpbr
-from ..palette_oklab import PALETTES
+from ..palette_oklab import PALETTES as SHARED_PALETTES, build_oklab_ramp
 from ..sdf_engine import (
     bayer_quantize,
     compute_height_normals,
@@ -19,6 +19,9 @@ from ..sdf_engine import (
 
 ATLAS_SIZE = 64
 TILE_SIZE = 16
+PALETTES = dict(SHARED_PALETTES)
+PALETTES["grenade_coral"] = build_oklab_ramp("#993f38", "#e77c69", "#ffc1a5", 8)
+PALETTES["corrupted_diamond"] = build_oklab_ramp("#218b8a", "#62d9ca", "#c2fff0", 8)
 
 
 def _save_rgba(path: str, arr: np.ndarray) -> None:
@@ -590,6 +593,43 @@ ATLAS_SPECS: Dict[str, List[Tuple[str, str, int, Dict[str, object]]]] = {
         ("royal_gold", "crystal_facet", 836, {"smooth": 0.92, "metal_id": 231, "emissive": 0.84}),
     ],
 }
+
+
+for name, source, seed_offset in (
+    ("atlas_weapon_symbiotic_blade", "atlas_items_weapons", 1000),
+    ("atlas_weapon_enzyme_lance", "atlas_items_weapons", 1100),
+    ("atlas_weapon_spore_launcher", "atlas_items_weapons", 1200),
+    ("atlas_weapon_purifier_grenade", "atlas_items_biotech", 1300),
+):
+    ATLAS_SPECS[name] = [
+        (palette, pattern, seed + seed_offset, dict(options))
+        for palette, pattern, seed, options in ATLAS_SPECS[source]
+    ]
+
+ATLAS_SPECS["atlas_weapon_symbiotic_blade"][0] = (
+    "abyssal_obsidian", "chitin_scale", 1401, {"smooth": 0.4, "porosity_sss": 0.2}
+)
+ATLAS_SPECS["atlas_weapon_symbiotic_blade"][2] = (
+    "corrupted_diamond", "crystal_facet", 1403, {"smooth": 0.8, "emissive": 0.15}
+)
+ATLAS_SPECS["atlas_weapon_symbiotic_blade"][12] = (
+    "mycelial_violet", "neural_vein", 1413, {"smooth": 0.5, "porosity_sss": 0.4}
+)
+ATLAS_SPECS["atlas_weapon_enzyme_lance"][1] = (
+    "chitin_bone", "ribbed_coil", 1502, {"smooth": 0.42, "porosity_sss": 0.2}
+)
+ATLAS_SPECS["atlas_weapon_enzyme_lance"][5] = (
+    "mutant_amber", "neural_vein", 1506, {"smooth": 0.78, "emissive": 0.55, "is_subsurface": True}
+)
+ATLAS_SPECS["atlas_weapon_spore_launcher"][6] = (
+    "venom_emerald", "neural_vein", 1607, {"smooth": 0.7, "porosity_sss": 0.35}
+)
+ATLAS_SPECS["atlas_weapon_purifier_grenade"][9] = (
+    "warm_ivory", "beveled_plate", 1810, {"smooth": 0.45, "porosity_sss": 0.2}
+)
+ATLAS_SPECS["atlas_weapon_purifier_grenade"][5] = (
+    "grenade_coral", "beveled_plate", 1806, {"smooth": 0.55, "porosity_sss": 0.2}
+)
 
 
 def generate_3d_atlases(out_dir: str, emit_pbr: bool = True) -> List[str]:

@@ -500,13 +500,12 @@ def _run_subprocess(
         or not os.path.isdir(base_env.get("TEMP", ""))
         or not os.path.isdir(base_env.get("TMP", ""))
     )
-    if needs_tmp_override or env_sanitized:
-        child_env: dict[str, str] | None = dict(sanitized_env if env_sanitized else base_env)
-        if needs_tmp_override:
-            child_env["TEMP"] = tmp_dir
-            child_env["TMP"] = tmp_dir
-    else:
-        child_env = env
+    # Pass the sanitized mapping explicitly. On Windows an empty value can be
+    # present in os.environ while absent from the inherited process environment.
+    child_env = dict(sanitized_env)
+    if needs_tmp_override:
+        child_env["TEMP"] = tmp_dir
+        child_env["TMP"] = tmp_dir
     with (
         tempfile.TemporaryFile(mode="w+b", dir=tmp_dir) as out_f,
         tempfile.TemporaryFile(mode="w+b", dir=tmp_dir) as err_f,
