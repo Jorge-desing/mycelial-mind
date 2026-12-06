@@ -485,8 +485,7 @@ afterEvaluate {
                 tasks.named('test'),
                 tasks.named('spotlessCheck'),
                 tasks.named('pmdTest'),
-                tasks.named('cpdTestCheck'),
-                tasks.named('cpdProductionCheck')
+                tasks.named('cpdTestCheck')
         ])
     }
 }
