@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -43,6 +46,9 @@ from scripts.sound_studio.system_env_synth import SYSTEM_ENV_IDS
 
 
 class SoundStudioTests(unittest.TestCase):
+    _SYNTH_CACHE: dict[tuple[str, int], tuple[np.ndarray, dict[str, float]]] = {}
+    _SYNTH_LOCK = threading.Lock()
+
     def test_catalog_size_species_loudness_and_attenuation_invariants(self) -> None:
         self.assertEqual(len(SOUND_CATALOG), 226)
         self.assertEqual(len(SOUND_BY_ID), 226)
@@ -58,6 +64,19 @@ class SoundStudioTests(unittest.TestCase):
 
     def test_all_recipes_species_and_surfaces_synthesize_cleanly_at_44100hz(self) -> None:
         # Verify every single catalog event dispatches to one of the 5 dedicated engines and passes QA
+        missing = [
+            spec
+            for spec in SOUND_CATALOG
+            if (spec.sound_id, 0) not in self._SYNTH_CACHE
+        ]
+        if missing:
+            workers = min(8, os.cpu_count() or 4, len(missing))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                computed = list(pool.map(lambda s: (s.sound_id, self._compute_spec(s.sound_id, 0)), missing))
+            with self._SYNTH_LOCK:
+                for sid, pair in computed:
+                    self._SYNTH_CACHE[(sid, 0)] = pair
+
         for spec in SOUND_CATALOG:
             is_dedicated = (
                 spec.sound_id in BOSS_CINEMATIC_IDS
@@ -94,8 +113,8 @@ class SoundStudioTests(unittest.TestCase):
         for sid in sample_ids:
             spec = SOUND_BY_ID[sid]
             waves = [self._synth_spec(sid, variation_idx=i)[0] for i in range(spec.variations)]
-            # Determinism check
-            again, _ = self._synth_spec(sid, variation_idx=0)
+            # Determinism check (bypass cache to force a fresh synthesis)
+            again, _ = self._synth_spec(sid, variation_idx=0, use_cache=False)
             np.testing.assert_allclose(waves[0], again)
             corr = max_pairwise_correlation(waves)
             self.assertLess(corr, 0.85, msg=f"{sid} variations too correlated: {corr}")
@@ -186,7 +205,8 @@ class SoundStudioTests(unittest.TestCase):
         self.assertIn("seamStatus", html_text)
         self.assertIn("TP 4x", html_text)
 
-    def _synth_spec(self, sid: str, variation_idx: int = 0) -> tuple[np.ndarray, dict[str, float]]:
+    @staticmethod
+    def _compute_spec(sid: str, variation_idx: int = 0) -> tuple[np.ndarray, dict[str, float]]:
         spec = SOUND_BY_ID[sid]
         wave = synthesize_waveform(
             spec.sound_id,
@@ -201,6 +221,21 @@ class SoundStudioTests(unittest.TestCase):
             variation_idx=variation_idx,
         )
         return wave, analyze_waveform(wave, SAMPLE_RATE)
+
+    def _synth_spec(
+        self, sid: str, variation_idx: int = 0, *, use_cache: bool = True
+    ) -> tuple[np.ndarray, dict[str, float]]:
+        key = (sid, variation_idx)
+        if use_cache:
+            with self._SYNTH_LOCK:
+                cached = self._SYNTH_CACHE.get(key)
+            if cached is not None:
+                return cached
+        result = self._compute_spec(sid, variation_idx)
+        if use_cache:
+            with self._SYNTH_LOCK:
+                self._SYNTH_CACHE[key] = result
+        return result
 
     def test_block_physical_materials_have_distinct_acoustic_fingerprints(self) -> None:
         materials = (

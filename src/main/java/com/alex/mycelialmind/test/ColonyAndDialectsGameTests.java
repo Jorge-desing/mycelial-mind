@@ -69,30 +69,22 @@ public final class ColonyAndDialectsGameTests {
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "sovereign_nexus_upgrade")
     public static void sovereignNexusUpgradeAndOutpostLinkingTest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag owHiveSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, false);
+        var owHive = harness.owHive();
+        var saved = harness.colonies();
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
         BlockPos outpostPos = helper.absolutePos(new BlockPos(7, 2, 4));
         try {
-            owHive.resetAll();
-            saved.resetAll();
             helper.assertFalse(
                     com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isSovereignUnlocked(level),
                     "Sovereign Nexus must stay locked before Apex Matriarch defeat.");
 
-            owHive.recordMatriarchDefeat(overworld.getGameTime());
+            owHive.recordMatriarchDefeat(harness.overworld().getGameTime());
             helper.assertTrue(
                     com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.isSovereignUnlocked(level),
                     "Defeating Apex Matriarch must unlock Sovereign Nexus.");
 
-            level.setBlockAndUpdate(
-                    nexusPos,
-                    com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS
-                            .get()
-                            .defaultBlockState());
+            var nexusBe = harness.placeNexus(nexusPos);
             level.setBlockAndUpdate(
                     outpostPos,
                     com.alex.mycelialmind.registry.ModBlocks.SYMBIOTIC_NODE
@@ -100,11 +92,7 @@ public final class ColonyAndDialectsGameTests {
                             .defaultBlockState());
             PurificationZoneTracker.get(level).addNode(outpostPos, SynapticNodeType.SYMBIOTIC);
 
-            var be = level.getBlockEntity(nexusPos);
-            helper.assertTrue(
-                    be instanceof com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity,
-                    "Sovereign Nexus BlockEntity must exist at placed block.");
-            var nexusBe = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) be;
+            helper.assertTrue(nexusBe != null, "Sovereign Nexus BlockEntity must exist at placed block.");
             var colony = nexusBe.getOrCreateColony(level);
             colony.setColonyMorale(0.0D);
             saved.setDirty(false);
@@ -153,34 +141,21 @@ public final class ColonyAndDialectsGameTests {
 
             helper.succeed();
         } finally {
-            PurificationZoneTracker.get(level).removeNode(outpostPos);
-            level.removeBlock(outpostPos, false);
-            level.removeBlock(nexusPos, false);
-            owHive.restoreFromSnapshot(owHiveSnapshot, overworld.registryAccess());
-            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
+            harness.tracker().removeNode(outpostPos);
+            removeBlocks(level, List.of(outpostPos, nexusPos));
+            harness.restore();
         }
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "colony_symbiont_incubation")
     public static void colonySymbiontIncubationCasteSwitchAndStandbyTest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag owHiveSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, true);
+        var saved = harness.colonies();
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
         com.alex.mycelialmind.entity.ColonySymbiontEntity worker = null;
         try {
-            owHive.resetAll();
-            saved.resetAll();
-            owHive.recordMatriarchDefeat(overworld.getGameTime());
-            level.setBlockAndUpdate(
-                    nexusPos,
-                    com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS
-                            .get()
-                            .defaultBlockState());
-            var nexusBe = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
+            var nexusBe = harness.placeNexus(nexusPos);
             var colony = nexusBe.getOrCreateColony(level);
             colony.addBiomass(24);
 
@@ -271,29 +246,18 @@ public final class ColonyAndDialectsGameTests {
                 worker.discard();
             }
             level.removeBlock(nexusPos, false);
-            owHive.restoreFromSnapshot(owHiveSnapshot, overworld.registryAccess());
-            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
+            harness.restore();
         }
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "sovereign_nexus_hopper")
     public static void sovereignNexusHopperBiomassInsertionTest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData hive = HiveMindSavedData.get(overworld);
-        CompoundTag hiveSnapshot = hive.save(new CompoundTag(), overworld.registryAccess());
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, false);
+        var saved = harness.colonies();
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
         try {
-            saved.resetAll();
-            hive.resetAll();
-            level.setBlockAndUpdate(
-                    nexusPos,
-                    com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS
-                            .get()
-                            .defaultBlockState());
-            var nexusBe = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
+            var nexusBe = harness.placeNexus(nexusPos);
             var blocked =
                     nexusBe.insertBiomassFromAutomation(new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), 10), false);
             helper.assertTrue(
@@ -307,7 +271,7 @@ public final class ColonyAndDialectsGameTests {
             com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity.serverTick(
                     level, nexusPos, level.getBlockState(nexusPos), nexusBe);
             helper.assertTrue(saved.getByNexus(nexusPos) == null, "Locked Nexus tick must not create a colony.");
-            hive.recordMatriarchDefeat(overworld.getGameTime());
+            harness.owHive().recordMatriarchDefeat(harness.overworld().getGameTime());
             var colony = nexusBe.getOrCreateColony(level);
             int initialBiomass = colony.getBiomassStored();
 
@@ -333,30 +297,22 @@ public final class ColonyAndDialectsGameTests {
             helper.succeed();
         } finally {
             level.removeBlock(nexusPos, false);
-            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
-            hive.restoreFromSnapshot(hiveSnapshot, overworld.registryAccess());
+            harness.restore();
         }
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "colony_progression_gate")
     public static void colonyStaffAndNetworkRespectMatriarchGate(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData hive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag hiveSnapshot = hive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, false);
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
         BlockPos markPos = nexusPos.east(2);
         var player = FakePlayerFactory.getMinecraft(level);
         var priorPos = player.position();
         ItemStack previous = player.getMainHandItem().copy();
         try {
-            hive.resetAll();
-            saved.resetAll();
-            level.setBlockAndUpdate(nexusPos, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+            var nexus = harness.placeNexus(nexusPos);
             level.setBlockAndUpdate(markPos, Blocks.STONE.defaultBlockState());
-            var nexus = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
             nexus.setOwner(player);
             // Simulate a colony retained from a save where progression was subsequently reset.
             var colony = nexus.getOrCreateColony(level);
@@ -390,7 +346,7 @@ public final class ColonyAndDialectsGameTests {
                                             level, nexusPos, false)
                                     .hasColony(),
                     "Locked network action and snapshot must not expose or modify retained colony data.");
-            hive.recordMatriarchDefeat(overworld.getGameTime());
+            harness.owHive().recordMatriarchDefeat(harness.overworld().getGameTime());
             helper.assertTrue(
                     staffItem.useOn(use).consumesAction() && colony.getTotalWorkZoneCount() == 1,
                     "Unlocked staff must mark a work zone.");
@@ -404,32 +360,22 @@ public final class ColonyAndDialectsGameTests {
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, previous);
             player.setPos(priorPos);
-            level.removeBlock(markPos, false);
-            level.removeBlock(nexusPos, false);
-            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
-            hive.restoreFromSnapshot(hiveSnapshot, overworld.registryAccess());
+            removeBlocks(level, List.of(markPos, nexusPos));
+            harness.restore();
         }
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "colony_creative_override")
     public static void colonyCreativeAndCommandOverrideRemainLocalAndPersist(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData hive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag hiveSnapshot = hive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, false);
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
         BlockPos otherPos = nexusPos.east(10);
         var creative = helper.makeMockPlayer(GameType.CREATIVE);
         com.alex.mycelialmind.entity.ColonySymbiontEntity worker = null;
         try {
-            hive.resetAll();
-            saved.resetAll();
-            level.setBlockAndUpdate(nexusPos, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
-            level.setBlockAndUpdate(otherPos, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
-            var nexus = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
-            var other = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(otherPos);
+            var nexus = harness.placeNexus(nexusPos);
+            var other = harness.placeNexus(otherPos);
             nexus.setOwner(creative);
             var colony = nexus.getOrCreateColony(level);
             var otherColony = other.getOrCreateColony(level);
@@ -464,10 +410,8 @@ public final class ColonyAndDialectsGameTests {
             helper.succeed();
         } finally {
             if (worker != null) worker.discard();
-            level.removeBlock(nexusPos, false);
-            level.removeBlock(otherPos, false);
-            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
-            hive.restoreFromSnapshot(hiveSnapshot, overworld.registryAccess());
+            removeBlocks(level, List.of(nexusPos, otherPos));
+            harness.restore();
         }
     }
 
@@ -478,11 +422,11 @@ public final class ColonyAndDialectsGameTests {
             timeoutTicks = 800)
     public static void dialectLessonThreeSitesAndRestCall(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData hive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag hiveSnapshot = hive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, true);
+        var owHive = harness.owHive();
+        var overworld = harness.overworld();
+        var saved = harness.colonies();
+        HiveMindSavedData hive = owHive;
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 4, 4));
         BlockPos a = nexusPos.east(4), b = nexusPos.east(8), c = nexusPos.east(12);
         var player = FakePlayerFactory.getMinecraft(level);
@@ -491,13 +435,9 @@ public final class ColonyAndDialectsGameTests {
         var pupil = ModEntities.COLONY_SYMBIONT.get().create(level);
         var pupilC = ModEntities.COLONY_SYMBIONT.get().create(level);
         try {
-            hive.resetAll();
-            saved.resetAll();
-            hive.recordMatriarchDefeat(overworld.getGameTime());
-            level.setBlockAndUpdate(nexusPos, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+            var nexus = harness.placeNexus(nexusPos);
             for (BlockPos pos : List.of(a, b, c))
                 level.setBlockAndUpdate(pos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
-            var nexus = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
             nexus.setOwner(player);
             var colony = nexus.getOrCreateColony(level);
             colony.replaceLinkedOutposts(List.of(a, b, c));
@@ -596,11 +536,10 @@ public final class ColonyAndDialectsGameTests {
                     colony.getDialectLesson() == null, "Destroying either outpost must cancel its lesson immediately.");
             helper.succeed();
         } finally {
-            for (var worker : List.of(teacher, pupil, pupilC)) if (worker != null) worker.discard();
+            discardAll(List.of(teacher, pupil, pupilC));
             player.setPos(oldPos);
-            for (BlockPos pos : List.of(a, b, c, nexusPos)) level.removeBlock(pos, false);
-            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
-            hive.restoreFromSnapshot(hiveSnapshot, overworld.registryAccess());
+            removeBlocks(level, List.of(a, b, c, nexusPos));
+            harness.restore();
         }
     }
 
@@ -730,11 +669,7 @@ public final class ColonyAndDialectsGameTests {
             timeoutTicks = 800)
     public static void sovereignRivalRaidDefenseAwardsXpAndMoraleTest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag owHiveSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, true);
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
         List<ChunkPos> raidArenaChunks = forceArenaChunks(helper, -24, 32, -24, 32);
 
@@ -746,16 +681,7 @@ public final class ColonyAndDialectsGameTests {
                     com.alex.mycelialmind.entity.ColonySymbiontEntity w1 = null;
                     com.alex.mycelialmind.entity.ColonySymbiontEntity w2 = null;
                     try {
-                        owHive.resetAll();
-                        saved.resetAll();
-                        owHive.recordMatriarchDefeat(overworld.getGameTime());
-                        level.setBlockAndUpdate(
-                                nexusPos,
-                                com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS
-                                        .get()
-                                        .defaultBlockState());
-                        var nexusBe = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity)
-                                level.getBlockEntity(nexusPos);
+                        var nexusBe = harness.placeNexus(nexusPos);
                         var colony = nexusBe.getOrCreateColony(level);
                         w1 = nexusBe.incubateSymbiont(
                                 level, null, com.alex.mycelialmind.colony.SymbiontCaste.HARVESTER, true);
@@ -803,8 +729,7 @@ public final class ColonyAndDialectsGameTests {
                                         new AABB(nexusPos).inflate(48.0D))
                                 .forEach(net.minecraft.world.entity.Entity::discard);
                         level.removeBlock(nexusPos, false);
-                        owHive.restoreFromSnapshot(owHiveSnapshot, overworld.registryAccess());
-                        saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
+                        harness.restore();
                         releaseArenaChunks(level, raidArenaChunks);
                     }
                 })
@@ -814,23 +739,11 @@ public final class ColonyAndDialectsGameTests {
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "sovereign_colony_sync")
     public static void sovereignColonySyncPayloadCodecRoundTripTest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag owHiveSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, true);
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
         com.alex.mycelialmind.entity.ColonySymbiontEntity worker = null;
         try {
-            owHive.resetAll();
-            saved.resetAll();
-            owHive.recordMatriarchDefeat(overworld.getGameTime());
-            level.setBlockAndUpdate(
-                    nexusPos,
-                    com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS
-                            .get()
-                            .defaultBlockState());
-            var nexusBe = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
+            var nexusBe = harness.placeNexus(nexusPos);
             var colony = nexusBe.getOrCreateColony(level);
             colony.addDomainXp(200);
             colony.toggleInputChest(nexusPos.east());
@@ -881,8 +794,7 @@ public final class ColonyAndDialectsGameTests {
                 worker.discard();
             }
             level.removeBlock(nexusPos, false);
-            owHive.restoreFromSnapshot(owHiveSnapshot, overworld.registryAccess());
-            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
+            harness.restore();
         }
     }
 
@@ -1193,24 +1105,18 @@ public final class ColonyAndDialectsGameTests {
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "colony_dialect_integration")
     public static void colonyDialectConflictClearanceAndScannerIntegrationTest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag owHiveSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag colonySnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, true);
+        var saved = harness.colonies();
         BlockPos nexusPos = helper.absolutePos(new BlockPos(2, 2, 2));
         BlockPos source = helper.absolutePos(new BlockPos(5, 2, 2));
         BlockPos target = helper.absolutePos(new BlockPos(8, 2, 2));
         com.alex.mycelialmind.entity.ColonySymbiontEntity teacher = null;
         com.alex.mycelialmind.entity.ColonySymbiontEntity apprentice = null;
         try {
-            owHive.resetAll();
-            saved.resetAll();
-            owHive.recordMatriarchDefeat(overworld.getGameTime());
             for (BlockPos pos : List.of(nexusPos, source, target)) {
                 level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
             }
-            level.setBlockAndUpdate(nexusPos, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+            harness.placeNexus(nexusPos);
             level.setBlockAndUpdate(source, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
             level.setBlockAndUpdate(target, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
             PurificationZoneTracker.get(level).addNode(source, SynapticNodeType.SYMBIOTIC);
@@ -1341,30 +1247,25 @@ public final class ColonyAndDialectsGameTests {
             if (apprentice != null) {
                 apprentice.discard();
             }
-            PurificationZoneTracker.get(level).removeNode(source);
-            PurificationZoneTracker.get(level).removeNode(target);
+            harness.tracker().removeNode(source);
+            harness.tracker().removeNode(target);
             for (BlockPos pos : List.of(nexusPos, source, target)) {
                 level.removeBlock(pos, false);
                 level.removeBlock(pos.below(), false);
             }
-            saved.restoreFromSnapshot(colonySnapshot, level.registryAccess());
-            owHive.restoreFromSnapshot(owHiveSnapshot, overworld.registryAccess());
+            harness.restore();
         }
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "ecosystem_purpose")
     public static void ecosystemPurposeLayersAllWorkInRuntime(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
-        HiveMindSavedData hive = HiveMindSavedData.get(level);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
-        CompoundTag owSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag hiveSnapshot = hive.save(new CompoundTag(), level.registryAccess());
-        CompoundTag colonySnapshot = saved.save(new CompoundTag(), level.registryAccess());
-
         BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+        var harness = beginColonyHarness(level, false);
+        HiveMindSavedData owHive = harness.owHive();
+        HiveMindSavedData hive = harness.levelHive();
+        var saved = harness.colonies();
+        PurificationZoneTracker tracker = harness.tracker();
         BlockPos latticePos = origin.offset(1, 0, 0);
         BlockPos pillarPos = origin.offset(3, 0, 0);
         BlockPos amberPos = origin.offset(6, 0, 0);
@@ -1379,11 +1280,8 @@ public final class ColonyAndDialectsGameTests {
         List<net.minecraft.world.entity.Entity> spawnedEntities = new java.util.ArrayList<>();
 
         try {
-            owHive.resetAll();
-            hive.resetAll();
-            saved.resetAll();
             tracker.clearAll();
-            owHive.recordMatriarchDefeat(overworld.getGameTime());
+            owHive.recordMatriarchDefeat(harness.overworld().getGameTime());
 
             // 1. Layer 1: Living Architecture
             level.setBlockAndUpdate(
@@ -1684,22 +1582,11 @@ public final class ColonyAndDialectsGameTests {
 
             helper.succeed();
         } finally {
-            for (net.minecraft.world.entity.Entity e : spawnedEntities) {
-                if (e != null && !e.isRemoved()) {
-                    e.discard();
-                }
-            }
-            for (var ie : level.getEntitiesOfClass(
-                    net.minecraft.world.entity.item.ItemEntity.class, new AABB(origin).inflate(16.0D))) {
-                ie.discard();
-            }
+            discardAll(spawnedEntities);
+            discardEntities(level, net.minecraft.world.entity.item.ItemEntity.class, new AABB(origin).inflate(16.0D));
             tracker.clearAll();
-            for (BlockPos p : placedBlocks) {
-                level.removeBlock(p, false);
-            }
-            saved.restoreFromSnapshot(colonySnapshot, level.registryAccess());
-            hive.restoreFromSnapshot(hiveSnapshot, level.registryAccess());
-            owHive.restoreFromSnapshot(owSnapshot, overworld.registryAccess());
+            removeBlocks(level, placedBlocks);
+            harness.restore();
             releaseArenaChunks(level, forcedChunks);
         }
     }
@@ -1710,14 +1597,11 @@ public final class ColonyAndDialectsGameTests {
         var campaign = com.alex.mycelialmind.hive.HiveCampaignProgressData.get(level);
         var campaignSnapshot = campaign.save(new CompoundTag(), level.registryAccess());
         campaign.restore(new CompoundTag());
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
-        HiveMindSavedData hive = HiveMindSavedData.get(level);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
-        CompoundTag owSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag hiveSnapshot = hive.save(new CompoundTag(), level.registryAccess());
-        CompoundTag colonySnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, false);
+        HiveMindSavedData owHive = harness.owHive();
+        HiveMindSavedData hive = harness.levelHive();
+        var saved = harness.colonies();
+        PurificationZoneTracker tracker = harness.tracker();
 
         BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
         BlockPos pylonPos = origin.offset(1, 0, 1);
@@ -2180,19 +2064,9 @@ public final class ColonyAndDialectsGameTests {
             helper.succeed();
         } finally {
             campaign.restore(campaignSnapshot);
-            for (net.minecraft.world.entity.Entity e : spawnedEntities) {
-                if (e != null && !e.isRemoved()) {
-                    e.discard();
-                }
-            }
-            for (var ie : level.getEntitiesOfClass(
-                    net.minecraft.world.entity.item.ItemEntity.class, new AABB(origin).inflate(20.0D))) {
-                ie.discard();
-            }
-            for (var proj :
-                    level.getEntitiesOfClass(NeutralizingSporeProjectile.class, new AABB(origin).inflate(20.0D))) {
-                proj.discard();
-            }
+            discardAll(spawnedEntities);
+            discardEntities(level, net.minecraft.world.entity.item.ItemEntity.class, new AABB(origin).inflate(20.0D));
+            discardEntities(level, NeutralizingSporeProjectile.class, new AABB(origin).inflate(20.0D));
             survival.removeAllEffects();
             survival.getInventory().clearContent();
             survival.getData(ModAttachments.DISCOVERY).deserializeNBT(level.registryAccess(), new CompoundTag());
@@ -2201,12 +2075,8 @@ public final class ColonyAndDialectsGameTests {
             survival.getCooldowns().removeCooldown(ModItems.OVERMIND_CROWN.get());
             survival.getCooldowns().removeCooldown(ModItems.BIO_SCANNER.get());
             tracker.clearAll();
-            for (BlockPos p : placedBlocks) {
-                level.removeBlock(p, false);
-            }
-            saved.restoreFromSnapshot(colonySnapshot, level.registryAccess());
-            hive.restoreFromSnapshot(hiveSnapshot, level.registryAccess());
-            owHive.restoreFromSnapshot(owSnapshot, overworld.registryAccess());
+            removeBlocks(level, placedBlocks);
+            harness.restore();
             releaseArenaChunks(level, forcedChunks);
         }
     }
@@ -2219,11 +2089,7 @@ public final class ColonyAndDialectsGameTests {
         BlockPos turretPos = origin.east(2);
         List<BlockPos> placed = List.of(pylonPos.below(), pylonPos, turretPos.below(), turretPos);
         try {
-            level.setBlockAndUpdate(pylonPos.below(), Blocks.STONE.defaultBlockState());
-            level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
-            level.setBlockAndUpdate(turretPos.below(), Blocks.STONE.defaultBlockState());
-            level.setBlockAndUpdate(
-                    turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
+            placePylonAndTurret(level, pylonPos, turretPos);
 
             var focus = (MonumentFocusBlockEntity) level.getBlockEntity(pylonPos);
             var turret = (PurificationTurretBlockEntity) level.getBlockEntity(turretPos);

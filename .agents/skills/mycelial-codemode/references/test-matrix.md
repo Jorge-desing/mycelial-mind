@@ -20,7 +20,7 @@ Mapa canónico de las suites actuales del repositorio (`281` JUnit, `240` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**281** tests en **23** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**281** tests en **25** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 

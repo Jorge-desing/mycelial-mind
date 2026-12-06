@@ -16,7 +16,6 @@ import com.alex.mycelialmind.entity.ai.brain.core.AllApplicableBehaviours;
 import com.alex.mycelialmind.entity.ai.brain.core.BrainActivityGroup;
 import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.DelayedBehaviour;
-import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainKey;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainProfile;
@@ -95,6 +94,60 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class EntityAiAndCombatGameTests {
     private EntityAiAndCombatGameTests() {}
 
+    private static void prepareWeaverArena(ServerLevel level, GameTestHelper helper, int arenaY, int maxX) {
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        fillPlatform(level, origin, -4, maxX, -4, 13, arenaY, Blocks.STONE.defaultBlockState());
+        clearAirBox(level, origin.offset(-4, arenaY + 1, -4), origin.offset(maxX, arenaY + 4, 13));
+    }
+
+    private static void configureSchismWeaverGroup(MycelialMob weaver, MycelialMob enemy, MycelialMob... allies) {
+        weaver.setHiveStrain(HiveStrain.AMBER);
+        for (MycelialMob ally : allies) {
+            ally.setHiveStrain(HiveStrain.AMBER);
+        }
+        enemy.setHiveStrain(HiveStrain.CRIMSON);
+        weaver.setSchismTicks(1000);
+        enemy.setSchismTicks(1000);
+        weaver.setTarget(enemy);
+    }
+
+    private static void placeNodeAndPylon(ServerLevel level, BlockPos nodePos, BlockPos pylonPos) {
+        level.setBlockAndUpdate(nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
+        level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
+    }
+
+    private static void recordUnreachableTarget(GameTestHelper helper, ServerLevel level, MycelialMob mob, String msg) {
+        HiveBrainUtils.setMemory(
+                mob,
+                net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+                new net.minecraft.world.entity.ai.memory.WalkTarget(
+                        mob.blockPosition().offset(6, 0, 0), 1.0F, 0));
+        mob.getNavigation().stop();
+        new UnreachableTargetSensor<MycelialMob>().tick(level, mob);
+        helper.assertTrue(
+                HiveBrainUtils.hasMemory(
+                        mob, net.minecraft.world.entity.ai.memory.MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE),
+                msg);
+    }
+
+    private static com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour<MycelialMob> persistentNoopBehaviour() {
+        return new com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour<>() {
+            @Override
+            protected List<
+                            com.mojang.datafixers.util.Pair<
+                                    net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
+                                    net.minecraft.world.entity.ai.memory.MemoryStatus>>
+                    getMemoryRequirements() {
+                return List.of();
+            }
+
+            @Override
+            protected boolean shouldKeepRunning(MycelialMob entity) {
+                return true;
+            }
+        };
+    }
+
     @GameTest(
             templateNamespace = MycelialMind.MODID,
             batch = "entity_ai_weaver",
@@ -104,9 +157,7 @@ public final class EntityAiAndCombatGameTests {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 14);
         int arenaY = 165;
-        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
-        fillPlatform(level, origin, -4, 21, -4, 13, arenaY, Blocks.STONE.defaultBlockState());
-        clearAirBox(level, origin.offset(-4, arenaY + 1, -4), origin.offset(21, arenaY + 4, 13));
+        prepareWeaverArena(level, helper, arenaY, 21);
         final MycelialMob[] actors = new MycelialMob[3];
         int[] coveredTicks = {0};
         boolean[] closedGap = {false};
@@ -118,12 +169,7 @@ public final class EntityAiAndCombatGameTests {
                     var weaver = helper.spawn(ModEntities.SYNAPSE_WEAVER.get(), 2, arenaY + 1, 2);
                     var ally = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 15, arenaY + 1, 2);
                     var enemy = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 2, arenaY + 1, 12);
-                    weaver.setHiveStrain(HiveStrain.AMBER);
-                    ally.setHiveStrain(HiveStrain.AMBER);
-                    enemy.setHiveStrain(HiveStrain.CRIMSON);
-                    weaver.setSchismTicks(1000);
-                    enemy.setSchismTicks(1000);
-                    weaver.setTarget(enemy);
+                    configureSchismWeaverGroup(weaver, enemy, ally);
                     actors[0] = weaver;
                     actors[1] = ally;
                     actors[2] = enemy;
@@ -173,12 +219,7 @@ public final class EntityAiAndCombatGameTests {
         level.addFreshEntity(weaver);
         var ally = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 20, arenaY + 1, 2);
         var enemy = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 2, arenaY + 1, 12);
-        weaver.setHiveStrain(HiveStrain.AMBER);
-        ally.setHiveStrain(HiveStrain.AMBER);
-        enemy.setHiveStrain(HiveStrain.CRIMSON);
-        weaver.setSchismTicks(1000);
-        enemy.setSchismTicks(1000);
-        weaver.setTarget(enemy);
+        configureSchismWeaverGroup(weaver, enemy, ally);
         int[] coveredTicks = {0};
         int[] separatedTicks = {0};
         for (int tick = 1; tick <= 45; tick++) {
@@ -224,9 +265,7 @@ public final class EntityAiAndCombatGameTests {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 14);
         int arenaY = 195;
-        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
-        fillPlatform(level, origin, -4, 21, -4, 13, arenaY, Blocks.STONE.defaultBlockState());
-        clearAirBox(level, origin.offset(-4, arenaY + 1, -4), origin.offset(21, arenaY + 4, 13));
+        prepareWeaverArena(level, helper, arenaY, 21);
         final MycelialMob[] allies = new MycelialMob[2];
         final List<MycelialMob> spawned = new ArrayList<>();
         helper.startSequence()
@@ -736,8 +775,7 @@ public final class EntityAiAndCombatGameTests {
 
         BlockPos nodePos = helper.absolutePos(new BlockPos(28, 1, 2));
         BlockPos pylonPos = helper.absolutePos(new BlockPos(1, 1, 2));
-        level.setBlockAndUpdate(nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
-        level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
+        placeNodeAndPylon(level, nodePos, pylonPos);
 
         var brute = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 4, 1, 2);
         new com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor().tick(level, brute);
@@ -764,8 +802,7 @@ public final class EntityAiAndCombatGameTests {
         var level = helper.getLevel();
         BlockPos nodePos = helper.absolutePos(new BlockPos(16, 1, 2));
         BlockPos pylonPos = helper.absolutePos(new BlockPos(1, 1, 2));
-        level.setBlockAndUpdate(nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
-        level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
+        placeNodeAndPylon(level, nodePos, pylonPos);
 
         var spitter = helper.spawnWithNoFreeWill(ModEntities.ACID_SPITTER.get(), 5, 1, 2);
         spitter.setHealth(spitter.getMaxHealth() * 0.25F);
@@ -2201,17 +2238,10 @@ public final class EntityAiAndCombatGameTests {
                                     net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED),
                     "NearbyPlayersSensor must register NEAREST_PLAYERS on Brain.");
 
-            HiveBrainUtils.setMemory(
+            recordUnreachableTarget(
+                    helper,
+                    level,
                     spitter,
-                    net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
-                    new net.minecraft.world.entity.ai.memory.WalkTarget(
-                            spitter.blockPosition().offset(6, 0, 0), 1.0F, 0));
-            spitter.getNavigation().stop();
-            new UnreachableTargetSensor<MycelialMob>().tick(level, spitter);
-            helper.assertTrue(
-                    HiveBrainUtils.hasMemory(
-                            spitter,
-                            net.minecraft.world.entity.ai.memory.MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE),
                     "UnreachableTargetSensor must record CANT_REACH_WALK_TARGET_SINCE when navigation is idle far from WALK_TARGET.");
 
             helper.succeed();
@@ -2265,16 +2295,10 @@ public final class EntityAiAndCombatGameTests {
         boolean[] reacted = {false};
         var react =
                 new ReactToUnreachableTarget<MycelialMob>().afterTicks(5L).reaction((srv, mob) -> reacted[0] = true);
-        HiveBrainUtils.setMemory(
+        recordUnreachableTarget(
+                helper,
+                level,
                 spitter,
-                net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
-                new net.minecraft.world.entity.ai.memory.WalkTarget(
-                        spitter.blockPosition().offset(6, 0, 0), 1.0F, 0));
-        spitter.getNavigation().stop();
-        new UnreachableTargetSensor<MycelialMob>().tick(level, spitter);
-        helper.assertTrue(
-                HiveBrainUtils.hasMemory(
-                        spitter, net.minecraft.world.entity.ai.memory.MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE),
                 "UnreachableTargetSensor must record CANT_REACH_WALK_TARGET_SINCE before reaction.");
 
         helper.startSequence()
@@ -2635,38 +2659,12 @@ public final class EntityAiAndCombatGameTests {
             int[] startCounts = {0, 0};
             int[] stopCounts = {0, 0};
 
-            var branchA = new com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour<MycelialMob>() {
-                @Override
-                protected List<
-                                com.mojang.datafixers.util.Pair<
-                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
-                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
-                        getMemoryRequirements() {
-                    return List.of();
-                }
-
-                @Override
-                protected boolean shouldKeepRunning(MycelialMob entity) {
-                    return true;
-                }
-            }.whenStarting(mob -> startCounts[0]++)
+            var branchA = persistentNoopBehaviour()
+                    .whenStarting(mob -> startCounts[0]++)
                     .whenStopping(mob -> stopCounts[0]++)
                     .runFor(mob -> 40);
-            var branchB = new com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour<MycelialMob>() {
-                @Override
-                protected List<
-                                com.mojang.datafixers.util.Pair<
-                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
-                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
-                        getMemoryRequirements() {
-                    return List.of();
-                }
-
-                @Override
-                protected boolean shouldKeepRunning(MycelialMob entity) {
-                    return true;
-                }
-            }.whenStarting(mob -> startCounts[1]++)
+            var branchB = persistentNoopBehaviour()
+                    .whenStarting(mob -> startCounts[1]++)
                     .whenStopping(mob -> stopCounts[1]++)
                     .runFor(mob -> 40);
 
@@ -2701,21 +2699,7 @@ public final class EntityAiAndCombatGameTests {
 
             // AllApplicableBehaviours with reEvaluateStoppedChildren(true) restarts stopped sibling
             int[] transientStarts = {0};
-            var persistentChild = new com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour<MycelialMob>() {
-                @Override
-                protected List<
-                                com.mojang.datafixers.util.Pair<
-                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
-                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
-                        getMemoryRequirements() {
-                    return List.of();
-                }
-
-                @Override
-                protected boolean shouldKeepRunning(MycelialMob entity) {
-                    return true;
-                }
-            }.noTimeout();
+            var persistentChild = persistentNoopBehaviour().noTimeout();
             var transientChild = new com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour<MycelialMob>(mob -> {})
                     .whenStarting(mob -> transientStarts[0]++)
                     .runFor(mob -> 1);
@@ -2943,42 +2927,14 @@ public final class EntityAiAndCombatGameTests {
             // Channel arbitration & signal interruption on running HiveBehaviour
             int[] interruptCount = {0};
             int[] listenerCount = {0};
-            var lowMoveTask = new HiveBehaviour<MycelialMob>() {
-                @Override
-                protected boolean shouldKeepRunning(MycelialMob entity) {
-                    return true;
-                }
-
-                @Override
-                protected List<
-                                com.mojang.datafixers.util.Pair<
-                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
-                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
-                        getMemoryRequirements() {
-                    return List.of();
-                }
-            };
+            var lowMoveTask = persistentNoopBehaviour();
             lowMoveTask
                     .requireChannels(HiveResourceChannel.MOVE)
                     .channelPriority(1)
                     .interruptOnSignal(HiveBrainSignal.SignalType.DESYNC_TRIGGERED)
                     .onSignalInterrupt(entity -> interruptCount[0]++);
 
-            var highMoveTask = new HiveBehaviour<MycelialMob>() {
-                @Override
-                protected boolean shouldKeepRunning(MycelialMob entity) {
-                    return true;
-                }
-
-                @Override
-                protected List<
-                                com.mojang.datafixers.util.Pair<
-                                        net.minecraft.world.entity.ai.memory.MemoryModuleType<?>,
-                                        net.minecraft.world.entity.ai.memory.MemoryStatus>>
-                        getMemoryRequirements() {
-                    return List.of();
-                }
-            };
+            var highMoveTask = persistentNoopBehaviour();
             highMoveTask.requireChannels(HiveResourceChannel.MOVE).channelPriority(5);
 
             bruteBrain.registerProfile(HiveBrainProfile.<MycelialMob>builder("channel_test")
@@ -3679,24 +3635,15 @@ public final class EntityAiAndCombatGameTests {
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "hive_htn_v2", timeoutTicks = 120)
     public static void hiveHtnV2ColonyWorkerGateRespondsToRaidAndFallsBackWhenPlanStale(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ServerLevel overworld = level.getServer().overworld();
-        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
-        var saved = com.alex.mycelialmind.colony.SovereignColonySavedData.get(level);
-        CompoundTag owHiveSnapshot = owHive.save(new CompoundTag(), overworld.registryAccess());
-        CompoundTag savedSnapshot = saved.save(new CompoundTag(), level.registryAccess());
+        var harness = beginColonyHarness(level, false);
+        var owHive = harness.owHive();
+        var saved = harness.colonies();
         BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
         com.alex.mycelialmind.entity.ColonySymbiontEntity harvester = null;
         com.alex.mycelialmind.entity.ColonySymbiontEntity sentinel = null;
         try {
-            owHive.resetAll();
-            saved.resetAll();
             long now = level.getGameTime();
-            level.setBlockAndUpdate(
-                    nexusPos,
-                    com.alex.mycelialmind.registry.ModBlocks.SOVEREIGN_NEXUS
-                            .get()
-                            .defaultBlockState());
-            var nexusBe = (com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
+            var nexusBe = harness.placeNexus(nexusPos);
             var colony = nexusBe.getOrCreateColony(level);
             harvester =
                     nexusBe.incubateSymbiont(level, null, com.alex.mycelialmind.colony.SymbiontCaste.HARVESTER, true);
@@ -3748,8 +3695,7 @@ public final class EntityAiAndCombatGameTests {
                 sentinel.discard();
             }
             level.removeBlock(nexusPos, false);
-            saved.restoreFromSnapshot(savedSnapshot, level.registryAccess());
-            owHive.restoreFromSnapshot(owHiveSnapshot, overworld.registryAccess());
+            harness.restore();
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
         }
     }

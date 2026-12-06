@@ -25,6 +25,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 
@@ -32,6 +34,7 @@ import org.spongepowered.asm.mixin.Unique;
  * Headless ArchUnit architectural boundary suite enforcing client/server safety,
  * Mixin isolation, optional compileOnly mod isolation, and domain/layer boundaries.
  */
+@Execution(ExecutionMode.CONCURRENT)
 class MycelialArchitectureTest {
 
     private static final String[] CLIENT_ONLY_PACKAGES = {

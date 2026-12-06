@@ -615,6 +615,13 @@ public final class WorldgenAndOutbreakGameTests {
         var citadelBox = piece.getBoundingBox();
         var twistedPiece = new com.alex.mycelialmind.world.structure.TwistedCitadelPiece(twistedCenter);
         var twistedBox = twistedPiece.getBoundingBox();
+        var reflBox = new net.minecraft.world.level.levelgen.structure.BoundingBox(
+                reflectionOrigin.getX() - 6,
+                reflectionOrigin.getY() - 1,
+                reflectionOrigin.getZ() - 6,
+                reflectionOrigin.getX() + 6,
+                reflectionOrigin.getY() + 16,
+                reflectionOrigin.getZ() + 6);
 
         try {
             // Simulate player building a Dark Oak Tower
@@ -643,13 +650,6 @@ public final class WorldgenAndOutbreakGameTests {
                             .equals(deepCopy.getArchitecturalAccent().primaryBlockId());
 
             // Twisted Reflection standalone structure uses player palette + fungal growth
-            var reflBox = new net.minecraft.world.level.levelgen.structure.BoundingBox(
-                    reflectionOrigin.getX() - 6,
-                    reflectionOrigin.getY() - 1,
-                    reflectionOrigin.getZ() - 6,
-                    reflectionOrigin.getX() + 6,
-                    reflectionOrigin.getY() + 16,
-                    reflectionOrigin.getZ() + 6);
             com.alex.mycelialmind.world.structure.ArchitecturalStructureAdapter.placeTwistedReflectionStructure(
                     level, reflBox, reflectionOrigin, accent);
             boolean reflUsesDarkOak = false;
@@ -663,17 +663,7 @@ public final class WorldgenAndOutbreakGameTests {
             }
 
             // MatriarchCitadelPiece substitutes player palette + adds connected spires with zero floating blocks
-            for (BlockPos p : BlockPos.betweenClosed(
-                    citadelBox.minX(),
-                    citadelBox.minY(),
-                    citadelBox.minZ(),
-                    citadelBox.maxX(),
-                    citadelBox.maxY(),
-                    citadelBox.maxZ())) {
-                if (!level.getBlockState(p).isAir()) {
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                }
-            }
+            clearBoundingBox(level, citadelBox);
             piece.postProcess(
                     level,
                     level.structureManager(),
@@ -685,24 +675,11 @@ public final class WorldgenAndOutbreakGameTests {
             boolean citadelHasDarkOak = level.getBlockState(citadelCenter.offset(11, 1, 6))
                             .is(Blocks.DARK_OAK_LOG)
                     || level.getBlockState(citadelCenter.offset(11, 2, 6)).is(Blocks.DARK_OAK_PLANKS);
-            java.util.function.Predicate<BlockState> isModStructure =
-                    s -> !s.isAir() && !s.is(Blocks.STONE) && !s.is(Blocks.BEDROCK) && !s.is(Blocks.BARRIER);
-            var citadelFloating = com.alex.mycelialmind.world.structure.VoxelStructureOps.findDisconnectedPositions(
-                    level, citadelBox, citadelCenter.above(4), isModStructure);
+            var citadelFloating = findDisconnectedStructurePositions(level, citadelBox, citadelCenter.above(4));
 
             // TwistedCitadelPiece places NBT reflection template (spire_tower.nbt) via ArchitecturalAccentProcessor
             // with zero floating blocks
-            for (BlockPos p : BlockPos.betweenClosed(
-                    twistedBox.minX(),
-                    twistedBox.minY(),
-                    twistedBox.minZ(),
-                    twistedBox.maxX(),
-                    twistedBox.maxY(),
-                    twistedBox.maxZ())) {
-                if (!level.getBlockState(p).isAir()) {
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                }
-            }
+            clearBoundingBox(level, twistedBox);
             twistedPiece.postProcess(
                     level,
                     level.structureManager(),
@@ -713,15 +690,7 @@ public final class WorldgenAndOutbreakGameTests {
                     twistedCenter);
             boolean twistedHasOak = false;
             boolean twistedHasVein = !level.getEntitiesOfClass(
-                            com.alex.mycelialmind.entity.HyphalVeinEntity.class,
-                            new AABB(
-                                            twistedBox.minX(),
-                                            twistedBox.minY(),
-                                            twistedBox.minZ(),
-                                            twistedBox.maxX() + 1,
-                                            twistedBox.maxY() + 1,
-                                            twistedBox.maxZ() + 1)
-                                    .inflate(1.5D))
+                            com.alex.mycelialmind.entity.HyphalVeinEntity.class, boxAabb(twistedBox, 1.5D))
                     .isEmpty();
             boolean twistedHasNode = false;
             boolean twistedHasChest = false;
@@ -737,8 +706,7 @@ public final class WorldgenAndOutbreakGameTests {
                 if (st.is(ModBlocks.SENTINEL_NODE.get())) twistedHasNode = true;
                 if (st.is(Blocks.CHEST)) twistedHasChest = true;
             }
-            var twistedFloating = com.alex.mycelialmind.world.structure.VoxelStructureOps.findDisconnectedPositions(
-                    level, twistedBox, twistedCenter, isModStructure);
+            var twistedFloating = findDisconnectedStructurePositions(level, twistedBox, twistedCenter);
 
             if (!accentRecorded
                     || !syncedAccent
@@ -772,53 +740,15 @@ public final class WorldgenAndOutbreakGameTests {
                     com.alex.mycelialmind.entity.MycelialMob.class, new AABB(citadelCenter).inflate(26.0D));
             citadelGuardians.forEach(net.minecraft.world.entity.Entity::discard);
             var twistedVeins = level.getEntitiesOfClass(
-                    com.alex.mycelialmind.entity.HyphalVeinEntity.class,
-                    new AABB(
-                                    twistedBox.minX(),
-                                    twistedBox.minY(),
-                                    twistedBox.minZ(),
-                                    twistedBox.maxX() + 1,
-                                    twistedBox.maxY() + 1,
-                                    twistedBox.maxZ() + 1)
-                            .inflate(4.0D));
+                    com.alex.mycelialmind.entity.HyphalVeinEntity.class, boxAabb(twistedBox, 4.0D));
             twistedVeins.forEach(net.minecraft.world.entity.Entity::discard);
             for (int dy = 0; dy <= 7; dy++) {
                 level.removeBlock(towerBase.above(dy), false);
             }
             level.removeBlock(towerBase.offset(1, 0, 0), false);
-            for (BlockPos p : BlockPos.betweenClosed(
-                    reflectionOrigin.getX() - 6,
-                    reflectionOrigin.getY() - 1,
-                    reflectionOrigin.getZ() - 6,
-                    reflectionOrigin.getX() + 6,
-                    reflectionOrigin.getY() + 16,
-                    reflectionOrigin.getZ() + 6)) {
-                if (!level.getBlockState(p).isAir()) {
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                }
-            }
-            for (BlockPos p : BlockPos.betweenClosed(
-                    citadelBox.minX(),
-                    citadelBox.minY(),
-                    citadelBox.minZ(),
-                    citadelBox.maxX(),
-                    citadelBox.maxY(),
-                    citadelBox.maxZ())) {
-                if (!level.getBlockState(p).isAir()) {
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                }
-            }
-            for (BlockPos p : BlockPos.betweenClosed(
-                    twistedBox.minX(),
-                    twistedBox.minY(),
-                    twistedBox.minZ(),
-                    twistedBox.maxX(),
-                    twistedBox.maxY(),
-                    twistedBox.maxZ())) {
-                if (!level.getBlockState(p).isAir()) {
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                }
-            }
+            clearBoundingBox(level, reflBox);
+            clearBoundingBox(level, citadelBox);
+            clearBoundingBox(level, twistedBox);
             PurificationZoneTracker.get(level).clearAll();
             hive.resetAll();
             releaseArenaChunks(level, forcedChunks);
@@ -1287,13 +1217,11 @@ public final class WorldgenAndOutbreakGameTests {
                 bench.setLabTier(2);
                 ItemStack sample = new ItemStack(ModItems.GENETIC_SAMPLE.get());
                 sample.set(ModDataComponents.TRAIT_ID.get(), AdaptationTrait.PROJECTILE_DEFLECT.id());
-                bench.getInventory().setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, sample);
-                bench.getInventory()
-                        .setStackInSlot(
-                                SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
-                bench.getInventory()
-                        .setStackInSlot(
-                                SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
+                loadSynapticBenchInputs(
+                        bench,
+                        sample,
+                        new ItemStack(ModItems.MYCELIAL_BIOMASS.get()),
+                        new ItemStack(ModItems.SYNAPTIC_CORE.get()));
                 var menu = new com.alex.mycelialmind.menu.SynapticBenchMenu(1, playerA.getInventory(), bench);
                 var outSlot = menu.getSlot(SynapticBenchBlockEntity.SLOT_OUTPUT);
                 ItemStack synthesized = outSlot.getItem().copy();
@@ -1553,14 +1481,7 @@ public final class WorldgenAndOutbreakGameTests {
                         level.setBlock(lowerCaveGround.offset(dx, dy, dz), Blocks.STONE.defaultBlockState(), 18);
                 }
             }
-            boolean withoutCave = com.alex.mycelialmind.registry.ModFeatures.MYCELIAL_OUTBREAK
-                    .get()
-                    .place(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE,
-                            level,
-                            level.getChunkSource().getGenerator(),
-                            level.getRandom(),
-                            surfaceGround);
+            boolean withoutCave = placeMycelialOutbreak(level, surfaceGround);
             helper.assertFalse(withoutCave, "A surface outbreak must not generate without a suitable cave.");
             for (int dx = -4; dx <= 4; dx++) {
                 for (int dz = -4; dz <= 4; dz++) {
@@ -1569,90 +1490,29 @@ public final class WorldgenAndOutbreakGameTests {
                 }
             }
 
-            // A complete ring of water blocks every possible rotation, before any terrain is changed.
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) == 2)
-                        level.setBlock(surfaceGround.offset(dx, -3, dz), Blocks.WATER.defaultBlockState(), 18);
-                }
-            }
-            boolean wetSurface = com.alex.mycelialmind.registry.ModFeatures.MYCELIAL_OUTBREAK
-                    .get()
-                    .place(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE,
-                            level,
-                            level.getChunkSource().getGenerator(),
-                            level.getRandom(),
-                            surfaceGround);
-            helper.assertFalse(wetSurface, "A fissure must reject a route intersecting water.");
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) == 2) {
-                        BlockPos p = surfaceGround.offset(dx, -3, dz);
-                        helper.assertTrue(level.getBlockState(p).is(Blocks.WATER), "Rejected route changed water.");
-                        level.setBlock(p, Blocks.STONE.defaultBlockState(), 18);
-                    }
-                }
-            }
-
-            // Immutable blocks must also abort every possible orientation without being excavated.
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) == 2)
-                        level.setBlock(surfaceGround.offset(dx, -3, dz), Blocks.BEDROCK.defaultBlockState(), 18);
-                }
-            }
-            boolean blockedSurface = com.alex.mycelialmind.registry.ModFeatures.MYCELIAL_OUTBREAK
-                    .get()
-                    .place(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE,
-                            level,
-                            level.getChunkSource().getGenerator(),
-                            level.getRandom(),
-                            surfaceGround);
-            helper.assertFalse(blockedSurface, "A fissure must reject protected blocks.");
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) == 2) {
-                        BlockPos p = surfaceGround.offset(dx, -3, dz);
-                        helper.assertTrue(level.getBlockState(p).is(Blocks.BEDROCK), "Rejected route changed bedrock.");
-                        level.setBlock(p, Blocks.STONE.defaultBlockState(), 18);
-                    }
-                }
-            }
+            assertOutbreakRingBlocksFeature(
+                    helper,
+                    level,
+                    surfaceGround,
+                    Blocks.WATER,
+                    "A fissure must reject a route intersecting water.",
+                    "Rejected route changed water.");
+            assertOutbreakRingBlocksFeature(
+                    helper,
+                    level,
+                    surfaceGround,
+                    Blocks.BEDROCK,
+                    "A fissure must reject protected blocks.",
+                    "Rejected route changed bedrock.");
 
             // Ordinary cave rock variants are excavatable and become suitable growth floor.
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) == 2)
-                        level.setBlock(surfaceGround.offset(dx, -3, dz), Blocks.GRANITE.defaultBlockState(), 18);
-                }
-            }
+            setOutbreakRing(level, surfaceGround, Blocks.GRANITE.defaultBlockState());
 
-            boolean naturalSurface = com.alex.mycelialmind.registry.ModFeatures.MYCELIAL_OUTBREAK
-                    .get()
-                    .place(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE,
-                            level,
-                            level.getChunkSource().getGenerator(),
-                            level.getRandom(),
-                            surfaceGround);
+            boolean naturalSurface = placeMycelialOutbreak(level, surfaceGround);
             helper.assertTrue(naturalSurface, "A suitable cave must permit a connected surface opening.");
-            long origins = BlockPos.betweenClosedStream(
-                            lowerCaveGround.offset(-4, -2, -4), lowerCaveGround.offset(4, 4, 4))
-                    .filter(pos -> level.getBlockEntity(pos)
-                                    instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity node
-                            && node.saveWithoutMetadata(level.registryAccess()).getBoolean("OutbreakOrigin"))
-                    .count();
-            helper.assertTrue(origins == 1, "The surface opening must have exactly one marked cave origin.");
-            BlockPos caveNode = BlockPos.betweenClosedStream(
-                            lowerCaveGround.offset(-4, -2, -4), lowerCaveGround.offset(4, 4, 4))
-                    .filter(pos -> level.getBlockEntity(pos)
-                                    instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity node
-                            && node.saveWithoutMetadata(level.registryAccess()).getBoolean("OutbreakOrigin"))
-                    .map(BlockPos::immutable)
-                    .findFirst()
-                    .orElseThrow();
+            List<BlockPos> originNodes = findOutbreakOriginNodes(level, lowerCaveGround);
+            helper.assertTrue(originNodes.size() == 1, "The surface opening must have exactly one marked cave origin.");
+            BlockPos caveNode = originNodes.get(0);
             helper.assertTrue(
                     level.getBlockState(caveNode.below()).is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
                             || level.getBlockState(caveNode.below()).is(net.minecraft.tags.BlockTags.DIRT)
@@ -1864,15 +1724,11 @@ public final class WorldgenAndOutbreakGameTests {
                     level.getBlockEntity(benchPos) instanceof SynapticBenchBlockEntity bench,
                     "Temporary Synaptic Bench must instantiate.");
             if (level.getBlockEntity(benchPos) instanceof SynapticBenchBlockEntity bench) {
-                bench.getInventory()
-                        .setStackInSlot(
-                                SynapticBenchBlockEntity.SLOT_SAMPLE, new ItemStack(ModItems.ROOT_SAP_VIAL.get()));
-                bench.getInventory()
-                        .setStackInSlot(
-                                SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
-                bench.getInventory()
-                        .setStackInSlot(
-                                SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(ModItems.ROOT_HEART_RESIN.get()));
+                loadSynapticBenchInputs(
+                        bench,
+                        new ItemStack(ModItems.ROOT_SAP_VIAL.get()),
+                        new ItemStack(ModItems.MYCELIAL_BIOMASS.get()),
+                        new ItemStack(ModItems.ROOT_HEART_RESIN.get()));
                 ItemStack elixirOut = bench.computeSynthesisResult();
                 helper.assertTrue(
                         elixirOut.is(ModItems.RESONANT_SAP_ELIXIR.get()),
@@ -2823,21 +2679,7 @@ public final class WorldgenAndOutbreakGameTests {
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         tracker.clearAll();
         try {
-            fillBoxByYOffset(
-                    level,
-                    origin,
-                    -12,
-                    12,
-                    -12,
-                    12,
-                    -10,
-                    17,
-                    0,
-                    Blocks.STONE.defaultBlockState(),
-                    Blocks.AIR.defaultBlockState());
-            level.setBlock(source, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
-            tracker.addNode(source, com.alex.mycelialmind.world.SynapticNodeType.RELAY);
-            level.setBlock(grown, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState(), 18);
+            seedMycelialEmergenceArena(level, tracker, origin, source, grown, -12, 12, -10, 17);
             BlockPos chest = origin.offset(8, 0, 0);
             level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 18);
             long seed = 0;
@@ -2939,21 +2781,7 @@ public final class WorldgenAndOutbreakGameTests {
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         tracker.clearAll();
         try {
-            fillBoxByYOffset(
-                    level,
-                    origin,
-                    -12,
-                    12,
-                    -24,
-                    24,
-                    -38,
-                    6,
-                    0,
-                    Blocks.STONE.defaultBlockState(),
-                    Blocks.AIR.defaultBlockState());
-            level.setBlock(source, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
-            tracker.addNode(source, com.alex.mycelialmind.world.SynapticNodeType.RELAY);
-            level.setBlock(grown, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState(), 18);
+            seedMycelialEmergenceArena(level, tracker, origin, source, grown, -24, 24, -38, 6);
             long seed = 0;
             while (seed < 100000) {
                 var probe = net.minecraft.util.RandomSource.create(seed);
@@ -2982,5 +2810,90 @@ public final class WorldgenAndOutbreakGameTests {
             discardEntities(level, com.alex.mycelialmind.entity.SporeGliderEntity.class, box);
         }
         helper.succeed();
+    }
+
+    private static List<BlockPos> findDisconnectedStructurePositions(
+            ServerLevel level, net.minecraft.world.level.levelgen.structure.BoundingBox box, BlockPos anchor) {
+        java.util.function.Predicate<BlockState> isModStructure =
+                s -> !s.isAir() && !s.is(Blocks.STONE) && !s.is(Blocks.BEDROCK) && !s.is(Blocks.BARRIER);
+        return com.alex.mycelialmind.world.structure.VoxelStructureOps.findDisconnectedPositions(
+                level, box, anchor, isModStructure);
+    }
+
+    private static boolean placeMycelialOutbreak(ServerLevel level, BlockPos surfaceGround) {
+        return com.alex.mycelialmind.registry.ModFeatures.MYCELIAL_OUTBREAK
+                .get()
+                .place(
+                        net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE,
+                        level,
+                        level.getChunkSource().getGenerator(),
+                        level.getRandom(),
+                        surfaceGround);
+    }
+
+    private static void setOutbreakRing(ServerLevel level, BlockPos surfaceGround, BlockState state) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) == 2) {
+                    level.setBlock(surfaceGround.offset(dx, -3, dz), state, 18);
+                }
+            }
+        }
+    }
+
+    private static void assertOutbreakRingBlocksFeature(
+            GameTestHelper helper,
+            ServerLevel level,
+            BlockPos surfaceGround,
+            net.minecraft.world.level.block.Block ringBlock,
+            String rejectMsg,
+            String unchangedMsg) {
+        setOutbreakRing(level, surfaceGround, ringBlock.defaultBlockState());
+        helper.assertFalse(placeMycelialOutbreak(level, surfaceGround), rejectMsg);
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) == 2) {
+                    BlockPos p = surfaceGround.offset(dx, -3, dz);
+                    helper.assertTrue(level.getBlockState(p).is(ringBlock), unchangedMsg);
+                    level.setBlock(p, Blocks.STONE.defaultBlockState(), 18);
+                }
+            }
+        }
+    }
+
+    private static List<BlockPos> findOutbreakOriginNodes(ServerLevel level, BlockPos lowerCaveGround) {
+        return BlockPos.betweenClosedStream(lowerCaveGround.offset(-4, -2, -4), lowerCaveGround.offset(4, 4, 4))
+                .filter(pos -> level.getBlockEntity(pos)
+                                instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity node
+                        && node.saveWithoutMetadata(level.registryAccess()).getBoolean("OutbreakOrigin"))
+                .map(BlockPos::immutable)
+                .toList();
+    }
+
+    private static void seedMycelialEmergenceArena(
+            ServerLevel level,
+            PurificationZoneTracker tracker,
+            BlockPos origin,
+            BlockPos source,
+            BlockPos grown,
+            int minZ,
+            int maxZ,
+            int minY,
+            int maxY) {
+        fillBoxByYOffset(
+                level,
+                origin,
+                -12,
+                12,
+                minZ,
+                maxZ,
+                minY,
+                maxY,
+                0,
+                Blocks.STONE.defaultBlockState(),
+                Blocks.AIR.defaultBlockState());
+        level.setBlock(source, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
+        tracker.addNode(source, com.alex.mycelialmind.world.SynapticNodeType.RELAY);
+        level.setBlock(grown, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState(), 18);
     }
 }

@@ -625,14 +625,13 @@ public final class PostMatriarchExpeditionGameTests {
         helper.setBlock(local, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get());
         SynapticBenchBlockEntity bench = (SynapticBenchBlockEntity) helper.getBlockEntity(local);
         bench.setLabTier(2);
-        ItemStack[] blooms = {
-            new ItemStack(ModBlocks.RECLAIMED_BLOOM.get()),
-            new ItemStack(ModItems.RECLAIMED_BLOOM_MELEE.get()),
-            new ItemStack(ModItems.RECLAIMED_BLOOM_PROJECTILE.get()),
-            new ItemStack(ModItems.RECLAIMED_BLOOM_FIRE.get()),
-            new ItemStack(ModItems.RECLAIMED_BLOOM_EXPLOSION.get()),
-            new ItemStack(ModItems.RECLAIMED_BLOOM_MAGIC.get())
-        };
+        java.util.List<ItemStack> blooms = java.util.List.of(
+                new ItemStack(ModBlocks.RECLAIMED_BLOOM.get()),
+                new ItemStack(ModItems.RECLAIMED_BLOOM_MELEE.get()),
+                new ItemStack(ModItems.RECLAIMED_BLOOM_PROJECTILE.get()),
+                new ItemStack(ModItems.RECLAIMED_BLOOM_FIRE.get()),
+                new ItemStack(ModItems.RECLAIMED_BLOOM_EXPLOSION.get()),
+                new ItemStack(ModItems.RECLAIMED_BLOOM_MAGIC.get()));
         bench.setLabTier(3);
         for (ItemStack bloom : blooms) {
             helper.assertTrue(

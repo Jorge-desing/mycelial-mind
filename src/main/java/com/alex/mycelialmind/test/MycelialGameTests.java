@@ -68,6 +68,7 @@ import com.alex.mycelialmind.world.MycelialOutbreakFeature;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -988,11 +989,11 @@ public final class MycelialGameTests {
 
         ItemStack sample = new ItemStack(ModItems.GENETIC_SAMPLE.get());
         sample.set(ModDataComponents.TRAIT_ID.get(), AdaptationTrait.BLAST_SHIELDED.id());
-        bench.getInventory().setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, sample);
-        bench.getInventory()
-                .setStackInSlot(SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
-        bench.getInventory()
-                .setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
+        loadSynapticBenchInputs(
+                bench,
+                sample,
+                new ItemStack(ModItems.MYCELIAL_BIOMASS.get()),
+                new ItemStack(ModItems.SYNAPTIC_CORE.get()));
 
         ItemStack mutagenOut = bench.getInventory().getStackInSlot(SynapticBenchBlockEntity.SLOT_OUTPUT);
         if (!mutagenOut.is(ModItems.SYMBIOTIC_MUTAGEN.get())
@@ -3048,6 +3049,27 @@ public final class MycelialGameTests {
         helper.succeed();
     }
 
+    private static boolean recordLivingAudioProfile(
+            SoundEvent amb,
+            SoundEvent hurt,
+            SoundEvent death,
+            Set<ResourceLocation> distinctAmbient,
+            Set<ResourceLocation> distinctHurt,
+            Set<ResourceLocation> distinctDeath) {
+        if (amb == null
+                || hurt == null
+                || death == null
+                || !MycelialMind.MODID.equals(amb.getLocation().getNamespace())
+                || !MycelialMind.MODID.equals(hurt.getLocation().getNamespace())
+                || !MycelialMind.MODID.equals(death.getLocation().getNamespace())) {
+            return false;
+        }
+        distinctAmbient.add(amb.getLocation());
+        distinctHurt.add(hurt.getLocation());
+        distinctDeath.add(death.getLocation());
+        return true;
+    }
+
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void entityAudioProfilesSoundRegistryAndThresholdCalibrationWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -3055,36 +3077,31 @@ public final class MycelialGameTests {
 
         try {
             var soundEntries = ModSounds.SOUND_EVENTS.getEntries();
-            boolean soundsOk = soundEntries.size() == 226;
-            if (soundsOk) {
-                for (var holder : soundEntries) {
-                    SoundEvent evt = holder.get();
-                    if (evt == null
-                            || evt.getLocation() == null
-                            || !MycelialMind.MODID.equals(evt.getLocation().getNamespace())) {
-                        soundsOk = false;
-                        break;
-                    }
-                }
-            }
+            boolean soundsOk = soundEntries.size() == 226
+                    && soundEntries.stream()
+                            .map(holder -> holder.get())
+                            .allMatch(evt -> evt != null
+                                    && evt.getLocation() != null
+                                    && MycelialMind.MODID.equals(
+                                            evt.getLocation().getNamespace()));
 
-            List<EntityType<? extends MycelialMob>> mycelialTypes = List.of(
-                    ModEntities.SPORELING.get(),
-                    ModEntities.CHITIN_BRUTE.get(),
-                    ModEntities.MYCELIAL_STALKER.get(),
-                    ModEntities.ACID_SPITTER.get(),
-                    ModEntities.BURROWER.get(),
-                    ModEntities.PYRO_SHROOM.get(),
-                    ModEntities.SYNAPSE_WEAVER.get(),
-                    ModEntities.GOLIATH_CARRIER.get(),
-                    ModEntities.LEECH_PARASITE.get(),
-                    ModEntities.COLONY_WARDEN.get(),
-                    ModEntities.SPORE_ARCHITECT.get(),
-                    ModEntities.SPORE_BEHEMOTH.get(),
-                    ModEntities.SYNAPTIC_MIMIC.get(),
-                    ModEntities.HIVE_CORE.get(),
-                    ModEntities.APEX_MATRIARCH.get(),
-                    ModEntities.ROOT_KEEPER.get());
+            List<EntityType<? extends MycelialMob>> mycelialTypes = new ArrayList<>();
+            mycelialTypes.add(ModEntities.SPORELING.get());
+            mycelialTypes.add(ModEntities.CHITIN_BRUTE.get());
+            mycelialTypes.add(ModEntities.MYCELIAL_STALKER.get());
+            mycelialTypes.add(ModEntities.ACID_SPITTER.get());
+            mycelialTypes.add(ModEntities.BURROWER.get());
+            mycelialTypes.add(ModEntities.PYRO_SHROOM.get());
+            mycelialTypes.add(ModEntities.SYNAPSE_WEAVER.get());
+            mycelialTypes.add(ModEntities.GOLIATH_CARRIER.get());
+            mycelialTypes.add(ModEntities.LEECH_PARASITE.get());
+            mycelialTypes.add(ModEntities.COLONY_WARDEN.get());
+            mycelialTypes.add(ModEntities.SPORE_ARCHITECT.get());
+            mycelialTypes.add(ModEntities.SPORE_BEHEMOTH.get());
+            mycelialTypes.add(ModEntities.SYNAPTIC_MIMIC.get());
+            mycelialTypes.add(ModEntities.HIVE_CORE.get());
+            mycelialTypes.add(ModEntities.APEX_MATRIARCH.get());
+            mycelialTypes.add(ModEntities.ROOT_KEEPER.get());
 
             Set<ResourceLocation> distinctAmbient = new HashSet<>();
             Set<ResourceLocation> distinctHurt = new HashSet<>();
@@ -3100,31 +3117,20 @@ public final class MycelialGameTests {
                     entityAudioOk = false;
                     break;
                 }
-                try {
-                    SoundEvent amb = mob.resolveAmbientSound();
-                    SoundEvent hurt = mob.resolveHurtSound(genericDmg);
-                    SoundEvent death = mob.resolveDeathSound();
-                    if (amb == null
-                            || hurt == null
-                            || death == null
-                            || !MycelialMind.MODID.equals(amb.getLocation().getNamespace())
-                            || !MycelialMind.MODID.equals(hurt.getLocation().getNamespace())
-                            || !MycelialMind.MODID.equals(death.getLocation().getNamespace())) {
-                        entityAudioOk = false;
-                    } else {
-                        distinctAmbient.add(amb.getLocation());
-                        distinctHurt.add(hurt.getLocation());
-                        distinctDeath.add(death.getLocation());
-                        if (type == ModEntities.SPORELING.get()) {
-                            sporelingBaseVol = mob.resolveBaseSoundVolume();
-                            sporelingInterval = mob.getAmbientSoundInterval();
-                        } else if (type == ModEntities.APEX_MATRIARCH.get()) {
-                            matriarchBaseVol = mob.resolveBaseSoundVolume();
-                        }
-                    }
-                } finally {
-                    mob.discard();
+                entityAudioOk &= recordLivingAudioProfile(
+                        mob.resolveAmbientSound(),
+                        mob.resolveHurtSound(genericDmg),
+                        mob.resolveDeathSound(),
+                        distinctAmbient,
+                        distinctHurt,
+                        distinctDeath);
+                if (type == ModEntities.SPORELING.get()) {
+                    sporelingBaseVol = mob.resolveBaseSoundVolume();
+                    sporelingInterval = mob.getAmbientSoundInterval();
+                } else if (type == ModEntities.APEX_MATRIARCH.get()) {
+                    matriarchBaseVol = mob.resolveBaseSoundVolume();
                 }
+                mob.discard();
             }
 
             PurifierDroneEntity drone = ModEntities.PURIFIER_DRONE.get().create(level);
@@ -3132,21 +3138,13 @@ public final class MycelialGameTests {
                 entityAudioOk = false;
             } else {
                 try {
-                    SoundEvent amb = drone.resolveAmbientSound();
-                    SoundEvent hurt = drone.resolveHurtSound(genericDmg);
-                    SoundEvent death = drone.resolveDeathSound();
-                    if (amb == null
-                            || hurt == null
-                            || death == null
-                            || !MycelialMind.MODID.equals(amb.getLocation().getNamespace())
-                            || !MycelialMind.MODID.equals(hurt.getLocation().getNamespace())
-                            || !MycelialMind.MODID.equals(death.getLocation().getNamespace())) {
-                        entityAudioOk = false;
-                    } else {
-                        distinctAmbient.add(amb.getLocation());
-                        distinctHurt.add(hurt.getLocation());
-                        distinctDeath.add(death.getLocation());
-                    }
+                    entityAudioOk &= recordLivingAudioProfile(
+                            drone.resolveAmbientSound(),
+                            drone.resolveHurtSound(genericDmg),
+                            drone.resolveDeathSound(),
+                            distinctAmbient,
+                            distinctHurt,
+                            distinctDeath);
                 } finally {
                     drone.discard();
                 }
@@ -3157,21 +3155,13 @@ public final class MycelialGameTests {
                 entityAudioOk = false;
             } else {
                 try {
-                    SoundEvent amb = chimera.resolveAmbientSound();
-                    SoundEvent hurt = chimera.resolveHurtSound(genericDmg);
-                    SoundEvent death = chimera.resolveDeathSound();
-                    if (amb == null
-                            || hurt == null
-                            || death == null
-                            || !MycelialMind.MODID.equals(amb.getLocation().getNamespace())
-                            || !MycelialMind.MODID.equals(hurt.getLocation().getNamespace())
-                            || !MycelialMind.MODID.equals(death.getLocation().getNamespace())) {
-                        entityAudioOk = false;
-                    } else {
-                        distinctAmbient.add(amb.getLocation());
-                        distinctHurt.add(hurt.getLocation());
-                        distinctDeath.add(death.getLocation());
-                    }
+                    entityAudioOk &= recordLivingAudioProfile(
+                            chimera.resolveAmbientSound(),
+                            chimera.resolveHurtSound(genericDmg),
+                            chimera.resolveDeathSound(),
+                            distinctAmbient,
+                            distinctHurt,
+                            distinctDeath);
                 } finally {
                     chimera.discard();
                 }
@@ -4404,21 +4394,21 @@ public final class MycelialGameTests {
                 codedSample.set(ModDataComponents.TRAIT_ID.get(), AdaptationTrait.MAGIC_CARAPACE.id());
 
                 // Act I / Lab T1: Secret #1 & #3 blocked by Act II, Secret #4 blocked by Act III, Secret #2 allowed
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, codedSample.copy());
-                inv.setStackInSlot(
-                        SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(Items.AMETHYST_SHARD));
-                var s1Act1Blocked = bench.computeSynthesisDetails();
-
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, codedSample.copy());
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.LATENT_SPORE.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
-                var s3Act1Blocked = bench.computeSynthesisDetails();
-
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, new ItemStack(ModItems.SPORE_ANTIDOTE.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.LATENT_SPORE.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
-                var s4Act1Blocked = bench.computeSynthesisDetails();
+                var s1Act1Blocked = computeSynapticDetailsWithInputs(
+                        bench,
+                        codedSample.copy(),
+                        new ItemStack(ModItems.MYCELIAL_BIOMASS.get()),
+                        new ItemStack(Items.AMETHYST_SHARD));
+                var s3Act1Blocked = computeSynapticDetailsWithInputs(
+                        bench,
+                        codedSample.copy(),
+                        new ItemStack(ModItems.LATENT_SPORE.get()),
+                        new ItemStack(ModItems.SYNAPTIC_CORE.get()));
+                var s4Act1Blocked = computeSynapticDetailsWithInputs(
+                        bench,
+                        new ItemStack(ModItems.SPORE_ANTIDOTE.get()),
+                        new ItemStack(ModItems.LATENT_SPORE.get()),
+                        new ItemStack(ModItems.SYNAPTIC_CORE.get()));
 
                 boolean actGatingBlockedOk = s1Act1Blocked.output().isEmpty()
                         && s1Act1Blocked.blockedByAct() == HiveProgressionTier.AWAKENED
@@ -4430,31 +4420,26 @@ public final class MycelialGameTests {
                 // Promote Hive to Act III (ADAPTIVE) to unlock Secrets #1, #3 & #4 directly on Bench
                 hive.promoteHighestTier(HiveProgressionTier.ADAPTIVE);
 
-                // Secret #1: Sample + Biomass + Amethyst -> Synaptic Core
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, codedSample.copy());
-                inv.setStackInSlot(
-                        SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(Items.AMETHYST_SHARD));
-                var s1 = bench.computeSynthesisDetails();
-
-                // Secret #2: Antidote + Biomass + Amethyst -> 2x Truce Pheromone (3x at T3)
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, new ItemStack(ModItems.SPORE_ANTIDOTE.get()));
-                inv.setStackInSlot(
-                        SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(Items.AMETHYST_SHARD));
-                var s2 = bench.computeSynthesisDetails();
-
-                // Secret #3: Sample + Latent Spore + Synaptic Core -> Volatile Engram
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, codedSample.copy());
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.LATENT_SPORE.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
-                var s3 = bench.computeSynthesisDetails();
-
-                // Secret #4: Antidote + Latent Spore + Synaptic Core -> Neural Echo Core
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, new ItemStack(ModItems.SPORE_ANTIDOTE.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.LATENT_SPORE.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
-                var s4 = bench.computeSynthesisDetails();
+                var s1 = computeSynapticDetailsWithInputs(
+                        bench,
+                        codedSample.copy(),
+                        new ItemStack(ModItems.MYCELIAL_BIOMASS.get()),
+                        new ItemStack(Items.AMETHYST_SHARD));
+                var s2 = computeSynapticDetailsWithInputs(
+                        bench,
+                        new ItemStack(ModItems.SPORE_ANTIDOTE.get()),
+                        new ItemStack(ModItems.MYCELIAL_BIOMASS.get()),
+                        new ItemStack(Items.AMETHYST_SHARD));
+                var s3 = computeSynapticDetailsWithInputs(
+                        bench,
+                        codedSample.copy(),
+                        new ItemStack(ModItems.LATENT_SPORE.get()),
+                        new ItemStack(ModItems.SYNAPTIC_CORE.get()));
+                var s4 = computeSynapticDetailsWithInputs(
+                        bench,
+                        new ItemStack(ModItems.SPORE_ANTIDOTE.get()),
+                        new ItemStack(ModItems.LATENT_SPORE.get()),
+                        new ItemStack(ModItems.SYNAPTIC_CORE.get()));
 
                 boolean secretsOk = actGatingBlockedOk
                         && s1.blockedByAct() == null
@@ -4476,16 +4461,16 @@ public final class MycelialGameTests {
 
                 // Lab T3 overrides Act gating even after Hive resets to Act I
                 hive.resetAll();
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, new ItemStack(ModItems.SPORE_ANTIDOTE.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.LATENT_SPORE.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
-                var s4LabT3Override = bench.computeSynthesisDetails();
-
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, new ItemStack(ModItems.SPORE_ANTIDOTE.get()));
-                inv.setStackInSlot(
-                        SynapticBenchBlockEntity.SLOT_BIOMASS, new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
-                inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, new ItemStack(Items.AMETHYST_SHARD));
-                var s2Tier3 = bench.computeSynthesisDetails();
+                var s4LabT3Override = computeSynapticDetailsWithInputs(
+                        bench,
+                        new ItemStack(ModItems.SPORE_ANTIDOTE.get()),
+                        new ItemStack(ModItems.LATENT_SPORE.get()),
+                        new ItemStack(ModItems.SYNAPTIC_CORE.get()));
+                var s2Tier3 = computeSynapticDetailsWithInputs(
+                        bench,
+                        new ItemStack(ModItems.SPORE_ANTIDOTE.get()),
+                        new ItemStack(ModItems.MYCELIAL_BIOMASS.get()),
+                        new ItemStack(Items.AMETHYST_SHARD));
                 benchOk = secretsOk
                         && tierUp
                         && s4LabT3Override.output().is(ModItems.NEURAL_ECHO_CORE.get())
@@ -4837,11 +4822,7 @@ public final class MycelialGameTests {
             // 7. Station T2/T3 upgrades feed BASTION_BUILDER + T2/T3 Pylon homeostasis stabilization + BioScanner flora
             // inspection
             Player survivalPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
-            level.setBlockAndUpdate(pylonPos.below(), Blocks.STONE.defaultBlockState());
-            level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
-            level.setBlockAndUpdate(turretPos.below(), Blocks.STONE.defaultBlockState());
-            level.setBlockAndUpdate(
-                    turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
+            placePylonAndTurret(level, pylonPos, turretPos);
             level.setBlockAndUpdate(capPos.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(
                     capPos,
@@ -4853,30 +4834,9 @@ public final class MycelialGameTests {
             double habitBefore = hive.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.BASTION_BUILDER);
             CompoundTag hivePreUpgradeSnap = hive.save(new CompoundTag(), level.registryAccess());
             hive.promoteHighestTier(HiveProgressionTier.ADAPTIVE);
-            survivalPlayer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
-            level.getBlockState(pylonPos)
-                    .useItemOn(
-                            survivalPlayer.getMainHandItem(),
-                            level,
-                            survivalPlayer,
-                            InteractionHand.MAIN_HAND,
-                            new BlockHitResult(Vec3.atCenterOf(pylonPos), Direction.UP, pylonPos, false));
-            survivalPlayer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.OVERMIND_ESSENCE.get()));
-            level.getBlockState(pylonPos)
-                    .useItemOn(
-                            survivalPlayer.getMainHandItem(),
-                            level,
-                            survivalPlayer,
-                            InteractionHand.MAIN_HAND,
-                            new BlockHitResult(Vec3.atCenterOf(pylonPos), Direction.UP, pylonPos, false));
-            survivalPlayer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
-            level.getBlockState(turretPos)
-                    .useItemOn(
-                            survivalPlayer.getMainHandItem(),
-                            level,
-                            survivalPlayer,
-                            InteractionHand.MAIN_HAND,
-                            new BlockHitResult(Vec3.atCenterOf(turretPos), Direction.UP, turretPos, false));
+            useItemOnBlock(level, survivalPlayer, pylonPos, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
+            useItemOnBlock(level, survivalPlayer, pylonPos, new ItemStack(ModItems.OVERMIND_ESSENCE.get()));
+            useItemOnBlock(level, survivalPlayer, turretPos, new ItemStack(ModItems.SYNAPTIC_CORE.get()));
             if (level.getBlockEntity(benchPos) instanceof SynapticBenchBlockEntity bench) {
                 bench.tryUpgradeLab(new ItemStack(ModItems.SYNAPTIC_CORE.get()), survivalPlayer);
             }

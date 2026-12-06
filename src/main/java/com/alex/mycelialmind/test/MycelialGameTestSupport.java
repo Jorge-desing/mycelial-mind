@@ -1,26 +1,41 @@
 package com.alex.mycelialmind.test;
 
+import com.alex.mycelialmind.block.entity.SovereignNexusBlockEntity;
+import com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity;
+import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.projectile.AcidSpitProjectile;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
+import com.alex.mycelialmind.world.PurificationZoneTracker;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.LockSupport;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Reusable arena chunk-forcing, state reset, and probe helpers shared across NeoForge GameTest suites.
@@ -199,6 +214,112 @@ final class MycelialGameTestSupport {
     static <T extends Entity> void discardEntities(ServerLevel level, Class<T> entityClass, AABB area) {
         for (T entity : level.getEntitiesOfClass(entityClass, area)) {
             entity.discard();
+        }
+    }
+
+    static void discardAll(Collection<? extends Entity> entities) {
+        for (Entity entity : entities) {
+            if (entity != null && !entity.isRemoved()) {
+                entity.discard();
+            }
+        }
+    }
+
+    static void removeBlocks(ServerLevel level, Collection<BlockPos> positions) {
+        for (BlockPos pos : positions) {
+            level.removeBlock(pos, false);
+        }
+    }
+
+    static void clearBoundingBox(ServerLevel level, BoundingBox box) {
+        for (BlockPos pos :
+                BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (!level.getBlockState(pos).isAir()) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18);
+            }
+        }
+    }
+
+    static void loadSynapticBenchInputs(
+            SynapticBenchBlockEntity bench, ItemStack sample, ItemStack biomass, ItemStack catalyst) {
+        var inv = bench.getInventory();
+        inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_SAMPLE, sample);
+        inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_BIOMASS, biomass);
+        inv.setStackInSlot(SynapticBenchBlockEntity.SLOT_CATALYST, catalyst);
+    }
+
+    static SynapticBenchBlockEntity.SynthesisResult computeSynapticDetailsWithInputs(
+            SynapticBenchBlockEntity bench, ItemStack sample, ItemStack biomass, ItemStack catalyst) {
+        loadSynapticBenchInputs(bench, sample, biomass, catalyst);
+        return bench.computeSynthesisDetails();
+    }
+
+    static void useItemOnBlock(ServerLevel level, Player player, BlockPos pos, ItemStack heldItem) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, heldItem);
+        level.getBlockState(pos)
+                .useItemOn(
+                        player.getMainHandItem(),
+                        level,
+                        player,
+                        InteractionHand.MAIN_HAND,
+                        new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    static AABB boxAabb(BoundingBox box, double inflate) {
+        return new AABB(box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1)
+                .inflate(inflate);
+    }
+
+    static void placePylonAndTurret(ServerLevel level, BlockPos pylonPos, BlockPos turretPos) {
+        level.setBlockAndUpdate(pylonPos.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
+        level.setBlockAndUpdate(turretPos.below(), Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
+    }
+
+    static ColonySnapshotHarness beginColonyHarness(ServerLevel level, boolean recordMatriarchDefeat) {
+        ServerLevel overworld = level.getServer().overworld();
+        HiveMindSavedData owHive = HiveMindSavedData.get(overworld);
+        HiveMindSavedData levelHive = HiveMindSavedData.get(level);
+        SovereignColonySavedData colonies = SovereignColonySavedData.get(level);
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        CompoundTag owSnap = owHive.save(new CompoundTag(), overworld.registryAccess());
+        CompoundTag levelSnap = overworld == level ? null : levelHive.save(new CompoundTag(), level.registryAccess());
+        CompoundTag colonySnap = colonies.save(new CompoundTag(), level.registryAccess());
+        owHive.resetAll();
+        if (levelSnap != null) {
+            levelHive.resetAll();
+        }
+        colonies.resetAll();
+        if (recordMatriarchDefeat) {
+            owHive.recordMatriarchDefeat(overworld.getGameTime());
+        }
+        return new ColonySnapshotHarness(
+                level, overworld, owHive, levelHive, colonies, tracker, owSnap, levelSnap, colonySnap);
+    }
+
+    record ColonySnapshotHarness(
+            ServerLevel level,
+            ServerLevel overworld,
+            HiveMindSavedData owHive,
+            HiveMindSavedData levelHive,
+            SovereignColonySavedData colonies,
+            PurificationZoneTracker tracker,
+            CompoundTag owSnapshot,
+            @Nullable CompoundTag levelHiveSnapshot,
+            CompoundTag colonySnapshot) {
+
+        SovereignNexusBlockEntity placeNexus(BlockPos nexusPos) {
+            level.setBlockAndUpdate(nexusPos, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+            return (SovereignNexusBlockEntity) level.getBlockEntity(nexusPos);
+        }
+
+        void restore() {
+            colonies.restoreFromSnapshot(colonySnapshot, level.registryAccess());
+            if (levelHiveSnapshot != null) {
+                levelHive.restoreFromSnapshot(levelHiveSnapshot, level.registryAccess());
+            }
+            owHive.restoreFromSnapshot(owSnapshot, overworld.registryAccess());
         }
     }
 }

@@ -178,11 +178,10 @@ class TestEntitySkins(unittest.TestCase):
                 self.assertGreater(float(nx.std()), 0.01, f"{reg_id}{rank} normal map is flat")
 
     def test_entity_generation_is_deterministic(self):
-        with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
-            generate_entities(first, pbr_dir=None, names={"sporeling"})
+        with tempfile.TemporaryDirectory() as second:
             generate_entities(second, pbr_dir=None, names={"sporeling"})
             for suffix in ("", "_emissive", "_mutated", "_mutated_emissive", "_elite", "_elite_emissive"):
-                with open(os.path.join(first, f"sporeling{suffix}.png"), "rb") as fa, open(
+                with open(os.path.join(self.out_dir, f"sporeling{suffix}.png"), "rb") as fa, open(
                     os.path.join(second, f"sporeling{suffix}.png"), "rb"
                 ) as fb:
                     self.assertEqual(fa.read(), fb.read(), f"sporeling{suffix} is not deterministic")

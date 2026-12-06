@@ -1,5 +1,6 @@
 """Contract tests for the mob skin v2 evolution: bevel, signatures, eyes and determinism."""
 
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -31,9 +32,14 @@ TEX_DIR = os.path.join(
 MANIFEST = os.path.join(REPO_ROOT, "scripts", "model_studio", "exports", "uv_manifest.json")
 
 
-def _head_face(name: str, kind: str = "front"):
+@lru_cache(maxsize=1)
+def _load_manifest() -> dict:
     with open(MANIFEST, encoding="utf-8") as handle:
-        spec = json.load(handle)[name]
+        return json.load(handle)
+
+
+def _head_face(name: str, kind: str = "front"):
+    spec = _load_manifest()[name]
     candidates = [cube for cube in spec["cubes"] if cube.get("eye_pattern")]
     if not candidates:
         candidates = [cube for cube in spec["cubes"] if cube.get("role") == "skin"]
@@ -72,8 +78,7 @@ class TestMobSkinV2(unittest.TestCase):
             self.assertFalse(np.array_equal(out, before), f"{name} signature painted nothing")
 
     def test_head_faces_have_glowing_eyes_and_contrast(self):
-        with open(MANIFEST, encoding="utf-8") as handle:
-            manifest = json.load(handle)
+        manifest = _load_manifest()
         for name in manifest:
             rect = _head_face(name)
             rgba = np.asarray(Image.open(os.path.join(TEX_DIR, f"{name}.png")).convert("RGBA"))

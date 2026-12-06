@@ -20,9 +20,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -38,18 +40,30 @@ class DataGenIntegrityTest {
     private static final Pattern REGISTER_ITEM_PATTERN = Pattern.compile("ITEMS\\.register\\(\\s*\"([a-z0-9_]+)\"");
     private static final Set<String> BLOCKS_WITHOUT_LOOT_TABLE = Set.of("mycelial_rift", "ephemeral_chitin");
 
-    @Test
-    void zeroFileOverlapsBetweenMainAndGeneratedResources() throws Exception {
+    private static final Map<String, Map<String, Path>> JSON_DIR_CACHE = new ConcurrentHashMap<>();
+    private static final Map<Path, JsonElement> PARSED_JSON_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, Set<String>> REGISTRY_ID_CACHE = new ConcurrentHashMap<>();
+
+    private static Set<String> mainDataAndAssetFiles;
+    private static Set<String> generatedDataAndAssetFiles;
+
+    @BeforeAll
+    static void warmIndexCaches() throws IOException {
         Set<String> mainFiles = new HashSet<>();
         collectRelativeFiles(MAIN_RESOURCES, "data", mainFiles);
         collectRelativeFiles(MAIN_RESOURCES, "assets", mainFiles);
+        mainDataAndAssetFiles = Collections.unmodifiableSet(mainFiles);
 
         Set<String> generatedFiles = new HashSet<>();
         collectRelativeFiles(GENERATED_RESOURCES, "data", generatedFiles);
         collectRelativeFiles(GENERATED_RESOURCES, "assets", generatedFiles);
+        generatedDataAndAssetFiles = Collections.unmodifiableSet(generatedFiles);
+    }
 
-        Set<String> overlaps = new TreeSet<>(mainFiles);
-        overlaps.retainAll(generatedFiles);
+    @Test
+    void zeroFileOverlapsBetweenMainAndGeneratedResources() {
+        Set<String> overlaps = new TreeSet<>(mainDataAndAssetFiles);
+        overlaps.retainAll(generatedDataAndAssetFiles);
         assertTrue(overlaps.isEmpty(), "Duplicate resource paths across main and generated trees: " + overlaps);
     }
 
@@ -253,13 +267,20 @@ class DataGenIntegrityTest {
     }
 
     private static Set<String> extractMatches(Path sourceFile, Pattern pattern) throws IOException {
+        String key = sourceFile.toString() + "::" + pattern.pattern();
+        Set<String> cached = REGISTRY_ID_CACHE.get(key);
+        if (cached != null) {
+            return cached;
+        }
         String content = Files.readString(sourceFile, StandardCharsets.UTF_8);
         Matcher matcher = pattern.matcher(content);
         Set<String> matches = new TreeSet<>();
         while (matcher.find()) {
             matches.add(matcher.group(1));
         }
-        return matches;
+        Set<String> unmodifiable = Collections.unmodifiableSet(matches);
+        REGISTRY_ID_CACHE.put(key, unmodifiable);
+        return unmodifiable;
     }
 
     private static Path resolveRepoRoot() {
@@ -278,6 +299,10 @@ class DataGenIntegrityTest {
     }
 
     private static Map<String, Path> collectJsonByName(String relDir) throws IOException {
+        Map<String, Path> cached = JSON_DIR_CACHE.get(relDir);
+        if (cached != null) {
+            return cached;
+        }
         Map<String, Path> result = new HashMap<>();
         for (Path base : List.of(MAIN_RESOURCES, GENERATED_RESOURCES)) {
             Path dir = base.resolve(relDir);
@@ -293,11 +318,19 @@ class DataGenIntegrityTest {
                         });
             }
         }
-        return result;
+        Map<String, Path> unmodifiable = Collections.unmodifiableMap(result);
+        JSON_DIR_CACHE.put(relDir, unmodifiable);
+        return unmodifiable;
     }
 
     private static JsonElement parseJson(Path path) throws IOException {
-        return JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8));
+        JsonElement cached = PARSED_JSON_CACHE.get(path);
+        if (cached != null) {
+            return cached;
+        }
+        JsonElement parsed = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8));
+        PARSED_JSON_CACHE.put(path, parsed);
+        return parsed;
     }
 
     private static void collectModelStrings(JsonElement element, List<String> out) {

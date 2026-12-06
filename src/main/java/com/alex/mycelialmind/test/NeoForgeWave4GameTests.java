@@ -331,6 +331,29 @@ public final class NeoForgeWave4GameTests {
         helper.succeed();
     }
 
+    private static SovereignColonyData setupResonantColonyArena(
+            GameTestHelper helper,
+            ServerLevel level,
+            SovereignColonySavedData colonyStore,
+            String missingBeMsg,
+            String inactiveColonyMsg) {
+        ColonySymbioticResonance.clearLevel(level);
+        colonyStore.resetAll();
+
+        BlockPos nexusRel = new BlockPos(2, 1, 2);
+        helper.setBlock(nexusRel, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
+        BlockPos nexusPos = helper.absolutePos(nexusRel);
+        if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
+            helper.fail(missingBeMsg);
+            return null;
+        }
+        nexus.enableAdministrativeOverride(level);
+        SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
+        helper.assertTrue(
+                colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos), inactiveColonyMsg);
+        return colony;
+    }
+
     @GameTest(
             templateNamespace = MycelialMind.MODID,
             template = "empty",
@@ -338,22 +361,17 @@ public final class NeoForgeWave4GameTests {
             timeoutTicks = 120)
     public static void colonySymbioticResonanceDampensThreatAndSuspendsOnCaution(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ColonySymbioticResonance.clearLevel(level);
         SovereignColonySavedData colonyStore = SovereignColonySavedData.get(level);
-        colonyStore.resetAll();
-
-        BlockPos nexusRel = new BlockPos(2, 1, 2);
-        helper.setBlock(nexusRel, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
-        BlockPos nexusPos = helper.absolutePos(nexusRel);
-        if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
-            helper.fail("Missing SovereignNexusBlockEntity for resonance test.");
+        SovereignColonyData colony = setupResonantColonyArena(
+                helper,
+                level,
+                colonyStore,
+                "Missing SovereignNexusBlockEntity for resonance test.",
+                "Sovereign colony must be active inside test bounds.");
+        if (colony == null) {
             return;
         }
-        nexus.enableAdministrativeOverride(level);
-        SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
-        helper.assertTrue(
-                colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
-                "Sovereign colony must be active inside test bounds.");
+        BlockPos nexusPos = colony.getNexusPos();
 
         Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         player.moveTo(nexusPos.getX() + 0.5D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
@@ -388,24 +406,19 @@ public final class NeoForgeWave4GameTests {
             timeoutTicks = 120)
     public static void neuroEpigeneticColonyAssimilationAndTacticalEchoImprint(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ColonySymbioticResonance.clearLevel(level);
         SovereignColonySavedData colonyStore = SovereignColonySavedData.get(level);
-        colonyStore.resetAll();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         hive.resetAll();
-
-        BlockPos nexusRel = new BlockPos(2, 1, 2);
-        helper.setBlock(nexusRel, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
-        BlockPos nexusPos = helper.absolutePos(nexusRel);
-        if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
-            helper.fail("Missing SovereignNexusBlockEntity for neuro-epigenetic assimilation test.");
+        SovereignColonyData colony = setupResonantColonyArena(
+                helper,
+                level,
+                colonyStore,
+                "Missing SovereignNexusBlockEntity for neuro-epigenetic assimilation test.",
+                "Sovereign colony must be active inside test bounds.");
+        if (colony == null) {
             return;
         }
-        nexus.enableAdministrativeOverride(level);
-        SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
-        helper.assertTrue(
-                colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
-                "Sovereign colony must be active inside test bounds.");
+        BlockPos nexusPos = colony.getNexusPos();
 
         ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, nexusPos);
         // GameTest arenas can share a chunk, including its echo cooldown.
@@ -526,24 +539,19 @@ public final class NeoForgeWave4GameTests {
             timeoutTicks = 120)
     public static void hyphalSignalWarfareDialectDisruptionDeceptionAndColonyHarvest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        ColonySymbioticResonance.clearLevel(level);
         SovereignColonySavedData colonyStore = SovereignColonySavedData.get(level);
-        colonyStore.resetAll();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         hive.resetAll();
-
-        BlockPos nexusRel = new BlockPos(2, 1, 2);
-        helper.setBlock(nexusRel, ModBlocks.SOVEREIGN_NEXUS.get().defaultBlockState());
-        BlockPos nexusPos = helper.absolutePos(nexusRel);
-        if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
-            helper.fail("Missing SovereignNexusBlockEntity for signal warfare test.");
+        SovereignColonyData colony = setupResonantColonyArena(
+                helper,
+                level,
+                colonyStore,
+                "Missing SovereignNexusBlockEntity for signal warfare test.",
+                "Sovereign colony must be active inside signal warfare test bounds.");
+        if (colony == null) {
             return;
         }
-        nexus.enableAdministrativeOverride(level);
-        SovereignColonyData colony = colonyStore.getByNexus(nexusPos);
-        helper.assertTrue(
-                colony != null && SovereignNexusBlockEntity.isColonyActive(level, nexusPos),
-                "Sovereign colony must be active inside signal warfare test bounds.");
+        BlockPos nexusPos = colony.getNexusPos();
 
         net.minecraft.world.phys.AABB disruptionIsolationBox = new net.minecraft.world.phys.AABB(nexusPos)
                 .inflate(ColonySymbioticResonance.DIALECT_HYPHAL_DISRUPTION_RADIUS + 4.0D);

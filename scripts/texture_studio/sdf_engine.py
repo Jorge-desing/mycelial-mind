@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 import json
 import math
 from typing import Sequence, Tuple
@@ -89,10 +90,18 @@ BAYER_8X8 = (
 )
 
 
-def make_grid(w: int, h: int):
+@lru_cache(maxsize=256)
+def _make_grid_ro(w: int, h: int):
     x = np.linspace(-1.0, 1.0, w, dtype=np.float32)
     y = np.linspace(-1.0, 1.0, h, dtype=np.float32)
-    return np.meshgrid(x, y)
+    xx, yy = np.meshgrid(x, y)
+    xx.setflags(write=False)
+    yy.setflags(write=False)
+    return xx, yy
+
+
+def make_grid(w: int, h: int):
+    return _make_grid_ro(int(w), int(h))
 
 
 def sdf_circle(xx: np.ndarray, yy: np.ndarray, cx: float, cy: float, r: float) -> np.ndarray:
@@ -720,12 +729,20 @@ def gray_scott_toroidal(
     return np.clip((v - v_min) / (v_max - v_min), 0.0, 1.0).astype(np.float32)
 
 
+@lru_cache(maxsize=512)
+def _toroidal_fbm_uv(w: int, h: int):
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u = xx / w * np.float32(2.0 * np.pi)
+    v = yy / h * np.float32(2.0 * np.pi)
+    u.setflags(write=False)
+    v.setflags(write=False)
+    return u, v
+
+
 def toroidal_fbm(w: int, h: int, seed: int = 42, freq: float = 2.0) -> np.ndarray:
     """Generate seamless periodic 2D fBm noise in [0, 1] via trigonometric toroidal projection."""
     rng = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    u = xx / w * 2.0 * np.pi
-    v = yy / h * 2.0 * np.pi
+    u, v = _toroidal_fbm_uv(int(w), int(h))
     acc = np.zeros((h, w), dtype=np.float32)
     amp = 1.0
     total_amp = 0.0
@@ -744,12 +761,8 @@ def toroidal_fbm(w: int, h: int, seed: int = 42, freq: float = 2.0) -> np.ndarra
     return np.clip((acc - acc.min()) / max(1e-6, acc.max() - acc.min()), 0.0, 1.0)
 
 
-def toroidal_value_noise(w: int, h: int, cells_x: int, cells_y: int, seed: int = 42) -> np.ndarray:
-    """Generate seamless periodic 2D Hermite-interpolated value noise in [0, 1] without trig grid aliasing."""
-    rng = np.random.default_rng(seed)
-    cx = max(2, min(w, int(cells_x)))
-    cy = max(2, min(h, int(cells_y)))
-    grid = rng.uniform(0.0, 1.0, size=(cy, cx)).astype(np.float32)
+@lru_cache(maxsize=512)
+def _toroidal_value_coords(w: int, h: int, cx: int, cy: int):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     fx = (xx / float(max(1, w))) * float(cx)
     fy = (yy / float(max(1, h))) * float(cy)
@@ -763,6 +776,16 @@ def toroidal_value_noise(w: int, h: int, cells_x: int, cells_y: int, seed: int =
     y1 = (y0 + 1) % cy
     sx = tx * tx * (3.0 - 2.0 * tx)
     sy = ty * ty * (3.0 - 2.0 * ty)
+    return y0, x0, y1, x1, sx, sy
+
+
+def toroidal_value_noise(w: int, h: int, cells_x: int, cells_y: int, seed: int = 42) -> np.ndarray:
+    """Generate seamless periodic 2D Hermite-interpolated value noise in [0, 1] without trig grid aliasing."""
+    rng = np.random.default_rng(seed)
+    cx = max(2, min(w, int(cells_x)))
+    cy = max(2, min(h, int(cells_y)))
+    grid = rng.uniform(0.0, 1.0, size=(cy, cx)).astype(np.float32)
+    y0, x0, y1, x1, sx, sy = _toroidal_value_coords(int(w), int(h), cx, cy)
     v00 = grid[y0, x0]
     v10 = grid[y0, x1]
     v01 = grid[y1, x0]

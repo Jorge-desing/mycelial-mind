@@ -16,7 +16,9 @@ import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
+@ResourceLock("CLIENT_CACHES")
 class HiveCycleAndEngramUnitTest {
 
     @Test

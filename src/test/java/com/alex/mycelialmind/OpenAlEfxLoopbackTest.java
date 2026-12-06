@@ -12,7 +12,9 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.ShortBuffer;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
@@ -38,15 +40,15 @@ class OpenAlEfxLoopbackTest {
     private static final int CHANNELS = 2;
     private static final int FFT_SIZE = 4096;
 
-    private long device;
-    private long context;
+    private static long device;
+    private static long context;
 
     private record SpectralMeasurement(double lowPower, double highPower) {}
 
     private record TailMeasurement(double earlyRms, double lateRms, double earlyFftPower) {}
 
-    @BeforeEach
-    void setUpLoopback() {
+    @BeforeAll
+    static void openLoopbackDevice() {
         device = SOFTLoopback.alcLoopbackOpenDeviceSOFT((ByteBuffer) null);
         assertNotEquals(0L, device, "OpenAL Soft loopback device should open");
 
@@ -72,20 +74,10 @@ class OpenAlEfxLoopbackTest {
 
         ALCapabilities alCaps = AL.createCapabilities(alcCaps);
         assertTrue(alCaps.OpenAL11, "OpenAL 1.1 capabilities must be initialized");
-
-        AL10.alListener3f(AL10.AL_POSITION, 0.0F, 0.0F, 0.0F);
-        AL10.alListener3f(AL10.AL_VELOCITY, 0.0F, 0.0F, 0.0F);
-        FloatBuffer orientation = BufferUtils.createFloatBuffer(6);
-        orientation.put(new float[] {0.0F, 0.0F, -1.0F, 0.0F, 1.0F, 0.0F}).flip();
-        AL10.alListenerfv(AL10.AL_ORIENTATION, orientation);
-        AL10.alListenerf(AL10.AL_GAIN, 1.0F);
-        AL10.alGetError();
-
-        OpenAlEfxBridge.markNeedsReinit();
     }
 
-    @AfterEach
-    void tearDownLoopback() {
+    @AfterAll
+    static void closeLoopbackDevice() {
         try {
             OpenAlEfxBridge.shutdownOnAudioThread();
         } finally {
@@ -99,6 +91,25 @@ class OpenAlEfxLoopbackTest {
                 device = 0L;
             }
         }
+    }
+
+    @BeforeEach
+    void setUpLoopback() {
+        ALC10.alcMakeContextCurrent(context);
+        AL10.alListener3f(AL10.AL_POSITION, 0.0F, 0.0F, 0.0F);
+        AL10.alListener3f(AL10.AL_VELOCITY, 0.0F, 0.0F, 0.0F);
+        FloatBuffer orientation = BufferUtils.createFloatBuffer(6);
+        orientation.put(new float[] {0.0F, 0.0F, -1.0F, 0.0F, 1.0F, 0.0F}).flip();
+        AL10.alListenerfv(AL10.AL_ORIENTATION, orientation);
+        AL10.alListenerf(AL10.AL_GAIN, 1.0F);
+        AL10.alGetError();
+
+        OpenAlEfxBridge.markNeedsReinit();
+    }
+
+    @AfterEach
+    void tearDownLoopback() {
+        OpenAlEfxBridge.shutdownOnAudioThread();
     }
 
     @Test

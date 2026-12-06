@@ -281,7 +281,7 @@ dependencies {
         // Use Minecraft's pinned SLF4J API on the test classpath.
         exclude group: 'org.slf4j', module: 'slf4j-api'
     }
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.junit.platform:junit-platform-launcher'
 
     // Embedded high-performance Java libraries (Jar-in-Jar)
     implementation 'com.github.ben-manes.caffeine:caffeine:3.2.0'
