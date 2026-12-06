@@ -86,6 +86,24 @@ tasks:
     cmds:
       - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat spotlessCheck --console=plain --max-workers=1"
 
+  lint:pmd:
+    desc: Ejecuta PMD 7.7.0 sobre main y test (excluye FastNoiseLite y modelos 3D generados)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat pmdMain pmdTest --console=plain --max-workers=1"
+
+  lint:cpd:
+    desc: Detecta bloques duplicados (>= 50 tokens) en src/main/java con CPD
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat cpdCheck --console=plain --max-workers=1"
+
+  lint:
+    desc: Ejecuta PMD 7.7.0 y CPD (estricto, bajo demanda)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat pmdMain pmdTest cpdCheck --console=plain --max-workers=1"
+
   verify:unit:
     desc: Ejecuta la suite headless JUnit 6 rápidamente en modo offline
     dir: '{{.ROOT_DIR}}'

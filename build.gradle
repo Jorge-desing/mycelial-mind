@@ -5,6 +5,8 @@ plugins {
     id 'info.solidsoft.pitest' version '1.19.0'
     id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
     id 'com.diffplug.spotless' version '8.12.0'
+    id 'pmd'
+    id 'org.danilopianini.cpd' version '3.0.19'
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -394,6 +396,53 @@ spotless {
         palantirJavaFormat('2.50.0')
         trimTrailingWhitespace()
         endWithNewline()
+    }
+}
+
+pmd {
+    toolVersion = '7.7.0'
+    consoleOutput = true
+    ignoreFailures = false
+    ruleSets = []
+    ruleSetFiles = files('config/pmd/ruleset.xml')
+    sourceSets = [sourceSets.main, sourceSets.test]
+}
+
+tasks.withType(Pmd).configureEach {
+    exclude '**/world/noise/FastNoiseLite.java'
+    exclude '**/client/model/*Model.java'
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+tasks.named('pmdMain', Pmd).configure {
+    classpath = sourceSets.main.output + sourceSets.main.compileClasspath
+}
+
+tasks.named('pmdTest', Pmd).configure {
+    classpath = sourceSets.test.output + sourceSets.test.compileClasspath
+}
+
+cpd {
+    toolVersion = '7.7.0'
+    minimumTokenCount = 50
+    ignoreFailures = false
+    language = 'java'
+}
+
+tasks.named('cpdCheck') {
+    source = fileTree('src/main/java') {
+        include '**/*.java'
+        exclude '**/world/noise/FastNoiseLite.java'
+        exclude '**/client/model/*Model.java'
+    }
+}
+
+afterEvaluate {
+    tasks.named('check').configure {
+        setDependsOn([tasks.named('test'), tasks.named('spotlessCheck')])
     }
 }
 
