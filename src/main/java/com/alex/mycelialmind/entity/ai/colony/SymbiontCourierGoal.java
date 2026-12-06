@@ -397,13 +397,12 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         if (memory == null) {
             return false;
         }
-        activeEscortSite = activePickupSite;
         if (!escortRequested) {
             escortRequested = memory.beginCourierEscort(worker.getUUID(), level.getGameTime());
             escortWaitTicks = 0;
-            escortReady = false;
             if (!escortRequested) {
                 activeEscortSite = null;
+                escortReady = false;
                 return false;
             }
         }
@@ -413,10 +412,13 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
                 && sentinel.getCaste() == SymbiontCaste.SENTINEL
                 && sentinel.isAlive()
                 && sentinel.distanceToSqr(worker) <= 16.0D) {
+            activeEscortSite = activePickupSite;
             escortReady = true;
             return false;
         }
         if (escortWaitTicks++ < 100) {
+            activeEscortSite = activePickupSite;
+            escortReady = false;
             worker.getNavigation().stop();
             worker.setTaskState("courier_awaiting_escort");
             return true;
@@ -427,6 +429,7 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         memory.clearEscort(worker.getUUID());
         escortRequested = false;
         activeEscortSite = null;
+        escortReady = false;
         SovereignColonySavedData.get(level).setDirty();
         return false;
     }

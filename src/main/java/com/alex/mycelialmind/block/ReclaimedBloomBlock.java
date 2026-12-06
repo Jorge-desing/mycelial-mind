@@ -122,10 +122,9 @@ public final class ReclaimedBloomBlock extends Block {
         if (LuminescentAmberVeinBlock.hasAdjacentConduit(level, pos)) {
             return true;
         }
-        if (com.alex.mycelialmind.world.PurificationZoneTracker.get(level).isProtected(pos)) {
-            return true;
-        }
-        return com.alex.mycelialmind.colony.SovereignColonySavedData.get(level).hasActiveColonyNear(level, pos, 24.0D);
+        return com.alex.mycelialmind.world.PurificationZoneTracker.get(level).isProtected(pos)
+                || com.alex.mycelialmind.colony.SovereignColonySavedData.get(level)
+                        .hasActiveColonyNear(level, pos, 24.0D);
     }
 
     public static int getRecordedPulseCount(ServerLevel level, BlockPos pos) {

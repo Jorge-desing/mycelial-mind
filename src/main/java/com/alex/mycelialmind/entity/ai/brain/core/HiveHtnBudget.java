@@ -43,10 +43,7 @@ public final class HiveHtnBudget {
     }
 
     public static synchronized boolean tryAcquire(@Nullable ServerLevel level, long gameTime, int maxPlansPerTick) {
-        if (level == null) {
-            return true;
-        }
-        return tryAcquireForBucket(level, gameTime, maxPlansPerTick);
+        return level == null || tryAcquireForBucket(level, gameTime, maxPlansPerTick);
     }
 
     public static synchronized boolean tryAcquireForBucket(

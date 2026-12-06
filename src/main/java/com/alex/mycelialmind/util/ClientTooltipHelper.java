@@ -12,10 +12,7 @@ public final class ClientTooltipHelper {
     private ClientTooltipHelper() {}
 
     public static boolean isShiftDown() {
-        if (!FMLEnvironment.dist.isClient()) {
-            return false;
-        }
-        return ClientShiftQuery.held();
+        return FMLEnvironment.dist.isClient() && ClientShiftQuery.held();
     }
 
     public static void appendShiftDetails(List<Component> tooltip, String... keys) {

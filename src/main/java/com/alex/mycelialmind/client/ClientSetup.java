@@ -429,11 +429,6 @@ public final class ClientSetup {
     }
 
     private static <T extends Mob, M extends EntityModel<T>> MobRenderer<T, M> buildMobRenderer(
-            EntityRendererProvider.Context ctx, M model, float shadow, String id, boolean rankVariants) {
-        return buildMobRenderer(ctx, model, shadow, id, rankVariants, 1.0F);
-    }
-
-    private static <T extends Mob, M extends EntityModel<T>> MobRenderer<T, M> buildMobRenderer(
             EntityRendererProvider.Context ctx,
             M model,
             float shadow,

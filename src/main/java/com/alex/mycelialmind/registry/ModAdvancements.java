@@ -44,10 +44,8 @@ public final class ModAdvancements {
         if (holder == null) {
             return false;
         }
-        if (player.getAdvancements().getOrStartProgress(holder).isDone()) {
-            return true;
-        }
-        return player.getAdvancements().award(holder, advancement.criterion());
+        return player.getAdvancements().getOrStartProgress(holder).isDone()
+                || player.getAdvancements().award(holder, advancement.criterion());
     }
 
     private static TriggeredAdvancement triggered(String path, String criterion) {

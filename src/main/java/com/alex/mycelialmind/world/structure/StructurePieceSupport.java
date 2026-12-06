@@ -33,4 +33,12 @@ public final class StructurePieceSupport {
         tag.putInt("CenterZ", center.getZ());
         tag.putBoolean("SpawnedGuardians", spawnedGuardians);
     }
+
+    public static BlockPos loadCenter(CompoundTag tag) {
+        return new BlockPos(tag.getInt("CenterX"), tag.getInt("CenterY"), tag.getInt("CenterZ"));
+    }
+
+    public static boolean loadGuardians(CompoundTag tag) {
+        return tag.getBoolean("SpawnedGuardians");
+    }
 }

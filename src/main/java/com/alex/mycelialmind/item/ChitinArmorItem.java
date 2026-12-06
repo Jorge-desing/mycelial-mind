@@ -222,10 +222,11 @@ public class ChitinArmorItem extends ArmorItem {
                 stack.setDamageValue(Math.max(0, stack.getDamageValue() - 1));
             }
         }
-        if (this.type == Type.CHESTPLATE && player.tickCount % 240 == 0 && countElitePieces(player) >= 2) {
-            if (!player.hasEffect(MobEffects.ABSORPTION)) {
-                player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 80, 0, false, false));
-            }
+        if (this.type == Type.CHESTPLATE
+                && player.tickCount % 240 == 0
+                && countElitePieces(player) >= 2
+                && !player.hasEffect(MobEffects.ABSORPTION)) {
+            player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 80, 0, false, false));
         }
     }
 

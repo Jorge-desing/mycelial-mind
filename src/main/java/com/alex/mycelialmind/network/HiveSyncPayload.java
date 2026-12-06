@@ -102,51 +102,7 @@ public record HiveSyncPayload(
             boolean inProtectedZone,
             boolean hasNearestNode,
             BlockPos nearestNodePos) {
-        this(
-                threatLevel,
-                traitMask,
-                0,
-                0,
-                inProtectedZone,
-                hasNearestNode,
-                nearestNodePos,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0,
-                24,
-                28,
-                BlockPos.ZERO,
-                List.of(),
-                List.of(),
-                0,
-                0,
-                0,
-                0,
-                0,
-                -1,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0.0,
-                0,
-                false,
-                0,
-                70.0,
-                200.0,
-                0,
-                List.of(),
-                List.of(),
-                false,
-                false,
-                0);
+        this(threatLevel, traitMask, 0, 0, inProtectedZone, hasNearestNode, nearestNodePos, 0, 0);
     }
 
     public HiveSyncPayload(
@@ -173,36 +129,6 @@ public record HiveSyncPayload(
                 0,
                 0,
                 0,
-                0,
-                0,
-                0,
-                24,
-                28,
-                BlockPos.ZERO,
-                List.of(),
-                List.of(),
-                0,
-                0,
-                0,
-                0,
-                0,
-                -1,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0.0,
-                0,
-                false,
-                0,
-                70.0,
-                200.0,
-                0,
-                List.of(),
-                List.of(),
-                false,
-                false,
                 0);
     }
 
@@ -269,18 +195,6 @@ public record HiveSyncPayload(
                 deceptionCooldownSecondsRemaining,
                 nearestVolatileBuffer,
                 0,
-                0,
-                0.0,
-                0,
-                false,
-                0,
-                70.0,
-                200.0,
-                0,
-                List.of(),
-                List.of(),
-                false,
-                false,
                 0);
     }
 
@@ -353,14 +267,6 @@ public record HiveSyncPayload(
                 0.0,
                 0,
                 false,
-                0,
-                70.0,
-                200.0,
-                0,
-                List.of(),
-                List.of(),
-                false,
-                false,
                 0);
     }
 
@@ -400,30 +306,7 @@ public record HiveSyncPayload(
                 28,
                 BlockPos.ZERO,
                 List.of(),
-                List.of(),
-                0,
-                0,
-                0,
-                0,
-                0,
-                -1,
-                0,
-                0,
-                0,
-                0,
-                0,
-                0.0,
-                0,
-                false,
-                0,
-                70.0,
-                200.0,
-                0,
-                List.of(),
-                List.of(),
-                false,
-                false,
-                0);
+                List.of());
     }
 
     public HiveSyncPayload(
@@ -478,20 +361,6 @@ public record HiveSyncPayload(
                 -1,
                 0,
                 0,
-                0,
-                0,
-                0,
-                0.0,
-                0,
-                false,
-                0,
-                70.0,
-                200.0,
-                0,
-                List.of(),
-                List.of(),
-                false,
-                false,
                 0);
     }
 
@@ -570,13 +439,7 @@ public record HiveSyncPayload(
                 acidRainExposed,
                 smotheredPylonCount,
                 70.0,
-                200.0,
-                0,
-                List.of(),
-                List.of(),
-                false,
-                false,
-                0);
+                200.0);
     }
 
     public HiveSyncPayload(
@@ -659,10 +522,7 @@ public record HiveSyncPayload(
                 tier2ActivationThreshold,
                 0,
                 List.of(),
-                List.of(),
-                false,
-                false,
-                0);
+                List.of());
     }
 
     public HiveSyncPayload(

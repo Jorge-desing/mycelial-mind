@@ -527,10 +527,8 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
 
     @Override
     public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect) {
-        if (effect.getEffect().equals(com.alex.mycelialmind.registry.ModEffects.SPORE_ROT)) {
-            return false;
-        }
-        return super.canBeAffected(effect);
+        return !effect.getEffect().equals(com.alex.mycelialmind.registry.ModEffects.SPORE_ROT)
+                && super.canBeAffected(effect);
     }
 
     public int getWorkerXp() {
@@ -1019,10 +1017,7 @@ public class ColonySymbiontEntity extends PathfinderMob implements HiveBrainOwne
         if (entity instanceof Player player) {
             return this.ownerUuid == null || this.ownerUuid.equals(player.getUUID());
         }
-        if (entity instanceof MycelialMob mm && mm.isAlliedEscort()) {
-            return true;
-        }
-        return super.isAlliedTo(entity);
+        return (entity instanceof MycelialMob mm && mm.isAlliedEscort()) || super.isAlliedTo(entity);
     }
 
     @Override

@@ -1011,10 +1011,7 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
 
     @Override
     public boolean canBeAffected(MobEffectInstance effect) {
-        if (effect.getEffect().equals(ModEffects.MYCELIAL_INFECTION)) {
-            return false;
-        }
-        return super.canBeAffected(effect);
+        return !effect.getEffect().equals(ModEffects.MYCELIAL_INFECTION) && super.canBeAffected(effect);
     }
 
     @Override
@@ -1175,15 +1172,15 @@ public class MycelialChimeraEntity extends PathfinderMob implements HiveBrainOwn
                 if (owner != null && chimera.distanceToSqr(owner) > 36.0D) {
                     chimera.getNavigation().moveTo(owner, 1.15D);
                 }
-            } else if (chimera.getCommandMode() == CommandMode.PATROL && chimera.homePos != null) {
-                if (chimera.blockPosition().distSqr(chimera.homePos) > 196.0D) {
-                    chimera.getNavigation()
-                            .moveTo(
-                                    chimera.homePos.getX() + 0.5,
-                                    chimera.homePos.getY() + 1.0,
-                                    chimera.homePos.getZ() + 0.5,
-                                    1.05D);
-                }
+            } else if (chimera.getCommandMode() == CommandMode.PATROL
+                    && chimera.homePos != null
+                    && chimera.blockPosition().distSqr(chimera.homePos) > 196.0D) {
+                chimera.getNavigation()
+                        .moveTo(
+                                chimera.homePos.getX() + 0.5,
+                                chimera.homePos.getY() + 1.0,
+                                chimera.homePos.getZ() + 0.5,
+                                1.05D);
             }
         }
     }

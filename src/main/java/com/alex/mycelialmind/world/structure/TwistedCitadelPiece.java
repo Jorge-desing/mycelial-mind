@@ -36,7 +36,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  */
 public class TwistedCitadelPiece extends StructurePiece {
     private static final int RADIUS = 24;
-    private static final int HEIGHT = 20;
 
     public static final ResourceLocation SPIRE_TEMPLATE =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "twisted_reflection/spire_tower");

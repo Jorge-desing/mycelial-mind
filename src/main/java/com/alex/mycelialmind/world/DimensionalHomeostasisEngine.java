@@ -215,20 +215,15 @@ public final class DimensionalHomeostasisEngine {
         if (isAir || isFluid || isBedrock || namespace == null || path == null) {
             return false;
         }
-        if ("mycelialmind".equals(namespace)) {
-            return FOREIGN_MYCELIAL_PATHS.contains(path);
-        }
-        return true;
+        return !"mycelialmind".equals(namespace) || FOREIGN_MYCELIAL_PATHS.contains(path);
     }
 
     public static boolean isNaturalCavernCeilingId(String namespace, String path) {
         if (namespace == null || path == null) {
             return false;
         }
-        if ("minecraft".equals(namespace) && "bedrock".equals(path)) {
-            return true;
-        }
-        return "mycelialmind".equals(namespace) && NATURAL_CEILING_MYCELIAL_PATHS.contains(path);
+        return ("minecraft".equals(namespace) && "bedrock".equals(path))
+                || ("mycelialmind".equals(namespace) && NATURAL_CEILING_MYCELIAL_PATHS.contains(path));
     }
 
     public static float computeAcidRainDamage(float baseDamage, int chitinPieces, boolean fullChitinSet) {

@@ -1,7 +1,6 @@
 package com.alex.mycelialmind.entity.ai.colony;
 
 import com.alex.mycelialmind.colony.ColonyOrder;
-import com.alex.mycelialmind.colony.ColonyOrderBoard;
 import com.alex.mycelialmind.colony.SovereignColonyData;
 import com.alex.mycelialmind.colony.SovereignColonyEngine;
 import com.alex.mycelialmind.colony.SovereignTrait;
@@ -66,14 +65,10 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
         }
 
         long now = level.getGameTime();
-        if (activeOrder == null || !activeOrder.isReservedBy(worker.getUUID(), now)) {
-            activeOrder = colony.getOrderBoard()
-                    .claimBestOrder(
-                            worker.getUUID(),
-                            SymbiontCaste.EXCAVATOR,
-                            worker.blockPosition(),
-                            now,
-                            ColonyOrderBoard.DEFAULT_LEASE_TICKS);
+        ColonyOrder claimed =
+                ColonyGoalSupport.ensureClaimedOrder(worker, colony, activeOrder, SymbiontCaste.EXCAVATOR, now);
+        if (claimed != activeOrder) {
+            activeOrder = claimed;
             navTicks = 0;
             workTimer = 0;
         }
@@ -101,15 +96,13 @@ public class SymbiontExcavatorGoal extends AbstractSymbiontCasteGoal {
         }
 
         worker.setTaskState("excavating");
-        if (worker.blockPosition().distSqr(target) > 6.5D) {
-            navTicks++;
-            if (navTicks % 15 == 1 || worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(target.getX() + 0.5D, target.getY(), target.getZ() + 0.5D, 1.05D);
-            }
-            if (navTicks > 200) {
-                colony.getOrderBoard().releaseWorkerReservations(worker.getUUID());
-                activeOrder = null;
-            }
+        int navState = ColonyGoalSupport.stepNavigationToTarget(worker, colony, target, 6.5D, navTicks);
+        if (navState >= 0) {
+            navTicks = navState;
+            return;
+        }
+        if (navState == -2) {
+            activeOrder = null;
             return;
         }
 

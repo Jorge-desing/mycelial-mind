@@ -88,18 +88,17 @@ public class SwarmFlankGoal extends Goal {
                 && mob.getCommandRole() != SynapticCommandSystem.CommandRole.NONE
                 && (mob instanceof MycelialStalkerEntity || mob instanceof BurrowerEntity)
                 && SynapticCommandSystem.isOutsideTargetFov(
-                        target.position(), target.getLookAngle(), mob.position(), 0.15D)) {
-            if (now - lastAmbushCueTick >= 60L) {
-                lastAmbushCueTick = now;
-                mob.level()
-                        .playSound(
-                                null,
-                                mob.blockPosition(),
-                                ModSounds.SWARM_FLANK_CALL.get(),
-                                SoundSource.HOSTILE,
-                                0.75F,
-                                1.35F);
-            }
+                        target.position(), target.getLookAngle(), mob.position(), 0.15D)
+                && now - lastAmbushCueTick >= 60L) {
+            lastAmbushCueTick = now;
+            mob.level()
+                    .playSound(
+                            null,
+                            mob.blockPosition(),
+                            ModSounds.SWARM_FLANK_CALL.get(),
+                            SoundSource.HOSTILE,
+                            0.75F,
+                            1.35F);
         }
         if (mob instanceof MycelialStalkerEntity) {
             BlockPos stalkerPos = mob.getBrain()

@@ -22,11 +22,9 @@ import net.minecraft.world.phys.AABB;
  */
 public class PurificationTurretRenderer implements BlockEntityRenderer<PurificationTurretBlockEntity> {
     private final ModelPart turretParts;
-    private final ModelPart crystalParts;
 
     public PurificationTurretRenderer(BlockEntityRendererProvider.Context ctx) {
         this.turretParts = ctx.bakeLayer(MonumentRenderParts.TURRET_HEAD_LAYER);
-        this.crystalParts = ctx.bakeLayer(MonumentRenderParts.CRYSTAL_LAYER);
     }
 
     @Override

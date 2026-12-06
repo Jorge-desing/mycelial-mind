@@ -561,16 +561,15 @@ public final class SovereignColonyData {
                 && apprentice.isAlive()
                 && !apprentice.getUUID().equals(actor.getUUID())
                 && apprentice.blockPosition().distSqr(sitePos) <= 9.0D
-                && apprentice.distanceToSqr(actor) <= 64.0D) {
-            if (dialectLesson.witness(dialect.episode(habit).id())) {
-                ColonyDialectCallDirector.playSequence(level, sitePos, dialectLesson.call());
-                ColonyDialectCallDirector.notifyNearbyPlayers(
-                        level,
-                        sitePos,
-                        Component.translatable(
-                                "message.mycelialmind.colony.dialect_witnessed",
-                                Component.translatable(habit.translationKey())));
-            }
+                && apprentice.distanceToSqr(actor) <= 64.0D
+                && dialectLesson.witness(dialect.episode(habit).id())) {
+            ColonyDialectCallDirector.playSequence(level, sitePos, dialectLesson.call());
+            ColonyDialectCallDirector.notifyNearbyPlayers(
+                    level,
+                    sitePos,
+                    Component.translatable(
+                            "message.mycelialmind.colony.dialect_witnessed",
+                            Component.translatable(habit.translationKey())));
         }
     }
 

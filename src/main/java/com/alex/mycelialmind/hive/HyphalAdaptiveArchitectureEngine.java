@@ -202,10 +202,7 @@ public final class HyphalAdaptiveArchitectureEngine {
             return true;
         }
         double mult = computeOverworldActivityMultiplier(chunkDensity, false, false);
-        if (mult >= 1.0) {
-            return true;
-        }
-        return Double.isFinite(randomRoll) && randomRoll >= 0.0 && randomRoll < mult;
+        return mult >= 1.0 || (Double.isFinite(randomRoll) && randomRoll >= 0.0 && randomRoll < mult);
     }
 
     public static boolean shouldDeferOverworldRaidOutsideNetwork(

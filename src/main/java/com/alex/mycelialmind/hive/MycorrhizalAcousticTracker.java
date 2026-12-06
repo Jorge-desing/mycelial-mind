@@ -131,10 +131,7 @@ public final class MycorrhizalAcousticTracker {
                 }
             }
         }
-        if (best != null && entries.remove(best)) {
-            return true;
-        }
-        return false;
+        return best != null && entries.remove(best);
     }
 
     public static boolean isPlayerSilenced(ServerLevel level, Player player) {

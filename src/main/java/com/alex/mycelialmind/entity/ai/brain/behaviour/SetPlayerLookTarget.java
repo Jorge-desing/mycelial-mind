@@ -48,7 +48,6 @@ public class SetPlayerLookTarget<E extends LivingEntity> extends HiveBehaviour<E
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, E entity) {
-        this.target = null;
         NearestVisibleLivingEntities visible =
                 HiveBrainUtils.getMemory(entity, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
         if (visible != null) {
@@ -69,6 +68,7 @@ public class SetPlayerLookTarget<E extends LivingEntity> extends HiveBehaviour<E
                 }
             }
         }
+        this.target = null;
         return false;
     }
 

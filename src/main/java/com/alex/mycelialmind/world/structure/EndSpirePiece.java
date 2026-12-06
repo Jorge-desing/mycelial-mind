@@ -53,8 +53,8 @@ public class EndSpirePiece extends StructurePiece {
 
     public EndSpirePiece(CompoundTag tag) {
         super(ModStructures.END_SPIRE_PIECE.get(), tag);
-        this.center = new BlockPos(tag.getInt("CenterX"), tag.getInt("CenterY"), tag.getInt("CenterZ"));
-        this.spawnedGuardians = tag.getBoolean("SpawnedGuardians");
+        this.center = StructurePieceSupport.loadCenter(tag);
+        this.spawnedGuardians = StructurePieceSupport.loadGuardians(tag);
     }
 
     @Override

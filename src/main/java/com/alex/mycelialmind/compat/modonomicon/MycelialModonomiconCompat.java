@@ -19,10 +19,7 @@ public final class MycelialModonomiconCompat {
     }
 
     public static boolean isModonomiconActive() {
-        if (!isModonomiconLoaded()) {
-            return false;
-        }
-        return Helper.isActive();
+        return isModonomiconLoaded() && Helper.isActive();
     }
 
     private static final class Helper {

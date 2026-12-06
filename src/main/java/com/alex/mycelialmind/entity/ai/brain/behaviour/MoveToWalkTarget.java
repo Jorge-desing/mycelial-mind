@@ -52,10 +52,7 @@ public class MoveToWalkTarget<E extends PathfinderMob> extends HiveBehaviour<E> 
             mob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
             return false;
         }
-        if (level.getGameTime() < this.nextRetryAtTick) {
-            return false;
-        }
-        return attemptNewPath(mob, target, true);
+        return level.getGameTime() >= this.nextRetryAtTick && attemptNewPath(mob, target, true);
     }
 
     @Override

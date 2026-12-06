@@ -165,11 +165,8 @@ public class PlayerDiplomacyData implements INBTSerializable<CompoundTag> {
             return true;
         }
         Standing standing = getStanding(mobStrain);
-        if (standing == Standing.ALLIED) {
-            return true;
-        }
         // PACT grants passive non-aggression beyond 4.5 blocks
-        return standing == Standing.PACT && distanceSq > 20.25D;
+        return standing == Standing.ALLIED || (standing == Standing.PACT && distanceSq > 20.25D);
     }
 
     @Override

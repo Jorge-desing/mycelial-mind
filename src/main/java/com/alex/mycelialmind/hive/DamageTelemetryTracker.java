@@ -696,10 +696,10 @@ public final class DamageTelemetryTracker {
         if (!MycelialConfig.INFECTION_CONVERSION_ENABLED.get()) {
             return;
         }
-        if (event.getEntity() instanceof Mob victim && victim.level() instanceof ServerLevel serverLevel) {
-            if (victim.hasEffect(ModEffects.MYCELIAL_INFECTION)) {
-                tryConvertInfectedMob(serverLevel, victim, false);
-            }
+        if (event.getEntity() instanceof Mob victim
+                && victim.level() instanceof ServerLevel serverLevel
+                && victim.hasEffect(ModEffects.MYCELIAL_INFECTION)) {
+            tryConvertInfectedMob(serverLevel, victim, false);
         }
     }
 
@@ -1021,12 +1021,12 @@ public final class DamageTelemetryTracker {
             event.setCanceled(true);
             return;
         }
-        if (sym.hasMutagen(SymbioticMutagen.KINETIC_STRAFE) && source.is(DamageTypeTags.IS_PROJECTILE)) {
-            if (player.getRandom().nextDouble() < 0.30) {
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false));
-                event.setCanceled(true);
-                return;
-            }
+        if (sym.hasMutagen(SymbioticMutagen.KINETIC_STRAFE)
+                && source.is(DamageTypeTags.IS_PROJECTILE)
+                && player.getRandom().nextDouble() < 0.30) {
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false));
+            event.setCanceled(true);
+            return;
         }
         if (sym.hasMutagen(SymbioticMutagen.BLAST_CARAPACE) && source.is(DamageTypeTags.IS_EXPLOSION)) {
             event.setAmount(event.getAmount() * 0.55F);

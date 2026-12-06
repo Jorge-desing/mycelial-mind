@@ -76,72 +76,116 @@ public class BioluminescentMycelialCapBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(MATURE)) {
-            BlockState below = level.getBlockState(pos.below());
-            boolean rich = below.is(ModBlocks.CREEPING_MYCELIUM.get()) || below.is(ModBlocks.MYCELIAL_STONE.get());
-            HiveMindSavedData hive = HiveMindSavedData.get(level);
-            HiveProgressionTier act =
-                    HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
-            boolean inRemission = hive.isMatriarchRemissionActive(level.getGameTime());
-            float chance = Math.min(0.95F, (rich ? 0.50F : 0.25F) * act.floraRegrowthMultiplier(inRemission));
-            if (random.nextFloat() < chance) {
-                level.setBlockAndUpdate(pos, state.setValue(MATURE, true));
-                level.updateNeighbourForOutputSignal(pos, this);
-                level.sendParticles(
-                        ModParticles.BIO_LUME.get(),
-                        pos.getX() + 0.5,
-                        pos.getY() + 0.6,
-                        pos.getZ() + 0.5,
-                        4,
-                        0.2,
-                        0.2,
-                        0.2,
-                        0.01);
-            }
+        tryGrowFlora(state, level, pos, pos.below(), MATURE, random, 0.6);
+    }
+
+    static boolean tryGrowFlora(
+            BlockState state,
+            ServerLevel level,
+            BlockPos pos,
+            BlockPos supportPos,
+            BooleanProperty matureProperty,
+            RandomSource random,
+            double particleYOffset) {
+        if (state.getValue(matureProperty)) {
+            return false;
         }
+        BlockState support = level.getBlockState(supportPos);
+        boolean rich = support.is(ModBlocks.CREEPING_MYCELIUM.get()) || support.is(ModBlocks.MYCELIAL_STONE.get());
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        HiveProgressionTier act =
+                HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
+        boolean inRemission = hive.isMatriarchRemissionActive(level.getGameTime());
+        float chance = Math.min(0.95F, (rich ? 0.50F : 0.25F) * act.floraRegrowthMultiplier(inRemission));
+        if (random.nextFloat() >= chance) {
+            return false;
+        }
+        level.setBlockAndUpdate(pos, state.setValue(matureProperty, true));
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        level.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                pos.getX() + 0.5,
+                pos.getY() + particleYOffset,
+                pos.getZ() + 0.5,
+                4,
+                0.2,
+                0.2,
+                0.2,
+                0.01);
+        return true;
     }
 
     @Override
     protected InteractionResult useWithoutItem(
             BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+        return harvestFlora(
+                state,
+                level,
+                pos,
+                player,
+                MATURE,
+                ModItems.LATENT_SPORE.get(),
+                MobEffects.NIGHT_VISION,
+                200,
+                10,
+                0.6,
+                0.75F,
+                1.25F,
+                "message.mycelialmind.flora_harvested_cap",
+                ChatFormatting.AQUA,
+                true);
+    }
+
+    static InteractionResult harvestFlora(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            BooleanProperty matureProperty,
+            Item dropItem,
+            net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> buffEffect,
+            int buffDurationTicks,
+            int particleCount,
+            double particleYOffset,
+            float soundVolume,
+            float soundPitch,
+            String messageKey,
+            ChatFormatting messageColor,
+            boolean triggerSporeDiscovery) {
         if (player.getMainHandItem().is(ModItems.BIO_SCANNER.get())
-                || player.getOffhandItem().is(ModItems.BIO_SCANNER.get())) {
-            return InteractionResult.PASS;
-        }
-        if (!state.getValue(MATURE)) {
+                || player.getOffhandItem().is(ModItems.BIO_SCANNER.get())
+                || !state.getValue(matureProperty)) {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel serverLevel) {
-            serverLevel.setBlockAndUpdate(pos, state.setValue(MATURE, false));
-            serverLevel.updateNeighbourForOutputSignal(pos, this);
+            serverLevel.setBlockAndUpdate(pos, state.setValue(matureProperty, false));
+            serverLevel.updateNeighbourForOutputSignal(pos, state.getBlock());
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
             HiveProgressionTier act =
                     HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
             int yieldCount = serverLevel.random.nextFloat() < act.floraBonusYieldChance() ? 2 : 1;
-            ItemStack spore = new ItemStack(ModItems.LATENT_SPORE.get(), yieldCount);
-            if (!player.getInventory().add(spore)) {
-                Block.popResource(serverLevel, pos, spore);
+            ItemStack drop = new ItemStack(dropItem, yieldCount);
+            if (!player.getInventory().add(drop)) {
+                Block.popResource(serverLevel, pos, drop);
             }
-            if (player instanceof ServerPlayer serverPlayer) {
+            if (triggerSporeDiscovery && player instanceof ServerPlayer serverPlayer) {
                 PlayerDiscoveryData.onLatentSporeAcquired(serverPlayer);
             }
             ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), yieldCount);
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 200, 0, false, false));
+            player.addEffect(new MobEffectInstance(buffEffect, buffDurationTicks, 0, false, false));
             serverLevel.sendParticles(
                     ModParticles.BIO_LUME.get(),
                     pos.getX() + 0.5,
-                    pos.getY() + 0.6,
+                    pos.getY() + particleYOffset,
                     pos.getZ() + 0.5,
-                    10,
+                    particleCount,
                     0.25,
                     0.25,
                     0.25,
                     0.02);
-            serverLevel.playSound(null, pos, ModSounds.SPORE_ANTIDOTE_CURE.get(), SoundSource.BLOCKS, 0.75F, 1.25F);
-            player.displayClientMessage(
-                    Component.translatable("message.mycelialmind.flora_harvested_cap")
-                            .withStyle(ChatFormatting.AQUA),
-                    true);
+            serverLevel.playSound(
+                    null, pos, ModSounds.SPORE_ANTIDOTE_CURE.get(), SoundSource.BLOCKS, soundVolume, soundPitch);
+            player.displayClientMessage(Component.translatable(messageKey).withStyle(messageColor), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

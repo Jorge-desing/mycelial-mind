@@ -36,10 +36,7 @@ public final class WorldgenFeatureSupport {
     }
 
     public static boolean safeSetBlock(WorldGenLevel level, BlockPos pos, BlockState state) {
-        if (!isSafeToOverwrite(level, pos)) {
-            return false;
-        }
-        return level.setBlock(pos, state, 2);
+        return isSafeToOverwrite(level, pos) && level.setBlock(pos, state, 2);
     }
 
     public static boolean isSafeToOverwrite(WorldGenLevel level, BlockPos pos) {

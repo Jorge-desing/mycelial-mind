@@ -90,10 +90,10 @@ public class MycelialStalkerEntity extends MycelialMob {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide() && this.tickCount % 20 == 0) {
-            if (this.level().getBlockState(this.blockPosition().below()).is(ModBlocks.CREEPING_MYCELIUM.get())) {
-                this.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false));
-            }
+        if (!this.level().isClientSide()
+                && this.tickCount % 20 == 0
+                && this.level().getBlockState(this.blockPosition().below()).is(ModBlocks.CREEPING_MYCELIUM.get())) {
+            this.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 30, 0, false, false));
         }
     }
 

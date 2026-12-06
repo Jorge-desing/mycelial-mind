@@ -347,16 +347,14 @@ public final class AcousticPhysicsEngine {
                 consecutiveCount = 0;
                 return current;
             }
-            if (candidate == pending) {
-                consecutiveCount++;
-            } else {
-                pending = candidate;
-                consecutiveCount = 1;
-            }
-            if (consecutiveCount >= requiredConsecutive) {
+            int nextCount = candidate == pending ? consecutiveCount + 1 : 1;
+            if (nextCount >= requiredConsecutive) {
                 current = candidate;
                 pending = null;
                 consecutiveCount = 0;
+            } else {
+                pending = candidate;
+                consecutiveCount = nextCount;
             }
             return current;
         }

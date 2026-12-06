@@ -15,10 +15,7 @@ public final class MycelialIrisCompat {
     }
 
     public static boolean isShaderPackInUse() {
-        if (!isIrisLoaded()) {
-            return false;
-        }
-        return IrisApiHelper.isShaderPackInUse();
+        return isIrisLoaded() && IrisApiHelper.isShaderPackInUse();
     }
 
     private static final class IrisApiHelper {

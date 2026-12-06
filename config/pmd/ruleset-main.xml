@@ -37,7 +37,7 @@
     <rule ref="category/java/bestpractices.xml/UnusedAssignment">
         <properties>
             <property name="violationSuppressXPath"
-                      value="(ancestor::MethodDeclaration | ancestor::FieldDeclaration)/ModifierList/Annotation[@SimpleName = ('SubscribeEvent', 'GameTest', 'GameTestGenerator') or starts-with(@SimpleName, 'org.spongepowered.asm.mixin.') or starts-with(@SimpleName, 'com.llamalad7.mixinextras.') or (some $imp in ancestor::CompilationUnit/ImportDeclaration/@ImportedName satisfies ((starts-with($imp, 'org.spongepowered.asm.mixin.') or starts-with($imp, 'com.llamalad7.mixinextras.')) and ends-with($imp, concat('.', @SimpleName))))]"/>
+                      value="ancestor::CompactConstructorDeclaration | (ancestor::MethodDeclaration | ancestor::FieldDeclaration)/ModifierList/Annotation[@SimpleName = ('SubscribeEvent', 'GameTest', 'GameTestGenerator') or starts-with(@SimpleName, 'org.spongepowered.asm.mixin.') or starts-with(@SimpleName, 'com.llamalad7.mixinextras.') or (some $imp in ancestor::CompilationUnit/ImportDeclaration/@ImportedName satisfies ((starts-with($imp, 'org.spongepowered.asm.mixin.') or starts-with($imp, 'com.llamalad7.mixinextras.')) and ends-with($imp, concat('.', @SimpleName))))]"/>
         </properties>
     </rule>
 

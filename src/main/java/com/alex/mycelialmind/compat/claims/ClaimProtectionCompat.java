@@ -51,13 +51,8 @@ public final class ClaimProtectionCompat {
         if (modList == null) {
             return false;
         }
-        if (modList.isLoaded(FTB_CHUNKS_MODID) && isFtbChunkClaimed(level, pos)) {
-            return true;
-        }
-        if (modList.isLoaded(OPAC_MODID) && isOpacChunkClaimed(level, pos)) {
-            return true;
-        }
-        return false;
+        return (modList.isLoaded(FTB_CHUNKS_MODID) && isFtbChunkClaimed(level, pos))
+                || (modList.isLoaded(OPAC_MODID) && isOpacChunkClaimed(level, pos));
     }
 
     private static boolean isRespectClaimedChunksEnabled() {

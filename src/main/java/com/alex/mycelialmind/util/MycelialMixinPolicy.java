@@ -27,14 +27,12 @@ public final class MycelialMixinPolicy {
     private MycelialMixinPolicy() {}
 
     public static boolean isRecentlyInCombat(int tickCount, int lastHurtMobTimestamp, int lastHurtByMobTimestamp) {
-        if (lastHurtMobTimestamp > 0
-                && tickCount >= lastHurtMobTimestamp
-                && (tickCount - lastHurtMobTimestamp) < COMBAT_LOCKOUT_TICKS) {
-            return true;
-        }
-        return lastHurtByMobTimestamp > 0
-                && tickCount >= lastHurtByMobTimestamp
-                && (tickCount - lastHurtByMobTimestamp) < COMBAT_LOCKOUT_TICKS;
+        return (lastHurtMobTimestamp > 0
+                        && tickCount >= lastHurtMobTimestamp
+                        && (tickCount - lastHurtMobTimestamp) < COMBAT_LOCKOUT_TICKS)
+                || (lastHurtByMobTimestamp > 0
+                        && tickCount >= lastHurtByMobTimestamp
+                        && (tickCount - lastHurtByMobTimestamp) < COMBAT_LOCKOUT_TICKS);
     }
 
     public static double computePheromoneVisibility(
@@ -110,13 +108,7 @@ public final class MycelialMixinPolicy {
             boolean isMycelialNamespace,
             boolean isNaturalOrChunkGenSpawn,
             boolean insideActivePylon) {
-        if (!originalAllowed) {
-            return false;
-        }
-        if (isMycelialNamespace && isNaturalOrChunkGenSpawn && insideActivePylon) {
-            return false;
-        }
-        return true;
+        return originalAllowed && !(isMycelialNamespace && isNaturalOrChunkGenSpawn && insideActivePylon);
     }
 
     public static float computeNaturalFoodHeal(float originalHeal, boolean hasSporeRot, boolean insideActivePylon) {

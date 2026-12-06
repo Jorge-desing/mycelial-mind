@@ -634,8 +634,8 @@ public final class MycelialCommands {
         Map<BlockPos, SavedBlock> blockSnapshot = snapshotBlocks(level, touched);
 
         HiveCoreBossEntity boss = ModEntities.HIVE_CORE.get().create(level);
-        boolean hasShield = false;
-        boolean adaptedMagic = false;
+        boolean hasShield;
+        boolean adaptedMagic;
         try {
             tracker.clearAll();
             hive.resetAll();

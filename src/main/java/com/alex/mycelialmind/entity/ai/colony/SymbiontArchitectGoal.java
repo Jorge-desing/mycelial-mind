@@ -157,11 +157,9 @@ public class SymbiontArchitectGoal extends AbstractSymbiontCasteGoal {
             return true;
         }
         BlockState state = level.getBlockState(pos);
-        if (state.is(ModBlocks.CREEPING_MYCELIUM.get())) {
-            return true;
-        }
-        return colony.getWorkZones(SovereignColonyData.WorkZoneType.BUILD).contains(pos)
-                && (state.isAir() || state.canBeReplaced())
-                && colony.getBiomassStored() > 0;
+        return state.is(ModBlocks.CREEPING_MYCELIUM.get())
+                || (colony.getWorkZones(SovereignColonyData.WorkZoneType.BUILD).contains(pos)
+                        && (state.isAir() || state.canBeReplaced())
+                        && colony.getBiomassStored() > 0);
     }
 }

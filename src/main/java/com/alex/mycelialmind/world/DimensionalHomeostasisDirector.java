@@ -652,10 +652,7 @@ public final class DimensionalHomeostasisDirector {
     }
 
     private static boolean isNearProtectedAnchor(ServerLevel level, PurificationZoneTracker tracker, BlockPos pos) {
-        if (tracker.hasNearbySymbioticNode(pos, 3)) {
-            return true;
-        }
-        return hasNearbyBlock(level, pos, ModBlocks.MYCELIAL_RIFT.get(), 2);
+        return tracker.hasNearbySymbioticNode(pos, 3) || hasNearbyBlock(level, pos, ModBlocks.MYCELIAL_RIFT.get(), 2);
     }
 
     private static boolean hasNearbyBlock(

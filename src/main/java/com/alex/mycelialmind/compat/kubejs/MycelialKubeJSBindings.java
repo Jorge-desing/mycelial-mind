@@ -206,10 +206,7 @@ public final class MycelialKubeJSBindings {
     }
 
     public static boolean hasNodeInChunk(@Nullable ServerLevel level, int chunkX, int chunkZ) {
-        if (level == null) {
-            return false;
-        }
-        return PurificationZoneTracker.get(level).hasNodeInChunk(chunkX, chunkZ);
+        return level != null && PurificationZoneTracker.get(level).hasNodeInChunk(chunkX, chunkZ);
     }
 
     public static long countContestedChunks(@Nullable ServerLevel level) {

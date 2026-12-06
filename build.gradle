@@ -460,7 +460,12 @@ tasks.register('cpdTestCheck', de.aaschmid.gradle.plugins.cpd.Cpd) {
 
 afterEvaluate {
     tasks.named('check').configure {
-        setDependsOn([tasks.named('test'), tasks.named('spotlessCheck')])
+        setDependsOn([
+                tasks.named('test'),
+                tasks.named('spotlessCheck'),
+                tasks.named('pmdTest'),
+                tasks.named('cpdTestCheck')
+        ])
     }
 }
 

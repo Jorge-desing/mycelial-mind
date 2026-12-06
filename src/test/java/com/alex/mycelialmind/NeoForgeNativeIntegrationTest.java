@@ -2,6 +2,7 @@ package com.alex.mycelialmind;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.alex.mycelialmind.client.DeepMyceliumSpecialEffects;
@@ -159,7 +160,7 @@ class NeoForgeNativeIntegrationTest {
         Set<Integer> stimulusColors = new HashSet<>();
         for (StimulusType stimulus : StimulusType.values()) {
             int color = MycelialItemDecorators.colorForStimulus(stimulus);
-            assertTrue(color != 0);
+            assertNotEquals(0, color);
             stimulusColors.add(color);
         }
         assertEquals(StimulusType.values().length, stimulusColors.size());
@@ -175,7 +176,7 @@ class NeoForgeNativeIntegrationTest {
                     MycelialItemDecorators.colorForMutagen(mutagen));
         }
         for (FieldEngramId engram : FieldEngramId.values()) {
-            assertTrue(MycelialItemDecorators.colorForEngram(engram) != 0);
+            assertNotEquals(0, MycelialItemDecorators.colorForEngram(engram));
         }
 
         assertEquals(0, MycelialItemDecorators.threatBarWidth(-5.0D));
@@ -206,7 +207,7 @@ class NeoForgeNativeIntegrationTest {
                 MycelialTooltipData.colorForTrait(AdaptationTrait.FIRE_RESISTANT),
                 Component.literal("Pyro Surge"),
                 null);
-        assertTrue(badge.accentRgb() != 0);
+        assertNotEquals(0, badge.accentRgb());
     }
 
     @Test

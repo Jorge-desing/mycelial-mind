@@ -97,17 +97,7 @@ public class QuorumSealItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isShiftKeyDown()) {
-            if (MycelialCodexItem.canAccessCodexFromAccessory(player)) {
-                MycelialCodexItem.syncAndOpenBookCodex(level, player);
-                return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
-            }
-            if (!level.isClientSide()) {
-                player.displayClientMessage(
-                        Component.translatable("message.mycelialmind.codex_requires_book")
-                                .withStyle(ChatFormatting.YELLOW),
-                        true);
-            }
-            return InteractionResultHolder.pass(stack);
+            return MycelialCodexItem.tryOpenCodexFromShiftUse(level, player, stack);
         }
         if (player.getCooldowns().isOnCooldown(this)) {
             return InteractionResultHolder.fail(stack);

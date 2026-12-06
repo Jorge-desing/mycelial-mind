@@ -574,11 +574,11 @@ public final class OpenAlEfxBridge {
                 return false;
             }
 
-            efxSupported = true;
-            initialized = true;
             statusReason = "active_eaxreverb_slots_" + AUX_SLOTS.size();
             MycelialMind.LOGGER.info(
                     "OpenAL EFX acoustic engine initialized ({}, {} LPF buckets).", statusReason, OCCLUSION_BUCKETS);
+            efxSupported = true;
+            initialized = true;
             return true;
         } catch (Throwable t) {
             resetHandleMaps();

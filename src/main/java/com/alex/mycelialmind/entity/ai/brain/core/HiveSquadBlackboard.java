@@ -473,10 +473,7 @@ public final class HiveSquadBlackboard {
             return false;
         }
         LevelSquads state = LEVEL_SQUADS.get(level);
-        if (state == null) {
-            return false;
-        }
-        return removeMemberInternal(state, deadId, gameTime, true);
+        return state != null && removeMemberInternal(state, deadId, gameTime, true);
     }
 
     public static List<String> describeSquadsNear(

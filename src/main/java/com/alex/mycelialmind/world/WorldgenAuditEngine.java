@@ -496,11 +496,10 @@ public final class WorldgenAuditEngine {
                                 candidateFloorY = y;
                             } else if (openDry && prevSolidDry) {
                                 dryAirStreak++;
-                                if (dryAirStreak == 3) {
-                                    if (lastFloorY == Integer.MIN_VALUE || candidateFloorY - lastFloorY >= 6) {
-                                        floorBands++;
-                                        lastFloorY = candidateFloorY;
-                                    }
+                                if (dryAirStreak == 3
+                                        && (lastFloorY == Integer.MIN_VALUE || candidateFloorY - lastFloorY >= 6)) {
+                                    floorBands++;
+                                    lastFloorY = candidateFloorY;
                                 }
                             } else {
                                 prevSolidDry = false;
@@ -980,7 +979,6 @@ public final class WorldgenAuditEngine {
         if (n == 0) {
             return new NetworkStats(0, 0, 0, 0, 0, 0.0);
         }
-        double maxSq = (double) linkRadius * linkRadius;
         SimpleGraph<Integer, DefaultEdge> graph = new SimpleGraph<>(DefaultEdge.class);
         for (int i = 0; i < n; i++) {
             graph.addVertex(i);

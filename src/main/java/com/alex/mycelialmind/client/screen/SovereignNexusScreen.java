@@ -48,7 +48,6 @@ public class SovereignNexusScreen extends Screen {
     private int dialectTeacher;
     private boolean dialectTeacherCustom;
 
-    private Button casteSelectButton;
     private Button incubateButton;
     private Button upgradeButton;
 
@@ -150,7 +149,7 @@ public class SovereignNexusScreen extends Screen {
 
         // Top action bar (y = top + 76)
         int btnY = top + 76;
-        this.casteSelectButton = this.addRenderableWidget(Button.builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable(
                                 "gui.mycelialmind.colony.caste_select",
                                 Component.translatable(selectedCaste.nameKey())),

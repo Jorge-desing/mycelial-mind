@@ -87,10 +87,11 @@ public class SymbioticBladeItem extends SwordItem {
                                 || stateAtP.is(ModBlocks.LUMINESCENT_AMBER_VEIN.get()))) {
                     Vec3 toBlock = Vec3.atCenterOf(p).subtract(player.getEyePosition());
                     double dSq = toBlock.lengthSqr();
-                    if (dSq > 1.0E-4D && dSq <= 12.25D && look.dot(toBlock.normalize()) >= 0.40D) {
-                        if (HyphalSiegeDirector.trySeverHyphalVein(serverLevel, p.immutable(), player, stack) > 0) {
-                            severedVein = true;
-                        }
+                    if (dSq > 1.0E-4D
+                            && dSq <= 12.25D
+                            && look.dot(toBlock.normalize()) >= 0.40D
+                            && HyphalSiegeDirector.trySeverHyphalVein(serverLevel, p.immutable(), player, stack) > 0) {
+                        severedVein = true;
                     }
                 }
             }
@@ -103,13 +104,13 @@ public class SymbioticBladeItem extends SwordItem {
                     }
                     Vec3 toVein = vein.getMidpointNode().subtract(player.getEyePosition());
                     double dSq = toVein.lengthSqr();
-                    if (dSq > 1.0E-4D && dSq <= 12.25D && look.dot(toVein.normalize()) >= 0.35D) {
-                        if (HyphalSiegeDirector.trySeverHyphalVein(
-                                        serverLevel, BlockPos.containing(vein.getMidpointNode()), player, stack)
-                                > 0) {
-                            severedVein = true;
-                            break;
-                        }
+                    if (dSq > 1.0E-4D
+                            && dSq <= 12.25D
+                            && look.dot(toVein.normalize()) >= 0.35D
+                            && HyphalSiegeDirector.trySeverHyphalVein(
+                                            serverLevel, BlockPos.containing(vein.getMidpointNode()), player, stack)
+                                    > 0) {
+                        break;
                     }
                 }
             }

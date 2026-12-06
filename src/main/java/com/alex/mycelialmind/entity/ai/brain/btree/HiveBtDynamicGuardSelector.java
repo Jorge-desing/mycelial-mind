@@ -21,21 +21,20 @@ public final class HiveBtDynamicGuardSelector<T> extends HiveBtComposite<T, Hive
             }
         }
 
-        if (this.runningChild != null && this.runningChild != chosen) {
-            this.runningChild.cancel(blackboard);
-            this.runningChild = null;
-        }
-
         if (chosen == null) {
+            if (this.runningChild != null) {
+                this.runningChild.cancel(blackboard);
+                this.runningChild = null;
+            }
             return HiveBtStatus.FAILED;
         }
 
-        HiveBtStatus childStatus = chosen.step(blackboard);
-        if (childStatus == HiveBtStatus.RUNNING) {
-            this.runningChild = chosen;
-            return HiveBtStatus.RUNNING;
+        if (this.runningChild != null && this.runningChild != chosen) {
+            this.runningChild.cancel(blackboard);
         }
-        this.runningChild = null;
+
+        HiveBtStatus childStatus = chosen.step(blackboard);
+        this.runningChild = childStatus == HiveBtStatus.RUNNING ? chosen : null;
         return childStatus;
     }
 

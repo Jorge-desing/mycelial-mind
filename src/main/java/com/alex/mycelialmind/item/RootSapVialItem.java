@@ -59,16 +59,14 @@ public class RootSapVialItem extends Item {
                     1.12F);
         }
 
-        if (entity instanceof Player player) {
-            if (!player.getAbilities().instabuild) {
-                stack.shrink(1);
-                if (stack.isEmpty()) {
-                    return new ItemStack(Items.GLASS_BOTTLE);
-                }
-                ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-                if (!player.getInventory().add(bottle)) {
-                    player.drop(bottle, false);
-                }
+        if (entity instanceof Player player && !player.getAbilities().instabuild) {
+            stack.shrink(1);
+            if (stack.isEmpty()) {
+                return new ItemStack(Items.GLASS_BOTTLE);
+            }
+            ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+            if (!player.getInventory().add(bottle)) {
+                player.drop(bottle, false);
             }
         }
         return stack;

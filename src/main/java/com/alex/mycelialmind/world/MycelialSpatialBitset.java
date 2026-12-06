@@ -30,10 +30,7 @@ public final class MycelialSpatialBitset {
     }
 
     public synchronized boolean containsBlockChunk(BlockPos pos) {
-        if (pos == null) {
-            return false;
-        }
-        return bitmap.contains(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
+        return pos != null && bitmap.contains(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
     }
 
     public synchronized long cardinality() {

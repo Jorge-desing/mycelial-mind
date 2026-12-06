@@ -25,7 +25,6 @@ public class MycelialParticle extends TextureSheetParticle {
     private final double baseYd;
     private final double baseZd;
     private final double centerX;
-    private final double centerY;
     private final double centerZ;
     private final float phase;
     private final int framePhase;
@@ -58,7 +57,6 @@ public class MycelialParticle extends TextureSheetParticle {
         this.baseYd = yd;
         this.baseZd = zd;
         this.centerX = x;
-        this.centerY = y;
         this.centerZ = z;
         this.phase = this.random.nextFloat() * Mth.TWO_PI;
         this.framePhase = spec.frames() <= 1 ? 0 : this.random.nextInt(spec.frames());

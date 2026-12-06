@@ -222,10 +222,8 @@ public final class EcosystemSynergyEngine {
     }
 
     public static boolean canDisruptSiegeByDialect(boolean acousticCautionActive, long lastDisruptionTick, long now) {
-        if (acousticCautionActive) {
-            return false;
-        }
-        return canApplyInfusion(lastDisruptionTick, now, DIALECT_SIEGE_DISRUPTION_COOLDOWN_TICKS);
+        return !acousticCautionActive
+                && canApplyInfusion(lastDisruptionTick, now, DIALECT_SIEGE_DISRUPTION_COOLDOWN_TICKS);
     }
 
     public static boolean shouldGrantBehemothTacticalBonus(

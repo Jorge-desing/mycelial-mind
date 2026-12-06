@@ -66,8 +66,8 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
         @Override
         protected void onContentsChanged(int slot) {
             setChanged();
-            if (slot != SLOT_OUTPUT && !consumingInputs) {
-                if (!outputInputsConsumed) refreshOutputSlot();
+            if (slot != SLOT_OUTPUT && !consumingInputs && !outputInputsConsumed) {
+                refreshOutputSlot();
             }
             syncToClients();
         }
@@ -226,12 +226,20 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
         setChanged();
     }
 
+    private void setConsumingInputs(boolean consuming) {
+        this.consumingInputs = consuming;
+    }
+
+    private void setOutputInputsConsumed(boolean consumed) {
+        this.outputInputsConsumed = consumed;
+    }
+
     private void consumeInputIngredientsOnly() {
         boolean reproducingBloom = isReclaimedBloom(inventory.getStackInSlot(SLOT_SAMPLE));
         int effectiveLabTier = getEffectiveLabTier();
         float preserveBiomassChance =
                 reproducingBloom ? 0.0F : (effectiveLabTier >= 3 ? 0.50F : (effectiveLabTier == 2 ? 0.25F : 0.0F));
-        consumingInputs = true;
+        setConsumingInputs(true);
         try {
             for (int i = 0; i < SLOT_OUTPUT; i++) {
                 ItemStack stack = inventory.getStackInSlot(i);
@@ -248,7 +256,7 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
                 }
             }
         } finally {
-            consumingInputs = false;
+            setConsumingInputs(false);
         }
     }
 
@@ -262,12 +270,12 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
         }
         if (!outputInputsConsumed) {
             consumeInputIngredientsOnly();
-            outputInputsConsumed = true;
+            setOutputInputsConsumed(true);
             setChanged();
         }
         ItemStack extracted = inventory.extractItem(SLOT_OUTPUT, amount, false);
         if (inventory.getStackInSlot(SLOT_OUTPUT).isEmpty()) {
-            outputInputsConsumed = false;
+            setOutputInputsConsumed(false);
             refreshOutputSlot();
         }
         return extracted;

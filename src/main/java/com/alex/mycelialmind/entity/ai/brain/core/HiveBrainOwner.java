@@ -160,17 +160,15 @@ public interface HiveBrainOwner<T extends LivingEntity & HiveBrainOwner<T>> {
         boolean effectiveHighPriority =
                 highPriority || entity.tickCount <= 2 || entity.hurtTime > 0 || activeBrainState;
         boolean nearPlayer = level.getNearestPlayer(entity, 32.0D) != null;
-        if (!HiveBrainGovernor.shouldAllowTick(level, entity.getId(), effectiveHighPriority, nearPlayer)) {
-            return false;
-        }
-        return HiveBrainScheduler.shouldTickBrainWithLod(
-                tickCountVal,
-                entity.getId(),
-                level.getGameTime(),
-                wakeUntil,
-                lodMultiplier,
-                effectiveHighPriority,
-                nearPlayer);
+        return HiveBrainGovernor.shouldAllowTick(level, entity.getId(), effectiveHighPriority, nearPlayer)
+                && HiveBrainScheduler.shouldTickBrainWithLod(
+                        tickCountVal,
+                        entity.getId(),
+                        level.getGameTime(),
+                        wakeUntil,
+                        lodMultiplier,
+                        effectiveHighPriority,
+                        nearPlayer);
     }
 
     @SuppressWarnings("unchecked")

@@ -722,8 +722,9 @@ public final class PostMatriarchExpeditionDirector {
                     && level.isLoaded(candidate)
                     && isFloraFocus(level.getBlockState(candidate))
                     && !linked.contains(candidate)
-                    && bloom.canSurvive(level, candidate)) {
-                if (++found >= needed) return;
+                    && bloom.canSurvive(level, candidate)
+                    && ++found >= needed) {
+                return;
             }
         }
         player.sendSystemMessage(
@@ -1379,10 +1380,9 @@ public final class PostMatriarchExpeditionDirector {
                     if (player != null) {
                         mimic.setTarget(player);
                     }
-                    if (level.addFreshEntity(mimic)) {
-                        if (data.getActiveOutcome() == PostMatriarchExpeditionData.Outcome.SYNAPSE) {
-                            data.beginSynapseGuardians(List.of(mimic.getUUID()));
-                        }
+                    if (level.addFreshEntity(mimic)
+                            && data.getActiveOutcome() == PostMatriarchExpeditionData.Outcome.SYNAPSE) {
+                        data.beginSynapseGuardians(List.of(mimic.getUUID()));
                     }
                 }
                 level.playSound(null, enclavePos, ModSounds.SWARM_FLANK_CALL.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
@@ -1909,10 +1909,8 @@ public final class PostMatriarchExpeditionDirector {
         boolean resolved = false;
         for (UUID attacker : data.getSiegeAttackers()) {
             var entity = level.getEntity(attacker);
-            if (entity instanceof MycelialMob mob) {
-                if (!mob.isAlive() || mob.isAlliedEscortActive()) {
-                    resolved |= data.resolveSiegeAttacker(attacker);
-                }
+            if (entity instanceof MycelialMob mob && (!mob.isAlive() || mob.isAlliedEscortActive())) {
+                resolved |= data.resolveSiegeAttacker(attacker);
             }
         }
         if (data.getSiegeAttackers().isEmpty()) {

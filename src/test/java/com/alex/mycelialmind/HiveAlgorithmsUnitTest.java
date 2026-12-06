@@ -3347,7 +3347,7 @@ class HiveAlgorithmsUnitTest {
                     Float.isFinite(cue.defaultTrauma()) && cue.defaultTrauma() >= 0.0F && cue.defaultTrauma() <= 1.0F);
             assertTrue(Float.isFinite(cue.defaultFovKickDeg()));
             assertTrue(cue.flashDurationTicks() >= 0 && cue.arcDurationTicks() >= 0);
-            assertTrue(cue.reticleArgb() != 0);
+            assertNotEquals(0, cue.reticleArgb());
         }
         assertEquals(
                 com.alex.mycelialmind.hive.UxJuiceEngine.JuiceCueType.RELIC_PULSE,

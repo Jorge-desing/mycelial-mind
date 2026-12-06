@@ -41,7 +41,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  */
 public class MatriarchCitadelPiece extends StructurePiece {
     private static final int RADIUS = 26;
-    private static final int HEIGHT = 38;
     private final BlockPos center;
     private boolean spawnedGuardians;
 
@@ -62,8 +61,8 @@ public class MatriarchCitadelPiece extends StructurePiece {
 
     public MatriarchCitadelPiece(CompoundTag tag) {
         super(ModStructures.MATRIARCH_CITADEL_PIECE.get(), tag);
-        this.center = new BlockPos(tag.getInt("CenterX"), tag.getInt("CenterY"), tag.getInt("CenterZ"));
-        this.spawnedGuardians = tag.getBoolean("SpawnedGuardians");
+        this.center = StructurePieceSupport.loadCenter(tag);
+        this.spawnedGuardians = StructurePieceSupport.loadGuardians(tag);
     }
 
     @Override

@@ -183,12 +183,10 @@ public final class TerrainPlacementPolicy {
             return false;
         }
         ResourceKey<Structure> key = optKey.get();
-        if (PROTECTED_VANILLA_SURFACE_STRUCTURES.contains(key)) {
-            return true;
-        }
-        return registry.getHolder(key)
-                .map(holder -> holder.is(StructureTags.VILLAGE))
-                .orElse(false);
+        return PROTECTED_VANILLA_SURFACE_STRUCTURES.contains(key)
+                || registry.getHolder(key)
+                        .map(holder -> holder.is(StructureTags.VILLAGE))
+                        .orElse(false);
     }
 
     /**

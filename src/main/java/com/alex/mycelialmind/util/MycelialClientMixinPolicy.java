@@ -134,9 +134,6 @@ public final class MycelialClientMixinPolicy {
 
     public static boolean shouldShowSporeRotFoodSprites(
             boolean vanillaHasHunger, boolean hasSporeRot, boolean inProtectedZone) {
-        if (vanillaHasHunger) {
-            return true;
-        }
-        return hasSporeRot && !inProtectedZone;
+        return vanillaHasHunger || (hasSporeRot && !inProtectedZone);
     }
 }

@@ -63,18 +63,7 @@ public class NeutralizingSporeProjectile extends ThrowableProjectile {
                     pyro.tryDefuseFuse(serverLevel);
                 }
                 mob.clearAdaptations();
-                boolean wasFractured = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.isMemberFractured(
-                        serverLevel, mob.getUUID(), serverLevel.getGameTime());
-                mob.triggerDesync(SynapticCommandSystem.DESYNC_DURATION_TICKS);
-                if (!wasFractured
-                        && this.getOwner() instanceof net.minecraft.server.level.ServerPlayer
-                        && com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.hasSquadPeers(
-                                serverLevel, mob.getUUID())
-                        && com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.isMemberFractured(
-                                serverLevel, mob.getUUID(), serverLevel.getGameTime())) {
-                    com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
-                            .record(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
-                }
+                applyPurificationDesync(serverLevel, mob, this.getOwner());
                 mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160, 0));
                 hitEntity.hurt(
                         ModDamageTypes.source(serverLevel, ModDamageTypes.PURIFICATION_PURGE, this, this.getOwner()),
@@ -114,6 +103,21 @@ public class NeutralizingSporeProjectile extends ThrowableProjectile {
                 turret.clearCorrosiveJam();
                 emitImpact(serverLevel, result);
             }
+        }
+    }
+
+    static void applyPurificationDesync(ServerLevel serverLevel, MycelialMob mob, Entity owner) {
+        boolean wasFractured = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.isMemberFractured(
+                serverLevel, mob.getUUID(), serverLevel.getGameTime());
+        mob.triggerDesync(SynapticCommandSystem.DESYNC_DURATION_TICKS);
+        if (!wasFractured
+                && owner instanceof net.minecraft.server.level.ServerPlayer
+                && com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.hasSquadPeers(
+                        serverLevel, mob.getUUID())
+                && com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.isMemberFractured(
+                        serverLevel, mob.getUUID(), serverLevel.getGameTime())) {
+            com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
+                    .record(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
         }
     }
 

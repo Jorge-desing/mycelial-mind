@@ -55,10 +55,9 @@ public final class ColonyOrderBoard {
     private void evictLowestUnreservedOrOldest(long currentTick) {
         ColonyOrder candidate = null;
         for (ColonyOrder order : orders) {
-            if (!order.isReserved(currentTick)) {
-                if (candidate == null || order.getPriority() < candidate.getPriority()) {
-                    candidate = order;
-                }
+            if (!order.isReserved(currentTick)
+                    && (candidate == null || order.getPriority() < candidate.getPriority())) {
+                candidate = order;
             }
         }
         if (candidate != null) {

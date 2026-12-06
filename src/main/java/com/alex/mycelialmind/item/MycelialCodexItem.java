@@ -86,6 +86,21 @@ public class MycelialCodexItem extends Item {
         return player != null && (player.isCreative() || hasCodexBookInInventory(player));
     }
 
+    public static InteractionResultHolder<ItemStack> tryOpenCodexFromShiftUse(
+            Level level, Player player, ItemStack stack) {
+        if (canAccessCodexFromAccessory(player)) {
+            syncAndOpenBookCodex(level, player);
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        }
+        if (!level.isClientSide()) {
+            player.displayClientMessage(
+                    Component.translatable("message.mycelialmind.codex_requires_book")
+                            .withStyle(ChatFormatting.YELLOW),
+                    true);
+        }
+        return InteractionResultHolder.pass(stack);
+    }
+
     public static boolean hasBioScanner(@Nullable Player player) {
         return hasItemInHandOrInventory(player, ModItems.BIO_SCANNER.get())
                 || MycelialCuriosCompat.hasEquippedScanner(player);

@@ -52,8 +52,8 @@ public class NetherBreachPiece extends StructurePiece {
 
     public NetherBreachPiece(CompoundTag tag) {
         super(ModStructures.NETHER_BREACH_PIECE.get(), tag);
-        this.center = new BlockPos(tag.getInt("CenterX"), tag.getInt("CenterY"), tag.getInt("CenterZ"));
-        this.spawnedGuardians = tag.getBoolean("SpawnedGuardians");
+        this.center = StructurePieceSupport.loadCenter(tag);
+        this.spawnedGuardians = StructurePieceSupport.loadGuardians(tag);
     }
 
     @Override

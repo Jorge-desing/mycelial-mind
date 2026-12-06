@@ -522,13 +522,13 @@ public final class HyphalSiegeDirector {
             }
             BlockState supportState = level.getBlockState(nextSupport);
             BlockState targetState = level.getBlockState(nextVeinPos);
-            if (canSproutVeinOver(level, nextSupport, supportState) && canPlaceVeinOverlayAt(targetState)) {
-                if (strand.extendTipTo(nextVeinPos)) {
-                    strand.setTrailIndex(candidateIdx);
-                    strand.recomputeTurgor(level);
-                    hive.registerHyphalVein(nextVeinPos);
-                    return true;
-                }
+            if (canSproutVeinOver(level, nextSupport, supportState)
+                    && canPlaceVeinOverlayAt(targetState)
+                    && strand.extendTipTo(nextVeinPos)) {
+                strand.setTrailIndex(candidateIdx);
+                strand.recomputeTurgor(level);
+                hive.registerHyphalVein(nextVeinPos);
+                return true;
             }
         }
         return false;
@@ -579,20 +579,19 @@ public final class HyphalSiegeDirector {
                 for (Direction dir : Direction.Plane.HORIZONTAL) {
                     if (hintState.isFaceSturdy(level, hintPos, dir)) {
                         BlockPos wallVeinPos = hintPos.relative(dir);
-                        if (level.isInWorldBounds(wallVeinPos) && level.isLoaded(wallVeinPos)) {
-                            if (canPlaceVeinOverlayAt(level.getBlockState(wallVeinPos))) {
-                                return new VeinPlacement(
-                                        wallVeinPos, HyphalPhysics.faceBit(dir.getOpposite()), hintPos);
-                            }
+                        if (level.isInWorldBounds(wallVeinPos)
+                                && level.isLoaded(wallVeinPos)
+                                && canPlaceVeinOverlayAt(level.getBlockState(wallVeinPos))) {
+                            return new VeinPlacement(wallVeinPos, HyphalPhysics.faceBit(dir.getOpposite()), hintPos);
                         }
                     }
                 }
                 if (hintState.isFaceSturdy(level, hintPos, Direction.DOWN)) {
                     BlockPos ceilVeinPos = hintPos.below();
-                    if (level.isInWorldBounds(ceilVeinPos) && level.isLoaded(ceilVeinPos)) {
-                        if (canPlaceVeinOverlayAt(level.getBlockState(ceilVeinPos))) {
-                            return new VeinPlacement(ceilVeinPos, HyphalPhysics.FACE_UP, hintPos);
-                        }
+                    if (level.isInWorldBounds(ceilVeinPos)
+                            && level.isLoaded(ceilVeinPos)
+                            && canPlaceVeinOverlayAt(level.getBlockState(ceilVeinPos))) {
+                        return new VeinPlacement(ceilVeinPos, HyphalPhysics.FACE_UP, hintPos);
                     }
                 }
             }
@@ -1722,15 +1721,13 @@ public final class HyphalSiegeDirector {
     }
 
     public static boolean canPlaceVeinOverlayAt(BlockState aboveState) {
-        if (aboveState.isAir()) {
-            return true;
-        }
-        return aboveState.canBeReplaced()
-                && aboveState.getFluidState().isEmpty()
-                && aboveState.getLightEmission() == 0
-                && !aboveState.is(BlockTags.CROPS)
-                && !aboveState.is(BlockTags.SAPLINGS)
-                && !(aboveState.getBlock() instanceof DoorBlock);
+        return aboveState.isAir()
+                || (aboveState.canBeReplaced()
+                        && aboveState.getFluidState().isEmpty()
+                        && aboveState.getLightEmission() == 0
+                        && !aboveState.is(BlockTags.CROPS)
+                        && !aboveState.is(BlockTags.SAPLINGS)
+                        && !(aboveState.getBlock() instanceof DoorBlock));
     }
 
     private static boolean isNeglectedCornerOrUnprotectedAccess(

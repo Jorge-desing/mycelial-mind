@@ -28,10 +28,7 @@ public class PlayerSymbiosisData implements INBTSerializable<CompoundTag> {
         if (equippedMutagens.contains(mutagen)) {
             return false;
         }
-        if (equippedMutagens.size() >= MycelialConfig.MAX_MUTAGEN_SLOTS.get()) {
-            return false;
-        }
-        return equippedMutagens.add(mutagen);
+        return equippedMutagens.size() < MycelialConfig.MAX_MUTAGEN_SLOTS.get() && equippedMutagens.add(mutagen);
     }
 
     public boolean hasMutagen(SymbioticMutagen mutagen) {
