@@ -31,4 +31,4 @@ Inspecciona los reportes generados en `build/reports/cpd/` (`cpdCheck.xml`, `cpd
 ## Paso 5 — Verificación final de compilación, DataGen y pruebas
 
 1. Ejecuta `./gradlew test build` (y valida `./gradlew runData` sin errores si se modificó cualquier clase de DataGen) para confirmar que todo compila y pasa las suites unitarias y de arquitectura (`archTest` / `check`).
-2. Antes de entregar, confirma también el estado de skills y sincronización mediante `CodeMode` (`validate_skills` y `audit_codemode_sync`).
+2. Vía FastMCP `CodeMode` (`mycelial-mind-dev`), también puedes encadenar `run_clean_slop_check()`, inspeccionar XML/parches con `get_latest_quality_report()` (o diagnosticar con `diagnose_symptom("code_quality")`), ejecutar `run_gradle_task(["rewriteDryRun" | "rewriteRun"])` (añade `--no-configuration-cache` automáticamente) y confirmar con `validate_skills` y `audit_codemode_sync`.

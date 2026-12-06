@@ -314,7 +314,7 @@ async def verify_code_mode(ci_mode: bool = False) -> None:
             res_tools_raw = await client.read_resource("mycelial://bridge/tools")
             first_item = res_tools_raw[0] if isinstance(res_tools_raw, list) else res_tools_raw.contents[0]
             res_tools = json.loads(first_item.text)
-            assert res_tools.get("count") == 76, res_tools
+            assert res_tools.get("count") == 78, res_tools
 
             # 2. Test chained + parallel execution inside MontySandboxProvider (full suite)
             code = f"""
@@ -559,7 +559,7 @@ import asyncio
     call_tool("get_bridge_health", {{}}) if {ci_mode!r} else call_tool("run_sound_studio", {{"check_only": True, "run_tests": True}}),
     call_tool("run_codex_studio", {{"check_only": True, "run_tests": True}}),
 )
-latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin = await asyncio.gather(
+latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin, qual_rpt, diag_qual = await asyncio.gather(
     call_tool("get_latest_live_report", {{}}),
     call_tool("collect_diagnostic_bundle", {{"log_tail_lines": 20, "max_artifacts": 5}}),
     call_tool("list_diagnostic_artifacts", {{"subdir": "nonexistent_subdir_12345"}}),
@@ -581,6 +581,8 @@ latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_
     call_tool("get_mixin_overview", {{}}),
     call_tool("get_repo_status", {{"include_worktrees": True}}),
     call_tool("diagnose_symptom", {{"symptom": "mixin", "include_live_state": False}}),
+    call_tool("get_latest_quality_report", {{}}),
+    call_tool("diagnose_symptom", {{"symptom": "spotless", "include_live_state": False}}),
 )
 return {{
     "bad_sess_rejected": bad_sess.get("ok") is False and "Unknown session_id" in bad_sess.get("error", ""),
@@ -652,6 +654,8 @@ return {{
     "mixin_ov_ok": mixin_ov.get("ok") is True and mixin_ov.get("common_count", 0) >= 6 and mixin_ov.get("client_count", 0) >= 10,
     "repo_stat_ok": repo_stat.get("ok") is True and bool(repo_stat.get("branch")) and repo_stat.get("worktrees_count", 0) >= 1,
     "diag_mixin_ok": diag_mixin.get("ok") is True and diag_mixin.get("symptom") == "mixins_client",
+    "qual_rpt_checked": "exists" in qual_rpt and "pmd" in qual_rpt and "cpd" in qual_rpt and "rewrite" in qual_rpt,
+    "diag_qual_ok": diag_qual.get("ok") is True and diag_qual.get("symptom") == "code_quality",
 }}
 """
                 exec_live = await client.call_tool("execute", {"code": code_live})
@@ -668,13 +672,13 @@ return {{
             print("CodeMode execute result:", json.dumps(payload, indent=2))
             assert payload["health_ok"] is True
             assert payload["skills_ok"] is True
-            assert payload["skills_listed"] >= 7
+            assert payload["skills_listed"] >= 9
             assert payload["ai_guide_ok"] is True
             assert payload["codemode_guide_ok"] is True
             assert payload["diag_guide_ok"] is True
-            assert payload["gametests_count"] >= 219, f"Expected >= 219 GameTests, got {payload['gametests_count']}"
+            assert payload["gametests_count"] >= 240, f"Expected >= 240 GameTests, got {payload['gametests_count']}"
             assert payload["gametest_sample"] and "batch" in payload["gametest_sample"]
-            assert payload["unit_tests_count"] >= 215, f"Expected >= 215 JUnit tests, got {payload['unit_tests_count']}"
+            assert payload["unit_tests_count"] >= 280, f"Expected >= 280 JUnit tests, got {payload['unit_tests_count']}"
             assert {
                 "MixinInfrastructureTest.java",
                 "NeoForgeNativeIntegrationTest.java",
@@ -718,7 +722,7 @@ return {{
             assert payload["vanilla_event_redirects"] == 0
             assert payload["audio_quality_ok"] is True
             assert payload["metrics_uptime_ok"] is True
-            assert set(payload["metrics_fallbacks"] or {}) == {"gradle_home_lock", "gradle_tls_jks", "git_env_sanitized"}
+            assert set(payload["metrics_fallbacks"] or {}) == {"gradle_home_lock", "gradle_tls_jks", "gradle_offline_global", "git_env_sanitized"}
             assert payload["metrics_last_ms_ok"] is True
             if not ci_mode:
                 assert payload["sound_studio_ok"] is True
@@ -788,7 +792,7 @@ return {{
             assert payload["rcon_closed_ok"] is False
             assert payload["struct_studio_ok"] is True
             assert payload["tags_ok"] is True
-            assert payload["tagged_tools_count"] >= 76
+            assert payload["tagged_tools_count"] >= 78
             assert payload["metrics_tracked_tools"] >= 20
             assert payload["cache_hits"] >= 1
             assert payload["cleared_ok"] is True
@@ -799,6 +803,8 @@ return {{
             assert payload["mixin_ov_ok"] is True
             assert payload["repo_stat_ok"] is True
             assert payload["diag_mixin_ok"] is True
+            assert payload["qual_rpt_checked"] is True
+            assert payload["diag_qual_ok"] is True
             assert payload["bad_regex_ok"] is False
             assert payload["bad_log_regex_ok"] is False
             assert payload["missing_file_ok"] is False

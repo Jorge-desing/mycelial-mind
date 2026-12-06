@@ -8,6 +8,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Callable
 
 import server as _s
@@ -16,11 +17,13 @@ __all__ = [
     "_parse_gametest_timings_text",
     "_run_gradle_with_fallbacks",
     "run_gradle_task",
+    "run_clean_slop_check",
     "run_verify_mod",
     "manage_verify_cache",
     "package_dist",
     "get_latest_pitest_report",
     "get_latest_junit_report",
+    "get_latest_quality_report",
     "get_latest_gametest_timings",
 ]
 
@@ -32,36 +35,56 @@ async def _run_gradle_with_fallbacks(
     timeout_secs: int,
     tail_lines: int,
     lock_wait_secs: float,
-    build_retry_cmd: Callable[[bool, bool], list[str]] | None = None,
+    gradle_home_mode: str = "auto",
+    build_retry_cmd: Callable[[bool, bool, bool], list[str]] | None = None,
 ) -> dict[str, Any]:
-    """Run a Gradle or Verify-Mod command under the inter-process lock with lock/TLS JKS fallback."""
+    """Run a Gradle or Verify-Mod command under the inter-process lock with lock, TLS JKS, and offline cache fallbacks."""
+    mode = _s._normalize_gradle_home_mode(gradle_home_mode)
     env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
-    using_local_home = env_gradle_home.endswith(".gradle-user-home")
+    init_local = mode == "local"
+    init_global = mode == "global"
+    using_local_home = init_local or (mode == "auto" and env_gradle_home.endswith(".gradle-user-home"))
     fallback_applied = False
     tls_fallback_applied = False
-    used_gradle_home = env_gradle_home or None
+    offline_global_fallback_applied = False
     local_gradle_home = _s.REPO_ROOT / ".gradle-user-home"
+    initial_env = _s._build_gradle_env(
+        _s.REPO_ROOT,
+        force_local_home=init_local,
+        force_global_home=init_global,
+    )
+    used_gradle_home = initial_env.get("GRADLE_USER_HOME") or (env_gradle_home if not init_global else None) or None
 
     try:
         async with _s._acquire_gradle_lock(operation, wait_secs=lock_wait_secs):
             res = await _s._run_subprocess_async(
                 cmd,
-                env=_s._build_gradle_env(_s.REPO_ROOT),
+                env=initial_env,
                 timeout_secs=timeout_secs,
                 tail_lines=tail_lines,
             )
             hit_lock = (
                 not res.get("ok")
                 and not using_local_home
+                and mode != "global"
                 and local_gradle_home.is_dir()
                 and _s._is_gradle_wrapper_lock_error(res)
             )
             hit_tls = not res.get("ok") and _s._is_gradle_tls_truststore_error(res)
-            if hit_lock or hit_tls:
-                retry_cmd = build_retry_cmd(hit_lock, hit_tls) if build_retry_cmd is not None else cmd
+            hit_offline_miss = (
+                not res.get("ok")
+                and using_local_home
+                and mode == "auto"
+                and _s._is_gradle_offline_cache_miss(res)
+            )
+            if hit_lock or hit_tls or hit_offline_miss:
+                retry_cmd = build_retry_cmd(hit_lock, hit_tls, hit_offline_miss) if build_retry_cmd is not None else cmd
+                retry_force_global = init_global or hit_offline_miss
+                retry_force_local = not retry_force_global and (using_local_home or hit_lock)
                 fallback_env = _s._build_gradle_env(
                     _s.REPO_ROOT,
-                    force_local_home=(using_local_home or hit_lock),
+                    force_local_home=retry_force_local,
+                    force_global_home=retry_force_global,
                     avoid_windows_root_tls=hit_tls,
                 )
                 res = await _s._run_subprocess_async(
@@ -72,18 +95,23 @@ async def _run_gradle_with_fallbacks(
                 )
                 fallback_applied = hit_lock
                 tls_fallback_applied = hit_tls
+                offline_global_fallback_applied = hit_offline_miss
                 if hit_lock:
                     _s._FALLBACK_STATS["gradle_home_lock"] += 1
                 if hit_tls:
                     _s._FALLBACK_STATS["gradle_tls_jks"] += 1
-                used_gradle_home = fallback_env.get("GRADLE_USER_HOME") or used_gradle_home
+                if hit_offline_miss:
+                    _s._FALLBACK_STATS["gradle_offline_global"] += 1
+                used_gradle_home = fallback_env.get("GRADLE_USER_HOME") or (None if retry_force_global else used_gradle_home)
     except _s._GradleLockBusyError as exc:
         return {"ok": False, "stage": "gradle_lock", "error": str(exc), "lock_owner": exc.owner}
 
     _s._invalidate_cache()
     annotated = _s._annotate_gradle_result(res)
+    annotated["gradle_home_mode"] = mode
     annotated["gradle_home_fallback"] = fallback_applied
     annotated["gradle_tls_fallback"] = tls_fallback_applied
+    annotated["gradle_offline_global_fallback"] = offline_global_fallback_applied
     if used_gradle_home:
         annotated["gradle_user_home"] = used_gradle_home
     return annotated
@@ -102,20 +130,20 @@ async def run_gradle_task(
     visual_smoke_mode: str = "",
     animation_pair: str = "",
     lock_wait_secs: float = 30.0,
+    gradle_home: str = "auto",
 ) -> dict[str, Any]:
     """Run allowlisted Gradle tasks; publishMods is restricted to a forced local dry-run.
 
-    Uses JDK 21 and Windows root truststore automatically. Supports jmhClasses, runJmh,
-    and runVoxelJmh alongside build/test/smoke tasks. Defaults to max_workers=2, auto-enables
-    --offline when GRADLE_USER_HOME uses .gradle-user-home, and retries automatically with
-    REPO_ROOT/.gradle-user-home + --offline on global wrapper lock errors (zip.lck /
-    AccessDeniedException). Pass isolated_gametests=True and optional gametest_filter='homeostasis'
-    with runGameTestServer, test_filter='OpenAlEfxLoopbackTest' with 'test', visual_smoke_mode in
-    {'default','dialect','relic','particle','expedition'} with 'runVisualSmoke', or
-    animation_pair='brute_warden' with 'runAnimationVisualSmoke'. Serialized via Gradle lock.
+    Uses JDK 21 and Windows root truststore automatically. Supports anti-slop tasks
+    (check, jar, spotlessApply/Check, pmdMain/Test, cpdCheck/TestCheck/ProductionCheck,
+    rewriteDryRun/Run with auto --no-configuration-cache) and jmhClasses/runJmh/runVoxelJmh.
+    Supports gradle_home in {'auto','global','local'}, auto-enables --offline on local cache,
+    and retries on wrapper locks, TLS WINDOWS-ROOT failures (forcing --no-daemon + JKS), or
+    offline cache misses (falling back from .gradle-user-home to global cache).
     """
+    mode = _s._normalize_gradle_home_mode(gradle_home)
     env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
-    using_local_home = env_gradle_home.endswith(".gradle-user-home")
+    using_local_home = mode == "local" or (mode == "auto" and env_gradle_home.endswith(".gradle-user-home"))
     use_offline = (
         offline
         if offline is not None
@@ -133,15 +161,20 @@ async def run_gradle_task(
         animation_pair=animation_pair,
     )
 
-    def _retry_cmd(hit_lock: bool, hit_tls: bool) -> list[str]:
-        fallback_offline = use_offline or (hit_lock and "--refresh-dependencies" not in tasks)
+    def _retry_cmd(hit_lock: bool, hit_tls: bool, hit_offline_miss: bool) -> list[str]:
+        fallback_offline = (
+            False
+            if hit_offline_miss
+            else (use_offline or (hit_lock and "--refresh-dependencies" not in tasks))
+        )
+        retry_no_daemon = no_daemon or hit_tls
         retry_tasks = list(tasks)
         if hit_tls and "-Djavax.net.ssl.trustStoreType=JKS" not in retry_tasks:
             retry_tasks.append("-Djavax.net.ssl.trustStoreType=JKS")
         return _s._build_gradle_task_command(
             retry_tasks,
             max_workers,
-            no_daemon,
+            retry_no_daemon,
             fallback_offline,
             isolated_gametests=isolated_gametests,
             test_filter=test_filter,
@@ -156,8 +189,45 @@ async def run_gradle_task(
         timeout_secs=timeout_secs,
         tail_lines=60,
         lock_wait_secs=lock_wait_secs,
+        gradle_home_mode=mode,
         build_retry_cmd=_retry_cmd,
     )
+
+
+@_s._tool(tags={"gradle", "diagnostics"})
+async def run_clean_slop_check(
+    apply_spotless: bool = False,
+    include_pmd_main: bool = True,
+    include_cpd: bool = True,
+    include_cpd_production: bool = False,
+    include_rewrite_dry_run: bool = False,
+    gradle_home: str = "auto",
+    no_daemon: bool = False,
+    max_workers: int = 2,
+    timeout_secs: int = 420,
+) -> dict[str, Any]:
+    """Run Spotless + PMD + optional CPD/OpenRewrite anti-slop pipeline and attach parsed quality report."""
+    tasks: list[str] = ["spotlessApply" if apply_spotless else "spotlessCheck", "pmdTest"]
+    if include_pmd_main:
+        tasks.append("pmdMain")
+    if include_cpd:
+        tasks.append("cpdCheck")
+    if include_cpd_production:
+        tasks.append("cpdProductionCheck")
+    if include_rewrite_dry_run:
+        tasks.append("rewriteDryRun")
+    res = await _s.run_gradle_task(
+        tasks,
+        no_daemon=no_daemon,
+        max_workers=max_workers,
+        timeout_secs=timeout_secs,
+        gradle_home=gradle_home,
+    )
+    return {
+        **res,
+        "tasks": tasks,
+        "quality_report": _s.get_latest_quality_report(),
+    }
 
 
 @_s._tool(tags={"gradle", "diagnostics"})
@@ -378,6 +448,155 @@ def get_latest_junit_report() -> dict[str, Any]:
         "skipped": skipped,
         "time_secs": round(time_secs, 3),
         "failures": failures[:20],
+    }
+
+
+def _to_repo_rel_path(raw_path: str) -> str:
+    candidate = raw_path.strip()
+    if not candidate:
+        return ""
+    try:
+        return Path(candidate).resolve().relative_to(_s.REPO_ROOT.resolve()).as_posix()
+    except (OSError, ValueError):
+        return candidate.replace("\\", "/")
+
+
+def _local_xml_tag(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _parse_pmd_xml_report(rel_path: str, max_items: int) -> dict[str, Any]:
+    report_file = _s.REPO_ROOT / rel_path
+    if not report_file.is_file():
+        return {"exists": False, "path": rel_path}
+    try:
+        root = ET.parse(report_file).getroot()
+    except (ET.ParseError, OSError) as exc:
+        return {"exists": True, "ok": False, "path": rel_path, "error": str(exc)}
+    violations: list[dict[str, Any]] = []
+    by_rule: dict[str, int] = {}
+    for file_el in root:
+        if _local_xml_tag(file_el.tag) != "file":
+            continue
+        file_rel = _to_repo_rel_path(file_el.attrib.get("name", ""))
+        for viol in file_el:
+            if _local_xml_tag(viol.tag) != "violation":
+                continue
+            rule = viol.attrib.get("rule", "Unknown")
+            by_rule[rule] = by_rule.get(rule, 0) + 1
+            if len(violations) < max_items:
+                line_raw = viol.attrib.get("beginline", "0")
+                violations.append(
+                    {
+                        "file": file_rel,
+                        "line": int(line_raw) if line_raw.isdigit() else line_raw,
+                        "rule": rule,
+                        "priority": int(viol.attrib["priority"]) if viol.attrib.get("priority", "").isdigit() else viol.attrib.get("priority"),
+                        "message": " ".join((viol.text or "").split())[:240],
+                    }
+                )
+    total = sum(by_rule.values())
+    return {
+        "exists": True,
+        "ok": total == 0,
+        "path": rel_path,
+        "violations_count": total,
+        "by_rule": dict(sorted(by_rule.items(), key=lambda item: (-item[1], item[0]))),
+        "top_violations": violations,
+    }
+
+
+def _parse_cpd_xml_report(rel_path: str, max_items: int) -> dict[str, Any]:
+    report_file = _s.REPO_ROOT / rel_path
+    if not report_file.is_file():
+        return {"exists": False, "path": rel_path}
+    try:
+        root = ET.parse(report_file).getroot()
+    except (ET.ParseError, OSError) as exc:
+        return {"exists": True, "ok": False, "path": rel_path, "error": str(exc)}
+    dups: list[dict[str, Any]] = []
+    for dup_el in root:
+        if _local_xml_tag(dup_el.tag) != "duplication":
+            continue
+        lines_val = int(dup_el.attrib["lines"]) if dup_el.attrib.get("lines", "").isdigit() else 0
+        tokens_val = int(dup_el.attrib["tokens"]) if dup_el.attrib.get("tokens", "").isdigit() else 0
+        files = [
+            {
+                "file": _to_repo_rel_path(f_el.attrib.get("path", "")),
+                "line": int(f_el.attrib["line"]) if f_el.attrib.get("line", "").isdigit() else f_el.attrib.get("line"),
+                "endline": int(f_el.attrib["endline"]) if f_el.attrib.get("endline", "").isdigit() else f_el.attrib.get("endline"),
+            }
+            for f_el in dup_el
+            if _local_xml_tag(f_el.tag) == "file"
+        ]
+        dups.append({"lines": lines_val, "tokens": tokens_val, "files": files})
+    dups.sort(key=lambda item: (-item["tokens"], -item["lines"]))
+    return {
+        "exists": True,
+        "ok": len(dups) == 0,
+        "path": rel_path,
+        "duplications_count": len(dups),
+        "top_duplications": dups[:max_items],
+    }
+
+
+def _parse_rewrite_patch_report(rel_path: str, max_items: int) -> dict[str, Any]:
+    patch_file = _s.REPO_ROOT / rel_path
+    if not patch_file.is_file():
+        return {"exists": False, "path": rel_path}
+    try:
+        raw = patch_file.read_text(encoding="utf-8", errors="replace")
+        size_bytes = patch_file.stat().st_size
+    except OSError as exc:
+        return {"exists": True, "ok": False, "path": rel_path, "error": str(exc)}
+    touched: list[str] = []
+    seen: set[str] = set()
+    for line in raw.splitlines():
+        if line.startswith("+++ "):
+            path_part = line[4:].split("\t", 1)[0].strip()
+            if path_part.startswith("b/"):
+                path_part = path_part[2:]
+            if path_part and path_part != "/dev/null" and path_part not in seen:
+                seen.add(path_part)
+                touched.append(path_part)
+    return {
+        "exists": True,
+        "ok": True,
+        "path": rel_path,
+        "patch_bytes": size_bytes,
+        "files_count": len(touched),
+        "files": touched[:max_items],
+    }
+
+
+@_s._tool(tags={"gradle", "diagnostics", "reports"})
+def get_latest_quality_report(max_items: int = 20) -> dict[str, Any]:
+    """Summarize PMD 7.7 (main/test), CPD 3.0 (check/test/production), and OpenRewrite patch reports."""
+    limit = max(0, int(max_items))
+    pmd = {
+        "main": _parse_pmd_xml_report("build/reports/pmd/main.xml", limit),
+        "test": _parse_pmd_xml_report("build/reports/pmd/test.xml", limit),
+    }
+    cpd = {
+        "check": _parse_cpd_xml_report("build/reports/cpd/cpdCheck.xml", limit),
+        "test": _parse_cpd_xml_report("build/reports/cpd/cpdTestCheck.xml", limit),
+        "production": _parse_cpd_xml_report("build/reports/cpd/cpdProductionCheck.xml", limit),
+    }
+    rewrite = _parse_rewrite_patch_report("build/reports/rewrite/rewrite.patch", limit)
+    any_exists = (
+        any(v.get("exists") for v in pmd.values())
+        or any(v.get("exists") for v in cpd.values())
+        or bool(rewrite.get("exists"))
+    )
+    if not any_exists:
+        return {"exists": False, "pmd": pmd, "cpd": cpd, "rewrite": rewrite}
+    test_pmd_ok = bool(pmd["test"].get("ok", True)) if pmd["test"].get("exists") else True
+    return {
+        "exists": True,
+        "ok": test_pmd_ok,
+        "pmd": pmd,
+        "cpd": cpd,
+        "rewrite": rewrite,
     }
 
 

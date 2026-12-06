@@ -292,6 +292,54 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[2][0])
         self.assertEqual(calls[2][1].get("GRADLE_USER_HOME"), str(local_home))
         self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[2][1].get("GRADLE_OPTS", ""))
+        self.assertIn("--no-daemon", calls[2][0])
+
+    async def test_smoke_server_offline_miss_falls_back_to_global_home_and_validates_gradle_home(self):
+        import os
+
+        invalid = await server.start_smoke_server(gradle_home="invalid")
+        self.assertFalse(invalid["ok"])
+        self.assertEqual(invalid["stage"], "validation")
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            local_home = root / ".gradle-user-home"
+            local_home.mkdir()
+            calls = []
+            proc_first = Process()
+            proc_second = Process()
+
+            def launch(cmd, **kwargs):
+                calls.append((list(cmd), dict(kwargs.get("env") or {})))
+                if len(calls) == 1:
+                    kwargs["stdout"].write(
+                        b"Could not resolve dev.architectury:example in offline mode.\n"
+                    )
+                    kwargs["stdout"].flush()
+                    proc_first.running = False
+                    return proc_first
+                kwargs["stdout"].write(b"RCON running on 127.0.0.1\n")
+                kwargs["stdout"].flush()
+                return proc_second
+
+            with (
+                patch.dict(os.environ, {"GRADLE_USER_HOME": str(local_home)}),
+                patch.object(server, "REPO_ROOT", root),
+                patch.object(server.subprocess, "Popen", side_effect=launch),
+                patch.object(server, "_rcon_command_sync", return_value={"ok": True, "response": ""}),
+            ):
+                result = await server.start_smoke_server(timeout_secs=3, gradle_home="auto")
+                session_id = result["session_id"]
+                server._LIVE_SESSIONS[session_id]["log_fh"].close()
+                server._LIVE_SESSIONS.pop(session_id, None)
+
+        self.assertTrue(result["ok"], result)
+        self.assertTrue(result["gradle_offline_global_fallback"])
+        self.assertEqual(len(calls), 2)
+        self.assertIn("--offline", calls[0][0])
+        self.assertNotIn("--offline", calls[1][0])
+        self.assertEqual(calls[0][1].get("GRADLE_USER_HOME"), str(local_home))
+        self.assertNotIn("GRADLE_USER_HOME", calls[1][1])
 
 
 if __name__ == "__main__":

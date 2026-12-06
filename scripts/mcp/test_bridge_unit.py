@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_76_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_78_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 76)
+        self.assertEqual(health["tool_count"], 78)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -791,14 +791,16 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
-    def test_modular_tools_package_reexports_all_76_tools_and_facts(self) -> None:
+    def test_modular_tools_package_reexports_all_78_tools_and_facts(self) -> None:
         facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
-        self.assertEqual(facts["tool_count"], 76)
+        self.assertEqual(facts["tool_count"], 78)
         self.assertEqual(facts["resource_count"], 9)
-        self.assertEqual(len(server._TOOL_TAGS), 76)
+        self.assertEqual(len(server._TOOL_TAGS), 78)
         self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
+        for mod_name in ("code", "diagnostics", "gradle_tools", "live_sessions", "mcpilot", "meta", "rcon", "studios"):
+            self.assertTrue((server.MCP_DIR / "tools" / f"{mod_name}.py").is_file(), mod_name)
 
     def test_run_subprocess_preserves_valid_empty_git_config_from_host(self) -> None:
         before_git = server._FALLBACK_STATS["git_env_sanitized"]
@@ -837,7 +839,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreaterEqual(metrics["uptime_secs"], 0.0)
         self.assertEqual(
             set(metrics["fallbacks"]),
-            {"gradle_home_lock", "gradle_tls_jks", "git_env_sanitized"},
+            {"gradle_home_lock", "gradle_tls_jks", "gradle_offline_global", "git_env_sanitized"},
         )
         self.assertGreaterEqual(metrics["fallbacks"]["git_env_sanitized"], before_git + 1)
         self.assertIn("last_ms", metrics["tools"]["get_bridge_health"])
@@ -890,6 +892,173 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         )
         audit = server.audit_mod_assets()
         self.assertTrue(audit["ok"], audit)
+
+    def test_anti_slop_gradle_tasks_visual_smoke_modes_and_rewrite_no_config_cache(self) -> None:
+        for task in ("check", "jar", "spotlessApply", "spotlessCheck", "pmdMain", "pmdTest", "cpdCheck", "cpdTestCheck", "cpdProductionCheck"):
+            cmd = server._build_gradle_task_command([task], 2, False, False)
+            self.assertIn(task, cmd)
+
+        for rw_task in ("rewriteDryRun", "rewriteRun"):
+            cmd = server._build_gradle_task_command([rw_task], 2, True, False)
+            self.assertIn(rw_task, cmd)
+            self.assertIn("--no-configuration-cache", cmd)
+
+        for mode, prop in (
+            ("weapon", "-PweaponVisualSmoke=true"),
+            ("campaign_persistence", "-PcampaignPersistenceSmoke=true"),
+            ("campaign_route", "-PcampaignRouteSmoke=true"),
+            ("campaign_scanner", "-PcampaignScannerSmoke=true"),
+            ("campaign_boss_shield", "-PcampaignBossShieldSmoke=true"),
+        ):
+            cmd = server._build_gradle_task_command(["runVisualSmoke"], 2, False, False, visual_smoke_mode=mode)
+            self.assertIn(prop, cmd)
+
+    async def test_gradle_tls_pkix_forces_no_daemon_on_jks_retry(self) -> None:
+        calls: list[tuple[list[str], dict[str, str]]] = []
+
+        async def fake_subproc(cmd, **kwargs):
+            calls.append((list(cmd), dict(kwargs.get("env") or {})))
+            if len(calls) == 1:
+                return {
+                    "ok": False,
+                    "exit_code": 1,
+                    "timed_out": False,
+                    "duration_secs": 0.2,
+                    "stdout_tail": "PKIX path building failed: trustAnchors parameter must be non-empty",
+                    "stderr_tail": "",
+                }
+            return {"ok": True, "exit_code": 0, "timed_out": False, "duration_secs": 0.2, "stdout_tail": "BUILD SUCCESSFUL", "stderr_tail": ""}
+
+        with patch.object(server, "_run_subprocess_async", side_effect=fake_subproc):
+            res = await server.run_gradle_task(["compileJava"], no_daemon=False)
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(res["gradle_tls_fallback"])
+        self.assertEqual(len(calls), 2)
+        self.assertNotIn("--no-daemon", calls[0][0])
+        self.assertIn("--no-daemon", calls[1][0])
+        self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[1][0])
+
+    async def test_gradle_offline_cache_miss_falls_back_to_global_home(self) -> None:
+        before_stat = server._FALLBACK_STATS["gradle_offline_global"]
+        with tempfile.TemporaryDirectory() as tmp:
+            local_home = Path(tmp) / ".gradle-user-home"
+            local_home.mkdir()
+            calls: list[tuple[list[str], dict[str, str]]] = []
+
+            async def fake_subproc(cmd, **kwargs):
+                calls.append((list(cmd), dict(kwargs.get("env") or {})))
+                if len(calls) == 1:
+                    return {
+                        "ok": False,
+                        "exit_code": 1,
+                        "timed_out": False,
+                        "duration_secs": 0.2,
+                        "stdout_tail": "No cached version of com.tngtech.archunit:archunit-junit5:1.4.0 available for offline mode.",
+                        "stderr_tail": "",
+                    }
+                return {"ok": True, "exit_code": 0, "timed_out": False, "duration_secs": 0.2, "stdout_tail": "BUILD SUCCESSFUL", "stderr_tail": ""}
+
+            with (
+                patch.dict(os.environ, {"GRADLE_USER_HOME": str(local_home)}),
+                patch.object(server, "_run_subprocess_async", side_effect=fake_subproc),
+            ):
+                res = await server.run_gradle_task(["archTest"], gradle_home="auto")
+        self.assertTrue(res["ok"], res)
+        self.assertTrue(res["gradle_offline_global_fallback"])
+        self.assertGreaterEqual(server._FALLBACK_STATS["gradle_offline_global"], before_stat + 1)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("--offline", calls[0][0])
+        self.assertNotIn("--offline", calls[1][0])
+        self.assertEqual(calls[0][1].get("GRADLE_USER_HOME"), str(local_home))
+        self.assertNotIn("GRADLE_USER_HOME", calls[1][1])
+
+        with self.assertRaises(ValueError):
+            server._normalize_gradle_home_mode("invalid_mode")
+
+    def test_get_latest_quality_report_parses_namespaced_pmd_cpd_and_rewrite_patch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pmd_dir = root / "build" / "reports" / "pmd"
+            cpd_dir = root / "build" / "reports" / "cpd"
+            rw_dir = root / "build" / "reports" / "rewrite"
+            pmd_dir.mkdir(parents=True)
+            cpd_dir.mkdir(parents=True)
+            rw_dir.mkdir(parents=True)
+            sample_java = root / "src" / "main" / "java" / "Foo.java"
+            (pmd_dir / "main.xml").write_text(
+                f'<?xml version="1.0" encoding="UTF-8"?>\n'
+                f'<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" version="7.7.0">\n'
+                f'  <file name="{sample_java}">\n'
+                f'    <violation beginline="42" rule="CognitiveComplexity" priority="3">Too complex</violation>\n'
+                f'  </file>\n'
+                f'</pmd>\n',
+                encoding="utf-8",
+            )
+            (pmd_dir / "test.xml").write_text(
+                '<?xml version="1.0" encoding="UTF-8"?><pmd xmlns="http://pmd.sourceforge.net/report/2.0.0"></pmd>\n',
+                encoding="utf-8",
+            )
+            (cpd_dir / "cpdCheck.xml").write_text(
+                f'<?xml version="1.0" encoding="UTF-8"?>\n'
+                f'<pmd-cpd xmlns="https://pmd-code.org/schema/cpd-report">\n'
+                f'  <duplication lines="8" tokens="75">\n'
+                f'    <file line="10" endline="18" path="{sample_java}"/>\n'
+                f'  </duplication>\n'
+                f'</pmd-cpd>\n',
+                encoding="utf-8",
+            )
+            (rw_dir / "rewrite.patch").write_text(
+                "diff --git a/src/main/java/Foo.java b/src/main/java/Foo.java\n"
+                "--- a/src/main/java/Foo.java\n"
+                "+++ b/src/main/java/Foo.java\n",
+                encoding="utf-8",
+            )
+            with patch.object(server, "REPO_ROOT", root):
+                report = server.get_latest_quality_report()
+        self.assertTrue(report["exists"])
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["pmd"]["main"]["violations_count"], 1)
+        self.assertEqual(report["pmd"]["main"]["by_rule"], {"CognitiveComplexity": 1})
+        self.assertEqual(report["pmd"]["main"]["top_violations"][0]["file"], "src/main/java/Foo.java")
+        self.assertEqual(report["pmd"]["test"]["violations_count"], 0)
+        self.assertTrue(report["pmd"]["test"]["ok"])
+        self.assertEqual(report["cpd"]["check"]["duplications_count"], 1)
+        self.assertEqual(report["cpd"]["check"]["top_duplications"][0]["tokens"], 75)
+        self.assertEqual(report["rewrite"]["files"], ["src/main/java/Foo.java"])
+
+    async def test_run_clean_slop_check_and_preflight_include_lint_flag(self) -> None:
+        recorded_tasks: list[list[str]] = []
+
+        async def fake_gradle(tasks, **kwargs):
+            recorded_tasks.append(list(tasks))
+            return {"ok": True, "exit_code": 0, "tasks": list(tasks)}
+
+        with (
+            patch.object(server, "run_gradle_task", side_effect=fake_gradle),
+            patch.object(server, "get_latest_quality_report", return_value={"exists": True, "ok": True}),
+            patch.object(server, "get_repo_status", new=AsyncMock(return_value={"ok": True, "dirty_files": [" M src/main/java/com/alex/mycelialmind/hive/Foo.java"]})),
+            patch.object(server, "get_bridge_health", return_value={"ok": True}),
+            patch.object(server, "validate_skills", new=AsyncMock(return_value={"ok": True})),
+            patch.object(server, "audit_codemode_sync", return_value={"ok": True, "contract_ok": True}),
+            patch.object(server, "get_mixin_overview", return_value={"ok": True}),
+            patch.object(server, "audit_mod_assets", return_value={"ok": True}),
+        ):
+            slop_res = await server.run_clean_slop_check(include_cpd_production=True, include_rewrite_dry_run=True)
+            pre_no_lint = await server.run_preflight_audit(mode="changed", include_gradle=True)
+            pre_with_lint = await server.run_preflight_audit(mode="changed", include_gradle=True, include_lint=True)
+
+        self.assertTrue(slop_res["ok"])
+        self.assertEqual(
+            slop_res["tasks"],
+            ["spotlessCheck", "pmdTest", "pmdMain", "cpdCheck", "cpdProductionCheck", "rewriteDryRun"],
+        )
+        self.assertNotIn("spotlessCheck", recorded_tasks[1])
+        self.assertNotIn("pmdTest", recorded_tasks[1])
+        self.assertIn("spotlessCheck", recorded_tasks[2])
+        self.assertIn("pmdTest", recorded_tasks[2])
+        self.assertTrue(pre_no_lint["ok"] and pre_with_lint["ok"])
+        diag = server.diagnose_symptom("spotless", include_live_state=False)
+        self.assertEqual(diag["symptom"], "code_quality")
 
 
 if __name__ == "__main__":
