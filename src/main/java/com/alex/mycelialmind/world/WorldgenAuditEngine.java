@@ -359,54 +359,157 @@ public final class WorldgenAuditEngine {
         }
     }
 
+    private static final class AuditAccumulator {
+        final Block relayBlock = ModBlocks.MYCELIAL_NODE.get();
+        final Block incubatorBlock = ModBlocks.INCUBATOR_NODE.get();
+        final Block sentinelBlock = ModBlocks.SENTINEL_NODE.get();
+        final Block myceliumBlock = ModBlocks.CREEPING_MYCELIUM.get();
+        final Block stoneBlock = ModBlocks.MYCELIAL_STONE.get();
+        final Block ventBlock = ModBlocks.SPORE_VENT.get();
+        final Block capBlock = ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get();
+        final Block bulbBlock = ModBlocks.SPORE_BULB.get();
+        final Block tendrilsBlock = ModBlocks.MYCELIAL_TENDRILS.get();
+        final Block sapMossBlock = ModBlocks.ROOT_SAP_MOSS.get();
+        final Block amberBlock = ModBlocks.LUMINESCENT_AMBER_VEIN.get();
+        final Block archBrickBlock = ModBlocks.MYCELIAL_ARCH_BRICK.get();
+        final Block chitinPillarBlock = ModBlocks.CHITIN_PILLAR.get();
+        final boolean isDeepMycelium;
+        final Map<BlockPos, SynapticNodeType> detectedNodes = new HashMap<>();
+        int myceliumCount;
+        int stoneCount;
+        int floraCount;
+        int deepFeatureBlocks;
+        int sampledColumns;
+        int cavernColumns;
+        int multiTierColumns;
+        int bedrockViolations;
+        int chunksScanned;
+
+        AuditAccumulator(boolean isDeepMycelium) {
+            this.isDeepMycelium = isDeepMycelium;
+        }
+
+        boolean isInterestingSectionState(BlockState state) {
+            return state.is(relayBlock)
+                    || state.is(incubatorBlock)
+                    || state.is(sentinelBlock)
+                    || state.is(myceliumBlock)
+                    || state.is(stoneBlock)
+                    || state.is(ventBlock)
+                    || state.is(capBlock)
+                    || state.is(bulbBlock)
+                    || state.is(tendrilsBlock)
+                    || (isDeepMycelium && isDeepFeatureBlock(state.getBlock()));
+        }
+
+        boolean isDeepFeatureBlock(Block block) {
+            return block == sapMossBlock
+                    || block == amberBlock
+                    || block == archBrickBlock
+                    || block == chitinPillarBlock;
+        }
+
+        void recordBlock(Block block, int wx, int wy, int wz) {
+            if (block == relayBlock) {
+                detectedNodes.put(new BlockPos(wx, wy, wz), SynapticNodeType.RELAY);
+            } else if (block == incubatorBlock) {
+                detectedNodes.put(new BlockPos(wx, wy, wz), SynapticNodeType.INCUBATOR);
+            } else if (block == sentinelBlock) {
+                detectedNodes.put(new BlockPos(wx, wy, wz), SynapticNodeType.SENTINEL);
+            } else if (block == myceliumBlock) {
+                myceliumCount++;
+            } else if (block == stoneBlock) {
+                stoneCount++;
+            } else if (block == ventBlock || block == capBlock || block == bulbBlock || block == tendrilsBlock) {
+                floraCount++;
+            } else if (isDeepMycelium && isDeepFeatureBlock(block)) {
+                deepFeatureBlocks++;
+            }
+        }
+    }
+
     public static WorldgenAuditReport runAudit(
             ServerLevel level, BlockPos origin, int radiusChunks, int sanctumGridChunks) {
         long startNs = System.nanoTime();
         ChunkPos centerChunk = new ChunkPos(origin);
-
-        Block relayBlock = ModBlocks.MYCELIAL_NODE.get();
-        Block incubatorBlock = ModBlocks.INCUBATOR_NODE.get();
-        Block sentinelBlock = ModBlocks.SENTINEL_NODE.get();
-        Block myceliumBlock = ModBlocks.CREEPING_MYCELIUM.get();
-        Block stoneBlock = ModBlocks.MYCELIAL_STONE.get();
-        Block ventBlock = ModBlocks.SPORE_VENT.get();
-        Block capBlock = ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get();
-        Block bulbBlock = ModBlocks.SPORE_BULB.get();
-        Block tendrilsBlock = ModBlocks.MYCELIAL_TENDRILS.get();
-        Block sapMossBlock = ModBlocks.ROOT_SAP_MOSS.get();
-        Block amberBlock = ModBlocks.LUMINESCENT_AMBER_VEIN.get();
-        Block archBrickBlock = ModBlocks.MYCELIAL_ARCH_BRICK.get();
-        Block chitinPillarBlock = ModBlocks.CHITIN_PILLAR.get();
         boolean isDeepMycelium = ModDimensions.DEEP_MYCELIUM_LEVEL.equals(level.dimension());
         boolean isNether = Level.NETHER.equals(level.dimension());
         boolean isEnd = Level.END.equals(level.dimension());
 
-        Predicate<BlockState> sectionInteresting = state -> state.is(relayBlock)
-                || state.is(incubatorBlock)
-                || state.is(sentinelBlock)
-                || state.is(myceliumBlock)
-                || state.is(stoneBlock)
-                || state.is(ventBlock)
-                || state.is(capBlock)
-                || state.is(bulbBlock)
-                || state.is(tendrilsBlock)
-                || (isDeepMycelium
-                        && (state.is(sapMossBlock)
-                                || state.is(amberBlock)
-                                || state.is(archBrickBlock)
-                                || state.is(chitinPillarBlock)));
+        AuditAccumulator acc = new AuditAccumulator(isDeepMycelium);
+        scanChunkRange(level, centerChunk, radiusChunks, acc);
 
-        Map<BlockPos, SynapticNodeType> detectedNodes = new HashMap<>();
-        int myceliumCount = 0;
-        int stoneCount = 0;
-        int floraCount = 0;
-        int deepFeatureBlocks = 0;
-        int sampledColumns = 0;
-        int cavernColumns = 0;
-        int multiTierColumns = 0;
-        int bedrockViolations = 0;
-        int chunksScanned = 0;
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        List<BlockPos> surfaceHives = new ArrayList<>();
+        Set<BlockPos> hiveOwnedNodes = new HashSet<>();
+        List<HiveIntegrityReport> hiveIntegrityReports =
+                collectSurfaceHives(level, tracker, acc.detectedNodes, surfaceHives, hiveOwnedNodes);
 
+        List<BlockPos> caveOutbreaks = new ArrayList<>();
+        List<BlockPos> surfaceOutbreaks = new ArrayList<>();
+        int[] nodeTypeCounts =
+                classifyOutbreakNodes(level, acc.detectedNodes, hiveOwnedNodes, caveOutbreaks, surfaceOutbreaks);
+
+        List<BlockPos> allOutbreaks = new ArrayList<>(caveOutbreaks.size() + surfaceOutbreaks.size());
+        allOutbreaks.addAll(caveOutbreaks);
+        allOutbreaks.addAll(surfaceOutbreaks);
+        List<BlockPos> allNodes = new ArrayList<>(acc.detectedNodes.keySet());
+
+        NetworkStats networkStats =
+                computeNetworkStats(allNodes, MycelialConfig.SYNAPTIC_NODE_LINK_RADIUS.get(), tracker);
+        String activeSetLabel = isNether ? "nether_mycelial_breach" : (isEnd ? "end_spore_spire" : "hive_sanctum");
+        SanctumGridStats sanctumGridStats =
+                resolveSanctumGridStats(level, centerChunk, sanctumGridChunks, isNether, isEnd);
+        TerrainQualityStats terrainQualityStats = auditTerrainQuality(level, surfaceHives, surfaceOutbreaks);
+        DeepMyceliumStats deepMyceliumStats =
+                buildDeepMyceliumStats(level, centerChunk, sanctumGridChunks, isDeepMycelium, acc);
+        List<String> failures = collectAuditFailures(
+                level,
+                isNether,
+                isEnd,
+                isDeepMycelium,
+                acc,
+                nodeTypeCounts,
+                hiveIntegrityReports,
+                sanctumGridStats,
+                activeSetLabel,
+                terrainQualityStats,
+                deepMyceliumStats);
+
+        long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
+        return new WorldgenAuditReport(
+                level.dimension().location().toString(),
+                level.getSeed(),
+                origin,
+                radiusChunks,
+                acc.chunksScanned,
+                durationMs,
+                acc.detectedNodes.size(),
+                nodeTypeCounts[0],
+                nodeTypeCounts[1],
+                nodeTypeCounts[2],
+                caveOutbreaks.size(),
+                surfaceOutbreaks.size(),
+                surfaceHives.size(),
+                acc.myceliumCount,
+                acc.stoneCount,
+                acc.floraCount,
+                computeNearestNeighbor(allOutbreaks, allOutbreaks, true, true),
+                computeNearestNeighbor(allOutbreaks, allOutbreaks, true, false),
+                computeNearestNeighbor(surfaceHives, surfaceHives, true, true),
+                computeNearestNeighbor(allOutbreaks, surfaceHives, false, true),
+                computeNearestNeighbor(allNodes, allNodes, true, false),
+                networkStats,
+                hiveIntegrityReports,
+                sanctumGridStats,
+                terrainQualityStats,
+                deepMyceliumStats,
+                failures,
+                failures.isEmpty());
+    }
+
+    private static void scanChunkRange(
+            ServerLevel level, ChunkPos centerChunk, int radiusChunks, AuditAccumulator acc) {
         ServerChunkCache chunkSource = level.getChunkSource();
         int minCx = centerChunk.x - radiusChunks;
         int maxCx = centerChunk.x + radiusChunks;
@@ -417,112 +520,110 @@ public final class WorldgenAuditEngine {
                 chunkSource.getChunkFuture(cx, cz, ChunkStatus.FULL, true);
             }
         }
-
+        Predicate<BlockState> sectionInteresting = acc::isInterestingSectionState;
         int[][] columnProbes = {{3, 3}, {3, 12}, {12, 3}, {12, 12}};
         BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
-
         for (int cx = minCx; cx <= maxCx; cx++) {
             for (int cz = minCz; cz <= maxCz; cz++) {
-                LevelChunk chunk = level.getChunk(cx, cz);
-                chunksScanned++;
-                int baseX = chunk.getPos().getMinBlockX();
-                int baseZ = chunk.getPos().getMinBlockZ();
-                LevelChunkSection[] sections = chunk.getSections();
-                int minSectionY = chunk.getMinSection();
+                scanSingleChunk(level.getChunk(cx, cz), sectionInteresting, columnProbes, probePos, acc);
+            }
+        }
+    }
 
-                for (int sIdx = 0; sIdx < sections.length; sIdx++) {
-                    LevelChunkSection section = sections[sIdx];
-                    if (section == null || section.hasOnlyAir() || !section.maybeHas(sectionInteresting)) {
-                        continue;
-                    }
-                    int baseY = (minSectionY + sIdx) << 4;
-                    for (int ly = 0; ly < 16; ly++) {
-                        int wy = baseY + ly;
-                        for (int lz = 0; lz < 16; lz++) {
-                            int wz = baseZ + lz;
-                            for (int lx = 0; lx < 16; lx++) {
-                                BlockState state = section.getBlockState(lx, ly, lz);
-                                Block block = state.getBlock();
-                                if (block == relayBlock) {
-                                    detectedNodes.put(new BlockPos(baseX + lx, wy, wz), SynapticNodeType.RELAY);
-                                } else if (block == incubatorBlock) {
-                                    detectedNodes.put(new BlockPos(baseX + lx, wy, wz), SynapticNodeType.INCUBATOR);
-                                } else if (block == sentinelBlock) {
-                                    detectedNodes.put(new BlockPos(baseX + lx, wy, wz), SynapticNodeType.SENTINEL);
-                                } else if (block == myceliumBlock) {
-                                    myceliumCount++;
-                                } else if (block == stoneBlock) {
-                                    stoneCount++;
-                                } else if (block == ventBlock
-                                        || block == capBlock
-                                        || block == bulbBlock
-                                        || block == tendrilsBlock) {
-                                    floraCount++;
-                                } else if (isDeepMycelium
-                                        && (block == sapMossBlock
-                                                || block == amberBlock
-                                                || block == archBrickBlock
-                                                || block == chitinPillarBlock)) {
-                                    deepFeatureBlocks++;
-                                }
-                            }
-                        }
-                    }
-                }
+    private static void scanSingleChunk(
+            LevelChunk chunk,
+            Predicate<BlockState> sectionInteresting,
+            int[][] columnProbes,
+            BlockPos.MutableBlockPos probePos,
+            AuditAccumulator acc) {
+        acc.chunksScanned++;
+        int baseX = chunk.getPos().getMinBlockX();
+        int baseZ = chunk.getPos().getMinBlockZ();
+        LevelChunkSection[] sections = chunk.getSections();
+        int minSectionY = chunk.getMinSection();
+        for (int sIdx = 0; sIdx < sections.length; sIdx++) {
+            LevelChunkSection section = sections[sIdx];
+            if (section != null && !section.hasOnlyAir() && section.maybeHas(sectionInteresting)) {
+                scanSectionBlocks(section, (minSectionY + sIdx) << 4, baseX, baseZ, acc);
+            }
+        }
+        if (acc.isDeepMycelium) {
+            sampleDeepChunkColumns(chunk, baseX, baseZ, columnProbes, probePos, acc);
+        }
+    }
 
-                if (isDeepMycelium) {
-                    for (int[] col : columnProbes) {
-                        sampledColumns++;
-                        int wx = baseX + col[0];
-                        int wz = baseZ + col[1];
-                        if (!chunk.getBlockState(probePos.set(wx, 0, wz)).is(Blocks.BEDROCK)
-                                || !chunk.getBlockState(probePos.set(wx, 191, wz))
-                                        .is(Blocks.BEDROCK)) {
-                            bedrockViolations++;
-                        }
-                        int floorBands = 0;
-                        int lastFloorY = Integer.MIN_VALUE;
-                        boolean prevSolidDry = false;
-                        int dryAirStreak = 0;
-                        int candidateFloorY = 0;
-                        for (int y = 20; y <= 168; y++) {
-                            BlockState st = chunk.getBlockState(probePos.set(wx, y, wz));
-                            boolean hasFluid = !st.getFluidState().isEmpty();
-                            boolean solidDry = !hasFluid && !st.isAir() && !st.canBeReplaced();
-                            boolean openDry = !hasFluid && (st.isAir() || st.canBeReplaced());
-                            if (solidDry) {
-                                prevSolidDry = true;
-                                dryAirStreak = 0;
-                                candidateFloorY = y;
-                            } else if (openDry && prevSolidDry) {
-                                dryAirStreak++;
-                                if (dryAirStreak == 3
-                                        && (lastFloorY == Integer.MIN_VALUE || candidateFloorY - lastFloorY >= 6)) {
-                                    floorBands++;
-                                    lastFloorY = candidateFloorY;
-                                }
-                            } else {
-                                prevSolidDry = false;
-                                dryAirStreak = 0;
-                            }
-                        }
-                        if (floorBands >= 1) {
-                            cavernColumns++;
-                        }
-                        if (floorBands >= 2) {
-                            multiTierColumns++;
-                        }
-                    }
+    private static void scanSectionBlocks(
+            LevelChunkSection section, int baseY, int baseX, int baseZ, AuditAccumulator acc) {
+        for (int ly = 0; ly < 16; ly++) {
+            int wy = baseY + ly;
+            for (int lz = 0; lz < 16; lz++) {
+                int wz = baseZ + lz;
+                for (int lx = 0; lx < 16; lx++) {
+                    acc.recordBlock(section.getBlockState(lx, ly, lz).getBlock(), baseX + lx, wy, wz);
                 }
             }
         }
+    }
 
-        // Classify SurfaceHives vs Outbreaks (SurfaceHive places INCUBATOR at origin and SENTINEL at origin+3)
-        List<BlockPos> surfaceHives = new ArrayList<>();
-        Set<BlockPos> hiveOwnedNodes = new HashSet<>();
-        List<HiveIntegrityReport> hiveIntegrityReports = new ArrayList<>();
-        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+    private static void sampleDeepChunkColumns(
+            LevelChunk chunk,
+            int baseX,
+            int baseZ,
+            int[][] columnProbes,
+            BlockPos.MutableBlockPos probePos,
+            AuditAccumulator acc) {
+        for (int[] col : columnProbes) {
+            acc.sampledColumns++;
+            int wx = baseX + col[0];
+            int wz = baseZ + col[1];
+            if (!chunk.getBlockState(probePos.set(wx, 0, wz)).is(Blocks.BEDROCK)
+                    || !chunk.getBlockState(probePos.set(wx, 191, wz)).is(Blocks.BEDROCK)) {
+                acc.bedrockViolations++;
+            }
+            int floorBands = countFloorBandsInColumn(chunk, probePos, wx, wz);
+            if (floorBands >= 1) {
+                acc.cavernColumns++;
+            }
+            if (floorBands >= 2) {
+                acc.multiTierColumns++;
+            }
+        }
+    }
 
+    private static int countFloorBandsInColumn(LevelChunk chunk, BlockPos.MutableBlockPos probePos, int wx, int wz) {
+        int floorBands = 0;
+        int lastFloorY = Integer.MIN_VALUE;
+        boolean prevSolidDry = false;
+        int dryAirStreak = 0;
+        int candidateFloorY = 0;
+        for (int y = 20; y <= 168; y++) {
+            BlockState st = chunk.getBlockState(probePos.set(wx, y, wz));
+            boolean hasFluid = !st.getFluidState().isEmpty();
+            if (!hasFluid && !st.isAir() && !st.canBeReplaced()) {
+                prevSolidDry = true;
+                dryAirStreak = 0;
+                candidateFloorY = y;
+            } else if (!hasFluid && prevSolidDry) {
+                dryAirStreak++;
+                if (dryAirStreak == 3 && (lastFloorY == Integer.MIN_VALUE || candidateFloorY - lastFloorY >= 6)) {
+                    floorBands++;
+                    lastFloorY = candidateFloorY;
+                }
+            } else {
+                prevSolidDry = false;
+                dryAirStreak = 0;
+            }
+        }
+        return floorBands;
+    }
+
+    private static List<HiveIntegrityReport> collectSurfaceHives(
+            ServerLevel level,
+            PurificationZoneTracker tracker,
+            Map<BlockPos, SynapticNodeType> detectedNodes,
+            List<BlockPos> surfaceHives,
+            Set<BlockPos> hiveOwnedNodes) {
+        List<HiveIntegrityReport> reports = new ArrayList<>();
         for (Map.Entry<BlockPos, SynapticNodeType> entry : detectedNodes.entrySet()) {
             if (entry.getValue() != SynapticNodeType.INCUBATOR) {
                 continue;
@@ -533,21 +634,21 @@ public final class WorldgenAuditEngine {
                 surfaceHives.add(pos);
                 hiveOwnedNodes.add(pos);
                 hiveOwnedNodes.add(sentinelPos);
-                hiveIntegrityReports.add(inspectSurfaceHive(level, tracker, pos));
+                reports.add(inspectSurfaceHive(level, tracker, pos));
             }
         }
+        return reports;
+    }
 
-        List<BlockPos> caveOutbreaks = new ArrayList<>();
-        List<BlockPos> surfaceOutbreaks = new ArrayList<>();
-        int relayNodes = 0;
-        int incubatorNodes = 0;
-        int sentinelNodes = 0;
+    private static int[] classifyOutbreakNodes(
+            ServerLevel level,
+            Map<BlockPos, SynapticNodeType> detectedNodes,
+            Set<BlockPos> hiveOwnedNodes,
+            List<BlockPos> caveOutbreaks,
+            List<BlockPos> surfaceOutbreaks) {
+        int[] counts = new int[3];
         for (Map.Entry<BlockPos, SynapticNodeType> entry : detectedNodes.entrySet()) {
-            switch (entry.getValue()) {
-                case RELAY -> relayNodes++;
-                case INCUBATOR -> incubatorNodes++;
-                case SENTINEL -> sentinelNodes++;
-            }
+            counts[entry.getValue().ordinal()]++;
             BlockPos pos = entry.getKey();
             if (hiveOwnedNodes.contains(pos)) {
                 continue;
@@ -559,73 +660,77 @@ public final class WorldgenAuditEngine {
                 caveOutbreaks.add(pos);
             }
         }
+        return counts;
+    }
 
-        List<BlockPos> allOutbreaks = new ArrayList<>(caveOutbreaks.size() + surfaceOutbreaks.size());
-        allOutbreaks.addAll(caveOutbreaks);
-        allOutbreaks.addAll(surfaceOutbreaks);
-        List<BlockPos> allNodes = new ArrayList<>(detectedNodes.keySet());
-
-        DistanceStats outbreakNearestXz = computeNearestNeighbor(allOutbreaks, allOutbreaks, true, true);
-        DistanceStats outbreakNearest3d = computeNearestNeighbor(allOutbreaks, allOutbreaks, true, false);
-        DistanceStats hiveNearestXz = computeNearestNeighbor(surfaceHives, surfaceHives, true, true);
-        DistanceStats outbreakToHiveNearestXz = computeNearestNeighbor(allOutbreaks, surfaceHives, false, true);
-        DistanceStats nodeNearest3d = computeNearestNeighbor(allNodes, allNodes, true, false);
-
-        NetworkStats networkStats =
-                computeNetworkStats(allNodes, MycelialConfig.SYNAPTIC_NODE_LINK_RADIUS.get(), tracker);
-        SanctumGridStats sanctumGridStats;
-        String activeSetLabel;
+    private static SanctumGridStats resolveSanctumGridStats(
+            ServerLevel level, ChunkPos centerChunk, int sanctumGridChunks, boolean isNether, boolean isEnd) {
         if (isNether) {
-            sanctumGridStats = auditStructureSetGrid(
+            return auditStructureSetGrid(
                     level, ModWorldgenKeys.NETHER_MYCELIAL_BREACH_SET, centerChunk, Math.max(sanctumGridChunks, 96));
-            activeSetLabel = "nether_mycelial_breach";
-        } else if (isEnd) {
-            sanctumGridStats = auditStructureSetGrid(
+        }
+        if (isEnd) {
+            return auditStructureSetGrid(
                     level, ModWorldgenKeys.END_SPORE_SPIRE_SET, centerChunk, Math.max(sanctumGridChunks, 96));
-            activeSetLabel = "end_spore_spire";
-        } else {
-            sanctumGridStats = auditSanctumJigsawGrid(level, centerChunk, sanctumGridChunks);
-            activeSetLabel = "hive_sanctum";
         }
-        TerrainQualityStats terrainQualityStats = auditTerrainQuality(level, surfaceHives, surfaceOutbreaks);
-        DeepMyceliumStats deepMyceliumStats;
-        if (isDeepMycelium) {
-            SanctumGridStats matriarchGrid = auditStructureSetGrid(
-                    level, ModWorldgenKeys.MATRIARCH_CITADEL_SET, centerChunk, Math.max(sanctumGridChunks, 96));
-            SanctumGridStats twistedGrid =
-                    auditStructureSetGrid(level, ModWorldgenKeys.TWISTED_CITADEL_SET, centerChunk, sanctumGridChunks);
-            boolean deepOk = cavernColumns > 0
-                    && bedrockViolations == 0
-                    && matriarchGrid.structureSetRegistered()
-                    && matriarchGrid.separationInvariantOk()
-                    && twistedGrid.structureSetRegistered()
-                    && twistedGrid.separationInvariantOk();
-            deepMyceliumStats = new DeepMyceliumStats(
-                    true,
-                    sampledColumns,
-                    cavernColumns,
-                    multiTierColumns,
-                    bedrockViolations,
-                    deepFeatureBlocks,
-                    matriarchGrid,
-                    twistedGrid,
-                    deepOk);
-        } else {
-            deepMyceliumStats = DeepMyceliumStats.inactive();
-        }
+        return auditSanctumJigsawGrid(level, centerChunk, sanctumGridChunks);
+    }
 
+    private static DeepMyceliumStats buildDeepMyceliumStats(
+            ServerLevel level,
+            ChunkPos centerChunk,
+            int sanctumGridChunks,
+            boolean isDeepMycelium,
+            AuditAccumulator acc) {
+        if (!isDeepMycelium) {
+            return DeepMyceliumStats.inactive();
+        }
+        SanctumGridStats matriarchGrid = auditStructureSetGrid(
+                level, ModWorldgenKeys.MATRIARCH_CITADEL_SET, centerChunk, Math.max(sanctumGridChunks, 96));
+        SanctumGridStats twistedGrid =
+                auditStructureSetGrid(level, ModWorldgenKeys.TWISTED_CITADEL_SET, centerChunk, sanctumGridChunks);
+        boolean deepOk = acc.cavernColumns > 0
+                && acc.bedrockViolations == 0
+                && matriarchGrid.structureSetRegistered()
+                && matriarchGrid.separationInvariantOk()
+                && twistedGrid.structureSetRegistered()
+                && twistedGrid.separationInvariantOk();
+        return new DeepMyceliumStats(
+                true,
+                acc.sampledColumns,
+                acc.cavernColumns,
+                acc.multiTierColumns,
+                acc.bedrockViolations,
+                acc.deepFeatureBlocks,
+                matriarchGrid,
+                twistedGrid,
+                deepOk);
+    }
+
+    private static List<String> collectAuditFailures(
+            ServerLevel level,
+            boolean isNether,
+            boolean isEnd,
+            boolean isDeepMycelium,
+            AuditAccumulator acc,
+            int[] nodeTypeCounts,
+            List<HiveIntegrityReport> hiveIntegrityReports,
+            SanctumGridStats sanctumGridStats,
+            String activeSetLabel,
+            TerrainQualityStats terrainQualityStats,
+            DeepMyceliumStats deepMyceliumStats) {
         List<String> failures = new ArrayList<>();
         if (!isNether
                 && !isEnd
-                && chunksScanned > 0
-                && detectedNodes.isEmpty()
-                && myceliumCount == 0
-                && stoneCount == 0
-                && floraCount == 0) {
+                && acc.chunksScanned > 0
+                && acc.detectedNodes.isEmpty()
+                && acc.myceliumCount == 0
+                && acc.stoneCount == 0
+                && acc.floraCount == 0) {
             failures.add(
                     "No Mycelial Mind worldgen content found in scanned chunks; density and integrity checks are inconclusive");
         }
-        if (detectedNodes.size() != relayNodes + incubatorNodes + sentinelNodes) {
+        if (acc.detectedNodes.size() != nodeTypeCounts[0] + nodeTypeCounts[1] + nodeTypeCounts[2]) {
             failures.add("Node type sum mismatch");
         }
         for (HiveIntegrityReport report : hiveIntegrityReports) {
@@ -644,32 +749,7 @@ public final class WorldgenAuditEngine {
                     sanctumGridStats.chunkNearestNeighbor().min(),
                     sanctumGridStats.separationChunks()));
         }
-        if (isNether) {
-            boolean netherCustom = level.registryAccess()
-                    .registry(Registries.STRUCTURE)
-                    .map(reg -> reg.get(ModWorldgenKeys.NETHER_MYCELIAL_BREACH) instanceof NetherBreachStructure)
-                    .orElse(false);
-            if (!netherCustom) {
-                failures.add(
-                        "Structure mycelialmind:nether_mycelial_breach is not registered as NetherBreachStructure");
-            }
-        } else if (isEnd) {
-            boolean endCustom = level.registryAccess()
-                    .registry(Registries.STRUCTURE)
-                    .map(reg -> reg.get(ModWorldgenKeys.END_SPORE_SPIRE) instanceof EndSpireStructure)
-                    .orElse(false);
-            if (!endCustom) {
-                failures.add("Structure mycelialmind:end_spore_spire is not registered as EndSpireStructure");
-            }
-        } else {
-            boolean hiveSanctumCustom = level.registryAccess()
-                    .registry(Registries.STRUCTURE)
-                    .map(reg -> reg.get(ModWorldgenKeys.HIVE_SANCTUM) instanceof HiveSanctumStructure)
-                    .orElse(false);
-            if (!hiveSanctumCustom) {
-                failures.add("Structure mycelialmind:hive_sanctum is not registered as HiveSanctumStructure");
-            }
-        }
+        checkExpectedStructureRegistration(level, isNether, isEnd, failures);
         if (!terrainQualityStats.passed()) {
             failures.add(String.format(
                     Locale.ROOT,
@@ -689,37 +769,24 @@ public final class WorldgenAuditEngine {
                     deepMyceliumStats.matriarchGrid().separationInvariantOk(),
                     deepMyceliumStats.twistedGrid().separationInvariantOk()));
         }
+        return failures;
+    }
 
-        long durationMs = (System.nanoTime() - startNs) / 1_000_000L;
-        return new WorldgenAuditReport(
-                level.dimension().location().toString(),
-                level.getSeed(),
-                origin,
-                radiusChunks,
-                chunksScanned,
-                durationMs,
-                detectedNodes.size(),
-                relayNodes,
-                incubatorNodes,
-                sentinelNodes,
-                caveOutbreaks.size(),
-                surfaceOutbreaks.size(),
-                surfaceHives.size(),
-                myceliumCount,
-                stoneCount,
-                floraCount,
-                outbreakNearestXz,
-                outbreakNearest3d,
-                hiveNearestXz,
-                outbreakToHiveNearestXz,
-                nodeNearest3d,
-                networkStats,
-                hiveIntegrityReports,
-                sanctumGridStats,
-                terrainQualityStats,
-                deepMyceliumStats,
-                failures,
-                failures.isEmpty());
+    private static void checkExpectedStructureRegistration(
+            ServerLevel level, boolean isNether, boolean isEnd, List<String> failures) {
+        var structureKey = isNether
+                ? ModWorldgenKeys.NETHER_MYCELIAL_BREACH
+                : (isEnd ? ModWorldgenKeys.END_SPORE_SPIRE : ModWorldgenKeys.HIVE_SANCTUM);
+        Class<?> expectedClass =
+                isNether ? NetherBreachStructure.class : (isEnd ? EndSpireStructure.class : HiveSanctumStructure.class);
+        boolean ok = level.registryAccess()
+                .registry(Registries.STRUCTURE)
+                .map(reg -> expectedClass.isInstance(reg.get(structureKey)))
+                .orElse(false);
+        if (!ok) {
+            failures.add(
+                    "Structure " + structureKey.location() + " is not registered as " + expectedClass.getSimpleName());
+        }
     }
 
     public static TerrainQualityStats auditTerrainQuality(

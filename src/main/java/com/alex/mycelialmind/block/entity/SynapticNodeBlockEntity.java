@@ -298,6 +298,35 @@ public class SynapticNodeBlockEntity extends BlockEntity {
             return;
         }
         be.tickCounter++;
+        tickNodeTimers(be);
+        if (be.tickCounter % 20 != 0) {
+            return;
+        }
+        if (be.schismTicksRemaining > 0) {
+            tickSchismInfection(serverLevel, pos, be);
+        }
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
+        SynapticNodeType nodeType = be.getNodeType();
+        if (nodeType == SynapticNodeType.SYMBIOTIC) {
+            tickSymbioticNode(serverLevel, pos, be, tracker);
+            return;
+        }
+        tryOutbreakSpread(serverLevel, pos, be);
+        if (be.getVolatileTotal() > 0.0) {
+            tickVolatileBuffer(serverLevel, pos, be);
+        }
+        if (be.tickCounter % 200 == 0 && !tracker.isProtected(pos)) {
+            tryShadowInfiltratorReveal(serverLevel, pos, tracker);
+        }
+        if (tracker.isProtected(pos)) {
+            return;
+        }
+        List<BlockPos> linked = tracker.getLinkedNodes(pos);
+        spawnUnprotectedLinkParticles(serverLevel, pos, linked, be.isAlerted());
+        tickHostileNodeBehavior(serverLevel, pos, be, tracker, nodeType, linked);
+    }
+
+    private static void tickNodeTimers(SynapticNodeBlockEntity be) {
         if (be.alertTicksRemaining > 0) {
             be.alertTicksRemaining--;
             if (be.alertTicksRemaining % 20 == 0) {
@@ -313,189 +342,212 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                 be.setChanged();
             }
         }
+    }
 
-        if (be.tickCounter % 20 != 0) {
+    private static void tickSchismInfection(ServerLevel serverLevel, BlockPos pos, SynapticNodeBlockEntity be) {
+        HiveStrain schism = be.getSchismStrain();
+        serverLevel.sendParticles(
+                ColorParticleOption.create(ModParticles.HIVE_DUST.get(), schism.argbColor()),
+                pos.getX() + 0.5,
+                pos.getY() + 1.0,
+                pos.getZ() + 0.5,
+                8,
+                0.45,
+                0.45,
+                0.45,
+                0.02);
+        for (MycelialMob mob : serverLevel.getEntitiesOfClass(
+                MycelialMob.class,
+                new AABB(pos).inflate(12.0D),
+                mob -> mob.isAlive() && !mob.isAlliedEscort() && !mob.isBossMob())) {
+            if (!mob.isSchismActive()) {
+                mob.infectWithSchism(schism, Math.min(200, be.schismTicksRemaining));
+            }
+        }
+    }
+
+    private static void tryOutbreakSpread(ServerLevel serverLevel, BlockPos pos, SynapticNodeBlockEntity be) {
+        if (!be.outbreakOrigin
+                || be.tickCounter % 100 != 0
+                || !MycelialConfig.MYCELIUM_SPREAD_ENABLED.get()
+                || serverLevel.random.nextDouble() >= MycelialConfig.MYCELIUM_SPREAD_CHANCE.get()) {
             return;
         }
-        if (be.schismTicksRemaining > 0) {
-            HiveStrain schism = be.getSchismStrain();
-            serverLevel.sendParticles(
-                    ColorParticleOption.create(ModParticles.HIVE_DUST.get(), schism.argbColor()),
-                    pos.getX() + 0.5,
-                    pos.getY() + 1.0,
-                    pos.getZ() + 0.5,
-                    8,
-                    0.45,
-                    0.45,
-                    0.45,
-                    0.02);
-            for (MycelialMob mob : serverLevel.getEntitiesOfClass(
-                    MycelialMob.class,
-                    new AABB(pos).inflate(12.0D),
-                    mob -> mob.isAlive() && !mob.isAlliedEscort() && !mob.isBossMob())) {
-                if (!mob.isSchismActive()) {
-                    mob.infectWithSchism(schism, Math.min(200, be.schismTicksRemaining));
-                }
-            }
+        BlockPos growth = com.alex.mycelialmind.world.OutbreakNaturalGrowth.grow(serverLevel, pos, serverLevel.random);
+        if (growth != null) {
+            com.alex.mycelialmind.world.OutbreakSurfaceEmergence.tryEmerge(
+                    serverLevel, pos, growth, serverLevel.random);
         }
+    }
 
-        PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
-        SynapticNodeType nodeType = be.getNodeType();
-        if (nodeType == SynapticNodeType.SYMBIOTIC) {
-            tickSymbioticNode(serverLevel, pos, be, tracker);
+    private static void tickVolatileBuffer(ServerLevel serverLevel, BlockPos pos, SynapticNodeBlockEntity be) {
+        be.bufferAgeTicks += 20;
+        be.setChanged();
+        serverLevel.sendParticles(
+                ModParticles.SYNAPSE_SPARK.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.05,
+                pos.getZ() + 0.5,
+                3,
+                0.3,
+                0.3,
+                0.3,
+                0.02);
+        if (be.bufferAgeTicks >= BUFFER_CONSOLIDATION_TICKS) {
+            be.consolidateVolatileBuffer(serverLevel);
+        }
+    }
+
+    private static void tryShadowInfiltratorReveal(
+            ServerLevel serverLevel, BlockPos pos, PurificationZoneTracker tracker) {
+        HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        if (!hive.hasHabitAdaptation(PlayerHabit.SHADOW_INFILTRATOR)) {
             return;
         }
-
-        if (be.outbreakOrigin
-                && be.tickCounter % 100 == 0
-                && MycelialConfig.MYCELIUM_SPREAD_ENABLED.get()
-                && serverLevel.random.nextDouble() < MycelialConfig.MYCELIUM_SPREAD_CHANCE.get()) {
-            BlockPos growth =
-                    com.alex.mycelialmind.world.OutbreakNaturalGrowth.grow(serverLevel, pos, serverLevel.random);
-            if (growth != null) {
-                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.tryEmerge(
-                        serverLevel, pos, growth, serverLevel.random);
+        AABB revealBox = new AABB(pos).inflate(12.0D);
+        for (Player p : serverLevel.getEntitiesOfClass(Player.class, revealBox)) {
+            if (!p.isCreative() && !p.isSpectator() && !tracker.isProtected(p.blockPosition())) {
+                p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0, false, false));
             }
         }
+        serverLevel.sendParticles(
+                ModParticles.THERMAL_RETICLE.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.0,
+                pos.getZ() + 0.5,
+                1,
+                0.0,
+                0.0,
+                0.0,
+                0.0);
+        serverLevel.sendParticles(
+                ModParticles.SYNAPSE_SPARK.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.0,
+                pos.getZ() + 0.5,
+                6,
+                0.6,
+                0.3,
+                0.6,
+                0.02);
+    }
 
-        if (be.getVolatileTotal() > 0.0) {
-            be.bufferAgeTicks += 20;
-            be.setChanged();
-            serverLevel.sendParticles(
-                    ModParticles.SYNAPSE_SPARK.get(),
-                    pos.getX() + 0.5,
-                    pos.getY() + 1.05,
-                    pos.getZ() + 0.5,
-                    3,
-                    0.3,
-                    0.3,
-                    0.3,
-                    0.02);
-            if (be.bufferAgeTicks >= BUFFER_CONSOLIDATION_TICKS) {
-                be.consolidateVolatileBuffer(serverLevel);
-            }
-        }
-
-        if (be.tickCounter % 200 == 0 && !tracker.isProtected(pos)) {
-            HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-            if (hive.hasHabitAdaptation(PlayerHabit.SHADOW_INFILTRATOR)) {
-                AABB revealBox = new AABB(pos).inflate(12.0D);
-                for (Player p : serverLevel.getEntitiesOfClass(Player.class, revealBox)) {
-                    if (!p.isCreative() && !p.isSpectator() && !tracker.isProtected(p.blockPosition())) {
-                        p.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0, false, false));
-                    }
-                }
-                serverLevel.sendParticles(
-                        ModParticles.THERMAL_RETICLE.get(),
-                        pos.getX() + 0.5,
-                        pos.getY() + 1.0,
-                        pos.getZ() + 0.5,
-                        1,
-                        0.0,
-                        0.0,
-                        0.0,
-                        0.0);
-                serverLevel.sendParticles(
-                        ModParticles.SYNAPSE_SPARK.get(),
-                        pos.getX() + 0.5,
-                        pos.getY() + 1.0,
-                        pos.getZ() + 0.5,
-                        6,
-                        0.6,
-                        0.3,
-                        0.6,
-                        0.02);
-            }
-        }
-
-        if (tracker.isProtected(pos)) {
-            return;
-        }
-
-        List<BlockPos> linked = tracker.getLinkedNodes(pos);
+    private static void spawnUnprotectedLinkParticles(
+            ServerLevel serverLevel, BlockPos pos, List<BlockPos> linked, boolean alerted) {
         // Visual synaptic link beams toward connected nodes (draw once per pair using pos order)
         for (BlockPos other : linked) {
             if (pos.asLong() < other.asLong()) {
-                spawnLinkParticles(serverLevel, pos, other, be.isAlerted());
+                spawnLinkParticles(serverLevel, pos, other, alerted);
             }
         }
+    }
 
+    private static void tickHostileNodeBehavior(
+            ServerLevel serverLevel,
+            BlockPos pos,
+            SynapticNodeBlockEntity be,
+            PurificationZoneTracker tracker,
+            SynapticNodeType nodeType,
+            List<BlockPos> linked) {
         boolean slowedBySymbiotic = tracker.hasNearbySymbioticNode(pos, 32);
         if (nodeType == SynapticNodeType.SENTINEL) {
-            AABB auraBox = new AABB(pos).inflate(14.0D);
-            for (MycelialMob mob : serverLevel.getEntitiesOfClass(MycelialMob.class, auraBox)) {
-                mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 50, 0, false, false));
-                if (mob.getAbsorptionAmount() < 4.0F) {
-                    mob.setAbsorptionAmount(4.0F);
-                }
-            }
-            if (be.tickCounter % 60 == 0) {
-                serverLevel.sendParticles(
-                        ModParticles.ENGRAM.get(),
-                        pos.getX() + 0.5,
-                        pos.getY() + 1.1,
-                        pos.getZ() + 0.5,
-                        5,
-                        0.4,
-                        0.3,
-                        0.4,
-                        0.02);
-            }
+            tickSentinelNode(serverLevel, pos, be);
         } else if (nodeType == SynapticNodeType.RELAY) {
-            if (be.tickCounter % 80 == 0) {
-                AABB healBox = new AABB(pos).inflate(12.0D);
-                for (MycelialMob mob : serverLevel.getEntitiesOfClass(MycelialMob.class, healBox)) {
-                    if (mob.getHealth() < mob.getMaxHealth()) {
-                        mob.heal(1.5F);
-                    }
-                }
-            }
-            if (MycelialConfig.AUTONOMOUS_EXPANSION_ENABLED.get()) {
-                HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-                int tideMult = hive.isFungalTideActive(serverLevel.getGameTime()) ? 2 : 1;
-                int gain = (linked.isEmpty() ? 2 : 4) * tideMult;
-                if (slowedBySymbiotic) {
-                    gain = Math.max(1, (int) Math.floor(gain * 0.75));
-                }
-                be.addBiomassCharge(gain);
-                if (be.biomassCharge >= 100 && (!linked.isEmpty() || hive.getThreatLevel() >= 30.0)) {
-                    matureRelayNode(serverLevel, pos, tracker);
-                }
-            }
+            tickRelayNode(serverLevel, pos, be, tracker, linked, slowedBySymbiotic);
         } else if (nodeType == SynapticNodeType.INCUBATOR) {
-            HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-            if (!canIncubatorOperate(serverLevel, pos, hive, be.isAlerted())) {
-                return;
-            }
-            int tideMult = hive.isFungalTideActive(serverLevel.getGameTime()) ? 2 : 1;
-            int chargeGain = (5 + Math.min(10, linked.size() * 3) + (be.isAlerted() ? 10 : 0)) * tideMult;
-            if (slowedBySymbiotic) {
-                chargeGain = Math.max(1, (int) Math.floor(chargeGain * 0.75));
-            }
-            be.addBiomassCharge(chargeGain);
+            tickIncubatorNode(serverLevel, pos, be, tracker, linked, slowedBySymbiotic);
+        }
+    }
 
-            if (be.biomassCharge >= 100) {
-                Player nearestPlayer =
-                        serverLevel.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 48.0, true);
-                if (nearestPlayer != null && !nearestPlayer.isCreative() && !nearestPlayer.isSpectator()) {
-                    if (dispatchIncubatorSquad(
-                                    serverLevel, pos, nearestPlayer, hive.getThreatLevel(), !linked.isEmpty())
-                            > 0) {
-                        be.biomassCharge = 0;
-                        be.setChanged();
-                    }
-                } else if (MycelialConfig.AUTONOMOUS_EXPANSION_ENABLED.get()
-                        && tracker.countNodes() < MycelialConfig.MAX_AUTONOMOUS_NODES.get()) {
-                    int nearbyArchitects = serverLevel
-                            .getEntitiesOfClass(SporeArchitectEntity.class, new AABB(pos).inflate(32.0D))
-                            .size();
-                    if (nearbyArchitects < 2 && dispatchSporeArchitect(serverLevel, pos)) {
-                        be.biomassCharge = 0;
-                        be.setChanged();
-                    }
+    private static void tickSentinelNode(ServerLevel serverLevel, BlockPos pos, SynapticNodeBlockEntity be) {
+        AABB auraBox = new AABB(pos).inflate(14.0D);
+        for (MycelialMob mob : serverLevel.getEntitiesOfClass(MycelialMob.class, auraBox)) {
+            mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 50, 0, false, false));
+            if (mob.getAbsorptionAmount() < 4.0F) {
+                mob.setAbsorptionAmount(4.0F);
+            }
+        }
+        if (be.tickCounter % 60 == 0) {
+            serverLevel.sendParticles(
+                    ModParticles.ENGRAM.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.1,
+                    pos.getZ() + 0.5,
+                    5,
+                    0.4,
+                    0.3,
+                    0.4,
+                    0.02);
+        }
+    }
+
+    private static void tickRelayNode(
+            ServerLevel serverLevel,
+            BlockPos pos,
+            SynapticNodeBlockEntity be,
+            PurificationZoneTracker tracker,
+            List<BlockPos> linked,
+            boolean slowedBySymbiotic) {
+        if (be.tickCounter % 80 == 0) {
+            AABB healBox = new AABB(pos).inflate(12.0D);
+            for (MycelialMob mob : serverLevel.getEntitiesOfClass(MycelialMob.class, healBox)) {
+                if (mob.getHealth() < mob.getMaxHealth()) {
+                    mob.heal(1.5F);
                 }
             }
         }
+        if (!MycelialConfig.AUTONOMOUS_EXPANSION_ENABLED.get()) {
+            return;
+        }
+        HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        int tideMult = hive.isFungalTideActive(serverLevel.getGameTime()) ? 2 : 1;
+        int gain = computeSymbioticThrottledGain((linked.isEmpty() ? 2 : 4) * tideMult, slowedBySymbiotic);
+        be.addBiomassCharge(gain);
+        if (be.biomassCharge >= 100 && (!linked.isEmpty() || hive.getThreatLevel() >= 30.0)) {
+            matureRelayNode(serverLevel, pos, tracker);
+        }
+    }
+
+    private static void tickIncubatorNode(
+            ServerLevel serverLevel,
+            BlockPos pos,
+            SynapticNodeBlockEntity be,
+            PurificationZoneTracker tracker,
+            List<BlockPos> linked,
+            boolean slowedBySymbiotic) {
+        HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        if (!canIncubatorOperate(serverLevel, pos, hive, be.isAlerted())) {
+            return;
+        }
+        int tideMult = hive.isFungalTideActive(serverLevel.getGameTime()) ? 2 : 1;
+        int baseGain = (5 + Math.min(10, linked.size() * 3) + (be.isAlerted() ? 10 : 0)) * tideMult;
+        be.addBiomassCharge(computeSymbioticThrottledGain(baseGain, slowedBySymbiotic));
+        if (be.biomassCharge < 100) {
+            return;
+        }
+        Player nearestPlayer =
+                serverLevel.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 48.0, true);
+        if (nearestPlayer != null && !nearestPlayer.isCreative() && !nearestPlayer.isSpectator()) {
+            if (dispatchIncubatorSquad(serverLevel, pos, nearestPlayer, hive.getThreatLevel(), !linked.isEmpty()) > 0) {
+                be.biomassCharge = 0;
+                be.setChanged();
+            }
+            return;
+        }
+        if (MycelialConfig.AUTONOMOUS_EXPANSION_ENABLED.get()
+                && tracker.countNodes() < MycelialConfig.MAX_AUTONOMOUS_NODES.get()) {
+            int nearbyArchitects = serverLevel
+                    .getEntitiesOfClass(SporeArchitectEntity.class, new AABB(pos).inflate(32.0D))
+                    .size();
+            if (nearbyArchitects < 2 && dispatchSporeArchitect(serverLevel, pos)) {
+                be.biomassCharge = 0;
+                be.setChanged();
+            }
+        }
+    }
+
+    private static int computeSymbioticThrottledGain(int gain, boolean slowedBySymbiotic) {
+        return slowedBySymbiotic ? Math.max(1, (int) Math.floor(gain * 0.75)) : gain;
     }
 
     public static SynapticNodeType matureRelayNode(ServerLevel level, BlockPos pos, PurificationZoneTracker tracker) {

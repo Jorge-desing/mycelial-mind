@@ -25,98 +25,151 @@ public final class SurfaceOutbreakFissure {
 
     public static boolean generate(
             WorldGenLevel level, BlockPos surface, RandomSource random, HiveProgressionTier tier) {
+        if (!canGenerateSurfaceFissure(level, surface, tier) || !(level.getLevel() instanceof ServerLevel server)) {
+            return false;
+        }
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(server);
+        if (hasProtectedAreaNear(tracker, surface)) {
+            return false;
+        }
+        int rotation = random.nextInt(RING.length);
+        List<BlockPos> route = buildProtectedSpiralRoute(level, tracker, surface, rotation);
+        return route != null && connectRouteToCaveOutbreak(level, tracker, surface, route, rotation, random);
+    }
+
+    private static boolean canGenerateSurfaceFissure(WorldGenLevel level, BlockPos surface, HiveProgressionTier tier) {
         if (TerrainPlacementPolicy.isExcludedSurfaceBiome(level, surface)
                 || TerrainPlacementPolicy.isNearVanillaSurfaceStructure(level, surface, 1)
                 || !TerrainPlacementPolicy.hasSuitableTwoRingSurfaceTerrain(level, surface.above(), 2, 4, 3, 3)) {
             return false;
         }
-        ServerLevel server = level.getLevel() instanceof ServerLevel sl ? sl : null;
-        if (server == null
-                || TerrainPlacementPolicy.isWithinSpawnSafeZone(
+        return level.getLevel() instanceof ServerLevel server
+                && !TerrainPlacementPolicy.isWithinSpawnSafeZone(
                         surface.getX(),
                         surface.getZ(),
                         server.getSharedSpawnPos().getX(),
                         server.getSharedSpawnPos().getZ(),
-                        StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tier))) {
-            return false;
-        }
-        PurificationZoneTracker tracker = PurificationZoneTracker.get(server);
-        // The surface fissure extends up to eight blocks from its anchor.
+                        StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tier));
+    }
+
+    private static boolean hasProtectedAreaNear(PurificationZoneTracker tracker, BlockPos surface) {
         for (int dx = -8; dx <= 8; dx++) {
             for (int dz = -8; dz <= 8; dz++) {
-                if (tracker.isProtected(surface.offset(dx, 0, dz))) return false;
+                if (tracker.isProtected(surface.offset(dx, 0, dz))) {
+                    return true;
+                }
             }
         }
+        return false;
+    }
+
+    private static List<BlockPos> buildProtectedSpiralRoute(
+            WorldGenLevel level, PurificationZoneTracker tracker, BlockPos surface, int rotation) {
         List<BlockPos> route = new ArrayList<>();
-        int rotation = random.nextInt(RING.length);
         for (int depth = 0; depth <= 40; depth++) {
             int[] offset = RING[(rotation + depth) % RING.length];
             BlockPos floor = surface.offset(offset[0], -depth, offset[1]);
             if (!safeRouteCell(level, tracker, floor)) {
-                return false;
+                return null;
             }
             route.add(floor);
-            if (depth < 12) continue;
+        }
+        return route;
+    }
+
+    private static boolean connectRouteToCaveOutbreak(
+            WorldGenLevel level,
+            PurificationZoneTracker tracker,
+            BlockPos surface,
+            List<BlockPos> route,
+            int rotation,
+            RandomSource random) {
+        for (int depth = 12; depth < route.size(); depth++) {
+            BlockPos floor = route.get(depth);
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 BlockPos cave = floor.relative(direction).above();
-                if (intersectsRoute(route, cave)
-                        || !WorldgenFeatureSupport.isSafeToOverwrite(level, cave)
-                        || level.getBlockState(cave).is(ModBlocks.HIVE_PROTECTED_BLOCKS)
-                        || !growthSubstrate(level.getBlockState(cave))
-                        || !level.getFluidState(cave).isEmpty()
-                        || !growthSubstrate(level.getBlockState(cave.below()))
-                        || !level.getBlockState(cave.below()).isSolid()
-                        || !level.getBlockState(cave).isFaceSturdy(level, cave, Direction.UP)
-                        || !level.getBlockState(cave.above()).isAir()
-                        || !level.getBlockState(cave.above(2)).isAir()
-                        || !TerrainPlacementPolicy.hasSafeSubterraneanOutbreakFooting(level, cave)
-                        || tracker.isProtected(cave)) continue;
-                if (!MycelialOutbreakFeature.generateOutbreakAt(level, cave, random)) continue;
-                MycelialOutbreakFeature.buildFissure(level, surface, random, false);
-                for (BlockPos step : route) {
-                    BlockState floorState = level.getBlockState(step);
-                    if (!(floorState.is(BlockTags.BASE_STONE_OVERWORLD)
-                            || floorState.is(BlockTags.DIRT)
-                            || floorState.is(ModBlocks.MYCELIAL_STONE.get()))) {
-                        level.setBlock(step, Blocks.STONE.defaultBlockState(), 2);
-                    }
-                    for (int height = 1; height <= 3; height++) {
-                        level.setBlock(step.above(height), Blocks.CAVE_AIR.defaultBlockState(), 2);
-                    }
+                if (canAnchorCaveOutbreak(level, tracker, route, cave)
+                        && MycelialOutbreakFeature.generateOutbreakAt(level, cave, random)) {
+                    excavateFissureAndPassage(level, tracker, surface, route, cave, rotation, random);
+                    return true;
                 }
-                // Overlapping, uneven ellipsoids turn the narrow route into a cave-like fissure.
-                // The planned floor is retained so the descent and mycelial growth remain continuous.
-                for (int i = 0; i < route.size(); i++) {
-                    BlockPos step = route.get(i);
-                    for (int dx = -2; dx <= 2; dx++) {
-                        for (int dz = -2; dz <= 2; dz++) {
-                            for (int h = 1; h <= 4; h++) {
-                                double shape = (dx * dx + dz * dz) / 5.5D + (h - 1.8D) * (h - 1.8D) / 5.0D;
-                                double irregularity = ((i * 17 + dx * 13 + dz * 7 + h * 11) & 7) * 0.035D;
-                                BlockPos air = step.offset(dx, h, dz);
-                                if (shape + irregularity >= 1.0D
-                                        || air.equals(cave)
-                                        || air.equals(cave.below())
-                                        || isRouteFloor(route, air)
-                                        || !safeExcavation(level, tracker, air)) continue;
-                                if (!level.getBlockState(air).isAir())
-                                    level.setBlock(air, Blocks.CAVE_AIR.defaultBlockState(), 2);
-                            }
-                        }
-                    }
-                }
-                // A visible organic edge marks the opening; living mycelium grows later from the cave node.
-                BlockPos rim = surface.relative(Direction.from2DDataValue(rotation / 4), 4);
-                if (WorldgenFeatureSupport.isSafeToOverwrite(level, rim)
-                        && !level.getBlockState(rim).is(ModBlocks.HIVE_PROTECTED_BLOCKS)
-                        && natural(level.getBlockState(rim))
-                        && level.getFluidState(rim).isEmpty()) {
-                    level.setBlock(rim, ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState(), 2);
-                }
-                return true;
             }
         }
         return false;
+    }
+
+    private static boolean canAnchorCaveOutbreak(
+            WorldGenLevel level, PurificationZoneTracker tracker, List<BlockPos> route, BlockPos cave) {
+        return !intersectsRoute(route, cave)
+                && WorldgenFeatureSupport.isSafeToOverwrite(level, cave)
+                && !level.getBlockState(cave).is(ModBlocks.HIVE_PROTECTED_BLOCKS)
+                && growthSubstrate(level.getBlockState(cave))
+                && level.getFluidState(cave).isEmpty()
+                && growthSubstrate(level.getBlockState(cave.below()))
+                && level.getBlockState(cave.below()).isSolid()
+                && level.getBlockState(cave).isFaceSturdy(level, cave, Direction.UP)
+                && level.getBlockState(cave.above()).isAir()
+                && level.getBlockState(cave.above(2)).isAir()
+                && TerrainPlacementPolicy.hasSafeSubterraneanOutbreakFooting(level, cave)
+                && !tracker.isProtected(cave);
+    }
+
+    private static void excavateFissureAndPassage(
+            WorldGenLevel level,
+            PurificationZoneTracker tracker,
+            BlockPos surface,
+            List<BlockPos> route,
+            BlockPos cave,
+            int rotation,
+            RandomSource random) {
+        MycelialOutbreakFeature.buildFissure(level, surface, random, false);
+        for (BlockPos step : route) {
+            BlockState floorState = level.getBlockState(step);
+            if (!(floorState.is(BlockTags.BASE_STONE_OVERWORLD)
+                    || floorState.is(BlockTags.DIRT)
+                    || floorState.is(ModBlocks.MYCELIAL_STONE.get()))) {
+                level.setBlock(step, Blocks.STONE.defaultBlockState(), 2);
+            }
+            for (int height = 1; height <= 3; height++) {
+                level.setBlock(step.above(height), Blocks.CAVE_AIR.defaultBlockState(), 2);
+            }
+        }
+        for (int i = 0; i < route.size(); i++) {
+            carveEllipsoidStep(level, tracker, route, cave, route.get(i), i);
+        }
+        BlockPos rim = surface.relative(Direction.from2DDataValue(rotation / 4), 4);
+        if (WorldgenFeatureSupport.isSafeToOverwrite(level, rim)
+                && !level.getBlockState(rim).is(ModBlocks.HIVE_PROTECTED_BLOCKS)
+                && natural(level.getBlockState(rim))
+                && level.getFluidState(rim).isEmpty()) {
+            level.setBlock(rim, ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState(), 2);
+        }
+    }
+
+    private static void carveEllipsoidStep(
+            WorldGenLevel level,
+            PurificationZoneTracker tracker,
+            List<BlockPos> route,
+            BlockPos cave,
+            BlockPos step,
+            int stepIndex) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int h = 1; h <= 4; h++) {
+                    double shape = (dx * dx + dz * dz) / 5.5D + (h - 1.8D) * (h - 1.8D) / 5.0D;
+                    double irregularity = ((stepIndex * 17 + dx * 13 + dz * 7 + h * 11) & 7) * 0.035D;
+                    BlockPos air = step.offset(dx, h, dz);
+                    if (shape + irregularity < 1.0D
+                            && !air.equals(cave)
+                            && !air.equals(cave.below())
+                            && !isRouteFloor(route, air)
+                            && safeExcavation(level, tracker, air)
+                            && !level.getBlockState(air).isAir()) {
+                        level.setBlock(air, Blocks.CAVE_AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
     }
 
     private static boolean intersectsRoute(List<BlockPos> route, BlockPos pos) {

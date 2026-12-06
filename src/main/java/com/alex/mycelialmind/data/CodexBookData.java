@@ -71,74 +71,97 @@ public record CodexBookData(
         JsonArray chArr = root.getAsJsonArray("chapters");
         if (chArr != null) {
             for (JsonElement chEl : chArr) {
-                if (!chEl.isJsonObject()) continue;
-                JsonObject chObj = chEl.getAsJsonObject();
-                List<Entry> entries = new ArrayList<>();
-                JsonArray eArr = chObj.getAsJsonArray("entries");
-                if (eArr != null) {
-                    for (JsonElement eEl : eArr) {
-                        if (!eEl.isJsonObject()) continue;
-                        JsonObject eObj = eEl.getAsJsonObject();
-                        List<Page> pages = new ArrayList<>();
-                        JsonArray pArr = eObj.getAsJsonArray("pages");
-                        if (pArr != null) {
-                            for (JsonElement pEl : pArr) {
-                                if (!pEl.isJsonObject()) continue;
-                                JsonObject pObj = pEl.getAsJsonObject();
-                                pages.add(new Page(
-                                        getInt(pObj, "page_number", pages.size() + 1),
-                                        getStr(pObj, "id", ""),
-                                        getStr(pObj, "type", "text"),
-                                        getStr(pObj, "title_key", ""),
-                                        getStr(pObj, "text_key", ""),
-                                        getBool(pObj, "is_spoiler", false),
-                                        getOptStr(pObj, "item_id"),
-                                        getOptStr(pObj, "recipe_id"),
-                                        getOptStr(pObj, "recipe_id_2"),
-                                        getOptStr(pObj, "title2_key"),
-                                        getOptStr(pObj, "entity_id"),
-                                        getOptStr(pObj, "entity_name_key"),
-                                        getFloat(pObj, "entity_scale", 0.85F),
-                                        getOptStr(pObj, "accent_color")));
-                            }
-                        }
-                        List<String> parents = new ArrayList<>();
-                        if (eObj.has("parents") && eObj.get("parents").isJsonArray()) {
-                            for (JsonElement pEl : eObj.getAsJsonArray("parents")) {
-                                if (pEl != null && pEl.isJsonPrimitive()) {
-                                    String raw = pEl.getAsString();
-                                    int slash = raw.indexOf('/');
-                                    String normalized = slash >= 0 ? raw.substring(slash + 1) : raw;
-                                    if (!normalized.isBlank()) {
-                                        parents.add(normalized);
-                                    }
-                                }
-                            }
-                        }
-                        entries.add(new Entry(
-                                getStr(eObj, "id", ""),
-                                getInt(eObj, "order", entries.size() + 1),
-                                getStr(eObj, "title_key", ""),
-                                getStr(eObj, "subtitle_key", ""),
-                                getStr(eObj, "icon_item", "mycelialmind:bio_scanner"),
-                                getStr(eObj, "unlock_gate", "always"),
-                                getInt(eObj, "x", 0),
-                                getInt(eObj, "y", 0),
-                                List.copyOf(parents),
-                                List.copyOf(pages)));
-                    }
+                if (chEl.isJsonObject()) {
+                    chapters.add(parseChapter(chEl.getAsJsonObject(), chapters.size() + 1));
                 }
-                chapters.add(new Chapter(
-                        getStr(chObj, "id", ""),
-                        getInt(chObj, "number", chapters.size() + 1),
-                        getStr(chObj, "title_key", ""),
-                        getStr(chObj, "subtitle_key", ""),
-                        getStr(chObj, "icon_item", "mycelialmind:bio_scanner"),
-                        getStr(chObj, "unlock_gate", "always"),
-                        List.copyOf(entries)));
             }
         }
         return new CodexBookData(bookId, titleKey, subtitleKey, tooltipKey, List.copyOf(chapters));
+    }
+
+    private static Chapter parseChapter(JsonObject chObj, int defaultNumber) {
+        List<Entry> entries = new ArrayList<>();
+        JsonArray eArr = chObj.getAsJsonArray("entries");
+        if (eArr != null) {
+            for (JsonElement eEl : eArr) {
+                if (eEl.isJsonObject()) {
+                    entries.add(parseEntry(eEl.getAsJsonObject(), entries.size() + 1));
+                }
+            }
+        }
+        return new Chapter(
+                getStr(chObj, "id", ""),
+                getInt(chObj, "number", defaultNumber),
+                getStr(chObj, "title_key", ""),
+                getStr(chObj, "subtitle_key", ""),
+                getStr(chObj, "icon_item", "mycelialmind:bio_scanner"),
+                getStr(chObj, "unlock_gate", "always"),
+                List.copyOf(entries));
+    }
+
+    private static Entry parseEntry(JsonObject eObj, int defaultOrder) {
+        return new Entry(
+                getStr(eObj, "id", ""),
+                getInt(eObj, "order", defaultOrder),
+                getStr(eObj, "title_key", ""),
+                getStr(eObj, "subtitle_key", ""),
+                getStr(eObj, "icon_item", "mycelialmind:bio_scanner"),
+                getStr(eObj, "unlock_gate", "always"),
+                getInt(eObj, "x", 0),
+                getInt(eObj, "y", 0),
+                parseParents(eObj),
+                parsePages(eObj));
+    }
+
+    private static List<Page> parsePages(JsonObject eObj) {
+        List<Page> pages = new ArrayList<>();
+        JsonArray pArr = eObj.getAsJsonArray("pages");
+        if (pArr == null) {
+            return List.of();
+        }
+        for (JsonElement pEl : pArr) {
+            if (pEl.isJsonObject()) {
+                pages.add(parsePage(pEl.getAsJsonObject(), pages.size() + 1));
+            }
+        }
+        return List.copyOf(pages);
+    }
+
+    private static Page parsePage(JsonObject pObj, int defaultPageNumber) {
+        return new Page(
+                getInt(pObj, "page_number", defaultPageNumber),
+                getStr(pObj, "id", ""),
+                getStr(pObj, "type", "text"),
+                getStr(pObj, "title_key", ""),
+                getStr(pObj, "text_key", ""),
+                getBool(pObj, "is_spoiler", false),
+                getOptStr(pObj, "item_id"),
+                getOptStr(pObj, "recipe_id"),
+                getOptStr(pObj, "recipe_id_2"),
+                getOptStr(pObj, "title2_key"),
+                getOptStr(pObj, "entity_id"),
+                getOptStr(pObj, "entity_name_key"),
+                getFloat(pObj, "entity_scale", 0.85F),
+                getOptStr(pObj, "accent_color"));
+    }
+
+    private static List<String> parseParents(JsonObject eObj) {
+        if (!eObj.has("parents") || !eObj.get("parents").isJsonArray()) {
+            return List.of();
+        }
+        List<String> parents = new ArrayList<>();
+        for (JsonElement pEl : eObj.getAsJsonArray("parents")) {
+            if (pEl == null || !pEl.isJsonPrimitive()) {
+                continue;
+            }
+            String raw = pEl.getAsString();
+            int slash = raw.indexOf('/');
+            String normalized = slash >= 0 ? raw.substring(slash + 1) : raw;
+            if (!normalized.isBlank()) {
+                parents.add(normalized);
+            }
+        }
+        return List.copyOf(parents);
     }
 
     private static String getStr(JsonObject obj, String key, String def) {

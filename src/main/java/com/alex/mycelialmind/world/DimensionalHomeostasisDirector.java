@@ -670,115 +670,102 @@ public final class DimensionalHomeostasisDirector {
         DimensionalHomeostasisSavedData data = DimensionalHomeostasisSavedData.get(level);
         Set<UUID> affectedEntities = new HashSet<>();
         for (ServerPlayer player : level.players()) {
-            if (player.isSpectator() || player.isCreative()) {
-                continue;
-            }
-            ChunkPos cp = new ChunkPos(player.blockPosition());
-            double stress = data.getEffectiveNeighborhoodStress(cp);
-            if (DimensionalHomeostasisEngine.stageForStress(stress) != HomeostasisStage.IMMUNE_RESPONSE) {
-                continue;
-            }
-            spawnAmbientCeilingAcidColumns(level, player.blockPosition());
-            applyAcidRainPulseToEntity(level, player, stress);
-
-            AABB area = player.getBoundingBox().inflate(24.0D);
-            for (MycelialMob mob : level.getEntitiesOfClass(MycelialMob.class, area)) {
-                if (mob.isAlive()
-                        && affectedEntities.add(mob.getUUID())
-                        && isExposedToCeilingAcidRain(level, mob.blockPosition())) {
-                    mob.heal(1.5F);
-                    mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false));
-                    level.sendParticles(
-                            ModParticles.SPORE_FALL.get(),
-                            mob.getX(),
-                            mob.getY() + 1.0,
-                            mob.getZ(),
-                            4,
-                            0.3,
-                            0.3,
-                            0.3,
-                            0.01);
-                }
-            }
-            for (PurifierDroneEntity drone : level.getEntitiesOfClass(PurifierDroneEntity.class, area)) {
-                if (drone.isAlive()
-                        && affectedEntities.add(drone.getUUID())
-                        && isExposedToCeilingAcidRain(level, drone.blockPosition())) {
-                    drone.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), 1.0F);
-                    drone.setJammedTicks(Math.max(drone.getJammedTicks(), 60));
-                }
-            }
-            for (MycelialChimeraEntity chimera : level.getEntitiesOfClass(MycelialChimeraEntity.class, area)) {
-                if (chimera.isAlive()
-                        && affectedEntities.add(chimera.getUUID())
-                        && isExposedToCeilingAcidRain(level, chimera.blockPosition())) {
-                    float delta = LivingBattlefieldSystem.computeChimeraAcidRainDelta(
-                            chimera.hasGene(AdaptationTrait.FIRE_RESISTANT),
-                            chimera.hasGene(AdaptationTrait.MAGIC_CARAPACE));
-                    if (delta > 0.0F) {
-                        chimera.heal(delta);
-                        level.sendParticles(
-                                ModParticles.SPORE_FALL.get(),
-                                chimera.getX(),
-                                chimera.getY() + 1.0,
-                                chimera.getZ(),
-                                4,
-                                0.3,
-                                0.3,
-                                0.3,
-                                0.01);
-                    } else if (delta < 0.0F) {
-                        chimera.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), -delta);
-                        level.sendParticles(
-                                ModParticles.ACID_DROPLET.get(),
-                                chimera.getX(),
-                                chimera.getY() + 1.0,
-                                chimera.getZ(),
-                                4,
-                                0.3,
-                                0.3,
-                                0.3,
-                                0.01);
-                    }
-                }
-            }
-            for (ColonySymbiontEntity symbiont : level.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
-                if (symbiont.isAlive()
-                        && affectedEntities.add(symbiont.getUUID())
-                        && isExposedToCeilingAcidRain(level, symbiont.blockPosition())) {
-                    SovereignColonyData symbiontColony = symbiont.getColonyData(level);
-                    boolean protectedByColony = (symbiontColony != null
-                                    && symbiontColony.hasTrait(SovereignTrait.APEX_GUARDIAN_MATRIX))
-                            || PurificationZoneTracker.get(level).hasNearbySymbioticNode(symbiont.blockPosition(), 16);
-                    if (protectedByColony) {
-                        symbiont.heal(1.0F);
-                        level.sendParticles(
-                                ModParticles.SPORE_FALL.get(),
-                                symbiont.getX(),
-                                symbiont.getY() + 0.8,
-                                symbiont.getZ(),
-                                3,
-                                0.25,
-                                0.25,
-                                0.25,
-                                0.01);
-                    } else {
-                        symbiont.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), 0.5F);
-                        level.sendParticles(
-                                ModParticles.ACID_DROPLET.get(),
-                                symbiont.getX(),
-                                symbiont.getY() + 0.8,
-                                symbiont.getZ(),
-                                3,
-                                0.25,
-                                0.25,
-                                0.25,
-                                0.01);
-                    }
-                }
+            if (!player.isSpectator() && !player.isCreative()) {
+                tickPlayerAcidRainZone(level, data, player, affectedEntities);
             }
         }
+        corrodeImmuneResponseTurrets(level, data);
+    }
 
+    private static void tickPlayerAcidRainZone(
+            ServerLevel level, DimensionalHomeostasisSavedData data, ServerPlayer player, Set<UUID> affectedEntities) {
+        double stress = data.getEffectiveNeighborhoodStress(new ChunkPos(player.blockPosition()));
+        if (DimensionalHomeostasisEngine.stageForStress(stress) != HomeostasisStage.IMMUNE_RESPONSE) {
+            return;
+        }
+        spawnAmbientCeilingAcidColumns(level, player.blockPosition());
+        applyAcidRainPulseToEntity(level, player, stress);
+        AABB area = player.getBoundingBox().inflate(24.0D);
+        applyAcidRainToMycelialMobs(level, area, affectedEntities);
+        applyAcidRainToPurifierDrones(level, area, affectedEntities);
+        applyAcidRainToChimeras(level, area, affectedEntities);
+        applyAcidRainToSymbionts(level, area, affectedEntities);
+    }
+
+    private static void applyAcidRainToMycelialMobs(ServerLevel level, AABB area, Set<UUID> affected) {
+        for (MycelialMob mob : level.getEntitiesOfClass(MycelialMob.class, area)) {
+            if (isAcidRainTarget(level, mob, affected)) {
+                mob.heal(1.5F);
+                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 0, false, false));
+                spawnAcidRainParticles(level, ModParticles.SPORE_FALL.get(), mob, 1.0, 4, 0.3);
+            }
+        }
+    }
+
+    private static void applyAcidRainToPurifierDrones(ServerLevel level, AABB area, Set<UUID> affected) {
+        for (PurifierDroneEntity drone : level.getEntitiesOfClass(PurifierDroneEntity.class, area)) {
+            if (isAcidRainTarget(level, drone, affected)) {
+                drone.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), 1.0F);
+                drone.setJammedTicks(Math.max(drone.getJammedTicks(), 60));
+            }
+        }
+    }
+
+    private static void applyAcidRainToChimeras(ServerLevel level, AABB area, Set<UUID> affected) {
+        for (MycelialChimeraEntity chimera : level.getEntitiesOfClass(MycelialChimeraEntity.class, area)) {
+            if (!isAcidRainTarget(level, chimera, affected)) {
+                continue;
+            }
+            float delta = LivingBattlefieldSystem.computeChimeraAcidRainDelta(
+                    chimera.hasGene(AdaptationTrait.FIRE_RESISTANT), chimera.hasGene(AdaptationTrait.MAGIC_CARAPACE));
+            if (delta > 0.0F) {
+                chimera.heal(delta);
+                spawnAcidRainParticles(level, ModParticles.SPORE_FALL.get(), chimera, 1.0, 4, 0.3);
+            } else if (delta < 0.0F) {
+                chimera.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), -delta);
+                spawnAcidRainParticles(level, ModParticles.ACID_DROPLET.get(), chimera, 1.0, 4, 0.3);
+            }
+        }
+    }
+
+    private static void applyAcidRainToSymbionts(ServerLevel level, AABB area, Set<UUID> affected) {
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        for (ColonySymbiontEntity symbiont : level.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
+            if (!isAcidRainTarget(level, symbiont, affected)) {
+                continue;
+            }
+            SovereignColonyData colony = symbiont.getColonyData(level);
+            boolean protectedByColony = (colony != null && colony.hasTrait(SovereignTrait.APEX_GUARDIAN_MATRIX))
+                    || tracker.hasNearbySymbioticNode(symbiont.blockPosition(), 16);
+            if (protectedByColony) {
+                symbiont.heal(1.0F);
+                spawnAcidRainParticles(level, ModParticles.SPORE_FALL.get(), symbiont, 0.8, 3, 0.25);
+            } else {
+                symbiont.hurt(ModDamageTypes.source(level, ModDamageTypes.ACID_RAIN), 0.5F);
+                spawnAcidRainParticles(level, ModParticles.ACID_DROPLET.get(), symbiont, 0.8, 3, 0.25);
+            }
+        }
+    }
+
+    private static boolean isAcidRainTarget(
+            ServerLevel level, net.minecraft.world.entity.LivingEntity entity, Set<UUID> affected) {
+        return entity.isAlive()
+                && affected.add(entity.getUUID())
+                && isExposedToCeilingAcidRain(level, entity.blockPosition());
+    }
+
+    private static void spawnAcidRainParticles(
+            ServerLevel level,
+            net.minecraft.core.particles.SimpleParticleType particle,
+            net.minecraft.world.entity.LivingEntity entity,
+            double yOffset,
+            int count,
+            double spread) {
+        level.sendParticles(
+                particle, entity.getX(), entity.getY() + yOffset, entity.getZ(), count, spread, spread, spread, 0.01);
+    }
+
+    private static void corrodeImmuneResponseTurrets(ServerLevel level, DimensionalHomeostasisSavedData data) {
         for (long key : data.getTrackedChunkKeys()) {
             ChunkPos cp = new ChunkPos(key);
             if (data.getStage(cp) != HomeostasisStage.IMMUNE_RESPONSE) {

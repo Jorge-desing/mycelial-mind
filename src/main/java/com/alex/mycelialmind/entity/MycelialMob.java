@@ -1607,6 +1607,36 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     }
 
     private void tickTacticalCommandState(ServerLevel serverLevel) {
+        tickDesyncAndFrenzyTimers(serverLevel);
+        syncFrenzySpeedModifier();
+        if (isBossMob() || ((this.tickCount + this.getId()) % 10) != 0) {
+            return;
+        }
+        if (PurificationZoneTracker.get(serverLevel).isProtected(this.blockPosition())) {
+            if (getDesyncTicks() < 40) {
+                triggerDesync(SynapticCommandSystem.DESYNC_DURATION_TICKS);
+            }
+            return;
+        }
+        if (isDesynced()) {
+            setPhalanxActive(false);
+            setCommandRole(SynapticCommandSystem.CommandRole.NONE);
+            return;
+        }
+        List<MycelialMob> squad = serverLevel.getEntitiesOfClass(
+                MycelialMob.class,
+                this.getBoundingBox().inflate(SynapticCommandSystem.COMMAND_LINK_RADIUS),
+                ally -> ally.isAlive() && !ally.isBossMob() && !ally.isDesynced());
+        MycelialMob leader = updateSquadLeaderAndRole(serverLevel, squad);
+        updatePhalanxState(squad, leader);
+        maybeTriggerCasualtyFrenzy(serverLevel, leader);
+        syncBrainProfileForCommandState(serverLevel);
+        if (leader == this) {
+            broadcastLeaderOrderToSquad(serverLevel, squad);
+        }
+    }
+
+    private void tickDesyncAndFrenzyTimers(ServerLevel serverLevel) {
         int desync = getDesyncTicks();
         if (desync > 0) {
             setDesyncTicks(desync - 1);
@@ -1639,40 +1669,25 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                         0.02);
             }
         }
+    }
 
+    private void syncFrenzySpeedModifier() {
         AttributeInstance speedAttr = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speedAttr != null) {
-            boolean hasMod = speedAttr.getModifier(FRENZY_SPEED_MODIFIER_ID) != null;
-            boolean wantMod = isFrenzyActive();
-            if (wantMod && !hasMod) {
-                speedAttr.addTransientModifier(new AttributeModifier(
-                        FRENZY_SPEED_MODIFIER_ID, 0.22D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            } else if (!wantMod && hasMod) {
-                speedAttr.removeModifier(FRENZY_SPEED_MODIFIER_ID);
-            }
-        }
-
-        if (isBossMob() || ((this.tickCount + this.getId()) % 10) != 0) {
+        if (speedAttr == null) {
             return;
         }
-
-        if (PurificationZoneTracker.get(serverLevel).isProtected(this.blockPosition())) {
-            if (getDesyncTicks() < 40) {
-                triggerDesync(SynapticCommandSystem.DESYNC_DURATION_TICKS);
-            }
-            return;
+        boolean hasMod = speedAttr.getModifier(FRENZY_SPEED_MODIFIER_ID) != null;
+        boolean wantMod = isFrenzyActive();
+        if (wantMod && !hasMod) {
+            speedAttr.addTransientModifier(new AttributeModifier(
+                    FRENZY_SPEED_MODIFIER_ID, 0.22D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        } else if (!wantMod && hasMod) {
+            speedAttr.removeModifier(FRENZY_SPEED_MODIFIER_ID);
         }
+    }
 
-        if (isDesynced()) {
-            setPhalanxActive(false);
-            setCommandRole(SynapticCommandSystem.CommandRole.NONE);
-            return;
-        }
-
-        List<MycelialMob> squad = serverLevel.getEntitiesOfClass(
-                MycelialMob.class,
-                this.getBoundingBox().inflate(SynapticCommandSystem.COMMAND_LINK_RADIUS),
-                ally -> ally.isAlive() && !ally.isBossMob() && !ally.isDesynced());
+    @org.jetbrains.annotations.Nullable
+    private MycelialMob updateSquadLeaderAndRole(ServerLevel serverLevel, List<MycelialMob> squad) {
         MycelialMob leader = SynapticCommandSystem.selectSquadLeader(squad);
         if (leader == this) {
             setCommandRole(SynapticCommandSystem.CommandRole.LEADER);
@@ -1697,56 +1712,67 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         } else {
             setCommandRole(SynapticCommandSystem.CommandRole.NONE);
         }
+        return leader;
+    }
 
+    private void updatePhalanxState(List<MycelialMob> squad, @org.jetbrains.annotations.Nullable MycelialMob leader) {
         LivingEntity target = this.getTarget();
-        if ((this instanceof ChitinBruteEntity || this instanceof ColonyWardenEntity)
-                && target != null
-                && target.isAlive()) {
-            boolean hasRangedNearby = false;
-            for (MycelialMob ally : squad) {
-                if (ally != this
-                        && (ally instanceof AcidSpitterEntity || ally instanceof SynapseWeaverEntity)
-                        && ally.distanceToSqr(this) <= 144.0D) {
-                    hasRangedNearby = true;
-                    break;
-                }
-            }
-            setPhalanxActive(hasRangedNearby && leader != null);
-        } else {
+        boolean eligibleTank = this instanceof ChitinBruteEntity || this instanceof ColonyWardenEntity;
+        if (!eligibleTank || target == null || !target.isAlive() || leader == null) {
             setPhalanxActive(false);
+            return;
         }
+        boolean hasRangedNearby = false;
+        for (MycelialMob ally : squad) {
+            if (ally != this
+                    && (ally instanceof AcidSpitterEntity || ally instanceof SynapseWeaverEntity)
+                    && ally.distanceToSqr(this) <= 144.0D) {
+                hasRangedNearby = true;
+                break;
+            }
+        }
+        setPhalanxActive(hasRangedNearby);
+    }
 
-        if (leader != null
-                && !isFrenzyActive()
-                && HiveBlackboard.countRecentCasualtiesNear(
-                                serverLevel,
-                                this.blockPosition(),
-                                SynapticCommandSystem.CASUALTY_RADIUS_SQ,
-                                SynapticCommandSystem.CASUALTY_WINDOW_TICKS)
-                        >= SynapticCommandSystem.CASUALTY_FRENZY_THRESHOLD) {
+    private void maybeTriggerCasualtyFrenzy(
+            ServerLevel serverLevel, @org.jetbrains.annotations.Nullable MycelialMob leader) {
+        if (leader == null || isFrenzyActive()) {
+            return;
+        }
+        if (HiveBlackboard.countRecentCasualtiesNear(
+                        serverLevel,
+                        this.blockPosition(),
+                        SynapticCommandSystem.CASUALTY_RADIUS_SQ,
+                        SynapticCommandSystem.CASUALTY_WINDOW_TICKS)
+                >= SynapticCommandSystem.CASUALTY_FRENZY_THRESHOLD) {
             triggerFrenzy(SynapticCommandSystem.FRENZY_DURATION_TICKS);
         }
+    }
 
+    private void syncBrainProfileForCommandState(ServerLevel serverLevel) {
         HiveBrain<MycelialMob> brain = getHiveBrain();
-        if (brain != null) {
-            String activeProfile = brain.getActiveProfile();
-            if ("desync".equals(activeProfile) && !isDesynced()) {
-                applyBrainProfile(serverLevel, this, isFrenzyActive() ? "frenzy" : "default");
-            } else if ("frenzy".equals(activeProfile) && !isFrenzyActive() && !isDesynced()) {
-                applyBrainProfile(serverLevel, this, "default");
-            }
+        if (brain == null || isDesynced()) {
+            return;
         }
-        if (leader == this) {
-            String orderState = HiveBlackboard.getOrder(serverLevel).name() + (isPhalanxActive() ? ":PHALANX" : "");
-            if (!orderState.equals(this.lastLeaderOrderBroadcast)) {
-                this.lastLeaderOrderBroadcast = orderState;
-                HiveBrainSignal orderSig =
-                        HiveBrainSignal.leaderOrder(orderState, this.blockPosition(), serverLevel.getGameTime());
-                for (MycelialMob ally : squad) {
-                    if (ally != this && ally.isAlive() && !ally.isDesynced()) {
-                        ally.enqueueBrainSignal(orderSig);
-                    }
-                }
+        String activeProfile = brain.getActiveProfile();
+        if ("desync".equals(activeProfile)) {
+            applyBrainProfile(serverLevel, this, isFrenzyActive() ? "frenzy" : "default");
+        } else if ("frenzy".equals(activeProfile) && !isFrenzyActive()) {
+            applyBrainProfile(serverLevel, this, "default");
+        }
+    }
+
+    private void broadcastLeaderOrderToSquad(ServerLevel serverLevel, List<MycelialMob> squad) {
+        String orderState = HiveBlackboard.getOrder(serverLevel).name() + (isPhalanxActive() ? ":PHALANX" : "");
+        if (orderState.equals(this.lastLeaderOrderBroadcast)) {
+            return;
+        }
+        this.lastLeaderOrderBroadcast = orderState;
+        HiveBrainSignal orderSig =
+                HiveBrainSignal.leaderOrder(orderState, this.blockPosition(), serverLevel.getGameTime());
+        for (MycelialMob ally : squad) {
+            if (ally != this && ally.isAlive() && !ally.isDesynced()) {
+                ally.enqueueBrainSignal(orderSig);
             }
         }
     }

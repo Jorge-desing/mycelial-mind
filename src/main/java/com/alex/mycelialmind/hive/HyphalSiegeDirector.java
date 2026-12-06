@@ -366,17 +366,10 @@ public final class HyphalSiegeDirector {
         double density = hive.getHyphalDensity(chunkPos);
         int rootThreshold = HyphalPhysics.getRootTraversalThreshold();
         Map<BlockPos, Integer> traversalsMap = hive.getBlockTraversalsInChunk(chunkPos);
-        boolean hasRootCandidate = false;
-        for (int count : traversalsMap.values()) {
-            if (HyphalPhysics.isRootCandidate(count, rootThreshold)) {
-                hasRootCandidate = true;
-                break;
-            }
-        }
-        if (!hasRootCandidate && density < HyphalAdaptiveArchitectureEngine.VEIN_GROWTH_THRESHOLD) {
+        if (!hasAnyRootCandidate(traversalsMap, rootThreshold)
+                && density < HyphalAdaptiveArchitectureEngine.VEIN_GROWTH_THRESHOLD) {
             return 0;
         }
-
         List<BlockPos> orderedTrail = hive.getOrderedTrail(chunkPos);
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         List<HyphalVeinEntity> existingStrands = new ArrayList<>(getChunkHyphalStrands(level, chunkPos));
@@ -387,87 +380,130 @@ public final class HyphalSiegeDirector {
             if (!HyphalPhysics.isRootCandidate(count, rootThreshold)) {
                 continue;
             }
-            BlockPos groundHint = entry.getKey();
-            if (!level.isLoaded(groundHint)) {
-                continue;
+            if (trySproutOrReinforceVeinAt(
+                    level, hive, tracker, orderedTrail, existingStrands, entry.getKey(), count, density)) {
+                placed++;
             }
-            VeinPlacement placement = resolveVeinPlacementForGround(level, groundHint);
-            if (placement == null) {
-                continue;
-            }
-            BlockPos veinPos = placement.veinPos();
-            BlockPos supportPos = placement.supportPos();
-            if (!level.isInWorldBounds(veinPos)
-                    || !level.isLoaded(veinPos)
-                    || tracker.isProtected(veinPos)
-                    || tracker.isProtected(supportPos)
-                    || hasForeignBlockEntity(level, veinPos)
-                    || hasForeignBlockEntity(level, supportPos)) {
-                continue;
-            }
-
-            int strength = Math.max(
-                    HyphalPhysics.strengthForTraversals(count),
-                    HyphalAdaptiveArchitectureEngine.computeVeinStrength(density));
-            int trailIndex = orderedTrail.lastIndexOf(groundHint);
-            if (trailIndex < 0) {
-                trailIndex = orderedTrail.lastIndexOf(supportPos);
-            }
-
-            HyphalVeinEntity covering = null;
-            for (HyphalVeinEntity s : existingStrands) {
-                if (!s.isRemoved() && (s.getRootAnchor().equals(veinPos) || s.touchesBlockPos(veinPos, 1.35D))) {
-                    covering = s;
-                    break;
-                }
-            }
-            if (covering != null) {
-                covering.setHasRoot(true);
-                covering.setStrengthFloor(Math.max(covering.getStrengthFloor(), strength));
-                if (trailIndex >= 0 && covering.getTrailIndex() < 0) {
-                    covering.setTrailIndex(trailIndex);
-                }
-                covering.recomputeTurgor(level);
-                hive.registerHyphalVein(veinPos);
-                continue;
-            }
-
             if (existingStrands.size() >= MAX_STRANDS_PER_CHUNK) {
                 break;
             }
-            BlockState supportState = level.getBlockState(supportPos);
-            BlockState existingState = level.getBlockState(veinPos);
-            if (canSproutVeinOver(level, supportPos, supportState) && canPlaceVeinOverlayAt(existingState)) {
-                BlockPos initialTip = veinPos;
-                int initialTrailIndex = trailIndex;
-                if (trailIndex >= 0) {
-                    for (int delta : new int[] {1, -1}) {
-                        int adjIdx = trailIndex + delta;
-                        if (adjIdx >= 0 && adjIdx < orderedTrail.size()) {
-                            VeinPlacement nextP = resolveVeinPlacementForGround(level, orderedTrail.get(adjIdx));
-                            if (nextP != null && !tracker.isProtected(nextP.veinPos())) {
-                                initialTip = nextP.veinPos();
-                                initialTrailIndex = adjIdx;
-                                break;
-                            }
-                        }
-                    }
-                }
-                if (initialTip.equals(veinPos)) {
-                    initialTip = veinPos.east();
-                }
-
-                HyphalVeinEntity strand = new HyphalVeinEntity(level, veinPos, initialTip, 3, true, 0.65F);
-                strand.setStrengthFloor(strength);
-                strand.setTrailIndex(initialTrailIndex);
-                strand.recomputeTurgor(level);
-                level.addFreshEntity(strand);
-                existingStrands.add(strand);
-                hive.registerHyphalVein(veinPos);
-                placed++;
-            }
         }
         return placed;
+    }
+
+    private static boolean hasAnyRootCandidate(Map<BlockPos, Integer> traversalsMap, int rootThreshold) {
+        for (int count : traversalsMap.values()) {
+            if (HyphalPhysics.isRootCandidate(count, rootThreshold)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean trySproutOrReinforceVeinAt(
+            ServerLevel level,
+            HiveMindSavedData hive,
+            PurificationZoneTracker tracker,
+            List<BlockPos> orderedTrail,
+            List<HyphalVeinEntity> existingStrands,
+            BlockPos groundHint,
+            int count,
+            double density) {
+        if (!level.isLoaded(groundHint)) {
+            return false;
+        }
+        VeinPlacement placement = resolveVeinPlacementForGround(level, groundHint);
+        if (placement == null) {
+            return false;
+        }
+        BlockPos veinPos = placement.veinPos();
+        BlockPos supportPos = placement.supportPos();
+        if (!isUnprotectedLoadedVeinCell(level, tracker, veinPos, supportPos)) {
+            return false;
+        }
+        int strength = Math.max(
+                HyphalPhysics.strengthForTraversals(count),
+                HyphalAdaptiveArchitectureEngine.computeVeinStrength(density));
+        int trailIndex = resolveTrailIndex(orderedTrail, groundHint, supportPos);
+        HyphalVeinEntity covering = findCoveringStrand(existingStrands, veinPos);
+        if (covering != null) {
+            covering.setHasRoot(true);
+            covering.setStrengthFloor(Math.max(covering.getStrengthFloor(), strength));
+            if (trailIndex >= 0 && covering.getTrailIndex() < 0) {
+                covering.setTrailIndex(trailIndex);
+            }
+            covering.recomputeTurgor(level);
+            hive.registerHyphalVein(veinPos);
+            return false;
+        }
+        if (existingStrands.size() >= MAX_STRANDS_PER_CHUNK
+                || !canSproutVeinOver(level, supportPos, level.getBlockState(supportPos))
+                || !canPlaceVeinOverlayAt(level.getBlockState(veinPos))) {
+            return false;
+        }
+        spawnSproutedStrand(level, hive, tracker, orderedTrail, existingStrands, veinPos, strength, trailIndex);
+        return true;
+    }
+
+    private static boolean isUnprotectedLoadedVeinCell(
+            ServerLevel level, PurificationZoneTracker tracker, BlockPos veinPos, BlockPos supportPos) {
+        return level.isInWorldBounds(veinPos)
+                && level.isLoaded(veinPos)
+                && !tracker.isProtected(veinPos)
+                && !tracker.isProtected(supportPos)
+                && !hasForeignBlockEntity(level, veinPos)
+                && !hasForeignBlockEntity(level, supportPos);
+    }
+
+    private static int resolveTrailIndex(List<BlockPos> orderedTrail, BlockPos groundHint, BlockPos supportPos) {
+        int idx = orderedTrail.lastIndexOf(groundHint);
+        return idx >= 0 ? idx : orderedTrail.lastIndexOf(supportPos);
+    }
+
+    @Nullable
+    private static HyphalVeinEntity findCoveringStrand(List<HyphalVeinEntity> existingStrands, BlockPos veinPos) {
+        for (HyphalVeinEntity s : existingStrands) {
+            if (!s.isRemoved() && (s.getRootAnchor().equals(veinPos) || s.touchesBlockPos(veinPos, 1.35D))) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    private static void spawnSproutedStrand(
+            ServerLevel level,
+            HiveMindSavedData hive,
+            PurificationZoneTracker tracker,
+            List<BlockPos> orderedTrail,
+            List<HyphalVeinEntity> existingStrands,
+            BlockPos veinPos,
+            int strength,
+            int trailIndex) {
+        BlockPos initialTip = veinPos;
+        int initialTrailIndex = trailIndex;
+        if (trailIndex >= 0) {
+            for (int delta : new int[] {1, -1}) {
+                int adjIdx = trailIndex + delta;
+                if (adjIdx >= 0 && adjIdx < orderedTrail.size()) {
+                    VeinPlacement nextP = resolveVeinPlacementForGround(level, orderedTrail.get(adjIdx));
+                    if (nextP != null && !tracker.isProtected(nextP.veinPos())) {
+                        initialTip = nextP.veinPos();
+                        initialTrailIndex = adjIdx;
+                        break;
+                    }
+                }
+            }
+        }
+        if (initialTip.equals(veinPos)) {
+            initialTip = veinPos.east();
+        }
+        HyphalVeinEntity strand = new HyphalVeinEntity(level, veinPos, initialTip, 3, true, 0.65F);
+        strand.setStrengthFloor(strength);
+        strand.setTrailIndex(initialTrailIndex);
+        strand.recomputeTurgor(level);
+        level.addFreshEntity(strand);
+        existingStrands.add(strand);
+        hive.registerHyphalVein(veinPos);
     }
 
     public static boolean growStrandOneStep(ServerLevel level, HyphalVeinEntity strand) {
@@ -730,8 +766,48 @@ public final class HyphalSiegeDirector {
         return false;
     }
 
+    private record StrandSeverSummary(
+            int severedCount, int severedStrandCount, boolean hadChargedStrand, boolean hadRootedLiveStrand) {}
+
     public static int trySeverHyphalVein(ServerLevel level, BlockPos pos, @Nullable Player player, ItemStack tool) {
         HiveMindSavedData hive = HiveMindSavedData.get(level);
+        List<BlockPos> targets = collectSeverableVeinCluster(level, hive, pos);
+        StrandSeverSummary strandSummary = severTouchingStrands(level, pos, player, tool);
+        int severedCount = strandSummary.severedCount();
+        if (targets.isEmpty() && severedCount == 0) {
+            return 0;
+        }
+        severedCount += clearSeveredVeinBlocks(level, hive, targets);
+        boolean specialized = isSpecializedMycelialTool(tool);
+        boolean cutting = isRightClickSeveringTool(tool) || isSeveringTool(tool);
+        long now = level.getGameTime();
+        double densityDrop =
+                HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(specialized, cutting, severedCount);
+        double remaining = hive.severHyphalVein(pos, densityDrop, now);
+        emitSeverVeinFeedback(level, pos);
+
+        boolean harvestedByColony = strandSummary.severedStrandCount() > 0
+                && tryHarvestSeveredStrandForColony(
+                        level,
+                        pos,
+                        player,
+                        now,
+                        cutting || specialized,
+                        strandSummary.hadChargedStrand(),
+                        strandSummary.hadRootedLiveStrand());
+        if (player != null && !harvestedByColony) {
+            player.displayClientMessage(
+                    Component.translatable(
+                                    "message.mycelialmind.hyphal_vein_severed",
+                                    severedCount,
+                                    String.format("%.0f", remaining))
+                            .withStyle(ChatFormatting.AQUA),
+                    true);
+        }
+        return severedCount;
+    }
+
+    private static List<BlockPos> collectSeverableVeinCluster(ServerLevel level, HiveMindSavedData hive, BlockPos pos) {
         Queue<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> visited = new HashSet<>();
         List<BlockPos> targets = new ArrayList<>();
@@ -743,67 +819,68 @@ public final class HyphalSiegeDirector {
         }
         queue.add(start);
         visited.add(start);
-
         while (!queue.isEmpty() && targets.size() < 7) {
             BlockPos current = queue.poll();
-            if (!level.isLoaded(current) || hasForeignBlockEntity(level, current)) {
-                continue;
-            }
-            BlockState st = level.getBlockState(current);
-            if (!isSeverableVeinBlock(hive, current, st)) {
+            if (!level.isLoaded(current)
+                    || hasForeignBlockEntity(level, current)
+                    || !isSeverableVeinBlock(hive, current, level.getBlockState(current))) {
                 continue;
             }
             targets.add(current);
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dy = -1; dy <= 1; dy++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        if (dx == 0 && dy == 0 && dz == 0) {
-                            continue;
-                        }
-                        if (dy != 0 && (Math.abs(dx) + Math.abs(dz)) > 1) {
-                            continue;
-                        }
-                        BlockPos next = current.offset(dx, dy, dz);
-                        if (visited.add(next)) {
-                            queue.add(next);
-                        }
-                    }
+            enqueueVeinNeighbors(current, queue, visited);
+        }
+        return targets;
+    }
+
+    private static void enqueueVeinNeighbors(BlockPos current, Queue<BlockPos> queue, Set<BlockPos> visited) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                enqueueVeinZNeighbors(current, dx, dy, queue, visited);
+            }
+        }
+    }
+
+    private static void enqueueVeinZNeighbors(
+            BlockPos current, int dx, int dy, Queue<BlockPos> queue, Set<BlockPos> visited) {
+        for (int dz = -1; dz <= 1; dz++) {
+            boolean validStep = !(dx == 0 && dy == 0 && dz == 0) && (dy == 0 || (Math.abs(dx) + Math.abs(dz)) <= 1);
+            if (validStep) {
+                BlockPos next = current.offset(dx, dy, dz);
+                if (visited.add(next)) {
+                    queue.add(next);
                 }
             }
         }
+    }
+
+    private static StrandSeverSummary severTouchingStrands(
+            ServerLevel level, BlockPos pos, @Nullable Player player, ItemStack tool) {
         int severedCount = 0;
         int severedStrandCount = 0;
-        boolean hadChargedStrand = false;
-        boolean hadRootedLiveStrand = false;
+        boolean hadCharged = false;
+        boolean hadRootedLive = false;
         Vec3 hitCenter = Vec3.atCenterOf(pos);
-        List<HyphalVeinEntity> strands = level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(2.2D));
-        for (HyphalVeinEntity strand : strands) {
-            if (!strand.isRemoved() && strand.touchesBlockPos(pos, 2.2D)) {
-                boolean wasCharged = strand.isCharged();
-                boolean wasRootedLive = strand.hasRoot()
-                        && strand.getWitherProgress() <= 0.01F
-                        && strand.getNutrient() >= ColonySymbioticResonance.MIN_HARVEST_STRAND_NUTRIENT;
-                int severedHere = strand.severAt(hitCenter, player, tool);
-                if (severedHere > 0) {
-                    severedCount += severedHere;
-                    severedStrandCount++;
-                    if (wasCharged) {
-                        hadChargedStrand = true;
-                    }
-                    if (wasRootedLive) {
-                        hadRootedLiveStrand = true;
-                    }
-                }
+        for (HyphalVeinEntity strand : level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(2.2D))) {
+            if (strand.isRemoved() || !strand.touchesBlockPos(pos, 2.2D)) {
+                continue;
+            }
+            boolean wasCharged = strand.isCharged();
+            boolean wasRootedLive = strand.hasRoot()
+                    && strand.getWitherProgress() <= 0.01F
+                    && strand.getNutrient() >= ColonySymbioticResonance.MIN_HARVEST_STRAND_NUTRIENT;
+            int severedHere = strand.severAt(hitCenter, player, tool);
+            if (severedHere > 0) {
+                severedCount += severedHere;
+                severedStrandCount++;
+                hadCharged |= wasCharged;
+                hadRootedLive |= wasRootedLive;
             }
         }
+        return new StrandSeverSummary(severedCount, severedStrandCount, hadCharged, hadRootedLive);
+    }
 
-        if (targets.isEmpty() && severedCount == 0) {
-            return 0;
-        }
-
-        boolean specialized = isSpecializedMycelialTool(tool);
-        boolean cutting = isRightClickSeveringTool(tool) || isSeveringTool(tool);
-
+    private static int clearSeveredVeinBlocks(ServerLevel level, HiveMindSavedData hive, List<BlockPos> targets) {
+        int removed = 0;
         for (BlockPos target : targets) {
             BlockState st = level.getBlockState(target);
             if (st.is(ModBlocks.CREEPING_MYCELIUM.get()) || st.is(ModBlocks.LUMINESCENT_AMBER_VEIN.get())) {
@@ -815,14 +892,12 @@ public final class HyphalSiegeDirector {
                 level.removeBlock(target, false);
             }
             hive.severHyphalVein(target, 0.0, level.getGameTime());
-            severedCount++;
+            removed++;
         }
+        return removed;
+    }
 
-        long now = level.getGameTime();
-        double densityDrop =
-                HyphalAdaptiveArchitectureEngine.computeVeinSeverDensityDrop(specialized, cutting, severedCount);
-        double remaining = hive.severHyphalVein(pos, densityDrop, now);
-
+    private static void emitSeverVeinFeedback(ServerLevel level, BlockPos pos) {
         level.sendParticles(
                 ModParticles.PURGE.get(),
                 pos.getX() + 0.5,
@@ -844,64 +919,62 @@ public final class HyphalSiegeDirector {
                 0.4,
                 0.04);
         level.playSound(null, pos, ModSounds.SYMBIOTIC_BLADE_SLASH.get(), SoundSource.PLAYERS, 0.85F, 1.15F);
+    }
 
-        boolean harvestedByColony = false;
-        if (severedStrandCount > 0) {
-            SovereignColonyData colony = SovereignColonySavedData.get(level).findContainingColony(pos);
-            if (colony != null && SovereignNexusBlockEntity.isColonyActive(level, colony.getNexusPos())) {
-                if (!ColonySymbioticResonance.isAcousticCautionActive(level, colony, now)) {
-                    boolean isRealPlayer =
-                            player != null && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer);
-                    ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, pos);
-                    epigenetics.applyPassiveDecay(now);
-                    float sporeBefore = epigenetics.getSporeSaturation();
-                    if (ColonySymbioticResonance.canHarvestSeveredHypha(
-                                    hadRootedLiveStrand, cutting || specialized, isRealPlayer, sporeBefore)
-                            && ColonySymbioticResonance.tryConsumeHyphalHarvestCooldown(level, colony, now)) {
-                        float actualDrained = ChunkEpigeneticsData.assimilateSporeSaturation(
-                                level, pos, ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN);
-                        if (actualDrained >= ColonySymbioticResonance.MIN_HARVEST_SPORE_DRAIN) {
-                            colony.addBiomass(ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN);
-                            SovereignColonySavedData.get(level).setDirty();
-                            level.sendParticles(
-                                    ModParticles.BIO_LUME.get(),
-                                    pos.getX() + 0.5D,
-                                    pos.getY() + 0.9D,
-                                    pos.getZ() + 0.5D,
-                                    8,
-                                    0.35D,
-                                    0.25D,
-                                    0.35D,
-                                    0.03D);
-                            harvestedByColony = true;
-                            if (player != null) {
-                                player.displayClientMessage(
-                                        Component.translatable(
-                                                        "message.mycelialmind.hyphal_colony_harvest",
-                                                        ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
-                                                        String.format("%.0f", actualDrained))
-                                                .withStyle(ChatFormatting.GREEN),
-                                        true);
-                            }
-                        }
-                    }
-                } else if (hadChargedStrand) {
-                    HiveBlackboard.reportTarget(level, pos);
-                    ColonySymbioticResonance.recordAcousticCaution(level, colony, now);
-                }
-            }
+    private static boolean tryHarvestSeveredStrandForColony(
+            ServerLevel level,
+            BlockPos pos,
+            @Nullable Player player,
+            long now,
+            boolean validHarvestTool,
+            boolean hadChargedStrand,
+            boolean hadRootedLiveStrand) {
+        SovereignColonyData colony = SovereignColonySavedData.get(level).findContainingColony(pos);
+        if (colony == null || !SovereignNexusBlockEntity.isColonyActive(level, colony.getNexusPos())) {
+            return false;
         }
-
-        if (player != null && !harvestedByColony) {
+        if (ColonySymbioticResonance.isAcousticCautionActive(level, colony, now)) {
+            if (hadChargedStrand) {
+                HiveBlackboard.reportTarget(level, pos);
+                ColonySymbioticResonance.recordAcousticCaution(level, colony, now);
+            }
+            return false;
+        }
+        boolean isRealPlayer = player != null && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer);
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, pos);
+        epigenetics.applyPassiveDecay(now);
+        if (!ColonySymbioticResonance.canHarvestSeveredHypha(
+                        hadRootedLiveStrand, validHarvestTool, isRealPlayer, epigenetics.getSporeSaturation())
+                || !ColonySymbioticResonance.tryConsumeHyphalHarvestCooldown(level, colony, now)) {
+            return false;
+        }
+        float actualDrained = ChunkEpigeneticsData.assimilateSporeSaturation(
+                level, pos, ColonySymbioticResonance.HYPHAL_HARVEST_SPORE_DRAIN);
+        if (actualDrained < ColonySymbioticResonance.MIN_HARVEST_SPORE_DRAIN) {
+            return false;
+        }
+        colony.addBiomass(ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN);
+        SovereignColonySavedData.get(level).setDirty();
+        level.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                pos.getX() + 0.5D,
+                pos.getY() + 0.9D,
+                pos.getZ() + 0.5D,
+                8,
+                0.35D,
+                0.25D,
+                0.35D,
+                0.03D);
+        if (player != null) {
             player.displayClientMessage(
                     Component.translatable(
-                                    "message.mycelialmind.hyphal_vein_severed",
-                                    severedCount,
-                                    String.format("%.0f", remaining))
-                            .withStyle(ChatFormatting.AQUA),
+                                    "message.mycelialmind.hyphal_colony_harvest",
+                                    ColonySymbioticResonance.HYPHAL_HARVEST_BIOMASS_GAIN,
+                                    String.format("%.0f", actualDrained))
+                            .withStyle(ChatFormatting.GREEN),
                     true);
         }
-        return severedCount;
+        return true;
     }
 
     /**

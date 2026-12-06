@@ -121,66 +121,100 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
         int halfLength = 4 + random.nextInt(3);
         int bend = random.nextBoolean() ? 1 : -1;
         for (int sign : new int[] {-1, 1}) {
-            int previousY = center.getY();
-            for (int distance = 1; distance <= halfLength; distance++) {
-                int shift = distance >= 3 ? bend : 0;
-                BlockPos column = center.relative(axis, sign * distance).relative(side, shift);
-                BlockPos floor = findSlopeFloor(level, column.getX(), previousY, column.getZ(), 1);
-                if (floor == null || Math.abs(floor.getY() - previousY) > 1 || !canExcavateFissure(level, floor)) {
-                    break;
+            buildFissureArm(level, center, random, underground, axis, side, halfLength, bend, sign);
+        }
+    }
+
+    private static void buildFissureArm(
+            WorldGenLevel level,
+            BlockPos center,
+            RandomSource random,
+            boolean underground,
+            Direction axis,
+            Direction side,
+            int halfLength,
+            int bend,
+            int sign) {
+        int previousY = center.getY();
+        for (int distance = 1; distance <= halfLength; distance++) {
+            int shift = distance >= 3 ? bend : 0;
+            BlockPos column = center.relative(axis, sign * distance).relative(side, shift);
+            BlockPos floor = findSlopeFloor(level, column.getX(), previousY, column.getZ(), 1);
+            if (floor == null || Math.abs(floor.getY() - previousY) > 1 || !canExcavateFissure(level, floor)) {
+                break;
+            }
+            previousY = floor.getY();
+            carveFissureStep(level, floor, random, side, bend, sign, distance);
+            if (underground && distance <= 3) {
+                placeFissureCeilingTendril(level, floor, random);
+            }
+        }
+    }
+
+    private static void carveFissureStep(
+            WorldGenLevel level,
+            BlockPos floor,
+            RandomSource random,
+            Direction side,
+            int bend,
+            int sign,
+            int distance) {
+        carveFissureCell(level, floor, distance == 1 || (distance == 2 && random.nextBoolean()));
+        carveFissureConnectorAndBranch(level, floor, side, bend, sign, distance);
+        placeFissureRimAndFlora(level, floor, side, sign, distance);
+    }
+
+    private static void carveFissureConnectorAndBranch(
+            WorldGenLevel level, BlockPos floor, Direction side, int bend, int sign, int distance) {
+        if (distance == 3) {
+            BlockPos connector = floor.relative(side, -bend);
+            if (canExcavateFissure(level, connector)) {
+                carveFissureCell(level, connector, false);
+            }
+        }
+        if (distance <= 2 || (distance == 3 && sign == 1)) {
+            BlockPos branch = floor.relative(side, sign == 1 ? 1 : -1);
+            if (canExcavateFissure(level, branch)) {
+                carveFissureCell(level, branch, distance == 1);
+            }
+        }
+    }
+
+    private static void placeFissureRimAndFlora(
+            WorldGenLevel level, BlockPos floor, Direction side, int sign, int distance) {
+        placeFissureRimStone(level, floor.relative(side, sign == 1 ? -1 : 1));
+        BlockPos rim = floor.relative(side, sign == 1 ? 2 : -2);
+        if (placeFissureRimStone(level, rim) && distance % 2 == 0 && isOpenAirOrReplaceable(level, rim.above())) {
+            BlockState flora = (distance == 2
+                            ? ModBlocks.SPORE_VENT.get()
+                            : ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
+                    .defaultBlockState();
+            level.setBlock(rim.above(), flora, 2);
+        }
+    }
+
+    private static boolean placeFissureRimStone(WorldGenLevel level, BlockPos pos) {
+        if (!isSafeToOverwrite(level, pos)
+                || !canReplaceGround(level.getBlockState(pos))
+                || !level.getFluidState(pos).isEmpty()) {
+            return false;
+        }
+        level.setBlock(pos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 2);
+        return true;
+    }
+
+    private static void placeFissureCeilingTendril(WorldGenLevel level, BlockPos floor, RandomSource random) {
+        for (int height = 3; height <= 8; height++) {
+            BlockPos ceiling = floor.above(height);
+            if (level.isOutsideBuildHeight(ceiling)) {
+                break;
+            }
+            if (level.getBlockState(ceiling).isSolid()) {
+                if (isOpenAirOrReplaceable(level, ceiling.below()) && random.nextBoolean()) {
+                    level.setBlock(
+                            ceiling.below(), ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState(), 2);
                 }
-                previousY = floor.getY();
-                carveFissureCell(level, floor, distance == 1 || (distance == 2 && random.nextBoolean()));
-                if (distance == 3) {
-                    BlockPos connector = floor.relative(side, -bend);
-                    if (canExcavateFissure(level, connector)) {
-                        carveFissureCell(level, connector, false);
-                    }
-                }
-                if (distance <= 2 || (distance == 3 && sign == 1)) {
-                    BlockPos branch = floor.relative(side, sign == 1 ? 1 : -1);
-                    if (canExcavateFissure(level, branch)) {
-                        carveFissureCell(level, branch, distance == 1);
-                    }
-                }
-                BlockPos lip = floor.relative(side, sign == 1 ? -1 : 1);
-                if (isSafeToOverwrite(level, lip)
-                        && canReplaceGround(level.getBlockState(lip))
-                        && level.getFluidState(lip).isEmpty()) {
-                    level.setBlock(lip, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 2);
-                }
-                BlockPos rim = floor.relative(side, sign == 1 ? 2 : -2);
-                if (isSafeToOverwrite(level, rim)
-                        && canReplaceGround(level.getBlockState(rim))
-                        && level.getFluidState(rim).isEmpty()) {
-                    level.setBlock(rim, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 2);
-                    if (distance % 2 == 0 && isOpenAirOrReplaceable(level, rim.above())) {
-                        level.setBlock(
-                                rim.above(),
-                                (distance == 2
-                                                ? ModBlocks.SPORE_VENT.get()
-                                                : ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
-                                        .defaultBlockState(),
-                                2);
-                    }
-                }
-                if (underground && distance <= 3) {
-                    for (int height = 3; height <= 8; height++) {
-                        BlockPos ceiling = floor.above(height);
-                        if (level.isOutsideBuildHeight(ceiling)) {
-                            break;
-                        }
-                        if (level.getBlockState(ceiling).isSolid()) {
-                            if (isOpenAirOrReplaceable(level, ceiling.below()) && random.nextBoolean()) {
-                                level.setBlock(
-                                        ceiling.below(),
-                                        ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState(),
-                                        2);
-                            }
-                            break;
-                        }
-                    }
-                }
+                break;
             }
         }
     }

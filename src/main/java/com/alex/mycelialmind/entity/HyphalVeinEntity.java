@@ -618,73 +618,91 @@ public class HyphalVeinEntity extends Entity {
             }
             return;
         }
+        updateRenderPrevPositions();
+        BlockPos rootA = getRootAnchor();
+        BlockPos tipB = getTipAnchor();
+        if (!level().isClientSide()) {
+            checkServerAnchorSupports(rootA, tipB);
+        }
+        boolean pinA = isPinStart();
+        boolean pinB = isPinEnd();
+        float currentTurgor = getTurgor();
+        double restLen = Math.max(0.5D, getRestLength());
+        interactWithTouchingEntities();
+        boolean touchedSolid = stepRopeVerlet(rootA, tipB, pinA, pinB, restLen, currentTurgor);
+        recenterEntity();
+        if (handleFreeFallCheck(pinA, pinB, touchedSolid)) {
+            return;
+        }
+        if (level().isClientSide()) {
+            tickClientVeinEffects(currentTurgor);
+            return;
+        }
+        if (level() instanceof ServerLevel serverLevel) {
+            tickServerVeinState(serverLevel, pinA, pinB, restLen);
+        }
+    }
 
+    private void updateRenderPrevPositions() {
         if (this.renderPrevPos.length != this.verletPos.length) {
             this.renderPrevPos = this.verletPos.clone();
         } else {
             System.arraycopy(this.verletPos, 0, this.renderPrevPos, 0, this.verletPos.length);
         }
+    }
 
-        BlockPos rootA = getRootAnchor();
-        BlockPos tipB = getTipAnchor();
-        if (!level().isClientSide()) {
-            boolean unpinned = false;
-            if (isPinStart() && !isAnchorSupported(level(), rootA)) {
-                setPinStart(false);
-                unpinned = true;
-                Vec3 lost = computeAnchorVec(level(), rootA);
-                level().playSound(
-                                null,
-                                lost.x,
-                                lost.y,
-                                lost.z,
-                                ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
-                                SoundSource.BLOCKS,
-                                0.40F,
-                                1.15F);
-            }
-            if (isPinEnd() && !isAnchorSupported(level(), tipB)) {
-                setPinEnd(false);
-                unpinned = true;
-                Vec3 lost = computeAnchorVec(level(), tipB);
-                level().playSound(
-                                null,
-                                lost.x,
-                                lost.y,
-                                lost.z,
-                                ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
-                                SoundSource.BLOCKS,
-                                0.40F,
-                                1.15F);
-            }
-            if (unpinned) {
-                pushNodesToSynchedData();
-            }
+    private void checkServerAnchorSupports(BlockPos rootA, BlockPos tipB) {
+        boolean unpinned = false;
+        if (isPinStart() && !isAnchorSupported(level(), rootA)) {
+            setPinStart(false);
+            unpinned = true;
+            playAnchorLostCreak(rootA);
         }
+        if (isPinEnd() && !isAnchorSupported(level(), tipB)) {
+            setPinEnd(false);
+            unpinned = true;
+            playAnchorLostCreak(tipB);
+        }
+        if (unpinned) {
+            pushNodesToSynchedData();
+        }
+    }
 
-        boolean pinA = isPinStart();
-        boolean pinB = isPinEnd();
-        Vec3 pA = computeAnchorVec(level(), rootA);
-        Vec3 pB = computeAnchorVec(level(), tipB);
-        double restLen = Math.max(0.5D, getRestLength());
-        double segLen = Math.max(0.08D, restLen / (double) (verletPos.length - 1));
-        float currentTurgor = getTurgor();
+    private void playAnchorLostCreak(BlockPos anchor) {
+        Vec3 lost = computeAnchorVec(level(), anchor);
+        level().playSound(
+                        null,
+                        lost.x,
+                        lost.y,
+                        lost.z,
+                        ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                        SoundSource.BLOCKS,
+                        0.40F,
+                        1.15F);
+    }
 
-        double phase = (tickCount + getId() * 7) * 0.08D;
-        Vec3 wind = new Vec3(Math.sin(phase) * 0.0022D, 0.0D, Math.cos(phase * 0.7D) * 0.0022D);
-
+    private void interactWithTouchingEntities() {
         AABB strandBox = getStrandBoundingBox();
         for (LivingEntity living : level().getEntitiesOfClass(LivingEntity.class, strandBox.inflate(0.35D))) {
-            if (!living.isSpectator() && living.isAlive()) {
-                Vec3 lp = living.position();
-                int closest = HyphalVerletRope.findClosestNodeIndex(verletPos, lp);
-                if (closest >= 0 && verletPos[closest].distanceToSqr(lp) <= 1.21D) {
-                    interactWithEntity(living);
-                }
+            if (living.isSpectator() || !living.isAlive()) {
+                continue;
+            }
+            Vec3 lp = living.position();
+            int closest = HyphalVerletRope.findClosestNodeIndex(verletPos, lp);
+            if (closest >= 0 && verletPos[closest].distanceToSqr(lp) <= 1.21D) {
+                interactWithEntity(living);
             }
         }
+    }
 
-        boolean touchedSolid = HyphalVerletRope.stepVerlet(
+    private boolean stepRopeVerlet(
+            BlockPos rootA, BlockPos tipB, boolean pinA, boolean pinB, double restLen, float currentTurgor) {
+        Vec3 pA = computeAnchorVec(level(), rootA);
+        Vec3 pB = computeAnchorVec(level(), tipB);
+        double segLen = Math.max(0.08D, restLen / (double) (verletPos.length - 1));
+        double phase = (tickCount + getId() * 7) * 0.08D;
+        Vec3 wind = new Vec3(Math.sin(phase) * 0.0022D, 0.0D, Math.cos(phase * 0.7D) * 0.0022D);
+        return HyphalVerletRope.stepVerlet(
                 verletPos,
                 verletPrevPos,
                 pA,
@@ -700,151 +718,168 @@ public class HyphalVeinEntity extends Entity {
                         && !(pinB && bp.equals(tipB))
                         && level().isLoaded(bp)
                         && level().getBlockState(bp).blocksMotion());
-        recenterEntity();
+    }
 
-        if (!pinA && !pinB) {
-            freeFallTicks++;
-            if (!level().isClientSide() && ((freeFallTicks >= 3 && touchedSolid) || freeFallTicks >= 40)) {
-                disintegrateWithSpores();
-                return;
-            }
-        } else {
+    private boolean handleFreeFallCheck(boolean pinA, boolean pinB, boolean touchedSolid) {
+        if (pinA || pinB) {
             freeFallTicks = 0;
+            return false;
         }
+        freeFallTicks++;
+        if (!level().isClientSide() && ((freeFallTicks >= 3 && touchedSolid) || freeFallTicks >= 40)) {
+            disintegrateWithSpores();
+            return true;
+        }
+        return false;
+    }
 
-        if (level().isClientSide()) {
-            if (currentTurgor >= 0.70F && hasRoot() && verletPos.length >= HyphalVerletRope.MIN_NODE_COUNT) {
-                double densityScale = MycelialClientConfig.particleDensityScale();
-                if (random.nextDouble() < 0.035D * densityScale) {
-                    Vec3 n = verletPos[random.nextInt(verletPos.length)];
-                    level().addParticle(
-                                    ModParticles.SPORE_MOTE.get(),
-                                    n.x + (random.nextDouble() - 0.5D) * 0.08D,
-                                    n.y - 0.04D,
-                                    n.z + (random.nextDouble() - 0.5D) * 0.08D,
-                                    0.0D,
-                                    -0.025D,
-                                    0.0D);
-                }
-                if (random.nextDouble() < 0.004D * densityScale) {
-                    Vec3 mid = getMidpointNode();
-                    level().playLocalSound(
-                                    mid.x,
-                                    mid.y,
-                                    mid.z,
-                                    ModSounds.CAVERN_SPORE_DRIP.get(),
-                                    SoundSource.BLOCKS,
-                                    0.18F,
-                                    1.1F + random.nextFloat() * 0.3F,
-                                    false);
-                }
-            }
+    private void tickClientVeinEffects(float currentTurgor) {
+        if (currentTurgor < 0.70F || !hasRoot() || verletPos.length < HyphalVerletRope.MIN_NODE_COUNT) {
             return;
         }
-
-        if (level() instanceof ServerLevel serverLevel) {
-            double tension = HyphalVerletRope.computeTensionRatio(verletPos, restLen);
-            entityData.set(DATA_TENSION_RATIO, (float) tension);
-            if (pinA && pinB && tension > 1.25D) {
-                long now = serverLevel.getGameTime();
-                if ((now - lastCreakTick) >= 50L) {
-                    lastCreakTick = now;
-                    Vec3 mid = getMidpointNode();
-                    float creakPitch = 0.95F + (float) Math.min(0.45D, (tension - 1.25D) * 0.4D);
-                    serverLevel.playSound(
-                            null,
+        double densityScale = MycelialClientConfig.particleDensityScale();
+        if (random.nextDouble() < 0.035D * densityScale) {
+            Vec3 n = verletPos[random.nextInt(verletPos.length)];
+            level().addParticle(
+                            ModParticles.SPORE_MOTE.get(),
+                            n.x + (random.nextDouble() - 0.5D) * 0.08D,
+                            n.y - 0.04D,
+                            n.z + (random.nextDouble() - 0.5D) * 0.08D,
+                            0.0D,
+                            -0.025D,
+                            0.0D);
+        }
+        if (random.nextDouble() < 0.004D * densityScale) {
+            Vec3 mid = getMidpointNode();
+            level().playLocalSound(
                             mid.x,
                             mid.y,
                             mid.z,
-                            ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                            ModSounds.CAVERN_SPORE_DRIP.get(),
                             SoundSource.BLOCKS,
-                            0.30F,
-                            creakPitch);
-                }
+                            0.18F,
+                            1.1F + random.nextFloat() * 0.3F,
+                            false);
+        }
+    }
+
+    private void tickServerVeinState(ServerLevel serverLevel, boolean pinA, boolean pinB, double restLen) {
+        if (tickServerTensionAndSnap(serverLevel, pinA, pinB, restLen)) {
+            return;
+        }
+        // Traveling mechanical/seismic wave step every WAVE_STEP_TICKS
+        float waveAmp = getWaveAmp();
+        float wavePos = getWavePos();
+        if (waveAmp >= HyphalPhysics.WAVE_MIN_AMPLITUDE
+                && wavePos >= 0.0F
+                && tickCount % HyphalPhysics.WAVE_STEP_TICKS == 0) {
+            tickTravelingWaveStep(serverLevel, waveAmp, wavePos);
+        }
+        // Periodic turgor recalculation (every 20 ticks)
+        if (tickCount % 20 == 0) {
+            recomputeTurgor(serverLevel);
+        }
+        tickRootWitherOrGrowth(serverLevel);
+    }
+
+    private boolean tickServerTensionAndSnap(ServerLevel serverLevel, boolean pinA, boolean pinB, double restLen) {
+        double tension = HyphalVerletRope.computeTensionRatio(verletPos, restLen);
+        entityData.set(DATA_TENSION_RATIO, (float) tension);
+        if (pinA && pinB && tension > 1.25D) {
+            long now = serverLevel.getGameTime();
+            if ((now - lastCreakTick) >= 50L) {
+                lastCreakTick = now;
+                Vec3 mid = getMidpointNode();
+                float creakPitch = 0.95F + (float) Math.min(0.45D, (tension - 1.25D) * 0.4D);
+                serverLevel.playSound(
+                        null,
+                        mid.x,
+                        mid.y,
+                        mid.z,
+                        ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                        SoundSource.BLOCKS,
+                        0.30F,
+                        creakPitch);
             }
-            if (pinA && pinB && HyphalVerletRope.shouldSnap(tension, HyphalVerletRope.DEFAULT_MAX_TENSION_RATIO)) {
+        }
+        if (pinA && pinB && HyphalVerletRope.shouldSnap(tension, HyphalVerletRope.DEFAULT_MAX_TENSION_RATIO)) {
+            disintegrateWithSpores();
+            return true;
+        }
+        return false;
+    }
+
+    private void tickTravelingWaveStep(ServerLevel serverLevel, float waveAmp, float wavePos) {
+        int idx = Math.max(0, Math.min(verletPos.length - 1, Math.round(wavePos)));
+        Vec3 nodeVec = verletPos[idx];
+        BlockPos nodeBlock = BlockPos.containing(nodeVec);
+        if (HyphalPhysics.shouldDetachFromWave(waveAmp, getEffectiveStrength(), getTurgor())) {
+            setPinStart(false);
+            setPinEnd(false);
+            entityData.set(DATA_WAVE_AMP, 0.0F);
+            entityData.set(DATA_WAVE_POS, -1.0F);
+            return;
+        }
+        int color = waveAmp >= 0.65F ? 0xFFE68A1E : 0xFF7B3FE4;
+        serverLevel.sendParticles(
+                ColorParticleOption.create(ModParticles.HIVE_DUST.get(), color),
+                nodeVec.x,
+                nodeVec.y + 0.08D,
+                nodeVec.z,
+                waveAmp >= 0.65F ? 5 : 2,
+                0.18D,
+                0.08D,
+                0.18D,
+                0.02D);
+        alertHiveNearWaveNode(serverLevel, nodeBlock, waveAmp);
+        float nextAmp = HyphalPhysics.nextWaveAmplitude(waveAmp);
+        int nextIdx = idx + waveDirection;
+        if (nextAmp < HyphalPhysics.WAVE_MIN_AMPLITUDE) {
+            entityData.set(DATA_WAVE_AMP, 0.0F);
+            entityData.set(DATA_WAVE_POS, -1.0F);
+        } else if (nextIdx < 0 || nextIdx >= verletPos.length) {
+            propagateWaveToNeighbors(serverLevel, nodeBlock, nodeVec, nextAmp);
+            entityData.set(DATA_WAVE_AMP, 0.0F);
+            entityData.set(DATA_WAVE_POS, -1.0F);
+        } else {
+            entityData.set(DATA_WAVE_POS, (float) nextIdx);
+            entityData.set(DATA_WAVE_AMP, nextAmp);
+        }
+    }
+
+    private void propagateWaveToNeighbors(ServerLevel serverLevel, BlockPos nodeBlock, Vec3 nodeVec, float nextAmp) {
+        // Hand off wave to adjacent HyphalVeinEntity strands
+        for (HyphalVeinEntity neighbor :
+                serverLevel.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(nodeBlock).inflate(1.8D))) {
+            if (neighbor != this) {
+                neighbor.injectWaveNear(nodeVec, nextAmp);
+            }
+        }
+    }
+
+    private void tickRootWitherOrGrowth(ServerLevel serverLevel) {
+        // Progressive withering when disconnected from root (<= 60 ticks)
+        if (!hasRoot()) {
+            setNutrient(0);
+            float nextWither = getWitherProgress() + (1.0F / 60.0F);
+            entityData.set(DATA_WITHER_PROGRESS, Math.min(1.0F, nextWither));
+            if (tickCount % 10 == 0) {
+                Vec3 mid = getMidpointNode();
+                serverLevel.sendParticles(
+                        ModParticles.SPORE_MOTE.get(), mid.x, mid.y + 0.08D, mid.z, 3, 0.25D, 0.10D, 0.25D, 0.02D);
+            }
+            if (nextWither >= 1.0F) {
                 disintegrateWithSpores();
-                return;
             }
-
-            // Traveling mechanical/seismic wave step every WAVE_STEP_TICKS
-            float waveAmp = getWaveAmp();
-            float wavePos = getWavePos();
-            if (waveAmp >= HyphalPhysics.WAVE_MIN_AMPLITUDE
-                    && wavePos >= 0.0F
-                    && tickCount % HyphalPhysics.WAVE_STEP_TICKS == 0) {
-                int idx = Math.max(0, Math.min(verletPos.length - 1, Math.round(wavePos)));
-                Vec3 nodeVec = verletPos[idx];
-                BlockPos nodeBlock = BlockPos.containing(nodeVec);
-
-                if (HyphalPhysics.shouldDetachFromWave(waveAmp, getEffectiveStrength(), getTurgor())) {
-                    setPinStart(false);
-                    setPinEnd(false);
-                    entityData.set(DATA_WAVE_AMP, 0.0F);
-                    entityData.set(DATA_WAVE_POS, -1.0F);
-                } else {
-                    int color = waveAmp >= 0.65F ? 0xFFE68A1E : 0xFF7B3FE4;
-                    serverLevel.sendParticles(
-                            ColorParticleOption.create(ModParticles.HIVE_DUST.get(), color),
-                            nodeVec.x,
-                            nodeVec.y + 0.08D,
-                            nodeVec.z,
-                            waveAmp >= 0.65F ? 5 : 2,
-                            0.18D,
-                            0.08D,
-                            0.18D,
-                            0.02D);
-                    alertHiveNearWaveNode(serverLevel, nodeBlock, waveAmp);
-
-                    float nextAmp = HyphalPhysics.nextWaveAmplitude(waveAmp);
-                    int nextIdx = idx + waveDirection;
-                    if (nextAmp < HyphalPhysics.WAVE_MIN_AMPLITUDE) {
-                        entityData.set(DATA_WAVE_AMP, 0.0F);
-                        entityData.set(DATA_WAVE_POS, -1.0F);
-                    } else if (nextIdx < 0 || nextIdx >= verletPos.length) {
-                        // Hand off wave to adjacent HyphalVeinEntity strands
-                        for (HyphalVeinEntity neighbor : serverLevel.getEntitiesOfClass(
-                                HyphalVeinEntity.class, new AABB(nodeBlock).inflate(1.8D))) {
-                            if (neighbor != this) {
-                                neighbor.injectWaveNear(nodeVec, nextAmp);
-                            }
-                        }
-                        entityData.set(DATA_WAVE_AMP, 0.0F);
-                        entityData.set(DATA_WAVE_POS, -1.0F);
-                    } else {
-                        entityData.set(DATA_WAVE_POS, (float) nextIdx);
-                        entityData.set(DATA_WAVE_AMP, nextAmp);
-                    }
-                }
-            }
-
-            // Periodic turgor recalculation (every 20 ticks)
-            if (tickCount % 20 == 0) {
-                recomputeTurgor(serverLevel);
-            }
-
-            // Progressive withering when disconnected from root (<= 60 ticks)
-            if (!hasRoot()) {
-                setNutrient(0);
-                float nextWither = getWitherProgress() + (1.0F / 60.0F);
-                entityData.set(DATA_WITHER_PROGRESS, Math.min(1.0F, nextWither));
-                if (tickCount % 10 == 0) {
-                    Vec3 mid = getMidpointNode();
-                    serverLevel.sendParticles(
-                            ModParticles.SPORE_MOTE.get(), mid.x, mid.y + 0.08D, mid.z, 3, 0.25D, 0.10D, 0.25D, 0.02D);
-                }
-                if (nextWither >= 1.0F) {
-                    disintegrateWithSpores();
-                    return;
-                }
-            } else if (verletPos.length < HyphalVerletRope.MAX_NODE_COUNT
-                    && trailIndex >= 0
-                    && serverLevel.getGameTime() >= nextGrowthTick) {
-                boolean grew = HyphalSiegeDirector.growStrandOneStep(serverLevel, this);
-                nextGrowthTick = serverLevel.getGameTime() + HyphalPhysics.getGrowthIntervalTicks();
-                if (!grew) {
-                    nextGrowthTick = serverLevel.getGameTime() + HyphalPhysics.getGrowthIntervalTicks() * 2L;
-                }
+            return;
+        }
+        if (verletPos.length < HyphalVerletRope.MAX_NODE_COUNT
+                && trailIndex >= 0
+                && serverLevel.getGameTime() >= nextGrowthTick) {
+            boolean grew = HyphalSiegeDirector.growStrandOneStep(serverLevel, this);
+            nextGrowthTick = serverLevel.getGameTime() + HyphalPhysics.getGrowthIntervalTicks();
+            if (!grew) {
+                nextGrowthTick = serverLevel.getGameTime() + HyphalPhysics.getGrowthIntervalTicks() * 2L;
             }
         }
     }

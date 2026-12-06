@@ -133,6 +133,43 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
 
     private void tickPickup(ServerLevel level, SovereignColonyData colony) {
         long now = level.getGameTime();
+        ensurePickupOrderClaimed(colony, now);
+        BlockPos targetChest = resolvePickupChest(colony);
+        if (targetChest == null) {
+            handleNoPickupChestAvailable(colony);
+            return;
+        }
+        BlockPos site = updateActivePickupSite(colony, targetChest);
+        worker.setTaskState("courier_pickup");
+        if (!navigateToPickupChest(colony, targetChest)) {
+            return;
+        }
+        worker.getNavigation().stop();
+        worker.getLookControl()
+                .setLookAt(targetChest.getX() + 0.5D, targetChest.getY() + 0.5D, targetChest.getZ() + 0.5D);
+        if (!checkPickupArrivalAndTurn(level, colony, site, now)) {
+            return;
+        }
+        int delay = SovereignColonyEngine.computeWorkIntervalTicks(
+                14,
+                worker.getRank(),
+                worker.getTemperament(),
+                colony.getColonyMorale(),
+                colony.hasTrait(SovereignTrait.HYPHAL_LOGISTICS));
+        waitTicks++;
+        if (waitTicks < delay) {
+            return;
+        }
+        boolean pulled =
+                pullFromContainer(level, targetChest, colony.hasTrait(SovereignTrait.HYPHAL_LOGISTICS) ? 2 : 1);
+        if (pulled && site != null && colony.getInputChests().contains(targetChest)) {
+            worker.rememberCourierChest(level, site, targetChest, true);
+        }
+        releasePickupTurnAndRecordTrial(level, colony, pulled);
+        completePickupAndTransition(level, colony, targetChest, pulled);
+    }
+
+    private void ensurePickupOrderClaimed(SovereignColonyData colony, long now) {
         if (activeOrder == null || !activeOrder.isReservedBy(worker.getUUID(), now)) {
             activeOrder = colony.getOrderBoard()
                     .claimBestOrder(
@@ -144,51 +181,63 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
             navTicks = 0;
             waitTicks = 0;
         }
+    }
 
-        BlockPos targetChest = activeOrder != null
-                ? activeOrder.getTargetPos()
-                : colony.getInputChests().stream()
-                        .min(Comparator.comparingDouble(p -> p.distSqr(worker.blockPosition())))
-                        .orElse(null);
+    @org.jetbrains.annotations.Nullable
+    private BlockPos resolvePickupChest(SovereignColonyData colony) {
+        if (activeOrder != null) {
+            return activeOrder.getTargetPos();
+        }
+        return colony.getInputChests().stream()
+                .min(Comparator.comparingDouble(p -> p.distSqr(worker.blockPosition())))
+                .orElse(null);
+    }
 
-        if (targetChest == null) {
-            if (!worker.isPouchEmpty()) {
-                phase = Phase.DEPOSIT;
-                return;
-            }
-            worker.setTaskState("awaiting_cargo");
-            BlockPos anchor = colony.getNexusPos();
-            if (worker.blockPosition().distSqr(anchor) > 36.0D
-                    && worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 1.15D);
-            }
+    private void handleNoPickupChestAvailable(SovereignColonyData colony) {
+        if (!worker.isPouchEmpty()) {
+            phase = Phase.DEPOSIT;
             return;
         }
+        worker.setTaskState("awaiting_cargo");
+        BlockPos anchor = colony.getNexusPos();
+        if (worker.blockPosition().distSqr(anchor) > 36.0D
+                && worker.getNavigation().isDone()) {
+            worker.getNavigation().moveTo(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, 1.15D);
+        }
+    }
 
+    @org.jetbrains.annotations.Nullable
+    private BlockPos updateActivePickupSite(SovereignColonyData colony, BlockPos targetChest) {
         BlockPos site = colony.findNearestMemorySite(targetChest, 16.0D);
         if (site != null && !site.equals(activePickupSite)) {
             damagedDuringCurrentTrip = false;
         }
         activePickupSite = site;
+        return site;
+    }
 
-        worker.setTaskState("courier_pickup");
-        if (worker.blockPosition().distSqr(targetChest) > 6.5D) {
-            navTicks++;
-            if (navTicks % 15 == 1 || worker.getNavigation().isDone()) {
-                worker.getNavigation()
-                        .moveTo(targetChest.getX() + 0.5D, targetChest.getY(), targetChest.getZ() + 0.5D, 1.22D);
-            }
-            if (navTicks > 200) {
-                colony.getOrderBoard().releaseWorkerReservations(worker.getUUID());
-                activeOrder = null;
-                navTicks = 0;
-            }
-            return;
+    private boolean navigateToPickupChest(SovereignColonyData colony, BlockPos targetChest) {
+        if (worker.blockPosition().distSqr(targetChest) <= 6.5D) {
+            return true;
         }
+        navTicks++;
+        if (navTicks % 15 == 1 || worker.getNavigation().isDone()) {
+            worker.getNavigation()
+                    .moveTo(targetChest.getX() + 0.5D, targetChest.getY(), targetChest.getZ() + 0.5D, 1.22D);
+        }
+        if (navTicks > 200) {
+            colony.getOrderBoard().releaseWorkerReservations(worker.getUUID());
+            activeOrder = null;
+            navTicks = 0;
+        }
+        return false;
+    }
 
-        worker.getNavigation().stop();
-        worker.getLookControl()
-                .setLookAt(targetChest.getX() + 0.5D, targetChest.getY() + 0.5D, targetChest.getZ() + 0.5D);
+    private boolean checkPickupArrivalAndTurn(
+            ServerLevel level,
+            SovereignColonyData colony,
+            @org.jetbrains.annotations.Nullable BlockPos site,
+            long now) {
         ColonySiteMemory siteMemory = site != null ? colony.getSiteMemory(site) : null;
         if (siteMemory != null && siteMemory.observePickupArrival(worker.getUUID(), now)) {
             level.sendParticles(
@@ -208,50 +257,47 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
                 waitedForPickupTurn = true;
                 worker.setTaskState("memory_waiting_turn");
                 waitTicks = 0;
-                return;
+                return false;
             }
             pickupTurnSite = site;
         }
-        int delay = SovereignColonyEngine.computeWorkIntervalTicks(
-                14,
-                worker.getRank(),
-                worker.getTemperament(),
-                colony.getColonyMorale(),
-                colony.hasTrait(SovereignTrait.HYPHAL_LOGISTICS));
-        waitTicks++;
-        if (waitTicks < delay) {
-            return;
-        }
+        return true;
+    }
 
-        boolean pulled =
-                pullFromContainer(level, targetChest, colony.hasTrait(SovereignTrait.HYPHAL_LOGISTICS) ? 2 : 1);
-        if (pulled && site != null && colony.getInputChests().contains(targetChest)) {
-            worker.rememberCourierChest(level, site, targetChest, true);
-        }
+    private void releasePickupTurnAndRecordTrial(ServerLevel level, SovereignColonyData colony, boolean pulled) {
         if (pickupTurnSite != null) {
             ColonySiteMemory memory = colony.getSiteMemory(pickupTurnSite);
             if (memory != null) {
                 memory.releasePickupTurn(worker.getUUID());
                 if (waitedForPickupTurn) {
-                    if (pulled) {
-                        boolean learned = memory.recordTrialSuccess(ColonySiteHabit.STAGGERED_PICKUP, 3);
-                        colony.recordDialectEpisode(level, pickupTurnSite, ColonySiteHabit.STAGGERED_PICKUP, worker);
-                        SovereignColonySavedData.get(level).setDirty();
-                        if (memory.usesHabit(ColonySiteHabit.STAGGERED_PICKUP)) {
-                            worker.rememberSuccessfulHabit(level, pickupTurnSite, ColonySiteHabit.STAGGERED_PICKUP);
-                        }
-                        if (learned) {
-                            emitMemoryPulse(level, pickupTurnSite);
-                        }
-                    } else {
-                        memory.recordTrialFailure(ColonySiteHabit.STAGGERED_PICKUP, 3);
-                    }
-                    SovereignColonySavedData.get(level).setDirty();
+                    recordStaggeredPickupTrial(level, colony, memory, pickupTurnSite, pulled);
                 }
             }
             pickupTurnSite = null;
         }
         waitedForPickupTurn = false;
+    }
+
+    private void recordStaggeredPickupTrial(
+            ServerLevel level, SovereignColonyData colony, ColonySiteMemory memory, BlockPos site, boolean pulled) {
+        if (pulled) {
+            boolean learned = memory.recordTrialSuccess(ColonySiteHabit.STAGGERED_PICKUP, 3);
+            colony.recordDialectEpisode(level, site, ColonySiteHabit.STAGGERED_PICKUP, worker);
+            SovereignColonySavedData.get(level).setDirty();
+            if (memory.usesHabit(ColonySiteHabit.STAGGERED_PICKUP)) {
+                worker.rememberSuccessfulHabit(level, site, ColonySiteHabit.STAGGERED_PICKUP);
+            }
+            if (learned) {
+                emitMemoryPulse(level, site);
+            }
+        } else {
+            memory.recordTrialFailure(ColonySiteHabit.STAGGERED_PICKUP, 3);
+        }
+        SovereignColonySavedData.get(level).setDirty();
+    }
+
+    private void completePickupAndTransition(
+            ServerLevel level, SovereignColonyData colony, BlockPos targetChest, boolean pulled) {
         if (activeOrder != null) {
             colony.getOrderBoard().completeOrder(activeOrder.getOrderId(), worker.getUUID());
             activeOrder = null;
@@ -280,105 +326,141 @@ public class SymbiontCourierGoal extends AbstractSymbiontCasteGoal {
         if (prepareCourierEscort(level, colony)) {
             return;
         }
-        boolean hasBiomassInPouch = false;
-        for (int i = 0; i < worker.getPouch().getSlots(); i++) {
-            if (worker.getPouch().getStackInSlot(i).is(ModItems.MYCELIAL_BIOMASS.get())) {
-                hasBiomassInPouch = true;
-                break;
-            }
-        }
-        BlockPos destPos;
-        boolean deliverToNexus = hasBiomassInPouch && colony.getBiomassStored() < 192;
-        if (deliverToNexus) {
-            destPos = colony.getNexusPos();
-        } else {
-            destPos = colony.getOutputChests().stream()
-                    .min(Comparator.comparingDouble(p -> p.distSqr(worker.blockPosition())))
-                    .orElse(colony.getNexusPos());
-        }
-
+        BlockPos destPos = resolveDepositDestination(colony);
         worker.setTaskState("courier_deliver");
-        if (worker.blockPosition().distSqr(destPos) > 6.5D) {
-            navTicks++;
-            if (navTicks % 15 == 1 || worker.getNavigation().isDone()) {
-                worker.getNavigation().moveTo(destPos.getX() + 0.5D, destPos.getY(), destPos.getZ() + 0.5D, 1.25D);
-            }
-            if (navTicks > 200) {
-                phase = Phase.PICKUP;
-                navTicks = 0;
-            }
+        if (!navigateToDepositDestination(destPos)) {
             return;
         }
-
         worker.getNavigation().stop();
-        boolean moved = false;
+        boolean moved;
         if (destPos.equals(colony.getNexusPos())) {
-            for (int i = 0; i < worker.getPouch().getSlots(); i++) {
-                ItemStack st = worker.getPouch().getStackInSlot(i);
-                if (!st.isEmpty() && st.is(ModItems.MYCELIAL_BIOMASS.get())) {
-                    int accepted = colony.addBiomass(st.getCount());
-                    if (accepted > 0) {
-                        st.shrink(accepted);
-                        worker.getPouch().setStackInSlot(i, st);
-                        moved = true;
-                    }
-                }
-            }
-            if (!worker.isPouchEmpty() && !colony.getOutputChests().isEmpty()) {
-                // Keep non-biomass items to deliver to output chest next tick
-                BlockPos altOut = colony.getOutputChests().iterator().next();
-                if (altOut != null && !altOut.equals(destPos)) {
-                    navTicks = 0;
-                    if (moved) {
-                        SovereignColonySavedData.get(level).setDirty();
-                        worker.recordWorkCompleted(level, ColonyOrder.OrderType.COURIER_DEPOSIT, 6);
-                    }
-                    return;
-                }
+            moved = depositBiomassIntoNexus(colony);
+            if (shouldContinueToOutputChest(level, colony, destPos, moved)) {
+                return;
             }
         } else {
             moved = worker.depositPouchToContainer(level, destPos);
         }
+        if (moved) {
+            recordSuccessfulDeposit(level, colony, destPos);
+        }
+        resetAfterDepositCycle();
+    }
 
+    private BlockPos resolveDepositDestination(SovereignColonyData colony) {
+        if (hasBiomassInPouch() && colony.getBiomassStored() < 192) {
+            return colony.getNexusPos();
+        }
+        return colony.getOutputChests().stream()
+                .min(Comparator.comparingDouble(p -> p.distSqr(worker.blockPosition())))
+                .orElse(colony.getNexusPos());
+    }
+
+    private boolean hasBiomassInPouch() {
+        for (int i = 0; i < worker.getPouch().getSlots(); i++) {
+            if (worker.getPouch().getStackInSlot(i).is(ModItems.MYCELIAL_BIOMASS.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean navigateToDepositDestination(BlockPos destPos) {
+        if (worker.blockPosition().distSqr(destPos) <= 6.5D) {
+            return true;
+        }
+        navTicks++;
+        if (navTicks % 15 == 1 || worker.getNavigation().isDone()) {
+            worker.getNavigation().moveTo(destPos.getX() + 0.5D, destPos.getY(), destPos.getZ() + 0.5D, 1.25D);
+        }
+        if (navTicks > 200) {
+            phase = Phase.PICKUP;
+            navTicks = 0;
+        }
+        return false;
+    }
+
+    private boolean depositBiomassIntoNexus(SovereignColonyData colony) {
+        boolean moved = false;
+        for (int i = 0; i < worker.getPouch().getSlots(); i++) {
+            ItemStack st = worker.getPouch().getStackInSlot(i);
+            if (!st.isEmpty() && st.is(ModItems.MYCELIAL_BIOMASS.get())) {
+                int accepted = colony.addBiomass(st.getCount());
+                if (accepted > 0) {
+                    st.shrink(accepted);
+                    worker.getPouch().setStackInSlot(i, st);
+                    moved = true;
+                }
+            }
+        }
+        return moved;
+    }
+
+    private boolean shouldContinueToOutputChest(
+            ServerLevel level, SovereignColonyData colony, BlockPos destPos, boolean moved) {
+        if (worker.isPouchEmpty() || colony.getOutputChests().isEmpty()) {
+            return false;
+        }
+        // Keep non-biomass items to deliver to output chest next tick
+        BlockPos altOut = colony.getOutputChests().iterator().next();
+        if (altOut == null || altOut.equals(destPos)) {
+            return false;
+        }
+        navTicks = 0;
         if (moved) {
             SovereignColonySavedData.get(level).setDirty();
-            worker.recordWorkCompleted(level, ColonyOrder.OrderType.COURIER_DEPOSIT, 7);
-            if (colony.getOutputChests().contains(destPos)) {
-                BlockPos outputSite = colony.findNearestMemorySite(destPos, 16.0D);
-                if (outputSite != null) {
-                    worker.rememberCourierChest(level, outputSite, destPos, false);
-                }
-            }
-            if (activeEscortSite != null) {
-                ColonySiteMemory memory = colony.getSiteMemory(activeEscortSite);
-                if (memory != null) {
-                    if (escortReady && !damagedDuringCurrentTrip) {
-                        boolean learned = memory.recordTrialSuccess(ColonySiteHabit.ESCORTED_COURIER, 1);
-                        colony.recordDialectEpisode(level, activeEscortSite, ColonySiteHabit.ESCORTED_COURIER, worker);
-                        SovereignColonySavedData.get(level).setDirty();
-                        if (memory.usesHabit(ColonySiteHabit.ESCORTED_COURIER)) {
-                            worker.rememberSuccessfulHabit(level, activeEscortSite, ColonySiteHabit.ESCORTED_COURIER);
-                        }
-                        if (learned) {
-                            emitMemoryPulse(level, activeEscortSite);
-                        }
-                    } else if (memory.trialHabit() == ColonySiteHabit.ESCORTED_COURIER) {
-                        memory.recordTrialFailure(ColonySiteHabit.ESCORTED_COURIER, 1);
-                    }
-                    memory.clearEscort(worker.getUUID());
-                }
-            }
-            level.sendParticles(
-                    ModParticles.PURIFIER_CROSS.get(),
-                    destPos.getX() + 0.5,
-                    destPos.getY() + 1.0,
-                    destPos.getZ() + 0.5,
-                    5,
-                    0.25,
-                    0.25,
-                    0.25,
-                    0.02);
+            worker.recordWorkCompleted(level, ColonyOrder.OrderType.COURIER_DEPOSIT, 6);
         }
+        return true;
+    }
+
+    private void recordSuccessfulDeposit(ServerLevel level, SovereignColonyData colony, BlockPos destPos) {
+        SovereignColonySavedData.get(level).setDirty();
+        worker.recordWorkCompleted(level, ColonyOrder.OrderType.COURIER_DEPOSIT, 7);
+        if (colony.getOutputChests().contains(destPos)) {
+            BlockPos outputSite = colony.findNearestMemorySite(destPos, 16.0D);
+            if (outputSite != null) {
+                worker.rememberCourierChest(level, outputSite, destPos, false);
+            }
+        }
+        recordEscortDepositOutcome(level, colony);
+        level.sendParticles(
+                ModParticles.PURIFIER_CROSS.get(),
+                destPos.getX() + 0.5,
+                destPos.getY() + 1.0,
+                destPos.getZ() + 0.5,
+                5,
+                0.25,
+                0.25,
+                0.25,
+                0.02);
+    }
+
+    private void recordEscortDepositOutcome(ServerLevel level, SovereignColonyData colony) {
+        if (activeEscortSite == null) {
+            return;
+        }
+        ColonySiteMemory memory = colony.getSiteMemory(activeEscortSite);
+        if (memory == null) {
+            return;
+        }
+        if (escortReady && !damagedDuringCurrentTrip) {
+            boolean learned = memory.recordTrialSuccess(ColonySiteHabit.ESCORTED_COURIER, 1);
+            colony.recordDialectEpisode(level, activeEscortSite, ColonySiteHabit.ESCORTED_COURIER, worker);
+            SovereignColonySavedData.get(level).setDirty();
+            if (memory.usesHabit(ColonySiteHabit.ESCORTED_COURIER)) {
+                worker.rememberSuccessfulHabit(level, activeEscortSite, ColonySiteHabit.ESCORTED_COURIER);
+            }
+            if (learned) {
+                emitMemoryPulse(level, activeEscortSite);
+            }
+        } else if (memory.trialHabit() == ColonySiteHabit.ESCORTED_COURIER) {
+            memory.recordTrialFailure(ColonySiteHabit.ESCORTED_COURIER, 1);
+        }
+        memory.clearEscort(worker.getUUID());
+    }
+
+    private void resetAfterDepositCycle() {
         phase = Phase.PICKUP;
         navTicks = 0;
         activePickupSite = null;

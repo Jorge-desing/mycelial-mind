@@ -130,285 +130,342 @@ public class SovereignNexusBlock extends Block implements ServerTickingEntityBlo
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (stack.is(ModItems.MYCELIAL_BIOMASS.get())) {
-            if (level instanceof ServerLevel serverLevel
-                    && level.getBlockEntity(pos) instanceof SovereignNexusBlockEntity be) {
-                if (!SovereignNexusBlockEntity.isColonyActive(serverLevel, pos) && !player.isCreative()) {
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_nexus_locked"), true);
-                    return ItemInteractionResult.CONSUME;
-                }
-                if (player.isCreative()) be.enableAdministrativeOverride(serverLevel);
-                SovereignColonyData colony = be.getOrCreateColony(serverLevel);
-                int toInsert = player.isSecondaryUseActive() ? Math.min(16, stack.getCount()) : 1;
-                int added = colony.addBiomass(toInsert);
-                if (added > 0) {
-                    if (!player.getAbilities().instabuild) {
-                        stack.shrink(added);
-                    }
-                    colony.recalculateMorale();
-                    SovereignColonySavedData.get(serverLevel).setDirty();
-                    serverLevel.updateNeighbourForOutputSignal(pos, this);
-                    serverLevel.sendParticles(
-                            ModParticles.BIO_LUME.get(),
-                            pos.getX() + 0.5,
-                            pos.getY() + 1.0,
-                            pos.getZ() + 0.5,
-                            8,
-                            0.35,
-                            0.35,
-                            0.35,
-                            0.03);
-                    serverLevel.playSound(
-                            null, pos, ModSounds.SOVEREIGN_NEXUS_PULSE.get(), SoundSource.BLOCKS, 0.85F, 1.2F);
-                    player.displayClientMessage(
-                            Component.translatable(
-                                            "message.mycelialmind.sovereign_biomass_added",
-                                            added,
-                                            colony.getBiomassStored())
-                                    .withStyle(ChatFormatting.GREEN),
-                            true);
-                    if (player instanceof ServerPlayer serverPlayer) {
-                        SovereignColonySyncPayload.syncToPlayer(serverPlayer, pos, false);
-                    }
-                } else {
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_biomass_full")
-                                    .withStyle(ChatFormatting.YELLOW),
-                            true);
-                }
-            }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            return handleBiomassInsertion(stack, level, pos, player);
         }
-        if (stack.is(ModItems.NEURAL_ECHO_CORE.get())
-                || stack.is(ModItems.HIVE_HEART.get())
-                || stack.is(ModItems.OVERMIND_ESSENCE.get())) {
-            if (level instanceof ServerLevel serverLevel
-                    && level.getBlockEntity(pos) instanceof SovereignNexusBlockEntity be) {
-                if (!SovereignNexusBlockEntity.isColonyActive(serverLevel, pos) && !player.isCreative()) {
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_nexus_locked"), true);
-                    return ItemInteractionResult.CONSUME;
-                }
-                if (player.isCreative()) be.enableAdministrativeOverride(serverLevel);
-                SovereignColonyData colony = be.getOrCreateColony(serverLevel);
-                AABB area = new AABB(pos).inflate(24.0D);
-                if (stack.is(ModItems.NEURAL_ECHO_CORE.get())) {
-                    colony.addBiomass(EcosystemPurposeEngine.NEURAL_ECHO_NEXUS_BIOMASS);
-                    colony.clearAllDialectCooldowns();
-                    for (ColonySymbiontEntity worker :
-                            serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
-                        worker.setFatigue(0.0F);
-                        worker.setMorale(100.0F);
-                        worker.syncRosterToColony();
-                    }
-                    serverLevel.sendParticles(
-                            ModParticles.SYNAPSE_SPARK.get(),
-                            pos.getX() + 0.5,
-                            pos.getY() + 1.1,
-                            pos.getZ() + 0.5,
-                            12,
-                            0.4,
-                            0.4,
-                            0.4,
-                            0.04);
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_echo_harmonized")
-                                    .withStyle(ChatFormatting.AQUA),
-                            true);
-                } else if (stack.is(ModItems.HIVE_HEART.get())) {
-                    colony.addBiomass(EcosystemPurposeEngine.HIVE_HEART_NEXUS_BIOMASS);
-                    for (ColonySymbiontEntity worker :
-                            serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
-                        worker.setHealth(worker.getMaxHealth());
-                        worker.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
-                        worker.setMorale(100.0F);
-                        worker.syncRosterToColony();
-                    }
-                    for (MycelialChimeraEntity chimera :
-                            serverLevel.getEntitiesOfClass(MycelialChimeraEntity.class, area)) {
-                        chimera.setHealth(chimera.getMaxHealth());
-                        chimera.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
-                    }
-                    serverLevel.sendParticles(
-                            ModParticles.HIVE_PULSE.get(),
-                            pos.getX() + 0.5,
-                            pos.getY() + 1.1,
-                            pos.getZ() + 0.5,
-                            1,
-                            0.0,
-                            0.0,
-                            0.0,
-                            0.0);
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_heart_pulse")
-                                    .withStyle(ChatFormatting.GOLD),
-                            true);
-                } else {
-                    colony.addDomainXp(15);
-                    for (ColonySymbiontEntity worker :
-                            serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
-                        worker.setFatigue(0.0F);
-                        worker.setNutrition(100.0F);
-                        worker.setMorale(100.0F);
-                        worker.heal(10.0F);
-                        worker.grantWorkerXp(serverLevel, EcosystemPurposeEngine.OVERMIND_ESSENCE_SYMBIONT_XP);
-                    }
-                    player.addEffect(new MobEffectInstance(
-                            ModEffects.SYNAPTIC_INSIGHT, EcosystemPurposeEngine.OVERMIND_ESSENCE_INSIGHT_TICKS, 0));
-                    serverLevel.sendParticles(
-                            ModParticles.BIO_LUME.get(),
-                            pos.getX() + 0.5,
-                            pos.getY() + 1.1,
-                            pos.getZ() + 0.5,
-                            16,
-                            0.5,
-                            0.5,
-                            0.5,
-                            0.04);
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_overmind_grace")
-                                    .withStyle(ChatFormatting.LIGHT_PURPLE),
-                            true);
-                }
-                if (!player.getAbilities().instabuild) {
-                    stack.shrink(1);
-                }
-                colony.recalculateMorale();
-                SovereignColonySavedData.get(serverLevel).setDirty();
-                serverLevel.updateNeighbourForOutputSignal(pos, this);
-                serverLevel.playSound(null, pos, ModSounds.SOVEREIGN_NEXUS_PULSE.get(), SoundSource.BLOCKS, 1.0F, 1.2F);
-                if (player instanceof ServerPlayer serverPlayer) {
-                    SovereignColonySyncPayload.syncToPlayer(serverPlayer, pos, false);
-                }
-            }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        if (isCatalystItem(stack)) {
+            return handleCatalystInfusion(stack, level, pos, player);
         }
-        boolean isSap = stack.is(ModItems.ROOT_SAP_VIAL.get());
-        boolean isElixir = stack.is(ModItems.RESONANT_SAP_ELIXIR.get());
-        if (isSap || isElixir || stack.is(ModItems.TRUCE_PHEROMONE.get())) {
-            if (level instanceof ServerLevel serverLevel
-                    && level.getBlockEntity(pos) instanceof SovereignNexusBlockEntity be) {
-                if (!SovereignNexusBlockEntity.isColonyActive(serverLevel, pos) && !player.isCreative()) {
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_nexus_locked"), true);
-                    return ItemInteractionResult.CONSUME;
-                }
-                if (player.isCreative()) be.enableAdministrativeOverride(serverLevel);
-                SovereignColonyData colony = be.getOrCreateColony(serverLevel);
-                long now = serverLevel.getGameTime();
-                AABB area = new AABB(pos).inflate(24.0D);
-                if (isSap || isElixir) {
-                    Map<BlockPos, Long> infusions =
-                            LAST_SAP_INFUSION.computeIfAbsent(serverLevel, ignored -> new ConcurrentHashMap<>());
-                    long last = infusions.getOrDefault(pos, 0L);
-                    if (!EcosystemSynergyEngine.canApplyInfusion(
-                            last, now, EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS)) {
-                        int secLeft = Math.max(1, (int)
-                                Math.ceil((EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS - (now - last)) / 20.0D));
-                        player.displayClientMessage(
-                                Component.translatable("message.mycelialmind.sap_infusion_cooldown", secLeft)
-                                        .withStyle(ChatFormatting.YELLOW),
-                                true);
-                        return ItemInteractionResult.CONSUME;
-                    }
-                    if (infusions.size() > 2048) infusions.clear();
-                    infusions.put(pos.immutable(), now);
-                    int biomassGain = isElixir
-                            ? EcosystemSynergyEngine.RESONANT_ELIXIR_NEXUS_BIOMASS
-                            : EcosystemSynergyEngine.ROOT_SAP_NEXUS_BIOMASS;
-                    float nutGain = isElixir
-                            ? EcosystemSynergyEngine.RESONANT_ELIXIR_WORKER_NUTRITION
-                            : EcosystemSynergyEngine.ROOT_SAP_WORKER_NUTRITION;
-                    float fatRelief = isElixir
-                            ? EcosystemSynergyEngine.RESONANT_ELIXIR_WORKER_FATIGUE_RELIEF
-                            : EcosystemSynergyEngine.ROOT_SAP_WORKER_FATIGUE_RELIEF;
-                    float moraleGain = isElixir
-                            ? EcosystemSynergyEngine.RESONANT_ELIXIR_WORKER_MORALE
-                            : EcosystemSynergyEngine.ROOT_SAP_WORKER_MORALE;
-                    colony.addBiomass(biomassGain);
-                    for (ColonySymbiontEntity worker :
-                            serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
-                        worker.setNutrition(Math.min(100.0F, worker.getNutrition() + nutGain));
-                        worker.setFatigue(Math.max(0.0F, worker.getFatigue() - fatRelief));
-                        worker.setMorale(Math.min(100.0F, worker.getMorale() + moraleGain));
-                        worker.syncRosterToColony();
-                    }
-                    if (!player.getAbilities().instabuild) {
-                        stack.shrink(1);
-                        ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-                        if (!player.getInventory().add(bottle)) {
-                            player.drop(bottle, false);
-                        }
-                    }
-                    serverLevel.sendParticles(
-                            ModParticles.BIO_LUME.get(),
-                            pos.getX() + 0.5,
-                            pos.getY() + 1.0,
-                            pos.getZ() + 0.5,
-                            14,
-                            0.45,
-                            0.4,
-                            0.45,
-                            0.03);
-                    serverLevel.playSound(
-                            null, pos, ModSounds.SOVEREIGN_NEXUS_PULSE.get(), SoundSource.BLOCKS, 0.95F, 1.30F);
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_sap_infused", biomassGain)
-                                    .withStyle(ChatFormatting.AQUA),
-                            true);
-                } else {
-                    Map<BlockPos, Long> infusions =
-                            LAST_TRUCE_INFUSION.computeIfAbsent(serverLevel, ignored -> new ConcurrentHashMap<>());
-                    long last = infusions.getOrDefault(pos, 0L);
-                    if (!EcosystemSynergyEngine.canApplyInfusion(
-                            last, now, EcosystemSynergyEngine.TRUCE_NEXUS_COOLDOWN_TICKS)) {
-                        int secLeft = Math.max(1, (int)
-                                Math.ceil((EcosystemSynergyEngine.TRUCE_NEXUS_COOLDOWN_TICKS - (now - last)) / 20.0D));
-                        player.displayClientMessage(
-                                Component.translatable("message.mycelialmind.sap_infusion_cooldown", secLeft)
-                                        .withStyle(ChatFormatting.YELLOW),
-                                true);
-                        return ItemInteractionResult.CONSUME;
-                    }
-                    if (infusions.size() > 2048) infusions.clear();
-                    infusions.put(pos.immutable(), now);
-                    HiveMindSavedData.get(serverLevel).reduceThreat(EcosystemSynergyEngine.TRUCE_NEXUS_THREAT_CALM);
-                    for (ColonySymbiontEntity worker :
-                            serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
-                        worker.setMorale(
-                                Math.min(100.0F, worker.getMorale() + EcosystemSynergyEngine.TRUCE_NEXUS_MORALE_BOOST));
-                        worker.syncRosterToColony();
-                    }
-                    if (!player.getAbilities().instabuild) {
-                        stack.shrink(1);
-                    }
-                    serverLevel.sendParticles(
-                            ModParticles.SPORE_MOTE.get(),
-                            pos.getX() + 0.5,
-                            pos.getY() + 1.0,
-                            pos.getZ() + 0.5,
-                            14,
-                            0.5,
-                            0.4,
-                            0.5,
-                            0.02);
-                    serverLevel.playSound(
-                            null, pos, ModSounds.TRUCE_PHEROMONE_SPRAY.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
-                    player.displayClientMessage(
-                            Component.translatable("message.mycelialmind.sovereign_truce_harmonized")
-                                    .withStyle(ChatFormatting.GREEN),
-                            true);
-                }
-                colony.recalculateMorale();
-                SovereignColonySavedData.get(serverLevel).setDirty();
-                serverLevel.updateNeighbourForOutputSignal(pos, this);
-                if (player instanceof ServerPlayer serverPlayer) {
-                    SovereignColonySyncPayload.syncToPlayer(serverPlayer, pos, false);
-                }
-            }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        if (isBotanicalOrTruceItem(stack)) {
+            return handleBotanicalOrTruceInfusion(stack, level, pos, player);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    private static boolean isCatalystItem(ItemStack stack) {
+        return stack.is(ModItems.NEURAL_ECHO_CORE.get())
+                || stack.is(ModItems.HIVE_HEART.get())
+                || stack.is(ModItems.OVERMIND_ESSENCE.get());
+    }
+
+    private static boolean isBotanicalOrTruceItem(ItemStack stack) {
+        return stack.is(ModItems.ROOT_SAP_VIAL.get())
+                || stack.is(ModItems.RESONANT_SAP_ELIXIR.get())
+                || stack.is(ModItems.TRUCE_PHEROMONE.get());
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static SovereignColonyData prepareColonyInteraction(ServerLevel serverLevel, BlockPos pos, Player player) {
+        if (!(serverLevel.getBlockEntity(pos) instanceof SovereignNexusBlockEntity be)) {
+            return null;
+        }
+        if (!SovereignNexusBlockEntity.isColonyActive(serverLevel, pos) && !player.isCreative()) {
+            player.displayClientMessage(Component.translatable("message.mycelialmind.sovereign_nexus_locked"), true);
+            return null;
+        }
+        if (player.isCreative()) {
+            be.enableAdministrativeOverride(serverLevel);
+        }
+        return be.getOrCreateColony(serverLevel);
+    }
+
+    private void finalizeColonyInfusion(
+            ServerLevel serverLevel, BlockPos pos, Player player, SovereignColonyData colony) {
+        colony.recalculateMorale();
+        SovereignColonySavedData.get(serverLevel).setDirty();
+        serverLevel.updateNeighbourForOutputSignal(pos, this);
+        if (player instanceof ServerPlayer serverPlayer) {
+            SovereignColonySyncPayload.syncToPlayer(serverPlayer, pos, false);
+        }
+    }
+
+    private ItemInteractionResult handleBiomassInsertion(ItemStack stack, Level level, BlockPos pos, Player player) {
+        if (!(level instanceof ServerLevel serverLevel)
+                || !(level.getBlockEntity(pos) instanceof SovereignNexusBlockEntity)) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        SovereignColonyData colony = prepareColonyInteraction(serverLevel, pos, player);
+        if (colony == null) {
+            return ItemInteractionResult.CONSUME;
+        }
+        int toInsert = player.isSecondaryUseActive() ? Math.min(16, stack.getCount()) : 1;
+        int added = colony.addBiomass(toInsert);
+        if (added <= 0) {
+            player.displayClientMessage(
+                    Component.translatable("message.mycelialmind.sovereign_biomass_full")
+                            .withStyle(ChatFormatting.YELLOW),
+                    true);
+            return ItemInteractionResult.sidedSuccess(false);
+        }
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(added);
+        }
+        finalizeColonyInfusion(serverLevel, pos, player, colony);
+        serverLevel.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.0,
+                pos.getZ() + 0.5,
+                8,
+                0.35,
+                0.35,
+                0.35,
+                0.03);
+        serverLevel.playSound(null, pos, ModSounds.SOVEREIGN_NEXUS_PULSE.get(), SoundSource.BLOCKS, 0.85F, 1.2F);
+        player.displayClientMessage(
+                Component.translatable("message.mycelialmind.sovereign_biomass_added", added, colony.getBiomassStored())
+                        .withStyle(ChatFormatting.GREEN),
+                true);
+        return ItemInteractionResult.sidedSuccess(false);
+    }
+
+    private ItemInteractionResult handleCatalystInfusion(ItemStack stack, Level level, BlockPos pos, Player player) {
+        if (!(level instanceof ServerLevel serverLevel)
+                || !(level.getBlockEntity(pos) instanceof SovereignNexusBlockEntity)) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        SovereignColonyData colony = prepareColonyInteraction(serverLevel, pos, player);
+        if (colony == null) {
+            return ItemInteractionResult.CONSUME;
+        }
+        AABB area = new AABB(pos).inflate(24.0D);
+        if (stack.is(ModItems.NEURAL_ECHO_CORE.get())) {
+            applyNeuralEchoHarmonization(serverLevel, pos, player, colony, area);
+        } else if (stack.is(ModItems.HIVE_HEART.get())) {
+            applyHiveHeartPulse(serverLevel, pos, player, colony, area);
+        } else {
+            applyOvermindEssenceGrace(serverLevel, pos, player, colony, area);
+        }
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        serverLevel.playSound(null, pos, ModSounds.SOVEREIGN_NEXUS_PULSE.get(), SoundSource.BLOCKS, 1.0F, 1.2F);
+        finalizeColonyInfusion(serverLevel, pos, player, colony);
+        return ItemInteractionResult.sidedSuccess(false);
+    }
+
+    private static void applyNeuralEchoHarmonization(
+            ServerLevel serverLevel, BlockPos pos, Player player, SovereignColonyData colony, AABB area) {
+        colony.addBiomass(EcosystemPurposeEngine.NEURAL_ECHO_NEXUS_BIOMASS);
+        colony.clearAllDialectCooldowns();
+        for (ColonySymbiontEntity worker : serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
+            worker.setFatigue(0.0F);
+            worker.setMorale(100.0F);
+            worker.syncRosterToColony();
+        }
+        serverLevel.sendParticles(
+                ModParticles.SYNAPSE_SPARK.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.1,
+                pos.getZ() + 0.5,
+                12,
+                0.4,
+                0.4,
+                0.4,
+                0.04);
+        player.displayClientMessage(
+                Component.translatable("message.mycelialmind.sovereign_echo_harmonized")
+                        .withStyle(ChatFormatting.AQUA),
+                true);
+    }
+
+    private static void applyHiveHeartPulse(
+            ServerLevel serverLevel, BlockPos pos, Player player, SovereignColonyData colony, AABB area) {
+        colony.addBiomass(EcosystemPurposeEngine.HIVE_HEART_NEXUS_BIOMASS);
+        for (ColonySymbiontEntity worker : serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
+            worker.setHealth(worker.getMaxHealth());
+            worker.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+            worker.setMorale(100.0F);
+            worker.syncRosterToColony();
+        }
+        for (MycelialChimeraEntity chimera : serverLevel.getEntitiesOfClass(MycelialChimeraEntity.class, area)) {
+            chimera.setHealth(chimera.getMaxHealth());
+            chimera.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
+        }
+        serverLevel.sendParticles(
+                ModParticles.HIVE_PULSE.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.1,
+                pos.getZ() + 0.5,
+                1,
+                0.0,
+                0.0,
+                0.0,
+                0.0);
+        player.displayClientMessage(
+                Component.translatable("message.mycelialmind.sovereign_heart_pulse")
+                        .withStyle(ChatFormatting.GOLD),
+                true);
+    }
+
+    private static void applyOvermindEssenceGrace(
+            ServerLevel serverLevel, BlockPos pos, Player player, SovereignColonyData colony, AABB area) {
+        colony.addDomainXp(15);
+        for (ColonySymbiontEntity worker : serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
+            worker.setFatigue(0.0F);
+            worker.setNutrition(100.0F);
+            worker.setMorale(100.0F);
+            worker.heal(10.0F);
+            worker.grantWorkerXp(serverLevel, EcosystemPurposeEngine.OVERMIND_ESSENCE_SYMBIONT_XP);
+        }
+        player.addEffect(new MobEffectInstance(
+                ModEffects.SYNAPTIC_INSIGHT, EcosystemPurposeEngine.OVERMIND_ESSENCE_INSIGHT_TICKS, 0));
+        serverLevel.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.1,
+                pos.getZ() + 0.5,
+                16,
+                0.5,
+                0.5,
+                0.5,
+                0.04);
+        player.displayClientMessage(
+                Component.translatable("message.mycelialmind.sovereign_overmind_grace")
+                        .withStyle(ChatFormatting.LIGHT_PURPLE),
+                true);
+    }
+
+    private ItemInteractionResult handleBotanicalOrTruceInfusion(
+            ItemStack stack, Level level, BlockPos pos, Player player) {
+        if (!(level instanceof ServerLevel serverLevel)
+                || !(level.getBlockEntity(pos) instanceof SovereignNexusBlockEntity)) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+        SovereignColonyData colony = prepareColonyInteraction(serverLevel, pos, player);
+        if (colony == null) {
+            return ItemInteractionResult.CONSUME;
+        }
+        long now = serverLevel.getGameTime();
+        AABB area = new AABB(pos).inflate(24.0D);
+        boolean isSap = stack.is(ModItems.ROOT_SAP_VIAL.get());
+        boolean isElixir = stack.is(ModItems.RESONANT_SAP_ELIXIR.get());
+        if (isSap || isElixir) {
+            if (!tryClaimInfusionCooldown(
+                    serverLevel,
+                    LAST_SAP_INFUSION,
+                    pos,
+                    player,
+                    now,
+                    EcosystemSynergyEngine.SAP_INFUSION_COOLDOWN_TICKS)) {
+                return ItemInteractionResult.CONSUME;
+            }
+            applySapInfusion(serverLevel, pos, player, stack, colony, area, isElixir);
+        } else {
+            if (!tryClaimInfusionCooldown(
+                    serverLevel,
+                    LAST_TRUCE_INFUSION,
+                    pos,
+                    player,
+                    now,
+                    EcosystemSynergyEngine.TRUCE_NEXUS_COOLDOWN_TICKS)) {
+                return ItemInteractionResult.CONSUME;
+            }
+            applyTruceInfusion(serverLevel, pos, player, stack, area);
+        }
+        finalizeColonyInfusion(serverLevel, pos, player, colony);
+        return ItemInteractionResult.sidedSuccess(false);
+    }
+
+    private static boolean tryClaimInfusionCooldown(
+            ServerLevel serverLevel,
+            Map<ServerLevel, Map<BlockPos, Long>> tracker,
+            BlockPos pos,
+            Player player,
+            long now,
+            long cooldownTicks) {
+        Map<BlockPos, Long> infusions = tracker.computeIfAbsent(serverLevel, ignored -> new ConcurrentHashMap<>());
+        long last = infusions.getOrDefault(pos, 0L);
+        if (!EcosystemSynergyEngine.canApplyInfusion(last, now, cooldownTicks)) {
+            int secLeft = Math.max(1, (int) Math.ceil((cooldownTicks - (now - last)) / 20.0D));
+            player.displayClientMessage(
+                    Component.translatable("message.mycelialmind.sap_infusion_cooldown", secLeft)
+                            .withStyle(ChatFormatting.YELLOW),
+                    true);
+            return false;
+        }
+        if (infusions.size() > 2048) {
+            infusions.clear();
+        }
+        infusions.put(pos.immutable(), now);
+        return true;
+    }
+
+    private static void applySapInfusion(
+            ServerLevel serverLevel,
+            BlockPos pos,
+            Player player,
+            ItemStack stack,
+            SovereignColonyData colony,
+            AABB area,
+            boolean isElixir) {
+        int biomassGain = isElixir
+                ? EcosystemSynergyEngine.RESONANT_ELIXIR_NEXUS_BIOMASS
+                : EcosystemSynergyEngine.ROOT_SAP_NEXUS_BIOMASS;
+        float nutGain = isElixir
+                ? EcosystemSynergyEngine.RESONANT_ELIXIR_WORKER_NUTRITION
+                : EcosystemSynergyEngine.ROOT_SAP_WORKER_NUTRITION;
+        float fatRelief = isElixir
+                ? EcosystemSynergyEngine.RESONANT_ELIXIR_WORKER_FATIGUE_RELIEF
+                : EcosystemSynergyEngine.ROOT_SAP_WORKER_FATIGUE_RELIEF;
+        float moraleGain = isElixir
+                ? EcosystemSynergyEngine.RESONANT_ELIXIR_WORKER_MORALE
+                : EcosystemSynergyEngine.ROOT_SAP_WORKER_MORALE;
+        colony.addBiomass(biomassGain);
+        for (ColonySymbiontEntity worker : serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
+            worker.setNutrition(Math.min(100.0F, worker.getNutrition() + nutGain));
+            worker.setFatigue(Math.max(0.0F, worker.getFatigue() - fatRelief));
+            worker.setMorale(Math.min(100.0F, worker.getMorale() + moraleGain));
+            worker.syncRosterToColony();
+        }
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+            ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
+            if (!player.getInventory().add(bottle)) {
+                player.drop(bottle, false);
+            }
+        }
+        serverLevel.sendParticles(
+                ModParticles.BIO_LUME.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.0,
+                pos.getZ() + 0.5,
+                14,
+                0.45,
+                0.4,
+                0.45,
+                0.03);
+        serverLevel.playSound(null, pos, ModSounds.SOVEREIGN_NEXUS_PULSE.get(), SoundSource.BLOCKS, 0.95F, 1.30F);
+        player.displayClientMessage(
+                Component.translatable("message.mycelialmind.sovereign_sap_infused", biomassGain)
+                        .withStyle(ChatFormatting.AQUA),
+                true);
+    }
+
+    private static void applyTruceInfusion(
+            ServerLevel serverLevel, BlockPos pos, Player player, ItemStack stack, AABB area) {
+        HiveMindSavedData.get(serverLevel).reduceThreat(EcosystemSynergyEngine.TRUCE_NEXUS_THREAT_CALM);
+        for (ColonySymbiontEntity worker : serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, area)) {
+            worker.setMorale(Math.min(100.0F, worker.getMorale() + EcosystemSynergyEngine.TRUCE_NEXUS_MORALE_BOOST));
+            worker.syncRosterToColony();
+        }
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        serverLevel.sendParticles(
+                ModParticles.SPORE_MOTE.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.0,
+                pos.getZ() + 0.5,
+                14,
+                0.5,
+                0.4,
+                0.5,
+                0.02);
+        serverLevel.playSound(null, pos, ModSounds.TRUCE_PHEROMONE_SPRAY.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
+        player.displayClientMessage(
+                Component.translatable("message.mycelialmind.sovereign_truce_harmonized")
+                        .withStyle(ChatFormatting.GREEN),
+                true);
     }
 
     @Override

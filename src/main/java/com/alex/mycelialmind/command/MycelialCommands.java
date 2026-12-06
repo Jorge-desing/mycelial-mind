@@ -2393,74 +2393,91 @@ public final class MycelialCommands {
             if (shown >= 10) {
                 break;
             }
-            HiveBrainOwner<?> owner = (HiveBrainOwner<?>) entity;
-            HiveBrainSnapshot snap = owner.captureBrainSnapshot(gameTime);
-            String act = snap != null ? snap.activeActivity() : "none";
-            String prof = snap != null ? snap.activeProfile() : "default";
-            long sig = snap != null ? snap.signalCount() : 0L;
-            int cd = snap != null ? snap.activeCooldownCount() : 0;
-            long lodSkip = snap != null ? snap.skippedLodTicks() : 0L;
-            int modCount = snap != null ? snap.moduleCount() : 0;
-            String ch =
-                    (snap != null && !"NONE".equals(snap.occupiedChannels())) ? " | ch=" + snap.occupiedChannels() : "";
-            String run = (snap != null && !snap.runningBehaviours().isEmpty())
-                    ? String.join(",", snap.runningBehaviours())
-                    : "-";
-            String extra = "";
-            if (entity instanceof MycelialMob mob) {
-                var squadRole = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.getAssignedRole(
-                        level, mob.getUUID());
-                String role = squadRole != null
-                        ? squadRole.name()
-                        : com.alex.mycelialmind.hive.HiveSwarmCoordinator.assignRole(mob)
-                                .name();
-                String intent = mob.getTacticalIntent().name();
-                String target =
-                        mob.getTarget() != null ? mob.getTarget().getName().getString() : "-";
-                var htnQueue = owner.getHiveBrain() != null
-                        ? owner.getHiveBrain()
-                                .getBlackboard()
-                                .get(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner.HTN_QUEUE_KEY)
-                        : null;
-                String htn = htnQueue != null && !htnQueue.isEmpty()
-                        ? " | htn="
-                                + com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner.formatQueueCompact(htnQueue)
-                        : "";
-                String flags = (mob.isDesynced() ? "DESYNC " : "")
-                        + (mob.isFrenzyActive() ? "FRENZY " : "")
-                        + (mob.isPhalanxActive() ? "PHALANX " : "");
-                extra = String.format(
-                        Locale.ROOT,
-                        " | intent=%s | role=%s%s | target=%s %s",
-                        intent,
-                        role,
-                        htn,
-                        target,
-                        flags.isBlank() ? "" : "[" + flags.trim() + "]");
-            } else if (entity instanceof Mob mob) {
-                String target =
-                        mob.getTarget() != null ? mob.getTarget().getName().getString() : "-";
-                extra = " | target=" + target;
-            }
-            final String line = String.format(
-                    Locale.ROOT,
-                    " - %s #%d | act=%s | prof=%s | sig=%d | cd=%d | mod=%d | lodSkip=%d%s | run=%s%s%s",
-                    entity.getType().getDescription().getString(),
-                    entity.getId(),
-                    act,
-                    prof,
-                    sig,
-                    cd,
-                    modCount,
-                    lodSkip,
-                    ch,
-                    run,
-                    (snap != null && snap.paused()) ? " [PAUSED]" : "",
-                    extra);
+            String line = formatAiDiagnosticLine(level, entity, gameTime);
             source.sendSuccess(() -> Component.literal(line).withStyle(ChatFormatting.GRAY), false);
             shown++;
         }
         return 1;
+    }
+
+    private static String formatAiDiagnosticLine(ServerLevel level, LivingEntity entity, long gameTime) {
+        HiveBrainOwner<?> owner = (HiveBrainOwner<?>) entity;
+        HiveBrainSnapshot snap = owner.captureBrainSnapshot(gameTime);
+        String act = snap != null ? snap.activeActivity() : "none";
+        String prof = snap != null ? snap.activeProfile() : "default";
+        long sig = snap != null ? snap.signalCount() : 0L;
+        int cd = snap != null ? snap.activeCooldownCount() : 0;
+        long lodSkip = snap != null ? snap.skippedLodTicks() : 0L;
+        int modCount = snap != null ? snap.moduleCount() : 0;
+        String ch = (snap != null && !"NONE".equals(snap.occupiedChannels())) ? " | ch=" + snap.occupiedChannels() : "";
+        String run = (snap != null && !snap.runningBehaviours().isEmpty())
+                ? String.join(",", snap.runningBehaviours())
+                : "-";
+        String paused = (snap != null && snap.paused()) ? " [PAUSED]" : "";
+        return String.format(
+                Locale.ROOT,
+                " - %s #%d | act=%s | prof=%s | sig=%d | cd=%d | mod=%d | lodSkip=%d%s | run=%s%s%s",
+                entity.getType().getDescription().getString(),
+                entity.getId(),
+                act,
+                prof,
+                sig,
+                cd,
+                modCount,
+                lodSkip,
+                ch,
+                run,
+                paused,
+                formatAiEntityExtra(level, entity, owner));
+    }
+
+    private static String formatAiEntityExtra(ServerLevel level, LivingEntity entity, HiveBrainOwner<?> owner) {
+        if (entity instanceof MycelialMob mob) {
+            return formatMycelialMobExtra(level, mob, owner);
+        }
+        if (entity instanceof Mob mob) {
+            String target = mob.getTarget() != null ? mob.getTarget().getName().getString() : "-";
+            return " | target=" + target;
+        }
+        return "";
+    }
+
+    private static String formatMycelialMobExtra(ServerLevel level, MycelialMob mob, HiveBrainOwner<?> owner) {
+        var squadRole =
+                com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.getAssignedRole(level, mob.getUUID());
+        String role = squadRole != null
+                ? squadRole.name()
+                : com.alex.mycelialmind.hive.HiveSwarmCoordinator.assignRole(mob)
+                        .name();
+        String target = mob.getTarget() != null ? mob.getTarget().getName().getString() : "-";
+        String htn = formatCompactHtnExtra(owner);
+        String flags = buildMobStateFlags(mob);
+        return String.format(
+                Locale.ROOT,
+                " | intent=%s | role=%s%s | target=%s %s",
+                mob.getTacticalIntent().name(),
+                role,
+                htn,
+                target,
+                flags);
+    }
+
+    private static String formatCompactHtnExtra(HiveBrainOwner<?> owner) {
+        var htnQueue = owner.getHiveBrain() != null
+                ? owner.getHiveBrain()
+                        .getBlackboard()
+                        .get(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner.HTN_QUEUE_KEY)
+                : null;
+        return htnQueue != null && !htnQueue.isEmpty()
+                ? " | htn=" + com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanner.formatQueueCompact(htnQueue)
+                : "";
+    }
+
+    private static String buildMobStateFlags(MycelialMob mob) {
+        String flags = (mob.isDesynced() ? "DESYNC " : "")
+                + (mob.isFrenzyActive() ? "FRENZY " : "")
+                + (mob.isPhalanxActive() ? "PHALANX " : "");
+        return flags.isBlank() ? "" : "[" + flags.trim() + "]";
     }
 
     @javax.annotation.Nullable

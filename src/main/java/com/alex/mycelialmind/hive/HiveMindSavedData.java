@@ -589,6 +589,29 @@ public class HiveMindSavedData extends SavedData {
         if (amount <= 0.0) {
             return;
         }
+        boolean changed = decayStimuliAndMastery(amount, anchoredDimensionMask);
+        changed |= decayHotspots();
+        changed |= decayCasualtiesAndHabits(amount);
+        if (falseStimulus != null && currentGameTime >= 0L && currentGameTime >= deceptionUntilGameTime) {
+            endDeceptionInternal(currentGameTime);
+            this.deceptionCooldownUntilGameTime = currentGameTime + DECEPTION_NATURAL_COOLDOWN_TICKS;
+            changed = true;
+        }
+        changed |= decayHyphalChunks(amount, currentGameTime);
+        boolean suppressionExpired =
+                currentGameTime >= 0L && suppressedUntilGameTime > 0L && currentGameTime >= suppressedUntilGameTime;
+        if (suppressionExpired) {
+            suppressedUntilGameTime = 0L;
+        }
+        if (changed || suppressionExpired) {
+            recomputeActiveTraits(currentGameTime);
+            setDirty();
+        }
+        this.predictiveCortex.decayAll(0.995F);
+        this.campaignDirector.applyHomeostaticDecay();
+    }
+
+    private boolean decayStimuliAndMastery(double amount, int anchoredDimensionMask) {
         double tier1Threshold = MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get();
         double tier2Mult = MycelialConfig.TIER2_DECAY_MULTIPLIER.get();
         boolean changed = false;
@@ -601,8 +624,7 @@ public class HiveMindSavedData extends SavedData {
                 double dimScale = 1.0D
                         + PostMatriarchExpeditionRules.computeDimensionalStimulusDamping(anchoredDimensionMask, type);
                 double baseDecay = (current > tier1Threshold ? amount * tier2Mult : amount) * dimScale;
-                double effectiveDecay = baseDecay * (1.0 - 0.50 * mastery);
-                nextScore = Math.max(0.0, current - effectiveDecay);
+                nextScore = Math.max(0.0, current - baseDecay * (1.0 - 0.50 * mastery));
                 stimulusScores.put(type, nextScore);
                 changed = true;
             }
@@ -614,8 +636,13 @@ public class HiveMindSavedData extends SavedData {
                 }
             }
         }
+        return changed;
+    }
+
+    private boolean decayHotspots() {
         Iterator<HiveHotspot> it = hotspots.iterator();
         List<HiveHotspot> decayed = new ArrayList<>();
+        boolean changed = false;
         while (it.hasNext()) {
             HiveHotspot hs = it.next();
             double nextInt = hs.intensity() * 0.85;
@@ -626,7 +653,11 @@ public class HiveMindSavedData extends SavedData {
             }
         }
         hotspots.addAll(decayed);
+        return changed;
+    }
 
+    private boolean decayCasualtiesAndHabits(double amount) {
+        boolean changed = false;
         for (StimulusType type : StimulusType.values()) {
             int cas = casualtiesByStimulus.getOrDefault(type, 0);
             if (cas > 0) {
@@ -634,7 +665,6 @@ public class HiveMindSavedData extends SavedData {
                 changed = true;
             }
         }
-
         for (PlayerHabit habit : PlayerHabit.values()) {
             double hScore = habitScores.getOrDefault(habit, 0.0);
             if (hScore > 0.0) {
@@ -643,52 +673,45 @@ public class HiveMindSavedData extends SavedData {
                 changed = true;
             }
         }
+        return changed;
+    }
 
-        if (falseStimulus != null && currentGameTime >= 0L && currentGameTime >= deceptionUntilGameTime) {
-            endDeceptionInternal(currentGameTime);
-            this.deceptionCooldownUntilGameTime = currentGameTime + DECEPTION_NATURAL_COOLDOWN_TICKS;
-            changed = true;
+    private boolean decayHyphalChunks(double amount, long currentGameTime) {
+        if (hyphalChunks.isEmpty()) {
+            return false;
         }
-
-        if (!hyphalChunks.isEmpty()) {
-            Iterator<Map.Entry<Long, HyphalChunkData>> hyphalIt =
-                    hyphalChunks.entrySet().iterator();
-            double baseHyphalDecay = Math.max(0.5, amount * 0.75);
-            while (hyphalIt.hasNext()) {
-                HyphalChunkData hc = hyphalIt.next().getValue();
-                if (hc.density > 0.0) {
-                    long ticksSince = currentGameTime >= 0L && currentGameTime >= hc.lastVisitTick
-                            ? (currentGameTime - hc.lastVisitTick)
-                            : 1200L;
-                    double nextDensity = HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(
-                            hc.density, ticksSince, baseHyphalDecay);
-                    if (nextDensity != hc.density) {
-                        hc.density = nextDensity;
-                        if (hc.density < HyphalAdaptiveArchitectureEngine.VANILLA_CALM_THRESHOLD) {
-                            hc.traversalCount = Math.max(0, hc.traversalCount - 1);
-                        }
-                        changed = true;
-                    }
-                }
-                if (hc.isEmpty()) {
-                    hyphalIt.remove();
-                    changed = true;
-                }
+        boolean changed = false;
+        double baseHyphalDecay = Math.max(0.5, amount * 0.75);
+        Iterator<Map.Entry<Long, HyphalChunkData>> hyphalIt =
+                hyphalChunks.entrySet().iterator();
+        while (hyphalIt.hasNext()) {
+            HyphalChunkData hc = hyphalIt.next().getValue();
+            changed |= decaySingleHyphalChunk(hc, baseHyphalDecay, currentGameTime);
+            if (hc.isEmpty()) {
+                hyphalIt.remove();
+                changed = true;
             }
         }
+        return changed;
+    }
 
-        if (changed
-                || (currentGameTime >= 0L
-                        && suppressedUntilGameTime > 0L
-                        && currentGameTime >= suppressedUntilGameTime)) {
-            if (currentGameTime >= 0L && suppressedUntilGameTime > 0L && currentGameTime >= suppressedUntilGameTime) {
-                suppressedUntilGameTime = 0L;
-            }
-            recomputeActiveTraits(currentGameTime);
-            setDirty();
+    private static boolean decaySingleHyphalChunk(HyphalChunkData hc, double baseHyphalDecay, long currentGameTime) {
+        if (hc.density <= 0.0) {
+            return false;
         }
-        this.predictiveCortex.decayAll(0.995F);
-        this.campaignDirector.applyHomeostaticDecay();
+        long ticksSince = currentGameTime >= 0L && currentGameTime >= hc.lastVisitTick
+                ? (currentGameTime - hc.lastVisitTick)
+                : 1200L;
+        double nextDensity =
+                HyphalAdaptiveArchitectureEngine.computeDecayedRouteDensity(hc.density, ticksSince, baseHyphalDecay);
+        if (nextDensity == hc.density) {
+            return false;
+        }
+        hc.density = nextDensity;
+        if (hc.density < HyphalAdaptiveArchitectureEngine.VANILLA_CALM_THRESHOLD) {
+            hc.traversalCount = Math.max(0, hc.traversalCount - 1);
+        }
+        return true;
     }
 
     public void applyNodeDestructionBleed(double stimulusBleed, double threatDrop, long currentGameTime) {
@@ -1939,64 +1962,8 @@ public class HiveMindSavedData extends SavedData {
         data.suppressedUntilGameTime = tag.getLong(TAG_SUPPRESSED_UNTIL);
         data.fungalTideUntilGameTime = tag.getLong(TAG_FUNGAL_TIDE_UNTIL);
         data.lastFungalTideGameTime = tag.getLong(TAG_LAST_FUNGAL_TIDE);
-        if (tag.contains(TAG_STIMULI)) {
-            CompoundTag stimuliTag = tag.getCompound(TAG_STIMULI);
-            for (StimulusType type : StimulusType.values()) {
-                if (stimuliTag.contains(type.id())) {
-                    data.stimulusScores.put(type, Math.max(0.0, stimuliTag.getDouble(type.id())));
-                }
-            }
-        }
-        if (tag.contains(TAG_CASUALTIES)) {
-            CompoundTag casTag = tag.getCompound(TAG_CASUALTIES);
-            for (StimulusType type : StimulusType.values()) {
-                if (casTag.contains(type.id())) {
-                    data.casualtiesByStimulus.put(type, Math.max(0, casTag.getInt(type.id())));
-                }
-            }
-        }
-        if (tag.contains(TAG_MASTERY)) {
-            CompoundTag mastTag = tag.getCompound(TAG_MASTERY);
-            for (AdaptationTrait trait : AdaptationTrait.values()) {
-                if (mastTag.contains(trait.id())) {
-                    data.traitMastery.put(trait, Mth.clamp(mastTag.getDouble(trait.id()), 0.0, 1.0));
-                }
-            }
-        }
-        if (tag.contains(TAG_LAST_STIMULUS)) {
-            String raw = tag.getString(TAG_LAST_STIMULUS);
-            for (StimulusType st : StimulusType.values()) {
-                if (st.id().equals(raw)) {
-                    data.lastStimulusType = st;
-                    break;
-                }
-            }
-        }
         data.stimulusStreak = Math.max(0, tag.getInt(TAG_STREAK));
         data.lastStimulusGameTime = tag.getLong(TAG_LAST_STIMULUS_TICK);
-        if (tag.contains(TAG_HOTSPOTS, Tag.TAG_LIST)) {
-            ListTag list = tag.getList(TAG_HOTSPOTS, Tag.TAG_COMPOUND);
-            for (int i = 0; i < Math.min(MAX_HOTSPOTS, list.size()); i++) {
-                data.hotspots.add(HiveHotspot.fromTag(list.getCompound(i)));
-            }
-        }
-        if (tag.contains(TAG_HABITS)) {
-            CompoundTag habitsTag = tag.getCompound(TAG_HABITS);
-            for (PlayerHabit habit : PlayerHabit.values()) {
-                if (habitsTag.contains(habit.id())) {
-                    data.habitScores.put(habit, Mth.clamp(habitsTag.getDouble(habit.id()), 0.0, HABIT_MAX_SCORE));
-                }
-            }
-        }
-        if (tag.contains(TAG_FALSE_STIMULUS)) {
-            String rawFalse = tag.getString(TAG_FALSE_STIMULUS);
-            for (StimulusType st : StimulusType.values()) {
-                if (st.id().equals(rawFalse)) {
-                    data.falseStimulus = st;
-                    break;
-                }
-            }
-        }
         data.deceptionUntilGameTime = tag.getLong(TAG_DECEPTION_UNTIL);
         data.deceptionCooldownUntilGameTime = tag.getLong(TAG_DECEPTION_CD_UNTIL);
         data.deceptionAppliedBoost = Math.max(0.0, tag.getDouble(TAG_DECEPTION_BOOST));
@@ -2009,70 +1976,165 @@ public class HiveMindSavedData extends SavedData {
         decodeTraitMask(tag.getInt(TAG_TIER2_TRAIT_MASK), data.tier2Traits);
         decodeSynergyMask(tag.getInt(TAG_ACTIVE_SYNERGY_MASK), data.activeSynergies);
 
-        if (tag.contains(TAG_HYPHAL_CHUNKS, Tag.TAG_LIST)) {
-            ListTag hyphalList = tag.getList(TAG_HYPHAL_CHUNKS, Tag.TAG_COMPOUND);
-            for (int i = 0;
-                    i < hyphalList.size()
-                            && data.hyphalChunks.size() < HyphalAdaptiveArchitectureEngine.MAX_TRACKED_ROUTE_CHUNKS;
-                    i++) {
-                CompoundTag hcTag = hyphalList.getCompound(i);
-                HyphalChunkData hc = HyphalChunkData.fromTag(hcTag);
-                if (!hc.isEmpty()) {
-                    data.hyphalChunks.put(hcTag.getLong("Key"), hc);
-                }
-            }
-        }
-
-        if (tag.contains(TAG_ARCHITECTURAL_ACCENT, Tag.TAG_COMPOUND)) {
-            CompoundTag archTag = tag.getCompound(TAG_ARCHITECTURAL_ACCENT);
-            data.primaryArchitecturalBlockId = archTag.getString("PrimaryBlock");
-            data.pillarArchitecturalBlockId = archTag.getString("PillarBlock");
-            data.typicalRoomSpan =
-                    archTag.contains("RoomSpan") ? Mth.clamp(archTag.getDouble("RoomSpan"), 2.0, 16.0) : 5.0;
-            data.heightToWidthRatio =
-                    archTag.contains("HWRatio") ? Mth.clamp(archTag.getDouble("HWRatio"), 0.4, 3.0) : 1.0;
-            data.architecturalLightDensity =
-                    archTag.contains("LightDensity") ? Mth.clamp(archTag.getDouble("LightDensity"), 0.0, 1.0) : 0.5;
-            data.architecturalSampleCount = Math.max(0, archTag.getInt("SampleCount"));
-            data.architecturalLightBlockCount = Math.max(0, archTag.getInt("LightBlocks"));
-            data.architecturalStructuralBlockCount = Math.max(0, archTag.getInt("StructuralBlocks"));
-            if (archTag.contains("BlockCounts", Tag.TAG_COMPOUND)) {
-                CompoundTag countsTag = archTag.getCompound("BlockCounts");
-                for (String key : countsTag.getAllKeys()) {
-                    int val = countsTag.getInt(key);
-                    if (val > 0) {
-                        data.architecturalBlockCounts.put(key, val);
-                    }
-                }
-            }
-        }
-
-        if (tag.contains(TAG_BASE_ANCHORS, Tag.TAG_LIST)) {
-            ListTag anchorsTag = tag.getList(TAG_BASE_ANCHORS, Tag.TAG_LONG);
-            for (int i = 0; i < anchorsTag.size() && data.baseAnchors.size() < MAX_BASE_ANCHORS; i++) {
-                data.baseAnchors.add(BlockPos.of(((LongTag) anchorsTag.get(i)).getAsLong()));
-            }
-        }
-
-        if (tag.contains(TAG_BLIND_SPOT_SITES, Tag.TAG_LIST)) {
-            ListTag blindList = tag.getList(TAG_BLIND_SPOT_SITES, Tag.TAG_COMPOUND);
-            for (int i = 0;
-                    i < blindList.size()
-                            && data.blindSpotSites.size() < HyphalAdaptiveArchitectureEngine.MAX_ACTIVE_BLIND_SPOTS;
-                    i++) {
-                BlindSpotOutbreakSite site = BlindSpotOutbreakSite.fromTag(blindList.getCompound(i));
-                data.blindSpotSites.put(site.getCorePos(), site);
-            }
-        }
+        loadCombatMaps(tag, data);
+        loadSpatialAndArchitectureTags(tag, data);
         if (tag.contains(TAG_PREDICTIVE_CORTEX, Tag.TAG_COMPOUND)) {
             data.predictiveCortex.loadFromTag(tag.getCompound(TAG_PREDICTIVE_CORTEX));
         }
         if (tag.contains(TAG_CAMPAIGN_DIRECTOR, Tag.TAG_COMPOUND)) {
             data.campaignDirector.loadFromTag(tag.getCompound(TAG_CAMPAIGN_DIRECTOR));
         }
-
         data.tryAdvanceHighestTier();
         return data;
+    }
+
+    private static void loadCombatMaps(CompoundTag tag, HiveMindSavedData data) {
+        loadStimulusDoubleMap(tag, TAG_STIMULI, data.stimulusScores);
+        loadStimulusCasualtyMap(tag, data);
+        loadTraitMasteryMap(tag, data);
+        if (tag.contains(TAG_LAST_STIMULUS)) {
+            data.lastStimulusType = parseStimulusById(tag.getString(TAG_LAST_STIMULUS));
+        }
+        if (tag.contains(TAG_FALSE_STIMULUS)) {
+            data.falseStimulus = parseStimulusById(tag.getString(TAG_FALSE_STIMULUS));
+        }
+        loadHabitScoreMap(tag, data);
+    }
+
+    private static void loadStimulusDoubleMap(CompoundTag tag, String key, java.util.Map<StimulusType, Double> target) {
+        if (!tag.contains(key)) {
+            return;
+        }
+        CompoundTag stimuliTag = tag.getCompound(key);
+        for (StimulusType type : StimulusType.values()) {
+            if (stimuliTag.contains(type.id())) {
+                target.put(type, Math.max(0.0, stimuliTag.getDouble(type.id())));
+            }
+        }
+    }
+
+    private static void loadStimulusCasualtyMap(CompoundTag tag, HiveMindSavedData data) {
+        if (!tag.contains(TAG_CASUALTIES)) {
+            return;
+        }
+        CompoundTag casTag = tag.getCompound(TAG_CASUALTIES);
+        for (StimulusType type : StimulusType.values()) {
+            if (casTag.contains(type.id())) {
+                data.casualtiesByStimulus.put(type, Math.max(0, casTag.getInt(type.id())));
+            }
+        }
+    }
+
+    private static void loadTraitMasteryMap(CompoundTag tag, HiveMindSavedData data) {
+        if (!tag.contains(TAG_MASTERY)) {
+            return;
+        }
+        CompoundTag mastTag = tag.getCompound(TAG_MASTERY);
+        for (AdaptationTrait trait : AdaptationTrait.values()) {
+            if (mastTag.contains(trait.id())) {
+                data.traitMastery.put(trait, Mth.clamp(mastTag.getDouble(trait.id()), 0.0, 1.0));
+            }
+        }
+    }
+
+    private static void loadHabitScoreMap(CompoundTag tag, HiveMindSavedData data) {
+        if (!tag.contains(TAG_HABITS)) {
+            return;
+        }
+        CompoundTag habitsTag = tag.getCompound(TAG_HABITS);
+        for (PlayerHabit habit : PlayerHabit.values()) {
+            if (habitsTag.contains(habit.id())) {
+                data.habitScores.put(habit, Mth.clamp(habitsTag.getDouble(habit.id()), 0.0, HABIT_MAX_SCORE));
+            }
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static StimulusType parseStimulusById(String raw) {
+        for (StimulusType st : StimulusType.values()) {
+            if (st.id().equals(raw)) {
+                return st;
+            }
+        }
+        return null;
+    }
+
+    private static void loadSpatialAndArchitectureTags(CompoundTag tag, HiveMindSavedData data) {
+        loadHotspotsTag(tag, data);
+        loadHyphalChunksTag(tag, data);
+        if (tag.contains(TAG_ARCHITECTURAL_ACCENT, Tag.TAG_COMPOUND)) {
+            loadArchitecturalAccentTag(tag.getCompound(TAG_ARCHITECTURAL_ACCENT), data);
+        }
+        loadBaseAnchorsTag(tag, data);
+        loadBlindSpotSitesTag(tag, data);
+    }
+
+    private static void loadHotspotsTag(CompoundTag tag, HiveMindSavedData data) {
+        if (!tag.contains(TAG_HOTSPOTS, Tag.TAG_LIST)) {
+            return;
+        }
+        ListTag list = tag.getList(TAG_HOTSPOTS, Tag.TAG_COMPOUND);
+        for (int i = 0; i < Math.min(MAX_HOTSPOTS, list.size()); i++) {
+            data.hotspots.add(HiveHotspot.fromTag(list.getCompound(i)));
+        }
+    }
+
+    private static void loadHyphalChunksTag(CompoundTag tag, HiveMindSavedData data) {
+        if (!tag.contains(TAG_HYPHAL_CHUNKS, Tag.TAG_LIST)) {
+            return;
+        }
+        ListTag hyphalList = tag.getList(TAG_HYPHAL_CHUNKS, Tag.TAG_COMPOUND);
+        int limit = HyphalAdaptiveArchitectureEngine.MAX_TRACKED_ROUTE_CHUNKS;
+        for (int i = 0; i < hyphalList.size() && data.hyphalChunks.size() < limit; i++) {
+            CompoundTag hcTag = hyphalList.getCompound(i);
+            HyphalChunkData hc = HyphalChunkData.fromTag(hcTag);
+            if (!hc.isEmpty()) {
+                data.hyphalChunks.put(hcTag.getLong("Key"), hc);
+            }
+        }
+    }
+
+    private static void loadBaseAnchorsTag(CompoundTag tag, HiveMindSavedData data) {
+        if (!tag.contains(TAG_BASE_ANCHORS, Tag.TAG_LIST)) {
+            return;
+        }
+        ListTag anchorsTag = tag.getList(TAG_BASE_ANCHORS, Tag.TAG_LONG);
+        for (int i = 0; i < anchorsTag.size() && data.baseAnchors.size() < MAX_BASE_ANCHORS; i++) {
+            data.baseAnchors.add(BlockPos.of(((LongTag) anchorsTag.get(i)).getAsLong()));
+        }
+    }
+
+    private static void loadBlindSpotSitesTag(CompoundTag tag, HiveMindSavedData data) {
+        if (!tag.contains(TAG_BLIND_SPOT_SITES, Tag.TAG_LIST)) {
+            return;
+        }
+        ListTag blindList = tag.getList(TAG_BLIND_SPOT_SITES, Tag.TAG_COMPOUND);
+        int limit = HyphalAdaptiveArchitectureEngine.MAX_ACTIVE_BLIND_SPOTS;
+        for (int i = 0; i < blindList.size() && data.blindSpotSites.size() < limit; i++) {
+            BlindSpotOutbreakSite site = BlindSpotOutbreakSite.fromTag(blindList.getCompound(i));
+            data.blindSpotSites.put(site.getCorePos(), site);
+        }
+    }
+
+    private static void loadArchitecturalAccentTag(CompoundTag archTag, HiveMindSavedData data) {
+        data.primaryArchitecturalBlockId = archTag.getString("PrimaryBlock");
+        data.pillarArchitecturalBlockId = archTag.getString("PillarBlock");
+        data.typicalRoomSpan = archTag.contains("RoomSpan") ? Mth.clamp(archTag.getDouble("RoomSpan"), 2.0, 16.0) : 5.0;
+        data.heightToWidthRatio = archTag.contains("HWRatio") ? Mth.clamp(archTag.getDouble("HWRatio"), 0.4, 3.0) : 1.0;
+        data.architecturalLightDensity =
+                archTag.contains("LightDensity") ? Mth.clamp(archTag.getDouble("LightDensity"), 0.0, 1.0) : 0.5;
+        data.architecturalSampleCount = Math.max(0, archTag.getInt("SampleCount"));
+        data.architecturalLightBlockCount = Math.max(0, archTag.getInt("LightBlocks"));
+        data.architecturalStructuralBlockCount = Math.max(0, archTag.getInt("StructuralBlocks"));
+        if (archTag.contains("BlockCounts", Tag.TAG_COMPOUND)) {
+            CompoundTag countsTag = archTag.getCompound("BlockCounts");
+            for (String key : countsTag.getAllKeys()) {
+                int val = countsTag.getInt(key);
+                if (val > 0) {
+                    data.architecturalBlockCounts.put(key, val);
+                }
+            }
+        }
     }
 
     private static int encodeTraitMask(Set<AdaptationTrait> traits) {

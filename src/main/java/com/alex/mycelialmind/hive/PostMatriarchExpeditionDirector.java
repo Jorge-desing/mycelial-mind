@@ -961,6 +961,32 @@ public final class PostMatriarchExpeditionDirector {
         boolean directiveFailed = data.isDirectiveFailed();
         long directiveStartedAt = data.getExpeditionStartedGameTime();
         int expeditionCmResolved = data.getCounterMeasuresResolved();
+        applyEnclaveOutcomeBlockAndEpigenetics(level, pos, outcome, shutDownNode);
+
+        var hazard = hazardForDimension(level.dimension());
+        int prevAnchorCount =
+                PostMatriarchExpeditionRules.countAnchoredDimensions(computeAnchoredDimensionMask(level.getServer()));
+        PostMatriarchExpeditionData.Enclave enclave = data.complete();
+        if (enclave == null) {
+            return;
+        }
+        HiveCampaignProgressData.get(level).record(HiveCampaignProgressData.Evidence.EXPEDITION_COMPLETED);
+        int afterAnchorCount =
+                PostMatriarchExpeditionRules.countAnchoredDimensions(computeAnchoredDimensionMask(level.getServer()));
+        if (hazard == PostMatriarchExpeditionRules.ExpeditionDimensionHazard.BREACH_CONTAGION) {
+            DimensionalHomeostasisSavedData.get(level).addStress(new ChunkPos(pos), -5.0D, level.getGameTime());
+            HiveMindSavedData.get(level).reduceThreat(5.0D);
+        }
+        boolean directiveSucceeded = isDirectiveSucceeded(level, directive, directiveFailed, directiveStartedAt);
+        int[] rewards = applyEnclaveRewardsAndDirective(
+                level, data, pos, outcome, hazard, directive, expeditionCmResolved, directiveSucceeded);
+        rewardNearestOrOverworldColony(level, pos, rewards[0], rewards[1]);
+        finalizeEnclaveCompletionEffects(
+                level, data, pos, outcome, hazard, directive, directiveSucceeded, prevAnchorCount, afterAnchorCount);
+    }
+
+    private static void applyEnclaveOutcomeBlockAndEpigenetics(
+            ServerLevel level, BlockPos pos, PostMatriarchExpeditionData.Outcome outcome, boolean shutDownNode) {
         if (shutDownNode && outcome == PostMatriarchExpeditionData.Outcome.ROUTE) {
             level.setBlockAndUpdate(pos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
             PurificationZoneTracker.get(level).removeNode(pos);
@@ -973,8 +999,7 @@ public final class PostMatriarchExpeditionDirector {
                     level, pos, PostMatriarchExpeditionRules.EPIGENETIC_ROUTE_COMPLETE_TRAUMA);
         } else if (outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE) {
             ChunkEpigeneticsData.recordPurificationTrauma(level, pos, 10.0F);
-            HiveMindSavedData hive = HiveMindSavedData.get(level);
-            hive.reduceThreat(8.0D);
+            HiveMindSavedData.get(level).reduceThreat(8.0D);
         } else {
             float drained = ChunkEpigeneticsData.assimilateSporeSaturation(
                     level, pos, PostMatriarchExpeditionRules.EPIGENETIC_GARDEN_COMPLETE_SPORE_DRAIN);
@@ -986,57 +1011,66 @@ public final class PostMatriarchExpeditionDirector {
                                 level.getGameTime());
             }
         }
-        var hazard = hazardForDimension(level.dimension());
-        int prevAnchorCount =
-                PostMatriarchExpeditionRules.countAnchoredDimensions(computeAnchoredDimensionMask(level.getServer()));
-        PostMatriarchExpeditionData.Enclave enclave = data.complete();
-        if (enclave == null) {
-            return;
-        }
-        HiveCampaignProgressData.get(level).record(HiveCampaignProgressData.Evidence.EXPEDITION_COMPLETED);
-        int afterAnchorMask = computeAnchoredDimensionMask(level.getServer());
-        int afterAnchorCount = PostMatriarchExpeditionRules.countAnchoredDimensions(afterAnchorMask);
-        if (hazard == PostMatriarchExpeditionRules.ExpeditionDimensionHazard.BREACH_CONTAGION) {
-            DimensionalHomeostasisSavedData.get(level).addStress(new ChunkPos(pos), -5.0D, level.getGameTime());
-            HiveMindSavedData.get(level).reduceThreat(5.0D);
-        }
-        boolean directiveSucceeded = directive != PostMatriarchExpeditionRules.ExpeditionDirective.NONE
+    }
+
+    private static boolean isDirectiveSucceeded(
+            ServerLevel level,
+            PostMatriarchExpeditionRules.ExpeditionDirective directive,
+            boolean directiveFailed,
+            long directiveStartedAt) {
+        return directive != PostMatriarchExpeditionRules.ExpeditionDirective.NONE
                 && !directiveFailed
                 && (directive != PostMatriarchExpeditionRules.ExpeditionDirective.TIDAL_EXTRACTION
                         || (level.getDifficulty() != Difficulty.PEACEFUL
                                 && PostMatriarchExpeditionRules.isTidalExtractionWithinWindow(
                                         directiveStartedAt, level.getGameTime())));
+    }
+
+    private static int[] applyEnclaveRewardsAndDirective(
+            ServerLevel level,
+            PostMatriarchExpeditionData data,
+            BlockPos pos,
+            PostMatriarchExpeditionData.Outcome outcome,
+            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard,
+            PostMatriarchExpeditionRules.ExpeditionDirective directive,
+            int expeditionCmResolved,
+            boolean directiveSucceeded) {
         double colonyScale = PostMatriarchExpeditionRules.computeColonyRewardScale(hazard);
         int xpReward =
                 (int) Math.round((outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE ? 35 : 25) * colonyScale);
         int biomassReward =
                 (int) Math.round((outcome == PostMatriarchExpeditionData.Outcome.SYNAPSE ? 15 : 10) * colonyScale);
-        if (directiveSucceeded) {
-            data.recordDirectiveCompleted();
-            switch (directive) {
-                case THERMAL_SILENCE -> {
-                    data.addCounterMeasuresResolvedCredit(expeditionCmResolved);
-                    for (BlockPos neighbor : data.getConnectedEnclavePositions(pos)) {
-                        data.adjustEnclaveStability(
-                                neighbor, PostMatriarchExpeditionRules.THERMAL_SILENCE_STABILITY_BONUS);
-                    }
-                }
-                case TIDAL_EXTRACTION -> {
-                    xpReward += 20;
-                    biomassReward += 15;
-                    for (BlockPos neighbor : data.getConnectedEnclavePositions(pos)) {
-                        data.adjustEnclaveStability(neighbor, 12);
-                    }
-                }
-                case EPIGENETIC_OVERDRIVE -> {
-                    ChunkEpigeneticsData.recordPurificationTrauma(
-                            level, pos, PostMatriarchExpeditionRules.EPIGENETIC_OVERDRIVE_TRAUMA_REWARD);
-                    HiveMindSavedData.get(level)
-                            .reduceThreat(PostMatriarchExpeditionRules.EPIGENETIC_OVERDRIVE_THREAT_RELIEF);
-                }
-                default -> {}
-            }
+        if (!directiveSucceeded) {
+            return new int[] {xpReward, biomassReward};
         }
+        data.recordDirectiveCompleted();
+        switch (directive) {
+            case THERMAL_SILENCE -> {
+                data.addCounterMeasuresResolvedCredit(expeditionCmResolved);
+                for (BlockPos neighbor : data.getConnectedEnclavePositions(pos)) {
+                    data.adjustEnclaveStability(neighbor, PostMatriarchExpeditionRules.THERMAL_SILENCE_STABILITY_BONUS);
+                }
+            }
+            case TIDAL_EXTRACTION -> {
+                xpReward += 20;
+                biomassReward += 15;
+                for (BlockPos neighbor : data.getConnectedEnclavePositions(pos)) {
+                    data.adjustEnclaveStability(neighbor, 12);
+                }
+            }
+            case EPIGENETIC_OVERDRIVE -> {
+                ChunkEpigeneticsData.recordPurificationTrauma(
+                        level, pos, PostMatriarchExpeditionRules.EPIGENETIC_OVERDRIVE_TRAUMA_REWARD);
+                HiveMindSavedData.get(level)
+                        .reduceThreat(PostMatriarchExpeditionRules.EPIGENETIC_OVERDRIVE_THREAT_RELIEF);
+            }
+            default -> {}
+        }
+        return new int[] {xpReward, biomassReward};
+    }
+
+    private static void rewardNearestOrOverworldColony(
+            ServerLevel level, BlockPos pos, int xpReward, int biomassReward) {
         SovereignColonySavedData colonySaved = SovereignColonySavedData.get(level);
         SovereignColonyData rewardColony = colonySaved.findNearestColony(pos, null, 128.0D);
         if (rewardColony != null) {
@@ -1044,23 +1078,30 @@ public final class PostMatriarchExpeditionDirector {
             rewardColony.addBiomass(biomassReward);
             rewardColony.recalculateMorale();
             colonySaved.setDirty();
-        } else {
-            ServerLevel overworld = level.getServer().overworld();
-            SovereignColonySavedData overworldSaved = SovereignColonySavedData.get(overworld);
-            SovereignColonyData primary =
-                    overworldSaved.getAllColonies().stream().findFirst().orElse(null);
-            if (primary != null) {
-                primary.addDomainXp(xpReward);
-                primary.addBiomass(biomassReward);
-                primary.recalculateMorale();
-                overworldSaved.setDirty();
-            }
+            return;
         }
-        ModAdvancements.TriggeredAdvancement targetAdvancement = outcome == PostMatriarchExpeditionData.Outcome.ROUTE
-                ? ModAdvancements.RECOVERED_ROUTE
-                : ModAdvancements.RECOVERED_GARDEN;
-        boolean hasCorridorLink = !data.getConnectedEnclavePositions(pos).isEmpty();
-        boolean anchoredResonance = afterAnchorCount >= 2;
+        ServerLevel overworld = level.getServer().overworld();
+        SovereignColonySavedData overworldSaved = SovereignColonySavedData.get(overworld);
+        SovereignColonyData primary =
+                overworldSaved.getAllColonies().stream().findFirst().orElse(null);
+        if (primary != null) {
+            primary.addDomainXp(xpReward);
+            primary.addBiomass(biomassReward);
+            primary.recalculateMorale();
+            overworldSaved.setDirty();
+        }
+    }
+
+    private static void finalizeEnclaveCompletionEffects(
+            ServerLevel level,
+            PostMatriarchExpeditionData data,
+            BlockPos pos,
+            PostMatriarchExpeditionData.Outcome outcome,
+            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard,
+            PostMatriarchExpeditionRules.ExpeditionDirective directive,
+            boolean directiveSucceeded,
+            int prevAnchorCount,
+            int afterAnchorCount) {
         ServerPlayer nearestParticipant = findNearestRealPlayer(level, pos, 48.0D);
         if (nearestParticipant != null) {
             int mutagenMask =
@@ -1080,20 +1121,59 @@ public final class PostMatriarchExpeditionDirector {
                             -EcosystemSynergyEngine.CHIMERA_EXPEDITION_HOMEOSTASIS_CALM,
                             level.getGameTime());
         }
+        boolean hasCorridorLink = !data.getConnectedEnclavePositions(pos).isEmpty();
+        boolean anchoredResonance = afterAnchorCount >= 2;
+        awardEnclaveAdvancements(level, pos, outcome, hasCorridorLink, directiveSucceeded, anchoredResonance);
+        emitEnclaveCompletionCues(
+                level,
+                pos,
+                outcome,
+                directive,
+                directiveSucceeded,
+                hasCorridorLink,
+                prevAnchorCount,
+                afterAnchorCount,
+                anchoredResonance);
+        sync(level);
+    }
+
+    private static void awardEnclaveAdvancements(
+            ServerLevel level,
+            BlockPos pos,
+            PostMatriarchExpeditionData.Outcome outcome,
+            boolean hasCorridorLink,
+            boolean directiveSucceeded,
+            boolean anchoredResonance) {
+        ModAdvancements.TriggeredAdvancement targetAdvancement = outcome == PostMatriarchExpeditionData.Outcome.ROUTE
+                ? ModAdvancements.RECOVERED_ROUTE
+                : ModAdvancements.RECOVERED_GARDEN;
         for (ServerPlayer participant : level.players()) {
-            if (participant.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 48.0 * 48.0) {
-                ModAdvancements.award(participant, targetAdvancement);
-                if (hasCorridorLink) {
-                    ModAdvancements.award(participant, ModAdvancements.MYCORRHIZAL_CORRIDOR);
-                }
-                if (directiveSucceeded) {
-                    ModAdvancements.award(participant, ModAdvancements.TACTICAL_DIRECTIVE);
-                }
-                if (anchoredResonance) {
-                    ModAdvancements.award(participant, ModAdvancements.INTERDIMENSIONAL_ANCHORS);
-                }
+            if (participant.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 48.0 * 48.0) {
+                continue;
+            }
+            ModAdvancements.award(participant, targetAdvancement);
+            if (hasCorridorLink) {
+                ModAdvancements.award(participant, ModAdvancements.MYCORRHIZAL_CORRIDOR);
+            }
+            if (directiveSucceeded) {
+                ModAdvancements.award(participant, ModAdvancements.TACTICAL_DIRECTIVE);
+            }
+            if (anchoredResonance) {
+                ModAdvancements.award(participant, ModAdvancements.INTERDIMENSIONAL_ANCHORS);
             }
         }
+    }
+
+    private static void emitEnclaveCompletionCues(
+            ServerLevel level,
+            BlockPos pos,
+            PostMatriarchExpeditionData.Outcome outcome,
+            PostMatriarchExpeditionRules.ExpeditionDirective directive,
+            boolean directiveSucceeded,
+            boolean hasCorridorLink,
+            int prevAnchorCount,
+            int afterAnchorCount,
+            boolean anchoredResonance) {
         JuiceCuePayload.sendToNearbyPlayers(
                 level, Vec3.atCenterOf(pos), 40.0D, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, Vec3.atCenterOf(pos));
         if (hasCorridorLink) {
@@ -1155,7 +1235,6 @@ public final class PostMatriarchExpeditionDirector {
                                 .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
             }
         }
-        sync(level);
     }
 
     private static BlockPos findActivePylon(ServerLevel level, BlockPos center) {
@@ -1737,18 +1816,48 @@ public final class PostMatriarchExpeditionDirector {
 
     public static boolean triggerEnclaveSiege(
             ServerLevel level, PostMatriarchExpeditionData data, BlockPos enclavePos, boolean force) {
-        if (level == null
-                || data == null
-                || enclavePos == null
-                || !isExpeditionDimension(level.dimension())
-                || data.isSiegeActive()
-                || !data.hasCompletedEnclave(enclavePos)) {
-            return false;
-        }
-        if (!force && level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (!canTriggerEnclaveSiege(level, data, enclavePos, force)) {
             return false;
         }
         HiveMindSavedData hive = HiveMindSavedData.get(level);
+        List<EntityType<? extends MycelialMob>> squad = buildSiegeSquadTypes(level, hive);
+        ServerPlayer nearestPlayer = findNearestRealPlayer(level, enclavePos, 96.0D);
+        var hazard = hazardForDimension(level.dimension());
+        long now = level.getGameTime();
+        double localStress = DimensionalHomeostasisSavedData.get(level).getStress(new ChunkPos(enclavePos));
+        var deceptionMods =
+                EcosystemSynergyEngine.computeDeceptionSiegeModifiers(hive.isDeceptionActive(now), localStress);
+        double synergyPromoDelta = computeSiegePromotionDelta(nearestPlayer, hazard, deceptionMods);
+        MycelialChimeraEntity nearbyChimera = findNearbyChimera(level, enclavePos);
+
+        List<UUID> attackers = spawnSiegeAttackers(
+                level, enclavePos, hive, squad, hazard, synergyPromoDelta, deceptionMods, nearestPlayer, nearbyChimera);
+        if (attackers.isEmpty()) {
+            return false;
+        }
+        applySiegeStartEpigenetics(level, enclavePos, now, deceptionMods, nearbyChimera);
+        if (!data.beginSiege(enclavePos, attackers, now)) {
+            discardRetiredLoadedAttackers(level, attackers);
+            return false;
+        }
+        dispatchSiegeColonyOrderAndBroadcast(level, enclavePos, now);
+        sync(level);
+        return true;
+    }
+
+    private static boolean canTriggerEnclaveSiege(
+            ServerLevel level, PostMatriarchExpeditionData data, BlockPos enclavePos, boolean force) {
+        return level != null
+                && data != null
+                && enclavePos != null
+                && isExpeditionDimension(level.dimension())
+                && !data.isSiegeActive()
+                && data.hasCompletedEnclave(enclavePos)
+                && (force || level.getDifficulty() != Difficulty.PEACEFUL);
+    }
+
+    private static List<EntityType<? extends MycelialMob>> buildSiegeSquadTypes(
+            ServerLevel level, HiveMindSavedData hive) {
         List<EntityType<? extends MycelialMob>> squad = new ArrayList<>(HiveSquadComposer.composeWaveSquad(
                 hive,
                 HiveBlackboard.getDoctrine(level),
@@ -1761,26 +1870,28 @@ public final class PostMatriarchExpeditionDirector {
             squad.add(ModEntities.MYCELIAL_STALKER.get());
             squad.add(ModEntities.CHITIN_BRUTE.get());
         }
-        int targetSize = Math.min(3, Math.max(2, squad.size()));
-        List<UUID> attackers = new ArrayList<>();
-        ServerPlayer nearestPlayer = findNearestRealPlayer(level, enclavePos, 96.0D);
-        var hazard = hazardForDimension(level.dimension());
-        double synergyPromoDelta = 0.0D;
+        return squad;
+    }
+
+    private static double computeSiegePromotionDelta(
+            @org.jetbrains.annotations.Nullable ServerPlayer nearestPlayer,
+            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard,
+            EcosystemSynergyEngine.DeceptionSiegeModifiers deceptionMods) {
+        double delta = deceptionMods.elitePromotionDelta();
         if (nearestPlayer != null) {
             PlayerDiplomacyData dip = nearestPlayer.getData(ModAttachments.DIPLOMACY);
             var dipMods = EcosystemSynergyEngine.computeDiplomacySiegeModifiers(
                     dip.getReputation(HiveStrain.AMBER), dip.getReputation(HiveStrain.CRIMSON));
             var mutMods = EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
                     nearestPlayer.getData(ModAttachments.SYMBIOSIS).encodeMask(), hazard);
-            synergyPromoDelta = dipMods.elitePromotionDelta() + mutMods.elitePromotionDelta();
+            delta += dipMods.elitePromotionDelta() + mutMods.elitePromotionDelta();
         }
+        return delta;
+    }
 
-        long now = level.getGameTime();
-        double localStress = DimensionalHomeostasisSavedData.get(level).getStress(new ChunkPos(enclavePos));
-        var deceptionMods =
-                EcosystemSynergyEngine.computeDeceptionSiegeModifiers(hive.isDeceptionActive(now), localStress);
-        synergyPromoDelta += deceptionMods.elitePromotionDelta();
-        MycelialChimeraEntity nearbyChimera = level
+    @org.jetbrains.annotations.Nullable
+    private static MycelialChimeraEntity findNearbyChimera(ServerLevel level, BlockPos enclavePos) {
+        return level
                 .getEntitiesOfClass(
                         MycelialChimeraEntity.class,
                         new AABB(enclavePos).inflate(EcosystemSynergyEngine.CHIMERA_FIELD_RADIUS),
@@ -1788,57 +1899,146 @@ public final class PostMatriarchExpeditionDirector {
                 .stream()
                 .findFirst()
                 .orElse(null);
+    }
 
+    private static List<UUID> spawnSiegeAttackers(
+            ServerLevel level,
+            BlockPos enclavePos,
+            HiveMindSavedData hive,
+            List<EntityType<? extends MycelialMob>> squad,
+            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard,
+            double synergyPromoDelta,
+            EcosystemSynergyEngine.DeceptionSiegeModifiers deceptionMods,
+            @org.jetbrains.annotations.Nullable ServerPlayer nearestPlayer,
+            @org.jetbrains.annotations.Nullable MycelialChimeraEntity nearbyChimera) {
+        int targetSize = Math.min(3, Math.max(2, squad.size()));
+        List<UUID> attackers = new ArrayList<>();
         for (int i = 0; i < targetSize; i++) {
-            EntityType<? extends MycelialMob> type = squad.get(i % squad.size());
-            MycelialMob mob = type.create(level);
-            if (mob == null) {
+            MycelialMob mob = squad.get(i % squad.size()).create(level);
+            if (mob != null
+                    && trySpawnSingleSiegeAttacker(
+                            level,
+                            enclavePos,
+                            mob,
+                            hive,
+                            hazard,
+                            synergyPromoDelta,
+                            deceptionMods,
+                            attackers.isEmpty(),
+                            nearestPlayer,
+                            nearbyChimera)) {
+                attackers.add(mob.getUUID());
+            }
+        }
+        return attackers;
+    }
+
+    private static boolean trySpawnSingleSiegeAttacker(
+            ServerLevel level,
+            BlockPos enclavePos,
+            MycelialMob mob,
+            HiveMindSavedData hive,
+            PostMatriarchExpeditionRules.ExpeditionDimensionHazard hazard,
+            double synergyPromoDelta,
+            EcosystemSynergyEngine.DeceptionSiegeModifiers deceptionMods,
+            boolean firstAttacker,
+            @org.jetbrains.annotations.Nullable ServerPlayer nearestPlayer,
+            @org.jetbrains.annotations.Nullable MycelialChimeraEntity nearbyChimera) {
+        double promoChance = Math.max(
+                0.0D,
+                Math.min(
+                        0.95D,
+                        PostMatriarchExpeditionRules.computeSiegePromotionChance(0.15D, hazard) + synergyPromoDelta));
+        for (int attempt = 0; attempt < 24; attempt++) {
+            int dx = attempt == 23 ? 0 : level.random.nextIntBetweenInclusive(-6, 6);
+            int dz = attempt == 23 ? 0 : level.random.nextIntBetweenInclusive(-6, 6);
+            if (tryPlaceSiegeAttackerColumn(
+                    level,
+                    enclavePos,
+                    mob,
+                    hive,
+                    promoChance,
+                    deceptionMods,
+                    firstAttacker,
+                    nearestPlayer,
+                    nearbyChimera,
+                    dx,
+                    dz,
+                    attempt < 20)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean tryPlaceSiegeAttackerColumn(
+            ServerLevel level,
+            BlockPos enclavePos,
+            MycelialMob mob,
+            HiveMindSavedData hive,
+            double promoChance,
+            EcosystemSynergyEngine.DeceptionSiegeModifiers deceptionMods,
+            boolean firstAttacker,
+            @org.jetbrains.annotations.Nullable ServerPlayer nearestPlayer,
+            @org.jetbrains.annotations.Nullable MycelialChimeraEntity nearbyChimera,
+            int dx,
+            int dz,
+            boolean requireSturdyFloor) {
+        for (int dy = 3; dy >= -2; dy--) {
+            BlockPos at = enclavePos.offset(dx, dy, dz);
+            if (!canPlaceSiegeMobAt(level, mob, at, requireSturdyFloor)) {
                 continue;
             }
-            boolean spawned = false;
-            for (int attempt = 0; attempt < 24 && !spawned; attempt++) {
-                int dx = attempt == 23 ? 0 : level.random.nextIntBetweenInclusive(-6, 6);
-                int dz = attempt == 23 ? 0 : level.random.nextIntBetweenInclusive(-6, 6);
-                for (int dy = 3; dy >= -2 && !spawned; dy--) {
-                    BlockPos at = enclavePos.offset(dx, dy, dz);
-                    if (!level.isLoaded(at)) {
-                        continue;
-                    }
-                    if (attempt < 20
-                            && !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
-                        continue;
-                    }
-                    mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
-                    if (!level.noCollision(mob)) {
-                        continue;
-                    }
-                    mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
-                    double siegePromoChance = Math.max(
-                            0.0D,
-                            Math.min(
-                                    0.95D,
-                                    PostMatriarchExpeditionRules.computeSiegePromotionChance(0.15D, hazard)
-                                            + synergyPromoDelta));
-                    HiveWaveDirector.prepareWaveMob(mob, hive, level.random, siegePromoChance);
-                    mob.setPersistenceRequired();
-                    if (attackers.isEmpty() && deceptionMods.initialDesyncTicks() > 0) {
-                        mob.triggerDesync(deceptionMods.initialDesyncTicks());
-                    }
-                    if (nearestPlayer != null && mob.canAttack(nearestPlayer)) {
-                        mob.setTarget(nearestPlayer);
-                    } else if (attackers.isEmpty() && nearbyChimera != null && mob.canAttack(nearbyChimera)) {
-                        mob.setTarget(nearbyChimera);
-                    }
-                    if (level.addFreshEntity(mob)) {
-                        attackers.add(mob.getUUID());
-                        spawned = true;
-                    }
-                }
+            prepareAndTargetSiegeMob(
+                    level, mob, at, hive, promoChance, deceptionMods, firstAttacker, nearestPlayer, nearbyChimera);
+            if (level.addFreshEntity(mob)) {
+                return true;
             }
         }
-        if (attackers.isEmpty()) {
+        return false;
+    }
+
+    private static boolean canPlaceSiegeMobAt(
+            ServerLevel level, MycelialMob mob, BlockPos at, boolean requireSturdyFloor) {
+        if (!level.isLoaded(at)) {
             return false;
         }
+        if (requireSturdyFloor && !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
+            return false;
+        }
+        mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360.0F, 0.0F);
+        return level.noCollision(mob);
+    }
+
+    private static void prepareAndTargetSiegeMob(
+            ServerLevel level,
+            MycelialMob mob,
+            BlockPos at,
+            HiveMindSavedData hive,
+            double promoChance,
+            EcosystemSynergyEngine.DeceptionSiegeModifiers deceptionMods,
+            boolean firstAttacker,
+            @org.jetbrains.annotations.Nullable ServerPlayer nearestPlayer,
+            @org.jetbrains.annotations.Nullable MycelialChimeraEntity nearbyChimera) {
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
+        HiveWaveDirector.prepareWaveMob(mob, hive, level.random, promoChance);
+        mob.setPersistenceRequired();
+        if (firstAttacker && deceptionMods.initialDesyncTicks() > 0) {
+            mob.triggerDesync(deceptionMods.initialDesyncTicks());
+        }
+        if (nearestPlayer != null && mob.canAttack(nearestPlayer)) {
+            mob.setTarget(nearestPlayer);
+        } else if (firstAttacker && nearbyChimera != null && mob.canAttack(nearbyChimera)) {
+            mob.setTarget(nearbyChimera);
+        }
+    }
+
+    private static void applySiegeStartEpigenetics(
+            ServerLevel level,
+            BlockPos enclavePos,
+            long now,
+            EcosystemSynergyEngine.DeceptionSiegeModifiers deceptionMods,
+            @org.jetbrains.annotations.Nullable MycelialChimeraEntity nearbyChimera) {
         if (deceptionMods.triggersCognitiveBacklash()) {
             DimensionalHomeostasisSavedData.get(level)
                     .addStress(
@@ -1862,10 +2062,9 @@ public final class PostMatriarchExpeditionDirector {
             ChunkEpigeneticsData.recordSporeActivity(
                     level, enclavePos, EcosystemSynergyEngine.CHIMERA_SIGNATURE_SPORE_SURGE);
         }
-        if (!data.beginSiege(enclavePos, attackers, now)) {
-            discardRetiredLoadedAttackers(level, attackers);
-            return false;
-        }
+    }
+
+    private static void dispatchSiegeColonyOrderAndBroadcast(ServerLevel level, BlockPos enclavePos, long now) {
         SovereignColonySavedData colonySaved = SovereignColonySavedData.get(level);
         SovereignColonyData colony = colonySaved.findNearestColony(enclavePos, null, 192.0D);
         if (colony != null) {
@@ -1898,8 +2097,6 @@ public final class PostMatriarchExpeditionDirector {
                             enclavePos.getZ())
                     .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
         }
-        sync(level);
-        return true;
     }
 
     private static void tickActiveEnclaveSiege(ServerLevel level, PostMatriarchExpeditionData data) {

@@ -124,146 +124,184 @@ public final class MycelialJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
-            if (accessor.getEntity() instanceof MycelialMob mob) {
-                if (mob instanceof SynapticMimicEntity mimic) {
-                    Minecraft mc = Minecraft.getInstance();
-                    boolean hasVision = mc.player != null && mc.player.hasEffect(ModEffects.SYNAPTIC_VISION);
-                    if (mimic.isSpoofingAlliance() && !hasVision) {
-                        tooltip.add(Component.translatable(
-                                "jade.mycelialmind.rank", MycelialText.rank(EvolutionRank.BASE)));
-                        tooltip.add(Component.translatable(
-                                "jade.mycelialmind.strain", MycelialText.strain(mimic.getSpoofedStrain())));
-                        tooltip.add(Component.translatable("jade.mycelialmind.allied_escort"));
-                        return;
-                    }
-                }
-                tooltip.add(
-                        Component.translatable("jade.mycelialmind.rank", MycelialText.rank(mob.getEvolutionRank())));
-                if (mob.getHiveStrain().isSchismStrain()) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.strain", MycelialText.strain(mob.getHiveStrain())));
-                }
-                var traits = mob.getTraits();
-                var tier2 = mob.getTier2Traits();
-                if (!traits.isEmpty()) {
-                    MutableComponent list = Component.empty();
-                    boolean first = true;
-                    for (AdaptationTrait t : traits) {
-                        if (!first) {
-                            list.append(", ");
-                        }
-                        list.append(MycelialText.trait(t));
-                        if (tier2.contains(t)) {
-                            list.append(" [N2]");
-                        }
-                        first = false;
-                    }
-                    tooltip.add(Component.translatable("jade.mycelialmind.traits", list));
-                }
-                var synergies = mob.getSynergies();
-                if (!synergies.isEmpty()) {
-                    MutableComponent synList = Component.empty();
-                    boolean first = true;
-                    for (HiveSynergy s : synergies) {
-                        if (!first) {
-                            synList.append(", ");
-                        }
-                        synList.append(MycelialText.synergy(s));
-                        first = false;
-                    }
-                    tooltip.add(Component.translatable("jade.mycelialmind.synergies", synList));
-                }
-                if (mob.isDesynced()) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.desync", (int) Math.ceil(mob.getDesyncTicks() / 20.0)));
-                } else if (mob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER) {
-                    tooltip.add(Component.translatable("jade.mycelialmind.leader"));
-                }
-                if (mob.isPhalanxActive()) {
-                    tooltip.add(Component.translatable("jade.mycelialmind.phalanx"));
-                }
-                if (mob.isFrenzyActive()) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.frenzy", (int) Math.ceil(mob.getFrenzyTicks() / 20.0)));
-                }
-                var exposedStimulus = mob.getExposedStimulus();
-                if (exposedStimulus != null && mob.isAdaptationExposed()) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.adaptation_exposed",
-                            MycelialText.stimulus(exposedStimulus),
-                            Math.max(1, (int) Math.ceil(mob.getAdaptationExposureTicks() / 20.0))));
-                }
-                if (mob.isPrimordialVariant()) {
-                    tooltip.add(Component.translatable("jade.mycelialmind.primordial"));
-                }
-                if (mob instanceof SynapticMimicEntity mimic) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.mimic_state",
-                            Component.translatable(mimic.getMimicPersona().translationKey()),
-                            Component.translatable(mimic.getMimicStance().translationKey())));
-                    if (mimic.getParasitizedMutagen() != null) {
-                        tooltip.add(Component.translatable(
-                                "jade.mycelialmind.mimic_mutagen",
-                                MycelialText.mutagen(mimic.getParasitizedMutagen())));
-                    }
-                }
-            } else if (accessor.getEntity() instanceof MycelialChimeraEntity chimera) {
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.rank", MycelialText.rank(chimera.getEvolutionRank())));
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.chimera_genes",
-                        MycelialText.trait(chimera.getChassisGene()),
-                        MycelialText.trait(chimera.getMutationGene())));
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.chimera_mode",
-                        MycelialText.chimeraMode(chimera.getCommandMode()),
-                        MycelialText.rank(chimera.getEvolutionRank())));
-            } else if (accessor.getEntity() instanceof PurifierDroneEntity drone) {
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.drone_mode",
-                        Component.translatable(
-                                drone.isPatrolMode()
-                                        ? "chimera_mode.mycelialmind.patrol"
-                                        : "chimera_mode.mycelialmind.follow")));
-                if (drone.isJammed()) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.drone_jammed", (int) Math.ceil(drone.getJammedTicks() / 20.0)));
-                }
-            } else if (accessor.getEntity() instanceof ColonySymbiontEntity symbiont) {
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.symbiont_role",
-                        Component.translatable(symbiont.getCaste().nameKey()),
-                        Component.translatable(symbiont.getRank().nameKey())));
-                tooltip.add(
-                        Component.translatable("jade.mycelialmind.symbiont_morale", Math.round(symbiont.getMorale())));
-                if (symbiont.isStandby()) {
-                    tooltip.add(Component.translatable("jade.mycelialmind.symbiont_standby"));
-                }
-                if ("dialect_observing".equals(symbiont.getTaskState())) {
-                    tooltip.add(Component.translatable("jade.mycelialmind.symbiont_dialect_observing"));
-                }
-            } else if (accessor.getEntity() instanceof SporeGliderEntity) {
+            var entity = accessor.getEntity();
+            if (entity instanceof MycelialMob mob) {
+                appendMycelialMobTooltip(tooltip, mob);
+            } else if (entity instanceof MycelialChimeraEntity chimera) {
+                appendChimeraTooltip(tooltip, chimera);
+            } else if (entity instanceof PurifierDroneEntity drone) {
+                appendDroneTooltip(tooltip, drone);
+            } else if (entity instanceof ColonySymbiontEntity symbiont) {
+                appendSymbiontTooltip(tooltip, symbiont);
+            } else if (entity instanceof SporeGliderEntity) {
                 tooltip.add(Component.translatable("jade.mycelialmind.spore_glider_pollinator"));
-            } else if (accessor.getEntity() instanceof HyphalVeinEntity vein) {
+            } else if (entity instanceof HyphalVeinEntity vein) {
+                appendVeinTooltip(tooltip, vein);
+            }
+        }
+
+        private static void appendMycelialMobTooltip(ITooltip tooltip, MycelialMob mob) {
+            if (mob instanceof SynapticMimicEntity mimic && isMimicSpoofingHidden(mimic)) {
+                tooltip.add(Component.translatable("jade.mycelialmind.rank", MycelialText.rank(EvolutionRank.BASE)));
                 tooltip.add(Component.translatable(
-                        vein.isCharged()
-                                ? "jade.mycelialmind.hyphal_vein_charged"
-                                : "jade.mycelialmind.hyphal_vein_dormant"));
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.hyphal_vein_strength", vein.getEffectiveStrength() + 1));
-                tooltip.add(Component.translatable("jade.mycelialmind.hyphal_vein_nutrient", vein.getNutrient()));
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.hyphal_vein_turgor", Math.round(vein.getTurgor() * 100.0F)));
-                tooltip.add(Component.translatable(
-                        vein.hasRoot()
-                                ? "jade.mycelialmind.hyphal_vein_root_yes"
-                                : "jade.mycelialmind.hyphal_vein_root_no",
-                        vein.getNodeCount()));
-                int deceptionSecs = com.alex.mycelialmind.network.ClientHiveCache.getDeceptionSecondsRemaining();
-                if (deceptionSecs > 0) {
-                    tooltip.add(
-                            Component.translatable("jade.mycelialmind.hyphal_vein_deception_hijacked", deceptionSecs));
+                        "jade.mycelialmind.strain", MycelialText.strain(mimic.getSpoofedStrain())));
+                tooltip.add(Component.translatable("jade.mycelialmind.allied_escort"));
+                return;
+            }
+            tooltip.add(Component.translatable("jade.mycelialmind.rank", MycelialText.rank(mob.getEvolutionRank())));
+            if (mob.getHiveStrain().isSchismStrain()) {
+                tooltip.add(
+                        Component.translatable("jade.mycelialmind.strain", MycelialText.strain(mob.getHiveStrain())));
+            }
+            appendMobTraitsAndSynergies(tooltip, mob);
+            appendMobCommandAndExposure(tooltip, mob);
+            if (mob instanceof SynapticMimicEntity mimic) {
+                appendMimicTooltip(tooltip, mimic);
+            }
+        }
+
+        private static boolean isMimicSpoofingHidden(SynapticMimicEntity mimic) {
+            Minecraft mc = Minecraft.getInstance();
+            boolean hasVision = mc.player != null && mc.player.hasEffect(ModEffects.SYNAPTIC_VISION);
+            return mimic.isSpoofingAlliance() && !hasVision;
+        }
+
+        private static void appendMobTraitsAndSynergies(ITooltip tooltip, MycelialMob mob) {
+            appendMobTraitsTooltip(tooltip, mob);
+            appendMobSynergiesTooltip(tooltip, mob);
+        }
+
+        private static void appendMobTraitsTooltip(ITooltip tooltip, MycelialMob mob) {
+            var traits = mob.getTraits();
+            if (traits.isEmpty()) {
+                return;
+            }
+            var tier2 = mob.getTier2Traits();
+            MutableComponent list = Component.empty();
+            boolean first = true;
+            for (AdaptationTrait t : traits) {
+                if (!first) {
+                    list.append(", ");
                 }
+                list.append(MycelialText.trait(t));
+                if (tier2.contains(t)) {
+                    list.append(" [N2]");
+                }
+                first = false;
+            }
+            tooltip.add(Component.translatable("jade.mycelialmind.traits", list));
+        }
+
+        private static void appendMobSynergiesTooltip(ITooltip tooltip, MycelialMob mob) {
+            var synergies = mob.getSynergies();
+            if (synergies.isEmpty()) {
+                return;
+            }
+            MutableComponent synList = Component.empty();
+            boolean first = true;
+            for (HiveSynergy s : synergies) {
+                if (!first) {
+                    synList.append(", ");
+                }
+                synList.append(MycelialText.synergy(s));
+                first = false;
+            }
+            tooltip.add(Component.translatable("jade.mycelialmind.synergies", synList));
+        }
+
+        private static void appendMobCommandAndExposure(ITooltip tooltip, MycelialMob mob) {
+            if (mob.isDesynced()) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.desync", (int) Math.ceil(mob.getDesyncTicks() / 20.0)));
+            } else if (mob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER) {
+                tooltip.add(Component.translatable("jade.mycelialmind.leader"));
+            }
+            if (mob.isPhalanxActive()) {
+                tooltip.add(Component.translatable("jade.mycelialmind.phalanx"));
+            }
+            if (mob.isFrenzyActive()) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.frenzy", (int) Math.ceil(mob.getFrenzyTicks() / 20.0)));
+            }
+            var exposedStimulus = mob.getExposedStimulus();
+            if (exposedStimulus != null && mob.isAdaptationExposed()) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.adaptation_exposed",
+                        MycelialText.stimulus(exposedStimulus),
+                        Math.max(1, (int) Math.ceil(mob.getAdaptationExposureTicks() / 20.0))));
+            }
+            if (mob.isPrimordialVariant()) {
+                tooltip.add(Component.translatable("jade.mycelialmind.primordial"));
+            }
+        }
+
+        private static void appendMimicTooltip(ITooltip tooltip, SynapticMimicEntity mimic) {
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.mimic_state",
+                    Component.translatable(mimic.getMimicPersona().translationKey()),
+                    Component.translatable(mimic.getMimicStance().translationKey())));
+            if (mimic.getParasitizedMutagen() != null) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.mimic_mutagen", MycelialText.mutagen(mimic.getParasitizedMutagen())));
+            }
+        }
+
+        private static void appendChimeraTooltip(ITooltip tooltip, MycelialChimeraEntity chimera) {
+            tooltip.add(
+                    Component.translatable("jade.mycelialmind.rank", MycelialText.rank(chimera.getEvolutionRank())));
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.chimera_genes",
+                    MycelialText.trait(chimera.getChassisGene()),
+                    MycelialText.trait(chimera.getMutationGene())));
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.chimera_mode",
+                    MycelialText.chimeraMode(chimera.getCommandMode()),
+                    MycelialText.rank(chimera.getEvolutionRank())));
+        }
+
+        private static void appendDroneTooltip(ITooltip tooltip, PurifierDroneEntity drone) {
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.drone_mode",
+                    Component.translatable(
+                            drone.isPatrolMode()
+                                    ? "chimera_mode.mycelialmind.patrol"
+                                    : "chimera_mode.mycelialmind.follow")));
+            if (drone.isJammed()) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.drone_jammed", (int) Math.ceil(drone.getJammedTicks() / 20.0)));
+            }
+        }
+
+        private static void appendSymbiontTooltip(ITooltip tooltip, ColonySymbiontEntity symbiont) {
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.symbiont_role",
+                    Component.translatable(symbiont.getCaste().nameKey()),
+                    Component.translatable(symbiont.getRank().nameKey())));
+            tooltip.add(Component.translatable("jade.mycelialmind.symbiont_morale", Math.round(symbiont.getMorale())));
+            if (symbiont.isStandby()) {
+                tooltip.add(Component.translatable("jade.mycelialmind.symbiont_standby"));
+            }
+            if ("dialect_observing".equals(symbiont.getTaskState())) {
+                tooltip.add(Component.translatable("jade.mycelialmind.symbiont_dialect_observing"));
+            }
+        }
+
+        private static void appendVeinTooltip(ITooltip tooltip, HyphalVeinEntity vein) {
+            tooltip.add(Component.translatable(
+                    vein.isCharged()
+                            ? "jade.mycelialmind.hyphal_vein_charged"
+                            : "jade.mycelialmind.hyphal_vein_dormant"));
+            tooltip.add(
+                    Component.translatable("jade.mycelialmind.hyphal_vein_strength", vein.getEffectiveStrength() + 1));
+            tooltip.add(Component.translatable("jade.mycelialmind.hyphal_vein_nutrient", vein.getNutrient()));
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.hyphal_vein_turgor", Math.round(vein.getTurgor() * 100.0F)));
+            tooltip.add(Component.translatable(
+                    vein.hasRoot() ? "jade.mycelialmind.hyphal_vein_root_yes" : "jade.mycelialmind.hyphal_vein_root_no",
+                    vein.getNodeCount()));
+            int deceptionSecs = com.alex.mycelialmind.network.ClientHiveCache.getDeceptionSecondsRemaining();
+            if (deceptionSecs > 0) {
+                tooltip.add(Component.translatable("jade.mycelialmind.hyphal_vein_deception_hijacked", deceptionSecs));
             }
         }
 
@@ -278,288 +316,389 @@ public final class MycelialJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            if (accessor.getBlockEntity() instanceof SynapticNodeBlockEntity node) {
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.node_info",
-                        MycelialText.nodeType(node.getNodeType()),
-                        node.getBiomassCharge(),
-                        MycelialText.strain(node.getSchismStrain())));
-                if (node.getNodeType() == SynapticNodeType.SYMBIOTIC) {
-                    tooltip.add(
-                            Component.translatable("jade.mycelialmind.node_stability", node.getSymbioticStability()));
-                    var nodePos = accessor.getPosition();
-                    var site = com.alex.mycelialmind.network.ClientColonyCache.getSiteMemories().stream()
-                            .filter(s -> s.sitePos().equals(nodePos))
-                            .findFirst()
-                            .orElse(null);
-                    if (site != null) {
-                        int callCount = Integer.bitCount(site.escortCall())
-                                + Integer.bitCount(site.restCall())
-                                + Integer.bitCount(site.pickupCall());
-                        if (callCount > 0 || site.lessonStage() >= 0) {
-                            tooltip.add(Component.translatable("jade.mycelialmind.node_dialect_calls", callCount));
-                        }
-                    }
-                }
-            } else if (accessor.getBlockEntity() instanceof PurificationTurretBlockEntity turret) {
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.turret_info", turret.getTier(), (int) Math.round(turret.getRangeRadius())));
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.turret_ammo",
-                        turret.getAmmo(),
-                        com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.TURRET_MAX_AMMO));
-                if (turret.getFeBuffer() > 0) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.fe_buffer", turret.getFeBuffer(), turret.getMaxFeBuffer()));
-                }
-                if (turret.isJammed()) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.turret_jammed", (int) Math.ceil(turret.getJammedTicks() / 20.0)));
-                }
-            } else if (accessor.getBlock() instanceof PurificationPylonBlock) {
-                MonumentFocusBlockEntity focus =
-                        accessor.getBlockEntity() instanceof MonumentFocusBlockEntity mf ? mf : null;
-                boolean smothered = AntibodyCystBlock.countAdjacentCysts(accessor.getLevel(), accessor.getPosition())
-                        >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
-                boolean depleted = focus != null && focus.isDepleted();
-                tooltip.add(Component.translatable(
-                        smothered
-                                ? "jade.mycelialmind.pylon_smothered"
-                                : (depleted ? "jade.mycelialmind.pylon_depleted" : "jade.mycelialmind.pylon_active")));
-                int tier = focus != null ? focus.getTier() : 1;
-                int radius = focus != null
-                        ? focus.getEffectiveRadius(MycelialConfig.PYLON_PURIFICATION_RADIUS.get())
-                        : MycelialConfig.PYLON_PURIFICATION_RADIUS.get();
-                tooltip.add(Component.translatable("jade.mycelialmind.pylon_tier", tier, radius));
-                int charge = focus != null
-                        ? focus.getPurificationCharge()
-                        : com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE;
-                tooltip.add(Component.translatable(
-                        "jade.mycelialmind.pylon_charge",
-                        charge,
-                        com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE));
-                if (focus != null && focus.getFeBuffer() > 0) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.fe_buffer", focus.getFeBuffer(), focus.getMaxFeBuffer()));
-                }
-            } else if (accessor.getBlock() instanceof AntibodyCystBlock) {
-                boolean active = accessor.getBlockState().hasProperty(AntibodyCystBlock.ACTIVE)
-                        && accessor.getBlockState().getValue(AntibodyCystBlock.ACTIVE);
-                tooltip.add(Component.translatable(
-                        active ? "jade.mycelialmind.cyst_active" : "jade.mycelialmind.cyst_withered"));
-                int sens = com.alex.mycelialmind.network.ClientHiveCache.getHomeostasisSensitization();
-                if (sens > 0) {
-                    tooltip.add(Component.translatable("jade.mycelialmind.sensitization", sens));
-                }
-            } else if (accessor.getBlockEntity() instanceof SynapticBenchBlockEntity bench) {
-                tooltip.add(Component.translatable("jade.mycelialmind.bench_tier", bench.getLabTier()));
-                var out = bench.getInventory().getStackInSlot(SynapticBenchBlockEntity.SLOT_OUTPUT);
-                if (out.isEmpty()) {
-                    var details = bench.computeSynthesisDetails(ClientDiscoveryCache.getEffectiveActTier());
-                    if (details.blockedByAct() != null) {
-                        tooltip.add(Component.translatable(
-                                "gui.mycelialmind.bench.requires_act",
-                                details.blockedByAct().actNumber(),
-                                MycelialText.progressionTier(details.blockedByAct())));
-                    } else {
-                        tooltip.add(Component.translatable("jade.mycelialmind.bench_ready"));
-                    }
-                } else {
-                    tooltip.add(Component.translatable("jade.mycelialmind.bench_output", out.getHoverName()));
-                }
-            } else if (accessor.getBlock() instanceof BioluminescentMycelialCapBlock) {
-                boolean mature = accessor.getBlockState().hasProperty(BioluminescentMycelialCapBlock.MATURE)
-                        && accessor.getBlockState().getValue(BioluminescentMycelialCapBlock.MATURE);
-                tooltip.add(Component.translatable(
-                        mature ? "jade.mycelialmind.flora_mature" : "jade.mycelialmind.flora_regrowing"));
-            } else if (accessor.getBlock() instanceof MycelialTendrilsBlock) {
-                boolean mature = accessor.getBlockState().hasProperty(MycelialTendrilsBlock.MATURE)
-                        && accessor.getBlockState().getValue(MycelialTendrilsBlock.MATURE);
-                tooltip.add(Component.translatable(
-                        mature ? "jade.mycelialmind.flora_mature" : "jade.mycelialmind.flora_regrowing"));
-            } else if (accessor.getBlock() instanceof SporeBulbBlock) {
-                tooltip.add(Component.translatable("jade.mycelialmind.spore_bulb"));
-            } else if (accessor.getBlock() instanceof ReclaimedBloomBlock) {
-                tooltip.add(Component.translatable(
-                        accessor.getBlockState().getValue(ReclaimedBloomBlock.MATURE)
-                                ? "jade.mycelialmind.flora_mature"
-                                : "jade.mycelialmind.flora_regrowing"));
-                boolean anchored = com.alex.mycelialmind.block.LuminescentAmberVeinBlock.hasAdjacentConduit(
-                        accessor.getLevel(), accessor.getPosition());
-                var belowState =
-                        accessor.getLevel().getBlockState(accessor.getPosition().below());
-                boolean fertileSoil = belowState.is(com.alex.mycelialmind.registry.ModBlocks.MYCELIAL_STONE.get())
-                        || belowState.is(com.alex.mycelialmind.registry.ModBlocks.CREEPING_MYCELIUM.get());
-                tooltip.add(Component.translatable(
-                        anchored
-                                ? "jade.mycelialmind.bloom_anchored"
-                                : (fertileSoil
-                                        ? "jade.mycelialmind.bloom_soil_ok"
-                                        : "jade.mycelialmind.bloom_needs_soil")));
-            } else if (accessor.getBlock() instanceof EphemeralChitinBlock) {
-                tooltip.add(Component.translatable("jade.mycelialmind.ephemeral_chitin"));
-            } else if (accessor.getBlock() instanceof MycelialRiftBlock) {
-                tooltip.add(Component.translatable("jade.mycelialmind.mycelial_rift"));
-            } else if (accessor.getBlock() instanceof HiveAltarBlock) {
-                tooltip.add(Component.translatable("jade.mycelialmind.hive_altar"));
-            } else if (accessor.getBlock() instanceof MatriarchAltarBlock) {
-                tooltip.add(Component.translatable("jade.mycelialmind.matriarch_altar"));
-            } else if (accessor.getBlock() instanceof SporeVentBlock) {
-                tooltip.add(Component.translatable("jade.mycelialmind.spore_vent"));
-            } else if (accessor.getBlock() instanceof SporeUpdraftVentBlock) {
-                boolean active = accessor.getBlockState().hasProperty(SporeUpdraftVentBlock.ACTIVE)
-                        && accessor.getBlockState().getValue(SporeUpdraftVentBlock.ACTIVE);
-                tooltip.add(Component.translatable(
-                        active
-                                ? "jade.mycelialmind.spore_updraft_vent_active"
-                                : "jade.mycelialmind.spore_updraft_vent_inactive"));
-            } else if (accessor.getBlock() instanceof RootSapMossBlock) {
-                boolean ready = accessor.getBlockState().hasProperty(RootSapMossBlock.SAP_READY)
-                        && accessor.getBlockState().getValue(RootSapMossBlock.SAP_READY);
-                tooltip.add(Component.translatable(
-                        ready ? "jade.mycelialmind.root_sap_moss_ready" : "jade.mycelialmind.root_sap_moss_depleted"));
-            } else if (accessor.getBlock() instanceof RootCapShelfBlock) {
-                tooltip.add(Component.translatable("jade.mycelialmind.root_cap_shelf"));
-            } else if (accessor.getBlock() instanceof SovereignNexusBlock) {
-                CompoundTag serverData = accessor.getServerData();
-                if (serverData.contains("ColonyTier")) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.sovereign_nexus_info",
-                            serverData.getInt("ColonyTier"),
-                            serverData.getInt("Workers"),
-                            serverData.getInt("PopCap"),
-                            serverData.getInt("Biomass")));
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.sovereign_nexus_morale", serverData.getInt("Morale")));
-                    int cautionSecs = serverData.getInt("CautionSecs");
-                    if (cautionSecs > 0) {
-                        tooltip.add(Component.translatable("jade.mycelialmind.colony_caution", cautionSecs));
-                    } else if (serverData.getBoolean("ColonyActive")) {
-                        tooltip.add(Component.translatable("jade.mycelialmind.colony_resonance_active"));
-                    }
-                    int tacticalEchoSecs = serverData.getInt("TacticalEchoSecs");
-                    if (tacticalEchoSecs > 0) {
-                        tooltip.add(Component.translatable("jade.mycelialmind.colony_tactical_echo", tacticalEchoSecs));
-                    }
-                    if (serverData.contains("EpigeneticState")) {
-                        tooltip.add(Component.translatable(
-                                "jade.mycelialmind.colony_epigenetic_soil",
-                                Component.translatable(
-                                        "mycelialmind.epigenetic_state." + serverData.getString("EpigeneticState")),
-                                serverData.getInt("ChunkSpore"),
-                                serverData.getInt("ChunkTrauma")));
-                    }
-                } else {
-                    tooltip.add(Component.translatable("jade.mycelialmind.sovereign_nexus_dormant"));
-                }
+            if (!tryAppendBlockEntityTooltip(tooltip, accessor)
+                    && !tryAppendSpecialBlockTooltip(tooltip, accessor, accessor.getBlock())) {
+                appendFloraOrSimpleBlockTooltip(tooltip, accessor, accessor.getBlock());
             }
             boolean isExpeditionDim =
                     com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId(
                                     accessor.getLevel().dimension().location().toString())
                             != null;
-            if (isExpeditionDim && ClientExpeditionCache.hasActiveExpedition()) {
-                var pos = accessor.getPosition();
-                if (pos.equals(ClientExpeditionCache.getActivePos())) {
-                    switch (ClientExpeditionCache.getOutcomeId()) {
-                        case 2 -> tooltip.add(Component.translatable(
-                                "jade.mycelialmind.expedition_garden", ClientExpeditionCache.getLinkedFlora(), 3));
-                        case 3 -> tooltip.add(Component.translatable(
-                                "jade.mycelialmind.expedition_synapse", ClientExpeditionCache.getSynapseSamples(), 3));
-                        default -> tooltip.add(Component.translatable(
-                                "jade.mycelialmind.expedition_route", ClientExpeditionCache.getProgress(), 3));
-                    }
-                    var dimHazard =
-                            com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard.byId(
-                                    ClientExpeditionCache.getDimensionHazardId());
+            if (!isExpeditionDim) {
+                return;
+            }
+            if (ClientExpeditionCache.hasActiveExpedition()) {
+                appendActiveExpeditionTooltip(tooltip, accessor);
+            }
+            if (!ClientExpeditionCache.getEnclaves().isEmpty()) {
+                appendExpeditionEnclaveTooltip(tooltip, accessor);
+            }
+        }
+
+        private static boolean tryAppendBlockEntityTooltip(ITooltip tooltip, BlockAccessor accessor) {
+            if (accessor.getBlockEntity() instanceof SynapticNodeBlockEntity node) {
+                appendSynapticNodeTooltip(tooltip, accessor, node);
+                return true;
+            }
+            if (accessor.getBlockEntity() instanceof PurificationTurretBlockEntity turret) {
+                appendTurretTooltip(tooltip, turret);
+                return true;
+            }
+            if (accessor.getBlockEntity() instanceof SynapticBenchBlockEntity bench) {
+                appendBenchTooltip(tooltip, bench);
+                return true;
+            }
+            return false;
+        }
+
+        private static void appendSynapticNodeTooltip(
+                ITooltip tooltip, BlockAccessor accessor, SynapticNodeBlockEntity node) {
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.node_info",
+                    MycelialText.nodeType(node.getNodeType()),
+                    node.getBiomassCharge(),
+                    MycelialText.strain(node.getSchismStrain())));
+            if (node.getNodeType() != SynapticNodeType.SYMBIOTIC) {
+                return;
+            }
+            tooltip.add(Component.translatable("jade.mycelialmind.node_stability", node.getSymbioticStability()));
+            var nodePos = accessor.getPosition();
+            var site = com.alex.mycelialmind.network.ClientColonyCache.getSiteMemories().stream()
+                    .filter(s -> s.sitePos().equals(nodePos))
+                    .findFirst()
+                    .orElse(null);
+            if (site == null) {
+                return;
+            }
+            int callCount = Integer.bitCount(site.escortCall())
+                    + Integer.bitCount(site.restCall())
+                    + Integer.bitCount(site.pickupCall());
+            if (callCount > 0 || site.lessonStage() >= 0) {
+                tooltip.add(Component.translatable("jade.mycelialmind.node_dialect_calls", callCount));
+            }
+        }
+
+        private static void appendTurretTooltip(ITooltip tooltip, PurificationTurretBlockEntity turret) {
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.turret_info", turret.getTier(), (int) Math.round(turret.getRangeRadius())));
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.turret_ammo",
+                    turret.getAmmo(),
+                    com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.TURRET_MAX_AMMO));
+            if (turret.getFeBuffer() > 0) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.fe_buffer", turret.getFeBuffer(), turret.getMaxFeBuffer()));
+            }
+            if (turret.isJammed()) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.turret_jammed", (int) Math.ceil(turret.getJammedTicks() / 20.0)));
+            }
+        }
+
+        private static void appendBenchTooltip(ITooltip tooltip, SynapticBenchBlockEntity bench) {
+            tooltip.add(Component.translatable("jade.mycelialmind.bench_tier", bench.getLabTier()));
+            var out = bench.getInventory().getStackInSlot(SynapticBenchBlockEntity.SLOT_OUTPUT);
+            if (!out.isEmpty()) {
+                tooltip.add(Component.translatable("jade.mycelialmind.bench_output", out.getHoverName()));
+                return;
+            }
+            var details = bench.computeSynthesisDetails(ClientDiscoveryCache.getEffectiveActTier());
+            if (details.blockedByAct() != null) {
+                tooltip.add(Component.translatable(
+                        "gui.mycelialmind.bench.requires_act",
+                        details.blockedByAct().actNumber(),
+                        MycelialText.progressionTier(details.blockedByAct())));
+            } else {
+                tooltip.add(Component.translatable("jade.mycelialmind.bench_ready"));
+            }
+        }
+
+        private static boolean tryAppendSpecialBlockTooltip(
+                ITooltip tooltip, BlockAccessor accessor, net.minecraft.world.level.block.Block block) {
+            if (block instanceof PurificationPylonBlock) {
+                appendPylonTooltip(tooltip, accessor);
+                return true;
+            }
+            if (block instanceof AntibodyCystBlock) {
+                appendCystTooltip(tooltip, accessor);
+                return true;
+            }
+            if (block instanceof ReclaimedBloomBlock) {
+                appendReclaimedBloomTooltip(tooltip, accessor);
+                return true;
+            }
+            if (block instanceof SovereignNexusBlock) {
+                appendNexusTooltip(tooltip, accessor);
+                return true;
+            }
+            return false;
+        }
+
+        private static void appendPylonTooltip(ITooltip tooltip, BlockAccessor accessor) {
+            MonumentFocusBlockEntity focus =
+                    accessor.getBlockEntity() instanceof MonumentFocusBlockEntity mf ? mf : null;
+            boolean smothered = AntibodyCystBlock.countAdjacentCysts(accessor.getLevel(), accessor.getPosition())
+                    >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
+            boolean depleted = focus != null && focus.isDepleted();
+            tooltip.add(Component.translatable(
+                    smothered
+                            ? "jade.mycelialmind.pylon_smothered"
+                            : (depleted ? "jade.mycelialmind.pylon_depleted" : "jade.mycelialmind.pylon_active")));
+            int tier = focus != null ? focus.getTier() : 1;
+            int radius = focus != null
+                    ? focus.getEffectiveRadius(MycelialConfig.PYLON_PURIFICATION_RADIUS.get())
+                    : MycelialConfig.PYLON_PURIFICATION_RADIUS.get();
+            tooltip.add(Component.translatable("jade.mycelialmind.pylon_tier", tier, radius));
+            int charge = focus != null
+                    ? focus.getPurificationCharge()
+                    : com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE;
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.pylon_charge",
+                    charge,
+                    com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE));
+            if (focus != null && focus.getFeBuffer() > 0) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.fe_buffer", focus.getFeBuffer(), focus.getMaxFeBuffer()));
+            }
+        }
+
+        private static void appendCystTooltip(ITooltip tooltip, BlockAccessor accessor) {
+            boolean active = accessor.getBlockState().hasProperty(AntibodyCystBlock.ACTIVE)
+                    && accessor.getBlockState().getValue(AntibodyCystBlock.ACTIVE);
+            tooltip.add(Component.translatable(
+                    active ? "jade.mycelialmind.cyst_active" : "jade.mycelialmind.cyst_withered"));
+            int sens = com.alex.mycelialmind.network.ClientHiveCache.getHomeostasisSensitization();
+            if (sens > 0) {
+                tooltip.add(Component.translatable("jade.mycelialmind.sensitization", sens));
+            }
+        }
+
+        private static void appendReclaimedBloomTooltip(ITooltip tooltip, BlockAccessor accessor) {
+            tooltip.add(Component.translatable(
+                    accessor.getBlockState().getValue(ReclaimedBloomBlock.MATURE)
+                            ? "jade.mycelialmind.flora_mature"
+                            : "jade.mycelialmind.flora_regrowing"));
+            boolean anchored = com.alex.mycelialmind.block.LuminescentAmberVeinBlock.hasAdjacentConduit(
+                    accessor.getLevel(), accessor.getPosition());
+            var belowState =
+                    accessor.getLevel().getBlockState(accessor.getPosition().below());
+            boolean fertileSoil = belowState.is(com.alex.mycelialmind.registry.ModBlocks.MYCELIAL_STONE.get())
+                    || belowState.is(com.alex.mycelialmind.registry.ModBlocks.CREEPING_MYCELIUM.get());
+            tooltip.add(Component.translatable(
+                    anchored
+                            ? "jade.mycelialmind.bloom_anchored"
+                            : (fertileSoil
+                                    ? "jade.mycelialmind.bloom_soil_ok"
+                                    : "jade.mycelialmind.bloom_needs_soil")));
+        }
+
+        private static void appendNexusTooltip(ITooltip tooltip, BlockAccessor accessor) {
+            CompoundTag serverData = accessor.getServerData();
+            if (!serverData.contains("ColonyTier")) {
+                tooltip.add(Component.translatable("jade.mycelialmind.sovereign_nexus_dormant"));
+                return;
+            }
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.sovereign_nexus_info",
+                    serverData.getInt("ColonyTier"),
+                    serverData.getInt("Workers"),
+                    serverData.getInt("PopCap"),
+                    serverData.getInt("Biomass")));
+            tooltip.add(
+                    Component.translatable("jade.mycelialmind.sovereign_nexus_morale", serverData.getInt("Morale")));
+            int cautionSecs = serverData.getInt("CautionSecs");
+            if (cautionSecs > 0) {
+                tooltip.add(Component.translatable("jade.mycelialmind.colony_caution", cautionSecs));
+            } else if (serverData.getBoolean("ColonyActive")) {
+                tooltip.add(Component.translatable("jade.mycelialmind.colony_resonance_active"));
+            }
+            int tacticalEchoSecs = serverData.getInt("TacticalEchoSecs");
+            if (tacticalEchoSecs > 0) {
+                tooltip.add(Component.translatable("jade.mycelialmind.colony_tactical_echo", tacticalEchoSecs));
+            }
+            if (serverData.contains("EpigeneticState")) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.colony_epigenetic_soil",
+                        Component.translatable(
+                                "mycelialmind.epigenetic_state." + serverData.getString("EpigeneticState")),
+                        serverData.getInt("ChunkSpore"),
+                        serverData.getInt("ChunkTrauma")));
+            }
+        }
+
+        private static void appendFloraOrSimpleBlockTooltip(
+                ITooltip tooltip, BlockAccessor accessor, net.minecraft.world.level.block.Block block) {
+            String key = resolveSimpleBlockKey(accessor, block);
+            if (key != null) {
+                tooltip.add(Component.translatable(key));
+            }
+        }
+
+        @org.jetbrains.annotations.Nullable
+        private static String resolveSimpleBlockKey(
+                BlockAccessor accessor, net.minecraft.world.level.block.Block block) {
+            String floraOrVentKey = resolveStatePropertyBlockKey(accessor, block);
+            return floraOrVentKey != null ? floraOrVentKey : resolveStaticBlockKey(block);
+        }
+
+        @org.jetbrains.annotations.Nullable
+        private static String resolveStatePropertyBlockKey(
+                BlockAccessor accessor, net.minecraft.world.level.block.Block block) {
+            if (block instanceof BioluminescentMycelialCapBlock) {
+                boolean mature = accessor.getBlockState().hasProperty(BioluminescentMycelialCapBlock.MATURE)
+                        && accessor.getBlockState().getValue(BioluminescentMycelialCapBlock.MATURE);
+                return mature ? "jade.mycelialmind.flora_mature" : "jade.mycelialmind.flora_regrowing";
+            }
+            if (block instanceof MycelialTendrilsBlock) {
+                boolean mature = accessor.getBlockState().hasProperty(MycelialTendrilsBlock.MATURE)
+                        && accessor.getBlockState().getValue(MycelialTendrilsBlock.MATURE);
+                return mature ? "jade.mycelialmind.flora_mature" : "jade.mycelialmind.flora_regrowing";
+            }
+            if (block instanceof SporeUpdraftVentBlock) {
+                boolean active = accessor.getBlockState().hasProperty(SporeUpdraftVentBlock.ACTIVE)
+                        && accessor.getBlockState().getValue(SporeUpdraftVentBlock.ACTIVE);
+                return active
+                        ? "jade.mycelialmind.spore_updraft_vent_active"
+                        : "jade.mycelialmind.spore_updraft_vent_inactive";
+            }
+            if (block instanceof RootSapMossBlock) {
+                boolean ready = accessor.getBlockState().hasProperty(RootSapMossBlock.SAP_READY)
+                        && accessor.getBlockState().getValue(RootSapMossBlock.SAP_READY);
+                return ready ? "jade.mycelialmind.root_sap_moss_ready" : "jade.mycelialmind.root_sap_moss_depleted";
+            }
+            return null;
+        }
+
+        @org.jetbrains.annotations.Nullable
+        private static String resolveStaticBlockKey(net.minecraft.world.level.block.Block block) {
+            if (block instanceof SporeBulbBlock) {
+                return "jade.mycelialmind.spore_bulb";
+            }
+            if (block instanceof EphemeralChitinBlock) {
+                return "jade.mycelialmind.ephemeral_chitin";
+            }
+            if (block instanceof MycelialRiftBlock) {
+                return "jade.mycelialmind.mycelial_rift";
+            }
+            if (block instanceof HiveAltarBlock) {
+                return "jade.mycelialmind.hive_altar";
+            }
+            if (block instanceof MatriarchAltarBlock) {
+                return "jade.mycelialmind.matriarch_altar";
+            }
+            if (block instanceof SporeVentBlock) {
+                return "jade.mycelialmind.spore_vent";
+            }
+            if (block instanceof RootCapShelfBlock) {
+                return "jade.mycelialmind.root_cap_shelf";
+            }
+            return null;
+        }
+
+        private static void appendActiveExpeditionTooltip(ITooltip tooltip, BlockAccessor accessor) {
+            var pos = accessor.getPosition();
+            if (pos.equals(ClientExpeditionCache.getActivePos())) {
+                appendExpeditionSiteHeader(tooltip);
+            }
+            if (pos.equals(ClientExpeditionCache.getDefensePylon())) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.expedition_pylon", ClientExpeditionCache.getProgress(), 3));
+                if (ClientExpeditionCache.isPulseInProgress()) {
                     tooltip.add(Component.translatable(
-                            "jade.mycelialmind.expedition_hazard",
-                            Component.translatable("codex.mycelialmind.expedition.hazard." + dimHazard.key())));
-                    int cmId = ClientExpeditionCache.getCounterMeasureId();
-                    if (cmId > 0) {
-                        var cm = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionCounterMeasure.byId(
-                                cmId);
-                        tooltip.add(Component.translatable(
-                                "jade.mycelialmind.expedition_countermeasure",
-                                Component.translatable("codex.mycelialmind.expedition.countermeasure." + cm.key())));
-                    }
-                    int dirId = ClientExpeditionCache.getDirectiveId();
-                    if (dirId > 0) {
-                        var dir =
-                                com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDirective.byId(dirId);
-                        tooltip.add(Component.translatable(
-                                ClientExpeditionCache.isDirectiveFailed()
-                                        ? "jade.mycelialmind.expedition_directive_failed"
-                                        : "jade.mycelialmind.expedition_directive",
-                                Component.translatable("codex.mycelialmind.expedition.directive." + dir.key())));
-                    }
-                }
-                if (pos.equals(ClientExpeditionCache.getDefensePylon())) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.expedition_pylon", ClientExpeditionCache.getProgress(), 3));
-                    if (ClientExpeditionCache.isPulseInProgress()) {
-                        tooltip.add(Component.translatable(
-                                "jade.mycelialmind.expedition_attackers",
-                                ClientExpeditionCache.getAttackersRemaining()));
-                    }
-                }
-                CompoundTag expServerData = accessor.getServerData();
-                if ((pos.equals(ClientExpeditionCache.getActivePos())
-                                || pos.equals(ClientExpeditionCache.getDefensePylon()))
-                        && expServerData.contains("EpigeneticState")) {
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.expedition_epigenetic_soil",
-                            Component.translatable(
-                                    "mycelialmind.epigenetic_state." + expServerData.getString("EpigeneticState")),
-                            expServerData.getInt("ChunkSpore"),
-                            expServerData.getInt("ChunkTrauma")));
+                            "jade.mycelialmind.expedition_attackers", ClientExpeditionCache.getAttackersRemaining()));
                 }
             }
-            if (isExpeditionDim && !ClientExpeditionCache.getEnclaves().isEmpty()) {
-                var pos = accessor.getPosition();
-                var markers = ClientExpeditionCache.getEnclaves();
-                int foundIdx = -1;
-                for (int i = 0; i < markers.size(); i++) {
-                    if (markers.get(i).pos().equals(pos)) {
-                        foundIdx = i;
-                        break;
-                    }
+            CompoundTag expServerData = accessor.getServerData();
+            if ((pos.equals(ClientExpeditionCache.getActivePos())
+                            || pos.equals(ClientExpeditionCache.getDefensePylon()))
+                    && expServerData.contains("EpigeneticState")) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.expedition_epigenetic_soil",
+                        Component.translatable(
+                                "mycelialmind.epigenetic_state." + expServerData.getString("EpigeneticState")),
+                        expServerData.getInt("ChunkSpore"),
+                        expServerData.getInt("ChunkTrauma")));
+            }
+        }
+
+        private static void appendExpeditionSiteHeader(ITooltip tooltip) {
+            switch (ClientExpeditionCache.getOutcomeId()) {
+                case 2 -> tooltip.add(Component.translatable(
+                        "jade.mycelialmind.expedition_garden", ClientExpeditionCache.getLinkedFlora(), 3));
+                case 3 -> tooltip.add(Component.translatable(
+                        "jade.mycelialmind.expedition_synapse", ClientExpeditionCache.getSynapseSamples(), 3));
+                default -> tooltip.add(Component.translatable(
+                        "jade.mycelialmind.expedition_route", ClientExpeditionCache.getProgress(), 3));
+            }
+            var dimHazard = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard.byId(
+                    ClientExpeditionCache.getDimensionHazardId());
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.expedition_hazard",
+                    Component.translatable("codex.mycelialmind.expedition.hazard." + dimHazard.key())));
+            int cmId = ClientExpeditionCache.getCounterMeasureId();
+            if (cmId > 0) {
+                var cm = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionCounterMeasure.byId(cmId);
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.expedition_countermeasure",
+                        Component.translatable("codex.mycelialmind.expedition.countermeasure." + cm.key())));
+            }
+            int dirId = ClientExpeditionCache.getDirectiveId();
+            if (dirId > 0) {
+                var dir = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDirective.byId(dirId);
+                tooltip.add(Component.translatable(
+                        ClientExpeditionCache.isDirectiveFailed()
+                                ? "jade.mycelialmind.expedition_directive_failed"
+                                : "jade.mycelialmind.expedition_directive",
+                        Component.translatable("codex.mycelialmind.expedition.directive." + dir.key())));
+            }
+        }
+
+        private static void appendExpeditionEnclaveTooltip(ITooltip tooltip, BlockAccessor accessor) {
+            var pos = accessor.getPosition();
+            var markers = ClientExpeditionCache.getEnclaves();
+            int foundIdx = -1;
+            for (int i = 0; i < markers.size(); i++) {
+                if (markers.get(i).pos().equals(pos)) {
+                    foundIdx = i;
+                    break;
                 }
-                if (foundIdx >= 0) {
-                    var snapshots = new java.util.ArrayList<
-                            com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot>(markers.size());
-                    for (var m : markers) {
-                        snapshots.add(new com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot(
-                                m.outcomeId(), m.pos().getX(), m.pos().getZ(), m.stability()));
-                    }
-                    int corridors = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.countCorridorsForIndex(
-                            snapshots, foundIdx);
-                    tooltip.add(Component.translatable(
-                            "jade.mycelialmind.expedition_enclave_network",
-                            markers.get(foundIdx).stability(),
-                            corridors));
-                    int anchorCount = ClientExpeditionCache.getAnchoredDimensionCount();
-                    if (anchorCount >= 2) {
-                        tooltip.add(Component.translatable("jade.mycelialmind.expedition_anchors", anchorCount));
-                    }
-                    if (ClientExpeditionCache.isSiegeActive() && pos.equals(ClientExpeditionCache.getSiegePos())) {
-                        tooltip.add(Component.translatable(
-                                "jade.mycelialmind.expedition_enclave_siege",
-                                ClientExpeditionCache.getSiegeAttackersRemaining()));
-                    }
-                    var dimHazard = com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard
-                            .fromDimensionId(
-                                    accessor.getLevel().dimension().location().toString());
-                    var mutMods = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
-                            com.alex.mycelialmind.network.ClientSymbiosisCache.encodeMask(), dimHazard);
-                    if (Math.abs(mutMods.elitePromotionDelta()) >= 0.01D) {
-                        int pct = (int) Math.round(mutMods.elitePromotionDelta() * 100.0D);
-                        tooltip.add(Component.translatable(
-                                pct < 0
-                                        ? "jade.mycelialmind.expedition_mutagen_synergy"
-                                        : "jade.mycelialmind.expedition_mutagen_friction",
-                                (pct > 0 ? "+" : "") + pct));
-                    }
-                }
+            }
+            if (foundIdx < 0) {
+                return;
+            }
+            var snapshots = new java.util.ArrayList<
+                    com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot>(markers.size());
+            for (var m : markers) {
+                snapshots.add(new com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.EnclaveSnapshot(
+                        m.outcomeId(), m.pos().getX(), m.pos().getZ(), m.stability()));
+            }
+            int corridors =
+                    com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.countCorridorsForIndex(snapshots, foundIdx);
+            tooltip.add(Component.translatable(
+                    "jade.mycelialmind.expedition_enclave_network",
+                    markers.get(foundIdx).stability(),
+                    corridors));
+            int anchorCount = ClientExpeditionCache.getAnchoredDimensionCount();
+            if (anchorCount >= 2) {
+                tooltip.add(Component.translatable("jade.mycelialmind.expedition_anchors", anchorCount));
+            }
+            if (ClientExpeditionCache.isSiegeActive() && pos.equals(ClientExpeditionCache.getSiegePos())) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.expedition_enclave_siege",
+                        ClientExpeditionCache.getSiegeAttackersRemaining()));
+            }
+            var dimHazard =
+                    com.alex.mycelialmind.hive.PostMatriarchExpeditionRules.ExpeditionDimensionHazard.fromDimensionId(
+                            accessor.getLevel().dimension().location().toString());
+            var mutMods = com.alex.mycelialmind.hive.EcosystemSynergyEngine.computeMutagenExpeditionModifiers(
+                    com.alex.mycelialmind.network.ClientSymbiosisCache.encodeMask(), dimHazard);
+            if (Math.abs(mutMods.elitePromotionDelta()) >= 0.01D) {
+                int pct = (int) Math.round(mutMods.elitePromotionDelta() * 100.0D);
+                tooltip.add(Component.translatable(
+                        pct < 0
+                                ? "jade.mycelialmind.expedition_mutagen_synergy"
+                                : "jade.mycelialmind.expedition_mutagen_friction",
+                        (pct > 0 ? "+" : "") + pct));
             }
         }
 

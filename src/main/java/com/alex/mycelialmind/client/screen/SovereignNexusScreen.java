@@ -887,158 +887,218 @@ public class SovereignNexusScreen extends Screen {
         float scale = panelScale();
         graphics.pose().pushPose();
         graphics.pose().scale(scale, scale, 1.0F);
-        mouseX = (int) (mouseX / scale);
-        mouseY = (int) (mouseY / scale);
+        int scaledMouseX = (int) (mouseX / scale);
+        int scaledMouseY = (int) (mouseY / scale);
         int left = (logicalWidth() - PANEL_W) / 2;
         int top = (logicalHeight() - PANEL_H) / 2;
 
         graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xEE0F1B18);
         graphics.renderOutline(left, top, PANEL_W, PANEL_H, 0xFF4AD66D);
         graphics.fill(left + 1, top + 1, left + PANEL_W - 1, top + 22, 0xFF142E25);
-
         graphics.drawCenteredString(this.font, this.title, left + PANEL_W / 2, top + 7, 0xFF9BF6B0);
 
         if (dialectPage) {
-            graphics.drawString(
-                    this.font,
-                    Component.translatable("gui.mycelialmind.colony.dialect.title"),
-                    left + 10,
-                    top + 25,
-                    0xFFD8B4FE,
-                    true);
-            var sites = ClientColonyCache.getSiteMemories().stream()
-                    .filter(site -> !site.sitePos().equals(ClientColonyCache.getNexusPos()))
-                    .toList();
-            if (sites.size() < 2) {
-                graphics.drawString(
-                        this.font,
-                        Component.translatable("gui.mycelialmind.colony.dialect.need_sites"),
-                        left + 10,
-                        top + 48,
-                        0xFFFDE68A,
-                        false);
-            } else {
-                var source = sites.get(Math.floorMod(dialectSource, sites.size()));
-                var target = sites.get(Math.floorMod(dialectTarget, sites.size()));
-                var workersList = ClientColonyCache.getWorkers();
-                ColonySiteHabit habit = ColonySiteHabit.fromIndex(dialectMeaning);
-                int stage = sites.stream()
-                        .mapToInt(ClientColonyCache.SiteMemorySnapshot::lessonStage)
-                        .filter(s -> s >= 0)
-                        .findFirst()
-                        .orElse(-1);
-                UUID actor =
-                        switch (habit) {
-                            case ESCORTED_COURIER -> source.escortActor();
-                            case REST_BEFORE_RETURN -> source.restActor();
-                            case STAGGERED_PICKUP -> source.pickupActor();
-                            default -> null;
-                        };
-                String key = stage < 0
-                        ? "idle"
-                        : switch (stage) {
-                            case 0 -> "travelling";
-                            case 1 -> "observing";
-                            default -> "returning";
-                        };
-                graphics.drawString(
-                        this.font,
-                        Component.translatable("gui.mycelialmind.colony.dialect." + key),
-                        left + 10,
-                        top + 210,
-                        0xFFD8F3DC,
-                        false);
-                graphics.drawString(
-                        this.font,
-                        Component.translatable(
-                                "gui.mycelialmind.colony.dialect.episode_actor",
-                                actor == null ? "—" : actor.toString().substring(0, 8)),
-                        left + 10,
-                        top + 223,
-                        0xFFD8F3DC,
-                        false);
-                graphics.drawString(
-                        this.font,
-                        Component.translatable(
-                                "gui.mycelialmind.colony.dialect.source_calls", formatSiteDialectCalls(source)),
-                        left + 10,
-                        top + 236,
-                        0xFFA5F3FC,
-                        false);
-                graphics.drawString(
-                        this.font,
-                        Component.translatable(
-                                "gui.mycelialmind.colony.dialect.target_calls", formatSiteDialectCalls(target)),
-                        left + 10,
-                        top + 249,
-                        0xFFA5F3FC,
-                        false);
-
-                ColonySiteHabit sourceConflict = dialectConflictHabit(source, habit, dialectCall);
-                ColonySiteHabit targetConflict = dialectConflictHabit(target, habit, dialectCall);
-                Component statusMsg;
-                int statusColor = 0xFFFDE68A;
-                if (stage >= 0) {
-                    statusMsg = Component.translatable("gui.mycelialmind.colony.dialect.status_lesson_active");
-                } else if (source.sitePos().equals(target.sitePos())) {
-                    statusMsg = Component.translatable("gui.mycelialmind.colony.dialect.status_same_site");
-                } else if (workersList.size() < 2) {
-                    statusMsg = Component.translatable("gui.mycelialmind.colony.dialect.status_need_workers");
-                } else {
-                    var apprenticeSnap = workersList.get(Math.floorMod(dialectWorker, workersList.size()));
-                    var teacherSnap = workersList.get(Math.floorMod(dialectTeacher, workersList.size()));
-                    if (apprenticeSnap.workerId().equals(teacherSnap.workerId())) {
-                        statusMsg = Component.translatable("gui.mycelialmind.colony.dialect.status_same_worker");
-                    } else if ((source.episodeMask() & (1 << habit.ordinal())) == 0) {
-                        statusMsg = Component.translatable(
-                                "gui.mycelialmind.colony.dialect.status_no_episode",
-                                Component.translatable(habit.translationKey()));
-                    } else if (sourceConflict != null) {
-                        statusColor = 0xFFFCA5A5;
-                        statusMsg = Component.translatable(
-                                "gui.mycelialmind.colony.dialect.status_conflict",
-                                formatPos(source.sitePos()),
-                                Component.translatable(sourceConflict.translationKey()),
-                                (dialectCall / 3) + 1,
-                                (dialectCall % 3) + 1);
-                    } else if (targetConflict != null) {
-                        statusColor = 0xFFFCA5A5;
-                        statusMsg = Component.translatable(
-                                "gui.mycelialmind.colony.dialect.status_conflict",
-                                formatPos(target.sitePos()),
-                                Component.translatable(targetConflict.translationKey()),
-                                (dialectCall / 3) + 1,
-                                (dialectCall % 3) + 1);
-                    } else {
-                        int knownMask =
-                                switch (habit) {
-                                    case ESCORTED_COURIER -> source.escortCall();
-                                    case REST_BEFORE_RETURN -> source.restCall();
-                                    case STAGGERED_PICKUP -> source.pickupCall();
-                                    default -> 0;
-                                };
-                        statusColor = 0xFF9BF6B0;
-                        statusMsg = Component.translatable(
-                                knownMask == 0
-                                        ? "gui.mycelialmind.colony.dialect.status_ready_coinage"
-                                        : "gui.mycelialmind.colony.dialect.status_ready_relay",
-                                Component.translatable(habit.translationKey()),
-                                (dialectCall / 3) + 1,
-                                (dialectCall % 3) + 1);
-                    }
-                }
-                graphics.drawString(this.font, statusMsg, left + 10, top + 263, statusColor, false);
-            }
-            super.render(graphics, mouseX, mouseY, partialTick);
-            graphics.pose().popPose();
-            return;
+            renderDialectPage(graphics, left, top);
         } else if (memoryPage) {
             renderMemoryPage(graphics, left, top);
-            super.render(graphics, mouseX, mouseY, partialTick);
-            graphics.pose().popPose();
+        } else {
+            renderMainColonyPage(graphics, left, top);
+        }
+        super.render(graphics, scaledMouseX, scaledMouseY, partialTick);
+        graphics.pose().popPose();
+    }
+
+    private void renderDialectPage(GuiGraphics graphics, int left, int top) {
+        graphics.drawString(
+                this.font,
+                Component.translatable("gui.mycelialmind.colony.dialect.title"),
+                left + 10,
+                top + 25,
+                0xFFD8B4FE,
+                true);
+        var sites = ClientColonyCache.getSiteMemories().stream()
+                .filter(site -> !site.sitePos().equals(ClientColonyCache.getNexusPos()))
+                .toList();
+        if (sites.size() < 2) {
+            graphics.drawString(
+                    this.font,
+                    Component.translatable("gui.mycelialmind.colony.dialect.need_sites"),
+                    left + 10,
+                    top + 48,
+                    0xFFFDE68A,
+                    false);
             return;
         }
+        var source = sites.get(Math.floorMod(dialectSource, sites.size()));
+        var target = sites.get(Math.floorMod(dialectTarget, sites.size()));
+        ColonySiteHabit habit = ColonySiteHabit.fromIndex(dialectMeaning);
+        int stage = sites.stream()
+                .mapToInt(ClientColonyCache.SiteMemorySnapshot::lessonStage)
+                .filter(s -> s >= 0)
+                .findFirst()
+                .orElse(-1);
+        UUID actor = resolveDialectActor(source, habit);
+        String key = resolveDialectStageKey(stage);
+        graphics.drawString(
+                this.font,
+                Component.translatable("gui.mycelialmind.colony.dialect." + key),
+                left + 10,
+                top + 210,
+                0xFFD8F3DC,
+                false);
+        graphics.drawString(
+                this.font,
+                Component.translatable(
+                        "gui.mycelialmind.colony.dialect.episode_actor",
+                        actor == null ? "—" : actor.toString().substring(0, 8)),
+                left + 10,
+                top + 223,
+                0xFFD8F3DC,
+                false);
+        graphics.drawString(
+                this.font,
+                Component.translatable("gui.mycelialmind.colony.dialect.source_calls", formatSiteDialectCalls(source)),
+                left + 10,
+                top + 236,
+                0xFFA5F3FC,
+                false);
+        graphics.drawString(
+                this.font,
+                Component.translatable("gui.mycelialmind.colony.dialect.target_calls", formatSiteDialectCalls(target)),
+                left + 10,
+                top + 249,
+                0xFFA5F3FC,
+                false);
+        renderDialectStatusMessage(graphics, left, top, source, target, habit, stage);
+    }
 
+    @org.jetbrains.annotations.Nullable
+    private static UUID resolveDialectActor(ClientColonyCache.SiteMemorySnapshot source, ColonySiteHabit habit) {
+        return switch (habit) {
+            case ESCORTED_COURIER -> source.escortActor();
+            case REST_BEFORE_RETURN -> source.restActor();
+            case STAGGERED_PICKUP -> source.pickupActor();
+            default -> null;
+        };
+    }
+
+    private static String resolveDialectStageKey(int stage) {
+        if (stage < 0) {
+            return "idle";
+        }
+        return switch (stage) {
+            case 0 -> "travelling";
+            case 1 -> "observing";
+            default -> "returning";
+        };
+    }
+
+    private void renderDialectStatusMessage(
+            GuiGraphics graphics,
+            int left,
+            int top,
+            ClientColonyCache.SiteMemorySnapshot source,
+            ClientColonyCache.SiteMemorySnapshot target,
+            ColonySiteHabit habit,
+            int stage) {
+        int statusColor = resolveDialectStatusColor(source, target, habit, stage);
+        Component statusMsg = resolveDialectStatusComponent(source, target, habit, stage);
+        graphics.drawString(this.font, statusMsg, left + 10, top + 263, statusColor, false);
+    }
+
+    private int resolveDialectStatusColor(
+            ClientColonyCache.SiteMemorySnapshot source,
+            ClientColonyCache.SiteMemorySnapshot target,
+            ColonySiteHabit habit,
+            int stage) {
+        if (!isDialectCandidateReady(source, target, habit, stage)) {
+            return hasDialectConflict(source, target, habit) && stage < 0 ? 0xFFFCA5A5 : 0xFFFDE68A;
+        }
+        return 0xFF9BF6B0;
+    }
+
+    private boolean isDialectCandidateReady(
+            ClientColonyCache.SiteMemorySnapshot source,
+            ClientColonyCache.SiteMemorySnapshot target,
+            ColonySiteHabit habit,
+            int stage) {
+        var workersList = ClientColonyCache.getWorkers();
+        if (stage >= 0 || source.sitePos().equals(target.sitePos()) || workersList.size() < 2) {
+            return false;
+        }
+        var apprenticeSnap = workersList.get(Math.floorMod(dialectWorker, workersList.size()));
+        var teacherSnap = workersList.get(Math.floorMod(dialectTeacher, workersList.size()));
+        return !apprenticeSnap.workerId().equals(teacherSnap.workerId())
+                && (source.episodeMask() & (1 << habit.ordinal())) != 0
+                && !hasDialectConflict(source, target, habit);
+    }
+
+    private boolean hasDialectConflict(
+            ClientColonyCache.SiteMemorySnapshot source,
+            ClientColonyCache.SiteMemorySnapshot target,
+            ColonySiteHabit habit) {
+        return dialectConflictHabit(source, habit, dialectCall) != null
+                || dialectConflictHabit(target, habit, dialectCall) != null;
+    }
+
+    private Component resolveDialectStatusComponent(
+            ClientColonyCache.SiteMemorySnapshot source,
+            ClientColonyCache.SiteMemorySnapshot target,
+            ColonySiteHabit habit,
+            int stage) {
+        var workersList = ClientColonyCache.getWorkers();
+        if (stage >= 0) {
+            return Component.translatable("gui.mycelialmind.colony.dialect.status_lesson_active");
+        }
+        if (source.sitePos().equals(target.sitePos())) {
+            return Component.translatable("gui.mycelialmind.colony.dialect.status_same_site");
+        }
+        if (workersList.size() < 2) {
+            return Component.translatable("gui.mycelialmind.colony.dialect.status_need_workers");
+        }
+        var apprenticeSnap = workersList.get(Math.floorMod(dialectWorker, workersList.size()));
+        var teacherSnap = workersList.get(Math.floorMod(dialectTeacher, workersList.size()));
+        if (apprenticeSnap.workerId().equals(teacherSnap.workerId())) {
+            return Component.translatable("gui.mycelialmind.colony.dialect.status_same_worker");
+        }
+        if ((source.episodeMask() & (1 << habit.ordinal())) == 0) {
+            return Component.translatable(
+                    "gui.mycelialmind.colony.dialect.status_no_episode",
+                    Component.translatable(habit.translationKey()));
+        }
+        ColonySiteHabit sourceConflict = dialectConflictHabit(source, habit, dialectCall);
+        ColonySiteHabit targetConflict = dialectConflictHabit(target, habit, dialectCall);
+        if (sourceConflict != null || targetConflict != null) {
+            ColonySiteHabit conflict = sourceConflict != null ? sourceConflict : targetConflict;
+            BlockPos conflictPos = sourceConflict != null ? source.sitePos() : target.sitePos();
+            return Component.translatable(
+                    "gui.mycelialmind.colony.dialect.status_conflict",
+                    formatPos(conflictPos),
+                    Component.translatable(conflict.translationKey()),
+                    (dialectCall / 3) + 1,
+                    (dialectCall % 3) + 1);
+        }
+        return resolveDialectReadyMessage(source, habit);
+    }
+
+    private Component resolveDialectReadyMessage(ClientColonyCache.SiteMemorySnapshot source, ColonySiteHabit habit) {
+        int knownMask =
+                switch (habit) {
+                    case ESCORTED_COURIER -> source.escortCall();
+                    case REST_BEFORE_RETURN -> source.restCall();
+                    case STAGGERED_PICKUP -> source.pickupCall();
+                    default -> 0;
+                };
+        return Component.translatable(
+                knownMask == 0
+                        ? "gui.mycelialmind.colony.dialect.status_ready_coinage"
+                        : "gui.mycelialmind.colony.dialect.status_ready_relay",
+                Component.translatable(habit.translationKey()),
+                (dialectCall / 3) + 1,
+                (dialectCall % 3) + 1);
+    }
+
+    private void renderMainColonyPage(GuiGraphics graphics, int left, int top) {
         List<WorkerSnapshot> workers = ClientColonyCache.getWorkers();
         Component summary = Component.translatable(
                 "gui.mycelialmind.colony.summary",
@@ -1060,6 +1120,22 @@ public class SovereignNexusScreen extends Screen {
                 ClientColonyCache.getActiveOrders());
         graphics.drawString(this.font, logistics, left + 10, top + 40, 0xFF72EFDD, false);
 
+        renderSovereignTraitBadges(graphics, left, top);
+        renderWorkerRosterRows(graphics, left, top, workers);
+
+        if (ClientColonyCache.getActiveRaidRemaining() > 0) {
+            graphics.drawString(
+                    this.font,
+                    Component.translatable(
+                            "gui.mycelialmind.colony.raid_active", ClientColonyCache.getActiveRaidRemaining()),
+                    left + 170,
+                    top + PANEL_H - 20,
+                    0xFFFF758F,
+                    true);
+        }
+    }
+
+    private void renderSovereignTraitBadges(GuiGraphics graphics, int left, int top) {
         // Sovereign Traits strip (y = top + 54)
         SovereignTrait[] traits = SovereignTrait.values();
         int tx = left + 10;
@@ -1076,7 +1152,9 @@ public class SovereignNexusScreen extends Screen {
             String trimmed = this.font.plainSubstrByWidth(tLabel.getString(), badgeW - 6);
             graphics.drawString(this.font, trimmed, bx + 3, ty + 4, unlocked ? 0xFFFFFFFF : 0xFF8D99AE, false);
         }
+    }
 
+    private void renderWorkerRosterRows(GuiGraphics graphics, int left, int top, List<WorkerSnapshot> workers) {
         // Worker roster rows
         int rowStartY = top + 102;
         if (workers.isEmpty()) {
@@ -1086,38 +1164,23 @@ public class SovereignNexusScreen extends Screen {
                     left + PANEL_W / 2,
                     rowStartY + 34,
                     0xFF9DE0AD);
-        } else {
-            for (int i = 0; i < VISIBLE_WORKERS && (rosterOffset + i) < workers.size(); i++) {
-                WorkerSnapshot w = workers.get(rosterOffset + i);
-                int rowY = rowStartY + i * 21;
-                graphics.fill(left + 10, rowY, left + 230, rowY + 17, 0xAA13241E);
-                graphics.renderOutline(left + 10, rowY, 220, 17, w.caste().accentColor());
-                Component rowText = Component.translatable(
-                        "gui.mycelialmind.colony.worker_row",
-                        Component.translatable(w.caste().nameKey()),
-                        Component.translatable(w.rank().nameKey()),
-                        Component.translatable(w.temperament().nameKey()),
-                        w.nutrition(),
-                        w.fatigue());
-                String trimmed = this.font.plainSubstrByWidth(rowText.getString(), 212);
-                graphics.drawString(
-                        this.font, trimmed, left + 14, rowY + 4, w.standby() ? 0xFFADB5BD : 0xFFE9ECEF, false);
-            }
+            return;
         }
-
-        if (ClientColonyCache.getActiveRaidRemaining() > 0) {
-            graphics.drawString(
-                    this.font,
-                    Component.translatable(
-                            "gui.mycelialmind.colony.raid_active", ClientColonyCache.getActiveRaidRemaining()),
-                    left + 170,
-                    top + PANEL_H - 20,
-                    0xFFFF758F,
-                    true);
+        for (int i = 0; i < VISIBLE_WORKERS && (rosterOffset + i) < workers.size(); i++) {
+            WorkerSnapshot w = workers.get(rosterOffset + i);
+            int rowY = rowStartY + i * 21;
+            graphics.fill(left + 10, rowY, left + 230, rowY + 17, 0xAA13241E);
+            graphics.renderOutline(left + 10, rowY, 220, 17, w.caste().accentColor());
+            Component rowText = Component.translatable(
+                    "gui.mycelialmind.colony.worker_row",
+                    Component.translatable(w.caste().nameKey()),
+                    Component.translatable(w.rank().nameKey()),
+                    Component.translatable(w.temperament().nameKey()),
+                    w.nutrition(),
+                    w.fatigue());
+            String trimmed = this.font.plainSubstrByWidth(rowText.getString(), 212);
+            graphics.drawString(this.font, trimmed, left + 14, rowY + 4, w.standby() ? 0xFFADB5BD : 0xFFE9ECEF, false);
         }
-
-        super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.pose().popPose();
     }
 
     private void renderMemoryPage(GuiGraphics graphics, int left, int top) {

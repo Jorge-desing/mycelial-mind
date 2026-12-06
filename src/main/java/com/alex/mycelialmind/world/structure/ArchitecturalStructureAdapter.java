@@ -6,7 +6,6 @@ import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.Architectural
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalLightStyle;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion;
 import com.alex.mycelialmind.registry.ModBlocks;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -182,150 +181,195 @@ public final class ArchitecturalStructureAdapter {
      * Generates a strictly 6-connected twisted mycelial reflection structure using the player's
      * architectural palette, proportion, and lighting density.
      */
+    private record ReflectionContext(
+            ResolvedPalette palette,
+            ArchitecturalProportion proportion,
+            ArchitecturalLightStyle lightStyle,
+            int halfWidth,
+            int bodyHeight,
+            BlockState chitinPillar,
+            BlockState archBrick,
+            BlockState amberVein,
+            BlockState mycelialStone) {
+        static ReflectionContext create(ArchitecturalAccentSnapshot accent) {
+            int[] dims = HyphalAdaptiveArchitectureEngine.computeScaledDimensions(
+                    accent.typicalRoomSpan(), accent.heightToWidthRatio());
+            int height = dims[1];
+            int bodyHeight =
+                    switch (accent.proportion()) {
+                        case TOWER_SPIRE -> Math.max(7, Math.min(12, height));
+                        case BUNKER_VAULT -> Math.max(4, Math.min(6, height));
+                        case HALL_GALLERY -> Math.max(5, Math.min(8, height));
+                    };
+            return new ReflectionContext(
+                    resolvePalette(accent),
+                    accent.proportion(),
+                    accent.lightStyle(),
+                    dims[0],
+                    bodyHeight,
+                    ModBlocks.CHITIN_PILLAR.get().defaultBlockState(),
+                    ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState(),
+                    ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState(),
+                    ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
+        }
+    }
+
     public static void placeTwistedReflectionStructure(
             WorldGenLevel level, BoundingBox box, BlockPos origin, ArchitecturalAccentSnapshot accent) {
-        ResolvedPalette palette = resolvePalette(accent);
-        int[] dims = HyphalAdaptiveArchitectureEngine.computeScaledDimensions(
-                accent.typicalRoomSpan(), accent.heightToWidthRatio());
-        int halfWidth = dims[0];
-        int height = dims[1];
-        ArchitecturalProportion proportion = accent.proportion();
-        ArchitecturalLightStyle lightStyle = accent.lightStyle();
+        ReflectionContext ctx = ReflectionContext.create(accent);
+        placeReflectionFoundation(level, box, origin, ctx);
+        placeReflectionBody(level, box, origin, ctx);
+        placeReflectionRoof(level, box, origin, ctx);
+        placeReflectionExtras(level, box, origin, ctx);
+    }
 
+    private static void placeReflectionFoundation(
+            WorldGenLevel level, BoundingBox box, BlockPos origin, ReflectionContext ctx) {
         BlockState mycelium = ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState();
-        BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
-        BlockState chitinPillar = ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
-        BlockState amberVein = ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
-        BlockState mycelialStone = ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
-        BlockState tendrils = ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState();
-        BlockState sporeVent = ModBlocks.SPORE_VENT.get().defaultBlockState();
-
-        // 1. Grounded foundation floor (dy = 0)
-        for (int dx = -halfWidth; dx <= halfWidth; dx++) {
-            for (int dz = -halfWidth; dz <= halfWidth; dz++) {
-                boolean border = Math.abs(dx) == halfWidth || Math.abs(dz) == halfWidth;
-                BlockState floorBlock = border
-                        ? palette.primaryWall()
-                        : (((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? mycelium : palette.primaryWall());
+        int hw = ctx.halfWidth();
+        for (int dx = -hw; dx <= hw; dx++) {
+            for (int dz = -hw; dz <= hw; dz++) {
+                boolean border = Math.abs(dx) == hw || Math.abs(dz) == hw;
+                BlockState floorBlock = (!border && (Math.abs(dx) + Math.abs(dz)) % 3 == 0)
+                        ? mycelium
+                        : ctx.palette().primaryWall();
                 setIfInside(level, box, origin.offset(dx, 0, dz), floorBlock);
             }
         }
+    }
 
-        // 2. Proportional body
-        int bodyHeight =
-                switch (proportion) {
-                    case TOWER_SPIRE -> Math.max(7, Math.min(12, height));
-                    case BUNKER_VAULT -> Math.max(4, Math.min(6, height));
-                    case HALL_GALLERY -> Math.max(5, Math.min(8, height));
-                };
-
-        for (int dy = 1; dy <= bodyHeight; dy++) {
-            for (int dx = -halfWidth; dx <= halfWidth; dx++) {
-                for (int dz = -halfWidth; dz <= halfWidth; dz++) {
-                    boolean isCorner = Math.abs(dx) == halfWidth && Math.abs(dz) == halfWidth;
-                    boolean onWall = Math.abs(dx) == halfWidth || Math.abs(dz) == halfWidth;
-                    if (!onWall) {
-                        setIfInside(level, box, origin.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
-                        continue;
-                    }
-                    // South entrance doorway
-                    if (dz == halfWidth && Math.abs(dx) <= 1 && dy <= 3) {
-                        setIfInside(level, box, origin.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
-                        continue;
-                    }
-                    if (isCorner) {
-                        setIfInside(
-                                level,
-                                box,
-                                origin.offset(dx, dy, dz),
-                                (dy % 4 == 0) ? chitinPillar : palette.structuralPillar());
-                    } else if (dy == bodyHeight || (dy % 3 == 0 && (dx == 0 || dz == 0))) {
-                        setIfInside(
-                                level,
-                                box,
-                                origin.offset(dx, dy, dz),
-                                (lightStyle == ArchitecturalLightStyle.RADIANT_CANOPY
-                                                && dy == bodyHeight
-                                                && (dx == 0 || dz == 0))
-                                        ? palette.glowBlock()
-                                        : palette.primaryWall());
-                    } else if (proportion == ArchitecturalProportion.HALL_GALLERY
-                            && dy >= 2
-                            && dy <= 3
-                            && (Math.abs(dx) == 1 || Math.abs(dz) == 1)) {
-                        setIfInside(
-                                level,
-                                box,
-                                origin.offset(dx, dy, dz),
-                                ModBlocks.BIO_CHITIN_LATTICE.get().defaultBlockState());
-                    } else {
-                        setIfInside(
-                                level,
-                                box,
-                                origin.offset(dx, dy, dz),
-                                ((Math.abs(dx) + Math.abs(dz) + dy) % 5 == 0) ? archBrick : palette.primaryWall());
-                    }
+    private static void placeReflectionBody(
+            WorldGenLevel level, BoundingBox box, BlockPos origin, ReflectionContext ctx) {
+        int hw = ctx.halfWidth();
+        for (int dy = 1; dy <= ctx.bodyHeight(); dy++) {
+            for (int dx = -hw; dx <= hw; dx++) {
+                for (int dz = -hw; dz <= hw; dz++) {
+                    setIfInside(level, box, origin.offset(dx, dy, dz), selectBodyBlock(dx, dy, dz, ctx));
                 }
             }
         }
+    }
 
-        // 3. Fungal roof / cap crown + lighting + coiling root
-        int roofBaseY = bodyHeight + 1;
-        int capRadius = halfWidth + 1;
+    private static BlockState selectBodyBlock(int dx, int dy, int dz, ReflectionContext ctx) {
+        int hw = ctx.halfWidth();
+        boolean onWall = Math.abs(dx) == hw || Math.abs(dz) == hw;
+        if (!onWall || isDoorwayOpening(dx, dy, dz, hw)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        if (Math.abs(dx) == hw && Math.abs(dz) == hw) {
+            return (dy % 4 == 0) ? ctx.chitinPillar() : ctx.palette().structuralPillar();
+        }
+        if (dy == ctx.bodyHeight() || (dy % 3 == 0 && (dx == 0 || dz == 0))) {
+            boolean radiant = ctx.lightStyle() == ArchitecturalLightStyle.RADIANT_CANOPY
+                    && dy == ctx.bodyHeight()
+                    && (dx == 0 || dz == 0);
+            return radiant ? ctx.palette().glowBlock() : ctx.palette().primaryWall();
+        }
+        return selectWallFillBlock(dx, dy, dz, ctx);
+    }
+
+    private static boolean isDoorwayOpening(int dx, int dy, int dz, int hw) {
+        return dz == hw && Math.abs(dx) <= 1 && dy <= 3;
+    }
+
+    private static BlockState selectWallFillBlock(int dx, int dy, int dz, ReflectionContext ctx) {
+        if (ctx.proportion() == ArchitecturalProportion.HALL_GALLERY
+                && dy >= 2
+                && dy <= 3
+                && (Math.abs(dx) == 1 || Math.abs(dz) == 1)) {
+            return ModBlocks.BIO_CHITIN_LATTICE.get().defaultBlockState();
+        }
+        return ((Math.abs(dx) + Math.abs(dz) + dy) % 5 == 0)
+                ? ctx.archBrick()
+                : ctx.palette().primaryWall();
+    }
+
+    private static void placeReflectionRoof(
+            WorldGenLevel level, BoundingBox box, BlockPos origin, ReflectionContext ctx) {
+        BlockState tendrils = ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState();
+        int roofBaseY = ctx.bodyHeight() + 1;
+        int capRadius = ctx.halfWidth() + 1;
         for (int dx = -capRadius; dx <= capRadius; dx++) {
             for (int dz = -capRadius; dz <= capRadius; dz++) {
                 double dist = Math.sqrt(dx * dx + dz * dz);
-                if (dist > capRadius + 0.35) {
-                    continue;
-                }
-                boolean outerRim = Math.abs(dx) == capRadius || Math.abs(dz) == capRadius;
-                BlockState roofBlock;
-                if (dx == 0 && dz == 0) {
-                    roofBlock = lightStyle == ArchitecturalLightStyle.SHADOW_CRYPT ? archBrick : palette.glowBlock();
-                } else if (outerRim) {
-                    roofBlock = (Math.abs(dx + dz) % 2 == 0) ? palette.slab() : mycelialStone;
-                } else {
-                    roofBlock = ((Math.abs(dx) + Math.abs(dz)) % 3 == 0) ? archBrick : palette.primaryWall();
-                }
-                setIfInside(level, box, origin.offset(dx, roofBaseY, dz), roofBlock);
-                if (outerRim
-                        && !(roofBlock.getBlock() instanceof SlabBlock)
-                        && (Math.abs(dx) + Math.abs(dz)) % 2 == 0
-                        && dist <= capRadius) {
-                    BlockPos belowRim = origin.offset(dx, roofBaseY - 1, dz);
-                    if (box.isInside(belowRim) && level.isEmptyBlock(belowRim)) {
-                        level.setBlock(belowRim, tendrils, 2);
-                    }
+                if (dist <= capRadius + 0.35) {
+                    placeRoofBlockAndTendril(level, box, origin, dx, dz, roofBaseY, capRadius, dist, tendrils, ctx);
                 }
             }
         }
-
-        // Upper spire cap layer
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 setIfInside(
                         level,
                         box,
                         origin.offset(dx, roofBaseY + 1, dz),
-                        (dx == 0 && dz == 0) ? amberVein : mycelialStone);
+                        (dx == 0 && dz == 0) ? ctx.amberVein() : ctx.mycelialStone());
             }
         }
+    }
 
-        // 4. Coiling 6-connected mycelial growth climbing the facade
-        List<BlockPos> coilWaypoints = new ArrayList<>();
-        coilWaypoints.add(origin.offset(halfWidth, 0, -halfWidth));
-        coilWaypoints.add(origin.offset(halfWidth, bodyHeight / 2, 0));
-        coilWaypoints.add(origin.offset(halfWidth, bodyHeight, halfWidth));
-        coilWaypoints.add(origin.offset(0, roofBaseY, halfWidth));
+    private static void placeRoofBlockAndTendril(
+            WorldGenLevel level,
+            BoundingBox box,
+            BlockPos origin,
+            int dx,
+            int dz,
+            int roofBaseY,
+            int capRadius,
+            double dist,
+            BlockState tendrils,
+            ReflectionContext ctx) {
+        boolean outerRim = Math.abs(dx) == capRadius || Math.abs(dz) == capRadius;
+        BlockState roofBlock = selectRoofBlock(dx, dz, outerRim, ctx);
+        setIfInside(level, box, origin.offset(dx, roofBaseY, dz), roofBlock);
+        if (outerRim
+                && !(roofBlock.getBlock() instanceof SlabBlock)
+                && (Math.abs(dx) + Math.abs(dz)) % 2 == 0
+                && dist <= capRadius) {
+            BlockPos belowRim = origin.offset(dx, roofBaseY - 1, dz);
+            if (box.isInside(belowRim) && level.isEmptyBlock(belowRim)) {
+                level.setBlock(belowRim, tendrils, 2);
+            }
+        }
+    }
+
+    private static BlockState selectRoofBlock(int dx, int dz, boolean outerRim, ReflectionContext ctx) {
+        if (dx == 0 && dz == 0) {
+            return ctx.lightStyle() == ArchitecturalLightStyle.SHADOW_CRYPT
+                    ? ctx.archBrick()
+                    : ctx.palette().glowBlock();
+        }
+        if (outerRim) {
+            return (Math.abs(dx + dz) % 2 == 0) ? ctx.palette().slab() : ctx.mycelialStone();
+        }
+        return ((Math.abs(dx) + Math.abs(dz)) % 3 == 0)
+                ? ctx.archBrick()
+                : ctx.palette().primaryWall();
+    }
+
+    private static void placeReflectionExtras(
+            WorldGenLevel level, BoundingBox box, BlockPos origin, ReflectionContext ctx) {
+        int hw = ctx.halfWidth();
+        int roofBaseY = ctx.bodyHeight() + 1;
+        List<BlockPos> coilWaypoints = List.of(
+                origin.offset(hw, 0, -hw),
+                origin.offset(hw, ctx.bodyHeight() / 2, 0),
+                origin.offset(hw, ctx.bodyHeight(), hw),
+                origin.offset(0, roofBaseY, hw));
         VoxelStructureOps.placeFaceConnectedPath(
-                level, box, coilWaypoints, step -> (step % 3 == 0) ? amberVein : chitinPillar);
-
-        if (proportion == ArchitecturalProportion.BUNKER_VAULT) {
-            setIfInside(level, box, origin.offset(-halfWidth + 1, 1, -halfWidth + 1), sporeVent);
-            setIfInside(level, box, origin.offset(halfWidth - 1, 1, -halfWidth + 1), sporeVent);
-        } else if (lightStyle == ArchitecturalLightStyle.RADIANT_CANOPY) {
+                level, box, coilWaypoints, step -> (step % 3 == 0) ? ctx.amberVein() : ctx.chitinPillar());
+        if (ctx.proportion() == ArchitecturalProportion.BUNKER_VAULT) {
+            BlockState sporeVent = ModBlocks.SPORE_VENT.get().defaultBlockState();
+            setIfInside(level, box, origin.offset(-hw + 1, 1, -hw + 1), sporeVent);
+            setIfInside(level, box, origin.offset(hw - 1, 1, -hw + 1), sporeVent);
+        } else if (ctx.lightStyle() == ArchitecturalLightStyle.RADIANT_CANOPY) {
             VoxelStructureOps.placeAnchoredChain(
-                    level, box, origin.offset(0, roofBaseY, 0), 1, archBrick, palette.glowBlock());
+                    level,
+                    box,
+                    origin.offset(0, roofBaseY, 0),
+                    1,
+                    ctx.archBrick(),
+                    ctx.palette().glowBlock());
         }
     }
 

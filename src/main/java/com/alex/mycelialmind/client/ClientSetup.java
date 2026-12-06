@@ -740,26 +740,7 @@ public final class ClientSetup {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null || mc.player == null) {
                 if (clientSessionActive) {
-                    ClientHiveCache.clear();
-                    ClientSymbiosisCache.clear();
-                    ClientDiplomacyCache.clear();
-                    ClientDiscoveryCache.clear();
-                    ClientExpeditionCache.clear();
-                    com.alex.mycelialmind.network.ClientCycleCache.clear();
-                    com.alex.mycelialmind.client.hud.DiegeticToastManager.clear();
-                    com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker.clear();
-                    ClientSoundscapeDirector.resetSession();
-                    ClientAcousticController.resetSession();
-                    ClientJuiceController.reset();
-                    com.alex.mycelialmind.client.hud.BioScannerHudOverlay.resetAnimationState();
-                    CACHED_THERMAL_CYSTS.clear();
-                    CACHED_THERMAL_TURRETS.clear();
-                    CACHED_THERMAL_VAULTS.clear();
-                    CACHED_THERMAL_VEINS.clear();
-                    CACHED_THERMAL_BLIND_SPOTS.clear();
-                    CACHED_THERMAL_UPDRAFTS.clear();
-                    cystScanTick = 0;
-                    clientSessionActive = false;
+                    resetClientSessionState();
                 }
                 return;
             }
@@ -767,150 +748,199 @@ public final class ClientSetup {
             ClientAcousticController.onClientTick(mc);
             ClientSoundscapeDirector.onClientTick(mc);
             if (mc.screen == null) {
-                while (MycelialKeyBindings.OPEN_CODEX.consumeClick()) {
-                    var action = com.alex.mycelialmind.item.MycelialCodexItem.resolveCodexKeyAction(
-                            mc.player.isCreative(),
-                            com.alex.mycelialmind.item.MycelialCodexItem.hasBioScanner(mc.player),
-                            com.alex.mycelialmind.item.MycelialCodexItem.hasNonScannerAccessory(mc.player),
-                            com.alex.mycelialmind.item.MycelialCodexItem.hasCodexBookInInventory(mc.player));
-                    switch (action) {
-                        case OPEN_SCANNER -> ClientCodexOpener.openBioCodex();
-                        case OPEN_BOOK -> ClientCodexOpener.openBookCodex();
-                        case REQUIRE_BOOK -> mc.player.displayClientMessage(
-                                Component.translatable("message.mycelialmind.codex_requires_book")
-                                        .withStyle(ChatFormatting.YELLOW),
-                                true);
-                        case REQUIRE_SCANNER -> mc.player.displayClientMessage(
-                                Component.translatable("message.mycelialmind.codex_requires_scanner")
-                                        .withStyle(ChatFormatting.YELLOW),
-                                true);
-                    }
-                }
-                while (MycelialKeyBindings.TOGGLE_HUD_COMPACT.consumeClick()) {
-                    boolean next = !MycelialClientConfig.isHudCompact();
-                    if (MycelialClientConfig.SPEC.isLoaded()) {
-                        MycelialClientConfig.HUD_COMPACT_MODE.set(next);
-                        MycelialClientConfig.SPEC.save();
-                    }
-                    mc.player.displayClientMessage(
-                            Component.translatable(
-                                            next
-                                                    ? "message.mycelialmind.hud_compact_on"
-                                                    : "message.mycelialmind.hud_compact_off")
-                                    .withStyle(ChatFormatting.AQUA),
-                            true);
-                }
+                handleClientKeyBindings(mc);
             }
             if (mc.isPaused()) {
                 return;
             }
             ClientJuiceController.tick(mc.player);
             if (mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)) {
-                HomeostasisStage stage = ClientHiveCache.getHomeostasisStage();
-                if (stage != HomeostasisStage.STABLE) {
-                    int count = stage == HomeostasisStage.IMMUNE_RESPONSE ? 6 : 2;
-                    var rng = mc.level.random;
-                    for (int i = 0; i < count; i++) {
-                        double px = mc.player.getX() + (rng.nextDouble() - 0.5D) * 16.0D;
-                        double py = mc.player.getY() + (rng.nextDouble() - 0.3D) * 7.0D;
-                        double pz = mc.player.getZ() + (rng.nextDouble() - 0.5D) * 16.0D;
-                        var particle = stage == HomeostasisStage.IMMUNE_RESPONSE
-                                ? (i % 2 == 0 ? ModParticles.SPORE_FALL.get() : ModParticles.SPORE_FALL.get())
-                                : ModParticles.NECROTIC_MIST.get();
-                        mc.level.addParticle(particle, px, py, pz, 0.0D, -0.02D, 0.0D);
-                    }
-                }
+                spawnDeepMyceliumParticles(mc);
             }
-
             if (mc.player.hasEffect(ModEffects.SYNAPTIC_VISION)) {
-                if (++gardenScanTick >= 40) {
-                    gardenScanTick = 0;
-                    CACHED_GARDEN_FLORA.clear();
-                    BlockPos garden = ClientExpeditionCache.getActivePos();
-                    if (garden != null
-                            && ClientExpeditionCache.getOutcomeId() == 2
-                            && mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
-                            && mc.level.hasChunkAt(garden)
-                            && mc.level.getBlockState(garden).is(ModBlocks.SYMBIOTIC_NODE.get())
-                            && garden.distSqr(mc.player.blockPosition()) <= 48 * 48) {
-                        for (BlockPos p :
-                                BlockPos.betweenClosed(garden.offset(-24, -24, -24), garden.offset(24, 24, 24))) {
-                            if (p.distSqr(garden) > 24 * 24 || !mc.level.hasChunkAt(p)) continue;
-                            var state = mc.level.getBlockState(p);
-                            if ((state.is(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
-                                            || state.is(ModBlocks.SPORE_BULB.get())
-                                            || state.is(ModBlocks.MYCELIAL_TENDRILS.get()))
-                                    && ModBlocks.RECLAIMED_BLOOM
-                                            .get()
-                                            .defaultBlockState()
-                                            .canSurvive(mc.level, p)) {
-                                CACHED_GARDEN_FLORA.add(p.immutable());
-                            }
-                        }
-                    }
-                }
-                if (++cystScanTick >= 10) {
-                    cystScanTick = 0;
-                    CACHED_THERMAL_CYSTS.clear();
-                    CACHED_THERMAL_TURRETS.clear();
-                    CACHED_THERMAL_NEXUSES.clear();
-                    CACHED_THERMAL_VAULTS.clear();
-                    CACHED_THERMAL_VEINS.clear();
-                    CACHED_THERMAL_BLIND_SPOTS.clear();
-                    CACHED_THERMAL_UPDRAFTS.clear();
-                    BlockPos origin = mc.player.blockPosition();
-                    var cystBlock = ModBlocks.ANTIBODY_CYST.get();
-                    var turretBlock = ModBlocks.PURIFICATION_TURRET.get();
-                    var nexusBlock = ModBlocks.SOVEREIGN_NEXUS.get();
-                    var bulbBlock = ModBlocks.SPORE_BULB.get();
-                    var updraftBlock = ModBlocks.SPORE_UPDRAFT_VENT.get();
-                    for (HyphalVeinEntity veinEntity :
-                            mc.level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(origin).inflate(14.0D))) {
-                        if (CACHED_THERMAL_VEINS.size() >= 32) {
-                            break;
-                        }
-                        if (veinEntity.isCharged() || veinEntity.getEffectiveStrength() >= 2) {
-                            CACHED_THERMAL_VEINS.add(BlockPos.containing(veinEntity.getMidpointNode())
-                                    .immutable());
-                        }
-                    }
-                    for (BlockPos p : BlockPos.betweenClosed(origin.offset(-14, -6, -14), origin.offset(14, 6, 14))) {
-                        var st = mc.level.getBlockState(p);
-                        if (st.is(cystBlock) && CACHED_THERMAL_CYSTS.size() < 48) {
-                            CACHED_THERMAL_CYSTS.add(p.immutable());
-                        } else if (st.is(turretBlock) && CACHED_THERMAL_TURRETS.size() < 24) {
-                            CACHED_THERMAL_TURRETS.add(p.immutable());
-                        } else if (st.is(nexusBlock) && CACHED_THERMAL_NEXUSES.size() < 8) {
-                            CACHED_THERMAL_NEXUSES.add(p.immutable());
-                        } else if (st.is(updraftBlock) && CACHED_THERMAL_UPDRAFTS.size() < 16) {
-                            CACHED_THERMAL_UPDRAFTS.add(p.immutable());
-                        } else if (st.is(net.minecraft.world.level.block.Blocks.CHEST)
-                                && CACHED_THERMAL_VAULTS.size() < 8
-                                && com.alex.mycelialmind.item.BioScannerItem.isSealedVaultChest(mc.level, p)) {
-                            CACHED_THERMAL_VAULTS.add(p.immutable());
-                        } else if (st.is(bulbBlock)
-                                && CACHED_THERMAL_BLIND_SPOTS.size() < 8
-                                && isBlindSpotThermalCore(mc.level, p)) {
-                            CACHED_THERMAL_BLIND_SPOTS.add(p.immutable());
-                        }
-                    }
-                }
-            } else if (!CACHED_THERMAL_CYSTS.isEmpty()
-                    || !CACHED_THERMAL_TURRETS.isEmpty()
-                    || !CACHED_THERMAL_VAULTS.isEmpty()
-                    || !CACHED_THERMAL_VEINS.isEmpty()
-                    || !CACHED_THERMAL_BLIND_SPOTS.isEmpty()
-                    || !CACHED_THERMAL_UPDRAFTS.isEmpty()
-                    || !CACHED_GARDEN_FLORA.isEmpty()) {
-                CACHED_THERMAL_CYSTS.clear();
-                CACHED_THERMAL_TURRETS.clear();
-                CACHED_THERMAL_VAULTS.clear();
-                CACHED_THERMAL_VEINS.clear();
-                CACHED_THERMAL_BLIND_SPOTS.clear();
-                CACHED_THERMAL_UPDRAFTS.clear();
-                CACHED_GARDEN_FLORA.clear();
-                cystScanTick = 0;
+                scanSynapticVisionTargets(mc);
+            } else {
+                clearSynapticVisionCachesIfNeeded();
             }
+        }
+
+        private static void resetClientSessionState() {
+            ClientHiveCache.clear();
+            ClientSymbiosisCache.clear();
+            ClientDiplomacyCache.clear();
+            ClientDiscoveryCache.clear();
+            ClientExpeditionCache.clear();
+            com.alex.mycelialmind.network.ClientCycleCache.clear();
+            com.alex.mycelialmind.client.hud.DiegeticToastManager.clear();
+            com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker.clear();
+            ClientSoundscapeDirector.resetSession();
+            ClientAcousticController.resetSession();
+            ClientJuiceController.reset();
+            com.alex.mycelialmind.client.hud.BioScannerHudOverlay.resetAnimationState();
+            CACHED_THERMAL_CYSTS.clear();
+            CACHED_THERMAL_TURRETS.clear();
+            CACHED_THERMAL_VAULTS.clear();
+            CACHED_THERMAL_VEINS.clear();
+            CACHED_THERMAL_BLIND_SPOTS.clear();
+            CACHED_THERMAL_UPDRAFTS.clear();
+            cystScanTick = 0;
+            clientSessionActive = false;
+        }
+
+        private static void handleClientKeyBindings(Minecraft mc) {
+            while (MycelialKeyBindings.OPEN_CODEX.consumeClick()) {
+                var action = com.alex.mycelialmind.item.MycelialCodexItem.resolveCodexKeyAction(
+                        mc.player.isCreative(),
+                        com.alex.mycelialmind.item.MycelialCodexItem.hasBioScanner(mc.player),
+                        com.alex.mycelialmind.item.MycelialCodexItem.hasNonScannerAccessory(mc.player),
+                        com.alex.mycelialmind.item.MycelialCodexItem.hasCodexBookInInventory(mc.player));
+                switch (action) {
+                    case OPEN_SCANNER -> ClientCodexOpener.openBioCodex();
+                    case OPEN_BOOK -> ClientCodexOpener.openBookCodex();
+                    case REQUIRE_BOOK -> mc.player.displayClientMessage(
+                            Component.translatable("message.mycelialmind.codex_requires_book")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true);
+                    case REQUIRE_SCANNER -> mc.player.displayClientMessage(
+                            Component.translatable("message.mycelialmind.codex_requires_scanner")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            true);
+                }
+            }
+            while (MycelialKeyBindings.TOGGLE_HUD_COMPACT.consumeClick()) {
+                boolean next = !MycelialClientConfig.isHudCompact();
+                if (MycelialClientConfig.SPEC.isLoaded()) {
+                    MycelialClientConfig.HUD_COMPACT_MODE.set(next);
+                    MycelialClientConfig.SPEC.save();
+                }
+                mc.player.displayClientMessage(
+                        Component.translatable(
+                                        next
+                                                ? "message.mycelialmind.hud_compact_on"
+                                                : "message.mycelialmind.hud_compact_off")
+                                .withStyle(ChatFormatting.AQUA),
+                        true);
+            }
+        }
+
+        private static void spawnDeepMyceliumParticles(Minecraft mc) {
+            HomeostasisStage stage = ClientHiveCache.getHomeostasisStage();
+            if (stage == HomeostasisStage.STABLE) {
+                return;
+            }
+            int count = stage == HomeostasisStage.IMMUNE_RESPONSE ? 6 : 2;
+            var rng = mc.level.random;
+            var particle = stage == HomeostasisStage.IMMUNE_RESPONSE
+                    ? ModParticles.SPORE_FALL.get()
+                    : ModParticles.NECROTIC_MIST.get();
+            for (int i = 0; i < count; i++) {
+                double px = mc.player.getX() + (rng.nextDouble() - 0.5D) * 16.0D;
+                double py = mc.player.getY() + (rng.nextDouble() - 0.3D) * 7.0D;
+                double pz = mc.player.getZ() + (rng.nextDouble() - 0.5D) * 16.0D;
+                mc.level.addParticle(particle, px, py, pz, 0.0D, -0.02D, 0.0D);
+            }
+        }
+
+        private static void scanSynapticVisionTargets(Minecraft mc) {
+            if (++gardenScanTick >= 40) {
+                gardenScanTick = 0;
+                scanGardenFlora(mc);
+            }
+            if (++cystScanTick >= 10) {
+                cystScanTick = 0;
+                scanThermalTargets(mc);
+            }
+        }
+
+        private static void scanGardenFlora(Minecraft mc) {
+            CACHED_GARDEN_FLORA.clear();
+            BlockPos garden = ClientExpeditionCache.getActivePos();
+            if (garden == null
+                    || ClientExpeditionCache.getOutcomeId() != 2
+                    || !mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL)
+                    || !mc.level.hasChunkAt(garden)
+                    || !mc.level.getBlockState(garden).is(ModBlocks.SYMBIOTIC_NODE.get())
+                    || garden.distSqr(mc.player.blockPosition()) > 48 * 48) {
+                return;
+            }
+            for (BlockPos p : BlockPos.betweenClosed(garden.offset(-24, -24, -24), garden.offset(24, 24, 24))) {
+                if (p.distSqr(garden) <= 24 * 24 && mc.level.hasChunkAt(p) && isEligibleGardenFlora(mc, p)) {
+                    CACHED_GARDEN_FLORA.add(p.immutable());
+                }
+            }
+        }
+
+        private static boolean isEligibleGardenFlora(Minecraft mc, BlockPos p) {
+            var state = mc.level.getBlockState(p);
+            return (state.is(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
+                            || state.is(ModBlocks.SPORE_BULB.get())
+                            || state.is(ModBlocks.MYCELIAL_TENDRILS.get()))
+                    && ModBlocks.RECLAIMED_BLOOM.get().defaultBlockState().canSurvive(mc.level, p);
+        }
+
+        private static void scanThermalTargets(Minecraft mc) {
+            CACHED_THERMAL_CYSTS.clear();
+            CACHED_THERMAL_TURRETS.clear();
+            CACHED_THERMAL_NEXUSES.clear();
+            CACHED_THERMAL_VAULTS.clear();
+            CACHED_THERMAL_VEINS.clear();
+            CACHED_THERMAL_BLIND_SPOTS.clear();
+            CACHED_THERMAL_UPDRAFTS.clear();
+            BlockPos origin = mc.player.blockPosition();
+            for (HyphalVeinEntity veinEntity :
+                    mc.level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(origin).inflate(14.0D))) {
+                if (CACHED_THERMAL_VEINS.size() >= 32) {
+                    break;
+                }
+                if (veinEntity.isCharged() || veinEntity.getEffectiveStrength() >= 2) {
+                    CACHED_THERMAL_VEINS.add(
+                            BlockPos.containing(veinEntity.getMidpointNode()).immutable());
+                }
+            }
+            for (BlockPos p : BlockPos.betweenClosed(origin.offset(-14, -6, -14), origin.offset(14, 6, 14))) {
+                classifyThermalBlock(mc, p);
+            }
+        }
+
+        private static void classifyThermalBlock(Minecraft mc, BlockPos p) {
+            var st = mc.level.getBlockState(p);
+            if (st.is(ModBlocks.ANTIBODY_CYST.get()) && CACHED_THERMAL_CYSTS.size() < 48) {
+                CACHED_THERMAL_CYSTS.add(p.immutable());
+            } else if (st.is(ModBlocks.PURIFICATION_TURRET.get()) && CACHED_THERMAL_TURRETS.size() < 24) {
+                CACHED_THERMAL_TURRETS.add(p.immutable());
+            } else if (st.is(ModBlocks.SOVEREIGN_NEXUS.get()) && CACHED_THERMAL_NEXUSES.size() < 8) {
+                CACHED_THERMAL_NEXUSES.add(p.immutable());
+            } else if (st.is(ModBlocks.SPORE_UPDRAFT_VENT.get()) && CACHED_THERMAL_UPDRAFTS.size() < 16) {
+                CACHED_THERMAL_UPDRAFTS.add(p.immutable());
+            } else if (st.is(net.minecraft.world.level.block.Blocks.CHEST)
+                    && CACHED_THERMAL_VAULTS.size() < 8
+                    && com.alex.mycelialmind.item.BioScannerItem.isSealedVaultChest(mc.level, p)) {
+                CACHED_THERMAL_VAULTS.add(p.immutable());
+            } else if (st.is(ModBlocks.SPORE_BULB.get())
+                    && CACHED_THERMAL_BLIND_SPOTS.size() < 8
+                    && isBlindSpotThermalCore(mc.level, p)) {
+                CACHED_THERMAL_BLIND_SPOTS.add(p.immutable());
+            }
+        }
+
+        private static void clearSynapticVisionCachesIfNeeded() {
+            if (CACHED_THERMAL_CYSTS.isEmpty()
+                    && CACHED_THERMAL_TURRETS.isEmpty()
+                    && CACHED_THERMAL_VAULTS.isEmpty()
+                    && CACHED_THERMAL_VEINS.isEmpty()
+                    && CACHED_THERMAL_BLIND_SPOTS.isEmpty()
+                    && CACHED_THERMAL_UPDRAFTS.isEmpty()
+                    && CACHED_GARDEN_FLORA.isEmpty()) {
+                return;
+            }
+            CACHED_THERMAL_CYSTS.clear();
+            CACHED_THERMAL_TURRETS.clear();
+            CACHED_THERMAL_VAULTS.clear();
+            CACHED_THERMAL_VEINS.clear();
+            CACHED_THERMAL_BLIND_SPOTS.clear();
+            CACHED_THERMAL_UPDRAFTS.clear();
+            CACHED_GARDEN_FLORA.clear();
+            cystScanTick = 0;
         }
 
         @SubscribeEvent
@@ -922,7 +952,6 @@ public final class ClientSetup {
             if (mc.level == null || mc.player == null || !mc.player.hasEffect(ModEffects.SYNAPTIC_VISION)) {
                 return;
             }
-
             PoseStack poseStack = event.getPoseStack();
             Vec3 cam = event.getCamera().getPosition();
             MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
@@ -931,118 +960,20 @@ public final class ClientSetup {
 
             poseStack.pushPose();
             poseStack.translate(-cam.x, -cam.y, -cam.z);
+            renderSynapticEntityOutlines(mc, poseStack, lineConsumer, pulse);
+            renderSynapticNodeAndPylonOutlines(mc, poseStack, lineConsumer);
+            renderCachedThermalOutlines(mc, poseStack, lineConsumer, pulse);
+            poseStack.popPose();
+            flushLinesWithoutFog(bufferSource);
+        }
 
+        private static void renderSynapticEntityOutlines(
+                Minecraft mc, PoseStack poseStack, VertexConsumer lineConsumer, float pulse) {
             AABB scanBox = mc.player.getBoundingBox().inflate(32.0D);
             for (Entity entity : mc.level.getEntities(mc.player, scanBox, e -> e.isAlive())) {
                 if (entity instanceof MycelialMob mob) {
-                    if (mob instanceof com.alex.mycelialmind.entity.SynapticMimicEntity mimic) {
-                        LevelRenderer.renderLineBox(
-                                poseStack,
-                                lineConsumer,
-                                entity.getBoundingBox().inflate(0.11D),
-                                0.95F,
-                                0.18F * pulse,
-                                1.0F,
-                                0.98F);
-                        if (!mimic.isUnmasked()) {
-                            LevelRenderer.renderLineBox(
-                                    poseStack,
-                                    lineConsumer,
-                                    entity.getBoundingBox().inflate(0.15D),
-                                    1.0F,
-                                    0.55F,
-                                    0.95F,
-                                    0.90F);
-                        }
-                    } else if (mob instanceof com.alex.mycelialmind.entity.MycelialBossMob bossMob
-                            && bossMob.getCombatState()
-                                    == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
-                        LevelRenderer.renderLineBox(
-                                poseStack,
-                                lineConsumer,
-                                entity.getBoundingBox().inflate(0.14D),
-                                1.0F,
-                                0.36F * pulse,
-                                0.08F,
-                                0.98F);
-                    } else if (mob.isPrimordialVariant()) {
-                        LevelRenderer.renderLineBox(
-                                poseStack,
-                                lineConsumer,
-                                entity.getBoundingBox().inflate(0.12D),
-                                0.72F,
-                                1.0F,
-                                0.22F * pulse,
-                                0.98F);
-                    } else if (mob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER && !mob.isDesynced()) {
-                        LevelRenderer.renderLineBox(
-                                poseStack,
-                                lineConsumer,
-                                entity.getBoundingBox().inflate(0.10D),
-                                0.96F,
-                                0.76F * pulse,
-                                0.24F,
-                                0.96F);
-                    } else {
-                        LevelRenderer.renderLineBox(
-                                poseStack,
-                                lineConsumer,
-                                entity.getBoundingBox().inflate(0.06D),
-                                1.0F,
-                                0.28F * pulse,
-                                0.16F,
-                                0.92F);
-                    }
-                    if (mob.isMultipartEntity() && mob.getParts() != null) {
-                        boolean bossCarapaceBroken = mob instanceof com.alex.mycelialmind.entity.MycelialBossMob bossMob
-                                && bossMob.isCarapaceBroken();
-                        for (net.neoforged.neoforge.entity.PartEntity<?> part : mob.getParts()) {
-                            if (part instanceof com.alex.mycelialmind.entity.MycelialBossPart bossPart) {
-                                if (bossPart.getRole()
-                                        == com.alex.mycelialmind.entity.MycelialBossPart.PartRole.WEAK_POINT) {
-                                    if (bossCarapaceBroken) {
-                                        LevelRenderer.renderLineBox(
-                                                poseStack,
-                                                lineConsumer,
-                                                bossPart.getBoundingBox().inflate(0.10D),
-                                                1.0F,
-                                                0.85F * pulse,
-                                                0.16F,
-                                                1.0F);
-                                    } else {
-                                        LevelRenderer.renderLineBox(
-                                                poseStack,
-                                                lineConsumer,
-                                                bossPart.getBoundingBox().inflate(0.04D),
-                                                1.0F,
-                                                0.20F,
-                                                0.90F * pulse,
-                                                0.96F);
-                                    }
-                                } else {
-                                    if (bossCarapaceBroken) {
-                                        LevelRenderer.renderLineBox(
-                                                poseStack,
-                                                lineConsumer,
-                                                bossPart.getBoundingBox().inflate(0.01D),
-                                                0.55F,
-                                                0.35F,
-                                                0.25F,
-                                                0.35F);
-                                    } else {
-                                        LevelRenderer.renderLineBox(
-                                                poseStack,
-                                                lineConsumer,
-                                                bossPart.getBoundingBox().inflate(0.02D),
-                                                0.75F,
-                                                0.55F,
-                                                0.25F,
-                                                0.85F);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    renderMycelialMobOutline(poseStack, lineConsumer, mob, pulse);
+                    renderBossMultipartOutlines(poseStack, lineConsumer, mob, pulse);
                 } else if (entity instanceof Monster) {
                     LevelRenderer.renderLineBox(
                             poseStack,
@@ -1052,10 +983,7 @@ public final class ClientSetup {
                             0.28F * pulse,
                             0.16F,
                             0.92F);
-                } else if (entity instanceof PurifierDroneEntity
-                        || entity instanceof MycelialChimeraEntity
-                        || entity instanceof com.alex.mycelialmind.entity.ColonySymbiontEntity
-                        || entity instanceof Player) {
+                } else if (isAlliedOrNeutralOutlineEntity(entity)) {
                     LevelRenderer.renderLineBox(
                             poseStack,
                             lineConsumer,
@@ -1075,40 +1003,160 @@ public final class ClientSetup {
                             0.88F);
                 }
             }
+        }
 
+        private static boolean isAlliedOrNeutralOutlineEntity(Entity entity) {
+            return entity instanceof PurifierDroneEntity
+                    || entity instanceof MycelialChimeraEntity
+                    || entity instanceof com.alex.mycelialmind.entity.ColonySymbiontEntity
+                    || entity instanceof Player;
+        }
+
+        private static void renderMycelialMobOutline(
+                PoseStack poseStack, VertexConsumer lineConsumer, MycelialMob mob, float pulse) {
+            if (mob instanceof com.alex.mycelialmind.entity.SynapticMimicEntity mimic) {
+                LevelRenderer.renderLineBox(
+                        poseStack,
+                        lineConsumer,
+                        mob.getBoundingBox().inflate(0.11D),
+                        0.95F,
+                        0.18F * pulse,
+                        1.0F,
+                        0.98F);
+                if (!mimic.isUnmasked()) {
+                    LevelRenderer.renderLineBox(
+                            poseStack, lineConsumer, mob.getBoundingBox().inflate(0.15D), 1.0F, 0.55F, 0.95F, 0.90F);
+                }
+                return;
+            }
+            if (mob instanceof com.alex.mycelialmind.entity.MycelialBossMob bossMob
+                    && bossMob.getCombatState()
+                            == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+                LevelRenderer.renderLineBox(
+                        poseStack,
+                        lineConsumer,
+                        mob.getBoundingBox().inflate(0.14D),
+                        1.0F,
+                        0.36F * pulse,
+                        0.08F,
+                        0.98F);
+                return;
+            }
+            if (mob.isPrimordialVariant()) {
+                LevelRenderer.renderLineBox(
+                        poseStack,
+                        lineConsumer,
+                        mob.getBoundingBox().inflate(0.12D),
+                        0.72F,
+                        1.0F,
+                        0.22F * pulse,
+                        0.98F);
+                return;
+            }
+            if (mob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER && !mob.isDesynced()) {
+                LevelRenderer.renderLineBox(
+                        poseStack,
+                        lineConsumer,
+                        mob.getBoundingBox().inflate(0.10D),
+                        0.96F,
+                        0.76F * pulse,
+                        0.24F,
+                        0.96F);
+                return;
+            }
+            LevelRenderer.renderLineBox(
+                    poseStack, lineConsumer, mob.getBoundingBox().inflate(0.06D), 1.0F, 0.28F * pulse, 0.16F, 0.92F);
+        }
+
+        private static void renderBossMultipartOutlines(
+                PoseStack poseStack, VertexConsumer lineConsumer, MycelialMob mob, float pulse) {
+            if (!mob.isMultipartEntity() || mob.getParts() == null) {
+                return;
+            }
+            boolean bossCarapaceBroken =
+                    mob instanceof com.alex.mycelialmind.entity.MycelialBossMob bossMob && bossMob.isCarapaceBroken();
+            for (net.neoforged.neoforge.entity.PartEntity<?> part : mob.getParts()) {
+                if (part instanceof com.alex.mycelialmind.entity.MycelialBossPart bossPart) {
+                    renderSingleBossPartOutline(poseStack, lineConsumer, bossPart, bossCarapaceBroken, pulse);
+                }
+            }
+        }
+
+        private static void renderSingleBossPartOutline(
+                PoseStack poseStack,
+                VertexConsumer lineConsumer,
+                com.alex.mycelialmind.entity.MycelialBossPart bossPart,
+                boolean bossCarapaceBroken,
+                float pulse) {
+            if (bossPart.getRole() == com.alex.mycelialmind.entity.MycelialBossPart.PartRole.WEAK_POINT) {
+                if (bossCarapaceBroken) {
+                    LevelRenderer.renderLineBox(
+                            poseStack,
+                            lineConsumer,
+                            bossPart.getBoundingBox().inflate(0.10D),
+                            1.0F,
+                            0.85F * pulse,
+                            0.16F,
+                            1.0F);
+                } else {
+                    LevelRenderer.renderLineBox(
+                            poseStack,
+                            lineConsumer,
+                            bossPart.getBoundingBox().inflate(0.04D),
+                            1.0F,
+                            0.20F,
+                            0.90F * pulse,
+                            0.96F);
+                }
+                return;
+            }
+            if (bossCarapaceBroken) {
+                LevelRenderer.renderLineBox(
+                        poseStack, lineConsumer, bossPart.getBoundingBox().inflate(0.01D), 0.55F, 0.35F, 0.25F, 0.35F);
+            } else {
+                LevelRenderer.renderLineBox(
+                        poseStack, lineConsumer, bossPart.getBoundingBox().inflate(0.02D), 0.75F, 0.55F, 0.25F, 0.85F);
+            }
+        }
+
+        private static void renderSynapticNodeAndPylonOutlines(
+                Minecraft mc, PoseStack poseStack, VertexConsumer lineConsumer) {
             BlockPos playerPos = mc.player.blockPosition();
             for (var marker : ClientHiveCache.getNearbyNodes()) {
                 BlockPos np = marker.pos();
-                if (np.distSqr(playerPos) <= 36.0D * 36.0D) {
-                    if (marker.type() == SynapticNodeType.SYMBIOTIC) {
-                        LevelRenderer.renderLineBox(
-                                poseStack, lineConsumer, new AABB(np).inflate(0.03D), 0.25F, 1.0F, 0.45F, 0.85F);
-                    } else {
-                        LevelRenderer.renderLineBox(
-                                poseStack, lineConsumer, new AABB(np).inflate(0.03D), 0.85F, 0.25F, 1.0F, 0.82F);
-                    }
+                if (np.distSqr(playerPos) > 36.0D * 36.0D) {
+                    continue;
+                }
+                if (marker.type() == SynapticNodeType.SYMBIOTIC) {
+                    LevelRenderer.renderLineBox(
+                            poseStack, lineConsumer, new AABB(np).inflate(0.03D), 0.25F, 1.0F, 0.45F, 0.85F);
+                } else {
+                    LevelRenderer.renderLineBox(
+                            poseStack, lineConsumer, new AABB(np).inflate(0.03D), 0.85F, 0.25F, 1.0F, 0.82F);
                 }
             }
-
             for (BlockPos pylonPos : ClientHiveCache.getNearbyPylons()) {
-                if (pylonPos.distSqr(playerPos) <= 36.0D * 36.0D) {
-                    boolean smothered = AntibodyCystBlock.countAdjacentCysts(mc.level, pylonPos)
-                            >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
-                    if (smothered) {
-                        LevelRenderer.renderLineBox(
-                                poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D), 1.0F, 0.25F, 0.20F, 0.90F);
-                    } else {
-                        LevelRenderer.renderLineBox(
-                                poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D), 0.20F, 0.95F, 1.0F, 0.88F);
-                    }
+                if (pylonPos.distSqr(playerPos) > 36.0D * 36.0D) {
+                    continue;
+                }
+                boolean smothered = AntibodyCystBlock.countAdjacentCysts(mc.level, pylonPos)
+                        >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
+                if (smothered) {
+                    LevelRenderer.renderLineBox(
+                            poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D), 1.0F, 0.25F, 0.20F, 0.90F);
+                } else {
+                    LevelRenderer.renderLineBox(
+                            poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D), 0.20F, 0.95F, 1.0F, 0.88F);
                 }
             }
+        }
 
+        private static void renderCachedThermalOutlines(
+                Minecraft mc, PoseStack poseStack, VertexConsumer lineConsumer, float pulse) {
             for (BlockPos cystPos : CACHED_THERMAL_CYSTS) {
                 LevelRenderer.renderLineBox(
                         poseStack, lineConsumer, new AABB(cystPos).inflate(0.01D), 1.0F, 0.76F, 0.15F, 0.75F);
             }
-
             for (BlockPos turretPos : CACHED_THERMAL_TURRETS) {
                 boolean jammed = mc.level.getBlockEntity(turretPos) instanceof PurificationTurretBlockEntity tbe
                         && tbe.isJammed();
@@ -1126,17 +1174,14 @@ public final class ClientSetup {
                             poseStack, lineConsumer, new AABB(turretPos).inflate(0.04D), 0.20F, 0.95F, 1.0F, 0.85F);
                 }
             }
-
             for (BlockPos nexusPos : CACHED_THERMAL_NEXUSES) {
                 LevelRenderer.renderLineBox(
                         poseStack, lineConsumer, new AABB(nexusPos).inflate(0.06D), 0.30F, 1.0F, 0.78F * pulse, 0.92F);
             }
-
             for (BlockPos vaultPos : CACHED_THERMAL_VAULTS) {
                 LevelRenderer.renderLineBox(
                         poseStack, lineConsumer, new AABB(vaultPos).inflate(0.05D), 1.0F, 0.84F * pulse, 0.18F, 0.95F);
             }
-
             for (BlockPos veinPos : CACHED_THERMAL_VEINS) {
                 LevelRenderer.renderLineBox(
                         poseStack,
@@ -1153,12 +1198,10 @@ public final class ClientSetup {
                         1.0F,
                         0.85F);
             }
-
             for (BlockPos blindPos : CACHED_THERMAL_BLIND_SPOTS) {
                 LevelRenderer.renderLineBox(
                         poseStack, lineConsumer, new AABB(blindPos).inflate(0.06D), 1.0F, 0.18F, 0.72F * pulse, 0.96F);
             }
-
             for (BlockPos updraftPos : CACHED_THERMAL_UPDRAFTS) {
                 LevelRenderer.renderLineBox(
                         poseStack,
@@ -1169,14 +1212,13 @@ public final class ClientSetup {
                         0.96F,
                         0.92F);
             }
-
             for (BlockPos flora : CACHED_GARDEN_FLORA) {
                 LevelRenderer.renderLineBox(
                         poseStack, lineConsumer, new AABB(flora).inflate(0.05D), 0.35F, 1.0F, 0.35F, 0.95F);
             }
+        }
 
-            poseStack.popPose();
-
+        private static void flushLinesWithoutFog(MultiBufferSource.BufferSource bufferSource) {
             float prevFogStart = RenderSystem.getShaderFogStart();
             float prevFogEnd = RenderSystem.getShaderFogEnd();
             RenderSystem.setShaderFogStart(Float.MAX_VALUE);

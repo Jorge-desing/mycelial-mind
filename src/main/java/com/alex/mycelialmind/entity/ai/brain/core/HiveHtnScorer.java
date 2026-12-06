@@ -64,7 +64,6 @@ public interface HiveHtnScorer {
             @Nullable ScoreInputs inputs) {
         ScoreInputs safeInputs = inputs != null ? inputs : ScoreInputs.EMPTY;
         float score = 0.0F;
-
         if (primitives != null) {
             for (HiveHtnTask.Primitive p : primitives) {
                 score += p.evaluateUtility(state) - p.baseCost();
@@ -75,64 +74,77 @@ public interface HiveHtnScorer {
                     ? k -> safeInputs.methodWeights().getWeight(k)
                     : k -> 1.0F;
             for (HiveHtnTask.Method m : methods) {
-                float learnedWeight = weightLookup.apply(HiveHtnMethodWeights.key(rootId, m.name()));
-                score -= m.cost();
-                score += (learnedWeight - 1.0F) * 0.45F;
-                if (m.name().startsWith("dorsal_") || m.name().contains("flank")) {
-                    if ("FLANKER".equals(safeInputs.squadRole())) {
-                        score += 0.25F;
-                    }
-                    if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK) - 1.0F)
-                                * 0.25F;
-                    }
-                    if ("PINCER_ASSAULT".equals(safeInputs.campaignOp())
-                            || "PROBE_FEINT".equals(safeInputs.campaignOp())) {
-                        score += 0.20F;
-                    }
-                } else if (m.name().contains("breach")) {
-                    if ("BREACHER".equals(safeInputs.squadRole())) {
-                        score += 0.30F;
-                    }
-                    if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.SIEGE) - 1.0F)
-                                * 0.25F;
-                    }
-                    if ("PYLON_ATTRITION".equals(safeInputs.campaignOp())) {
-                        score += 0.30F;
-                    }
-                } else if (m.name().contains("kite") || m.name().contains("spit")) {
-                    if ("RANGED_SUPPORT".equals(safeInputs.squadRole())) {
-                        score += 0.25F;
-                    }
-                    if (safeInputs.synapticWeights() != null) {
-                        score +=
-                                (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.KITING) - 1.0F)
-                                        * 0.25F;
-                    }
-                } else if (m.name().contains("shelter") || m.name().contains("support")) {
-                    if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.SHELTER)
-                                        - 1.0F)
-                                * 0.25F;
-                    }
-                    if ("SYNAPTIC_CONSOLIDATION".equals(safeInputs.campaignOp())) {
-                        score += 0.25F;
-                    }
-                    score += Math.max(0.0F, safeInputs.traumaRisk()) * 0.30F;
-                } else if (m.name().contains("direct") || m.name().contains("pressure")) {
-                    if ("VANGUARD".equals(safeInputs.squadRole())) {
-                        score += 0.20F;
-                    }
-                    if (safeInputs.synapticWeights() != null) {
-                        score += (safeInputs.synapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.PRESSURE)
-                                        - 1.0F)
-                                * 0.20F;
-                    }
-                    score -= Math.max(0.0F, safeInputs.traumaRisk()) * 0.20F;
-                }
+                score += scoreMethod(m, rootId, safeInputs, weightLookup);
             }
         }
         return score;
+    }
+
+    private static float scoreMethod(
+            HiveHtnTask.Method m, String rootId, ScoreInputs inputs, Function<String, Float> weightLookup) {
+        float learnedWeight = weightLookup.apply(HiveHtnMethodWeights.key(rootId, m.name()));
+        float delta = -m.cost() + (learnedWeight - 1.0F) * 0.45F;
+        return delta + scoreMethodAxisBonus(m.name(), inputs);
+    }
+
+    private static float scoreMethodAxisBonus(String methodName, ScoreInputs inputs) {
+        if (methodName.startsWith("dorsal_") || methodName.contains("flank")) {
+            return scoreFlankMethod(inputs);
+        }
+        if (methodName.contains("breach")) {
+            return scoreBreachMethod(inputs);
+        }
+        if (methodName.contains("kite") || methodName.contains("spit")) {
+            return scoreKiteMethod(inputs);
+        }
+        if (methodName.contains("shelter") || methodName.contains("support")) {
+            return scoreShelterMethod(inputs);
+        }
+        if (methodName.contains("direct") || methodName.contains("pressure")) {
+            return scorePressureMethod(inputs);
+        }
+        return 0.0F;
+    }
+
+    private static float scoreFlankMethod(ScoreInputs inputs) {
+        float delta = "FLANKER".equals(inputs.squadRole()) ? 0.25F : 0.0F;
+        delta += axisWeightDelta(inputs.synapticWeights(), HiveSynapticWeights.TacticalAxis.FLANK, 0.25F);
+        if ("PINCER_ASSAULT".equals(inputs.campaignOp()) || "PROBE_FEINT".equals(inputs.campaignOp())) {
+            delta += 0.20F;
+        }
+        return delta;
+    }
+
+    private static float scoreBreachMethod(ScoreInputs inputs) {
+        float delta = "BREACHER".equals(inputs.squadRole()) ? 0.30F : 0.0F;
+        delta += axisWeightDelta(inputs.synapticWeights(), HiveSynapticWeights.TacticalAxis.SIEGE, 0.25F);
+        if ("PYLON_ATTRITION".equals(inputs.campaignOp())) {
+            delta += 0.30F;
+        }
+        return delta;
+    }
+
+    private static float scoreKiteMethod(ScoreInputs inputs) {
+        float delta = "RANGED_SUPPORT".equals(inputs.squadRole()) ? 0.25F : 0.0F;
+        return delta + axisWeightDelta(inputs.synapticWeights(), HiveSynapticWeights.TacticalAxis.KITING, 0.25F);
+    }
+
+    private static float scoreShelterMethod(ScoreInputs inputs) {
+        float delta = axisWeightDelta(inputs.synapticWeights(), HiveSynapticWeights.TacticalAxis.SHELTER, 0.25F);
+        if ("SYNAPTIC_CONSOLIDATION".equals(inputs.campaignOp())) {
+            delta += 0.25F;
+        }
+        return delta + Math.max(0.0F, inputs.traumaRisk()) * 0.30F;
+    }
+
+    private static float scorePressureMethod(ScoreInputs inputs) {
+        float delta = "VANGUARD".equals(inputs.squadRole()) ? 0.20F : 0.0F;
+        delta += axisWeightDelta(inputs.synapticWeights(), HiveSynapticWeights.TacticalAxis.PRESSURE, 0.20F);
+        return delta - Math.max(0.0F, inputs.traumaRisk()) * 0.20F;
+    }
+
+    private static float axisWeightDelta(
+            @Nullable HiveSynapticWeights weights, HiveSynapticWeights.TacticalAxis axis, float scale) {
+        return weights != null ? (weights.getWeight(axis) - 1.0F) * scale : 0.0F;
     }
 }

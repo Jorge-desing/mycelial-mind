@@ -312,57 +312,96 @@ public final class MycelialLootSystem {
         float lootingBonus = clampedLooting * 0.06F;
         float tierBonus = safeTier.ordinal() * 0.04F;
 
-        // 1. Contextual coded genetic sample if traits are active
-        if (activeTraits != null && !activeTraits.isEmpty()) {
-            float sampleChance = (switch (safeRank) {
-                        case ELITE -> 0.35F;
-                        case MUTATED -> 0.15F;
-                        case BASE -> 0.04F;
-                    })
-                    + lootingBonus;
-            if (random.nextFloat() < sampleChance) {
-                List<AdaptationTrait> eligible = orderedTraits(activeTraits);
-                AdaptationTrait chosen = eligible.get(random.nextInt(eligible.size()));
-                specs.add(new AdaptiveDropSpec("mycelialmind:genetic_sample", 1, chosen, null));
-            }
+        addGeneticSampleDrop(specs, safeRank, activeTraits, lootingBonus, random);
+        addStrainDrop(specs, safeStrain, inDeepMycelium, lootingBonus, random);
+        addRankBonusDrops(specs, safeRank, safeTier, inDeepMycelium, clampedLooting, lootingBonus, tierBonus, random);
+        if (isPrimordial) {
+            addPrimordialDrops(specs, safeTier, activeTraits, random);
         }
+        return specs;
+    }
 
-        // 2. Strain / dimension contextual drops
+    private static void addGeneticSampleDrop(
+            List<AdaptiveDropSpec> specs,
+            EvolutionRank safeRank,
+            Set<AdaptationTrait> activeTraits,
+            float lootingBonus,
+            RandomSource random) {
+        if (activeTraits == null || activeTraits.isEmpty()) {
+            return;
+        }
+        float sampleChance = (switch (safeRank) {
+                    case ELITE -> 0.35F;
+                    case MUTATED -> 0.15F;
+                    case BASE -> 0.04F;
+                })
+                + lootingBonus;
+        if (random.nextFloat() < sampleChance) {
+            List<AdaptationTrait> eligible = orderedTraits(activeTraits);
+            specs.add(new AdaptiveDropSpec(
+                    "mycelialmind:genetic_sample", 1, eligible.get(random.nextInt(eligible.size())), null));
+        }
+    }
+
+    private static void addStrainDrop(
+            List<AdaptiveDropSpec> specs,
+            HiveStrain safeStrain,
+            boolean inDeepMycelium,
+            float lootingBonus,
+            RandomSource random) {
         switch (safeStrain) {
-            case AMBER -> {
-                if (random.nextFloat() < 0.22F + lootingBonus) {
-                    if (random.nextFloat() < 0.65F) {
-                        specs.add(new AdaptiveDropSpec(
-                                "mycelialmind:luminescent_amber_vein", 1 + random.nextInt(2), null, null));
-                    } else {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:truce_pheromone", 1, null, null));
-                    }
-                }
-            }
-            case CRIMSON -> {
-                if (random.nextFloat() < 0.22F + lootingBonus) {
-                    if (random.nextFloat() < 0.60F) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:spore_antidote", 1, null, null));
-                    } else {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:volatile_engram", 1, null, null));
-                    }
-                }
-            }
-            case ORTHODOX -> {
-                if (inDeepMycelium && random.nextFloat() < 0.25F + lootingBonus) {
-                    float roll = random.nextFloat();
-                    if (roll < 0.55F) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1 + random.nextInt(2), null, null));
-                    } else if (roll < 0.85F) {
-                        specs.add(new AdaptiveDropSpec("minecraft:amethyst_shard", 1 + random.nextInt(2), null, null));
-                    } else {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:neural_echo_core", 1, null, null));
-                    }
-                }
-            }
+            case AMBER -> addAmberStrainDrop(specs, lootingBonus, random);
+            case CRIMSON -> addCrimsonStrainDrop(specs, lootingBonus, random);
+            case ORTHODOX -> addOrthodoxStrainDrop(specs, inDeepMycelium, lootingBonus, random);
         }
+    }
 
-        // 3. EvolutionRank weighted bonus pools
+    private static void addAmberStrainDrop(List<AdaptiveDropSpec> specs, float lootingBonus, RandomSource random) {
+        if (random.nextFloat() >= 0.22F + lootingBonus) {
+            return;
+        }
+        if (random.nextFloat() < 0.65F) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:luminescent_amber_vein", 1 + random.nextInt(2), null, null));
+        } else {
+            specs.add(new AdaptiveDropSpec("mycelialmind:truce_pheromone", 1, null, null));
+        }
+    }
+
+    private static void addCrimsonStrainDrop(List<AdaptiveDropSpec> specs, float lootingBonus, RandomSource random) {
+        if (random.nextFloat() >= 0.22F + lootingBonus) {
+            return;
+        }
+        specs.add(new AdaptiveDropSpec(
+                random.nextFloat() < 0.60F ? "mycelialmind:spore_antidote" : "mycelialmind:volatile_engram",
+                1,
+                null,
+                null));
+    }
+
+    private static void addOrthodoxStrainDrop(
+            List<AdaptiveDropSpec> specs, boolean inDeepMycelium, float lootingBonus, RandomSource random) {
+        if (!inDeepMycelium || random.nextFloat() >= 0.25F + lootingBonus) {
+            return;
+        }
+        float roll = random.nextFloat();
+        if (roll < 0.55F) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1 + random.nextInt(2), null, null));
+        } else if (roll < 0.85F) {
+            specs.add(new AdaptiveDropSpec("minecraft:amethyst_shard", 1 + random.nextInt(2), null, null));
+        } else {
+            specs.add(new AdaptiveDropSpec("mycelialmind:neural_echo_core", 1, null, null));
+        }
+    }
+
+    private static void addRankBonusDrops(
+            List<AdaptiveDropSpec> specs,
+            EvolutionRank safeRank,
+            HiveProgressionTier safeTier,
+            boolean inDeepMycelium,
+            int clampedLooting,
+            float lootingBonus,
+            float tierBonus,
+            RandomSource random) {
         switch (safeRank) {
             case BASE -> {
                 if ((safeTier.ordinal() >= HiveProgressionTier.ADAPTIVE.ordinal() || clampedLooting > 0)
@@ -371,95 +410,115 @@ public final class MycelialLootSystem {
                     specs.add(new AdaptiveDropSpec(item, 1, null, null));
                 }
             }
-            case MUTATED -> {
-                if (random.nextFloat() < (0.45F + lootingBonus + tierBonus)) {
-                    int w = random.nextInt(100);
-                    if (w < 40) {
-                        specs.add(new AdaptiveDropSpec(
-                                "mycelialmind:mycelial_biomass", 1 + random.nextInt(2), null, null));
-                    } else if (w < 70) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1, null, null));
-                    } else if (w < 90) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:latent_spore", 1, null, null));
-                    } else {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:spore_antidote", 1, null, null));
-                    }
-                }
-            }
-            case ELITE -> {
-                if (random.nextFloat() < (0.75F + lootingBonus)) {
-                    int w1 = random.nextInt(100);
-                    if (w1 < 30) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1 + random.nextInt(2), null, null));
-                    } else if (w1 < 55) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:latent_spore", 1 + random.nextInt(2), null, null));
-                    } else if (w1 < 80) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:synaptic_core", 1, null, null));
-                    } else if (w1 < 92) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:volatile_engram", 1, null, null));
-                    } else {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:neural_echo_core", 1, null, null));
-                    }
-                }
-                if ((inDeepMycelium
-                                || safeTier == HiveProgressionTier.OVERMIND
-                                || safeTier == HiveProgressionTier.ADAPTIVE)
-                        && random.nextFloat() < (0.25F + lootingBonus)) {
-                    int w2 = random.nextInt(100);
-                    if (w2 < 55) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1 + random.nextInt(2), null, null));
-                    } else if (w2 < 85) {
-                        specs.add(new AdaptiveDropSpec(
-                                "mycelialmind:purifier_grenade", 1 + random.nextInt(2), null, null));
-                    } else {
-                        String pieceId =
-                                switch (random.nextInt(4)) {
-                                    case 0 -> "mycelialmind:chitin_helmet";
-                                    case 1 -> "mycelialmind:chitin_chestplate";
-                                    case 2 -> "mycelialmind:chitin_leggings";
-                                    default -> "mycelialmind:chitin_boots";
-                                };
-                        specs.add(new AdaptiveDropSpec(pieceId, 1, null, EvolutionRank.MUTATED));
-                    }
-                }
+            case MUTATED -> addMutatedRankDrop(specs, lootingBonus, tierBonus, random);
+            case ELITE -> addEliteRankDrops(specs, safeTier, inDeepMycelium, lootingBonus, random);
+        }
+    }
+
+    private static void addMutatedRankDrop(
+            List<AdaptiveDropSpec> specs, float lootingBonus, float tierBonus, RandomSource random) {
+        if (random.nextFloat() >= (0.45F + lootingBonus + tierBonus)) {
+            return;
+        }
+        int w = random.nextInt(100);
+        if (w < 40) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:mycelial_biomass", 1 + random.nextInt(2), null, null));
+        } else if (w < 70) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1, null, null));
+        } else if (w < 90) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:latent_spore", 1, null, null));
+        } else {
+            specs.add(new AdaptiveDropSpec("mycelialmind:spore_antidote", 1, null, null));
+        }
+    }
+
+    private static void addEliteRankDrops(
+            List<AdaptiveDropSpec> specs,
+            HiveProgressionTier safeTier,
+            boolean inDeepMycelium,
+            float lootingBonus,
+            RandomSource random) {
+        if (random.nextFloat() < (0.75F + lootingBonus)) {
+            addElitePrimaryDrop(specs, random);
+        }
+        boolean highTier =
+                inDeepMycelium || safeTier == HiveProgressionTier.OVERMIND || safeTier == HiveProgressionTier.ADAPTIVE;
+        if (highTier && random.nextFloat() < (0.25F + lootingBonus)) {
+            addEliteSecondaryDrop(specs, random);
+        }
+    }
+
+    private static void addElitePrimaryDrop(List<AdaptiveDropSpec> specs, RandomSource random) {
+        int w1 = random.nextInt(100);
+        if (w1 < 30) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1 + random.nextInt(2), null, null));
+        } else if (w1 < 55) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:latent_spore", 1 + random.nextInt(2), null, null));
+        } else if (w1 < 80) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:synaptic_core", 1, null, null));
+        } else if (w1 < 92) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:volatile_engram", 1, null, null));
+        } else {
+            specs.add(new AdaptiveDropSpec("mycelialmind:neural_echo_core", 1, null, null));
+        }
+    }
+
+    private static void addEliteSecondaryDrop(List<AdaptiveDropSpec> specs, RandomSource random) {
+        int w2 = random.nextInt(100);
+        if (w2 < 55) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 1 + random.nextInt(2), null, null));
+        } else if (w2 < 85) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:purifier_grenade", 1 + random.nextInt(2), null, null));
+        } else {
+            String pieceId =
+                    switch (random.nextInt(4)) {
+                        case 0 -> "mycelialmind:chitin_helmet";
+                        case 1 -> "mycelialmind:chitin_chestplate";
+                        case 2 -> "mycelialmind:chitin_leggings";
+                        default -> "mycelialmind:chitin_boots";
+                    };
+            specs.add(new AdaptiveDropSpec(pieceId, 1, null, EvolutionRank.MUTATED));
+        }
+    }
+
+    private static void addPrimordialDrops(
+            List<AdaptiveDropSpec> specs,
+            HiveProgressionTier safeTier,
+            Set<AdaptationTrait> activeTraits,
+            RandomSource random) {
+        specs.add(new AdaptiveDropSpec("mycelialmind:luminescent_amber_vein", 2, null, null));
+        specs.add(new AdaptiveDropSpec("mycelialmind:latent_spore", 2, null, null));
+        if (safeTier == HiveProgressionTier.DORMANT) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 2, null, null));
+            specs.add(new AdaptiveDropSpec("mycelialmind:spore_antidote", 1, null, null));
+            return;
+        }
+        specs.add(new AdaptiveDropSpec("mycelialmind:synaptic_core", 1, null, null));
+        AdaptationTrait chosen;
+        if (activeTraits != null && !activeTraits.isEmpty()) {
+            List<AdaptationTrait> eligible = orderedTraits(activeTraits);
+            chosen = eligible.get(random.nextInt(eligible.size()));
+        } else {
+            AdaptationTrait[] all = AdaptationTrait.values();
+            chosen = all[random.nextInt(all.length)];
+        }
+        specs.add(new AdaptiveDropSpec("mycelialmind:genetic_sample", 1, chosen, null));
+        if (safeTier.level() >= HiveProgressionTier.ADAPTIVE.level()) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:volatile_engram", 1, null, null));
+            if (random.nextFloat() < 0.35F) {
+                specs.add(new AdaptiveDropSpec("mycelialmind:neural_echo_core", 1, null, null));
             }
         }
-        if (isPrimordial) {
-            specs.add(new AdaptiveDropSpec("mycelialmind:luminescent_amber_vein", 2, null, null));
-            specs.add(new AdaptiveDropSpec("mycelialmind:latent_spore", 2, null, null));
-            if (safeTier == HiveProgressionTier.DORMANT) {
-                specs.add(new AdaptiveDropSpec("mycelialmind:chitin_plate", 2, null, null));
-                specs.add(new AdaptiveDropSpec("mycelialmind:spore_antidote", 1, null, null));
-            } else {
-                specs.add(new AdaptiveDropSpec("mycelialmind:synaptic_core", 1, null, null));
-                AdaptationTrait chosen;
-                if (activeTraits != null && !activeTraits.isEmpty()) {
-                    List<AdaptationTrait> eligible = orderedTraits(activeTraits);
-                    chosen = eligible.get(random.nextInt(eligible.size()));
-                } else {
-                    AdaptationTrait[] all = AdaptationTrait.values();
-                    chosen = all[random.nextInt(all.length)];
-                }
-                specs.add(new AdaptiveDropSpec("mycelialmind:genetic_sample", 1, chosen, null));
-                if (safeTier.level() >= HiveProgressionTier.ADAPTIVE.level()) {
-                    specs.add(new AdaptiveDropSpec("mycelialmind:volatile_engram", 1, null, null));
-                    if (random.nextFloat() < 0.35F) {
-                        specs.add(new AdaptiveDropSpec("mycelialmind:neural_echo_core", 1, null, null));
-                    }
-                }
-                if (safeTier == HiveProgressionTier.OVERMIND) {
-                    specs.add(new AdaptiveDropSpec("mycelialmind:concentrated_antidote", 1, null, null));
-                    if (random.nextFloat() < 0.40F) {
-                        specs.add(new AdaptiveDropSpec(
-                                random.nextBoolean() ? "mycelialmind:truce_pheromone" : "mycelialmind:neural_echo_core",
-                                1,
-                                null,
-                                null));
-                    }
-                }
+        if (safeTier == HiveProgressionTier.OVERMIND) {
+            specs.add(new AdaptiveDropSpec("mycelialmind:concentrated_antidote", 1, null, null));
+            if (random.nextFloat() < 0.40F) {
+                specs.add(new AdaptiveDropSpec(
+                        random.nextBoolean() ? "mycelialmind:truce_pheromone" : "mycelialmind:neural_echo_core",
+                        1,
+                        null,
+                        null));
             }
         }
-        return specs;
     }
 
     public static List<ItemStack> computeAdaptiveMobDrops(

@@ -205,6 +205,24 @@ public final class ClientSoundscapeDirector {
             return;
         }
         tickCounter++;
+        tickCooldownCounters();
+
+        Set<AdaptationTrait> currentTraits = ClientHiveCache.getActiveTraits();
+        Set<HiveSynergy> currentSynergies = ClientHiveCache.getActiveSynergies();
+        int currentMilestone = computeThreatMilestone(ClientHiveCache.getThreatLevel());
+        boolean inDeepMycelium = mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL);
+        HomeostasisStage stage = ClientHiveCache.getHomeostasisStage();
+
+        if (!baselineCaptured) {
+            captureInitialBaselineIfReady(currentTraits, currentSynergies, currentMilestone, stage);
+            return;
+        }
+
+        handleAdaptationAudioAlerts(mc, currentTraits, currentSynergies, currentMilestone, inDeepMycelium, stage);
+        tickAmbientSoundscapeLoops(mc, inDeepMycelium, stage);
+    }
+
+    private static void tickCooldownCounters() {
         if (alertCooldownTicks > 0) {
             alertCooldownTicks--;
         }
@@ -217,42 +235,35 @@ public final class ClientSoundscapeDirector {
                 duckMaxReduction = 0.0F;
             }
         }
+    }
 
-        Set<AdaptationTrait> currentTraits = ClientHiveCache.getActiveTraits();
-        Set<HiveSynergy> currentSynergies = ClientHiveCache.getActiveSynergies();
-        int currentMilestone = computeThreatMilestone(ClientHiveCache.getThreatLevel());
-        boolean inDeepMycelium = mc.level.dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL);
-        HomeostasisStage stage = ClientHiveCache.getHomeostasisStage();
-
-        if (!baselineCaptured) {
-            // Capture initial synced state after joining world so we don't fire false alerts on login
-            if (tickCounter >= 25) {
-                knownTraits.clear();
-                knownTraits.addAll(currentTraits);
-                knownSynergies.clear();
-                knownSynergies.addAll(currentSynergies);
-                lastThreatMilestone = currentMilestone;
-                lastHomeostasisStage = stage;
-                baselineCaptured = true;
-            }
+    private static void captureInitialBaselineIfReady(
+            Set<AdaptationTrait> currentTraits,
+            Set<HiveSynergy> currentSynergies,
+            int currentMilestone,
+            HomeostasisStage stage) {
+        // Capture initial synced state after joining world so we don't fire false alerts on login
+        if (tickCounter < 25) {
             return;
         }
+        knownTraits.clear();
+        knownTraits.addAll(currentTraits);
+        knownSynergies.clear();
+        knownSynergies.addAll(currentSynergies);
+        lastThreatMilestone = currentMilestone;
+        lastHomeostasisStage = stage;
+        baselineCaptured = true;
+    }
 
-        // 1. Hive Adaptation & Threat Milestone Audio Alerts
-        boolean newSynergyUnlocked = false;
-        for (HiveSynergy syn : currentSynergies) {
-            if (!knownSynergies.contains(syn)) {
-                newSynergyUnlocked = true;
-                break;
-            }
-        }
-        boolean newTraitAdapted = false;
-        for (AdaptationTrait trait : currentTraits) {
-            if (!knownTraits.contains(trait)) {
-                newTraitAdapted = true;
-                break;
-            }
-        }
+    private static void handleAdaptationAudioAlerts(
+            Minecraft mc,
+            Set<AdaptationTrait> currentTraits,
+            Set<HiveSynergy> currentSynergies,
+            int currentMilestone,
+            boolean inDeepMycelium,
+            HomeostasisStage stage) {
+        boolean newSynergyUnlocked = hasUnseenElement(currentSynergies, knownSynergies);
+        boolean newTraitAdapted = hasUnseenElement(currentTraits, knownTraits);
         boolean milestoneEscalated = currentMilestone > lastThreatMilestone;
         boolean immuneSurgeTriggered = EvolutionRank.shouldTriggerImmuneSurgeAlert(
                 inDeepMycelium,
@@ -267,66 +278,63 @@ public final class ClientSoundscapeDirector {
         lastThreatMilestone = currentMilestone;
         lastHomeostasisStage = stage;
 
-        if (MycelialClientConfig.hiveAdaptationAudioAlerts() && alertCooldownTicks == 0) {
-            if (newSynergyUnlocked) {
-                mc.level.playLocalSound(
-                        mc.player.getX(),
-                        mc.player.getY(),
-                        mc.player.getZ(),
-                        ModSounds.HIVE_SYNERGY_UNLOCK.get(),
-                        SoundSource.HOSTILE,
-                        0.78F,
-                        1.0F,
-                        false);
-                triggerDucking(55, 0.55F);
-                alertCooldownTicks = 30;
-            } else if (immuneSurgeTriggered) {
-                mc.level.playLocalSound(
-                        mc.player.getX(),
-                        mc.player.getY(),
-                        mc.player.getZ(),
-                        ModSounds.IMMUNE_SURGE.get(),
-                        SoundSource.HOSTILE,
-                        0.84F,
-                        0.96F + mc.level.random.nextFloat() * 0.08F,
-                        false);
-                triggerDucking(55, 0.55F);
-                alertCooldownTicks = 30;
-            } else if (newTraitAdapted) {
-                mc.level.playLocalSound(
-                        mc.player.getX(),
-                        mc.player.getY(),
-                        mc.player.getZ(),
-                        ModSounds.HIVE_TRAIT_ADAPT.get(),
-                        SoundSource.HOSTILE,
-                        0.72F,
-                        1.0F,
-                        false);
-                triggerDucking(40, 0.45F);
-                alertCooldownTicks = 25;
-            } else if (milestoneEscalated) {
-                float pitch = 0.90F + (currentMilestone / 100.0F) * 0.20F;
-                mc.level.playLocalSound(
-                        mc.player.getX(),
-                        mc.player.getY(),
-                        mc.player.getZ(),
-                        ModSounds.HIVE_THREAT_MILESTONE.get(),
-                        SoundSource.HOSTILE,
-                        0.75F,
-                        pitch,
-                        false);
-                triggerDucking(45, 0.50F);
-                alertCooldownTicks = 25;
+        if (!MycelialClientConfig.hiveAdaptationAudioAlerts() || alertCooldownTicks != 0) {
+            return;
+        }
+        if (newSynergyUnlocked) {
+            playAlertWithDuck(mc, ModSounds.HIVE_SYNERGY_UNLOCK.get(), 0.78F, 1.0F, 55, 0.55F, 30);
+        } else if (immuneSurgeTriggered) {
+            float pitch = 0.96F + mc.level.random.nextFloat() * 0.08F;
+            playAlertWithDuck(mc, ModSounds.IMMUNE_SURGE.get(), 0.84F, pitch, 55, 0.55F, 30);
+        } else if (newTraitAdapted) {
+            playAlertWithDuck(mc, ModSounds.HIVE_TRAIT_ADAPT.get(), 0.72F, 1.0F, 40, 0.45F, 25);
+        } else if (milestoneEscalated) {
+            float pitch = 0.90F + (currentMilestone / 100.0F) * 0.20F;
+            playAlertWithDuck(mc, ModSounds.HIVE_THREAT_MILESTONE.get(), 0.75F, pitch, 45, 0.50F, 25);
+        }
+    }
+
+    private static <T> boolean hasUnseenElement(Set<T> current, Set<T> known) {
+        for (T element : current) {
+            if (!known.contains(element)) {
+                return true;
             }
         }
+        return false;
+    }
 
-        // 2. Reactive Tickable Ambient Loops with smooth fade-in/fade-out & ducking
+    private static void playAlertWithDuck(
+            Minecraft mc,
+            SoundEvent sound,
+            float volume,
+            float pitch,
+            int duckTicks,
+            float duckReduction,
+            int cooldown) {
+        mc.level.playLocalSound(
+                mc.player.getX(), mc.player.getY(), mc.player.getZ(), sound, SoundSource.HOSTILE, volume, pitch, false);
+        triggerDucking(duckTicks, duckReduction);
+        alertCooldownTicks = cooldown;
+    }
+
+    private static void tickAmbientSoundscapeLoops(Minecraft mc, boolean inDeepMycelium, HomeostasisStage stage) {
         float envVol = (float) MycelialClientConfig.ambientSoundscapeVolume();
         float alertDuck = MycelialClientConfig.dynamicAudioDucking()
                 ? EvolutionRank.computeAudioDuckingMultiplier(duckTicksRemaining, duckTotalTicks, duckMaxReduction)
                 : 1.0F;
 
-        // 2a. Fungal Tide storm loop (active outside Purification Pylon protection)
+        updateTideAndHomeostasisLoops(mc, envVol, alertDuck, inDeepMycelium, stage);
+        updatePylonAndNexusLoops(mc, envVol, alertDuck);
+        updateBossAndCombatBeds(mc, envVol, alertDuck);
+
+        float layerDuck = AcousticPhysicsEngine.computeLayerDuckMultiplier(
+                lastBossNearby, alertDuck, MycelialClientConfig.dynamicAudioDucking());
+        tickSpatialMicroAmbience(mc, envVol, layerDuck);
+        tickPrimordialPresencePulse(mc, envVol);
+    }
+
+    private static void updateTideAndHomeostasisLoops(
+            Minecraft mc, float envVol, float alertDuck, boolean inDeepMycelium, HomeostasisStage stage) {
         boolean tideStormActive = envVol > 0.01F
                 && ClientHiveCache.getFungalTideSecondsRemaining() > 0
                 && !ClientHiveCache.isInProtectedZone();
@@ -344,7 +352,6 @@ public final class ClientSoundscapeDirector {
                 1.0F,
                 0.025F);
 
-        // 2b. Deep Mycelium Homeostasis arterial heartbeat + acid rain sizzle under open sky
         float heartbeatVol = 0.0F;
         float heartbeatPitch = 0.96F;
         float sizzleVol = 0.0F;
@@ -353,21 +360,7 @@ public final class ClientSoundscapeDirector {
             heartbeatPitch = stage == HomeostasisStage.IMMUNE_RESPONSE ? 1.08F : 0.96F;
             heartbeatVol = (0.28F + 0.34F * stress01) * envVol * alertDuck;
             if (stage == HomeostasisStage.IMMUNE_RESPONSE) {
-                BlockPos headPos = mc.player.blockPosition().above();
-                boolean sheltered = false;
-                for (int dy = 1; dy <= 10; dy++) {
-                    BlockPos checkPos = headPos.above(dy);
-                    if (!mc.level
-                            .getBlockState(checkPos)
-                            .getCollisionShape(mc.level, checkPos)
-                            .isEmpty()) {
-                        sheltered = true;
-                        break;
-                    }
-                }
-                sizzleVol = EvolutionRank.computeAcidRainSizzleVolume(
-                                ClientHiveCache.getHomeostasisStress(), sheltered, envVol)
-                        * alertDuck;
+                sizzleVol = computeAcidRainSizzleVolume(mc, envVol, alertDuck);
             }
         }
         homeostasisHeartbeatLoop = updateReactiveLoop(
@@ -394,8 +387,31 @@ public final class ClientSoundscapeDirector {
                 sizzleVol,
                 1.0F,
                 0.04F);
+    }
 
-        // 2c. Nearby active Purification Pylon electromagnetic field hum (tier-scaled radius & pitch)
+    private static float computeAcidRainSizzleVolume(Minecraft mc, float envVol, float alertDuck) {
+        BlockPos headPos = mc.player.blockPosition().above();
+        boolean sheltered = false;
+        for (int dy = 1; dy <= 10; dy++) {
+            BlockPos checkPos = headPos.above(dy);
+            if (!mc.level
+                    .getBlockState(checkPos)
+                    .getCollisionShape(mc.level, checkPos)
+                    .isEmpty()) {
+                sheltered = true;
+                break;
+            }
+        }
+        return EvolutionRank.computeAcidRainSizzleVolume(ClientHiveCache.getHomeostasisStress(), sheltered, envVol)
+                * alertDuck;
+    }
+
+    private static void updatePylonAndNexusLoops(Minecraft mc, float envVol, float alertDuck) {
+        updatePylonHumLoop(mc, envVol, alertDuck);
+        updateSovereignNexusHumLoop(mc, envVol, alertDuck);
+    }
+
+    private static void updatePylonHumLoop(Minecraft mc, float envVol, float alertDuck) {
         BlockPos closestPylon = null;
         int closestTier = 1;
         if (envVol > 0.01F) {
@@ -408,19 +424,14 @@ public final class ClientSoundscapeDirector {
                         : 1;
                 double maxR = EvolutionRank.computePylonHumRadius(tier);
                 double dSq = pylonPos.distSqr(playerPos);
-                if (dSq <= maxR * maxR && dSq < bestDistSq) {
-                    boolean smothered = AntibodyCystBlock.countAdjacentCysts(mc.level, pylonPos)
-                            >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
-                    if (!smothered) {
-                        bestDistSq = dSq;
-                        closestPylon = pylonPos;
-                        closestTier = tier;
-                    }
+                if (dSq <= maxR * maxR && dSq < bestDistSq && !isPylonVisiblySmothered(mc, pylonPos)) {
+                    bestDistSq = dSq;
+                    closestPylon = pylonPos;
+                    closestTier = tier;
                 }
             }
         }
         float pylonVol = closestPylon != null ? 0.40F * envVol * alertDuck : 0.0F;
-        float pylonPitch = EvolutionRank.computePylonHumPitch(closestTier);
         double px = closestPylon != null ? closestPylon.getX() + 0.5D : mc.player.getX();
         double py = closestPylon != null ? closestPylon.getY() + 0.8D : mc.player.getY();
         double pz = closestPylon != null ? closestPylon.getZ() + 0.5D : mc.player.getZ();
@@ -434,10 +445,11 @@ public final class ClientSoundscapeDirector {
                 py,
                 pz,
                 pylonVol,
-                pylonPitch,
+                EvolutionRank.computePylonHumPitch(closestTier),
                 0.03F);
+    }
 
-        // 2d. Active Sovereign Nexus ambient field hum
+    private static void updateSovereignNexusHumLoop(Minecraft mc, float envVol, float alertDuck) {
         BlockPos nexusPos = ClientColonyCache.hasColony() && ClientColonyCache.isUnlocked()
                 ? ClientColonyCache.getNexusPos()
                 : null;
@@ -449,9 +461,8 @@ public final class ClientSoundscapeDirector {
                 && nexusPos != null
                 && mc.level.isLoaded(nexusPos)
                 && mc.level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity) {
-            double maxNexusRadius = 24.0D;
             double dSq = nexusPos.distSqr(mc.player.blockPosition());
-            nexusVol = EvolutionRank.computeSovereignNexusHumVolume(dSq, maxNexusRadius, envVol, alertDuck);
+            nexusVol = EvolutionRank.computeSovereignNexusHumVolume(dSq, 24.0D, envVol, alertDuck);
             nx = nexusPos.getX() + 0.5D;
             ny = nexusPos.getY() + 1.0D;
             nz = nexusPos.getZ() + 0.5D;
@@ -468,33 +479,15 @@ public final class ClientSoundscapeDirector {
                 nexusVol,
                 1.0F,
                 0.02F);
+    }
 
-        // 2e. Boss combat tension bed (sub-harmonic drone bed scaling as boss HP drops)
-        if (tickCounter % 5 == 0) {
-            List<MycelialBossMob> bosses = envVol > 0.01F && MycelialClientConfig.bossTensionBedEnabled()
-                    ? mc.level.getEntitiesOfClass(
-                            MycelialBossMob.class, mc.player.getBoundingBox().inflate(48.0D), m -> m.isAlive())
-                    : List.of();
-            lastBossNearby = !bosses.isEmpty();
-            if (!bosses.isEmpty()) {
-                MycelialBossMob nearestBoss = bosses.get(0);
-                double bestDist = nearestBoss.distanceToSqr(mc.player);
-                for (int i = 1; i < bosses.size(); i++) {
-                    double d = bosses.get(i).distanceToSqr(mc.player);
-                    if (d < bestDist) {
-                        bestDist = d;
-                        nearestBoss = bosses.get(i);
-                    }
-                }
-                lastBossHpRatio =
-                        nearestBoss.getMaxHealth() > 0.0F ? nearestBoss.getHealth() / nearestBoss.getMaxHealth() : 1.0F;
-            } else {
-                lastBossHpRatio = 1.0F;
-            }
-        } else if (envVol <= 0.01F || !MycelialClientConfig.bossTensionBedEnabled()) {
-            lastBossNearby = false;
-            lastBossHpRatio = 1.0F;
-        }
+    private static boolean isPylonVisiblySmothered(Minecraft mc, BlockPos pylonPos) {
+        return AntibodyCystBlock.countAdjacentCysts(mc.level, pylonPos)
+                >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
+    }
+
+    private static void updateBossAndCombatBeds(Minecraft mc, float envVol, float alertDuck) {
+        refreshBossProximityState(mc, envVol);
         float bossBedVol = (envVol > 0.01F && MycelialClientConfig.bossTensionBedEnabled() && lastBossNearby)
                 ? EvolutionRank.computeBossTensionBedVolume(true, lastBossHpRatio, envVol, alertDuck)
                 : 0.0F;
@@ -514,8 +507,40 @@ public final class ClientSoundscapeDirector {
 
         float layerDuck = AcousticPhysicsEngine.computeLayerDuckMultiplier(
                 lastBossNearby, alertDuck, MycelialClientConfig.dynamicAudioDucking());
+        updateUpdraftAndAdaptiveBeds(mc, envVol, layerDuck);
+    }
 
-        // 2e2. Sinkhole thermal spore-wind updraft bed (7th reactive loop near SporeUpdraftVentBlock)
+    private static void refreshBossProximityState(Minecraft mc, float envVol) {
+        if (tickCounter % 5 != 0) {
+            if (envVol <= 0.01F || !MycelialClientConfig.bossTensionBedEnabled()) {
+                lastBossNearby = false;
+                lastBossHpRatio = 1.0F;
+            }
+            return;
+        }
+        List<MycelialBossMob> bosses = envVol > 0.01F && MycelialClientConfig.bossTensionBedEnabled()
+                ? mc.level.getEntitiesOfClass(
+                        MycelialBossMob.class, mc.player.getBoundingBox().inflate(48.0D), m -> m.isAlive())
+                : List.of();
+        lastBossNearby = !bosses.isEmpty();
+        if (bosses.isEmpty()) {
+            lastBossHpRatio = 1.0F;
+            return;
+        }
+        MycelialBossMob nearestBoss = bosses.get(0);
+        double bestDist = nearestBoss.distanceToSqr(mc.player);
+        for (int i = 1; i < bosses.size(); i++) {
+            double d = bosses.get(i).distanceToSqr(mc.player);
+            if (d < bestDist) {
+                bestDist = d;
+                nearestBoss = bosses.get(i);
+            }
+        }
+        lastBossHpRatio =
+                nearestBoss.getMaxHealth() > 0.0F ? nearestBoss.getHealth() / nearestBoss.getMaxHealth() : 1.0F;
+    }
+
+    private static void updateUpdraftAndAdaptiveBeds(Minecraft mc, float envVol, float layerDuck) {
         BlockPos updraftPos = ClientAcousticController.getNearestUpdraftVentPos();
         float updraftVol = 0.0F;
         double ux = mc.player.getX();
@@ -541,7 +566,6 @@ public final class ClientSoundscapeDirector {
                 1.0F,
                 0.025F);
 
-        // 2e3. Adaptive Hive Tension Exploration Bed (8th) & Swarm Skirmish Combat Bed (9th)
         if (tickCounter % 5 == 2) {
             lastNearbyHostileCount = envVol > 0.01F && MycelialClientConfig.adaptiveAmbientLayersEnabled()
                     ? mc.level
@@ -586,73 +610,86 @@ public final class ClientSoundscapeDirector {
                 swarmBedVol,
                 1.0F,
                 0.025F);
+    }
 
-        // 2e4. Periodic 3D directional spatial micro-emitters (drips, hyphal creaks, whispers, sanctum chimes)
+    private static void tickSpatialMicroAmbience(Minecraft mc, float envVol, float layerDuck) {
         if (microAmbienceCooldownTicks > 0) {
             microAmbienceCooldownTicks--;
-        } else if (envVol > 0.01F && MycelialClientConfig.spatialMicroAmbienceEnabled()) {
-            AcousticPhysicsEngine.AcousticEnvironment env = ClientAcousticController.getCurrentEnvironment();
-            SoundEvent microEvt =
-                    switch (env) {
-                        case SANCTUM_VAULT -> ModSounds.SANCTUM_HARMONIC_CHIME.get();
-                        case DEEP_MYCELIUM_ABYSS -> mc.level.random.nextBoolean()
-                                ? ModSounds.DEEP_MYCELIUM_WHISPER.get()
-                                : ModSounds.CAVERN_SPORE_DRIP.get();
-                        case CAVERN_SINKHOLE -> mc.level.random.nextBoolean()
-                                ? ModSounds.CAVERN_SPORE_DRIP.get()
-                                : ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get();
-                        default -> null;
-                    };
-            if (microEvt != null) {
-                for (int attempt = 0; attempt < 3; attempt++) {
-                    double ang = mc.level.random.nextDouble() * Math.PI * 2.0D;
-                    double rad = 6.0D + mc.level.random.nextDouble() * 7.5D;
-                    double tx = mc.player.getX() + Math.cos(ang) * rad;
-                    double tz = mc.player.getZ() + Math.sin(ang) * rad;
-                    double ty = mc.player.getEyeY() + (mc.level.random.nextDouble() * 5.0D - 1.5D);
-                    BlockPos probe = BlockPos.containing(tx, ty, tz);
-                    if (mc.level.hasChunkAt(probe)
-                            && mc.level.getBlockState(probe).isAir()) {
-                        mc.level.playLocalSound(
-                                tx,
-                                ty,
-                                tz,
-                                microEvt,
-                                SoundSource.AMBIENT,
-                                0.34F * envVol * layerDuck,
-                                0.94F + mc.level.random.nextFloat() * 0.12F,
-                                false);
-                        break;
-                    }
-                }
-            }
-            microAmbienceCooldownTicks = 95 + mc.level.random.nextInt(70);
+            return;
         }
+        if (envVol <= 0.01F || !MycelialClientConfig.spatialMicroAmbienceEnabled()) {
+            return;
+        }
+        SoundEvent microEvt = resolveMicroAmbienceEvent(mc, ClientAcousticController.getCurrentEnvironment());
+        if (microEvt != null) {
+            playRandomAirMicroSound(mc, microEvt, envVol, layerDuck);
+        }
+        microAmbienceCooldownTicks = 95 + mc.level.random.nextInt(70);
+    }
 
-        // 2f. Nearby Primordial Bioluminescent Mob resonance pulse (dedicated event)
-        if (envVol > 0.01F
-                && MycelialClientConfig.hiveAdaptationAudioAlerts()
-                && primordialAlertCooldownTicks == 0
-                && tickCounter % 40 == 10) {
-            boolean primordialNear = !mc.level
-                    .getEntitiesOfClass(
-                            com.alex.mycelialmind.entity.MycelialMob.class,
-                            mc.player.getBoundingBox().inflate(20.0D),
-                            m -> m.isAlive() && m.isPrimordialVariant())
-                    .isEmpty();
-            if (primordialNear) {
+    @org.jetbrains.annotations.Nullable
+    private static SoundEvent resolveMicroAmbienceEvent(Minecraft mc, AcousticPhysicsEngine.AcousticEnvironment env) {
+        return switch (env) {
+            case SANCTUM_VAULT -> ModSounds.SANCTUM_HARMONIC_CHIME.get();
+            case DEEP_MYCELIUM_ABYSS -> mc.level.random.nextBoolean()
+                    ? ModSounds.DEEP_MYCELIUM_WHISPER.get()
+                    : ModSounds.CAVERN_SPORE_DRIP.get();
+            case CAVERN_SINKHOLE -> mc.level.random.nextBoolean()
+                    ? ModSounds.CAVERN_SPORE_DRIP.get()
+                    : ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get();
+            default -> null;
+        };
+    }
+
+    private static void playRandomAirMicroSound(Minecraft mc, SoundEvent microEvt, float envVol, float layerDuck) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            double ang = mc.level.random.nextDouble() * Math.PI * 2.0D;
+            double rad = 6.0D + mc.level.random.nextDouble() * 7.5D;
+            double tx = mc.player.getX() + Math.cos(ang) * rad;
+            double tz = mc.player.getZ() + Math.sin(ang) * rad;
+            double ty = mc.player.getEyeY() + (mc.level.random.nextDouble() * 5.0D - 1.5D);
+            BlockPos probe = BlockPos.containing(tx, ty, tz);
+            if (mc.level.hasChunkAt(probe) && mc.level.getBlockState(probe).isAir()) {
                 mc.level.playLocalSound(
-                        mc.player.getX(),
-                        mc.player.getY(),
-                        mc.player.getZ(),
-                        ModSounds.PRIMORDIAL_PRESENCE_PULSE.get(),
-                        SoundSource.HOSTILE,
-                        0.68F * envVol,
-                        1.0F,
+                        tx,
+                        ty,
+                        tz,
+                        microEvt,
+                        SoundSource.AMBIENT,
+                        0.34F * envVol * layerDuck,
+                        0.94F + mc.level.random.nextFloat() * 0.12F,
                         false);
-                triggerDucking(25, 0.35F);
-                primordialAlertCooldownTicks = 200;
+                return;
             }
         }
+    }
+
+    private static void tickPrimordialPresencePulse(Minecraft mc, float envVol) {
+        if (envVol <= 0.01F
+                || !MycelialClientConfig.hiveAdaptationAudioAlerts()
+                || primordialAlertCooldownTicks != 0
+                || tickCounter % 40 != 10) {
+            return;
+        }
+        boolean primordialNear = !mc.level
+                .getEntitiesOfClass(
+                        com.alex.mycelialmind.entity.MycelialMob.class,
+                        mc.player.getBoundingBox().inflate(20.0D),
+                        m -> m.isAlive() && m.isPrimordialVariant())
+                .isEmpty();
+        if (!primordialNear) {
+            return;
+        }
+        mc.level.playLocalSound(
+                mc.player.getX(),
+                mc.player.getY(),
+                mc.player.getZ(),
+                ModSounds.PRIMORDIAL_PRESENCE_PULSE.get(),
+                SoundSource.HOSTILE,
+                0.68F * envVol,
+                1.0F,
+                false);
+        triggerDucking(25, 0.35F);
+        primordialAlertCooldownTicks = 200;
     }
 }

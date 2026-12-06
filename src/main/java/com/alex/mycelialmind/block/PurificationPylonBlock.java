@@ -287,6 +287,40 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        MonumentFocusBlockEntity focus = (level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity mf) ? mf : null;
+        if (updatePylonStateAndCheckInactive(level, state, pos, tracker, focus)) {
+            level.scheduleTick(pos, this, 40);
+            return;
+        }
+        int tier = focus != null ? focus.getTier() : 1;
+        boolean hasAmberConduit = LuminescentAmberVeinBlock.hasAdjacentConduit(level, pos);
+        int radius = computeEffectivePylonRadius(level, pos, tracker, focus, hasAmberConduit);
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        HiveProgressionTier effectiveAct =
+                HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
+        boolean inRemission = hive.isMatriarchRemissionActive(level.getGameTime());
+        double radiusSq = (double) radius * radius;
+        AABB box = new AABB(pos).inflate(radius);
+        boolean purifiedAny = purifyNearbyMobs(level, pos, box, radiusSq, tier, effectiveAct);
+        purifiedAny |= purifyAndBuffNearbyPlayers(level, pos, box, radiusSq, tier, effectiveAct);
+        if (inRemission && tier >= 2 && DimensionalHomeostasisDirector.isHomeostasisDimension(level)) {
+            DimensionalHomeostasisSavedData.get(level).sedateArea(new ChunkPos(pos), 0, 0.5, 0, level.getGameTime());
+        }
+        if (purifiedAny) {
+            level.playSound(null, pos, ModSounds.PURIFICATION_PYLON_PULSE.get(), SoundSource.BLOCKS, 0.6F, 1.05F);
+            com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(level, pos, 6.0F);
+        }
+        drainPylonFocusIfNeeded(level, state, pos, tracker, focus, tier, purifiedAny, hasAmberConduit);
+        emitActivePylonParticles(level, pos, focus);
+        level.scheduleTick(pos, this, 40);
+    }
+
+    private static boolean updatePylonStateAndCheckInactive(
+            ServerLevel level,
+            BlockState state,
+            BlockPos pos,
+            PurificationZoneTracker tracker,
+            @org.jetbrains.annotations.Nullable MonumentFocusBlockEntity focus) {
         boolean wasSmothered = tracker.isPylonSmothered(pos);
         boolean smothered =
                 AntibodyCystBlock.countAdjacentCysts(level, pos) >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
@@ -294,7 +328,6 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
         if (smothered && !wasSmothered) {
             PostMatriarchExpeditionDirector.onDefensePylonDisabled(level, pos);
         }
-        MonumentFocusBlockEntity focus = (level.getBlockEntity(pos) instanceof MonumentFocusBlockEntity mf) ? mf : null;
         int tier = focus != null ? focus.getTier() : 1;
         boolean depleted = focus != null && focus.isDepleted();
         boolean wasDepleted = tracker.isPylonDepleted(pos);
@@ -302,10 +335,33 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
         if (depleted && !wasDepleted && !smothered && !wasSmothered) {
             PostMatriarchExpeditionDirector.onDefensePylonDisabled(level, pos);
         }
+        syncPylonTrackerAndFeedback(
+                level,
+                state,
+                pos,
+                tracker,
+                tier,
+                wasSmothered != smothered || wasDepleted != depleted,
+                smothered || depleted);
+        if (smothered || depleted) {
+            emitInactivePylonParticles(level, pos, smothered);
+            return true;
+        }
+        return false;
+    }
+
+    private static void syncPylonTrackerAndFeedback(
+            ServerLevel level,
+            BlockState state,
+            BlockPos pos,
+            PurificationZoneTracker tracker,
+            int tier,
+            boolean statusChanged,
+            boolean inactive) {
         if (tracker.getPylonTier(pos) != tier) {
             tracker.setPylonTier(pos, tier);
         }
-        if (wasSmothered != smothered || wasDepleted != depleted) {
+        if (statusChanged) {
             level.updateNeighbourForOutputSignal(pos, state.getBlock());
             level.playSound(
                     null,
@@ -313,9 +369,12 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
                     ModSounds.PURIFICATION_PYLON_PULSE.get(),
                     SoundSource.BLOCKS,
                     0.85F,
-                    (smothered || depleted) ? 0.65F : 1.25F);
+                    inactive ? 0.65F : 1.25F);
         }
-        MycelialChunkTicketManager.syncPylonChunkTicket(level, pos, tier >= 3 && !smothered && !depleted);
+        MycelialChunkTicketManager.syncPylonChunkTicket(level, pos, tier >= 3 && !inactive);
+    }
+
+    private static void emitInactivePylonParticles(ServerLevel level, BlockPos pos, boolean smothered) {
         if (smothered) {
             level.sendParticles(
                     ModParticles.NECROTIC_MIST.get(),
@@ -337,38 +396,36 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
                     0.25,
                     0.25,
                     0.01);
-            level.scheduleTick(pos, this, 40);
             return;
         }
-        if (depleted) {
-            level.sendParticles(
-                    ModParticles.SPORE_FALL.get(),
-                    pos.getX() + 0.5,
-                    pos.getY() + 1.0,
-                    pos.getZ() + 0.5,
-                    4,
-                    0.25,
-                    0.2,
-                    0.25,
-                    0.01);
-            level.scheduleTick(pos, this, 40);
-            return;
-        }
+        level.sendParticles(
+                ModParticles.SPORE_FALL.get(),
+                pos.getX() + 0.5,
+                pos.getY() + 1.0,
+                pos.getZ() + 0.5,
+                4,
+                0.25,
+                0.2,
+                0.25,
+                0.01);
+    }
+
+    private static int computeEffectivePylonRadius(
+            ServerLevel level,
+            BlockPos pos,
+            PurificationZoneTracker tracker,
+            @org.jetbrains.annotations.Nullable MonumentFocusBlockEntity focus,
+            boolean hasAmberConduit) {
         int baseRadius = MycelialConfig.PYLON_PURIFICATION_RADIUS.get();
         int tierRadius = focus != null ? focus.getEffectiveRadius(baseRadius) : baseRadius;
         int bonusRadius = syncAdjacentArchitectureBonus(level, pos, tracker);
-        boolean hasAmberConduit = LuminescentAmberVeinBlock.hasAdjacentConduit(level, pos);
         int radius = EcosystemPurposeEngine.computePylonEffectiveRadius(
                 tierRadius, hasAmberConduit, countAdjacentBarriers(level, pos));
-        if (bonusRadius > 0 && radius < tierRadius + bonusRadius) {
-            radius = tierRadius + bonusRadius;
-        }
-        HiveMindSavedData hive = HiveMindSavedData.get(level);
-        HiveProgressionTier effectiveAct =
-                HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
-        boolean inRemission = hive.isMatriarchRemissionActive(level.getGameTime());
-        double radiusSq = (double) radius * radius;
-        AABB box = new AABB(pos).inflate(radius);
+        return (bonusRadius > 0 && radius < tierRadius + bonusRadius) ? tierRadius + bonusRadius : radius;
+    }
+
+    private static boolean purifyNearbyMobs(
+            ServerLevel level, BlockPos pos, AABB box, double radiusSq, int tier, HiveProgressionTier effectiveAct) {
         boolean purifiedAny = false;
         float t3PurgeDmg = effectiveAct.pylonTier3PurgeDamage();
         for (MycelialMob mob :
@@ -382,42 +439,60 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
                 purifiedAny = true;
             }
         }
+        return purifiedAny;
+    }
+
+    private static boolean purifyAndBuffNearbyPlayers(
+            ServerLevel level, BlockPos pos, AABB box, double radiusSq, int tier, HiveProgressionTier effectiveAct) {
+        boolean purifiedAny = false;
         for (Player player : level.getEntitiesOfClass(Player.class, box)) {
-            if (player.blockPosition().distSqr(pos) <= radiusSq) {
-                if (player.removeEffectsCuredBy(ModEffects.MYCELIAL_ANTIDOTE_CURE)) {
-                    purifiedAny = true;
-                }
-                if (tier >= 2) {
-                    player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0, false, false));
-                }
-                if (tier >= 3) {
-                    player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80, 0, false, false));
-                    if (effectiveAct.level() >= HiveProgressionTier.ADAPTIVE.level()) {
-                        player.addEffect(new MobEffectInstance(ModEffects.SYNAPTIC_INSIGHT, 80, 0, false, false));
-                    }
+            if (player.blockPosition().distSqr(pos) > radiusSq) {
+                continue;
+            }
+            if (player.removeEffectsCuredBy(ModEffects.MYCELIAL_ANTIDOTE_CURE)) {
+                purifiedAny = true;
+            }
+            if (tier >= 2) {
+                player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0, false, false));
+            }
+            if (tier >= 3) {
+                player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 80, 0, false, false));
+                if (effectiveAct.level() >= HiveProgressionTier.ADAPTIVE.level()) {
+                    player.addEffect(new MobEffectInstance(ModEffects.SYNAPTIC_INSIGHT, 80, 0, false, false));
                 }
             }
         }
-        if (inRemission && tier >= 2 && DimensionalHomeostasisDirector.isHomeostasisDimension(level)) {
-            DimensionalHomeostasisSavedData.get(level).sedateArea(new ChunkPos(pos), 0, 0.5, 0, level.getGameTime());
+        return purifiedAny;
+    }
+
+    private static void drainPylonFocusIfNeeded(
+            ServerLevel level,
+            BlockState state,
+            BlockPos pos,
+            PurificationZoneTracker tracker,
+            @org.jetbrains.annotations.Nullable MonumentFocusBlockEntity focus,
+            int tier,
+            boolean purifiedAny,
+            boolean hasAmberConduit) {
+        if (focus == null) {
+            return;
         }
-        if (purifiedAny) {
-            level.playSound(null, pos, ModSounds.PURIFICATION_PYLON_PULSE.get(), SoundSource.BLOCKS, 0.6F, 1.05F);
-            com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(level, pos, 6.0F);
+        int drain = AcquisitionDifficultyEngine.computePylonDrain(
+                tier, purifiedAny, DimensionalHomeostasisDirector.isHomeostasisDimension(level), hasAmberConduit);
+        if (drain <= 0) {
+            return;
         }
-        if (focus != null) {
-            int drain = AcquisitionDifficultyEngine.computePylonDrain(
-                    tier, purifiedAny, DimensionalHomeostasisDirector.isHomeostasisDimension(level), hasAmberConduit);
-            if (drain > 0) {
-                focus.consumePurificationCharge(drain);
-                if (focus.isDepleted()) {
-                    tracker.setPylonDepleted(pos, true);
-                    level.updateNeighbourForOutputSignal(pos, state.getBlock());
-                    PostMatriarchExpeditionDirector.onDefensePylonDisabled(level, pos);
-                    MycelialChunkTicketManager.syncPylonChunkTicket(level, pos, false);
-                }
-            }
+        focus.consumePurificationCharge(drain);
+        if (focus.isDepleted()) {
+            tracker.setPylonDepleted(pos, true);
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
+            PostMatriarchExpeditionDirector.onDefensePylonDisabled(level, pos);
+            MycelialChunkTicketManager.syncPylonChunkTicket(level, pos, false);
         }
+    }
+
+    private static void emitActivePylonParticles(
+            ServerLevel level, BlockPos pos, @org.jetbrains.annotations.Nullable MonumentFocusBlockEntity focus) {
         level.sendParticles(
                 ModParticles.PURIFIER_CROSS.get(),
                 pos.getX() + 0.5,
@@ -440,7 +515,6 @@ public class PurificationPylonBlock extends Block implements EntityBlock {
                     0.2,
                     0.015);
         }
-        level.scheduleTick(pos, this, 40);
     }
 
     @Override

@@ -130,16 +130,21 @@ public final class DamageTelemetryTracker {
         if (!(event.getEntity() instanceof MycelialMob mob)) {
             return;
         }
+        applyIncomingAttackerAndPhalanxModifiers(event, mob);
+        if (mob.level() instanceof ServerLevel sl) {
+            applyHiveCortexIncomingModifiers(event, mob, sl);
+            handleMobExposureCounterBreak(event, mob, sl);
+        }
+        if (!applyMobElementalAndProjectileAdaptations(event, mob)) {
+            applyMobBlastAndMagicAdaptations(event, mob);
+        }
+    }
 
+    private static void applyIncomingAttackerAndPhalanxModifiers(LivingIncomingDamageEvent event, MycelialMob mob) {
         DamageSource source = event.getSource();
-        if (source.getDirectEntity() instanceof NeutralizingSporeProjectile
-                || source.getDirectEntity() instanceof PurifierGrenadeProjectile
-                || (source.getEntity() instanceof Player supPlayer
-                        && (supPlayer.getMainHandItem().is(ModItems.SYNAPTIC_SUPPRESSOR.get())
-                                || supPlayer.getOffhandItem().is(ModItems.SYNAPTIC_SUPPRESSOR.get())))) {
+        if (isDesyncInducingStrike(source)) {
             mob.triggerDesync(SynapticCommandSystem.DESYNC_DURATION_TICKS);
         }
-
         if (mob.isPhalanxActive()
                 && !mob.isDesynced()
                 && !source.is(DamageTypeTags.BYPASSES_ARMOR)
@@ -149,256 +154,280 @@ public final class DamageTelemetryTracker {
                         mob.getLookAngle(), source.getEntity().position(), mob.position())) {
             event.setAmount(event.getAmount() * (float) SynapticCommandSystem.PHALANX_FRONT_DAMAGE_MULTIPLIER);
         }
-
         if (source.getEntity() instanceof Player attacker && ChitinArmorItem.hasFullSet(attacker)) {
             boolean hasMutagen = attacker.getData(ModAttachments.SYMBIOSIS).getEquippedCount() > 0;
             float chitinMult = mob.isBossMob() ? 1.08F : (hasMutagen ? 1.15F : 1.08F);
             event.setAmount(event.getAmount() * chitinMult);
         }
+    }
 
-        if (mob.level() instanceof ServerLevel sl) {
-            HiveMindSavedData hive = HiveMindSavedData.get(sl);
-            if (source.getEntity() instanceof Player attacker
-                    && attacker.hasEffect(ModEffects.SYNAPTIC_INSIGHT)
-                    && !hive.getActiveTraits().isEmpty()) {
-                event.setAmount(event.getAmount() * (mob.isBossMob() ? 1.10F : 1.15F));
-            }
-            long now = sl.getGameTime();
-            if (hive.isDeceptionActive(now)) {
-                StimulusType incomingType = classifyDamage(source);
-                if (incomingType != null) {
-                    if (incomingType == hive.getFalseStimulus()) {
-                        hive.revealDeception(now);
-                        if (source.getEntity() instanceof Player p) {
-                            p.displayClientMessage(
-                                    Component.translatable(
-                                                    "message.mycelialmind.deception_revealed",
-                                                    MycelialText.stimulus(incomingType))
-                                            .withStyle(ChatFormatting.RED),
-                                    true);
-                        }
-                    } else {
-                        event.setAmount(event.getAmount() * (mob.isBossMob() ? 1.10F : 1.25F));
-                    }
-                }
-            }
-            if (source.getEntity() instanceof Player) {
-                StimulusType incomingType = classifyDamage(source);
-                if (incomingType != null) {
-                    var bw = HiveCognitiveBandwidth.evaluate(
-                            PurificationZoneTracker.get(sl).getNetworkTopologySummary());
-                    StimulusType falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
-                    var eval = hive.getPredictiveCortex()
-                            .evaluateIncomingStrike(incomingType, mob.isBossMob(), bw.bandwidth(), falseHint, now);
-                    if (eval.damageMultiplier() != 1.0F) {
-                        event.setAmount(event.getAmount() * eval.damageMultiplier());
-                    }
-                    if (eval.cognitiveShock()) {
-                        HiveCampaignProgressData.get(sl)
-                                .record(HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
-                        hive.getCampaignDirector().recordOutcome(HiveBlackboard.getActiveCampaignOperation(sl), false);
-                        sl.sendParticles(
-                                ModParticles.SYNAPSE_SPARK.get(),
-                                mob.getX(),
-                                mob.getY(0.55D),
-                                mob.getZ(),
-                                10,
-                                0.35D,
-                                0.35D,
-                                0.35D,
-                                0.05D);
-                        sl.sendParticles(
-                                ModParticles.DESYNC_FRAGMENT.get(),
-                                mob.getX(),
-                                mob.getY(0.55D),
-                                mob.getZ(),
-                                8,
-                                0.35D,
-                                0.35D,
-                                0.35D,
-                                0.04D);
-                    } else if (eval.anticipatedHit()) {
-                        hive.getCampaignDirector().recordOutcome(HiveBlackboard.getActiveCampaignOperation(sl), true);
-                        sl.sendParticles(
-                                ModParticles.SYNAPSE_SPARK.get(),
-                                mob.getX(),
-                                mob.getY(0.55D),
-                                mob.getZ(),
-                                4,
-                                0.25D,
-                                0.25D,
-                                0.25D,
-                                0.03D);
-                    }
-                }
-            }
+    private static boolean isDesyncInducingStrike(DamageSource source) {
+        if (source.getDirectEntity() instanceof NeutralizingSporeProjectile
+                || source.getDirectEntity() instanceof PurifierGrenadeProjectile) {
+            return true;
         }
+        return source.getEntity() instanceof Player supPlayer
+                && (supPlayer.getMainHandItem().is(ModItems.SYNAPTIC_SUPPRESSOR.get())
+                        || supPlayer.getOffhandItem().is(ModItems.SYNAPTIC_SUPPRESSOR.get()));
+    }
 
-        if (mob.isAdaptationExposed() && mob.level() instanceof ServerLevel sl) {
-            if (isColonyAlliedAttacker(source)) {
-                SovereignColonyData allyColony =
-                        SovereignColonySavedData.get(sl).findContainingColony(mob.blockPosition());
-                if (allyColony != null
-                        && ColonySymbioticResonance.isTacticalEchoImprintActive(sl, allyColony, sl.getGameTime())) {
-                    event.setAmount(event.getAmount()
-                            * ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, true));
-                    sl.sendParticles(
-                            ModParticles.BIO_LUME.get(),
-                            mob.getX(),
-                            mob.getY(0.55D),
-                            mob.getZ(),
-                            6,
-                            0.25D,
-                            0.30D,
-                            0.25D,
-                            0.03D);
-                }
-            }
-            StimulusType incomingType = classifyDamage(source);
-            StimulusType exposedType = mob.getExposedStimulus();
-            boolean fireImmuneStrike =
-                    incomingType == StimulusType.FIRE && mob.hasTrait(AdaptationTrait.FIRE_RESISTANT);
-            if (!fireImmuneStrike
-                    && AdaptationCounterWindow.isCounterBreak(
-                            exposedType, mob.getAdaptationExposureTicks(), incomingType)) {
-                boolean wasEchoExposure = mob.isExposureFromCauterizationEcho();
-                event.setAmount(event.getAmount() * AdaptationCounterWindow.computeBreakMultiplier(mob.isBossMob()));
-                mob.clearAdaptationExposure();
-                mob.triggerDesync(AdaptationCounterWindow.COUNTER_BREAK_DESYNC_TICKS);
-                HiveMindSavedData.get(sl)
-                        .bleedStimulusAmount(
-                                exposedType, AdaptationCounterWindow.COUNTER_BREAK_STIMULUS_BLEED, sl.getGameTime());
-                sl.sendParticles(
-                        ModParticles.SYNAPSE_SPARK.get(),
-                        mob.getX(),
-                        mob.getY(0.55D),
-                        mob.getZ(),
-                        10,
-                        0.30D,
-                        0.35D,
-                        0.30D,
-                        0.06D);
-                sl.playSound(
-                        null,
-                        mob.blockPosition(),
-                        ModSounds.BOSS_STAGGER_BREAK.get(),
-                        SoundSource.PLAYERS,
-                        0.70F,
-                        1.28F);
-                if (source.getEntity() instanceof Player) {
-                    SovereignColonyData colony =
-                            SovereignColonySavedData.get(sl).findContainingColony(mob.blockPosition());
-                    boolean triggeredEcho = !wasEchoExposure
-                            && ChunkEpigeneticsData.tryTriggerCauterizationEcho(sl, mob.blockPosition());
-                    if (triggeredEcho) {
-                        propagateCauterizationEcho(sl, mob, exposedType);
-                        if (colony != null) {
-                            ColonySymbioticResonance.recordTacticalEchoImprint(sl, colony, sl.getGameTime());
-                        }
-                        if (DimensionalHomeostasisDirector.isHomeostasisDimension(sl)) {
-                            DimensionalHomeostasisSavedData.get(sl)
-                                    .addStress(
-                                            new ChunkPos(mob.blockPosition()),
-                                            -ColonySymbioticResonance.CAUTERIZATION_ECHO_HOMEOSTASIS_RELIEF,
-                                            sl.getGameTime());
-                        }
-                    }
-                    if (colony != null) {
-                        ColonySymbioticResonance.recordAcousticCaution(sl, colony, sl.getGameTime());
-                    }
-                }
-            }
+    private static void applyHiveCortexIncomingModifiers(
+            LivingIncomingDamageEvent event, MycelialMob mob, ServerLevel sl) {
+        DamageSource source = event.getSource();
+        HiveMindSavedData hive = HiveMindSavedData.get(sl);
+        if (source.getEntity() instanceof Player attacker
+                && attacker.hasEffect(ModEffects.SYNAPTIC_INSIGHT)
+                && !hive.getActiveTraits().isEmpty()) {
+            event.setAmount(event.getAmount() * (mob.isBossMob() ? 1.10F : 1.15F));
         }
+        long now = sl.getGameTime();
+        StimulusType incomingType = classifyDamage(source);
+        if (hive.isDeceptionActive(now) && incomingType != null) {
+            handleDeceptionIncomingStrike(event, mob, hive, source, incomingType, now);
+        }
+        if (source.getEntity() instanceof Player && incomingType != null) {
+            evaluatePredictiveIncomingStrike(event, mob, sl, hive, incomingType, now);
+        }
+    }
 
-        if (mob.hasTrait(AdaptationTrait.FIRE_RESISTANT) && source.is(DamageTypeTags.IS_FIRE)) {
-            mob.clearFire();
-            if (mob.level() instanceof ServerLevel sl) {
-                HiveMindSavedData.get(sl).reinforceTraitMastery(AdaptationTrait.FIRE_RESISTANT, 0.05);
-                triggerExposureIfFresh(mob, sl, StimulusType.FIRE);
-            }
-            if (mob.hasTier2Trait(AdaptationTrait.FIRE_RESISTANT)) {
-                mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, 1, false, false));
-                if (mob.level() instanceof ServerLevel serverLevel) {
-                    serverLevel.sendParticles(
-                            ModParticles.HIVE_EMBER.get(),
-                            mob.getX(),
-                            mob.getY() + 0.3,
-                            mob.getZ(),
-                            8,
-                            0.35,
-                            0.2,
-                            0.35,
-                            0.03);
-                }
-            }
-            event.setCanceled(true);
+    private static void handleDeceptionIncomingStrike(
+            LivingIncomingDamageEvent event,
+            MycelialMob mob,
+            HiveMindSavedData hive,
+            DamageSource source,
+            StimulusType incomingType,
+            long now) {
+        if (incomingType != hive.getFalseStimulus()) {
+            event.setAmount(event.getAmount() * (mob.isBossMob() ? 1.10F : 1.25F));
             return;
         }
-
-        if (mob.hasTrait(AdaptationTrait.PROJECTILE_DEFLECT) && source.is(DamageTypeTags.IS_PROJECTILE)) {
-            double mastery = mob.level() instanceof ServerLevel sl
-                    ? HiveMindSavedData.get(sl).getTraitMastery(AdaptationTrait.PROJECTILE_DEFLECT)
-                    : 0.0;
-            if (mob.level() instanceof ServerLevel sl) {
-                HiveMindSavedData.get(sl).reinforceTraitMastery(AdaptationTrait.PROJECTILE_DEFLECT, 0.05);
-                triggerExposureIfFresh(mob, sl, StimulusType.PROJECTILE);
-            }
-            double chance = Math.min(0.75, MycelialConfig.PROJECTILE_DEFLECT_CHANCE.get() + mastery * 0.12);
-            if (mob.getRandom().nextDouble() < chance) {
-                if (mob.level() instanceof ServerLevel sl) {
-                    emitProjectileDeflectionSignal(sl, mob, source);
-                }
-                if (mob.hasSynergy(HiveSynergy.KINETIC_MIRROR)
-                        && source.getEntity() instanceof LivingEntity attacker
-                        && attacker != mob) {
-                    reflectSynapticFragment(mob, attacker);
-                }
-                event.setCanceled(true);
-                return;
-            }
-            event.setAmount(event.getAmount() * (0.72F - 0.12F * (float) mastery));
+        hive.revealDeception(now);
+        if (source.getEntity() instanceof Player p) {
+            p.displayClientMessage(
+                    Component.translatable(
+                                    "message.mycelialmind.deception_revealed", MycelialText.stimulus(incomingType))
+                            .withStyle(ChatFormatting.RED),
+                    true);
         }
+    }
 
-        if (mob.hasTrait(AdaptationTrait.BLAST_SHIELDED) && source.is(DamageTypeTags.IS_EXPLOSION)) {
-            double mastery = 0.0;
-            if (mob.level() instanceof ServerLevel sl) {
-                HiveMindSavedData h = HiveMindSavedData.get(sl);
-                mastery = h.getTraitMastery(AdaptationTrait.BLAST_SHIELDED);
-                h.reinforceTraitMastery(AdaptationTrait.BLAST_SHIELDED, 0.05);
-                triggerExposureIfFresh(mob, sl, StimulusType.EXPLOSION);
+    private static void evaluatePredictiveIncomingStrike(
+            LivingIncomingDamageEvent event,
+            MycelialMob mob,
+            ServerLevel sl,
+            HiveMindSavedData hive,
+            StimulusType incomingType,
+            long now) {
+        var bw = HiveCognitiveBandwidth.evaluate(PurificationZoneTracker.get(sl).getNetworkTopologySummary());
+        StimulusType falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
+        var eval = hive.getPredictiveCortex()
+                .evaluateIncomingStrike(incomingType, mob.isBossMob(), bw.bandwidth(), falseHint, now);
+        if (eval.damageMultiplier() != 1.0F) {
+            event.setAmount(event.getAmount() * eval.damageMultiplier());
+        }
+        if (eval.cognitiveShock()) {
+            HiveCampaignProgressData.get(sl).record(HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
+            hive.getCampaignDirector().recordOutcome(HiveBlackboard.getActiveCampaignOperation(sl), false);
+            spawnSparkBurst(sl, mob, 10, 0.35D, 0.05D);
+            sl.sendParticles(
+                    ModParticles.DESYNC_FRAGMENT.get(),
+                    mob.getX(),
+                    mob.getY(0.55D),
+                    mob.getZ(),
+                    8,
+                    0.35D,
+                    0.35D,
+                    0.35D,
+                    0.04D);
+        } else if (eval.anticipatedHit()) {
+            hive.getCampaignDirector().recordOutcome(HiveBlackboard.getActiveCampaignOperation(sl), true);
+            spawnSparkBurst(sl, mob, 4, 0.25D, 0.03D);
+        }
+    }
+
+    private static void handleMobExposureCounterBreak(
+            LivingIncomingDamageEvent event, MycelialMob mob, ServerLevel sl) {
+        if (!mob.isAdaptationExposed()) {
+            return;
+        }
+        DamageSource source = event.getSource();
+        if (isColonyAlliedAttacker(source)) {
+            applyColonyEchoImprintBonus(event, mob, sl);
+        }
+        StimulusType incomingType = classifyDamage(source);
+        StimulusType exposedType = mob.getExposedStimulus();
+        boolean fireImmuneStrike = incomingType == StimulusType.FIRE && mob.hasTrait(AdaptationTrait.FIRE_RESISTANT);
+        if (fireImmuneStrike
+                || !AdaptationCounterWindow.isCounterBreak(
+                        exposedType, mob.getAdaptationExposureTicks(), incomingType)) {
+            return;
+        }
+        boolean wasEchoExposure = mob.isExposureFromCauterizationEcho();
+        event.setAmount(event.getAmount() * AdaptationCounterWindow.computeBreakMultiplier(mob.isBossMob()));
+        mob.clearAdaptationExposure();
+        mob.triggerDesync(AdaptationCounterWindow.COUNTER_BREAK_DESYNC_TICKS);
+        HiveMindSavedData.get(sl)
+                .bleedStimulusAmount(
+                        exposedType, AdaptationCounterWindow.COUNTER_BREAK_STIMULUS_BLEED, sl.getGameTime());
+        spawnSparkBurst(sl, mob, 10, 0.30D, 0.06D);
+        sl.playSound(null, mob.blockPosition(), ModSounds.BOSS_STAGGER_BREAK.get(), SoundSource.PLAYERS, 0.70F, 1.28F);
+        if (source.getEntity() instanceof Player) {
+            recordPlayerCounterBreakEcho(sl, mob, exposedType, wasEchoExposure);
+        }
+    }
+
+    private static void applyColonyEchoImprintBonus(LivingIncomingDamageEvent event, MycelialMob mob, ServerLevel sl) {
+        SovereignColonyData allyColony = SovereignColonySavedData.get(sl).findContainingColony(mob.blockPosition());
+        if (allyColony == null
+                || !ColonySymbioticResonance.isTacticalEchoImprintActive(sl, allyColony, sl.getGameTime())) {
+            return;
+        }
+        event.setAmount(event.getAmount() * ColonySymbioticResonance.computeAllyCounterStrikeMultiplier(true, true));
+        sl.sendParticles(
+                ModParticles.BIO_LUME.get(), mob.getX(), mob.getY(0.55D), mob.getZ(), 6, 0.25D, 0.30D, 0.25D, 0.03D);
+    }
+
+    private static void recordPlayerCounterBreakEcho(
+            ServerLevel sl, MycelialMob mob, StimulusType exposedType, boolean wasEchoExposure) {
+        SovereignColonyData colony = SovereignColonySavedData.get(sl).findContainingColony(mob.blockPosition());
+        boolean triggeredEcho =
+                !wasEchoExposure && ChunkEpigeneticsData.tryTriggerCauterizationEcho(sl, mob.blockPosition());
+        if (triggeredEcho) {
+            propagateCauterizationEcho(sl, mob, exposedType);
+            if (colony != null) {
+                ColonySymbioticResonance.recordTacticalEchoImprint(sl, colony, sl.getGameTime());
             }
+            if (DimensionalHomeostasisDirector.isHomeostasisDimension(sl)) {
+                DimensionalHomeostasisSavedData.get(sl)
+                        .addStress(
+                                new ChunkPos(mob.blockPosition()),
+                                -ColonySymbioticResonance.CAUTERIZATION_ECHO_HOMEOSTASIS_RELIEF,
+                                sl.getGameTime());
+            }
+        }
+        if (colony != null) {
+            ColonySymbioticResonance.recordAcousticCaution(sl, colony, sl.getGameTime());
+        }
+    }
+
+    private static boolean applyMobElementalAndProjectileAdaptations(LivingIncomingDamageEvent event, MycelialMob mob) {
+        DamageSource source = event.getSource();
+        if (mob.hasTrait(AdaptationTrait.FIRE_RESISTANT) && source.is(DamageTypeTags.IS_FIRE)) {
+            applyFireAdaptation(event, mob);
+            return true;
+        }
+        if (mob.hasTrait(AdaptationTrait.PROJECTILE_DEFLECT) && source.is(DamageTypeTags.IS_PROJECTILE)) {
+            return applyProjectileAdaptation(event, mob, source);
+        }
+        return false;
+    }
+
+    private static void applyFireAdaptation(LivingIncomingDamageEvent event, MycelialMob mob) {
+        mob.clearFire();
+        if (mob.level() instanceof ServerLevel sl) {
+            HiveMindSavedData.get(sl).reinforceTraitMastery(AdaptationTrait.FIRE_RESISTANT, 0.05);
+            triggerExposureIfFresh(mob, sl, StimulusType.FIRE);
+        }
+        if (mob.hasTier2Trait(AdaptationTrait.FIRE_RESISTANT)) {
+            mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 80, 1, false, false));
+            if (mob.level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(
+                        ModParticles.HIVE_EMBER.get(),
+                        mob.getX(),
+                        mob.getY() + 0.3,
+                        mob.getZ(),
+                        8,
+                        0.35,
+                        0.2,
+                        0.35,
+                        0.03);
+            }
+        }
+        event.setCanceled(true);
+    }
+
+    private static boolean applyProjectileAdaptation(
+            LivingIncomingDamageEvent event, MycelialMob mob, DamageSource source) {
+        double mastery = 0.0;
+        if (mob.level() instanceof ServerLevel sl) {
+            HiveMindSavedData hive = HiveMindSavedData.get(sl);
+            mastery = hive.getTraitMastery(AdaptationTrait.PROJECTILE_DEFLECT);
+            hive.reinforceTraitMastery(AdaptationTrait.PROJECTILE_DEFLECT, 0.05);
+            triggerExposureIfFresh(mob, sl, StimulusType.PROJECTILE);
+        }
+        double chance = Math.min(0.75, MycelialConfig.PROJECTILE_DEFLECT_CHANCE.get() + mastery * 0.12);
+        if (mob.getRandom().nextDouble() < chance) {
+            if (mob.level() instanceof ServerLevel sl) {
+                emitProjectileDeflectionSignal(sl, mob, source);
+            }
+            if (mob.hasSynergy(HiveSynergy.KINETIC_MIRROR)
+                    && source.getEntity() instanceof LivingEntity attacker
+                    && attacker != mob) {
+                reflectSynapticFragment(mob, attacker);
+            }
+            event.setCanceled(true);
+            return true;
+        }
+        event.setAmount(event.getAmount() * (0.72F - 0.12F * (float) mastery));
+        return false;
+    }
+
+    private static void applyMobBlastAndMagicAdaptations(LivingIncomingDamageEvent event, MycelialMob mob) {
+        DamageSource source = event.getSource();
+        if (mob.hasTrait(AdaptationTrait.BLAST_SHIELDED) && source.is(DamageTypeTags.IS_EXPLOSION)) {
+            double mastery = reinforceAndReadMastery(mob, AdaptationTrait.BLAST_SHIELDED, StimulusType.EXPLOSION);
             event.setAmount(event.getAmount() * (0.65F - 0.12F * (float) mastery));
             if (mob.hasSynergy(HiveSynergy.PYROLYTIC_SHELL) && mob.level() instanceof ServerLevel serverLevel) {
                 triggerPyrolyticPulse(serverLevel, mob);
             }
         }
-
         if (mob.hasTrait(AdaptationTrait.MAGIC_CARAPACE) && source.is(DamageTypeTags.WITCH_RESISTANT_TO)) {
-            double mastery = 0.0;
-            if (mob.level() instanceof ServerLevel sl) {
-                HiveMindSavedData h = HiveMindSavedData.get(sl);
-                mastery = h.getTraitMastery(AdaptationTrait.MAGIC_CARAPACE);
-                h.reinforceTraitMastery(AdaptationTrait.MAGIC_CARAPACE, 0.05);
-                triggerExposureIfFresh(mob, sl, StimulusType.MAGIC);
-            }
-            float rawAmount = event.getAmount();
-            event.setAmount(rawAmount * (0.68F - 0.12F * (float) mastery));
-            if (mob.hasSynergy(HiveSynergy.ARCANE_ABSORPTION)) {
-                for (MycelialMob ally : mob.level()
-                        .getEntitiesOfClass(
-                                MycelialMob.class, mob.getBoundingBox().inflate(8.0D))) {
-                    if (ally.isAlive() && !mob.isRivalStrainTarget(ally)) {
-                        ally.heal(Math.min(3.0F, rawAmount * 0.2F));
-                    }
+            applyMagicAdaptation(event, mob, source);
+        }
+    }
+
+    private static void applyMagicAdaptation(LivingIncomingDamageEvent event, MycelialMob mob, DamageSource source) {
+        double mastery = reinforceAndReadMastery(mob, AdaptationTrait.MAGIC_CARAPACE, StimulusType.MAGIC);
+        float rawAmount = event.getAmount();
+        event.setAmount(rawAmount * (0.68F - 0.12F * (float) mastery));
+        if (mob.hasSynergy(HiveSynergy.ARCANE_ABSORPTION)) {
+            for (MycelialMob ally : mob.level()
+                    .getEntitiesOfClass(MycelialMob.class, mob.getBoundingBox().inflate(8.0D))) {
+                if (ally.isAlive() && !mob.isRivalStrainTarget(ally)) {
+                    ally.heal(Math.min(3.0F, rawAmount * 0.2F));
                 }
             }
-            if (mob.hasTier2Trait(AdaptationTrait.MAGIC_CARAPACE)
-                    && source.getEntity() instanceof LivingEntity attacker
-                    && attacker != mob) {
-                attacker.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
-                attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
-            }
         }
+        if (mob.hasTier2Trait(AdaptationTrait.MAGIC_CARAPACE)
+                && source.getEntity() instanceof LivingEntity attacker
+                && attacker != mob) {
+            attacker.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0));
+            attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 0));
+        }
+    }
+
+    private static double reinforceAndReadMastery(MycelialMob mob, AdaptationTrait trait, StimulusType stimulus) {
+        if (!(mob.level() instanceof ServerLevel sl)) {
+            return 0.0;
+        }
+        HiveMindSavedData hive = HiveMindSavedData.get(sl);
+        double mastery = hive.getTraitMastery(trait);
+        hive.reinforceTraitMastery(trait, 0.05);
+        triggerExposureIfFresh(mob, sl, stimulus);
+        return mastery;
+    }
+
+    private static void spawnSparkBurst(ServerLevel sl, MycelialMob mob, int count, double spread, double speed) {
+        sl.sendParticles(
+                ModParticles.SYNAPSE_SPARK.get(),
+                mob.getX(),
+                mob.getY(0.55D),
+                mob.getZ(),
+                count,
+                spread,
+                spread,
+                spread,
+                speed);
     }
 
     @SubscribeEvent
@@ -413,293 +442,320 @@ public final class DamageTelemetryTracker {
             return;
         }
         if (!(event.getEntity() instanceof MycelialMob mob)) {
-            if (event.getEntity() instanceof Mob vanillaMob
-                    && !(vanillaMob instanceof ColonySymbiontEntity)
-                    && vanillaMob.level() instanceof ServerLevel serverLevel) {
-                PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
-                if (event.getSource().getEntity() instanceof MycelialMob attackerMob) {
-                    if (event.getNewDamage() > 0.0F) {
-                        com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.addCombatXp(
-                                serverLevel, attackerMob, null, 20);
-                    }
-                    if (!tracker.isProtected(vanillaMob.blockPosition())) {
-                        vanillaMob.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 200, 0));
-                    }
-                }
-                if (MycelialConfig.INFECTION_CONVERSION_ENABLED.get()
-                        && vanillaMob.isAlive()
-                        && vanillaMob.hasEffect(ModEffects.MYCELIAL_INFECTION)
-                        && vanillaMob.getHealth() <= vanillaMob.getMaxHealth() * 0.25F) {
-                    tryConvertInfectedMob(serverLevel, vanillaMob, true);
-                }
-            }
+            handleNonMycelialMobPostDamage(event);
             return;
         }
-        if (!(mob.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
         float dealt = event.getNewDamage();
-        if (dealt <= 0.0F) {
+        if (dealt <= 0.0F || !(mob.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-
         DamageSource source = event.getSource();
-        if (source.getEntity() instanceof LivingEntity livingAttacker) {
-            ItemStack weapon = livingAttacker.getMainHandItem();
-            if (!weapon.isEmpty()) {
-                int antimycoticLevel = serverLevel
-                        .registryAccess()
-                        .lookup(Registries.ENCHANTMENT)
-                        .flatMap(lookup -> lookup.get(ModEnchantments.ANTIMYCOTIC))
-                        .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, weapon))
-                        .orElse(0);
-                if (antimycoticLevel > 0) {
-                    serverLevel.sendParticles(
-                            ModParticles.SYNAPSE_SPARK.get(),
-                            mob.getX(),
-                            mob.getY(0.55D),
-                            mob.getZ(),
-                            4 + antimycoticLevel * 2,
-                            0.25D,
-                            0.30D,
-                            0.25D,
-                            0.04D);
-                    serverLevel.playSound(
-                            null,
-                            mob.blockPosition(),
-                            ModSounds.ENZYME_LANCE_THRUST.get(),
-                            SoundSource.PLAYERS,
-                            0.45F,
-                            1.15F + antimycoticLevel * 0.08F);
-                }
-            }
-        }
-        if (source.getEntity() instanceof ServerPlayer attacker && !mob.isBossMob()) {
-            PlayerDiplomacyData dip = attacker.getData(ModAttachments.DIPLOMACY);
-            var standing = dip.getStanding(mob.getHiveStrain());
-            boolean attackedAlly = mob.isAlliedEscort() && attacker.getUUID().equals(mob.getAlliedOwnerUuid());
-            if (dip.getBetrayalCooldownTicks() <= 0
-                    && (attackedAlly
-                            || dip.getTruceTicks() > 0
-                            || standing == PlayerDiplomacyData.Standing.PACT
-                            || standing == PlayerDiplomacyData.Standing.ALLIED)) {
-                com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.triggerBetrayalWithSeal(
-                        dip, attacker, mob.getHiveStrain());
-                DiplomacySyncPayload.syncToPlayer(attacker);
-                attacker.sendSystemMessage(Component.translatable(
-                                "message.mycelialmind.diplomacy_betrayal", MycelialText.strain(mob.getHiveStrain()))
-                        .withStyle(ChatFormatting.RED));
-            }
-        }
+        triggerAntimycoticStrikeCue(serverLevel, mob, source);
+        checkDiplomacyBetrayal(mob, source);
         StimulusType stimulus = classifyDamage(source);
         if (stimulus != null) {
-            HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-            Set<AdaptationTrait> prevT2 = hive.getTier2Traits().isEmpty()
-                    ? EnumSet.noneOf(AdaptationTrait.class)
-                    : EnumSet.copyOf(hive.getTier2Traits());
-            Set<HiveSynergy> prevSyn = hive.getActiveSynergies().isEmpty()
-                    ? EnumSet.noneOf(HiveSynergy.class)
-                    : EnumSet.copyOf(hive.getActiveSynergies());
-
-            double relayMult = PurificationZoneTracker.get(serverLevel)
-                            .hasNearbyUnprotectedNode(mob.blockPosition(), SynapticNodeType.RELAY, 24)
-                    ? 1.5
-                    : 1.0;
-            double symbiosisMult = source.getEntity() instanceof Player attacker
-                    ? ColonySymbioticResonance.resolveEffectiveThreatAmplifier(
-                            serverLevel, attacker, mob.blockPosition())
-                    : 1.0;
-            double stimulusWeight = resolveStimulusWeightMultiplier(source);
-            boolean damageSpike = HiveCombatTelemetryStats.forLevel(serverLevel).recordDamage(stimulus, dealt);
-            if (damageSpike && SPIKE_PULSE_LIMITER.tryConsume()) {
-                serverLevel.sendParticles(
-                        ModParticles.SYNAPSE_SPARK.get(),
-                        mob.getX(),
-                        mob.getY(0.65D),
-                        mob.getZ(),
-                        4,
-                        0.20D,
-                        0.25D,
-                        0.20D,
-                        0.03D);
-            }
-            SynapticMemoryRouter.routeStimulus(
-                    serverLevel, mob.blockPosition(), stimulus, dealt * relayMult * symbiosisMult * stimulusWeight);
-            if (dealt >= 4.0F) {
-                hive.recordCombatHotspot(
-                        mob.blockPosition(), Math.min(25.0, dealt * 1.5), serverLevel.getGameTime(), stimulus);
-            }
-            if (mob.isAlive()) {
-                com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.addCombatXp(serverLevel, mob, stimulus, 15);
-                if (mob.getHealth() <= mob.getMaxHealth() * 0.40F
-                        && source.getEntity() instanceof LivingEntity attacker) {
-                    HiveSwarmCoordinator.broadcastAlertCall(serverLevel, mob, attacker);
-                }
-            }
-
-            notifyNewEvolutions(serverLevel, mob.blockPosition(), prevT2, prevSyn, hive);
-            notifyTierAdvancement(serverLevel, hive);
+            recordStimulusTelemetry(serverLevel, mob, source, stimulus, dealt);
         }
+        applyMeleeThornsCounter(serverLevel, mob, source, stimulus, dealt);
+    }
 
-        if (stimulus == StimulusType.MELEE && mob.hasTrait(AdaptationTrait.MELEE_THORNS)) {
-            HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-            double mastery = hive.getTraitMastery(AdaptationTrait.MELEE_THORNS);
-            hive.reinforceTraitMastery(AdaptationTrait.MELEE_THORNS, 0.05);
-            triggerExposureIfFresh(mob, serverLevel, StimulusType.MELEE);
-            if (source.getEntity() instanceof LivingEntity attacker && attacker != mob) {
-                attacker.hurt(
-                        mob.damageSources().thorns(mob),
-                        Math.max(1.0F, dealt * 0.25F * (1.0F + 0.15F * (float) mastery)));
-                if (mob.hasSynergy(HiveSynergy.VENOMOUS_COUNTER)) {
-                    attacker.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1));
-                    attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
-                    mob.heal(1.5F);
-                }
+    private static void handleNonMycelialMobPostDamage(LivingDamageEvent.Post event) {
+        if (!(event.getEntity() instanceof Mob vanillaMob)
+                || vanillaMob instanceof ColonySymbiontEntity
+                || !(vanillaMob.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
+        if (event.getSource().getEntity() instanceof MycelialMob attackerMob) {
+            if (event.getNewDamage() > 0.0F) {
+                com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.addCombatXp(
+                        serverLevel, attackerMob, null, 20);
+            }
+            if (!tracker.isProtected(vanillaMob.blockPosition())) {
+                vanillaMob.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 200, 0));
+            }
+        }
+        if (MycelialConfig.INFECTION_CONVERSION_ENABLED.get()
+                && vanillaMob.isAlive()
+                && vanillaMob.hasEffect(ModEffects.MYCELIAL_INFECTION)
+                && vanillaMob.getHealth() <= vanillaMob.getMaxHealth() * 0.25F) {
+            tryConvertInfectedMob(serverLevel, vanillaMob, true);
+        }
+    }
+
+    private static void triggerAntimycoticStrikeCue(ServerLevel serverLevel, MycelialMob mob, DamageSource source) {
+        if (!(source.getEntity() instanceof LivingEntity livingAttacker)) {
+            return;
+        }
+        ItemStack weapon = livingAttacker.getMainHandItem();
+        if (weapon.isEmpty()) {
+            return;
+        }
+        int antimycoticLevel = serverLevel
+                .registryAccess()
+                .lookup(Registries.ENCHANTMENT)
+                .flatMap(lookup -> lookup.get(ModEnchantments.ANTIMYCOTIC))
+                .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, weapon))
+                .orElse(0);
+        if (antimycoticLevel > 0) {
+            spawnSparkBurst(serverLevel, mob, 4 + antimycoticLevel * 2, 0.25D, 0.04D);
+            serverLevel.playSound(
+                    null,
+                    mob.blockPosition(),
+                    ModSounds.ENZYME_LANCE_THRUST.get(),
+                    SoundSource.PLAYERS,
+                    0.45F,
+                    1.15F + antimycoticLevel * 0.08F);
+        }
+    }
+
+    private static void checkDiplomacyBetrayal(MycelialMob mob, DamageSource source) {
+        if (!(source.getEntity() instanceof ServerPlayer attacker) || mob.isBossMob()) {
+            return;
+        }
+        PlayerDiplomacyData dip = attacker.getData(ModAttachments.DIPLOMACY);
+        var standing = dip.getStanding(mob.getHiveStrain());
+        boolean attackedAlly = mob.isAlliedEscort() && attacker.getUUID().equals(mob.getAlliedOwnerUuid());
+        if (dip.getBetrayalCooldownTicks() <= 0
+                && (attackedAlly
+                        || dip.getTruceTicks() > 0
+                        || standing == PlayerDiplomacyData.Standing.PACT
+                        || standing == PlayerDiplomacyData.Standing.ALLIED)) {
+            com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.triggerBetrayalWithSeal(
+                    dip, attacker, mob.getHiveStrain());
+            DiplomacySyncPayload.syncToPlayer(attacker);
+            attacker.sendSystemMessage(Component.translatable(
+                            "message.mycelialmind.diplomacy_betrayal", MycelialText.strain(mob.getHiveStrain()))
+                    .withStyle(ChatFormatting.RED));
+        }
+    }
+
+    private static void recordStimulusTelemetry(
+            ServerLevel serverLevel, MycelialMob mob, DamageSource source, StimulusType stimulus, float dealt) {
+        HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        Set<AdaptationTrait> prevT2 = hive.getTier2Traits().isEmpty()
+                ? EnumSet.noneOf(AdaptationTrait.class)
+                : EnumSet.copyOf(hive.getTier2Traits());
+        Set<HiveSynergy> prevSyn = hive.getActiveSynergies().isEmpty()
+                ? EnumSet.noneOf(HiveSynergy.class)
+                : EnumSet.copyOf(hive.getActiveSynergies());
+        double relayMult = PurificationZoneTracker.get(serverLevel)
+                        .hasNearbyUnprotectedNode(mob.blockPosition(), SynapticNodeType.RELAY, 24)
+                ? 1.5
+                : 1.0;
+        double symbiosisMult = source.getEntity() instanceof Player attacker
+                ? ColonySymbioticResonance.resolveEffectiveThreatAmplifier(serverLevel, attacker, mob.blockPosition())
+                : 1.0;
+        boolean damageSpike = HiveCombatTelemetryStats.forLevel(serverLevel).recordDamage(stimulus, dealt);
+        if (damageSpike && SPIKE_PULSE_LIMITER.tryConsume()) {
+            serverLevel.sendParticles(
+                    ModParticles.SYNAPSE_SPARK.get(),
+                    mob.getX(),
+                    mob.getY(0.65D),
+                    mob.getZ(),
+                    4,
+                    0.20D,
+                    0.25D,
+                    0.20D,
+                    0.03D);
+        }
+        SynapticMemoryRouter.routeStimulus(
+                serverLevel,
+                mob.blockPosition(),
+                stimulus,
+                dealt * relayMult * symbiosisMult * resolveStimulusWeightMultiplier(source));
+        if (dealt >= 4.0F) {
+            hive.recordCombatHotspot(
+                    mob.blockPosition(), Math.min(25.0, dealt * 1.5), serverLevel.getGameTime(), stimulus);
+        }
+        if (mob.isAlive()) {
+            com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.addCombatXp(serverLevel, mob, stimulus, 15);
+            if (mob.getHealth() <= mob.getMaxHealth() * 0.40F && source.getEntity() instanceof LivingEntity attacker) {
+                HiveSwarmCoordinator.broadcastAlertCall(serverLevel, mob, attacker);
+            }
+        }
+        notifyNewEvolutions(serverLevel, mob.blockPosition(), prevT2, prevSyn, hive);
+        notifyTierAdvancement(serverLevel, hive);
+    }
+
+    private static void applyMeleeThornsCounter(
+            ServerLevel serverLevel, MycelialMob mob, DamageSource source, StimulusType stimulus, float dealt) {
+        if (stimulus != StimulusType.MELEE || !mob.hasTrait(AdaptationTrait.MELEE_THORNS)) {
+            return;
+        }
+        HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        double mastery = hive.getTraitMastery(AdaptationTrait.MELEE_THORNS);
+        hive.reinforceTraitMastery(AdaptationTrait.MELEE_THORNS, 0.05);
+        triggerExposureIfFresh(mob, serverLevel, StimulusType.MELEE);
+        if (source.getEntity() instanceof LivingEntity attacker && attacker != mob) {
+            attacker.hurt(
+                    mob.damageSources().thorns(mob), Math.max(1.0F, dealt * 0.25F * (1.0F + 0.15F * (float) mastery)));
+            if (mob.hasSynergy(HiveSynergy.VENOMOUS_COUNTER)) {
+                attacker.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1));
+                attacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
+                mob.heal(1.5F);
             }
         }
     }
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof net.minecraft.world.entity.player.Player deadPlayer
-                && deadPlayer.level() instanceof ServerLevel serverLevel) {
-            double penalty = MycelialConfig.DEATH_THREAT_PENALTY.get();
-            if (penalty > 0.0) {
-                boolean killedByHive = event.getSource().getEntity() instanceof MycelialMob
-                        || deadPlayer.getLastHurtByMob() instanceof MycelialMob
-                        || deadPlayer.hasEffect(ModEffects.MYCELIAL_INFECTION)
-                        || deadPlayer.hasEffect(ModEffects.SPORE_ROT);
-                if (!killedByHive) {
-                    BlockPos nearestNode =
-                            PurificationZoneTracker.get(serverLevel).findNearestEnemyNode(deadPlayer.blockPosition());
-                    killedByHive = nearestNode != null && nearestNode.distSqr(deadPlayer.blockPosition()) <= 256.0;
-                }
-                if (killedByHive) {
-                    HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-                    hive.addThreatPenalty(penalty);
-                    deadPlayer.sendSystemMessage(Component.translatable(
-                                    "message.mycelialmind.hive_fed_on_death", String.format("%.1f", penalty))
-                            .withStyle(ChatFormatting.DARK_RED));
-                    notifyTierAdvancement(serverLevel, hive);
-                }
-            }
+        if (event.getEntity() instanceof Player deadPlayer && deadPlayer.level() instanceof ServerLevel serverLevel) {
+            handlePlayerDeathPenalty(event.getSource(), deadPlayer, serverLevel);
             return;
         }
         if (event.getEntity() instanceof MycelialMob deadMob && deadMob.level() instanceof ServerLevel serverLevel) {
-            if (!deadMob.isBossMob()) {
-                HiveBlackboard.recordSquadCasualty(serverLevel, deadMob.blockPosition());
-                if (deadMob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER) {
-                    SynapticCommandSystem.propagateLeaderDesync(
-                            serverLevel, deadMob, SynapticCommandSystem.DESYNC_DURATION_TICKS);
-                }
-            }
-            boolean highTraumaCause = event.getSource().getDirectEntity() instanceof NeutralizingSporeProjectile
-                    || event.getSource().getDirectEntity() instanceof PurifierGrenadeProjectile
-                    || event.getSource().is(DamageTypeTags.IS_EXPLOSION);
-            HiveBlackboard.getInfluenceMap(serverLevel)
-                    .addTrauma(deadMob.blockPosition(), highTraumaCause ? 0.45F : 0.30F);
-            boolean isFire = event.getSource().is(DamageTypeTags.IS_FIRE) || deadMob.isOnFire();
-            boolean inPylon = PurificationZoneTracker.get(serverLevel).isProtected(deadMob.blockPosition());
-            if (LivingBattlefieldSystem.shouldDropCarrion(deadMob.isBossMob(), isFire, inPylon)) {
-                HiveBlackboard.registerCarrion(
-                        serverLevel, deadMob.position(), LivingBattlefieldSystem.CARRION_TTL_TICKS);
-                serverLevel.sendParticles(
-                        ModParticles.NECROTIC_MIST.get(),
-                        deadMob.getX(),
-                        deadMob.getY() + 0.35,
-                        deadMob.getZ(),
-                        10,
-                        0.3,
-                        0.2,
-                        0.3,
-                        0.02);
-            }
-            HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
-            if (deadMob instanceof HiveCoreBossEntity) {
-                HiveCampaignProgressData.get(serverLevel).record(HiveCampaignProgressData.Evidence.HIVE_CORE_DEFEATED);
-            }
-            StimulusType cause = classifyDamage(event.getSource());
-            if (cause != null) {
-                hive.recordMobCasualty(cause);
-            }
-            hive.recordCombatHotspot(
-                    deadMob.blockPosition(),
-                    12.0,
-                    serverLevel.getGameTime(),
-                    cause != null ? cause : StimulusType.MELEE);
-            if (event.getSource().getEntity() instanceof LivingEntity attacker) {
-                HiveSwarmCoordinator.broadcastAlertCall(serverLevel, deadMob, attacker);
-            }
-            if (!deadMob.isBossMob()) {
-                dispatchSynapticInheritanceOnDeath(serverLevel, deadMob, hive, inPylon);
-                boolean hadSquadPeers = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.hasSquadPeers(
-                        serverLevel, deadMob.getUUID());
-                if (com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.onMemberDeath(
-                        serverLevel, deadMob.getUUID(), serverLevel.getGameTime())) {
-                    if (hadSquadPeers && event.getSource().getEntity() instanceof ServerPlayer) {
-                        HiveCampaignProgressData.get(serverLevel)
-                                .record(HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
-                    }
-                    serverLevel.sendParticles(
-                            ModParticles.DESYNC_FRAGMENT.get(),
-                            deadMob.getX(),
-                            deadMob.getY() + 0.9D,
-                            deadMob.getZ(),
-                            14,
-                            0.55D,
-                            0.45D,
-                            0.55D,
-                            0.05D);
-                }
-            }
-            if (event.getSource().getEntity() instanceof ServerPlayer killer) {
-                if (deadMob.getHiveStrain().isSchismStrain()) {
-                    PlayerDiplomacyData dip = killer.getData(ModAttachments.DIPLOMACY);
-                    dip.adjustReputation(deadMob.getHiveStrain(), -6);
-                    com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.adjustReputationWithSeal(
-                            dip, killer, deadMob.getHiveStrain().oppositeSchism(), 2);
-                    DiplomacySyncPayload.syncToPlayer(killer);
-                }
-                PlayerDiscoveryData discovery = killer.getData(ModAttachments.DISCOVERY);
-                discovery.recordSpecies(deadMob.getType());
-                discovery.recordStrain(deadMob.getHiveStrain());
-                for (AdaptationTrait trait : deadMob.getTraits()) {
-                    discovery.recordTrait(trait);
-                }
-                if (deadMob.isPrimordialVariant()) {
-                    discovery.incrementRareVariantsFound();
-                    PlayerDiscoveryData.unlockSecret(killer, ProgressionGoalEngine.SECRET_PRIMORDIAL_SPECIMEN);
-                }
-                if (deadMob instanceof HiveCoreBossEntity) {
-                    hive.promoteHighestTier(HiveProgressionTier.AWAKENED);
-                    discovery.recordMilestone(ProgressionGoalEngine.MILESTONE_HIVE_CORE_DEFEATED);
-                    for (ServerPlayer nearby : serverLevel.players()) {
-                        if (nearby != killer
-                                && nearby.blockPosition().distSqr(deadMob.blockPosition()) <= 48.0D * 48.0D) {
-                            PlayerDiscoveryData.unlockMilestone(
-                                    nearby, ProgressionGoalEngine.MILESTONE_HIVE_CORE_DEFEATED);
-                        }
-                    }
-                }
-                DiscoverySyncPayload.syncToPlayer(killer);
-            } else if (deadMob instanceof HiveCoreBossEntity) {
-                hive.promoteHighestTier(HiveProgressionTier.AWAKENED);
-                for (ServerPlayer nearby : serverLevel.players()) {
-                    if (nearby.blockPosition().distSqr(deadMob.blockPosition()) <= 48.0D * 48.0D) {
-                        PlayerDiscoveryData.unlockMilestone(nearby, ProgressionGoalEngine.MILESTONE_HIVE_CORE_DEFEATED);
-                    }
-                }
-            }
+            handleMycelialMobDeath(event.getSource(), deadMob, serverLevel);
             return;
         }
-        if (!MycelialConfig.INFECTION_CONVERSION_ENABLED.get()) {
-            return;
-        }
-        if (event.getEntity() instanceof Mob victim
+        if (MycelialConfig.INFECTION_CONVERSION_ENABLED.get()
+                && event.getEntity() instanceof Mob victim
                 && victim.level() instanceof ServerLevel serverLevel
                 && victim.hasEffect(ModEffects.MYCELIAL_INFECTION)) {
             tryConvertInfectedMob(serverLevel, victim, false);
+        }
+    }
+
+    private static void handlePlayerDeathPenalty(DamageSource source, Player deadPlayer, ServerLevel serverLevel) {
+        double penalty = MycelialConfig.DEATH_THREAT_PENALTY.get();
+        if (penalty <= 0.0) {
+            return;
+        }
+        boolean killedByHive = source.getEntity() instanceof MycelialMob
+                || deadPlayer.getLastHurtByMob() instanceof MycelialMob
+                || deadPlayer.hasEffect(ModEffects.MYCELIAL_INFECTION)
+                || deadPlayer.hasEffect(ModEffects.SPORE_ROT);
+        if (!killedByHive) {
+            BlockPos nearestNode =
+                    PurificationZoneTracker.get(serverLevel).findNearestEnemyNode(deadPlayer.blockPosition());
+            killedByHive = nearestNode != null && nearestNode.distSqr(deadPlayer.blockPosition()) <= 256.0;
+        }
+        if (killedByHive) {
+            HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+            hive.addThreatPenalty(penalty);
+            deadPlayer.sendSystemMessage(
+                    Component.translatable("message.mycelialmind.hive_fed_on_death", String.format("%.1f", penalty))
+                            .withStyle(ChatFormatting.DARK_RED));
+            notifyTierAdvancement(serverLevel, hive);
+        }
+    }
+
+    private static void handleMycelialMobDeath(DamageSource source, MycelialMob deadMob, ServerLevel serverLevel) {
+        if (!deadMob.isBossMob()) {
+            HiveBlackboard.recordSquadCasualty(serverLevel, deadMob.blockPosition());
+            if (deadMob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER) {
+                SynapticCommandSystem.propagateLeaderDesync(
+                        serverLevel, deadMob, SynapticCommandSystem.DESYNC_DURATION_TICKS);
+            }
+        }
+        boolean highTraumaCause = source.getDirectEntity() instanceof NeutralizingSporeProjectile
+                || source.getDirectEntity() instanceof PurifierGrenadeProjectile
+                || source.is(DamageTypeTags.IS_EXPLOSION);
+        HiveBlackboard.getInfluenceMap(serverLevel).addTrauma(deadMob.blockPosition(), highTraumaCause ? 0.45F : 0.30F);
+        boolean isFire = source.is(DamageTypeTags.IS_FIRE) || deadMob.isOnFire();
+        boolean inPylon = PurificationZoneTracker.get(serverLevel).isProtected(deadMob.blockPosition());
+        if (LivingBattlefieldSystem.shouldDropCarrion(deadMob.isBossMob(), isFire, inPylon)) {
+            HiveBlackboard.registerCarrion(serverLevel, deadMob.position(), LivingBattlefieldSystem.CARRION_TTL_TICKS);
+            serverLevel.sendParticles(
+                    ModParticles.NECROTIC_MIST.get(),
+                    deadMob.getX(),
+                    deadMob.getY() + 0.35,
+                    deadMob.getZ(),
+                    10,
+                    0.3,
+                    0.2,
+                    0.3,
+                    0.02);
+        }
+        HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        if (deadMob instanceof HiveCoreBossEntity) {
+            HiveCampaignProgressData.get(serverLevel).record(HiveCampaignProgressData.Evidence.HIVE_CORE_DEFEATED);
+        }
+        StimulusType cause = classifyDamage(source);
+        if (cause != null) {
+            hive.recordMobCasualty(cause);
+        }
+        hive.recordCombatHotspot(
+                deadMob.blockPosition(), 12.0, serverLevel.getGameTime(), cause != null ? cause : StimulusType.MELEE);
+        if (source.getEntity() instanceof LivingEntity attacker) {
+            HiveSwarmCoordinator.broadcastAlertCall(serverLevel, deadMob, attacker);
+        }
+        if (!deadMob.isBossMob()) {
+            handleNonBossSquadDeath(serverLevel, deadMob, hive, source, inPylon);
+        }
+        recordKillerDiscoveryAndBossMilestones(serverLevel, deadMob, hive, source);
+    }
+
+    private static void handleNonBossSquadDeath(
+            ServerLevel serverLevel,
+            MycelialMob deadMob,
+            HiveMindSavedData hive,
+            DamageSource source,
+            boolean inPylon) {
+        dispatchSynapticInheritanceOnDeath(serverLevel, deadMob, hive, inPylon);
+        boolean hadSquadPeers = com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.hasSquadPeers(
+                serverLevel, deadMob.getUUID());
+        if (com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.onMemberDeath(
+                serverLevel, deadMob.getUUID(), serverLevel.getGameTime())) {
+            if (hadSquadPeers && source.getEntity() instanceof ServerPlayer) {
+                HiveCampaignProgressData.get(serverLevel)
+                        .record(HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
+            }
+            serverLevel.sendParticles(
+                    ModParticles.DESYNC_FRAGMENT.get(),
+                    deadMob.getX(),
+                    deadMob.getY() + 0.9D,
+                    deadMob.getZ(),
+                    14,
+                    0.55D,
+                    0.45D,
+                    0.55D,
+                    0.05D);
+        }
+    }
+
+    private static void recordKillerDiscoveryAndBossMilestones(
+            ServerLevel serverLevel, MycelialMob deadMob, HiveMindSavedData hive, DamageSource source) {
+        if (!(source.getEntity() instanceof ServerPlayer killer)) {
+            if (deadMob instanceof HiveCoreBossEntity) {
+                hive.promoteHighestTier(HiveProgressionTier.AWAKENED);
+                awardHiveCoreMilestoneNearby(serverLevel, deadMob, null);
+            }
+            return;
+        }
+        if (deadMob.getHiveStrain().isSchismStrain()) {
+            PlayerDiplomacyData dip = killer.getData(ModAttachments.DIPLOMACY);
+            dip.adjustReputation(deadMob.getHiveStrain(), -6);
+            com.alex.mycelialmind.compat.curios.MycelialCuriosCompat.adjustReputationWithSeal(
+                    dip, killer, deadMob.getHiveStrain().oppositeSchism(), 2);
+            DiplomacySyncPayload.syncToPlayer(killer);
+        }
+        PlayerDiscoveryData discovery = killer.getData(ModAttachments.DISCOVERY);
+        discovery.recordSpecies(deadMob.getType());
+        discovery.recordStrain(deadMob.getHiveStrain());
+        for (AdaptationTrait trait : deadMob.getTraits()) {
+            discovery.recordTrait(trait);
+        }
+        if (deadMob.isPrimordialVariant()) {
+            discovery.incrementRareVariantsFound();
+            PlayerDiscoveryData.unlockSecret(killer, ProgressionGoalEngine.SECRET_PRIMORDIAL_SPECIMEN);
+        }
+        if (deadMob instanceof HiveCoreBossEntity) {
+            hive.promoteHighestTier(HiveProgressionTier.AWAKENED);
+            discovery.recordMilestone(ProgressionGoalEngine.MILESTONE_HIVE_CORE_DEFEATED);
+            awardHiveCoreMilestoneNearby(serverLevel, deadMob, killer);
+        }
+        DiscoverySyncPayload.syncToPlayer(killer);
+    }
+
+    private static void awardHiveCoreMilestoneNearby(
+            ServerLevel serverLevel,
+            MycelialMob deadMob,
+            @org.jetbrains.annotations.Nullable ServerPlayer excludeKiller) {
+        for (ServerPlayer nearby : serverLevel.players()) {
+            if (nearby != excludeKiller && nearby.blockPosition().distSqr(deadMob.blockPosition()) <= 48.0D * 48.0D) {
+                PlayerDiscoveryData.unlockMilestone(nearby, ProgressionGoalEngine.MILESTONE_HIVE_CORE_DEFEATED);
+            }
         }
     }
 

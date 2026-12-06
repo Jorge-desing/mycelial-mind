@@ -85,8 +85,63 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         return generateSinkholeAt(level, origin, random, source);
     }
 
+    private record SinkholePalette(
+            BlockState air,
+            BlockState mycelium,
+            BlockState stone,
+            BlockState archBrick,
+            BlockState pillar,
+            BlockState amberVein,
+            BlockState tendrils,
+            BlockState cap,
+            BlockState sporeBulb,
+            BlockState sporeVent,
+            BlockState sapMoss,
+            BlockState updraftVent,
+            BlockState water) {
+        static SinkholePalette create(BlockPos sourceNode) {
+            return new SinkholePalette(
+                    Blocks.AIR.defaultBlockState(),
+                    sourceNode == null
+                            ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()
+                            : Blocks.STONE.defaultBlockState(),
+                    ModBlocks.MYCELIAL_STONE.get().defaultBlockState(),
+                    ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState(),
+                    ModBlocks.CHITIN_PILLAR.get().defaultBlockState(),
+                    ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState(),
+                    ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState(),
+                    ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get().defaultBlockState(),
+                    ModBlocks.SPORE_BULB.get().defaultBlockState(),
+                    ModBlocks.SPORE_VENT.get().defaultBlockState(),
+                    ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState().setValue(RootSapMossBlock.SAP_READY, true),
+                    ModBlocks.SPORE_UPDRAFT_VENT.get().defaultBlockState(),
+                    Blocks.WATER.defaultBlockState());
+        }
+    }
+
     private static boolean generateSinkholeAt(
             WorldGenLevel level, BlockPos origin, RandomSource random, BlockPos sourceNode) {
+        if (!canPlaceSinkholeAt(level, origin)) {
+            return false;
+        }
+        HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
+        if (!tryReserveSinkholeLocation(level, origin, sourceNode, tier)) {
+            return false;
+        }
+
+        SinkholePalette p = SinkholePalette.create(sourceNode);
+        buildSurfaceCrownAndRim(level, origin, random, p);
+        buildTwilightThroat(level, origin, random, p);
+        buildRootCavernVault(level, origin, random, p);
+        buildNorthSapChamber(level, origin, random, p);
+        buildSouthRootTunnel(level, origin, random, p);
+        scatterCavernFloraAndTendrils(level, origin, random, p);
+        buildRootVaultAndFeatures(level, origin, random, tier, p);
+        spawnSinkholeFauna(level, origin, random);
+        return true;
+    }
+
+    private static boolean canPlaceSinkholeAt(WorldGenLevel level, BlockPos origin) {
         if (level.isOutsideBuildHeight(origin)
                 || origin.getY() + 6 >= level.getMaxBuildHeight()
                 || origin.getY() - 34 < level.getMinBuildHeight() + 4) {
@@ -94,48 +149,31 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         }
         BlockPos ground = origin.below();
         BlockState groundState = level.getBlockState(ground);
-        if (groundState.liquid()
-                || !level.getFluidState(origin).isEmpty()
-                || !level.getFluidState(ground).isEmpty()
-                || !groundState.isFaceSturdy(level, ground, Direction.UP)
-                || !TerrainPlacementPolicy.hasSuitableTwoRingSurfaceTerrain(level, origin, 4, 8, 4, 4)
-                || !TerrainPlacementPolicy.hasSafeSubterraneanSinkholeColumn(level, origin)) {
-            return false;
-        }
+        return !groundState.liquid()
+                && level.getFluidState(origin).isEmpty()
+                && level.getFluidState(ground).isEmpty()
+                && groundState.isFaceSturdy(level, ground, Direction.UP)
+                && TerrainPlacementPolicy.hasSuitableTwoRingSurfaceTerrain(level, origin, 4, 8, 4, 4)
+                && TerrainPlacementPolicy.hasSafeSubterraneanSinkholeColumn(level, origin);
+    }
 
-        HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
+    private static boolean tryReserveSinkholeLocation(
+            WorldGenLevel level, BlockPos origin, BlockPos sourceNode, HiveProgressionTier tier) {
+        if (!(level.getLevel() instanceof ServerLevel serverLevel)) {
+            return true;
+        }
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
         int minSpacing = StructureProgressionPolicy.sinkholeMinSpacing(tier);
         int minNodeClearance = StructureProgressionPolicy.sinkholeNodeClearance(tier);
-        if (level.getLevel() instanceof ServerLevel serverLevel) {
-            PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
-            if (tracker.isProtected(origin)
-                    || !tracker.tryReserveSinkhole(origin, minSpacing, minNodeClearance, sourceNode)) {
-                return false;
-            }
-        }
+        return !tracker.isProtected(origin)
+                && tracker.tryReserveSinkhole(origin, minSpacing, minNodeClearance, sourceNode);
+    }
 
-        BlockState air = Blocks.AIR.defaultBlockState();
-        BlockState mycelium = sourceNode == null
-                ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()
-                : Blocks.STONE.defaultBlockState();
-        BlockState stone = ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
-        BlockState archBrick = ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState();
-        BlockState pillar = ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
-        BlockState amberVein = ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
-        BlockState tendrils = ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState();
-        BlockState cap = ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get().defaultBlockState();
-        BlockState sporeBulb = ModBlocks.SPORE_BULB.get().defaultBlockState();
-        BlockState sporeVent = ModBlocks.SPORE_VENT.get().defaultBlockState();
-        BlockState sapMoss =
-                ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState().setValue(RootSapMossBlock.SAP_READY, true);
-        BlockState updraftVent = ModBlocks.SPORE_UPDRAFT_VENT.get().defaultBlockState();
-        BlockState water = Blocks.WATER.defaultBlockState();
+    private static void buildSurfaceCrownAndRim(
+            WorldGenLevel level, BlockPos origin, RandomSource random, SinkholePalette p) {
         int spawnedRimStrands = 0;
-
         long noiseSeed = origin.asLong() ^ 0x53494E4B484F4C45L;
         var biomePalette = TerrainPlacementPolicy.resolveSurfaceBiomePalette(level, origin);
-
-        // 1) Stratum 1: Surface Crown (irregular organic crater rim + outer creeping mycelium)
         for (int dx = -10; dx <= 10; dx++) {
             for (int dz = -10; dz <= 10; dz++) {
                 double dist = Math.sqrt(dx * dx + dz * dz);
@@ -143,210 +181,278 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 if (dist <= 3.6D) {
-                    for (int dy = 0; dy <= 5; dy++) {
-                        safeSetBlock(level, origin.offset(dx, dy, dz), air);
-                    }
+                    clearCraterColumn(level, origin, dx, dz, p.air());
                     continue;
                 }
-                var cell = MycelialFastNoise.domainWarpedCellular2D(
-                        (origin.getX() + dx) * 0.24D, (origin.getZ() + dz) * 0.24D, noiseSeed, 0.30D);
-                if (dist > 7.2D && cell.edge() < 0.38D) {
-                    continue;
-                }
-                BlockPos floorPos =
-                        findSurfaceFloor(level, origin.getX() + dx, origin.getY() - 1, origin.getZ() + dz, 3);
-                if (floorPos == null) {
-                    continue;
-                }
-                if (dist <= 5.8D) {
-                    BlockState rimMat = (dist <= 4.7D && random.nextFloat() < 0.35F) ? archBrick : stone;
-                    safeSetBlock(level, floorPos, rimMat);
-                    TerrainPlacementPolicy.anchorOrganicFoundation(
-                            level, floorPos.below(), 8, stone, archBrick, pos -> isSafeToOverwrite(level, pos));
-                    if (dist <= 5.2D && random.nextFloat() < 0.45F) {
-                        BlockPos crownLip = floorPos.above();
-                        if (isOpenAirOrReplaceable(level, crownLip)) {
-                            safeSetBlock(level, crownLip, random.nextFloat() < 0.25F ? archBrick : mycelium);
-                        }
-                    }
-                } else {
-                    boolean outerBiomeBlend = dist > 7.2D;
-                    boolean slopedRim = Math.abs(floorPos.getY() - (origin.getY() - 1)) >= 1;
-                    safeSetBlock(
-                            level,
-                            floorPos,
-                            random.nextFloat() < 0.72F ? mycelium : (slopedRim ? biomePalette.trimStone() : stone));
-                    TerrainPlacementPolicy.anchorOrganicFoundation(
-                            level,
-                            floorPos.below(),
-                            dist <= 8.0D ? 6 : 4,
-                            (outerBiomeBlend || slopedRim) ? biomePalette.outerSubFoundation() : stone,
-                            outerBiomeBlend ? biomePalette.rimAccent() : null,
-                            pos -> isSafeToOverwrite(level, pos));
-                    BlockPos top = floorPos.above();
-                    if (isOpenAirOrReplaceable(level, top)) {
-                        if (dist > 6.8D && spawnedRimStrands < 6 && random.nextFloat() < 0.14F) {
-                            BlockPos inward = top.offset(
-                                    Integer.compare(origin.getX(), top.getX()) * 2,
-                                    0,
-                                    Integer.compare(origin.getZ(), top.getZ()) * 2);
-                            var strand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
-                                    level.getLevel(), top, inward, 5, true, 0.72F);
-                            strand.setStrengthFloor(2);
-                            level.addFreshEntity(strand);
-                            spawnedRimStrands++;
-                        } else if (dist <= 7.0D && random.nextFloat() < 0.08F) {
-                            safeSetBlock(level, top, sporeVent);
-                        }
-                    }
-                }
+                spawnedRimStrands = placeRimColumn(
+                        level, origin, random, p, biomePalette, noiseSeed, dx, dz, dist, spawnedRimStrands);
             }
         }
-
-        // Ensure perimeter spore vents on the cardinal rim
         for (Direction dir : Direction.Plane.HORIZONTAL) {
             BlockPos probe = origin.relative(dir, 6);
             BlockPos floor = findSurfaceFloor(level, probe.getX(), origin.getY() - 1, probe.getZ(), 3);
             if (floor != null && isOpenAirOrReplaceable(level, floor.above())) {
-                safeSetBlock(level, floor, stone);
-                safeSetBlock(level, floor.above(), sporeVent);
+                safeSetBlock(level, floor, p.stone());
+                safeSetBlock(level, floor.above(), p.sporeVent());
             }
         }
+    }
 
-        // 2) Stratum 2: Twilight Throat (dy = -1 .. -21)
+    private static void clearCraterColumn(WorldGenLevel level, BlockPos origin, int dx, int dz, BlockState air) {
+        for (int dy = 0; dy <= 5; dy++) {
+            safeSetBlock(level, origin.offset(dx, dy, dz), air);
+        }
+    }
+
+    private static int placeRimColumn(
+            WorldGenLevel level,
+            BlockPos origin,
+            RandomSource random,
+            SinkholePalette p,
+            TerrainPlacementPolicy.BiomeBlendPalette biomePalette,
+            long noiseSeed,
+            int dx,
+            int dz,
+            double dist,
+            int spawnedRimStrands) {
+        var cell = MycelialFastNoise.domainWarpedCellular2D(
+                (origin.getX() + dx) * 0.24D, (origin.getZ() + dz) * 0.24D, noiseSeed, 0.30D);
+        if (dist > 7.2D && cell.edge() < 0.38D) {
+            return spawnedRimStrands;
+        }
+        BlockPos floorPos = findSurfaceFloor(level, origin.getX() + dx, origin.getY() - 1, origin.getZ() + dz, 3);
+        if (floorPos == null) {
+            return spawnedRimStrands;
+        }
+        if (dist <= 5.8D) {
+            placeInnerCraterRim(level, floorPos, dist, random, p);
+            return spawnedRimStrands;
+        }
+        return placeOuterCraterRim(level, origin, floorPos, dist, random, p, biomePalette, spawnedRimStrands);
+    }
+
+    private static void placeInnerCraterRim(
+            WorldGenLevel level, BlockPos floorPos, double dist, RandomSource random, SinkholePalette p) {
+        BlockState rimMat = (dist <= 4.7D && random.nextFloat() < 0.35F) ? p.archBrick() : p.stone();
+        safeSetBlock(level, floorPos, rimMat);
+        TerrainPlacementPolicy.anchorOrganicFoundation(
+                level, floorPos.below(), 8, p.stone(), p.archBrick(), pos -> isSafeToOverwrite(level, pos));
+        if (dist <= 5.2D && random.nextFloat() < 0.45F) {
+            BlockPos crownLip = floorPos.above();
+            if (isOpenAirOrReplaceable(level, crownLip)) {
+                safeSetBlock(level, crownLip, random.nextFloat() < 0.25F ? p.archBrick() : p.mycelium());
+            }
+        }
+    }
+
+    private static int placeOuterCraterRim(
+            WorldGenLevel level,
+            BlockPos origin,
+            BlockPos floorPos,
+            double dist,
+            RandomSource random,
+            SinkholePalette p,
+            TerrainPlacementPolicy.BiomeBlendPalette biomePalette,
+            int spawnedRimStrands) {
+        boolean outerBiomeBlend = dist > 7.2D;
+        boolean slopedRim = Math.abs(floorPos.getY() - (origin.getY() - 1)) >= 1;
+        safeSetBlock(
+                level,
+                floorPos,
+                random.nextFloat() < 0.72F ? p.mycelium() : (slopedRim ? biomePalette.trimStone() : p.stone()));
+        TerrainPlacementPolicy.anchorOrganicFoundation(
+                level,
+                floorPos.below(),
+                dist <= 8.0D ? 6 : 4,
+                (outerBiomeBlend || slopedRim) ? biomePalette.outerSubFoundation() : p.stone(),
+                outerBiomeBlend ? biomePalette.rimAccent() : null,
+                pos -> isSafeToOverwrite(level, pos));
+        BlockPos top = floorPos.above();
+        if (!isOpenAirOrReplaceable(level, top)) {
+            return spawnedRimStrands;
+        }
+        if (dist > 6.8D && spawnedRimStrands < 6 && random.nextFloat() < 0.14F) {
+            BlockPos inward = top.offset(
+                    Integer.compare(origin.getX(), top.getX()) * 2, 0, Integer.compare(origin.getZ(), top.getZ()) * 2);
+            var strand =
+                    new com.alex.mycelialmind.entity.HyphalVeinEntity(level.getLevel(), top, inward, 5, true, 0.72F);
+            strand.setStrengthFloor(2);
+            level.addFreshEntity(strand);
+            return spawnedRimStrands + 1;
+        }
+        if (dist <= 7.0D && random.nextFloat() < 0.08F) {
+            safeSetBlock(level, top, p.sporeVent());
+        }
+        return spawnedRimStrands;
+    }
+
+    private static void buildTwilightThroat(
+            WorldGenLevel level, BlockPos origin, RandomSource random, SinkholePalette p) {
         for (int dy = -1; dy >= -21; dy--) {
             double twistX = Math.sin(dy * 0.24D) * 1.1D;
             double twistZ = Math.cos(dy * 0.24D) * 1.1D;
-            boolean pillarBand = (Math.abs(dy) % 4) == 0;
-            boolean amberBand = (Math.abs(dy) % 3) == 0;
-
-            for (int dx = -6; dx <= 6; dx++) {
-                for (int dz = -6; dz <= 6; dz++) {
-                    double ox = dx - twistX;
-                    double oz = dz - twistZ;
-                    double dist = Math.sqrt(ox * ox + oz * oz);
-                    BlockPos p = origin.offset(dx, dy, dz);
-                    if (dist <= 3.35D) {
-                        safeSetBlock(level, p, air);
-                    } else if (dist <= 5.25D) {
-                        BlockState wallState = stone;
-                        if (pillarBand && (Math.abs(dx) <= 1 || Math.abs(dz) <= 1)) {
-                            wallState = pillar;
-                        } else if (amberBand && random.nextFloat() < 0.16F) {
-                            wallState = amberVein;
-                        } else if (random.nextFloat() < 0.14F) {
-                            wallState = archBrick;
-                        }
-                        safeSetBlock(level, p, wallState);
-                    }
-                }
-            }
-
-            // Spiral Root Cap Shelves every 3 blocks of depth
+            placeThroatSlice(level, origin, dy, twistX, twistZ, random, p);
             if ((Math.abs(dy) % 3) == 0 && dy <= -3 && dy >= -18) {
-                int stepIdx = Math.abs(dy) / 3;
-                double angle = stepIdx * (Math.PI * 0.55D);
-                int lx = (int) Math.round(twistX + Math.cos(angle) * 2.9D);
-                int lz = (int) Math.round(twistZ + Math.sin(angle) * 2.9D);
-                BlockPos ledgePos = origin.offset(lx, dy, lz);
-                Direction towardCenter = horizontalFacingTowardCenter(lx, lz);
-                BlockPos wallBehind = ledgePos.relative(towardCenter.getOpposite());
-                safeSetBlock(level, wallBehind, stone);
-                safeSetBlock(
-                        level,
-                        ledgePos,
-                        ModBlocks.ROOT_CAP_SHELF
-                                .get()
-                                .defaultBlockState()
-                                .setValue(RootCapShelfBlock.FACING, towardCenter));
-                BlockPos sideLedge = ledgePos.relative(towardCenter.getClockWise());
-                if (sideLedge.getX() != origin.getX() || sideLedge.getZ() != origin.getZ()) {
-                    safeSetBlock(level, sideLedge.relative(towardCenter.getOpposite()), stone);
-                    safeSetBlock(
-                            level,
-                            sideLedge,
-                            ModBlocks.ROOT_CAP_SHELF
-                                    .get()
-                                    .defaultBlockState()
-                                    .setValue(RootCapShelfBlock.FACING, towardCenter));
+                placeThroatShelfPair(level, origin, dy, twistX, twistZ, p.stone());
+            }
+        }
+    }
+
+    private static void placeThroatSlice(
+            WorldGenLevel level,
+            BlockPos origin,
+            int dy,
+            double twistX,
+            double twistZ,
+            RandomSource random,
+            SinkholePalette p) {
+        boolean pillarBand = (Math.abs(dy) % 4) == 0;
+        boolean amberBand = (Math.abs(dy) % 3) == 0;
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
+                double dist = Math.hypot(dx - twistX, dz - twistZ);
+                BlockPos pos = origin.offset(dx, dy, dz);
+                if (dist <= 3.35D) {
+                    safeSetBlock(level, pos, p.air());
+                } else if (dist <= 5.25D) {
+                    safeSetBlock(level, pos, selectThroatWallState(dx, dz, pillarBand, amberBand, random, p));
                 }
             }
         }
+    }
 
-        // 3) Stratum 3: Root Cavern (dy = -22 .. -32, vaulted chamber centered at origin.below(27))
+    private static BlockState selectThroatWallState(
+            int dx, int dz, boolean pillarBand, boolean amberBand, RandomSource random, SinkholePalette p) {
+        if (pillarBand && (Math.abs(dx) <= 1 || Math.abs(dz) <= 1)) {
+            return p.pillar();
+        }
+        if (amberBand && random.nextFloat() < 0.16F) {
+            return p.amberVein();
+        }
+        return random.nextFloat() < 0.14F ? p.archBrick() : p.stone();
+    }
+
+    private static void placeThroatShelfPair(
+            WorldGenLevel level, BlockPos origin, int dy, double twistX, double twistZ, BlockState stone) {
+        int stepIdx = Math.abs(dy) / 3;
+        double angle = stepIdx * (Math.PI * 0.55D);
+        int lx = (int) Math.round(twistX + Math.cos(angle) * 2.9D);
+        int lz = (int) Math.round(twistZ + Math.sin(angle) * 2.9D);
+        BlockPos ledgePos = origin.offset(lx, dy, lz);
+        Direction towardCenter = horizontalFacingTowardCenter(lx, lz);
+        BlockState shelf =
+                ModBlocks.ROOT_CAP_SHELF.get().defaultBlockState().setValue(RootCapShelfBlock.FACING, towardCenter);
+        safeSetBlock(level, ledgePos.relative(towardCenter.getOpposite()), stone);
+        safeSetBlock(level, ledgePos, shelf);
+        BlockPos sideLedge = ledgePos.relative(towardCenter.getClockWise());
+        if (sideLedge.getX() != origin.getX() || sideLedge.getZ() != origin.getZ()) {
+            safeSetBlock(level, sideLedge.relative(towardCenter.getOpposite()), stone);
+            safeSetBlock(level, sideLedge, shelf);
+        }
+    }
+
+    private static void buildRootCavernVault(
+            WorldGenLevel level, BlockPos origin, RandomSource random, SinkholePalette p) {
         int cavernCenterY = -27;
         for (int dx = -10; dx <= 10; dx++) {
             for (int dz = -10; dz <= 10; dz++) {
                 for (int dy = -22; dy >= -32; dy--) {
-                    double nx = dx / 9.0D;
-                    double nz = dz / 9.0D;
-                    double ny = (dy - cavernCenterY) / 5.0D;
-                    double ellip = nx * nx + ny * ny + nz * nz;
-                    BlockPos p = origin.offset(dx, dy, dz);
-
-                    if (dy == -32) {
-                        if (nx * nx + nz * nz <= 1.05D) {
-                            safeSetBlock(level, p, stone);
-                        }
-                    } else if (dy == -31) {
-                        double rHoriz = Math.sqrt(dx * dx + dz * dz);
-                        if (rHoriz <= 9.2D) {
-                            BlockState floorMat =
-                                    rHoriz <= 6.2D ? sapMoss : (random.nextFloat() < 0.65F ? mycelium : stone);
-                            safeSetBlock(level, p, floorMat);
-                        }
-                    } else if (ellip <= 0.78D) {
-                        safeSetBlock(level, p, air);
-                    } else if (ellip <= 1.16D) {
-                        // Preserve central throat opening at top of cavern (dy >= -23, horiz <= 3.35)
-                        double horiz = Math.sqrt(dx * dx + dz * dz);
-                        if (dy >= -23 && horiz <= 3.35D) {
-                            safeSetBlock(level, p, air);
-                        } else {
-                            BlockState shellMat = random.nextFloat() < 0.14F
-                                    ? amberVein
-                                    : (random.nextFloat() < 0.22F ? archBrick : stone);
-                            safeSetBlock(level, p, shellMat);
-                        }
-                    }
+                    placeCavernVaultVoxel(level, origin, dx, dy, dz, cavernCenterY, random, p);
                 }
             }
         }
+    }
 
-        // 3a) Lateral Gallery North: Humid Sap Chamber (dz = -7 .. -17) with shallow spring & abundant Root Sap Moss
+    private static void placeCavernVaultVoxel(
+            WorldGenLevel level,
+            BlockPos origin,
+            int dx,
+            int dy,
+            int dz,
+            int cavernCenterY,
+            RandomSource random,
+            SinkholePalette p) {
+        double nx = dx / 9.0D;
+        double nz = dz / 9.0D;
+        double ny = (dy - cavernCenterY) / 5.0D;
+        double ellip = nx * nx + ny * ny + nz * nz;
+        BlockPos pos = origin.offset(dx, dy, dz);
+        if (dy == -32) {
+            if (nx * nx + nz * nz <= 1.05D) {
+                safeSetBlock(level, pos, p.stone());
+            }
+            return;
+        }
+        if (dy == -31) {
+            double rHoriz = Math.sqrt(dx * dx + dz * dz);
+            if (rHoriz <= 9.2D) {
+                safeSetBlock(
+                        level,
+                        pos,
+                        rHoriz <= 6.2D ? p.sapMoss() : (random.nextFloat() < 0.65F ? p.mycelium() : p.stone()));
+            }
+            return;
+        }
+        if (ellip <= 0.78D) {
+            safeSetBlock(level, pos, p.air());
+        } else if (ellip <= 1.16D) {
+            boolean throatOpen = dy >= -23 && Math.hypot(dx, dz) <= 3.35D;
+            BlockState shellMat = throatOpen
+                    ? p.air()
+                    : (random.nextFloat() < 0.14F
+                            ? p.amberVein()
+                            : (random.nextFloat() < 0.22F ? p.archBrick() : p.stone()));
+            safeSetBlock(level, pos, shellMat);
+        }
+    }
+
+    private static void buildNorthSapChamber(
+            WorldGenLevel level, BlockPos origin, RandomSource random, SinkholePalette p) {
         for (int dz = -7; dz >= -17; dz--) {
             boolean doorway = dz >= -8;
             int halfW = doorway ? 2 : 5;
             for (int dx = -halfW; dx <= halfW; dx++) {
                 for (int dy = -25; dy >= -32; dy--) {
-                    BlockPos p = origin.offset(dx, dy, dz);
-                    boolean outerShell = dy == -32
-                            || dy == -25
-                            || (!doorway && (Math.abs(dx) == 5 || dz == -17))
-                            || (!doorway && dy == -26 && Math.abs(dx) >= 3)
-                            || (doorway && (Math.abs(dx) == 2 && dy == -26));
-                    if (outerShell) {
-                        BlockState shellMat = (!doorway && dy >= -29 && dy <= -26 && random.nextFloat() < 0.16F)
-                                ? amberVein
-                                : (random.nextFloat() < 0.18F ? archBrick : stone);
-                        safeSetBlock(level, p, shellMat);
-                        if (dy == -32) {
-                            anchorBaseDown(level, p.below(), 3, stone);
-                        }
-                    } else if (dy == -31) {
-                        boolean inSpring = !doorway && Math.abs(dx) <= 2 && dz <= -12 && dz >= -14;
-                        if (inSpring) {
-                            safeSetBlock(level, p, water);
-                        } else {
-                            safeSetBlock(level, p, sapMoss);
-                        }
-                    } else {
-                        safeSetBlock(level, p, air);
-                    }
+                    placeSapChamberVoxel(level, origin, dx, dy, dz, doorway, random, p);
                 }
             }
         }
-        // Scatter luminous flora & tendrils around North Sap Chamber edges
+        scatterNorthChamberFlora(level, origin, random, p);
+    }
+
+    private static void placeSapChamberVoxel(
+            WorldGenLevel level,
+            BlockPos origin,
+            int dx,
+            int dy,
+            int dz,
+            boolean doorway,
+            RandomSource random,
+            SinkholePalette p) {
+        BlockPos pos = origin.offset(dx, dy, dz);
+        boolean outerShell = dy == -32
+                || dy == -25
+                || (!doorway && (Math.abs(dx) == 5 || dz == -17))
+                || (!doorway && dy == -26 && Math.abs(dx) >= 3)
+                || (doorway && Math.abs(dx) == 2 && dy == -26);
+        if (outerShell) {
+            BlockState shellMat = (!doorway && dy >= -29 && dy <= -26 && random.nextFloat() < 0.16F)
+                    ? p.amberVein()
+                    : (random.nextFloat() < 0.18F ? p.archBrick() : p.stone());
+            safeSetBlock(level, pos, shellMat);
+            if (dy == -32) {
+                anchorBaseDown(level, pos.below(), 3, p.stone());
+            }
+        } else if (dy == -31) {
+            boolean inSpring = !doorway && Math.abs(dx) <= 2 && dz <= -12 && dz >= -14;
+            safeSetBlock(level, pos, inSpring ? p.water() : p.sapMoss());
+        } else {
+            safeSetBlock(level, pos, p.air());
+        }
+    }
+
+    private static void scatterNorthChamberFlora(
+            WorldGenLevel level, BlockPos origin, RandomSource random, SinkholePalette p) {
         for (int dz = -9; dz >= -16; dz--) {
             for (int dx = -4; dx <= 4; dx++) {
                 if (Math.abs(dx) <= 2 && dz <= -12 && dz >= -14) {
@@ -357,152 +463,178 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                         && isOpenAirOrReplaceable(level, floor.above())
                         && (Math.abs(dx) == 4 || dz == -16)
                         && random.nextFloat() < 0.35F) {
-                    safeSetBlock(level, floor.above(), random.nextFloat() < 0.65F ? cap : sporeBulb);
+                    safeSetBlock(level, floor.above(), random.nextFloat() < 0.65F ? p.cap() : p.sporeBulb());
                 }
                 BlockPos ceilHang = origin.offset(dx, -26, dz);
                 if (isOpenAirOrReplaceable(level, ceilHang)
                         && level.getBlockState(ceilHang.above()).isSolid()
                         && random.nextFloat() < 0.20F) {
-                    safeSetBlock(level, ceilHang, tendrils);
+                    safeSetBlock(level, ceilHang, p.tendrils());
                 }
             }
         }
+    }
 
-        // 3b) Lateral Gallery South: Winding Root Tunnel (dz = 7 .. 21) opening toward adjacent caves
-        int targetFloorDy = findSouthCaveTargetFloorDy(level, origin);
-        int floorDelta = targetFloorDy - (-31);
+    private static void buildSouthRootTunnel(
+            WorldGenLevel level, BlockPos origin, RandomSource random, SinkholePalette p) {
+        int floorDelta = findSouthCaveTargetFloorDy(level, origin) - (-31);
         for (int dz = 7; dz <= 21; dz++) {
             int cx = dz <= 9 ? 0 : (int) Math.round(Math.sin((dz - 9) * 0.45D) * 1.5D);
             int floorDy =
                     dz <= 10 ? -31 : (-31 + Integer.signum(floorDelta) * Math.min(Math.abs(floorDelta), (dz - 9) / 2));
-            boolean pillarRib = dz == 11 || dz == 15 || dz == 19;
-            boolean southMouth = dz == 21;
-            for (int ox = -2; ox <= 2; ox++) {
-                int rx = cx + ox;
-                for (int dy = floorDy + 5; dy >= floorDy - 1; dy--) {
-                    BlockPos p = origin.offset(rx, dy, dz);
-                    boolean insidePassage = (Math.abs(ox) <= 1 && dy >= floorDy + 1 && dy <= floorDy + 3)
-                            || (ox == 0 && dy == floorDy + 4);
-                    if (insidePassage) {
-                        safeSetBlock(level, p, air);
-                    } else if (!southMouth) {
-                        if (dy == floorDy - 1) {
-                            safeSetBlock(level, p, stone);
-                            anchorBaseDown(level, p.below(), 3, stone);
-                        } else if (dy == floorDy) {
-                            BlockState fState = (Math.abs(ox) == 1 && random.nextFloat() < 0.25F) ? mycelium : stone;
-                            safeSetBlock(level, p, fState);
-                        } else if (pillarRib && Math.abs(ox) == 2 && dy >= floorDy + 1 && dy <= floorDy + 4) {
-                            safeSetBlock(level, p, pillar);
-                        } else if (pillarRib && dy == floorDy + 5 && Math.abs(ox) <= 1) {
-                            safeSetBlock(level, p, archBrick);
-                        } else if (Math.abs(ox) == 2 && dy == floorDy + 2 && random.nextFloat() < 0.30F) {
-                            safeSetBlock(level, p, amberVein);
-                        } else {
-                            safeSetBlock(level, p, random.nextFloat() < 0.15F ? archBrick : stone);
-                        }
-                    } else if (dy == floorDy && Math.abs(ox) <= 1) {
-                        safeSetBlock(level, p, stone);
-                        anchorBaseDown(level, p.below(), 3, stone);
-                    }
-                }
-            }
-            if (!southMouth && (dz == 12 || dz == 18)) {
-                BlockPos veinPos = origin.offset(cx, floorDy + 1, dz);
-                if (level.getBlockState(veinPos.below()).isSolid()) {
-                    var strand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
-                            level.getLevel(), veinPos, veinPos.south(2), 5, true, 0.72F);
-                    strand.setStrengthFloor(2);
-                    level.addFreshEntity(strand);
-                }
-            }
-            if (dz == 15) {
-                BlockPos ventTunnelPos = origin.offset(cx + 1, floorDy + 1, dz);
-                if (level.getBlockState(ventTunnelPos.below()).isSolid()) {
-                    safeSetBlock(level, ventTunnelPos, sporeVent);
-                }
+            placeTunnelRing(level, origin, dz, cx, floorDy, random, p);
+            decorateTunnelSlice(level, origin, dz, cx, floorDy, p);
+        }
+    }
+
+    private static void placeTunnelRing(
+            WorldGenLevel level, BlockPos origin, int dz, int cx, int floorDy, RandomSource random, SinkholePalette p) {
+        boolean pillarRib = dz == 11 || dz == 15 || dz == 19;
+        boolean southMouth = dz == 21;
+        for (int ox = -2; ox <= 2; ox++) {
+            int rx = cx + ox;
+            for (int dy = floorDy + 5; dy >= floorDy - 1; dy--) {
+                placeTunnelVoxel(level, origin.offset(rx, dy, dz), ox, dy, floorDy, pillarRib, southMouth, random, p);
             }
         }
+    }
 
-        // Hang mycelial tendrils on cavern ceiling & throat overhangs
-        for (int dx = -7; dx <= 7; dx++) {
-            for (int dz = -7; dz <= 7; dz++) {
-                if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
-                    continue;
-                }
-                for (int dy = -24; dy >= -26; dy--) {
-                    BlockPos p = origin.offset(dx, dy, dz);
-                    if (isOpenAirOrReplaceable(level, p)
-                            && level.getBlockState(p.above()).isSolid()
-                            && random.nextFloat() < 0.16F) {
-                        safeSetBlock(level, p, tendrils);
-                    }
-                }
+    private static void placeTunnelVoxel(
+            WorldGenLevel level,
+            BlockPos pos,
+            int ox,
+            int dy,
+            int floorDy,
+            boolean pillarRib,
+            boolean southMouth,
+            RandomSource random,
+            SinkholePalette p) {
+        boolean insidePassage =
+                (Math.abs(ox) <= 1 && dy >= floorDy + 1 && dy <= floorDy + 3) || (ox == 0 && dy == floorDy + 4);
+        if (insidePassage) {
+            safeSetBlock(level, pos, p.air());
+            return;
+        }
+        if (southMouth) {
+            if (dy == floorDy && Math.abs(ox) <= 1) {
+                safeSetBlock(level, pos, p.stone());
+                anchorBaseDown(level, pos.below(), 3, p.stone());
+            }
+            return;
+        }
+        if (dy == floorDy - 1) {
+            safeSetBlock(level, pos, p.stone());
+            anchorBaseDown(level, pos.below(), 3, p.stone());
+            return;
+        }
+        safeSetBlock(level, pos, selectTunnelShellState(ox, dy, floorDy, pillarRib, random, p));
+    }
+
+    private static BlockState selectTunnelShellState(
+            int ox, int dy, int floorDy, boolean pillarRib, RandomSource random, SinkholePalette p) {
+        if (dy == floorDy) {
+            return (Math.abs(ox) == 1 && random.nextFloat() < 0.25F) ? p.mycelium() : p.stone();
+        }
+        if (pillarRib && Math.abs(ox) == 2 && dy >= floorDy + 1 && dy <= floorDy + 4) {
+            return p.pillar();
+        }
+        if (pillarRib && dy == floorDy + 5 && Math.abs(ox) <= 1) {
+            return p.archBrick();
+        }
+        if (Math.abs(ox) == 2 && dy == floorDy + 2 && random.nextFloat() < 0.30F) {
+            return p.amberVein();
+        }
+        return random.nextFloat() < 0.15F ? p.archBrick() : p.stone();
+    }
+
+    private static void decorateTunnelSlice(
+            WorldGenLevel level, BlockPos origin, int dz, int cx, int floorDy, SinkholePalette p) {
+        if (dz != 21 && (dz == 12 || dz == 18)) {
+            BlockPos veinPos = origin.offset(cx, floorDy + 1, dz);
+            if (level.getBlockState(veinPos.below()).isSolid()) {
+                var strand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                        level.getLevel(), veinPos, veinPos.south(2), 5, true, 0.72F);
+                strand.setStrengthFloor(2);
+                level.addFreshEntity(strand);
             }
         }
+        if (dz == 15) {
+            BlockPos ventTunnelPos = origin.offset(cx + 1, floorDy + 1, dz);
+            if (level.getBlockState(ventTunnelPos.below()).isSolid()) {
+                safeSetBlock(level, ventTunnelPos, p.sporeVent());
+            }
+        }
+    }
 
-        // Cavern flora scatter (outside central vent & pedestals)
+    private static void scatterCavernFloraAndTendrils(
+            WorldGenLevel level, BlockPos origin, RandomSource random, SinkholePalette p) {
         for (int dx = -7; dx <= 7; dx++) {
             for (int dz = -7; dz <= 7; dz++) {
+                if (!(Math.abs(dx) <= 1 && Math.abs(dz) <= 1)) {
+                    placeCeilingTendrilsAt(level, origin, dx, dz, random, p.tendrils());
+                }
                 double r = Math.sqrt(dx * dx + dz * dz);
-                if (r < 2.2D || r > 7.5D || (Math.abs(dx) >= 3 && Math.abs(dz) <= 1)) {
-                    continue;
-                }
-                BlockPos floor = origin.offset(dx, -31, dz);
-                BlockPos floraPos = floor.above();
-                if (level.getBlockState(floor).isSolid()
-                        && isOpenAirOrReplaceable(level, floraPos)
-                        && random.nextFloat() < 0.14F) {
-                    safeSetBlock(level, floraPos, random.nextFloat() < 0.65F ? cap : sporeBulb);
+                if (r >= 2.2D && r <= 7.5D && !(Math.abs(dx) >= 3 && Math.abs(dz) <= 1)) {
+                    BlockPos floor = origin.offset(dx, -31, dz);
+                    BlockPos floraPos = floor.above();
+                    if (level.getBlockState(floor).isSolid()
+                            && isOpenAirOrReplaceable(level, floraPos)
+                            && random.nextFloat() < 0.14F) {
+                        safeSetBlock(level, floraPos, random.nextFloat() < 0.65F ? p.cap() : p.sporeBulb());
+                    }
                 }
             }
         }
+    }
 
-        // Secret cracked-stone Root Vault chest alcove in NE North Chamber (4, -31, -16) behind cracked bricks
+    private static void placeCeilingTendrilsAt(
+            WorldGenLevel level, BlockPos origin, int dx, int dz, RandomSource random, BlockState tendrils) {
+        for (int dy = -24; dy >= -26; dy--) {
+            BlockPos pos = origin.offset(dx, dy, dz);
+            if (isOpenAirOrReplaceable(level, pos)
+                    && level.getBlockState(pos.above()).isSolid()
+                    && random.nextFloat() < 0.16F) {
+                safeSetBlock(level, pos, tendrils);
+            }
+        }
+    }
+
+    private static void buildRootVaultAndFeatures(
+            WorldGenLevel level, BlockPos origin, RandomSource random, HiveProgressionTier tier, SinkholePalette p) {
         safeSetBlock(level, origin.offset(3, -31, -16), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
         safeSetBlock(level, origin.offset(3, -30, -16), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
         safeSetBlock(level, origin.offset(4, -31, -15), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
         safeSetBlock(level, origin.offset(4, -30, -15), Blocks.CRACKED_DEEPSLATE_BRICKS.defaultBlockState());
-        safeSetBlock(level, origin.offset(4, -32, -16), stone);
+        safeSetBlock(level, origin.offset(4, -32, -16), p.stone());
         BlockPos sapVaultPos = origin.offset(4, -31, -16);
         if (safeSetBlock(level, sapVaultPos, Blocks.CHEST.defaultBlockState())
-                && level.getBlockEntity(sapVaultPos)
-                        instanceof net.minecraft.world.level.block.entity.ChestBlockEntity sapChest) {
+                && level.getBlockEntity(sapVaultPos) instanceof ChestBlockEntity sapChest) {
             MycelialLootSystem.populateStructureChest(
                     level,
                     sapVaultPos,
                     sapChest,
                     MycelialLootSystem.SINKHOLE_ROOT_VAULT,
                     random,
-                    com.alex.mycelialmind.world.structure.StructureProgressionPolicy.resolveTier(level),
+                    StructureProgressionPolicy.resolveTier(level),
                     false);
         }
 
-        // Central Spore Updraft Vent at origin.below(30) sitting on arch-brick socket
         BlockPos ventPos = origin.below(30);
-        safeSetBlock(level, ventPos.below(), archBrick);
+        safeSetBlock(level, ventPos.below(), p.archBrick());
         for (Direction dir : Direction.Plane.HORIZONTAL) {
-            safeSetBlock(level, ventPos.relative(dir).below(), archBrick);
+            safeSetBlock(level, ventPos.relative(dir).below(), p.archBrick());
         }
-        safeSetBlock(level, ventPos, updraftVent);
-        // Ensure vertical shaft above vent is clear of accidental obstructions
+        safeSetBlock(level, ventPos, p.updraftVent());
         for (int dy = -29; dy <= 2; dy++) {
-            safeSetBlock(level, origin.offset(0, dy, 0), air);
+            safeSetBlock(level, origin.offset(0, dy, 0), p.air());
         }
 
-        // Root Synaptic Node on elevated eastern plinth + embedded amber conduit to vent
         BlockPos nodePedestal = origin.offset(4, -30, 0);
         BlockPos nodePos = nodePedestal.above();
-        safeSetBlock(level, nodePedestal.below(), archBrick);
-        safeSetBlock(level, nodePedestal, archBrick);
+        safeSetBlock(level, nodePedestal.below(), p.archBrick());
+        safeSetBlock(level, nodePedestal, p.archBrick());
         SynapticNodeType nodeType = StructureProgressionPolicy.pickOutbreakNodeType(tier, random.nextFloat());
-        BlockState nodeState =
-                switch (nodeType) {
-                    case SENTINEL -> ModBlocks.SENTINEL_NODE.get().defaultBlockState();
-                    case INCUBATOR -> ModBlocks.INCUBATOR_NODE.get().defaultBlockState();
-                    case RELAY, SYMBIOTIC -> ModBlocks.MYCELIAL_NODE.get().defaultBlockState();
-                };
-        safeSetBlock(level, nodePos, nodeState);
+        safeSetBlock(level, nodePos, resolveNodeBlockState(nodeType));
         if (level.getLevel() instanceof ServerLevel serverLevel) {
             PurificationZoneTracker.get(serverLevel).addNode(nodePos, nodeType);
         }
@@ -514,20 +646,29 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                 origin.getY() - 20,
                 origin.getZ() + 10);
         VoxelStructureOps.placeSynapticConduit(
-                level, cavernBox, ventPos.below(), nodePedestal.below(), archBrick, amberVein);
+                level, cavernBox, ventPos.below(), nodePedestal.below(), p.archBrick(), p.amberVein());
 
-        // Root Vault Chest on western plinth
         BlockPos chestPlinth = origin.offset(-4, -31, 0);
         BlockPos chestPos = chestPlinth.above();
-        safeSetBlock(level, chestPlinth, archBrick);
+        safeSetBlock(level, chestPlinth, p.archBrick());
         BlockState chestState = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST);
         if (safeSetBlock(level, chestPos, chestState)
                 && level.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
             MycelialLootSystem.populateStructureChest(
                     level, chestPos, chest, MycelialLootSystem.SINKHOLE_ROOT_VAULT, random, tier, false);
         }
+    }
 
-        // Spawn native fauna (1 Root Keeper guardian + 2 Spore Gliders)
+    private static BlockState resolveNodeBlockState(SynapticNodeType nodeType) {
+        return switch (nodeType) {
+            case SENTINEL -> ModBlocks.SENTINEL_NODE.get().defaultBlockState();
+            case INCUBATOR -> ModBlocks.INCUBATOR_NODE.get().defaultBlockState();
+            case RELAY, SYMBIOTIC -> ModBlocks.MYCELIAL_NODE.get().defaultBlockState();
+        };
+    }
+
+    private static void spawnSinkholeFauna(WorldGenLevel level, BlockPos origin, RandomSource random) {
+        BlockPos nodePos = origin.offset(4, -29, 0);
         RootKeeperEntity keeper = ModEntities.ROOT_KEEPER.get().create(level.getLevel());
         if (keeper != null) {
             keeper.moveTo(
@@ -540,23 +681,22 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             keeper.setPersistenceRequired();
             level.addFreshEntity(keeper);
         }
-
         BlockPos gliderAnchor = origin.below(18);
         for (int i = 0; i < 2; i++) {
             SporeGliderEntity glider = ModEntities.SPORE_GLIDER.get().create(level.getLevel());
             if (glider != null) {
-                double gx = origin.getX() + (i == 0 ? 0.5D : 1.5D);
-                double gy = origin.getY() - (i == 0 ? 14.0D : 24.0D);
-                double gz = origin.getZ() + (i == 0 ? 0.5D : -1.0D);
-                glider.moveTo(gx, gy, gz, random.nextFloat() * 360.0F, 0.0F);
+                glider.moveTo(
+                        origin.getX() + (i == 0 ? 0.5D : 1.5D),
+                        origin.getY() - (i == 0 ? 14.0D : 24.0D),
+                        origin.getZ() + (i == 0 ? 0.5D : -1.0D),
+                        random.nextFloat() * 360.0F,
+                        0.0F);
                 glider.setHomeAnchor(gliderAnchor);
                 glider.finalizeSpawn(level, level.getCurrentDifficultyAt(gliderAnchor), MobSpawnType.STRUCTURE, null);
                 glider.setPersistenceRequired();
                 level.addFreshEntity(glider);
             }
         }
-
-        return true;
     }
 
     private static int findSouthCaveTargetFloorDy(WorldGenLevel level, BlockPos origin) {

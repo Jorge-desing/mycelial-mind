@@ -39,148 +39,172 @@ public final class HiveLifecycleSmokeClient {
             throw new IllegalStateException(
                     "HiveLifecycleSmoke FAILED: " + (failure != null ? failure : "timeout at stage " + stage));
         }
+        advanceLifecycleStage(mc);
+    }
+
+    private static void advanceLifecycleStage(Minecraft mc) {
         if ((stage == 0 || stage == 3)
                 && (mc.screen instanceof TitleScreen || mc.screen instanceof AccessibilityOnboardingScreen)) {
-            int world = stage == 0 ? 1 : 2;
-            stage = world == 1 ? 1 : 4;
-            LevelSettings settings = new LevelSettings(
-                    "hive_lifecycle_" + world,
-                    GameType.CREATIVE,
-                    false,
-                    Difficulty.NORMAL,
-                    true,
-                    new GameRules(),
-                    WorldDataConfiguration.DEFAULT);
-            mc.createWorldOpenFlows()
-                    .createFreshLevel(
-                            "hive_lifecycle_" + world + "_" + System.currentTimeMillis(),
-                            settings,
-                            new WorldOptions(481516L, true, false),
-                            reg -> reg.lookupOrThrow(Registries.WORLD_PRESET)
-                                    .getOrThrow(WorldPresets.FLAT)
-                                    .value()
-                                    .createWorldDimensions(),
-                            mc.screen);
+            createSmokeWorld(mc, stage == 0 ? 1 : 2);
             return;
         }
-        if (stage == 1 && mc.level != null && mc.player != null && mc.getSingleplayerServer() != null) {
+        if (stage == 1 && isWorldReady(mc)) {
             stage = 2;
-            mc.getSingleplayerServer().execute(() -> {
-                ServerLevel level = mc.getSingleplayerServer().overworld();
-                BlockPos target = new BlockPos(12, 70, 15);
-                Vec3 targetVec = Vec3.atCenterOf(target);
-                var cooldownId = mc.player.getUUID();
-                long globalTime = level.getGameTime();
-                com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.setTravelCooldown(
-                        level, cooldownId, globalTime + 400L);
-                var nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
-                if (nether == null) {
-                    failure = "missing Nether for unload test";
-                    return;
-                }
-                com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.onLevelUnload(
-                        new net.neoforged.neoforge.event.level.LevelEvent.Unload(nether));
-                if (com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.getTravelCooldownRemaining(
-                                nether, cooldownId, globalTime)
-                        != 400L) {
-                    failure = "unloading a different dimension cleared travel cooldown";
-                    return;
-                }
-                HiveBlackboard.reportTarget(level, target);
-                HiveBlackboard.reportNodeLoss(level, target);
-                HiveBlackboard.registerCarrion(level, targetVec, 200);
-                HiveBlackboard.getInfluenceMap(level).addTrauma(target, 0.70F);
-                if (!verifyTravel(
-                        level, mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()))) {
-                    failure = "survival mycorrhizal travel failed";
-                    return;
-                }
-                if (!verifySapInfusion(
-                        level, mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()))) {
-                    failure = "world A sap infusion or same-world cooldown failed";
-                    return;
-                }
-                if (!verifyDialectSiege(level)) {
-                    failure = "dialect siege disruption or world isolation failed";
-                    return;
-                }
-                if (!verifyNexusInfusions(
-                        level, mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()))) {
-                    failure = "world A nexus infusion cooldowns failed";
-                    return;
-                }
-                if (!target.equals(HiveBlackboard.getRecentTarget(level))
-                        || !target.equals(HiveBlackboard.getRallyNodePos(level))
-                        || HiveBlackboard.findNearestCarrion(level, targetVec, 8.0D) == null
-                        || HiveBlackboard.getInfluenceMap(level).sample(target).trauma() < 0.50F) {
-                    failure = "world A did not retain its reports, carrion, or trauma";
-                } else {
-                    previousLevel = level;
-                    stage = 21;
-                }
-            });
+            mc.getSingleplayerServer().execute(() -> executeWorldAVerification(mc));
         } else if (stage == 21) {
             stage = 22;
-            mc.level.disconnect();
-            mc.disconnect(new TitleScreen());
-            BlockPos target = new BlockPos(12, 70, 15);
-            Vec3 targetVec = Vec3.atCenterOf(target);
-            if (HiveBlackboard.getRecentTarget(previousLevel) != null
-                    || HiveBlackboard.getRallyNodePos(previousLevel) != null
-                    || HiveBlackboard.findNearestCarrion(previousLevel, targetVec, 8.0D) != null
-                    || HiveBlackboard.getInfluenceMap(previousLevel)
-                                    .sample(target)
-                                    .trauma()
-                            != 0.0F) {
-                failure = "world A reports, carrion, or trauma survived actual unload";
-            } else {
-                MycelialMind.LOGGER.info("HiveLifecycleSmoke: world A unloaded and reports/carrion/trauma cleared");
-                stage = 3;
-            }
-        } else if (stage == 4 && mc.level != null && mc.player != null && mc.getSingleplayerServer() != null) {
+            verifyWorldAUnloadAndDisconnect(mc);
+        } else if (stage == 4 && isWorldReady(mc)) {
             stage = 5;
-            mc.getSingleplayerServer().execute(() -> {
-                ServerLevel level = mc.getSingleplayerServer().overworld();
-                BlockPos target = new BlockPos(12, 70, 15);
-                Vec3 targetVec = Vec3.atCenterOf(target);
-                if (com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.getTravelCooldownRemaining(
-                                level, mc.player.getUUID(), level.getGameTime())
-                        != 0L) {
-                    failure = "world B inherited travel cooldown";
-                    return;
-                }
-                if (!verifySapInfusion(
-                        level, mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()))) {
-                    failure = "world B inherited world A's sap infusion cooldown";
-                    return;
-                }
-                if (!verifyDialectSiege(level)) {
-                    failure = "dialect siege disruption or world isolation failed";
-                    return;
-                }
-                if (!verifyNexusInfusions(
-                        level, mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID()))) {
-                    failure = "world B inherited a nexus infusion cooldown";
-                    return;
-                }
-                if (level == previousLevel
-                        || !level.dimension().equals(previousLevel.dimension())
-                        || HiveBlackboard.getRecentTarget(level) != null
-                        || HiveBlackboard.getRallyNodePos(level) != null
-                        || HiveBlackboard.findNearestCarrion(level, targetVec, 8.0D) != null
-                        || HiveBlackboard.getInfluenceMap(level).sample(target).trauma() != 0.0F) {
-                    failure =
-                            "world B inherited reports/carrion/trauma or did not use a distinct level in the same dimension";
-                } else {
-                    stage = 6;
-                }
-            });
+            mc.getSingleplayerServer().execute(() -> executeWorldBVerification(mc));
         } else if (stage == 6) {
-            if (holdTicks++ < Integer.getInteger("mycelialmind.hiveLifecycleHoldTicks", 0)) return;
-            MycelialMind.LOGGER.info(
-                    "HiveLifecycleSmoke PASSED: two integrated worlds in one JVM; unload cleared world A and world B is isolated");
-            mc.stop();
+            finishLifecycleSmokeIfReady(mc);
         }
+    }
+
+    private static void finishLifecycleSmokeIfReady(Minecraft mc) {
+        if (holdTicks++ < Integer.getInteger("mycelialmind.hiveLifecycleHoldTicks", 0)) {
+            return;
+        }
+        MycelialMind.LOGGER.info(
+                "HiveLifecycleSmoke PASSED: two integrated worlds in one JVM; unload cleared world A and world B is isolated");
+        mc.stop();
+    }
+
+    private static boolean isWorldReady(Minecraft mc) {
+        return mc.level != null && mc.player != null && mc.getSingleplayerServer() != null;
+    }
+
+    private static void createSmokeWorld(Minecraft mc, int world) {
+        stage = world == 1 ? 1 : 4;
+        LevelSettings settings = new LevelSettings(
+                "hive_lifecycle_" + world,
+                GameType.CREATIVE,
+                false,
+                Difficulty.NORMAL,
+                true,
+                new GameRules(),
+                WorldDataConfiguration.DEFAULT);
+        mc.createWorldOpenFlows()
+                .createFreshLevel(
+                        "hive_lifecycle_" + world + "_" + System.currentTimeMillis(),
+                        settings,
+                        new WorldOptions(481516L, true, false),
+                        reg -> reg.lookupOrThrow(Registries.WORLD_PRESET)
+                                .getOrThrow(WorldPresets.FLAT)
+                                .value()
+                                .createWorldDimensions(),
+                        mc.screen);
+    }
+
+    private static void executeWorldAVerification(Minecraft mc) {
+        ServerLevel level = mc.getSingleplayerServer().overworld();
+        BlockPos target = new BlockPos(12, 70, 15);
+        Vec3 targetVec = Vec3.atCenterOf(target);
+        var cooldownId = mc.player.getUUID();
+        long globalTime = level.getGameTime();
+        com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.setTravelCooldown(level, cooldownId, globalTime + 400L);
+        var nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        if (nether == null) {
+            failure = "missing Nether for unload test";
+            return;
+        }
+        com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.onLevelUnload(
+                new net.neoforged.neoforge.event.level.LevelEvent.Unload(nether));
+        if (com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.getTravelCooldownRemaining(
+                        nether, cooldownId, globalTime)
+                != 400L) {
+            failure = "unloading a different dimension cleared travel cooldown";
+            return;
+        }
+        HiveBlackboard.reportTarget(level, target);
+        HiveBlackboard.reportNodeLoss(level, target);
+        HiveBlackboard.registerCarrion(level, targetVec, 200);
+        HiveBlackboard.getInfluenceMap(level).addTrauma(target, 0.70F);
+        if (!runWorldGameplayProbes(level, mc, "world A")) {
+            return;
+        }
+        if (!target.equals(HiveBlackboard.getRecentTarget(level))
+                || !target.equals(HiveBlackboard.getRallyNodePos(level))
+                || HiveBlackboard.findNearestCarrion(level, targetVec, 8.0D) == null
+                || HiveBlackboard.getInfluenceMap(level).sample(target).trauma() < 0.50F) {
+            failure = "world A did not retain its reports, carrion, or trauma";
+            return;
+        }
+        previousLevel = level;
+        stage = 21;
+    }
+
+    private static void verifyWorldAUnloadAndDisconnect(Minecraft mc) {
+        mc.level.disconnect();
+        mc.disconnect(new TitleScreen());
+        BlockPos target = new BlockPos(12, 70, 15);
+        Vec3 targetVec = Vec3.atCenterOf(target);
+        if (HiveBlackboard.getRecentTarget(previousLevel) != null
+                || HiveBlackboard.getRallyNodePos(previousLevel) != null
+                || HiveBlackboard.findNearestCarrion(previousLevel, targetVec, 8.0D) != null
+                || HiveBlackboard.getInfluenceMap(previousLevel).sample(target).trauma() != 0.0F) {
+            failure = "world A reports, carrion, or trauma survived actual unload";
+            return;
+        }
+        MycelialMind.LOGGER.info("HiveLifecycleSmoke: world A unloaded and reports/carrion/trauma cleared");
+        stage = 3;
+    }
+
+    private static void executeWorldBVerification(Minecraft mc) {
+        ServerLevel level = mc.getSingleplayerServer().overworld();
+        BlockPos target = new BlockPos(12, 70, 15);
+        Vec3 targetVec = Vec3.atCenterOf(target);
+        if (com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.getTravelCooldownRemaining(
+                        level, mc.player.getUUID(), level.getGameTime())
+                != 0L) {
+            failure = "world B inherited travel cooldown";
+            return;
+        }
+        var serverPlayer = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+        if (!verifySapInfusion(level, serverPlayer)) {
+            failure = "world B inherited world A's sap infusion cooldown";
+            return;
+        }
+        if (!verifyDialectSiege(level)) {
+            failure = "dialect siege disruption or world isolation failed";
+            return;
+        }
+        if (!verifyNexusInfusions(level, serverPlayer)) {
+            failure = "world B inherited a nexus infusion cooldown";
+            return;
+        }
+        if (level == previousLevel
+                || !level.dimension().equals(previousLevel.dimension())
+                || HiveBlackboard.getRecentTarget(level) != null
+                || HiveBlackboard.getRallyNodePos(level) != null
+                || HiveBlackboard.findNearestCarrion(level, targetVec, 8.0D) != null
+                || HiveBlackboard.getInfluenceMap(level).sample(target).trauma() != 0.0F) {
+            failure = "world B inherited reports/carrion/trauma or did not use a distinct level in the same dimension";
+            return;
+        }
+        stage = 6;
+    }
+
+    private static boolean runWorldGameplayProbes(ServerLevel level, Minecraft mc, String worldLabel) {
+        var serverPlayer = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
+        if (!verifyTravel(level, serverPlayer)) {
+            failure = "survival mycorrhizal travel failed";
+            return false;
+        }
+        if (!verifySapInfusion(level, serverPlayer)) {
+            failure = worldLabel + " sap infusion or same-world cooldown failed";
+            return false;
+        }
+        if (!verifyDialectSiege(level)) {
+            failure = "dialect siege disruption or world isolation failed";
+            return false;
+        }
+        if (!verifyNexusInfusions(level, serverPlayer)) {
+            failure = worldLabel + " nexus infusion cooldowns failed";
+            return false;
+        }
+        return true;
     }
 
     private static boolean verifyTravel(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {

@@ -28,111 +28,142 @@ public final class WfcCavernLayout {
     private WfcCavernLayout() {}
 
     public static Tile[][] generate(int width, int height, long seed) {
-        int nTiles = Tile.values().length;
-        int fullMask = (1 << nTiles) - 1;
         Tile[] all = Tile.values();
+        int nTiles = all.length;
+        int fullMask = (1 << nTiles) - 1;
         Random rng = new Random(seed);
-
-        int[] compatN = new int[nTiles];
-        int[] compatE = new int[nTiles];
-        int[] compatS = new int[nTiles];
-        int[] compatW = new int[nTiles];
-        for (int i = 0; i < nTiles; i++) {
-            for (int j = 0; j < nTiles; j++) {
-                if (all[i].n == all[j].s) compatN[i] |= (1 << j);
-                if (all[i].e == all[j].w) compatE[i] |= (1 << j);
-                if (all[i].s == all[j].n) compatS[i] |= (1 << j);
-                if (all[i].w == all[j].e) compatW[i] |= (1 << j);
-            }
-        }
+        int[][] compat = buildCompatibilityTables(all);
 
         int[][] wave = new int[height][width];
         for (int attempt = 0; attempt < 8; attempt++) {
-            for (int y = 0; y < height; y++) {
-                Arrays.fill(wave[y], fullMask);
-            }
-            boolean failed = false;
-            while (true) {
-                int bestX = -1;
-                int bestY = -1;
-                int bestCount = nTiles + 1;
-                for (int y = 0; y < height; y++) {
-                    for (int x = 0; x < width; x++) {
-                        int c = Integer.bitCount(wave[y][x]);
-                        if (c == 0) {
-                            failed = true;
-                            break;
-                        }
-                        if (c > 1 && c < bestCount) {
-                            bestCount = c;
-                            bestX = x;
-                            bestY = y;
-                        }
-                    }
-                    if (failed) break;
-                }
-                if (failed || bestX < 0) break;
-
-                int mask = wave[bestY][bestX];
-                int pickIdx = rng.nextInt(Integer.bitCount(mask));
-                int chosenBit = 0;
-                for (int t = 0; t < nTiles; t++) {
-                    if ((mask & (1 << t)) != 0) {
-                        if (pickIdx == 0) {
-                            chosenBit = (1 << t);
-                            break;
-                        }
-                        pickIdx--;
-                    }
-                }
-                wave[bestY][bestX] = chosenBit;
-
-                Deque<int[]> stack = new ArrayDeque<>();
-                stack.push(new int[] {bestX, bestY});
-                while (!stack.isEmpty() && !failed) {
-                    int[] cur = stack.pop();
-                    int cx = cur[0];
-                    int cy = cur[1];
-                    int curMask = wave[cy][cx];
-                    int[][] dirs = {{0, -1, 0}, {1, 0, 1}, {0, 1, 2}, {-1, 0, 3}};
-                    for (int[] d : dirs) {
-                        int nx = cx + d[0];
-                        int ny = cy + d[1];
-                        if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-                        int allowed = 0;
-                        int[] table =
-                                switch (d[2]) {
-                                    case 0 -> compatN;
-                                    case 1 -> compatE;
-                                    case 2 -> compatS;
-                                    default -> compatW;
-                                };
-                        for (int t = 0; t < nTiles; t++) {
-                            if ((curMask & (1 << t)) != 0) allowed |= table[t];
-                        }
-                        int before = wave[ny][nx];
-                        int after = before & allowed;
-                        if (after == 0) {
-                            failed = true;
-                            break;
-                        }
-                        if (after != before) {
-                            wave[ny][nx] = after;
-                            stack.push(new int[] {nx, ny});
-                        }
-                    }
-                }
-            }
-            if (!failed) {
-                Tile[][] out = new Tile[height][width];
-                for (int y = 0; y < height; y++) {
-                    for (int x = 0; x < width; x++) {
-                        out[y][x] = all[Integer.numberOfTrailingZeros(wave[y][x])];
-                    }
-                }
-                return out;
+            if (trySolveWave(wave, width, height, fullMask, nTiles, compat, rng)) {
+                return decodeSolvedWave(wave, width, height, all);
             }
         }
+        return buildFallbackGrid(width, height);
+    }
+
+    private static int[][] buildCompatibilityTables(Tile[] all) {
+        int nTiles = all.length;
+        int[][] compat = new int[4][nTiles];
+        for (int i = 0; i < nTiles; i++) {
+            populateTileCompatibility(all, compat, i, nTiles);
+        }
+        return compat;
+    }
+
+    private static void populateTileCompatibility(Tile[] all, int[][] compat, int i, int nTiles) {
+        for (int j = 0; j < nTiles; j++) {
+            if (all[i].n == all[j].s) compat[0][i] |= (1 << j);
+            if (all[i].e == all[j].w) compat[1][i] |= (1 << j);
+            if (all[i].s == all[j].n) compat[2][i] |= (1 << j);
+            if (all[i].w == all[j].e) compat[3][i] |= (1 << j);
+        }
+    }
+
+    private static boolean trySolveWave(
+            int[][] wave, int width, int height, int fullMask, int nTiles, int[][] compat, Random rng) {
+        for (int y = 0; y < height; y++) {
+            Arrays.fill(wave[y], fullMask);
+        }
+        while (true) {
+            int[] best = findLowestEntropyCell(wave, width, height, nTiles);
+            if (best[0] == -2) {
+                return false;
+            }
+            if (best[0] < 0) {
+                return true;
+            }
+            int bx = best[0];
+            int by = best[1];
+            wave[by][bx] = pickRandomCollapsedMask(wave[by][bx], nTiles, rng);
+            if (!propagateFromCell(wave, width, height, nTiles, compat, bx, by)) {
+                return false;
+            }
+        }
+    }
+
+    private static int[] findLowestEntropyCell(int[][] wave, int width, int height, int nTiles) {
+        int bestX = -1;
+        int bestY = -1;
+        int bestCount = nTiles + 1;
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int c = Integer.bitCount(wave[y][x]);
+                if (c == 0) {
+                    return new int[] {-2, -2};
+                }
+                if (c > 1 && c < bestCount) {
+                    bestCount = c;
+                    bestX = x;
+                    bestY = y;
+                }
+            }
+        }
+        return new int[] {bestX, bestY};
+    }
+
+    private static int pickRandomCollapsedMask(int mask, int nTiles, Random rng) {
+        int pickIdx = rng.nextInt(Integer.bitCount(mask));
+        for (int t = 0; t < nTiles; t++) {
+            if ((mask & (1 << t)) != 0) {
+                if (pickIdx == 0) {
+                    return 1 << t;
+                }
+                pickIdx--;
+            }
+        }
+        return 0;
+    }
+
+    private static boolean propagateFromCell(
+            int[][] wave, int width, int height, int nTiles, int[][] compat, int startX, int startY) {
+        int[][] dirs = {{0, -1, 0}, {1, 0, 1}, {0, 1, 2}, {-1, 0, 3}};
+        Deque<int[]> stack = new ArrayDeque<>();
+        stack.push(new int[] {startX, startY});
+        while (!stack.isEmpty()) {
+            int[] cur = stack.pop();
+            int curMask = wave[cur[1]][cur[0]];
+            for (int[] d : dirs) {
+                int nx = cur[0] + d[0];
+                int ny = cur[1] + d[1];
+                if (nx < 0 || nx >= width || ny < 0 || ny >= height) {
+                    continue;
+                }
+                int after = wave[ny][nx] & computeAllowedNeighborMask(curMask, nTiles, compat[d[2]]);
+                if (after == 0) {
+                    return false;
+                }
+                if (after != wave[ny][nx]) {
+                    wave[ny][nx] = after;
+                    stack.push(new int[] {nx, ny});
+                }
+            }
+        }
+        return true;
+    }
+
+    private static int computeAllowedNeighborMask(int curMask, int nTiles, int[] table) {
+        int allowed = 0;
+        for (int t = 0; t < nTiles; t++) {
+            if ((curMask & (1 << t)) != 0) {
+                allowed |= table[t];
+            }
+        }
+        return allowed;
+    }
+
+    private static Tile[][] decodeSolvedWave(int[][] wave, int width, int height, Tile[] all) {
+        Tile[][] out = new Tile[height][width];
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                out[y][x] = all[Integer.numberOfTrailingZeros(wave[y][x])];
+            }
+        }
+        return out;
+    }
+
+    private static Tile[][] buildFallbackGrid(int width, int height) {
         Tile[][] fallback = new Tile[height][width];
         for (int y = 0; y < height; y++) {
             Arrays.fill(fallback[y], Tile.MYCELIUM_CORE);

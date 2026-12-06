@@ -158,176 +158,234 @@ public record SovereignColonyActionPayload(
         if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
             return;
         }
-        if (!SovereignNexusBlockEntity.isColonyActive(level, nexusPos) && !player.isCreative()) return;
-        if (player.isCreative()) nexus.enableAdministrativeOverride(level);
+        if (!SovereignNexusBlockEntity.isColonyActive(level, nexusPos) && !player.isCreative()) {
+            return;
+        }
+        if (player.isCreative()) {
+            nexus.enableAdministrativeOverride(level);
+        }
         SovereignColonyData colony = nexus.getOrCreateColony(level);
         boolean isOwner = player.getUUID().equals(colony.getOwnerId());
+        if (!dispatchBasicColonyAction(payload, level, player, nexus) && isOwner) {
+            dispatchOwnerColonyAction(payload, level, player, colony);
+        }
+        nexus.syncLiveWorkers(level, colony);
+        SovereignColonySyncPayload.syncToPlayer(player, nexusPos, false);
+    }
+
+    private static boolean dispatchBasicColonyAction(
+            SovereignColonyActionPayload payload,
+            ServerLevel level,
+            ServerPlayer player,
+            SovereignNexusBlockEntity nexus) {
         switch (payload.action()) {
             case ACTION_INCUBATE -> nexus.incubateSymbiont(
                     level, player, SymbiontCaste.fromIndex(payload.param()), false);
             case ACTION_UPGRADE_TIER -> nexus.upgradeTier(level, player, false);
             case ACTION_RECALL_ALL -> nexus.recallAllWorkers(level);
-            case ACTION_CYCLE_WORKER_CASTE -> {
-                if (level.getEntity(payload.targetWorkerId()) instanceof ColonySymbiontEntity worker) {
-                    nexus.setWorkerCaste(
-                            level, payload.targetWorkerId(), worker.getCaste().next());
-                }
-            }
+            case ACTION_CYCLE_WORKER_CASTE -> cycleWorkerCaste(payload, level, nexus);
             case ACTION_TOGGLE_WORKER_STANDBY -> nexus.toggleWorkerStandby(level, payload.targetWorkerId());
             case ACTION_REQUEST_SYNC -> {}
-            case ACTION_ADOPT_SITE_MEMORY -> {
-                if (isOwner) {
-                    ColonySiteMemory memory = colony.getSiteMemory(payload.sourceSitePos());
-                    if (memory != null && memory.adoptTrialHabit()) {
-                        SovereignColonySavedData.get(level).setDirty();
-                    }
-                }
+            default -> {
+                return false;
             }
-            case ACTION_FORGET_SITE_MEMORY -> {
-                if (isOwner) {
-                    ColonySiteMemory memory = colony.getSiteMemory(payload.sourceSitePos());
-                    if (memory != null) {
-                        memory.forget();
-                        SovereignColonyData.MemoryTransferSnapshot transfer = colony.getMemoryTransferSnapshot();
-                        if (transfer != null
-                                && (transfer.sourcePos().equals(payload.sourceSitePos())
-                                        || transfer.targetPos().equals(payload.sourceSitePos()))) {
-                            colony.cancelMemoryTransfer();
-                        }
-                        SovereignColonySavedData.get(level).setDirty();
-                    }
-                }
-            }
-            case ACTION_TEACH_SITE_MEMORY -> {
-                if (isOwner
-                        && colony.startMemoryTransfer(
-                                payload.sourceSitePos(), payload.targetSitePos(), level.getGameTime())) {
-                    SovereignColonySavedData.get(level).setDirty();
-                }
-            }
-            case ACTION_CANCEL_MEMORY_TRANSFER -> {
-                if (isOwner && colony.getMemoryTransferSnapshot() != null) {
-                    colony.cancelMemoryTransfer();
-                    SovereignColonySavedData.get(level).setDirty();
-                }
-            }
-            case ACTION_SET_RECONSTRUCTION_SUCCESSOR -> {
-                if (isOwner && colony.setReconstructionSuccessor(payload.sourceSitePos(), payload.targetSitePos())) {
-                    SovereignColonySavedData.get(level).setDirty();
-                }
-            }
-            case ACTION_CALL_RECONSTRUCTION_WITNESS -> {
-                if (isOwner) {
-                    ColonyWitnessMemory.Type type = ColonyWitnessMemory.Type.fromIndex(payload.param());
-                    ColonyReconstruction entry = colony.getReconstruction(payload.sourceSitePos());
-                    ColonyWitnessMemory memory = type == null
-                            ? null
-                            : colony.getWitnessMemory(payload.targetWorkerId(), payload.sourceSitePos(), type);
-                    if (entry != null && memory != null) {
-                        ColonyReconstructionStatus status =
-                                ColonyReconstructionDirector.getCandidateStatus(level, colony, entry, memory);
-                        if ((status == ColonyReconstructionStatus.READY
-                                        || status == ColonyReconstructionStatus.NO_PATH
-                                        || status == ColonyReconstructionStatus.HABIT_ALREADY_PRESENT)
-                                && colony.beginReconstructionTrip(
-                                        payload.sourceSitePos(), payload.targetWorkerId(), type)) {
-                            SovereignColonySavedData.get(level).setDirty();
-                        } else {
-                            player.displayClientMessage(
-                                    Component.translatable(
-                                            "message.mycelialmind.colony.reconstruction_unavailable",
-                                            Component.translatable(status.translationKey())),
-                                    true);
-                        }
-                    }
-                }
-            }
-            case ACTION_ABANDON_RECONSTRUCTION -> {
-                if (isOwner && colony.abandonReconstruction(payload.sourceSitePos())) {
-                    SovereignColonySavedData.get(level).setDirty();
-                }
-            }
-            case ACTION_START_DIALECT_LESSON -> {
-                int meaningIndex = payload.param() & 3;
-                int call = (payload.param() >> 2) & 15;
-                boolean coinage = (payload.param() & 64) != 0;
-                if (isOwner) {
-                    ColonySiteHabit meaning = ColonySiteHabit.fromIndex(meaningIndex);
-                    if (colony.startDialectLesson(
-                            payload.sourceSitePos(),
-                            payload.targetSitePos(),
-                            meaning,
-                            call,
-                            payload.targetWorkerId(),
-                            payload.teacherId(),
-                            coinage)) {
-                        SovereignColonySavedData.get(level).setDirty();
-                    } else {
-                        var sourceDialect = colony.getDialect(payload.sourceSitePos());
-                        var targetDialect = colony.getDialect(payload.targetSitePos());
-                        ColonySiteHabit sourceMeaning =
-                                sourceDialect == null ? ColonySiteHabit.NONE : sourceDialect.meaningForCall(call);
-                        ColonySiteHabit targetMeaning =
-                                targetDialect == null ? ColonySiteHabit.NONE : targetDialect.meaningForCall(call);
-                        ColonySiteHabit conflict = targetMeaning != meaning && targetMeaning != ColonySiteHabit.NONE
-                                ? targetMeaning
-                                : sourceMeaning != meaning ? sourceMeaning : ColonySiteHabit.NONE;
-                        player.displayClientMessage(
-                                conflict == ColonySiteHabit.NONE
-                                        ? Component.translatable("message.mycelialmind.colony.dialect_unavailable")
-                                        : Component.translatable(
-                                                "message.mycelialmind.colony.dialect_conflict",
-                                                Component.translatable(meaning.translationKey()),
-                                                Component.translatable(conflict.translationKey())),
-                                true);
-                        if (conflict != ColonySiteHabit.NONE) {
-                            level.playSound(
-                                    null,
-                                    payload.sourceSitePos(),
-                                    ModSounds.COLONY_DIALECT_CONFLICT.get(),
-                                    SoundSource.BLOCKS,
-                                    0.78F,
-                                    0.96F);
-                        }
-                    }
-                }
-            }
-            case ACTION_CANCEL_DIALECT_LESSON -> {
-                if (isOwner && colony.getDialectLesson() != null) {
-                    var cancelled = colony.getDialectLesson();
-                    colony.cancelDialectLesson();
-                    SovereignColonySavedData.get(level).setDirty();
-                    ColonyDialectCallDirector.notifyNearbyPlayers(
-                            level,
-                            cancelled.source(),
-                            Component.translatable(
-                                    "message.mycelialmind.colony.dialect_cancelled",
-                                    Component.translatable(cancelled.meaning().translationKey())));
-                }
-            }
-            case ACTION_CLEAR_DIALECT_CALL -> {
-                if (isOwner && colony.clearDialectCall(payload.sourceSitePos(), payload.param())) {
-                    SovereignColonySavedData.get(level).setDirty();
-                    level.playSound(
-                            null,
-                            payload.sourceSitePos(),
-                            ModSounds.COLONY_DIALECT_CONFLICT.get(),
-                            SoundSource.BLOCKS,
-                            0.72F,
-                            1.12F);
-                    ColonyDialectCallDirector.notifyNearbyPlayers(
-                            level,
-                            payload.sourceSitePos(),
-                            Component.translatable(
-                                    "message.mycelialmind.colony.dialect_cleared",
-                                    (payload.param() / 3) + 1,
-                                    (payload.param() % 3) + 1));
-                }
-            }
+        }
+        return true;
+    }
+
+    private static void cycleWorkerCaste(
+            SovereignColonyActionPayload payload, ServerLevel level, SovereignNexusBlockEntity nexus) {
+        if (level.getEntity(payload.targetWorkerId()) instanceof ColonySymbiontEntity worker) {
+            nexus.setWorkerCaste(
+                    level, payload.targetWorkerId(), worker.getCaste().next());
+        }
+    }
+
+    private static void dispatchOwnerColonyAction(
+            SovereignColonyActionPayload payload, ServerLevel level, ServerPlayer player, SovereignColonyData colony) {
+        switch (payload.action()) {
+            case ACTION_ADOPT_SITE_MEMORY -> handleAdoptSiteMemory(payload, level, colony);
+            case ACTION_FORGET_SITE_MEMORY -> handleForgetSiteMemory(payload, level, colony);
+            case ACTION_TEACH_SITE_MEMORY -> handleTeachSiteMemory(payload, level, colony);
+            case ACTION_CANCEL_MEMORY_TRANSFER -> handleCancelMemoryTransfer(level, colony);
+            case ACTION_SET_RECONSTRUCTION_SUCCESSOR -> handleSetReconstructionSuccessor(payload, level, colony);
+            case ACTION_CALL_RECONSTRUCTION_WITNESS -> handleCallReconstructionWitness(payload, level, player, colony);
+            case ACTION_ABANDON_RECONSTRUCTION -> handleAbandonReconstruction(payload, level, colony);
+            case ACTION_START_DIALECT_LESSON -> handleStartDialectLesson(payload, level, player, colony);
+            case ACTION_CANCEL_DIALECT_LESSON -> handleCancelDialectLesson(level, colony);
+            case ACTION_CLEAR_DIALECT_CALL -> handleClearDialectCall(payload, level, colony);
             default -> {}
         }
-        nexus.syncLiveWorkers(level, colony);
-        SovereignColonySyncPayload.syncToPlayer(player, nexusPos, false);
+    }
+
+    private static void handleAdoptSiteMemory(
+            SovereignColonyActionPayload payload, ServerLevel level, SovereignColonyData colony) {
+        ColonySiteMemory memory = colony.getSiteMemory(payload.sourceSitePos());
+        if (memory != null && memory.adoptTrialHabit()) {
+            SovereignColonySavedData.get(level).setDirty();
+        }
+    }
+
+    private static void handleForgetSiteMemory(
+            SovereignColonyActionPayload payload, ServerLevel level, SovereignColonyData colony) {
+        ColonySiteMemory memory = colony.getSiteMemory(payload.sourceSitePos());
+        if (memory == null) {
+            return;
+        }
+        memory.forget();
+        SovereignColonyData.MemoryTransferSnapshot transfer = colony.getMemoryTransferSnapshot();
+        if (transfer != null
+                && (transfer.sourcePos().equals(payload.sourceSitePos())
+                        || transfer.targetPos().equals(payload.sourceSitePos()))) {
+            colony.cancelMemoryTransfer();
+        }
+        SovereignColonySavedData.get(level).setDirty();
+    }
+
+    private static void handleTeachSiteMemory(
+            SovereignColonyActionPayload payload, ServerLevel level, SovereignColonyData colony) {
+        if (colony.startMemoryTransfer(payload.sourceSitePos(), payload.targetSitePos(), level.getGameTime())) {
+            SovereignColonySavedData.get(level).setDirty();
+        }
+    }
+
+    private static void handleCancelMemoryTransfer(ServerLevel level, SovereignColonyData colony) {
+        if (colony.getMemoryTransferSnapshot() != null) {
+            colony.cancelMemoryTransfer();
+            SovereignColonySavedData.get(level).setDirty();
+        }
+    }
+
+    private static void handleSetReconstructionSuccessor(
+            SovereignColonyActionPayload payload, ServerLevel level, SovereignColonyData colony) {
+        if (colony.setReconstructionSuccessor(payload.sourceSitePos(), payload.targetSitePos())) {
+            SovereignColonySavedData.get(level).setDirty();
+        }
+    }
+
+    private static void handleAbandonReconstruction(
+            SovereignColonyActionPayload payload, ServerLevel level, SovereignColonyData colony) {
+        if (colony.abandonReconstruction(payload.sourceSitePos())) {
+            SovereignColonySavedData.get(level).setDirty();
+        }
+    }
+
+    private static void handleCallReconstructionWitness(
+            SovereignColonyActionPayload payload, ServerLevel level, ServerPlayer player, SovereignColonyData colony) {
+        ColonyWitnessMemory.Type type = ColonyWitnessMemory.Type.fromIndex(payload.param());
+        ColonyReconstruction entry = colony.getReconstruction(payload.sourceSitePos());
+        ColonyWitnessMemory memory =
+                type == null ? null : colony.getWitnessMemory(payload.targetWorkerId(), payload.sourceSitePos(), type);
+        if (entry == null || memory == null) {
+            return;
+        }
+        ColonyReconstructionStatus status =
+                ColonyReconstructionDirector.getCandidateStatus(level, colony, entry, memory);
+        if (isReconstructionWitnessCallable(status)
+                && colony.beginReconstructionTrip(payload.sourceSitePos(), payload.targetWorkerId(), type)) {
+            SovereignColonySavedData.get(level).setDirty();
+        } else {
+            player.displayClientMessage(
+                    Component.translatable(
+                            "message.mycelialmind.colony.reconstruction_unavailable",
+                            Component.translatable(status.translationKey())),
+                    true);
+        }
+    }
+
+    private static boolean isReconstructionWitnessCallable(ColonyReconstructionStatus status) {
+        return status == ColonyReconstructionStatus.READY
+                || status == ColonyReconstructionStatus.NO_PATH
+                || status == ColonyReconstructionStatus.HABIT_ALREADY_PRESENT;
+    }
+
+    private static void handleStartDialectLesson(
+            SovereignColonyActionPayload payload, ServerLevel level, ServerPlayer player, SovereignColonyData colony) {
+        int meaningIndex = payload.param() & 3;
+        int call = (payload.param() >> 2) & 15;
+        boolean coinage = (payload.param() & 64) != 0;
+        ColonySiteHabit meaning = ColonySiteHabit.fromIndex(meaningIndex);
+        if (colony.startDialectLesson(
+                payload.sourceSitePos(),
+                payload.targetSitePos(),
+                meaning,
+                call,
+                payload.targetWorkerId(),
+                payload.teacherId(),
+                coinage)) {
+            SovereignColonySavedData.get(level).setDirty();
+            return;
+        }
+        ColonySiteHabit conflict =
+                resolveDialectConflict(colony, payload.sourceSitePos(), payload.targetSitePos(), meaning, call);
+        player.displayClientMessage(
+                conflict == ColonySiteHabit.NONE
+                        ? Component.translatable("message.mycelialmind.colony.dialect_unavailable")
+                        : Component.translatable(
+                                "message.mycelialmind.colony.dialect_conflict",
+                                Component.translatable(meaning.translationKey()),
+                                Component.translatable(conflict.translationKey())),
+                true);
+        if (conflict != ColonySiteHabit.NONE) {
+            level.playSound(
+                    null,
+                    payload.sourceSitePos(),
+                    ModSounds.COLONY_DIALECT_CONFLICT.get(),
+                    SoundSource.BLOCKS,
+                    0.78F,
+                    0.96F);
+        }
+    }
+
+    private static ColonySiteHabit resolveDialectConflict(
+            SovereignColonyData colony, BlockPos sourcePos, BlockPos targetPos, ColonySiteHabit meaning, int call) {
+        var sourceDialect = colony.getDialect(sourcePos);
+        var targetDialect = colony.getDialect(targetPos);
+        ColonySiteHabit sourceMeaning =
+                sourceDialect == null ? ColonySiteHabit.NONE : sourceDialect.meaningForCall(call);
+        ColonySiteHabit targetMeaning =
+                targetDialect == null ? ColonySiteHabit.NONE : targetDialect.meaningForCall(call);
+        if (targetMeaning != meaning && targetMeaning != ColonySiteHabit.NONE) {
+            return targetMeaning;
+        }
+        return sourceMeaning != meaning ? sourceMeaning : ColonySiteHabit.NONE;
+    }
+
+    private static void handleCancelDialectLesson(ServerLevel level, SovereignColonyData colony) {
+        if (colony.getDialectLesson() == null) {
+            return;
+        }
+        var cancelled = colony.getDialectLesson();
+        colony.cancelDialectLesson();
+        SovereignColonySavedData.get(level).setDirty();
+        ColonyDialectCallDirector.notifyNearbyPlayers(
+                level,
+                cancelled.source(),
+                Component.translatable(
+                        "message.mycelialmind.colony.dialect_cancelled",
+                        Component.translatable(cancelled.meaning().translationKey())));
+    }
+
+    private static void handleClearDialectCall(
+            SovereignColonyActionPayload payload, ServerLevel level, SovereignColonyData colony) {
+        if (!colony.clearDialectCall(payload.sourceSitePos(), payload.param())) {
+            return;
+        }
+        SovereignColonySavedData.get(level).setDirty();
+        level.playSound(
+                null,
+                payload.sourceSitePos(),
+                ModSounds.COLONY_DIALECT_CONFLICT.get(),
+                SoundSource.BLOCKS,
+                0.72F,
+                1.12F);
+        ColonyDialectCallDirector.notifyNearbyPlayers(
+                level,
+                payload.sourceSitePos(),
+                Component.translatable(
+                        "message.mycelialmind.colony.dialect_cleared",
+                        (payload.param() / 3) + 1,
+                        (payload.param() % 3) + 1));
     }
 
     public static void sendClearDialectCall(BlockPos nexusPos, BlockPos sitePos, int call) {

@@ -74,57 +74,83 @@ public final class AcidSpitterCombatBehaviour extends HiveBehaviour<MycelialMob>
             setAction(mob, Action.HOLD, null, gameTime);
             return;
         }
-
         HiveOrder order = HiveBrainBridge.getHiveOrder(mob);
         if (order != HiveBlackboard.getOrder(level)) {
             order = HiveOrder.NONE;
         }
-        BlockPos rally =
-                order == HiveOrder.RALLY_NODE && !mob.isDesynced() && HiveBlackboard.getRallyNodePos(level) != null
-                        ? validNode(level, HiveBrainBridge.getNearestNodePos(mob))
-                        : null;
+        BlockPos rally = resolveActiveRallyPos(level, mob, order);
         if (target != null) {
-            double distanceSqr = mob.distanceToSqr(target);
-            mob.getLookControl().setLookAt(target, 30, 30);
-            if (distanceSqr < 25 || HiveUtilityEvaluator.evaluateKiteUtility(mob, target) >= 0.60F) {
-                setAction(mob, Action.RETREAT, null, gameTime);
-                BlockPos currentDest = mob.getNavigation().getTargetPos();
-                boolean needsRetreatRoute = mob.getNavigation().isDone()
-                        || currentDest == null
-                        || Vec3.atBottomCenterOf(currentDest).distanceToSqr(target.position()) <= distanceSqr + 0.5D;
-                if (needsRetreatRoute && gameTime >= nextRouteAt) {
-                    BlockPos refuge = rally != null ? rally : validNode(level, HiveBrainBridge.getNearestNodePos(mob));
-                    Vec3 direction = KitingRetreatGoal.computeTacticalRetreatDirection(mob, target, refuge);
-                    Vec3 destination = findRetreatDestination(mob, target, direction, distanceSqr);
-                    if (destination != null) {
-                        route(mob, destination, 1.15, gameTime);
-                    } else {
-                        nextRouteAt = gameTime + ROUTE_INTERVAL;
-                    }
-                }
-            } else if (evade(mob, gameTime)) {
-                return;
-            } else if (distanceSqr <= SHOT_RANGE_SQR && mob.getSensing().hasLineOfSight(target)) {
-                setAction(mob, Action.HOLD, null, gameTime);
-                if (gameTime >= nextShotAt) {
-                    mob.performRangedAttack(target, (float) (Math.sqrt(distanceSqr) / 16.0));
-                    nextShotAt = gameTime + SHOT_INTERVAL;
-                }
-            } else {
-                setAction(mob, Action.SEEK_SHOT, null, gameTime);
-                if (gameTime >= nextRouteAt) {
-                    Vec3 position = findShotPosition(level, mob, target);
-                    if (position != null) {
-                        route(mob, position, 1.0, gameTime);
-                    } else {
-                        nextRouteAt = gameTime + ROUTE_INTERVAL;
-                        mob.getNavigation().moveTo(target, 1.0);
-                    }
-                }
+            tickCombatWithTarget(level, mob, target, rally, gameTime);
+            return;
+        }
+        tickIdleOrders(level, mob, order, rally, gameTime);
+    }
+
+    private BlockPos resolveActiveRallyPos(ServerLevel level, AcidSpitterEntity mob, HiveOrder order) {
+        if (order == HiveOrder.RALLY_NODE && !mob.isDesynced() && HiveBlackboard.getRallyNodePos(level) != null) {
+            return validNode(level, HiveBrainBridge.getNearestNodePos(mob));
+        }
+        return null;
+    }
+
+    private void tickCombatWithTarget(
+            ServerLevel level, AcidSpitterEntity mob, LivingEntity target, BlockPos rally, long gameTime) {
+        double distanceSqr = mob.distanceToSqr(target);
+        mob.getLookControl().setLookAt(target, 30, 30);
+        if (distanceSqr < 25 || HiveUtilityEvaluator.evaluateKiteUtility(mob, target) >= 0.60F) {
+            tickRetreatFromTarget(level, mob, target, rally, distanceSqr, gameTime);
+            return;
+        }
+        if (evade(mob, gameTime)) {
+            return;
+        }
+        if (distanceSqr <= SHOT_RANGE_SQR && mob.getSensing().hasLineOfSight(target)) {
+            setAction(mob, Action.HOLD, null, gameTime);
+            if (gameTime >= nextShotAt) {
+                mob.performRangedAttack(target, (float) (Math.sqrt(distanceSqr) / 16.0));
+                nextShotAt = gameTime + SHOT_INTERVAL;
             }
             return;
         }
+        setAction(mob, Action.SEEK_SHOT, null, gameTime);
+        if (gameTime >= nextRouteAt) {
+            Vec3 position = findShotPosition(level, mob, target);
+            if (position != null) {
+                route(mob, position, 1.0, gameTime);
+            } else {
+                nextRouteAt = gameTime + ROUTE_INTERVAL;
+                mob.getNavigation().moveTo(target, 1.0);
+            }
+        }
+    }
 
+    private void tickRetreatFromTarget(
+            ServerLevel level,
+            AcidSpitterEntity mob,
+            LivingEntity target,
+            BlockPos rally,
+            double distanceSqr,
+            long gameTime) {
+        setAction(mob, Action.RETREAT, null, gameTime);
+        BlockPos currentDest = mob.getNavigation().getTargetPos();
+        boolean needsRetreatRoute = mob.getNavigation().isDone()
+                || currentDest == null
+                || Vec3.atBottomCenterOf(currentDest).distanceToSqr(target.position()) <= distanceSqr + 0.5D;
+        if (!needsRetreatRoute || gameTime < nextRouteAt) {
+            return;
+        }
+        BlockPos refuge = rally != null ? rally : validNode(level, HiveBrainBridge.getNearestNodePos(mob));
+        Vec3 direction = KitingRetreatGoal.computeTacticalRetreatDirection(mob, target, refuge);
+        Vec3 destination = findRetreatDestination(mob, target, direction, distanceSqr);
+        if (destination != null) {
+            route(mob, destination, 1.15, gameTime);
+        } else {
+            nextRouteAt = gameTime + ROUTE_INTERVAL;
+        }
+    }
+
+    private void tickIdleOrders(
+            ServerLevel level, AcidSpitterEntity mob, HiveOrder order, BlockPos rally, long gameTime) {
         if (rally != null) {
             travelTo(mob, Action.RALLY, rally, gameTime);
             return;

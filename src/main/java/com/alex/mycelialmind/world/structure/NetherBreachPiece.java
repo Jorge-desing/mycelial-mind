@@ -80,102 +80,176 @@ public class NetherBreachPiece extends StructurePiece {
         BlockState shroomlight = Blocks.SHROOMLIGHT.defaultBlockState();
         BlockState air = Blocks.AIR.defaultBlockState();
 
-        // 1) Floor plinth & interior cavern headroom clearance
+        buildFloorPlinthAndHeadroom(level, box, archBrick, basalt, netherBricks, crimsonNylium, air);
+        buildBasaltPiers(level, box, archBrick, basalt);
+        buildColumnsAndCanopy(level, box, chitinPillar, basalt, archBrick, cryingObsidian, shroomlight, amberVein);
+        buildCeilingAnchors(level, box, amberVein, chitinPillar);
+        placeBreachFurnishings(level, box, random);
+        spawnBreachGuardiansIfNeeded(level, box);
+    }
+
+    private void buildFloorPlinthAndHeadroom(
+            WorldGenLevel level,
+            BoundingBox box,
+            BlockState archBrick,
+            BlockState basalt,
+            BlockState netherBricks,
+            BlockState crimsonNylium,
+            BlockState air) {
         for (int dx = -7; dx <= 7; dx++) {
             for (int dz = -7; dz <= 7; dz++) {
                 double dist = Math.hypot(dx, dz);
-                if (dist > 6.6) {
-                    continue;
-                }
-                for (int dy = 1; dy <= 9; dy++) {
-                    if (dist <= 5.6) {
-                        setIfInside(level, box, center.offset(dx, dy, dz), air);
-                    }
-                }
-                BlockState floorState;
-                if (dist >= 5.2) {
-                    floorState = archBrick;
-                } else if (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) {
-                    floorState = basalt;
-                } else if (((Math.abs(dx) + Math.abs(dz)) & 1) == 0) {
-                    floorState = netherBricks;
-                } else {
-                    floorState = crimsonNylium;
-                }
-                setIfInside(level, box, center.offset(dx, 0, dz), floorState);
-                if (dist <= 5.2) {
-                    setIfInside(level, box, center.offset(dx, -1, dz), netherBricks);
+                if (dist <= 6.6) {
+                    placeBreachFloorTile(level, box, dx, dz, dist, archBrick, basalt, netherBricks, crimsonNylium, air);
                 }
             }
         }
+    }
 
-        // 2) Continuous floor piers descending onto dry Netherrack/Basalt
+    private void placeBreachFloorTile(
+            WorldGenLevel level,
+            BoundingBox box,
+            int dx,
+            int dz,
+            double dist,
+            BlockState archBrick,
+            BlockState basalt,
+            BlockState netherBricks,
+            BlockState crimsonNylium,
+            BlockState air) {
+        if (dist <= 5.6) {
+            for (int dy = 1; dy <= 9; dy++) {
+                setIfInside(level, box, center.offset(dx, dy, dz), air);
+            }
+        }
+        setIfInside(
+                level,
+                box,
+                center.offset(dx, 0, dz),
+                selectBreachFloor(dx, dz, dist, archBrick, basalt, netherBricks, crimsonNylium));
+        if (dist <= 5.2) {
+            setIfInside(level, box, center.offset(dx, -1, dz), netherBricks);
+        }
+    }
+
+    private static BlockState selectBreachFloor(
+            int dx,
+            int dz,
+            double dist,
+            BlockState archBrick,
+            BlockState basalt,
+            BlockState netherBricks,
+            BlockState crimsonNylium) {
+        if (dist >= 5.2) {
+            return archBrick;
+        }
+        if (Math.abs(dx) <= 1 || Math.abs(dz) <= 1) {
+            return basalt;
+        }
+        return ((Math.abs(dx) + Math.abs(dz)) & 1) == 0 ? netherBricks : crimsonNylium;
+    }
+
+    private void buildBasaltPiers(WorldGenLevel level, BoundingBox box, BlockState archBrick, BlockState basalt) {
         int[][] pierOffsets = {
             {-5, 0}, {5, 0}, {0, -5}, {0, 5},
             {-4, -4}, {4, -4}, {-4, 4}, {4, 4},
             {0, 0}
         };
         for (int[] off : pierOffsets) {
-            for (int dy = -1; dy >= -10; dy--) {
-                BlockPos probe = center.offset(off[0], dy, off[1]);
-                if (!box.isInside(probe) || level.isOutsideBuildHeight(probe)) {
-                    break;
-                }
-                BlockState existing = level.getBlockState(probe);
-                if (dy <= -2
-                        && !existing.isAir()
-                        && existing.isSolid()
-                        && existing.getFluidState().isEmpty()) {
-                    break;
-                }
-                level.setBlock(probe, (dy % 2 == 0) ? archBrick : basalt, 2);
-            }
+            placeBreachPierColumn(level, box, off[0], off[1], archBrick, basalt);
         }
+    }
 
-        // 3) 4 cardinal columns + arched canopy cross & central core crown
-        for (int[] col : new int[][] {{-5, 0}, {5, 0}, {0, -5}, {0, 5}}) {
-            for (int dy = 1; dy <= 8; dy++) {
-                setIfInside(
-                        level, box, center.offset(col[0], dy, col[1]), (dy == 1 || dy == 8) ? basalt : chitinPillar);
+    private void placeBreachPierColumn(
+            WorldGenLevel level, BoundingBox box, int ox, int oz, BlockState archBrick, BlockState basalt) {
+        for (int dy = -1; dy >= -10; dy--) {
+            BlockPos probe = center.offset(ox, dy, oz);
+            if (!box.isInside(probe) || level.isOutsideBuildHeight(probe)) {
+                break;
             }
-        }
-        for (int d = -5; d <= 5; d++) {
-            int archY = Math.abs(d) >= 4 ? 8 : 9;
-            setIfInside(level, box, center.offset(d, archY, 0), (d == 0) ? cryingObsidian : archBrick);
-            setIfInside(level, box, center.offset(0, archY, d), (d == 0) ? cryingObsidian : archBrick);
-            if (Math.abs(d) == 2 || Math.abs(d) == 3) {
-                setIfInside(level, box, center.offset(d, 8, 0), chitinPillar);
-                setIfInside(level, box, center.offset(0, 8, d), chitinPillar);
+            BlockState existing = level.getBlockState(probe);
+            if (dy <= -2
+                    && !existing.isAir()
+                    && existing.isSolid()
+                    && existing.getFluidState().isEmpty()) {
+                break;
             }
+            level.setBlock(probe, (dy % 2 == 0) ? archBrick : basalt, 2);
         }
+    }
+
+    private void buildColumnsAndCanopy(
+            WorldGenLevel level,
+            BoundingBox box,
+            BlockState chitinPillar,
+            BlockState basalt,
+            BlockState archBrick,
+            BlockState cryingObsidian,
+            BlockState shroomlight,
+            BlockState amberVein) {
+        buildBreachCornerColumns(level, box, chitinPillar, basalt);
+        buildBreachCrossArches(level, box, chitinPillar, archBrick, cryingObsidian);
         setIfInside(level, box, center.offset(0, 8, 0), shroomlight);
         setIfInside(level, box, center.offset(1, 9, 1), amberVein);
         setIfInside(level, box, center.offset(-1, 9, 1), amberVein);
         setIfInside(level, box, center.offset(1, 9, -1), amberVein);
         setIfInside(level, box, center.offset(-1, 9, -1), amberVein);
+    }
 
-        // 4) Optional ceiling anchor tendrils up to dy=14 if cavern ceiling lies within dy=15..24
-        for (int[] anchor : new int[][] {{-2, 0}, {2, 0}, {0, -2}, {0, 2}}) {
-            boolean hasCeiling = false;
-            for (int dy = 15; dy <= 24; dy++) {
-                BlockPos ceilProbe = center.offset(anchor[0], dy, anchor[1]);
-                if (!level.isOutsideBuildHeight(ceilProbe)) {
-                    BlockState s = level.getBlockState(ceilProbe);
-                    if (!s.isAir() && s.isSolid() && s.getFluidState().isEmpty()) {
-                        hasCeiling = true;
-                        break;
-                    }
-                }
+    private void buildBreachCornerColumns(
+            WorldGenLevel level, BoundingBox box, BlockState chitinPillar, BlockState basalt) {
+        for (int[] col : new int[][] {{-5, 0}, {5, 0}, {0, -5}, {0, 5}}) {
+            for (int dy = 1; dy <= 8; dy++) {
+                BlockState colBlock = (dy == 1 || dy == 8) ? basalt : chitinPillar;
+                setIfInside(level, box, center.offset(col[0], dy, col[1]), colBlock);
             }
-            if (hasCeiling) {
+        }
+    }
+
+    private void buildBreachCrossArches(
+            WorldGenLevel level,
+            BoundingBox box,
+            BlockState chitinPillar,
+            BlockState archBrick,
+            BlockState cryingObsidian) {
+        for (int d = -5; d <= 5; d++) {
+            int archY = Math.abs(d) >= 4 ? 8 : 9;
+            BlockState rib = (d == 0) ? cryingObsidian : archBrick;
+            setIfInside(level, box, center.offset(d, archY, 0), rib);
+            setIfInside(level, box, center.offset(0, archY, d), rib);
+            if (Math.abs(d) == 2 || Math.abs(d) == 3) {
+                setIfInside(level, box, center.offset(d, 8, 0), chitinPillar);
+                setIfInside(level, box, center.offset(0, 8, d), chitinPillar);
+            }
+        }
+    }
+
+    private void buildCeilingAnchors(
+            WorldGenLevel level, BoundingBox box, BlockState amberVein, BlockState chitinPillar) {
+        for (int[] anchor : new int[][] {{-2, 0}, {2, 0}, {0, -2}, {0, 2}}) {
+            if (hasCeilingAbove(level, anchor[0], anchor[1])) {
                 for (int dy = 10; dy <= 14; dy++) {
                     setIfInside(
                             level, box, center.offset(anchor[0], dy, anchor[1]), (dy == 12) ? amberVein : chitinPillar);
                 }
             }
         }
+    }
 
-        // 5) Altar, Sentinel Node, Vent & Reliquary Chest
+    private boolean hasCeilingAbove(WorldGenLevel level, int ox, int oz) {
+        for (int dy = 15; dy <= 24; dy++) {
+            BlockPos ceilProbe = center.offset(ox, dy, oz);
+            if (!level.isOutsideBuildHeight(ceilProbe)) {
+                BlockState s = level.getBlockState(ceilProbe);
+                if (!s.isAir() && s.isSolid() && s.getFluidState().isEmpty()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void placeBreachFurnishings(WorldGenLevel level, BoundingBox box, RandomSource random) {
         setIfInside(level, box, center.above(1), ModBlocks.HIVE_ALTAR.get().defaultBlockState());
         BlockPos sentinelPos = center.offset(0, 1, -3);
         setIfInside(level, box, sentinelPos, ModBlocks.SENTINEL_NODE.get().defaultBlockState());
@@ -197,31 +271,31 @@ public class NetherBreachPiece extends StructurePiece {
                         false);
             }
         }
+    }
 
-        // 6) One-time Pyro-Shroom & Colony Warden guardians
+    private void spawnBreachGuardiansIfNeeded(WorldGenLevel level, BoundingBox box) {
         BlockPos guardAnchor = center.offset(2, 1, 2);
-        if (!spawnedGuardians && box.isInside(guardAnchor) && level.getLevel() instanceof ServerLevel serverLevel) {
-            spawnedGuardians = true;
-            for (int[] g : new int[][] {{2, 2}, {-2, -2}}) {
-                PyroShroomEntity pyro = ModEntities.PYRO_SHROOM.get().create(serverLevel);
-                if (pyro != null) {
-                    pyro.moveTo(
-                            center.getX() + g[0] + 0.5, center.getY() + 1.0, center.getZ() + g[1] + 0.5, 0.0F, 0.0F);
-                    pyro.finalizeSpawn(
-                            serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
-                    pyro.setPersistenceRequired();
-                    serverLevel.addFreshEntity(pyro);
-                }
-            }
-            ColonyWardenEntity warden = ModEntities.COLONY_WARDEN.get().create(serverLevel);
-            if (warden != null) {
-                warden.moveTo(center.getX() + 3.5, center.getY() + 1.0, center.getZ() + 0.5, 90.0F, 0.0F);
-                warden.finalizeSpawn(
+        if (spawnedGuardians || !box.isInside(guardAnchor) || !(level.getLevel() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        spawnedGuardians = true;
+        for (int[] g : new int[][] {{2, 2}, {-2, -2}}) {
+            PyroShroomEntity pyro = ModEntities.PYRO_SHROOM.get().create(serverLevel);
+            if (pyro != null) {
+                pyro.moveTo(center.getX() + g[0] + 0.5, center.getY() + 1.0, center.getZ() + g[1] + 0.5, 0.0F, 0.0F);
+                pyro.finalizeSpawn(
                         serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
-                warden.promoteRank(EvolutionRank.MUTATED);
-                warden.setPersistenceRequired();
-                serverLevel.addFreshEntity(warden);
+                pyro.setPersistenceRequired();
+                serverLevel.addFreshEntity(pyro);
             }
+        }
+        ColonyWardenEntity warden = ModEntities.COLONY_WARDEN.get().create(serverLevel);
+        if (warden != null) {
+            warden.moveTo(center.getX() + 3.5, center.getY() + 1.0, center.getZ() + 0.5, 90.0F, 0.0F);
+            warden.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(center), MobSpawnType.STRUCTURE, null);
+            warden.promoteRank(EvolutionRank.MUTATED);
+            warden.setPersistenceRequired();
+            serverLevel.addFreshEntity(warden);
         }
     }
 

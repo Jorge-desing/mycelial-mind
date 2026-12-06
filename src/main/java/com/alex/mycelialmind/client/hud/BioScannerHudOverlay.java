@@ -231,27 +231,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             HomeostasisStage homeoStage,
             double homeoStress,
             boolean inActiveCombat) {
-
-        BlockPos destination = ClientExpeditionCache.getDirectory().pinned();
-        if (destination != null) {
-            Component destinationText = inDeepMycelium
-                    ? Component.translatable(
-                            "hud.mycelialmind.enclave_destination",
-                            destination.getX(),
-                            destination.getY(),
-                            destination.getZ(),
-                            (int) Math.sqrt(destination.distSqr(player.blockPosition())))
-                    : Component.translatable(
-                            "hud.mycelialmind.enclave_other_dimension",
-                            destination.getX(),
-                            destination.getY(),
-                            destination.getZ());
-            int destinationWidth = mc.font.width(destinationText) + 10;
-            int destinationX = Math.max(4, sw - destinationWidth - 8);
-            int destinationY = thermalVision != null ? 24 : 8;
-            graphics.fill(destinationX, destinationY, destinationX + destinationWidth, destinationY + 12, 0xBB05262E);
-            graphics.drawString(mc.font, destinationText, destinationX + 5, destinationY + 2, 0xFF72EFDD, true);
-        }
+        renderPinnedDestinationBanner(graphics, mc, player, sw, thermalVision, inDeepMycelium);
 
         double threat = ClientHiveCache.getThreatLevel();
         Set<AdaptationTrait> traits = ClientHiveCache.getActiveTraits();
@@ -270,32 +250,12 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
         MobEffectInstance insightEffect = player.getEffect(ModEffects.SYNAPTIC_INSIGHT);
         boolean deceptionActive =
                 ClientHiveCache.getFalseStimulus() != null && ClientHiveCache.getDeceptionSecondsRemaining() > 0;
-        if (mc.level == null) {
-            cachedMimicPresent = false;
-            lastMimicScanTick = Integer.MIN_VALUE;
-        } else if (lastMimicScanTick == Integer.MIN_VALUE
-                || player.tickCount < lastMimicScanTick
-                || (player.tickCount - lastMimicScanTick) >= MIMIC_SCAN_INTERVAL_TICKS) {
-            lastMimicScanTick = player.tickCount;
-            cachedMimicPresent = !mc.level
-                    .getEntitiesOfClass(
-                            SynapticMimicEntity.class,
-                            player.getBoundingBox().inflate(24.0D),
-                            m -> m.isAlive() && m.isInformationWarfareActive())
-                    .isEmpty();
-        }
-        boolean mimicPresent = cachedMimicPresent;
+        boolean mimicPresent = updateMimicPresenceCache(mc, player);
         boolean mimicExposed = thermalVision != null;
-        int extraEffectLines = (sporeRotEffect != null ? 1 : 0)
-                + (insightEffect != null ? 1 : 0)
-                + (deceptionActive ? 1 : 0)
-                + (mimicPresent ? 1 : 0);
-        Font font = mc.font;
 
-        boolean manualCompact = MycelialClientConfig.isHudCompact();
         boolean combatFocus = MycelialClientConfig.isHudContextualCombat() && inActiveCombat;
         boolean compact = MycelialClientConfig.shouldUseCombatCompactHud(
-                MycelialClientConfig.isHudContextualCombat(), manualCompact, inActiveCombat);
+                MycelialClientConfig.isHudContextualCombat(), MycelialClientConfig.isHudCompact(), inActiveCombat);
         boolean cycleActive = com.alex.mycelialmind.network.ClientCycleCache.isCycleActive();
         boolean colonyActive = com.alex.mycelialmind.network.ClientColonyCache.hasColony();
         int unreadCodex =
@@ -303,25 +263,19 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
         boolean showGoalLine = !combatFocus;
 
         int width = compact ? 186 : 204;
-        int squadLine = squadStatus != SynapticCommandSystem.SquadTacticalStatus.NONE ? 1 : 0;
-        int homeoLines = (inDeepMycelium ? 1 : 0) + (smotheredPylons > 0 ? 1 : 0);
-        int extraHudLines =
-                (cycleActive ? 1 : 0) + (colonyActive ? 1 : 0) + (unreadCodex > 0 ? 1 : 0) - (showGoalLine ? 0 : 1);
-        int height;
-        if (compact) {
-            int compactExtra = (infectionLevel > 0 ? 1 : 0) + squadLine + homeoLines + extraEffectLines + extraHudLines;
-            height = 73 + compactExtra * 10;
-        } else {
-            int extraLines = (suppressedSec > 0 || !synergies.isEmpty()) ? 1 + synergies.size() : 0;
-            int symLines = 1
-                    + mutagens.size()
-                    + (infectionLevel > 0 ? 1 : 0)
-                    + squadLine
-                    + homeoLines
-                    + extraEffectLines
-                    + extraHudLines;
-            height = 70 + (traits.isEmpty() ? 10 : traits.size() * 10) + extraLines * 10 + symLines * 10;
-        }
+        int extraEffectLines = countExtraEffectLines(sporeRotEffect, insightEffect, deceptionActive, mimicPresent);
+        int extraHudLines = countExtraHudLines(cycleActive, colonyActive, unreadCodex, showGoalLine);
+        int height = computeScannerPanelHeight(
+                compact,
+                traits,
+                synergies,
+                suppressedSec,
+                mutagens,
+                infectionLevel,
+                squadStatus != SynapticCommandSystem.SquadTacticalStatus.NONE ? 1 : 0,
+                (inDeepMycelium ? 1 : 0) + (smotheredPylons > 0 ? 1 : 0),
+                extraEffectLines,
+                extraHudLines);
 
         int[] pos = MycelialClientConfig.computeHudPosition(
                 MycelialClientConfig.hudAnchor(),
@@ -336,156 +290,27 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
         int x = pos[0];
         int y = pos[1];
 
-        graphics.fill(x, y, x + width, y + height, 0xAA160C24);
-        graphics.renderOutline(x, y, width, height, protectedZone ? 0xFF4CC9F0 : 0xFF8C42B8);
+        Font font = mc.font;
+        renderScannerHeaderAndThreatBar(graphics, font, x, y, width, height, threat, protectedZone);
 
-        HiveProgressionTier stage = ClientDiscoveryCache.getEffectiveActTier();
-        graphics.drawString(
-                font,
-                Component.translatable(
-                        "hud.mycelialmind.threat",
-                        String.format(Locale.ROOT, "%.1f", threat),
-                        MycelialText.progressionTier(stage)),
-                x + 6,
-                y + 6,
-                0xFFE6C2FF,
-                true);
-
-        int barX = x + 6;
-        int barY = y + 17;
-        int barW = width - 12;
-        float shownThreat = (float) threat;
-        if (MycelialClientConfig.smoothHudBarsEnabled()) {
-            if (displayedThreat < 0.0F) {
-                displayedThreat = (float) threat;
-            } else {
-                displayedThreat =
-                        com.alex.mycelialmind.hive.UxJuiceEngine.lerpBarValue(displayedThreat, (float) threat, 0.18F);
-            }
-            shownThreat = displayedThreat;
-        } else {
-            displayedThreat = (float) threat;
-        }
-        graphics.fill(barX, barY, barX + barW, barY + 6, 0xFF2B193D);
-        int fillW = (int) Math.round(barW * Math.min(1.0, Math.max(0.0, shownThreat / 100.0)));
-        int barColor = threat >= 75.0 ? 0xFFFF3366 : (threat >= 25.0 ? 0xFFE07A5F : 0xFF64DFDF);
-        graphics.fill(barX, barY, barX + fillW, barY + 6, barColor);
-        float pulseAlpha = com.alex.mycelialmind.hive.UxJuiceEngine.computeBarPulseAlpha((float) threat - shownThreat);
-        if (pulseAlpha > 0.05F && fillW > 1) {
-            int pByte = Math.min(220, Math.round(pulseAlpha * 200.0F)) & 0xFF;
-            graphics.fill(barX + Math.max(0, fillW - 2), barY, barX + fillW, barY + 6, (pByte << 24) | 0x00FFFFFF);
-        }
-
-        int lineY = y + 27;
-        Component zoneText = Component.translatable(
-                protectedZone ? "hud.mycelialmind.zone_protected" : "hud.mycelialmind.zone_exposed");
-        int zoneColor = protectedZone ? 0xFF72EFDD : 0xFFF4A261;
-        graphics.drawString(font, zoneText, x + 6, lineY, zoneColor, true);
-        lineY += 11;
-
+        int lineY = y + 38;
         if (compact) {
-            if (suppressedSec > 0) {
-                graphics.drawString(
-                        font,
-                        Component.translatable("hud.mycelialmind.suppressed", suppressedSec),
-                        x + 6,
-                        lineY,
-                        0xFF4CC9F0,
-                        true);
-            } else {
-                graphics.drawString(
-                        font,
-                        Component.translatable(
-                                "hud.mycelialmind.traits_compact", traits.size(), tier2.size(), synergies.size()),
-                        x + 6,
-                        lineY,
-                        traits.isEmpty() ? 0xFF9DE0AD : 0xFFFFB703,
-                        true);
-            }
-            lineY += 10;
-            drawNearestNodeLine(graphics, font, player, nearestNode, links, x + 6, lineY + 1);
-            lineY += 11;
-            lineY = drawStatusTailLines(
+            lineY = renderCompactSummaryLines(
+                    graphics, font, x, lineY, player, nearestNode, links, suppressedSec, traits, tier2, synergies);
+        } else {
+            lineY = renderExpandedTraitsAndSymbiosis(
                     graphics,
                     font,
-                    infectionLevel,
-                    sporeRotEffect,
-                    insightEffect,
-                    deceptionActive,
-                    mimicPresent,
-                    mimicExposed,
-                    squadStatus,
-                    squadSec,
-                    inDeepMycelium,
-                    homeoStress,
-                    homeoStage,
-                    smotheredPylons,
-                    x + 6,
+                    x,
                     lineY,
-                    width - 12);
-            drawTailStatusExtensions(
-                    graphics, font, x + 6, lineY, width - 12, cycleActive, colonyActive, unreadCodex, showGoalLine);
-            return;
-        }
-
-        if (traits.isEmpty()) {
-            graphics.drawString(
-                    font, Component.translatable("hud.mycelialmind.traits_none"), x + 6, lineY, 0xFF9DE0AD, true);
-            lineY += 10;
-        } else {
-            for (AdaptationTrait trait : traits) {
-                boolean isT2 = tier2.contains(trait);
-                Component label = isT2
-                        ? Component.literal("• ")
-                                .append(MycelialText.trait(trait))
-                                .append(" [N2]")
-                        : Component.literal("• ").append(MycelialText.trait(trait));
-                int color = isT2 ? 0xFFFF4D8D : 0xFFFFB703;
-                graphics.drawString(font, label, x + 6, lineY, color, true);
-                lineY += 10;
-            }
-        }
-
-        if (suppressedSec > 0) {
-            graphics.drawString(
-                    font,
-                    Component.translatable("hud.mycelialmind.suppressed", suppressedSec),
-                    x + 6,
-                    lineY,
-                    0xFF4CC9F0,
-                    true);
-            lineY += 10;
-        } else if (!synergies.isEmpty()) {
-            graphics.drawString(
-                    font, Component.translatable("hud.mycelialmind.synergies"), x + 6, lineY, 0xFFFF6B6B, true);
-            lineY += 10;
-            for (HiveSynergy syn : synergies) {
-                graphics.drawString(
-                        font,
-                        Component.literal("  * ").append(MycelialText.synergy(syn)),
-                        x + 6,
-                        lineY,
-                        0xFFFF9F1C,
-                        true);
-                lineY += 10;
-            }
-        }
-
-        drawNearestNodeLine(graphics, font, player, nearestNode, links, x + 6, lineY + 1);
-        lineY += 11;
-
-        graphics.drawString(
-                font,
-                Component.translatable("hud.mycelialmind.symbiosis", mutagens.size()),
-                x + 6,
-                lineY,
-                mutagens.isEmpty() ? 0xFF8D99AE : 0xFFA3F7B5,
-                true);
-        lineY += 10;
-        for (SymbioticMutagen m : mutagens) {
-            graphics.drawString(
-                    font, Component.literal("  + ").append(MycelialText.mutagen(m)), x + 6, lineY, 0xFF72EFDD, true);
-            lineY += 10;
+                    player,
+                    nearestNode,
+                    links,
+                    suppressedSec,
+                    traits,
+                    tier2,
+                    synergies,
+                    mutagens);
         }
         lineY = drawStatusTailLines(
                 graphics,
@@ -507,6 +332,269 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                 width - 12);
         drawTailStatusExtensions(
                 graphics, font, x + 6, lineY, width - 12, cycleActive, colonyActive, unreadCodex, showGoalLine);
+    }
+
+    private static void renderPinnedDestinationBanner(
+            GuiGraphics graphics,
+            Minecraft mc,
+            Player player,
+            int sw,
+            @org.jetbrains.annotations.Nullable MobEffectInstance thermalVision,
+            boolean inDeepMycelium) {
+        BlockPos destination = ClientExpeditionCache.getDirectory().pinned();
+        if (destination == null) {
+            return;
+        }
+        Component destinationText = inDeepMycelium
+                ? Component.translatable(
+                        "hud.mycelialmind.enclave_destination",
+                        destination.getX(),
+                        destination.getY(),
+                        destination.getZ(),
+                        (int) Math.sqrt(destination.distSqr(player.blockPosition())))
+                : Component.translatable(
+                        "hud.mycelialmind.enclave_other_dimension",
+                        destination.getX(),
+                        destination.getY(),
+                        destination.getZ());
+        int destinationWidth = mc.font.width(destinationText) + 10;
+        int destinationX = Math.max(4, sw - destinationWidth - 8);
+        int destinationY = thermalVision != null ? 24 : 8;
+        graphics.fill(destinationX, destinationY, destinationX + destinationWidth, destinationY + 12, 0xBB05262E);
+        graphics.drawString(mc.font, destinationText, destinationX + 5, destinationY + 2, 0xFF72EFDD, true);
+    }
+
+    private static boolean updateMimicPresenceCache(Minecraft mc, Player player) {
+        if (mc.level == null) {
+            cachedMimicPresent = false;
+            lastMimicScanTick = Integer.MIN_VALUE;
+            return false;
+        }
+        if (lastMimicScanTick == Integer.MIN_VALUE
+                || player.tickCount < lastMimicScanTick
+                || (player.tickCount - lastMimicScanTick) >= MIMIC_SCAN_INTERVAL_TICKS) {
+            lastMimicScanTick = player.tickCount;
+            cachedMimicPresent = !mc.level
+                    .getEntitiesOfClass(
+                            SynapticMimicEntity.class,
+                            player.getBoundingBox().inflate(24.0D),
+                            m -> m.isAlive() && m.isInformationWarfareActive())
+                    .isEmpty();
+        }
+        return cachedMimicPresent;
+    }
+
+    private static int countExtraEffectLines(
+            @org.jetbrains.annotations.Nullable MobEffectInstance sporeRotEffect,
+            @org.jetbrains.annotations.Nullable MobEffectInstance insightEffect,
+            boolean deceptionActive,
+            boolean mimicPresent) {
+        return (sporeRotEffect != null ? 1 : 0)
+                + (insightEffect != null ? 1 : 0)
+                + (deceptionActive ? 1 : 0)
+                + (mimicPresent ? 1 : 0);
+    }
+
+    private static int countExtraHudLines(
+            boolean cycleActive, boolean colonyActive, int unreadCodex, boolean showGoalLine) {
+        return (cycleActive ? 1 : 0) + (colonyActive ? 1 : 0) + (unreadCodex > 0 ? 1 : 0) - (showGoalLine ? 0 : 1);
+    }
+
+    private static int computeScannerPanelHeight(
+            boolean compact,
+            Set<AdaptationTrait> traits,
+            Set<HiveSynergy> synergies,
+            int suppressedSec,
+            Set<SymbioticMutagen> mutagens,
+            int infectionLevel,
+            int squadLine,
+            int homeoLines,
+            int extraEffectLines,
+            int extraHudLines) {
+        if (compact) {
+            int compactExtra = (infectionLevel > 0 ? 1 : 0) + squadLine + homeoLines + extraEffectLines + extraHudLines;
+            return 73 + compactExtra * 10;
+        }
+        int extraLines = (suppressedSec > 0 || !synergies.isEmpty()) ? 1 + synergies.size() : 0;
+        int symLines = 1
+                + mutagens.size()
+                + (infectionLevel > 0 ? 1 : 0)
+                + squadLine
+                + homeoLines
+                + extraEffectLines
+                + extraHudLines;
+        return 70 + (traits.isEmpty() ? 10 : traits.size() * 10) + extraLines * 10 + symLines * 10;
+    }
+
+    private static void renderScannerHeaderAndThreatBar(
+            GuiGraphics graphics,
+            Font font,
+            int x,
+            int y,
+            int width,
+            int height,
+            double threat,
+            boolean protectedZone) {
+        graphics.fill(x, y, x + width, y + height, 0xAA160C24);
+        graphics.renderOutline(x, y, width, height, protectedZone ? 0xFF4CC9F0 : 0xFF8C42B8);
+
+        HiveProgressionTier stage = ClientDiscoveryCache.getEffectiveActTier();
+        graphics.drawString(
+                font,
+                Component.translatable(
+                        "hud.mycelialmind.threat",
+                        String.format(Locale.ROOT, "%.1f", threat),
+                        MycelialText.progressionTier(stage)),
+                x + 6,
+                y + 6,
+                0xFFE6C2FF,
+                true);
+
+        int barX = x + 6;
+        int barY = y + 17;
+        int barW = width - 12;
+        float shownThreat = computeShownThreat((float) threat);
+        graphics.fill(barX, barY, barX + barW, barY + 6, 0xFF2B193D);
+        int fillW = (int) Math.round(barW * Math.min(1.0, Math.max(0.0, shownThreat / 100.0)));
+        int barColor = threat >= 75.0 ? 0xFFFF3366 : (threat >= 25.0 ? 0xFFE07A5F : 0xFF64DFDF);
+        graphics.fill(barX, barY, barX + fillW, barY + 6, barColor);
+        float pulseAlpha = com.alex.mycelialmind.hive.UxJuiceEngine.computeBarPulseAlpha((float) threat - shownThreat);
+        if (pulseAlpha > 0.05F && fillW > 1) {
+            int pByte = Math.min(220, Math.round(pulseAlpha * 200.0F)) & 0xFF;
+            graphics.fill(barX + Math.max(0, fillW - 2), barY, barX + fillW, barY + 6, (pByte << 24) | 0x00FFFFFF);
+        }
+
+        Component zoneText = Component.translatable(
+                protectedZone ? "hud.mycelialmind.zone_protected" : "hud.mycelialmind.zone_exposed");
+        int zoneColor = protectedZone ? 0xFF72EFDD : 0xFFF4A261;
+        graphics.drawString(font, zoneText, x + 6, y + 27, zoneColor, true);
+    }
+
+    private static float computeShownThreat(float threat) {
+        if (!MycelialClientConfig.smoothHudBarsEnabled()) {
+            displayedThreat = threat;
+            return threat;
+        }
+        displayedThreat = displayedThreat < 0.0F
+                ? threat
+                : com.alex.mycelialmind.hive.UxJuiceEngine.lerpBarValue(displayedThreat, threat, 0.18F);
+        return displayedThreat;
+    }
+
+    private static int renderCompactSummaryLines(
+            GuiGraphics graphics,
+            Font font,
+            int x,
+            int lineY,
+            Player player,
+            @org.jetbrains.annotations.Nullable BlockPos nearestNode,
+            int links,
+            int suppressedSec,
+            Set<AdaptationTrait> traits,
+            Set<AdaptationTrait> tier2,
+            Set<HiveSynergy> synergies) {
+        if (suppressedSec > 0) {
+            graphics.drawString(
+                    font,
+                    Component.translatable("hud.mycelialmind.suppressed", suppressedSec),
+                    x + 6,
+                    lineY,
+                    0xFF4CC9F0,
+                    true);
+        } else {
+            graphics.drawString(
+                    font,
+                    Component.translatable(
+                            "hud.mycelialmind.traits_compact", traits.size(), tier2.size(), synergies.size()),
+                    x + 6,
+                    lineY,
+                    traits.isEmpty() ? 0xFF9DE0AD : 0xFFFFB703,
+                    true);
+        }
+        lineY += 10;
+        drawNearestNodeLine(graphics, font, player, nearestNode, links, x + 6, lineY + 1);
+        return lineY + 11;
+    }
+
+    private static int renderExpandedTraitsAndSymbiosis(
+            GuiGraphics graphics,
+            Font font,
+            int x,
+            int lineY,
+            Player player,
+            @org.jetbrains.annotations.Nullable BlockPos nearestNode,
+            int links,
+            int suppressedSec,
+            Set<AdaptationTrait> traits,
+            Set<AdaptationTrait> tier2,
+            Set<HiveSynergy> synergies,
+            Set<SymbioticMutagen> mutagens) {
+        lineY = renderExpandedTraitsList(graphics, font, x, lineY, traits, tier2);
+        lineY = renderExpandedSynergyLines(graphics, font, x, lineY, suppressedSec, synergies);
+        drawNearestNodeLine(graphics, font, player, nearestNode, links, x + 6, lineY + 1);
+        lineY += 11;
+        graphics.drawString(
+                font,
+                Component.translatable("hud.mycelialmind.symbiosis", mutagens.size()),
+                x + 6,
+                lineY,
+                mutagens.isEmpty() ? 0xFF8D99AE : 0xFFA3F7B5,
+                true);
+        lineY += 10;
+        for (SymbioticMutagen m : mutagens) {
+            graphics.drawString(
+                    font, Component.literal("  + ").append(MycelialText.mutagen(m)), x + 6, lineY, 0xFF72EFDD, true);
+            lineY += 10;
+        }
+        return lineY;
+    }
+
+    private static int renderExpandedTraitsList(
+            GuiGraphics graphics,
+            Font font,
+            int x,
+            int lineY,
+            Set<AdaptationTrait> traits,
+            Set<AdaptationTrait> tier2) {
+        if (traits.isEmpty()) {
+            graphics.drawString(
+                    font, Component.translatable("hud.mycelialmind.traits_none"), x + 6, lineY, 0xFF9DE0AD, true);
+            return lineY + 10;
+        }
+        for (AdaptationTrait trait : traits) {
+            boolean isT2 = tier2.contains(trait);
+            Component label = isT2
+                    ? Component.literal("• ").append(MycelialText.trait(trait)).append(" [N2]")
+                    : Component.literal("• ").append(MycelialText.trait(trait));
+            graphics.drawString(font, label, x + 6, lineY, isT2 ? 0xFFFF4D8D : 0xFFFFB703, true);
+            lineY += 10;
+        }
+        return lineY;
+    }
+
+    private static int renderExpandedSynergyLines(
+            GuiGraphics graphics, Font font, int x, int lineY, int suppressedSec, Set<HiveSynergy> synergies) {
+        if (suppressedSec > 0) {
+            graphics.drawString(
+                    font,
+                    Component.translatable("hud.mycelialmind.suppressed", suppressedSec),
+                    x + 6,
+                    lineY,
+                    0xFF4CC9F0,
+                    true);
+            return lineY + 10;
+        }
+        if (synergies.isEmpty()) {
+            return lineY;
+        }
+        graphics.drawString(font, Component.translatable("hud.mycelialmind.synergies"), x + 6, lineY, 0xFFFF6B6B, true);
+        lineY += 10;
+        for (HiveSynergy syn : synergies) {
+            graphics.drawString(
+                    font, Component.literal("  * ").append(MycelialText.synergy(syn)), x + 6, lineY, 0xFFFF9F1C, true);
+            lineY += 10;
+        }
+        return lineY;
     }
 
     private static void drawTailStatusExtensions(
