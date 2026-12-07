@@ -280,7 +280,7 @@ public class BioExtractorItem extends Item {
                 best = entry.getKey();
             }
         }
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             if (trait.trigger() == best) {
                 return trait;
             }

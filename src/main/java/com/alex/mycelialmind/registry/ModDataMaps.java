@@ -61,7 +61,7 @@ public final class ModDataMaps {
         public static final Codec<StimulusType> STIMULUS_TYPE_CODEC = Codec.STRING.comapFlatMap(
                 rawId -> {
                     String normalized = rawId.trim().toLowerCase(Locale.ROOT);
-                    for (StimulusType value : StimulusType.values()) {
+                    for (StimulusType value : StimulusType.VALUES) {
                         if (value.id().equals(normalized)) {
                             return DataResult.success(value);
                         }

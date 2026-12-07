@@ -159,7 +159,7 @@ public final class SynapticMimicArchitectureEngine {
         if (secondary != actualDominant) {
             return secondary;
         }
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             if (type != actualDominant) {
                 return type;
             }

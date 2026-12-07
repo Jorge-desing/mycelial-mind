@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`295` JUnit, `232` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`296` JUnit, `232` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -20,7 +20,7 @@ Mapa canónico de las suites actuales del repositorio (`295` JUnit, `232` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**295** tests en **26** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**296** tests en **26** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -44,7 +44,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `SovereignColonyUnitTest` | 7 | Cola `ColonyOrderBoard`, arrendamientos TTL, fatiga/moral, rasgos `SovereignTrait` T1–T3 |
 | `CodexBookScreenLogicTest` | 9 | Parser Markdown del Códice, tintes hex, latido por Amenaza, selección de atlas por Acto I–IV, coordenadas `(x, y)`/padres, layout `CodexSynapticGraphView`, filtros y acceso por accesorios |
 | `NeoForgeNativeIntegrationTest` | 5 | Codecs custom de DataMaps, `DeepMyceliumSpecialEffects` (niebla/lightmap acotados), `ItemDecorator`, atributos/tooltips/milestones nativos, encantamientos Ola 3 y packs built-in |
-| `PerfPrimitivesUnitTest` | 6 | Primitivas clean-room de rendimiento (`DirectMappedPredicateCache`, `CompactVoxelVisibilityCache`, `PackedSectionIndex`, `PackedColorArgb`, `MycelialDirections`) y difusión/decaimiento sin boxing en `HiveInfluenceMap` |
+| `PerfPrimitivesUnitTest` | 7 | Primitivas clean-room de rendimiento (`DirectMappedPredicateCache` 2-way MRU, `CompactVoxelVisibilityCache`, `PackedSectionIndex`, `PackedColorArgb`, `MycelialDirections`) y difusión/decaimiento sin boxing en `HiveInfluenceMap` |
 | `CleanRoomAiCapabilitiesUnitTest` | 4 | Primitivas de IA clean-room (`HiveBtSelector`/`Sequence`/`DynamicGuard`, `HiveSteeringEngine`) |
 | `HiveCycleAndEngramUnitTest` | 4 | Mutadores de Ciclo Post-Matriarca, puntuación/grados y reglas de `FieldEngramId` |
 | `JavaCoreLibrariesIntegrationTest` | 4 | Topología `JGraphT` (`SynapticNetworkTopology`), bitsets `RoaringBitmap` (`MycelialSpatialBitset`), estadística/picos `Commons Statistics` y `Bucket4j` determinista |

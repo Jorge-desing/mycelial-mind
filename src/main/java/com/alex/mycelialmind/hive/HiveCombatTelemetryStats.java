@@ -116,7 +116,7 @@ public final class HiveCombatTelemetryStats {
     }
 
     public synchronized void reset() {
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             statsByStimulus.put(type, DoubleStatistics.of(Statistic.MEAN, Statistic.STANDARD_DEVIATION, Statistic.MAX));
             spikeCounts.put(type, 0L);
         }

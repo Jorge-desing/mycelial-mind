@@ -48,6 +48,7 @@ import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
 import com.alex.mycelialmind.symbiosis.SymbiosisAttributeSync;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
@@ -1345,7 +1346,7 @@ public final class MycelialCommands {
             touchedPositions.add(openFeet.above(dy));
             touchedPositions.add(shelterFeet.above(dy));
         }
-        for (Direction d : Direction.values()) {
+        for (Direction d : MycelialDirections.ALL) {
             touchedPositions.add(pylon1.relative(d));
             touchedPositions.add(pylon2.relative(d));
         }
@@ -1371,7 +1372,7 @@ public final class MycelialCommands {
                 level.removeBlock(openFeet.above(dy), false);
                 level.removeBlock(shelterFeet.above(dy), false);
             }
-            for (Direction d : Direction.values()) {
+            for (Direction d : MycelialDirections.ALL) {
                 level.removeBlock(pylon1.relative(d), false);
             }
             level.setBlockAndUpdate(pylon1, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
@@ -1398,7 +1399,7 @@ public final class MycelialCommands {
                     !DimensionalHomeostasisDirector.isExposedToCeilingAcidRain(level, shelterFeet);
 
             int cystsGrown = DimensionalHomeostasisDirector.tryEncapsulateChunk(level, chunk, 4, true);
-            for (Direction d : Direction.values()) {
+            for (Direction d : MycelialDirections.ALL) {
                 BlockPos adj = pylon1.relative(d);
                 if (level.getBlockState(adj).is(ModBlocks.ANTIBODY_CYST.get())) {
                     cystCleanup.add(adj);

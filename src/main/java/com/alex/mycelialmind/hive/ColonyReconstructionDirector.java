@@ -10,6 +10,7 @@ import com.alex.mycelialmind.colony.SovereignColonySavedData;
 import com.alex.mycelialmind.entity.ColonySymbiontEntity;
 import com.alex.mycelialmind.network.SovereignColonySyncPayload;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -162,7 +163,7 @@ public final class ColonyReconstructionDirector {
         if (level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) != null) {
             return true;
         }
-        for (Direction side : Direction.values()) {
+        for (Direction side : MycelialDirections.ALL) {
             IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side);
             if (handler != null) {
                 return true;

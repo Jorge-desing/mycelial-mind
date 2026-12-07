@@ -51,6 +51,35 @@ class PerfPrimitivesUnitTest {
     }
 
     @Test
+    void directMappedCacheTwoWayAssociativityEliminatesPairwiseThrashing() {
+        AtomicInteger calls = new AtomicInteger();
+        // capacity=2 yields 1 bucket with 2 ways so every key maps into the same bucket.
+        DirectMappedPredicateCache<String> singleBucketCache = new DirectMappedPredicateCache<>(2, s -> {
+            calls.incrementAndGet();
+            return s.startsWith("allow");
+        });
+        assertEquals(2, singleBucketCache.capacity());
+
+        String first = "allow-1";
+        String second = "deny-2";
+        String third = "allow-3";
+        assertTrue(singleBucketCache.get(first));
+        assertFalse(singleBucketCache.get(second));
+        assertEquals(2, calls.get());
+
+        for (int i = 0; i < 10; i++) {
+            assertTrue(singleBucketCache.get(first));
+            assertFalse(singleBucketCache.get(second));
+        }
+        assertEquals(2, calls.get());
+
+        assertTrue(singleBucketCache.get(third));
+        assertEquals(3, calls.get());
+        assertFalse(singleBucketCache.get(second));
+        assertEquals(3, calls.get());
+    }
+
+    @Test
     void compactVoxelVisibilityCachePacksFourStatesPerByteAndResetsCleanly() {
         CompactVoxelVisibilityCache cache = new CompactVoxelVisibilityCache(4);
         assertEquals(729, cache.volume());

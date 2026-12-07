@@ -23,6 +23,7 @@ import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.util.MycelialText;
+import com.alex.mycelialmind.util.perf.PackedColorArgb;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
 import com.alex.mycelialmind.world.ModDimensions;
 import java.util.Locale;
@@ -92,7 +93,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             if (vig.alpha() > 0.005F) {
                 int edge = 5;
                 int innerA = Math.max(2, Math.round(vig.alpha() * 0.40F * 255.0F)) & 0xFF;
-                int innerCol = (innerA << 24) | (vig.argb() & 0x00FFFFFF);
+                int innerCol = PackedColorArgb.withAlpha(vig.argb(), innerA);
                 graphics.fill(0, 0, sw, edge, vig.argb());
                 graphics.fill(0, sh - edge, sw, sh, vig.argb());
                 graphics.fill(0, edge, edge, sh - edge, vig.argb());
@@ -1024,7 +1025,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
         float flashAlpha = ClientJuiceController.getReticleFlashAlpha();
         if (flashAlpha > 0.02F) {
             int alphaByte = Math.min(230, Math.max(12, Math.round(flashAlpha * 215.0F))) & 0xFF;
-            int col = (alphaByte << 24) | (ClientJuiceController.getReticleFlashArgb() & 0x00FFFFFF);
+            int col = PackedColorArgb.withAlpha(ClientJuiceController.getReticleFlashArgb(), alphaByte);
             int gap = 6 + Math.round((1.0F - flashAlpha) * 4.0F);
             int arm = 3;
             // Top-left corner ticks
@@ -1052,7 +1053,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                 continue;
             }
             int alphaByte = Math.min(220, Math.max(16, Math.round(alpha * 200.0F))) & 0xFF;
-            int col = (alphaByte << 24) | (arc.argb() & 0x00FFFFFF);
+            int col = PackedColorArgb.withAlpha(arc.argb(), alphaByte);
             float bearing = UxJuiceEngine.computeRelativeThreatBearingRad(
                     player.getYRot(), arc.x() - player.getX(), arc.z() - player.getZ());
             for (int step = -1; step <= 1; step++) {

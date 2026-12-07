@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.client.screen;
 
+import com.alex.mycelialmind.util.perf.PackedColorArgb;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -91,6 +92,6 @@ public final class CodexMarkdownFormatter {
         int r = Math.round(((argbA >>> 16) & 0xFF) * (1.0F - clamped) + ((argbB >>> 16) & 0xFF) * clamped);
         int g = Math.round(((argbA >>> 8) & 0xFF) * (1.0F - clamped) + ((argbB >>> 8) & 0xFF) * clamped);
         int b = Math.round((argbA & 0xFF) * (1.0F - clamped) + (argbB & 0xFF) * clamped);
-        return (a << 24) | (r << 16) | (g << 8) | b;
+        return PackedColorArgb.pack(a, r, g, b);
     }
 }

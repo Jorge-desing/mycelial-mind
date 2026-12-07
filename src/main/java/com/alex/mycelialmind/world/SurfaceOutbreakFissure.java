@@ -2,6 +2,7 @@ package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.structure.StructureProgressionPolicy;
 import java.util.ArrayList;
 import java.util.List;
@@ -192,8 +193,9 @@ public final class SurfaceOutbreakFissure {
                 || level.getBlockState(pos).is(ModBlocks.HIVE_PROTECTED_BLOCKS)
                 || !level.getFluidState(pos).isEmpty()
                 || !natural(level.getBlockState(pos))) return false;
-        for (Direction direction : Direction.values()) {
-            BlockPos neighbor = pos.relative(direction);
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        for (Direction direction : MycelialDirections.ALL) {
+            neighbor.setWithOffset(pos, direction);
             if (level.isOutsideBuildHeight(neighbor)
                     || !level.getFluidState(neighbor).isEmpty()) return false;
         }

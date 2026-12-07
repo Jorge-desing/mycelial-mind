@@ -22,6 +22,7 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.util.perf.CompactVoxelVisibilityCache;
 import com.alex.mycelialmind.util.perf.DirectMappedPredicateCache;
 import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
@@ -109,6 +110,8 @@ public final class HyphalSiegeDirector {
             new DirectMappedPredicateCache<>(256, HyphalSiegeDirector::computeHiveSelfLuminescent);
     private static final DirectMappedPredicateCache<BlockState> NOISE_STATE_CACHE =
             new DirectMappedPredicateCache<>(512, HyphalSiegeDirector::computeHiveOrNaturalNoiseBlock);
+    private static final ThreadLocal<CompactVoxelVisibilityCache> LIGHT_OCCLUSION_CACHE =
+            ThreadLocal.withInitial(() -> new CompactVoxelVisibilityCache(7));
 
     private HyphalSiegeDirector() {}
 
@@ -1651,6 +1654,8 @@ public final class HyphalSiegeDirector {
         int cx = corePos.getX();
         int cy = corePos.getY();
         int cz = corePos.getZ();
+        CompactVoxelVisibilityCache occlusionCache = LIGHT_OCCLUSION_CACHE.get();
+        occlusionCache.reset(cx, cy, cz);
 
         for (int dx = -6; dx <= 6; dx++) {
             int remXZ = 6 - Math.abs(dx);
@@ -1680,8 +1685,8 @@ public final class HyphalSiegeDirector {
                     int dist = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
                     int attenuated = Math.max(0, emission - dist);
                     if (attenuated > directEmitterLight
-                            && (!hasOpaqueBlocker(level, cursor, corePos)
-                                    || !hasOpaqueBlocker(level, cursor, corePos.above()))) {
+                            && (!hasOpaqueBlocker(level, cursor, corePos, occlusionCache)
+                                    || !hasOpaqueBlocker(level, cursor, corePos.above(), occlusionCache))) {
                         directEmitterLight = attenuated;
                     }
                 }
@@ -1711,7 +1716,8 @@ public final class HyphalSiegeDirector {
                 || state.is(ModBlocks.ANTIBODY_CYST.get());
     }
 
-    private static boolean hasOpaqueBlocker(ServerLevel level, BlockPos from, BlockPos to) {
+    private static boolean hasOpaqueBlocker(
+            ServerLevel level, BlockPos from, BlockPos to, @Nullable CompactVoxelVisibilityCache occlusionCache) {
         int x = from.getX();
         int y = from.getY();
         int z = from.getZ();
@@ -1734,12 +1740,39 @@ public final class HyphalSiegeDirector {
             if (x == tx && y == ty && z == tz) {
                 break;
             }
-            step.set(x, y, z);
-            if (level.isLoaded(step) && level.getBlockState(step).canOcclude()) {
+            if (isVoxelOpaque(level, step, x, y, z, occlusionCache)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean isVoxelOpaque(
+            ServerLevel level,
+            BlockPos.MutableBlockPos step,
+            int x,
+            int y,
+            int z,
+            @Nullable CompactVoxelVisibilityCache occlusionCache) {
+        if (occlusionCache != null) {
+            int state = occlusionCache.getState(x, y, z);
+            if (state == CompactVoxelVisibilityCache.HIDDEN) {
+                return true;
+            }
+            if (state == CompactVoxelVisibilityCache.VISIBLE) {
+                return false;
+            }
+        }
+        step.set(x, y, z);
+        boolean opaque = level.isLoaded(step) && level.getBlockState(step).canOcclude();
+        if (occlusionCache != null) {
+            if (opaque) {
+                occlusionCache.setHidden(x, y, z);
+            } else {
+                occlusionCache.setVisible(x, y, z);
+            }
+        }
+        return opaque;
     }
 
     private static boolean hasAdjacentMycelium(ServerLevel level, BlockPos pos) {

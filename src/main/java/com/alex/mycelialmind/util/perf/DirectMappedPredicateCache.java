@@ -5,23 +5,26 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 /**
- * Clean-room fixed-capacity direct-mapped cache for pure reference-identity flyweight predicates
- * (such as {@code BlockState} or {@code Block} eligibility checks), eliminating repeated predicate evaluation
- * without dynamic bucket allocation on cache hits.
+ * Clean-room fixed-capacity 2-way set-associative cache for pure reference-identity flyweight
+ * predicates (such as {@code BlockState} or {@code Block} eligibility checks).
+ *
+ * <p>Each bucket retains two immutable MRU slots so alternating hash collisions never thrash
+ * the cache and steady-state cache hits incur zero heap allocations without locking reads.
  *
  * @param <T> flyweight key type compared by reference identity ({@code ==})
  */
 public final class DirectMappedPredicateCache<T> {
     private final int mask;
-    private final Slot<T>[] table;
+    private final Slot<T>[] way0;
+    private final Slot<T>[] way1;
     private final Predicate<T> predicate;
 
     private record Slot<T>(T key, boolean value) {}
 
     /**
-     * Creates a direct-mapped cache whose capacity must be a positive power of two.
+     * Creates a 2-way set-associative cache whose total slot capacity must be a positive power of two.
      *
-     * @param capacity number of slots (power of two, >= 2)
+     * @param capacity total number of slots across both ways (power of two, >= 2)
      * @param predicate pure predicate evaluated on cache misses
      */
     @SuppressWarnings("unchecked")
@@ -30,8 +33,10 @@ public final class DirectMappedPredicateCache<T> {
             throw new IllegalArgumentException("capacity must be a power of two >= 2, got " + capacity);
         }
         this.predicate = Objects.requireNonNull(predicate, "predicate");
-        this.mask = capacity - 1;
-        this.table = (Slot<T>[]) new Slot<?>[capacity];
+        int buckets = capacity >>> 1;
+        this.mask = buckets - 1;
+        this.way0 = (Slot<T>[]) new Slot<?>[buckets];
+        this.way1 = (Slot<T>[]) new Slot<?>[buckets];
     }
 
     /**
@@ -41,24 +46,30 @@ public final class DirectMappedPredicateCache<T> {
         if (key == null) {
             return predicate.test(null);
         }
-        int idx = mixIndex(System.identityHashCode(key)) & mask;
-        Slot<T> slot = table[idx];
-        if (slot != null && slot.key() == key) {
-            return slot.value();
+        int bucket = mixIndex(System.identityHashCode(key)) & mask;
+        Slot<T> s0 = way0[bucket];
+        if (s0 != null && s0.key() == key) {
+            return s0.value();
+        }
+        Slot<T> s1 = way1[bucket];
+        if (s1 != null && s1.key() == key) {
+            return s1.value();
         }
         boolean computed = predicate.test(key);
-        table[idx] = new Slot<>(key, computed);
+        way1[bucket] = s0;
+        way0[bucket] = new Slot<>(key, computed);
         return computed;
     }
 
-    /** Clears all cached entries. */
+    /** Clears all cached entries across both ways. */
     public void clear() {
-        Arrays.fill(table, null);
+        Arrays.fill(way0, null);
+        Arrays.fill(way1, null);
     }
 
-    /** Returns the fixed power-of-two slot capacity. */
+    /** Returns the fixed total power-of-two slot capacity. */
     public int capacity() {
-        return table.length;
+        return way0.length << 1;
     }
 
     private static int mixIndex(int hash) {

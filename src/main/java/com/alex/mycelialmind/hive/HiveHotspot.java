@@ -29,7 +29,7 @@ public record HiveHotspot(BlockPos pos, double intensity, long lastUpdatedTick, 
         StimulusType threat = StimulusType.MELEE;
         if (tag.contains("threat")) {
             String raw = tag.getString("threat");
-            for (StimulusType st : StimulusType.values()) {
+            for (StimulusType st : StimulusType.VALUES) {
                 if (st.id().equals(raw)) {
                     threat = st;
                     break;

@@ -45,7 +45,7 @@ public class FalseEngramInjectorItem extends Item {
     public static StimulusType getSelectedStimulus(ItemStack stack) {
         String id = stack.get(ModDataComponents.TRAIT_ID.get());
         if (id != null) {
-            for (StimulusType st : StimulusType.values()) {
+            for (StimulusType st : StimulusType.VALUES) {
                 if (st.id().equals(id)) {
                     return st;
                 }
@@ -63,8 +63,8 @@ public class FalseEngramInjectorItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && !level.isClientSide()) {
             StimulusType current = getSelectedStimulus(stack);
-            StimulusType[] vals = StimulusType.values();
-            StimulusType next = vals[(current.ordinal() + 1) % vals.length];
+            var vals = StimulusType.VALUES;
+            StimulusType next = vals.get((current.ordinal() + 1) % vals.size());
             setSelectedStimulus(stack, next);
             player.displayClientMessage(
                     Component.translatable("message.mycelialmind.false_engram_selected", MycelialText.stimulus(next))

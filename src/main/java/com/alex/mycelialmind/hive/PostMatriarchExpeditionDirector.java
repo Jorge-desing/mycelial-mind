@@ -369,7 +369,7 @@ public final class PostMatriarchExpeditionDirector {
 
     private static void showAdaptationBriefing(ServerPlayer player, HiveMindSavedData hive) {
         var active = Component.empty();
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             if (hive.hasTrait(trait)) {
                 if (!active.getSiblings().isEmpty()) active.append(", ");
                 active.append(MycelialText.trait(trait));

@@ -55,6 +55,7 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModMenuTypes;
 import com.alex.mycelialmind.registry.ModParticles;
+import com.alex.mycelialmind.util.perf.DirectMappedPredicateCache;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
 import com.alex.mycelialmind.world.ModDimensions;
@@ -488,7 +489,7 @@ public final class ClientSetup {
         RenderType fallbackEmis = RenderType.eyes(entityEmis("colony_symbiont"));
         Map<SymbiontCaste, ResourceLocation> casteTextures = new EnumMap<>(SymbiontCaste.class);
         Map<SymbiontCaste, RenderType> casteEmissives = new EnumMap<>(SymbiontCaste.class);
-        for (SymbiontCaste caste : SymbiontCaste.values()) {
+        for (SymbiontCaste caste : SymbiontCaste.VALUES) {
             String variantId = "colony_symbiont_" + caste.id();
             casteTextures.put(caste, entityTex(variantId));
             casteEmissives.put(caste, RenderType.eyes(entityEmis(variantId)));
@@ -633,6 +634,12 @@ public final class ClientSetup {
         private static final List<BlockPos> CACHED_THERMAL_BLIND_SPOTS = new ArrayList<>();
         private static final List<BlockPos> CACHED_THERMAL_UPDRAFTS = new ArrayList<>();
         private static final List<BlockPos> CACHED_GARDEN_FLORA = new ArrayList<>();
+        private static final DirectMappedPredicateCache<BlockState> GARDEN_FLORA_CANDIDATE_CACHE =
+                new DirectMappedPredicateCache<>(
+                        128,
+                        state -> state.is(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
+                                || state.is(ModBlocks.SPORE_BULB.get())
+                                || state.is(ModBlocks.MYCELIAL_TENDRILS.get()));
         private static int gardenScanTick;
         private static int cystScanTick = 0;
         private static boolean clientSessionActive = false;
@@ -856,6 +863,11 @@ public final class ClientSetup {
             }
         }
 
+        @FunctionalInterface
+        private interface SectionBlockVisitor {
+            void visit(int wx, int wy, int wz, BlockState state, BlockPos.MutableBlockPos scratch);
+        }
+
         private static void scanGardenFlora(Minecraft mc) {
             CACHED_GARDEN_FLORA.clear();
             BlockPos garden = ClientExpeditionCache.getActivePos();
@@ -867,19 +879,33 @@ public final class ClientSetup {
                     || garden.distSqr(mc.player.blockPosition()) > 48 * 48) {
                 return;
             }
-            for (BlockPos p : BlockPos.betweenClosed(garden.offset(-24, -24, -24), garden.offset(24, 24, 24))) {
-                if (p.distSqr(garden) <= 24 * 24 && mc.level.hasChunkAt(p) && isEligibleGardenFlora(mc, p)) {
-                    CACHED_GARDEN_FLORA.add(p.immutable());
-                }
-            }
-        }
-
-        private static boolean isEligibleGardenFlora(Minecraft mc, BlockPos p) {
-            var state = mc.level.getBlockState(p);
-            return (state.is(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
-                            || state.is(ModBlocks.SPORE_BULB.get())
-                            || state.is(ModBlocks.MYCELIAL_TENDRILS.get()))
-                    && ModBlocks.RECLAIMED_BLOOM.get().defaultBlockState().canSurvive(mc.level, p);
+            int gx = garden.getX();
+            int gy = garden.getY();
+            int gz = garden.getZ();
+            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+            forEachNonAirBlockInBox(
+                    mc,
+                    gx - 24,
+                    gx + 24,
+                    Math.max(mc.level.getMinBuildHeight(), gy - 24),
+                    Math.min(mc.level.getMaxBuildHeight() - 1, gy + 24),
+                    gz - 24,
+                    gz + 24,
+                    mutablePos,
+                    (wx, wy, wz, state, scratch) -> {
+                        int dx = wx - gx;
+                        int dy = wy - gy;
+                        int dz = wz - gz;
+                        if (dx * dx + dy * dy + dz * dz <= 24 * 24 && GARDEN_FLORA_CANDIDATE_CACHE.get(state)) {
+                            scratch.set(wx, wy, wz);
+                            if (ModBlocks.RECLAIMED_BLOOM
+                                    .get()
+                                    .defaultBlockState()
+                                    .canSurvive(mc.level, scratch)) {
+                                CACHED_GARDEN_FLORA.add(scratch.immutable());
+                            }
+                        }
+                    });
         }
 
         private static void scanThermalTargets(Minecraft mc) {
@@ -901,28 +927,61 @@ public final class ClientSetup {
                             BlockPos.containing(veinEntity.getMidpointNode()).immutable());
                 }
             }
-            int minX = origin.getX() - 14;
-            int maxX = origin.getX() + 14;
-            int minY = Math.max(mc.level.getMinBuildHeight(), origin.getY() - 6);
-            int maxY = Math.min(mc.level.getMaxBuildHeight() - 1, origin.getY() + 6);
-            int minZ = origin.getZ() - 14;
-            int maxZ = origin.getZ() + 14;
+            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+            forEachNonAirBlockInBox(
+                    mc,
+                    origin.getX() - 14,
+                    origin.getX() + 14,
+                    Math.max(mc.level.getMinBuildHeight(), origin.getY() - 6),
+                    Math.min(mc.level.getMaxBuildHeight() - 1, origin.getY() + 6),
+                    origin.getZ() - 14,
+                    origin.getZ() + 14,
+                    mutablePos,
+                    (wx, wy, wz, state, scratch) -> {
+                        scratch.set(wx, wy, wz);
+                        classifyThermalBlock(mc, scratch, state);
+                    });
+        }
+
+        private static void forEachNonAirBlockInBox(
+                Minecraft mc,
+                int minX,
+                int maxX,
+                int minY,
+                int maxY,
+                int minZ,
+                int maxZ,
+                BlockPos.MutableBlockPos mutablePos,
+                SectionBlockVisitor visitor) {
+            if (minY > maxY) {
+                return;
+            }
             int minSecIdx = mc.level.getSectionIndex(minY);
             int maxSecIdx = mc.level.getSectionIndex(maxY);
-            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
             var chunkSource = mc.level.getChunkSource();
             for (int cx = minX >> 4; cx <= (maxX >> 4); cx++) {
                 for (int cz = minZ >> 4; cz <= (maxZ >> 4); cz++) {
                     LevelChunk chunk = chunkSource.getChunkNow(cx, cz);
                     if (chunk != null) {
-                        scanThermalChunk(
-                                mc, chunk, minX, maxX, minY, maxY, minZ, maxZ, minSecIdx, maxSecIdx, mutablePos);
+                        visitChunkSections(
+                                mc,
+                                chunk,
+                                minX,
+                                maxX,
+                                minY,
+                                maxY,
+                                minZ,
+                                maxZ,
+                                minSecIdx,
+                                maxSecIdx,
+                                mutablePos,
+                                visitor);
                     }
                 }
             }
         }
 
-        private static void scanThermalChunk(
+        private static void visitChunkSections(
                 Minecraft mc,
                 LevelChunk chunk,
                 int minX,
@@ -933,7 +992,8 @@ public final class ClientSetup {
                 int maxZ,
                 int minSecIdx,
                 int maxSecIdx,
-                BlockPos.MutableBlockPos mutablePos) {
+                BlockPos.MutableBlockPos mutablePos,
+                SectionBlockVisitor visitor) {
             LevelChunkSection[] sections = chunk.getSections();
             int baseX = chunk.getPos().getMinBlockX();
             int baseZ = chunk.getPos().getMinBlockZ();
@@ -950,8 +1010,7 @@ public final class ClientSetup {
                     continue;
                 }
                 int baseY = mc.level.getSectionYFromSectionIndex(secIdx) << 4;
-                scanThermalSection(
-                        mc,
+                visitSingleSection(
                         section,
                         baseX,
                         baseY,
@@ -962,12 +1021,12 @@ public final class ClientSetup {
                         Math.min(15, maxY - baseY),
                         zStart,
                         zEnd,
-                        mutablePos);
+                        mutablePos,
+                        visitor);
             }
         }
 
-        private static void scanThermalSection(
-                Minecraft mc,
+        private static void visitSingleSection(
                 LevelChunkSection section,
                 int baseX,
                 int baseY,
@@ -978,7 +1037,8 @@ public final class ClientSetup {
                 int yEnd,
                 int zStart,
                 int zEnd,
-                BlockPos.MutableBlockPos mutablePos) {
+                BlockPos.MutableBlockPos mutablePos,
+                SectionBlockVisitor visitor) {
             for (int ly = yStart; ly <= yEnd; ly++) {
                 int wy = baseY + ly;
                 for (int lz = zStart; lz <= zEnd; lz++) {
@@ -986,8 +1046,7 @@ public final class ClientSetup {
                     for (int lx = xStart; lx <= xEnd; lx++) {
                         BlockState st = section.getBlockState(lx, ly, lz);
                         if (!st.isAir()) {
-                            mutablePos.set(baseX + lx, wy, wz);
-                            classifyThermalBlock(mc, mutablePos, st);
+                            visitor.visit(baseX + lx, wy, wz, st, mutablePos);
                         }
                     }
                 }
@@ -1052,9 +1111,13 @@ public final class ClientSetup {
             poseStack.pushPose();
             poseStack.translate(-cam.x, -cam.y, -cam.z);
             Frustum frustum = event.getFrustum();
+            var look = event.getCamera().getLookVector();
+            float lookX = look.x();
+            float lookY = look.y();
+            float lookZ = look.z();
             renderSynapticEntityOutlines(mc, poseStack, lineConsumer, frustum, pulse);
-            renderSynapticNodeAndPylonOutlines(mc, poseStack, lineConsumer);
-            renderCachedThermalOutlines(mc, poseStack, lineConsumer, pulse);
+            renderSynapticNodeAndPylonOutlines(mc, poseStack, lineConsumer, cam, lookX, lookY, lookZ);
+            renderCachedThermalOutlines(poseStack, lineConsumer, mc, cam, lookX, lookY, lookZ, pulse);
             poseStack.popPose();
             flushLinesWithoutFog(bufferSource);
         }
@@ -1160,11 +1223,17 @@ public final class ClientSetup {
         }
 
         private static void renderSynapticNodeAndPylonOutlines(
-                Minecraft mc, PoseStack poseStack, VertexConsumer lineConsumer) {
+                Minecraft mc,
+                PoseStack poseStack,
+                VertexConsumer lineConsumer,
+                Vec3 cam,
+                float lookX,
+                float lookY,
+                float lookZ) {
             BlockPos playerPos = mc.player.blockPosition();
             for (var marker : ClientHiveCache.getNearbyNodes()) {
                 BlockPos np = marker.pos();
-                if (np.distSqr(playerPos) > 36.0D * 36.0D) {
+                if (np.distSqr(playerPos) > 36.0D * 36.0D || !isBlockInFrontOfCamera(np, cam, lookX, lookY, lookZ)) {
                     continue;
                 }
                 if (marker.type() == SynapticNodeType.SYMBIOTIC) {
@@ -1174,7 +1243,8 @@ public final class ClientSetup {
                 }
             }
             for (BlockPos pylonPos : ClientHiveCache.getNearbyPylons()) {
-                if (pylonPos.distSqr(playerPos) > 36.0D * 36.0D) {
+                if (pylonPos.distSqr(playerPos) > 36.0D * 36.0D
+                        || !isBlockInFrontOfCamera(pylonPos, cam, lookX, lookY, lookZ)) {
                     continue;
                 }
                 boolean smothered = AntibodyCystBlock.countAdjacentCysts(mc.level, pylonPos)
@@ -1188,11 +1258,23 @@ public final class ClientSetup {
         }
 
         private static void renderCachedThermalOutlines(
-                Minecraft mc, PoseStack poseStack, VertexConsumer lineConsumer, float pulse) {
+                PoseStack poseStack,
+                VertexConsumer lineConsumer,
+                Minecraft mc,
+                Vec3 cam,
+                float lookX,
+                float lookY,
+                float lookZ,
+                float pulse) {
             for (BlockPos cystPos : CACHED_THERMAL_CYSTS) {
-                renderBlockOutline(poseStack, lineConsumer, cystPos, 0.01D, 1.0F, 0.76F, 0.15F, 0.75F);
+                if (isBlockInFrontOfCamera(cystPos, cam, lookX, lookY, lookZ)) {
+                    renderBlockOutline(poseStack, lineConsumer, cystPos, 0.01D, 1.0F, 0.76F, 0.15F, 0.75F);
+                }
             }
             for (BlockPos turretPos : CACHED_THERMAL_TURRETS) {
+                if (!isBlockInFrontOfCamera(turretPos, cam, lookX, lookY, lookZ)) {
+                    continue;
+                }
                 boolean jammed = mc.level.getBlockEntity(turretPos) instanceof PurificationTurretBlockEntity tbe
                         && tbe.isJammed();
                 if (jammed) {
@@ -1202,12 +1284,19 @@ public final class ClientSetup {
                 }
             }
             for (BlockPos nexusPos : CACHED_THERMAL_NEXUSES) {
-                renderBlockOutline(poseStack, lineConsumer, nexusPos, 0.06D, 0.30F, 1.0F, 0.78F * pulse, 0.92F);
+                if (isBlockInFrontOfCamera(nexusPos, cam, lookX, lookY, lookZ)) {
+                    renderBlockOutline(poseStack, lineConsumer, nexusPos, 0.06D, 0.30F, 1.0F, 0.78F * pulse, 0.92F);
+                }
             }
             for (BlockPos vaultPos : CACHED_THERMAL_VAULTS) {
-                renderBlockOutline(poseStack, lineConsumer, vaultPos, 0.05D, 1.0F, 0.84F * pulse, 0.18F, 0.95F);
+                if (isBlockInFrontOfCamera(vaultPos, cam, lookX, lookY, lookZ)) {
+                    renderBlockOutline(poseStack, lineConsumer, vaultPos, 0.05D, 1.0F, 0.84F * pulse, 0.18F, 0.95F);
+                }
             }
             for (BlockPos veinPos : CACHED_THERMAL_VEINS) {
+                if (!isBlockInFrontOfCamera(veinPos, cam, lookX, lookY, lookZ)) {
+                    continue;
+                }
                 LevelRenderer.renderLineBox(
                         poseStack,
                         lineConsumer,
@@ -1223,14 +1312,27 @@ public final class ClientSetup {
                         0.85F);
             }
             for (BlockPos blindPos : CACHED_THERMAL_BLIND_SPOTS) {
-                renderBlockOutline(poseStack, lineConsumer, blindPos, 0.06D, 1.0F, 0.18F, 0.72F * pulse, 0.96F);
+                if (isBlockInFrontOfCamera(blindPos, cam, lookX, lookY, lookZ)) {
+                    renderBlockOutline(poseStack, lineConsumer, blindPos, 0.06D, 1.0F, 0.18F, 0.72F * pulse, 0.96F);
+                }
             }
             for (BlockPos updraftPos : CACHED_THERMAL_UPDRAFTS) {
-                renderBlockOutline(poseStack, lineConsumer, updraftPos, 0.05D, 0.20F, 0.92F * pulse, 0.96F, 0.92F);
+                if (isBlockInFrontOfCamera(updraftPos, cam, lookX, lookY, lookZ)) {
+                    renderBlockOutline(poseStack, lineConsumer, updraftPos, 0.05D, 0.20F, 0.92F * pulse, 0.96F, 0.92F);
+                }
             }
             for (BlockPos flora : CACHED_GARDEN_FLORA) {
-                renderBlockOutline(poseStack, lineConsumer, flora, 0.05D, 0.35F, 1.0F, 0.35F, 0.95F);
+                if (isBlockInFrontOfCamera(flora, cam, lookX, lookY, lookZ)) {
+                    renderBlockOutline(poseStack, lineConsumer, flora, 0.05D, 0.35F, 1.0F, 0.35F, 0.95F);
+                }
             }
+        }
+
+        private static boolean isBlockInFrontOfCamera(BlockPos pos, Vec3 cam, float lookX, float lookY, float lookZ) {
+            double dx = (pos.getX() + 0.5D) - cam.x;
+            double dy = (pos.getY() + 0.5D) - cam.y;
+            double dz = (pos.getZ() + 0.5D) - cam.z;
+            return (dx * lookX + dy * lookY + dz * lookZ) >= -1.75D;
         }
 
         private static void renderInflatedBox(

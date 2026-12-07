@@ -12,7 +12,7 @@ description: >-
 
 Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subsistemas de IA, Colmena, Colonia y ecosistemas de **Mycelial Mind** (`2.5.0`, Minecraft `1.21.1`, NeoForge `21.1.267`, Java `21`, `ModNetworking v"32"`).
 
-> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`85` clases en `entity/ai/brain/`, `110` en `entity/ai/`, `53` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `295` tests JUnit (`24` suites + `25` ArchUnit, incl. `PerfPrimitivesUnitTest` y `HiveInfluenceMap` sin boxing), `232` `@GameTest`s (`67` batches), `2549/2549` claves EN/ES, `226` eventos de sonido / `596` `.ogg`. Enums calientes (`StimulusType`, `AdaptationTrait`, `HiveSynergy`, `PlayerHabit`, `HiveStrain`, `EvolutionRank`) exponen vistas inmutables `VALUES`.
+> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`85` clases en `entity/ai/brain/`, `110` en `entity/ai/`, `53` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `296` tests JUnit (`24` suites + `25` ArchUnit, incl. `PerfPrimitivesUnitTest`, `HiveInfluenceMap` y `hyphalChunks` sin boxing, y caché 2-bit en `HyphalSiegeDirector`), `232` `@GameTest`s (`67` batches), `2549/2549` claves EN/ES, `226` eventos de sonido / `596` `.ogg`. Enums calientes (`StimulusType`, `AdaptationTrait`, `HiveSynergy`, `PlayerHabit`, `HiveStrain`, `EvolutionRank`, `SymbiontCaste`, `HiveDoctrine`) exponen vistas inmutables `VALUES`.
 
 ---
 

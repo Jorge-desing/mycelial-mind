@@ -13,9 +13,8 @@ import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.SynapticNodeType;
-import java.util.HashSet;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.List;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -110,7 +109,7 @@ public class HyphalVeinEntity extends Entity {
     private int localNodeVersion = -1;
     private long lastDialectDisruptedTick = -1000L;
     private int trailIndex = -1;
-    private final Set<Long> growthAnchors = new HashSet<>();
+    private final LongOpenHashSet growthAnchors = new LongOpenHashSet();
     private int freeFallTicks = 0;
     private int waveDirection = 1;
     private long lastWaveTick = -100L;
@@ -985,7 +984,7 @@ public class HyphalVeinEntity extends Entity {
             boolean oldPinStart = isPinStart();
             boolean oldPinEnd = isPinEnd();
             float oldTurgor = getTurgor();
-            Set<Long> oldGrowthAnchors = new HashSet<>(growthAnchors);
+            LongOpenHashSet oldGrowthAnchors = new LongOpenHashSet(growthAnchors);
 
             // Rooted half remains alive, cut end hangs free with outward snapback recoil
             BlockPos newRootTip = BlockPos.containing(split.rootSegment()[split.rootSegment().length - 1]);
@@ -1215,9 +1214,7 @@ public class HyphalVeinEntity extends Entity {
         tag.putFloat(TAG_REST_LENGTH, getRestLength());
         tag.putFloat(TAG_WITHER, getWitherProgress());
         tag.putInt(TAG_TRAIL_INDEX, trailIndex);
-        tag.putLongArray(
-                TAG_GROWTH_ANCHORS,
-                growthAnchors.stream().mapToLong(Long::longValue).toArray());
+        tag.putLongArray(TAG_GROWTH_ANCHORS, growthAnchors.toLongArray());
         tag.put(TAG_NODES, serializeVerletNodes());
     }
 

@@ -201,13 +201,13 @@ public final class MycelialLootSystem {
             List<AdaptationTrait> ordered = orderedTraits(active);
             return ordered.get(random.nextInt(ordered.size()));
         }
-        AdaptationTrait[] all = AdaptationTrait.values();
-        return all[random.nextInt(all.length)];
+        var all = AdaptationTrait.VALUES;
+        return all.get(random.nextInt(all.size()));
     }
 
     private static List<AdaptationTrait> orderedTraits(Set<AdaptationTrait> active) {
         List<AdaptationTrait> ordered = new ArrayList<>(active.size());
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             if (active.contains(trait)) {
                 ordered.add(trait);
             }
@@ -499,8 +499,8 @@ public final class MycelialLootSystem {
             List<AdaptationTrait> eligible = orderedTraits(activeTraits);
             chosen = eligible.get(random.nextInt(eligible.size()));
         } else {
-            AdaptationTrait[] all = AdaptationTrait.values();
-            chosen = all[random.nextInt(all.length)];
+            var all = AdaptationTrait.VALUES;
+            chosen = all.get(random.nextInt(all.size()));
         }
         specs.add(new AdaptiveDropSpec("mycelialmind:genetic_sample", 1, chosen, null));
         if (safeTier.level() >= HiveProgressionTier.ADAPTIVE.level()) {

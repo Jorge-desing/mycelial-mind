@@ -40,26 +40,34 @@ public class OptimizationPrimitivesBenchmark {
 
     private static final class IsolatedDirectMappedCache<T> {
         private final int mask;
-        private final Slot<T>[] table;
+        private final Slot<T>[] way0;
+        private final Slot<T>[] way1;
         private final Predicate<T> predicate;
 
         @SuppressWarnings("unchecked")
         IsolatedDirectMappedCache(int capacity, Predicate<T> predicate) {
-            this.mask = capacity - 1;
-            this.table = (Slot<T>[]) new Slot<?>[capacity];
+            int buckets = capacity >>> 1;
+            this.mask = buckets - 1;
+            this.way0 = (Slot<T>[]) new Slot<?>[buckets];
+            this.way1 = (Slot<T>[]) new Slot<?>[buckets];
             this.predicate = predicate;
         }
 
         boolean get(T key) {
             int h = System.identityHashCode(key);
             h ^= (h >>> 16);
-            int idx = ((h * 0x85ebca6b) ^ ((h * 0x85ebca6b) >>> 13)) & mask;
-            Slot<T> slot = table[idx];
-            if (slot != null && slot.key() == key) {
-                return slot.value();
+            int bucket = ((h * 0x85ebca6b) ^ ((h * 0x85ebca6b) >>> 13)) & mask;
+            Slot<T> s0 = way0[bucket];
+            if (s0 != null && s0.key() == key) {
+                return s0.value();
+            }
+            Slot<T> s1 = way1[bucket];
+            if (s1 != null && s1.key() == key) {
+                return s1.value();
             }
             boolean computed = predicate.test(key);
-            table[idx] = new Slot<>(key, computed);
+            way1[bucket] = s0;
+            way0[bucket] = new Slot<>(key, computed);
             return computed;
         }
     }

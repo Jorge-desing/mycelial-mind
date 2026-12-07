@@ -2,13 +2,15 @@ package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.util.EnumBitmask;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -489,7 +491,7 @@ public class HiveMindSavedData extends SavedData {
     private boolean activeTraitStateInitialized;
     private transient double cycleLearningMultiplier = 1.0;
     private transient double cycleThresholdScale = 1.0;
-    private final Map<Long, HyphalChunkData> hyphalChunks = new HashMap<>();
+    private final Long2ObjectOpenHashMap<HyphalChunkData> hyphalChunks = new Long2ObjectOpenHashMap<>();
     private final Map<String, Integer> architecturalBlockCounts = new LinkedHashMap<>();
     private String primaryArchitecturalBlockId = "";
     private String pillarArchitecturalBlockId = "";
@@ -683,13 +685,13 @@ public class HiveMindSavedData extends SavedData {
         }
         boolean changed = false;
         double baseHyphalDecay = Math.max(0.5, amount * 0.75);
-        Iterator<Map.Entry<Long, HyphalChunkData>> hyphalIt =
-                hyphalChunks.entrySet().iterator();
-        while (hyphalIt.hasNext()) {
-            HyphalChunkData hc = hyphalIt.next().getValue();
+        var fastIt = Long2ObjectMaps.fastIterator(hyphalChunks);
+        while (fastIt.hasNext()) {
+            Long2ObjectMap.Entry<HyphalChunkData> entry = fastIt.next();
+            HyphalChunkData hc = entry.getValue();
             changed |= decaySingleHyphalChunk(hc, baseHyphalDecay, currentGameTime);
             if (hc.isEmpty()) {
-                hyphalIt.remove();
+                fastIt.remove();
                 changed = true;
             }
         }
@@ -1392,22 +1394,27 @@ public class HiveMindSavedData extends SavedData {
             return chunk;
         }
         if (hyphalChunks.size() >= HyphalAdaptiveArchitectureEngine.MAX_TRACKED_ROUTE_CHUNKS) {
-            Long evictKey = null;
+            long evictKey = 0L;
+            boolean foundEvict = false;
             double lowestDensity = Double.MAX_VALUE;
             long oldestVisit = Long.MAX_VALUE;
-            for (Map.Entry<Long, HyphalChunkData> entry : hyphalChunks.entrySet()) {
+            var it = Long2ObjectMaps.fastIterator(hyphalChunks);
+            while (it.hasNext()) {
+                Long2ObjectMap.Entry<HyphalChunkData> entry = it.next();
                 HyphalChunkData candidate = entry.getValue();
                 if (!candidate.activeVeins.isEmpty()) {
                     continue;
                 }
-                if (candidate.density < lowestDensity
+                if (!foundEvict
+                        || candidate.density < lowestDensity
                         || (candidate.density == lowestDensity && candidate.lastVisitTick < oldestVisit)) {
                     lowestDensity = candidate.density;
                     oldestVisit = candidate.lastVisitTick;
-                    evictKey = entry.getKey();
+                    evictKey = entry.getLongKey();
+                    foundEvict = true;
                 }
             }
-            if (evictKey == null) {
+            if (!foundEvict) {
                 return null;
             }
             hyphalChunks.remove(evictKey);
@@ -1641,14 +1648,18 @@ public class HiveMindSavedData extends SavedData {
             return List.of();
         }
         List<HyphalChunkSnapshot> out = new ArrayList<>();
-        for (Map.Entry<Long, HyphalChunkData> entry : hyphalChunks.entrySet()) {
+        var it = Long2ObjectMaps.fastIterator(hyphalChunks);
+        while (it.hasNext()) {
+            Long2ObjectMap.Entry<HyphalChunkData> entry = it.next();
             HyphalChunkData hc = entry.getValue();
             if (hc.density < HyphalAdaptiveArchitectureEngine.VANILLA_CALM_THRESHOLD && hc.activeVeins.isEmpty()) {
                 continue;
             }
-            ChunkPos cp = new ChunkPos(entry.getKey());
-            if (Math.abs(cp.x - center.x) <= chunkRadius && Math.abs(cp.z - center.z) <= chunkRadius) {
-                out.add(new HyphalChunkSnapshot(cp.x, cp.z, hc.density, hc.traversalCount, hc.activeVeins.size()));
+            long rawKey = entry.getLongKey();
+            int chunkX = ChunkPos.getX(rawKey);
+            int chunkZ = ChunkPos.getZ(rawKey);
+            if (Math.abs(chunkX - center.x) <= chunkRadius && Math.abs(chunkZ - center.z) <= chunkRadius) {
+                out.add(new HyphalChunkSnapshot(chunkX, chunkZ, hc.density, hc.traversalCount, hc.activeVeins.size()));
             }
         }
         out.sort(Comparator.comparingLong((HyphalChunkSnapshot snap) -> {
@@ -1911,9 +1922,11 @@ public class HiveMindSavedData extends SavedData {
 
         if (!hyphalChunks.isEmpty()) {
             ListTag hyphalList = new ListTag();
-            for (Map.Entry<Long, HyphalChunkData> entry : hyphalChunks.entrySet()) {
+            var it = Long2ObjectMaps.fastIterator(hyphalChunks);
+            while (it.hasNext()) {
+                Long2ObjectMap.Entry<HyphalChunkData> entry = it.next();
                 if (!entry.getValue().isEmpty()) {
-                    hyphalList.add(entry.getValue().toTag(entry.getKey()));
+                    hyphalList.add(entry.getValue().toTag(entry.getLongKey()));
                 }
             }
             tag.put(TAG_HYPHAL_CHUNKS, hyphalList);

@@ -42,7 +42,7 @@ public class SymbioticMutagenItem extends Item {
         if (id == null) {
             return null;
         }
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             if (trait.id().equals(id)) {
                 return SymbioticMutagen.fromTrait(trait);
             }

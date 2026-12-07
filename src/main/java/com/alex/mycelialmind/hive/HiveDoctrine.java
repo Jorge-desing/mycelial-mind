@@ -1,5 +1,7 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.List;
+
 /**
  * Strategic macro posture of the Hive Mind evaluated from threat, Fungal Tide,
  * suppression state, and recent synaptic node destruction.
@@ -10,6 +12,9 @@ public enum HiveDoctrine {
     ADAPTIVE_HUNT(HiveOrder.FLANK_PERIMETER),
     SIEGE_ASSAULT(HiveOrder.PRESSURE_TARGET),
     RECOVERY(HiveOrder.RALLY_NODE);
+
+    /** Precomputed immutable view avoiding repeated {@code values()} array allocations in hot loops. */
+    public static final List<HiveDoctrine> VALUES = List.of(values());
 
     private final HiveOrder defaultOrder;
 

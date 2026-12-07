@@ -233,7 +233,7 @@ public final class PostMatriarchExpeditionRules {
     public static StimulusType dominantStimulus(Map<StimulusType, Double> scores) {
         StimulusType dominant = null;
         double highestScore = 0.0;
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             double score = scores.getOrDefault(type, 0.0);
             if (Double.isFinite(score) && score > highestScore) {
                 dominant = type;

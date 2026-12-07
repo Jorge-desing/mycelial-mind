@@ -2,6 +2,7 @@ package com.alex.mycelialmind.client.hud;
 
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.util.perf.PackedColorArgb;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
@@ -154,9 +155,9 @@ public final class DiegeticToastManager {
         int y = baseY + (hudTopRight ? slide : 0);
 
         int alphaByte = Math.max(8, Math.min(255, Math.round(alpha * 225.0F)));
-        int bg = (alphaByte << 24) | 0x150B24;
-        int accent = (Math.max(16, Math.round(alpha * 255.0F)) << 24)
-                | (current.category().accentArgb() & 0xFFFFFF);
+        int bg = PackedColorArgb.withAlpha(0x150B24, alphaByte);
+        int accent =
+                PackedColorArgb.withAlpha(current.category().accentArgb(), Math.max(16, Math.round(alpha * 255.0F)));
 
         graphics.fill(x, y, x + cardW, y + cardH, bg);
         graphics.renderOutline(x, y, cardW, cardH, accent);
@@ -177,7 +178,7 @@ public final class DiegeticToastManager {
                 x + 7,
                 y + 14,
                 cardW - 14,
-                (Math.round(alpha * 255.0F) << 24) | 0xFFFFFF);
+                PackedColorArgb.withAlpha(0xFFFFFF, Math.round(alpha * 255.0F)));
         if (!current.subtitle().getString().isEmpty()) {
             drawScaled(
                     graphics,
@@ -186,7 +187,7 @@ public final class DiegeticToastManager {
                     x + 7,
                     y + 23,
                     cardW - 14,
-                    (Math.round(alpha * 240.0F) << 24) | 0xC7BCE0);
+                    PackedColorArgb.withAlpha(0xC7BCE0, Math.round(alpha * 240.0F)));
         }
     }
 

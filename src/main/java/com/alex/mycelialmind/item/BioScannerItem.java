@@ -42,6 +42,7 @@ import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialParticles;
 import com.alex.mycelialmind.util.MycelialRedstoneTelemetry;
 import com.alex.mycelialmind.util.MycelialText;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
@@ -1107,8 +1108,10 @@ public class BioScannerItem extends Item {
             return false;
         }
         int vaultWalls = 0;
-        for (Direction dir : Direction.values()) {
-            BlockState adj = level.getBlockState(pos.relative(dir));
+        BlockPos.MutableBlockPos adjPos = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            adjPos.setWithOffset(pos, dir);
+            BlockState adj = level.getBlockState(adjPos);
             if (adj.is(ModBlocks.MYCELIAL_ARCH_BRICK.get()) || adj.is(ModBlocks.LUMINESCENT_AMBER_VEIN.get())) {
                 vaultWalls++;
             }

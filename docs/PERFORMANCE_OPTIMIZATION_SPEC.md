@@ -29,11 +29,11 @@ All six local MC 1.21.1 artifacts under `C:\Users\Alex\AppData\Roaming\.minecraf
 
 | Source Mod | Observed Pattern | Clean-Room Primitive (`com.alex.mycelialmind.util.perf`) | Target Hot Paths in `Mycelial Mind` |
 | --- | --- | --- | --- |
-| **Lithium 0.15.4** | Direct-mapped power-of-two `Object2BooleanCacheTable` for pure flyweight predicates | `DirectMappedPredicateCache<T>` (immutable slot reference + power-of-2 bitmask, zero hit allocation, JMM-safe) | Pure `BlockState` classification predicates in `HyphalSiegeDirector` and `BurrowerEntity` |
-| **Lithium 0.15.4** | Precomputed `DirectionConstants` eliminating per-call `Enum.values()` array cloning | `MycelialDirections` (`ALL`, `HORIZONTAL`, `VERTICAL` immutable `List<Direction>`) + `VALUES` immutable lists on hot enums | `AntibodyCystBlock`, `HyphalSiegeDirector`, `HyphalVeinEntity`, `PurificationPylonBlock`, `LuminescentAmberVeinBlock`, `BioScannerItem`, `ColonyReconstructionDirector`, `HiveMindSavedData`, `SovereignColonyData`, `HiveSquadBlackboard`, `HiveCampaignDirector`, `HiveSynapticWeights`, `SynapticNodeBlockEntity`, `HivePredictiveCortex`, `HiveBrainFactory` |
-| **FerriteCore 7.0.3** & **ModernFix 5.25.1** | Unboxed primitive hash maps & canonical zero-allocation sentinels | Fastutil `Long2ObjectOpenHashMap<Cell>` + shared `EMPTY_CELL` sentinel | `HiveInfluenceMap` (eliminates `Long` boxing on every `addInfluence`/`sample`/`cellTrauma`/`stepDecay`) |
-| **EntityCulling 1.12.1** | Compact 2-bit packed visibility array (`ArrayOcclusionCache`) + empty section / frustum skipping | `CompactVoxelVisibilityCache` (4 states per byte: `UNKNOWN`/`VISIBLE`/`HIDDEN`) | `ClientSetup.scanThermalTargets` (`LevelChunkSection.hasOnlyAir()` skipping + reusable `BlockPos.MutableBlockPos` across 10,933-block radius) & `Frustum` culling in `renderSynapticEntityOutlines` |
-| **Sodium 0.8.13** & **ImmediatelyFast 1.6.15** | Flat local section indexing (`LocalSectionIndex`), bit-packed ARGB math (`ColorARGB`), single-pass batched line rendering | `PackedSectionIndex` (12-bit `(y << 8) \| (z << 4) \| x`) & `PackedColorArgb` | `ClientSetup.onRenderLevelStage` single-pass `RenderType.lines()` batch using 6-double `LevelRenderer.renderLineBox` overloads (zero per-frame `new AABB(...)` / `.inflate(...)` allocations) |
+| **Lithium 0.15.4** | Direct-mapped power-of-two `Object2BooleanCacheTable` for pure flyweight predicates | `DirectMappedPredicateCache<T>` (2-way MRU set-associative immutable slots + power-of-2 bitmask, `0.005 B/op` hit allocation, JMM-safe) | Pure `BlockState` classification predicates in `HyphalSiegeDirector`, `BurrowerEntity`, and `ClientSetup.scanGardenFlora` |
+| **Lithium 0.15.4** | Precomputed `DirectionConstants` eliminating per-call `Enum.values()` array cloning | `MycelialDirections` (`ALL`, `HORIZONTAL`, `VERTICAL` immutable `List<Direction>`) + `VALUES` immutable lists on hot enums | `AntibodyCystBlock`, `HyphalSiegeDirector`, `HyphalVeinEntity`, `PurificationPylonBlock`, `LuminescentAmberVeinBlock`, `BioScannerItem`, `ColonyReconstructionDirector`, `SurfaceOutbreakFissure`, `MycelialCommands`, `ClientSetup`, `HiveMindSavedData`, `HivePredictiveCortex`, `HiveSquadComposer`, `HiveCoreBossEntity`, `MycelialLootSystem`, and all hot enum callers |
+| **FerriteCore 7.0.3** & **ModernFix 5.25.1** | Unboxed primitive hash maps & canonical zero-allocation sentinels | Fastutil `Long2ObjectOpenHashMap` / `LongOpenHashSet` + shared `EMPTY_CELL` sentinel | `HiveInfluenceMap` (`Long2ObjectOpenHashMap<Cell>`), `HiveMindSavedData.hyphalChunks` (`Long2ObjectOpenHashMap<HyphalChunkData>` + `fastIterator`), `HyphalVeinEntity.growthAnchors` (`LongOpenHashSet` + `toLongArray()`) |
+| **EntityCulling 1.12.1** | Compact 2-bit packed visibility array (`ArrayOcclusionCache`) + empty section / frustum / camera-plane skipping | `CompactVoxelVisibilityCache` (4 states per byte: `UNKNOWN`/`VISIBLE`/`HIDDEN`) | `HyphalSiegeDirector.measureEffectiveBlockLight` (`ThreadLocal<CompactVoxelVisibilityCache>` radius 7 occlusion cache), `ClientSetup.forEachNonAirBlockInBox` (`LevelChunkSection.hasOnlyAir()` skipping across `scanThermalTargets` & `scanGardenFlora`), `Frustum` entity culling & `isBlockInFrontOfCamera` block outline culling |
+| **Sodium 0.8.13** & **ImmediatelyFast 1.6.15** | Flat local section indexing (`LocalSectionIndex`), bit-packed ARGB math (`ColorARGB`), single-pass batched line rendering | `PackedSectionIndex` (12-bit `(y << 8) \| (z << 4) \| x`) & `PackedColorArgb` (`pack`/`withAlpha`) | `BioScannerHudOverlay`, `DiegeticToastManager`, `CodexMarkdownFormatter` (`PackedColorArgb`), and `ClientSetup.onRenderLevelStage` single-pass `RenderType.lines()` batch using 6-double `LevelRenderer.renderLineBox` overloads (zero per-frame `new AABB(...)` / `.inflate(...)` allocations) |
 
 ---
 
@@ -52,15 +52,15 @@ All six local MC 1.21.1 artifacts under `C:\Users\Alex\AppData\Roaming\.minecraf
 
 ## 5. Benchmarks & Verification Summary
 
-- **Unit Tests:** `PerfPrimitivesUnitTest` (`6` tests) validates `DirectMappedPredicateCache`, `CompactVoxelVisibilityCache`, `PackedSectionIndex`, `PackedColorArgb`, `MycelialDirections`, and `HiveInfluenceMap`. Total JUnit 5/6 suite: **`295/295` passed** (`26` test classes).
-- **NeoForge `@GameTest`:** **`232/232` passed** in `10.93 s` (`runGameTestServer -PisolatedGameTests=true`, `67` batches).
+- **Unit Tests:** `PerfPrimitivesUnitTest` (`7` tests) validates `DirectMappedPredicateCache` (incl. 2-way collision associativity), `CompactVoxelVisibilityCache`, `PackedSectionIndex`, `PackedColorArgb`, `MycelialDirections`, and `HiveInfluenceMap`. Total JUnit 5/6 suite: **`296/296` passed** (`26` test classes).
+- **NeoForge `@GameTest`:** **`232/232` passed** in `10.53 s` (`runGameTestServer -PisolatedGameTests=true`, `67` batches).
 - **Formatting & Static Analysis:** `spotlessApply` / `spotlessCheck` clean; `pmdTest` `0` violations; `pmdMain` `330` baseline violations (zero new violations introduced).
-- **JMH Microbenchmark Results (`OptimizationPrimitivesBenchmark`, JDK 21 `-f 1 -wi 1 -i 2 -w 300ms -r 300ms -prof gc`):**
+- **JMH Microbenchmark Results (`OptimizationPrimitivesBenchmark`, JDK 21 `-prof gc`):**
 
 | Benchmark | Mean Time (ns/op) | Normalized Alloc (`B/op`) | Speedup vs Baseline |
 | --- | --- | --- | --- |
 | `unboxedInfluenceLookup` (`Long2ObjectOpenHashMap`) | `1.876` | `0.003` (zero-alloc) | **20.16x faster** than `boxedConcurrentInfluenceLookup` (`37.826 ns/op`, `77.564 B/op`) |
 | `enumCachedListLoop` (`List.of(values())`) | `0.305` | `0.001` (zero-alloc) | **17.77x faster** than `enumValuesCloningLoop` (`5.421 ns/op`, `40.009 B/op`) |
 | `compactVisibilityLookup` (2-bit `byte[]`) | `1.175` | `0.002` (zero-alloc) | **4.54x faster** than `boxedVisibilityLookup` (`5.334 ns/op`, `24.009 B/op`) |
-| `directMappedPredicateHit` (identity slot cache) | `3.014` | `1.505` | Single-table probe for 13-check / 18-check block predicates |
+| `directMappedPredicateHit` (2-way MRU slot cache) | `3.227 ± 0.919` | `0.005 ± 0.002` (~0 GC) | Zero pairwise collision thrashing (`-f 1 -wi 2 -i 3 -w 300ms -r 300ms`) |
 

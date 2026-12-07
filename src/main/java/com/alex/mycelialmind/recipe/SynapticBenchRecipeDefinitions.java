@@ -50,7 +50,7 @@ public final class SynapticBenchRecipeDefinitions {
 
     public static List<ItemStack> allTypedSamples() {
         List<ItemStack> list = new ArrayList<>();
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             list.add(sampleStack(trait));
         }
         return List.copyOf(list);

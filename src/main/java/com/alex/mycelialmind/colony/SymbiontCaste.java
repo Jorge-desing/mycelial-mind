@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.colony;
 
+import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
 
@@ -12,6 +13,9 @@ public enum SymbiontCaste {
     COURIER("courier", 2, 0xFF4CC9F0, 20.0D, 3.0D, 0.34D),
     ARCHITECT("architect", 3, 0xFFC77DFF, 26.0D, 5.0D, 0.27D),
     SENTINEL("sentinel", 4, 0xFFFF4D8D, 38.0D, 9.0D, 0.29D);
+
+    /** Precomputed immutable view avoiding repeated {@code values()} array allocations in hot loops. */
+    public static final List<SymbiontCaste> VALUES = List.of(values());
 
     private final String id;
     private final int index;
