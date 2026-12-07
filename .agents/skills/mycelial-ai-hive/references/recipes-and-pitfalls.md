@@ -112,7 +112,7 @@ rpt = await call_tool("get_latest_junit_report", {})
 return {"junit_ok": junit["ok"], "gt_ok": gt["ok"], "report": rpt}
 ```
 
-> **Nota `:pitest`:** Evita `tasks=["test", "pitest"]` mientras exista la incompatibilidad conocida de `afterEvaluate` en `build.gradle`; usa `run_gradle_task(["runData", "test", "build", "runGameTestServer"], isolated_gametests=True)` + `get_latest_junit_report()` + `run_live_scenario(preset="audio_and_ai")` / `colony_and_dialects` para verificación completa.
+> **Nota `:pitest` y JMH:** Evita `tasks=["test", "pitest"]` mientras exista la incompatibilidad conocida de `afterEvaluate` en `build.gradle`; usa `run_gradle_task(["runData", "test", "build", "runGameTestServer"], isolated_gametests=True)` + `get_latest_junit_report()` + `run_live_scenario(preset="audio_and_ai" | "colony_and_dialects" | "hive_cognitive_and_htn")` + `get_live_mind_status()` (y `run_gradle_task(["runPerfJmh"], jmh_include="...")` para microbenchmarks JMH).
 
 ---
 

@@ -59,6 +59,9 @@ _JAVA_FILTER_ROUTE_RULES: tuple[tuple[tuple[str, ...], str, str], ...] = (
     (("compat/",), "ModCompatTest", ""),
     (("worldgen/", "structure/"), "", "worldgen"),
     (("homeostasis",), "HomeostasisPersistenceTest", "homeostasis"),
+    (("util/perf/", "PerfPrimitivesUnitTest"), "PerfPrimitivesUnitTest", ""),
+    (("expedition",), "PostMatriarchExpeditionRulesTest", "expedition_epigenetic_endgame"),
+    (("campaign", "HiveCampaignProgress"), "", "campaign_matriarch,campaign_migration"),
     (("MycelialArchitectureTest",), "MycelialArchitectureTest*", ""),
 )
 
@@ -617,6 +620,8 @@ def capture_audit_snapshot(label: str = "baseline") -> dict[str, Any]:
     junit = _s.get_latest_junit_report()
     pitest = _s.get_latest_pitest_report()
     quality = _s.get_latest_quality_report()
+    hive_ov = _s.get_hive_ai_overview()
+    jmh_ov = _s.list_jmh_benchmarks()
     pmd_sections = quality.get("pmd") or {}
     cpd_sections = quality.get("cpd") or {}
     snap = {
@@ -628,6 +633,8 @@ def capture_audit_snapshot(label: str = "baseline") -> dict[str, Any]:
         "mixins_ok": mx.get("ok", False),
         "mixins_common_count": mx.get("common_count", 0),
         "mixins_client_count": mx.get("client_count", 0),
+        "perf_primitives_count": hive_ov.get("perf_primitives_count", 0),
+        "jmh_benchmarks_count": jmh_ov.get("count", 0),
         "junit_passed": junit.get("passed", 0),
         "pitest_score_pct": pitest.get("mutation_score_pct"),
         "pmd_main_violations": (pmd_sections.get("main") or {}).get("violations_count"),
@@ -661,6 +668,8 @@ def diff_audit_snapshots(before_label: str, after_label: str) -> dict[str, Any]:
         "unit_tests_count",
         "mixins_common_count",
         "mixins_client_count",
+        "perf_primitives_count",
+        "jmh_benchmarks_count",
         "junit_passed",
         "lang_en",
         "lang_es",

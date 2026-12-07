@@ -90,6 +90,16 @@ def _start_mock_rcon_server() -> tuple[socket.socket, int, threading.Thread]:
                                 "[Cycle] Unlocked=true Active=true Cycle=2 Mutators=[lethal_spores, fast_learning] "
                                 "Completed=1 BestScore=1450 (Cycle 1, Last=1450 S)"
                             )
+                        elif payload == "mycelial mind status":
+                            resp_str = (
+                                "MIND: DEEP(bw=0.85, nodes=12, links=18, clusters=3, relays=2) | "
+                                "next=SIEGE conf=0.74 (raw=0.80) active=true hits=5 shocks=1 | op=ENCIRCLE (ok=3/fail=1)"
+                            )
+                        elif payload == "mycelial ai perf":
+                            resp_str = (
+                                "AI PERF: dim=minecraft:overworld | pressure=ELEVATED | steps=42 skips=2 cpu=312.5us | "
+                                "htnBudget=18/24(denied=1) cacheHit=87.5%"
+                            )
                         elif payload.startswith("mycelial verify "):
                             resp_str = "[Verify:HiveAI] PASSED"
                         else:
@@ -314,7 +324,7 @@ async def verify_code_mode(ci_mode: bool = False) -> None:
             res_tools_raw = await client.read_resource("mycelial://bridge/tools")
             first_item = res_tools_raw[0] if isinstance(res_tools_raw, list) else res_tools_raw.contents[0]
             res_tools = json.loads(first_item.text)
-            assert res_tools.get("count") == 78, res_tools
+            assert res_tools.get("count") == 79, res_tools
 
             # 2. Test chained + parallel execution inside MontySandboxProvider (full suite)
             code = f"""
@@ -443,6 +453,7 @@ return {{
     "hive_enums": {{k: len(v) for k, v in hive_ai.get("enums", {{}}).items()}},
     "hive_brain_core_enums": {{k: len(v) for k, v in hive_ai.get("brain_core_enums", {{}}).items()}},
     "hive_brain_files_count": hive_ai.get("brain_files_count", 0),
+    "hive_perf_primitives": hive_ai.get("perf_primitives_count", 0),
     "hive_mem_types": len(hive_ai.get("memory_types", [])),
     "asset_audit_ok": asset_audit.get("ok"),
     "asset_lang": asset_audit.get("lang"),
@@ -559,13 +570,14 @@ import asyncio
     call_tool("get_bridge_health", {{}}) if {ci_mode!r} else call_tool("run_sound_studio", {{"check_only": True, "run_tests": True}}),
     call_tool("run_codex_studio", {{"check_only": True, "run_tests": True}}),
 )
-latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin, qual_rpt, diag_qual = await asyncio.gather(
+latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, live_mind, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin, qual_rpt, diag_qual = await asyncio.gather(
     call_tool("get_latest_live_report", {{}}),
     call_tool("collect_diagnostic_bundle", {{"log_tail_lines": 20, "max_artifacts": 5}}),
     call_tool("list_diagnostic_artifacts", {{"subdir": "nonexistent_subdir_12345"}}),
     call_tool("inspect_sound_event", {{"sound_id": "boss_stagger_break"}}),
     call_tool("audit_sound_masking", {{"top_n": 8}}),
     call_tool("get_live_colony_status", {{"port": {rcon_port}, "password": "secret"}}),
+    call_tool("get_live_mind_status", {{"port": {rcon_port}, "password": "secret"}}),
     call_tool("diagnose_symptom", {{"symptom": "dialecto", "include_live_state": False}}),
     call_tool("list_unit_tests", {{"suite_filter": "OpenAlEfxLoopbackTest"}}),
     call_tool("list_jmh_benchmarks", {{}}),
@@ -626,13 +638,18 @@ return {{
         and (live_colony.get("colony") or {{}}).get("tier") == 2
         and (live_colony.get("cycle") or {{}}).get("last_grade") == "S"
     ),
+    "live_mind_ok": (
+        live_mind.get("ok") is True
+        and (live_mind.get("mind") or {{}}).get("cognitive_tier") == "DEEP"
+        and (live_mind.get("ai_perf") or {{}}).get("htn_granted") == 18
+    ),
     "diag_colony_ok": diag_colony.get("ok") is True and diag_colony.get("symptom") == "colony_dialects",
     "unit_efx_ok": unit_efx.get("ok") is True and unit_efx.get("count", 0) >= 10,
     "jmh_ok": (
         jmh_list.get("ok") is True
-        and jmh_list.get("benchmarks_count", 0) >= 2
-        and jmh_list.get("count", 0) >= 9
-        and {{"HomeostasisMapBenchmark", "VoxelVisitedBenchmark"}}.issubset(
+        and jmh_list.get("benchmarks_count", 0) >= 3
+        and jmh_list.get("count", 0) >= 20
+        and {{"HomeostasisMapBenchmark", "VoxelVisitedBenchmark", "OptimizationPrimitivesBenchmark"}}.issubset(
             {{b["class"] for b in jmh_list.get("benchmarks", [])}}
         )
     ),
@@ -678,10 +695,17 @@ return {{
             assert payload["diag_guide_ok"] is True
             assert payload["gametests_count"] >= 232, f"Expected >= 232 GameTests, got {payload['gametests_count']}"
             assert payload["gametest_sample"] and "batch" in payload["gametest_sample"]
-            assert payload["unit_tests_count"] >= 289, f"Expected >= 289 JUnit tests, got {payload['unit_tests_count']}"
-            assert payload["gametests_count"] + payload["unit_tests_count"] >= 521, (
-                f"Expected >= 521 total tests (GameTests + JUnit), got {payload['gametests_count']} + {payload['unit_tests_count']}"
+            assert payload["unit_tests_count"] >= 302, f"Expected >= 302 JUnit tests, got {payload['unit_tests_count']}"
+            assert payload["gametests_count"] + payload["unit_tests_count"] >= 534, (
+                f"Expected >= 534 total tests (GameTests + JUnit), got {payload['gametests_count']} + {payload['unit_tests_count']}"
             )
+            assert payload["registries"].get("ModEffects", 0) >= 4
+            assert payload["registries"].get("ModAttributes", 0) >= 2
+            assert payload["registries"].get("ModDamageTypes", 0) >= 5
+            assert payload["registries"].get("ModDataMaps", 0) >= 4
+            assert payload["registries"].get("ModEnchantments", 0) >= 3
+            assert payload["registries"].get("ModStats", 0) >= 5
+            assert payload["registries"].get("ModAdvancements", 0) >= 10
             assert {
                 "MixinInfrastructureTest.java",
                 "NeoForgeNativeIntegrationTest.java",
@@ -713,6 +737,7 @@ return {{
             assert payload["hive_brain_core_enums"].get("SquadTacticalRole") == 4
             assert payload["hive_brain_core_enums"].get("SyncKind") == 2
             assert payload["hive_brain_files_count"] >= 80
+            assert payload["hive_perf_primitives"] >= 9
             assert payload["hive_mem_types"] >= 10
             assert payload["registries"]["ModMemoryTypes"] == payload["hive_mem_types"]
             assert payload["asset_audit_ok"] is True, f"Asset audit failed: {payload}"
@@ -795,7 +820,7 @@ return {{
             assert payload["rcon_closed_ok"] is False
             assert payload["struct_studio_ok"] is True
             assert payload["tags_ok"] is True
-            assert payload["tagged_tools_count"] >= 78
+            assert payload["tagged_tools_count"] >= 79
             assert payload["metrics_tracked_tools"] >= 20
             assert payload["cache_hits"] >= 1
             assert payload["cleared_ok"] is True
@@ -808,6 +833,7 @@ return {{
             assert payload["diag_mixin_ok"] is True
             assert payload["qual_rpt_checked"] is True
             assert payload["diag_qual_ok"] is True
+            assert payload["live_mind_ok"] is True
             assert payload["bad_regex_ok"] is False
             assert payload["bad_log_regex_ok"] is False
             assert payload["missing_file_ok"] is False

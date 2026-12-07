@@ -256,6 +256,11 @@ def get_hive_ai_overview() -> dict[str, Any]:
         for p in sorted((_s.JAVA_SRC_ROOT / "entity" / "ai").rglob("*.java"))
     ] if (_s.JAVA_SRC_ROOT / "entity" / "ai").is_dir() else []
     brain_files_count = sum(1 for p in ai_files if "/entity/ai/brain/" in p)
+    perf_dir = _s.JAVA_SRC_ROOT / "util" / "perf"
+    perf_primitives = [
+        p.stem
+        for p in sorted(perf_dir.glob("*.java"))
+    ] if perf_dir.is_dir() else []
     mem_types = _s.get_registered_content().get("ModMemoryTypes", [])
     return _s._cache_set(
         "hive_ai_overview",
@@ -265,6 +270,8 @@ def get_hive_ai_overview() -> dict[str, Any]:
             "colony_files": colony_files,
             "ai_files": ai_files,
             "brain_files_count": brain_files_count,
+            "perf_primitives_count": len(perf_primitives),
+            "perf_primitives": perf_primitives,
             "enums": enums,
             "colony_enums": colony_enums,
             "brain_core_enums": brain_core_enums,

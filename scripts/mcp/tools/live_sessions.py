@@ -510,6 +510,15 @@ _LIVE_SCENARIO_PRESETS: dict[str, list[str]] = {
         "mycelial verify hyphal_siege",
         "mycelial status",
     ],
+    "hive_cognitive_and_htn": [
+        "mycelial mind status",
+        "mycelial mind predict",
+        "mycelial mind campaign",
+        "mycelial ai perf",
+        "mycelial ai htn",
+        "mycelial ai squad",
+        "mycelial status",
+    ],
 }
 
 

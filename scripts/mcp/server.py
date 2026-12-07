@@ -55,6 +55,7 @@ from gradle_support import (  # noqa: E402
     _ALLOWED_GRADLE_TASKS,
     _ANIMATION_PAIR_RE,
     _GAMETEST_FILTER_RE,
+    _JMH_INCLUDE_RE,
     _OFFLINE_CACHE_MISS_MARKERS,
     _PREFERRED_JAVA_HOMES,
     _TEST_FILTER_RE,
@@ -82,12 +83,14 @@ from parsers import (  # noqa: E402
     _IGNORED_JVM_MARKERS,
     _MINECRAFT_JVM_MARKERS,
     _annotate_gradle_result,
+    _parse_ai_perf_output,
     _parse_bool_field,
     _parse_colony_status_output,
     _parse_csv_tags,
     _parse_cycle_status_output,
     _parse_hive_status_output,
     _parse_java_enum_constants,
+    _parse_mind_status_output,
     _parse_spark_tps_output,
     _pick_minecraft_jvm_pid,
 )
@@ -125,7 +128,7 @@ _JMH_PARAM_RE = re.compile(
 )
 _JMH_METHOD_RE = re.compile(r"\b(?:public\s+|protected\s+|private\s+)?[A-Za-z0-9_<>\[\], ?]+\s+([A-Za-z0-9_]+)\s*\(")
 _REG_ID_RE = re.compile(
-    r'(?:registerBlock|registerItem|registerComponentType|registerStringComponent|registerColorable|register|\.\s*register)\(\s*"([a-z0-9_]+)"'
+    r'(?:\b(?:registerBlock|registerItem|registerComponentType|registerStringComponent|registerColorable|registerEffect|registerStat|registerResistanceAttribute|register|key|triggered)|\.\s*register|DataMapType\.builder\(\s*ResourceLocation\.fromNamespaceAndPath\(\s*MycelialMind\.MODID\s*,)\s*\(?\s*"([a-z0-9_]+)"'
 )
 
 
@@ -261,12 +264,12 @@ mcp = FastMCP(
         "(3) Studios & Visual QA: run_model_studio, run_texture_studio, run_particle_studio, run_sound_studio, "
         "inspect_sound_event, audit_sound_masking, run_codex_studio, run_structure_studio, get_uv_manifest, audit_mod_assets, check_visual_regression, "
         "check_structure_visual_regression, get_latest_structure_visual_smoke; "
-        "(4) Build/Suites/Quality/Cache/Reports: manage_verify_cache, package_dist, run_gradle_task (incl. check/jar/spotlessApply/spotlessCheck/pmdMain/pmdTest/cpdCheck/cpdTestCheck/cpdProductionCheck/rewriteDryRun/rewriteRun/archTest/jmhClasses/runJmh/runVoxelJmh + gradle_home='auto|global|local' + lock, TLS JKS --no-daemon, and offline global cache fallbacks), run_clean_slop_check, run_verify_mod, "
+        "(4) Build/Suites/Quality/Cache/Reports: manage_verify_cache, package_dist, run_gradle_task (incl. check/jar/spotlessApply/spotlessCheck/pmdMain/pmdTest/cpdCheck/cpdTestCheck/cpdProductionCheck/rewriteDryRun/rewriteRun/archTest/jmhClasses/runJmh/runVoxelJmh/runPerfJmh + jmh_include + gradle_home='auto|global|local' + lock, TLS JKS --no-daemon, and offline global cache fallbacks), run_clean_slop_check, run_verify_mod, "
         "get_latest_junit_report, get_latest_pitest_report, get_latest_quality_report, get_latest_gametest_timings, get_latest_worldgen_audit; "
         "(5) Unified Live Game Control (Server + RCON + MC Pilot + JFR): start_smoke_server, "
         "smoke_server_status, stop_smoke_server, start_live_session, stop_live_session, "
-        "run_live_scenario, collect_spark_tps, capture_mcpilot_screenshot, get_latest_live_report, "
-        "compare_live_reports, get_live_hive_status, get_live_colony_status, run_live_verify_scenario, rcon_command, "
+        "run_live_scenario (incl. hive_cognitive_and_htn), collect_spark_tps, capture_mcpilot_screenshot, get_latest_live_report, "
+        "compare_live_reports, get_live_hive_status, get_live_mind_status, get_live_colony_status, run_live_verify_scenario, rcon_command, "
         "run_rcon_batch, run_rcon_verify_suite, prepare_mcpilot_client, mcpilot_command, "
         "stop_mcpilot_client, list_java_processes, run_jfr, summarize_jfr, get_diagnostics_guide, "
         "diagnose_symptom, collect_diagnostic_bundle, read_diagnostic_logs, list_diagnostic_artifacts, cleanup_diagnostics. "

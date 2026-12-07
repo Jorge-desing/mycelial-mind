@@ -38,6 +38,7 @@ _ALLOWED_GRADLE_TASKS = {
     "runGameTestServer",
     "runHiveLifecycleSmoke",
     "runJmh",
+    "runPerfJmh",
     "runVisualSmoke",
     "runAnimationVisualSmoke",
     "runStructureVisualSmoke",
@@ -64,6 +65,7 @@ _VALID_GRADLE_HOME_MODES = frozenset({"auto", "global", "local"})
 _TEST_FILTER_RE = re.compile(r"^[A-Za-z0-9_.*$]+$")
 _GAMETEST_FILTER_RE = re.compile(r"^[A-Za-z0-9_,.*:-]+$")
 _ANIMATION_PAIR_RE = re.compile(r"^[A-Za-z0-9_]+$")
+_JMH_INCLUDE_RE = re.compile(r"^[A-Za-z0-9_.*$|()\\-]+$")
 
 _WRAPPER_LOCK_ERROR_MARKERS = (
     "zip.lck",
@@ -334,6 +336,7 @@ def _build_gradle_task_command(
     gametest_filter: str = "",
     visual_smoke_mode: str = "",
     animation_pair: str = "",
+    jmh_include: str = "",
 ) -> list[str]:
     """Build a safe Gradle command; CodeMode can only run publishMods in dry-run mode."""
     publish_dry_run = "publishMods" in tasks
@@ -349,10 +352,11 @@ def _build_gradle_task_command(
             test_filter
             or gametest_filter
             or animation_pair
+            or jmh_include
             or (visual_smoke_mode and visual_smoke_mode.strip().lower() not in {"", "default"})
         ):
             raise ValueError(
-                "test_filter, gametest_filter, visual_smoke_mode, and animation_pair cannot be combined with publishMods"
+                "test_filter, gametest_filter, visual_smoke_mode, animation_pair, and jmh_include cannot be combined with publishMods"
             )
 
     for t in tasks:
@@ -400,6 +404,15 @@ def _build_gradle_task_command(
             raise ValueError(f"Invalid animation_pair '{cleaned_pair}': allowed characters [A-Za-z0-9_]")
         if not any(t == "-PanimationPair" or t.startswith("-PanimationPair=") for t in tasks):
             cmd.append(f"-PanimationPair={cleaned_pair}")
+
+    cleaned_jmh = jmh_include.strip()
+    if cleaned_jmh:
+        if not any(t in tasks for t in ("runJmh", "runVoxelJmh", "runPerfJmh")):
+            raise ValueError("jmh_include requires 'runJmh', 'runVoxelJmh', or 'runPerfJmh' in tasks")
+        if not _JMH_INCLUDE_RE.fullmatch(cleaned_jmh):
+            raise ValueError(f"Invalid jmh_include '{cleaned_jmh}': contains unsupported characters")
+        if not any(t == "-PjmhInclude" or t.startswith("-PjmhInclude=") for t in tasks):
+            cmd.append(f"-PjmhInclude={cleaned_jmh}")
 
     if isolated_gametests and "runGameTestServer" in tasks and not publish_dry_run and "-PisolatedGameTests=true" not in tasks:
         cmd.append("-PisolatedGameTests=true")

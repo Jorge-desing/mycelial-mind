@@ -141,10 +141,16 @@ tasks:
       - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$argsList = @('runGameTestServer','-PisolatedGameTests=true','--offline','--no-daemon','--max-workers=1'); if ($env:FILTER) { $argsList += ('-PgameTestFilter=' + $env:FILTER) }; & .\gradlew.bat @argsList"
 
   verify:jmh:
-    desc: Ejecuta benchmarks JMH del mod (opcional TASK=runJmh o runVoxelJmh)
+    desc: Ejecuta benchmarks JMH del mod (opcional TASK=runJmh, runVoxelJmh o runPerfJmh, y JMH_INCLUDE=...)
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$t = if ($env:TASK) { $env:TASK } else { 'runJmh' }; & .\gradlew.bat $t --offline --no-daemon --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$t = if ($env:TASK) { $env:TASK } else { 'runJmh' }; $argsList = @($t,'--offline','--no-daemon','--max-workers=1'); if ($env:JMH_INCLUDE) { $argsList += ('-PjmhInclude=' + $env:JMH_INCLUDE) }; & .\gradlew.bat @argsList"
+
+  verify:jmh:perf:
+    desc: Ejecuta los micro-benchmarks clean-room util/perf (OptimizationPrimitivesBenchmark -prof gc)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - cmd.exe /d /c gradlew.bat runPerfJmh --offline --no-daemon --max-workers=1
 
   clean:diagnostics:
     desc: Simula limpieza segura de sesiones live-smoke, logs .gz antiguos y reportes previos (dry-run)
