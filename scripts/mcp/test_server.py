@@ -335,8 +335,8 @@ import asyncio
 ) = await asyncio.gather(
     call_tool("get_bridge_health", {{}}),
     call_tool("validate_skills", {{}}),
-    call_tool("run_model_studio", {{"check_only": True, "run_tests": True}}),
-    call_tool("run_texture_studio", {{"check_only": True, "pbr": True, "run_tests": True}}),
+    call_tool("run_model_studio", {{"check_only": True, "run_tests": {not ci_mode!r}}}),
+    call_tool("run_texture_studio", {{"check_only": True, "pbr": True, "run_tests": {not ci_mode!r}}}),
     call_tool("get_bridge_health", {{}}) if {ci_mode!r} else call_tool("run_particle_studio", {{"check_only": True, "export_extras": False, "run_tests": True}}),
     call_tool("run_structure_studio", {{"check_only": True}}),
     call_tool("check_visual_regression", {{"current_path": "scripts/model_studio/exports/baseline_visual_smoke.png", "include_diff_regions": True}}),

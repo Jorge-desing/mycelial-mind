@@ -32,7 +32,37 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Detect Renovate config changes
+        id: changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "renovate=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            if git fetch --no-tags --depth=1 origin "$BASE_SHA" 2>/dev/null && ! git diff --name-only "$BASE_SHA" HEAD | grep -qx 'renovate.json'; then
+              echo "renovate=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "renovate=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            BEFORE_SHA="${{ github.event.before }}"
+            if [ -n "$BEFORE_SHA" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null && ! git diff --name-only "$BEFORE_SHA" HEAD | grep -qx 'renovate.json'; then
+              echo "renovate=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "renovate=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - name: Cache npm for Renovate validator
+        if: steps.changes.outputs.renovate == 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-renovate-44.257.9
       - name: Validate Renovate configuration
+        if: steps.changes.outputs.renovate == 'true'
         run: npx --yes --package renovate@44.257.9 -- renovate-config-validator --no-global --strict
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -45,8 +75,11 @@ jobs:
           python3 scripts/validate_agent_skills.py
           python3 scripts/mcp/codemode_sync.py --check
           python3 -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/rcon.py scripts/mcp/tools/mcpilot.py scripts/mcp/tools/live_sessions.py scripts/clean_diagnostics.py scripts/git_hook_runner.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py
-          PYTHONPATH="scripts/mcp:." uv run --python 3.12 --with-requirements scripts/mcp/requirements.txt python -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py
-          PYTHONPATH="scripts/mcp:." uv run --python 3.12 --with-requirements scripts/mcp/requirements.txt python scripts/mcp/test_server.py --ci
+          PYTHONPATH="scripts/mcp:." uv run --python 3.12 --with-requirements scripts/mcp/requirements.txt bash -c '
+            set -euo pipefail
+            python -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py
+            python scripts/mcp/test_server.py --ci
+          '
 
   assets:
     name: Asset checks
