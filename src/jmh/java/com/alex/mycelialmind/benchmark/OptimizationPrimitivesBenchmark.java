@@ -1,7 +1,9 @@
 package com.alex.mycelialmind.benchmark;
 
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -81,6 +83,10 @@ public class OptimizationPrimitivesBenchmark {
     private Long2ObjectOpenHashMap<Object> primitiveCells;
     private ConcurrentHashMap<Long, Object> boxedCells;
     private long[] chunkKeys;
+    private boolean[] denseFlags;
+    private BitSet sparseActiveMask;
+    private Long2IntOpenHashMap unboxedSpatialCounts;
+    private HashMap<Long, Integer> boxedSpatialCounts;
 
     @Setup(Level.Iteration)
     public void setup() {
@@ -103,12 +109,22 @@ public class OptimizationPrimitivesBenchmark {
         primitiveCells = new Long2ObjectOpenHashMap<>(64);
         boxedCells = new ConcurrentHashMap<>(64);
         chunkKeys = new long[32];
+        denseFlags = new boolean[256];
+        sparseActiveMask = new BitSet(256);
+        unboxedSpatialCounts = new Long2IntOpenHashMap(64);
+        boxedSpatialCounts = new HashMap<>(64);
         Object sentinel = new Object();
         for (int i = 0; i < 32; i++) {
             long k = (((long) i) << 32) | (i & 0xffffffffL);
             chunkKeys[i] = k;
             primitiveCells.put(k, sentinel);
             boxedCells.put(k, sentinel);
+            unboxedSpatialCounts.put(k, i);
+            boxedSpatialCounts.put(k, i);
+        }
+        for (int i = 0; i < 256; i += 64) {
+            denseFlags[i] = true;
+            sparseActiveMask.set(i);
         }
 
         for (int y = -radius; y <= radius; y++) {
@@ -182,5 +198,39 @@ public class OptimizationPrimitivesBenchmark {
         int idx = index;
         index = (idx + 1) & 31;
         return boxedCells.get(chunkKeys[idx]);
+    }
+
+    @Benchmark
+    public int bitSetMaskedActiveIteration() {
+        int sum = 0;
+        for (int i = sparseActiveMask.nextSetBit(0); i >= 0; i = sparseActiveMask.nextSetBit(i + 1)) {
+            sum += i;
+        }
+        return sum;
+    }
+
+    @Benchmark
+    public int fullScanActiveIteration() {
+        int sum = 0;
+        for (int i = 0; i < denseFlags.length; i++) {
+            if (denseFlags[i]) {
+                sum += i;
+            }
+        }
+        return sum;
+    }
+
+    @Benchmark
+    public int unboxedSpatialCoalesceLookup() {
+        int idx = index;
+        index = (idx + 1) & 31;
+        return unboxedSpatialCounts.get(chunkKeys[idx]);
+    }
+
+    @Benchmark
+    public int boxedSpatialCoalesceLookup() {
+        int idx = index;
+        index = (idx + 1) & 31;
+        return boxedSpatialCounts.getOrDefault(chunkKeys[idx], 0);
     }
 }

@@ -48,6 +48,8 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
     private int tickCounter = 0;
     private int fireCooldownTicks = -1;
     private int observedFireInterval = -1;
+    private int idleBackoffTicks = 0;
+    private int idleWaitRemaining = 0;
     private int tier = 1;
     private int jammedTicks = 0;
     private int ammo = AcquisitionDifficultyEngine.TURRET_INITIAL_AMMO;
@@ -66,8 +68,14 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         return tier;
     }
 
+    private void wakeFromIdle() {
+        this.idleBackoffTicks = 0;
+        this.idleWaitRemaining = 0;
+    }
+
     public void setTier(int tier) {
         this.tier = Math.max(1, Math.min(3, tier));
+        wakeFromIdle();
         setChanged();
         syncToClients();
     }
@@ -98,6 +106,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         }
         boolean wasJammed = isJammed();
         this.jammedTicks = Math.max(this.jammedTicks, ticks);
+        wakeFromIdle();
         setChanged();
         if (!wasJammed && this.level instanceof ServerLevel serverLevel) {
             serverLevel.playSound(
@@ -108,6 +117,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
     public void clearCorrosiveJam() {
         if (this.jammedTicks > 0) {
             this.jammedTicks = 0;
+            wakeFromIdle();
             setChanged();
         }
     }
@@ -134,6 +144,9 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
         if (this.ammo != clamped) {
             int previous = this.ammo;
             this.ammo = clamped;
+            if (clamped > 0) {
+                wakeFromIdle();
+            }
             if (this.level instanceof ServerLevel serverLevel) {
                 boolean crossedLow = previous > 8 && clamped <= 8 && clamped > 0;
                 boolean crossedEmpty = previous > 0 && clamped == 0;
@@ -342,6 +355,26 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             }
         }
         be.tickCounter++;
+        if (!be.hasAmmo() && be.jammedTicks <= 0) {
+            if (be.idleWaitRemaining > 0) {
+                be.idleWaitRemaining--;
+                return;
+            }
+            be.idleBackoffTicks = Math.min(40, be.idleBackoffTicks + 10);
+            be.idleWaitRemaining = be.idleBackoffTicks;
+            serverLevel.sendParticles(
+                    ModParticles.SPORE_FALL.get(),
+                    pos.getX() + 0.5,
+                    pos.getY() + 1.1,
+                    pos.getZ() + 0.5,
+                    2,
+                    0.18,
+                    0.15,
+                    0.18,
+                    0.01);
+            return;
+        }
+        be.wakeFromIdle();
         int interval = be.getFireInterval(serverLevel);
         if (be.observedFireInterval < 0) {
             be.observedFireInterval = interval;

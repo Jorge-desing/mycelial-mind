@@ -22,6 +22,9 @@ All six local MC 1.21.1 artifacts under `C:\Users\Alex\AppData\Roaming\.minecraf
 | `entityculling-fabric-1.12.1-mc1.21.1.jar` | `6633d4bd692ac9bc4db26547abe31004ee06ff7f0fb99dcff60f34cf610e9779` | `ev_1a149807f0ab9d9d97b2a481b3888ff02ba32b8af2d0ac46f0aad8a275461b92` |
 | `ImmediatelyFast-Fabric-1.6.15+1.21.1.jar` | `9c391f0864caf9083cac98e44b1ab6235e45fbf340efda5ba75e0a21929d05d5` | `ev_e24ef0f0509dd2f30a94696d8db98d8e61ebd5d6d4d914dccd06717298208352` |
 | `sodium-fabric-0.8.13+mc1.21.1.jar` | `3d43c14985a4deb19c654aad3393b454cf57e1ebcbba86c4ae6a98dfc60eca2d` | `ev_c48a7c1db3d81a888d9f7a209dda634266e780fc9426a25f7b9e206ebbbb77be` |
+| `krypton-0.2.8.jar` | `94f195819b24e5da64effdc9da15cdd84836cc75e8ff0fd098bab6bc2f49e3fe` | `ev_beed9703033f2a9d2dc86ab9d1043afea1262bd0f8b28547c3dfc48e28f8fde0` |
+| `sound-physics-remastered-fabric-1.21.1-1.5.2.jar` | `ace731943db3a02c375e401d18bab3756be4582015066643db9b4a9dead87fbb` | `ev_a20f81103bf8b8f3177fb061ae1e381332dac1b0edbedf3e319c16df27722a7b` |
+| `Clumps-fabric-1.21.1-19.0.0.1.jar` | `49e406cb2872e24a2d2dbe461b93f0c8fbee1748d14c2a941e54f785e3a1e1a7` | `ev_6f0cf2797575a275b4d1065eb813bf71cd66fe0ffa0f94b88b336f95e8c5030a` |
 
 ---
 
@@ -34,6 +37,10 @@ All six local MC 1.21.1 artifacts under `C:\Users\Alex\AppData\Roaming\.minecraf
 | **FerriteCore 7.0.3** & **ModernFix 5.25.1** | Unboxed primitive hash maps & canonical zero-allocation sentinels | Fastutil `Long2ObjectOpenHashMap` / `LongOpenHashSet` + shared `EMPTY_CELL` sentinel | `HiveInfluenceMap` (`Long2ObjectOpenHashMap<Cell>`), `HiveMindSavedData.hyphalChunks` (`Long2ObjectOpenHashMap<HyphalChunkData>` + `fastIterator`), `HyphalVeinEntity.growthAnchors` (`LongOpenHashSet` + `toLongArray()`) |
 | **EntityCulling 1.12.1** | Compact 2-bit packed visibility array (`ArrayOcclusionCache`) + empty section / frustum / camera-plane skipping | `CompactVoxelVisibilityCache` (4 states per byte: `UNKNOWN`/`VISIBLE`/`HIDDEN`) | `HyphalSiegeDirector.measureEffectiveBlockLight` (`ThreadLocal<CompactVoxelVisibilityCache>` radius 7 occlusion cache), `ClientSetup.forEachNonAirBlockInBox` (`LevelChunkSection.hasOnlyAir()` skipping across `scanThermalTargets` & `scanGardenFlora`), `Frustum` entity culling & `isBlockInFrontOfCamera` block outline culling |
 | **Sodium 0.8.13** & **ImmediatelyFast 1.6.15** | Flat local section indexing (`LocalSectionIndex`), bit-packed ARGB math (`ColorARGB`), single-pass batched line rendering | `PackedSectionIndex` (12-bit `(y << 8) \| (z << 4) \| x`) & `PackedColorArgb` (`pack`/`withAlpha`) | `BioScannerHudOverlay`, `DiegeticToastManager`, `CodexMarkdownFormatter` (`PackedColorArgb`), and `ClientSetup.onRenderLevelStage` single-pass `RenderType.lines()` batch using 6-double `LevelRenderer.renderLineBox` overloads (zero per-frame `new AABB(...)` / `.inflate(...)` allocations) |
+| **Krypton 0.2.8** | Network flush coalescing & redundant packet suppression (`ConfigurableAutoFlush`) | `SyncPayloadDeduplicator<K, P>` (per-recipient equals check + 600-tick heartbeat refresh + `invalidate`) | `HiveWaveDirector` periodic 100-tick `HiveSyncPayload` broadcast + `PlayerLoggedOutEvent` eviction |
+| **Sound Physics Remastered 1.5.2** | Cached material acoustic lookup & chunk-proxy section skipping (`LevelAccessUtils`) | `DirectMappedPredicateCache<BlockState>` + `LevelChunkSection.hasOnlyAir()` section skipper + `MycelialDirections.ALL` | `ClientAcousticController.classifyBlockAbsorption` (4 caches for barrier/foliage/soil/chitin), `scanSinkholeProximity` (air-section skip), `updateRoomEnvironment` |
+| **Clumps 19.0.0.1** | Spatial bucket coalescing & density caps in primitive long keys | `SpatialCoalescer` (bit-shifted 3D cell keys in `Long2IntOpenHashMap`) | Reusable bounded 3D cell density limiter & aggregation helper in `util.perf` |
+| **Lithium 0.15.4 (Wave 2)** | `MaskedList` active bitmask, `HashedReferenceList` O(1) contains, `MemoryModificationCounter`, `SleepingBlockEntity` idle backoff | `BitMaskedList<E>`, `HashedReferenceList<E>`, `HiveBrainBlackboard.getModificationRevision()`, idle backoff in `PurificationTurretBlockEntity` | `HiveBrainBlackboard` dirty revision tracking; `PurificationTurretBlockEntity.serverTick` gentle 10..40-tick idle backoff when empty & unjammed (instant wake on `setAmmo`/`setTier`/jam) |
 
 ---
 
@@ -52,15 +59,17 @@ All six local MC 1.21.1 artifacts under `C:\Users\Alex\AppData\Roaming\.minecraf
 
 ## 5. Benchmarks & Verification Summary
 
-- **Unit Tests:** `PerfPrimitivesUnitTest` (`7` tests) validates `DirectMappedPredicateCache` (incl. 2-way collision associativity), `CompactVoxelVisibilityCache`, `PackedSectionIndex`, `PackedColorArgb`, `MycelialDirections`, and `HiveInfluenceMap`. Total JUnit 5/6 suite: **`296/296` passed** (`26` test classes).
-- **NeoForge `@GameTest`:** **`232/232` passed** in `10.53 s` (`runGameTestServer -PisolatedGameTests=true`, `67` batches).
+- **Unit Tests:** `PerfPrimitivesUnitTest` (`12` tests) validates Wave 1 + Wave 2 primitives (`DirectMappedPredicateCache` 2-way MRU, `CompactVoxelVisibilityCache`, `PackedSectionIndex`, `PackedColorArgb`, `MycelialDirections`, `BitMaskedList`, `HashedReferenceList`, `SyncPayloadDeduplicator`, `SpatialCoalescer`), `HiveInfluenceMap`, and `HiveBrainBlackboard.getModificationRevision()`. Total JUnit 5/6 suite: **`301/301` passed** (`26` test classes).
+- **NeoForge `@GameTest`:** **`232/232` passed** in `11.18 s` (`runGameTestServer -PisolatedGameTests=true`, `67` batches).
 - **Formatting & Static Analysis:** `spotlessApply` / `spotlessCheck` clean; `pmdTest` `0` violations; `pmdMain` `330` baseline violations (zero new violations introduced).
 - **JMH Microbenchmark Results (`OptimizationPrimitivesBenchmark`, JDK 21 `-prof gc`):**
 
 | Benchmark | Mean Time (ns/op) | Normalized Alloc (`B/op`) | Speedup vs Baseline |
 | --- | --- | --- | --- |
 | `unboxedInfluenceLookup` (`Long2ObjectOpenHashMap`) | `1.876` | `0.003` (zero-alloc) | **20.16x faster** than `boxedConcurrentInfluenceLookup` (`37.826 ns/op`, `77.564 B/op`) |
+| `unboxedSpatialCoalesceLookup` (`Long2IntOpenHashMap`) | `1.837` | `0.003` (zero-alloc) | **19.40x faster** than `boxedSpatialCoalesceLookup` (`35.632 ns/op`, `77.559 B/op`) |
 | `enumCachedListLoop` (`List.of(values())`) | `0.305` | `0.001` (zero-alloc) | **17.77x faster** than `enumValuesCloningLoop` (`5.421 ns/op`, `40.009 B/op`) |
 | `compactVisibilityLookup` (2-bit `byte[]`) | `1.175` | `0.002` (zero-alloc) | **4.54x faster** than `boxedVisibilityLookup` (`5.334 ns/op`, `24.009 B/op`) |
+| `bitSetMaskedActiveIteration` (`BitSet.nextSetBit`, 4/256 sparse) | `9.257` | `0.016` (zero-alloc) | **4.16x faster** than `fullScanActiveIteration` (`38.553 ns/op`, `0.064 B/op`) |
 | `directMappedPredicateHit` (2-way MRU slot cache) | `3.227 ± 0.919` | `0.005 ± 0.002` (~0 GC) | Zero pairwise collision thrashing (`-f 1 -wi 2 -i 3 -w 300ms -r 300ms`) |
 

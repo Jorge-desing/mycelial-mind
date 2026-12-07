@@ -28,6 +28,11 @@ public final class HiveBrainBlackboard {
     private final Map<HiveBrainKey<?>, Entry> entries = new HashMap<>();
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<String, HiveBrainKey<?>> localPersistentKeys = new HashMap<>();
+    private long modificationRevision = 0L;
+
+    public long getModificationRevision() {
+        return this.modificationRevision;
+    }
 
     public void registerPersistentKey(HiveBrainKey<?> key) {
         Objects.requireNonNull(key, "key");
@@ -39,7 +44,9 @@ public final class HiveBrainBlackboard {
     public <V> void set(HiveBrainKey<V> key, @Nullable V value) {
         Objects.requireNonNull(key, "key");
         if (value == null) {
-            this.entries.remove(key);
+            if (this.entries.remove(key) != null) {
+                this.modificationRevision++;
+            }
             return;
         }
         validateValueType(key, value);
@@ -47,12 +54,15 @@ public final class HiveBrainBlackboard {
             this.localPersistentKeys.put(key.id(), key);
         }
         this.entries.put(key, new Entry(value, NO_EXPIRY));
+        this.modificationRevision++;
     }
 
     public <V> void setExpiring(HiveBrainKey<V> key, @Nullable V value, int ttlTicks, long currentGameTime) {
         Objects.requireNonNull(key, "key");
         if (value == null || ttlTicks <= 0) {
-            this.entries.remove(key);
+            if (this.entries.remove(key) != null) {
+                this.modificationRevision++;
+            }
             return;
         }
         validateValueType(key, value);
@@ -61,6 +71,7 @@ public final class HiveBrainBlackboard {
         }
         long expiresAt = currentGameTime > Long.MAX_VALUE - ttlTicks ? Long.MAX_VALUE : currentGameTime + ttlTicks;
         this.entries.put(key, new Entry(value, expiresAt));
+        this.modificationRevision++;
     }
 
     @Nullable
@@ -93,12 +104,15 @@ public final class HiveBrainBlackboard {
     }
 
     public void remove(HiveBrainKey<?> key) {
-        if (key != null) {
-            this.entries.remove(key);
+        if (key != null && this.entries.remove(key) != null) {
+            this.modificationRevision++;
         }
     }
 
     public void clear() {
+        if (!this.entries.isEmpty() || !this.cooldowns.isEmpty()) {
+            this.modificationRevision++;
+        }
         this.entries.clear();
         this.cooldowns.clear();
     }
@@ -122,9 +136,12 @@ public final class HiveBrainBlackboard {
         }
         long endTick = HiveBrainScheduler.computeCooldownFinishedAt(currentGameTime, cooldownTicks);
         if (endTick == HiveBrainScheduler.INITIAL_TICK_SENTINEL) {
-            this.cooldowns.remove(name);
+            if (this.cooldowns.remove(name) != null) {
+                this.modificationRevision++;
+            }
         } else {
             this.cooldowns.put(name, endTick);
+            this.modificationRevision++;
         }
     }
 
@@ -138,6 +155,7 @@ public final class HiveBrainBlackboard {
         }
         if (!HiveBrainScheduler.isOnCooldown(currentGameTime, endTick)) {
             this.cooldowns.remove(name);
+            this.modificationRevision++;
             return false;
         }
         return true;
@@ -152,8 +170,8 @@ public final class HiveBrainBlackboard {
     }
 
     public void clearCooldown(String name) {
-        if (name != null) {
-            this.cooldowns.remove(name);
+        if (name != null && this.cooldowns.remove(name) != null) {
+            this.modificationRevision++;
         }
     }
 
@@ -175,6 +193,9 @@ public final class HiveBrainBlackboard {
                 removed++;
             }
         }
+        if (removed > 0) {
+            this.modificationRevision++;
+        }
         return removed;
     }
 
@@ -186,6 +207,9 @@ public final class HiveBrainBlackboard {
                 it.remove();
                 removed++;
             }
+        }
+        if (removed > 0) {
+            this.modificationRevision++;
         }
         return removed;
     }
@@ -260,6 +284,7 @@ public final class HiveBrainBlackboard {
                 this.entries.put(key, new Entry(decoded, expiresAt));
             }
         }
+        this.modificationRevision++;
     }
 
     @Nullable

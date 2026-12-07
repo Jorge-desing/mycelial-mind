@@ -5,7 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainBlackboard;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainKey;
 import com.alex.mycelialmind.hive.HiveInfluenceMap;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
@@ -180,5 +185,127 @@ class PerfPrimitivesUnitTest {
 
         map.clear();
         assertEquals(0, map.cellCount());
+    }
+
+    @Test
+    void bitMaskedListSkipsInactiveElementsInOrder() {
+        BitMaskedList<String> masked = new BitMaskedList<>();
+        String a = "sensor-a";
+        String b = "sensor-b";
+        String c = "sensor-c";
+        masked.add(a, true);
+        masked.add(b, false);
+        masked.add(c, true);
+        assertEquals(3, masked.totalSize());
+        assertEquals(2, masked.activeCount());
+
+        List<String> seen = new ArrayList<>();
+        masked.forEachActive(seen::add);
+        assertEquals(List.of(a, c), seen);
+
+        assertTrue(masked.setActive(b, true));
+        assertTrue(masked.setActive(a, false));
+        assertFalse(masked.setActive("missing", true));
+        assertFalse(masked.isActive(a));
+        assertTrue(masked.isActive(b));
+
+        seen.clear();
+        masked.forEachActive(seen::add);
+        assertEquals(List.of(b, c), seen);
+
+        masked.clear();
+        assertEquals(0, masked.totalSize());
+        assertEquals(0, masked.activeCount());
+    }
+
+    @Test
+    void hashedReferenceListPreservesOrderAndFastRejects() {
+        HashedReferenceList<String> list = new HashedReferenceList<>();
+        String s1 = "node-1";
+        String s2 = "node-2";
+        String s3 = "node-3";
+        assertTrue(list.add(s1));
+        assertFalse(list.add(s1));
+        assertTrue(list.add(s2));
+        assertTrue(list.add(s3));
+
+        assertEquals(3, list.size());
+        assertTrue(list.contains(s2));
+        assertFalse(list.contains(new String("node-1"))); // Reference identity semantics
+
+        assertTrue(list.remove(s2));
+        assertFalse(list.remove("not-present"));
+        assertEquals(List.of(s1, s3), List.of(list.get(0), list.get(1)));
+
+        list.clear();
+        assertTrue(list.isEmpty());
+    }
+
+    @Test
+    void syncPayloadDeduplicatorSuppressesDuplicatesUntilHeartbeatOrChange() {
+        SyncPayloadDeduplicator<UUID, String> dedup = new SyncPayloadDeduplicator<>(100L);
+        UUID p1 = UUID.randomUUID();
+
+        assertTrue(dedup.shouldSend(p1, "state-v1", 10L));
+        assertEquals(1, dedup.trackedCount());
+        // Duplicate within heartbeat window is suppressed.
+        assertFalse(dedup.shouldSend(p1, "state-v1", 50L));
+        // Any payload mutation triggers immediate resend.
+        assertTrue(dedup.shouldSend(p1, "state-v2", 55L));
+        assertFalse(dedup.shouldSend(p1, "state-v2", 154L));
+        // Heartbeat elapsed forces periodic refresh.
+        assertTrue(dedup.shouldSend(p1, "state-v2", 155L));
+
+        dedup.recordSent(p1, "state-v3", 200L);
+        assertFalse(dedup.shouldSend(p1, "state-v3", 250L));
+
+        dedup.invalidate(p1);
+        assertEquals(0, dedup.trackedCount());
+        assertTrue(dedup.shouldSend(p1, "state-v3", 251L));
+
+        assertThrows(IllegalArgumentException.class, () -> new SyncPayloadDeduplicator<UUID, String>(0L));
+    }
+
+    @Test
+    void spatialCoalescerEnforcesBucketCapsWithoutBoxing() {
+        SpatialCoalescer coalescer = new SpatialCoalescer(2); // 4x4x4 cells
+        assertTrue(coalescer.tryAccept(0, 64, 0, 2));
+        assertTrue(coalescer.tryAccept(3, 67, 3, 2)); // Same 4x4x4 bucket
+        assertFalse(coalescer.tryAccept(1, 65, 2, 2)); // Cap reached
+        assertTrue(coalescer.tryAccept(4, 64, 0, 2)); // Neighbor bucket
+        assertEquals(2, coalescer.cellCount());
+        assertEquals(2, coalescer.getCount(0, 64, 0));
+
+        assertEquals(15, coalescer.addAmount(4, 64, 0, 14));
+        coalescer.clear();
+        assertEquals(0, coalescer.cellCount());
+        assertThrows(IllegalArgumentException.class, () -> new SpatialCoalescer(-1));
+        assertThrows(IllegalArgumentException.class, () -> new SpatialCoalescer(9));
+    }
+
+    @Test
+    void hiveBrainBlackboardTracksModificationRevision() {
+        HiveBrainBlackboard blackboard = new HiveBrainBlackboard();
+        HiveBrainKey<Integer> key = HiveBrainKey.of("perf_test_rev", Integer.class);
+        assertEquals(0L, blackboard.getModificationRevision());
+
+        blackboard.set(key, 42);
+        long rev1 = blackboard.getModificationRevision();
+        assertTrue(rev1 > 0L);
+
+        blackboard.remove(key);
+        long rev2 = blackboard.getModificationRevision();
+        assertTrue(rev2 > rev1);
+
+        // Removing an absent key does not bump revision.
+        blackboard.remove(key);
+        assertEquals(rev2, blackboard.getModificationRevision());
+
+        blackboard.setCooldown("burst", 10L, 5);
+        long rev3 = blackboard.getModificationRevision();
+        assertTrue(rev3 > rev2);
+        assertTrue(blackboard.isOnCooldown("burst", 12L));
+        assertFalse(blackboard.isOnCooldown("burst", 20L));
+        assertTrue(blackboard.getModificationRevision() > rev3);
     }
 }

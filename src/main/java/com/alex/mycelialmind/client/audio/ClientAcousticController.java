@@ -13,6 +13,8 @@ import com.alex.mycelialmind.mixin.client.SoundEngineAccessor;
 import com.alex.mycelialmind.mixin.client.SoundManagerAccessor;
 import com.alex.mycelialmind.network.ClientHiveCache;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.util.perf.DirectMappedPredicateCache;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.ModDimensions;
 import com.mojang.blaze3d.audio.Channel;
@@ -38,6 +40,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent;
@@ -66,6 +70,38 @@ public final class ClientAcousticController {
             new AcousticPhysicsEngine.PlaybackHumanizer();
     private static final AcousticPhysicsEngine.EnvironmentHysteresis ENV_HYSTERESIS =
             new AcousticPhysicsEngine.EnvironmentHysteresis(2);
+    private static final DirectMappedPredicateCache<BlockState> DENSE_BARRIER_CACHE = new DirectMappedPredicateCache<>(
+            128,
+            state -> state.is(ModBlocks.REINFORCED_BIO_BARRIER.get())
+                    || state.is(ModBlocks.HIVE_ALTAR.get())
+                    || state.is(ModBlocks.MATRIARCH_ALTAR.get())
+                    || state.is(Blocks.OBSIDIAN)
+                    || state.is(Blocks.CRYING_OBSIDIAN)
+                    || state.is(Blocks.BEDROCK));
+    private static final DirectMappedPredicateCache<BlockState> FOLIAGE_LATTICE_CACHE =
+            new DirectMappedPredicateCache<>(
+                    128,
+                    state -> state.is(BlockTags.LEAVES)
+                            || state.is(Blocks.GLASS)
+                            || state.is(ModBlocks.SPORE_BULB.get())
+                            || state.is(ModBlocks.MYCELIAL_TENDRILS.get())
+                            || state.is(ModBlocks.BIO_CHITIN_LATTICE.get()));
+    private static final DirectMappedPredicateCache<BlockState> SOIL_MOSS_CACHE = new DirectMappedPredicateCache<>(
+            128,
+            state -> state.is(ModBlocks.CREEPING_MYCELIUM.get())
+                    || state.is(ModBlocks.ROOT_SAP_MOSS.get())
+                    || state.is(ModBlocks.ROOT_CAP_SHELF.get())
+                    || state.is(ModBlocks.ANTIBODY_CYST.get())
+                    || state.is(BlockTags.DIRT)
+                    || state.is(BlockTags.SAND)
+                    || state.is(BlockTags.WOOL));
+    private static final DirectMappedPredicateCache<BlockState> CHITIN_WOOD_CACHE = new DirectMappedPredicateCache<>(
+            128,
+            state -> state.is(BlockTags.LOGS)
+                    || state.is(BlockTags.PLANKS)
+                    || com.alex.mycelialmind.util.MycelialBlockChecks.isMycelialNode(state)
+                    || state.is(ModBlocks.CHITIN_PILLAR.get())
+                    || state.is(ModBlocks.EPHEMERAL_CHITIN.get()));
     private static final Map<SoundInstance, OpenAlEfxBridge.SourceAcousticSnapshot> PENDING_SNAPSHOTS =
             new ConcurrentHashMap<>();
     private static final Map<Channel, TrackedChannel> TRACKED_CHANNELS = new ConcurrentHashMap<>();
@@ -471,9 +507,9 @@ public final class ClientAcousticController {
     private static void scanSinkholeProximity(Level level, Player player) {
         BlockPos origin = player.blockPosition();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        BlockPos bestVent = null;
-        double bestVentSq = Double.MAX_VALUE;
-        int sinkholeBlockCount = 0;
+        int[] accum = new int[1];
+        double[] bestDist = {Double.MAX_VALUE};
+        BlockPos[] bestVentRef = new BlockPos[1];
 
         var updraftVent = ModBlocks.SPORE_UPDRAFT_VENT.get();
         var rootSapMoss = ModBlocks.ROOT_SAP_MOSS.get();
@@ -483,29 +519,38 @@ public final class ClientAcousticController {
         int ox = origin.getX();
         int oy = origin.getY();
         int oz = origin.getZ();
-        for (int dx = -16; dx <= 16; dx += 2) {
-            for (int dy = -8; dy <= 8; dy += 2) {
-                for (int dz = -16; dz <= 16; dz += 2) {
-                    cursor.set(ox + dx, oy + dy, oz + dz);
-                    if (!level.hasChunkAt(cursor)) {
-                        continue;
-                    }
-                    BlockState state = level.getBlockState(cursor);
-                    if (state.is(updraftVent)) {
-                        sinkholeBlockCount += 3;
-                        double dSq = cursor.distSqr(origin);
-                        if (dSq < bestVentSq) {
-                            bestVentSq = dSq;
-                            bestVent = cursor.immutable();
-                        }
-                    } else if (state.is(rootSapMoss) || state.is(rootCapShelf) || state.is(amberVein)) {
-                        sinkholeBlockCount++;
-                    }
+        int minY = Math.max(level.getMinBuildHeight(), oy - 8);
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, oy + 8);
+        int minSecIdx = level.getSectionIndex(minY);
+        int maxSecIdx = level.getSectionIndex(maxY);
+        var chunkSource = level.getChunkSource();
+        for (int cx = (ox - 16) >> 4; cx <= ((ox + 16) >> 4); cx++) {
+            for (int cz = (oz - 16) >> 4; cz <= ((oz + 16) >> 4); cz++) {
+                LevelChunk chunk = chunkSource.getChunkNow(cx, cz);
+                if (chunk == null) {
+                    continue;
                 }
+                scanSinkholeChunk(
+                        level,
+                        chunk,
+                        origin,
+                        minY,
+                        maxY,
+                        minSecIdx,
+                        maxSecIdx,
+                        cursor,
+                        updraftVent,
+                        rootSapMoss,
+                        rootCapShelf,
+                        amberVein,
+                        accum,
+                        bestDist,
+                        bestVentRef);
             }
         }
 
-        // Fine scan around the discovered updraft vent or immediate player vicinity for exact block position
+        // Fine scan around the immediate player vicinity for exact block position if coarse scan saw no vent
+        BlockPos bestVent = bestVentRef[0];
         if (bestVent == null) {
             for (int dx = -6; dx <= 6; dx++) {
                 for (int dy = -4; dy <= 4; dy++) {
@@ -514,10 +559,10 @@ public final class ClientAcousticController {
                         if (level.hasChunkAt(cursor)
                                 && level.getBlockState(cursor).is(updraftVent)) {
                             double dSq = cursor.distSqr(origin);
-                            if (dSq < bestVentSq) {
-                                bestVentSq = dSq;
+                            if (dSq < bestDist[0]) {
+                                bestDist[0] = dSq;
                                 bestVent = cursor.immutable();
-                                sinkholeBlockCount += 3;
+                                accum[0] += 3;
                             }
                         }
                     }
@@ -526,7 +571,145 @@ public final class ClientAcousticController {
         }
 
         nearestUpdraftVentPos = bestVent;
-        playerNearSinkhole = (bestVent != null) || (sinkholeBlockCount >= 4);
+        playerNearSinkhole = (bestVent != null) || (accum[0] >= 4);
+    }
+
+    private static void scanSinkholeChunk(
+            Level level,
+            LevelChunk chunk,
+            BlockPos origin,
+            int minY,
+            int maxY,
+            int minSecIdx,
+            int maxSecIdx,
+            BlockPos.MutableBlockPos cursor,
+            net.minecraft.world.level.block.Block updraftVent,
+            net.minecraft.world.level.block.Block rootSapMoss,
+            net.minecraft.world.level.block.Block rootCapShelf,
+            net.minecraft.world.level.block.Block amberVein,
+            int[] accum,
+            double[] bestDist,
+            BlockPos[] bestVentRef) {
+        LevelChunkSection[] sections = chunk.getSections();
+        int baseX = chunk.getPos().getMinBlockX();
+        int baseZ = chunk.getPos().getMinBlockZ();
+        int ox = origin.getX();
+        int oy = origin.getY();
+        int oz = origin.getZ();
+        int xStart = alignStepStart(Math.max(0, (ox - 16) - baseX), baseX, ox);
+        int xEnd = Math.min(15, (ox + 16) - baseX);
+        int zStart = alignStepStart(Math.max(0, (oz - 16) - baseZ), baseZ, oz);
+        int zEnd = Math.min(15, (oz + 16) - baseZ);
+        for (int secIdx = minSecIdx; secIdx <= maxSecIdx; secIdx++) {
+            if (secIdx < 0 || secIdx >= sections.length) {
+                continue;
+            }
+            LevelChunkSection section = sections[secIdx];
+            if (section == null || section.hasOnlyAir()) {
+                continue;
+            }
+            int baseY = level.getSectionYFromSectionIndex(secIdx) << 4;
+            int yStart = alignStepStart(Math.max(0, minY - baseY), baseY, oy);
+            int yEnd = Math.min(15, maxY - baseY);
+            scanSinkholeSection(
+                    section,
+                    origin,
+                    baseX,
+                    baseY,
+                    baseZ,
+                    xStart,
+                    xEnd,
+                    yStart,
+                    yEnd,
+                    zStart,
+                    zEnd,
+                    cursor,
+                    updraftVent,
+                    rootSapMoss,
+                    rootCapShelf,
+                    amberVein,
+                    accum,
+                    bestDist,
+                    bestVentRef);
+        }
+    }
+
+    private static void scanSinkholeSection(
+            LevelChunkSection section,
+            BlockPos origin,
+            int baseX,
+            int baseY,
+            int baseZ,
+            int xStart,
+            int xEnd,
+            int yStart,
+            int yEnd,
+            int zStart,
+            int zEnd,
+            BlockPos.MutableBlockPos cursor,
+            net.minecraft.world.level.block.Block updraftVent,
+            net.minecraft.world.level.block.Block rootSapMoss,
+            net.minecraft.world.level.block.Block rootCapShelf,
+            net.minecraft.world.level.block.Block amberVein,
+            int[] accum,
+            double[] bestDist,
+            BlockPos[] bestVentRef) {
+        for (int ly = yStart; ly <= yEnd; ly += 2) {
+            int wy = baseY + ly;
+            for (int lz = zStart; lz <= zEnd; lz += 2) {
+                int wz = baseZ + lz;
+                for (int lx = xStart; lx <= xEnd; lx += 2) {
+                    BlockState state = section.getBlockState(lx, ly, lz);
+                    if (!state.isAir()) {
+                        recordSinkholeBlock(
+                                state,
+                                origin,
+                                baseX + lx,
+                                wy,
+                                wz,
+                                cursor,
+                                updraftVent,
+                                rootSapMoss,
+                                rootCapShelf,
+                                amberVein,
+                                accum,
+                                bestDist,
+                                bestVentRef);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void recordSinkholeBlock(
+            BlockState state,
+            BlockPos origin,
+            int wx,
+            int wy,
+            int wz,
+            BlockPos.MutableBlockPos cursor,
+            net.minecraft.world.level.block.Block updraftVent,
+            net.minecraft.world.level.block.Block rootSapMoss,
+            net.minecraft.world.level.block.Block rootCapShelf,
+            net.minecraft.world.level.block.Block amberVein,
+            int[] accum,
+            double[] bestDist,
+            BlockPos[] bestVentRef) {
+        if (state.is(updraftVent)) {
+            accum[0] += 3;
+            cursor.set(wx, wy, wz);
+            double dSq = cursor.distSqr(origin);
+            if (dSq < bestDist[0]) {
+                bestDist[0] = dSq;
+                bestVentRef[0] = cursor.immutable();
+            }
+        } else if (state.is(rootSapMoss) || state.is(rootCapShelf) || state.is(amberVein)) {
+            accum[0]++;
+        }
+    }
+
+    private static int alignStepStart(int localStart, int sectionBase, int originCoord) {
+        return (((sectionBase + localStart - originCoord) & 1) == 0) ? localStart : (localStart + 1);
     }
 
     private static void updateRoomEnvironment(Level level, Player player) {
@@ -545,7 +728,7 @@ public final class ClientAcousticController {
         int ey = eyePos.getY();
         int ez = eyePos.getZ();
 
-        for (Direction dir : Direction.values()) {
+        for (Direction dir : MycelialDirections.ALL) {
             int hitDist = MAX_RAY_DIST;
             int stepX = dir.getStepX();
             int stepY = dir.getStepY();
@@ -676,36 +859,16 @@ public final class ClientAcousticController {
         if (state.isAir() || state.canBeReplaced()) {
             return MaterialAbsorption.AIR;
         }
-        if (state.is(ModBlocks.REINFORCED_BIO_BARRIER.get())
-                || state.is(ModBlocks.HIVE_ALTAR.get())
-                || state.is(ModBlocks.MATRIARCH_ALTAR.get())
-                || state.is(Blocks.OBSIDIAN)
-                || state.is(Blocks.CRYING_OBSIDIAN)
-                || state.is(Blocks.BEDROCK)) {
+        if (DENSE_BARRIER_CACHE.get(state)) {
             return MaterialAbsorption.DENSE_BARRIER_OBSIDIAN;
         }
-        if (state.is(BlockTags.LEAVES)
-                || state.is(Blocks.GLASS)
-                || state.is(ModBlocks.SPORE_BULB.get())
-                || state.is(ModBlocks.MYCELIAL_TENDRILS.get())
-                || state.is(ModBlocks.BIO_CHITIN_LATTICE.get())
-                || !state.isCollisionShapeFullBlock(level, pos)) {
+        if (FOLIAGE_LATTICE_CACHE.get(state) || !state.isCollisionShapeFullBlock(level, pos)) {
             return state.blocksMotion() ? MaterialAbsorption.FOLIAGE_GLASS_WATER : MaterialAbsorption.AIR;
         }
-        if (state.is(ModBlocks.CREEPING_MYCELIUM.get())
-                || state.is(ModBlocks.ROOT_SAP_MOSS.get())
-                || state.is(ModBlocks.ROOT_CAP_SHELF.get())
-                || state.is(ModBlocks.ANTIBODY_CYST.get())
-                || state.is(BlockTags.DIRT)
-                || state.is(BlockTags.SAND)
-                || state.is(BlockTags.WOOL)) {
+        if (SOIL_MOSS_CACHE.get(state)) {
             return MaterialAbsorption.MYCELIUM_SOIL_MOSS;
         }
-        if (state.is(BlockTags.LOGS)
-                || state.is(BlockTags.PLANKS)
-                || com.alex.mycelialmind.util.MycelialBlockChecks.isMycelialNode(state)
-                || state.is(ModBlocks.CHITIN_PILLAR.get())
-                || state.is(ModBlocks.EPHEMERAL_CHITIN.get())) {
+        if (CHITIN_WOOD_CACHE.get(state)) {
             return MaterialAbsorption.CHITIN_WOOD_BONE;
         }
         return MaterialAbsorption.STONE_DEEPSLATE_METAL;
