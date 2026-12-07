@@ -189,7 +189,7 @@ class PerfPrimitivesUnitTest {
 
     @Test
     void bitMaskedListSkipsInactiveElementsInOrder() {
-        BitMaskedList<String> masked = new BitMaskedList<>();
+        BitMaskedList<String> masked = new BitMaskedList<>(4);
         String a = "sensor-a";
         String b = "sensor-b";
         String c = "sensor-c";
@@ -198,20 +198,46 @@ class PerfPrimitivesUnitTest {
         masked.add(c, true);
         assertEquals(3, masked.totalSize());
         assertEquals(2, masked.activeCount());
+        assertTrue(masked.contains(b));
+        assertFalse(masked.contains(new String("sensor-a")));
+        assertEquals(b, masked.get(1));
 
         List<String> seen = new ArrayList<>();
         masked.forEachActive(seen::add);
         assertEquals(List.of(a, c), seen);
+
+        assertEquals(0, masked.nextActiveIndex(0));
+        assertEquals(2, masked.nextActiveIndex(1));
+        assertEquals(-1, masked.nextActiveIndex(3));
+        assertEquals(-1, masked.nextActiveIndex(-1));
 
         assertTrue(masked.setActive(b, true));
         assertTrue(masked.setActive(a, false));
         assertFalse(masked.setActive("missing", true));
         assertFalse(masked.isActive(a));
         assertTrue(masked.isActive(b));
+        assertTrue(masked.isActiveAt(1));
+        masked.setActiveAt(1, false);
+        assertFalse(masked.isActiveAt(1));
+        masked.setActiveAt(1, true);
 
         seen.clear();
         masked.forEachActive(seen::add);
         assertEquals(List.of(b, c), seen);
+
+        // Swap-with-last removal compacts active mask without shifting remaining active flags.
+        assertTrue(masked.remove(a));
+        assertFalse(masked.remove(a));
+        assertFalse(masked.contains(a));
+        assertEquals(2, masked.totalSize());
+        assertEquals(2, masked.activeCount());
+        assertTrue(masked.isActive(c));
+        assertTrue(masked.isActive(b));
+
+        masked.setAllActive(false);
+        assertEquals(0, masked.activeCount());
+        masked.setAllActive(true);
+        assertEquals(2, masked.activeCount());
 
         masked.clear();
         assertEquals(0, masked.totalSize());
@@ -220,7 +246,7 @@ class PerfPrimitivesUnitTest {
 
     @Test
     void hashedReferenceListPreservesOrderAndFastRejects() {
-        HashedReferenceList<String> list = new HashedReferenceList<>();
+        HashedReferenceList<String> list = new HashedReferenceList<>(4);
         String s1 = "node-1";
         String s2 = "node-2";
         String s3 = "node-3";
@@ -233,6 +259,10 @@ class PerfPrimitivesUnitTest {
         assertTrue(list.contains(s2));
         assertFalse(list.contains(new String("node-1"))); // Reference identity semantics
 
+        List<String> iterated = new ArrayList<>();
+        list.forEach(iterated::add);
+        assertEquals(List.of(s1, s2, s3), iterated);
+
         assertTrue(list.remove(s2));
         assertFalse(list.remove("not-present"));
         assertEquals(List.of(s1, s3), List.of(list.get(0), list.get(1)));
@@ -244,6 +274,7 @@ class PerfPrimitivesUnitTest {
     @Test
     void syncPayloadDeduplicatorSuppressesDuplicatesUntilHeartbeatOrChange() {
         SyncPayloadDeduplicator<UUID, String> dedup = new SyncPayloadDeduplicator<>(100L);
+        assertEquals(100L, dedup.heartbeatTicks());
         UUID p1 = UUID.randomUUID();
 
         assertTrue(dedup.shouldSend(p1, "state-v1", 10L));
@@ -263,12 +294,15 @@ class PerfPrimitivesUnitTest {
         assertEquals(0, dedup.trackedCount());
         assertTrue(dedup.shouldSend(p1, "state-v3", 251L));
 
+        dedup.clear();
+        assertEquals(0, dedup.trackedCount());
         assertThrows(IllegalArgumentException.class, () -> new SyncPayloadDeduplicator<UUID, String>(0L));
     }
 
     @Test
     void spatialCoalescerEnforcesBucketCapsWithoutBoxing() {
         SpatialCoalescer coalescer = new SpatialCoalescer(2); // 4x4x4 cells
+        assertEquals(2, coalescer.cellShift());
         assertTrue(coalescer.tryAccept(0, 64, 0, 2));
         assertTrue(coalescer.tryAccept(3, 67, 3, 2)); // Same 4x4x4 bucket
         assertFalse(coalescer.tryAccept(1, 65, 2, 2)); // Cap reached
@@ -277,6 +311,11 @@ class PerfPrimitivesUnitTest {
         assertEquals(2, coalescer.getCount(0, 64, 0));
 
         assertEquals(15, coalescer.addAmount(4, 64, 0, 14));
+        assertEquals(0, coalescer.addAmount(4, 64, 0, -15));
+        assertEquals(1, coalescer.cellCount());
+        coalescer.removeCell(0, 64, 0);
+        assertEquals(0, coalescer.cellCount());
+
         coalescer.clear();
         assertEquals(0, coalescer.cellCount());
         assertThrows(IllegalArgumentException.class, () -> new SpatialCoalescer(-1));

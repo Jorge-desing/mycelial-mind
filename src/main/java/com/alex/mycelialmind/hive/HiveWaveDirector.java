@@ -27,6 +27,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +41,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -52,6 +54,10 @@ public final class HiveWaveDirector {
     private static final int[] MILESTONES = {25, 50, 75, 100};
     private static final long HIVE_SYNC_HEARTBEAT_TICKS = 600L;
     private static final SyncPayloadDeduplicator<UUID, HiveSyncPayload> HIVE_SYNC_DEDUPLICATOR =
+            new SyncPayloadDeduplicator<>(HIVE_SYNC_HEARTBEAT_TICKS);
+    private static final SyncPayloadDeduplicator<UUID, SymbiosisSyncPayload> SYMBIOSIS_SYNC_DEDUPLICATOR =
+            new SyncPayloadDeduplicator<>(HIVE_SYNC_HEARTBEAT_TICKS);
+    private static final SyncPayloadDeduplicator<UUID, DiscoverySyncPayload> DISCOVERY_SYNC_DEDUPLICATOR =
             new SyncPayloadDeduplicator<>(HIVE_SYNC_HEARTBEAT_TICKS);
 
     private HiveWaveDirector() {}
@@ -69,22 +75,28 @@ public final class HiveWaveDirector {
                         serverLevel.getServer().overworld(), serverLevel);
             }
             SymbiosisAttributeSync.sync(serverPlayer);
-            if (serverPlayer.connection != null) {
-                HiveSyncPayload payload = HiveSyncPayload.forPlayer(serverLevel, serverPlayer);
-                PacketDistributor.sendToPlayer(serverPlayer, payload);
-                HIVE_SYNC_DEDUPLICATOR.recordSent(serverPlayer.getUUID(), payload, serverLevel.getGameTime());
-            }
-            SymbiosisSyncPayload.syncToPlayer(serverPlayer);
+            sendHiveSync(serverLevel, serverPlayer, true);
+            sendSymbiosisSync(serverLevel, serverPlayer, true);
             DiplomacySyncPayload.syncToPlayer(serverPlayer);
-            syncPlayerDiscovery(serverLevel, serverPlayer);
+            syncPlayerDiscovery(serverLevel, serverPlayer, true);
         }
     }
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() != null) {
-            HIVE_SYNC_DEDUPLICATOR.invalidate(event.getEntity().getUUID());
+            UUID playerId = event.getEntity().getUUID();
+            HIVE_SYNC_DEDUPLICATOR.invalidate(playerId);
+            SYMBIOSIS_SYNC_DEDUPLICATOR.invalidate(playerId);
+            DISCOVERY_SYNC_DEDUPLICATOR.invalidate(playerId);
         }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        HIVE_SYNC_DEDUPLICATOR.clear();
+        SYMBIOSIS_SYNC_DEDUPLICATOR.clear();
+        DISCOVERY_SYNC_DEDUPLICATOR.clear();
     }
 
     @SubscribeEvent
@@ -92,9 +104,11 @@ public final class HiveWaveDirector {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
             CampaignProgressPayload.syncToPlayer(serverPlayer);
             SymbiosisAttributeSync.sync(serverPlayer);
-            SymbiosisSyncPayload.syncToPlayer(serverPlayer);
             if (serverPlayer.level() instanceof ServerLevel serverLevel) {
-                syncPlayerDiscovery(serverLevel, serverPlayer);
+                sendSymbiosisSync(serverLevel, serverPlayer, true);
+                syncPlayerDiscovery(serverLevel, serverPlayer, true);
+            } else {
+                SymbiosisSyncPayload.syncToPlayer(serverPlayer);
             }
         }
     }
@@ -108,14 +122,10 @@ public final class HiveWaveDirector {
                 ModDimensions.syncCrossDimensionProgression(
                         serverLevel.getServer().overworld(), serverLevel);
             }
-            if (serverPlayer.connection != null) {
-                HiveSyncPayload payload = HiveSyncPayload.forPlayer(serverLevel, serverPlayer);
-                PacketDistributor.sendToPlayer(serverPlayer, payload);
-                HIVE_SYNC_DEDUPLICATOR.recordSent(serverPlayer.getUUID(), payload, serverLevel.getGameTime());
-            }
-            SymbiosisSyncPayload.syncToPlayer(serverPlayer);
+            sendHiveSync(serverLevel, serverPlayer, true);
+            sendSymbiosisSync(serverLevel, serverPlayer, true);
             DiplomacySyncPayload.syncToPlayer(serverPlayer);
-            syncPlayerDiscovery(serverLevel, serverPlayer);
+            syncPlayerDiscovery(serverLevel, serverPlayer, true);
         }
     }
 
@@ -163,12 +173,12 @@ public final class HiveWaveDirector {
             trySpontaneousSchism(serverLevel, hive);
         }
         for (ServerPlayer player : serverLevel.players()) {
-            HiveSyncPayload payload = HiveSyncPayload.forPlayer(serverLevel, player);
-            if (HIVE_SYNC_DEDUPLICATOR.shouldSend(player.getUUID(), payload, gameTime)) {
-                PacketDistributor.sendToPlayer(player, payload);
+            if (player.connection == null) {
+                continue;
             }
-            SymbiosisSyncPayload.syncToPlayer(player);
-            syncPlayerDiscovery(serverLevel, player);
+            sendHiveSync(serverLevel, player, false);
+            sendSymbiosisSync(serverLevel, player, false);
+            syncPlayerDiscovery(serverLevel, player, false);
         }
 
         if (!MycelialConfig.WAVES_ENABLED.get()) {
@@ -243,7 +253,41 @@ public final class HiveWaveDirector {
         }
     }
 
-    private static void syncPlayerDiscovery(ServerLevel serverLevel, ServerPlayer player) {
+    private static <T extends CustomPacketPayload> void sendDeduplicated(
+            ServerLevel serverLevel,
+            ServerPlayer player,
+            SyncPayloadDeduplicator<UUID, T> deduplicator,
+            T payload,
+            boolean force) {
+        if (player.connection == null) {
+            return;
+        }
+        long gameTime = serverLevel.getGameTime();
+        if (force) {
+            PacketDistributor.sendToPlayer(player, payload);
+            deduplicator.recordSent(player.getUUID(), payload, gameTime);
+        } else if (deduplicator.shouldSend(player.getUUID(), payload, gameTime)) {
+            PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
+
+    private static void sendHiveSync(ServerLevel serverLevel, ServerPlayer player, boolean force) {
+        if (player.connection == null) {
+            return;
+        }
+        sendDeduplicated(
+                serverLevel, player, HIVE_SYNC_DEDUPLICATOR, HiveSyncPayload.forPlayer(serverLevel, player), force);
+    }
+
+    private static void sendSymbiosisSync(ServerLevel serverLevel, ServerPlayer player, boolean force) {
+        if (player.connection == null) {
+            return;
+        }
+        sendDeduplicated(
+                serverLevel, player, SYMBIOSIS_SYNC_DEDUPLICATOR, SymbiosisSyncPayload.forPlayer(player), force);
+    }
+
+    private static void syncPlayerDiscovery(ServerLevel serverLevel, ServerPlayer player, boolean force) {
         PlayerDiscoveryData discovery = player.getData(ModAttachments.DISCOVERY);
         if (hasLatentSpore(player)) {
             ResourceLocation scannerRecipe = ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "bio_scanner");
@@ -253,7 +297,11 @@ public final class HiveWaveDirector {
             }
         }
         discovery.setBastionScore(PlayerDiscoveryData.computeBastionScoreForPlayer(serverLevel, player));
-        DiscoverySyncPayload.syncToPlayer(player);
+        if (player.connection == null) {
+            return;
+        }
+        sendDeduplicated(
+                serverLevel, player, DISCOVERY_SYNC_DEDUPLICATOR, DiscoverySyncPayload.forPlayer(player), force);
     }
 
     private static boolean hasLatentSpore(ServerPlayer player) {

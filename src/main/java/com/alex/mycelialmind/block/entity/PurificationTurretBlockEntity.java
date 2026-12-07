@@ -492,6 +492,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             return Math.max(0, accepted);
         }
         this.feBuffer += accepted;
+        wakeFromIdle();
         int fePerAmmo = Math.max(
                 500,
                 com.alex.mycelialmind.config.MycelialConfig.readIntSafe(
@@ -530,6 +531,7 @@ public class PurificationTurretBlockEntity extends TieredStationBlockEntity {
             this.ammo = AcquisitionDifficultyEngine.TURRET_INITIAL_AMMO;
         }
         this.feBuffer = Math.max(0, Math.min(MAX_FE_BUFFER, tag.getInt(TAG_FE_BUFFER)));
+        wakeFromIdle();
     }
 
     public static boolean isEligibleTarget(MycelialMob mob, List<? extends Player> nearbyPlayers) {

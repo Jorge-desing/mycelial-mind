@@ -13,8 +13,18 @@ import java.util.function.Consumer;
  * @param <E> element type compared by reference identity
  */
 public final class HashedReferenceList<E> {
-    private final List<E> list = new ArrayList<>();
-    private final ReferenceOpenHashSet<E> set = new ReferenceOpenHashSet<>();
+    private final List<E> list;
+    private final ReferenceOpenHashSet<E> set;
+
+    public HashedReferenceList() {
+        this(16);
+    }
+
+    public HashedReferenceList(int initialCapacity) {
+        int cap = Math.max(0, initialCapacity);
+        this.list = new ArrayList<>(cap);
+        this.set = new ReferenceOpenHashSet<>(cap);
+    }
 
     /** Appends {@code element} if not already present (by reference identity). */
     public boolean add(E element) {

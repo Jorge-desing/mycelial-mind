@@ -26,6 +26,10 @@ public final class SyncPayloadDeduplicator<K, P> {
         this.heartbeatTicks = heartbeatTicks;
     }
 
+    public long heartbeatTicks() {
+        return heartbeatTicks;
+    }
+
     /**
      * Returns {@code true} if {@code payload} differs from the last sent payload for {@code key}
      * or the heartbeat interval elapsed, recording the send atomically when approved.
@@ -33,15 +37,18 @@ public final class SyncPayloadDeduplicator<K, P> {
     public boolean shouldSend(K key, P payload, long currentTick) {
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(payload, "payload");
-        SentRecord<P> prev = lastSentByKey.get(key);
-        if (prev != null
-                && Objects.equals(prev.payload(), payload)
-                && currentTick >= prev.sentTick()
-                && (currentTick - prev.sentTick()) < heartbeatTicks) {
-            return false;
-        }
-        lastSentByKey.put(key, new SentRecord<>(payload, currentTick));
-        return true;
+        boolean[] shouldDeliver = {false};
+        lastSentByKey.compute(key, (ignored, prev) -> {
+            if (prev != null
+                    && Objects.equals(prev.payload(), payload)
+                    && currentTick >= prev.sentTick()
+                    && (currentTick - prev.sentTick()) < heartbeatTicks) {
+                return prev;
+            }
+            shouldDeliver[0] = true;
+            return new SentRecord<>(payload, currentTick);
+        });
+        return shouldDeliver[0];
     }
 
     /** Records an out-of-band or forced send (e.g., login or dimension change) to update the baseline. */

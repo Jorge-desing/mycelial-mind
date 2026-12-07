@@ -22,6 +22,10 @@ public final class SpatialCoalescer {
         this.counts.defaultReturnValue(0);
     }
 
+    public int cellShift() {
+        return cellShift;
+    }
+
     /**
      * Increments the count in the quantized cell containing {@code (x, y, z)} only while below
      * {@code maxPerCell}, returning {@code true} if accepted and {@code false} if already saturated.
@@ -43,8 +47,17 @@ public final class SpatialCoalescer {
     public int addAmount(int x, int y, int z, int delta) {
         long key = cellKey(x, y, z);
         int next = counts.get(key) + delta;
-        counts.put(key, next);
+        if (next == 0) {
+            counts.remove(key);
+        } else {
+            counts.put(key, next);
+        }
         return next;
+    }
+
+    /** Removes the quantized cell containing {@code (x, y, z)} from active tracking. */
+    public void removeCell(int x, int y, int z) {
+        counts.remove(cellKey(x, y, z));
     }
 
     /** Returns the accumulated count/amount in the quantized cell containing {@code (x, y, z)}. */

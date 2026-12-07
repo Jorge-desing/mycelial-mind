@@ -1,9 +1,10 @@
 package com.alex.mycelialmind.entity.ai.brain.core;
 
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
+import com.alex.mycelialmind.util.perf.BitMaskedList;
+import com.alex.mycelialmind.util.perf.HashedReferenceList;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -47,7 +48,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     private Brain<E> vanillaBrain;
 
     private final List<HiveSensor<? super E>> sensors;
-    private final boolean[] sensorEnabled;
+    private final BitMaskedList<HiveSensor<? super E>> activeSensors;
     private final List<Activity> defaultActivityPriorities;
     private List<Activity> activeActivityPriorities;
     private final List<BrainActivityGroup<E>> defaultTaskGroups;
@@ -64,7 +65,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     private final ArrayDeque<HiveBrainSignal> pendingSignals = new ArrayDeque<>(4);
     private final Map<String, HiveBrainProfile<E>> profiles = new LinkedHashMap<>();
     private final List<HiveBrainModule<E>> modules = new ArrayList<>();
-    private final EnumMap<HiveBrainSignal.SignalType, List<SignalListener<E>>> signalListeners =
+    private final EnumMap<HiveBrainSignal.SignalType, HashedReferenceList<SignalListener<E>>> signalListeners =
             new EnumMap<>(HiveBrainSignal.SignalType.class);
 
     @Nullable
@@ -113,8 +114,10 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             @Nullable Activity defaultActivity) {
         this.vanillaBrain = vanillaBrain;
         this.sensors = List.copyOf(sensors);
-        this.sensorEnabled = new boolean[this.sensors.size()];
-        Arrays.fill(this.sensorEnabled, true);
+        this.activeSensors = new BitMaskedList<>(this.sensors.size());
+        for (int i = 0, size = this.sensors.size(); i < size; i++) {
+            this.activeSensors.add(this.sensors.get(i), true);
+        }
         this.defaultActivityPriorities = List.copyOf(activityPriorities);
         this.activeActivityPriorities = this.defaultActivityPriorities;
         this.defaultTaskGroups = List.copyOf(taskGroups);
@@ -273,10 +276,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
                 this.htnMethodWeights.applyHomeostaticDecay(0.02F);
             }
 
-            for (int i = 0, size = this.sensors.size(); i < size; i++) {
-                if (this.sensorEnabled[i]) {
-                    this.sensors.get(i).tick(level, entity);
-                }
+            for (int i = this.activeSensors.nextActiveIndex(0); i >= 0; i = this.activeSensors.nextActiveIndex(i + 1)) {
+                this.activeSensors.get(i).tick(level, entity);
             }
 
             for (int i = 0, size = this.modules.size(); i < size; i++) {
@@ -377,10 +378,8 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     }
 
     public void triggerSensorsNow(ServerLevel level, E entity) {
-        for (int i = 0, size = this.sensors.size(); i < size; i++) {
-            if (this.sensorEnabled[i]) {
-                this.sensors.get(i).forceScan(level, entity);
-            }
+        for (int i = this.activeSensors.nextActiveIndex(0); i >= 0; i = this.activeSensors.nextActiveIndex(i + 1)) {
+            this.activeSensors.get(i).forceScan(level, entity);
         }
     }
 
@@ -472,7 +471,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         this.schedule =
                 nextProfile != null && nextProfile.schedule() != null ? nextProfile.schedule() : this.defaultSchedule;
 
-        Arrays.fill(this.sensorEnabled, true);
+        this.activeSensors.setAllActive(true);
         if (nextProfile != null) {
             for (Class<?> disabled : nextProfile.disabledSensors()) {
                 setSensorEnabled(disabled, false);
@@ -543,9 +542,23 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
     public void onSignal(HiveBrainSignal.SignalType type, SignalListener<E> listener) {
         if (type != null && listener != null) {
             this.signalListeners
-                    .computeIfAbsent(type, unused -> new ArrayList<>(2))
+                    .computeIfAbsent(type, unused -> new HashedReferenceList<>(2))
                     .add(listener);
         }
+    }
+
+    public boolean removeSignalListener(HiveBrainSignal.SignalType type, SignalListener<E> listener) {
+        if (type == null || listener == null) {
+            return false;
+        }
+        HashedReferenceList<SignalListener<E>> listeners = this.signalListeners.get(type);
+        if (listeners == null || !listeners.remove(listener)) {
+            return false;
+        }
+        if (listeners.isEmpty()) {
+            this.signalListeners.remove(type);
+        }
+        return true;
     }
 
     public void clearSignalListeners(HiveBrainSignal.SignalType type) {
@@ -573,7 +586,7 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
                 this.dispatchingUrgentSensors = false;
             }
         }
-        List<SignalListener<E>> listeners = this.signalListeners.get(signal.type());
+        HashedReferenceList<SignalListener<E>> listeners = this.signalListeners.get(signal.type());
         if (listeners != null && !listeners.isEmpty()) {
             for (int i = 0, size = listeners.size(); i < size; i++) {
                 listeners.get(i).handle(level, entity, this, signal);
@@ -687,9 +700,9 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
             return 0;
         }
         int matched = 0;
-        for (int i = 0, size = this.sensors.size(); i < size; i++) {
-            if (sensorClass.isInstance(this.sensors.get(i))) {
-                this.sensorEnabled[i] = enabled;
+        for (int i = 0, size = this.activeSensors.totalSize(); i < size; i++) {
+            if (sensorClass.isInstance(this.activeSensors.get(i))) {
+                this.activeSensors.setActiveAt(i, enabled);
                 matched++;
             }
         }
@@ -700,24 +713,16 @@ public class HiveBrain<E extends LivingEntity & HiveBrainOwner<E>> {
         if (sensorClass == null) {
             return false;
         }
-        for (int i = 0, size = this.sensors.size(); i < size; i++) {
-            if (sensorClass.isInstance(this.sensors.get(i))) {
-                return this.sensorEnabled[i];
+        for (int i = 0, size = this.activeSensors.totalSize(); i < size; i++) {
+            if (sensorClass.isInstance(this.activeSensors.get(i))) {
+                return this.activeSensors.isActiveAt(i);
             }
         }
         return false;
     }
 
     public boolean isSensorEnabled(HiveSensor<?> sensor) {
-        if (sensor == null) {
-            return false;
-        }
-        for (int i = 0, size = this.sensors.size(); i < size; i++) {
-            if (this.sensors.get(i) == sensor) {
-                return this.sensorEnabled[i];
-            }
-        }
-        return false;
+        return this.activeSensors.isActive(sensor);
     }
 
     public void setCooldown(String name, long currentGameTime, int ticks) {

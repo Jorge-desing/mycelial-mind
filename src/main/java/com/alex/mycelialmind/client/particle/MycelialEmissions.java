@@ -2,10 +2,12 @@ package com.alex.mycelialmind.client.particle;
 
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.util.ParticleEmissionBudget;
+import com.alex.mycelialmind.util.perf.SpatialCoalescer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -16,6 +18,11 @@ import net.minecraft.util.RandomSource;
  * the emitter expands into its tuned fragment count locally.</p>
  */
 public final class MycelialEmissions {
+    private static final int BURST_COALESCE_CELL_SHIFT = 2;
+    private static final int MAX_BURSTS_PER_CELL_PER_TICK = 3;
+    private static final SpatialCoalescer TICK_BURST_COALESCER = new SpatialCoalescer(BURST_COALESCE_CELL_SHIFT);
+    private static long lastBurstTick = Long.MIN_VALUE;
+
     public static void emit(
             ClientLevel level,
             ParticleSpec spec,
@@ -27,6 +34,17 @@ public final class MycelialEmissions {
             double radiusY,
             double radiusZ,
             RandomSource random) {
+        if (spec.emission() == ParticleSpec.Emission.NONE) {
+            return;
+        }
+        long gameTime = level.getGameTime();
+        if (gameTime != lastBurstTick) {
+            TICK_BURST_COALESCER.clear();
+            lastBurstTick = gameTime;
+        }
+        if (!TICK_BURST_COALESCER.tryAccept(Mth.floor(x), Mth.floor(y), Mth.floor(z), MAX_BURSTS_PER_CELL_PER_TICK)) {
+            return;
+        }
         ParticleEngine engine = Minecraft.getInstance().particleEngine;
         switch (spec.emission()) {
             case RECOVERY_ARCS -> recoveryArcs(engine, level, spec, sprites, x, y, z, radiusX, radiusY);

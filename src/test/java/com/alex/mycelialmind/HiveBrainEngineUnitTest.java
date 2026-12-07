@@ -21,6 +21,7 @@ import com.alex.mycelialmind.entity.ai.brain.btree.HiveBtSequence;
 import com.alex.mycelialmind.entity.ai.brain.btree.HiveBtStatus;
 import com.alex.mycelialmind.entity.ai.brain.core.AllApplicableBehaviours;
 import com.alex.mycelialmind.entity.ai.brain.core.CustomBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainBlackboard;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainGovernor;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainKey;
@@ -46,6 +47,7 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveTacticalPlanner;
 import com.alex.mycelialmind.entity.ai.brain.core.UtilitySelectorBehaviour;
+import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.IncomingProjectilesSensor;
 import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine;
@@ -56,6 +58,8 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
@@ -1058,5 +1062,34 @@ class HiveBrainEngineUnitTest {
         planner.recordHtnOutcome(true, weights, 0.35F);
         assertEquals(1L, planner.getCompletedPlans());
         assertTrue(weights.getWeight(HiveSynapticWeights.TacticalAxis.FLANK) > 1.0F);
+    }
+
+    @Test
+    void hiveBrainSensorMaskAndSignalListenerDedupWorkWithoutAllocation() {
+        IncomingProjectilesSensor<MycelialMob> projSensor = new IncomingProjectilesSensor<>();
+        HiveSensor<MycelialMob> auxSensor = new HiveSensor<>() {
+            @Override
+            public List<MemoryModuleType<?>> memoriesUsed() {
+                return List.of();
+            }
+
+            @Override
+            protected void scan(ServerLevel level, MycelialMob entity) {}
+        };
+        HiveBrain<MycelialMob> brain = new HiveBrain<>(List.of(projSensor, auxSensor), List.of());
+
+        assertEquals(2, brain.getSensors().size());
+        assertTrue(brain.isSensorEnabled(projSensor));
+        assertTrue(brain.isSensorEnabled(IncomingProjectilesSensor.class));
+        assertEquals(1, brain.setSensorEnabled(IncomingProjectilesSensor.class, false));
+        assertFalse(brain.isSensorEnabled(projSensor));
+        assertTrue(brain.isSensorEnabled(auxSensor));
+
+        HiveBrain.SignalListener<MycelialMob> listener = (level, entity, b, signal) -> {};
+        brain.onSignal(HiveBrainSignal.SignalType.DAMAGE_TAKEN, listener);
+        brain.onSignal(HiveBrainSignal.SignalType.DAMAGE_TAKEN, listener);
+        // HashedReferenceList deduplicates identical listener references, so one removal clears it.
+        assertTrue(brain.removeSignalListener(HiveBrainSignal.SignalType.DAMAGE_TAKEN, listener));
+        assertFalse(brain.removeSignalListener(HiveBrainSignal.SignalType.DAMAGE_TAKEN, listener));
     }
 }

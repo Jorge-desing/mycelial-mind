@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`301` JUnit, `232` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`302` JUnit, `232` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -20,7 +20,7 @@ Mapa canónico de las suites actuales del repositorio (`301` JUnit, `232` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**301** tests en **26** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**302** tests en **26** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -32,7 +32,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | --- | --- | --- |
 | `HiveAlgorithmsUnitTest` | 65 | Amenaza, N1/N2, sinergias, hábitos, arquitectura hifal, `HivePredictiveCortex` (Markov + Choque Cognitivo), `HiveCognitiveBandwidth`, `HiveCampaignDirector`, `EcosystemPurposeEngine`, `AcquisitionDifficultyEngine`, `BossCombatArchitectureEngine`, `UxJuiceEngine`, sondeo `TerrainPlacementPolicy` |
 | `MixinInfrastructureTest` | 20 | Configuración `mycelialmind.mixins.json` (common + 10 entradas `client.*`: `MinecraftMixin`, `LightTextureMixin`, `GuiHeartTypeMixin`, `GuiFoodMixin`, `EntityColorMixin`, `LivingEntityRendererMixin`, `MusicManagerMixin`, `ChannelAccessor`, `SoundManagerAccessor`, `SoundEngineAccessor`), Mixin/MixinExtras (`@ModifyReturnValue`/`@WrapOperation`), accessors tipados, ParchmentMC `2024.11.17` y políticas puras `MycelialMixinPolicy` / `MycelialClientMixinPolicy` |
-| `HiveBrainEngineUnitTest` | 36 | Motor nativo clean-room `HiveBrain` 2.0–4.5 (Utility AI + inercia `% 10`, HTN 2.0 `HiveHtnPlanner`/`HiveHtnScorer`/`HiveHtnDomains`/`HiveHtnPlanCache`/`HiveHtnPlanState`/`HiveHtnMethodWeights`/`HiveHtnBudget`/`HiveSquadBarrier`/`HiveHtnExecutorBehaviour`, `HiveSquadBlackboard`, `HiveDeferredPathfinder`, `HiveSensoryCortex`, `HiveSynapticWeights`, `HiveTacticalPlanner`, `HiveBrainGovernor`, `HiveContextSteering` 2D/3D, señales, blackboard, arbiter, trace, módulos, perfiles, `HiveBehaviorTree`, LOD adaptativo) |
+| `HiveBrainEngineUnitTest` | 37 | Motor nativo clean-room `HiveBrain` 2.0–4.5 (`BitMaskedList` sensores activos, `HashedReferenceList` listeners O(1), Utility AI + inercia `% 10`, HTN 2.0 `HiveHtnPlanner`/`HiveHtnScorer`/`HiveHtnDomains`/`HiveHtnPlanCache`/`HiveHtnPlanState`/`HiveHtnMethodWeights`/`HiveHtnBudget`/`HiveSquadBarrier`/`HiveHtnExecutorBehaviour`, `HiveSquadBlackboard`, `HiveDeferredPathfinder`, `HiveSensoryCortex`, `HiveSynapticWeights`, `HiveTacticalPlanner`, `HiveBrainGovernor`, `HiveContextSteering` 2D/3D, señales, blackboard, arbiter, trace, módulos, perfiles, `HiveBehaviorTree`, LOD adaptativo) |
 | `AcousticPhysicsEngineTest` | 14 | Absorción por material (`MaterialAbsorption`), oclusión multi-bloque, `SubmersionState`, `SwarmVoiceBudget`, capas EFX |
 | `OpenAlEfxLoopbackTest` | 12 | Audio OpenAL `ALC_SOFT_loopback` + `ALC_EXT_EFX` real + Hann/FFT radix-2 (`4` slots `EAXReverb`, `16` LPF, inmersión, sin Minecraft) |
 | `MigratedGameTestLogicTest` | 19 | Serialización NBT de `HiveMindSavedData`, snapshots de reconstrucción, lectura headless segura de config y lógica pura migrada desde `@GameTest` |

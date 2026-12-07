@@ -15,11 +15,18 @@ import java.util.function.Consumer;
  * @param <E> element type compared by reference identity
  */
 public final class BitMaskedList<E> {
-    private final List<E> elements = new ArrayList<>();
-    private final Reference2IntOpenHashMap<E> indexByElement = new Reference2IntOpenHashMap<>();
+    private final List<E> elements;
+    private final Reference2IntOpenHashMap<E> indexByElement;
     private final BitSet activeMask = new BitSet();
 
     public BitMaskedList() {
+        this(16);
+    }
+
+    public BitMaskedList(int initialCapacity) {
+        int cap = Math.max(0, initialCapacity);
+        this.elements = new ArrayList<>(cap);
+        this.indexByElement = new Reference2IntOpenHashMap<>(cap);
         this.indexByElement.defaultReturnValue(-1);
     }
 
@@ -35,6 +42,30 @@ public final class BitMaskedList<E> {
         activeMask.set(idx, active);
     }
 
+    /**
+     * Removes {@code element} in O(1) using swap-with-last compaction so active-mask indices
+     * remain dense without shifting subsequent elements.
+     */
+    public boolean remove(Object element) {
+        if (element == null) {
+            return false;
+        }
+        int idx = indexByElement.removeInt(element);
+        if (idx < 0) {
+            return false;
+        }
+        int lastIdx = elements.size() - 1;
+        if (idx != lastIdx) {
+            E last = elements.get(lastIdx);
+            elements.set(idx, last);
+            indexByElement.put(last, idx);
+            activeMask.set(idx, activeMask.get(lastIdx));
+        }
+        elements.remove(lastIdx);
+        activeMask.clear(lastIdx);
+        return true;
+    }
+
     /** Updates the active flag for an already registered {@code element}. */
     public boolean setActive(E element, boolean active) {
         if (element == null) {
@@ -48,13 +79,51 @@ public final class BitMaskedList<E> {
         return true;
     }
 
+    /** Updates the active flag for the registered element at {@code index}. */
+    public void setActiveAt(int index, boolean active) {
+        Objects.checkIndex(index, elements.size());
+        activeMask.set(index, active);
+    }
+
+    /** Sets every currently registered element active or inactive in bulk. */
+    public void setAllActive(boolean active) {
+        if (active) {
+            if (!elements.isEmpty()) {
+                activeMask.set(0, elements.size());
+            }
+        } else {
+            activeMask.clear();
+        }
+    }
+
+    /** Returns {@code true} if {@code element} is registered (active or inactive). */
+    public boolean contains(Object element) {
+        return element != null && indexByElement.containsKey(element);
+    }
+
+    /** Returns the registered element at {@code index}. */
+    public E get(int index) {
+        return elements.get(index);
+    }
+
     /** Returns {@code true} if {@code element} is registered and currently marked active. */
-    public boolean isActive(E element) {
+    public boolean isActive(Object element) {
         if (element == null) {
             return false;
         }
         int idx = indexByElement.getInt(element);
         return idx >= 0 && activeMask.get(idx);
+    }
+
+    /** Returns {@code true} if the element at {@code index} is currently marked active. */
+    public boolean isActiveAt(int index) {
+        Objects.checkIndex(index, elements.size());
+        return activeMask.get(index);
+    }
+
+    /** Returns the next active index at or after {@code fromIndex}, or {@code -1} when exhausted. */
+    public int nextActiveIndex(int fromIndex) {
+        return fromIndex < 0 ? -1 : activeMask.nextSetBit(fromIndex);
     }
 
     /** Returns the number of currently active elements. */
