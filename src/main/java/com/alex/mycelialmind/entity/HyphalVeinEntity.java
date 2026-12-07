@@ -11,6 +11,7 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import java.util.HashSet;
 import java.util.List;
@@ -296,8 +297,9 @@ public class HyphalVeinEntity extends Entity {
         if (!state.isAir() && !state.liquid()) {
             return true;
         }
-        for (Direction dir : Direction.values()) {
-            BlockPos adj = anchor.relative(dir);
+        BlockPos.MutableBlockPos adj = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            adj.setWithOffset(anchor, dir);
             if (level.isLoaded(adj) && level.getBlockState(adj).isFaceSturdy(level, adj, dir.getOpposite())) {
                 return true;
             }
@@ -920,8 +922,10 @@ public class HyphalVeinEntity extends Entity {
         if (level.getFluidState(pos).is(FluidTags.WATER)) {
             return true;
         }
-        for (Direction dir : Direction.values()) {
-            if (level.getFluidState(pos.relative(dir)).is(FluidTags.WATER)) {
+        BlockPos.MutableBlockPos adj = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            adj.setWithOffset(pos, dir);
+            if (level.getFluidState(adj).is(FluidTags.WATER)) {
                 return true;
             }
         }
@@ -929,8 +933,9 @@ public class HyphalVeinEntity extends Entity {
     }
 
     private static boolean hasHeatNearby(Level level, BlockPos pos) {
-        for (Direction dir : Direction.values()) {
-            BlockPos adj = pos.relative(dir);
+        BlockPos.MutableBlockPos adj = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            adj.setWithOffset(pos, dir);
             if (level.getFluidState(adj).is(FluidTags.LAVA)) {
                 return true;
             }

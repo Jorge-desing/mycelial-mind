@@ -542,8 +542,8 @@ public class HiveCoreBossEntity extends MycelialBossMob {
     }
 
     private void rotateOverloadSynergy() {
-        HiveSynergy[] all = HiveSynergy.values();
-        HiveSynergy chosen = all[synergyRotationIndex % all.length];
+        var all = HiveSynergy.VALUES;
+        HiveSynergy chosen = all.get(synergyRotationIndex % all.size());
         synergyRotationIndex++;
         EnumSet<AdaptationTrait> traits = EnumSet.of(chosen.first(), chosen.second());
         applyHiveState(traits, traits, EnumSet.of(chosen));
@@ -637,7 +637,7 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             if (stimulus != null) {
                 EnumSet<AdaptationTrait> shifted =
                         getTraits().isEmpty() ? EnumSet.noneOf(AdaptationTrait.class) : EnumSet.copyOf(getTraits());
-                for (AdaptationTrait trait : AdaptationTrait.values()) {
+                for (AdaptationTrait trait : AdaptationTrait.VALUES) {
                     if (trait.trigger() == stimulus) {
                         shifted.add(trait);
                     }

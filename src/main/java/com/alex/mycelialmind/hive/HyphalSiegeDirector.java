@@ -22,6 +22,8 @@ import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.util.perf.DirectMappedPredicateCache;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
@@ -102,6 +104,11 @@ public final class HyphalSiegeDirector {
     private static final Map<UUID, Long> LAST_ROUTE_SAMPLE_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_PLAYER_CHUNK = new ConcurrentHashMap<>();
     private static final Map<UUID, BlockPos> LAST_PLAYER_GROUND_BLOCK = new ConcurrentHashMap<>();
+
+    private static final DirectMappedPredicateCache<BlockState> LUMINESCENT_STATE_CACHE =
+            new DirectMappedPredicateCache<>(256, HyphalSiegeDirector::computeHiveSelfLuminescent);
+    private static final DirectMappedPredicateCache<BlockState> NOISE_STATE_CACHE =
+            new DirectMappedPredicateCache<>(512, HyphalSiegeDirector::computeHiveOrNaturalNoiseBlock);
 
     private HyphalSiegeDirector() {}
 
@@ -1688,6 +1695,10 @@ public final class HyphalSiegeDirector {
     }
 
     private static boolean isHiveSelfLuminescent(BlockState state) {
+        return LUMINESCENT_STATE_CACHE.get(state);
+    }
+
+    private static boolean computeHiveSelfLuminescent(BlockState state) {
         return state.getBlock() instanceof MycelialNodeBlock
                 || state.is(ModBlocks.LUMINESCENT_AMBER_VEIN.get())
                 || state.is(ModBlocks.BIO_CHITIN_LATTICE.get())
@@ -1732,8 +1743,9 @@ public final class HyphalSiegeDirector {
     }
 
     private static boolean hasAdjacentMycelium(ServerLevel level, BlockPos pos) {
-        for (Direction direction : Direction.values()) {
-            BlockPos neighbor = pos.relative(direction);
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        for (Direction direction : MycelialDirections.ALL) {
+            neighbor.setWithOffset(pos, direction);
             if (level.isLoaded(neighbor) && level.getBlockState(neighbor).is(ModBlocks.CREEPING_MYCELIUM.get())) {
                 return true;
             }
@@ -1754,6 +1766,10 @@ public final class HyphalSiegeDirector {
     }
 
     private static boolean isHiveOrNaturalNoiseBlock(BlockState state) {
+        return NOISE_STATE_CACHE.get(state);
+    }
+
+    private static boolean computeHiveOrNaturalNoiseBlock(BlockState state) {
         Block block = state.getBlock();
         return block instanceof MycelialNodeBlock
                 || state.is(ModBlocks.CREEPING_MYCELIUM.get())

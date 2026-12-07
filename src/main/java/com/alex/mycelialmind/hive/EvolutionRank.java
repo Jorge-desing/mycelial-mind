@@ -1,5 +1,7 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.List;
+
 /**
  * Evolution tiers for MycelialMob units, scaling physical size, combat stats,
  * emissive tint, and XP/loot rewards.
@@ -8,6 +10,9 @@ public enum EvolutionRank {
     BASE(0, 1.0D, 1.0D, 1.0F, 1.0D, 1.0F, 1.0F),
     MUTATED(1, 1.25D, 1.15D, 1.12F, 1.25D, 0.86F, 1.13F),
     ELITE(2, 1.60D, 1.35D, 1.25F, 1.75D, 0.74F, 1.28F);
+
+    /** Precomputed immutable view avoiding repeated {@code values()} array allocations in hot loops. */
+    public static final List<EvolutionRank> VALUES = List.of(values());
 
     private final int id;
     private final double healthMultiplier;

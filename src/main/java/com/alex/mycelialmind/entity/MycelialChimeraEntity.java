@@ -393,15 +393,15 @@ public class MycelialChimeraEntity extends AbstractHiveBrainPathfinderMob<Myceli
     }
 
     public AdaptationTrait getChassisGene() {
-        AdaptationTrait[] traits = AdaptationTrait.values();
-        int idx = Math.max(0, Math.min(traits.length - 1, this.entityData.get(DATA_CHASSIS_GENE)));
-        return traits[idx];
+        var traits = AdaptationTrait.VALUES;
+        int idx = Math.max(0, Math.min(traits.size() - 1, this.entityData.get(DATA_CHASSIS_GENE)));
+        return traits.get(idx);
     }
 
     public AdaptationTrait getMutationGene() {
-        AdaptationTrait[] traits = AdaptationTrait.values();
-        int idx = Math.max(0, Math.min(traits.length - 1, this.entityData.get(DATA_MUTATION_GENE)));
-        return traits[idx];
+        var traits = AdaptationTrait.VALUES;
+        int idx = Math.max(0, Math.min(traits.size() - 1, this.entityData.get(DATA_MUTATION_GENE)));
+        return traits.get(idx);
     }
 
     public void setGenes(AdaptationTrait chassis, AdaptationTrait mutation) {
@@ -424,9 +424,9 @@ public class MycelialChimeraEntity extends AbstractHiveBrainPathfinderMob<Myceli
     }
 
     public EvolutionRank getEvolutionRank() {
-        EvolutionRank[] ranks = EvolutionRank.values();
-        int idx = Math.max(0, Math.min(ranks.length - 1, this.entityData.get(DATA_EVOLUTION_RANK)));
-        return ranks[idx];
+        var ranks = EvolutionRank.VALUES;
+        int idx = Math.max(0, Math.min(ranks.size() - 1, this.entityData.get(DATA_EVOLUTION_RANK)));
+        return ranks.get(idx);
     }
 
     public void promoteRank(EvolutionRank targetRank) {
@@ -482,21 +482,22 @@ public class MycelialChimeraEntity extends AbstractHiveBrainPathfinderMob<Myceli
      * and recalculates attributes immediately.
      */
     public void randomizeGenes(RandomSource random) {
-        AdaptationTrait[] traits = AdaptationTrait.values();
+        var traits = AdaptationTrait.VALUES;
+        int traitCount = traits.size();
         AdaptationTrait prevChassis = getChassisGene();
         AdaptationTrait prevMutation = getMutationGene();
 
-        AdaptationTrait nextChassis = traits[random.nextInt(traits.length)];
-        AdaptationTrait nextMutation = traits[random.nextInt(traits.length)];
+        AdaptationTrait nextChassis = traits.get(random.nextInt(traitCount));
+        AdaptationTrait nextMutation = traits.get(random.nextInt(traitCount));
         int guard = 0;
         while ((nextMutation == nextChassis || (nextChassis == prevChassis && nextMutation == prevMutation))
                 && guard < 12) {
-            nextChassis = traits[random.nextInt(traits.length)];
-            nextMutation = traits[random.nextInt(traits.length)];
+            nextChassis = traits.get(random.nextInt(traitCount));
+            nextMutation = traits.get(random.nextInt(traitCount));
             guard++;
         }
         if (nextMutation == nextChassis) {
-            nextMutation = traits[(nextChassis.ordinal() + 1) % traits.length];
+            nextMutation = traits.get((nextChassis.ordinal() + 1) % traitCount);
         }
         setGenes(nextChassis, nextMutation);
     }

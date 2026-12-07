@@ -13,6 +13,7 @@ import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.util.perf.DirectMappedPredicateCache;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
@@ -38,6 +39,9 @@ import net.minecraft.world.level.block.state.BlockState;
  * Siege organism capable of excavating through non-reinforced base walls.
  */
 public class BurrowerEntity extends MycelialMob {
+    private static final DirectMappedPredicateCache<BlockState> PROTECTED_BLOCK_CACHE =
+            new DirectMappedPredicateCache<>(256, BurrowerEntity::isProtectedBlockUncached);
+
     public BurrowerEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
     }
@@ -198,7 +202,15 @@ public class BurrowerEntity extends MycelialMob {
             return false;
         }
         BlockState state = level.getBlockState(targetPos);
-        if (state.isAir()
+        if (PROTECTED_BLOCK_CACHE.get(state)) {
+            return false;
+        }
+        float speed = state.getDestroySpeed(level, targetPos);
+        return speed >= 0.0F && speed < maxHardness;
+    }
+
+    private static boolean isProtectedBlockUncached(BlockState state) {
+        return state.isAir()
                 || state.is(ModBlocks.REINFORCED_BIO_BARRIER.get())
                 || state.is(ModBlocks.MYCELIAL_RIFT.get())
                 || state.is(ModBlocks.HIVE_ALTAR.get())
@@ -210,10 +222,6 @@ public class BurrowerEntity extends MycelialMob {
                 || state.is(ModBlocks.SOVEREIGN_NEXUS.get())
                 || state.is(ModBlocks.RECLAIMED_BLOOM.get())
                 || state.is(ModBlocks.EPHEMERAL_CHITIN.get())
-                || state.is(ModBlocks.HIVE_PROTECTED_BLOCKS)) {
-            return false;
-        }
-        float speed = state.getDestroySpeed(level, targetPos);
-        return speed >= 0.0F && speed < maxHardness;
+                || state.is(ModBlocks.HIVE_PROTECTED_BLOCKS);
     }
 }

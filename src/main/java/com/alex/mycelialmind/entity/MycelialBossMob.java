@@ -518,7 +518,7 @@ public abstract class MycelialBossMob extends MycelialMob {
     private static @Nullable StimulusType resolveDominantStimulus(HiveMindSavedData hive) {
         StimulusType best = null;
         double bestScore = 0.0D;
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             double s = hive.getStimulusScore(type);
             if (s > bestScore) {
                 bestScore = s;
@@ -530,7 +530,7 @@ public abstract class MycelialBossMob extends MycelialMob {
 
     private static Set<PlayerHabit> resolveActiveHabits(HiveMindSavedData hive) {
         java.util.EnumSet<PlayerHabit> active = java.util.EnumSet.noneOf(PlayerHabit.class);
-        for (PlayerHabit habit : PlayerHabit.values()) {
+        for (PlayerHabit habit : PlayerHabit.VALUES) {
             if (hive.hasHabitAdaptation(habit)) {
                 active.add(habit);
             }

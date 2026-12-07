@@ -1,0 +1,178 @@
+package com.alex.mycelialmind.benchmark;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
+import org.openjdk.jmh.annotations.Benchmark;
+import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.Fork;
+import org.openjdk.jmh.annotations.Level;
+import org.openjdk.jmh.annotations.Measurement;
+import org.openjdk.jmh.annotations.Mode;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
+import org.openjdk.jmh.annotations.Scope;
+import org.openjdk.jmh.annotations.Setup;
+import org.openjdk.jmh.annotations.State;
+import org.openjdk.jmh.annotations.Warmup;
+
+@BenchmarkMode(Mode.AverageTime)
+@OutputTimeUnit(TimeUnit.NANOSECONDS)
+@Warmup(iterations = 3, time = 1)
+@Measurement(iterations = 5, time = 1)
+@Fork(2)
+@State(Scope.Thread)
+public class OptimizationPrimitivesBenchmark {
+    private enum SampleAxis {
+        DOWN,
+        UP,
+        NORTH,
+        SOUTH,
+        WEST,
+        EAST;
+        static final List<SampleAxis> VALUES = List.of(values());
+    }
+
+    private record Slot<T>(T key, boolean value) {}
+
+    private static final class IsolatedDirectMappedCache<T> {
+        private final int mask;
+        private final Slot<T>[] table;
+        private final Predicate<T> predicate;
+
+        @SuppressWarnings("unchecked")
+        IsolatedDirectMappedCache(int capacity, Predicate<T> predicate) {
+            this.mask = capacity - 1;
+            this.table = (Slot<T>[]) new Slot<?>[capacity];
+            this.predicate = predicate;
+        }
+
+        boolean get(T key) {
+            int h = System.identityHashCode(key);
+            h ^= (h >>> 16);
+            int idx = ((h * 0x85ebca6b) ^ ((h * 0x85ebca6b) >>> 13)) & mask;
+            Slot<T> slot = table[idx];
+            if (slot != null && slot.key() == key) {
+                return slot.value();
+            }
+            boolean computed = predicate.test(key);
+            table[idx] = new Slot<>(key, computed);
+            return computed;
+        }
+    }
+
+    private Object[] flyweights;
+    private int index;
+    private IsolatedDirectMappedCache<Object> predicateCache;
+    private byte[] packedVisibility;
+    private int packedSide;
+    private HashMap<Long, Byte> boxedVisibility;
+    private Long2ObjectOpenHashMap<Object> primitiveCells;
+    private ConcurrentHashMap<Long, Object> boxedCells;
+    private long[] chunkKeys;
+
+    @Setup(Level.Iteration)
+    public void setup() {
+        flyweights = new Object[32];
+        for (int i = 0; i < flyweights.length; i++) {
+            flyweights[i] = new Object();
+        }
+        predicateCache = new IsolatedDirectMappedCache<>(256, o -> (System.identityHashCode(o) & 1) == 0);
+        for (Object obj : flyweights) {
+            predicateCache.get(obj);
+        }
+
+        int radius = 8;
+        packedSide = radius * 2 + 1;
+        int volume = packedSide * packedSide * packedSide;
+        packedVisibility = new byte[(volume + 3) >> 2];
+        Arrays.fill(packedVisibility, (byte) 0x55);
+        boxedVisibility = new HashMap<>(volume);
+
+        primitiveCells = new Long2ObjectOpenHashMap<>(64);
+        boxedCells = new ConcurrentHashMap<>(64);
+        chunkKeys = new long[32];
+        Object sentinel = new Object();
+        for (int i = 0; i < 32; i++) {
+            long k = (((long) i) << 32) | (i & 0xffffffffL);
+            chunkKeys[i] = k;
+            primitiveCells.put(k, sentinel);
+            boxedCells.put(k, sentinel);
+        }
+
+        for (int y = -radius; y <= radius; y++) {
+            for (int z = -radius; z <= radius; z++) {
+                for (int x = -radius; x <= radius; x++) {
+                    boxedVisibility.put(packPos(x, y, z), (byte) 1);
+                }
+            }
+        }
+        index = 0;
+    }
+
+    private static long packPos(int x, int y, int z) {
+        return (((long) x & 0x3FFFFFFL) << 38) | (((long) z & 0x3FFFFFFL) << 12) | ((long) y & 0xFFFL);
+    }
+
+    private Object nextKey() {
+        Object k = flyweights[index];
+        index = (index + 1) & 31;
+        return k;
+    }
+
+    @Benchmark
+    public boolean directMappedPredicateHit() {
+        return predicateCache.get(nextKey());
+    }
+
+    @Benchmark
+    public int enumValuesCloningLoop() {
+        int sum = 0;
+        for (SampleAxis axis : SampleAxis.values()) {
+            sum += axis.ordinal();
+        }
+        return sum;
+    }
+
+    @Benchmark
+    public int enumCachedListLoop() {
+        int sum = 0;
+        List<SampleAxis> list = SampleAxis.VALUES;
+        for (int i = 0, len = list.size(); i < len; i++) {
+            sum += list.get(i).ordinal();
+        }
+        return sum;
+    }
+
+    @Benchmark
+    public int compactVisibilityLookup() {
+        int lx = 3 + 8;
+        int ly = -2 + 8;
+        int lz = 5 + 8;
+        int flat = (ly * packedSide + lz) * packedSide + lx;
+        int shift = (flat & 3) << 1;
+        return (packedVisibility[flat >> 2] >>> shift) & 0x3;
+    }
+
+    @Benchmark
+    public byte boxedVisibilityLookup() {
+        return boxedVisibility.getOrDefault(packPos(3, -2, 5), (byte) 0);
+    }
+
+    @Benchmark
+    public Object unboxedInfluenceLookup() {
+        int idx = index;
+        index = (idx + 1) & 31;
+        return primitiveCells.get(chunkKeys[idx]);
+    }
+
+    @Benchmark
+    public Object boxedConcurrentInfluenceLookup() {
+        int idx = index;
+        index = (idx + 1) & 31;
+        return boxedCells.get(chunkKeys[idx]);
+    }
+}

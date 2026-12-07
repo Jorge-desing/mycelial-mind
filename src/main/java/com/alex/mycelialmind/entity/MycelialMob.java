@@ -280,8 +280,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
     @Nullable
     public StimulusType getExposedStimulus() {
         int ordinal = this.entityData.get(DATA_EXPOSED_STIMULUS);
-        StimulusType[] values = StimulusType.values();
-        return ordinal >= 0 && ordinal < values.length ? values[ordinal] : null;
+        var values = StimulusType.VALUES;
+        return ordinal >= 0 && ordinal < values.size() ? values.get(ordinal) : null;
     }
 
     public void triggerAdaptationExposure(@Nullable StimulusType blockedStimulus, int ticks) {

@@ -322,7 +322,7 @@ public class SynapticMimicEntity extends MycelialMob {
         if (this.level() instanceof ServerLevel serverLevel) {
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
             dominant = HiveSquadComposer.findDominantStimulus(hive);
-            for (PlayerHabit habit : PlayerHabit.values()) {
+            for (PlayerHabit habit : PlayerHabit.VALUES) {
                 if (hive.hasHabitAdaptation(habit)) {
                     activeHabits.add(habit);
                 }

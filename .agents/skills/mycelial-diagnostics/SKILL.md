@@ -69,3 +69,8 @@ Usar cuando se investigue un fallo, una regresión, un bloqueo o el rendimiento 
 - Con -PcampaignBossShieldSmoke=true y -PcampaignBossPhaseThree=true, el smoke prepara al Núcleo en fase II sin anclas y baja salud para que su IA pase a fase III. La captura verifica presentación preparada, no destrucción jugada de anclas.
 
 - -PcampaignHudEffects=true con campaignBossShieldSmoke aplica podredumbre y lucidez al jugador para verificar dos alertas de escáner. En español a 1280x960 y escala 4 caben dentro del panel; efectos preparados no representan un combate completo.
+
+## Optimizaciones Clean-Room y Microbenchmarks (`util.perf` / JMH)
+
+- Las primitivas de rendimiento zero-Mixin (`DirectMappedPredicateCache`, `MycelialDirections`, `CompactVoxelVisibilityCache`, `PackedSectionIndex`, `PackedColorArgb`), la optimización sin boxing de `HiveInfluenceMap`, el salto de secciones vacías (`hasOnlyAir`) + frustum culling en `ClientSetup` y los IDs de evidencia REA están documentados en [PERFORMANCE_OPTIMIZATION_SPEC.md](../../../docs/PERFORMANCE_OPTIMIZATION_SPEC.md).
+- `OptimizationPrimitivesBenchmark` en `src/jmh/` mide hits de caché directa, listas cacheadas de enums, arrays de visibilidad empaquetados de 2 bits y mapas `Long2ObjectOpenHashMap` sin boxing (ver `PerfPrimitivesUnitTest`).

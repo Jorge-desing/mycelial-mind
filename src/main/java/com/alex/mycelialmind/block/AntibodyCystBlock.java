@@ -12,6 +12,7 @@ import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.MycelialRedstoneTelemetry;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
@@ -66,8 +67,10 @@ public class AntibodyCystBlock extends Block {
     public static int countAdjacentCysts(Level level, BlockPos targetPos) {
         int count = 0;
         Block cystBlock = ModBlocks.ANTIBODY_CYST.get();
-        for (Direction dir : Direction.values()) {
-            if (level.getBlockState(targetPos.relative(dir)).is(cystBlock)) {
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            neighbor.setWithOffset(targetPos, dir);
+            if (level.getBlockState(neighbor).is(cystBlock)) {
                 count++;
             }
         }
@@ -252,14 +255,16 @@ public class AntibodyCystBlock extends Block {
         Block pylonBlock = ModBlocks.PURIFICATION_PYLON.get();
         Block cystBlock = ModBlocks.ANTIBODY_CYST.get();
 
-        for (Direction dir : Direction.values()) {
-            BlockPos neighbor = origin.relative(dir);
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos adj = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            neighbor.setWithOffset(origin, dir);
             if (!level.getBlockState(neighbor).is(pylonBlock)) {
                 continue;
             }
             int faces = 0;
-            for (Direction face : Direction.values()) {
-                BlockPos adj = neighbor.relative(face);
+            for (Direction face : MycelialDirections.ALL) {
+                adj.setWithOffset(neighbor, face);
                 if (removingPos != null && adj.equals(removingPos)) {
                     continue;
                 }
@@ -270,14 +275,15 @@ public class AntibodyCystBlock extends Block {
             boolean wasSmothered = tracker.isPylonSmothered(neighbor);
             boolean nowSmothered = faces >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
             if (wasSmothered != nowSmothered) {
-                tracker.setPylonSmothered(neighbor, nowSmothered);
+                BlockPos pylonPos = neighbor.immutable();
+                tracker.setPylonSmothered(pylonPos, nowSmothered);
                 if (nowSmothered) {
-                    com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.onDefensePylonDisabled(level, neighbor);
-                    level.playSound(null, neighbor, ModSounds.CORROSIVE_JAM.get(), SoundSource.BLOCKS, 1.0F, 0.85F);
-                    notifyNearby(level, neighbor, "message.mycelialmind.pylon_smothered", ChatFormatting.RED);
+                    com.alex.mycelialmind.hive.PostMatriarchExpeditionDirector.onDefensePylonDisabled(level, pylonPos);
+                    level.playSound(null, pylonPos, ModSounds.CORROSIVE_JAM.get(), SoundSource.BLOCKS, 1.0F, 0.85F);
+                    notifyNearby(level, pylonPos, "message.mycelialmind.pylon_smothered", ChatFormatting.RED);
                 } else {
-                    level.playSound(null, neighbor, ModSounds.SYNAPTIC_PULSE.get(), SoundSource.BLOCKS, 0.9F, 1.4F);
-                    notifyNearby(level, neighbor, "message.mycelialmind.pylon_freed", ChatFormatting.AQUA);
+                    level.playSound(null, pylonPos, ModSounds.SYNAPTIC_PULSE.get(), SoundSource.BLOCKS, 0.9F, 1.4F);
+                    notifyNearby(level, pylonPos, "message.mycelialmind.pylon_freed", ChatFormatting.AQUA);
                 }
             }
         }

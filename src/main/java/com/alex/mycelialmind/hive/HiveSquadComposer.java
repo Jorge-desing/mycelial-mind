@@ -17,7 +17,7 @@ public final class HiveSquadComposer {
     public static StimulusType findDominantStimulus(HiveMindSavedData hive) {
         StimulusType best = StimulusType.MELEE;
         double bestScore = -1.0;
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             double score = hive.getEffectiveThreatScore(type);
             if (score > bestScore) {
                 bestScore = score;

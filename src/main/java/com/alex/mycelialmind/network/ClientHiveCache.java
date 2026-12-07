@@ -65,10 +65,10 @@ public final class ClientHiveCache {
     private static final CopyOnWriteArrayList<Runnable> UPDATE_LISTENERS = new CopyOnWriteArrayList<>();
 
     static {
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             stimulusScores.put(type, 0.0);
         }
-        for (PlayerHabit habit : PlayerHabit.values()) {
+        for (PlayerHabit habit : PlayerHabit.VALUES) {
             habitScores.put(habit, 0.0);
         }
     }
@@ -240,8 +240,8 @@ public final class ClientHiveCache {
 
     @Nullable
     public static StimulusType getFalseStimulus() {
-        StimulusType[] vals = StimulusType.values();
-        return falseStimulusOrdinal >= 0 && falseStimulusOrdinal < vals.length ? vals[falseStimulusOrdinal] : null;
+        var vals = StimulusType.VALUES;
+        return falseStimulusOrdinal >= 0 && falseStimulusOrdinal < vals.size() ? vals.get(falseStimulusOrdinal) : null;
     }
 
     public static int getDeceptionSecondsRemaining() {

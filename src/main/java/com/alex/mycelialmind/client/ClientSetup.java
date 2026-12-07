@@ -73,6 +73,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -85,6 +86,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -897,13 +901,100 @@ public final class ClientSetup {
                             BlockPos.containing(veinEntity.getMidpointNode()).immutable());
                 }
             }
-            for (BlockPos p : BlockPos.betweenClosed(origin.offset(-14, -6, -14), origin.offset(14, 6, 14))) {
-                classifyThermalBlock(mc, p);
+            int minX = origin.getX() - 14;
+            int maxX = origin.getX() + 14;
+            int minY = Math.max(mc.level.getMinBuildHeight(), origin.getY() - 6);
+            int maxY = Math.min(mc.level.getMaxBuildHeight() - 1, origin.getY() + 6);
+            int minZ = origin.getZ() - 14;
+            int maxZ = origin.getZ() + 14;
+            int minSecIdx = mc.level.getSectionIndex(minY);
+            int maxSecIdx = mc.level.getSectionIndex(maxY);
+            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
+            var chunkSource = mc.level.getChunkSource();
+            for (int cx = minX >> 4; cx <= (maxX >> 4); cx++) {
+                for (int cz = minZ >> 4; cz <= (maxZ >> 4); cz++) {
+                    LevelChunk chunk = chunkSource.getChunkNow(cx, cz);
+                    if (chunk != null) {
+                        scanThermalChunk(
+                                mc, chunk, minX, maxX, minY, maxY, minZ, maxZ, minSecIdx, maxSecIdx, mutablePos);
+                    }
+                }
             }
         }
 
-        private static void classifyThermalBlock(Minecraft mc, BlockPos p) {
-            var st = mc.level.getBlockState(p);
+        private static void scanThermalChunk(
+                Minecraft mc,
+                LevelChunk chunk,
+                int minX,
+                int maxX,
+                int minY,
+                int maxY,
+                int minZ,
+                int maxZ,
+                int minSecIdx,
+                int maxSecIdx,
+                BlockPos.MutableBlockPos mutablePos) {
+            LevelChunkSection[] sections = chunk.getSections();
+            int baseX = chunk.getPos().getMinBlockX();
+            int baseZ = chunk.getPos().getMinBlockZ();
+            int xStart = Math.max(0, minX - baseX);
+            int xEnd = Math.min(15, maxX - baseX);
+            int zStart = Math.max(0, minZ - baseZ);
+            int zEnd = Math.min(15, maxZ - baseZ);
+            for (int secIdx = minSecIdx; secIdx <= maxSecIdx; secIdx++) {
+                if (secIdx < 0 || secIdx >= sections.length) {
+                    continue;
+                }
+                LevelChunkSection section = sections[secIdx];
+                if (section == null || section.hasOnlyAir()) {
+                    continue;
+                }
+                int baseY = mc.level.getSectionYFromSectionIndex(secIdx) << 4;
+                scanThermalSection(
+                        mc,
+                        section,
+                        baseX,
+                        baseY,
+                        baseZ,
+                        xStart,
+                        xEnd,
+                        Math.max(0, minY - baseY),
+                        Math.min(15, maxY - baseY),
+                        zStart,
+                        zEnd,
+                        mutablePos);
+            }
+        }
+
+        private static void scanThermalSection(
+                Minecraft mc,
+                LevelChunkSection section,
+                int baseX,
+                int baseY,
+                int baseZ,
+                int xStart,
+                int xEnd,
+                int yStart,
+                int yEnd,
+                int zStart,
+                int zEnd,
+                BlockPos.MutableBlockPos mutablePos) {
+            for (int ly = yStart; ly <= yEnd; ly++) {
+                int wy = baseY + ly;
+                for (int lz = zStart; lz <= zEnd; lz++) {
+                    int wz = baseZ + lz;
+                    for (int lx = xStart; lx <= xEnd; lx++) {
+                        BlockState st = section.getBlockState(lx, ly, lz);
+                        if (!st.isAir()) {
+                            mutablePos.set(baseX + lx, wy, wz);
+                            classifyThermalBlock(mc, mutablePos, st);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static void classifyThermalBlock(Minecraft mc, BlockPos p, BlockState st) {
             if (st.is(ModBlocks.ANTIBODY_CYST.get()) && CACHED_THERMAL_CYSTS.size() < 48) {
                 CACHED_THERMAL_CYSTS.add(p.immutable());
             } else if (st.is(ModBlocks.PURIFICATION_TURRET.get()) && CACHED_THERMAL_TURRETS.size() < 24) {
@@ -960,7 +1051,8 @@ public final class ClientSetup {
 
             poseStack.pushPose();
             poseStack.translate(-cam.x, -cam.y, -cam.z);
-            renderSynapticEntityOutlines(mc, poseStack, lineConsumer, pulse);
+            Frustum frustum = event.getFrustum();
+            renderSynapticEntityOutlines(mc, poseStack, lineConsumer, frustum, pulse);
             renderSynapticNodeAndPylonOutlines(mc, poseStack, lineConsumer);
             renderCachedThermalOutlines(mc, poseStack, lineConsumer, pulse);
             poseStack.popPose();
@@ -968,35 +1060,27 @@ public final class ClientSetup {
         }
 
         private static void renderSynapticEntityOutlines(
-                Minecraft mc, PoseStack poseStack, VertexConsumer lineConsumer, float pulse) {
+                Minecraft mc, PoseStack poseStack, VertexConsumer lineConsumer, Frustum frustum, float pulse) {
             AABB scanBox = mc.player.getBoundingBox().inflate(32.0D);
             for (Entity entity : mc.level.getEntities(mc.player, scanBox, e -> e.isAlive())) {
+                if (!frustum.isVisible(entity.getBoundingBox())) {
+                    continue;
+                }
                 if (entity instanceof MycelialMob mob) {
                     renderMycelialMobOutline(poseStack, lineConsumer, mob, pulse);
                     renderBossMultipartOutlines(poseStack, lineConsumer, mob, pulse);
                 } else if (entity instanceof Monster) {
-                    LevelRenderer.renderLineBox(
-                            poseStack,
-                            lineConsumer,
-                            entity.getBoundingBox().inflate(0.06D),
-                            1.0F,
-                            0.28F * pulse,
-                            0.16F,
-                            0.92F);
+                    renderInflatedBox(
+                            poseStack, lineConsumer, entity.getBoundingBox(), 0.06D, 1.0F, 0.28F * pulse, 0.16F, 0.92F);
                 } else if (isAlliedOrNeutralOutlineEntity(entity)) {
-                    LevelRenderer.renderLineBox(
-                            poseStack,
-                            lineConsumer,
-                            entity.getBoundingBox().inflate(0.05D),
-                            0.20F,
-                            0.95F,
-                            0.72F,
-                            0.85F);
+                    renderInflatedBox(
+                            poseStack, lineConsumer, entity.getBoundingBox(), 0.05D, 0.20F, 0.95F, 0.72F, 0.85F);
                 } else if (entity instanceof com.alex.mycelialmind.entity.SporeGliderEntity) {
-                    LevelRenderer.renderLineBox(
+                    renderInflatedBox(
                             poseStack,
                             lineConsumer,
-                            entity.getBoundingBox().inflate(0.05D),
+                            entity.getBoundingBox(),
+                            0.05D,
                             0.22F,
                             0.95F * pulse,
                             0.78F,
@@ -1014,58 +1098,29 @@ public final class ClientSetup {
 
         private static void renderMycelialMobOutline(
                 PoseStack poseStack, VertexConsumer lineConsumer, MycelialMob mob, float pulse) {
+            AABB box = mob.getBoundingBox();
             if (mob instanceof com.alex.mycelialmind.entity.SynapticMimicEntity mimic) {
-                LevelRenderer.renderLineBox(
-                        poseStack,
-                        lineConsumer,
-                        mob.getBoundingBox().inflate(0.11D),
-                        0.95F,
-                        0.18F * pulse,
-                        1.0F,
-                        0.98F);
+                renderInflatedBox(poseStack, lineConsumer, box, 0.11D, 0.95F, 0.18F * pulse, 1.0F, 0.98F);
                 if (!mimic.isUnmasked()) {
-                    LevelRenderer.renderLineBox(
-                            poseStack, lineConsumer, mob.getBoundingBox().inflate(0.15D), 1.0F, 0.55F, 0.95F, 0.90F);
+                    renderInflatedBox(poseStack, lineConsumer, box, 0.15D, 1.0F, 0.55F, 0.95F, 0.90F);
                 }
                 return;
             }
             if (mob instanceof com.alex.mycelialmind.entity.MycelialBossMob bossMob
                     && bossMob.getCombatState()
                             == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
-                LevelRenderer.renderLineBox(
-                        poseStack,
-                        lineConsumer,
-                        mob.getBoundingBox().inflate(0.14D),
-                        1.0F,
-                        0.36F * pulse,
-                        0.08F,
-                        0.98F);
+                renderInflatedBox(poseStack, lineConsumer, box, 0.14D, 1.0F, 0.36F * pulse, 0.08F, 0.98F);
                 return;
             }
             if (mob.isPrimordialVariant()) {
-                LevelRenderer.renderLineBox(
-                        poseStack,
-                        lineConsumer,
-                        mob.getBoundingBox().inflate(0.12D),
-                        0.72F,
-                        1.0F,
-                        0.22F * pulse,
-                        0.98F);
+                renderInflatedBox(poseStack, lineConsumer, box, 0.12D, 0.72F, 1.0F, 0.22F * pulse, 0.98F);
                 return;
             }
             if (mob.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER && !mob.isDesynced()) {
-                LevelRenderer.renderLineBox(
-                        poseStack,
-                        lineConsumer,
-                        mob.getBoundingBox().inflate(0.10D),
-                        0.96F,
-                        0.76F * pulse,
-                        0.24F,
-                        0.96F);
+                renderInflatedBox(poseStack, lineConsumer, box, 0.10D, 0.96F, 0.76F * pulse, 0.24F, 0.96F);
                 return;
             }
-            LevelRenderer.renderLineBox(
-                    poseStack, lineConsumer, mob.getBoundingBox().inflate(0.06D), 1.0F, 0.28F * pulse, 0.16F, 0.92F);
+            renderInflatedBox(poseStack, lineConsumer, box, 0.06D, 1.0F, 0.28F * pulse, 0.16F, 0.92F);
         }
 
         private static void renderBossMultipartOutlines(
@@ -1088,34 +1143,19 @@ public final class ClientSetup {
                 com.alex.mycelialmind.entity.MycelialBossPart bossPart,
                 boolean bossCarapaceBroken,
                 float pulse) {
+            AABB box = bossPart.getBoundingBox();
             if (bossPart.getRole() == com.alex.mycelialmind.entity.MycelialBossPart.PartRole.WEAK_POINT) {
                 if (bossCarapaceBroken) {
-                    LevelRenderer.renderLineBox(
-                            poseStack,
-                            lineConsumer,
-                            bossPart.getBoundingBox().inflate(0.10D),
-                            1.0F,
-                            0.85F * pulse,
-                            0.16F,
-                            1.0F);
+                    renderInflatedBox(poseStack, lineConsumer, box, 0.10D, 1.0F, 0.85F * pulse, 0.16F, 1.0F);
                 } else {
-                    LevelRenderer.renderLineBox(
-                            poseStack,
-                            lineConsumer,
-                            bossPart.getBoundingBox().inflate(0.04D),
-                            1.0F,
-                            0.20F,
-                            0.90F * pulse,
-                            0.96F);
+                    renderInflatedBox(poseStack, lineConsumer, box, 0.04D, 1.0F, 0.20F, 0.90F * pulse, 0.96F);
                 }
                 return;
             }
             if (bossCarapaceBroken) {
-                LevelRenderer.renderLineBox(
-                        poseStack, lineConsumer, bossPart.getBoundingBox().inflate(0.01D), 0.55F, 0.35F, 0.25F, 0.35F);
+                renderInflatedBox(poseStack, lineConsumer, box, 0.01D, 0.55F, 0.35F, 0.25F, 0.35F);
             } else {
-                LevelRenderer.renderLineBox(
-                        poseStack, lineConsumer, bossPart.getBoundingBox().inflate(0.02D), 0.75F, 0.55F, 0.25F, 0.85F);
+                renderInflatedBox(poseStack, lineConsumer, box, 0.02D, 0.75F, 0.55F, 0.25F, 0.85F);
             }
         }
 
@@ -1128,11 +1168,9 @@ public final class ClientSetup {
                     continue;
                 }
                 if (marker.type() == SynapticNodeType.SYMBIOTIC) {
-                    LevelRenderer.renderLineBox(
-                            poseStack, lineConsumer, new AABB(np).inflate(0.03D), 0.25F, 1.0F, 0.45F, 0.85F);
+                    renderBlockOutline(poseStack, lineConsumer, np, 0.03D, 0.25F, 1.0F, 0.45F, 0.85F);
                 } else {
-                    LevelRenderer.renderLineBox(
-                            poseStack, lineConsumer, new AABB(np).inflate(0.03D), 0.85F, 0.25F, 1.0F, 0.82F);
+                    renderBlockOutline(poseStack, lineConsumer, np, 0.03D, 0.85F, 0.25F, 1.0F, 0.82F);
                 }
             }
             for (BlockPos pylonPos : ClientHiveCache.getNearbyPylons()) {
@@ -1142,11 +1180,9 @@ public final class ClientSetup {
                 boolean smothered = AntibodyCystBlock.countAdjacentCysts(mc.level, pylonPos)
                         >= DimensionalHomeostasisEngine.SMOTHER_FACE_THRESHOLD;
                 if (smothered) {
-                    LevelRenderer.renderLineBox(
-                            poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D), 1.0F, 0.25F, 0.20F, 0.90F);
+                    renderBlockOutline(poseStack, lineConsumer, pylonPos, 0.04D, 1.0F, 0.25F, 0.20F, 0.90F);
                 } else {
-                    LevelRenderer.renderLineBox(
-                            poseStack, lineConsumer, new AABB(pylonPos).inflate(0.04D), 0.20F, 0.95F, 1.0F, 0.88F);
+                    renderBlockOutline(poseStack, lineConsumer, pylonPos, 0.04D, 0.20F, 0.95F, 1.0F, 0.88F);
                 }
             }
         }
@@ -1154,68 +1190,95 @@ public final class ClientSetup {
         private static void renderCachedThermalOutlines(
                 Minecraft mc, PoseStack poseStack, VertexConsumer lineConsumer, float pulse) {
             for (BlockPos cystPos : CACHED_THERMAL_CYSTS) {
-                LevelRenderer.renderLineBox(
-                        poseStack, lineConsumer, new AABB(cystPos).inflate(0.01D), 1.0F, 0.76F, 0.15F, 0.75F);
+                renderBlockOutline(poseStack, lineConsumer, cystPos, 0.01D, 1.0F, 0.76F, 0.15F, 0.75F);
             }
             for (BlockPos turretPos : CACHED_THERMAL_TURRETS) {
                 boolean jammed = mc.level.getBlockEntity(turretPos) instanceof PurificationTurretBlockEntity tbe
                         && tbe.isJammed();
                 if (jammed) {
-                    LevelRenderer.renderLineBox(
-                            poseStack,
-                            lineConsumer,
-                            new AABB(turretPos).inflate(0.04D),
-                            1.0F,
-                            0.45F * pulse,
-                            0.10F,
-                            0.92F);
+                    renderBlockOutline(poseStack, lineConsumer, turretPos, 0.04D, 1.0F, 0.45F * pulse, 0.10F, 0.92F);
                 } else {
-                    LevelRenderer.renderLineBox(
-                            poseStack, lineConsumer, new AABB(turretPos).inflate(0.04D), 0.20F, 0.95F, 1.0F, 0.85F);
+                    renderBlockOutline(poseStack, lineConsumer, turretPos, 0.04D, 0.20F, 0.95F, 1.0F, 0.85F);
                 }
             }
             for (BlockPos nexusPos : CACHED_THERMAL_NEXUSES) {
-                LevelRenderer.renderLineBox(
-                        poseStack, lineConsumer, new AABB(nexusPos).inflate(0.06D), 0.30F, 1.0F, 0.78F * pulse, 0.92F);
+                renderBlockOutline(poseStack, lineConsumer, nexusPos, 0.06D, 0.30F, 1.0F, 0.78F * pulse, 0.92F);
             }
             for (BlockPos vaultPos : CACHED_THERMAL_VAULTS) {
-                LevelRenderer.renderLineBox(
-                        poseStack, lineConsumer, new AABB(vaultPos).inflate(0.05D), 1.0F, 0.84F * pulse, 0.18F, 0.95F);
+                renderBlockOutline(poseStack, lineConsumer, vaultPos, 0.05D, 1.0F, 0.84F * pulse, 0.18F, 0.95F);
             }
             for (BlockPos veinPos : CACHED_THERMAL_VEINS) {
                 LevelRenderer.renderLineBox(
                         poseStack,
                         lineConsumer,
-                        new AABB(
-                                veinPos.getX(),
-                                veinPos.getY(),
-                                veinPos.getZ(),
-                                veinPos.getX() + 1.0D,
-                                veinPos.getY() + 0.12D,
-                                veinPos.getZ() + 1.0D),
+                        veinPos.getX(),
+                        veinPos.getY(),
+                        veinPos.getZ(),
+                        veinPos.getX() + 1.0D,
+                        veinPos.getY() + 0.12D,
+                        veinPos.getZ() + 1.0D,
                         0.68F,
                         0.22F * pulse,
                         1.0F,
                         0.85F);
             }
             for (BlockPos blindPos : CACHED_THERMAL_BLIND_SPOTS) {
-                LevelRenderer.renderLineBox(
-                        poseStack, lineConsumer, new AABB(blindPos).inflate(0.06D), 1.0F, 0.18F, 0.72F * pulse, 0.96F);
+                renderBlockOutline(poseStack, lineConsumer, blindPos, 0.06D, 1.0F, 0.18F, 0.72F * pulse, 0.96F);
             }
             for (BlockPos updraftPos : CACHED_THERMAL_UPDRAFTS) {
-                LevelRenderer.renderLineBox(
-                        poseStack,
-                        lineConsumer,
-                        new AABB(updraftPos).inflate(0.05D),
-                        0.20F,
-                        0.92F * pulse,
-                        0.96F,
-                        0.92F);
+                renderBlockOutline(poseStack, lineConsumer, updraftPos, 0.05D, 0.20F, 0.92F * pulse, 0.96F, 0.92F);
             }
             for (BlockPos flora : CACHED_GARDEN_FLORA) {
-                LevelRenderer.renderLineBox(
-                        poseStack, lineConsumer, new AABB(flora).inflate(0.05D), 0.35F, 1.0F, 0.35F, 0.95F);
+                renderBlockOutline(poseStack, lineConsumer, flora, 0.05D, 0.35F, 1.0F, 0.35F, 0.95F);
             }
+        }
+
+        private static void renderInflatedBox(
+                PoseStack poseStack,
+                VertexConsumer lineConsumer,
+                AABB box,
+                double inflate,
+                float r,
+                float g,
+                float b,
+                float a) {
+            LevelRenderer.renderLineBox(
+                    poseStack,
+                    lineConsumer,
+                    box.minX - inflate,
+                    box.minY - inflate,
+                    box.minZ - inflate,
+                    box.maxX + inflate,
+                    box.maxY + inflate,
+                    box.maxZ + inflate,
+                    r,
+                    g,
+                    b,
+                    a);
+        }
+
+        private static void renderBlockOutline(
+                PoseStack poseStack,
+                VertexConsumer lineConsumer,
+                BlockPos pos,
+                double inflate,
+                float r,
+                float g,
+                float b,
+                float a) {
+            LevelRenderer.renderLineBox(
+                    poseStack,
+                    lineConsumer,
+                    pos.getX() - inflate,
+                    pos.getY() - inflate,
+                    pos.getZ() - inflate,
+                    pos.getX() + 1.0D + inflate,
+                    pos.getY() + 1.0D + inflate,
+                    pos.getZ() + 1.0D + inflate,
+                    r,
+                    g,
+                    b,
+                    a);
         }
 
         private static void flushLinesWithoutFog(MultiBufferSource.BufferSource bufferSource) {

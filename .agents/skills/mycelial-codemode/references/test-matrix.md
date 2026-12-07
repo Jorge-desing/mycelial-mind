@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`289` JUnit, `232` `@GameTest`, `2` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`295` JUnit, `232` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -20,7 +20,7 @@ Mapa canónico de las suites actuales del repositorio (`289` JUnit, `232` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**289** tests en **25** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**295** tests en **26** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -44,6 +44,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `SovereignColonyUnitTest` | 7 | Cola `ColonyOrderBoard`, arrendamientos TTL, fatiga/moral, rasgos `SovereignTrait` T1–T3 |
 | `CodexBookScreenLogicTest` | 9 | Parser Markdown del Códice, tintes hex, latido por Amenaza, selección de atlas por Acto I–IV, coordenadas `(x, y)`/padres, layout `CodexSynapticGraphView`, filtros y acceso por accesorios |
 | `NeoForgeNativeIntegrationTest` | 5 | Codecs custom de DataMaps, `DeepMyceliumSpecialEffects` (niebla/lightmap acotados), `ItemDecorator`, atributos/tooltips/milestones nativos, encantamientos Ola 3 y packs built-in |
+| `PerfPrimitivesUnitTest` | 6 | Primitivas clean-room de rendimiento (`DirectMappedPredicateCache`, `CompactVoxelVisibilityCache`, `PackedSectionIndex`, `PackedColorArgb`, `MycelialDirections`) y difusión/decaimiento sin boxing en `HiveInfluenceMap` |
 | `CleanRoomAiCapabilitiesUnitTest` | 4 | Primitivas de IA clean-room (`HiveBtSelector`/`Sequence`/`DynamicGuard`, `HiveSteeringEngine`) |
 | `HiveCycleAndEngramUnitTest` | 4 | Mutadores de Ciclo Post-Matriarca, puntuación/grados y reglas de `FieldEngramId` |
 | `JavaCoreLibrariesIntegrationTest` | 4 | Topología `JGraphT` (`SynapticNetworkTopology`), bitsets `RoaringBitmap` (`MycelialSpatialBitset`), estadística/picos `Commons Statistics` y `Bucket4j` determinista |
@@ -113,6 +114,6 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | Sound Studio v9 | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking` + `inspect_sound_event` | 25 | `226` eventos / `596` `.ogg`, `95` stems RTX, True-Peak 4x, costuras `11` loops, matriz Bark `11×20` (`220` pares) GPU/CPU |
 | Codex Studio | `run_codex_studio(check_only=True, run_tests=True)` | 5 | `12` capítulos / `62` entradas / `271` páginas, paridad EN/ES + Modonomicon |
 | Structure Studio | `run_structure_studio(check_only=True)` | — | Comparación temporal de inventario y NBT descomprimido (`30` `.nbt` en `4` grupos) |
-| JMH Benchmarks | `list_jmh_benchmarks()` + `run_gradle_task(["jmhClasses"])` / `["runJmh"]` / `["runVoxelJmh"]` | 9 `@Benchmark` | `HomeostasisMapBenchmark` (`7` métodos, `@Param({"256","4096"})`) + `VoxelVisitedBenchmark` (`2` métodos, `@Param({"16","32"}) × {"compact","sparse"}`) |
+| JMH Benchmarks | `list_jmh_benchmarks()` + `run_gradle_task(["jmhClasses"])` / `["runJmh"]` / `["runVoxelJmh"]` | 16 `@Benchmark` | `HomeostasisMapBenchmark` (`7` métodos, `@Param({"256","4096"})`) + `OptimizationPrimitivesBenchmark` (`7` métodos: caché directa, enums cacheados, visibilidad 2-bit, `Long2ObjectOpenHashMap`) + `VoxelVisitedBenchmark` (`2` métodos, `@Param({"16","32"}) × {"compact","sparse"}`) |
 | FastMCP Bridge (Unit & Lifecycle) | `run_bridge_self_tests()` (`unittest` `test_live_lifecycle.py` + `test_bridge_unit.py` + `py_compile` incl. `tools/*.py`) + `audit_codemode_sync()` + `.githooks/` (`task hooks:install`) | 60 unit | Puertos, cierres concurrentes, Mixins, 8 submódulos en `tools/`, `get_repo_status`, `animation_pair`, fallback `.gradle-user-home` + TLS `JKS` `--no-daemon` + caché global offline, `gradle_home`, `gradle_lock`, telemetría `fallbacks`/`uptime_secs`/`last_ms`, recarga multi-archivo, `list_jmh_benchmarks`, `run_preflight_audit` (`include_lint`), `run_clean_slop_check`, `get_latest_quality_report`, `run_verify_mod` (`game_test_filter`/`skip_studios`), saneamiento `GIT_CONFIG_*`, `git_hook_runner.py` (incl. `spotlessCheck` selectivo en `.java` de `main`/`test`), `cleanup_diagnostics`, `package_dist`, anti-drift `codemode_sync` (incl. batches `@GameTest`) y snapshots |
 | FastMCP Bridge (E2E) | `python scripts/mcp/test_server.py` (local completo o `--ci` en `verify.yml` Ubuntu CI) | suite e2e | Handshake `CodeMode`, 78 tools, recursos MCP, RCON mock, telemetría `fallbacks`/`uptime_secs`, calidad/diagnósticos anti-slop, validadores de parámetros |

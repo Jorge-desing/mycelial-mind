@@ -1,8 +1,7 @@
 package com.alex.mycelialmind.hive;
 
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Iterator;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -64,9 +63,11 @@ public final class HiveInfluenceMap {
         }
     }
 
-    private final Map<Long, Cell> cells = new ConcurrentHashMap<>();
+    private static final Cell EMPTY_CELL = new Cell();
 
-    public void addInfluence(BlockPos pos, float controlDelta, float threatDelta, float pheromoneDelta) {
+    private final Long2ObjectOpenHashMap<Cell> cells = new Long2ObjectOpenHashMap<>(64);
+
+    public synchronized void addInfluence(BlockPos pos, float controlDelta, float threatDelta, float pheromoneDelta) {
         int cx = pos.getX() >> 4;
         int cz = pos.getZ() >> 4;
         addCellDelta(cx, cz, controlDelta, threatDelta, pheromoneDelta);
@@ -95,7 +96,7 @@ public final class HiveInfluenceMap {
         cell.add(dControl, dThreat, dPheromone);
     }
 
-    public void addTrauma(BlockPos pos, float traumaDelta) {
+    public synchronized void addTrauma(BlockPos pos, float traumaDelta) {
         if (traumaDelta <= 0.0F) {
             return;
         }
@@ -122,7 +123,7 @@ public final class HiveInfluenceMap {
         cell.addTrauma(dTrauma);
     }
 
-    public Vec3 sampleTraumaEscapeVector(BlockPos pos) {
+    public synchronized Vec3 sampleTraumaEscapeVector(BlockPos pos) {
         int cx = pos.getX() >> 4;
         int cz = pos.getZ() >> 4;
         double dx = cellTrauma(cx - 1, cz) - cellTrauma(cx + 1, cz);
@@ -141,12 +142,12 @@ public final class HiveInfluenceMap {
         return cell != null ? cell.trauma() : 0.0F;
     }
 
-    public Cell sample(BlockPos pos) {
+    public synchronized Cell sample(BlockPos pos) {
         Cell cell = cells.get(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
-        return cell != null ? cell : new Cell();
+        return cell != null ? cell : EMPTY_CELL;
     }
 
-    public Vec3 samplePheromoneGradient(BlockPos pos) {
+    public synchronized Vec3 samplePheromoneGradient(BlockPos pos) {
         int cx = pos.getX() >> 4;
         int cz = pos.getZ() >> 4;
         float pxPos = cellScore(cx + 1, cz);
@@ -167,11 +168,11 @@ public final class HiveInfluenceMap {
         return cell.pheromone + cell.threat * 0.75F;
     }
 
-    public void stepDecay(float factor) {
+    public synchronized void stepDecay(float factor) {
         float clamped = Mth.clamp(factor, 0.0F, 1.0F);
-        Iterator<Map.Entry<Long, Cell>> it = cells.entrySet().iterator();
+        Iterator<Cell> it = cells.values().iterator();
         while (it.hasNext()) {
-            Cell cell = it.next().getValue();
+            Cell cell = it.next();
             cell.scale(clamped);
             if (cell.isEmpty()) {
                 it.remove();
@@ -179,11 +180,11 @@ public final class HiveInfluenceMap {
         }
     }
 
-    public int cellCount() {
+    public synchronized int cellCount() {
         return cells.size();
     }
 
-    public void clear() {
+    public synchronized void clear() {
         cells.clear();
     }
 }

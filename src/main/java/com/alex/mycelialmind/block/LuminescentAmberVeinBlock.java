@@ -4,6 +4,7 @@ import com.alex.mycelialmind.hive.EcosystemPurposeEngine;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -31,8 +32,10 @@ public class LuminescentAmberVeinBlock extends Block {
 
     public static boolean hasAdjacentConduit(Level level, BlockPos pos) {
         Block amber = ModBlocks.LUMINESCENT_AMBER_VEIN.get();
-        for (Direction dir : Direction.values()) {
-            if (level.getBlockState(pos.relative(dir)).is(amber)) {
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            neighbor.setWithOffset(pos, dir);
+            if (level.getBlockState(neighbor).is(amber)) {
                 return true;
             }
         }
@@ -40,8 +43,10 @@ public class LuminescentAmberVeinBlock extends Block {
     }
 
     public static boolean hasAdjacentSymbioticAnchor(Level level, BlockPos pos) {
-        for (Direction dir : Direction.values()) {
-            BlockState st = level.getBlockState(pos.relative(dir));
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            neighbor.setWithOffset(pos, dir);
+            BlockState st = level.getBlockState(neighbor);
             if (st.is(ModBlocks.PURIFICATION_PYLON.get())
                     || st.is(ModBlocks.SYNAPTIC_RESEARCH_BENCH.get())
                     || st.is(ModBlocks.SOVEREIGN_NEXUS.get())

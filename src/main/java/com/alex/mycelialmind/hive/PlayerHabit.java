@@ -1,5 +1,7 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.List;
+
 /**
  * Non-lethal player tactical habits observed by the Hive Mind,
  * unlocking targeted Vanilla+ counter-adaptations above threshold.
@@ -9,6 +11,9 @@ public enum PlayerHabit {
     HIGH_MOBILITY("high_mobility"),
     BASTION_BUILDER("bastion_builder"),
     SHADOW_INFILTRATOR("shadow_infiltrator");
+
+    /** Precomputed immutable view avoiding repeated {@code values()} array allocations in hot loops. */
+    public static final List<PlayerHabit> VALUES = List.of(values());
 
     private final String id;
 
@@ -21,7 +26,7 @@ public enum PlayerHabit {
     }
 
     public static PlayerHabit fromId(String id) {
-        for (PlayerHabit habit : values()) {
+        for (PlayerHabit habit : VALUES) {
             if (habit.id.equals(id)) {
                 return habit;
             }

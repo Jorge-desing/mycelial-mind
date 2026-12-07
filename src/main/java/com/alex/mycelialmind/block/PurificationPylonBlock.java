@@ -19,6 +19,7 @@ import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.ClientTooltipHelper;
 import com.alex.mycelialmind.util.MycelialRedstoneTelemetry;
+import com.alex.mycelialmind.util.perf.MycelialDirections;
 import com.alex.mycelialmind.world.DimensionalHomeostasisDirector;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.DimensionalHomeostasisSavedData;
@@ -92,8 +93,10 @@ public class PurificationPylonBlock extends AbstractZoneFocusBlock {
     private static int countAdjacentBarriers(Level level, BlockPos pos) {
         Block barrier = ModBlocks.REINFORCED_BIO_BARRIER.get();
         int count = 0;
-        for (Direction dir : Direction.values()) {
-            if (level.getBlockState(pos.relative(dir)).is(barrier)) {
+        BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+        for (Direction dir : MycelialDirections.ALL) {
+            neighbor.setWithOffset(pos, dir);
+            if (level.getBlockState(neighbor).is(barrier)) {
                 count++;
             }
         }

@@ -60,7 +60,7 @@ public final class HivePredictiveCortex {
     private long anticipationHits = 0L;
 
     public HivePredictiveCortex() {
-        int n = StimulusType.values().length;
+        int n = StimulusType.VALUES.size();
         this.transitions = new float[n][n];
     }
 
@@ -108,7 +108,7 @@ public final class HivePredictiveCortex {
         float clampedBw = Math.max(0.0F, Math.min(1.0F, cognitiveBandwidth));
         float effectiveConfidence = Math.max(0.0F, Math.min(1.0F, rawConfidence * clampedBw));
         boolean active = effectiveConfidence >= PREDICTION_CONFIDENCE_THRESHOLD;
-        return new Prediction(StimulusType.values()[bestIdx], rawConfidence, effectiveConfidence, active, false);
+        return new Prediction(StimulusType.VALUES.get(bestIdx), rawConfidence, effectiveConfidence, active, false);
     }
 
     public synchronized CombatEvaluation evaluateIncomingStrike(
@@ -206,8 +206,7 @@ public final class HivePredictiveCortex {
 
     public synchronized CompoundTag saveToTag() {
         CompoundTag tag = new CompoundTag();
-        StimulusType[] vals = StimulusType.values();
-        int n = vals.length;
+        int n = StimulusType.VALUES.size();
         int[] packed = new int[n * n];
         for (int r = 0; r < n; r++) {
             for (int c = 0; c < n; c++) {
@@ -230,8 +229,8 @@ public final class HivePredictiveCortex {
         if (tag == null) {
             return;
         }
-        StimulusType[] vals = StimulusType.values();
-        int n = vals.length;
+        var vals = StimulusType.VALUES;
+        int n = vals.size();
         int[] packed = tag.getIntArray(TAG_MATRIX);
         if (packed.length == n * n) {
             for (int r = 0; r < n; r++) {

@@ -505,14 +505,14 @@ public class HiveMindSavedData extends SavedData {
     private final HiveCampaignDirector campaignDirector = new HiveCampaignDirector();
 
     public HiveMindSavedData() {
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             stimulusScores.put(type, 0.0);
             casualtiesByStimulus.put(type, 0);
         }
-        for (PlayerHabit habit : PlayerHabit.values()) {
+        for (PlayerHabit habit : PlayerHabit.VALUES) {
             habitScores.put(habit, 0.0);
         }
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             traitMastery.put(trait, 0.0);
         }
     }
@@ -616,7 +616,7 @@ public class HiveMindSavedData extends SavedData {
         double tier1Threshold = MycelialConfig.readDoubleSafe(MycelialConfig.TRAIT_ACTIVATION_THRESHOLD);
         double tier2Mult = MycelialConfig.readDoubleSafe(MycelialConfig.TIER2_DECAY_MULTIPLIER);
         boolean changed = false;
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             double current = stimulusScores.getOrDefault(type, 0.0);
             AdaptationTrait trait = traitFor(type);
             double mastery = getTraitMastery(trait);
@@ -659,14 +659,14 @@ public class HiveMindSavedData extends SavedData {
 
     private boolean decayCasualtiesAndHabits(double amount) {
         boolean changed = false;
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             int cas = casualtiesByStimulus.getOrDefault(type, 0);
             if (cas > 0) {
                 casualtiesByStimulus.put(type, Math.max(0, cas - 1));
                 changed = true;
             }
         }
-        for (PlayerHabit habit : PlayerHabit.values()) {
+        for (PlayerHabit habit : PlayerHabit.VALUES) {
             double hScore = habitScores.getOrDefault(habit, 0.0);
             if (hScore > 0.0) {
                 double hDecay = hScore > HABIT_ACTIVATION_THRESHOLD ? amount * 1.25 : amount;
@@ -717,7 +717,7 @@ public class HiveMindSavedData extends SavedData {
 
     public void applyNodeDestructionBleed(double stimulusBleed, double threatDrop, long currentGameTime) {
         if (stimulusBleed > 0.0) {
-            for (StimulusType type : StimulusType.values()) {
+            for (StimulusType type : StimulusType.VALUES) {
                 double current = stimulusScores.getOrDefault(type, 0.0);
                 if (current > 0.0) {
                     stimulusScores.put(type, Math.max(0.0, current - stimulusBleed));
@@ -799,7 +799,7 @@ public class HiveMindSavedData extends SavedData {
 
     public void suppressHigherAdaptations(long untilGameTime, long currentGameTime) {
         this.suppressedUntilGameTime = Math.max(this.suppressedUntilGameTime, untilGameTime);
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             traitMastery.put(trait, Math.max(0.0, getTraitMastery(trait) - 0.25));
         }
         this.stimulusStreak = 0;
@@ -835,7 +835,7 @@ public class HiveMindSavedData extends SavedData {
         double tier2Threshold = MycelialConfig.getEffectiveTier2ActivationThreshold() * cycleThresholdScale;
         boolean suppressed = isSuppressed(currentGameTime);
 
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             double score = stimulusScores.getOrDefault(trait.trigger(), 0.0);
             if (score >= threshold) {
                 activeTraits.add(trait);
@@ -846,7 +846,7 @@ public class HiveMindSavedData extends SavedData {
         }
 
         if (!suppressed && MycelialConfig.readBooleanSafe(MycelialConfig.SYNERGIES_ENABLED)) {
-            for (HiveSynergy synergy : HiveSynergy.values()) {
+            for (HiveSynergy synergy : HiveSynergy.VALUES) {
                 if (synergy.isSatisfiedBy(activeTraits, tier2Traits)) {
                     activeSynergies.add(synergy);
                 }
@@ -1060,7 +1060,7 @@ public class HiveMindSavedData extends SavedData {
                 changed = true;
             }
         }
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             double srcScore = source.getStimulusScore(type);
             if (srcScore > this.stimulusScores.getOrDefault(type, 0.0)) {
                 this.stimulusScores.put(type, srcScore);
@@ -1098,18 +1098,18 @@ public class HiveMindSavedData extends SavedData {
         this.suppressedUntilGameTime = 0L;
         this.fungalTideUntilGameTime = 0L;
         this.lastFungalTideGameTime = 0L;
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             this.stimulusScores.put(type, 0.0);
             this.casualtiesByStimulus.put(type, 0);
         }
-        for (PlayerHabit habit : PlayerHabit.values()) {
+        for (PlayerHabit habit : PlayerHabit.VALUES) {
             this.habitScores.put(habit, 0.0);
         }
         this.falseStimulus = null;
         this.deceptionUntilGameTime = 0L;
         this.deceptionCooldownUntilGameTime = 0L;
         this.deceptionAppliedBoost = 0.0;
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             this.traitMastery.put(trait, 0.0);
         }
         this.lastStimulusType = null;
@@ -1268,7 +1268,7 @@ public class HiveMindSavedData extends SavedData {
     public StimulusType getMostLethalStimulus() {
         StimulusType best = StimulusType.MELEE;
         int bestCount = -1;
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             int c = casualtiesByStimulus.getOrDefault(type, 0);
             if (c > bestCount) {
                 bestCount = c;
@@ -1313,7 +1313,7 @@ public class HiveMindSavedData extends SavedData {
     public PlayerHabit getDominantHabit() {
         PlayerHabit best = null;
         double bestScore = 0.0;
-        for (PlayerHabit habit : PlayerHabit.values()) {
+        for (PlayerHabit habit : PlayerHabit.VALUES) {
             double score = habitScores.getOrDefault(habit, 0.0);
             if (score > bestScore && score >= HABIT_ACTIVATION_THRESHOLD) {
                 bestScore = score;
@@ -2009,7 +2009,7 @@ public class HiveMindSavedData extends SavedData {
             return;
         }
         CompoundTag stimuliTag = tag.getCompound(key);
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             if (stimuliTag.contains(type.id())) {
                 target.put(type, Math.max(0.0, stimuliTag.getDouble(type.id())));
             }
@@ -2021,7 +2021,7 @@ public class HiveMindSavedData extends SavedData {
             return;
         }
         CompoundTag casTag = tag.getCompound(TAG_CASUALTIES);
-        for (StimulusType type : StimulusType.values()) {
+        for (StimulusType type : StimulusType.VALUES) {
             if (casTag.contains(type.id())) {
                 data.casualtiesByStimulus.put(type, Math.max(0, casTag.getInt(type.id())));
             }
@@ -2033,7 +2033,7 @@ public class HiveMindSavedData extends SavedData {
             return;
         }
         CompoundTag mastTag = tag.getCompound(TAG_MASTERY);
-        for (AdaptationTrait trait : AdaptationTrait.values()) {
+        for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             if (mastTag.contains(trait.id())) {
                 data.traitMastery.put(trait, Mth.clamp(mastTag.getDouble(trait.id()), 0.0, 1.0));
             }
@@ -2045,7 +2045,7 @@ public class HiveMindSavedData extends SavedData {
             return;
         }
         CompoundTag habitsTag = tag.getCompound(TAG_HABITS);
-        for (PlayerHabit habit : PlayerHabit.values()) {
+        for (PlayerHabit habit : PlayerHabit.VALUES) {
             if (habitsTag.contains(habit.id())) {
                 data.habitScores.put(habit, Mth.clamp(habitsTag.getDouble(habit.id()), 0.0, HABIT_MAX_SCORE));
             }
@@ -2054,7 +2054,7 @@ public class HiveMindSavedData extends SavedData {
 
     @org.jetbrains.annotations.Nullable
     private static StimulusType parseStimulusById(String raw) {
-        for (StimulusType st : StimulusType.values()) {
+        for (StimulusType st : StimulusType.VALUES) {
             if (st.id().equals(raw)) {
                 return st;
             }

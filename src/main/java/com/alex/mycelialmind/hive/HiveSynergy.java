@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.hive;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -12,6 +13,9 @@ public enum HiveSynergy {
     KINETIC_MIRROR("kinetic_mirror", AdaptationTrait.PROJECTILE_DEFLECT, AdaptationTrait.MELEE_THORNS),
     ARCANE_ABSORPTION("arcane_absorption", AdaptationTrait.MAGIC_CARAPACE, AdaptationTrait.FIRE_RESISTANT),
     SIEGE_JUGGERNAUT("siege_juggernaut", AdaptationTrait.BLAST_SHIELDED, AdaptationTrait.PROJECTILE_DEFLECT);
+
+    /** Precomputed immutable view avoiding repeated {@code values()} array allocations in hot loops. */
+    public static final List<HiveSynergy> VALUES = List.of(values());
 
     private final String id;
     private final AdaptationTrait first;
