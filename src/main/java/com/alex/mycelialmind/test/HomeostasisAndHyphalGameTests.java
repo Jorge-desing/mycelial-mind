@@ -414,14 +414,15 @@ public final class HomeostasisAndHyphalGameTests {
             // 5. Cytokine storm leukocyte patrol spawn + cooldown
             level.setBlockAndUpdate(patrolTargetPos, Blocks.DIRT.defaultBlockState());
             data.recordForeignBlock(patrolTargetPos);
-            for (int dx = -4; dx <= 4; dx++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    level.setBlock(
-                            base.offset(dx, -1, dz),
-                            ModBlocks.MYCELIAL_STONE.get().defaultBlockState(),
-                            18);
-                }
-            }
+            fillPlatform(
+                    level,
+                    base,
+                    -4,
+                    4,
+                    -4,
+                    4,
+                    -1,
+                    ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
             int patrolCount = DimensionalHomeostasisDirector.trySpawnLeukocytePatrol(level, data, mainChunk, base);
             int cooldownCount = DimensionalHomeostasisDirector.trySpawnLeukocytePatrol(level, data, mainChunk, base);
             spawnedPatrol = level.getEntitiesOfClass(MycelialMob.class, new AABB(base).inflate(16.0D));
@@ -497,11 +498,7 @@ public final class HomeostasisAndHyphalGameTests {
                     mob.discard();
                 }
             }
-            for (int dx = -4; dx <= 4; dx++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    level.setBlock(base.offset(dx, -1, dz), Blocks.AIR.defaultBlockState(), 18);
-                }
-            }
+            fillPlatform(level, base, -4, 4, -4, 4, -1, Blocks.AIR.defaultBlockState());
             for (BlockPos p :
                     new BlockPos[] {stonePos, expTurretPos, expCeilingPos, shTurretPos, shRoofPos, shCeilingPos, cystPos
                     }) {
@@ -589,7 +586,7 @@ public final class HomeostasisAndHyphalGameTests {
     @GameTest(
             templateNamespace = MycelialMind.MODID,
             template = "empty",
-            batch = "hyphal_route_veins",
+            batch = "hyphal_route_ambush",
             timeoutTicks = 400)
     public static void hyphalRouteDensitySproutsVeinsTriggersTacticalAmbushAndToolSeveringWorks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

@@ -16,7 +16,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.locks.LockSupport;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +31,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -56,7 +57,7 @@ final class MycelialGameTestSupport {
     }
 
     static double stimulusForScore(double score) {
-        return score / MycelialConfig.LEARNING_MULTIPLIER.get();
+        return score / MycelialConfig.readDoubleSafe(MycelialConfig.LEARNING_MULTIPLIER);
     }
 
     static BlockPos insetInChunk(BlockPos pos, int margin) {
@@ -101,7 +102,6 @@ final class MycelialGameTestSupport {
                 ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
                 if (!level.isPositionEntityTicking(chunk.getWorldPosition())
                         || !level.areEntitiesLoaded(chunk.toLong())) {
-                    LockSupport.parkNanos(2_000_000L);
                     return false;
                 }
             }
@@ -154,17 +154,74 @@ final class MycelialGameTestSupport {
     static void fillBlocks(ServerLevel level, BlockPos from, BlockPos to, BlockState state) {
         int minX = Math.min(from.getX(), to.getX());
         int maxX = Math.max(from.getX(), to.getX());
-        int minY = Math.min(from.getY(), to.getY());
-        int maxY = Math.max(from.getY(), to.getY());
+        int minY = Math.max(level.getMinBuildHeight(), Math.min(from.getY(), to.getY()));
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, Math.max(from.getY(), to.getY()));
         int minZ = Math.min(from.getZ(), to.getZ());
         int maxZ = Math.max(from.getZ(), to.getZ());
+        if (minY > maxY) {
+            return;
+        }
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int minCx = minX >> 4;
+        int maxCx = maxX >> 4;
+        int minCz = minZ >> 4;
+        int maxCz = maxZ >> 4;
+        for (int cx = minCx; cx <= maxCx; cx++) {
+            int xStart = Math.max(minX, cx << 4);
+            int xEnd = Math.min(maxX, (cx << 4) + 15);
+            for (int cz = minCz; cz <= maxCz; cz++) {
+                int zStart = Math.max(minZ, cz << 4);
+                int zEnd = Math.min(maxZ, (cz << 4) + 15);
+                fillChunkSections(level, level.getChunk(cx, cz), xStart, xEnd, minY, maxY, zStart, zEnd, state, cursor);
+            }
+        }
+    }
+
+    private static void fillChunkSections(
+            ServerLevel level,
+            LevelChunk chunk,
+            int xStart,
+            int xEnd,
+            int minY,
+            int maxY,
+            int zStart,
+            int zEnd,
+            BlockState state,
+            BlockPos.MutableBlockPos cursor) {
+        boolean targetIsAir = state.isAir();
+        LevelChunkSection[] sections = chunk.getSections();
+        int minSec = level.getSectionIndex(minY);
+        int maxSec = level.getSectionIndex(maxY);
+        for (int secIdx = minSec; secIdx <= maxSec; secIdx++) {
+            LevelChunkSection section = sections[secIdx];
+            if (targetIsAir && section.hasOnlyAir()) {
+                continue;
+            }
+            int secMinY = level.getSectionYFromSectionIndex(secIdx) << 4;
+            int yStart = Math.max(minY, secMinY);
+            int yEnd = Math.min(maxY, secMinY + 15);
+            fillSectionRange(level, section, xStart, xEnd, yStart, yEnd, zStart, zEnd, state, cursor);
+        }
+    }
+
+    private static void fillSectionRange(
+            ServerLevel level,
+            LevelChunkSection section,
+            int xStart,
+            int xEnd,
+            int yStart,
+            int yEnd,
+            int zStart,
+            int zEnd,
+            BlockState state,
+            BlockPos.MutableBlockPos cursor) {
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                for (int y = minY; y <= maxY; y++) {
-                    cursor.set(x, y, z);
-                    if (!level.getBlockState(cursor).equals(state)) {
+        for (int x = xStart; x <= xEnd; x++) {
+            for (int z = zStart; z <= zEnd; z++) {
+                for (int y = yStart; y <= yEnd; y++) {
+                    BlockState existing = section.getBlockState(x & 15, y & 15, z & 15);
+                    if (!existing.equals(state)) {
+                        cursor.set(x, y, z);
                         level.setBlock(cursor, state, flags);
                     }
                 }
@@ -181,6 +238,30 @@ final class MycelialGameTestSupport {
         fillBlocks(level, from, to, Blocks.AIR.defaultBlockState());
     }
 
+    static void buildArena(
+            GameTestHelper helper,
+            int minX,
+            int maxX,
+            int minZ,
+            int maxZ,
+            int wallHeight,
+            int airHeight,
+            BlockState floorState,
+            BlockState wallState) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+        fillPlatform(level, origin, minX, maxX, minZ, maxZ, 0, floorState);
+        if (airHeight > 0) {
+            clearAirBox(level, origin.offset(minX, 1, minZ), origin.offset(maxX, airHeight, maxZ));
+        }
+        if (wallHeight > 0) {
+            fillBlocks(level, origin.offset(minX, 1, minZ), origin.offset(minX, wallHeight, maxZ), wallState);
+            fillBlocks(level, origin.offset(maxX, 1, minZ), origin.offset(maxX, wallHeight, maxZ), wallState);
+            fillBlocks(level, origin.offset(minX, 1, minZ), origin.offset(maxX, wallHeight, minZ), wallState);
+            fillBlocks(level, origin.offset(minX, 1, maxZ), origin.offset(maxX, wallHeight, maxZ), wallState);
+        }
+    }
+
     static void fillBoxByYOffset(
             ServerLevel level,
             BlockPos origin,
@@ -193,21 +274,19 @@ final class MycelialGameTestSupport {
             int splitY,
             BlockState belowState,
             BlockState aboveOrEqualState) {
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-        for (int dx = minX; dx <= maxX; dx++) {
-            int wx = origin.getX() + dx;
-            for (int dz = minZ; dz <= maxZ; dz++) {
-                int wz = origin.getZ() + dz;
-                for (int dy = minY; dy <= maxY; dy++) {
-                    int wy = origin.getY() + dy;
-                    cursor.set(wx, wy, wz);
-                    BlockState target = dy < splitY ? belowState : aboveOrEqualState;
-                    if (!level.getBlockState(cursor).equals(target)) {
-                        level.setBlock(cursor, target, flags);
-                    }
-                }
-            }
+        if (minY < splitY) {
+            fillBlocks(
+                    level,
+                    origin.offset(minX, minY, minZ),
+                    origin.offset(maxX, Math.min(maxY, splitY - 1), maxZ),
+                    belowState);
+        }
+        if (maxY >= splitY) {
+            fillBlocks(
+                    level,
+                    origin.offset(minX, Math.max(minY, splitY), minZ),
+                    origin.offset(maxX, maxY, maxZ),
+                    aboveOrEqualState);
         }
     }
 
@@ -232,12 +311,10 @@ final class MycelialGameTestSupport {
     }
 
     static void clearBoundingBox(ServerLevel level, BoundingBox box) {
-        for (BlockPos pos :
-                BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            if (!level.getBlockState(pos).isAir()) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18);
-            }
-        }
+        clearAirBox(
+                level,
+                new BlockPos(box.minX(), box.minY(), box.minZ()),
+                new BlockPos(box.maxX(), box.maxY(), box.maxZ()));
     }
 
     static void loadSynapticBenchInputs(

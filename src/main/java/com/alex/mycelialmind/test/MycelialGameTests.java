@@ -58,7 +58,6 @@ import com.alex.mycelialmind.registry.ModEffects;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModSounds;
-import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.util.MycelialText;
 import com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage;
@@ -159,26 +158,6 @@ public final class MycelialGameTests {
             return;
         }
         helper.setBlock(localPylon, Blocks.AIR);
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
-    public static void waveMilestoneTriggersAndRespectsPylonProtection(GameTestHelper helper) {
-        HiveMindSavedData hive = new HiveMindSavedData();
-        hive.recordStimulus(StimulusType.MELEE, 260.0); // threat += 26.0 (>= 25)
-
-        int milestone = HiveWaveDirector.computePendingMilestone(hive);
-        if (milestone != 25) {
-            helper.fail("Expected milestone 25 after 100 MELEE stimulus, got " + milestone);
-            return;
-        }
-
-        hive.setLastWaveMilestone(milestone, 1000L);
-        if (HiveWaveDirector.computePendingMilestone(hive) != 0) {
-            helper.fail("Expected no pending milestone immediately after recording milestone 25.");
-            return;
-        }
-
         helper.succeed();
     }
 
@@ -782,34 +761,6 @@ public final class MycelialGameTests {
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
-    public static void tier2MutationAndSynergyActivation(GameTestHelper helper) {
-        HiveMindSavedData hive = new HiveMindSavedData();
-        double tier1 = MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get();
-        double tier2 = MycelialConfig.getEffectiveTier2ActivationThreshold();
-        hive.recordStimulus(StimulusType.FIRE, stimulusForScore(tier2 + 1.0), 100L);
-        hive.recordStimulus(StimulusType.EXPLOSION, stimulusForScore(tier1 + 1.0), 100L);
-
-        if (!hive.hasTier2Trait(AdaptationTrait.FIRE_RESISTANT)) {
-            helper.fail("Expected FIRE_RESISTANT Tier 2 mutation above the configured threshold.");
-            return;
-        }
-        if (!hive.hasSynergy(HiveSynergy.PYROLYTIC_SHELL)) {
-            helper.fail("Expected PYROLYTIC_SHELL synergy when FIRE Tier 2 and BLAST Tier 1 are active.");
-            return;
-        }
-
-        double beforeFire = hive.getStimulusScore(StimulusType.FIRE);
-        hive.tickDecay(2.0, 200L);
-        double decayed = beforeFire - hive.getStimulusScore(StimulusType.FIRE);
-        if (decayed <= 2.0) {
-            helper.fail("Expected accelerated Tier 2 decay (>2.0) when stimulus exceeds Tier 1 threshold.");
-            return;
-        }
-
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void synapticNetworkLinkingAndPylonSever(GameTestHelper helper) {
         PurificationZoneTracker tracker = new PurificationZoneTracker();
         BlockPos nodeA = helper.absolutePos(new BlockPos(0, 1, 1));
@@ -833,22 +784,6 @@ public final class MycelialGameTests {
         tracker.removePylon(pylon);
         tracker.removeNode(nodeA);
         tracker.removeNode(nodeB);
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
-    public static void nodeDestructionBleedsHiveMemory(GameTestHelper helper) {
-        HiveMindSavedData hive = new HiveMindSavedData();
-        hive.recordStimulus(StimulusType.MELEE, 50.0, 100L);
-        double threatBefore = hive.getThreatLevel();
-        double meleeBefore = hive.getStimulusScore(StimulusType.MELEE);
-
-        hive.applyNodeDestructionBleed(18.0, 2.5, 120L);
-        if (hive.getStimulusScore(StimulusType.MELEE) >= meleeBefore || hive.getThreatLevel() >= threatBefore) {
-            helper.fail("Expected node destruction bleed to reduce stimulus score and threatLevel.");
-            return;
-        }
-
         helper.succeed();
     }
 
@@ -934,46 +869,6 @@ public final class MycelialGameTests {
             return;
         }
 
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
-    public static void symbiosisAttachmentMaxSlotsAndMutagenEffects(GameTestHelper helper) {
-        PlayerSymbiosisData data = new PlayerSymbiosisData();
-        if (!data.equipMutagen(SymbioticMutagen.CHITIN_THORNS) || !data.equipMutagen(SymbioticMutagen.PYRO_GLAND)) {
-            helper.fail("Expected PlayerSymbiosisData to equip up to 2 mutagens.");
-            return;
-        }
-        if (data.equipMutagen(SymbioticMutagen.ARCANE_SYNAPSE)) {
-            helper.fail("Expected 3rd mutagen to be rejected when max 2 slots are full.");
-            return;
-        }
-        if (Math.abs(data.getThreatAmplifier() - 1.30) > 0.001) {
-            helper.fail("Expected 1.30x threat amplifier with 2 equipped mutagens.");
-            return;
-        }
-        data.clearMutagens();
-        if (data.getEquippedCount() != 0) {
-            helper.fail("Expected clearMutagens to empty all equipped slots.");
-            return;
-        }
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
-    public static void counterSerumBleedsTargetedStimulus(GameTestHelper helper) {
-        HiveMindSavedData hive = new HiveMindSavedData();
-        double initialScore = MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get() * 1.5;
-        hive.recordStimulus(StimulusType.FIRE, stimulusForScore(initialScore), 100L);
-        if (!hive.hasTrait(AdaptationTrait.FIRE_RESISTANT)) {
-            helper.fail("Expected FIRE_RESISTANT trait before Counter-Serum.");
-            return;
-        }
-        double bled = hive.bleedStimulusRatio(StimulusType.FIRE, 0.50, 120L);
-        if (Math.abs(bled - initialScore * 0.5) > 0.001 || hive.hasTrait(AdaptationTrait.FIRE_RESISTANT)) {
-            helper.fail("Expected Counter-Serum to bleed 50% FIRE stimulus and deactivate FIRE_RESISTANT.");
-            return;
-        }
         helper.succeed();
     }
 
@@ -1206,24 +1101,6 @@ public final class MycelialGameTests {
         hive.reduceThreat(25.0);
         if (hive.getThreatLevel() >= before) {
             helper.fail("Expected HiveMindSavedData.reduceThreat to lower threatLevel.");
-            return;
-        }
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
-    public static void hiveSyncPayloadV4PreservesStimulusScores(GameTestHelper helper) {
-        HiveMindSavedData hive = new HiveMindSavedData();
-        hive.recordStimulus(StimulusType.MELEE, 42.5, 100L);
-        hive.recordStimulus(StimulusType.MAGIC, 88.0, 100L);
-        HiveSyncPayload original = HiveSyncPayload.fromSavedData(hive);
-
-        var buf = Unpooled.buffer();
-        HiveSyncPayload.STREAM_CODEC.encode(buf, original);
-        HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
-
-        if (Math.abs(decoded.meleeScore() - 42.5) > 0.001 || Math.abs(decoded.magicScore() - 88.0) > 0.001) {
-            helper.fail("Expected HiveSyncPayload v4 round-trip to preserve stimulus scores.");
             return;
         }
         helper.succeed();

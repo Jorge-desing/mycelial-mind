@@ -541,7 +541,8 @@ public class HiveMindSavedData extends SavedData {
             return;
         }
         this.predictiveCortex.observeStimulus(type, currentGameTime);
-        double threshold = MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get() * cycleThresholdScale;
+        double threshold =
+                MycelialConfig.readDoubleSafe(MycelialConfig.TRAIT_ACTIVATION_THRESHOLD) * cycleThresholdScale;
         double momentumMult = 1.0;
         double pivotMult = 1.0;
 
@@ -565,7 +566,7 @@ public class HiveMindSavedData extends SavedData {
         lastStimulusGameTime = currentGameTime;
 
         double scaled = rawAmount
-                * MycelialConfig.LEARNING_MULTIPLIER.get()
+                * MycelialConfig.readDoubleSafe(MycelialConfig.LEARNING_MULTIPLIER)
                 * cycleLearningMultiplier
                 * momentumMult
                 * pivotMult;
@@ -612,8 +613,8 @@ public class HiveMindSavedData extends SavedData {
     }
 
     private boolean decayStimuliAndMastery(double amount, int anchoredDimensionMask) {
-        double tier1Threshold = MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get();
-        double tier2Mult = MycelialConfig.TIER2_DECAY_MULTIPLIER.get();
+        double tier1Threshold = MycelialConfig.readDoubleSafe(MycelialConfig.TRAIT_ACTIVATION_THRESHOLD);
+        double tier2Mult = MycelialConfig.readDoubleSafe(MycelialConfig.TIER2_DECAY_MULTIPLIER);
         boolean changed = false;
         for (StimulusType type : StimulusType.values()) {
             double current = stimulusScores.getOrDefault(type, 0.0);
@@ -829,7 +830,8 @@ public class HiveMindSavedData extends SavedData {
         tier2Traits.clear();
         activeSynergies.clear();
 
-        double threshold = MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get() * cycleThresholdScale;
+        double threshold =
+                MycelialConfig.readDoubleSafe(MycelialConfig.TRAIT_ACTIVATION_THRESHOLD) * cycleThresholdScale;
         double tier2Threshold = MycelialConfig.getEffectiveTier2ActivationThreshold() * cycleThresholdScale;
         boolean suppressed = isSuppressed(currentGameTime);
 
@@ -843,7 +845,7 @@ public class HiveMindSavedData extends SavedData {
             }
         }
 
-        if (!suppressed && MycelialConfig.SYNERGIES_ENABLED.get()) {
+        if (!suppressed && MycelialConfig.readBooleanSafe(MycelialConfig.SYNERGIES_ENABLED)) {
             for (HiveSynergy synergy : HiveSynergy.values()) {
                 if (synergy.isSatisfiedBy(activeTraits, tier2Traits)) {
                     activeSynergies.add(synergy);
@@ -1292,7 +1294,8 @@ public class HiveMindSavedData extends SavedData {
         if (rawAmount <= 0.0 || Double.isNaN(rawAmount) || Double.isInfinite(rawAmount)) {
             return;
         }
-        double scaled = rawAmount * MycelialConfig.LEARNING_MULTIPLIER.get() * cycleLearningMultiplier;
+        double scaled =
+                rawAmount * MycelialConfig.readDoubleSafe(MycelialConfig.LEARNING_MULTIPLIER) * cycleLearningMultiplier;
         double current = habitScores.getOrDefault(habit, 0.0);
         habitScores.put(habit, Mth.clamp(current + scaled, 0.0, HABIT_MAX_SCORE));
         setDirty();

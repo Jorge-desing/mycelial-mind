@@ -305,12 +305,20 @@ public final class MycelialConfig {
         }
     }
 
+    public static double readDoubleSafe(ModConfigSpec.DoubleValue value) {
+        try {
+            return value.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return value.getDefault();
+        }
+    }
+
     /**
      * Tier 2 is a behavioral evolution of Tier 1, so it must never activate first.
      * The independent config ranges permit overlapping values; normalize them here
      * so server mechanics and client telemetry can use the same effective threshold.
      */
     public static double getEffectiveTier2ActivationThreshold() {
-        return Math.max(TIER2_ACTIVATION_THRESHOLD.get(), TRAIT_ACTIVATION_THRESHOLD.get() + 1.0);
+        return Math.max(readDoubleSafe(TIER2_ACTIVATION_THRESHOLD), readDoubleSafe(TRAIT_ACTIVATION_THRESHOLD) + 1.0);
     }
 }

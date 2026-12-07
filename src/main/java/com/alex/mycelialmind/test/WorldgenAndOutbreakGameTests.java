@@ -63,11 +63,15 @@ public final class WorldgenAndOutbreakGameTests {
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "surface_hive_feature")
     public static void surfaceHiveFeaturePlacesNodesAndTrackerRegistersThem(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        for (int dx = -9; dx <= 9; dx++) {
-            for (int dz = -9; dz <= 9; dz++) {
-                helper.setBlock(4 + dx, 0, 4 + dz, Blocks.GRASS_BLOCK);
-            }
-        }
+        fillPlatform(
+                level,
+                helper.absolutePos(new BlockPos(4, 0, 4)),
+                -9,
+                9,
+                -9,
+                9,
+                0,
+                Blocks.GRASS_BLOCK.defaultBlockState());
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         tracker.clearAll();
         BlockPos originAbs = helper.absolutePos(new BlockPos(4, 1, 4));
@@ -97,14 +101,18 @@ public final class WorldgenAndOutbreakGameTests {
         }
 
         // Prepare flat dirt substrate for SurfaceHiveFeature (outer 2-ring radius 8)
-        for (int dx = -9; dx <= 9; dx++) {
-            for (int dz = -9; dz <= 9; dz++) {
-                level.setBlockAndUpdate(hiveOrigin.below().offset(dx, 0, dz), Blocks.DIRT.defaultBlockState());
-                for (int dy = 0; dy <= 4; dy++) {
-                    level.setBlockAndUpdate(hiveOrigin.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
-                }
-            }
-        }
+        fillBoxByYOffset(
+                level,
+                hiveOrigin,
+                -9,
+                9,
+                -9,
+                9,
+                -1,
+                4,
+                0,
+                Blocks.DIRT.defaultBlockState(),
+                Blocks.AIR.defaultBlockState());
 
         boolean generated =
                 com.alex.mycelialmind.world.SurfaceHiveFeature.generateHiveAt(level, hiveOrigin, level.getRandom());
@@ -125,13 +133,18 @@ public final class WorldgenAndOutbreakGameTests {
 
         // Verify MycelialOutbreakFeature placement on dirt
         BlockPos outbreakOrigin = base.offset(-24, 1, 0);
-        for (int dx = -5; dx <= 5; dx++) {
-            for (int dz = -5; dz <= 5; dz++) {
-                level.setBlockAndUpdate(outbreakOrigin.below(2).offset(dx, 0, dz), Blocks.DIRT.defaultBlockState());
-                level.setBlockAndUpdate(outbreakOrigin.below().offset(dx, 0, dz), Blocks.DIRT.defaultBlockState());
-                level.setBlockAndUpdate(outbreakOrigin.offset(dx, 0, dz), Blocks.AIR.defaultBlockState());
-            }
-        }
+        fillBoxByYOffset(
+                level,
+                outbreakOrigin,
+                -5,
+                5,
+                -5,
+                5,
+                -2,
+                0,
+                0,
+                Blocks.DIRT.defaultBlockState(),
+                Blocks.AIR.defaultBlockState());
         boolean outbreakPlaced =
                 MycelialOutbreakFeature.generateOutbreakAt(level, outbreakOrigin.below(), level.getRandom());
         if (!outbreakPlaced) {
@@ -856,11 +869,7 @@ public final class WorldgenAndOutbreakGameTests {
                         // 2b. Neglected dark OAK_DOOR access prioritization during natural blind-spot nucleation
                         BlockPos doorAnchor = helper.absolutePos(new BlockPos(18, 120, 18));
                         BlockPos doorPos = doorAnchor.offset(7, 0, 0);
-                        for (int dx = -12; dx <= 12; dx++) {
-                            for (int dz = -12; dz <= 12; dz++) {
-                                level.setBlock(doorAnchor.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 18);
-                            }
-                        }
+                        fillPlatform(level, doorAnchor, -12, 12, -12, 12, -1, Blocks.STONE.defaultBlockState());
                         level.setBlockAndUpdate(doorPos.north(), Blocks.DARK_OAK_PLANKS.defaultBlockState());
                         level.setBlockAndUpdate(doorPos.north().above(), Blocks.DARK_OAK_PLANKS.defaultBlockState());
                         level.setBlockAndUpdate(doorPos.south(), Blocks.DARK_OAK_PLANKS.defaultBlockState());
@@ -882,14 +891,15 @@ public final class WorldgenAndOutbreakGameTests {
                         helper.assertTrue(
                                 withoutMycelium == null,
                                 "A blind-spot outbreak must not create an isolated mycelium patch.");
-                        for (int dx = -4; dx <= 4; dx++) {
-                            for (int dz = -4; dz <= 4; dz++) {
-                                level.setBlock(
-                                        doorPos.below().offset(dx, 0, dz),
-                                        ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState(),
-                                        18);
-                            }
-                        }
+                        fillPlatform(
+                                level,
+                                doorPos,
+                                -4,
+                                4,
+                                -4,
+                                4,
+                                -1,
+                                ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
                         var doorSite = com.alex.mycelialmind.hive.HyphalSiegeDirector.tryNucleateBlindSpotNear(
                                 level, hive, doorAnchor);
                         boolean neglectedDoorPrioritized =
@@ -898,29 +908,21 @@ public final class WorldgenAndOutbreakGameTests {
                             com.alex.mycelialmind.hive.HyphalSiegeDirector.witherBlindSpotSite(
                                     level, hive, doorSite, false);
                         }
-                        for (int dx = -12; dx <= 12; dx++) {
-                            for (int dy = -1; dy <= 5; dy++) {
-                                for (int dz = -12; dz <= 12; dz++) {
-                                    BlockPos clean = doorAnchor.offset(dx, dy, dz);
-                                    if (!level.getBlockState(clean).isAir()) {
-                                        level.setBlock(clean, Blocks.AIR.defaultBlockState(), 18);
-                                    }
-                                }
-                            }
-                        }
+                        clearAirBox(level, doorAnchor.offset(-12, -1, -12), doorAnchor.offset(12, 5, 12));
 
                         // 3. Full completion promotes core to INCUBATOR_NODE + Elite + Spore Cloud
-                        for (int dx = -4; dx <= 4; dx++) {
-                            for (int dz = -4; dz <= 4; dz++) {
-                                level.setBlock(core3.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 18);
-                                for (int dy = 0; dy <= 10; dy++) {
-                                    if (!level.getBlockState(core3.offset(dx, dy, dz))
-                                            .isAir()) {
-                                        level.setBlock(core3.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 18);
-                                    }
-                                }
-                            }
-                        }
+                        fillBoxByYOffset(
+                                level,
+                                core3,
+                                -4,
+                                4,
+                                -4,
+                                4,
+                                -1,
+                                10,
+                                0,
+                                Blocks.STONE.defaultBlockState(),
+                                Blocks.AIR.defaultBlockState());
                         var site3 = com.alex.mycelialmind.hive.HyphalSiegeDirector.createBlindSpotSiteAt(
                                 level, hive, core3);
                         int guard = 0;
@@ -1328,18 +1330,18 @@ public final class WorldgenAndOutbreakGameTests {
 
         try {
             // 1. MycelialOutbreakFeature on MYCELIAL_STONE with BlockEntity/Bedrock protection
-            for (int dx = -6; dx <= 6; dx++) {
-                for (int dz = -6; dz <= 6; dz++) {
-                    for (int dy = -5; dy <= 9; dy++) {
-                        BlockPos p = outbreakGround.offset(dx, dy, dz);
-                        if (dy <= 0) {
-                            level.setBlock(p, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 18);
-                        } else {
-                            level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                        }
-                    }
-                }
-            }
+            fillBoxByYOffset(
+                    level,
+                    outbreakGround,
+                    -6,
+                    6,
+                    -6,
+                    6,
+                    -5,
+                    9,
+                    1,
+                    ModBlocks.MYCELIAL_STONE.get().defaultBlockState(),
+                    Blocks.AIR.defaultBlockState());
             level.setBlock(protectedChest, Blocks.CHEST.defaultBlockState(), 18);
             level.setBlock(protectedBedrock, Blocks.BEDROCK.defaultBlockState(), 18);
 
@@ -1360,12 +1362,18 @@ public final class WorldgenAndOutbreakGameTests {
                     "Outbreak must never overwrite indestructible bedrock.");
 
             // 2. Purification Pylon blocks Outbreak placement inside protected radius
-            for (int dx = -5; dx <= 5; dx++) {
-                for (int dz = -5; dz <= 5; dz++) {
-                    level.setBlock(protectedGround.offset(dx, 0, dz), Blocks.DIRT.defaultBlockState(), 18);
-                    level.setBlock(protectedGround.offset(dx, 1, dz), Blocks.AIR.defaultBlockState(), 18);
-                }
-            }
+            fillBoxByYOffset(
+                    level,
+                    protectedGround,
+                    -5,
+                    5,
+                    -5,
+                    5,
+                    0,
+                    1,
+                    1,
+                    Blocks.DIRT.defaultBlockState(),
+                    Blocks.AIR.defaultBlockState());
             level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
             boolean placedProtected =
                     MycelialOutbreakFeature.generateOutbreakAt(level, protectedGround, level.getRandom());
@@ -1374,28 +1382,17 @@ public final class WorldgenAndOutbreakGameTests {
 
             // 3. SurfaceHiveFeature rejects water and generates a continuous 4-step crypt stairwell
             tracker.clearAll();
-            for (int dx = -4; dx <= 4; dx++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    level.setBlock(waterHiveOrigin.below().offset(dx, 0, dz), Blocks.WATER.defaultBlockState(), 18);
-                }
-            }
+            fillPlatform(level, waterHiveOrigin, -4, 4, -4, 4, -1, Blocks.WATER.defaultBlockState());
             boolean placedWaterHive = com.alex.mycelialmind.world.SurfaceHiveFeature.generateHiveAt(
                     level, waterHiveOrigin, level.getRandom());
             helper.assertFalse(placedWaterHive, "SurfaceHiveFeature must reject liquid/water terrain.");
 
-            for (int dx = -10; dx <= 10; dx++) {
-                for (int dz = -10; dz <= 10; dz++) {
-                    for (int dy = -6; dy <= 16; dy++) {
-                        BlockPos p = hiveOrigin.offset(dx, dy, dz);
-                        level.setBlock(
-                                p,
-                                dy == -1 || dy == -2
-                                        ? Blocks.STONE.defaultBlockState()
-                                        : Blocks.AIR.defaultBlockState(),
-                                18);
-                    }
-                }
-            }
+            clearAirBox(level, hiveOrigin.offset(-10, -6, -10), hiveOrigin.offset(10, 16, 10));
+            fillBlocks(
+                    level,
+                    hiveOrigin.offset(-10, -2, -10),
+                    hiveOrigin.offset(10, -1, 10),
+                    Blocks.STONE.defaultBlockState());
             boolean placedCleanHive =
                     com.alex.mycelialmind.world.SurfaceHiveFeature.generateHiveAt(level, hiveOrigin, level.getRandom());
             helper.assertTrue(placedCleanHive, "SurfaceHiveFeature must succeed on flat stone terrain.");
@@ -1431,17 +1428,11 @@ public final class WorldgenAndOutbreakGameTests {
 
         try {
             // 1. Low-ceiling subterranean cave (headroom = 5) generates a fissure
-            for (int dx = -4; dx <= 4; dx++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    level.setBlock(caveGround.offset(dx, -1, dz), Blocks.STONE.defaultBlockState(), 18);
-                    level.setBlock(caveGround.offset(dx, 0, dz), Blocks.STONE.defaultBlockState(), 18);
-                    for (int dy = 1; dy <= 5; dy++) {
-                        level.setBlock(caveGround.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 18);
-                    }
-                    level.setBlock(caveGround.offset(dx, 6, dz), Blocks.STONE.defaultBlockState(), 18);
-                    level.setBlock(caveGround.offset(dx, 14, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 18);
-                }
-            }
+            fillBlocks(
+                    level, caveGround.offset(-4, -1, -4), caveGround.offset(4, 0, 4), Blocks.STONE.defaultBlockState());
+            clearAirBox(level, caveGround.offset(-4, 1, -4), caveGround.offset(4, 5, 4));
+            fillPlatform(level, caveGround, -4, 4, -4, 4, 6, Blocks.STONE.defaultBlockState());
+            fillPlatform(level, caveGround, -4, 4, -4, 4, 14, Blocks.GRASS_BLOCK.defaultBlockState());
             boolean cavePlaced = com.alex.mycelialmind.registry.ModFeatures.MYCELIAL_OUTBREAK
                     .get()
                     .place(
@@ -1458,37 +1449,23 @@ public final class WorldgenAndOutbreakGameTests {
 
             // 2. Surface outbreak above a subterranean cavern weaves vertical taproot & links both nodes
             tracker.clearAll();
-            for (int dx = -4; dx <= 4; dx++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    for (int y = lowerCaveGround.getY() - 1; y <= surfaceGround.getY() + 10; y++) {
-                        BlockPos p = new BlockPos(surfaceGround.getX() + dx, y, surfaceGround.getZ() + dz);
-                        if (y > surfaceGround.getY()) {
-                            level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                        } else if (y == surfaceGround.getY()) {
-                            level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 18);
-                        } else if (y >= lowerCaveGround.getY() + 1 && y <= lowerCaveGround.getY() + 5) {
-                            level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
-                        } else {
-                            level.setBlock(p, Blocks.STONE.defaultBlockState(), 18);
-                        }
-                    }
-                }
-            }
+            fillBlocks(
+                    level,
+                    lowerCaveGround.offset(-4, -1, -4),
+                    surfaceGround.offset(4, -1, 4),
+                    Blocks.STONE.defaultBlockState());
+            clearAirBox(level, lowerCaveGround.offset(-4, 1, -4), lowerCaveGround.offset(4, 5, 4));
+            fillPlatform(level, surfaceGround, -4, 4, -4, 4, 0, Blocks.GRASS_BLOCK.defaultBlockState());
+            clearAirBox(level, surfaceGround.offset(-4, 1, -4), surfaceGround.offset(4, 10, 4));
 
-            for (int dx = -4; dx <= 4; dx++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    for (int dy = 1; dy <= 5; dy++)
-                        level.setBlock(lowerCaveGround.offset(dx, dy, dz), Blocks.STONE.defaultBlockState(), 18);
-                }
-            }
+            fillBlocks(
+                    level,
+                    lowerCaveGround.offset(-4, 1, -4),
+                    lowerCaveGround.offset(4, 5, 4),
+                    Blocks.STONE.defaultBlockState());
             boolean withoutCave = placeMycelialOutbreak(level, surfaceGround);
             helper.assertFalse(withoutCave, "A surface outbreak must not generate without a suitable cave.");
-            for (int dx = -4; dx <= 4; dx++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    for (int dy = 1; dy <= 5; dy++)
-                        level.setBlock(lowerCaveGround.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 18);
-                }
-            }
+            clearAirBox(level, lowerCaveGround.offset(-4, 1, -4), lowerCaveGround.offset(4, 5, 4));
 
             assertOutbreakRingBlocksFeature(
                     helper,

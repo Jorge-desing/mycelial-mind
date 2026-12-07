@@ -454,15 +454,7 @@ public final class EntityAiAndCombatGameTests {
         hive.resetAll();
         HiveBlackboard.clear(level);
         hive.recordStimulus(StimulusType.MELEE, 260.0, level.getGameTime());
-        for (int x = -2; x <= 17; x++) {
-            for (int z = -3; z <= 8; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-                boolean border = x == -2 || x == 17 || z == -3 || z == 8;
-                for (int y = 1; y <= 4; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), border && y <= 2 ? Blocks.STONE : Blocks.AIR);
-                }
-            }
-        }
+        buildArena(helper, -2, 17, -3, 8, 2, 4, Blocks.STONE.defaultBlockState(), Blocks.STONE.defaultBlockState());
         BlockPos node = helper.absolutePos(new BlockPos(13, 1, 2));
         level.setBlockAndUpdate(node, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
         HiveBlackboard.reportNodeLoss(level, node.east());
@@ -527,15 +519,7 @@ public final class EntityAiAndCombatGameTests {
             timeoutTicks = 200)
     public static void stalkerLeapsDuringCombat(GameTestHelper helper) {
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 12, -4, 8);
-        for (int x = -4; x <= 12; x++) {
-            for (int z = -4; z <= 8; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-                boolean wall = x == -4 || x == 12 || z == -4 || z == 8;
-                for (int y = 1; y <= 4; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), wall && y <= 3 ? Blocks.STONE : Blocks.AIR);
-                }
-            }
-        }
+        buildArena(helper, -4, 12, -4, 8, 3, 4, Blocks.STONE.defaultBlockState(), Blocks.STONE.defaultBlockState());
         var stalker = helper.spawn(ModEntities.MYCELIAL_STALKER.get(), 2, 1, 2);
         var target = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 6, 1, 2);
         stalker.setHiveStrain(HiveStrain.AMBER);
@@ -557,20 +541,9 @@ public final class EntityAiAndCombatGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(
-            templateNamespace = MycelialMind.MODID,
-            batch = "entity_ai_stalker_leap",
-            template = "empty",
-            timeoutTicks = 100)
+    @GameTest(templateNamespace = MycelialMind.MODID, batch = "entity_ai_local", template = "empty", timeoutTicks = 100)
     public static void stalkerLeapPropelsTowardTarget(GameTestHelper helper) {
-        for (int x = 0; x <= 8; x++) {
-            for (int z = 0; z <= 4; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-                for (int y = 1; y <= 4; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
-                }
-            }
-        }
+        buildArena(helper, 0, 8, 0, 4, 0, 4, Blocks.STONE.defaultBlockState(), Blocks.STONE.defaultBlockState());
         var stalker = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_STALKER.get(), 2, 1, 2);
         var target = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 6, 1, 2);
         stalker.setTarget(target);
@@ -630,15 +603,7 @@ public final class EntityAiAndCombatGameTests {
         HiveBlackboard.clear(level);
         hive.recordStimulus(StimulusType.MELEE, 260.0, level.getGameTime());
         HiveBlackboard.updateStrategicState(level, hive);
-        for (int x = -4; x <= 18; x++) {
-            for (int z = -5; z <= 11; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-                boolean wall = x == -4 || x == 18 || z == -5 || z == 11;
-                for (int y = 1; y <= 4; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), wall && y <= 3 ? Blocks.STONE : Blocks.AIR);
-                }
-            }
-        }
+        buildArena(helper, -4, 18, -5, 11, 3, 4, Blocks.STONE.defaultBlockState(), Blocks.STONE.defaultBlockState());
         var first = helper.spawn(ModEntities.MYCELIAL_STALKER.get(), 2, 1, 2);
         var second = helper.spawn(ModEntities.MYCELIAL_STALKER.get(), 2, 1, 4);
         var target = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 12, 1, 3);
@@ -716,15 +681,7 @@ public final class EntityAiAndCombatGameTests {
             timeoutTicks = 180)
     public static void acidSpitterBrainShootsRetreatsAndInvalidatesTarget(GameTestHelper helper) {
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, -6, 13, -5, 9);
-        for (int x = -6; x <= 13; x++) {
-            for (int z = -5; z <= 9; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-                boolean wall = x == -6 || x == 13 || z == -5 || z == 9;
-                for (int y = 1; y <= 4; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), wall && y <= 3 ? Blocks.STONE : Blocks.AIR);
-                }
-            }
-        }
+        buildArena(helper, -6, 13, -5, 9, 3, 4, Blocks.STONE.defaultBlockState(), Blocks.STONE.defaultBlockState());
         var spitter = helper.spawn(ModEntities.ACID_SPITTER.get(), 2, 1, 2);
         var target = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 10, 1, 2);
         spitter.setHiveStrain(HiveStrain.AMBER);
@@ -1295,7 +1252,7 @@ public final class EntityAiAndCombatGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "swarm_steering")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "entity_ai_local")
     public static void swarmSteeringSeparatesNearbyAllies(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         int arenaY = 180;
@@ -2258,14 +2215,7 @@ public final class EntityAiAndCombatGameTests {
             timeoutTicks = 100)
     public static void hiveBrainNewSensorsAndReactionsWorkEndToEnd(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        for (int x = 0; x <= 10; x++) {
-            for (int z = 0; z <= 10; z++) {
-                helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
-                for (int y = 1; y <= 3; y++) {
-                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
-                }
-            }
-        }
+        buildArena(helper, 0, 10, 0, 10, 0, 3, Blocks.STONE.defaultBlockState(), Blocks.STONE.defaultBlockState());
         var spitter = helper.spawnWithNoFreeWill(ModEntities.ACID_SPITTER.get(), 4, 1, 2);
         var weaver = helper.spawnWithNoFreeWill(ModEntities.SYNAPSE_WEAVER.get(), 2, 1, 5);
         var mimic = helper.spawnWithNoFreeWill(ModEntities.SYNAPTIC_MIMIC.get(), 6, 1, 5);

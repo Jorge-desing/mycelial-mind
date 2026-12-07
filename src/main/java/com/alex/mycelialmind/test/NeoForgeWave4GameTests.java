@@ -28,7 +28,6 @@ import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.world.ChunkEpigeneticsData;
-import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -504,31 +503,6 @@ public final class NeoForgeWave4GameTests {
         hive.resetAll();
         ColonySymbioticResonance.clearLevel(level);
         colonyStore.resetAll();
-        helper.succeed();
-    }
-
-    @GameTest(
-            templateNamespace = MycelialMind.MODID,
-            template = "empty",
-            batch = "neoforge_wave4_integration",
-            timeoutTicks = 60)
-    public static void epigeneticHomeostasisDeltaRespectsScarAndResonance(GameTestHelper helper) {
-        double scarOnly = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(10.0F, 90.0F, false);
-        double scarBuffered = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(10.0F, 90.0F, true);
-        double hyperSaturatedResonant =
-                DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(80.0F, 0.0F, true);
-
-        helper.assertTrue(
-                scarOnly > 1.0D,
-                "Cauterized epigenetic scars must irritate Deep Mycelium homeostasis (" + scarOnly + ").");
-        helper.assertTrue(
-                scarBuffered < scarOnly,
-                "Resonant Sovereign Colony must buffer epigenetic scar irritation (" + scarBuffered + " vs " + scarOnly
-                        + ").");
-        helper.assertTrue(
-                hyperSaturatedResonant < -1.0D,
-                "Hyper-saturated soil inside a resonant colony must cool homeostasis stress (" + hyperSaturatedResonant
-                        + ").");
         helper.succeed();
     }
 

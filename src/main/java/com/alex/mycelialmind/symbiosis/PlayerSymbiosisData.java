@@ -28,7 +28,8 @@ public class PlayerSymbiosisData implements INBTSerializable<CompoundTag> {
         if (equippedMutagens.contains(mutagen)) {
             return false;
         }
-        return equippedMutagens.size() < MycelialConfig.MAX_MUTAGEN_SLOTS.get() && equippedMutagens.add(mutagen);
+        return equippedMutagens.size() < MycelialConfig.readIntSafe(MycelialConfig.MAX_MUTAGEN_SLOTS)
+                && equippedMutagens.add(mutagen);
     }
 
     public boolean hasMutagen(SymbioticMutagen mutagen) {
@@ -57,11 +58,13 @@ public class PlayerSymbiosisData implements INBTSerializable<CompoundTag> {
 
     public double getThreatAmplifier() {
         normalizeSlotLimit();
-        return 1.0 + equippedMutagens.size() * MycelialConfig.SYMBIOSIS_THREAT_MULTIPLIER_PER_SLOT.get();
+        return 1.0
+                + equippedMutagens.size()
+                        * MycelialConfig.readDoubleSafe(MycelialConfig.SYMBIOSIS_THREAT_MULTIPLIER_PER_SLOT);
     }
 
     private void normalizeSlotLimit() {
-        int maxSlots = MycelialConfig.MAX_MUTAGEN_SLOTS.get();
+        int maxSlots = MycelialConfig.readIntSafe(MycelialConfig.MAX_MUTAGEN_SLOTS);
         if (equippedMutagens.size() <= maxSlots) {
             return;
         }

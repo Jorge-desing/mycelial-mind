@@ -12,7 +12,7 @@ description: >-
 
 Guía modular de arquitectura, flujos de desarrollo y diagnóstico para los subsistemas de IA, Colmena, Colonia y ecosistemas de **Mycelial Mind** (`2.5.0`, Minecraft `1.21.1`, NeoForge `21.1.267`, Java `21`, `ModNetworking v"32"`).
 
-> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`85` clases en `entity/ai/brain/`, `110` en `entity/ai/`, `53` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `281` tests JUnit (`23` suites + `25` ArchUnit), `240` `@GameTest`s (`68` batches), `2549/2549` claves EN/ES, `226` eventos de sonido / `596` `.ogg`.
+> **Línea base verificada:** `20/20` entidades sobre `HiveBrainOwner` (`85` clases en `entity/ai/brain/`, `110` en `entity/ai/`, `53` en `hive/`, `20` en `colony/`), `12` registros `ModMemoryTypes` (`11` `MemoryModuleType` + `1` `SensorType`), `289` tests JUnit (`23` suites + `25` ArchUnit), `232` `@GameTest`s (`67` batches), `2549/2549` claves EN/ES, `226` eventos de sonido / `596` `.ogg`.
 
 ---
 

@@ -558,11 +558,8 @@ public final class ColonyAndDialectsGameTests {
         List<ChunkPos> forced = forceArenaChunks(helper, -3, 22, -4, 8);
         BlockPos floor = helper.absolutePos(new BlockPos(0, 120, 0));
         BlockPos nexusPos = floor.offset(2, 1, 2), source = floor.offset(6, 1, 2), target = floor.offset(17, 1, 2);
-        for (int x = -2; x <= 21; x++)
-            for (int z = -3; z <= 7; z++) {
-                level.setBlock(floor.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 18);
-                for (int y = 1; y <= 4; y++) level.setBlock(floor.offset(x, y, z), Blocks.AIR.defaultBlockState(), 18);
-            }
+        fillPlatform(level, floor, -2, 21, -3, 7, 0, Blocks.STONE.defaultBlockState());
+        clearAirBox(level, floor.offset(-2, 1, -3), floor.offset(21, 4, 7));
         hive.resetAll();
         saved.resetAll();
         hive.recordMatriarchDefeat(overworld.getGameTime());

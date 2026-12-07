@@ -280,7 +280,7 @@ public final class PostMatriarchExpeditionGameTests {
         }
     }
 
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "campaign_progress")
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
     public static void campaignEvidenceAndNetworkSurviveReload(GameTestHelper helper) {
         var data = new com.alex.mycelialmind.hive.HiveCampaignProgressData();
         var evidence = com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.ADAPTATION_SCANNED;
@@ -437,41 +437,6 @@ public final class PostMatriarchExpeditionGameTests {
                     .forEach(net.minecraft.world.entity.Entity::discard);
             shared.restore(sharedSnapshot);
         }
-        helper.succeed();
-    }
-
-    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
-    public static void expeditionClientCacheClearsBetweenWorlds(GameTestHelper helper) {
-        var pos = new BlockPos(12, 50, -32);
-        com.alex.mycelialmind.network.ClientExpeditionCache.update(PostMatriarchExpeditionSyncPayload.builder()
-                .unlocked(true)
-                .active(true)
-                .activePos(pos.asLong())
-                .outcomeId(1)
-                .palette(2)
-                .progress(1)
-                .siteStress(50)
-                .siteFlags(1)
-                .defensePylon(pos)
-                .pulseInProgress(true)
-                .attackersRemaining(2)
-                .enclaves(List.of(new PostMatriarchExpeditionSyncPayload.Marker(pos, 1, 2, 0, true)))
-                .build());
-        com.alex.mycelialmind.network.ClientExpeditionCache.updateDirectory(
-                new EnclaveDirectoryPayload(1, 7, List.of(new EnclaveDirectoryPayload.Entry(pos, 1, 2, "Route")), pos));
-        com.alex.mycelialmind.network.ClientExpeditionCache.clear();
-        helper.assertTrue(
-                !com.alex.mycelialmind.network.ClientExpeditionCache.isUnlocked()
-                        && !com.alex.mycelialmind.network.ClientExpeditionCache.hasActiveExpedition()
-                        && com.alex.mycelialmind.network.ClientExpeditionCache.getEnclaves()
-                                .isEmpty()
-                        && com.alex.mycelialmind.network.ClientExpeditionCache.getDirectory()
-                                        .pinned()
-                                == null
-                        && com.alex.mycelialmind.network.ClientExpeditionCache.getDirectory()
-                                .entries()
-                                .isEmpty(),
-                "Leaving a world clears its expedition, markers and personal destination");
         helper.succeed();
     }
 

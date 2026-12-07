@@ -6,20 +6,27 @@ import com.alex.mycelialmind.colony.ColonySiteHabit;
 import com.alex.mycelialmind.colony.SymbiontCaste;
 import com.alex.mycelialmind.colony.SymbiontRank;
 import com.alex.mycelialmind.colony.SymbiontTemperament;
+import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveSynergy;
+import com.alex.mycelialmind.hive.HiveWaveDirector;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.network.ClientColonyCache;
+import com.alex.mycelialmind.network.ClientExpeditionCache;
 import com.alex.mycelialmind.network.DiscoverySyncPayload;
+import com.alex.mycelialmind.network.EnclaveDirectoryPayload;
 import com.alex.mycelialmind.network.HiveSyncPayload;
 import com.alex.mycelialmind.network.PinExpeditionGoalPayload;
+import com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload;
 import com.alex.mycelialmind.network.SovereignColonySyncPayload;
 import com.alex.mycelialmind.network.SymbiosisSyncPayload;
+import com.alex.mycelialmind.symbiosis.PlayerSymbiosisData;
 import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.test.MycelialGameTestRegistry;
+import com.alex.mycelialmind.world.DimensionalHomeostasisEngine;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import com.alex.mycelialmind.world.WorldgenAuditEngine;
 import io.netty.buffer.ByteBuf;
@@ -31,6 +38,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 /**
  * Pure-logic tests migrated from MycelialGameTests so they execute in headless
@@ -439,5 +447,150 @@ class MigratedGameTestLogicTest {
                 "HOMEOSTASIS", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
         assertFalse(MycelialGameTestRegistry.matchesFilter(
                 "structures,colony", "HomeostasisAndHyphalGameTests", "acidRainTest", "homeostasis"));
+    }
+
+    private static double stimulusForDefaultLearning(double score) {
+        return score / MycelialConfig.readDoubleSafe(MycelialConfig.LEARNING_MULTIPLIER);
+    }
+
+    @Test
+    void waveMilestoneTriggersAndRespectsPylonProtection() {
+        HiveMindSavedData hive = new HiveMindSavedData();
+        hive.recordStimulus(StimulusType.MELEE, 260.0); // threat += 26.0 (>= 25)
+
+        int milestone = HiveWaveDirector.computePendingMilestone(hive);
+        assertEquals(25, milestone, "Expected milestone 25 after MELEE stimulus");
+
+        hive.setLastWaveMilestone(milestone, 1000L);
+        assertEquals(
+                0,
+                HiveWaveDirector.computePendingMilestone(hive),
+                "Expected no pending milestone immediately after recording milestone 25.");
+    }
+
+    @Test
+    void tier2MutationAndSynergyActivation() {
+        HiveMindSavedData hive = new HiveMindSavedData();
+        double tier1 = MycelialConfig.readDoubleSafe(MycelialConfig.TRAIT_ACTIVATION_THRESHOLD);
+        double tier2 = MycelialConfig.getEffectiveTier2ActivationThreshold();
+        hive.recordStimulus(StimulusType.FIRE, stimulusForDefaultLearning(tier2 + 1.0), 100L);
+        hive.recordStimulus(StimulusType.EXPLOSION, stimulusForDefaultLearning(tier1 + 1.0), 100L);
+
+        assertTrue(
+                hive.hasTier2Trait(AdaptationTrait.FIRE_RESISTANT),
+                "Expected FIRE_RESISTANT Tier 2 mutation above the configured threshold.");
+        assertTrue(
+                hive.hasSynergy(HiveSynergy.PYROLYTIC_SHELL),
+                "Expected PYROLYTIC_SHELL synergy when FIRE Tier 2 and BLAST Tier 1 are active.");
+
+        double beforeFire = hive.getStimulusScore(StimulusType.FIRE);
+        hive.tickDecay(2.0, 200L);
+        double decayed = beforeFire - hive.getStimulusScore(StimulusType.FIRE);
+        assertTrue(decayed > 2.0, "Expected accelerated Tier 2 decay (>2.0) when stimulus exceeds Tier 1 threshold.");
+    }
+
+    @Test
+    void nodeDestructionBleedsHiveMemory() {
+        HiveMindSavedData hive = new HiveMindSavedData();
+        hive.recordStimulus(StimulusType.MELEE, 50.0, 100L);
+        double threatBefore = hive.getThreatLevel();
+        double meleeBefore = hive.getStimulusScore(StimulusType.MELEE);
+
+        hive.applyNodeDestructionBleed(18.0, 2.5, 120L);
+        assertTrue(hive.getStimulusScore(StimulusType.MELEE) < meleeBefore);
+        assertTrue(hive.getThreatLevel() < threatBefore);
+    }
+
+    @Test
+    void symbiosisAttachmentMaxSlotsAndMutagenEffects() {
+        PlayerSymbiosisData data = new PlayerSymbiosisData();
+        assertTrue(data.equipMutagen(SymbioticMutagen.CHITIN_THORNS));
+        assertTrue(data.equipMutagen(SymbioticMutagen.PYRO_GLAND));
+        assertFalse(data.equipMutagen(SymbioticMutagen.ARCANE_SYNAPSE));
+        assertEquals(1.30, data.getThreatAmplifier(), 0.001);
+        data.clearMutagens();
+        assertEquals(0, data.getEquippedCount());
+    }
+
+    @Test
+    void counterSerumBleedsTargetedStimulus() {
+        HiveMindSavedData hive = new HiveMindSavedData();
+        double initialScore = MycelialConfig.readDoubleSafe(MycelialConfig.TRAIT_ACTIVATION_THRESHOLD) * 1.5;
+        hive.recordStimulus(StimulusType.FIRE, stimulusForDefaultLearning(initialScore), 100L);
+        assertTrue(hive.hasTrait(AdaptationTrait.FIRE_RESISTANT));
+
+        double bled = hive.bleedStimulusRatio(StimulusType.FIRE, 0.50, 120L);
+        assertEquals(initialScore * 0.5, bled, 0.001);
+        assertFalse(hive.hasTrait(AdaptationTrait.FIRE_RESISTANT));
+    }
+
+    @Test
+    void hiveSyncPayloadV4PreservesStimulusScores() {
+        HiveMindSavedData hive = new HiveMindSavedData();
+        hive.recordStimulus(StimulusType.MELEE, 42.5, 100L);
+        hive.recordStimulus(StimulusType.MAGIC, 88.0, 100L);
+        HiveSyncPayload original = HiveSyncPayload.fromSavedData(hive);
+
+        ByteBuf buf = Unpooled.buffer();
+        try {
+            HiveSyncPayload.STREAM_CODEC.encode(buf, original);
+            HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
+            assertEquals(42.5, decoded.meleeScore(), 0.001);
+            assertEquals(88.0, decoded.magicScore(), 0.001);
+        } finally {
+            buf.release();
+        }
+    }
+
+    @Test
+    void epigeneticHomeostasisDeltaRespectsScarAndResonance() {
+        double scarOnly = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(10.0F, 90.0F, false);
+        double scarBuffered = DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(10.0F, 90.0F, true);
+        double hyperSaturatedResonant =
+                DimensionalHomeostasisEngine.computeEpigeneticHomeostasisDelta(80.0F, 0.0F, true);
+
+        assertTrue(
+                scarOnly > 1.0D,
+                "Cauterized epigenetic scars must irritate Deep Mycelium homeostasis (" + scarOnly + ").");
+        assertTrue(
+                scarBuffered < scarOnly,
+                "Resonant Sovereign Colony must buffer epigenetic scar irritation (" + scarBuffered + " vs " + scarOnly
+                        + ").");
+        assertTrue(
+                hyperSaturatedResonant < -1.0D,
+                "Hyper-saturated soil inside a resonant colony must cool homeostasis stress (" + hyperSaturatedResonant
+                        + ").");
+    }
+
+    @Test
+    @ResourceLock("CLIENT_CACHES")
+    void expeditionClientCacheClearsBetweenWorlds() {
+        var pos = new BlockPos(12, 50, -32);
+        try {
+            ClientExpeditionCache.update(PostMatriarchExpeditionSyncPayload.builder()
+                    .unlocked(true)
+                    .active(true)
+                    .activePos(pos.asLong())
+                    .outcomeId(1)
+                    .palette(2)
+                    .progress(1)
+                    .siteStress(50)
+                    .siteFlags(1)
+                    .defensePylon(pos)
+                    .pulseInProgress(true)
+                    .attackersRemaining(2)
+                    .enclaves(List.of(new PostMatriarchExpeditionSyncPayload.Marker(pos, 1, 2, 0, true)))
+                    .build());
+            ClientExpeditionCache.updateDirectory(new EnclaveDirectoryPayload(
+                    1, 7, List.of(new EnclaveDirectoryPayload.Entry(pos, 1, 2, "Route")), pos));
+            ClientExpeditionCache.clear();
+            assertFalse(ClientExpeditionCache.isUnlocked());
+            assertFalse(ClientExpeditionCache.hasActiveExpedition());
+            assertTrue(ClientExpeditionCache.getEnclaves().isEmpty());
+            assertNull(ClientExpeditionCache.getDirectory().pinned());
+            assertTrue(ClientExpeditionCache.getDirectory().entries().isEmpty());
+        } finally {
+            ClientExpeditionCache.clear();
+        }
     }
 }
