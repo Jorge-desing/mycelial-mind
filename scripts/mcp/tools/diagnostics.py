@@ -38,10 +38,10 @@ def _normalize_diag_text(value: str) -> str:
 
 _DIAGNOSTIC_SYMPTOM_MATRIX: dict[str, dict[str, Any]] = {
     "hive_gameplay": {
-        "label": "Rasgos, daño, infección, nodos o oleadas",
-        "keywords": ("rasgos", "dano", "infeccion", "nodos", "oleadas", "hive", "traits", "damage", "waves"),
-        "tools": ["get_hive_ai_overview", "list_gametests", "run_gradle_task", "run_live_verify_scenario"],
-        "first_step": "Run runGameTestServer / inspect hive AI and reproduce thresholds in an isolated world.",
+        "label": "Rasgos, daño, infección, nodos, oleadas, corteza predictiva, HTN o campaña",
+        "keywords": ("rasgos", "dano", "infeccion", "nodos", "oleadas", "hive", "traits", "damage", "waves", "mind", "predict", "htn", "squad", "campaign"),
+        "tools": ["get_hive_ai_overview", "list_gametests", "get_live_mind_status", "run_gradle_task", "run_live_verify_scenario"],
+        "first_step": "Run runGameTestServer / inspect hive AI (incl. HiveMind 5.0 / HTN 2.0) and verify via get_live_mind_status() in an isolated world.",
     },
     "server_rcon": {
         "label": "Comandos o integración de servidor",
@@ -63,15 +63,15 @@ _DIAGNOSTIC_SYMPTOM_MATRIX: dict[str, dict[str, Any]] = {
     },
     "tps_lag": {
         "label": "Bajadas de TPS o tirones",
-        "keywords": ("tps", "mspt", "tirones", "lag", "spark", "observable", "performance"),
-        "tools": ["run_live_scenario", "collect_spark_tps", "run_jfr", "summarize_jfr", "compare_live_reports"],
-        "first_step": "Compare baseline vs load using run_live_scenario(capture_perf=True, enable_diagnostics=True) and JFR/spark.",
+        "keywords": ("tps", "mspt", "tirones", "lag", "spark", "observable", "performance", "perf", "jmh", "gc", "alloc"),
+        "tools": ["run_live_scenario", "collect_spark_tps", "get_live_mind_status", "list_jmh_benchmarks", "run_gradle_task", "run_jfr", "summarize_jfr", "compare_live_reports"],
+        "first_step": "Compare baseline vs load using run_live_scenario(capture_perf=True, enable_diagnostics=True), check util/perf (PerfPrimitivesUnitTest / runPerfJmh), and inspect JFR/spark.",
     },
     "fps_render": {
         "label": "Baja tasa de FPS",
-        "keywords": ("fps", "render", "gpu", "frames", "client_perf"),
-        "tools": ["start_live_session", "capture_mcpilot_screenshot", "check_visual_regression", "read_diagnostic_logs", "stop_live_session"],
-        "first_step": "Separate GPU/client rendering from server TPS and capture controlled client visuals.",
+        "keywords": ("fps", "render", "gpu", "frames", "client_perf", "frustum", "culling"),
+        "tools": ["start_live_session", "capture_mcpilot_screenshot", "list_jmh_benchmarks", "run_gradle_task", "check_visual_regression", "read_diagnostic_logs", "stop_live_session"],
+        "first_step": "Separate GPU/client rendering from server TPS, verify util/perf zero-alloc paths (PerfPrimitivesUnitTest / runPerfJmh), and capture controlled client visuals.",
     },
     "hang_memory": {
         "label": "Cuelgue o fuga de memoria",

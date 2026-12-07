@@ -220,3 +220,59 @@ def _pick_minecraft_jvm_pid(processes: list[dict[str, Any]]) -> int | None:
             return pid
         candidates.append((pid, main_class))
     return candidates[0][0] if candidates else None
+
+
+def _parse_mind_status_output(raw: str) -> dict[str, Any]:
+    """Parse '/mycelial mind status' output from MycelialCommands.java into structured fields."""
+    bw_m = re.search(
+        r"([A-Z_]+)\(\s*bw=\s*([0-9]+(?:[.,][0-9]+)?),\s*nodes=\s*([0-9]+),\s*links=\s*([0-9]+),\s*clusters=\s*([0-9]+),\s*relays=\s*([0-9]+)\)",
+        raw,
+    )
+    next_m = re.search(r"next=\s*([A-Za-z0-9_]+)", raw)
+    conf_m = re.search(r"conf=\s*([0-9]+(?:[.,][0-9]+)?)\s*\(raw=\s*([0-9]+(?:[.,][0-9]+)?)\)", raw)
+    active_m = re.search(r"active=\s*(true|false)", raw, re.IGNORECASE)
+    hits_m = re.search(r"hits=\s*([0-9]+)", raw)
+    shocks_m = re.search(r"shocks=\s*([0-9]+)", raw)
+    op_m = re.search(r"op=\s*([A-Z_]+)\s*\(ok=\s*([0-9]+)/fail=\s*([0-9]+)\)", raw)
+    return {
+        "cognitive_tier": bw_m.group(1) if bw_m else None,
+        "bandwidth": float(bw_m.group(2).replace(",", ".")) if bw_m else None,
+        "nodes": int(bw_m.group(3)) if bw_m else None,
+        "links": int(bw_m.group(4)) if bw_m else None,
+        "clusters": int(bw_m.group(5)) if bw_m else None,
+        "relays": int(bw_m.group(6)) if bw_m else None,
+        "predicted_next": next_m.group(1) if next_m else None,
+        "confidence": float(conf_m.group(1).replace(",", ".")) if conf_m else None,
+        "raw_confidence": float(conf_m.group(2).replace(",", ".")) if conf_m else None,
+        "prediction_active": (active_m.group(1).lower() == "true") if active_m else None,
+        "poisoned": "[POISONED]" in raw,
+        "prediction_hits": int(hits_m.group(1)) if hits_m else None,
+        "cognitive_shocks": int(shocks_m.group(1)) if shocks_m else None,
+        "campaign_op": op_m.group(1) if op_m else None,
+        "campaign_ok": int(op_m.group(2)) if op_m else None,
+        "campaign_fail": int(op_m.group(3)) if op_m else None,
+        "raw": raw,
+    }
+
+
+def _parse_ai_perf_output(raw: str) -> dict[str, Any]:
+    """Parse '/mycelial ai perf' output from MycelialCommands.java into structured fields."""
+    dim_m = re.search(r"dim=\s*([^\s|]+)", raw)
+    press_m = re.search(r"pressure=\s*([A-Z_]+)", raw)
+    steps_m = re.search(r"steps=\s*([0-9]+)", raw)
+    skips_m = re.search(r"skips=\s*([0-9]+)", raw)
+    cpu_m = re.search(r"cpu=\s*([0-9]+(?:[.,][0-9]+)?)us", raw)
+    htn_m = re.search(r"htnBudget=\s*([0-9]+)/([0-9]+)(?:\(denied=\s*([0-9]+)\))?", raw)
+    hit_m = re.search(r"cacheHit=\s*([0-9]+(?:[.,][0-9]+)?)%", raw)
+    return {
+        "dimension": dim_m.group(1) if dim_m else None,
+        "pressure": press_m.group(1) if press_m else None,
+        "steps": int(steps_m.group(1)) if steps_m else None,
+        "skips": int(skips_m.group(1)) if skips_m else None,
+        "cpu_us": float(cpu_m.group(1).replace(",", ".")) if cpu_m else None,
+        "htn_granted": int(htn_m.group(1)) if htn_m else None,
+        "htn_total": int(htn_m.group(2)) if htn_m else None,
+        "htn_denied": int(htn_m.group(3)) if htn_m and htn_m.group(3) is not None else 0 if htn_m else None,
+        "htn_cache_hit_pct": float(hit_m.group(1).replace(",", ".")) if hit_m else None,
+        "raw": raw,
+    }

@@ -109,8 +109,9 @@ El servidor MCP `mycelial-mind-dev` (`CodeMode` + `MontySandboxProvider`, tope 5
 - `diagnose_symptom(symptom, include_live_state)` (`hive_gameplay` | `server_rcon` | `client_ui_net` | `models_textures` | `tps_lag` | `fps_render` | `hang_memory` | `worldgen_structures` | `all`), `collect_diagnostic_bundle(log_tail_lines, max_artifacts)`
 - `get_diagnostics_guide` (`overview` | `tools` | `codemode`), `list_diagnostic_artifacts`, `read_diagnostic_logs`
 - `start_smoke_server` (`enable_diagnostics=True`), `smoke_server_status`, `stop_smoke_server`, `start_live_session`, `stop_live_session`
-- `run_live_scenario` (presets `progression_ramp`/`swarm_load`/`diplomacy_and_memory`/`homeostasis_and_dimension`/`full_smoke_matrix`/`custom`, + captura `spark`/JFR y PNG), `get_latest_live_report`, `compare_live_reports`
-- `collect_spark_tps`, `capture_mcpilot_screenshot`, `get_live_hive_status`, `run_live_verify_scenario`, `rcon_command`, `run_rcon_batch`
+- `run_live_scenario` (presets `progression_ramp`/`swarm_load`/`diplomacy_and_memory`/`homeostasis_and_dimension`/`colony_and_dialects`/`cycles_and_endgame`/`sinkhole_and_worldgen`/`audio_and_ai`/`hive_cognitive_and_htn`/`full_smoke_matrix`/`custom`, + captura `spark`/JFR y PNG), `get_latest_live_report`, `compare_live_reports`
+- `collect_spark_tps`, `capture_mcpilot_screenshot`, `get_live_hive_status`, `get_live_colony_status`, `get_live_mind_status`, `run_live_verify_scenario`, `rcon_command`, `run_rcon_batch`
+- `run_gradle_task` (incluye `runVisualSmoke`, `runStructureVisualSmoke`, `runJmh`/`runVoxelJmh`/`runPerfJmh` con `jmh_include`), `check_visual_regression`, `check_structure_visual_regression`
 - `list_java_processes` (`jcmd -l`), `run_jfr` (`Invoke-Jfr.ps1`), `summarize_jfr` (`jfr summary`)
 - `mcpilot_command` (`Invoke-McPilot.ps1`), `prepare_mcpilot_client` (`Prepare-McPilotClient.ps1`), `stop_mcpilot_client`
 - `run_gradle_task` (incluye `runVisualSmoke` / `runStructureVisualSmoke`), `check_visual_regression`, `check_structure_visual_regression`

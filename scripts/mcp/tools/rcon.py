@@ -17,6 +17,7 @@ __all__ = [
     "run_rcon_batch",
     "run_rcon_verify_suite",
     "get_live_hive_status",
+    "get_live_mind_status",
     "get_live_colony_status",
     "run_live_verify_scenario",
 ]
@@ -126,6 +127,43 @@ async def get_live_hive_status(
     if not res.get("ok"):
         return res
     return {"ok": True, **_s._parse_hive_status_output(str(res.get("response", "")))}
+
+
+@_s._tool(tags={"rcon", "hive", "lifecycle", "diagnostics"})
+async def get_live_mind_status(
+    host: str = "127.0.0.1",
+    port: int = 25575,
+    password: str = "mycelialtest",
+    include_ai_perf: bool = True,
+    timeout_secs: float = 10.0,
+) -> dict[str, Any]:
+    """Run '/mycelial mind status' (and optional '/mycelial ai perf') via RCON for HiveMind 5.0 & HTN 2.0 telemetry."""
+    mind_res = await _s.rcon_command(
+        "mycelial mind status",
+        host=host,
+        port=port,
+        password=password,
+        timeout_secs=timeout_secs,
+    )
+    if not mind_res.get("ok"):
+        return mind_res
+    out: dict[str, Any] = {
+        "ok": True,
+        "mind": _s._parse_mind_status_output(str(mind_res.get("response", ""))),
+    }
+    if include_ai_perf:
+        perf_res = await _s.rcon_command(
+            "mycelial ai perf",
+            host=host,
+            port=port,
+            password=password,
+            timeout_secs=timeout_secs,
+        )
+        if perf_res.get("ok"):
+            out["ai_perf"] = _s._parse_ai_perf_output(str(perf_res.get("response", "")))
+        else:
+            out["ai_perf"] = {"ok": False, "error": perf_res.get("error", "RCON ai perf failed")}
+    return out
 
 
 @_s._tool(tags={"rcon", "hive", "lifecycle"})

@@ -131,15 +131,16 @@ async def run_gradle_task(
     animation_pair: str = "",
     lock_wait_secs: float = 30.0,
     gradle_home: str = "auto",
+    jmh_include: str = "",
 ) -> dict[str, Any]:
     """Run allowlisted Gradle tasks; publishMods is restricted to a forced local dry-run.
 
     Uses JDK 21 and Windows root truststore automatically. Supports anti-slop tasks
     (check, jar, spotlessApply/Check, pmdMain/Test, cpdCheck/TestCheck/ProductionCheck,
-    rewriteDryRun/Run with auto --no-configuration-cache) and jmhClasses/runJmh/runVoxelJmh.
-    Supports gradle_home in {'auto','global','local'}, auto-enables --offline on local cache,
-    and retries on wrapper locks, TLS WINDOWS-ROOT failures (forcing --no-daemon + JKS), or
-    offline cache misses (falling back from .gradle-user-home to global cache).
+    rewriteDryRun/Run with auto --no-configuration-cache) and jmhClasses/runJmh/runVoxelJmh/runPerfJmh
+    (with optional jmh_include filter). Supports gradle_home in {'auto','global','local'},
+    auto-enables --offline on local cache, and retries on wrapper locks, TLS WINDOWS-ROOT failures
+    (forcing --no-daemon + JKS), or offline cache misses (falling back from .gradle-user-home to global cache).
     """
     mode = _s._normalize_gradle_home_mode(gradle_home)
     env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
@@ -159,6 +160,7 @@ async def run_gradle_task(
         gametest_filter=gametest_filter,
         visual_smoke_mode=visual_smoke_mode,
         animation_pair=animation_pair,
+        jmh_include=jmh_include,
     )
 
     def _retry_cmd(hit_lock: bool, hit_tls: bool, hit_offline_miss: bool) -> list[str]:
@@ -181,6 +183,7 @@ async def run_gradle_task(
             gametest_filter=gametest_filter,
             visual_smoke_mode=visual_smoke_mode,
             animation_pair=animation_pair,
+            jmh_include=jmh_include,
         )
 
     return await _run_gradle_with_fallbacks(

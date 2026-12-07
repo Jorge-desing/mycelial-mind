@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_78_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_79_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 78)
+        self.assertEqual(health["tool_count"], 79)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -791,11 +791,11 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
-    def test_modular_tools_package_reexports_all_78_tools_and_facts(self) -> None:
+    def test_modular_tools_package_reexports_all_79_tools_and_facts(self) -> None:
         facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
-        self.assertEqual(facts["tool_count"], 78)
+        self.assertEqual(facts["tool_count"], 79)
         self.assertEqual(facts["resource_count"], 9)
-        self.assertEqual(len(server._TOOL_TAGS), 78)
+        self.assertEqual(len(server._TOOL_TAGS), 79)
         self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
@@ -1059,6 +1059,130 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(pre_no_lint["ok"] and pre_with_lint["ok"])
         diag = server.diagnose_symptom("spotless", include_live_state=False)
         self.assertEqual(diag["symptom"], "code_quality")
+
+    def test_run_perf_jmh_and_jmh_include_validation(self) -> None:
+        self.assertIn("runPerfJmh", server._ALLOWED_GRADLE_TASKS)
+        cmd = gradle_support._build_gradle_task_command(
+            ["runPerfJmh"],
+            max_workers=2,
+            no_daemon=False,
+            use_offline=False,
+            jmh_include="bitSet|pooling",
+        )
+        self.assertIn("-PjmhInclude=bitSet|pooling", cmd)
+        with self.assertRaises(ValueError):
+            gradle_support._build_gradle_task_command(
+                ["runPerfJmh"],
+                max_workers=2,
+                no_daemon=False,
+                use_offline=False,
+                jmh_include="foo;rm -rf /",
+            )
+        with self.assertRaisesRegex(ValueError, "Invalid jmh_include"):
+            asyncio.run(server.run_gradle_task(tasks=["runPerfJmh"], jmh_include="foo;bar"))
+
+    def test_registered_content_covers_all_24_mod_registries_without_tagkey_false_positives(self) -> None:
+        regs = server.get_registered_content()
+        for key, minimum in (
+            ("ModEffects", 4),
+            ("ModAttributes", 2),
+            ("ModDamageTypes", 5),
+            ("ModDataMaps", 4),
+            ("ModEnchantments", 3),
+            ("ModStats", 5),
+            ("ModAdvancements", 10),
+        ):
+            self.assertGreaterEqual(len(regs.get(key, [])), minimum, f"{key}: {regs.get(key)}")
+        self.assertNotIn("hive_protected_blocks", regs.get("ModBlocks", []))
+        self.assertNotIn("mycelial_mobs", regs.get("ModEntities", []))
+
+    def test_hive_ai_overview_snapshot_and_routing_cover_perf_primitives_and_jmh(self) -> None:
+        ai_ov = server.get_hive_ai_overview()
+        self.assertTrue(ai_ov["ok"])
+        self.assertGreaterEqual(ai_ov["perf_primitives_count"], 9)
+        self.assertIn("BitMaskedList", ai_ov["perf_primitives"])
+        snap1_res = server.capture_audit_snapshot("b1")
+        snap2_res = server.capture_audit_snapshot("b2")
+        self.assertTrue(snap1_res["ok"] and snap2_res["ok"])
+        snap1 = snap1_res["snapshot"]
+        self.assertGreaterEqual(snap1["perf_primitives_count"], 9)
+        self.assertGreaterEqual(snap1["jmh_benchmarks_count"], 20)
+        server._AUDIT_SNAPSHOTS["b2"]["perf_primitives_count"] += 2
+        server._AUDIT_SNAPSHOTS["b2"]["jmh_benchmarks_count"] += 1
+        diff = server.diff_audit_snapshots("b1", "b2")
+        self.assertTrue(diff["ok"] and diff["changed"])
+        self.assertEqual(diff["deltas"]["perf_primitives_count"]["delta"], 2)
+        self.assertEqual(diff["deltas"]["jmh_benchmarks_count"]["delta"], 1)
+        import tools.meta as meta_tools
+
+        j_perf, gt_perf = meta_tools._infer_java_test_filters(
+            ["src/main/java/com/alex/mycelialmind/util/perf/BitMaskedList.java"]
+        )
+        self.assertEqual(j_perf, "PerfPrimitivesUnitTest")
+        self.assertEqual(gt_perf, "")
+        j_exp, gt_exp = meta_tools._infer_java_test_filters(
+            ["src/main/java/com/alex/mycelialmind/expedition/PostMatriarchExpeditionService.java"]
+        )
+        self.assertEqual(j_exp, "PostMatriarchExpeditionRulesTest")
+        self.assertIn("expedition_epigenetic_endgame", gt_exp)
+        j_camp, gt_camp = meta_tools._infer_java_test_filters(
+            ["src/main/java/com/alex/mycelialmind/hive/campaign/HiveCampaignDirector.java"]
+        )
+        self.assertEqual(j_camp, "Hive*")
+        self.assertIn("campaign_matriarch", gt_camp)
+
+    def test_parse_mind_status_and_ai_perf_outputs_and_live_mind_tool(self) -> None:
+        import tools.live_sessions as live_sessions_mod
+
+        mind_raw = (
+            "MIND: DEEP(bw=0.85, nodes=12, links=18, clusters=3, relays=2) | "
+            "next=SIEGE conf=0.74 (raw=0.80) active=true hits=5 shocks=1 | op=ENCIRCLE (ok=3/fail=1)"
+        )
+        perf_raw = (
+            "AI PERF: dim=minecraft:overworld | pressure=ELEVATED | steps=42 skips=2 cpu=312.5us | "
+            "htnBudget=18/24(denied=1) cacheHit=87.5%"
+        )
+        mind_parsed = server._parse_mind_status_output(mind_raw)
+        self.assertEqual(mind_parsed["cognitive_tier"], "DEEP")
+        self.assertAlmostEqual(mind_parsed["bandwidth"], 0.85)
+        self.assertEqual(mind_parsed["nodes"], 12)
+        self.assertEqual(mind_parsed["links"], 18)
+        self.assertEqual(mind_parsed["clusters"], 3)
+        self.assertEqual(mind_parsed["relays"], 2)
+        self.assertEqual(mind_parsed["predicted_next"], "SIEGE")
+        self.assertAlmostEqual(mind_parsed["confidence"], 0.74)
+        self.assertAlmostEqual(mind_parsed["raw_confidence"], 0.80)
+        self.assertTrue(mind_parsed["prediction_active"])
+        self.assertFalse(mind_parsed["poisoned"])
+        self.assertEqual(mind_parsed["prediction_hits"], 5)
+        self.assertEqual(mind_parsed["cognitive_shocks"], 1)
+        self.assertEqual(mind_parsed["campaign_op"], "ENCIRCLE")
+        self.assertEqual(mind_parsed["campaign_ok"], 3)
+        self.assertEqual(mind_parsed["campaign_fail"], 1)
+        perf_parsed = server._parse_ai_perf_output(perf_raw)
+        self.assertEqual(perf_parsed["dimension"], "minecraft:overworld")
+        self.assertEqual(perf_parsed["pressure"], "ELEVATED")
+        self.assertEqual(perf_parsed["steps"], 42)
+        self.assertEqual(perf_parsed["skips"], 2)
+        self.assertAlmostEqual(perf_parsed["cpu_us"], 312.5)
+        self.assertEqual(perf_parsed["htn_granted"], 18)
+        self.assertEqual(perf_parsed["htn_total"], 24)
+        self.assertEqual(perf_parsed["htn_denied"], 1)
+        self.assertAlmostEqual(perf_parsed["htn_cache_hit_pct"], 87.5)
+
+        async def fake_rcon(cmd: str, **kwargs: object) -> dict[str, object]:
+            if cmd == "mycelial mind status":
+                return {"ok": True, "response": mind_raw}
+            if cmd == "mycelial ai perf":
+                return {"ok": True, "response": perf_raw}
+            raise AssertionError(f"Unexpected command: {cmd}")
+
+        with patch.object(server, "rcon_command", side_effect=fake_rcon):
+            res = asyncio.run(server.get_live_mind_status(port=25575, password="secret"))
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["mind"]["cognitive_tier"], "DEEP")
+        self.assertEqual(res["ai_perf"]["htn_granted"], 18)
+        self.assertIn("hive_cognitive_and_htn", live_sessions_mod._LIVE_SCENARIO_PRESETS)
 
 
 if __name__ == "__main__":

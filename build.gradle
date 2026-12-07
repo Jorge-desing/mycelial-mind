@@ -607,7 +607,7 @@ tasks.register('runJmh', JavaExec) {
     classpath = sourceSets.jmh.runtimeClasspath
     mainClass = 'org.openjdk.jmh.Main'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
-    args 'HomeostasisMapBenchmark', '-prof', 'gc'
+    args providers.gradleProperty('jmhInclude').getOrElse('HomeostasisMapBenchmark'), '-prof', 'gc'
 }
 
 tasks.register('runVoxelJmh', JavaExec) {
@@ -615,5 +615,13 @@ tasks.register('runVoxelJmh', JavaExec) {
     classpath = sourceSets.jmh.runtimeClasspath
     mainClass = 'org.openjdk.jmh.Main'
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
-    args 'VoxelVisitedBenchmark', '-prof', 'gc'
+    args providers.gradleProperty('jmhInclude').getOrElse('VoxelVisitedBenchmark'), '-prof', 'gc'
+}
+
+tasks.register('runPerfJmh', JavaExec) {
+    dependsOn tasks.named('jmhClasses')
+    classpath = sourceSets.jmh.runtimeClasspath
+    mainClass = 'org.openjdk.jmh.Main'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    args providers.gradleProperty('jmhInclude').getOrElse('OptimizationPrimitivesBenchmark'), '-prof', 'gc'
 }
