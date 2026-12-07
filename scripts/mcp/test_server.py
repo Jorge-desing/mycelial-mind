@@ -676,9 +676,12 @@ return {{
             assert payload["ai_guide_ok"] is True
             assert payload["codemode_guide_ok"] is True
             assert payload["diag_guide_ok"] is True
-            assert payload["gametests_count"] >= 240, f"Expected >= 240 GameTests, got {payload['gametests_count']}"
+            assert payload["gametests_count"] >= 232, f"Expected >= 232 GameTests, got {payload['gametests_count']}"
             assert payload["gametest_sample"] and "batch" in payload["gametest_sample"]
-            assert payload["unit_tests_count"] >= 280, f"Expected >= 280 JUnit tests, got {payload['unit_tests_count']}"
+            assert payload["unit_tests_count"] >= 289, f"Expected >= 289 JUnit tests, got {payload['unit_tests_count']}"
+            assert payload["gametests_count"] + payload["unit_tests_count"] >= 521, (
+                f"Expected >= 521 total tests (GameTests + JUnit), got {payload['gametests_count']} + {payload['unit_tests_count']}"
+            )
             assert {
                 "MixinInfrastructureTest.java",
                 "NeoForgeNativeIntegrationTest.java",

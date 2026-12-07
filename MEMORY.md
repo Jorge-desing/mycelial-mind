@@ -7460,3 +7460,10 @@ El bridge compara las subcarpetas versionadas independientemente del generador. 
 - **Skills actualizadas:** `.agents/skills/mycelial-codemode/{SKILL.md,references/{test-matrix,audit-playbooks}.md}`, `scripts/mcp/README.md`, `.agents/skills/neoforge-gametest/SKILL.md` y `.agents/skills/mycelial-ai-hive/SKILL.md` actualizadas y validadas (`9/9` skills OK, `audit_codemode_sync(strict_tests=True)` OK: `289` JUnit / `25` suites, `232` `@GameTest` / `67` batches); las demás skills no requirieron cambios.
 - **Verificación:** `spotlessApply pmdTest test build` PASSED (`289/289` JUnit en `10.805s`); `pmdMain` bajó `331 -> 330` sin violaciones nuevas (`MycelialGameTestSupport` con `0` violaciones); 3 ejecuciones consecutivas de `runGameTestServer -PisolatedGameTests=true` pasaron **`232/232` (`0` flakes)** en **`10.54s`**, **`10.48s`** y **`10.92s`** (`29–30s` Gradle total vs línea base de `11.32s` / `36s`, destacando `structures` `0.745s->0.454s`, `full_endgame_integration` `0.389s->0.070s`, `neoforge_wave4_integration` `0.359s->0.052s`, `defaultBatch:0` `1.014s->0.747s`).
 - **Estado / Siguiente paso:** Revisando `git status` / `git diff --check`, subiendo commit a `origin/main` y verificando CI de GitHub Actions.
+
+
+## [2026-12-06 18:19] — Ajuste de umbral E2E en `test_server.py` tras migración a JUnit 5
+- **Tipo:** `CORRECCIÓN` | `VERIFICACIÓN`
+- **Resumen:** En la corrida CI `47727866182` (`1b0e4f35`), `Build and GameTests` y `Asset checks` pasaron en verde, pero `Validate automation config` falló en `scripts/mcp/test_server.py:679` porque aún exigía `gametests_count >= 240`. Se actualizó `test_server.py` para exigir `gametests_count >= 232`, `unit_tests_count >= 289` y cobertura total combinada `gametests_count + unit_tests_count >= 521`. Las skills existentes ya reflejan `232`/`289` sin cambios adicionales requeridos.
+- **Archivos / Símbolos:** `scripts/mcp/test_server.py` (`verify_code_mode`).
+- **Estado / Siguiente paso:** Validado con `py_compile`, `validate_skills`, `audit_codemode_sync(strict_tests=True)` y `run_bridge_self_tests` (`60/60` OK); publicando en `origin/main` para confirmar los 3 checks CI en verde.
