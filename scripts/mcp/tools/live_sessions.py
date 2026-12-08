@@ -38,6 +38,7 @@ async def start_smoke_server(
     enable_diagnostics: bool = False,
     timeout_secs: int = 120,
     gradle_home: str = "auto",
+    gradle_user_home: str = "",
 ) -> dict[str, Any]:
     """Start an isolated headless smoke server under artifacts/diagnostics/ with RCON enabled (and optional -Pdiagnostics)."""
     if any(not isinstance(port, int) or not 0 <= port <= 65535 for port in (rcon_port, server_port)):
@@ -48,6 +49,18 @@ async def start_smoke_server(
         mode = _s._normalize_gradle_home_mode(gradle_home)
     except ValueError as exc:
         return {"ok": False, "stage": "validation", "error": str(exc)}
+
+    custom_home = None
+    if gradle_user_home:
+        custom_home = Path(gradle_user_home)
+        if not custom_home.is_absolute():
+            custom_home = _s.REPO_ROOT / custom_home
+        custom_home = custom_home.resolve()
+        diagnostics_root = (_s.REPO_ROOT / "artifacts" / "diagnostics").resolve()
+        if not custom_home.is_relative_to(diagnostics_root) or not custom_home.is_dir():
+            return {"ok": False, "stage": "validation", "error": "Gradle user home must be an existing directory under artifacts/diagnostics"}
+        if mode != "local":
+            return {"ok": False, "stage": "validation", "error": "A custom Gradle user home requires gradle_home=local"}
 
     session_id = f"live-{uuid.uuid4().hex[:8]}"
     run_dir = _s.REPO_ROOT / "artifacts" / "diagnostics" / f"live-smoke-{session_id}"
@@ -97,6 +110,8 @@ async def start_smoke_server(
             f"-PsmokeRunDirectory={run_dir}",
             "--max-workers=1",
         ]
+        if custom_home is not None:
+            smoke_cmd.append(f"--gradle-user-home={custom_home}")
         if avoid_windows_root_tls:
             smoke_cmd.extend(["--no-daemon", "-Djavax.net.ssl.trustStoreType=JKS"])
         if force_offline:
@@ -168,10 +183,10 @@ async def start_smoke_server(
                     "mct_home": "",
                 }
                 _s._LIVE_SESSIONS[session_id] = sess
-                used_gradle_home = attempt_env.get("GRADLE_USER_HOME") or used_gradle_home
+                used_gradle_home = str(custom_home) if custom_home else (attempt_env.get("GRADLE_USER_HOME") or used_gradle_home)
             else:
                 sess["server_proc"] = proc
-                used_gradle_home = attempt_env.get("GRADLE_USER_HOME") or (None if retry_force_global else used_gradle_home)
+                used_gradle_home = str(custom_home) if custom_home else (attempt_env.get("GRADLE_USER_HOME") or (None if retry_force_global else used_gradle_home))
 
             while time.monotonic() < deadline:
                 if proc.poll() is not None:

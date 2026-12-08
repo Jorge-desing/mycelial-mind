@@ -294,6 +294,40 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("-Djavax.net.ssl.trustStoreType=JKS", calls[2][1].get("GRADLE_OPTS", ""))
         self.assertIn("--no-daemon", calls[2][0])
 
+    async def test_smoke_server_custom_gradle_home_is_confined_and_passed_to_gradle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            local_home = root / ".gradle-user-home"
+            local_home.mkdir()
+            custom_home = root / "artifacts" / "diagnostics" / "gradle-cache"
+            custom_home.mkdir(parents=True)
+            calls = []
+            proc = Process()
+
+            def launch(cmd, **kwargs):
+                calls.append(list(cmd))
+                kwargs["stdout"].write(b"RCON running on 127.0.0.1\n")
+                kwargs["stdout"].flush()
+                return proc
+
+            with (
+                patch.object(server, "REPO_ROOT", root),
+                patch.object(server.subprocess, "Popen", side_effect=launch),
+                patch.object(server, "_rcon_command_sync", return_value={"ok": True, "response": ""}),
+            ):
+                invalid = await server.start_smoke_server(gradle_home="local", gradle_user_home=str(root))
+                self.assertEqual(invalid["stage"], "validation")
+                invalid_mode = await server.start_smoke_server(gradle_user_home=str(custom_home))
+                self.assertEqual(invalid_mode["stage"], "validation")
+                result = await server.start_smoke_server(timeout_secs=3, gradle_home="local", gradle_user_home=str(custom_home))
+                session_id = result["session_id"]
+                server._LIVE_SESSIONS[session_id]["log_fh"].close()
+                server._LIVE_SESSIONS.pop(session_id, None)
+
+            self.assertTrue(result["ok"], result)
+            self.assertIn(f"--gradle-user-home={custom_home}", calls[0])
+            self.assertEqual(result["gradle_user_home"], str(custom_home))
+
     async def test_smoke_server_offline_miss_falls_back_to_global_home_and_validates_gradle_home(self):
         import os
 
