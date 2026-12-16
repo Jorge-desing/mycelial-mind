@@ -72,20 +72,20 @@ Mod de organismo micelial subterráneo adaptativo que observa las tácticas de c
 
 ## 3. Inventario de Contenido Registrado
 
-### Bloques (`ModBlocks` — 28 bloques registrados)
-- `hyphal_vein` (`HyphalVeinBlock`) — overlay negro en forma de rayo (cutout, `NORTH/EAST/SOUTH/WEST` `NONE|SIDE|UP`, `CHARGED`) sobre rutas habituales sin destruir el suelo.
-- `creeping_mycelium` (`CreepingMyceliumBlock`) — propagación por random ticks.
-- `spore_vent` (`SporeVentBlock`) — luz nivel 4.
-- `mycelial_node` (`MycelialNodeBlock`) — luz nivel 9 (Relé Sináptico, `EntityBlock`).
-- `incubator_node` (`IncubatorNodeBlock`) — luz nivel 10 (Nodo Incubadora de escuadrones).
-- `sentinel_node` (`SentinelNodeBlock`) — luz nivel 11 (Nodo Centinela defensivo / ancla de Fase 2).
-- `purification_pylon` (`PurificationPylonBlock`) — luz nivel 12, protege área contra micelio.
-- `purification_turret` (`PurificationTurretBlock` + `PurificationTurretBlockEntity`) — luz nivel 11, dispara `NeutralizingSporeProjectile` a `MycelialMob`s en 16 bloques.
-- `bioluminescent_mycelial_cap`, `spore_bulb`, `mycelial_tendrils` — flora bioluminiscente generada en `MycelialOutbreakFeature`.
-- `mycelial_stone`, `mycelial_rift` (`MycelialRiftBlock`) — terreno orgánico y portal hacia la dimensión `mycelialmind:deep_mycelium` (`ModDimensions`).
-- `reinforced_bio_barrier` (`ReinforcedBioBarrierBlock`) — alta dureza/resistencia (`18.0F`, `1200.0F`).
-- `antibody_cyst` (`AntibodyCystBlock`) — tejido anticuerpo reactivo de `deep_mycelium` (encapsula bloques ajenos por caras libres, ahoga pilones con `>= 4` caras y se marchita al volver a `STABLE`).
-- `hive_altar` (`HiveAltarBlock`) — luz nivel 11, invoca `HiveCoreBossEntity` al usar `synaptic_core`.
+### Bloques (`ModBlocks`: 28 bloques registrados)
+- `hyphal_vein` (`HyphalVeinBlock`): overlay negro en forma de rayo (cutout, `NORTH/EAST/SOUTH/WEST` `NONE|SIDE|UP`, `CHARGED`) sobre rutas habituales sin destruir el suelo.
+- `creeping_mycelium` (`CreepingMyceliumBlock`): propagación por random ticks.
+- `spore_vent` (`SporeVentBlock`): luz nivel 4.
+- `mycelial_node` (`MycelialNodeBlock`): luz nivel 9 (Relé Sináptico, `EntityBlock`).
+- `incubator_node` (`IncubatorNodeBlock`): luz nivel 10 (Nodo Incubadora de escuadrones).
+- `sentinel_node` (`SentinelNodeBlock`): luz nivel 11 (Nodo Centinela defensivo / ancla de Fase 2).
+- `purification_pylon` (`PurificationPylonBlock`): luz nivel 12, protege área contra micelio.
+- `purification_turret` (`PurificationTurretBlock` + `PurificationTurretBlockEntity`): luz nivel 11, dispara `NeutralizingSporeProjectile` a `MycelialMob`s en 16 bloques.
+- `bioluminescent_mycelial_cap`, `spore_bulb`, `mycelial_tendrils`: flora bioluminiscente generada en `MycelialOutbreakFeature`.
+- `mycelial_stone`, `mycelial_rift` (`MycelialRiftBlock`): terreno orgánico y portal hacia la dimensión `mycelialmind:deep_mycelium` (`ModDimensions`).
+- `reinforced_bio_barrier` (`ReinforcedBioBarrierBlock`): alta dureza/resistencia (`18.0F`, `1200.0F`).
+- `antibody_cyst` (`AntibodyCystBlock`): tejido anticuerpo reactivo de `deep_mycelium` (encapsula bloques ajenos por caras libres, ahoga pilones con `>= 4` caras y se marchita al volver a `STABLE`).
+- `hive_altar` (`HiveAltarBlock`): luz nivel 11, invoca `HiveCoreBossEntity` al usar `synaptic_core`.
 
 ### Ítems, Herramientas y Consumibles (`ModItems`)
 - **Arsenal y herramientas:** `bio_scanner`, `bio_extractor`, `enzyme_lance`, `neutralizing_spore_launcher`, `symbiotic_blade`, `spore_antidote` (stack 16), `concentrated_antidote`, `purifier_grenade` (stack 16), `synaptic_suppressor` (reliquia endgame forjada con `hive_heart`), set de Armadura de Quitina (`chitin_helmet/chestplate/leggings/boots`, `ModArmorMaterials.CHITIN`).
@@ -128,7 +128,7 @@ Mod de organismo micelial subterráneo adaptativo que observa las tácticas de c
   - Asimilación agresiva de `COBBLESTONE`, madera y caminos de aldeas en `CreepingMyceliumBlock` protegiendo `BlockEntity` y zonas de Pilón.
   - Conversión de aldeanos/mobs vanilla con `MYCELIAL_INFECTION` al morir o caer bajo `25%` HP (`DamageTelemetryTracker.tryConvertInfectedMob`), curables con `SporeAntidoteItem`/`ConcentratedAntidoteItem`.
   - 4ta pestaña `Territory` en `BioScannerCodexScreen` con radar 2D interactivo (`±128m`), enlaces activos, radios de Pilones y tooltip.
-- **Marea Fúngica — Endgame Dinámico (`v0.9.0`):**
+- **Marea Fúngica (Endgame Dinámico, `v0.9.0`):**
   - Evento global temporal (`HiveMindSavedData.isFungalTideActive`, `6000` ticks, cooldown `24000`) al cruzar `75%` de amenaza (`HiveWaveDirector.handleFungalTide`): duplica carga de nodos, genera niebla violeta en cliente (`ViewportEvent.ComputeFogColor` / `RenderFog` fuera de `PurificationPylon`), muestra banner `FUNGAL TIDE` en `BioScannerHudOverlay` y sincroniza vía `HiveSyncPayload` v`"6"`.
   - Mini-Jefe `SporeBehemothEntity` (`SporeBehemothModel`, 6 texturas por rango, `180 HP`, `ServerBossEvent`, Embestida Sísmica, Lluvia de Esporas y **Escudo Micelial** con `ABSORPTION` + `REGENERATION`), dropea `TideBeaconItem` y aborta la marea al morir.
   - Estructura `SurfaceHiveFeature` (`ModFeatures.SURFACE_HIVE`) en el Overworld (`Incubator` + `Sentinel` + cofre de botín).

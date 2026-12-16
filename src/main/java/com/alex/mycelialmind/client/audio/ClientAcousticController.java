@@ -243,7 +243,7 @@ public final class ClientAcousticController {
         String namespace = loc.getNamespace();
         String path = loc.getPath();
 
-        // 1) Swarm anti-cacophony budget (applies to mycelialmind:* world sounds; never drops UI/loops/bosses/alerts)
+        // Swarm anti-cacophony budget (applies to mycelialmind:* world sounds; never drops UI/loops/bosses/alerts)
         if (MycelialClientConfig.swarmVoiceLimitingEnabled()
                 && MycelialMind.MODID.equals(namespace)
                 && sound.getSource() != SoundSource.MASTER
@@ -260,7 +260,7 @@ public final class ClientAcousticController {
             }
         }
 
-        // 2) Precompute OpenAL EFX snapshot safely on main client thread
+        // Precompute OpenAL EFX snapshot safely on main client thread
         if (sound.isRelative() || sound.getSource() == SoundSource.MASTER || sound.getSource() == SoundSource.MUSIC) {
             return;
         }

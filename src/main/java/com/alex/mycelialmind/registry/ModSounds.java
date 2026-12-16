@@ -17,9 +17,7 @@ public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(Registries.SOUND_EVENT, MycelialMind.MODID);
 
-    // =========================================================================
     // System, Hive Mind, Tactical AI, Biome Ambience & Homeostasis Events (32)
-    // =========================================================================
     public static final DeferredHolder<SoundEvent, SoundEvent> HIVE_MUTATE_TIER2 = register("hive_mutate_tier2");
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPTIC_PULSE = register("synaptic_pulse");
     public static final DeferredHolder<SoundEvent, SoundEvent> BOSS_PHASE_SHIFT = register("boss_phase_shift");
@@ -64,52 +62,50 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HIVE_THREAT_MILESTONE =
             register("hive_threat_milestone");
 
-    // =========================================================================
     // Living Entity Audio Profiles (17 entities x 4 + CHIMERA_ROAR + 5 steps = 74)
-    // =========================================================================
-    // 1. Sporeling
+    // Sporeling
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORELING_CHITTER = register("sporeling_chitter");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORELING_HURT = register("sporeling_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORELING_DEATH = register("sporeling_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORELING_BURST = register("sporeling_burst");
 
-    // 2. Chitin Brute
+    // Chitin Brute
     public static final DeferredHolder<SoundEvent, SoundEvent> CHITIN_BRUTE_GROWL = register("chitin_brute_growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHITIN_BRUTE_HURT = register("chitin_brute_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHITIN_BRUTE_DEATH = register("chitin_brute_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHITIN_BRUTE_SMASH = register("chitin_brute_smash");
 
-    // 3. Mycelial Stalker
+    // Mycelial Stalker
     public static final DeferredHolder<SoundEvent, SoundEvent> STALKER_HISS = register("stalker_hiss");
     public static final DeferredHolder<SoundEvent, SoundEvent> STALKER_HURT = register("stalker_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> STALKER_DEATH = register("stalker_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> STALKER_POUNCE = register("stalker_pounce");
 
-    // 4. Acid Spitter
+    // Acid Spitter
     public static final DeferredHolder<SoundEvent, SoundEvent> ACID_SPITTER_GURGLE = register("acid_spitter_gurgle");
     public static final DeferredHolder<SoundEvent, SoundEvent> ACID_SPITTER_HURT = register("acid_spitter_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> ACID_SPITTER_DEATH = register("acid_spitter_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> ACID_SPITTER_SPIT = register("acid_spitter_spit");
 
-    // 5. Burrower
+    // Burrower
     public static final DeferredHolder<SoundEvent, SoundEvent> BURROWER_GRIND = register("burrower_grind");
     public static final DeferredHolder<SoundEvent, SoundEvent> BURROWER_HURT = register("burrower_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> BURROWER_DEATH = register("burrower_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> BURROWER_TUNNEL = register("burrower_tunnel");
 
-    // 6. Pyro-Shroom
+    // Pyro-Shroom
     public static final DeferredHolder<SoundEvent, SoundEvent> PYRO_SHROOM_CRACKLE = register("pyro_shroom_crackle");
     public static final DeferredHolder<SoundEvent, SoundEvent> PYRO_SHROOM_HURT = register("pyro_shroom_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> PYRO_SHROOM_DEATH = register("pyro_shroom_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> PYRO_SHROOM_IGNITE = register("pyro_shroom_ignite");
 
-    // 7. Synapse Weaver
+    // Synapse Weaver
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPSE_WEAVER_HUM = register("synapse_weaver_hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPSE_WEAVER_HURT = register("synapse_weaver_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPSE_WEAVER_DEATH = register("synapse_weaver_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPSE_WEAVER_BUFF = register("synapse_weaver_buff");
 
-    // 8. Goliath Carrier
+    // Goliath Carrier
     public static final DeferredHolder<SoundEvent, SoundEvent> GOLIATH_CARRIER_THUD = register("goliath_carrier_thud");
     public static final DeferredHolder<SoundEvent, SoundEvent> GOLIATH_CARRIER_HURT = register("goliath_carrier_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> GOLIATH_CARRIER_DEATH =
@@ -117,7 +113,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GOLIATH_CARRIER_SPAWN =
             register("goliath_carrier_spawn");
 
-    // 9. Leech Parasite
+    // Leech Parasite
     public static final DeferredHolder<SoundEvent, SoundEvent> LEECH_PARASITE_SCREECH =
             register("leech_parasite_screech");
     public static final DeferredHolder<SoundEvent, SoundEvent> LEECH_PARASITE_HURT = register("leech_parasite_hurt");
@@ -125,14 +121,14 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LEECH_PARASITE_SIPHON =
             register("leech_parasite_siphon");
 
-    // 10. Colony Warden
+    // Colony Warden
     public static final DeferredHolder<SoundEvent, SoundEvent> COLONY_WARDEN_BELLOW = register("colony_warden_bellow");
     public static final DeferredHolder<SoundEvent, SoundEvent> COLONY_WARDEN_HURT = register("colony_warden_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> COLONY_WARDEN_DEATH = register("colony_warden_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> COLONY_WARDEN_SHOCKWAVE =
             register("colony_warden_shockwave");
 
-    // 11. Spore Architect
+    // Spore Architect
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_ARCHITECT_PULSE =
             register("spore_architect_pulse");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_ARCHITECT_HURT = register("spore_architect_hurt");
@@ -141,39 +137,39 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_ARCHITECT_CONSTRUCT =
             register("spore_architect_construct");
 
-    // 12. Synaptic Mimic
+    // Synaptic Mimic
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPTIC_MIMIC_ECHO = register("synaptic_mimic_echo");
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPTIC_MIMIC_HURT = register("synaptic_mimic_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPTIC_MIMIC_DEATH = register("synaptic_mimic_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPTIC_MIMIC_STRIKE =
             register("synaptic_mimic_strike");
 
-    // 13. Spore Behemoth
+    // Spore Behemoth
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_BEHEMOTH_ROAR = register("spore_behemoth_roar");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_BEHEMOTH_HURT = register("spore_behemoth_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_BEHEMOTH_DEATH = register("spore_behemoth_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_BEHEMOTH_SLAM = register("spore_behemoth_slam");
 
-    // 14. Hive Core
+    // Hive Core
     public static final DeferredHolder<SoundEvent, SoundEvent> HIVE_CORE_RESONANCE = register("hive_core_resonance");
     public static final DeferredHolder<SoundEvent, SoundEvent> HIVE_CORE_HURT = register("hive_core_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> HIVE_CORE_DEATH = register("hive_core_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> HIVE_CORE_SHIELD = register("hive_core_shield");
 
-    // 15. Apex Matriarch
+    // Apex Matriarch
     public static final DeferredHolder<SoundEvent, SoundEvent> APEX_MATRIARCH_WAIL = register("apex_matriarch_wail");
     public static final DeferredHolder<SoundEvent, SoundEvent> APEX_MATRIARCH_HURT = register("apex_matriarch_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> APEX_MATRIARCH_DEATH = register("apex_matriarch_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> APEX_MATRIARCH_BARRAGE =
             register("apex_matriarch_barrage");
 
-    // 16. Purifier Drone
+    // Purifier Drone
     public static final DeferredHolder<SoundEvent, SoundEvent> PURIFIER_DRONE_HUM = register("purifier_drone_hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> PURIFIER_DRONE_HURT = register("purifier_drone_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> PURIFIER_DRONE_DEATH = register("purifier_drone_death");
     public static final DeferredHolder<SoundEvent, SoundEvent> PURIFIER_DRONE_FIRE = register("purifier_drone_fire");
 
-    // 17. Mycelial Chimera
+    // Mycelial Chimera
     public static final DeferredHolder<SoundEvent, SoundEvent> MYCELIAL_CHIMERA_GROWL =
             register("mycelial_chimera_growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> MYCELIAL_CHIMERA_HURT =
@@ -191,9 +187,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MOB_STEP_COLOSSAL = register("mob_step_colossal");
     public static final DeferredHolder<SoundEvent, SoundEvent> MOB_STEP_HOVER = register("mob_step_hover");
 
-    // =========================================================================
     // Block Surface Families (7 DeferredSoundType x 5 = 35)
-    // =========================================================================
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOCK_MYCELIUM_BREAK = register("block_mycelium_break");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOCK_MYCELIUM_STEP = register("block_mycelium_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOCK_MYCELIUM_PLACE = register("block_mycelium_place");
@@ -260,9 +254,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BLOCK_HIVE_ALTAR_FALL =
             register("block_hive_altar_fall");
 
-    // =========================================================================
     // Active / Functional Block Events (14)
-    // =========================================================================
     public static final DeferredHolder<SoundEvent, SoundEvent> SPORE_VENT_PUFF = register("spore_vent_puff");
     public static final DeferredHolder<SoundEvent, SoundEvent> PURIFICATION_PYLON_PULSE =
             register("purification_pylon_pulse");
@@ -287,9 +279,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SYNAPTIC_BENCH_SYNTHESIZE =
             register("synaptic_bench_synthesize");
 
-    // =========================================================================
     // Items, Weapons, Armor, Consumables, Relics & Projectiles (26)
-    // =========================================================================
     public static final DeferredHolder<SoundEvent, SoundEvent> BIO_SCANNER_PING = register("bio_scanner_ping");
     public static final DeferredHolder<SoundEvent, SoundEvent> BIO_SCANNER_THERMAL_PULSE =
             register("bio_scanner_thermal_pulse");
@@ -404,9 +394,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SANCTUM_HARMONIC_CHIME =
             register("sanctum_harmonic_chime");
 
-    // =========================================================================
     // 7 DeferredSoundType Surface Families
-    // =========================================================================
     public static final DeferredSoundType MYCELIAL_FLORA_SOUNDS = new DeferredSoundType(
             0.90F,
             0.96F,

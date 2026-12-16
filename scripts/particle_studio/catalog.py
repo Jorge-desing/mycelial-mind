@@ -34,9 +34,7 @@ def _p(**kwargs: float) -> Dict[str, float]:
 
 
 SPECS: Tuple[ParticleSpec, ...] = (
-    # ------------------------------------------------------------------
     # Legacy ids (kept for ModEffects / Codex / save compatibility).
-    # ------------------------------------------------------------------
     ParticleSpec(
         "infection", "estado", 32, 3, "spore", "mycelial_violet", "elite_crimson",
         "translucent", "drift",
@@ -142,9 +140,7 @@ SPECS: Tuple[ParticleSpec, ...] = (
         "Mint spore spiral with fizz and droplet.",
         _p(seed=113),
     ),
-    # ------------------------------------------------------------------
     # New families (organic hive, combat, neural, bosses, purification).
-    # ------------------------------------------------------------------
     ParticleSpec(
         "spore_mote", "hive", 32, 3, "spore", "spore_chartreuse", "warm_ivory",
         "translucent", "drift",

@@ -5,79 +5,79 @@
 
 ## Índice General
 
-- **Capítulo 1 — Primer Brote y Telemetría** (`primer_brote`): Inicio de partida, Bio-Escáner, 4 efectos y 34 partículas
-  - [El Organismo Adaptativo](#cap1-identidad_organismica) — _Filosofía y arquitectura de Mycelial Mind v2.2.0_
-  - [Manual de Día 1](#cap1-supervivencia_dia_uno) — _Del primer brote de micelio a la Mesa Sináptica_
-  - [Bio-Escáner y Visión Térmica](#cap1-bio_scanner_telemetria) — _Tecla K, 5 pestañas, radar ±128m y códigos RGB_
-  - [Efectos de Estado (4)](#cap1-efectos_clinicos) — _Los 4 ModEffects: infección, podredumbre, perspicacia y visión_
-  - [Atlas de Partículas (34)](#cap1-atlas_particulas) — _Telemetría visual de los 34 ModParticles, cepas y presupuestos_
-- **Capítulo 2 — Mente Colmena e IA Táctica** (`mente_colmena`): 4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain
-  - [Los 4 Actos y Amenaza Global](#cap2-actos_y_amenaza) — _HiveProgressionTier: DORMANT, AWAKENED, ADAPTIVE y OVERMIND_
-  - [Motor de Metas y Maestría](#cap2-motor_metas_progresion) — _ShortTermGoal (6), MidTermGoal (5) y pilares a largo plazo_
-  - [Oleadas, Marea Fúngica y Remisión](#cap2-oleadas_marea_remision) — _Hitos 25/50/75/100%, Marea >=75% y Remisión de 20 min_
-  - [Memoria Inmune y Enrutador](#cap2-enrutamiento_memoria) — _40% directo / 60% búfer nodal (48m) con consolidación en 30s_
-  - [Estímulos (5) y Rasgos (5)](#cap2-estimulos_y_rasgos) — _StimulusType -> AdaptationTrait Nivel 1 (70) y Nivel 2 (200)_
-  - [Las 5 Sinergias (`HiveSynergy`)](#cap2-sinergias_evolutivas) — _Combinaciones compuestas al coincidir pares de rasgos_
-  - [Los 4 Hábitos del Jugador](#cap2-habitos_telemetria) — _HabitTelemetryTracker: contra-adaptaciones desde 60.0_
-  - [Engaño Pavloviano y Contramedidas](#cap2-engano_pavloviano) — _FalseEngramInjector, CounterSerum y SynapticSuppressor_
-  - [Arquitectura Nativa HiveBrain](#cap2-arquitectura_hivebrain) — _HiveBrain, HiveBehaviorTree, HiveSteeringEngine, 11 MemoryTypes y Sensor_
-  - [Doctrinas, Escuadrones y Pacing](#cap2-doctrina_escuadron_pacing) — _HiveDoctrine, HiveOrder, SwarmRole, Frenesí y Desync (5s)_
-  - [IA de Campo Vivo y Goals](#cap2-campo_batalla_vivo) — _Trauma, Carroña, Quitina Efímera, Atascos y Goals personalizados_
-- **Capítulo 3 — Bestiario y Aliados** (`bestiario`): 20 especies HiveBrain, jefes, quimeras, fauna de sima y 20 huevos
-  - [Rangos Evolutivos y Primordiales](#cap3-rangos_y_primordiales) — _BASE, MUTATED, ELITE, Primordiales y proyección vocal_
-  - [Enjambre Ligero y Parasitario](#cap3-bestiario_enjambre_ligero) — _sporeling, leech_parasite y mycelial_stalker_
-  - [Artillería Ácida y Pirófitos](#cap3-bestiario_artilleria_fuego) — _acid_spitter y pyro_shroom_
-  - [Zapadores, Tejedores y Arquitectos](#cap3-bestiario_ingenieros_soporte) — _burrower, synapse_weaver y spore_architect_
-  - [Bruto, Góliat y Mímico Sináptico](#cap3-bestiario_pesados_mimico) — _chitin_brute, goliath_carrier y synaptic_mimic_
-  - [Guardián y Behemot de Esporas](#cap3-bestiario_elite_campeon) — _colony_warden (110 HP) y spore_behemoth (200 HP)_
-  - [Jefe Overworld: Núcleo Colmena](#cap3-bestiario_jefe_hive_core) — _hive_core (350 HP) — 3 Fases y 3 Anclas Centinela_
-  - [Jefe Final: Matriarca Suprema](#cap3-bestiario_jefe_matriarca) — _apex_matriarch (600 HP) en el Micelio Profundo_
-  - [Aliados Bioforjados: Dron, Quimera y Colonia](#cap3-bestiario_aliados_quimera) — _purifier_drone, mycelial_chimera y colony_symbiont (Colonia Soberana)_
-  - [Fauna de Sima: Planeador y Guardián](#cap3-fauna_sima_micelial) — _spore_glider (polinizador) y root_keeper (guardián de Caverna Raíz)_
-  - [Proyectiles (3) y Spawn Eggs (20)](#cap3-proyectiles_y_huevos) — _acid_spit, neutralizing_spore, purifier_grenade y los 20 huevos_
-- **Capítulo 4 — Red Sináptica y Biotecnología** (`red_biotecnologia`): Nodos, Injerto, Viaje Micorrizal 96m, Mesa N1–N3, Mutágenos y Diplomacia
-  - [Los 4 Nodos Sinápticos](#cap4-nodos_y_malla_sinaptica) — _SynapticNodeType: RELAY, INCUBATOR, SENTINEL y SYMBIOTIC_
-  - [Injerto y Viaje Micorrizal](#cap4-injerto_y_viaje_micorrizal) — _Reprogramación nodal y salto rápido a 96m con Quimeras y Drones_
-  - [Acústica Micorrizal y Señuelo Eco](#cap4-acustica_micorrizal_senuelo) — _MycorrhizalAcousticTracker (32m/18m) y neural_echo_decoy (16m/20m)_
-  - [Mesa Sináptica y Niveles Lab 1–3](#cap4-mesa_investigacion_sinaptica) — _SynapticBenchBlockEntity, ranuras, tolvas y 4 síntesis base_
-  - [Simbiosis y los 5 Mutágenos](#cap4-simbiosis_mutagenos) — _SymbioticMutagen: injertos corporales, límites y riesgos_
-  - [Cismas y Diplomacia Química](#cap4-cisma_y_diplomacia_quimica) — _Cepas ORTHODOX/AMBER/CRIMSON, Pactos, Truce y Quorum_
-- **Capítulo 5 — Arsenal, Quitina y Bastión** (`arsenal_defensa`): Quitina evolutiva, armas, 4 Reliquias, Pilones y Torretas
-  - [Armadura de Quitina Evolutiva](#cap5-armadura_quitina_reactiva) — _Material chitin, DataComponents (armor_rank, trait_id) y evolución_
-  - [Arsenal de Combate y Campo](#cap5-arsenal_tactico_completo) — _Espadas, lanzas, lanzadores, granadas y herramientas de campo_
-  - [Las 4 Reliquias Endgame](#cap5-reliquias_endgame) — _TideBeacon, SynapticSuppressor, RiftCatalyst y OvermindCrown_
-  - [Defensa del Bastión y Torretas](#cap5-bastion_defensivo) — _Pilón (monument_focus), Torreta (3 tiers), Dron y Bio-Barrera_
-- **Capítulo 6 — Mundo, Dimensiones y Homeostasis** (`mundo_dimension`): Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes
-  - [Brotes, Colmenas y Simas del Overworld](#cap6-generacion_overworld_ruido) — _MycelialOutbreak, SurfaceHive, MycelialSinkhole y FastNoiseLite_
-  - [Dimensión Micelio Profundo (3 Biomas)](#cap6-micelio_profundo_y_biomas) — _Portal mycelial_rift, WfcCavernLayout y los 3 biomas_
-  - [Santuario Jigsaw y Ciudadela Matriarca](#cap6-megaestructuras_santuario_ciudadela) — _hive_sanctum (14 NBT), matriarch/twisted_citadel, Nether y End_
-  - [Homeostasis Dimensional y Quistes](#cap6-homeostasis_dimensional) — _3 etapas STABLE/IRRITATED/IMMUNE_RESPONSE, Lluvia Ácida y Quistes_
-- **Capítulo 7 — Endgame: Colonia y Ciclos** (`endgame_colonia`): Ciclos post-Matriarca, Colonia Soberana, Expediciones y Sinergias
-  - [Protocolo de Ciclos y Mutadores](#cap7-ciclos_de_la_colmena) — _Rejugabilidad post-Matriarca con 1–3 mutadores y rango S+..C_
-  - [Enclaves, Colonia y Expediciones](#cap7-enclaves_expediciones) — _Biopsia SYNAPSE, corredores 256m, asedios y Anclas Resonantes_
-  - [Sinergias Ecosistémicas de Campo](#cap7-sinergias_ecosistemicas_endgame) — _Savia, Diplomacia, Engaño Pavloviano, Quimeras y botín de jefes_
-- **Capítulo 8 — Economía, Secretos y Técnica** (`economia_referencia`): Bloques/Ítems, Recetas, Botín, 8 Secretos, Logros, Configs y Red v31
-  - [Catálogo: 29 Bloques y 67 Ítems](#cap8-catalogo_bloques_items) — _Inventario íntegro de flora, bloques e ítems registrados_
-  - [Recetario Total (43 Datapack)](#cap8-recetas_36_datapack) — _Todas las recetas de mesa, horno, ahumador y cortapiedras_
-  - [Alambique, Compostaje y Comercio](#cap8-vanilla_brew_compost_trades) — _Poción Awkward, 5 compostables NeoForge y ofertas Clérigo/Albañil_
-  - [Las 58 Tablas de Botín](#cap8-botin_48_tablas) — _27 bloques, 11 cofres, 19 entidades y aldea + multiplicadores_
-  - [Redstone (7) y Ecosistema de Mods](#cap8-redstone_y_ecosistema_mods) — _MycelialRedstoneTelemetry + HiveBrain, gdx-AI, Jade, JEI, EMI, Iris, Modonomicon_
-  - [Los 8 Secretos: Pistas de Campo](#cap8-secretos_pistas_seguras) — _Indicios de investigación experimental y ecológica sin spoilers_
-  - [Los 8 Secretos: Revelación Exacta](#cap8-secretos_revelaciones_spoiler) — _[SPOILER] Fórmulas y disparadores exactos en código_
-  - [Los 40 Logros (`advancement`)](#cap8-logros_30_advancements) — _35 logros de campaña y 5 desbloqueos automáticos de recetas_
-  - [Configuraciones (13 Cliente / 49 Servidor)](#cap8-configuracion_cliente_servidor) — _MycelialClientConfig, KeyBindings y MycelialConfig TOML completo_
-  - [Red v31, `/mycelial` y Verify](#cap8-comandos_red_y_verificacion) — _Payloads v31, /mycelial colony, field_engram y 24 verify_
-- **Capítulo 9 — Archivo de Engramas de Campo** (`archivo_engramas`): Los 10 recuerdos sinápticos descubiertos en campaña (Engramas I–X)
-  - [Engrama I: Señal de Brote](#cap9-engram_outbreak_signal) — _Registro inicial del elemento field_engram (engram_id)_
-  - [Engrama II: Floración Sináptica](#cap9-engram_synaptic_bloom) — _Topología temprana de nodos y pilones_
-  - [Engrama III: Resonancia Quitina](#cap9-engram_chitin_resonance) — _Eco estructural de hive_core_
-  - [Engrama VI: Memoria Hifal](#cap9-engram_hyphal_memory) — _Rutas micorrízicas y engramas de santuario_
-  - [Engrama IV: Presión de Marea](#cap9-engram_tide_pressure) — _Fractura multipartita de spore_behemoth_
-  - [Engrama V: Engaño del Mímico](#cap9-engram_mimic_deception) — _Mimetismo adaptativo de synaptic_mimic_
-  - [Engrama VII: Trauma Inmune](#cap9-engram_homeostasis_trauma) — _Sensibilización y quistes de deep_mycelium_
-  - [Engrama VIII: Linaje Primordial](#cap9-engram_primordial_lineage) — _Extracción genética de variantes primordiales_
-  - [Engrama IX: Réquiem Matriarcal](#cap9-engram_matriarch_requiem) — _Remisión dimensional y protocolo de enclave_
-  - [Engrama X: Ciclo de la Supramente](#cap9-engram_overmind_cycle) — _Maestría post-Matriarca con mutadores activos_
+- **Capítulo 1: Primer Brote y Telemetría** (`primer_brote`): Inicio de partida, Bio-Escáner, 4 efectos y 34 partículas
+  - [El Organismo Adaptativo](#cap1-identidad_organismica): _Filosofía y arquitectura de Mycelial Mind v2.2.0_
+  - [Manual de Día 1](#cap1-supervivencia_dia_uno): _Del primer brote de micelio a la Mesa Sináptica_
+  - [Bio-Escáner y Visión Térmica](#cap1-bio_scanner_telemetria): _Tecla K, 5 pestañas, radar ±128m y códigos RGB_
+  - [Efectos de Estado (4)](#cap1-efectos_clinicos): _Los 4 ModEffects: infección, podredumbre, perspicacia y visión_
+  - [Atlas de Partículas (34)](#cap1-atlas_particulas): _Telemetría visual de los 34 ModParticles, cepas y presupuestos_
+- **Capítulo 2: Mente Colmena e IA Táctica** (`mente_colmena`): 4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain
+  - [Los 4 Actos y Amenaza Global](#cap2-actos_y_amenaza): _HiveProgressionTier: DORMANT, AWAKENED, ADAPTIVE y OVERMIND_
+  - [Motor de Metas y Maestría](#cap2-motor_metas_progresion): _ShortTermGoal (6), MidTermGoal (5) y pilares a largo plazo_
+  - [Oleadas, Marea Fúngica y Remisión](#cap2-oleadas_marea_remision): _Hitos 25/50/75/100%, Marea >=75% y Remisión de 20 min_
+  - [Memoria Inmune y Enrutador](#cap2-enrutamiento_memoria): _40% directo / 60% búfer nodal (48m) con consolidación en 30s_
+  - [Estímulos (5) y Rasgos (5)](#cap2-estimulos_y_rasgos): _StimulusType -> AdaptationTrait Nivel 1 (70) y Nivel 2 (200)_
+  - [Las 5 Sinergias (`HiveSynergy`)](#cap2-sinergias_evolutivas): _Combinaciones compuestas al coincidir pares de rasgos_
+  - [Los 4 Hábitos del Jugador](#cap2-habitos_telemetria): _HabitTelemetryTracker: contra-adaptaciones desde 60.0_
+  - [Engaño Pavloviano y Contramedidas](#cap2-engano_pavloviano): _FalseEngramInjector, CounterSerum y SynapticSuppressor_
+  - [Arquitectura Nativa HiveBrain](#cap2-arquitectura_hivebrain): _HiveBrain, HiveBehaviorTree, HiveSteeringEngine, 11 MemoryTypes y Sensor_
+  - [Doctrinas, Escuadrones y Pacing](#cap2-doctrina_escuadron_pacing): _HiveDoctrine, HiveOrder, SwarmRole, Frenesí y Desync (5s)_
+  - [IA de Campo Vivo y Goals](#cap2-campo_batalla_vivo): _Trauma, Carroña, Quitina Efímera, Atascos y Goals personalizados_
+- **Capítulo 3: Bestiario y Aliados** (`bestiario`): 20 especies HiveBrain, jefes, quimeras, fauna de sima y 20 huevos
+  - [Rangos Evolutivos y Primordiales](#cap3-rangos_y_primordiales): _BASE, MUTATED, ELITE, Primordiales y proyección vocal_
+  - [Enjambre Ligero y Parasitario](#cap3-bestiario_enjambre_ligero): _sporeling, leech_parasite y mycelial_stalker_
+  - [Artillería Ácida y Pirófitos](#cap3-bestiario_artilleria_fuego): _acid_spitter y pyro_shroom_
+  - [Zapadores, Tejedores y Arquitectos](#cap3-bestiario_ingenieros_soporte): _burrower, synapse_weaver y spore_architect_
+  - [Bruto, Góliat y Mímico Sináptico](#cap3-bestiario_pesados_mimico): _chitin_brute, goliath_carrier y synaptic_mimic_
+  - [Guardián y Behemot de Esporas](#cap3-bestiario_elite_campeon): _colony_warden (110 HP) y spore_behemoth (200 HP)_
+  - [Jefe Overworld: Núcleo Colmena](#cap3-bestiario_jefe_hive_core): _hive_core (350 HP): 3 Fases y 3 Anclas Centinela_
+  - [Jefe Final: Matriarca Suprema](#cap3-bestiario_jefe_matriarca): _apex_matriarch (600 HP) en el Micelio Profundo_
+  - [Aliados Bioforjados: Dron, Quimera y Colonia](#cap3-bestiario_aliados_quimera): _purifier_drone, mycelial_chimera y colony_symbiont (Colonia Soberana)_
+  - [Fauna de Sima: Planeador y Guardián](#cap3-fauna_sima_micelial): _spore_glider (polinizador) y root_keeper (guardián de Caverna Raíz)_
+  - [Proyectiles (3) y Spawn Eggs (20)](#cap3-proyectiles_y_huevos): _acid_spit, neutralizing_spore, purifier_grenade y los 20 huevos_
+- **Capítulo 4: Red Sináptica y Biotecnología** (`red_biotecnologia`): Nodos, Injerto, Viaje Micorrizal 96m, Mesa N1–N3, Mutágenos y Diplomacia
+  - [Los 4 Nodos Sinápticos](#cap4-nodos_y_malla_sinaptica): _SynapticNodeType: RELAY, INCUBATOR, SENTINEL y SYMBIOTIC_
+  - [Injerto y Viaje Micorrizal](#cap4-injerto_y_viaje_micorrizal): _Reprogramación nodal y salto rápido a 96m con Quimeras y Drones_
+  - [Acústica Micorrizal y Señuelo Eco](#cap4-acustica_micorrizal_senuelo): _MycorrhizalAcousticTracker (32m/18m) y neural_echo_decoy (16m/20m)_
+  - [Mesa Sináptica y Niveles Lab 1–3](#cap4-mesa_investigacion_sinaptica): _SynapticBenchBlockEntity, ranuras, tolvas y 4 síntesis base_
+  - [Simbiosis y los 5 Mutágenos](#cap4-simbiosis_mutagenos): _SymbioticMutagen: injertos corporales, límites y riesgos_
+  - [Cismas y Diplomacia Química](#cap4-cisma_y_diplomacia_quimica): _Cepas ORTHODOX/AMBER/CRIMSON, Pactos, Truce y Quorum_
+- **Capítulo 5: Arsenal, Quitina y Bastión** (`arsenal_defensa`): Quitina evolutiva, armas, 4 Reliquias, Pilones y Torretas
+  - [Armadura de Quitina Evolutiva](#cap5-armadura_quitina_reactiva): _Material chitin, DataComponents (armor_rank, trait_id) y evolución_
+  - [Arsenal de Combate y Campo](#cap5-arsenal_tactico_completo): _Espadas, lanzas, lanzadores, granadas y herramientas de campo_
+  - [Las 4 Reliquias Endgame](#cap5-reliquias_endgame): _TideBeacon, SynapticSuppressor, RiftCatalyst y OvermindCrown_
+  - [Defensa del Bastión y Torretas](#cap5-bastion_defensivo): _Pilón (monument_focus), Torreta (3 tiers), Dron y Bio-Barrera_
+- **Capítulo 6: Mundo, Dimensiones y Homeostasis** (`mundo_dimension`): Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes
+  - [Brotes, Colmenas y Simas del Overworld](#cap6-generacion_overworld_ruido): _MycelialOutbreak, SurfaceHive, MycelialSinkhole y FastNoiseLite_
+  - [Dimensión Micelio Profundo (3 Biomas)](#cap6-micelio_profundo_y_biomas): _Portal mycelial_rift, WfcCavernLayout y los 3 biomas_
+  - [Santuario Jigsaw y Ciudadela Matriarca](#cap6-megaestructuras_santuario_ciudadela): _hive_sanctum (14 NBT), matriarch/twisted_citadel, Nether y End_
+  - [Homeostasis Dimensional y Quistes](#cap6-homeostasis_dimensional): _3 etapas STABLE/IRRITATED/IMMUNE_RESPONSE, Lluvia Ácida y Quistes_
+- **Capítulo 7: Endgame: Colonia y Ciclos** (`endgame_colonia`): Ciclos post-Matriarca, Colonia Soberana, Expediciones y Sinergias
+  - [Protocolo de Ciclos y Mutadores](#cap7-ciclos_de_la_colmena): _Rejugabilidad post-Matriarca con 1–3 mutadores y rango S+..C_
+  - [Enclaves, Colonia y Expediciones](#cap7-enclaves_expediciones): _Biopsia SYNAPSE, corredores 256m, asedios y Anclas Resonantes_
+  - [Sinergias Ecosistémicas de Campo](#cap7-sinergias_ecosistemicas_endgame): _Savia, Diplomacia, Engaño Pavloviano, Quimeras y botín de jefes_
+- **Capítulo 8: Economía, Secretos y Técnica** (`economia_referencia`): Bloques/Ítems, Recetas, Botín, 8 Secretos, Logros, Configs y Red v31
+  - [Catálogo: 29 Bloques y 67 Ítems](#cap8-catalogo_bloques_items): _Inventario íntegro de flora, bloques e ítems registrados_
+  - [Recetario Total (43 Datapack)](#cap8-recetas_36_datapack): _Todas las recetas de mesa, horno, ahumador y cortapiedras_
+  - [Alambique, Compostaje y Comercio](#cap8-vanilla_brew_compost_trades): _Poción Awkward, 5 compostables NeoForge y ofertas Clérigo/Albañil_
+  - [Las 58 Tablas de Botín](#cap8-botin_48_tablas): _27 bloques, 11 cofres, 19 entidades y aldea + multiplicadores_
+  - [Redstone (7) y Ecosistema de Mods](#cap8-redstone_y_ecosistema_mods): _MycelialRedstoneTelemetry + HiveBrain, gdx-AI, Jade, JEI, EMI, Iris, Modonomicon_
+  - [Los 8 Secretos: Pistas de Campo](#cap8-secretos_pistas_seguras): _Indicios de investigación experimental y ecológica sin spoilers_
+  - [Los 8 Secretos: Revelación Exacta](#cap8-secretos_revelaciones_spoiler): _[SPOILER] Fórmulas y disparadores exactos en código_
+  - [Los 40 Logros (`advancement`)](#cap8-logros_30_advancements): _35 logros de campaña y 5 desbloqueos automáticos de recetas_
+  - [Configuraciones (13 Cliente / 49 Servidor)](#cap8-configuracion_cliente_servidor): _MycelialClientConfig, KeyBindings y MycelialConfig TOML completo_
+  - [Red v31, `/mycelial` y Verify](#cap8-comandos_red_y_verificacion): _Payloads v31, /mycelial colony, field_engram y 24 verify_
+- **Capítulo 9: Archivo de Engramas de Campo** (`archivo_engramas`): Los 10 recuerdos sinápticos descubiertos en campaña (Engramas I–X)
+  - [Engrama I: Señal de Brote](#cap9-engram_outbreak_signal): _Registro inicial del elemento field_engram (engram_id)_
+  - [Engrama II: Floración Sináptica](#cap9-engram_synaptic_bloom): _Topología temprana de nodos y pilones_
+  - [Engrama III: Resonancia Quitina](#cap9-engram_chitin_resonance): _Eco estructural de hive_core_
+  - [Engrama VI: Memoria Hifal](#cap9-engram_hyphal_memory): _Rutas micorrízicas y engramas de santuario_
+  - [Engrama IV: Presión de Marea](#cap9-engram_tide_pressure): _Fractura multipartita de spore_behemoth_
+  - [Engrama V: Engaño del Mímico](#cap9-engram_mimic_deception): _Mimetismo adaptativo de synaptic_mimic_
+  - [Engrama VII: Trauma Inmune](#cap9-engram_homeostasis_trauma): _Sensibilización y quistes de deep_mycelium_
+  - [Engrama VIII: Linaje Primordial](#cap9-engram_primordial_lineage): _Extracción genética de variantes primordiales_
+  - [Engrama IX: Réquiem Matriarcal](#cap9-engram_matriarch_requiem): _Remisión dimensional y protocolo de enclave_
+  - [Engrama X: Ciclo de la Supramente](#cap9-engram_overmind_cycle): _Maestría post-Matriarca con mutadores activos_
 
 ---
 
@@ -588,7 +588,7 @@ Campeón de Marea y `MatriarchCitadel`. Suelta `tide_beacon`.
 ### 7. Jefe Overworld: Núcleo Colmena
 
 - **ID de Entrada:** `bestiario/bestiario_jefe_hive_core` | **Ícono:** `mycelialmind:hive_core_spawn_egg` | **Unlock:** `act_3`
-- **Resumen:** hive_core (350 HP) — 3 Fases y 3 Anclas Centinela
+- **Resumen:** hive_core (350 HP): 3 Fases y 3 Anclas Centinela
 
 #### [Libro: Cap.3 / bestiario_jefe_hive_core / Pág.1] Núcleo de la Colmena
 

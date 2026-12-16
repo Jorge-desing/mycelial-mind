@@ -20,9 +20,7 @@ import net.minecraft.world.phys.Vec3;
 public final class MycelialParticles {
     private MycelialParticles() {}
 
-    // ------------------------------------------------------------------
     // Consumables, serums & scanner (emitter contract preserved)
-    // ------------------------------------------------------------------
     public static void antidote(ServerLevel level, LivingEntity target, boolean concentrated) {
         level.sendParticles(
                 concentrated ? ModParticles.PURGE.get() : ModParticles.RECOVERY.get(),
@@ -75,9 +73,7 @@ public final class MycelialParticles {
                 0.01);
     }
 
-    // ------------------------------------------------------------------
     // Mob scenes
-    // ------------------------------------------------------------------
     public static void promotion(ServerLevel level, LivingEntity mob, boolean elite) {
         double cy = mob.getY() + mob.getBbHeight() * 0.5;
         double width = Math.max(0.35, mob.getBbWidth());
@@ -136,9 +132,7 @@ public final class MycelialParticles {
                 ModParticles.NECROTIC_MIST.get(), mob.getX(), mob.getY(0.6), mob.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
     }
 
-    // ------------------------------------------------------------------
     // Boss & tide scenes
-    // ------------------------------------------------------------------
     public static void bossPhase(ServerLevel level, LivingEntity boss, int phase) {
         double y = boss.getY() + boss.getBbHeight() * 0.5;
         level.sendParticles(ModParticles.HIVE_PULSE.get(), boss.getX(), y, boss.getZ(), 1, 0, 0, 0, 0);
@@ -193,9 +187,7 @@ public final class MycelialParticles {
                 0.04);
     }
 
-    // ------------------------------------------------------------------
     // Homeostasis scenes
-    // ------------------------------------------------------------------
     public static void homeostasis(ServerLevel level, BlockPos pos, double stress) {
         if (stress >= 70.0) {
             level.sendParticles(
@@ -246,9 +238,7 @@ public final class MycelialParticles {
                 ModParticles.ACID_SPLASH.get(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1, 0, 0, 0, 0);
     }
 
-    // ------------------------------------------------------------------
     // Purification scenes
-    // ------------------------------------------------------------------
     public static void purifier(ServerLevel level, Vec3 position, int tier) {
         level.sendParticles(
                 tier >= 2 ? ModParticles.THERMAL_RETICLE.get() : ModParticles.PURIFIER_CROSS.get(),
@@ -305,9 +295,7 @@ public final class MycelialParticles {
                 ModParticles.BIO_LUME.get(), drone.getX(), drone.getY(0.6), drone.getZ(), 4, 0.3, 0.25, 0.3, 0.01);
     }
 
-    // ------------------------------------------------------------------
     // Flora & world scenes
-    // ------------------------------------------------------------------
     public static void floraGlow(ServerLevel level, BlockPos pos) {
         level.sendParticles(
                 ModParticles.BIO_LUME.get(),
@@ -387,9 +375,7 @@ public final class MycelialParticles {
                 0.02);
     }
 
-    // ------------------------------------------------------------------
     // Generic single-type emitters (signature mirrors ServerLevel#sendParticles)
-    // ------------------------------------------------------------------
     public static void sporeMote(
             ServerLevel level, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
         emit(level, ModParticles.SPORE_MOTE.get(), x, y, z, count, dx, dy, dz, speed);

@@ -7,9 +7,7 @@ from .schema import CodexChapter, CodexEntry
 
 
 def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
-    # ==================================================================
     # CHAPTER 1: FUNDAMENTOS, DÍA 1, BIO-ESCÁNER, EFECTOS Y PARTÍCULAS
-    # ==================================================================
     ch1_entries = (
         CodexEntry(
             id="identidad_organismica",
@@ -367,9 +365,7 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 2: LOS 4 ACTOS, OLEADAS, METAS, MAREA FÚNGICA Y REMISIÓN
-    # ==================================================================
     ch2_entries = (
         CodexEntry(
             id="actos_y_amenaza",
@@ -557,9 +553,7 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 3: MEMORIA INMUNE, RASGOS, SINERGIAS, HÁBITOS Y ENGAÑO
-    # ==================================================================
     ch3_entries = (
         CodexEntry(
             id="enrutamiento_memoria",
@@ -853,9 +847,7 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 4: IA TÁCTICA (HIVEBRAIN NATIVO, GDX-AI, ESCUADRONES Y CAMPO VIVO)
-    # ==================================================================
     ch4_entries = (
         CodexEntry(
             id="arquitectura_hivebrain",

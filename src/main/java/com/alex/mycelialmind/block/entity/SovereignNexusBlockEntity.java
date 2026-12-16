@@ -367,18 +367,18 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         long now = level.getGameTime();
         colony.getOrderBoard().purgeExpired(now);
 
-        // 1. Harvest orders from marked harvest zones and immediate Nexus/outpost flora
+        // Harvest orders from marked harvest zones and immediate Nexus/outpost flora
         for (BlockPos zone : colony.getWorkZones(SovereignColonyData.WorkZoneType.HARVEST)) {
             scanHarvestCube(level, colony, zone, 3, 2, 70, now);
         }
         scanHarvestCube(level, colony, worldPosition, 6, 2, 55, now);
 
-        // 2. Excavate orders inside marked MINE zones
+        // Excavate orders inside marked MINE zones
         for (BlockPos mineAnchor : colony.getWorkZones(SovereignColonyData.WorkZoneType.MINE)) {
             scanMineCube(level, colony, mineAnchor, 2, 2, 60, now);
         }
 
-        // 3. Courier orders when INPUT chests hold items and (OUTPUT chest exists or Nexus needs biomass)
+        // Courier orders when INPUT chests hold items and (OUTPUT chest exists or Nexus needs biomass)
         if (!colony.getInputChests().isEmpty()
                 && (!colony.getOutputChests().isEmpty() || colony.getBiomassStored() < 192)) {
             for (BlockPos inputChest : colony.getInputChests()) {
@@ -390,7 +390,7 @@ public class SovereignNexusBlockEntity extends BlockEntity {
             }
         }
 
-        // 4. Architect orders for damaged Symbiotic outposts, jammed turrets, creeping mycelium, or BUILD zones
+        // Architect orders for damaged Symbiotic outposts, jammed turrets, creeping mycelium, or BUILD zones
         for (BlockPos outpost : colony.getLinkedOutposts()) {
             if (level.getBlockState(outpost).getBlock() instanceof SymbioticNodeBlock
                     && SymbiontArchitectGoal.needsArchitectAction(level, colony, outpost)) {

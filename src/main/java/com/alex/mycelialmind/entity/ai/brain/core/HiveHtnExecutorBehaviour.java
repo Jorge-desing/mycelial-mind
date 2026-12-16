@@ -98,7 +98,7 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
             return;
         }
 
-        // 1. Barrier synchronization & Quorum Fracture detection
+        // Barrier synchronization & Quorum Fracture detection
         if (this.activePrimitive.sync() == HiveHtnTask.SyncKind.BARRIER) {
             String barrierKey = this.activePrimitive.id();
             if (HiveSquadBlackboard.isBarrierBroken(level, entity.getUUID(), barrierKey, gameTime)) {
@@ -121,7 +121,7 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
             }
         }
 
-        // 2. Runtime precondition revalidation & early success check every 5 ticks
+        // Runtime precondition revalidation & early success check every 5 ticks
         if (this.worldStateSupplier != null && gameTime >= this.nextRevalidateTick) {
             this.nextRevalidateTick = gameTime + REVALIDATE_INTERVAL_TICKS;
             HiveHtnWorldState liveState = this.worldStateSupplier.apply(level, entity);
@@ -138,13 +138,13 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
             }
         }
 
-        // 3. Per-primitive timeout guard
+        // Per-primitive timeout guard
         if ((gameTime - this.activePrimitiveStartTick) >= this.activePrimitive.timeoutTicks()) {
             handleFailureAndRepair(level, entity, brain, "TIMEOUT", gameTime);
             return;
         }
 
-        // 4. Step registered handler
+        // Step registered handler
         if (this.activeHandler != null) {
             this.activeHandler.tickOrStop(level, entity, gameTime);
             if (this.activeHandler.getStatus() == Behavior.Status.STOPPED) {

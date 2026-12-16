@@ -539,7 +539,6 @@ public final class WorldgenAndOutbreakGameTests {
         java.util.function.Predicate<BlockState> isModStructure =
                 s -> !s.isAir() && !s.is(Blocks.STONE) && !s.is(Blocks.BEDROCK) && !s.is(Blocks.BARRIER);
 
-        // 1) MycelialOutbreakFeature exposes amber at its supported fissure floor
         BlockPos outbreakPos = helper.absolutePos(new BlockPos(8, 120, 8));
         fillBlocks(
                 level, outbreakPos.offset(-5, -2, -5), outbreakPos.offset(5, -1, 5), Blocks.STONE.defaultBlockState());
@@ -555,7 +554,6 @@ public final class WorldgenAndOutbreakGameTests {
         helper.assertTrue(fissureCells >= 2, "Outbreak fissure must expose supported amber near the node.");
         PurificationZoneTracker.get(level).removeNode(outbreakPos);
 
-        // 2) MatriarchCitadelPiece 6-connectivity
         BlockPos citadelCenter = helper.absolutePos(new BlockPos(26, 40, 56));
         var piece = new com.alex.mycelialmind.world.structure.MatriarchCitadelPiece(citadelCenter);
         var citadelBox = piece.getBoundingBox();
@@ -584,7 +582,6 @@ public final class WorldgenAndOutbreakGameTests {
             return;
         }
 
-        // 4) sanctum_atrium.nbt triforium stairs & walkway verification
         var atriumOpt = level.getStructureManager()
                 .get(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "hive_sanctum/sanctum_atrium"));
         if (atriumOpt.isEmpty()) {
@@ -808,8 +805,6 @@ public final class WorldgenAndOutbreakGameTests {
                             }
                         }
 
-                        // 1. Live block-by-block growth + adjacent HyphalVeinEntity tendril frame + BioScanner +
-                        // photophobic stall & wither
                         var site1 = com.alex.mycelialmind.hive.HyphalSiegeDirector.createBlindSpotSiteAt(
                                 level, hive, core1);
                         int tendrilVeinsBefore = level.getEntitiesOfClass(
@@ -850,7 +845,6 @@ public final class WorldgenAndOutbreakGameTests {
                                 && tendrilVeinsAfter == 0;
                         level.removeBlock(core1.east(5), false);
 
-                        // 2. Vulnerable core destruction collapses partial shell
                         var site2 = com.alex.mycelialmind.hive.HyphalSiegeDirector.createBlindSpotSiteAt(
                                 level, hive, core2);
                         for (int step = 0; step < 5; step++) {
@@ -910,7 +904,6 @@ public final class WorldgenAndOutbreakGameTests {
                         }
                         clearAirBox(level, doorAnchor.offset(-12, -1, -12), doorAnchor.offset(12, 5, 12));
 
-                        // 3. Full completion promotes core to INCUBATOR_NODE + Elite + Spore Cloud
                         fillBoxByYOffset(
                                 level,
                                 core3,
@@ -1057,7 +1050,6 @@ public final class WorldgenAndOutbreakGameTests {
             playerA.setPos(anchor.getX() + 2.5, anchor.getY(), anchor.getZ() + 0.5);
             playerB.setPos(anchor.getX() + 3.5, anchor.getY(), anchor.getZ() + 0.5);
 
-            // 1. First Latent Spore reveals Bio-Scanner recipe in new & existing worlds
             helper.assertTrue(
                     !playerA.getRecipeBook().contains(scannerRecipeId),
                     "Bio-Scanner recipe should start locked for fresh player");
@@ -1078,7 +1070,6 @@ public final class WorldgenAndOutbreakGameTests {
                             && playerB.getRecipeBook().contains(scannerRecipeId),
                     "Existing-world player holding Latent Spore must unlock bio_scanner recipe on sync");
 
-            // 2. Scan before combat -> INSUFFICIENT_EVIDENCE
             ItemStack scannerStack = new ItemStack(ModItems.BIO_SCANNER.get());
             playerA.setItemInHand(InteractionHand.MAIN_HAND, scannerStack);
             ModItems.BIO_SCANNER
@@ -1101,7 +1092,6 @@ public final class WorldgenAndOutbreakGameTests {
                     "Arrow hit on unadapted mob must deal damage and not mark deflection");
             sporeling.heal(20.0F);
 
-            // 3. Projectile learning phase -> LEARNING_PROJECTILE
             double threshold = MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.get();
             double midTarget = Math.max(
                     ProgressionGoalEngine.MIN_OBSERVABLE_STIMULUS_SCORE + 1.0D,
@@ -1121,7 +1111,6 @@ public final class WorldgenAndOutbreakGameTests {
                     "Mid-learning projectile stimulus must yield LEARNING_PROJECTILE (got " + dataA.getLastObservation()
                             + ")");
 
-            // 4. Activate PROJECTILE_DEFLECT -> witness real deflection -> CONFIRMED_PROJECTILE_ADAPTATION
             hive.recordStimulus(StimulusType.PROJECTILE, stimulusForScore(threshold + 15.0D), level.getGameTime());
             sporeling.applyGlobalHiveState(level, hive);
             boolean sawCanceledDeflection = false;
@@ -1152,8 +1141,6 @@ public final class WorldgenAndOutbreakGameTests {
                             && dataA.hasResearchBit(ProgressionGoalEngine.RESEARCH_BIT_ADAPTATION_IDENTIFIED),
                     "Post-adaptation scan must confirm CONFIRMED_PROJECTILE_ADAPTATION");
 
-            // 5. Pin Goal 1 (USE_TO_ADVANTAGE), check missing Bio-Extractor warning, extract sample, check missing
-            // Biomass
             com.alex.mycelialmind.network.PinExpeditionGoalPayload.applyGoalChange(
                     playerA, ProgressionGoalEngine.ExpeditionGoal.USE_TO_ADVANTAGE.id());
             helper.assertTrue(
@@ -1233,7 +1220,6 @@ public final class WorldgenAndOutbreakGameTests {
                         "Synthesizing projectile biotech must mark RESEARCH_BIT_BIOTECH_SYNTHESIZED");
             }
 
-            // 6. Switch playerA to Goal 2 (RECLAIM_CAVE), locate node, break node, check exact threat drop
             com.alex.mycelialmind.network.PinExpeditionGoalPayload.applyGoalChange(
                     playerA, ProgressionGoalEngine.ExpeditionGoal.RECLAIM_CAVE.id());
             helper.assertTrue(
@@ -1276,7 +1262,6 @@ public final class WorldgenAndOutbreakGameTests {
                             && Math.abs(dataA.getLastThreatDrop() - expectedDrop) < 0.02D,
                     "Destroying node must record exact threat drop for player A");
 
-            // 7. Save/load NBT persistence & dimension change preservation
             CompoundTag savedA = dataA.serializeNBT(level.registryAccess());
             PlayerDiscoveryData restoredA = new PlayerDiscoveryData();
             restoredA.deserializeNBT(level.registryAccess(), savedA);
@@ -1329,7 +1314,6 @@ public final class WorldgenAndOutbreakGameTests {
         BlockPos protectedBedrock = outbreakGround.offset(1, 0, 1);
 
         try {
-            // 1. MycelialOutbreakFeature on MYCELIAL_STONE with BlockEntity/Bedrock protection
             fillBoxByYOffset(
                     level,
                     outbreakGround,
@@ -1361,7 +1345,6 @@ public final class WorldgenAndOutbreakGameTests {
                     level.getBlockState(protectedBedrock).is(Blocks.BEDROCK),
                     "Outbreak must never overwrite indestructible bedrock.");
 
-            // 2. Purification Pylon blocks Outbreak placement inside protected radius
             fillBoxByYOffset(
                     level,
                     protectedGround,
@@ -1380,7 +1363,6 @@ public final class WorldgenAndOutbreakGameTests {
             helper.assertFalse(
                     placedProtected, "MycelialOutbreakFeature must not generate inside a Purification Pylon zone.");
 
-            // 3. SurfaceHiveFeature rejects water and generates a continuous 4-step crypt stairwell
             tracker.clearAll();
             fillPlatform(level, waterHiveOrigin, -4, 4, -4, 4, -1, Blocks.WATER.defaultBlockState());
             boolean placedWaterHive = com.alex.mycelialmind.world.SurfaceHiveFeature.generateHiveAt(
@@ -1427,7 +1409,6 @@ public final class WorldgenAndOutbreakGameTests {
         BlockPos lowerCaveGround = surfaceGround.below(24);
 
         try {
-            // 1. Low-ceiling subterranean cave (headroom = 5) generates a fissure
             fillBlocks(
                     level, caveGround.offset(-4, -1, -4), caveGround.offset(4, 0, 4), Blocks.STONE.defaultBlockState());
             clearAirBox(level, caveGround.offset(-4, 1, -4), caveGround.offset(4, 5, 4));
@@ -1447,7 +1428,6 @@ public final class WorldgenAndOutbreakGameTests {
                     .count();
             helper.assertTrue(caveAmber >= 2, "Cave fissure must expose amber in its floor.");
 
-            // 2. Surface outbreak above a subterranean cavern weaves vertical taproot & links both nodes
             tracker.clearAll();
             fillBlocks(
                     level,
@@ -1769,7 +1749,6 @@ public final class WorldgenAndOutbreakGameTests {
         BlockPos spawnOutbreakOrigin = new BlockPos(spawnPos.getX(), 200, spawnPos.getZ());
 
         try {
-            // 1) Steep cliff (deltaY = 5 > 3) must reject SurfaceHiveFeature without leaking tracker reservation
             clearAirBox(level, hiveOrigin.offset(-11, -6, -11), hiveOrigin.offset(11, 16, 11));
             fillBlocks(
                     level,
@@ -1784,14 +1763,11 @@ public final class WorldgenAndOutbreakGameTests {
                     tracker.findNearestEnemyNode(hiveOrigin, 16) == null,
                     "Rejected cliff hive must not reserve nodes in PurificationZoneTracker.");
 
-            // 2) Flooded surface origin must reject SurfaceHiveFeature
             level.setBlock(hiveOrigin, Blocks.WATER.defaultBlockState(), 18);
             boolean fluidHive =
                     com.alex.mycelialmind.world.SurfaceHiveFeature.generateHiveAt(level, hiveOrigin, level.getRandom());
             helper.assertFalse(fluidHive, "SurfaceHiveFeature must reject waterlogged surface origins.");
 
-            // 3) Gentle 2-block slope (deltaY = 2 <= 3) must succeed with organic foundation & zero floating perimeter
-            // blocks
             clearAirBox(level, hiveOrigin.offset(-11, -8, -11), hiveOrigin.offset(11, 16, 11));
             fillBlocks(
                     level,
@@ -1821,8 +1797,6 @@ public final class WorldgenAndOutbreakGameTests {
                             + " fluid=" + terrainStats.fluidIntrusionViolations());
             tracker.clearAll();
 
-            // 4) Subterranean lava pocket must reject MycelialSinkholeFeature without reserving sinkhole; dry column
-            // succeeds
             fillBoxByYOffset(
                     level,
                     sinkOrigin,
@@ -1849,7 +1823,6 @@ public final class WorldgenAndOutbreakGameTests {
                     level, sinkOrigin, level.getRandom());
             helper.assertTrue(drySink, "MycelialSinkholeFeature must succeed once subterranean column is dry.");
 
-            // 5) Overworld surface outbreak via worldgen Feature.place must honor permanent spawn safe zone
             fillBlocks(
                     level,
                     spawnOutbreakOrigin.offset(-5, -2, -5),
@@ -2066,7 +2039,6 @@ public final class WorldgenAndOutbreakGameTests {
         ServerLevel level = helper.getLevel();
         var registries = level.registryAccess();
 
-        // 1. Processor list includes FluidClear + FoundationPillar + ArchitecturalAccent + Rule + Protected
         var procList = registries
                 .registryOrThrow(Registries.PROCESSOR_LIST)
                 .get(com.alex.mycelialmind.world.ModWorldgenKeys.ARCHITECTURAL_REFLECTION);
@@ -2081,7 +2053,6 @@ public final class WorldgenAndOutbreakGameTests {
                 hasFluidClear && hasPillar,
                 "Expected MycelialFluidClearProcessor and MycelialFoundationPillarProcessor in architectural_reflection.");
 
-        // 2. All 3 deep_mycelium biome-specific placed features registered
         var pfReg = registries.registryOrThrow(Registries.PLACED_FEATURE);
         helper.assertTrue(
                 pfReg.containsKey(com.alex.mycelialmind.world.ModWorldgenKeys.DEEP_MYCELIUM_STALACTITES_PF)
@@ -2089,7 +2060,6 @@ public final class WorldgenAndOutbreakGameTests {
                         && pfReg.containsKey(com.alex.mycelialmind.world.ModWorldgenKeys.SANCTUM_AMBER_MONOLITH_PF),
                 "Expected all 3 Deep Mycelium biome terrain features registered.");
 
-        // 3. Unit behavior of MycelialFluidClearProcessor & MycelialFoundationPillarProcessor inside test area
         BlockPos boxMin = helper.absolutePos(new BlockPos(1, 6, 1));
         BlockPos boxMax = helper.absolutePos(new BlockPos(19, 29, 19));
         try {
@@ -2141,7 +2111,6 @@ public final class WorldgenAndOutbreakGameTests {
                     level.getBlockState(overhangPos.below(2)).isAir(),
                     "MycelialFoundationPillarProcessor must extend foundation column downward to cavern floor.");
 
-            // 4. All 3 DeepMyceliumTerrainFeature variants generate cleanly
             BlockPos stalactiteCeil = helper.absolutePos(new BlockPos(14, 26, 6));
             level.setBlock(stalactiteCeil, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 18);
             level.setBlock(
@@ -2218,7 +2187,6 @@ public final class WorldgenAndOutbreakGameTests {
         BlockPos netherCenter = helper.absolutePos(new BlockPos(12, 45, 12));
         BlockPos endCenter = helper.absolutePos(new BlockPos(32, 58, 12));
         try {
-            // 1. Place dry supporting ground under both test footprints
             fillPlatform(level, netherCenter, -8, 8, -8, 8, -1, Blocks.NETHERRACK.defaultBlockState());
             fillPlatform(level, endCenter, -8, 8, -8, 8, -1, Blocks.END_STONE.defaultBlockState());
 
@@ -2260,7 +2228,6 @@ public final class WorldgenAndOutbreakGameTests {
                     level.getBlockState(endCenter.offset(2, 1, 0)).is(Blocks.CHEST),
                     "EndSpirePiece must place treasure chest.");
 
-            // 2. Verify zero disconnected mod-structure blocks inside both pieces
             var netherDisconnected = com.alex.mycelialmind.world.structure.VoxelStructureOps.findDisconnectedPositions(
                     level,
                     netherPiece.getBoundingBox(),
@@ -2284,7 +2251,6 @@ public final class WorldgenAndOutbreakGameTests {
                     endDisconnected.isEmpty(),
                     "Expected 0 disconnected blocks in EndSpirePiece, found " + endDisconnected.size());
 
-            // 3. Verify live StructureSets registered in Level.NETHER & Level.END
             ServerLevel netherLevel = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
             ServerLevel endLevel = level.getServer().getLevel(net.minecraft.world.level.Level.END);
             helper.assertTrue(
@@ -2304,7 +2270,6 @@ public final class WorldgenAndOutbreakGameTests {
                     endGrid.structureSetRegistered() && endGrid.separationInvariantOk(),
                     "Expected End Spire StructureSet registered with valid separation.");
 
-            // 4. Verify MycelialBiomeDegradeProcessor guards & CaveBiomeDegradeStyle adaptation
             helper.assertTrue(
                     com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.isDegradableShellBlock(
                             Blocks.DEEPSLATE_BRICKS.defaultBlockState()),
@@ -2322,8 +2287,6 @@ public final class WorldgenAndOutbreakGameTests {
                             .is(Blocks.MOSS_BLOCK),
                     "LUSH degrade should produce moss_block at floor hash 0.");
 
-            // 5. Verify dimensional chest loot tables roll valid items without endgame leak & foundation processor
-            // grounds Nether/End floors
             var reloadables = level.getServer().reloadableRegistries();
             var chestParams = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
                     .withParameter(

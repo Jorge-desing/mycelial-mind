@@ -7,9 +7,7 @@ from .schema import CodexChapter, CodexEntry
 
 
 def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
-    # ==================================================================
     # CHAPTER 9: FLORA, 24 BLOQUES, 53 ÍTEMS, 37 RECETAS, BREW Y 49 LOOT
-    # ==================================================================
     ch9_blocks_items_pages = (
         *chunk_paired_blocks(
             "flora_eco",
@@ -758,9 +756,7 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 10: MUNDO, ESTRUCTURAS, MICELIO PROFUNDO Y HOMEOSTASIS
-    # ==================================================================
     ch10_entries = (
         CodexEntry(
             id="generacion_overworld_ruido",
@@ -1132,9 +1128,7 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 11: SECRETOS (8), LOGROS (30), REDSTONE Y COMPATIBILIDAD
-    # ==================================================================
     ch11_entries = (
         CodexEntry(
             id="secretos_pistas_seguras",
@@ -1802,9 +1796,7 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 12: ARQUITECTURA VISUAL/AUDIO, 48 CONFIGS, RED Y COMANDOS
-    # ==================================================================
     all_181_sounds = [
         "hive_mutate_tier2", "synaptic_pulse", "boss_phase_shift", "suppressor_discharge",
         "fungal_tide_horn", "squad_desync", "corrosive_jam", "immune_surge",

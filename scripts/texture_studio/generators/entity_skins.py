@@ -1390,11 +1390,9 @@ def _add_wear(rgba: np.ndarray, w: int, h: int, seed: int) -> None:
 
 
 
-# ---------------------------------------------------------------------------
 # Species signature pass (v2): bold 1px marks that survive 5-16 px cube faces.
 # Applied after posterization and before the bevel/eyes so every species keeps a
 # readable identity in-game without adding camouflage noise.
-# ---------------------------------------------------------------------------
 def _sig_dot(rgba: np.ndarray, x: int, y: int, color: np.ndarray, blend: float = 0.75) -> None:
     h, w = rgba.shape[:2]
     if 0 <= x < w and 0 <= y < h:

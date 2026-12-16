@@ -83,9 +83,9 @@ def export_markdown(book: CodexBook, report: CoverageReport, repo_root: Path, ou
     ]
 
     for ch in book.chapters:
-        lines.append(f"- **Capítulo {ch.number} — {ch.title.es}** (`{ch.id}`): {ch.subtitle.es}")
+        lines.append(f"- **Capítulo {ch.number}: {ch.title.es}** (`{ch.id}`): {ch.subtitle.es}")
         for entry in ch.entries:
-            lines.append(f"  - [{entry.title.es}](#cap{ch.number}-{entry.id}) — _{entry.subtitle.es}_")
+            lines.append(f"  - [{entry.title.es}](#cap{ch.number}-{entry.id}): _{entry.subtitle.es}_")
     lines.extend(["", "---", ""])
 
     for ch in book.chapters:
@@ -473,7 +473,7 @@ def export_vanilla_written_books(book: CodexBook, repo_root: Path, out_dir: Path
 
         # Ready-to-use /give snippets for command blocks / creative Lecterns
         cmd_lines = [
-            f"# Minecraft 1.21.1 /give commands ({lang_dir}) — Execute from Command Block if length > 256 chars",
+            f"# Minecraft 1.21.1 /give commands ({lang_dir}). Execute from Command Block if length > 256 chars",
             "",
         ]
         for v in volumes:

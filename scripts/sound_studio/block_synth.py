@@ -145,9 +145,7 @@ def _micro_arc_zaps(
     return out
 
 
-# =============================================================================
 # 7 Independent Block Material Physical-Modeling Engines
-# =============================================================================
 
 def _surf_mycelium(action: str, n: int, dur: float, bf: float, rng: np.random.Generator) -> np.ndarray:
     """Warm damp fibrous fungal carpet & root tendrils (no metallic ring, no cartoon bubbles)."""
@@ -521,9 +519,7 @@ def synthesize_block_surface(
     return engine(action, n, duration, base_freq, rng)
 
 
-# =============================================================================
 # 14 Bespoke Multi-Stage Functional Block Synthesizers
-# =============================================================================
 
 def synthesize_block_functional(
     sound_id: str,

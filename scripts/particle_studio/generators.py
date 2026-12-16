@@ -104,9 +104,7 @@ def _seed(spec: ParticleSpec) -> float:
     return float(spec.params.get("seed", 7))
 
 
-# ----------------------------------------------------------------------
 # Shape recipes
-# ----------------------------------------------------------------------
 def _shape_spore(xx, yy, s: ParticleSpec, t: float, rgba) -> None:
     p = s.params
     squash = float(p.get("squash", 1.0))

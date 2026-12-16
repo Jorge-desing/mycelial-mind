@@ -142,7 +142,7 @@
   "book.mycelialmind.mycelial_codex.bestiario.bestiario_ingenieros_soporte.page3.entity_name": "Arquitecto de Esporas",
   "book.mycelialmind.mycelial_codex.bestiario.bestiario_ingenieros_soporte.page3.text": "**28 HP | 4 Dmg | 3 Arm | 0.27 Vel**\nConstructor (`BuildColonyGoal`): levanta nuevos `mycelial_node` fuera de zonas con Pilón.",
   "book.mycelialmind.mycelial_codex.bestiario.bestiario_ingenieros_soporte.page3.title": "Arquitecto de Esporas",
-  "book.mycelialmind.mycelial_codex.bestiario.bestiario_jefe_hive_core.description": "hive_core (350 HP) — 3 Fases y 3 Anclas Centinela",
+  "book.mycelialmind.mycelial_codex.bestiario.bestiario_jefe_hive_core.description": "hive_core (350 HP): 3 Fases y 3 Anclas Centinela",
   "book.mycelialmind.mycelial_codex.bestiario.bestiario_jefe_hive_core.name": "Jefe Overworld: Núcleo Colmena",
   "book.mycelialmind.mycelial_codex.bestiario.bestiario_jefe_hive_core.page1.entity_name": "Núcleo de la Colmena",
   "book.mycelialmind.mycelial_codex.bestiario.bestiario_jefe_hive_core.page1.text": "**350 HP | 14 Dmg | 10 Arm | 350 XP**\n`hive_altar`. F1: ácido x3. F2 (65–30%): invulnerable con **3 `sentinel_node`**.",

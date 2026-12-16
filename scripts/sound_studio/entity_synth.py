@@ -159,9 +159,7 @@ def synthesize_entity_sound(
     mf = max(1.0, float(mod_freq) * float(rng.uniform(0.92, 1.08)))
     pjit = float(rng.uniform(0.0, 2.0 * np.pi))
 
-    # =========================================================================
     # 1. SPORELING — Hyper-agile fungal-spore scout (spongy cap + hyphae chirps)
-    # =========================================================================
     if sound_id.startswith("sporeling_"):
         action = sound_id.split("_", 1)[1]
         if action == "chitter":
@@ -202,9 +200,7 @@ def synthesize_entity_sound(
         cap = fungal_cap_resonance(n, bf * 0.62, rng, decay=0.10, sponginess=0.82) * 0.58
         return _cavern_reverb(wave + sac + cap, rng, wet=0.18, rt60=0.36, lp_hz=5600.0)
 
-    # =========================================================================
     # 2. CHITIN BRUTE — Heavy fungal-armored monstrous shock-trooper
-    # =========================================================================
     if sound_id.startswith("chitin_brute_"):
         action = sound_id.split("chitin_brute_", 1)[1]
         plate_ratios = (1.0, 2.28, 3.95, 6.10)
@@ -248,9 +244,7 @@ def synthesize_entity_sound(
         debris = _sos_bandpass(brown * 0.8 + pink * 0.5, 45.0, 1100.0) * exp_decay(t, dur * 0.36) * 0.80
         return _cavern_reverb(np.tanh((sub + armor_slam + cap_boom + puff + debris) * 1.4), rng, wet=0.26, rt60=0.54, lp_hz=2400.0)
 
-    # =========================================================================
     # 3. MYCELIAL STALKER — Razor-clawed fungal-hyphae ambush predator
-    # =========================================================================
     if sound_id.startswith("stalker_"):
         action = sound_id.split("stalker_", 1)[1]
         if action == "hiss":
@@ -283,9 +277,7 @@ def synthesize_entity_sound(
         hyphae = mycelial_hyphae_tear(n, rng, base_freq=bf * 0.60, count=4, wetness=0.45) * 0.58
         return _cavern_reverb(np.tanh((whoosh + slash * 0.88 + hyphae) * 1.3), rng, wet=0.16, rt60=0.34, lp_hz=6800.0)
 
-    # =========================================================================
     # 4. ACID SPITTER — Peristaltic corrosive spore-sac bio-artillery
-    # =========================================================================
     if sound_id.startswith("acid_spitter_"):
         action = sound_id.split("acid_spitter_", 1)[1]
         if action == "gurgle":
@@ -331,9 +323,7 @@ def synthesize_entity_sound(
         wave[draw_n:] = np.tanh((ptoo + sac_ej + spray) * 1.28)
         return _cavern_reverb(wave, rng, wet=0.15, rt60=0.34, lp_hz=5200.0)
 
-    # =========================================================================
     # 5. BURROWER — Subterranean fungal-root tearing mandible beetle
-    # =========================================================================
     if sound_id.startswith("burrower_"):
         action = sound_id.split("burrower_", 1)[1]
         if action == "grind":
@@ -367,9 +357,7 @@ def synthesize_entity_sound(
         pebbles = _chitin_modal_hits(n, rng, bf * 3.0, 6, 0.032, spread_frac=0.75) * 0.62
         return _cavern_reverb(np.tanh((sub + crush + hyphae + pebbles) * 1.35), rng, wet=0.25, rt60=0.52, lp_hz=2900.0)
 
-    # =========================================================================
     # 6. PYRO-SHROOM — Volatile swollen ember-fungal bomb
-    # =========================================================================
     if sound_id.startswith("pyro_shroom_"):
         action = sound_id.split("pyro_shroom_", 1)[1]
         if action == "crackle":
@@ -407,9 +395,7 @@ def synthesize_entity_sound(
             ticks[pos : pos + tlen] += _sos_bandpass(rng.normal(0, 1, tlen), 2200.0, 9200.0) * exp_decay(tt, 0.004) * 0.75
         return _cavern_reverb(np.tanh((kettle + cap_swell + jet + ticks) * 1.3) * adsr_envelope(n, 0.03, 0.15, 0.75, 0.14), rng, wet=0.16, rt60=0.35, lp_hz=6800.0)
 
-    # =========================================================================
     # 7. SYNAPSE WEAVER — Eerie fungal-mycelial neural spore caster
-    # =========================================================================
     if sound_id.startswith("synapse_weaver_"):
         action = sound_id.split("synapse_weaver_", 1)[1]
         q_ratios = (1.0, 1.46, 2.24, 3.38)
@@ -454,9 +440,7 @@ def synthesize_entity_sound(
         sac = spore_sac_burst(n, rng, base_freq=bf * 0.80, pressure=0.65, duration_frac=0.80) * 0.58
         return _cavern_reverb(wave * 0.9 + sac, rng, wet=0.26, rt60=0.56, lp_hz=4800.0)
 
-    # =========================================================================
     # 8. GOLIATH CARRIER — Bloated fungal brood-sac colossus
-    # =========================================================================
     if sound_id.startswith("goliath_carrier_"):
         action = sound_id.split("goliath_carrier_", 1)[1]
         if action == "thud":
@@ -499,9 +483,7 @@ def synthesize_entity_sound(
         brood[brood_s:] = _fm_tone(bt, 600.0 * (1.0 + 0.25 * np.sin(2.0 * np.pi * 16.0 * bt)), 90.0, 2.0) * adsr_envelope(len(bt), 0.08, 0.25, 0.45, 0.38) * 0.52
         return _cavern_reverb(np.tanh((tear + sac_pop + brood) * 1.3), rng, wet=0.22, rt60=0.46, lp_hz=4000.0)
 
-    # =========================================================================
     # 9. LEECH PARASITE — Lamprey spore-sucker & hyphae sap siphon
-    # =========================================================================
     if sound_id.startswith("leech_parasite_"):
         action = sound_id.split("leech_parasite_", 1)[1]
         if action == "screech":
@@ -537,9 +519,7 @@ def synthesize_entity_sound(
         hyphae = mycelial_hyphae_tear(n, rng, base_freq=bf * 0.60, count=4, wetness=0.75) * 0.48
         return _cavern_reverb(wave + hyphae + _wet_squelch_layer(n, rng, bf * 0.8, 5, intensity=0.75), rng, wet=0.15, rt60=0.34, lp_hz=5600.0)
 
-    # =========================================================================
     # 10. COLONY WARDEN — Fungal-armored pretorian commander (deep root horn)
-    # =========================================================================
     if sound_id.startswith("colony_warden_"):
         action = sound_id.split("colony_warden_", 1)[1]
         shield_ratios = (1.0, 1.48, 2.18, 3.25, 4.55)
@@ -591,9 +571,7 @@ def synthesize_entity_sound(
         wave[charge_n:] = np.tanh((sub_blast + cap_slam + puff + roar) * 1.35)
         return _cavern_reverb(wave, rng, wet=0.28, rt60=0.64, lp_hz=2800.0)
 
-    # =========================================================================
     # 11. SPORE ARCHITECT — Hyphae-weaving fungal sculptor
-    # =========================================================================
     if sound_id.startswith("spore_architect_"):
         action = sound_id.split("spore_architect_", 1)[1]
         if action == "pulse":
@@ -628,9 +606,7 @@ def synthesize_entity_sound(
         chord[chord_s:] = fungal_cap_resonance(n - chord_s, bf * 0.95, rng, decay=0.22, sponginess=0.70) * 0.95
         return _cavern_reverb(weave + thud + sac + chord, rng, wet=0.24, rt60=0.50, lp_hz=4800.0)
 
-    # =========================================================================
     # 12. SYNAPTIC MIMIC — Double-voice fungal gourd shapeshifter
-    # =========================================================================
     if sound_id.startswith("synaptic_mimic_"):
         action = sound_id.split("synaptic_mimic_", 1)[1]
         delay_ms = float(rng.uniform(13.0, 22.0))
@@ -660,9 +636,7 @@ def synthesize_entity_sound(
         sac = spore_sac_burst(n, rng, base_freq=bf * 0.80, pressure=0.72, duration_frac=0.65) * 0.58
         return _cavern_reverb(_comb_echo(warp + cap_hit + sac, delay_ms=16.0, feedback=0.62), rng, wet=0.19, rt60=0.40, lp_hz=5800.0)
 
-    # =========================================================================
     # 13. PURIFIER DRONE — Symbiotic fungal-spore hover escort (organic gourd + wings)
-    # =========================================================================
     if sound_id.startswith("purifier_drone_"):
         action = sound_id.split("purifier_drone_", 1)[1]
         if action == "hum":
@@ -712,9 +686,7 @@ def synthesize_entity_sound(
         hyphae = mycelial_hyphae_tear(n, rng, base_freq=bf * rng.uniform(0.75, 1.15), count=3, wetness=0.50) * 0.45
         return _cavern_reverb(_sos_highpass(pop_d + cap_knock + hyphae, 120.0), rng, wet=0.14, rt60=0.30, lp_hz=5800.0)
 
-    # =========================================================================
     # 13b. COLONY SYMBIONT — Symbiotic fungal-root worker & guardian caste
-    # =========================================================================
     if sound_id.startswith("colony_symbiont_"):
         action = sound_id.removeprefix("colony_symbiont_")
         if action == "ambient":
@@ -749,9 +721,7 @@ def synthesize_entity_sound(
         sac = spore_sac_burst(n, rng, base_freq=bf * 0.90, pressure=0.60, duration_frac=0.70) * 0.46
         return _cavern_reverb(np.tanh((wave + sac) * 1.15), rng, wet=0.25, rt60=0.56, lp_hz=5400.0)
 
-    # =========================================================================
     # 14. MYCELIAL CHIMERA — Monstrous fungal-apex companion
-    # =========================================================================
     if sound_id.startswith("mycelial_chimera_") or sound_id == "chimera_roar":
         if sound_id == "mycelial_chimera_growl":
             f_g = bf * (1.00 - 0.18 * (t / dur) + 0.05 * np.sin(2.0 * np.pi * mf * t + pjit))
@@ -791,9 +761,7 @@ def synthesize_entity_sound(
         cap = fungal_cap_resonance(n, bf * 1.15, rng, decay=0.11, sponginess=0.65) * 0.65
         return _cavern_reverb(np.tanh((slash + hyphae + cap) * 1.3), rng, wet=0.17, rt60=0.36, lp_hz=5200.0)
 
-    # =========================================================================
     # 14b. SPORE GLIDER & ROOT KEEPER — Sinkhole Vertical Fungal Fauna
-    # =========================================================================
     if sound_id.startswith("spore_glider_"):
         action = sound_id.removeprefix("spore_glider_")
         if action == "ambient":
@@ -869,9 +837,7 @@ def synthesize_entity_sound(
         wave[s0:] = np.tanh((sub + roots + cap + grit) * 1.35)
         return _cavern_reverb(wave, rng, wet=0.23, rt60=0.52, lp_hz=3000.0)
 
-    # =========================================================================
     # 15. ANATOMICAL STEP PROFILES (4) — Fungal-Mycelial Surface Response
-    # =========================================================================
     if sound_id == "mob_step_chitin":
         wave = np.zeros(n, dtype=np.float64)
         for idx, pos in enumerate((0, min(n - 48, int(SAMPLE_RATE * rng.uniform(0.028, 0.052))))):

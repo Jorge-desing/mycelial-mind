@@ -2283,8 +2283,6 @@ public final class MycelialGameTests {
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 
-        // 1. Turret T2 upgrade must reject Chitin Plate, reject Act I core, and accept core once Act II (AWAKENED) is
-        // reached
         BlockPos turretPos = helper.absolutePos(new BlockPos(2, 1, 2));
         level.setBlockAndUpdate(turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
         boolean rejectedPlate = false;
@@ -2300,7 +2298,6 @@ public final class MycelialGameTests {
         hive.resetAll();
         level.removeBlock(turretPos, false);
 
-        // 2. BioExtractor must reject full-HP and 55%-HP mobs, allowing weakened mob (<= 50% HP) with active trait
         var mob = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 4, 1, 4);
         mob.applyHiveTraits(java.util.EnumSet.of(AdaptationTrait.MELEE_THORNS));
         ItemStack extractor = new ItemStack(ModItems.BIO_EXTRACTOR.get());
@@ -2317,7 +2314,6 @@ public final class MycelialGameTests {
         hive.resetAll();
         mob.discard();
 
-        // 3. BioExtractor must reject dormant MycelialNode (0% threat / no traits)
         BlockPos nodePos = helper.absolutePos(new BlockPos(3, 1, 2));
         level.setBlockAndUpdate(nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
         player.getCooldowns().removeCooldown(ModItems.BIO_EXTRACTOR.get());
@@ -2328,7 +2324,6 @@ public final class MycelialGameTests {
         var dormantNodeRes = extractor.getItem().useOn(nodeCtx);
         level.removeBlock(nodePos, false);
 
-        // 4. MatriarchAltarBlock must reject cheap SYNAPTIC_CORE offering
         BlockPos altarPos = helper.absolutePos(new BlockPos(5, 1, 2));
         level.setBlockAndUpdate(altarPos, ModBlocks.MATRIARCH_ALTAR.get().defaultBlockState());
         var altarHit = new BlockHitResult(Vec3.atCenterOf(altarPos), Direction.UP, altarPos, false);
@@ -2499,7 +2494,6 @@ public final class MycelialGameTests {
         var server = level.getServer();
         var tracker = PurificationZoneTracker.get(level);
 
-        // 1. Verify 4 new entity loot tables
         for (String entityId : List.of("spore_architect", "spore_behemoth", "purifier_drone", "mycelial_chimera")) {
             LootTable table = server.reloadableRegistries()
                     .getLootTable(ResourceKey.create(
@@ -2511,7 +2505,6 @@ public final class MycelialGameTests {
             }
         }
 
-        // 2. Verify 5 new advancements
         for (String advId : List.of(
                 "synaptic_graft_network",
                 "chemical_diplomat",
@@ -2525,7 +2518,6 @@ public final class MycelialGameTests {
             }
         }
 
-        // 3. Verify 4 new SoundEvents
         if (ModSounds.FUNGAL_TIDE_HORN.get() == null
                 || ModSounds.SQUAD_DESYNC.get() == null
                 || ModSounds.CHIMERA_ROAR.get() == null
@@ -2536,7 +2528,6 @@ public final class MycelialGameTests {
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 
-        // 4. PurifierDrone maintenance & Bio-Scanner inspection
         var drone = helper.spawnWithNoFreeWill(ModEntities.PURIFIER_DRONE.get(), 3, 2, 3);
         drone.setHealth(40.0F);
         drone.setJammedTicks(60);
@@ -2548,7 +2539,6 @@ public final class MycelialGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BIO_SCANNER.get()));
         var droneScanRes = player.interactOn(drone, InteractionHand.MAIN_HAND);
 
-        // 5. MycelialMob & Chimera Bio-Scanner inspection
         var sporeling = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 4, 2, 4);
         var chimera = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_CHIMERA.get(), 5, 2, 5);
         var mobScanRes = player.interactOn(sporeling, InteractionHand.MAIN_HAND);
@@ -2558,7 +2548,6 @@ public final class MycelialGameTests {
         sporeling.discard();
         chimera.discard();
 
-        // 6. PurificationTurret unjamming + Bio-Scanner block inspection
         BlockPos turretPos = helper.absolutePos(new BlockPos(2, 1, 2));
         level.setBlockAndUpdate(turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
         boolean turretUnjammed = false;
@@ -2586,7 +2575,6 @@ public final class MycelialGameTests {
         }
         level.removeBlock(turretPos, false);
 
-        // 7. SymbioticNode stability recharge (+15%) + Bio-Scanner inspection
         BlockPos nodePos = helper.absolutePos(new BlockPos(4, 1, 2));
         level.setBlockAndUpdate(nodePos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
         tracker.addNode(nodePos, SynapticNodeType.SYMBIOTIC);
@@ -2645,7 +2633,6 @@ public final class MycelialGameTests {
         var server = level.getServer();
         var registries = server.reloadableRegistries();
 
-        // 1. All 9 structure chest loot tables exist and are non-empty
         for (ResourceKey<LootTable> chestKey : com.alex.mycelialmind.world.MycelialLootSystem.ALL_CHEST_TABLES) {
             if (registries.getLootTable(chestKey) == LootTable.EMPTY) {
                 helper.fail("Missing chest loot table: " + chestKey.location());
@@ -2653,7 +2640,6 @@ public final class MycelialGameTests {
             }
         }
 
-        // 2. All 17 entity tables and 8 enriched block/node tables exist
         for (String entityId : List.of(
                 "sporeling",
                 "chitin_brute",
@@ -2698,7 +2684,6 @@ public final class MycelialGameTests {
             }
         }
 
-        // 3. Rolling chest tables across multiple seeds produces varied items and respects 4-Act gating
         var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
                 .withParameter(
                         net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN,
@@ -2730,7 +2715,6 @@ public final class MycelialGameTests {
             return;
         }
 
-        // 4. Adaptive mob drops produce real coded GeneticSampleItem & evolved armor stacks
         boolean sawCodedSample = false;
         boolean sawMutatedArmor = false;
         var dropRng = net.minecraft.util.RandomSource.create(42L);
@@ -2763,7 +2747,6 @@ public final class MycelialGameTests {
             return;
         }
 
-        // 5. populateStructureChest with audit-core guarantee keeps SurfaceHive primary audit items intact
         BlockPos chestPos = helper.absolutePos(new BlockPos(3, 1, 3));
         level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);
         boolean auditCoreOk = false;
@@ -2799,7 +2782,6 @@ public final class MycelialGameTests {
     public static void equipmentTagsAnvilRepairAndSynapticBenchSmartRoutingWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
 
-        // 1. Enchantment & equipment item tags
         boolean itemTagsOk = new ItemStack(ModItems.SYMBIOTIC_BLADE.get()).is(net.minecraft.tags.ItemTags.SWORDS)
                 && new ItemStack(ModItems.ENZYME_LANCE.get()).is(net.minecraft.tags.ItemTags.SWORDS)
                 && new ItemStack(ModItems.CHITIN_HELMET.get()).is(net.minecraft.tags.ItemTags.HEAD_ARMOR)
@@ -2811,7 +2793,6 @@ public final class MycelialGameTests {
                 && new ItemStack(ModItems.BIO_EXTRACTOR.get()).is(net.minecraft.tags.ItemTags.DURABILITY_ENCHANTABLE)
                 && !new ItemStack(ModItems.TIDE_BEACON.get()).is(net.minecraft.tags.ItemTags.DURABILITY_ENCHANTABLE);
 
-        // 2. Block & entity tags
         var cBossesTag = net.minecraft.tags.TagKey.create(
                 Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("c", "bosses"));
         boolean blockEntityTagsOk =
@@ -2837,7 +2818,6 @@ public final class MycelialGameTests {
                         && ModEntities.SPORE_BEHEMOTH.get().is(cBossesTag)
                         && ModEntities.PURIFIER_DRONE.get().is(net.minecraft.tags.EntityTypeTags.FALL_DAMAGE_IMMUNE);
 
-        // 3. Anvil repair items
         boolean repairOk = ModItems.SYMBIOTIC_BLADE
                         .get()
                         .isValidRepairItem(
@@ -2858,7 +2838,6 @@ public final class MycelialGameTests {
                                 new ItemStack(ModItems.BIO_EXTRACTOR.get()),
                                 new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
 
-        // 4. SynapticBenchMenu smart Shift-click routing & synthesis sound/consumption
         BlockPos benchPos = helper.absolutePos(new BlockPos(2, 1, 2));
         level.setBlockAndUpdate(
                 benchPos, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get().defaultBlockState());
@@ -3118,7 +3097,6 @@ public final class MycelialGameTests {
         ServerLevel level = helper.getLevel();
         BlockPos benchPos = helper.absolutePos(new BlockPos(2, 1, 2));
         try {
-            // 1. HiveSyncPayload v11 threshold sync round-trip & ClientHiveCache update
             HiveSyncPayload payload = HiveSyncPayload.builder()
                     .threatLevel(35.0)
                     .traitMask(1)
@@ -3178,7 +3156,6 @@ public final class MycelialGameTests {
                 }
             }
 
-            // 3. antibody_cyst loot table resolution & MycelialText localization components
             ResourceKey<LootTable> cystKey = ResourceKey.create(
                     Registries.LOOT_TABLE,
                     ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "blocks/antibody_cyst"));
@@ -3246,7 +3223,6 @@ public final class MycelialGameTests {
         BlockPos[] cystOffsets = {pylonPos.north(), pylonPos.south(), pylonPos.east(), pylonPos.west()};
         SporelingEntity mob = null;
         try {
-            // 1. SynapticResearchBench comparator signal (0 -> 3 -> 15)
             level.setBlockAndUpdate(
                     benchPos, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get().defaultBlockState());
             int benchEmptySig = level.getBlockState(benchPos).getAnalogOutputSignal(level, benchPos);
@@ -3267,7 +3243,6 @@ public final class MycelialGameTests {
             }
             boolean benchOk = benchEmptySig == 0 && benchOneInputSig == 3 && benchReadySig == 15;
 
-            // 2. PurificationTurret comparator signal (5/10/15, 0 when jammed)
             level.setBlockAndUpdate(
                     turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
             int t1Sig = 0;
@@ -3285,8 +3260,6 @@ public final class MycelialGameTests {
             }
             boolean turretOk = t1Sig == 5 && t2Sig == 10 && t3Sig == 15 && jammedSig == 0;
 
-            // 3. PurificationPylon comparator signal (5/10/15 by tier -> 0 smothered by 4 Antibody Cysts) & Flora
-            // signal
             level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
             int pylonT1Sig = level.getBlockState(pylonPos).getAnalogOutputSignal(level, pylonPos);
             int pylonT2Sig = 0;
@@ -3328,7 +3301,6 @@ public final class MycelialGameTests {
             int veinChargedSig = com.alex.mycelialmind.util.MycelialRedstoneTelemetry.hyphalVeinSignal(3, true);
             pylonOk = pylonOk && veinWeakSig == 0 && veinMidSig == 8 && veinChargedSig == 15;
 
-            // 4. SymbioticNode (15 -> 0) & hostile MycelialNode (0 -> 15) comparator signals
             level.setBlockAndUpdate(symPos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
             int symFullSig = level.getBlockState(symPos).getAnalogOutputSignal(level, symPos);
             int symZeroSig = -1;
@@ -3345,7 +3317,6 @@ public final class MycelialGameTests {
             }
             boolean nodesOk = symFullSig == 15 && symZeroSig == 0 && nodeEmptySig == 0 && nodeChargedSig == 15;
 
-            // 5. Vanilla Composter data map entries (5 entries)
             boolean compostOk = net.minecraft.world.level.block.ComposterBlock.getValue(
                                     new ItemStack(ModItems.MYCELIAL_BIOMASS.get()))
                             > 0.0F
@@ -3362,8 +3333,6 @@ public final class MycelialGameTests {
                                     new ItemStack(ModBlocks.MYCELIAL_TENDRILS.get()))
                             > 0.0F;
 
-            // 6. BioScannerItem tactical status bug fix (Frenzy shows frenzy seconds, not desync seconds) &
-            // TranslatableEnum
             mob = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 5, 1, 4);
             mob.triggerFrenzy(160);
             var frenzyComp = BioScannerItem.formatMobTacticalStatus(mob);
@@ -3817,7 +3786,6 @@ public final class MycelialGameTests {
         var escort = helper.spawnWithNoFreeWill(ModEntities.SPORELING.get(), 2, 1, 1);
 
         try {
-            // 1) SymbiosisAttributeSync immediate equip + clear sync
             var symbiosis = player.getData(com.alex.mycelialmind.registry.ModAttachments.SYMBIOSIS);
             symbiosis.clearMutagens();
             com.alex.mycelialmind.symbiosis.SymbiosisAttributeSync.sync(player);
@@ -3843,7 +3811,6 @@ public final class MycelialGameTests {
                     && Math.abs(clearedArmor - baseArmor) < 0.01D
                     && Math.abs(clearedKb - baseKb) < 0.01D;
 
-            // 2) ChimeraOwnershipSavedData + owner retaliation guard + removal cleanup
             var chimeraStore = com.alex.mycelialmind.entity.ChimeraOwnershipSavedData.get(level.getServer());
             int chimerasBefore = chimeraStore.countForOwner(player.getUUID());
             chimera.setOwnerUUID(player.getUUID());
@@ -3855,7 +3822,6 @@ public final class MycelialGameTests {
                     && chimeraIgnoresOwner
                     && chimerasAfterDiscard == chimerasBefore;
 
-            // 3) AlliedEscortSavedData + idempotent promoteRank (no free heal on repeated rank)
             var escortStore = com.alex.mycelialmind.entity.AlliedEscortSavedData.get(level.getServer());
             long owNow = level.getServer().overworld().getGameTime();
             int escortsBefore = escortStore.countActiveForOwner(player.getUUID(), owNow);
@@ -3875,7 +3841,6 @@ public final class MycelialGameTests {
             boolean escortLifecycleOk =
                     escortsWhileAlive == escortsBefore + 1 && rankIdempotent && escortsAfterDiscard == escortsBefore;
 
-            // 4) PurificationZoneTracker network link exclusion for SYMBIOTIC + atomic SurfaceHive reservation
             int linksBefore = tracker.countActiveNetworkLinks();
             level.setBlockAndUpdate(relayPos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
             level.setBlockAndUpdate(symbioticPos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
@@ -3944,7 +3909,6 @@ public final class MycelialGameTests {
         List<BlockPos> placedFloor = new java.util.ArrayList<>();
 
         try {
-            // 1) AcidSpitProjectile respects Pylon border on both impactPos and adjacentPos
             level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
             tracker.addPylon(pylonPos);
             level.setBlockAndUpdate(protectedPanePos, Blocks.GLASS_PANE.defaultBlockState());
@@ -3971,7 +3935,6 @@ public final class MycelialGameTests {
             boolean borderSafeOk = level.getBlockState(protectedPanePos).is(Blocks.GLASS_PANE)
                     && level.getBlockState(outsideGlassPos).isAir();
 
-            // 2) AcidSpitProjectile damages rival strain during schism and spares same-strain ally
             spitter.setHiveStrain(HiveStrain.AMBER);
             spitter.setSchismTicks(400);
             rivalBrute.setHiveStrain(HiveStrain.CRIMSON);
@@ -4007,7 +3970,6 @@ public final class MycelialGameTests {
             tracker.removePylon(pylonPos);
             level.removeBlock(pylonPos, false);
 
-            // 3) NeuralEchoDecoyItem cooldown + escort protection + AcidSpitterCombatBehaviour decoy pursuit
             for (int dx = -8; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     BlockPos floorPos = decoyCenter.offset(dx, 0, dz);
@@ -4068,7 +4030,6 @@ public final class MycelialGameTests {
                     && escortKeptTarget
                     && spitterPursuedDecoy;
 
-            // 4) SchismInjector rejects allied escort & OvermindCrown enforces cooldown
             level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
             tracker.addPylon(pylonPos);
             player.setPos(decoyPos.getX() + 0.5D, decoyPos.getY(), decoyPos.getZ() + 0.5D);
@@ -4091,7 +4052,6 @@ public final class MycelialGameTests {
                     && !crownUseBlocked.getResult().consumesAction()
                     && crownUseOnBlocked == net.minecraft.world.InteractionResult.FAIL;
 
-            // 5) Multi-output JEI/EMI recipes + safe arrival floors + effective Tier 2 threshold
             var recipes = SynapticBenchRecipeDefinitions.allRecipes();
             boolean multiOutputOk = recipes.get(0).outputAlternatives().size() == AdaptationTrait.values().length
                     && recipes.get(1).outputAlternatives().size() == AdaptationTrait.values().length;
@@ -4184,7 +4144,6 @@ public final class MycelialGameTests {
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             player.setPos(anchor.getX() + 0.5, anchor.getY(), anchor.getZ() + 0.5);
 
-            // 1. Regenerative Bioluminescent Cap harvest + fertilization shower
             level.setBlockAndUpdate(
                     anchor,
                     ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP
@@ -4211,7 +4170,6 @@ public final class MycelialGameTests {
                     && level.getBlockState(anchor).getValue(BioluminescentMycelialCapBlock.MATURE)
                     && player.hasEffect(MobEffects.REGENERATION);
 
-            // 2. Regenerative Mycelial Tendrils harvest
             level.setBlockAndUpdate(
                     tendrilsPos,
                     ModBlocks.MYCELIAL_TENDRILS.get().defaultBlockState().setValue(MycelialTendrilsBlock.MATURE, true));
@@ -4225,7 +4183,6 @@ public final class MycelialGameTests {
                     && player.getInventory().countItem(ModItems.MYCELIAL_BIOMASS.get()) >= 1
                     && player.hasEffect(ModEffects.SYNAPTIC_INSIGHT.getDelegate());
 
-            // 3. Safe SporeBulb harvest with Shears (2x Latent Spore without burst)
             level.setBlockAndUpdate(bulbPos, ModBlocks.SPORE_BULB.get().defaultBlockState());
             int sporesBeforeBulb = player.getInventory().countItem(ModItems.LATENT_SPORE.get());
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
@@ -4240,7 +4197,6 @@ public final class MycelialGameTests {
                     && level.getBlockState(bulbPos).isAir()
                     && player.getInventory().countItem(ModItems.LATENT_SPORE.get()) == sporesBeforeBulb + 2;
 
-            // 4. Purification Pylon T1 -> T2 -> T3 upgrade + expanded protection radius
             HiveMindSavedData.get(level).promoteHighestTier(HiveProgressionTier.ADAPTIVE);
             level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
             int baseRadius = MycelialConfig.PYLON_PURIFICATION_RADIUS.get();
@@ -4260,7 +4216,6 @@ public final class MycelialGameTests {
                 pylonUpgradeOk = t1Ok && t2Ok && t3Ok;
             }
 
-            // 5. Synaptic Bench T1 -> T3 upgrades + 4-Act gated experimental formulas
             HiveMindSavedData hive = resetHive(level);
             level.setBlockAndUpdate(
                     benchPos, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get().defaultBlockState());
@@ -4358,7 +4313,6 @@ public final class MycelialGameTests {
                 }
             }
 
-            // 6. World transmutations: Vent -> Bioluminescent Cap, Protected Mycelium -> Amber
             level.setBlockAndUpdate(ventPos, ModBlocks.SPORE_VENT.get().defaultBlockState());
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SPORE_ANTIDOTE.get()));
             var ventRes = level.getBlockState(ventPos)
@@ -4454,7 +4408,6 @@ public final class MycelialGameTests {
         fakePlayer.getData(ModAttachments.DISCOVERY).deserializeNBT(level.registryAccess(), new CompoundTag());
 
         try {
-            // 1. PlayerDiscoveryData & DiscoverySyncPayload round-trip
             PlayerDiscoveryData data = fakePlayer.getData(ModAttachments.DISCOVERY);
             data.recordSpecies(ModEntities.CHITIN_BRUTE.get());
             data.recordTrait(AdaptationTrait.MAGIC_CARAPACE);
@@ -4477,7 +4430,6 @@ public final class MycelialGameTests {
             DiscoverySyncPayload decoded = DiscoverySyncPayload.STREAM_CODEC.decode(buf);
             boolean payloadOk = decoded.equals(payload);
 
-            // 2. Primordial mob variant (+25% HP + NBT persistence + Act-scaled drops)
             primordialBrute = ModEntities.CHITIN_BRUTE.get().create(level);
             boolean primordialOk = false;
             if (primordialBrute != null) {
@@ -4553,7 +4505,6 @@ public final class MycelialGameTests {
                 primordialBrute.discard();
             }
 
-            // 3. Sealed Bio-Vault generation & BioScanner thermal pulse detection
             MycelialOutbreakFeature.placeSealedBioVault(level, anchor, level.random, HiveProgressionTier.AWAKENED);
             boolean vaultBuiltOk = level.getBlockState(anchor).is(Blocks.CHEST)
                     && level.getBlockEntity(anchor) instanceof ChestBlockEntity
@@ -4565,7 +4516,6 @@ public final class MycelialGameTests {
                     .getData(ModAttachments.DISCOVERY)
                     .hasSecret(ProgressionGoalEngine.SECRET_SEALED_BIO_VAULT);
 
-            // 4. Hopper automation capability on Synaptic Research Bench
             level.setBlockAndUpdate(benchPos.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(
                     benchPos, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get().defaultBlockState());
@@ -4598,7 +4548,6 @@ public final class MycelialGameTests {
                 }
             }
 
-            // 5. Vanilla station recipes, unlock advancements & calibrated gear curves
             var recipeMgr = level.getRecipeManager();
             var advMgr = level.getServer().getAdvancements();
             boolean vanillaDataOk = recipeMgr
@@ -4667,7 +4616,6 @@ public final class MycelialGameTests {
             BlockPos turretPos = benchPos.east(4);
             BlockPos capPos = benchPos.east(6);
 
-            // 6. BioExtractor on Primordial mob grants sample + spore + biomass + secret + reduced 20t CD
             boolean extractorPrimordialOk = false;
             HiveMindSavedData hive = resetHive(level);
             var extractBrute = ModEntities.CHITIN_BRUTE.get().create(level);
@@ -4696,8 +4644,6 @@ public final class MycelialGameTests {
                 extractBrute.discard();
             }
 
-            // 7. Station T2/T3 upgrades feed BASTION_BUILDER + T2/T3 Pylon homeostasis stabilization + BioScanner flora
-            // inspection
             Player survivalPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
             placePylonAndTurret(level, pylonPos, turretPos);
             level.setBlockAndUpdate(capPos.below(), Blocks.STONE.defaultBlockState());
@@ -4818,7 +4764,6 @@ public final class MycelialGameTests {
         campaign.restore(new CompoundTag());
 
         try {
-            // 1. Act I OUTBREAK_SEALED_VAULT must never leak Act II-IV progression items
             LootTable act1Table =
                     level.getServer().reloadableRegistries().getLootTable(MycelialLootSystem.OUTBREAK_SEALED_VAULT);
             var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
@@ -4845,7 +4790,6 @@ public final class MycelialGameTests {
                 }
             }
 
-            // 2. Sealed Bio-Vault chest selection scales smoothly across all 4 Acts
             boolean vaultRoutingOk =
                     MycelialLootSystem.selectSealedBioVaultTable(HiveProgressionTier.DORMANT, level.random)
                                     .equals(MycelialLootSystem.OUTBREAK_SEALED_VAULT)
@@ -4859,7 +4803,6 @@ public final class MycelialGameTests {
                     && (overmindTable.equals(MycelialLootSystem.CITADEL_AMBER_CHAPEL)
                             || overmindTable.equals(MycelialLootSystem.CITADEL_CRIMSON_CHAPEL));
 
-            // 3. HiveAltarBlock activation promotes HighestTierReached from Act I -> Act II (AWAKENED)
             level.setBlockAndUpdate(altarPos.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(altarPos, ModBlocks.HIVE_ALTAR.get().defaultBlockState());
             Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -4897,7 +4840,6 @@ public final class MycelialGameTests {
             boolean altarPromotionOk =
                     altarUseConsumed && summonedBoss != null && postTier >= HiveProgressionTier.AWAKENED.level();
 
-            // 4. Post-Matriarch Remission lowers current threat below 75% while resolveEffectiveTier keeps Act IV
             hive.addThreatPenalty(85.0);
             ApexMatriarchEntity.onMatriarchDefeated(level, altarPos, false);
             HiveProgressionTier effectiveInRemission =
@@ -4975,7 +4917,6 @@ public final class MycelialGameTests {
                         "Dispenser target chunks must be entity-ticking before spawning the villager"))
                 .thenExecute(() -> {
                     try {
-                        // 1. Data Maps & Global Loot Modifiers
                         helper.assertTrue(
                                 com.alex.mycelialmind.registry.ModLootModifiers.MYCELIAL_TRACE_LOOT.isBound(),
                                 "MycelialTraceLootModifier must be bound in NeoForge GLM registry");
@@ -5002,7 +4943,6 @@ public final class MycelialGameTests {
                                         != null,
                                 "Expected Cleric RAID_HERO_GIFTS data map entry");
 
-                        // 2. Hybrid EffectCure: MILK cures MYCELIAL_INFECTION only, MYCELIAL_ANTIDOTE_CURE cures both
                         Player milkPlayer = helper.makeMockPlayer(GameType.SURVIVAL);
                         milkPlayer.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 200, 0));
                         milkPlayer.addEffect(new MobEffectInstance(ModEffects.SPORE_ROT, 200, 0));
@@ -5016,8 +4956,6 @@ public final class MycelialGameTests {
                                 !milkPlayer.hasEffect(ModEffects.SPORE_ROT),
                                 "MYCELIAL_ANTIDOTE_CURE must cure SPORE_ROT");
 
-                        // 3. Insert-only Capabilities on Symbiotic Node, Purification Turret, and Purification Pylon (+
-                        // TicketController)
                         level.setBlockAndUpdate(
                                 symPos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
                         if (level.getBlockEntity(symPos) instanceof SynapticNodeBlockEntity nodeBe) {
@@ -5140,7 +5078,6 @@ public final class MycelialGameTests {
                                 "Tier 3 Purification Pylon must register a NeoForge TicketController forced chunk");
                         hive.resetAll();
 
-                        // 4. Native PartEntity sub-hitboxes on all 3 bosses
                         helper.assertTrue(
                                 behemoth != null && hiveCore != null && matriarch != null,
                                 "All 3 bosses must instantiate cleanly");
@@ -5167,8 +5104,6 @@ public final class MycelialGameTests {
                                 "Boss weak point (" + weakDmg + ") must deal more damage than armored carapace ("
                                         + carapaceDmg + ")");
 
-                        // 5. Custom DamageTypes, Custom DataMaps (DAMAGE_STIMULUS & SYMBIOTIC_NUTRIENT), and Deep
-                        // Mycelium effects
                         var damageTypeReg = level.registryAccess()
                                 .registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE);
                         for (var damageKey : com.alex.mycelialmind.registry.ModDamageTypes.ALL) {
@@ -5219,8 +5154,6 @@ public final class MycelialGameTests {
                                                 dimType.effectsLocation()),
                                 "Deep Mycelium DimensionType must reference custom effects mycelialmind:deep_mycelium");
 
-                        // 6. Native Attributes, Synaptic RecipeType, Dispensers, ItemAbilities, CriteriaTriggers,
-                        // CustomStats
                         var tester = FakePlayerFactory.get(
                                 level,
                                 new com.mojang.authlib.GameProfile(
@@ -5396,8 +5329,6 @@ public final class MycelialGameTests {
                             level.removeBlock(dispPos, false);
                         }
 
-                        // 7. Wave 3: Data-driven treasure enchantments, station DataMaps, and MobEffectEvent.Applicable
-                        // immunity
                         var enchRegistry = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
                         for (var enchKey : com.alex.mycelialmind.registry.ModEnchantments.ALL) {
                             var enchHolder = enchRegistry.getHolder(enchKey).orElse(null);
@@ -5736,7 +5667,6 @@ public final class MycelialGameTests {
         var highFallZombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 2, 1, 1);
         var hiveBoss = ModEntities.HIVE_CORE.get().create(level);
         try {
-            // 1. Pheromone Chitin camouflage + anti-cheese lockouts
             for (EquipmentSlot slot :
                     new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
                     }) {
@@ -5766,7 +5696,6 @@ public final class MycelialGameTests {
                         "Boss observers must pierce Chitin pheromone camouflage.");
             }
 
-            // 2. Bounded mycelial traction via EntityMixin + LivingEntityAccessor invoker
             var sporeAccessor = (com.alex.mycelialmind.mixin.LivingEntityAccessor) sporeling;
             sporeling.setPos(stonePos.getX() + 0.5D, stonePos.getY() + 1.0D, stonePos.getZ() + 0.5D);
             sporeling.setOnGround(true);
@@ -5782,7 +5711,6 @@ public final class MycelialGameTests {
                     "Mycelial mob traction on creeping_mycelium must be bounded in (1.05, 1.08], got: "
                             + mycelialFactor);
 
-            // 3. Moderate fall cushioning vs anti-MLG high fall retention
             stoneFallZombie.setPos(stonePos.getX() + 0.5D, stonePos.getY() + 1.0D, stonePos.getZ() + 0.5D);
             stoneFallZombie.setOnGround(true);
             float stoneBefore = stoneFallZombie.getHealth();
@@ -5808,7 +5736,6 @@ public final class MycelialGameTests {
                     highLoss >= 9.0F,
                     "High fall >=14 blocks must retain >=50% damage (anti-MLG), got loss: " + highLoss);
 
-            // 4. Typed Accessors & Invokers
             var mobAccessor = (com.alex.mycelialmind.mixin.MobAccessor) sporeling;
             helper.assertTrue(
                     mobAccessor.mycelialmind$getGoalSelector() != null, "MobAccessor goalSelector must resolve.");
@@ -5854,7 +5781,6 @@ public final class MycelialGameTests {
         var prevSporeRot = player.getEffect(ModEffects.SPORE_ROT);
         var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 1, 1, 1);
         try {
-            // 1. MonsterMixin natural mycelial spawn suppression inside active Purification Pylons
             helper.assertTrue(
                     net.minecraft.world.entity.monster.Monster.checkAnyLightMonsterSpawnRules(
                             ModEntities.SPORELING.get(),
@@ -5889,10 +5815,6 @@ public final class MycelialGameTests {
                             level.random),
                     "MonsterMixin must keep vanilla mob farms working inside active pylon.");
 
-            // 2. FoodDataMixin (@WrapOperation): SPORE_ROT halves passive food healing outside pylon, restored inside
-            // pylon
-            //    Note: HabitTelemetryTracker.onLivingHeal also applies a 0.70x SPORE_ROT modifier -> 0.35F outside vs
-            // 0.70F inside.
             tracker.removePylon(pylonPos);
             player.setPos(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D);
             player.addEffect(new MobEffectInstance(ModEffects.SPORE_ROT, 200, 0));
@@ -5923,7 +5845,6 @@ public final class MycelialGameTests {
                     "FoodDataMixin must restore unhalved natural heal inside active pylon (0.70 with SPORE_ROT), got gain: "
                             + insideGain);
 
-            // 3. LivingEntityMixin: canFreeze immunity with >=2 evolved Chitin pieces & bounded air conservation
             ItemStack helmet = new ItemStack(ModItems.CHITIN_HELMET.get());
             ItemStack chest = new ItemStack(ModItems.CHITIN_CHESTPLATE.get());
             ChitinArmorItem.setArmorRank(helmet, EvolutionRank.ELITE);

@@ -128,7 +128,7 @@ public final class CodexSynapticGraphView {
             byId.put(node.entry().id(), node);
         }
 
-        // 1. Render parent -> child hyphae strands & travelling pulse sparks
+        // Render parent -> child hyphae strands & travelling pulse sparks
         int edgeIdx = 0;
         for (GraphNode child : nodes) {
             for (String parentId : child.entry().parents()) {
@@ -153,7 +153,6 @@ public final class CodexSynapticGraphView {
             }
         }
 
-        // 2. Render ganglion entry nodes
         GraphNode hovered = null;
         for (GraphNode node : nodes) {
             boolean selected = node.entryIndex() == selectedEntryIdx;

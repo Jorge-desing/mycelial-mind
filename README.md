@@ -7,7 +7,7 @@
 
 **Mycelial Mind** (`mycelialmind`) es un mod para **Minecraft 1.21.1** (**NeoForge 21.1.267**) sobre un organismo micelial subterráneo adaptativo que observa tus tácticas de combate y defensa, aprende de ellas en tiempo real y hace evolucionar a sus criaturas, su red neuronal y su territorio.
 
-> **Objetivo y filosofía de diseño:** Mantener intacta la esencia del organismo micelial adaptativo y llevar cada evolución hacia **iniciativas inéditas, sistémicas e irrepetibles que ningún otro mod tenga** — evitando mecánicas genéricas de infección o escalados planos a favor de neuroplasticidad territorial, causalidad ecológica viva, manipulación sensorial/simbiótica y contrajuego emergente.
+> **Objetivo y filosofía de diseño:** Mantener intacta la esencia del organismo micelial adaptativo y llevar cada evolución hacia **iniciativas inéditas, sistémicas e irrepetibles que ningún otro mod tenga**, evitando mecánicas genéricas de infección o escalados planos a favor de neuroplasticidad territorial, causalidad ecológica viva, manipulación sensorial/simbiótica y contrajuego emergente.
 
 > **Versión actual:** `2.5.0` · **Minecraft:** `1.21.1` · **Loader:** NeoForge `21.1.267` · **Java:** `21` · **Mappings & Mixin:** ParchmentMC `2024.11.17` · Mixin `0.8.7` + MixinExtras `0.5.5` (`mycelialmind.mixins.json`: `LivingEntityMixin`, `EntityMixin`, `MonsterMixin`, `FoodDataMixin` `@WrapOperation`, accessors common y 10 mixins/accessors exclusivos de cliente `MinecraftMixin`, `LightTextureMixin`, `GuiHeartTypeMixin`, `GuiFoodMixin`, `EntityColorMixin`, `LivingEntityRendererMixin`, `MusicManagerMixin`, `ChannelAccessor`, `SoundManagerAccessor`, `SoundEngineAccessor`) · **Dependencias externas:** Ninguna (motor nativo `HiveBrain` + librerías Java open source embebidas vía Jar-in-Jar: `Caffeine 3.2.0`, `JGraphT 1.5.3`, `RoaringBitmap 1.6.30`, `Commons Statistics 1.3`, `Bucket4j 8.22.0`) · **Licencia:** `MIT` · **Autor:** `Alex`
 
@@ -25,7 +25,7 @@ A diferencia de los enemigos estáticos tradicionales, la **Mente Colmena** (*Hi
 - **Red Sináptica y Territorio:** El micelio se propaga y se articula mediante nodos interconectados (`mycelial_node`, `incubator_node`, `sentinel_node`) que refuerzan a las tropas y maduran de forma autónoma.
 - **Marea Fúngica y Jefes:** Al alcanzar niveles altos de amenaza se desencadena la **Marea Fúngica**, acompañada por el mini-jefe **Spore Behemoth** y los encuentros de jefe contra el **Hive Core** y la **Apex Matriarch** (cuya derrota activa **Remisión Post-Matriarca** entre dimensiones).
 - **Contraofensiva, Biotecnología, Energía FE y Arsenal:**
-  - **Contención y defensa:** Protege tu base con **Pilones de Purificación** (`purification_pylon`), **Torretas de Purificación** mejorables (`Tier 1 -> 3`) —ambos compatibles con entrada conservadora de energía FE (`Capabilities.EnergyStorage.BLOCK`)— y **Drones Purificadores** aliados (`purifier_drone`).
+  - **Contención y defensa:** Protege tu base con **Pilones de Purificación** (`purification_pylon`), **Torretas de Purificación** mejorables (`Tier 1 -> 3`) (ambos compatibles con entrada conservadora de energía FE vía `Capabilities.EnergyStorage.BLOCK`) y **Drones Purificadores** aliados (`purifier_drone`).
   - **Análisis y Códice:** Usa el **Bio-Escáner** (`bio_scanner`, con visión sináptica 3D) para consultar el HUD, inspeccionar bloques/entidades y abrir el Códice con radar territorial 2D, mapa de calor homeostático y compatibilidad opcional JEI/EMI/Jade/The One Probe/JourneyMap/Create/Farmer's Delight/Curios/KubeJS/Epic Fight/PneumaticCraft/Actually Additions/Silent Gear/Cold Sweat/AE2/Mekanism/Integrated Dynamics/Immersive Engineering.
   - **Arsenal evolutivo:** Extrae muestras genéticas con `bio_extractor`, sintetiza en la **Mesa de Investigación Sináptica** (`synaptic_research_bench`, vía `DataMapEntryIngredient` e `ICondition`), evoluciona la **Armadura de Quitina** (`BASE -> MUTATED -> ELITE` en yunque y con atributos dinámicos `ModAttributes`) y empuña `symbiotic_blade`, `enzyme_lance`, `neutralizing_spore_launcher`, `purifier_grenade` y `synaptic_suppressor`.
 - **Exploración y Homeostasis Dimensional (`mycelialmind:deep_mycelium`):** Descubre brotes miceliales, colmenas de superficie y el santuario `hive_sanctum` en el Overworld, y cruza mediante `mycelial_rift` a `deep_mycelium`, una dimensión viva con homeostasis por chunk (`STABLE`/`IRRITATED`/`IMMUNE_RESPONSE`), sensibilización antigénica, difusión inflamatoria, lluvia ácida enzimática, `AntibodyCystBlock` y patrullas leucocitarias.
@@ -97,9 +97,9 @@ Dentro del juego (con permisos de operador) están disponibles comandos de diagn
 
 ## Documentación técnica del repositorio
 
-- [AGENTS.md](AGENTS.md) — Reglas obligatorias e instrucciones de inicio para agentes.
-- [docs/project-context.md](docs/project-context.md) — Arquitectura, inventario de contenido y estado del proyecto.
-- [MEMORY.md](MEMORY.md) — Bitácora cronológica de desarrollo y verificaciones (`append-only`).
-- [docs/codex/CODICE_MICELIAL.md](docs/codex/CODICE_MICELIAL.md) — Códice enciclopédico completo de **Mycelial Mind v2.5.0** (12 capítulos, 62 entradas, 268 páginas).
-- [docs/codex/INTEGRACION_LIBRO_JUEGO.md](docs/codex/INTEGRACION_LIBRO_JUEGO.md) — Guía de integración del libro en Minecraft (`Native`, `Modonomicon 1.123.1` y `Vanilla written_book`).
-- [scripts/mcp/README.md](scripts/mcp/README.md) — Documentación del servidor MCP `mycelial-mind-dev` (FastMCP `CodeMode`) para auditoría, Gradle, JFR, MC Pilot y control en vivo.
+- [AGENTS.md](AGENTS.md): Reglas obligatorias e instrucciones de inicio para agentes.
+- [docs/project-context.md](docs/project-context.md): Arquitectura, inventario de contenido y estado del proyecto.
+- [MEMORY.md](MEMORY.md): Bitácora cronológica de desarrollo y verificaciones (`append-only`).
+- [docs/codex/CODICE_MICELIAL.md](docs/codex/CODICE_MICELIAL.md): Códice enciclopédico completo de **Mycelial Mind v2.5.0** (12 capítulos, 62 entradas, 268 páginas).
+- [docs/codex/INTEGRACION_LIBRO_JUEGO.md](docs/codex/INTEGRACION_LIBRO_JUEGO.md): Guía de integración del libro en Minecraft (`Native`, `Modonomicon 1.123.1` y `Vanilla written_book`).
+- [scripts/mcp/README.md](scripts/mcp/README.md): Documentación del servidor MCP `mycelial-mind-dev` (FastMCP `CodeMode`) para auditoría, Gradle, JFR, MC Pilot y control en vivo.

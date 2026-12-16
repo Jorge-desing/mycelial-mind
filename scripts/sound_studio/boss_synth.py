@@ -371,9 +371,7 @@ def synthesize_boss_sound(
     mf = max(0.8, float(mod_freq) * rng.uniform(0.85, 1.18))
     pjit = rng.uniform(0.0, 2.0 * np.pi)
 
-    # =========================================================================
     # 1. SPORE BEHEMOTH — Colossal Fungal-Spore & Root Titan
-    # =========================================================================
     if sound_id == "spore_behemoth_roar":
         roar_start_frac = rng.uniform(0.15, 0.27)
         s1, e1 = _window_slice(n, 0.01, roar_start_frac + 0.06)
@@ -454,9 +452,7 @@ def synthesize_boss_sound(
         raw = _sos_lowpass(raw, 2000.0, order=2)
         return _abyssal_reverb(raw, rng, predelay_ms=16.0, wet=0.32, rt60=0.92, lp_hz=1500.0)
 
-    # =========================================================================
     # 2. HIVE CORE — Ancient Legendary Living Fungal Heart & Cathedral Organ
-    # =========================================================================
     elif sound_id == "hive_core_resonance":
         onset_frac = rng.uniform(0.06, 0.16)
         s_pre, e_pre = _window_slice(n, 0.0, onset_frac + 0.14)
@@ -536,9 +532,7 @@ def synthesize_boss_sound(
         raw = np.tanh((gourd_wall + sac + chime + hum + hyphae) * 1.25)
         return _abyssal_reverb(raw, rng, predelay_ms=14.0, wet=0.30, rt60=0.82, lp_hz=4600.0, shimmer=0.18)
 
-    # =========================================================================
     # 3. APEX MATRIARCH — Legendary Monstrous Fungal Empress
-    # =========================================================================
     elif sound_id == "apex_matriarch_wail":
         wail_frac = rng.uniform(0.11, 0.23)
         wail_idx = int(wail_frac * n)
@@ -625,9 +619,7 @@ def synthesize_boss_sound(
         raw = np.tanh((bolts * 1.05 + choir_tail + hyphae) * 1.25)
         return _abyssal_reverb(raw, rng, predelay_ms=14.0, wet=0.29, rt60=0.74, lp_hz=6000.0, shimmer=0.18)
 
-    # =========================================================================
     # 4. SHARED BOSS & RITUAL CINEMATICS
-    # =========================================================================
     elif sound_id == "boss_phase_shift":
         drop_frac = rng.uniform(0.28, 0.34)
         drop_idx = int(drop_frac * n)

@@ -1280,7 +1280,6 @@ public final class ColonyAndDialectsGameTests {
             tracker.clearAll();
             owHive.recordMatriarchDefeat(harness.overworld().getGameTime());
 
-            // 1. Layer 1: Living Architecture
             level.setBlockAndUpdate(
                     latticePos, ModBlocks.BIO_CHITIN_LATTICE.get().defaultBlockState());
             placedBlocks.add(latticePos);
@@ -1386,7 +1385,6 @@ public final class ColonyAndDialectsGameTests {
                     level.getBlockState(bloomPos).getValue(com.alex.mycelialmind.block.ReclaimedBloomBlock.MATURE),
                     "MYCELIAL_STONE randomTick must mature immature Reclaimed Bloom above it.");
 
-            // 2. Layer 2: Reclaimed Bloom Sanctuary Auras
             com.alex.mycelialmind.entity.ColonySymbiontEntity worker =
                     ModEntities.COLONY_SYMBIONT.get().create(level);
             helper.assertTrue(worker != null, "ColonySymbiont must instantiate.");
@@ -1412,7 +1410,6 @@ public final class ColonyAndDialectsGameTests {
                     worker.hasEffect(ModEffects.SYNAPTIC_INSIGHT),
                     "Magic Reclaimed Bloom aura must grant Synaptic Insight.");
 
-            // 3. Layer 3: Surplus Items Diegetic Uses
             hive.recordStimulus(StimulusType.MELEE, 100.0D, level.getGameTime());
             double threatBeforeEngram = hive.getThreatLevel();
             ItemStack engramStack = com.alex.mycelialmind.item.FieldEngramItem.createStack(
@@ -1493,7 +1490,6 @@ public final class ColonyAndDialectsGameTests {
                             && colony.getDomainXp() >= 15,
                     "OVERMIND_ESSENCE on Sovereign Nexus must grant Sovereign Grace XP and full worker recovery.");
 
-            // 4. Layer 4: Mob Counterplay
             brute.setPos(pillarPos.getX() - 0.9D, pillarPos.getY(), pillarPos.getZ() + 0.5D);
             brute.setYRot(-90.0F);
             brute.setDeltaMovement(0.6D, 0.0D, 0.0D);
@@ -1627,7 +1623,6 @@ public final class ColonyAndDialectsGameTests {
             survival.getInventory().clearContent();
             survival.getData(ModAttachments.DISCOVERY).deserializeNBT(level.registryAccess(), new CompoundTag());
 
-            // 1. Progressive Act / Hive Core Gates + Creative Bypass
             level.setBlockAndUpdate(pylonPos.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
             placedBlocks.addAll(List.of(pylonPos.below(), pylonPos));
@@ -1663,7 +1658,6 @@ public final class ColonyAndDialectsGameTests {
             survival.getData(ModAttachments.DISCOVERY).deserializeNBT(level.registryAccess(), new CompoundTag());
             hive.resetAll();
 
-            // 2. Synaptic Bench Gates (Mutagen/Serum in Act I, Chimera Ovum, Bloom Duplication)
             level.setBlockAndUpdate(
                     benchPos, ModBlocks.SYNAPTIC_RESEARCH_BENCH.get().defaultBlockState());
             placedBlocks.add(benchPos);
@@ -1699,7 +1693,6 @@ public final class ColonyAndDialectsGameTests {
                     bench.computeSynthesisDetails().output().is(ModItems.SYMBIOTIC_MUTAGEN.get()),
                     "Act II (AWAKENED) must unlock Symbiotic Mutagen synthesis.");
 
-            // 3. Amber Crystallization & Rift Catalyst Gating
             hive.resetAll();
             tracker.addPylon(pylonPos);
             focus.setPurificationCharge(com.alex.mycelialmind.hive.AcquisitionDifficultyEngine.PYLON_MAX_CHARGE);
@@ -1813,7 +1806,6 @@ public final class ColonyAndDialectsGameTests {
                             && level.getBlockState(riftPos).is(ModBlocks.MYCELIAL_RIFT.get()),
                     "A historically opened rift remains usable after threat and player evidence are absent");
 
-            // 4. Pylon Charge Drain, Amber Reduction, Depletion Protection Loss, and Hopper Recharge
             hive.resetAll();
             focus.setTier(1);
             focus.setPurificationCharge(0);
@@ -1871,7 +1863,6 @@ public final class ColonyAndDialectsGameTests {
                     "Adjacent Amber conduit must reduce Pylon idle drain to 0 (charge " + beforeAmberIdle + " -> "
                             + focus.getPurificationCharge() + ", nearbyMobs=" + leftoverMobs + ").");
 
-            // 5. Purification Turret Ammo Consumption, Dry Halt, and Hopper Reload
             level.setBlockAndUpdate(turretPos.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(
                     turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
@@ -1933,7 +1924,6 @@ public final class ColonyAndDialectsGameTests {
                                     .consumesAction(),
                     "BioScanner must inspect Turret ammo and Pylon charge.");
 
-            // 6. Reclaimed Bloom Environment & 6-Pulse Exhaustion vs Amber Sustainment
             tracker.clearAll();
             level.setBlockAndUpdate(bloomBasePos, Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(
@@ -1983,8 +1973,6 @@ public final class ColonyAndDialectsGameTests {
                     "Adjacent Luminescent Amber Vein must sustain Bloom indefinitely past 6 pulses.");
             ally.discard();
 
-            // 7. Field Risk-Reward Friction (BioExtractor Alert + 50% threshold, Relics Hunger/Weakness, SporeBulb
-            // Harvest)
             hive.resetAll();
             SporelingEntity extractTarget = ModEntities.SPORELING.get().create(level);
             SporelingEntity backupWitness = ModEntities.SPORELING.get().create(level);

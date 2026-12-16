@@ -98,9 +98,7 @@ def synthesize_item_sound(
     mf = max(1.0, float(mod_freq) * float(rng.uniform(0.92, 1.08)))
     pjit = float(rng.uniform(0.0, 2.0 * np.pi))
 
-    # =========================================================================
     # 1. SCANNING & GENETIC EXTRACTION TOOLS (3)
-    # =========================================================================
     if sound_id == "bio_scanner_ping":
         # A tactile chitin latch marks the reading; wet membrane supplies its living texture.
         latch = wooden_chitin_knock(n, rng.uniform(1000.0, 2200.0), rng, decay=0.011, hollowness=0.35) * 0.80
@@ -135,9 +133,7 @@ def synthesize_item_sound(
         wave[seal_s:] += _modal_bank(lt, 1950.0, (1.0, 2.32, 3.85), (0.024, 0.016, 0.010), (0.75, 0.5, 0.3), rng)
         return _cavern_reverb(wave, rng, wet=0.12, rt60=0.28, lp_hz=6400.0)
 
-    # =========================================================================
     # 2. WEAPONS & PROJECTILES (7)
-    # =========================================================================
     if sound_id == "symbiotic_blade_slash":
         # Living chitin-steel broadsword arc: deep air cleave + singing bio-steel harmonic + wet tendril snap
         cleave = _swept_resonant_filter(pink * 0.75 + white * 0.45, 3600.0, 260.0, q=2.1) * adsr_envelope(n, 0.04, 0.24, 0.40, 0.36) * 1.15
@@ -209,9 +205,7 @@ def synthesize_item_sound(
         mist = _sos_bandpass(white, 2400.0, 10500.0) * exp_decay(t, 0.045) * 0.50
         return _cavern_reverb(_sos_highpass(pop + chime + mist, 200.0), rng, wet=0.10, rt60=0.24, lp_hz=8200.0)
 
-    # =========================================================================
     # 3. ARMOR, CONSUMABLES & INJECTORS (10)
-    # =========================================================================
     if sound_id == "chitin_armor_equip":
         # 2-stage articulated carapace plate clack + leather/tendon strap cinch
         p1 = _modal_bank(t, bf * 1.1, (1.0, 2.756, 5.40), (0.038, 0.024, 0.015), (0.75, 0.52, 0.30), rng)
@@ -324,9 +318,7 @@ def synthesize_item_sound(
         ) * adsr_envelope(n, 0.16, 0.22, 0.55, 0.36)
         return _cavern_reverb(nozzle + mist, rng, wet=0.18, rt60=0.42, lp_hz=6200.0)
 
-    # =========================================================================
     # 4. RELICS, PACTS & ENDGAME CATALYSTS (6)
-    # =========================================================================
     if sound_id == "quorum_seal_pact":
         # Ceremonial obsidian-gold wax seal stamp thud -> solemn cathedral open-fifth pact chord
         stamp = _sos_bandpass(brown, 55.0, 340.0) * exp_decay(t, 0.085) * 1.05

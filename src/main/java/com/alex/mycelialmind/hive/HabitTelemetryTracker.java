@@ -123,7 +123,7 @@ public final class HabitTelemetryTracker {
         if (!DamageTelemetryTracker.isActionableServerDamage(event)) {
             return;
         }
-        // 1) Mob hitting player -> apply COMBAT_MEDIC / HIGH_MOBILITY counter-adaptations
+        // Mob hitting player -> apply COMBAT_MEDIC / HIGH_MOBILITY counter-adaptations
         if (event.getEntity() instanceof Player player
                 && player.level() instanceof ServerLevel serverLevel
                 && event.getSource().getEntity() instanceof MycelialMob attacker) {
@@ -154,7 +154,7 @@ public final class HabitTelemetryTracker {
             return;
         }
 
-        // 2) Player/Bastion hitting MycelialMob -> track BASTION_BUILDER / SHADOW_INFILTRATOR
+        // Player/Bastion hitting MycelialMob -> track BASTION_BUILDER / SHADOW_INFILTRATOR
         if (event.getEntity() instanceof MycelialMob mob && mob.level() instanceof ServerLevel serverLevel) {
             HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
             long now = globalGameTime(serverLevel);

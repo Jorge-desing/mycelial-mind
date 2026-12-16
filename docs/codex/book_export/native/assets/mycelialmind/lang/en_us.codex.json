@@ -159,7 +159,7 @@
   "codex.mycelialmind.entry.bestiario.bestiario_ingenieros_soporte.page.3.entity": "Spore Architect",
   "codex.mycelialmind.entry.bestiario.bestiario_ingenieros_soporte.page.3.text": "**28 HP | 4 Dmg | 3 Arm | 0.27 Spd**\nBuilder (`BuildColonyGoal`): expands the network by erecting `mycelial_node`s outside Pylons.",
   "codex.mycelialmind.entry.bestiario.bestiario_ingenieros_soporte.page.3.title": "Spore Architect",
-  "codex.mycelialmind.entry.bestiario.bestiario_jefe_hive_core.desc": "hive_core (350 HP) — 3 Phases & 3 Sentinel Anchors",
+  "codex.mycelialmind.entry.bestiario.bestiario_jefe_hive_core.desc": "hive_core (350 HP): 3 Phases & 3 Sentinel Anchors",
   "codex.mycelialmind.entry.bestiario.bestiario_jefe_hive_core.name": "Overworld Boss: Hive Core",
   "codex.mycelialmind.entry.bestiario.bestiario_jefe_hive_core.page.1.entity": "The Hive Core",
   "codex.mycelialmind.entry.bestiario.bestiario_jefe_hive_core.page.1.text": "**350 HP | 14 Dmg | 10 Arm | 350 XP**\n`hive_altar`. P1: 3-acid fan. P2 (65–30%): invulnerable via **3 `sentinel_node`**.",

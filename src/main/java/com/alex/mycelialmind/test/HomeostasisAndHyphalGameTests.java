@@ -373,20 +373,17 @@ public final class HomeostasisAndHyphalGameTests {
         resetHomeostasisChunks(data, mainChunk, 1);
 
         try {
-            // 1. Native tissue trauma on break
             Player breaker = helper.makeMockPlayer(GameType.SURVIVAL);
             level.setBlockAndUpdate(stonePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
             DimensionalHomeostasisDirector.handleBlockBreak(level, stonePos, level.getBlockState(stonePos), breaker);
             double traumaStress = data.getStress(mainChunk);
 
-            // 2. Escalation -> Sensitization Lv.1, neighbor diffusion capped at 45%, then sedation reduction
             data.setStress(mainChunk, 88.0, level.getGameTime());
             data.adjustSensitization(mainChunk, 1);
             int sensBefore = data.getSensitization(mainChunk);
             DimensionalHomeostasisDirector.diffuseInflammationToNeighbors(level, data, mainChunk, 88.0);
             double neighborAfter = data.getStress(neighborChunk);
 
-            // 3. Acid rain corrosion on exposed turret vs sheltered turret
             level.setBlockAndUpdate(
                     expCeilingPos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
             level.setBlockAndUpdate(
@@ -400,7 +397,6 @@ public final class HomeostasisAndHyphalGameTests {
                     shTurretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
             boolean shJammed = DimensionalHomeostasisDirector.applyAcidRainCorrosionToTurret(level, shTurretPos);
 
-            // 4. AntibodyCyst stepOn + comparator signal (active vs withered)
             level.setBlockAndUpdate(cystPos, ModBlocks.ANTIBODY_CYST.get().defaultBlockState());
             BlockState activeState = level.getBlockState(cystPos);
             activeState.getBlock().stepOn(level, cystPos, activeState, breaker);
@@ -411,7 +407,6 @@ public final class HomeostasisAndHyphalGameTests {
                     cystPos, activeState.setValue(com.alex.mycelialmind.block.AntibodyCystBlock.ACTIVE, false));
             int witheredSignal = level.getBlockState(cystPos).getAnalogOutputSignal(level, cystPos);
 
-            // 5. Cytokine storm leukocyte patrol spawn + cooldown
             level.setBlockAndUpdate(patrolTargetPos, Blocks.DIRT.defaultBlockState());
             data.recordForeignBlock(patrolTargetPos);
             fillPlatform(
@@ -427,7 +422,6 @@ public final class HomeostasisAndHyphalGameTests {
             int cooldownCount = DimensionalHomeostasisDirector.trySpawnLeukocytePatrol(level, data, mainChunk, base);
             spawnedPatrol = level.getEntitiesOfClass(MycelialMob.class, new AABB(base).inflate(16.0D));
 
-            // 6. Sedation drops sensitization
             DimensionalHomeostasisDirector.sedateArea(
                     level,
                     base,
@@ -437,7 +431,6 @@ public final class HomeostasisAndHyphalGameTests {
                     null);
             int sensAfter = data.getSensitization(mainChunk);
 
-            // 7. HiveSyncPayload v12 round-trip with sensitization, smothered pylons & inflamed chunks
             HiveSyncPayload payload = HiveSyncPayload.builder()
                     .threatLevel(40.0)
                     .totalPylons(1)
@@ -808,7 +801,6 @@ public final class HomeostasisAndHyphalGameTests {
                         ChunkPos c0 = new ChunkPos(v0);
                         hive.setHyphalDensity(c0, 55.0, level.getGameTime());
 
-                        // 1. PurifierGrenade cleans HyphalVeinEntity and drops local chunk density
                         var grenade = new PurifierGrenadeProjectile(ModEntities.PURIFIER_GRENADE.get(), level);
                         grenade.setPos(v0.getX() + 0.5, v0.getY() + 1.25, v0.getZ() + 0.5);
                         grenade.shoot(0.0, -1.0, 0.0, 1.5F, 0.0F);
@@ -818,7 +810,6 @@ public final class HomeostasisAndHyphalGameTests {
                         }
                         boolean grenadeOk = strand0.isRemoved() && hive.getHyphalDensity(c0) < 55.0;
 
-                        // 2. NeutralizingSporeProjectile cleans HyphalVeinEntity on hit
                         var spore = new NeutralizingSporeProjectile(ModEntities.NEUTRALIZING_SPORE.get(), level);
                         spore.setPos(v1.getX() + 0.5, v1.getY() + 1.25, v1.getZ() + 0.5);
                         spore.shoot(0.0, -1.0, 0.0, 1.5F, 0.0F);
@@ -828,7 +819,6 @@ public final class HomeostasisAndHyphalGameTests {
                         }
                         boolean sporeOk = strand1.isRemoved();
 
-                        // 3. OvermindCrown & PurifierDrone cleanse HyphalVeinEntity
                         int crownCleansed = OvermindCrownItem.cleanseMyceliumRadius(level, v2, 1);
                         boolean crownOk = crownCleansed >= 1 && strand2.isRemoved();
 
@@ -839,7 +829,6 @@ public final class HomeostasisAndHyphalGameTests {
                             droneOk = drone.cleanseMyceliumBeneath(level) && strand3.isRemoved();
                         }
 
-                        // 4. MycorrhizalAcousticTracker recognizes charged / strength >= 2 Hyphal Vein entities
                         var weakVein =
                                 new com.alex.mycelialmind.entity.HyphalVeinEntity(level, v4, v4, 3, false, 0.40F);
                         weakVein.setStrengthFloor(1);
@@ -856,8 +845,6 @@ public final class HomeostasisAndHyphalGameTests {
                                         && com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.isChargedHyphalVein(
                                                 chargedVein);
 
-                        // 5. Post-Matriarch Remission pauses Hyphal route ambushes while keeping Act IV Codex gate
-                        // unlocked
                         hive.promoteHighestTier(HiveProgressionTier.OVERMIND);
                         hive.addThreatPenalty(85.0);
                         hive.setHyphalDensity(new ChunkPos(v4), 70.0, level.getGameTime());

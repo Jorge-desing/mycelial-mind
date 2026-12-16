@@ -66,7 +66,6 @@ public final class NeoForgeWave4GameTests {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
 
-        // 1. Chunk Epigenetic Memory (LevelChunk AttachmentType)
         ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, origin);
         epigenetics.reset();
         float beforeTrauma = epigenetics.getPurificationTrauma();
@@ -79,7 +78,6 @@ public final class NeoForgeWave4GameTests {
                 epigenetics.getPurificationTrauma() > beforeTrauma && epigenetics.computeSpreadMultiplier() < 0.70D,
                 "Purification trauma must scar the chunk and dampen re-colonization speed.");
 
-        // 2. Capabilities.EnergyStorage.BLOCK (Pylon + Turret conservative FE conversion)
         BlockPos pylonRel = new BlockPos(1, 1, 1);
         helper.setBlock(pylonRel, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
         BlockPos pylonPos = helper.absolutePos(pylonRel);
@@ -120,7 +118,6 @@ public final class NeoForgeWave4GameTests {
             helper.fail("Missing PurificationTurretBlockEntity for FE capability test");
         }
 
-        // 3. Custom ICustomIngredient + ICondition + DataGen recipe loaded in RecipeManager
         DataMapEntryIngredient fuelIngredient = new DataMapEntryIngredient(DataMapEntryIngredient.MAP_PYLON_FUEL, 20);
         helper.assertTrue(
                 fuelIngredient.test(new ItemStack(Items.AMETHYST_SHARD))
@@ -135,7 +132,6 @@ public final class NeoForgeWave4GameTests {
                 level.getRecipeManager().byKey(customRecipeId).isPresent(),
                 "Generated recipe using DataMapEntryIngredient + MycelialConfigCondition must load in RecipeManager.");
 
-        // 4. AnvilUpdateEvent + ItemAttributeModifierEvent dynamic Chitin Armor progression
         ItemStack baseHelm = new ItemStack(ModItems.CHITIN_HELMET.get());
         AnvilUpdateEvent evolveEvent = new AnvilUpdateEvent(
                 baseHelm,
@@ -187,13 +183,11 @@ public final class NeoForgeWave4GameTests {
         mob.setHealth(mob.getMaxHealth());
         level.addFreshEntity(mob);
 
-        // 1. Fire damage is negated by FIRE_RESISTANT and opens a 60-tick Counter-Adaptation Window
         mob.hurt(level.damageSources().inFire(), 4.0F);
         helper.assertTrue(
                 mob.isAdaptationExposed() && mob.getExposedStimulus() == StimulusType.FIRE,
                 "Mitigated fire strike must open a Synaptic Counter-Adaptation Window for FIRE.");
 
-        // 2. Follow-up MELEE strike triggers Counter-Adaptation Break (+35% dmg, desync, -2.5 FIRE bleed)
         Player attacker = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         float hpBefore = mob.getHealth();
         mob.hurt(level.damageSources().playerAttack(attacker), 4.0F);
@@ -530,7 +524,6 @@ public final class NeoForgeWave4GameTests {
         net.minecraft.world.phys.AABB disruptionIsolationBox = new net.minecraft.world.phys.AABB(nexusPos)
                 .inflate(ColonySymbioticResonance.DIALECT_HYPHAL_DISRUPTION_RADIUS + 4.0D);
         try {
-            // 1. Dialect harmonic disruption dampens 3D HyphalVein wave/nutrient & reduces chunk density
             BlockPos rootAnchor = helper.absolutePos(new BlockPos(1, 1, 2));
             BlockPos tipAnchor = helper.absolutePos(new BlockPos(3, 1, 2));
             helper.setBlock(new BlockPos(1, 0, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
@@ -566,8 +559,6 @@ public final class NeoForgeWave4GameTests {
                     dampenedRepeat == 0,
                     "Anti-cheese cooldown and strand immunity must block immediate repeat Dialect disruption.");
 
-            // 2. Pavlovian Deception hijacks and suppresses route ambush outside Pylon protection, bounded by
-            // anti-cheese
             BlockPos ambushOrigin = nexusPos.offset(48, 0, 0);
             ChunkPos ambushChunk = new ChunkPos(ambushOrigin);
             for (int i = 0; i < 8; i++) {
@@ -601,7 +592,6 @@ public final class NeoForgeWave4GameTests {
                     !hive.isDeceptionActive(now),
                     "Exceeding max ambush hijacks per Deception window must saturate and expose Pavlovian Deception.");
 
-            // 3. Anti-cheese checks on sever harvest: FakePlayer & unrooted strands cannot farm biomass
             ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, rootAnchor);
             ChunkEpigeneticsData.recordSporeActivity(level, rootAnchor, 30.0F);
             ItemStack shears = new ItemStack(Items.SHEARS);

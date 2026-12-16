@@ -56,7 +56,7 @@ public class TacticalTerraformingGoal extends Goal {
         }
         long now = level.getGameTime();
 
-        // 1) Anti-Pillar Ramp (SporeArchitect, ChitinBrute, Burrower)
+        // Anti-Pillar Ramp (SporeArchitect, ChitinBrute, Burrower)
         if ((mob instanceof SporeArchitectEntity || mob instanceof ChitinBruteEntity || mob instanceof BurrowerEntity)
                 && now >= nextRampTick
                 && target.getY() - mob.getY() >= 2.2D
@@ -73,7 +73,7 @@ public class TacticalTerraformingGoal extends Goal {
             }
         }
 
-        // 2) Arrow Barricade (ChitinBrute, ColonyWarden)
+        // Arrow Barricade (ChitinBrute, ColonyWarden)
         DamageSource lastSrc = mob.getLastDamageSource();
         if ((mob instanceof ChitinBruteEntity || mob instanceof ColonyWardenEntity)
                 && now >= nextBarricadeTick
@@ -93,7 +93,7 @@ public class TacticalTerraformingGoal extends Goal {
             }
         }
 
-        // 3) Corrosive Turret Sabotage (AcidSpitter, Burrower)
+        // Corrosive Turret Sabotage (AcidSpitter, Burrower)
         if ((mob instanceof AcidSpitterEntity || mob instanceof BurrowerEntity) && now >= nextSabotageTick) {
             BlockPos center = mob.blockPosition();
             for (BlockPos p : BlockPos.betweenClosed(center.offset(-6, -2, -6), center.offset(6, 3, 6))) {

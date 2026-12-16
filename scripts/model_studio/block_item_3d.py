@@ -338,9 +338,7 @@ def _atlas_textures(atlas_name: str, particle: str, with_flow: bool = False) -> 
     return tex
 
 
-# ---------------------------------------------------------------------------
 # 17 Masterwork 3D Block Models (+ chitin_pillar_horizontal)
-# ---------------------------------------------------------------------------
 
 def build_3d_block_models() -> Dict[str, Dict[str, Any]]:
     models: Dict[str, Dict[str, Any]] = {}
@@ -895,9 +893,7 @@ def build_reclaimed_bloom_model() -> Dict[str, Any]:
     return {"parent": "minecraft:block/block", "textures": textures, "elements": elements}
 
 
-# ---------------------------------------------------------------------------
 # 35 Masterwork 3D Item Models (100% unique architecture per item)
-# ---------------------------------------------------------------------------
 
 def _faces(all_tile: TileRef, **overrides: TileRef) -> Dict[str, TileRef]:
     d: Dict[str, TileRef] = {"all": all_tile}

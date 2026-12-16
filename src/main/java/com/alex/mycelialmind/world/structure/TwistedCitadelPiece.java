@@ -112,7 +112,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                 .setIgnoreEntities(false)
                 .addProcessor(new ArchitecturalAccentProcessor(accent));
 
-        // 1. Place primary hub structure centered at center
+        // Place primary hub structure centered at center
         int centerHalfX = primaryTpl.getSize().getX() / 2;
         int centerHalfZ = primaryTpl.getSize().getZ() / 2;
         BlockPos primaryOrigin = center.offset(-centerHalfX, 0, -centerHalfZ);
@@ -132,7 +132,7 @@ public class TwistedCitadelPiece extends StructurePiece {
                 primaryTpl.getSize().getZ(),
                 palette);
 
-        // 2. Place flanking wing templates (West & East, plus North Keep for TOWER_SPIRE) + grounded bridges
+        // Place flanking wing templates (West & East, plus North Keep for TOWER_SPIRE) + grounded bridges
         Optional<StructureTemplate> wingOpt = tplMgr.get(wingTemplateId);
         if (wingOpt.isPresent()) {
             StructureTemplate wingTpl = wingOpt.get();
@@ -237,7 +237,7 @@ public class TwistedCitadelPiece extends StructurePiece {
             }
         }
 
-        // 3. Central loot chest & Sentinel Node anchored cleanly to the floor
+        // Central loot chest & Sentinel Node anchored cleanly to the floor
         BlockPos chestPos = center.offset(1, 1, 0);
         if (box.isInside(chestPos)) {
             level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 2);

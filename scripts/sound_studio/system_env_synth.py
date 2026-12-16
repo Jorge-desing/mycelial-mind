@@ -122,9 +122,7 @@ def synthesize_system_env_sound(
     mf = max(0.8, float(mod_freq) * float(rng.uniform(0.90, 1.10)))
     pjit = float(rng.uniform(0.0, 2.0 * np.pi))
 
-    # =========================================================================
     # 1. SYSTEM, HIVE MIND, TACTICAL AI & HOMEOSTASIS (16)
-    # =========================================================================
     if sound_id == "hive_mutate_tier2":
         # Ascending neural mutation shriek + dissonant tritone choir + sub-bass evolution thump
         u = t / dur
@@ -287,9 +285,7 @@ def synthesize_system_env_sound(
         clicks = _chitin_modal_hits(n, rng, bf * 2.2, 4, 0.025, spread_frac=0.75) * 0.55
         return _cavern_reverb(_sos_highpass(tract + clicks, 220.0), rng, wet=0.16, rt60=0.36, lp_hz=6800.0)
 
-    # =========================================================================
     # 2. BIOME AMBIENT SOUNDSCAPES (9: 3 biomes x [loop, mood, additions])
-    # =========================================================================
     if sound_id == "biome_caverns_loop":
         # Deep Mycelium Caverns 5.5s seamless loop: subterranean draft + integer-locked mycorrhizal drone + drips
         cf = int(SAMPLE_RATE * 0.30)
@@ -407,9 +403,7 @@ def synthesize_system_env_sound(
         chirp[chirp_s : chirp_s + clen] = _fm_tone(ct, bf * 1.6 * (1.0 + 0.15 * np.sin(2.0 * np.pi * 16.0 * ct)), bf * 0.8, 1.4) * np.sin(np.linspace(0, np.pi, clen)) * 0.55
         return _cavern_reverb(rustle + chirp, rng, wet=0.24, rt60=0.55, lp_hz=5600.0)
 
-    # =========================================================================
     # 3. POSITIONAL LOOPS & HIVE ADAPTATION ALERTS (5)
-    # =========================================================================
     if sound_id == "fungal_tide_ambience":
         # Swelling violet spore-storm gale + ominous distant swarm drone (seamless loop)
         cf = int(SAMPLE_RATE * 0.28)

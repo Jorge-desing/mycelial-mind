@@ -54,9 +54,7 @@ def _emit(name: str, builder, item_dir: str, pbr_dir: str | None, animated: bool
         save_rgba(spec, os.path.join(pbr_dir, f"{name}_s.png"))
 
 
-# ---------------------------------------------------------------------------
 # Tools and weapons
-# ---------------------------------------------------------------------------
 def _bio_scanner(p: float) -> IconCanvas:
     c = IconCanvas(seed=101)
     xx, yy = c.xx, c.yy
@@ -182,9 +180,7 @@ def _bio_extractor(p: float) -> IconCanvas:
     return c
 
 
-# ---------------------------------------------------------------------------
 # Chitin armour
-# ---------------------------------------------------------------------------
 def _chitin_helmet(p: float) -> IconCanvas:
     c = IconCanvas(seed=108)
     xx, yy = c.xx, c.yy
@@ -290,9 +286,7 @@ def _chitin_plate(p: float) -> IconCanvas:
     return c
 
 
-# ---------------------------------------------------------------------------
 # Vials, serums and injectors
-# ---------------------------------------------------------------------------
 def _concentrated_antidote(p: float) -> IconCanvas:
     c = IconCanvas(seed=113)
     xx, yy = c.xx, c.yy
@@ -858,9 +852,7 @@ def generate_items(item_dir: str, pbr_dir: str | None = None) -> None:
         _emit(name, builder, item_dir, pbr_dir, animated=animated, frametime=frametime or 4)
 
 
-# ---------------------------------------------------------------------------
 # Mob effect HUD icons (18x18) keep the original painter for crisp status glyphs
-# ---------------------------------------------------------------------------
 def _blank_rgba(w=18, h=18) -> np.ndarray:
     return np.zeros((h, w, 4), dtype=np.uint8)
 

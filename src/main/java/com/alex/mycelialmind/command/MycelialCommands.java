@@ -1097,7 +1097,7 @@ public final class MycelialCommands {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), 18);
             }
 
-            // 1. Hyphal Route Network density, vein sprouting, ambush & tool severing
+            // Hyphal Route Network density, vein sprouting, ambush & tool severing
             BlockPos r0 = base.offset(0, 0, 0);
             BlockPos r1 = base.offset(3, 0, 0);
             for (int dx = -2; dx <= 5; dx++) {
@@ -1126,7 +1126,7 @@ public final class MycelialCommands {
             boolean groundIntactAfterSever = level.getBlockState(r0.below()).is(Blocks.DIRT);
             boolean densityDropped = hive.getHyphalDensity(cp) < 68.0;
 
-            // 2. Architectural Accent & Twisted Reflection
+            // Architectural Accent & Twisted Reflection
             hive.recordArchitecturalBlockPlacement("minecraft:dark_oak_planks", false, false);
             hive.recordArchitecturalGeometry(4.0, 1.85, 0.20);
             hive.recordArchitecturalBlockPlacement("minecraft:dark_oak_planks", false, false);
@@ -1160,7 +1160,7 @@ public final class MycelialCommands {
                 if (st.is(ModBlocks.MYCELIAL_ARCH_BRICK.get())) sawArchBrick = true;
             }
 
-            // 3. Blind-Spot growth, photophobic stall, core destruction & completion climax
+            // Blind-Spot growth, photophobic stall, core destruction & completion climax
             BlockPos blindCore1 = base.offset(-2, 0, 4);
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
@@ -1636,9 +1636,8 @@ public final class MycelialCommands {
                 && vanillaRecipesOk
                 && recipeAdvancementOk;
 
-        // Dedicated servers use a SERVER_DATA resource manager, so client particle descriptors
-        // (assets/mycelialmind/particles) are not visible here. Asset parity is covered by the
-        // particle GameTest and audit_mod_assets; this command verifies the registry side.
+        // Dedicated servers use SERVER_DATA, so client particle descriptors are invisible here.
+        // Asset parity is covered by the particle GameTest and audit_mod_assets.
         boolean particlesOk = ModParticles.all().size() >= 30;
 
         boolean thresholdsOk = Math.abs(MycelialConfig.TRAIT_ACTIVATION_THRESHOLD.getDefault() - 70.0) < 0.01

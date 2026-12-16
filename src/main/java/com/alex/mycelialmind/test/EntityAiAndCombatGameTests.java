@@ -997,9 +997,8 @@ public final class EntityAiAndCombatGameTests {
         player.moveTo(pPos.getX() + 0.5, pPos.getY(), pPos.getZ() + 0.5);
 
         var flankPos = com.alex.mycelialmind.hive.HiveSwarmCoordinator.computeSwarmApproachPos(stalker, player);
-        // A 4.5-block flank radius is blended with up to 1.1 blocks of steering
-        // and 1.15 * sqrt(2) blocks of organic flow, so two blocks is not a
-        // guaranteed lower bound even in a clean influence map.
+        // A 4.5-block flank radius plus up to 1.1 steering and 1.15*sqrt(2) flow
+        // means 2.0 blocks is not a guaranteed lower bound even on a clean map.
         if (flankPos.distanceToSqr(player.position()) < 1.7D * 1.7D) {
             helper.fail("Expected flank approach position to retain an offset around target.");
             return;
@@ -1697,7 +1696,6 @@ public final class EntityAiAndCombatGameTests {
             tracker.clearAll();
             com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.clearDecoys(level);
 
-            // 1. Diplomatic spoofing protects Mimic unless SYNAPTIC_VISION is active
             mimic.setMimicPersona(
                     com.alex.mycelialmind.hive.SynapticMimicArchitectureEngine.MimicPersona.INFILTRATION_SPOOF);
             mimic.setUnmasked(false);
@@ -1710,7 +1708,6 @@ public final class EntityAiAndCombatGameTests {
                     "SYNAPTIC_VISION must pierce Mimic diplomatic spoofing.");
             mock.removeEffect(ModEffects.SYNAPTIC_VISION);
 
-            // 2. Habit-driven stance & Symbiotic Mutagen parasitism
             hive.recordHabit(
                     com.alex.mycelialmind.hive.PlayerHabit.HIGH_MOBILITY,
                     HiveMindSavedData.HABIT_ACTIVATION_THRESHOLD + 5.0);
@@ -1721,7 +1718,6 @@ public final class EntityAiAndCombatGameTests {
                     stance == com.alex.mycelialmind.entity.SynapticMimicEntity.MimicStance.SPORE_MARKSMAN,
                     "Mimic must counter HIGH_MOBILITY habit with SPORE_MARKSMAN stance.");
 
-            // 3. Tripartite sabotage: jam turret, drain symbiotic node, consume decoy
             level.setBlockAndUpdate(
                     turretPos, ModBlocks.PURIFICATION_TURRET.get().defaultBlockState());
             level.setBlockAndUpdate(symPos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
@@ -1749,7 +1745,6 @@ public final class EntityAiAndCombatGameTests {
                     com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.hasActiveDecoyNear(level, decoyPos, 2),
                     "Sabotage must consume/invert nearby NeuralEchoDecoy.");
 
-            // 4. Bio-Scanner Synaptic Shock unmasking: clears deception, unjams turret, triggers Desync & +25% dmg
             hive.startDeception(StimulusType.FIRE, level.getGameTime());
             ItemStack scanner = new ItemStack(ModItems.BIO_SCANNER.get());
             scanner.interactLivingEntity(mock, mimic, net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -1785,7 +1780,6 @@ public final class EntityAiAndCombatGameTests {
         BlockPos origin = helper.absolutePos(new BlockPos(2, 1, 2));
         mock.setPos(origin.getX() + 6.5, origin.getY(), origin.getZ() + 0.5);
         try {
-            // 1. State machine WINDUP -> ACTIVE -> RECOVERY -> IDLE
             behemoth.setTarget(mock);
             behemoth.startAttackWindup(
                     level,
@@ -1816,7 +1810,6 @@ public final class EntityAiAndCombatGameTests {
                     sawTelegraphLock && sawActive && sawRecovery,
                     "Boss state machine must progress through WINDUP (with lock-in) -> ACTIVE -> RECOVERY.");
 
-            // 2. Phase-skip damage clamp: a massive single hit cannot skip Phase 2 and kill from 100% HP
             behemoth.setHealth(behemoth.getMaxHealth());
             behemoth.invulnerableTime = 0;
             behemoth.hurt(level.damageSources().magic(), 500.0F);
@@ -1825,7 +1818,6 @@ public final class EntityAiAndCombatGameTests {
                     "Phase-skip damage clamp must stop a single massive hit just past the Phase 2 threshold.");
             behemoth.setHealth(behemoth.getMaxHealth());
 
-            // 3. Physical carapace shatter via ARMORED_CARAPACE part -> STAGGERED + lowered WEAK_POINT
             behemoth.aiStep();
             var parts = behemoth.getParts();
             com.alex.mycelialmind.entity.MycelialBossPart weakPart =
@@ -1846,7 +1838,6 @@ public final class EntityAiAndCombatGameTests {
                     weakPart.getY() < weakYBefore - 0.5D,
                     "Shattering carapace must physically lower WEAK_POINT hitbox for melee punishment.");
 
-            // 4. Phase 2 transition at <= 50% HP restores carapace cleanly
             behemoth.setHealth(behemoth.getMaxHealth() * 0.45F);
             behemoth.customServerAiStep();
             helper.assertTrue(
@@ -1870,7 +1861,6 @@ public final class EntityAiAndCombatGameTests {
         var targetB = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.IRON_GOLEM, 8, 1, 4);
         var grenade = new PurifierGrenadeProjectile(level, targetA);
         try {
-            // 1. Multi-attacker threat ranking + grudge memory in MycelialMob.hurt(...)
             brute.invulnerableTime = 0;
             brute.hurt(level.damageSources().mobAttack(targetA), 2.0F);
             brute.invulnerableTime = 0;
@@ -1884,7 +1874,6 @@ public final class EntityAiAndCombatGameTests {
                     brute.getEpisodicMemory().hasMemory(grudgeKey),
                     "Heavy hit must record personal grudge in MobEpisodicMemory.");
 
-            // 2. Episodic memory NBT round-trip
             brute.getEpisodicMemory()
                     .remember(com.alex.mycelialmind.hive.MobEpisodicMemory.KEY_TRAUMA_GRENADE, level.getGameTime());
             net.minecraft.nbt.CompoundTag saved = new net.minecraft.nbt.CompoundTag();
@@ -1899,7 +1888,6 @@ public final class EntityAiAndCombatGameTests {
                     restoredBrute.getEpisodicMemory().hasMemory(grudgeKey),
                     "Episodic grudge must persist across NBT save/load.");
 
-            // 3. Imminent hazard evasion goal activates on nearby PurifierGrenadeProjectile
             BlockPos brutePos = brute.blockPosition();
             grenade.setPos(brutePos.getX() + 2.0D, brutePos.getY() + 0.5D, brutePos.getZ() + 0.5D);
             level.addFreshEntity(grenade);
@@ -1907,7 +1895,6 @@ public final class EntityAiAndCombatGameTests {
             helper.assertTrue(
                     evadeGoal.canUse(), "ImminentHazardEvadeGoal must activate for nearby PurifierGrenadeProjectile.");
 
-            // 4. Event-driven tactical alarm triggers TacticalShelterGoal on SporeArchitectEntity
             HiveBlackboard.broadcastTacticalAlarm(
                     level, architect.blockPosition().offset(2, 0, 0), 20.0D, 100);
             var shelterGoal = new com.alex.mycelialmind.entity.ai.TacticalShelterGoal(architect);
@@ -3029,7 +3016,6 @@ public final class EntityAiAndCombatGameTests {
                     donorBrain != null && allyBrain != null && blockedBrain != null && untouchedBrain != null,
                     "All MycelialMob entities must expose HiveBrain.");
 
-            // 1. Sensory Cortex + Planner module execution + NBT round-trip
             donorBrain
                     .getSensoryCortex()
                     .recordContact(
@@ -3074,7 +3060,6 @@ public final class EntityAiAndCombatGameTests {
                     "HiveSynapticWeights must survive HiveBrainState NBT round-trip.");
             clone.discard();
 
-            // 2. Normal Synaptic Inheritance on death -> transfers FLANK weight + g1 to nearby ally
             float allyBefore = allyBrain.getSynapticWeights().getWeight(HiveSynapticWeights.TacticalAxis.FLANK);
             var eligibleBeforeHit = level.getEntitiesOfClass(
                     MycelialMob.class,
@@ -3109,7 +3094,6 @@ public final class EntityAiAndCombatGameTests {
                             .anyMatch(e -> e.kind() == HiveBrainTrace.EventKind.SYNAPSE),
                     "Inheriting ally must record SYNAPSE trace entry.");
 
-            // 3. Diegetic Counterplay: DESYNCED donor death blocks synaptic inheritance
             blockedBrain.getSynapticWeights().reinforce(HiveSynapticWeights.TacticalAxis.PRESSURE, 3.5F);
             blockedDonor.triggerDesync(100);
             float untouchedBefore =
@@ -3127,7 +3111,6 @@ public final class EntityAiAndCombatGameTests {
                                     && e.detail().contains("inheritance_blocked:desync")),
                     "Blocked inheritance must record inheritance_blocked:desync in trace.");
 
-            // 4. New /mycelial ai cortex, plan, and perf subcommands
             var server = level.getServer();
             var src = server.createCommandSourceStack()
                     .withLevel(level)
@@ -3190,7 +3173,6 @@ public final class EntityAiAndCombatGameTests {
             level.addFreshEntity(stalker);
             level.addFreshEntity(spitter);
 
-            // 1. UtilitySelectorBehaviour with getUtility() + default +0.15F inertia + 10-tick amortization
             int[] executedPrimitives = {0};
             var primaryBeh = new CustomBehaviour<MycelialMob>(e -> {});
             var htnExec = new HiveHtnExecutorBehaviour<MycelialMob>()
@@ -3207,7 +3189,6 @@ public final class EntityAiAndCombatGameTests {
             helper.assertTrue(
                     selector.getEvalIntervalTicks() == 10, ".amortized() must configure 10-tick time slicing.");
 
-            // 2. Squad Blackboard: clustering, roles, and zero-raytrace shared target propagation
             HiveSquadBlackboard.registerOrUpdateMember(
                     level,
                     brute.getUUID(),
@@ -3266,7 +3247,6 @@ public final class EntityAiAndCombatGameTests {
                     inherited != null && realTargetPos.equals(inherited.targetPos()) && !inherited.poisonedByDecoy(),
                     "Squadmates must inherit shared target coordinates without raytracing.");
 
-            // 3. Recursive HTN queue population and 1:1 primitive execution
             var stalkerBrain = stalker.getHiveBrain();
             helper.assertTrue(stalkerBrain != null, "Stalker must expose HiveBrain.");
             HiveHtnWorldState state = new HiveHtnWorldState()
@@ -3289,7 +3269,6 @@ public final class EntityAiAndCombatGameTests {
                     executedPrimitives[0] >= 1,
                     "HiveHtnExecutorBehaviour selected via UtilitySelectorBehaviour must execute queued primitives.");
 
-            // 4. Diegetic Quorum Counterplay: decoy poisoning + DESYNC anchor fracture + command
             BlockPos decoyPos = origin.offset(9, 0, 9);
             int poisonedCount = HiveSquadBlackboard.poisonSquadWithDecoy(level, origin, 24.0D, decoyPos, now + 2L);
             helper.assertTrue(poisonedCount >= 1, "Decoy must poison at least one active squad.");
@@ -3329,7 +3308,6 @@ public final class EntityAiAndCombatGameTests {
                     HiveSquadBlackboard.readSharedTarget(level, stalker.getUUID(), now + 3L) == null,
                     "Fractured squad must lose shared sensory vision.");
 
-            // 5. Deferred Pathfinder geometric filter + cooldown throttling
             List<BlockPos> flankCandidates =
                     HiveDeferredPathfinder.generateFlankCandidates(realTargetPos, stalker.blockPosition(), true, 4);
             BlockPos bestFlank = HiveDeferredPathfinder.selectBestGeometricCandidate(
@@ -3394,7 +3372,6 @@ public final class EntityAiAndCombatGameTests {
             campaign.restore(new CompoundTag());
             long now = level.getGameTime();
 
-            // 1. Register 3 linked enemy Synaptic Nodes -> PREDICTIVE bandwidth tier
             tracker.addNode(nodeA, SynapticNodeType.RELAY);
             tracker.addNode(nodeB, SynapticNodeType.RELAY);
             tracker.addNode(nodeC, SynapticNodeType.INCUBATOR);
@@ -3406,7 +3383,6 @@ public final class EntityAiAndCombatGameTests {
                             && bw.enemyNodes() >= 3,
                     "Three linked enemy Synaptic Nodes must unlock PREDICTIVE cognitive bandwidth.");
 
-            // 2. Train Markov FIRE -> MELEE transition pattern, leaving lastObserved = FIRE
             for (int i = 0; i < 4; i++) {
                 hive.recordStimulus(StimulusType.FIRE, 4.0D, now + i * 10L);
                 hive.recordStimulus(StimulusType.MELEE, 4.0D, now + i * 10L + 5L);
@@ -3417,8 +3393,6 @@ public final class EntityAiAndCombatGameTests {
                     pred.active() && pred.predictedNext() == StimulusType.MELEE,
                     "HivePredictiveCortex must lock onto predicted MELEE after FIRE pattern.");
 
-            // 3. Spawn two clean brutes: hit #1 with predicted MELEE (reduced dmg), #2 with PROJECTILE (Cognitive
-            // Shock)
             bruteHit.setPos(origin.getX() + 2.5D, origin.getY(), origin.getZ() + 2.5D);
             bruteShock.setPos(origin.getX() + 8.5D, origin.getY(), origin.getZ() + 2.5D);
             level.addFreshEntity(bruteHit);
@@ -3444,7 +3418,6 @@ public final class EntityAiAndCombatGameTests {
                     "Cognitive Shock strike must deal strictly more damage than anticipated strike (" + damageShock
                             + " vs " + damagePredicted + ").");
 
-            // 4. False Engram poisoning & predictive wave composition + Campaign Director feedback
             hive.startDeception(StimulusType.MAGIC, now + 47L);
             var poisoned = hive.getPredictiveCortex().predictNext(bw.bandwidth(), hive.getFalseStimulus(), now + 48L);
             helper.assertTrue(
@@ -3465,7 +3438,6 @@ public final class EntityAiAndCombatGameTests {
                     StimulusType.PROJECTILE);
             helper.assertTrue(!wave.isEmpty(), "Campaign-guided predictive wave composition must be non-empty.");
 
-            // 5. Removing our 3 nodes reduces tracked enemy node count
             int beforeNodes = HiveCognitiveBandwidth.evaluate(tracker.getNetworkTopologySummary())
                     .enemyNodes();
             tracker.removeNode(nodeA);
@@ -3477,7 +3449,6 @@ public final class EntityAiAndCombatGameTests {
                     afterNodes <= Math.max(0, beforeNodes - 3),
                     "Removing enemy Synaptic Nodes must reduce tracked topology node count.");
 
-            // 6. /mycelial mind, predict, campaign subcommands
             var server = level.getServer();
             var src = server.createCommandSourceStack()
                     .withLevel(level)

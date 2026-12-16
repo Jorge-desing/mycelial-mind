@@ -83,9 +83,7 @@ def _add_roots(model: ModelDef, nodes: Sequence[PartNode]) -> None:
     model.parts = tuple(model.parts) + tuple(nodes)
 
 
-# ---------------------------------------------------------------------------
 # Spore Behemoth (Tier 1 mini-boss)
-# ---------------------------------------------------------------------------
 
 def _upgrade_spore_behemoth(model: ModelDef) -> None:
     _add_children(model, "torso", (
@@ -213,9 +211,7 @@ def _upgrade_spore_behemoth(model: ModelDef) -> None:
     ))
 
 
-# ---------------------------------------------------------------------------
 # Hive Core (Tier 2 boss)
-# ---------------------------------------------------------------------------
 
 def _upgrade_hive_core(model: ModelDef) -> None:
     _add_cubes(model, "core_body", (
@@ -331,9 +327,7 @@ def _upgrade_hive_core(model: ModelDef) -> None:
     ))
 
 
-# ---------------------------------------------------------------------------
 # Apex Matriarch (Tier 3 final boss)
-# ---------------------------------------------------------------------------
 
 def _upgrade_apex_matriarch(model: ModelDef) -> None:
     _add_cubes(model, "body", (
@@ -493,9 +487,7 @@ def _upgrade_apex_matriarch(model: ModelDef) -> None:
         ))
 
 
-# ---------------------------------------------------------------------------
 # Greater mobs
-# ---------------------------------------------------------------------------
 
 def _upgrade_goliath_carrier(model: ModelDef) -> None:
     _add_cubes(model, "body", (
@@ -636,9 +628,7 @@ def _upgrade_colony_warden(model: ModelDef) -> None:
     ))
 
 
-# ---------------------------------------------------------------------------
 # Standard roster signature modules
-# ---------------------------------------------------------------------------
 
 def _upgrade_standard_mobs(model: ModelDef) -> None:
     reg = model.registry_id
@@ -795,9 +785,7 @@ def _upgrade_standard_mobs(model: ModelDef) -> None:
         ))
 
 
-# ---------------------------------------------------------------------------
 # Complete evolution layers
-# ---------------------------------------------------------------------------
 
 def _rank_layers(model: ModelDef) -> None:
     reg = model.registry_id

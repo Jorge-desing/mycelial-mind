@@ -334,7 +334,6 @@ public abstract class MycelialBossMob extends MycelialMob {
             refreshScaledCarapaceMax(level, true);
         }
 
-        // 1. Decrement attack cooldowns
         for (Map.Entry<BossAttackId, Integer> entry : attackCooldowns.entrySet()) {
             int val = entry.getValue();
             if (val > 0) {
@@ -345,7 +344,7 @@ public abstract class MycelialBossMob extends MycelialMob {
             globalIdleDelayTicks--;
         }
 
-        // 2. Carapace regeneration timer
+        // Carapace regeneration timer
         int brokenTicks = this.entityData.get(DATA_CARAPACE_BROKEN_TICKS);
         if (brokenTicks > 0) {
             brokenTicks--;
@@ -355,7 +354,7 @@ public abstract class MycelialBossMob extends MycelialMob {
             }
         }
 
-        // 3. Exclusive combat state machine
+        // Exclusive combat state machine
         BossCombatState state = getCombatState();
         int ticksLeft = this.entityData.get(DATA_STATE_TICKS);
         BossAttackId activeAttack = getActiveAttack();

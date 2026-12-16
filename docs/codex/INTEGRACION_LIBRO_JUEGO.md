@@ -16,7 +16,7 @@ Este documento explica cómo integrar dentro de **Minecraft 1.21.1 / NeoForge 21
 
 ---
 
-## Vía 1 — Libro Nativo Standalone (Recomendada, Cero Dependencias Externas)
+## Vía 1: Libro Nativo Standalone (Recomendada, Cero Dependencias Externas)
 
 Esta vía añade el ítem físico **`mycelialmind:mycelial_codex`** con pantalla GUI dual (`CodexSynapticGraphView` + lectura a doble página en `MycelialCodexBookScreen`, apoyada en `CodexPageWidgetRenderer` y `CodexMarkdownFormatter`), aprovechando que las **274 páginas** ya están medidas al píxel (`136px` de ancho por columna, `<= 14` líneas para texto y `<= 7` líneas bajo widgets).
 
@@ -58,7 +58,7 @@ Generar textura HD PBR y modelo 3D opcional del libro con los estudios del proye
 
 ---
 
-## Vía 2 — Integración Modonomicon (`1.123.1`, Soporte Opcional ya Preparado)
+## Vía 2: Integración Modonomicon (`1.123.1`, Soporte Opcional ya Preparado)
 
 El proyecto ya incluye `compileOnly "com.klikli_dev:modonomicon-1.21.1-neoforge:1.123.1"` en `build.gradle`, `MycelialModonomiconCompat.CODEX_BOOK_ID` (`mycelialmind:mycelial_codex`) y el esqueleto `src/main/resources/data/mycelialmind/modonomicon/books/mycelial_codex/book.json`.
 
@@ -75,7 +75,7 @@ El proyecto ya incluye `compileOnly "com.klikli_dev:modonomicon-1.21.1-neoforge:
 
 ---
 
-## Vía 3 — Libros Escritos Vanilla (`written_book` y Atriles sin Cambios Java)
+## Vía 3: Libros Escritos Vanilla (`written_book` y Atriles sin Cambios Java)
 
 Ideal para mapas de aventura, paquetes de datos o servidores Vanilla+ sin añadir nuevas clases GUI:
 1. Cada volumen en [`docs/codex/book_export/vanilla_written_books/`](book_export/vanilla_written_books/) cumple los límites estrictos de **Minecraft 1.21.1** (`written_book_content`):

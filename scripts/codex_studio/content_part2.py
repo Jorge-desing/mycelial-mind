@@ -7,9 +7,7 @@ from .schema import CodexChapter, CodexEntry
 
 
 def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
-    # ==================================================================
     # CHAPTER 5: BESTIARIO TOTAL (17 VIVAS + 3 PROYECTILES + QUIMERA 5x5)
-    # ==================================================================
     ch5_entries = (
         CodexEntry(
             id="rangos_y_primordiales",
@@ -284,8 +282,8 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
             order=7,
             title=lt("Jefe Overworld: Núcleo Colmena", "Overworld Boss: Hive Core"),
             subtitle=lt(
-                "hive_core (350 HP) — 3 Fases y 3 Anclas Centinela",
-                "hive_core (350 HP) — 3 Phases & 3 Sentinel Anchors",
+                "hive_core (350 HP): 3 Fases y 3 Anclas Centinela",
+                "hive_core (350 HP): 3 Phases & 3 Sentinel Anchors",
             ),
             icon_item="mycelialmind:hive_core_spawn_egg",
             x=grid_xy(6, 4)[0],
@@ -582,9 +580,7 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 6: RED SINÁPTICA, NODOS, ACÚSTICA Y VIAJE MICORRIZAL
-    # ==================================================================
     ch6_entries = (
         CodexEntry(
             id="nodos_y_malla_sinaptica",
@@ -746,9 +742,7 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 7: BIOTECNOLOGÍA, MESA SINÁPTICA, SIMBIOSIS Y DIPLOMACIA
-    # ==================================================================
     ch7_entries = (
         CodexEntry(
             id="mesa_investigacion_sinaptica",
@@ -996,9 +990,7 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
         unlock_gate="always",
     )
 
-    # ==================================================================
     # CHAPTER 8: QUITINA, ARSENAL, RELIQUIAS Y DEFENSA DEL BASTIÓN
-    # ==================================================================
     ch8_entries = (
         CodexEntry(
             id="armadura_quitina_reactiva",

@@ -360,11 +360,11 @@ public final class OpenAlEfxBridge {
             int sendBucket = Math.min(
                     OCCLUSION_BUCKETS - 1, Math.max(0, Math.round(effectiveSendOcc * (OCCLUSION_BUCKETS - 1))));
 
-            // 1) Direct path material occlusion, submersion & per-hit HF timbre low-pass filter
+            // Direct path material occlusion, submersion & per-hit HF timbre low-pass filter
             int directFilter = directBucket > 0 ? DIRECT_LPF_POOL[directBucket] : EXTEfx.AL_FILTER_NULL;
             AL10.alSourcei(sourceId, EXTEfx.AL_DIRECT_FILTER, directFilter);
 
-            // 2) Auxiliary EAXReverb send (skipped for relative/UI or OPEN_AIR)
+            // Auxiliary EAXReverb send (skipped for relative/UI or OPEN_AIR)
             AcousticEnvironment env =
                     snapshot.environment() != null ? snapshot.environment() : AcousticEnvironment.OPEN_AIR;
             Integer auxSlot = snapshot.applyReverb() && env != AcousticEnvironment.OPEN_AIR ? AUX_SLOTS.get(env) : null;
@@ -376,7 +376,7 @@ public final class OpenAlEfxBridge {
                         sourceId, EXTEfx.AL_AUXILIARY_SEND_FILTER, EXTEfx.AL_EFFECTSLOT_NULL, 0, EXTEfx.AL_FILTER_NULL);
             }
 
-            // 3) Distance-based high-frequency air absorption
+            // Distance-based high-frequency air absorption
             float airAbs = AcousticPhysicsEngine.computeAirAbsorptionFactor(
                     env, snapshot.submersion() == SubmersionState.WATER);
             AL10.alSourcef(sourceId, EXTEfx.AL_AIR_ABSORPTION_FACTOR, airAbs);

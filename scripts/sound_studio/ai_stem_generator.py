@@ -55,9 +55,7 @@ class StemArchetype:
 
 
 AI_STEM_ARCHETYPES: tuple[StemArchetype, ...] = (
-    # =========================================================================
     # 17 Boss & Ritual Cinematics (covers all 21 BOSS_CINEMATIC_IDS) — Epic-Legendary Fungal Monstrosities
-    # =========================================================================
     StemArchetype(
         stem_id="boss_behemoth_roar",
         group="boss",
@@ -245,9 +243,7 @@ AI_STEM_ARCHETYPES: tuple[StemArchetype, ...] = (
         attack_guard_ms=8.0,
         sound_ids=("boss_telegraph_lock", "boss_stagger_break"),
     ),
-    # =========================================================================
     # 33 Entity & Footstep Stems (covers all 72 ENTITY_SYNTH_IDS & footsteps) — Fungal-Mycelial-Monstrous
-    # =========================================================================
     StemArchetype(
         stem_id="sporeling_chitter_insect",
         group="entity",
@@ -611,9 +607,7 @@ AI_STEM_ARCHETYPES: tuple[StemArchetype, ...] = (
         attack_guard_ms=8.0,
         sound_ids=("root_keeper_ambient", "root_keeper_hurt", "root_keeper_death", "root_keeper_slam"),
     ),
-    # =========================================================================
     # 7 Physical Block Surface Families (covers all 35 BLOCK_PHYSICAL_SOUNDS)
-    # =========================================================================
     StemArchetype(
         stem_id="surf_mycelium_wet_moss",
         group="surface",
@@ -691,9 +685,7 @@ AI_STEM_ARCHETYPES: tuple[StemArchetype, ...] = (
         attack_guard_ms=6.0,
         sound_ids=("block_hive_altar_break", "block_hive_altar_step", "block_hive_altar_place", "block_hive_altar_hit", "block_hive_altar_fall"),
     ),
-    # =========================================================================
     # 8 Functional Blocks & Colony Dialects (covers all 24 BLOCK_FUNCTIONAL_SOUNDS)
-    # =========================================================================
     StemArchetype(
         stem_id="func_spore_vent_bulb",
         group="block_func",
@@ -783,9 +775,7 @@ AI_STEM_ARCHETYPES: tuple[StemArchetype, ...] = (
         attack_guard_ms=6.0,
         sound_ids=("brute_wall_stun", "pyro_shroom_defuse", "amber_vein_resonate"),
     ),
-    # =========================================================================
     # 11 Item, Weapon, Relic & Projectile Stems (covers all 33 ITEM_PROJECTILE_SOUNDS)
-    # =========================================================================
     StemArchetype(
         stem_id="item_purifier_scanner_tech",
         group="item",
@@ -907,9 +897,7 @@ AI_STEM_ARCHETYPES: tuple[StemArchetype, ...] = (
         attack_guard_ms=5.0,
         sound_ids=("ui_codex_tab", "ui_action_confirm", "station_upkeep_low"),
     ),
-    # =========================================================================
     # 19 System, Homeostasis, Biome Loops & One-Shot Stems (covers all 41 SYSTEM_ENV_IDS)
-    # =========================================================================
     StemArchetype(
         stem_id="env_biome_caverns_loop",
         group="system_env",
