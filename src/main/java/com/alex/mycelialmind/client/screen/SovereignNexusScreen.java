@@ -294,7 +294,7 @@ public class SovereignNexusScreen extends Screen {
                             playClick(1.0F);
                             rebuildColonyWidgets();
                         })
-                        .bounds(left + 4, top + 3, 78, 16)
+                        .bounds(left + 8, top + 3, 82, 16)
                         .build());
         overview.active = memoryPage || dialectPage;
         Button memories = this.addRenderableWidget(
@@ -304,7 +304,7 @@ public class SovereignNexusScreen extends Screen {
                             playClick(1.18F);
                             rebuildColonyWidgets();
                         })
-                        .bounds(left + PANEL_W - 82, top + 3, 78, 16)
+                        .bounds(left + 94, top + 3, 82, 16)
                         .build());
         memories.active = !memoryPage || dialectPage;
         Button dialect = this.addRenderableWidget(
@@ -314,7 +314,7 @@ public class SovereignNexusScreen extends Screen {
                             com.alex.mycelialmind.client.ClientUiAudio.playTabClick();
                             rebuildColonyWidgets();
                         })
-                        .bounds(left + 145, top + 3, 78, 16)
+                        .bounds(left + 180, top + 3, 82, 16)
                         .build());
         dialect.active = !dialectPage;
     }
@@ -347,7 +347,7 @@ public class SovereignNexusScreen extends Screen {
     }
 
     private static Component formatSiteDialectCalls(ClientColonyCache.SiteMemorySnapshot site) {
-        if (site == null) return Component.literal("—");
+        if (site == null) return Component.literal("-");
         StringBuilder sb = new StringBuilder();
         if (site.escortCall() != 0) {
             sb.append(Component.translatable("gui.mycelialmind.colony.dialect.short_escort")
@@ -369,7 +369,7 @@ public class SovereignNexusScreen extends Screen {
                     .append(' ')
                     .append(formatDialectMask(site.pickupCall()));
         }
-        return Component.literal(sb.isEmpty() ? "—" : sb.toString());
+        return Component.literal(sb.isEmpty() ? "-" : sb.toString());
     }
 
     private void rebuildDialectWidgets(int left, int top, BlockPos nexus) {
@@ -889,10 +889,13 @@ public class SovereignNexusScreen extends Screen {
         int left = (logicalWidth() - PANEL_W) / 2;
         int top = (logicalHeight() - PANEL_H) / 2;
 
-        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xEE0F1B18);
-        graphics.renderOutline(left, top, PANEL_W, PANEL_H, 0xFF4AD66D);
-        graphics.fill(left + 1, top + 1, left + PANEL_W - 1, top + 22, 0xFF142E25);
-        graphics.drawCenteredString(this.font, this.title, left + PANEL_W / 2, top + 7, 0xFF9BF6B0);
+        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, MycelialUiPalette.SURFACE_BASE);
+        graphics.renderOutline(left, top, PANEL_W, PANEL_H, MycelialUiPalette.BORDER_PANEL);
+        graphics.fill(left + 1, top + 1, left + PANEL_W - 1, top + 22, MycelialUiPalette.SURFACE_ELEVATED);
+        graphics.fill(left + 1, top + 22, left + PANEL_W - 1, top + 23, MycelialUiPalette.DIVIDER_HAIRLINE);
+        int activeTabX = dialectPage ? left + 180 : (memoryPage ? left + 94 : left + 8);
+        graphics.fill(activeTabX, top + 20, activeTabX + 82, top + 22, MycelialUiPalette.ACCENT_CYAN);
+        graphics.drawString(this.font, this.title, left + 270, top + 7, MycelialUiPalette.TEXT_PRIMARY, true);
 
         if (dialectPage) {
             renderDialectPage(graphics, left, top);
@@ -911,7 +914,7 @@ public class SovereignNexusScreen extends Screen {
                 Component.translatable("gui.mycelialmind.colony.dialect.title"),
                 left + 10,
                 top + 25,
-                0xFFD8B4FE,
+                MycelialUiPalette.ACCENT_CYAN,
                 true);
         var sites = ClientColonyCache.getSiteMemories().stream()
                 .filter(site -> !site.sitePos().equals(ClientColonyCache.getNexusPos()))
@@ -922,7 +925,7 @@ public class SovereignNexusScreen extends Screen {
                     Component.translatable("gui.mycelialmind.colony.dialect.need_sites"),
                     left + 10,
                     top + 48,
-                    0xFFFDE68A,
+                    MycelialUiPalette.STATUS_WARNING,
                     false);
             return;
         }
@@ -941,30 +944,30 @@ public class SovereignNexusScreen extends Screen {
                 Component.translatable("gui.mycelialmind.colony.dialect." + key),
                 left + 10,
                 top + 210,
-                0xFFD8F3DC,
+                MycelialUiPalette.TEXT_PRIMARY,
                 false);
         graphics.drawString(
                 this.font,
                 Component.translatable(
                         "gui.mycelialmind.colony.dialect.episode_actor",
-                        actor == null ? "—" : actor.toString().substring(0, 8)),
+                        actor == null ? "-" : actor.toString().substring(0, 8)),
                 left + 10,
                 top + 223,
-                0xFFD8F3DC,
+                MycelialUiPalette.TEXT_SECONDARY,
                 false);
         graphics.drawString(
                 this.font,
                 Component.translatable("gui.mycelialmind.colony.dialect.source_calls", formatSiteDialectCalls(source)),
                 left + 10,
                 top + 236,
-                0xFFA5F3FC,
+                MycelialUiPalette.ACCENT_CYAN,
                 false);
         graphics.drawString(
                 this.font,
                 Component.translatable("gui.mycelialmind.colony.dialect.target_calls", formatSiteDialectCalls(target)),
                 left + 10,
                 top + 249,
-                0xFFA5F3FC,
+                MycelialUiPalette.ACCENT_CYAN,
                 false);
         renderDialectStatusMessage(graphics, left, top, source, target, habit, stage);
     }
@@ -1106,7 +1109,7 @@ public class SovereignNexusScreen extends Screen {
                 ClientColonyCache.getBiomass(),
                 ClientColonyCache.getMoralePct(),
                 ClientColonyCache.getDomainXp());
-        graphics.drawString(this.font, summary, left + 10, top + 28, 0xFFD8F3DC, false);
+        graphics.drawString(this.font, summary, left + 10, top + 28, MycelialUiPalette.TEXT_PRIMARY, false);
 
         Component logistics = Component.translatable(
                 "gui.mycelialmind.colony.logistics",
@@ -1115,7 +1118,7 @@ public class SovereignNexusScreen extends Screen {
                 ClientColonyCache.getOutputChests(),
                 ClientColonyCache.getWorkZones(),
                 ClientColonyCache.getActiveOrders());
-        graphics.drawString(this.font, logistics, left + 10, top + 40, 0xFF72EFDD, false);
+        graphics.drawString(this.font, logistics, left + 10, top + 40, MycelialUiPalette.ACCENT_CYAN, false);
 
         renderSovereignTraitBadges(graphics, left, top);
         renderWorkerRosterRows(graphics, left, top, workers);
@@ -1127,13 +1130,12 @@ public class SovereignNexusScreen extends Screen {
                             "gui.mycelialmind.colony.raid_active", ClientColonyCache.getActiveRaidRemaining()),
                     left + 170,
                     top + PANEL_H - 20,
-                    0xFFFF758F,
+                    MycelialUiPalette.STATUS_DANGER,
                     true);
         }
     }
 
     private void renderSovereignTraitBadges(GuiGraphics graphics, int left, int top) {
-        // Sovereign Traits strip (y = top + 54)
         SovereignTrait[] traits = SovereignTrait.values();
         int tx = left + 10;
         int ty = top + 54;
@@ -1143,31 +1145,43 @@ public class SovereignNexusScreen extends Screen {
             SovereignTrait t = traits[i];
             boolean unlocked = t.isUnlockedIn(mask);
             int bx = tx + i * (badgeW + 2);
-            graphics.fill(bx, ty, bx + badgeW, ty + 16, unlocked ? 0xCC183A2D : 0xAA17141F);
-            graphics.renderOutline(bx, ty, badgeW, 16, unlocked ? t.accentColor() : 0xFF4A4E69);
+            graphics.fill(
+                    bx,
+                    ty,
+                    bx + badgeW,
+                    ty + 16,
+                    unlocked ? MycelialUiPalette.SURFACE_ACTIVE : MycelialUiPalette.SURFACE_INSET);
+            graphics.renderOutline(
+                    bx, ty, badgeW, 16, unlocked ? MycelialUiPalette.ACCENT_CYAN : MycelialUiPalette.BORDER_SUBTLE);
             Component tLabel = Component.translatable(t.nameKey());
             String trimmed = this.font.plainSubstrByWidth(tLabel.getString(), badgeW - 6);
-            graphics.drawString(this.font, trimmed, bx + 3, ty + 4, unlocked ? 0xFFFFFFFF : 0xFF8D99AE, false);
+            graphics.drawString(
+                    this.font,
+                    trimmed,
+                    bx + 3,
+                    ty + 4,
+                    unlocked ? MycelialUiPalette.TEXT_PRIMARY : MycelialUiPalette.TEXT_MUTED,
+                    false);
         }
     }
 
     private void renderWorkerRosterRows(GuiGraphics graphics, int left, int top, List<WorkerSnapshot> workers) {
-        // Worker roster rows
         int rowStartY = top + 102;
         if (workers.isEmpty()) {
             graphics.drawCenteredString(
                     this.font,
-                    Component.translatable("gui.mycelialmind.colony.empty_roster"),
+                    Component.translatable("gui.mycelialmind.colony.empty_workers"),
                     left + PANEL_W / 2,
                     rowStartY + 34,
-                    0xFF9DE0AD);
+                    MycelialUiPalette.TEXT_SECONDARY);
             return;
         }
         for (int i = 0; i < VISIBLE_WORKERS && (rosterOffset + i) < workers.size(); i++) {
             WorkerSnapshot w = workers.get(rosterOffset + i);
             int rowY = rowStartY + i * 21;
-            graphics.fill(left + 10, rowY, left + 230, rowY + 17, 0xAA13241E);
-            graphics.renderOutline(left + 10, rowY, 220, 17, w.caste().accentColor());
+            graphics.fill(left + 10, rowY, left + 230, rowY + 17, MycelialUiPalette.SURFACE_ELEVATED);
+            graphics.fill(left + 10, rowY, left + 12, rowY + 17, w.caste().accentColor());
+            graphics.fill(left + 10, rowY + 17, left + 230, rowY + 18, MycelialUiPalette.DIVIDER_HAIRLINE);
             Component rowText = Component.translatable(
                     "gui.mycelialmind.colony.worker_row",
                     Component.translatable(w.caste().nameKey()),
@@ -1175,8 +1189,14 @@ public class SovereignNexusScreen extends Screen {
                     Component.translatable(w.temperament().nameKey()),
                     w.nutrition(),
                     w.fatigue());
-            String trimmed = this.font.plainSubstrByWidth(rowText.getString(), 212);
-            graphics.drawString(this.font, trimmed, left + 14, rowY + 4, w.standby() ? 0xFFADB5BD : 0xFFE9ECEF, false);
+            String trimmed = this.font.plainSubstrByWidth(rowText.getString(), 210);
+            graphics.drawString(
+                    this.font,
+                    trimmed,
+                    left + 16,
+                    rowY + 4,
+                    w.standby() ? MycelialUiPalette.TEXT_MUTED : MycelialUiPalette.TEXT_PRIMARY,
+                    false);
         }
     }
 

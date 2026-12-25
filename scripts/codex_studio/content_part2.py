@@ -626,7 +626,7 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
                             "cap `maxAutonomousNodes = 32` with `minNodeSpacing = 18m`.",
                         ),
                         (
-                            "• `SENTINEL` (`sentinel_node`): blinda mobs cercanos y actúa como ancla de "
+                            "• `SENTINEL` (`sentinel_node`): blinda mobs cercanos y ancla la "
                             "invulnerabilidad en Fase 2 de `hive_core` y `apex_matriarch`.",
                             "• `SENTINEL` (`sentinel_node`): shields nearby swarmers and anchors Phase 2 "
                             "invulnerability for `hive_core` and `apex_matriarch`.",

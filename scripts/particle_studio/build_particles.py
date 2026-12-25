@@ -271,42 +271,77 @@ def build_gallery(manifest: dict) -> None:
             f'<p class="meta">{spec.size}px · {spec.frames}f · {spec.render} · {spec.archetype}</p>'
             f"</article>"
         )
-    filters = "".join(f'<button data-f="{fam}">{fam}</button>' for fam in FAMILY_ORDER)
+    filters = "".join(
+        f'<button type="button" data-f="{fam}" aria-pressed="{"true" if fam == "all" else "false"}"'
+        f' class="{"active" if fam == "all" else ""}">{fam}</button>'
+        for fam in FAMILY_ORDER
+    )
     page = f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mycelial Mind · Particle Gallery</title>
 <style>
-body{{background:#12121a;color:#d9def0;font:14px system-ui,Segoe UI,sans-serif;margin:24px}}
-h1{{font-size:20px}}
+:root{{--bg:#0B1117;--surface:#111B24;--surface-active:#182633;--border:#5D768A;--text:#F2EFE9;--muted:#C9D4DC;--accent:#72EFDD;--warn:#FFD166}}
+*{{box-sizing:border-box}}
+body{{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,sans-serif;margin:0;padding:24px}}
+header{{max-width:1400px;margin:0 auto 16px;padding-bottom:14px;border-bottom:1px solid var(--border)}}
+main{{max-width:1400px;margin:0 auto}}
+h1{{font-size:20px;margin:0 0 6px}}
+.subtitle{{margin:0 0 12px;color:var(--muted);font-size:13px}}
+.filters{{display:flex;flex-wrap:wrap;gap:6px}}
 .cards{{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}}
-.card{{background:#1b1b26;border:1px solid #2e2e40;border-radius:10px;padding:10px}}
+.card{{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px}}
 .view{{position:relative;height:128px;display:flex;align-items:center;justify-content:center;background:
-repeating-conic-gradient(#20202c 0% 25%,#181822 0% 50%) 0 0/18px 18px}}
+repeating-conic-gradient(#16222E 0% 25%,#0F1821 0% 50%) 0 0/18px 18px;border-radius:6px}}
 .view img{{width:112px;height:112px;image-rendering:pixelated;position:absolute;opacity:0}}
 .view img.on{{opacity:1}}
-h3{{margin:8px 0 4px;font-size:14px;color:#a8e0ff}}
-p{{margin:2px 0;color:#9aa2b8;font-size:12px}}
-.meta{{color:#7f879c}}
-button{{background:#23233a;color:#cfd6ff;border:1px solid #3a3a58;border-radius:6px;padding:4px 10px;margin-right:6px;cursor:pointer}}
+h3{{margin:8px 0 4px;font-size:14px;color:var(--accent)}}
+p{{margin:2px 0;color:var(--muted);font-size:12px}}
+.meta{{color:var(--muted)}}
+button{{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}}
+button:hover{{border-color:var(--accent)}}
+button.active{{background:var(--surface-active);border-color:var(--accent);color:var(--accent);font-weight:600}}
+button:focus-visible{{outline:2px solid var(--warn);outline-offset:2px}}
+.empty-state{{margin-top:18px;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--muted);display:none}}
+.empty-state.visible{{display:block}}
+@media (prefers-reduced-motion:reduce){{*,*::before,*::after{{animation:none!important;transition:none!important}}}}
 </style></head><body>
+<header>
 <h1>Mycelial Mind · Particle Gallery ({manifest['particle_count']} tipos / {manifest['sprite_count']} sprites)</h1>
-<p>Frames animados en bucle (180&nbsp;ms). Fondo oscuro para revisar legibilidad y siluetas.</p>
-<div>{filters}</div>
+<p class="subtitle">Frames animados en bucle (180&nbsp;ms). Fondo abisal para revisar legibilidad y siluetas.</p>
+<div class="filters" role="group" aria-label="Filtrar por familia">{filters}</div>
+</header>
+<main>
 <div class="cards">{''.join(cards)}</div>
+<p id="empty-state" class="empty-state" role="status">No hay particulas en esta familia.</p>
+</main>
 <script>
-const timers = new Map();
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.view').forEach(v => {{
   const imgs = [...v.querySelectorAll('img')];
+  if (!imgs.length) return;
+  imgs[0].classList.add('on');
+  if (reducedMotion || imgs.length < 2) return;
   let i = 0;
   setInterval(() => {{
     imgs.forEach((im, k) => im.classList.toggle('on', k === i));
     i = (i + 1) % imgs.length;
   }}, 180);
-  imgs[0].classList.add('on');
 }});
-document.querySelectorAll('button[data-f]').forEach(b => b.addEventListener('click', () => {{
-  document.querySelectorAll('.card').forEach(c => {{
-    c.style.display = (b.dataset.f === 'all' || c.dataset.family === b.dataset.f) ? '' : 'none';
+const buttons = [...document.querySelectorAll('button[data-f]')];
+const emptyState = document.getElementById('empty-state');
+buttons.forEach(b => b.addEventListener('click', () => {{
+  buttons.forEach(other => {{
+    const active = other === b;
+    other.classList.toggle('active', active);
+    other.setAttribute('aria-pressed', active ? 'true' : 'false');
   }});
+  let visible = 0;
+  document.querySelectorAll('.card').forEach(c => {{
+    const match = b.dataset.f === 'all' || c.dataset.family === b.dataset.f;
+    c.style.display = match ? '' : 'none';
+    if (match) visible++;
+  }});
+  emptyState.classList.toggle('visible', visible === 0);
 }}));
 </script></body></html>"""
     with open(GALLERY_PATH, "w", encoding="utf-8") as fh:

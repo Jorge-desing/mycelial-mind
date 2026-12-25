@@ -44,12 +44,10 @@ public class SynapticBenchMenu extends AbstractContainerMenu {
         this.levelAccess = ContainerLevelAccess.create(blockEntity.getLevel(), blockEntity.getBlockPos());
 
         var inv = blockEntity.getInventory();
-        // 3 input slots
         this.addSlot(new SlotItemHandler(inv, SynapticBenchBlockEntity.SLOT_SAMPLE, 34, 34));
         this.addSlot(new SlotItemHandler(inv, SynapticBenchBlockEntity.SLOT_BIOMASS, 56, 34));
         this.addSlot(new SlotItemHandler(inv, SynapticBenchBlockEntity.SLOT_CATALYST, 78, 34));
 
-        // Synthesis output slot
         this.addSlot(new SlotItemHandler(inv, SynapticBenchBlockEntity.SLOT_OUTPUT, 130, 34) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -104,13 +102,11 @@ public class SynapticBenchMenu extends AbstractContainerMenu {
     }
 
     private void addPlayerInventorySlots(Inventory playerInventory) {
-        // Player inventory (3x9)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
             }
         }
-        // Hotbar (1x9)
         for (int col = 0; col < 9; col++) {
             this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
         }

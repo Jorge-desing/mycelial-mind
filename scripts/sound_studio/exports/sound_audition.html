@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mycelial Mind — Sound Studio Audition Console v9 (226 eventos)</title>
+  <title>Mycelial Mind: Sound Studio Audition Console v9 (226 eventos)</title>
   <style>
     :root {
-      --bg: #0c0d12;
-      --panel: #151722;
-      --panel-2: #1c1f2e;
-      --border: #2a2f45;
-      --text: #e6e9f2;
-      --muted: #98a2b8;
-      --accent: #a855f7;
-      --tech: #22d3ee;
-      --good: #34d399;
-      --warn: #fbbf24;
-      --crimson: #f43f5e;
+      --bg: #0B1117;
+      --panel: #111B24;
+      --panel-2: #182633;
+      --border: #5D768A;
+      --text: #F2EFE9;
+      --muted: #C9D4DC;
+      --accent: #72EFDD;
+      --tech: #72EFDD;
+      --good: #80ED99;
+      --warn: #FFD166;
+      --crimson: #FF5D73;
     }
     * { box-sizing: border-box; }
     body {
@@ -79,7 +79,9 @@
       border-radius: 7px; padding: 6px 10px; cursor: pointer; font-size: 0.80rem; transition: 0.15s;
     }
     .btn:hover { border-color: var(--accent); }
-    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #0B1117; font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
     .btn.play { background: #261b3a; border-color: var(--accent); }
     .btn.tech { background: #122936; border-color: var(--tech); }
     .btn.seam { background: #142b23; border-color: var(--good); color: #d1fae5; }
@@ -98,12 +100,13 @@
 <body>
   <header>
     <div>
-      <h1>Mycelial Mind — Consola Local de Audio v9 (Micelio-Hongos-Monstruoso + Jefes Épico-Legendarios)</h1>
+      <h1>Mycelial Mind: Consola Local de Audio v9 (Micelio-Hongos-Monstruoso + Jefes Epico-Legendarios)</h1>
       <div class="sub">Audita los 5 motores DSP v9, 95 stems RTX 4060 (@ 64 pasos, mix 0.65-0.85), 6 IRs densos, Vorbis -q:a 6, Bark Unmasking, Organic Index y OpenAL EFX Proximidad/Jefes.</div>
     </div>
     <div class="stats" id="stats"></div>
   </header>
 
+  <main>
   <section class="viz-deck">
     <div class="viz-box">
       <div class="viz-title"><span>OSCILOSCOPIO TEMPORAL</span><span id="nowPlaying">En espera...</span></div>
@@ -140,7 +143,7 @@
     </div>
     <div class="mix-item">
       <label><span>Entorno EFX (Reverb)</span><span id="efxPresetLabel">OPEN_AIR</span></label>
-      <select id="efxEnvSelect">
+      <select id="efxEnvSelect" aria-label="Entorno EFX">
         <option value="OPEN_AIR">OPEN_AIR (Seco)</option>
         <option value="FOREST_CANOPY">FOREST_CANOPY (0.7s)</option>
         <option value="CAVERN_SINKHOLE">CAVERN_SINKHOLE (1.6s)</option>
@@ -230,11 +233,11 @@
       <button class="btn" data-quick="item_proj">Ítems / Proyectiles (30)</button>
       <button class="btn" data-quick="system">Sistema / IA</button>
     </div>
-    <input id="search" type="search" placeholder="Buscar id o subtítulo (ej. sinkhole, stagger, updraft, codex, amber)..." />
-    <select id="catFilter"><option value="">Todas las categorías</option></select>
-    <select id="speciesFilter"><option value="">Todas las especies/materiales</option></select>
-    <select id="loudnessFilter"><option value="">Todos los grupos RMS</option></select>
-    <select id="irFilter"><option value="">Todas las salas IR (6)</option></select>
+    <input id="search" type="search" aria-label="Buscar evento o subtitulo" placeholder="Buscar id o subtítulo (ej. sinkhole, stagger, updraft, codex, amber)..." />
+    <select id="catFilter" aria-label="Filtrar por categoria"><option value="">Todas las categorías</option></select>
+    <select id="speciesFilter" aria-label="Filtrar por especie o material"><option value="">Todas las especies/materiales</option></select>
+    <select id="loudnessFilter" aria-label="Filtrar por grupo RMS"><option value="">Todos los grupos RMS</option></select>
+    <select id="irFilter" aria-label="Filtrar por sala IR"><option value="">Todas las salas IR (6)</option></select>
     <div class="rank-bar" style="grid-column: 1 / -1; justify-content: space-between;">
       <div class="rank-bar">
         <span style="font-size:0.82rem;color:var(--muted);">Rango:</span>
@@ -812,7 +815,9 @@
         (!ir || e.ir_space === ir) &&
         (!q || e.sound_id.toLowerCase().includes(q) || (e.stem_id || "").toLowerCase().includes(q) || e.en_subtitle.toLowerCase().includes(q) || e.es_subtitle.toLowerCase().includes(q))
       );
-      tbody.innerHTML = filtered.map(e => {
+      tbody.innerHTML = filtered.length === 0
+        ? `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">No hay eventos de audio que coincidan con el filtro actual.</td></tr>`
+        : filtered.map(e => {
         const isTech = e.species === "purifier_tech" || e.species === "purification_tech" || e.species === "synaptic_node";
         const randBtn = `<button class="btn ${isTech ? 'tech' : 'play'}" data-rand="${e.sound_id}">Aleatorio (${e.files.length})</button>`;
         const varBtns = e.files.map((f, idx) => `<button class="btn" data-src="${f}" data-label="${e.sound_id} (v${idx + 1})">v${idx + 1}</button>`).join("");
@@ -892,5 +897,6 @@
     updateRateLabel();
     render();
   </script>
+  </main>
 </body>
 </html>

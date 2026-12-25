@@ -1905,8 +1905,8 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
          "• `[integrations]` `journeymapOverlaysEnabled` = `true` shows zones and nodes on JourneyMap."),
         ("• `[particles]` `particleDensityScale` = `1.0` (`0.25..1.5`); `enableAdditiveParticleGlow` = `true`.",
          "• `[particles]` `particleDensityScale` = `1.0` (`0.25..1.5`); `enableAdditiveParticleGlow` = `true`."),
-        ("• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`.",
-         "• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`."),
+        ("• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`; `reducedUiMotion` = `false`.",
+         "• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`; `reducedUiMotion` = `false`."),
     ]
     server_cfg_blocks = [
         ("• `[hive_memory]` `learningMultiplier`=`1.0` (`0.1..10`), `decayPerMinute`=`2.0` (`0..50`), `traitActivationThreshold`=`70.0` (`5..500`).",

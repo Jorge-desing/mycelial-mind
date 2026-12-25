@@ -107,8 +107,8 @@
       "missing": 0
     },
     "client_configs": {
-      "expected": 31,
-      "covered": 31,
+      "expected": 32,
+      "covered": 32,
       "missing": 0
     },
     "keybindings": {

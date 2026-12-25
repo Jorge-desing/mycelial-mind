@@ -29,6 +29,7 @@ public final class MycelialClientConfig {
     public static final ModConfigSpec.BooleanValue HUD_CONTEXTUAL_COMBAT;
     public static final ModConfigSpec.BooleanValue HUD_REQUIRE_HELD;
     public static final ModConfigSpec.BooleanValue SHOW_SYNAPTIC_VISION_BORDER;
+    public static final ModConfigSpec.BooleanValue REDUCED_UI_MOTION;
     public static final ModConfigSpec.DoubleValue SPORE_FOG_DENSITY_SCALE;
     public static final ModConfigSpec.DoubleValue AMBIENT_SOUNDSCAPE_VOLUME;
     public static final ModConfigSpec.BooleanValue HIVE_ADAPTATION_AUDIO_ALERTS;
@@ -81,6 +82,10 @@ public final class MycelialClientConfig {
         SHOW_SYNAPTIC_VISION_BORDER = builder.comment(
                         "Show the pulsing cyan perimeter border while Synaptic Thermal Vision is active.")
                 .define("showSynapticVisionBorder", true);
+
+        REDUCED_UI_MOTION = builder.comment(
+                        "Disable non-essential UI pulses, heartbeat glow, and toast slide motion for reduced-motion accessibility.")
+                .define("reducedUiMotion", false);
         builder.pop();
 
         builder.push("atmosphere");
@@ -225,6 +230,10 @@ public final class MycelialClientConfig {
 
     public static boolean showSynapticVisionBorder() {
         return SPEC.isLoaded() ? SHOW_SYNAPTIC_VISION_BORDER.get() : SHOW_SYNAPTIC_VISION_BORDER.getDefault();
+    }
+
+    public static boolean isReducedUiMotion() {
+        return SPEC.isLoaded() ? REDUCED_UI_MOTION.get() : REDUCED_UI_MOTION.getDefault();
     }
 
     public static double sporeFogDensityScale() {

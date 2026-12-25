@@ -289,9 +289,20 @@ public class BioScannerCodexScreen extends Screen {
         int left = (this.width - PANEL_W) / 2;
         int top = (this.height - PANEL_H) / 2;
 
-        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xE6140C22);
-        graphics.renderOutline(left, top, PANEL_W, PANEL_H, 0xFF4CC9F0);
-        graphics.drawCenteredString(this.font, this.title, left + PANEL_W / 2, top + 8, 0xFFE6C2FF);
+        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, MycelialUiPalette.SURFACE_BASE);
+        graphics.renderOutline(left, top, PANEL_W, PANEL_H, MycelialUiPalette.BORDER_PANEL);
+        graphics.drawCenteredString(this.font, this.title, left + PANEL_W / 2, top + 8, MycelialUiPalette.TEXT_PRIMARY);
+        graphics.fill(left + 8, top + 42, left + PANEL_W - 8, top + 43, MycelialUiPalette.DIVIDER_HAIRLINE);
+        int[] tabXs = {left + 8, left + 66, left + 126, left + 184, left + 246};
+        int[] tabWs = {56, 58, 56, 60, 58};
+        if (activeTab >= 0 && activeTab < tabXs.length) {
+            graphics.fill(
+                    tabXs[activeTab],
+                    top + 40,
+                    tabXs[activeTab] + tabWs[activeTab],
+                    top + 42,
+                    MycelialUiPalette.ACCENT_CYAN);
+        }
 
         super.render(graphics, mouseX, mouseY, partialTick);
 
@@ -330,8 +341,17 @@ public class BioScannerCodexScreen extends Screen {
                         "codex.mycelialmind.expedition.directory_title", page.page() + 1, pages, page.total()),
                 x,
                 y,
-                0xFF72EFDD,
+                MycelialUiPalette.ACCENT_CYAN,
                 true);
+        if (page.entries().isEmpty()) {
+            List<FormattedCharSequence> emptyLines =
+                    this.font.split(Component.translatable("codex.mycelialmind.expedition.empty_directory"), 285);
+            for (int i = 0; i < emptyLines.size(); i++) {
+                graphics.drawString(
+                        font, emptyLines.get(i), x, y + 20 + i * 11, MycelialUiPalette.TEXT_SECONDARY, false);
+            }
+            return;
+        }
         int row = 0;
         for (var entry : page.entries()) {
             Component name =
@@ -343,8 +363,11 @@ public class BioScannerCodexScreen extends Screen {
                     entry.pos().getY(),
                     entry.pos().getZ());
             int rowY = y + 16 + row * 17;
-            if (entry.pos().equals(selectedEnclave)) graphics.fill(x - 2, rowY - 2, x + 287, rowY + 12, 0xAA39524E);
-            drawScaledText(graphics, line, x, rowY, 285, 0xFFE6C2FF);
+            if (entry.pos().equals(selectedEnclave)) {
+                graphics.fill(x - 2, rowY - 2, x + 287, rowY + 12, MycelialUiPalette.SURFACE_ACTIVE);
+                graphics.fill(x - 2, rowY - 2, x, rowY + 12, MycelialUiPalette.ACCENT_CYAN);
+            }
+            drawScaledText(graphics, line, x + 2, rowY, 283, MycelialUiPalette.TEXT_PRIMARY);
             row++;
         }
     }
@@ -378,6 +401,25 @@ public class BioScannerCodexScreen extends Screen {
         if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_5) {
             setActiveTab(keyCode - GLFW.GLFW_KEY_1);
             return true;
+        }
+        if (activeTab == 2 && directoryOpen && (keyCode == GLFW.GLFW_KEY_UP || keyCode == GLFW.GLFW_KEY_DOWN)) {
+            var entries = ClientExpeditionCache.getDirectory().entries();
+            if (!entries.isEmpty()) {
+                int currentIdx = -1;
+                for (int i = 0; i < entries.size(); i++) {
+                    if (entries.get(i).pos().equals(selectedEnclave)) {
+                        currentIdx = i;
+                        break;
+                    }
+                }
+                int nextIdx = keyCode == GLFW.GLFW_KEY_DOWN
+                        ? (currentIdx + 1) % entries.size()
+                        : (currentIdx <= 0 ? entries.size() - 1 : currentIdx - 1);
+                var entry = entries.get(nextIdx);
+                selectedEnclave = entry.pos();
+                enclaveName.setValue(entry.name());
+                return true;
+            }
         }
         if (keyCode == GLFW.GLFW_KEY_LEFT) {
             setActiveTab((this.activeTab + 4) % 5);
@@ -1726,10 +1768,10 @@ public class BioScannerCodexScreen extends Screen {
     }
 
     private void drawGoalScaleRow(GuiGraphics graphics, int x, int y, Component label, int pct, int barColor) {
-        drawScaledText(graphics, label, x, y, 198, 0xFFE6C2FF);
+        drawScaledText(graphics, label, x, y, 198, MycelialUiPalette.TEXT_PRIMARY);
         int barX = x + 204;
         int barW = 80;
-        graphics.fill(barX, y + 1, barX + barW, y + 7, 0xFF2B193D);
+        graphics.fill(barX, y + 1, barX + barW, y + 7, MycelialUiPalette.SURFACE_INSET);
         int fill = (int) Math.round(barW * Math.max(0.0, Math.min(1.0, pct / 100.0)));
         graphics.fill(barX, y + 1, barX + fill, y + 7, barColor);
     }

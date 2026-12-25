@@ -27,6 +27,7 @@ public class CycleProtocolScreen extends Screen {
     private static final int CARD_H = 44;
 
     private int selectedMask;
+    private int focusedCard = 0;
     private Button actionButton;
 
     private boolean hasCampaignAccess() {
@@ -117,11 +118,33 @@ public class CycleProtocolScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (!ClientCycleCache.isCycleActive() && keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_6) {
-            int idx = keyCode - GLFW.GLFW_KEY_1;
-            HiveCycleMutator[] mutators = HiveCycleMutator.values();
-            if (idx >= 0 && idx < mutators.length) {
-                toggleMutator(mutators[idx]);
+        HiveCycleMutator[] mutators = HiveCycleMutator.values();
+        if (!ClientCycleCache.isCycleActive()) {
+            if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_6) {
+                int idx = keyCode - GLFW.GLFW_KEY_1;
+                if (idx >= 0 && idx < mutators.length) {
+                    this.focusedCard = idx;
+                    toggleMutator(mutators[idx]);
+                    return true;
+                }
+            }
+            if (keyCode == GLFW.GLFW_KEY_LEFT) {
+                this.focusedCard = (this.focusedCard + mutators.length - 1) % mutators.length;
+                playUiPing(1.02F);
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_RIGHT) {
+                this.focusedCard = (this.focusedCard + 1) % mutators.length;
+                playUiPing(1.02F);
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_UP || keyCode == GLFW.GLFW_KEY_DOWN) {
+                this.focusedCard = (this.focusedCard + 3) % mutators.length;
+                playUiPing(1.02F);
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_SPACE && this.focusedCard >= 0 && this.focusedCard < mutators.length) {
+                toggleMutator(mutators[this.focusedCard]);
                 return true;
             }
         }
@@ -155,18 +178,20 @@ public class CycleProtocolScreen extends Screen {
 
         int left = (this.width - PANEL_W) / 2;
         int top = (this.height - PANEL_H) / 2;
-        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, 0xEC130A20);
-        graphics.renderOutline(left, top, PANEL_W, PANEL_H, ClientCycleCache.isCycleActive() ? 0xFFFF4D8D : 0xFF9D4EDD);
+        graphics.fill(left, top, left + PANEL_W, top + PANEL_H, MycelialUiPalette.SURFACE_BASE);
+        graphics.renderOutline(
+                left,
+                top,
+                PANEL_W,
+                PANEL_H,
+                ClientCycleCache.isCycleActive() ? MycelialUiPalette.STATUS_DANGER : MycelialUiPalette.BORDER_PANEL);
         super.render(graphics, mouseX, mouseY, partialTick);
 
-        graphics.drawCenteredString(this.font, this.title, left + PANEL_W / 2, top + 8, 0xFFFFD166);
+        graphics.drawCenteredString(this.font, this.title, left + PANEL_W / 2, top + 8, MycelialUiPalette.ACCENT_AMBER);
 
-        // Top summary bar: Status + Record
-        int infoX = left + 10;
+        int infoX = left + 12;
         int infoY = top + 24;
-        int infoW = PANEL_W - 20;
-        graphics.fill(infoX, infoY, infoX + infoW, infoY + 34, 0xAA1D1130);
-        graphics.renderOutline(infoX, infoY, infoW, 34, 0xFF5A3E85);
+        int infoW = PANEL_W - 24;
 
         Component statusLine;
         int statusColor;
@@ -179,7 +204,7 @@ public class CycleProtocolScreen extends Screen {
                     mins,
                     secs,
                     ClientCycleCache.getCycleDeaths());
-            statusColor = 0xFFFF758F;
+            statusColor = MycelialUiPalette.STATUS_DANGER;
         } else {
             statusLine = hasCampaignAccess()
                     ? Component.translatable(
@@ -187,9 +212,9 @@ public class CycleProtocolScreen extends Screen {
                             ClientCycleCache.getActiveCycleNumber(),
                             ClientCycleCache.getCompletedCycles())
                     : Component.translatable("message.mycelialmind.campaign_cycle_locked");
-            statusColor = 0xFF72EFDD;
+            statusColor = MycelialUiPalette.ACCENT_CYAN;
         }
-        drawScaled(graphics, statusLine, infoX + 6, infoY + 5, infoW - 12, statusColor);
+        drawScaled(graphics, statusLine, infoX, infoY, infoW, statusColor);
 
         Component recordLine = ClientCycleCache.getBestScore() > 0
                 ? Component.translatable(
@@ -200,15 +225,17 @@ public class CycleProtocolScreen extends Screen {
                                 ? "-"
                                 : ClientCycleCache.getLastCompletedGrade())
                 : Component.translatable("gui.mycelialmind.cycle.record_none");
-        graphics.drawString(this.font, recordLine, infoX + 6, infoY + 19, 0xFFFFE599, true);
+        graphics.drawString(this.font, recordLine, infoX, infoY + 13, MycelialUiPalette.TEXT_SECONDARY, true);
+        graphics.fill(left + 10, top + 56, left + PANEL_W - 10, top + 57, MycelialUiPalette.DIVIDER_HAIRLINE);
 
-        // 2x3 Mutator card grid
         int gridX = left + 10;
-        int gridY = top + 66;
+        int gridY = top + 64;
         int displayMask =
                 ClientCycleCache.isCycleActive() ? ClientCycleCache.getActiveMutatorMask() : this.selectedMask;
         HiveCycleMutator[] mutators = HiveCycleMutator.values();
         HiveCycleMutator hoveredMutator = null;
+        int tooltipX = mouseX;
+        int tooltipY = mouseY;
         for (int i = 0; i < mutators.length; i++) {
             HiveCycleMutator mut = mutators[i];
             int col = i % 3;
@@ -217,31 +244,46 @@ public class CycleProtocolScreen extends Screen {
             int cy = gridY + row * (CARD_H + 6);
             boolean active = mut.isActiveIn(displayMask);
             boolean hovered = mouseX >= cx && mouseX < cx + CARD_W && mouseY >= cy && mouseY < cy + CARD_H;
+            boolean focused = !ClientCycleCache.isCycleActive() && i == this.focusedCard;
             if (hovered) {
                 hoveredMutator = mut;
+                this.focusedCard = i;
             }
 
-            int bg = active ? 0xCC2A1542 : (hovered ? 0xCC1E1430 : 0xCC150E22);
-            int border = active ? mut.colorRgb() : (hovered ? 0xFF8D74B8 : 0xFF3E2D59);
+            int bg = active
+                    ? MycelialUiPalette.SURFACE_ACTIVE
+                    : (hovered ? MycelialUiPalette.SURFACE_HOVER : MycelialUiPalette.SURFACE_ELEVATED);
+            int border = focused
+                    ? MycelialUiPalette.BORDER_FOCUS
+                    : (active
+                            ? MycelialUiPalette.ACCENT_CYAN
+                            : (hovered ? MycelialUiPalette.BORDER_HOVER : MycelialUiPalette.BORDER_SUBTLE));
             graphics.fill(cx, cy, cx + CARD_W, cy + CARD_H, bg);
             graphics.renderOutline(cx, cy, CARD_W, CARD_H, border);
             if (active) {
-                graphics.fill(cx, cy, cx + 3, cy + CARD_H, mut.colorRgb());
+                graphics.fill(cx, cy, cx + 3, cy + CARD_H, MycelialUiPalette.ACCENT_CYAN);
             }
 
-            Component title = Component.translatable(mut.nameKey());
-            drawScaled(graphics, title, cx + 6, cy + 5, CARD_W - 36, active ? 0xFFFFFFFF : 0xFFE6C2FF);
+            String stateMark = active ? "[x] " : "[ ] ";
+            Component title = Component.literal(stateMark).append(Component.translatable(mut.nameKey()));
+            drawScaled(
+                    graphics,
+                    title,
+                    cx + 6,
+                    cy + 5,
+                    CARD_W - 36,
+                    active ? MycelialUiPalette.TEXT_PRIMARY : MycelialUiPalette.TEXT_SECONDARY);
             Component bonus = Component.literal("+" + mut.scoreBonusPct() + "%");
             int bw = this.font.width(bonus);
-            graphics.drawString(this.font, bonus, cx + CARD_W - bw - 4, cy + 5, mut.colorRgb(), true);
+            graphics.drawString(this.font, bonus, cx + CARD_W - bw - 4, cy + 5, MycelialUiPalette.ACCENT_AMBER, true);
 
             List<FormattedCharSequence> descLines = this.font.split(Component.translatable(mut.descKey()), CARD_W - 10);
             for (int l = 0; l < descLines.size() && l < 3; l++) {
-                graphics.drawString(this.font, descLines.get(l), cx + 5, cy + 16 + l * 9, 0xFFB8A9C9, false);
+                graphics.drawString(
+                        this.font, descLines.get(l), cx + 5, cy + 16 + l * 9, MycelialUiPalette.TEXT_MUTED, false);
             }
         }
 
-        // Bottom multiplier summary
         int activeCount = HiveCycleMutator.countActive(displayMask);
         double mult = HiveCycleEngine.computeScoreMultiplier(ClientCycleCache.getActiveCycleNumber(), displayMask);
         Component footer = Component.translatable(
@@ -254,9 +296,19 @@ public class CycleProtocolScreen extends Screen {
                 footer,
                 left + 12,
                 top + PANEL_H - 42,
-                HiveCycleEngine.isValidMutatorSelection(displayMask) ? 0xFFB5E48C : 0xFFFF758F,
+                HiveCycleEngine.isValidMutatorSelection(displayMask)
+                        ? MycelialUiPalette.STATUS_SUCCESS
+                        : MycelialUiPalette.STATUS_DANGER,
                 true);
 
+        if (hoveredMutator == null
+                && !ClientCycleCache.isCycleActive()
+                && this.focusedCard >= 0
+                && this.focusedCard < mutators.length) {
+            hoveredMutator = mutators[this.focusedCard];
+            tooltipX = left + PANEL_W - 12;
+            tooltipY = top + 64;
+        }
         if (hoveredMutator != null) {
             boolean isSelected = hoveredMutator.isActiveIn(displayMask);
             String stateKey = ClientCycleCache.isCycleActive()
@@ -266,15 +318,15 @@ public class CycleProtocolScreen extends Screen {
                             : "gui.mycelialmind.cycle.tooltip_available");
             ChatFormatting stateColor = ClientCycleCache.isCycleActive()
                     ? ChatFormatting.GOLD
-                    : (isSelected ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
+                    : (isSelected ? ChatFormatting.GREEN : ChatFormatting.GRAY);
             List<Component> tooltipLines = List.of(
                     Component.translatable(hoveredMutator.nameKey())
-                            .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD),
+                            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
                     Component.translatable(hoveredMutator.descKey()).withStyle(ChatFormatting.GRAY),
                     Component.translatable("gui.mycelialmind.cycle.tooltip_bonus", hoveredMutator.scoreBonusPct())
-                            .withStyle(ChatFormatting.AQUA),
+                            .withStyle(ChatFormatting.YELLOW),
                     Component.translatable(stateKey).withStyle(stateColor));
-            graphics.renderTooltip(this.font, tooltipLines, Optional.empty(), mouseX, mouseY);
+            graphics.renderTooltip(this.font, tooltipLines, Optional.empty(), tooltipX, tooltipY);
         }
     }
 

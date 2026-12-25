@@ -2,6 +2,7 @@ package com.alex.mycelialmind.client.hud;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.client.ClientJuiceController;
+import com.alex.mycelialmind.client.screen.MycelialUiPalette;
 import com.alex.mycelialmind.compat.curios.MycelialCuriosCompat;
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.entity.HiveCoreBossEntity;
@@ -133,9 +134,9 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             Component banner = Component.translatable("hud.mycelialmind.fungal_tide", mins, secs);
             int bw = mc.font.width(banner) + 14;
             int bx = (sw - bw) / 2;
-            graphics.fill(bx, bannerTop, bx + bw, bannerTop + 14, 0xCC240836);
-            graphics.renderOutline(bx, bannerTop, bw, 14, 0xFFFF4D8D);
-            graphics.drawCenteredString(mc.font, banner, sw / 2, bannerTop + 3, 0xFFFF8CB4);
+            graphics.fill(bx, bannerTop, bx + bw, bannerTop + 14, MycelialUiPalette.SURFACE_BASE);
+            graphics.renderOutline(bx, bannerTop, bw, 14, MycelialUiPalette.STATUS_DANGER);
+            graphics.drawCenteredString(mc.font, banner, sw / 2, bannerTop + 3, MycelialUiPalette.STATUS_DANGER);
         }
 
         boolean inDeepMycelium = player.level().dimension().equals(ModDimensions.DEEP_MYCELIUM_LEVEL);

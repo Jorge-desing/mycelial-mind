@@ -144,7 +144,7 @@
         "raw": "Tipología de Red\nNodal (2/3)\n• `INCUBATOR`\n(`incubator_node`):\nengendra refuerzos\ny `spore_architect`;\ntope global autónomo\n`maxAutonomousNodes\n= 32` con espaciado\nmínimo\n`minNodeSpacing =\n18m`."
       },
       {
-        "raw": "Tipología de Red\nNodal (3/3)\n• `SENTINEL`\n(`sentinel_node`):\nblinda mobs cercanos\ny actúa como ancla de\ninvulnerabilidad en\nFase 2 de `hive_core`\ny `apex_matriarch`.\n• `SYMBIOTIC`\n(`symbiotic_node`, BE\n`synaptic_node`): nodo\nreprogramado aliado"
+        "raw": "Tipología de Red\nNodal (3/3)\n• `SENTINEL`\n(`sentinel_node`):\nblinda mobs cercanos\ny ancla la\ninvulnerabilidad en\nFase 2 de `hive_core`\ny `apex_matriarch`.\n• `SYMBIOTIC`\n(`symbiotic_node`, BE\n`synaptic_node`): nodo\nreprogramado aliado"
       },
       {
         "raw": "silenciador y portal\nde viaje rápido."

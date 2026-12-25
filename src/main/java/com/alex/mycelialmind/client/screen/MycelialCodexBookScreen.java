@@ -2,6 +2,7 @@ package com.alex.mycelialmind.client.screen;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.compat.curios.MycelialCuriosCompat;
+import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.data.CodexBookData;
 import com.alex.mycelialmind.data.CodexReloadListener;
 import com.alex.mycelialmind.hive.FieldEngramId;
@@ -921,11 +922,14 @@ public class MycelialCodexBookScreen extends Screen {
         int top = (this.height - PANEL_H) / 2;
         long nowMs = System.currentTimeMillis();
         float threatLevel = (float) ClientHiveCache.getThreatLevel();
-        float pulse = computeHeartbeatIntensity(threatLevel, nowMs);
+        boolean reducedMotion = MycelialClientConfig.isReducedUiMotion();
+        float pulse = reducedMotion ? 0.0F : computeHeartbeatIntensity(threatLevel, nowMs);
         HiveProgressionTier displayedTier = resolveDisplayedTier();
         ResourceLocation atlas = atlasForTier(displayedTier);
 
-        renderFloatingSpores(graphics, left, top, nowMs, pulse, displayedTier.level());
+        if (!reducedMotion) {
+            renderFloatingSpores(graphics, left, top, nowMs, pulse, displayedTier.level());
+        }
         renderChapterRibbonTabs(graphics, atlas, mouseX, mouseY, pulse);
         renderBookTomeFrame(graphics, atlas, left, top, threatLevel, pulse);
 
@@ -1210,7 +1214,6 @@ public class MycelialCodexBookScreen extends Screen {
                 searchFocused ? CodexMarkdownFormatter.lerpBioColor(0xFFB5E48C, 0xFF72EFDD, pulse) : 0xFF5A3E85;
         graphics.renderOutline(sx, sy, sw, 15, searchBorder);
 
-        // Quick Filter Chips
         for (FilterChipHitbox chip : this.filterChips) {
             boolean selected = chip.filter() == this.activeFilter;
             boolean hovered = chip.contains(mouseX, mouseY);
@@ -1219,13 +1222,25 @@ public class MycelialCodexBookScreen extends Screen {
                     chip.y(),
                     chip.x() + chip.w(),
                     chip.y() + chip.h(),
-                    selected ? 0xAA4A2B78 : (hovered ? 0x66352056 : 0x77130C20));
+                    selected
+                            ? MycelialUiPalette.SURFACE_ACTIVE
+                            : (hovered ? MycelialUiPalette.SURFACE_HOVER : MycelialUiPalette.SURFACE_ELEVATED));
             graphics.renderOutline(
                     chip.x(),
                     chip.y(),
                     chip.w(),
                     chip.h(),
-                    selected ? 0xFFB5E48C : (hovered ? 0xFF72EFDD : 0xFF473168));
+                    selected
+                            ? MycelialUiPalette.ACCENT_CYAN
+                            : (hovered ? MycelialUiPalette.BORDER_HOVER : MycelialUiPalette.BORDER_SUBTLE));
+            if (selected) {
+                graphics.fill(
+                        chip.x(),
+                        chip.y() + chip.h() - 2,
+                        chip.x() + chip.w(),
+                        chip.y() + chip.h(),
+                        MycelialUiPalette.ACCENT_CYAN);
+            }
             Component chipLabel = Component.translatable(chip.filter().translationKey());
             drawScaledText(
                     graphics,
@@ -1233,10 +1248,24 @@ public class MycelialCodexBookScreen extends Screen {
                     chip.x() + 2,
                     chip.y() + 2,
                     chip.w() - 4,
-                    selected ? 0xFFB5E48C : 0xFFD8B4F8,
+                    selected ? MycelialUiPalette.ACCENT_CYAN : MycelialUiPalette.TEXT_SECONDARY,
                     false);
             if (hovered) {
                 this.hoveredTooltipLines = List.of(chipLabel);
+            }
+        }
+
+        if (this.entryCards.isEmpty()) {
+            List<FormattedCharSequence> emptyLines =
+                    this.font.split(Component.translatable("gui.mycelialmind.codex.empty_results"), INDEX_W - 8);
+            for (int i = 0; i < emptyLines.size(); i++) {
+                graphics.drawString(
+                        this.font,
+                        emptyLines.get(i),
+                        indexX + 4,
+                        top + 82 + i * 10,
+                        MycelialUiPalette.TEXT_SECONDARY,
+                        false);
             }
         }
 
@@ -1246,15 +1275,17 @@ public class MycelialCodexBookScreen extends Screen {
 
             graphics.blit(atlas, card.x(), card.y(), card.w(), card.h(), 180, 228, 72, 17, 256, 256);
             if (selected) {
-                graphics.fill(card.x(), card.y(), card.x() + card.w(), card.y() + card.h(), 0x554A2B78);
+                graphics.fill(card.x(), card.y(), card.x() + card.w(), card.y() + card.h(), 0x55162733);
             } else if (hovered) {
-                graphics.fill(card.x(), card.y(), card.x() + card.w(), card.y() + card.h(), 0x33352056);
+                graphics.fill(card.x(), card.y(), card.x() + card.w(), card.y() + card.h(), 0x3315222E);
             }
-            int border = selected ? 0xFFB5E48C : (hovered ? 0xFF72EFDD : 0xFF473168);
+            int border = selected
+                    ? MycelialUiPalette.ACCENT_CYAN
+                    : (hovered ? MycelialUiPalette.BORDER_HOVER : MycelialUiPalette.BORDER_SUBTLE);
             graphics.renderOutline(card.x(), card.y(), card.w(), card.h(), border);
 
             if (selected) {
-                graphics.fill(card.x(), card.y(), card.x() + 2, card.y() + card.h(), 0xFFB5E48C);
+                graphics.fill(card.x(), card.y(), card.x() + 2, card.y() + card.h(), MycelialUiPalette.ACCENT_CYAN);
             }
 
             graphics.pose().pushPose();

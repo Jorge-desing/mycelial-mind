@@ -313,25 +313,41 @@ public final class CodexPageWidgetRenderer {
 
         int infoX = contentX + boxW + 6;
         int infoW = contentW - boxW - 6;
-        graphics.fill(infoX, y, infoX + infoW, y + boxH, 0x77160F26);
-        graphics.renderOutline(infoX, y, infoW, boxH, 0xFF483270);
+        graphics.fill(infoX, y, infoX + infoW, y + boxH, 0x99111B24);
+        graphics.renderOutline(infoX, y, infoW, boxH, MycelialUiPalette.BORDER_SUBTLE);
 
         Component badge = Component.translatable("gui.mycelialmind.codex.entity_badge", page.entityId());
-        drawScaledText(graphics, font, badge, infoX + 4, y + 5, infoW - 8, 0xFF72EFDD, true);
+        drawScaledText(graphics, font, badge, infoX + 4, y + 5, infoW - 8, MycelialUiPalette.ACCENT_CYAN, true);
 
         Component entityDisplayName =
                 page.entityNameKey() != null && !page.entityNameKey().isBlank()
                         ? Component.translatable(page.entityNameKey())
                         : (living != null ? living.getName() : Component.literal(page.entityId()));
-        drawScaledText(graphics, font, entityDisplayName, infoX + 4, y + 17, infoW - 8, 0xFFEDE7F6, true);
+        drawScaledText(
+                graphics, font, entityDisplayName, infoX + 4, y + 17, infoW - 8, MycelialUiPalette.TEXT_PRIMARY, true);
 
         if (living != null) {
             String hpText = "HP: " + Math.round(living.getMaxHealth()) + "  |  "
                     + String.format(Locale.ROOT, "%.1fm x %.1fm", living.getBbWidth(), living.getBbHeight());
-            drawScaledText(graphics, font, Component.literal(hpText), infoX + 4, y + 29, infoW - 8, 0xFFB5E48C, false);
+            drawScaledText(
+                    graphics,
+                    font,
+                    Component.literal(hpText),
+                    infoX + 4,
+                    y + 29,
+                    infoW - 8,
+                    MycelialUiPalette.STATUS_SUCCESS,
+                    false);
         }
         drawScaledText(
-                graphics, font, Component.literal(page.entityId()), infoX + 4, y + 40, infoW - 8, 0xFF9D84B7, false);
+                graphics,
+                font,
+                Component.literal(page.entityId()),
+                infoX + 4,
+                y + 40,
+                infoW - 8,
+                MycelialUiPalette.TEXT_MUTED,
+                false);
 
         return y + boxH + 4;
     }
@@ -352,8 +368,7 @@ public final class CodexPageWidgetRenderer {
             int pageBottom,
             int currentScrollOffset) {
         boolean isCallout = "callout".equals(type);
-        int accentArgb =
-                CodexMarkdownFormatter.parseAccentColor(page.accentColor(), isCallout ? 0xFF9B4DFF : 0xFF72EFDD);
+        int accentArgb = CodexMarkdownFormatter.parseAccentColor(page.accentColor(), MycelialUiPalette.ACCENT_CYAN);
         int textX = isCallout ? contentX + 6 : contentX;
         int wrapW = isCallout ? contentW - 12 : contentW;
 
@@ -377,7 +392,13 @@ public final class CodexPageWidgetRenderer {
         }
 
         for (int i = 0; i < visibleLines && (i + clampedScroll) < lines.size(); i++) {
-            graphics.drawString(font, lines.get(i + clampedScroll), textX, textY + i * lineStep, 0xFFEDE7F6, false);
+            graphics.drawString(
+                    font,
+                    lines.get(i + clampedScroll),
+                    textX,
+                    textY + i * lineStep,
+                    MycelialUiPalette.TEXT_PRIMARY,
+                    false);
         }
 
         if (maxTextScroll > 0) {

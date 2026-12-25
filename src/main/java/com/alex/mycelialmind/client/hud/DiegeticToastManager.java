@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.client.hud;
 
+import com.alex.mycelialmind.client.screen.MycelialUiPalette;
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.perf.PackedColorArgb;
@@ -139,7 +140,9 @@ public final class DiegeticToastManager {
         }
 
         long elapsed = Math.max(0L, now - startMs);
-        float[] anim = computeToastAlphaAndSlide(elapsed, current.durationMs());
+        float[] anim = MycelialClientConfig.isReducedUiMotion()
+                ? new float[] {1.0F, 0.0F}
+                : computeToastAlphaAndSlide(elapsed, current.durationMs());
         float alpha = anim[0];
         if (alpha <= 0.03F) {
             return;
@@ -154,8 +157,8 @@ public final class DiegeticToastManager {
         int x = baseX + (hudTopRight ? 0 : slide);
         int y = baseY + (hudTopRight ? slide : 0);
 
-        int alphaByte = Math.max(8, Math.min(255, Math.round(alpha * 225.0F)));
-        int bg = PackedColorArgb.withAlpha(0x150B24, alphaByte);
+        int alphaByte = Math.max(8, Math.min(255, Math.round(alpha * 238.0F)));
+        int bg = PackedColorArgb.withAlpha(MycelialUiPalette.SURFACE_BASE, alphaByte);
         int accent =
                 PackedColorArgb.withAlpha(current.category().accentArgb(), Math.max(16, Math.round(alpha * 255.0F)));
 

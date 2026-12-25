@@ -936,8 +936,8 @@ public final class VisualSmokeClient {
             int w = mc.getWindow().getGuiScaledWidth();
             int h = mc.getWindow().getGuiScaledHeight();
             float scale = Math.min(1.0F, Math.min((float) w / 376, (float) h / 368));
-            double x = ((Math.round(w / scale) - 368) / 2 + 160) * scale;
-            double y = ((Math.round(h / scale) - 360) / 2 + 10) * scale;
+            double x = ((Math.round(w / scale) - 368) / 2 + 220) * scale;
+            double y = ((Math.round(h / scale) - 360) / 2 + 11) * scale;
             mc.screen.mouseClicked(x, y, 0);
         }
         if (inWorldTicks == 35) {

@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.client.screen;
 
+import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.data.CodexBookData;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -110,19 +111,22 @@ public final class CodexSynapticGraphView {
             float pulse,
             int mouseX,
             int mouseY) {
-        // Dark synaptic membrane backdrop with subtle lattice grid
-        graphics.fill(areaX, areaY, areaX + areaW, areaY + areaH, 0xDD0D0816);
+        graphics.fill(areaX, areaY, areaX + areaW, areaY + areaH, 0xDD0B1117);
         graphics.renderOutline(
-                areaX, areaY, areaW, areaH, CodexMarkdownFormatter.lerpBioColor(0xFF5A3E85, 0xFF72EFDD, pulse * 0.45F));
+                areaX,
+                areaY,
+                areaW,
+                areaH,
+                CodexMarkdownFormatter.lerpBioColor(
+                        MycelialUiPalette.BORDER_SUBTLE, MycelialUiPalette.ACCENT_CYAN, pulse * 0.45F));
 
         for (int gx = areaX + 24; gx < areaX + areaW - 8; gx += 28) {
-            graphics.fill(gx, areaY + 2, gx + 1, areaY + areaH - 2, 0x185A3E85);
+            graphics.fill(gx, areaY + 2, gx + 1, areaY + areaH - 2, 0x185D768A);
         }
         for (int gy = areaY + 20; gy < areaY + areaH - 8; gy += 24) {
-            graphics.fill(areaX + 2, gy, areaX + areaW - 2, gy + 1, 0x185A3E85);
+            graphics.fill(areaX + 2, gy, areaX + areaW - 2, gy + 1, 0x185D768A);
         }
 
-        // Index nodes by entry id for parent hyphae edges
         Map<String, GraphNode> byId = new HashMap<>(nodes.size() * 2);
         for (GraphNode node : nodes) {
             byId.put(node.entry().id(), node);
@@ -138,16 +142,17 @@ public final class CodexSynapticGraphView {
                 }
                 boolean edgeActive = parent.unlocked() && child.unlocked();
                 int baseColor = edgeActive
-                        ? CodexMarkdownFormatter.lerpBioColor(0xFF5E3A94, 0xFF72EFDD, pulse * 0.65F)
-                        : 0x553B2B54;
+                        ? CodexMarkdownFormatter.lerpBioColor(
+                                MycelialUiPalette.BORDER_SUBTLE, MycelialUiPalette.ACCENT_CYAN, pulse * 0.65F)
+                        : 0x552E3F4D;
                 drawHyphaLine(
                         graphics, parent.centerX(), parent.centerY(), child.centerX(), child.centerY(), baseColor);
 
-                if (edgeActive) {
+                if (edgeActive && !MycelialClientConfig.isReducedUiMotion()) {
                     float travel = (float) (((nowMs * 0.00095) + edgeIdx * 0.31) % 1.0);
                     int px = Math.round(Mth.lerp(travel, parent.centerX(), child.centerX()));
                     int py = Math.round(Mth.lerp(travel, parent.centerY(), child.centerY()));
-                    graphics.fill(px - 1, py - 1, px + 2, py + 2, 0xFFB5E48C);
+                    graphics.fill(px - 1, py - 1, px + 2, py + 2, MycelialUiPalette.STATUS_SUCCESS);
                 }
                 edgeIdx++;
             }
@@ -169,23 +174,25 @@ public final class CodexSynapticGraphView {
 
             if (!node.unlocked()) {
                 graphics.fill(
-                        node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x88140C18);
+                        node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x880B1117);
             } else if (selected) {
                 graphics.fill(
-                        node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x444A2B78);
+                        node.x() + 1, node.y() + 1, node.x() + node.size() - 1, node.y() + node.size() - 1, 0x44182633);
             }
 
             int border;
             if (!node.unlocked()) {
-                border = isHovered ? 0xFFFFB703 : 0xFF5C4228;
+                border = isHovered ? MycelialUiPalette.STATUS_WARNING : 0xFF5C4228;
             } else if (selected) {
-                border = CodexMarkdownFormatter.lerpBioColor(0xFFB5E48C, 0xFF72EFDD, pulse);
+                border = CodexMarkdownFormatter.lerpBioColor(
+                        MycelialUiPalette.STATUS_SUCCESS, MycelialUiPalette.ACCENT_CYAN, pulse);
             } else if (isHovered) {
-                border = 0xFF72EFDD;
+                border = MycelialUiPalette.ACCENT_CYAN;
             } else if (node.unread()) {
-                border = CodexMarkdownFormatter.lerpBioColor(0xFF72EFDD, 0xFFFFFFFF, pulse);
+                border = CodexMarkdownFormatter.lerpBioColor(
+                        MycelialUiPalette.ACCENT_CYAN, MycelialUiPalette.TEXT_PRIMARY, pulse);
             } else {
-                border = 0xFF6B3FA0;
+                border = MycelialUiPalette.BORDER_SUBTLE;
             }
             graphics.renderOutline(node.x(), node.y(), node.size(), node.size(), border);
 
@@ -195,22 +202,28 @@ public final class CodexSynapticGraphView {
             if (node.unread()) {
                 int bx = node.x() + node.size() - 6;
                 int by = node.y() - 3;
-                graphics.fill(bx, by, bx + 7, by + 8, 0xEE0B2220);
-                graphics.renderOutline(bx, by, 7, 8, 0xFF72EFDD);
-                graphics.drawString(font, "!", bx + 2, by, 0xFF72EFDD, false);
+                graphics.fill(bx, by, bx + 7, by + 8, 0xEE0B1117);
+                graphics.renderOutline(bx, by, 7, 8, MycelialUiPalette.ACCENT_CYAN);
+                graphics.drawString(font, "!", bx + 2, by, MycelialUiPalette.ACCENT_CYAN, false);
             } else if (!node.unlocked()) {
                 graphics.drawString(
-                        font, "?", node.x() + node.size() - 6, node.y() + node.size() - 8, 0xFFFFB703, true);
+                        font,
+                        "?",
+                        node.x() + node.size() - 6,
+                        node.y() + node.size() - 8,
+                        MycelialUiPalette.STATUS_WARNING,
+                        true);
             }
 
-            // Short order tag under node
             String tag = "#" + node.entry().order();
             graphics.drawCenteredString(
                     font,
                     Component.literal(tag),
                     node.centerX(),
                     node.y() + node.size() + 2,
-                    node.unlocked() ? (selected ? 0xFFB5E48C : 0xFFBFA8DA) : 0xFF8C7355);
+                    node.unlocked()
+                            ? (selected ? MycelialUiPalette.STATUS_SUCCESS : MycelialUiPalette.TEXT_MUTED)
+                            : 0xFF9EAAB5);
         }
 
         // Archive Engram discovery progress banner when viewing Chapter 9
@@ -221,9 +234,9 @@ public final class CodexSynapticGraphView {
             int bw = Math.min(areaW - 12, font.width(banner) + 12);
             int bx = areaX + (areaW - bw) / 2;
             int by = areaY + 4;
-            graphics.fill(bx, by, bx + bw, by + 12, 0xBB190D2E);
-            graphics.renderOutline(bx, by, bw, 12, 0xFFFFD166);
-            graphics.drawCenteredString(font, banner, areaX + areaW / 2, by + 2, 0xFFFFD166);
+            graphics.fill(bx, by, bx + bw, by + 12, 0xCC111B24);
+            graphics.renderOutline(bx, by, bw, 12, MycelialUiPalette.STATUS_WARNING);
+            graphics.drawCenteredString(font, banner, areaX + areaW / 2, by + 2, MycelialUiPalette.STATUS_WARNING);
         }
 
         return hovered;

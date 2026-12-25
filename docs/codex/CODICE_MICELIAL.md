@@ -728,7 +728,7 @@ _Nodos, Injerto, Viaje Micorrizal 96m, Mesa N1–N3, Mutágenos y Diplomacia_ | 
 
 #### [Libro: Cap.4 / nodos_y_malla_sinaptica / Pág.3] Tipología de Red Nodal (3/3)
 
-• `SENTINEL` (`sentinel_node`): blinda mobs cercanos y actúa como ancla de invulnerabilidad en Fase 2 de `hive_core` y `apex_matriarch`.
+• `SENTINEL` (`sentinel_node`): blinda mobs cercanos y ancla la invulnerabilidad en Fase 2 de `hive_core` y `apex_matriarch`.
 • `SYMBIOTIC` (`symbiotic_node`, BE `synaptic_node`): nodo reprogramado aliado silenciador y portal de viaje rápido.
 
 <a id="cap4-injerto_y_viaje_micorrizal"></a>
@@ -1618,7 +1618,7 @@ Síntesis sin mesa usando `root_sap_vial` embotellado de `root_sap_moss`, `laten
 
 #### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.7] Claves de Configuración TOML (7/18)
 
-• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`.
+• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`; `reducedUiMotion` = `false`.
 
 #### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.8] Claves de Configuración TOML (8/18)
 

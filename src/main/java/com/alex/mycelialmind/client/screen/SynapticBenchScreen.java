@@ -2,6 +2,7 @@ package com.alex.mycelialmind.client.screen;
 
 import com.alex.mycelialmind.block.entity.SynapticBenchBlockEntity;
 import com.alex.mycelialmind.client.ClientUiAudio;
+import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.menu.SynapticBenchMenu;
 import com.alex.mycelialmind.network.ClientDiscoveryCache;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,11 +27,30 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
     private static final int BADGE_H = 12;
 
     private boolean wasOutputReady = false;
+    private Button helpButton;
+    private Button tierButton;
 
     public SynapticBenchScreen(SynapticBenchMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
         this.imageWidth = 176;
         this.imageHeight = 166;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.helpButton = this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.mycelialmind.bench.help_button"),
+                        btn -> ClientUiAudio.playTabClick())
+                .bounds(this.leftPos + BADGE_REL_X, this.topPos + BADGE_REL_Y, BADGE_W, BADGE_H)
+                .build());
+        this.helpButton.setAlpha(0.0F);
+        this.tierButton = this.addRenderableWidget(Button.builder(
+                        Component.translatable("gui.mycelialmind.bench.tier", this.menu.getEffectiveLabTier()),
+                        btn -> ClientUiAudio.playTabClick())
+                .bounds(this.leftPos + 6, this.topPos + 20, 22, 11)
+                .build());
+        this.tierButton.setAlpha(0.0F);
     }
 
     @Override
@@ -50,50 +71,58 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
         int x = this.leftPos;
         int y = this.topPos;
 
-        // Main panel
-        graphics.fill(x, y, x + imageWidth, y + imageHeight, 0xFF140D21);
-        graphics.renderOutline(x, y, imageWidth, imageHeight, 0xFF4CC9F0);
+        graphics.fill(x, y, x + imageWidth, y + imageHeight, MycelialUiPalette.SURFACE_BASE);
+        graphics.renderOutline(x, y, imageWidth, imageHeight, MycelialUiPalette.BORDER_PANEL);
 
-        // Formula help badge [?]
-        boolean hoverBadge = isHoveringBadge(mouseX, mouseY);
+        graphics.fill(x + 4, y + 19, x + imageWidth - 4, y + 69, MycelialUiPalette.SURFACE_ELEVATED);
+        graphics.fill(x + 4, y + 69, x + imageWidth - 4, y + 70, MycelialUiPalette.DIVIDER_HAIRLINE);
+
+        boolean hoverBadge =
+                isHoveringBadge(mouseX, mouseY) || (this.helpButton != null && this.helpButton.isFocused());
         graphics.fill(
                 x + BADGE_REL_X,
                 y + BADGE_REL_Y,
                 x + BADGE_REL_X + BADGE_W,
                 y + BADGE_REL_Y + BADGE_H,
-                hoverBadge ? 0xFF342254 : 0xFF211636);
+                hoverBadge ? MycelialUiPalette.SURFACE_ACTIVE : MycelialUiPalette.SURFACE_ELEVATED);
         graphics.renderOutline(
-                x + BADGE_REL_X, y + BADGE_REL_Y, BADGE_W, BADGE_H, hoverBadge ? 0xFF72EFDD : 0xFF8C42B8);
+                x + BADGE_REL_X,
+                y + BADGE_REL_Y,
+                BADGE_W,
+                BADGE_H,
+                this.helpButton != null && this.helpButton.isFocused()
+                        ? MycelialUiPalette.BORDER_FOCUS
+                        : (hoverBadge ? MycelialUiPalette.ACCENT_CYAN : MycelialUiPalette.BORDER_SUBTLE));
 
-        // Input slots
-        drawSlotBox(graphics, x + 33, y + 33, 0xFF8C42B8);
-        drawSlotBox(graphics, x + 55, y + 33, 0xFF8C42B8);
-        drawSlotBox(graphics, x + 77, y + 33, 0xFF8C42B8);
+        if (this.tierButton != null && this.tierButton.isFocused()) {
+            graphics.renderOutline(x + 6, y + 20, 22, 11, MycelialUiPalette.BORDER_FOCUS);
+        }
 
-        // Synthesis arrow
-        graphics.drawString(this.font, "=>", x + 103, y + 38, 0xFF72EFDD, true);
+        drawSlotBox(graphics, x + 33, y + 33, MycelialUiPalette.BORDER_PANEL);
+        drawSlotBox(graphics, x + 55, y + 33, MycelialUiPalette.BORDER_PANEL);
+        drawSlotBox(graphics, x + 77, y + 33, MycelialUiPalette.BORDER_PANEL);
 
-        // Output slot (subtle pulse glow when synthesis output is ready)
+        graphics.drawString(this.font, "=>", x + 103, y + 38, MycelialUiPalette.ACCENT_CYAN, true);
+
         boolean ready = !this.menu
                 .getSlot(SynapticBenchBlockEntity.SLOT_OUTPUT)
                 .getItem()
                 .isEmpty();
-        int outOutline = 0xFF72EFDD;
-        if (ready) {
+        int outOutline = ready ? MycelialUiPalette.STATUS_SUCCESS : MycelialUiPalette.ACCENT_CYAN;
+        if (ready && !MycelialClientConfig.isReducedUiMotion()) {
             float pulse = 0.5F + 0.5F * (float) Math.sin((System.currentTimeMillis() % 4000L) * 0.008F);
             int g = 215 + Math.round(40 * pulse);
             outOutline = 0xFF000000 | (120 << 16) | (g << 8) | 255;
         }
         drawSlotBox(graphics, x + 129, y + 33, outOutline);
 
-        // Player inventory grid
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                drawSlotBox(graphics, x + 7 + col * 18, y + 83 + row * 18, 0xFF3E2F5B);
+                drawSlotBox(graphics, x + 7 + col * 18, y + 83 + row * 18, MycelialUiPalette.BORDER_SUBTLE);
             }
         }
         for (int col = 0; col < 9; col++) {
-            drawSlotBox(graphics, x + 7 + col * 18, y + 141, 0xFF3E2F5B);
+            drawSlotBox(graphics, x + 7 + col * 18, y + 141, MycelialUiPalette.BORDER_SUBTLE);
         }
     }
 
@@ -105,23 +134,34 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
             graphics.pose().pushPose();
             graphics.pose().translate(8, 6, 0);
             graphics.pose().scale(scale, scale, 1.0F);
-            graphics.drawString(this.font, this.title, 0, 0, 0xFFE6C2FF, false);
+            graphics.drawString(this.font, this.title, 0, 0, MycelialUiPalette.TEXT_PRIMARY, false);
             graphics.pose().popPose();
         } else {
-            graphics.drawString(this.font, this.title, 8, 6, 0xFFE6C2FF, false);
+            graphics.drawString(this.font, this.title, 8, 6, MycelialUiPalette.TEXT_PRIMARY, false);
         }
-        graphics.drawCenteredString(this.font, "?", BADGE_REL_X + BADGE_W / 2, BADGE_REL_Y + 2, 0xFF72EFDD);
+        graphics.drawCenteredString(
+                this.font, "?", BADGE_REL_X + BADGE_W / 2, BADGE_REL_Y + 2, MycelialUiPalette.ACCENT_CYAN);
         drawScaledLabel(
                 graphics,
                 Component.translatable("gui.mycelialmind.bench.tier", this.menu.getEffectiveLabTier()),
                 8,
                 22,
                 18,
-                0xFFFFD166);
+                MycelialUiPalette.ACCENT_AMBER);
         drawScaledLabel(
-                graphics, Component.translatable("gui.mycelialmind.bench.slots_header"), 28, 22, 86, 0xFF9DE0AD);
+                graphics,
+                Component.translatable("gui.mycelialmind.bench.slots_header"),
+                28,
+                22,
+                86,
+                MycelialUiPalette.TEXT_SECONDARY);
         drawScaledLabel(
-                graphics, Component.translatable("gui.mycelialmind.bench.output_header"), 129, 22, 40, 0xFF72EFDD);
+                graphics,
+                Component.translatable("gui.mycelialmind.bench.output_header"),
+                129,
+                22,
+                40,
+                MycelialUiPalette.ACCENT_CYAN);
 
         ItemStack out = this.menu.getSlot(SynapticBenchBlockEntity.SLOT_OUTPUT).getItem();
         HiveProgressionTier blockedAct =
@@ -130,16 +170,16 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
         int statusColor;
         if (!out.isEmpty()) {
             status = Component.translatable("gui.mycelialmind.bench.ready", out.getHoverName());
-            statusColor = 0xFF38B000;
+            statusColor = MycelialUiPalette.STATUS_SUCCESS;
         } else if (blockedAct != null) {
             status = Component.translatable(
                     "gui.mycelialmind.bench.requires_act",
                     blockedAct.actNumber(),
                     MycelialText.progressionTier(blockedAct));
-            statusColor = 0xFFFFB703;
+            statusColor = MycelialUiPalette.STATUS_WARNING;
         } else {
             status = Component.translatable("gui.mycelialmind.bench.awaiting");
-            statusColor = 0xFF8D99AE;
+            statusColor = MycelialUiPalette.TEXT_MUTED;
         }
         int statusW = this.font.width(status);
         if (statusW > 160) {
@@ -153,13 +193,20 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
             graphics.drawString(this.font, status, 8, 57, statusColor, false);
         }
 
-        graphics.drawString(this.font, this.playerInventoryTitle, 8, 72, 0xFF8D99AE, false);
+        graphics.drawString(this.font, this.playerInventoryTitle, 8, 72, MycelialUiPalette.TEXT_MUTED, false);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        if (isHoveringBadge(mouseX, mouseY)) {
+        boolean showHelp = isHoveringBadge(mouseX, mouseY) || (this.helpButton != null && this.helpButton.isFocused());
+        boolean showTier =
+                isHoveringLabTier(mouseX, mouseY) || (this.tierButton != null && this.tierButton.isFocused());
+        int tipX = isHoveringBadge(mouseX, mouseY) || isHoveringLabTier(mouseX, mouseY)
+                ? mouseX
+                : this.leftPos + BADGE_REL_X;
+        int tipY = isHoveringBadge(mouseX, mouseY) || isHoveringLabTier(mouseX, mouseY) ? mouseY : this.topPos + 24;
+        if (showHelp) {
             List<Component> lines = List.of(
                     Component.translatable("tooltip.mycelialmind.bench.formulas.title")
                             .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
@@ -173,8 +220,8 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
                             .withStyle(ChatFormatting.GOLD),
                     Component.translatable("tooltip.mycelialmind.bench.formulas.bloom")
                             .withStyle(ChatFormatting.GREEN));
-            graphics.renderTooltip(this.font, lines, Optional.empty(), mouseX, mouseY);
-        } else if (isHoveringLabTier(mouseX, mouseY)) {
+            graphics.renderTooltip(this.font, lines, Optional.empty(), tipX, tipY);
+        } else if (showTier) {
             int tier = this.menu.getLabTier();
             String nextKey = tier == 1
                     ? "tooltip.mycelialmind.bench.upgrade_t2"
@@ -185,7 +232,7 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
                     Component.translatable(nextKey).withStyle(ChatFormatting.AQUA),
                     Component.translatable("tooltip.mycelialmind.bench.tier_bonus")
                             .withStyle(ChatFormatting.GRAY));
-            graphics.renderTooltip(this.font, lines, Optional.empty(), mouseX, mouseY);
+            graphics.renderTooltip(this.font, lines, Optional.empty(), tipX, tipY);
         } else if (isHoveringStatus(mouseX, mouseY)
                 && this.menu.getBlockedAct(ClientDiscoveryCache.getEffectiveActTier()) != null) {
             HiveProgressionTier blocked = this.menu.getBlockedAct(ClientDiscoveryCache.getEffectiveActTier());
@@ -244,7 +291,7 @@ public class SynapticBenchScreen extends AbstractContainerScreen<SynapticBenchMe
     }
 
     private static void drawSlotBox(GuiGraphics graphics, int x, int y, int borderColor) {
-        graphics.fill(x, y, x + 18, y + 18, 0xFF211636);
+        graphics.fill(x, y, x + 18, y + 18, MycelialUiPalette.SURFACE_SLOT);
         graphics.renderOutline(x, y, 18, 18, borderColor);
     }
 }

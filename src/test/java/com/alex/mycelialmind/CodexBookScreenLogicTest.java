@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.alex.mycelialmind.client.screen.CodexSynapticGraphView;
 import com.alex.mycelialmind.client.screen.MycelialCodexBookScreen;
+import com.alex.mycelialmind.client.screen.MycelialUiPalette;
+import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.data.CodexBookData;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.item.MycelialCodexItem;
@@ -49,6 +51,26 @@ class CodexBookScreenLogicTest {
         assertEquals(0xFF06D6A0, MycelialCodexBookScreen.parseAccentColor("06D6A0", 0xFF000000));
         assertEquals(0xFF123456, MycelialCodexBookScreen.parseAccentColor("not-a-color", 0xFF123456));
         assertEquals(0xFF123456, MycelialCodexBookScreen.parseAccentColor(null, 0xFF123456));
+
+        assertTrue(
+                MycelialUiPalette.contrastRatio(MycelialUiPalette.TEXT_PRIMARY, MycelialUiPalette.SURFACE_BASE) >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.TEXT_SECONDARY, MycelialUiPalette.SURFACE_BASE)
+                >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.TEXT_MUTED, MycelialUiPalette.SURFACE_ELEVATED)
+                >= 4.5);
+        assertTrue(
+                MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_CYAN, MycelialUiPalette.SURFACE_BASE) >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.STATUS_SUCCESS, MycelialUiPalette.SURFACE_BASE)
+                >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.STATUS_WARNING, MycelialUiPalette.SURFACE_BASE)
+                >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.STATUS_DANGER, MycelialUiPalette.SURFACE_BASE)
+                >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.BORDER_SUBTLE, MycelialUiPalette.SURFACE_BASE)
+                >= 3.0);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.BORDER_FOCUS, MycelialUiPalette.SURFACE_ELEVATED)
+                >= 3.0);
+        assertFalse(MycelialClientConfig.isReducedUiMotion());
     }
 
     @Test
