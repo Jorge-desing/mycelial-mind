@@ -319,12 +319,15 @@ async def verify_code_mode(ci_mode: bool = False) -> None:
 
             resources = await client.list_resources()
             templates = await client.list_resource_templates()
-            assert len(resources) >= 7, f"Expected >= 7 static resources, got {len(resources)}"
+            assert len(resources) >= 8, f"Expected >= 8 static resources, got {len(resources)}"
             assert len(templates) >= 2, f"Expected >= 2 resource templates, got {len(templates)}"
             res_tools_raw = await client.read_resource("mycelial://bridge/tools")
             first_item = res_tools_raw[0] if isinstance(res_tools_raw, list) else res_tools_raw.contents[0]
             res_tools = json.loads(first_item.text)
-            assert res_tools.get("count") == 79, res_tools
+            assert res_tools.get("count") == 80, res_tools
+            res_mem_raw = await client.read_resource("mycelial://memory/summary")
+            mem_item = res_mem_raw[0] if isinstance(res_mem_raw, list) else res_mem_raw.contents[0]
+            assert "Estado Vigente" in mem_item.text, mem_item.text
 
             # 2. Test chained + parallel execution inside MontySandboxProvider (full suite)
             code = f"""
@@ -820,7 +823,7 @@ return {{
             assert payload["rcon_closed_ok"] is False
             assert payload["struct_studio_ok"] is True
             assert payload["tags_ok"] is True
-            assert payload["tagged_tools_count"] >= 79
+            assert payload["tagged_tools_count"] >= 80
             assert payload["metrics_tracked_tools"] >= 20
             assert payload["cache_hits"] >= 1
             assert payload["cleared_ok"] is True

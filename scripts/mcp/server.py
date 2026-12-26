@@ -256,7 +256,8 @@ mcp = FastMCP(
         "use `asyncio.gather(...)` for parallel checks and return a compact summary dict). "
         "Tool domains (see `list_tool_tags()`): "
         "(1) Meta/Observability: get_bridge_health, get_bridge_metrics, get_repo_status, "
-        "run_bridge_self_tests, run_preflight_audit, list_tool_tags, clear_bridge_cache, capture_audit_snapshot, diff_audit_snapshots; "
+        "run_bridge_self_tests, run_preflight_audit, list_tool_tags, clear_bridge_cache, capture_audit_snapshot, diff_audit_snapshots, "
+        "get_memory_tail, search_memory; "
         "(2) Code/Registry/Hive AI/Skills: list_mod_sources, search_mod_code, read_mod_file, "
         "get_registered_content, get_hive_ai_overview, get_mixin_overview, list_gametests, list_unit_tests, list_jmh_benchmarks, "
         "list_datapack_content, get_gradle_config, list_skills, get_skill_guide('mycelial-codemode'), "
@@ -275,7 +276,7 @@ mcp = FastMCP(
         "diagnose_symptom, collect_diagnostic_bundle, read_diagnostic_logs, list_diagnostic_artifacts, cleanup_diagnostics. "
         "Read-only MCP resources: mycelial://bridge/health, mycelial://bridge/tools, mycelial://bridge/tags, "
         "mycelial://repo/status, mycelial://mixins/overview, "
-        "mycelial://memory/tail, mycelial://skills, mycelial://skills/{skill_name}, "
+        "mycelial://memory/summary, mycelial://memory/tail, mycelial://skills, mycelial://skills/{skill_name}, "
         "mycelial://skills/{skill_name}/{document*} (document may contain '/'). get_schema resolves the "
         "CodeMode meta-tools (search, get_schema, execute) as well as every bridge tool."
     ),
@@ -763,14 +764,34 @@ def resource_mixins_overview() -> str:
 
 
 @mcp.resource(
+    "mycelial://memory/summary",
+    name="memory_summary",
+    description="Active project snapshot and permanent invariants extracted from MEMORY.md.",
+    mime_type="text/markdown",
+)
+def resource_memory_summary() -> str:
+    tail = get_memory_tail(lines=1, include_summary=True)
+    header = (
+        f"<!-- MEMORY.md summary: {tail.get('total_lines', 0)} lines, "
+        f"{tail.get('size_bytes', 0)} bytes, {tail.get('entry_count', 0)} entries, "
+        f"needs_compaction={tail.get('needs_compaction', False)} -->\n\n"
+    )
+    return header + str(tail.get("summary", ""))
+
+
+@mcp.resource(
     "mycelial://memory/tail",
     name="memory_tail",
-    description="Last 60 lines of MEMORY.md: baseline and most recent project sessions.",
+    description="Last 60 lines of MEMORY.md: recent project sessions and active status metadata.",
     mime_type="text/markdown",
 )
 def resource_memory_tail() -> str:
     tail = get_memory_tail(lines=60)
-    header = f"<!-- MEMORY.md: {tail.get('total_lines', 0)} lines total -->\n\n"
+    header = (
+        f"<!-- MEMORY.md: {tail.get('total_lines', 0)} lines, "
+        f"{tail.get('size_bytes', 0)} bytes, {tail.get('entry_count', 0)} entries, "
+        f"needs_compaction={tail.get('needs_compaction', False)} -->\n\n"
+    )
     return header + str(tail.get("content", ""))
 
 

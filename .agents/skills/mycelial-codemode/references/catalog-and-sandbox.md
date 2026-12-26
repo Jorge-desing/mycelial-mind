@@ -2,17 +2,17 @@
 
 ## 0. Identidad y nombres
 
-- El bridge registra **79 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
-- `get_schema` resuelve las 79 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
+- El bridge registra **80 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
+- `get_schema` resuelve las 80 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
 - `list_tool_tags()` devuelve `{"ok", "tags", "tagged_tools"}`; un tool puede pertenecer a varias etiquetas.
 
 ## 1. Etiquetas semánticas (miembros reales)
 
 | Etiqueta | Nº | Herramientas |
 | --- | --- | --- |
-| `meta` | 15 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `list_tool_tags`, `clear_bridge_cache`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_memory_tail`, `diagnose_symptom`, `manage_verify_cache`, `cleanup_diagnostics`, `package_dist` |
+| `meta` | 16 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `list_tool_tags`, `clear_bridge_cache`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_memory_tail`, `diagnose_symptom`, `manage_verify_cache`, `cleanup_diagnostics`, `package_dist`, `search_memory` |
 | `observability` | 6 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `list_tool_tags`, `clear_bridge_cache`, `collect_diagnostic_bundle` |
-| `code` | 12 | `list_mod_sources`, `search_mod_code`, `read_mod_file`, `get_registered_content`, `get_hive_ai_overview`, `get_mixin_overview`, `get_memory_tail`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `list_datapack_content`, `get_gradle_config` |
+| `code` | 13 | `list_mod_sources`, `search_mod_code`, `read_mod_file`, `get_registered_content`, `get_hive_ai_overview`, `get_mixin_overview`, `get_memory_tail`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `list_datapack_content`, `get_gradle_config`, `search_memory` |
 | `registry` | 2 | `get_registered_content`, `list_datapack_content` |
 | `hive` | 4 | `get_hive_ai_overview`, `get_live_hive_status`, `get_live_colony_status`, `get_live_mind_status` |
 | `skills` | 6 | `list_skills`, `get_skill_guide`, `validate_skills`, `audit_codemode_sync`, `diagnose_symptom`, `get_diagnostics_guide` |
@@ -58,6 +58,8 @@
 | `get_registered_content` | Sin args; extrae IDs registrados de todos los **24** archivos `registry/Mod*.java` (incl. `ModEffects`, `ModAttributes`, `ModDamageTypes`, `ModDataMaps`, `ModEnchantments`, `ModStats`, `ModAdvancements`) sin falsos positivos de `TagKey`. |
 | `get_mixin_overview` | Sin args; audita `mycelialmind.mixins.json` (`mixins`, `client`) ↔ `mixin/**/*.java`, anotaciones Mixin/MixinExtras y `[[mixins]]` en `neoforge.mods.toml`. |
 | `get_repo_status` | `include_worktrees=false`, `max_dirty_files=25`; devuelve `branch`, `upstream`, `ahead`, `behind`, `head_sha`, `clean`, conteos/rutas sucias y `worktrees`. |
+| `get_memory_tail` | `lines=80`, `include_summary=false`; devuelve `total_lines`, `size_bytes`, `entry_count`, `sections`, `needs_compaction`, `content` y opcionalmente `summary`. |
+| `search_memory` | `query=""`, `section=""`, `entry_type=""`, `limit=15`; busca en bloques de `MEMORY.md` por regex, sección o tipo devolviendo snippets compactos. |
 | `run_bridge_self_tests` | `include_py_compile=true`, `timeout_secs=60`; corre `py_compile` + `unittest` sobre `test_live_lifecycle.py` y `test_bridge_unit.py`. |
 | `get_live_colony_status` | `host="127.0.0.1"`, `port=25575`, `password="mycelialtest"`, `include_cycle=true`; parsa `/mycelial colony status` y `/mycelial cycle status`. |
 | `get_live_mind_status` | `host="127.0.0.1"`, `port=25575`, `password="mycelialtest"`, `include_ai_perf=true`; parsa `/mycelial mind status` (`cognitive_tier`, `bandwidth`, `predicted_next`, `confidence`, `poisoned`, `campaign_op`) y `/mycelial ai perf` (`pressure`, `cpu_us`, `htn_granted`, `htn_cache_hit_pct`). |
@@ -99,16 +101,17 @@ return await call_tool("diff_audit_snapshots", {"before_label": "before", "after
 
 ## 6. Recursos MCP publicados (solo lectura)
 
-`list_mcp_resources` devuelve 7 recursos estáticos y `list_mcp_resource_templates` 2 plantillas (`9` totales); ninguno muta el repo ni arranca JVMs:
+`list_mcp_resources` devuelve 8 recursos estáticos y `list_mcp_resource_templates` 2 plantillas (`10` totales); ninguno muta el repo ni arranca JVMs:
 
 | Recurso | Tipo | Contenido |
 | --- | --- | --- |
 | `mycelial://bridge/health` | JSON | `get_bridge_health()` (incluye `instance_id`/`pid`/uptime, `gradle_lock` y aviso de reinicio) |
-| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 79 herramientas |
+| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 80 herramientas |
 | `mycelial://bridge/tags` | JSON | `list_tool_tags()` |
 | `mycelial://repo/status` | JSON | `await get_repo_status(include_worktrees=False)` (rama, HEAD, dirty) |
 | `mycelial://mixins/overview` | JSON | `get_mixin_overview()` (paridad JSON ↔ `mixin/**/*.java` y `neoforge.mods.toml`) |
-| `mycelial://memory/tail` | Markdown | últimas 60 líneas de `MEMORY.md` |
+| `mycelial://memory/summary` | Markdown | estado vigente e invariantes permanentes extraídos de `MEMORY.md` |
+| `mycelial://memory/tail` | Markdown | últimas 60 líneas de `MEMORY.md` más metadatos de tamaño/compactación |
 | `mycelial://skills` | JSON | índice de skills y sus referencias |
 | `mycelial://skills/{skill_name}` | Markdown | `SKILL.md` de la skill |
 | `mycelial://skills/{skill_name}/{document*}` | Markdown | cualquier doc, p. ej. `references/test-matrix.md` (el `*` acepta `/`) |

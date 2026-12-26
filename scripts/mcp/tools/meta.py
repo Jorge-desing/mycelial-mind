@@ -20,7 +20,9 @@ __all__ = [
     "_JAVA_FILTER_ROUTE_RULES",
     "_extract_dirty_rel_path",
     "_infer_java_test_filters",
+    "_extract_memory_summary",
     "get_memory_tail",
+    "search_memory",
     "validate_skills",
     "list_skills",
     "get_skill_guide",
@@ -125,17 +127,168 @@ def _infer_java_test_filters(dirty_paths: list[str]) -> tuple[str, str]:
     return inferred_junit, inferred_gt
 
 
+_MEMORY_ENTRY_RE = re.compile(r"^## \[([^\]]+)\]")
+_MEMORY_H2_RE = re.compile(r"^## (.+)$")
+_MEMORY_TYPE_RE = re.compile(r"^- \*\*Tipo:\*\*\s*(.+)$", re.MULTILINE)
+_MEMORY_COMPACT_MAX_LINES = 800
+_MEMORY_COMPACT_MAX_BYTES = 150_000
+
+
+def _extract_memory_summary(text: str, max_lines: int = 120) -> str:
+    """Return the active snapshot and invariant sections of MEMORY.md for fast agent startup."""
+    lines = text.splitlines()
+    start_idx: int | None = None
+    end_idx: int | None = None
+    for idx, line in enumerate(lines):
+        if start_idx is None and line.startswith("## 1."):
+            start_idx = idx
+            continue
+        if start_idx is not None and (line.startswith("## 3.") or line.startswith("## 4.")):
+            end_idx = idx
+            break
+    if start_idx is not None:
+        chunk = lines[start_idx:end_idx] if end_idx is not None else lines[start_idx:]
+        return "\n".join(chunk[: max(1, max_lines)]).strip()
+    return "\n".join(lines[: max(1, min(max_lines, 80))]).strip()
+
+
+def _parse_memory_blocks(text: str) -> tuple[list[str], list[dict[str, Any]]]:
+    """Parse MEMORY.md top-level sections and individual '## ...' blocks."""
+    lines = text.splitlines()
+    sections: list[str] = []
+    blocks: list[dict[str, Any]] = []
+    current_section = ""
+    current: dict[str, Any] | None = None
+    body_lines: list[str] = []
+
+    def _flush() -> None:
+        if current is None:
+            return
+        body = "\n".join(body_lines).strip()
+        type_m = _MEMORY_TYPE_RE.search(body)
+        current["type"] = type_m.group(1).strip() if type_m else ""
+        current["body"] = body
+        blocks.append(current)
+
+    for idx, line in enumerate(lines, start=1):
+        h2_m = _MEMORY_H2_RE.match(line)
+        if h2_m:
+            _flush()
+            body_lines = []
+            heading = h2_m.group(1).strip()
+            entry_m = _MEMORY_ENTRY_RE.match(line)
+            if entry_m:
+                current = {
+                    "heading": heading,
+                    "line": idx,
+                    "date": entry_m.group(1).strip(),
+                    "section": current_section,
+                }
+            else:
+                current_section = heading
+                if heading not in sections:
+                    sections.append(heading)
+                current = {
+                    "heading": heading,
+                    "line": idx,
+                    "date": "",
+                    "section": heading,
+                }
+        elif current is not None:
+            body_lines.append(line)
+    _flush()
+    return sections, blocks
+
+
 @_s._tool(tags={"code", "meta"})
-def get_memory_tail(lines: int = 80) -> dict[str, Any]:
-    """Read the last N lines of MEMORY.md to inspect recent session history."""
+def get_memory_tail(lines: int = 80, include_summary: bool = False) -> dict[str, Any]:
+    """Read the last N lines of MEMORY.md plus size/compaction metadata and optional active summary."""
     memory_file = _s.REPO_ROOT / "MEMORY.md"
     if not memory_file.is_file():
-        return {"exists": False, "total_lines": 0, "content": "MEMORY.md not found."}
-    all_lines = memory_file.read_text(encoding="utf-8", errors="replace").splitlines()
-    return {
+        return {"exists": False, "total_lines": 0, "size_bytes": 0, "content": "MEMORY.md not found."}
+    raw = memory_file.read_text(encoding="utf-8", errors="replace")
+    all_lines = raw.splitlines()
+    size_bytes = memory_file.stat().st_size
+    sections, blocks = _parse_memory_blocks(raw)
+    entry_count = sum(1 for b in blocks if b["date"])
+    total_lines = len(all_lines)
+    out: dict[str, Any] = {
         "exists": True,
-        "total_lines": len(all_lines),
+        "total_lines": total_lines,
+        "size_bytes": size_bytes,
+        "entry_count": entry_count,
+        "sections": sections,
+        "needs_compaction": total_lines > _MEMORY_COMPACT_MAX_LINES or size_bytes > _MEMORY_COMPACT_MAX_BYTES,
         "content": "\n".join(all_lines[-max(1, lines) :]),
+    }
+    if include_summary:
+        out["summary"] = _extract_memory_summary(raw)
+    return out
+
+
+@_s._tool(tags={"code", "meta"})
+def search_memory(
+    query: str = "",
+    section: str = "",
+    entry_type: str = "",
+    limit: int = 15,
+) -> dict[str, Any]:
+    """Search MEMORY.md entries and sections by regex, section name, or entry type without loading the full file."""
+    memory_file = _s.REPO_ROOT / "MEMORY.md"
+    if not memory_file.is_file():
+        return {"ok": False, "exists": False, "error": "MEMORY.md not found."}
+    compiled: re.Pattern[str] | None = None
+    if query:
+        try:
+            compiled = re.compile(query, re.IGNORECASE)
+        except re.error as exc:
+            return {"ok": False, "query": query, "error": f"Invalid regex: {exc}"}
+
+    raw = memory_file.read_text(encoding="utf-8", errors="replace")
+    size_bytes = memory_file.stat().st_size
+    total_lines = len(raw.splitlines())
+    sections, blocks = _parse_memory_blocks(raw)
+    sec_needle = section.strip().lower()
+    type_needle = entry_type.strip().lower()
+
+    matches: list[dict[str, Any]] = []
+    for block in blocks:
+        if sec_needle and sec_needle not in block["section"].lower() and sec_needle not in block["heading"].lower():
+            continue
+        if type_needle and type_needle not in block["type"].lower():
+            continue
+        searchable = f"{block['heading']}\n{block['body']}"
+        hit = compiled.search(searchable) if compiled is not None else None
+        if compiled is not None and hit is None:
+            continue
+        if hit is not None:
+            start = max(0, hit.start() - 60)
+            end = min(len(searchable), hit.end() + 180)
+            snippet = " ".join(searchable[start:end].split())
+        else:
+            snippet = " ".join(block["body"][:240].split())
+        matches.append(
+            {
+                "heading": block["heading"],
+                "line": block["line"],
+                "date": block["date"],
+                "type": block["type"],
+                "section": block["section"],
+                "snippet": snippet,
+            }
+        )
+
+    cap = max(1, min(limit, 50))
+    return {
+        "ok": True,
+        "query": query,
+        "total_matches": len(matches),
+        "returned": min(len(matches), cap),
+        "total_lines": total_lines,
+        "size_bytes": size_bytes,
+        "sections": sections,
+        "needs_compaction": total_lines > _MEMORY_COMPACT_MAX_LINES or size_bytes > _MEMORY_COMPACT_MAX_BYTES,
+        "matches": matches[:cap],
     }
 
 

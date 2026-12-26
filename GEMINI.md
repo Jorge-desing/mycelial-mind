@@ -1,8 +1,8 @@
 # Regla Obligatoria de Memoria Local (`MEMORY.md`)
 
-- **Al iniciar cualquier chat, sesión o pasada (PRIMER PASO):** Antes de planificar, responder o editar, ejecuta `read_file` sobre `MEMORY.md` para consultar el contexto y las entradas recientes.
-- **Al finalizar cualquier tarea con cambios, decisiones o pruebas (ÚLTIMO PASO):** Antes de tu respuesta final, anexa una nueva entrada fechada al final de `MEMORY.md` usando `write_file(..., Append=true)`.
-- **Solo anexión (`append-only`):** Nunca edites, sobrescribas ni elimines entradas existentes en `MEMORY.md`.
+- **Al iniciar cualquier chat, sesión o pasada (PRIMER PASO):** Antes de planificar, responder o editar, consulta `mycelial://memory/summary` + `mycelial://memory/tail` (o `get_memory_tail(include_summary=True)` / `search_memory(...)` en CodeMode, o una lectura acotada de `## 1`–`## 2` y el final de `MEMORY.md`).
+- **Al finalizar cualquier tarea con cambios, decisiones o pruebas (ÚLTIMO PASO):** Antes de tu respuesta final, anexa una nueva entrada fechada al final de `MEMORY.md` usando `write_file(..., Append=true)` con el formato compacto (`Tipo`, `Resumen`, `Archivos / Símbolos`, `Verificación / Skills / Estado`).
+- **Append-only diario + compactación controlada:** En sesiones ordinarias queda prohibido editar, sobrescribir o eliminar entradas existentes. La compactación hacia `## 3. Historial Compactado` solo está permitida si `MEMORY.md` supera `800` líneas o `150 KB` (`needs_compaction=True`) o por petición explícita del usuario (el historial literal permanece en Git).
 
 # Uso Obligatorio de `CodeMode` (`mycelial-mind-dev`) para Auditoría y Control del Mod/Juego
 

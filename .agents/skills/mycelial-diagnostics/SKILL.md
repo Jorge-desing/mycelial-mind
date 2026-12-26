@@ -5,7 +5,7 @@ description: Diagnostica fallos funcionales, visuales, de red y rendimiento de M
 
 # Diagnóstico de Mycelial Mind
 
-Usar cuando se investigue un fallo, una regresión, un bloqueo o el rendimiento del mod. Leer primero `MEMORY.md` y comprobar el estado actual de código, configuración, procesos y artefactos relevantes; los resultados históricos no prueban el estado actual. Para auditar suites de pruebas, recolectar evidencia inicial y correlacionar logs/artefactos, usar prioritariamente el servidor FastMCP `CodeMode` (`mycelial-mind-dev` en `scripts/mcp/server.py`, ver `../mycelial-codemode/SKILL.md` y `../../rules/codemode-first.md`). Para escribir GameTests, consultar además `../neoforge-gametest/SKILL.md`.
+Usar cuando se investigue un fallo, una regresión, un bloqueo o el rendimiento del mod. Consultar primero `mycelial://memory/summary` + `mycelial://memory/tail` (o `get_memory_tail(include_summary=True)` / `search_memory(...)` en `MEMORY.md`) y comprobar el estado actual de código, configuración, procesos y artefactos relevantes; los resultados históricos no prueban el estado actual. Para auditar suites de pruebas, recolectar evidencia inicial y correlacionar logs/artefactos, usar prioritariamente el servidor FastMCP `CodeMode` (`mycelial-mind-dev` en `scripts/mcp/server.py`, ver `../mycelial-codemode/SKILL.md` y `../../rules/codemode-first.md`). Para escribir GameTests, consultar además `../neoforge-gametest/SKILL.md`.
 
 ## Flujo (Integrado con FastMCP `CodeMode`)
 
