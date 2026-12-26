@@ -214,3 +214,9 @@
   - Ampliado `mycelial-mind-dev` a `80` herramientas y `10` recursos: `search_memory(query, section, entry_type, limit)`, metadatos/resumen en `get_memory_tail(include_summary=True)` (`needs_compaction`, `size_bytes`, `entry_count`, `sections`) y nuevo recurso `mycelial://memory/summary`.
 - **Archivos / Símbolos:** `MEMORY.md`, `AGENTS.md`, `GEMINI.md`, `.agents/rules/{memory-protocol,codemode-first}.md`, `scripts/mcp/{server.py,README.md,test_bridge_unit.py,test_server.py}`, `scripts/mcp/tools/meta.py` (`search_memory`, `get_memory_tail`, `_extract_memory_summary`, `_parse_memory_blocks`).
 - **Verificación / Skills / Estado:** Local en verde (`66/66` unit tests MCP, `codemode_sync --check --strict` `80/17/10`, `validate_skills` `9/9`, `py_compile` `0`, `git diff --check` `0`). Skills revisadas (`9/9`): actualizadas `mycelial-codemode` y `mycelial-diagnostics` (`SKILL.md`); las `7` restantes no requirieron cambios. Abriendo PR hacia `main` y vigilando CI.
+
+## [2026-12-26 10:57] — Refuerzo de puerta de cierre obligatoria (commit y push al terminar)
+- **Tipo:** `DECISIÓN` | `IMPLEMENTACIÓN`
+- **Resumen:** Reforzada explícitamente la regla de cierre en `.agents/rules/git-auto-commit.md`, `AGENTS.md` (§9) y `GEMINI.md`: prohibido finalizar una tarea o pasada con cambios propios sin commitear o sin pushear a `origin`, o cerrar indicando «pendiente commit y push» salvo instrucción explícita del usuario o bloqueo real verificable.
+- **Archivos / Símbolos:** `.agents/rules/git-auto-commit.md`, `AGENTS.md`, `GEMINI.md`.
+- **Verificación / Skills / Estado:** `validate_agent_skills.py` (`9/9`), `codemode_sync.py --check --strict` (`80/17/10`) y `git diff --check` en verde. Skills revisadas (`9/9`): sin cambios necesarios. Publicado vía PR a `main`.
