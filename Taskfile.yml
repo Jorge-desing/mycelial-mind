@@ -14,7 +14,7 @@ tasks:
       - npx --yes --package renovate@44.257.9 -- renovate-config-validator --no-global --strict
 
   skills:check:
-    desc: Valida las 8 Open Agent Skills y su contrato con CodeMode
+    desc: Valida las Open Agent Skills y su contrato con CodeMode
     dir: '{{.ROOT_DIR}}'
     cmds:
       - python scripts/validate_agent_skills.py
@@ -32,11 +32,23 @@ tasks:
       - python scripts/mcp/codemode_sync.py --sync
 
   mcp:test:
-    desc: Ejecuta py_compile y suites unitarias del puente MCP mycelial-mind-dev
+    desc: Ejecuta py_compile y suites unitarias del puente MCP mycelial-mind-dev y deslop
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - python -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/rcon.py scripts/mcp/tools/mcpilot.py scripts/mcp/tools/live_sessions.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py scripts/git_hook_runner.py
-      - scripts/mcp/.venv/Scripts/python.exe -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py
+      - python -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/rcon.py scripts/mcp/tools/mcpilot.py scripts/mcp/tools/live_sessions.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py scripts/git_hook_runner.py scripts/deslop_check.py scripts/test_deslop_check.py
+      - scripts/mcp/.venv/Scripts/python.exe -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/test_deslop_check.py
+
+  deslop:check:
+    desc: Escanea el diff contra origin/main en busca de slop heurístico (modo aviso)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - python scripts/deslop_check.py --base origin/main
+
+  deslop:check:staged:
+    desc: Escanea el diff staged en el índice Git en busca de slop heurístico (modo aviso)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - python scripts/deslop_check.py --staged
 
   hooks:install:
     desc: Activa los Git hooks opt-in del repo (.githooks via core.hooksPath)

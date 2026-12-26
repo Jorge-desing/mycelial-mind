@@ -122,10 +122,10 @@ _DIAGNOSTIC_SYMPTOM_MATRIX: dict[str, dict[str, Any]] = {
         "first_step": "Run get_mixin_overview(), then run_gradle_task(['test'], test_filter='MixinInfrastructureTest') and isolated GameTests in batch 'mixin_infrastructure'.",
     },
     "code_quality": {
-        "label": "Anti-slop Java (Spotless, PMD 7.7, CPD 3.0 o OpenRewrite)",
-        "keywords": ("spotless", "pmd", "cpd", "rewrite", "openrewrite", "slop", "clean_slop", "lint", "format", "complexity", "duplication", "palantir"),
-        "tools": ["run_clean_slop_check", "get_latest_quality_report", "run_gradle_task", "get_skill_guide"],
-        "first_step": "Run run_clean_slop_check() or inspect existing reports via get_latest_quality_report(), following .agents/skills/clean-slop/SKILL.md.",
+        "label": "Anti-slop Java/Python/PS1 (deslop, Spotless, PMD 7.7, CPD 3.0 o OpenRewrite)",
+        "keywords": ("deslop", "spotless", "pmd", "cpd", "rewrite", "openrewrite", "slop", "clean_slop", "lint", "format", "complexity", "duplication", "palantir"),
+        "tools": ["run_deslop_check", "run_clean_slop_check", "get_latest_quality_report", "run_gradle_task", "get_skill_guide"],
+        "first_step": "Run run_deslop_check() (per .agents/skills/deslop/SKILL.md) or run_clean_slop_check() and inspect reports via get_latest_quality_report().",
     },
 }
 

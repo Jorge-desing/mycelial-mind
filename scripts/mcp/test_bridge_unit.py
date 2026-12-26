@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_80_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_81_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 80)
+        self.assertEqual(health["tool_count"], 81)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -379,6 +379,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             patch.object(server, "run_sound_studio", new=AsyncMock(return_value={"ok": True})) as sound_mock,
             patch.object(server, "audit_sound_masking", return_value={"ok": True, "high_risk_count": 0}) as mask_mock,
             patch.object(server, "run_model_studio", new=AsyncMock(return_value={"ok": True})) as model_mock,
+            patch.object(server, "run_deslop_check", new=AsyncMock(return_value={"ok": True, "findings_count": 0, "files_scanned": 2, "advisory_warnings": []})) as deslop_mock,
         ):
             changed_res = await server.run_preflight_audit(mode="changed")
 
@@ -387,9 +388,11 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("sound_studio", changed_res["selected_checks"])
         self.assertIn("sound_masking", changed_res["selected_checks"])
         self.assertIn("mixins", changed_res["selected_checks"])
+        self.assertIn("deslop_check", changed_res["selected_checks"])
         self.assertNotIn("model_studio", changed_res["selected_checks"])
         sound_mock.assert_awaited_once()
         mask_mock.assert_called_once()
+        deslop_mock.assert_awaited_once()
         model_mock.assert_not_awaited()
 
         with (
@@ -483,6 +486,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             patch.object(server, "audit_codemode_sync", return_value={"ok": True, "contract_ok": True, "tests_ok": True}),
             patch.object(server, "get_mixin_overview", return_value={"ok": True}),
             patch.object(server, "audit_mod_assets", return_value={"ok": True}),
+            patch.object(server, "run_deslop_check", new=AsyncMock(return_value={"ok": True, "findings_count": 0})),
             patch.object(server, "run_gradle_task", new=AsyncMock(return_value={"ok": True, "summary_markers": ["PASS"]})) as gradle_mock,
         ):
             res = await server.run_preflight_audit(mode="changed", include_gradle=True, include_gametests=True)
@@ -523,6 +527,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             patch.object(server, "audit_codemode_sync", return_value={"ok": True, "contract_ok": True, "tests_ok": True}),
             patch.object(server, "get_mixin_overview", return_value={"ok": True}),
             patch.object(server, "audit_mod_assets", return_value={"ok": True}),
+            patch.object(server, "run_deslop_check", new=AsyncMock(return_value={"ok": True, "findings_count": 0})),
             patch.object(server, "run_gradle_task", new=AsyncMock(return_value={"ok": True, "summary_markers": ["PASS"]})) as gradle_mock,
         ):
             res = await server.run_preflight_audit(mode="changed", include_gradle=True)
@@ -791,11 +796,11 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
-    def test_modular_tools_package_reexports_all_80_tools_and_facts(self) -> None:
+    def test_modular_tools_package_reexports_all_81_tools_and_facts(self) -> None:
         facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
-        self.assertEqual(facts["tool_count"], 80)
+        self.assertEqual(facts["tool_count"], 81)
         self.assertEqual(facts["resource_count"], 10)
-        self.assertEqual(len(server._TOOL_TAGS), 80)
+        self.assertEqual(len(server._TOOL_TAGS), 81)
         self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
@@ -1042,6 +1047,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             patch.object(server, "audit_codemode_sync", return_value={"ok": True, "contract_ok": True}),
             patch.object(server, "get_mixin_overview", return_value={"ok": True}),
             patch.object(server, "audit_mod_assets", return_value={"ok": True}),
+            patch.object(server, "run_deslop_check", new=AsyncMock(return_value={"ok": True, "findings_count": 0})),
         ):
             slop_res = await server.run_clean_slop_check(include_cpd_production=True, include_rewrite_dry_run=True)
             pre_no_lint = await server.run_preflight_audit(mode="changed", include_gradle=True)
@@ -1213,6 +1219,42 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Estado Vigente", summary_md)
         tail_md = server.resource_memory_tail()
         self.assertIn("bytes", tail_md)
+
+    async def test_run_deslop_check_advisory_and_strict_plus_hook_non_blocking(self) -> None:
+        from scripts import deslop_check, git_hook_runner
+
+        sample_report = {
+            "ok": True,
+            "strict": False,
+            "base_ref": "origin/main",
+            "staged_only": False,
+            "files_scanned": 1,
+            "findings_count": 1,
+            "counts_by_rule": {"redundant_comment_tell": 1},
+            "findings": [
+                {
+                    "file": "scripts/sample.py",
+                    "line": 2,
+                    "rule": "redundant_comment_tell",
+                    "severity": "warn",
+                    "message": "Remove redundant narration.",
+                    "snippet": "# Step 1: init",
+                }
+            ],
+            "advisory_warnings": ["scripts/sample.py:2 [redundant_comment_tell] Remove redundant narration."],
+        }
+        with patch.object(deslop_check, "analyze_diff", return_value=sample_report) as analyze_mock:
+            res = await server.run_deslop_check(base_ref="origin/main", strict=False)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["findings_count"], 1)
+        analyze_mock.assert_called_once()
+
+        with (
+            patch.object(git_hook_runner, "_execute_step", return_value=True),
+            patch.object(deslop_check, "analyze_diff", return_value=sample_report),
+        ):
+            rc = git_hook_runner.run_pre_commit(staged_files=["scripts/deslop_check.py"])
+        self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":

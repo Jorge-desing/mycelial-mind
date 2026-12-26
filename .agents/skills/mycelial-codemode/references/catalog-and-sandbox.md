@@ -2,8 +2,8 @@
 
 ## 0. Identidad y nombres
 
-- El bridge registra **80 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
-- `get_schema` resuelve las 80 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
+- El bridge registra **81 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
+- `get_schema` resuelve las 81 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
 - `list_tool_tags()` devuelve `{"ok", "tags", "tagged_tools"}`; un tool puede pertenecer a varias etiquetas.
 
 ## 1. Etiquetas semánticas (miembros reales)
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | `meta` | 16 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `list_tool_tags`, `clear_bridge_cache`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_memory_tail`, `diagnose_symptom`, `manage_verify_cache`, `cleanup_diagnostics`, `package_dist`, `search_memory` |
 | `observability` | 6 | `get_bridge_health`, `get_bridge_metrics`, `get_repo_status`, `list_tool_tags`, `clear_bridge_cache`, `collect_diagnostic_bundle` |
-| `code` | 13 | `list_mod_sources`, `search_mod_code`, `read_mod_file`, `get_registered_content`, `get_hive_ai_overview`, `get_mixin_overview`, `get_memory_tail`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `list_datapack_content`, `get_gradle_config`, `search_memory` |
+| `code` | 14 | `list_mod_sources`, `search_mod_code`, `read_mod_file`, `get_registered_content`, `get_hive_ai_overview`, `get_mixin_overview`, `get_memory_tail`, `list_gametests`, `list_unit_tests`, `list_jmh_benchmarks`, `list_datapack_content`, `get_gradle_config`, `search_memory`, `run_deslop_check` |
 | `registry` | 2 | `get_registered_content`, `list_datapack_content` |
 | `hive` | 4 | `get_hive_ai_overview`, `get_live_hive_status`, `get_live_colony_status`, `get_live_mind_status` |
 | `skills` | 6 | `list_skills`, `get_skill_guide`, `validate_skills`, `audit_codemode_sync`, `diagnose_symptom`, `get_diagnostics_guide` |
@@ -26,7 +26,7 @@
 | `rcon` | 12 | `rcon_command`, `run_rcon_batch`, `run_rcon_verify_suite`, `get_live_hive_status`, `get_live_colony_status`, `run_live_verify_scenario`, `run_live_scenario`, `start_smoke_server`, `start_live_session`, `stop_smoke_server`, `stop_live_session`, `get_live_mind_status` |
 | `mcpilot` | 9 | `mcpilot_command`, `prepare_mcpilot_client`, `build_mcpilot_compat`, `install_mcpilot_compat`, `stop_mcpilot_client`, `collect_spark_tps`, `capture_mcpilot_screenshot`, `start_live_session`, `stop_live_session` |
 | `jfr` | 3 | `list_java_processes`, `run_jfr`, `summarize_jfr` |
-| `diagnostics` | 32 | `collect_diagnostic_bundle`, `diagnose_symptom`, `get_diagnostics_guide`, `list_diagnostic_artifacts`, `read_diagnostic_logs`, `get_latest_gametest_timings`, `get_mixin_overview`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `run_live_scenario`, `run_live_verify_scenario`, `run_rcon_verify_suite`, `get_latest_live_report`, `compare_live_reports`, `start_smoke_server`, `smoke_server_status`, `run_jfr`, `summarize_jfr`, `list_java_processes`, `audit_mod_assets`, `audit_sound_masking`, `check_visual_regression`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_latest_worldgen_audit`, `collect_spark_tps`, `run_verify_mod`, `cleanup_diagnostics`, `run_clean_slop_check`, `get_latest_quality_report`, `get_live_mind_status` |
+| `diagnostics` | 33 | `collect_diagnostic_bundle`, `diagnose_symptom`, `get_diagnostics_guide`, `list_diagnostic_artifacts`, `read_diagnostic_logs`, `get_latest_gametest_timings`, `get_mixin_overview`, `run_bridge_self_tests`, `audit_codemode_sync`, `run_preflight_audit`, `run_live_scenario`, `run_live_verify_scenario`, `run_rcon_verify_suite`, `get_latest_live_report`, `compare_live_reports`, `start_smoke_server`, `smoke_server_status`, `run_jfr`, `summarize_jfr`, `list_java_processes`, `audit_mod_assets`, `audit_sound_masking`, `check_visual_regression`, `capture_audit_snapshot`, `diff_audit_snapshots`, `get_latest_worldgen_audit`, `collect_spark_tps`, `run_verify_mod`, `cleanup_diagnostics`, `run_clean_slop_check`, `get_latest_quality_report`, `get_live_mind_status`, `run_deslop_check` |
 
 ## 2. Argumentos con defaults que importan (verificados con `get_schema`)
 
@@ -106,7 +106,7 @@ return await call_tool("diff_audit_snapshots", {"before_label": "before", "after
 | Recurso | Tipo | Contenido |
 | --- | --- | --- |
 | `mycelial://bridge/health` | JSON | `get_bridge_health()` (incluye `instance_id`/`pid`/uptime, `gradle_lock` y aviso de reinicio) |
-| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 80 herramientas |
+| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 81 herramientas |
 | `mycelial://bridge/tags` | JSON | `list_tool_tags()` |
 | `mycelial://repo/status` | JSON | `await get_repo_status(include_worktrees=False)` (rama, HEAD, dirty) |
 | `mycelial://mixins/overview` | JSON | `get_mixin_overview()` (paridad JSON ↔ `mixin/**/*.java` y `neoforge.mods.toml`) |

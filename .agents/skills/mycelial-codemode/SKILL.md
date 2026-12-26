@@ -4,7 +4,7 @@ description: >-
   Guía operativa maestra de FastMCP CodeMode (mycelial-mind-dev) para Mycelial
   Mind: conexión con clientes MCP (.mcp.json, Antigravity, Codex), descubrimiento
   con search/get_schema, sandbox Monty en execute (50 llamadas, 600 s, 100 MB),
-  las 80 herramientas del bridge (NeoForge 21.1.267, Colonia Soberana/Dialectos,
+  las 81 herramientas del bridge (NeoForge 21.1.267, Colonia Soberana/Dialectos,
   Ciclos, Expediciones, HiveBrain, Mixins, JMH, Sound Studio v9, anti-drift y preflight
   inteligente), matriz de 302 JUnit / 232 GameTests, ciclo servidor+cliente aislado,
   auditorías y fallback.
@@ -12,7 +12,7 @@ description: >-
 
 # Guía Maestra de FastMCP `CodeMode` (`mycelial-mind-dev`)
 
-`scripts/mcp/server.py` (**FastMCP 4.2.1+** + `CodeMode`/`MontySandboxProvider`, modularizado en `scripts/mcp/tools/{meta,code,studios,gradle_tools,diagnostics,rcon,mcpilot,live_sessions}.py` con `parsers.py`, `gradle_support.py` y `codemode_sync.py`) expone **80 herramientas** para **Mycelial Mind (Minecraft 1.21.1 / NeoForge 21.1.267, JUnit 6, Observable 5, Mod Publish Plugin v2)** detrás de tres meta-herramientas: `search`, `get_schema` y `execute`. Es la interfaz obligatoria del proyecto para auditar suites, inspeccionar registros/IA/Colonia/activos y operar Minecraft/NeoForge ([.agents/rules/codemode-first.md](../../rules/codemode-first.md)).
+`scripts/mcp/server.py` (**FastMCP 4.2.1+** + `CodeMode`/`MontySandboxProvider`, modularizado en `scripts/mcp/tools/{meta,code,studios,gradle_tools,diagnostics,rcon,mcpilot,live_sessions}.py` con `parsers.py`, `gradle_support.py` y `codemode_sync.py`) expone **81 herramientas** para **Mycelial Mind (Minecraft 1.21.1 / NeoForge 21.1.267, JUnit 6, Observable 5, Mod Publish Plugin v2)** detrás de tres meta-herramientas: `search`, `get_schema` y `execute`. Es la interfaz obligatoria del proyecto para auditar suites, inspeccionar registros/IA/Colonia/activos y operar Minecraft/NeoForge ([.agents/rules/codemode-first.md](../../rules/codemode-first.md)).
 
 ## 1. Conexión, salud y coexistencia
 
@@ -24,7 +24,7 @@ description: >-
 
 ## 2. Descubrimiento y ejecución
 
-1. **Buscar:** `search(query)` → lista ranking de herramientas con descripción corta (`N of 80 tools`).
+1. **Buscar:** `search(query)` → lista ranking de herramientas con descripción corta (`N of 81 tools`).
 2. **Confirmar contrato:** `get_schema(tools=[...], detail="brief|detailed|full")` → parámetros con tipos y defaults. También resuelve las propias meta-herramientas (`get_schema(["execute","search","get_schema"])`); solo responde `Tools not found` para nombres inexistentes.
 3. **Ejecutar:** `execute(code)` con un bloque Python `async`.
 
@@ -34,7 +34,7 @@ description: >-
 - **Límite duro:** 50 llamadas `call_tool()` por bloque, `max_feed_duration_secs=600`, `max_memory=100 MB`. Divide auditorías largas en varios `execute` y guarda lo esencial en el resultado.
 - Paraleliza comprobaciones independientes con `import asyncio` + `await asyncio.gather(...)`.
 - Devuelve siempre un **dict resumen compacto** (booleanos, conteos, rutas, primeros errores). Nunca vuelques logs completos: usa `error_lines`, `matched_lines`, `summary_markers`.
-- Los 3 meta-tools **no** son invocables dentro de `execute` (solo las 80 herramientas del bridge). `list_tool_tags()` sí es una herramienta del bridge.
+- Los 3 meta-tools **no** son invocables dentro de `execute` (solo las 81 herramientas del bridge). `list_tool_tags()` sí es una herramienta del bridge.
 - Valores por defecto conservadores: `check_only=True` y `run_tests=True` en los estudios; los mutantes regeneran activos y tardan más.
 - `run_structure_studio(check_only=True)` genera en un directorio temporal y compara el inventario y el NBT descomprimido con los archivos del repositorio. El modo predeterminado genera los archivos del proyecto.
 
@@ -123,5 +123,5 @@ return {"status": status.get("threat_pct"), "verify_ok": verify.get("ok"), "stop
 ## 6. Mantenimiento
 
 - Al añadir/renombrar herramientas en `scripts/mcp/server.py` o `scripts/mcp/tools/*.py`, actualiza con `python scripts/mcp/codemode_sync.py --sync` (o `task mcp:sync`) y [references/catalog-and-sandbox.md](references/catalog-and-sandbox.md), y verifica con `validate_skills` + `audit_codemode_sync(strict_tests=True)` + `run_bridge_self_tests()` (`test_live_lifecycle.py` + `test_bridge_unit.py`) y `python scripts/mcp/.venv/Scripts/python.exe scripts/mcp/test_server.py` (`--ci` se ejecuta además automáticamente en `verify.yml`). Los desarrolladores locales pueden activar los Git hooks selectivos `.githooks/` con `task hooks:install`.
-- El conteo canónico vive en `get_bridge_health()["tool_count"]` (**80**); `list_tool_tags()` da los grupos semánticos (`meta` 16, `code` 13, `gradle` 13, `lifecycle` 16, `rcon` 12, `mcpilot` 9, `jfr` 3, `diagnostics` 32, `studios` 10, `assets` 2, `structures` 3, `visual` 4, `reports` 8, `skills` 6, `registry` 2, `hive` 4, `observability` 6).
+- El conteo canónico vive en `get_bridge_health()["tool_count"]` (**81**); `list_tool_tags()` da los grupos semánticos (`meta` 16, `code` 14, `gradle` 13, `lifecycle` 16, `rcon` 12, `mcpilot` 9, `jfr` 3, `diagnostics` 33, `studios` 10, `assets` 2, `structures` 3, `visual` 4, `reports` 8, `skills` 6, `registry` 2, `hive` 4, `observability` 6).
 - Fallback por consola **solo** si el servidor no está conectado o al depurar el propio `server.py` (ver `AGENTS.md` §5).

@@ -7,6 +7,8 @@ description: Flujo secuencial automatizado de limpieza anti-slop para Mycelial M
 
 Ejecuta los cinco pasos en orden estricto sobre un entorno con **JDK 21** (`$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'`) y respetando siempre [neoforge-anti-slop.md](../../rules/neoforge-anti-slop.md) y [mixins-and-datagen.md](../../rules/mixins-and-datagen.md). En Windows sustituye `./gradlew` por `.\gradlew.bat` (con `--console=plain --max-workers=1`).
 
+> **Revisión rápida pre-commit:** Para limpiar el `git diff` contra `main` antes de cada `git commit` (abstracciones innecesarias, envoltorios vacíos, comentarios redundantes y atajos de tipado en Java, Python y PowerShell), usa la skill complementaria [deslop](../deslop/SKILL.md) (`run_deslop_check` / `task deslop:check`).
+
 ## Paso 1 — Refactorización AST segura (`OpenRewrite`)
 
 1. Si deseas auditar el diff antes de aplicar cambios, ejecuta `./gradlew rewriteDryRun --no-configuration-cache` (`task rewrite:dry-run`) y revisa `build/reports/rewrite/rewrite.patch`.
