@@ -25,6 +25,7 @@ public final class MycelialUiPalette {
 
     public static final int ACCENT_CYAN = 0xFF72EFDD;
     public static final int ACCENT_AMBER = 0xFFFFD166;
+    public static final int ACCENT_CORAL = 0xFFFF9B71;
 
     public static final int STATUS_SUCCESS = 0xFF7AE582;
     public static final int STATUS_WARNING = 0xFFFFD166;

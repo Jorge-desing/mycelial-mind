@@ -632,7 +632,13 @@ public class BioScannerCodexScreen extends Screen {
                                 .append(MycelialText.traitTier2(trait))
                                 .append("]")
                         : Component.literal("  • ").append(MycelialText.trait(trait));
-                graphics.drawString(this.font, txt, x, y, t2.contains(trait) ? 0xFFFF4D8D : 0xFFFFE599, true);
+                graphics.drawString(
+                        this.font,
+                        txt,
+                        x,
+                        y,
+                        t2.contains(trait) ? MycelialUiPalette.STATUS_DANGER : MycelialUiPalette.ACCENT_AMBER,
+                        true);
                 y += 11;
             }
         }
@@ -715,16 +721,16 @@ public class BioScannerCodexScreen extends Screen {
         int cy = y + radarSize / 2;
         double scale = 66.0 / 128.0;
 
-        graphics.fill(x, y, x + radarSize, y + radarSize, 0xFF0C0714);
-        graphics.renderOutline(x, y, radarSize, radarSize, 0xFF3C2A4D);
+        graphics.fill(x, y, x + radarSize, y + radarSize, MycelialUiPalette.SURFACE_INSET);
+        graphics.renderOutline(x, y, radarSize, radarSize, MycelialUiPalette.BORDER_SUBTLE);
         graphics.enableScissor(x + 1, y + 1, x + radarSize - 1, y + radarSize - 1);
 
         BlockPos anchor = ClientHiveCache.getPlayerAnchorPos();
         Component hoveredTooltip =
                 renderTerritoryInflamedChunks(graphics, x, y, radarSize, cx, cy, scale, anchor, mouseX, mouseY);
 
-        drawCircleOutline(graphics, cx, cy, (int) Math.round(64 * scale), 0x445A4078);
-        drawCircleOutline(graphics, cx, cy, (int) Math.round(128 * scale), 0x445A4078);
+        drawCircleOutline(graphics, cx, cy, (int) Math.round(64 * scale), MycelialUiPalette.DIVIDER_HAIRLINE);
+        drawCircleOutline(graphics, cx, cy, (int) Math.round(128 * scale), MycelialUiPalette.DIVIDER_HAIRLINE);
 
         List<HiveSyncPayload.NodeMarker> nodes = ClientHiveCache.getNearbyNodes();
         List<BlockPos> pylons = ClientHiveCache.getNearbyPylons();
@@ -785,7 +791,7 @@ public class BioScannerCodexScreen extends Screen {
             int heatCol = resolveHomeostasisHeatColor(st);
             graphics.fill(minX, minY, maxX, maxY, heatCol);
             if (ic.sensitization() > 0) {
-                graphics.renderOutline(minX, minY, Math.max(2, maxX - minX), Math.max(2, maxY - minY), 0x88FF758F);
+                graphics.renderOutline(minX, minY, Math.max(2, maxX - minX), Math.max(2, maxY - minY), 0x88FF7A90);
             }
             if (mouseX >= minX && mouseX <= maxX && mouseY >= minY && mouseY <= maxY) {
                 hoveredTooltip = Component.translatable(
@@ -803,7 +809,7 @@ public class BioScannerCodexScreen extends Screen {
     private static int resolveHomeostasisHeatColor(
             com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage st) {
         if (st == com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IMMUNE_RESPONSE) {
-            return 0x55FF3366;
+            return 0x55FF7A90;
         }
         return st == com.alex.mycelialmind.world.DimensionalHomeostasisEngine.HomeostasisStage.IRRITATED
                 ? 0x44FFB703
@@ -834,7 +840,7 @@ public class BioScannerCodexScreen extends Screen {
                     int bx = cx + (int) Math.round((b.getX() - anchor.getX()) * scale);
                     int by = cy + (int) Math.round((b.getZ() - anchor.getZ()) * scale);
                     if (inBox(ax, ay, x, y, radarSize) && inBox(bx, by, x, y, radarSize)) {
-                        drawLine(graphics, ax, ay, bx, by, 0x999D4EDD);
+                        drawLine(graphics, ax, ay, bx, by, 0x99FF9B71);
                     }
                 }
             }
@@ -865,10 +871,10 @@ public class BioScannerCodexScreen extends Screen {
             }
             boolean smothered = ClientHiveCache.isPylonSmothered(p);
             if (smothered) {
-                graphics.fill(px - 2, py - 2, px + 3, py + 3, 0xFFFF3366);
+                graphics.fill(px - 2, py - 2, px + 3, py + 3, MycelialUiPalette.STATUS_DANGER);
             } else {
-                drawCircleOutline(graphics, px, py, rPx, 0x664CC9F0);
-                graphics.fill(px - 2, py - 2, px + 3, py + 3, 0xFF4CC9F0);
+                drawCircleOutline(graphics, px, py, rPx, 0x6672EFDD);
+                graphics.fill(px - 2, py - 2, px + 3, py + 3, MycelialUiPalette.ACCENT_CYAN);
             }
             if (Math.abs(mouseX - px) <= 4 && Math.abs(mouseY - py) <= 4) {
                 hoveredTooltip = Component.translatable(
@@ -907,12 +913,23 @@ public class BioScannerCodexScreen extends Screen {
             }
             int col =
                     switch (node.type()) {
-                        case INCUBATOR -> 0xFFFF4D8D;
-                        case SENTINEL -> 0xFFFFB703;
-                        case SYMBIOTIC -> 0xFF38B000;
-                        default -> 0xFFB5179E;
+                        case INCUBATOR -> MycelialUiPalette.STATUS_DANGER;
+                        case SENTINEL -> MycelialUiPalette.ACCENT_AMBER;
+                        case SYMBIOTIC -> MycelialUiPalette.STATUS_SUCCESS;
+                        default -> MycelialUiPalette.ACCENT_CORAL;
                     };
-            graphics.fill(nx - 2, ny - 2, nx + 3, ny + 3, col);
+            switch (node.type()) {
+                case INCUBATOR -> {
+                    graphics.fill(nx - 2, ny - 2, nx + 3, ny + 3, col);
+                    graphics.fill(nx, ny, nx + 1, ny + 1, MycelialUiPalette.TEXT_PRIMARY);
+                }
+                case SENTINEL -> graphics.renderOutline(nx - 2, ny - 2, 5, 5, col);
+                case SYMBIOTIC -> {
+                    graphics.fill(nx - 2, ny, nx + 3, ny + 1, col);
+                    graphics.fill(nx, ny - 2, nx + 1, ny + 3, col);
+                }
+                default -> graphics.fill(nx - 2, ny - 2, nx + 3, ny + 3, col);
+            }
             if (Math.abs(mouseX - nx) <= 4 && Math.abs(mouseY - ny) <= 4) {
                 hoveredTooltip = Component.translatable(
                         "codex.mycelialmind.territory.hover_node",
@@ -1023,7 +1040,7 @@ public class BioScannerCodexScreen extends Screen {
             drawEnclaveMarkerGlyph(graphics, marker, mx, my);
             boolean underSiege = siegePos != null && siegePos.equals(marker.pos());
             if (underSiege) {
-                graphics.renderOutline(mx - 5, my - 5, 11, 11, 0xFFFF3366);
+                graphics.renderOutline(mx - 5, my - 5, 11, 11, MycelialUiPalette.STATUS_DANGER);
             }
             if (Math.abs(mouseX - mx) <= 5 && Math.abs(mouseY - my) <= 5) {
                 hoveredTooltip = resolveEnclaveMarkerTooltip(marker, underSiege);
@@ -1041,8 +1058,8 @@ public class BioScannerCodexScreen extends Screen {
             graphics.fill(mx - 4, my - 1, mx + 5, my + 2, 0xFFFF6B6B);
             graphics.fill(mx - 1, my - 4, mx + 2, my + 5, 0xFFFF6B6B);
         } else if (marker.outcomeId() == 3) {
-            graphics.fill(mx - 3, my - 3, mx + 4, my + 4, 0xFF9D4EDD);
-            graphics.fill(mx - 1, my - 1, mx + 2, my + 2, 0xFF72EFDD);
+            graphics.fill(mx - 3, my - 3, mx + 4, my + 4, MycelialUiPalette.ACCENT_CORAL);
+            graphics.fill(mx - 1, my - 1, mx + 2, my + 2, MycelialUiPalette.ACCENT_CYAN);
         } else {
             int color = ReclaimedBloomBlock.colorForPalette(marker.palette());
             graphics.fill(mx - 1, my - 4, mx + 2, my + 5, color);
@@ -1072,20 +1089,25 @@ public class BioScannerCodexScreen extends Screen {
 
     private void renderTerritorySummaryAndLegend(GuiGraphics graphics, int rx, int y) {
         graphics.drawString(
-                this.font, Component.translatable("codex.mycelialmind.territory.radar"), rx, y, 0xFF72EFDD, true);
+                this.font,
+                Component.translatable("codex.mycelialmind.territory.radar"),
+                rx,
+                y,
+                MycelialUiPalette.ACCENT_CYAN,
+                true);
         graphics.drawString(
                 this.font,
                 Component.translatable("codex.mycelialmind.territory.total_nodes", ClientHiveCache.getTotalNodes()),
                 rx,
                 y + 14,
-                0xFFE6C2FF,
+                MycelialUiPalette.TEXT_PRIMARY,
                 true);
         graphics.drawString(
                 this.font,
                 Component.translatable("codex.mycelialmind.territory.total_pylons", ClientHiveCache.getTotalPylons()),
                 rx,
                 y + 26,
-                0xFF4CC9F0,
+                MycelialUiPalette.ACCENT_CYAN,
                 true);
         graphics.drawString(
                 this.font,
@@ -1093,7 +1115,7 @@ public class BioScannerCodexScreen extends Screen {
                         "codex.mycelialmind.territory.active_links", ClientHiveCache.getActiveNetworkLinks()),
                 rx,
                 y + 38,
-                0xFF9DE0AD,
+                MycelialUiPalette.STATUS_SUCCESS,
                 true);
         Component zoneLabel = Component.translatable(
                 ClientHiveCache.isInProtectedZone()
@@ -1104,12 +1126,25 @@ public class BioScannerCodexScreen extends Screen {
                 Component.translatable("codex.mycelialmind.territory.zone", zoneLabel),
                 rx,
                 y + 50,
-                ClientHiveCache.isInProtectedZone() ? 0xFF4CC9F0 : 0xFFFF4D8D,
+                ClientHiveCache.isInProtectedZone() ? MycelialUiPalette.ACCENT_CYAN : MycelialUiPalette.STATUS_DANGER,
                 true);
         graphics.drawString(
-                this.font, Component.translatable("codex.mycelialmind.territory.legend"), rx, y + 61, 0xFFFFE599, true);
+                this.font,
+                Component.translatable("codex.mycelialmind.territory.legend"),
+                rx,
+                y + 61,
+                MycelialUiPalette.ACCENT_AMBER,
+                true);
         String[] legendKeys = {"relay", "incubator", "sentinel", "pylon", "symbiotic", "inflamed", "smothered"};
-        int[] legendColors = {0xFFB5179E, 0xFFFF4D8D, 0xFFFFB703, 0xFF4CC9F0, 0xFF38B000, 0xAAFF3366, 0xFFFF3366};
+        int[] legendColors = {
+            MycelialUiPalette.ACCENT_CORAL,
+            MycelialUiPalette.STATUS_DANGER,
+            MycelialUiPalette.ACCENT_AMBER,
+            MycelialUiPalette.ACCENT_CYAN,
+            MycelialUiPalette.STATUS_SUCCESS,
+            0xAAFF7A90,
+            MycelialUiPalette.STATUS_DANGER
+        };
         for (int i = 0; i < legendKeys.length; i++) {
             int lx = rx + (i / 4) * 75;
             int ly = y + 72 + (i % 4) * 9;
@@ -1120,7 +1155,7 @@ public class BioScannerCodexScreen extends Screen {
                     lx + 8,
                     ly,
                     65,
-                    0xFFE6C2FF);
+                    MycelialUiPalette.TEXT_PRIMARY);
         }
     }
 
@@ -1167,7 +1202,7 @@ public class BioScannerCodexScreen extends Screen {
                 rx,
                 y + 120,
                 150,
-                0xFFE6C2FF);
+                MycelialUiPalette.TEXT_PRIMARY);
         Component progress =
                 switch (ClientExpeditionCache.getOutcomeId()) {
                     case 2 -> Component.translatable(
@@ -1182,7 +1217,7 @@ public class BioScannerCodexScreen extends Screen {
                     default -> Component.translatable(
                             "codex.mycelialmind.expedition.route_progress", ClientExpeditionCache.getProgress(), 3);
                 };
-        drawScaledText(graphics, progress, rx, y + 130, 150, 0xFF9DE0AD);
+        drawScaledText(graphics, progress, rx, y + 130, 150, MycelialUiPalette.STATUS_SUCCESS);
         drawScaledText(
                 graphics,
                 Component.translatable(
@@ -1251,7 +1286,7 @@ public class BioScannerCodexScreen extends Screen {
                     rx,
                     y + 140,
                     150,
-                    0xFFFF4D8D);
+                    MycelialUiPalette.STATUS_DANGER);
             return;
         }
         drawScaledText(
@@ -1392,7 +1427,7 @@ public class BioScannerCodexScreen extends Screen {
             graphics.drawString(this.font, rowLabel, x, y, standing.color(), true);
             int barX = x + 152;
             int barW = 130;
-            graphics.fill(barX, y + 1, barX + barW, y + 9, 0xFF2B193D);
+            graphics.fill(barX, y + 1, barX + barW, y + 9, MycelialUiPalette.SURFACE_INSET);
             double norm = (rep + 100.0) / 200.0;
             int fill = (int) Math.round(barW * Math.max(0.0, Math.min(1.0, norm)));
             graphics.fill(barX, y + 1, barX + fill, y + 9, strain.argbColor());
@@ -1423,19 +1458,39 @@ public class BioScannerCodexScreen extends Screen {
                 true);
         y += 16;
         graphics.drawString(
-                this.font, Component.translatable("codex.mycelialmind.diplomacy.rule1"), x, y, 0xFFE6C2FF, true);
+                this.font,
+                Component.translatable("codex.mycelialmind.diplomacy.rule1"),
+                x,
+                y,
+                MycelialUiPalette.TEXT_PRIMARY,
+                true);
         y += 12;
         graphics.drawString(
-                this.font, Component.translatable("codex.mycelialmind.diplomacy.rule2"), x, y, 0xFFFFB703, true);
+                this.font,
+                Component.translatable("codex.mycelialmind.diplomacy.rule2"),
+                x,
+                y,
+                MycelialUiPalette.ACCENT_AMBER,
+                true);
         y += 12;
         graphics.drawString(
-                this.font, Component.translatable("codex.mycelialmind.diplomacy.rule3"), x, y, 0xFF72EFDD, true);
+                this.font,
+                Component.translatable("codex.mycelialmind.diplomacy.rule3"),
+                x,
+                y,
+                MycelialUiPalette.ACCENT_CYAN,
+                true);
     }
 
     private void renderFieldGuideTab(GuiGraphics graphics, int x, int y) {
         if (guidePage == 4) {
             graphics.drawString(
-                    font, Component.translatable("codex.mycelialmind.expedition.guide.title"), x, y, 0xFFFFD166, true);
+                    font,
+                    Component.translatable("codex.mycelialmind.expedition.guide.title"),
+                    x,
+                    y,
+                    MycelialUiPalette.ACCENT_AMBER,
+                    true);
             for (int i = 1; i <= 8; i++) {
                 drawScaledText(
                         graphics,
@@ -1443,7 +1498,7 @@ public class BioScannerCodexScreen extends Screen {
                         x,
                         y + 15 + (i - 1) * 15,
                         285,
-                        0xFFE6C2FF);
+                        MycelialUiPalette.TEXT_PRIMARY);
             }
             return;
         }
@@ -1458,14 +1513,21 @@ public class BioScannerCodexScreen extends Screen {
         boolean isPage1 = guidePage == 1;
         Component header = Component.translatable(
                 isPage1 ? "codex.mycelialmind.guide.header1" : "codex.mycelialmind.guide.header2");
-        graphics.drawString(this.font, header, x, y, isPage1 ? 0xFFFFD166 : 0xFF72EFDD, true);
+        graphics.drawString(
+                this.font,
+                header,
+                x,
+                y,
+                isPage1 ? MycelialUiPalette.ACCENT_AMBER : MycelialUiPalette.ACCENT_CYAN,
+                true);
         y += 13;
 
         int count = isPage1 ? 10 : 12;
         String prefix = isPage1 ? "codex.mycelialmind.guide.p1." : "codex.mycelialmind.guide.p2.";
         int lineStep = count > 11 ? 10 : 12;
         for (int i = 1; i <= count; i++) {
-            graphics.drawString(this.font, Component.translatable(prefix + i), x, y, 0xFFE6C2FF, true);
+            graphics.drawString(
+                    this.font, Component.translatable(prefix + i), x, y, MycelialUiPalette.TEXT_PRIMARY, true);
             y += lineStep;
         }
     }
@@ -1473,7 +1535,12 @@ public class BioScannerCodexScreen extends Screen {
     private void renderOngoingResearchPage(GuiGraphics graphics, int x, int y) {
         updateResearchButtonsVisibility();
         graphics.drawString(
-                this.font, Component.translatable("codex.mycelialmind.guide.header0"), x, y, 0xFFFFD166, true);
+                this.font,
+                Component.translatable("codex.mycelialmind.guide.header0"),
+                x,
+                y,
+                MycelialUiPalette.ACCENT_AMBER,
+                true);
         y += 12;
 
         Minecraft mc = Minecraft.getInstance();
@@ -1491,7 +1558,7 @@ public class BioScannerCodexScreen extends Screen {
                 x,
                 y,
                 286,
-                0xFFE6C2FF);
+                MycelialUiPalette.TEXT_PRIMARY);
         y += 11;
 
         ProgressionGoalEngine.ExpeditionGoal pinnedGoal = ClientDiscoveryCache.getPinnedExpeditionGoal();
@@ -1519,11 +1586,11 @@ public class BioScannerCodexScreen extends Screen {
                         step.translationKey(), String.format("%.1f", ClientDiscoveryCache.getLastThreatDrop()))
                 : Component.translatable(step.translationKey());
         int stepColor = step.isWarning()
-                ? 0xFFFF758F
+                ? MycelialUiPalette.STATUS_DANGER
                 : (step == ProgressionGoalEngine.ResearchNextStep.COMPLETED_BIOTECH_SYNTHESIS
                                 || step == ProgressionGoalEngine.ResearchNextStep.COMPLETED_NODE_DESTRUCTION
-                        ? 0xFF72EFDD
-                        : 0xFF9DE0AD);
+                        ? MycelialUiPalette.ACCENT_CYAN
+                        : MycelialUiPalette.STATUS_SUCCESS);
         List<FormattedCharSequence> stepLines =
                 this.font.split(Component.translatable("codex.mycelialmind.research.next_step_prefix", stepComp), 286);
         for (int i = 0; i < stepLines.size() && i < 2; i++) {
@@ -1594,10 +1661,15 @@ public class BioScannerCodexScreen extends Screen {
                     x,
                     y,
                     286,
-                    0xFFE6C2FF);
+                    MycelialUiPalette.TEXT_PRIMARY);
             y += 12;
             drawScaledText(
-                    graphics, Component.translatable("codex.mycelialmind.research.cave_tip"), x, y, 286, 0xFFADB5BD);
+                    graphics,
+                    Component.translatable("codex.mycelialmind.research.cave_tip"),
+                    x,
+                    y,
+                    286,
+                    MycelialUiPalette.TEXT_MUTED);
         } else {
             drawScaledText(
                     graphics,
@@ -1708,7 +1780,12 @@ public class BioScannerCodexScreen extends Screen {
                 0xFFFFB703);
         y += 11;
         drawGoalScaleRow(
-                graphics, x, y, Component.translatable("codex.mycelialmind.goals.long", longPct), longPct, 0xFFFF4D8D);
+                graphics,
+                x,
+                y,
+                Component.translatable("codex.mycelialmind.goals.long", longPct),
+                longPct,
+                MycelialUiPalette.ACCENT_CORAL);
         y += 12;
 
         drawScaledText(
@@ -1759,7 +1836,7 @@ public class BioScannerCodexScreen extends Screen {
                         ProgressionGoalEngine.TOTAL_SECRETS),
                 x,
                 y,
-                0xFFE6C2FF,
+                MycelialUiPalette.TEXT_PRIMARY,
                 true);
         y += 11;
 

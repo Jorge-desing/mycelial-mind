@@ -60,6 +60,12 @@ class CodexBookScreenLogicTest {
                 >= 4.5);
         assertTrue(
                 MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_CYAN, MycelialUiPalette.SURFACE_BASE) >= 4.5);
+        assertTrue(
+                MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_CORAL, MycelialUiPalette.SURFACE_BASE) >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_CORAL, MycelialUiPalette.SURFACE_ELEVATED)
+                >= 4.5);
+        assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.ACCENT_CORAL, MycelialUiPalette.SURFACE_ACTIVE)
+                >= 4.5);
         assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.STATUS_SUCCESS, MycelialUiPalette.SURFACE_BASE)
                 >= 4.5);
         assertTrue(MycelialUiPalette.contrastRatio(MycelialUiPalette.STATUS_WARNING, MycelialUiPalette.SURFACE_BASE)

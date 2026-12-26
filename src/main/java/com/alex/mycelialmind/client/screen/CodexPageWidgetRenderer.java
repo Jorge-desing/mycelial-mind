@@ -72,7 +72,15 @@ public final class CodexPageWidgetRenderer {
         graphics.blit(atlas, frameX, y, 20, 204, 22, 22, 256, 256);
         graphics.renderItem(stack, frameX + 3, y + 3);
 
-        drawScaledText(graphics, font, stack.getHoverName(), frameX + 28, y + 3, contentW - 34, 0xFFFFE6A7, true);
+        drawScaledText(
+                graphics,
+                font,
+                stack.getHoverName(),
+                frameX + 28,
+                y + 3,
+                contentW - 34,
+                MycelialUiPalette.ACCENT_AMBER,
+                true);
         drawScaledText(
                 graphics,
                 font,
@@ -80,7 +88,7 @@ public final class CodexPageWidgetRenderer {
                 frameX + 28,
                 y + 13,
                 contentW - 34,
-                0xFF9D84B7,
+                MycelialUiPalette.TEXT_MUTED,
                 false);
 
         if (mouseX >= frameX && mouseX < frameX + 22 && mouseY >= y && mouseY < y + 22) {
@@ -104,14 +112,19 @@ public final class CodexPageWidgetRenderer {
             int mouseY) {
         boolean hasSecond = page.recipeId2() != null && !page.recipeId2().isBlank();
         int boxH = 56;
-        graphics.fill(contentX, y, contentX + contentW, y + boxH, 0x88130C21);
-        graphics.renderOutline(contentX, y, contentW, boxH, 0xFF6B3FA0);
+        graphics.fill(contentX, y, contentX + contentW, y + boxH, 0x99111B24);
+        graphics.renderOutline(contentX, y, contentW, boxH, MycelialUiPalette.BORDER_SUBTLE);
 
         if (hasSecond) {
             int halfW = (contentW - 6) / 2;
             renderSingleRecipeCard(
                     graphics, font, atlas, page.recipeId(), contentX + 2, y + 2, halfW, mouseX, mouseY, true);
-            graphics.fill(contentX + halfW + 3, y + 4, contentX + halfW + 4, y + boxH - 4, 0xFF4A306D);
+            graphics.fill(
+                    contentX + halfW + 3,
+                    y + 4,
+                    contentX + halfW + 4,
+                    y + boxH - 4,
+                    MycelialUiPalette.DIVIDER_HAIRLINE);
             renderSingleRecipeCard(
                     graphics, font, atlas, page.recipeId2(), contentX + halfW + 5, y + 2, halfW, mouseX, mouseY, true);
         } else {
@@ -120,7 +133,8 @@ public final class CodexPageWidgetRenderer {
         }
 
         Component badge = Component.translatable("gui.mycelialmind.codex.recipe_badge", page.recipeId());
-        drawScaledText(graphics, font, badge, contentX + 4, y + boxH - 9, contentW - 8, 0xFF9D84B7, false);
+        drawScaledText(
+                graphics, font, badge, contentX + 4, y + boxH - 9, contentW - 8, MycelialUiPalette.TEXT_MUTED, false);
         return y + boxH + 4;
     }
 

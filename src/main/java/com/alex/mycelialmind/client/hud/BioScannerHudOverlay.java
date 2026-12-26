@@ -575,7 +575,13 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             Component label = isT2
                     ? Component.literal("• ").append(MycelialText.trait(trait)).append(" [N2]")
                     : Component.literal("• ").append(MycelialText.trait(trait));
-            graphics.drawString(font, label, x + 6, lineY, isT2 ? 0xFFFF4D8D : 0xFFFFB703, true);
+            graphics.drawString(
+                    font,
+                    label,
+                    x + 6,
+                    lineY,
+                    isT2 ? MycelialUiPalette.STATUS_DANGER : MycelialUiPalette.ACCENT_AMBER,
+                    true);
             lineY += 10;
         }
         return lineY;
@@ -626,7 +632,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                                     com.alex.mycelialmind.network.ClientCycleCache.getActiveMutatorMask())),
                     x,
                     lineY,
-                    0xFFFF4D8D,
+                    MycelialUiPalette.STATUS_DANGER,
                     true);
             lineY += 10;
         }
@@ -707,7 +713,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     Component.translatable("hud.mycelialmind.infected", infectionLevel),
                     x,
                     lineY,
-                    0xFFFF4D8D,
+                    MycelialUiPalette.STATUS_DANGER,
                     maxWidth);
             lineY += 10;
         }
@@ -757,7 +763,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                             mimicExposed ? "hud.mycelialmind.mimic_exposed" : "hud.mycelialmind.mimic_interference"),
                     x,
                     lineY,
-                    mimicExposed ? 0xFF72EFDD : 0xFFFF66CC,
+                    mimicExposed ? MycelialUiPalette.ACCENT_CYAN : MycelialUiPalette.ACCENT_CORAL,
                     maxWidth);
             lineY += 10;
         }
@@ -771,10 +777,10 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     };
             int squadColor =
                     switch (squadStatus) {
-                        case SYNCED -> 0xFFC77DFF;
-                        case DESYNCED -> 0xFF4CC9F0;
-                        case FRENZY -> 0xFFFF3366;
-                        case NONE -> 0xFFFFFFFF;
+                        case SYNCED -> MycelialUiPalette.ACCENT_CORAL;
+                        case DESYNCED -> MycelialUiPalette.ACCENT_CYAN;
+                        case FRENZY -> MycelialUiPalette.STATUS_DANGER;
+                        case NONE -> MycelialUiPalette.TEXT_PRIMARY;
                     };
             drawFittedStatusLine(graphics, font, squadText, x, lineY, squadColor, maxWidth);
             lineY += 10;
@@ -838,7 +844,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                     "hud.mycelialmind.pinned_goal_tracker",
                     Component.translatable(pinnedGoal.translationKey()),
                     stepText);
-            color = step.isWarning() ? 0xFFFF758F : 0xFF72EFDD;
+            color = step.isWarning() ? MycelialUiPalette.STATUS_DANGER : MycelialUiPalette.ACCENT_CYAN;
         } else {
             HiveProgressionTier actTier = ClientDiscoveryCache.getEffectiveActTier();
             goalLine = Component.translatable(
@@ -915,18 +921,18 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
         bossPanelWidth = panelW;
         bossPanelHeight = panelH;
 
-        boolean flashToggle = (player.tickCount / 2) % 2 == 0;
+        boolean flashToggle = !MycelialClientConfig.isReducedUiMotion() && ((player.tickCount / 2) % 2 == 0);
         int borderCol;
         if (telegraphLocked) {
-            borderCol = flashToggle ? 0xFFFF2A55 : 0xFFFFB703;
+            borderCol = flashToggle ? MycelialUiPalette.STATUS_DANGER : MycelialUiPalette.ACCENT_AMBER;
         } else if (broken) {
-            borderCol = 0xFFFFD166;
+            borderCol = MycelialUiPalette.STATUS_WARNING;
         } else if (state == BossCombatState.WINDUP) {
-            borderCol = 0xFFFF595E;
+            borderCol = MycelialUiPalette.STATUS_DANGER;
         } else {
-            borderCol = 0xFF9D4EDD;
+            borderCol = MycelialUiPalette.BORDER_PANEL;
         }
-        graphics.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xCC140A20);
+        graphics.fill(panelX, panelY, panelX + panelW, panelY + panelH, MycelialUiPalette.SURFACE_BASE);
         graphics.renderOutline(panelX, panelY, panelW, panelH, borderCol);
 
         String fittedLabel = font.plainSubstrByWidth(carapaceLabel.getString(), Math.max(0, panelW / 2 - 8));
@@ -936,23 +942,23 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                 font.plainSubstrByWidth(header.getString(), Math.max(0, panelW - fittedLabelW - 16)),
                 panelX + 5,
                 panelY + 4,
-                0xFFF3D5FF,
+                MycelialUiPalette.TEXT_PRIMARY,
                 true);
-        int carapaceTextColor = broken ? 0xFFFFD166 : 0xFFF4A261;
+        int carapaceTextColor = broken ? MycelialUiPalette.STATUS_WARNING : MycelialUiPalette.ACCENT_CORAL;
         graphics.drawString(font, fittedLabel, panelX + panelW - fittedLabelW - 5, panelY + 4, carapaceTextColor, true);
 
         // Carapace Integrity Bar
         int barX = panelX + 5;
         int barW = panelW - 10;
         int carapaceBarY = panelY + 15;
-        graphics.fill(barX, carapaceBarY, barX + barW, carapaceBarY + 4, 0xFF2B193D);
+        graphics.fill(barX, carapaceBarY, barX + barW, carapaceBarY + 4, MycelialUiPalette.SURFACE_INSET);
         if (broken) {
             float brokenRatio = Math.min(1.0F, nearest.getCarapaceBrokenTicksRemaining() / 160.0F);
             int fillW = Math.round(barW * brokenRatio);
-            graphics.fill(barX, carapaceBarY, barX + fillW, carapaceBarY + 4, 0xFFFFD166);
+            graphics.fill(barX, carapaceBarY, barX + fillW, carapaceBarY + 4, MycelialUiPalette.STATUS_WARNING);
         } else {
             int fillW = Math.round(barW * nearest.getCarapaceIntegrityRatio());
-            graphics.fill(barX, carapaceBarY, barX + fillW, carapaceBarY + 4, 0xFFE07A5F);
+            graphics.fill(barX, carapaceBarY, barX + fillW, carapaceBarY + 4, MycelialUiPalette.ACCENT_CORAL);
         }
 
         // Telegraph / Combat State Line + Progress Bar
@@ -967,32 +973,32 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                 stateText = telegraphLocked
                         ? Component.translatable("hud.mycelialmind.boss_telegraph_locked", attackName)
                         : Component.translatable("hud.mycelialmind.boss_telegraph_windup", attackName);
-                stateColor = telegraphLocked ? 0xFFFF4D6D : 0xFFFF9F1C;
-                stateBarColor = telegraphLocked ? 0xFFFF2A55 : 0xFFFF9F1C;
+                stateColor = telegraphLocked ? MycelialUiPalette.STATUS_DANGER : MycelialUiPalette.ACCENT_CORAL;
+                stateBarColor = telegraphLocked ? MycelialUiPalette.STATUS_DANGER : MycelialUiPalette.ACCENT_CORAL;
                 barFill = nearest.getStateProgress();
             }
             case ACTIVE -> {
                 stateText = Component.translatable("hud.mycelialmind.boss_telegraph_active", attackName);
-                stateColor = 0xFFFF4D6D;
-                stateBarColor = 0xFFFF2A55;
+                stateColor = MycelialUiPalette.STATUS_DANGER;
+                stateBarColor = MycelialUiPalette.STATUS_DANGER;
                 barFill = 1.0F;
             }
             case STAGGERED -> {
                 stateText = Component.translatable("hud.mycelialmind.boss_telegraph_staggered");
-                stateColor = 0xFF72EFDD;
-                stateBarColor = 0xFF00F5D4;
+                stateColor = MycelialUiPalette.ACCENT_CYAN;
+                stateBarColor = MycelialUiPalette.ACCENT_CYAN;
                 barFill = 1.0F - nearest.getStateProgress();
             }
             case RECOVERY -> {
                 stateText = Component.translatable("hud.mycelialmind.boss_telegraph_recovery");
-                stateColor = 0xFFC77DFF;
-                stateBarColor = 0xFF7B2CBF;
+                stateColor = MycelialUiPalette.ACCENT_CORAL;
+                stateBarColor = MycelialUiPalette.ACCENT_CORAL;
                 barFill = 1.0F - nearest.getStateProgress();
             }
             default -> {
                 stateText = Component.translatable("hud.mycelialmind.boss_telegraph_idle");
-                stateColor = 0xFFB8A9C9;
-                stateBarColor = 0xFF4A3566;
+                stateColor = MycelialUiPalette.TEXT_MUTED;
+                stateBarColor = MycelialUiPalette.BORDER_SUBTLE;
                 barFill = 0.0F;
             }
         }

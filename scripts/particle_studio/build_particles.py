@@ -260,7 +260,7 @@ def build_gallery(manifest: dict) -> None:
     cards = []
     for spec in SPECS:
         frames = "".join(
-            f'<img class="frame" data-i="{i}" src="{rel_tex}/{name}.png" alt="{spec.id} frame {i}">'
+            f'<img class="frame" data-i="{i}" width="112" height="112" src="{rel_tex}/{name}.png" alt="{spec.id} frame {i}">'
             for i, name in enumerate(frame_names(spec))
         )
         cards.append(
@@ -287,6 +287,7 @@ header{{max-width:1400px;margin:0 auto 16px;padding-bottom:14px;border-bottom:1p
 main{{max-width:1400px;margin:0 auto}}
 h1{{font-size:20px;margin:0 0 6px}}
 .subtitle{{margin:0 0 12px;color:var(--muted);font-size:13px}}
+.toolbar{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}}
 .filters{{display:flex;flex-wrap:wrap;gap:6px}}
 .cards{{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}}
 .card{{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px}}
@@ -297,35 +298,55 @@ repeating-conic-gradient(#16222E 0% 25%,#0F1821 0% 50%) 0 0/18px 18px;border-rad
 h3{{margin:8px 0 4px;font-size:14px;color:var(--accent)}}
 p{{margin:2px 0;color:var(--muted);font-size:12px}}
 .meta{{color:var(--muted)}}
-button{{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}}
+button{{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer;font-size:13px}}
 button:hover{{border-color:var(--accent)}}
 button.active{{background:var(--surface-active);border-color:var(--accent);color:var(--accent);font-weight:600}}
 button:focus-visible{{outline:2px solid var(--warn);outline-offset:2px}}
 .empty-state{{margin-top:18px;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--muted);display:none}}
 .empty-state.visible{{display:block}}
+footer{{max-width:1400px;margin:24px auto 0;padding-top:12px;border-top:1px solid var(--border);color:var(--muted);font-size:12px}}
 @media (prefers-reduced-motion:reduce){{*,*::before,*::after{{animation:none!important;transition:none!important}}}}
 </style></head><body>
 <header>
 <h1>Mycelial Mind · Particle Gallery ({manifest['particle_count']} tipos / {manifest['sprite_count']} sprites)</h1>
 <p class="subtitle">Frames animados en bucle (180&nbsp;ms). Fondo abisal para revisar legibilidad y siluetas.</p>
-<div class="filters" role="group" aria-label="Filtrar por familia">{filters}</div>
+<div class="toolbar">
+  <div class="filters" role="group" aria-label="Filtrar por familia">{filters}</div>
+  <button type="button" id="toggle-anim" aria-pressed="false">Pausar animación</button>
+</div>
 </header>
 <main>
 <div class="cards">{''.join(cards)}</div>
 <p id="empty-state" class="empty-state" role="status">No hay particulas en esta familia.</p>
 </main>
+<footer>Mycelial Mind Particle Studio · {manifest['particle_count']} tipos / {manifest['sprite_count']} sprites verificados.</footer>
 <script>
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.querySelectorAll('.view').forEach(v => {{
-  const imgs = [...v.querySelectorAll('img')];
-  if (!imgs.length) return;
-  imgs[0].classList.add('on');
-  if (reducedMotion || imgs.length < 2) return;
-  let i = 0;
-  setInterval(() => {{
-    imgs.forEach((im, k) => im.classList.toggle('on', k === i));
-    i = (i + 1) % imgs.length;
-  }}, 180);
+let paused = reducedMotion;
+const views = [...document.querySelectorAll('.view')].map(v => ({{
+  imgs: [...v.querySelectorAll('img')],
+  index: 0,
+}}));
+views.forEach(entry => {{
+  if (entry.imgs.length) entry.imgs[0].classList.add('on');
+}});
+const toggleBtn = document.getElementById('toggle-anim');
+function syncToggleBtn() {{
+  toggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+  toggleBtn.textContent = paused ? 'Reanudar animación' : 'Pausar animación';
+}}
+syncToggleBtn();
+setInterval(() => {{
+  if (paused) return;
+  views.forEach(entry => {{
+    if (entry.imgs.length < 2) return;
+    entry.index = (entry.index + 1) % entry.imgs.length;
+    entry.imgs.forEach((im, k) => im.classList.toggle('on', k === entry.index));
+  }});
+}}, 180);
+toggleBtn.addEventListener('click', () => {{
+  paused = !paused;
+  syncToggleBtn();
 }});
 const buttons = [...document.querySelectorAll('button[data-f]')];
 const emptyState = document.getElementById('empty-state');

@@ -957,7 +957,14 @@ public class MycelialCodexBookScreen extends Screen {
         CodexBookData.Chapter ch = book.chapters().get(chapterIdx);
         Component chHeader = Component.translatable(
                 "gui.mycelialmind.codex.chapter_header", ch.number(), Component.translatable(ch.titleKey()));
-        drawScaledText(graphics, chHeader, left + HEADER_INFO_X_OFFSET, top + 8, HEADER_INFO_W, 0xFFE0C3FC, true);
+        drawScaledText(
+                graphics,
+                chHeader,
+                left + HEADER_INFO_X_OFFSET,
+                top + 8,
+                HEADER_INFO_W,
+                MycelialUiPalette.TEXT_PRIMARY,
+                true);
         renderSynapticHeaderTelemetry(
                 graphics, left + HEADER_INFO_X_OFFSET, top + 18, HEADER_INFO_W, displayedTier, threatLevel, pulse);
         if (mouseX >= left + HEADER_INFO_X_OFFSET
@@ -1018,7 +1025,12 @@ public class MycelialCodexBookScreen extends Screen {
                 && this.searchQuery.isEmpty()
                 && !this.searchBox.isFocused()) {
             graphics.drawString(
-                    this.font, "...", this.searchBox.getX() + 2, this.searchBox.getY() + 1, 0xFF7B6796, false);
+                    this.font,
+                    "...",
+                    this.searchBox.getX() + 2,
+                    this.searchBox.getY() + 1,
+                    MycelialUiPalette.TEXT_MUTED,
+                    false);
         }
 
         ItemStack hoveredStack = this.pageRenderer.getHoveredStack();
@@ -1217,7 +1229,14 @@ public class MycelialCodexBookScreen extends Screen {
         graphics.blit(atlas, indexX + 3, indexY + 2, 14, 14, medU, 204, 16, 16, 256, 256);
         String chBadge =
                 "#" + ch.number() + "  [" + unlockedCount + "/" + ch.entries().size() + "]";
-        drawScaledText(graphics, Component.literal(chBadge), indexX + 20, indexY + 5, INDEX_W - 24, 0xFFD8B4F8, true);
+        drawScaledText(
+                graphics,
+                Component.literal(chBadge),
+                indexX + 20,
+                indexY + 5,
+                INDEX_W - 24,
+                MycelialUiPalette.TEXT_SECONDARY,
+                true);
 
         if (mouseX >= indexX + 3 && mouseX < indexX + 19 && mouseY >= indexY + 2 && mouseY < indexY + 18) {
             this.hoveredTooltipLines = List.of(buildActTooltip(displayedTier));
@@ -1228,8 +1247,10 @@ public class MycelialCodexBookScreen extends Screen {
         int sw = INDEX_W - 6;
         graphics.blit(atlas, sx, sy, sw, 15, 0, 228, 106, 15, 256, 256);
         boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
-        int searchBorder =
-                searchFocused ? CodexMarkdownFormatter.lerpBioColor(0xFFB5E48C, 0xFF72EFDD, pulse) : 0xFF5A3E85;
+        int searchBorder = searchFocused
+                ? CodexMarkdownFormatter.lerpBioColor(
+                        MycelialUiPalette.STATUS_SUCCESS, MycelialUiPalette.ACCENT_CYAN, pulse)
+                : MycelialUiPalette.BORDER_SUBTLE;
         graphics.renderOutline(sx, sy, sw, 15, searchBorder);
 
         for (FilterChipHitbox chip : this.filterChips) {
@@ -1411,13 +1432,14 @@ public class MycelialCodexBookScreen extends Screen {
                     contentW - 22,
                     0xFFFFB703,
                     true);
-            graphics.fill(contentX, pageTop + 20, contentX + contentW, pageTop + 21, 0xFF7B2CBF);
+            graphics.fill(
+                    contentX, pageTop + 20, contentX + contentW, pageTop + 21, MycelialUiPalette.DIVIDER_HAIRLINE);
 
             Component lockedMsg = buildLockedEntryMessage(entry.unlockGate());
             int boxY = pageTop + 30;
             List<FormattedCharSequence> lines = this.font.split(lockedMsg, contentW - 12);
             int boxH = Math.max(46, lines.size() * 10 + 16);
-            graphics.fill(contentX, boxY, contentX + contentW, boxY + boxH, 0xAA211334);
+            graphics.fill(contentX, boxY, contentX + contentW, boxY + boxH, MycelialUiPalette.SURFACE_ELEVATED);
             graphics.renderOutline(contentX, boxY, contentW, boxH, 0xFFFFB703);
             for (int i = 0; i < lines.size(); i++) {
                 graphics.drawString(this.font, lines.get(i), contentX + 6, boxY + 8 + i * 10, 0xFFFFD166, false);
@@ -1448,7 +1470,8 @@ public class MycelialCodexBookScreen extends Screen {
                 contentW - 18,
                 0xFF72EFDD,
                 true);
-        int ruleColor = CodexMarkdownFormatter.lerpBioColor(0xFF5A3E85, 0xFF9B4DFF, pulse);
+        int ruleColor = CodexMarkdownFormatter.lerpBioColor(
+                MycelialUiPalette.BORDER_SUBTLE, MycelialUiPalette.BORDER_PANEL, pulse);
         graphics.fill(contentX, pageTop + 15, contentX + contentW, pageTop + 16, ruleColor);
         graphics.fill(contentX + contentW / 2 - 8, pageTop + 15, contentX + contentW / 2 + 8, pageTop + 16, 0xFFB5E48C);
 
@@ -1495,7 +1518,11 @@ public class MycelialCodexBookScreen extends Screen {
 
         String pageCounter = (pageIdx + 1) + " / " + entry.pages().size();
         graphics.drawCenteredString(
-                this.font, pageCounter, left + PAGE_X_OFFSET + PAGE_W / 2, top + PANEL_H - 21, 0xFFD8B4F8);
+                this.font,
+                pageCounter,
+                left + PAGE_X_OFFSET + PAGE_W / 2,
+                top + PANEL_H - 21,
+                MycelialUiPalette.TEXT_SECONDARY);
     }
 
     private void renderRelatedLinksStrip(GuiGraphics graphics, int contentX, int mouseX, int mouseY) {

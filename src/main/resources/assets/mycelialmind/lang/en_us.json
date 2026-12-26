@@ -2503,7 +2503,7 @@
   "tooltip.mycelialmind.latent_spore": "Dormant reactive spore harvested from Hive organisms for biotech synthesis",
   "tooltip.mycelialmind.latent_spore.hint": "Vibrates when held near a compass.",
   "tooltip.mycelialmind.mutagen_type": "Mutagen: %s (Clears on death)",
-  "tooltip.mycelialmind.mycelial_biomass": "Raw Hive tissue used for crafting, Chimera healing & Symbiotic Node recharge (+15%)",
+  "tooltip.mycelialmind.mycelial_biomass": "Raw Hive tissue for crafting, Chimera healing, and Symbiotic Node recharge (+15%)",
   "tooltip.mycelialmind.mycelial_codex": "Living manual featuring Synaptic Web, Bestiary, Biotech, Homeostasis, Colony & Engram Archive.",
   "tooltip.mycelialmind.neural_echo_core": "Acoustic mimic organ dropped by Synaptic Mimics for decoys & Chimera synthesis",
   "tooltip.mycelialmind.neural_echo_core.hint": "Surplus use: Right-click Symbiotic Node to restore stability & reset travel cooldown, or Sovereign Nexus to reset dialect cooldowns",

@@ -3579,8 +3579,7 @@ public final class EntityAiAndCombatGameTests {
                             harvester, "WORK_ORDER", level.getGameTime()),
                     "Harvester without active raid must be allowed WORK_ORDER.");
 
-            // Active raid switches Harvester & Sentinel to RESPOND_RAID: blocks WORK_ORDER, allows Sentinel
-            // RESPOND_RAID
+            // Active raid switches Harvester and Sentinel to RESPOND_RAID, blocking WORK_ORDER.
             colony.setActiveRaidRemaining(2);
             colony.setActiveRaidUntilTick(now + 400L);
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule.invalidate(harvester.getHiveBrain());

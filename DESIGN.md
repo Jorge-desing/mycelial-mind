@@ -33,6 +33,7 @@ Capped at 3 neutral/structural surface & ink families + 1 primary bioluminescent
 
   --accent-cyan: #72EFDD;
   --accent-amber: #FFD166;
+  --accent-coral: #FF9B71;
   --status-success: #7AE582;
   --status-warning: #FFD166;
   --status-danger: #FF7A90;
@@ -48,6 +49,7 @@ Capped at 3 neutral/structural surface & ink families + 1 primary bioluminescent
 | `TEXT_MUTED` | `#94A6B4` | 7.36:1 | 6.70:1 | 5.94:1 | 4.5:1 PASS |
 | `ACCENT_CYAN` | `#72EFDD` | 13.39:1 | 12.19:1 | 10.80:1 | 4.5:1 PASS |
 | `ACCENT_AMBER` / `BORDER_FOCUS` | `#FFD166` | 13.10:1 | 11.93:1 | 10.57:1 | 4.5:1 / 3.0:1 PASS |
+| `ACCENT_CORAL` | `#FF9B71` | 9.20:1 | 8.44:1 | 7.42:1 | 4.5:1 PASS |
 | `STATUS_SUCCESS` | `#7AE582` | 11.55:1 | 10.52:1 | 9.32:1 | 4.5:1 PASS |
 | `STATUS_DANGER` | `#FF7A90` | 7.77:1 | 7.08:1 | 6.27:1 | 4.5:1 PASS |
 | `BORDER_SUBTLE` | `#5D768A` | 4.10:1 | 3.74:1 | 3.31:1 | 3.0:1 PASS |

@@ -882,24 +882,30 @@ def build_audition_html(
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px;
     }}
     input, select {{
-      width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      width: 100%; min-height: 44px; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 8px 10px; font-size: 0.9rem;
     }}
     input[type="range"] {{ padding: 0; accent-color: var(--tech); }}
+    .filter-field {{ display: flex; flex-direction: column; gap: 4px; }}
+    .filter-field label {{ font-size: 0.76rem; color: var(--muted); font-weight: 600; }}
     .rank-bar {{ display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }}
     .btn {{
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 7px; padding: 6px 10px; cursor: pointer; font-size: 0.80rem; transition: 0.15s;
+      border-radius: 7px; min-height: 32px; padding: 6px 10px; cursor: pointer; font-size: 0.80rem; transition: 0.15s;
     }}
+    .controls .btn, .ab-box .btn, .mix-deck .btn {{ min-height: 44px; padding: 8px 12px; }}
+    @media (pointer: coarse), (max-width: 760px) {{ .btn {{ min-height: 44px; padding: 8px 12px; }} }}
     .btn:hover {{ border-color: var(--accent); }}
-    .btn:focus-visible, input:focus-visible, select:focus-visible {{ outline: 2px solid var(--warn); outline-offset: 2px; }}
+    .btn:focus-visible, input:focus-visible, select:focus-visible, .table-wrap:focus-visible {{ outline: 2px solid var(--warn); outline-offset: 2px; }}
     .btn.active {{ background: var(--accent); border-color: var(--accent); color: #0B1117; font-weight: 600; }}
     @media (prefers-reduced-motion: reduce) {{ *, *::before, *::after {{ animation: none !important; transition: none !important; }} }}
     .btn.play {{ background: var(--panel-2); border-color: var(--accent); }}
     .btn.tech {{ background: var(--panel-2); border-color: var(--tech); }}
     .btn.seam {{ background: var(--panel-2); border-color: var(--good); color: var(--good); }}
     .btn.ab {{ padding: 4px 7px; font-size: 0.74rem; color: var(--muted); }}
-    table.main {{ width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }}
+    .table-wrap {{ width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); }}
+    table.main {{ width: 100%; min-width: 720px; border-collapse: collapse; background: var(--panel); }}
+    footer {{ margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; }}
     table.main th, table.main td {{ padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; font-size: 0.86rem; }}
     table.main th {{ background: var(--panel-2); color: var(--muted); font-weight: 600; }}
     table.main tr:hover td {{ background: rgba(114, 239, 221, 0.06); }}
@@ -955,8 +961,8 @@ def build_audition_html(
       <button class="btn active" id="duckingToggle">Ducking Cinematográfico: ON</button>
     </div>
     <div class="mix-item">
-      <label><span>Entorno EFX (Reverb)</span><span id="efxPresetLabel">OPEN_AIR</span></label>
-      <select id="efxEnvSelect" aria-label="Entorno EFX">
+      <label for="efxEnvSelect"><span>Entorno EFX (Reverb)</span><span id="efxPresetLabel">OPEN_AIR</span></label>
+      <select id="efxEnvSelect">
         <option value="OPEN_AIR">OPEN_AIR (Seco)</option>
         <option value="FOREST_CANOPY">FOREST_CANOPY (0.7s)</option>
         <option value="CAVERN_SINKHOLE">CAVERN_SINKHOLE (1.6s)</option>
@@ -1046,11 +1052,26 @@ def build_audition_html(
       <button class="btn" data-quick="item_proj">Ítems / Proyectiles ({item_proj_count})</button>
       <button class="btn" data-quick="system">Sistema / IA</button>
     </div>
-    <input id="search" type="search" aria-label="Buscar evento o subtitulo" placeholder="Buscar id o subtítulo (ej. sinkhole, stagger, updraft, codex, amber)..." />
-    <select id="catFilter" aria-label="Filtrar por categoria"><option value="">Todas las categorías</option></select>
-    <select id="speciesFilter" aria-label="Filtrar por especie o material"><option value="">Todas las especies/materiales</option></select>
-    <select id="loudnessFilter" aria-label="Filtrar por grupo RMS"><option value="">Todos los grupos RMS</option></select>
-    <select id="irFilter" aria-label="Filtrar por sala IR"><option value="">Todas las salas IR (6)</option></select>
+    <div class="filter-field">
+      <label for="search">Buscar evento o subtítulo</label>
+      <input id="search" type="search" placeholder="Buscar id o subtítulo (ej. sinkhole, stagger, updraft, codex, amber)..." />
+    </div>
+    <div class="filter-field">
+      <label for="catFilter">Categoría</label>
+      <select id="catFilter"><option value="">Todas las categorías</option></select>
+    </div>
+    <div class="filter-field">
+      <label for="speciesFilter">Especie / material</label>
+      <select id="speciesFilter"><option value="">Todas las especies/materiales</option></select>
+    </div>
+    <div class="filter-field">
+      <label for="loudnessFilter">Grupo RMS</label>
+      <select id="loudnessFilter"><option value="">Todos los grupos RMS</option></select>
+    </div>
+    <div class="filter-field">
+      <label for="irFilter">Sala IR</label>
+      <select id="irFilter"><option value="">Todas las salas IR (6)</option></select>
+    </div>
     <div class="rank-bar" style="grid-column: 1 / -1; justify-content: space-between;">
       <div class="rank-bar">
         <span style="font-size:0.82rem;color:var(--muted);">Rango:</span>
@@ -1073,6 +1094,7 @@ def build_audition_html(
     </div>
   </section>
 
+  <div class="table-wrap" role="region" aria-label="Tabla de eventos de audio" tabindex="0">
   <table class="main">
     <thead>
       <tr>
@@ -1084,6 +1106,9 @@ def build_audition_html(
     </thead>
     <tbody id="tbody"></tbody>
   </table>
+  </div>
+  </main>
+  <footer>Mycelial Mind Sound Studio v9 · {len(rows)} eventos auditados localmente.</footer>
 
   <script>
     const DATA = {payload_json};
@@ -1639,8 +1664,8 @@ def build_audition_html(
         const isTech = e.species === "purifier_tech" || e.species === "purification_tech" || e.species === "synaptic_node";
         const randBtn = `<button class="btn ${{isTech ? 'tech' : 'play'}}" data-rand="${{e.sound_id}}">Aleatorio (${{e.files.length}})</button>`;
         const varBtns = e.files.map((f, idx) => `<button class="btn" data-src="${{f}}" data-label="${{e.sound_id}} (v${{idx + 1}})">v${{idx + 1}}</button>`).join("");
-        const seamBtn = e.is_loop ? `<button class="btn seam" data-seam="${{e.sound_id}}">🔁 Seam</button>` : "";
-        const abBtns = `<button class="btn ab" data-seta="${{e.sound_id}}">→A</button><button class="btn ab" data-setb="${{e.sound_id}}">→B</button>`;
+        const seamBtn = e.is_loop ? `<button class="btn seam" data-seam="${{e.sound_id}}">Loop Seam</button>` : "";
+        const abBtns = `<button class="btn ab" data-seta="${{e.sound_id}}">Ref A</button><button class="btn ab" data-setb="${{e.sound_id}}">Ref B</button>`;
         const m = e.metrics;
         const corrText = e.files.length > 1 ? ` · corr≤${{e.max_corr}} · Div:${{e.timbral_diversity ?? 0}}` : " · único";
         const tpText = m.true_peak_dbfs != null ? ` · TP4x:${{m.true_peak_dbfs}}` : "";
@@ -1715,7 +1740,6 @@ def build_audition_html(
     updateRateLabel();
     render();
   </script>
-  </main>
 </body>
 </html>
 """
