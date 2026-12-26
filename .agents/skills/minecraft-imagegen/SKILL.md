@@ -8,14 +8,14 @@ description: >-
 
 # Minecraft Image Generation Skill (Mycelial Mind)
 
-Usa esta skill cuando el proyecto necesite arte raster promocional, iconos de mod/pack, portadas o conceptos visuales que luego puedan refinarse o portarse manualmente a código.
+Usa esta skill cuando el proyecto necesite arte raster promocional, iconos de mod/pack, portadas de releases o conceptos visuales para futuras funciones que luego puedan refinarse o portarse manualmente a código.
 
 ## 1. Routing Boundaries (Anti-Solapamiento Crítico)
 
 - **Usar cuando:** el entregable sea una imagen bitmap externa o conceptual:
-  - Icono del mod/pack (`mycelialmind_logo.png` o propuestas alternativas)
-  - Banners de lanzamiento para GitHub, Modrinth o CurseForge
-  - Thumbnails, portadas o fichas de presentación
+  - Icono del mod/pack (`src/main/resources/mycelialmind_logo.png` o propuestas alternativas)
+  - Banners de lanzamiento para GitHub Releases (`Jorge-desing/mycelial-mind`), Modrinth o CurseForge (`docs/releasing.md`)
+  - Thumbnails, tarjetas *spotlight* de nuevas features o portadas de presentación
   - Hojas de *concept art* / *look-dev* previas a implementar en Python
   - Mockups visuales de UI antes de programarlos
 - **PROHIBIDO usar cuando:**
@@ -30,20 +30,20 @@ Usa esta skill cuando el proyecto necesite arte raster promocional, iconos de mo
 - En Antigravity, delega la generación o edición raster al subagente **`image-generator`** (Nano Banana) o usa la skill `gemini-api-cli` (`gemini-api`) si está configurada.
 - Si el host activo no expone generación de imágenes, detente e informa al usuario; ofrece preparar el brief con [references/asset-brief-template.md](references/asset-brief-template.md) sin inventar archivos de imagen.
 
-## 3. Identidad Visual de Mycelial Mind (`DESIGN.md`)
+## 3. Identidad Visual, Actos y Originalidad (`DESIGN.md` + `mod-vision-and-originality.md`)
 
-Todo arte generado para el mod debe respetar su dirección estética bio-sináptica y *purifier-tech*:
-- **Tono:** organismo micelial subterráneo bioluminiscente, nervioso y orgánico en tensión con tecnología de purificación metálica/cristalina.
+Todo arte generado para el mod debe reflejar su propuesta inédita (organismo micelial subterráneo adaptativo en tensión con biotecnología purificadora, nunca infección púrpura genérica):
 - **Paleta base:** fondos oscuros de obsidiana y pizarra (`#0B1117`, `#121A22`) con acentos luminosos en esmeralda/ácido, cian purificador, ámbar resina y coral cálido (`#FF9B71` `ACCENT_CORAL`).
-- **Evitar:** estética púrpura/magenta genérica de "corrupción estándar", rayas (`—`) en textos de portada, watermarks, logos ajenos o texto diminuto ilegible.
+- **Narrativa por Acto y futuros releases:** consulta [references/brand-and-releases.md](references/brand-and-releases.md) para adaptar paleta y sujetos según Acto I–III, Post-Matriarca (Colonia Soberana / Dialectos / Expediciones) o tarjetas de lanzamiento.
+- **Evitar:** estética púrpura/magenta genérica, rayas (`—`) en textos de portada, watermarks, logos ajenos o texto diminuto ilegible.
 
 ## 4. Workflow y Guardado Seguro
 
-1. Identifica tipo de asset, dimensiones objetivo, destino y si es generación nueva o edición. Si editas una imagen existente (p. ej. `src/main/resources/mycelialmind_logo.png`), léela primero para inspeccionarla.
-2. Consulta [references/prompt-patterns.md](references/prompt-patterns.md) y [references/asset-recipes.md](references/asset-recipes.md) según el formato; usa [references/asset-brief-template.md](references/asset-brief-template.md) si conviene alinear un brief antes de iterar.
+1. Identifica tipo de asset, dimensiones objetivo, destino y si es generación nueva o edición. Si editas una imagen existente (p. ej. `src/main/resources/mycelialmind_logo.png`), léela primero con `read_file`.
+2. Consulta [references/prompt-patterns.md](references/prompt-patterns.md), [references/asset-recipes.md](references/asset-recipes.md) y [references/brand-and-releases.md](references/brand-and-releases.md); usa [references/asset-brief-template.md](references/asset-brief-template.md) si conviene alinear un brief antes de iterar.
 3. Genera o edita en una ruta versionada o temporal (`.agent-tmp/` si es borrador, o la ruta exacta pedida por el usuario). **Nunca deposites salidas crudas de IA dentro de `src/main/resources/assets/mycelialmind/textures/`**; cualquier textura in-game debe nacer o compilarse en `scripts/texture_studio/`.
-4. Inspecciona el resultado al tamaño real de uso (p. ej. `64x64` para `mycelialmind_logo.png`), ajusta una variable por iteración si hace falta y verifica el checklist final.
-5. Si actualizaste un recurso del mod o del repo, audita la integridad de assets con `audit_mod_assets` vía `mycelial-mind-dev` (`CodeMode`).
+4. Inspecciona el resultado al tamaño real de uso (p. ej. `64x64` para `mycelialmind_logo.png`) y ajusta una variable por iteración si hace falta.
+5. **Definition of Done:** si actualizaste `mycelialmind_logo.png` o cualquier asset del repo, ejecuta `audit_mod_assets` vía `mycelial-mind-dev` (`CodeMode`) y limpia borradores temporales de `.agent-tmp/` antes de entregar.
 
 ## 5. Review Checklist
 
