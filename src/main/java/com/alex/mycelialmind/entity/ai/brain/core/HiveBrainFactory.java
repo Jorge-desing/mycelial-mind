@@ -36,15 +36,6 @@ public final class HiveBrainFactory {
 
     private HiveBrainFactory() {}
 
-    public static void clearMemoryCache() {
-        MEMORY_CACHE.clear();
-        PENDING_SPEC.remove();
-    }
-
-    public static int getCachedMemoryClassCount() {
-        return MEMORY_CACHE.size();
-    }
-
     public static PathNavigation createDefaultFlyingNavigation(Mob mob, Level level) {
         FlyingPathNavigation nav = new FlyingPathNavigation(mob, level);
         nav.setCanOpenDoors(false);

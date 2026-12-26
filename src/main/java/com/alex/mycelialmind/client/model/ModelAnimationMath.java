@@ -26,12 +26,6 @@ public final class ModelAnimationMath {
         state[offset + 1] = e * (state[offset + 1] - j1 * y * dt);
     }
 
-    public static float solveTwoBoneIK(float targetDist, float l1, float l2) {
-        float clamped = Mth.clamp(targetDist, Math.abs(l1 - l2) + 0.05F, l1 + l2 - 0.05F);
-        float cosAngle = (l1 * l1 + l2 * l2 - clamped * clamped) / (2.0F * l1 * l2);
-        return (float) Math.acos(Mth.clamp(cosAngle, -1.0F, 1.0F));
-    }
-
     public static float[] solveFabrikChainAngles(float targetX, float targetY, float[] lengths, int iterations) {
         int n = lengths.length;
         float[] px = new float[n + 1];

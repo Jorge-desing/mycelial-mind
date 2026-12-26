@@ -125,11 +125,6 @@ public final class ReclaimedBloomBlock extends Block {
                         .hasActiveColonyNear(level, pos, 24.0D);
     }
 
-    public static int getRecordedPulseCount(ServerLevel level, BlockPos pos) {
-        java.util.Map<BlockPos, Integer> pulses = BLOOM_PULSE_COUNTS.get(level);
-        return pulses == null ? 0 : pulses.getOrDefault(pos.immutable(), 0);
-    }
-
     private static void clearPulseCount(ServerLevel level, BlockPos pos) {
         java.util.Map<BlockPos, Integer> pulses = BLOOM_PULSE_COUNTS.get(level);
         if (pulses != null) {

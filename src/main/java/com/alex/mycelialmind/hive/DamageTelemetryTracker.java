@@ -98,10 +98,6 @@ public final class DamageTelemetryTracker {
 
     private DamageTelemetryTracker() {}
 
-    public static MycelialRateLimiter getSpikePulseLimiter() {
-        return SPIKE_PULSE_LIMITER;
-    }
-
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel serverLevel) {

@@ -340,19 +340,6 @@ public final class HiveWaveDirector {
         }
     }
 
-    public static float getDirectorPacingFactor(ServerLevel level) {
-        float base =
-                switch (HiveBlackboard.getPacingPhase(level)) {
-                    case BUILD_UP -> 1.0F;
-                    case PEAK -> 1.20F;
-                    case RELAXATION -> 0.70F;
-                };
-        if (HiveMindSavedData.get(level).isMatriarchRemissionActive(level.getGameTime())) {
-            return base * 0.50F;
-        }
-        return base;
-    }
-
     public static void handleFungalTide(ServerLevel level, HiveMindSavedData hive, long gameTime) {
         if (!MycelialConfig.FUNGAL_TIDE_ENABLED.get() || hive.isMatriarchRemissionActive(gameTime)) {
             return;

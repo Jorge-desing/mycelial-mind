@@ -186,24 +186,6 @@ public final class OpenAlEfxBridge {
     }
 
     /**
-     * Checks on the active OpenAL audio thread whether a channel is currently bound to a playing AL source.
-     */
-    public static synchronized boolean isChannelPlaying(Channel channel) {
-        if (channel == null || !initialized || !efxSupported) {
-            return false;
-        }
-        long ctx = safeGetCurrentContext();
-        if (ctx == 0L || ctx != boundContext || !resolveChannelReflection()) {
-            return false;
-        }
-        int sourceId = extractSourceId(channel);
-        if (sourceId <= 0 || !AL10.alIsSource(sourceId)) {
-            return false;
-        }
-        return AL10.alGetSourcei(sourceId, AL10.AL_SOURCE_STATE) == AL10.AL_PLAYING;
-    }
-
-    /**
      * Re-applies dynamic room EFX, smoothed occlusion, and fluid submersion to an already-playing OpenAL channel
      * on the audio thread without restarting playback.
      */
@@ -703,10 +685,6 @@ public final class OpenAlEfxBridge {
 
     public static boolean isEfxSupported() {
         return efxSupported;
-    }
-
-    public static boolean isExternalModConflict() {
-        return externalModConflict;
     }
 
     public static String getStatusReason() {

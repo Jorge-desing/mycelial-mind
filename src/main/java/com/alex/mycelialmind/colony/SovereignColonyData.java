@@ -25,15 +25,7 @@ public final class SovereignColonyData {
         HARVEST,
         MINE,
         PATROL,
-        BUILD;
-
-        public static WorkZoneType fromOrdinalSafe(int ord) {
-            WorkZoneType[] vals = values();
-            if (ord < 0 || ord >= vals.length) {
-                return HARVEST;
-            }
-            return vals[ord];
-        }
+        BUILD
     }
 
     public record WorkerRosterEntry(

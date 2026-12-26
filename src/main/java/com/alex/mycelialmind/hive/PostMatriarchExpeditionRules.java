@@ -423,10 +423,6 @@ public final class PostMatriarchExpeditionRules {
         return List.copyOf(links);
     }
 
-    public static int countActiveCorridors(List<EnclaveSnapshot> enclaves) {
-        return computeActiveCorridors(enclaves).size();
-    }
-
     public static int countCorridorsForIndex(List<EnclaveSnapshot> enclaves, int index) {
         if (enclaves == null || index < 0 || index >= enclaves.size()) {
             return 0;

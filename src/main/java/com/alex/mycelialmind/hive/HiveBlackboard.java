@@ -90,11 +90,6 @@ public final class HiveBlackboard {
         }
     }
 
-    public static float getCombatStress(ServerLevel level) {
-        DirectorStressState state = DIRECTOR_STRESS.get(level);
-        return state != null ? state.stress() : 0.0F;
-    }
-
     public static PacingPhase getPacingPhase(ServerLevel level) {
         DirectorStressState state = DIRECTOR_STRESS.get(level);
         if (state == null) {

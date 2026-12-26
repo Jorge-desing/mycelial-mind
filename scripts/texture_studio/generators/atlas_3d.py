@@ -355,6 +355,25 @@ def _make_tile(
     return albedo, h.astype(np.float32), nx_pbr, ny_pbr, nz_pbr, s_img
 
 
+_WEAPON_ATLAS_BASE: List[Tuple[str, str, int, Dict[str, object]]] = [
+    ("abyssal_obsidian", "beveled_plate", 401, {"smooth": 0.48, "f0": 0.12}),
+    ("chitin_bone", "chitin_scale", 402, {"smooth": 0.46, "porosity_sss": 0.20}),
+    ("biolum_cyan", "crystal_facet", 403, {"smooth": 0.92, "emissive": 0.92, "is_subsurface": True}),
+    ("platinum_tech", "brushed_metal", 404, {"smooth": 0.86, "metal_id": 236}),
+    ("royal_gold", "ribbed_coil", 405, {"smooth": 0.86, "metal_id": 231}),
+    ("volcanic_ember", "crystal_facet", 406, {"smooth": 0.88, "emissive": 0.92, "is_subsurface": True}),
+    ("purification_aqua", "crystal_facet", 407, {"smooth": 0.90, "emissive": 0.88, "is_subsurface": True}),
+    ("abyssal_indigo", "ribbed_coil", 408, {"smooth": 0.44, "porosity_sss": 0.28}),
+    ("platinum_tech", "vent_grate", 409, {"smooth": 0.78, "metal_id": 236}),
+    ("predator_amethyst", "neural_vein", 410, {"smooth": 0.75, "emissive": 0.80, "is_subsurface": True}),
+    ("spore_chartreuse", "crystal_facet", 411, {"smooth": 0.85, "emissive": 0.88, "is_subsurface": True}),
+    ("imperial_brass", "beveled_plate", 412, {"smooth": 0.82, "metal_id": 231}),
+    ("mycelial_violet", "beveled_plate", 413, {"smooth": 0.50, "porosity_sss": 0.55, "is_subsurface": True}),
+    ("platinum_tech", "beveled_plate", 414, {"smooth": 0.82, "metal_id": 236}),
+    ("warm_ivory", "crystal_facet", 415, {"smooth": 0.90, "emissive": 0.85}),
+    ("abyssal_obsidian", "vent_grate", 416, {"smooth": 0.52, "f0": 0.14}),
+]
+
 # Each atlas is a 4x4 grid of 16x16 tiles (total 64x64).
 # Tile index (col, row) maps to Minecraft UV [col*4, row*4, (col+1)*4, (row+1)*4].
 ATLAS_SPECS: Dict[str, List[Tuple[str, str, int, Dict[str, object]]]] = {
@@ -411,24 +430,6 @@ ATLAS_SPECS: Dict[str, List[Tuple[str, str, int, Dict[str, object]]]] = {
         ("warm_ivory", "crystal_facet", 314, {"smooth": 0.90, "emissive": 0.80}),
         ("predator_amethyst", "crystal_facet", 315, {"smooth": 0.92, "emissive": 0.92, "is_subsurface": True}),
         ("imperial_brass", "beveled_plate", 316, {"smooth": 0.80, "metal_id": 231}),
-    ],
-    "atlas_items_weapons": [
-        ("abyssal_obsidian", "beveled_plate", 401, {"smooth": 0.48, "f0": 0.12}),
-        ("chitin_bone", "chitin_scale", 402, {"smooth": 0.46, "porosity_sss": 0.20}),
-        ("biolum_cyan", "crystal_facet", 403, {"smooth": 0.92, "emissive": 0.92, "is_subsurface": True}),
-        ("platinum_tech", "brushed_metal", 404, {"smooth": 0.86, "metal_id": 236}),
-        ("royal_gold", "ribbed_coil", 405, {"smooth": 0.86, "metal_id": 231}),
-        ("volcanic_ember", "crystal_facet", 406, {"smooth": 0.88, "emissive": 0.92, "is_subsurface": True}),
-        ("purification_aqua", "crystal_facet", 407, {"smooth": 0.90, "emissive": 0.88, "is_subsurface": True}),
-        ("abyssal_indigo", "ribbed_coil", 408, {"smooth": 0.44, "porosity_sss": 0.28}),
-        ("platinum_tech", "vent_grate", 409, {"smooth": 0.78, "metal_id": 236}),
-        ("predator_amethyst", "neural_vein", 410, {"smooth": 0.75, "emissive": 0.80, "is_subsurface": True}),
-        ("spore_chartreuse", "crystal_facet", 411, {"smooth": 0.85, "emissive": 0.88, "is_subsurface": True}),
-        ("imperial_brass", "beveled_plate", 412, {"smooth": 0.82, "metal_id": 231}),
-        ("mycelial_violet", "beveled_plate", 413, {"smooth": 0.50, "porosity_sss": 0.55, "is_subsurface": True}),
-        ("platinum_tech", "beveled_plate", 414, {"smooth": 0.82, "metal_id": 236}),
-        ("warm_ivory", "crystal_facet", 415, {"smooth": 0.90, "emissive": 0.85}),
-        ("abyssal_obsidian", "vent_grate", 416, {"smooth": 0.52, "f0": 0.14}),
     ],
     "atlas_items_biotech": [
         ("platinum_tech", "beveled_plate", 501, {"smooth": 0.82, "metal_id": 236}),
@@ -595,15 +596,15 @@ ATLAS_SPECS: Dict[str, List[Tuple[str, str, int, Dict[str, object]]]] = {
 }
 
 
-for name, source, seed_offset in (
-    ("atlas_weapon_symbiotic_blade", "atlas_items_weapons", 1000),
-    ("atlas_weapon_enzyme_lance", "atlas_items_weapons", 1100),
-    ("atlas_weapon_spore_launcher", "atlas_items_weapons", 1200),
-    ("atlas_weapon_purifier_grenade", "atlas_items_biotech", 1300),
+for name, source_rows, seed_offset in (
+    ("atlas_weapon_symbiotic_blade", _WEAPON_ATLAS_BASE, 1000),
+    ("atlas_weapon_enzyme_lance", _WEAPON_ATLAS_BASE, 1100),
+    ("atlas_weapon_spore_launcher", _WEAPON_ATLAS_BASE, 1200),
+    ("atlas_weapon_purifier_grenade", ATLAS_SPECS["atlas_items_biotech"], 1300),
 ):
     ATLAS_SPECS[name] = [
         (palette, pattern, seed + seed_offset, dict(options))
-        for palette, pattern, seed, options in ATLAS_SPECS[source]
+        for palette, pattern, seed, options in source_rows
     ]
 
 ATLAS_SPECS["atlas_weapon_symbiotic_blade"][0] = (

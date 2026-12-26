@@ -8,7 +8,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
@@ -131,21 +130,6 @@ public final class HiveBrainUtils {
         } else {
             setMemory(entity, MemoryModuleType.ATTACK_TARGET, target);
         }
-    }
-
-    @Nullable
-    public static LivingEntity getLastAttacker(LivingEntity entity) {
-        LivingEntity hurtBy = getMemory(entity, MemoryModuleType.HURT_BY_ENTITY);
-        return hurtBy != null ? hurtBy : entity.getLastHurtByMob();
-    }
-
-    public static boolean canSee(LivingEntity viewer, LivingEntity target) {
-        Optional<NearestVisibleLivingEntities> visible =
-                viewer.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
-        if (visible.isPresent()) {
-            return visible.get().contains(target);
-        }
-        return viewer.hasLineOfSight(target);
     }
 
     public static void fleeFromThreat(

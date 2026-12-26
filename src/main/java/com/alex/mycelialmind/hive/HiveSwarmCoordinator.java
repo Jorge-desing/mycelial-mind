@@ -11,7 +11,6 @@ import com.alex.mycelialmind.entity.SporeBehemothEntity;
 import com.alex.mycelialmind.entity.SynapseWeaverEntity;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge;
-import com.alex.mycelialmind.entity.ai.brain.steering.HiveContextSteering;
 import com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine;
 import com.alex.mycelialmind.world.MycelialFastNoise;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
@@ -173,45 +172,6 @@ public final class HiveSwarmCoordinator {
      */
     public static Vec3 computeTacticalArriveSteering(MycelialMob mob, Vec3 targetPos, ServerLevel level) {
         return computeSwarmSteeringInternal(mob, level, true, targetPos);
-    }
-
-    /**
-     * 8-direction XZ Context Steering vector blending goal approach with flanking bias,
-     * pylon repulsion, and local ally avoidance.
-     */
-    public static Vec3 computeContextApproachVector(
-            MycelialMob mob, Vec3 targetPos, ServerLevel level, float flankBiasRadians) {
-        List<MycelialMob> allies = findNearbyAllies(mob, level);
-        BlockPos pylonPos = resolveNearbyPylon(mob, 144.0D);
-        boolean hasPylon = pylonPos != null;
-
-        NeighborScratch scratch = NEIGHBOR_SCRATCH.get();
-        int allyCount = Math.min(allies.size(), MAX_STEERING_NEIGHBORS);
-        for (int i = 0; i < allyCount; i++) {
-            MycelialMob ally = allies.get(i);
-            scratch.nx[i] = ally.getX();
-            scratch.nz[i] = ally.getZ();
-        }
-        int hazardCount = 0;
-        if (hasPylon) {
-            scratch.hx[0] = pylonPos.getX() + 0.5D;
-            scratch.hz[0] = pylonPos.getZ() + 0.5D;
-            scratch.hr[0] = 9.0D;
-            hazardCount = 1;
-        }
-        return HiveContextSteering.computeContextDirection2D(
-                mob.getX(),
-                mob.getZ(),
-                targetPos.x,
-                targetPos.z,
-                scratch.hx,
-                scratch.hz,
-                scratch.hr,
-                hazardCount,
-                scratch.nx,
-                scratch.nz,
-                allyCount,
-                flankBiasRadians);
     }
 
     /**

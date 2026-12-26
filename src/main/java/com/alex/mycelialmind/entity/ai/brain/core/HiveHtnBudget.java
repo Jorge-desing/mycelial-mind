@@ -55,11 +55,6 @@ public final class HiveHtnBudget {
         return state.tryAcquire(gameTime, Math.max(1, maxPlansPerTick));
     }
 
-    public static synchronized long getGrantedCount(@Nullable Object levelOrBucket) {
-        LevelBudget state = levelOrBucket != null ? LEVEL_BUDGETS.get(levelOrBucket) : null;
-        return state != null ? state.totalGranted : 0L;
-    }
-
     public static synchronized long getDeniedCount(@Nullable Object levelOrBucket) {
         LevelBudget state = levelOrBucket != null ? LEVEL_BUDGETS.get(levelOrBucket) : null;
         return state != null ? state.totalDenied : 0L;
