@@ -148,7 +148,7 @@ class VisualRegressionTests(unittest.TestCase):
 
 class StructureVisualCheckTests(unittest.TestCase):
     @staticmethod
-    def _make_scene(w: int = 360, h: int = 240, *, include_structure: bool = True, seed: int = 1) -> np.ndarray:
+    def _make_scene(w: int = 320, h: int = 200, *, include_structure: bool = True, seed: int = 1) -> np.ndarray:
         img = np.zeros((h, w, 3), dtype=np.uint8)
         # Flat-world sky (top half) and green grass (bottom half)
         img[: h // 2, :] = (128, 174, 245)

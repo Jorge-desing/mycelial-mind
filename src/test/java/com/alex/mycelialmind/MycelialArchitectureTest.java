@@ -114,6 +114,10 @@ class MycelialArchitectureTest {
 
     private static JavaClasses modClasses;
     private static JavaClasses compatClasses;
+    private static JavaClasses nonCompatClasses;
+    private static JavaClasses nonMixinClasses;
+    private static JavaClasses nonDatagenClasses;
+    private static JavaClasses nonGameTestClasses;
 
     @BeforeAll
     static void importModClasses() {
@@ -126,6 +130,13 @@ class MycelialArchitectureTest {
                     .importPackages("com.alex.mycelialmind");
         }
         compatClasses = modClasses.that(JavaClass.Predicates.resideInAPackage("com.alex.mycelialmind.compat.."));
+        nonCompatClasses =
+                modClasses.that(JavaClass.Predicates.resideOutsideOfPackage("com.alex.mycelialmind.compat.."));
+        nonMixinClasses = modClasses.that(JavaClass.Predicates.resideOutsideOfPackage("com.alex.mycelialmind.mixin.."));
+        nonDatagenClasses =
+                modClasses.that(JavaClass.Predicates.resideOutsideOfPackage("com.alex.mycelialmind.datagen.."));
+        nonGameTestClasses =
+                modClasses.that(JavaClass.Predicates.resideOutsideOfPackage("com.alex.mycelialmind.test.."));
     }
 
     @Nested
@@ -237,13 +248,11 @@ class MycelialArchitectureTest {
                     .and(DescribedPredicate.not(JavaClass.Predicates.INTERFACES));
 
             noClasses()
-                    .that()
-                    .resideOutsideOfPackage("com.alex.mycelialmind.mixin..")
                     .should()
                     .dependOnClassesThat(concreteMixinClasses)
                     .because(
                             "production code outside mixin.. may only call @Accessor/@Invoker interfaces, never concrete @Mixin classes")
-                    .check(modClasses);
+                    .check(nonMixinClasses);
         }
 
         @Test
@@ -290,14 +299,12 @@ class MycelialArchitectureTest {
         @Test
         void optionalModApisMustNotLeakOutsideCompatPackage() {
             noClasses()
-                    .that()
-                    .resideOutsideOfPackage("com.alex.mycelialmind.compat..")
                     .should()
                     .dependOnClassesThat()
                     .resideInAnyPackage(OPTIONAL_MOD_API_PACKAGES)
                     .because(
                             "optional compileOnly mod APIs must stay isolated inside com.alex.mycelialmind.compat.. so the mod runs standalone")
-                    .check(modClasses);
+                    .check(nonCompatClasses);
         }
 
         @Test
@@ -345,28 +352,24 @@ class MycelialArchitectureTest {
         @Test
         void productionCodeMustNotDependOnDatagen() {
             noClasses()
-                    .that()
-                    .resideOutsideOfPackage("com.alex.mycelialmind.datagen..")
                     .should()
                     .dependOnClassesThat()
                     .resideInAPackage("com.alex.mycelialmind.datagen..")
                     .because("runtime production code must not depend on NeoForge data generation providers")
-                    .check(modClasses);
+                    .check(nonDatagenClasses);
         }
 
         @Test
         void productionCodeMustNotDependOnGameTests() {
             noClasses()
                     .that()
-                    .resideOutsideOfPackage("com.alex.mycelialmind.test..")
-                    .and()
                     .haveNameNotMatching("com\\.alex\\.mycelialmind\\.MycelialMind(\\$.*)?")
                     .should()
                     .dependOnClassesThat()
                     .resideInAPackage("com.alex.mycelialmind.test..")
                     .because(
                             "production systems must not depend on @GameTest suites (only MycelialMind registers MycelialGameTestRegistry)")
-                    .check(modClasses);
+                    .check(nonGameTestClasses);
         }
 
         @Test

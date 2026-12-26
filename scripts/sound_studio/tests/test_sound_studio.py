@@ -110,6 +110,20 @@ class SoundStudioTests(unittest.TestCase):
             "acid_spitter_spit",
             "homeostasis_heartbeat",
         )
+        missing_vars = [
+            (sid, i)
+            for sid in sample_ids
+            for i in range(SOUND_BY_ID[sid].variations)
+            if (sid, i) not in self._SYNTH_CACHE
+        ]
+        if missing_vars:
+            workers = min(12, os.cpu_count() or 8, len(missing_vars))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                computed = list(pool.map(lambda pair: (pair, self._compute_spec(pair[0], pair[1])), missing_vars))
+            with self._SYNTH_LOCK:
+                for pair, res in computed:
+                    self._SYNTH_CACHE[pair] = res
+
         for sid in sample_ids:
             spec = SOUND_BY_ID[sid]
             waves = [self._synth_spec(sid, variation_idx=i)[0] for i in range(spec.variations)]
