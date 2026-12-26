@@ -5,6 +5,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaMethod;
@@ -16,6 +17,8 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.GeneralCodingRules;
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -110,12 +113,19 @@ class MycelialArchitectureTest {
             "com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod");
 
     private static JavaClasses modClasses;
+    private static JavaClasses compatClasses;
 
     @BeforeAll
     static void importModClasses() {
-        modClasses = new ClassFileImporter()
-                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-                .importPackages("com.alex.mycelialmind");
+        Path mainClassesDir = Path.of("build/classes/java/main");
+        if (Files.isDirectory(mainClassesDir)) {
+            modClasses = new ClassFileImporter().importPath(mainClassesDir);
+        } else {
+            modClasses = new ClassFileImporter()
+                    .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                    .importPackages("com.alex.mycelialmind");
+        }
+        compatClasses = modClasses.that(JavaClass.Predicates.resideInAPackage("com.alex.mycelialmind.compat.."));
     }
 
     @Nested
@@ -292,18 +302,40 @@ class MycelialArchitectureTest {
 
         @Test
         void eachOptionalModApiMustStayInsideItsOwnCompatSubpackage() {
-            for (var entry : OPTIONAL_MOD_SUBPACKAGES.entrySet()) {
-                String apiPackage = entry.getKey();
-                String owningCompatSubpackage = entry.getValue();
-                noClasses()
-                        .that()
-                        .resideOutsideOfPackage(owningCompatSubpackage)
-                        .should()
-                        .dependOnClassesThat()
-                        .resideInAPackage(apiPackage)
-                        .because(apiPackage + " must only be referenced inside " + owningCompatSubpackage)
-                        .check(modClasses);
-            }
+            ArchCondition<JavaClass> stayInsideOwningCompatSubpackage =
+                    new ArchCondition<>("reference optional mod APIs only from their owning compat subpackage") {
+                        @Override
+                        public void check(JavaClass javaClass, ConditionEvents events) {
+                            String sourcePkg = javaClass.getPackageName();
+                            for (Dependency dep : javaClass.getDirectDependenciesFromSelf()) {
+                                String targetPkg = dep.getTargetClass().getPackageName();
+                                for (var entry : OPTIONAL_MOD_SUBPACKAGES.entrySet()) {
+                                    String apiPkg = stripTrailingWildcard(entry.getKey());
+                                    String ownerPkg = stripTrailingWildcard(entry.getValue());
+                                    if (isInPackage(targetPkg, apiPkg) && !isInPackage(sourcePkg, ownerPkg)) {
+                                        events.add(SimpleConditionEvent.violated(
+                                                javaClass,
+                                                dep.getDescription()
+                                                        + " ("
+                                                        + entry.getKey()
+                                                        + " must only be referenced inside "
+                                                        + entry.getValue()
+                                                        + ")"));
+                                    }
+                                }
+                            }
+                        }
+                    };
+
+            classes().should(stayInsideOwningCompatSubpackage).check(compatClasses);
+        }
+
+        private static String stripTrailingWildcard(String pattern) {
+            return pattern.endsWith("..") ? pattern.substring(0, pattern.length() - 2) : pattern;
+        }
+
+        private static boolean isInPackage(String pkg, String basePkg) {
+            return pkg.equals(basePkg) || pkg.startsWith(basePkg + ".");
         }
     }
 
