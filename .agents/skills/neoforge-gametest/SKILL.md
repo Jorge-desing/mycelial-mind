@@ -8,7 +8,7 @@ description: >-
 
 # NeoForge GameTest & Runtime Verification Workflow
 
-Para investigar síntomas y coordinar pruebas funcionales, visuales y de rendimiento, consultar también `../mycelial-diagnostics/SKILL.md`.
+Para investigar síntomas y coordinar pruebas funcionales, visuales y de rendimiento, consultar también `../mycelial-diagnostics/SKILL.md`. Para estrategia general de pruebas headless (JUnit, ArchUnit, Pitest, JMH), consultar `../minecraft-testing/SKILL.md`; para contratos NeoForge 1.21.1 de producción, `../neoforge-modding/SKILL.md`.
 
 Cuando un cambio afecte estado estático de la colmena o la descarga de mundos, ejecutar también `./gradlew.bat runHiveLifecycleSmoke --no-daemon` con JDK 21. Este cliente aislado crea dos mundos integrados consecutivos y comprueba que los informes del primero se limpien y no aparezcan en el segundo; también verifica las esperas de infusión de savia en nodo y Nexo y de tregua en Nexo en las mismas coordenadas de ambos mundos. Confirmar el marcador `HiveLifecycleSmoke PASSED` y el código de salida: `runGameTestServer` y `Verify-Mod.ps1` no ejecutan este escenario automáticamente. La opción `-PhiveLifecycleForceFailure=true` comprueba la propagación de errores y debe fallar intencionalmente.
 

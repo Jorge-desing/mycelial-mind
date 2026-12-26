@@ -8,6 +8,8 @@ description: >-
 
 # Mycelial Texture Studio Workflow
 
+Para arte raster promocional externo, banners, logos o *look-dev* conceptual fuera de `scripts/texture_studio/`, consultar `../minecraft-imagegen/SKILL.md`; toda textura in-game debe generarse aquí con LabPBR y Oklab.
+
 ## 1. Pruebas del Motor Procedural
 Antes o después de modificar `sdf_engine.py`, `palette_oklab.py` o `compositor.py`:
 ```powershell
