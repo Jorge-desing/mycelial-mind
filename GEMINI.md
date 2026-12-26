@@ -11,6 +11,7 @@
 
 # Revisión, commit, push y merge obligatorios
 
+- **Puerta de cierre obligatoria:** **Ninguna tarea o pasada con cambios propios verificados puede finalizar con cambios propios sin commitear ni pushear a `origin`** (prohibido cerrar indicando *"pendiente commit y push"* salvo petición explícita del usuario o bloqueo real documentado). Confirma con `git status` y `origin/<rama>` que el commit propio está publicado y con CI en verde antes de tu respuesta final.
 - Antes de cada push, verifica los checks del SHA actual de la rama de destino y corrige los fallos; ejecuta en local los controles de CI aplicables. No subas cambios ordinarios con checks rojos, pendientes o sin evidencia suficiente. Si GitHub necesita un push para comprobar una reparación, publica únicamente la reparación acotada y validada y espera sus checks antes de continuar. Sigue `.agents/rules/git-auto-commit.md`.
 - Revisa todos los cambios propios y corrige los problemas detectados; ejecuta las verificaciones pertinentes. Selecciona solo los archivos propios, haz commit descriptivo, push y comprueba su publicación.
 - Tras cada `commit` y `push`, verifica los checks/workflows de GitHub del commit publicado (`scripts/Invoke-Gh.ps1` / `task gh:ci:watch` / `gh pr checks`); si detectas fallos de código, tests, assets o configuración, lee los logs (`gh run view <id> --log-failed`), corrígelos, vuelve a subir y re-verifica hasta quedar en verde (o informa el bloqueo exacto si es externo, como cuota de GitHub Actions).
