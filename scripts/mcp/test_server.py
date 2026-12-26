@@ -324,7 +324,7 @@ async def verify_code_mode(ci_mode: bool = False) -> None:
             res_tools_raw = await client.read_resource("mycelial://bridge/tools")
             first_item = res_tools_raw[0] if isinstance(res_tools_raw, list) else res_tools_raw.contents[0]
             res_tools = json.loads(first_item.text)
-            assert res_tools.get("count") == 80, res_tools
+            assert res_tools.get("count") == 81, res_tools
             res_mem_raw = await client.read_resource("mycelial://memory/summary")
             mem_item = res_mem_raw[0] if isinstance(res_mem_raw, list) else res_mem_raw.contents[0]
             assert "Estado Vigente" in mem_item.text, mem_item.text
@@ -573,7 +573,7 @@ import asyncio
     call_tool("get_bridge_health", {{}}) if {ci_mode!r} else call_tool("run_sound_studio", {{"check_only": True, "run_tests": True}}),
     call_tool("run_codex_studio", {{"check_only": True, "run_tests": True}}),
 )
-latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, live_mind, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin, qual_rpt, diag_qual = await asyncio.gather(
+latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, live_mind, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin, qual_rpt, diag_qual, deslop_chk = await asyncio.gather(
     call_tool("get_latest_live_report", {{}}),
     call_tool("collect_diagnostic_bundle", {{"log_tail_lines": 20, "max_artifacts": 5}}),
     call_tool("list_diagnostic_artifacts", {{"subdir": "nonexistent_subdir_12345"}}),
@@ -598,6 +598,7 @@ latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_
     call_tool("diagnose_symptom", {{"symptom": "mixin", "include_live_state": False}}),
     call_tool("get_latest_quality_report", {{}}),
     call_tool("diagnose_symptom", {{"symptom": "spotless", "include_live_state": False}}),
+    call_tool("run_deslop_check", {{"staged_only": True}}),
 )
 return {{
     "bad_sess_rejected": bad_sess.get("ok") is False and "Unknown session_id" in bad_sess.get("error", ""),
@@ -676,6 +677,7 @@ return {{
     "diag_mixin_ok": diag_mixin.get("ok") is True and diag_mixin.get("symptom") == "mixins_client",
     "qual_rpt_checked": "exists" in qual_rpt and "pmd" in qual_rpt and "cpd" in qual_rpt and "rewrite" in qual_rpt,
     "diag_qual_ok": diag_qual.get("ok") is True and diag_qual.get("symptom") == "code_quality",
+    "deslop_ok": deslop_chk.get("ok") is True and "findings_count" in deslop_chk,
 }}
 """
                 exec_live = await client.call_tool("execute", {"code": code_live})
@@ -836,6 +838,7 @@ return {{
             assert payload["diag_mixin_ok"] is True
             assert payload["qual_rpt_checked"] is True
             assert payload["diag_qual_ok"] is True
+            assert payload["deslop_ok"] is True
             assert payload["live_mind_ok"] is True
             assert payload["bad_regex_ok"] is False
             assert payload["bad_log_regex_ok"] is False

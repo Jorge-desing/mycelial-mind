@@ -27,6 +27,7 @@ __all__ = [
     "list_skills",
     "get_skill_guide",
     "audit_codemode_sync",
+    "run_deslop_check",
     "run_preflight_audit",
     "get_bridge_health",
     "get_repo_status",
@@ -104,6 +105,9 @@ def _compact_preflight_result(res: dict[str, Any]) -> dict[str, Any]:
         "error_lines",
         "summary_markers",
         "gradle_home_fallback",
+        "findings_count",
+        "files_scanned",
+        "advisory_warnings",
     )
     compact = {k: res[k] for k in keep_keys if k in res}
     if "ok" not in compact:
@@ -378,6 +382,26 @@ def audit_codemode_sync(strict_tests: bool = False) -> dict[str, Any]:
     return _s._audit_codemode_sync(_s.REPO_ROOT, strict_tests=strict_tests)
 
 
+@_s._tool(tags={"code", "diagnostics"})
+async def run_deslop_check(
+    base_ref: str = "origin/main",
+    staged_only: bool = False,
+    paths: list[str] | None = None,
+    strict: bool = False,
+) -> dict[str, Any]:
+    """Run heuristic pre-commit deslop scan on git diff against base_ref (advisory unless strict=True)."""
+    from scripts.deslop_check import analyze_diff
+
+    return await asyncio.to_thread(
+        analyze_diff,
+        _s.REPO_ROOT,
+        base_ref=base_ref,
+        staged_only=staged_only,
+        paths=paths,
+        strict=strict,
+    )
+
+
 @_s._tool(tags={"meta", "diagnostics"})
 async def run_preflight_audit(
     mode: str = "changed",
@@ -400,6 +424,8 @@ async def run_preflight_audit(
     inferred_gametest_filter = ""
 
     if mode_norm == "changed":
+        from scripts.deslop_check import is_inspectable_path
+
         repo_stat = await _s.get_repo_status(include_worktrees=False, max_dirty_files=100)
         dirty_paths = [_extract_dirty_rel_path(line) for line in repo_stat.get("dirty_files", [])]
         for rel in dirty_paths:
@@ -408,6 +434,8 @@ async def run_preflight_audit(
                     for chk in checks:
                         if chk not in domain_checks:
                             domain_checks.append(chk)
+        if any(is_inspectable_path(rel) for rel in dirty_paths) and "deslop_check" not in domain_checks:
+            domain_checks.append("deslop_check")
         inferred_test_filter, inferred_gametest_filter = _infer_java_test_filters(dirty_paths)
         if domain_checks:
             effective_mode = "changed"
@@ -451,6 +479,7 @@ async def run_preflight_audit(
         "structure_studio": lambda: _s.run_structure_studio(check_only=True),
         "bridge_self_tests": lambda: _s.run_bridge_self_tests(include_py_compile=True),
         "quality_report": lambda: _s.get_latest_quality_report(),
+        "deslop_check": lambda: _s.run_deslop_check(strict=False),
     }
 
     raw_results = await asyncio.gather(*(_invoke_preflight_check(dispatch[name]) for name in selected_checks))

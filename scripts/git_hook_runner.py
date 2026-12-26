@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 _AGENT_TMP_RE = re.compile(r"^(?:.*/)?\.agent-tmp(?:/|$)")
 _SKILL_OR_AUTOMATION_PREFIXES = (".agents/", "scripts/mcp/", ".githooks/")
@@ -21,12 +23,15 @@ _SPOTLESS_JAVA_PREFIXES = ("src/main/java/", "src/test/java/")
 _SKILL_OR_AUTOMATION_EXACT = frozenset({
     "scripts/validate_agent_skills.py",
     "scripts/git_hook_runner.py",
+    "scripts/deslop_check.py",
+    "scripts/test_deslop_check.py",
     "Taskfile.yml",
     "docs/development-automation.md",
 })
 _MCP_BRIDGE_UNIT_TESTS = (
     "scripts/mcp/test_bridge_unit.py",
     "scripts/mcp/test_live_lifecycle.py",
+    "scripts/test_deslop_check.py",
 )
 
 
@@ -212,10 +217,14 @@ def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
         p
         for p in normalized
         if p.endswith(".py")
-        and (p.startswith("scripts/mcp/") or p == "scripts/git_hook_runner.py")
+        and (
+            p.startswith("scripts/mcp/")
+            or p in {"scripts/git_hook_runner.py", "scripts/deslop_check.py", "scripts/test_deslop_check.py"}
+        )
     ]
     touches_mcp_or_hook = any(
-        p.startswith("scripts/mcp/") or p == "scripts/git_hook_runner.py"
+        p.startswith("scripts/mcp/")
+        or p in {"scripts/git_hook_runner.py", "scripts/deslop_check.py", "scripts/test_deslop_check.py"}
         for p in normalized
     )
     touches_spotless_java = any(
@@ -278,6 +287,39 @@ def _execute_step(
     return False
 
 
+def _run_advisory_deslop_check(
+    staged_files: Sequence[str],
+    *,
+    repo_root: Path = REPO_ROOT,
+) -> None:
+    """Emit non-blocking deslop warnings on added lines of staged inspectable files."""
+    try:
+        from scripts import deslop_check
+
+        inspectable = [p for p in staged_files if deslop_check.is_inspectable_path(p)]
+        if not inspectable:
+            return
+        report = deslop_check.analyze_diff(
+            repo_root,
+            staged_only=True,
+            paths=inspectable,
+            strict=False,
+        )
+        findings = report.get("findings") or []
+        if not findings:
+            return
+        print(
+            f"[git-hook] ADVISORY (deslop): {len(findings)} potential slop item(s) in staged diff (non-blocking):",
+            file=sys.stderr,
+        )
+        for warning in report.get("advisory_warnings", [])[:8]:
+            print(f"  - {warning}", file=sys.stderr)
+        if len(findings) > 8:
+            print(f"  ... ({len(findings) - 8} more; run `task deslop:check:staged`)", file=sys.stderr)
+    except Exception as exc:
+        print(f"[git-hook] ADVISORY (deslop) skipped: {exc}", file=sys.stderr)
+
+
 def run_pre_commit(
     staged_files: Sequence[str] | None = None,
     *,
@@ -306,6 +348,7 @@ def run_pre_commit(
         steps.append(("spotlessCheck", _resolve_spotless_check_command(repo_root=repo_root), _build_gradle_env()))
 
     if not steps:
+        _run_advisory_deslop_check(files, repo_root=repo_root)
         print("[git-hook] pre-commit: no matching automation/skill/Java changes staged; skipping heavy checks.")
         return 0
 
@@ -318,6 +361,7 @@ def run_pre_commit(
                     file=sys.stderr,
                 )
             return 1
+    _run_advisory_deslop_check(files, repo_root=repo_root)
     return 0
 
 

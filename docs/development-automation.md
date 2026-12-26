@@ -17,7 +17,9 @@ Estas tareas usan el entorno local que ya requiere `scripts/Verify-Mod.ps1`: Jav
 
 | Comando | Qué ejecuta |
 | --- | --- |
-| `task skills:check` | Valida las 8 Open Agent Skills y su contrato anti-drift con `CodeMode`. |
+| `task skills:check` | Valida las Open Agent Skills y su contrato anti-drift con `CodeMode`. |
+| `task deslop:check` | Escanea el diff contra `origin/main` en busca de slop heurístico (modo aviso). |
+| `task deslop:check:staged` | Escanea el diff staged en el índice Git en busca de slop heurístico (modo aviso). |
 | `task mcp:check` | Audita estrictamente sincronía de tools, tags, recursos, caché y conteos de suites JUnit/GameTest/JMH/Studios. |
 | `task mcp:sync` | Sincroniza automáticamente contadores y tablas de tags en `/mycelial-codemode` y `scripts/mcp/README.md`. |
 | `task mcp:test` | Ejecuta `py_compile` y las suites unitarias del puente MCP `mycelial-mind-dev`. |
@@ -39,7 +41,7 @@ Para agentes conectados al bridge del proyecto, `run_preflight_audit(mode="chang
 
 Con `task hooks:install`, `.githooks/pre-commit` y `.githooks/pre-push` delegan en `scripts/git_hook_runner.py`:
 
-- **`pre-commit` (selectivo, `<2 s`):** bloquea cualquier archivo staged bajo `.agent-tmp/`, ejecuta `scripts/validate_agent_skills.py` si se tocan `.agents/`, `scripts/mcp/`, `Taskfile.yml` o `.githooks/`, y corre `py_compile` + suite unitaria MCP si cambian `scripts/mcp/` o `scripts/git_hook_runner.py`.
+- **`pre-commit` (selectivo, `<2 s`):** bloquea cualquier archivo staged bajo `.agent-tmp/`, ejecuta `scripts/validate_agent_skills.py` si se tocan `.agents/`, `scripts/mcp/`, `Taskfile.yml` o `.githooks/`, corre `py_compile` + suite unitaria MCP si cambian `scripts/mcp/`, `scripts/git_hook_runner.py` o `scripts/deslop_check.py`, y emite un aviso no bloqueante (`deslop`) si detecta posibles restos de slop en líneas añadidas del diff staged.
 - **`pre-push` (`<3 s`):** ejecuta `python scripts/mcp/codemode_sync.py --check --strict` y las pruebas unitarias del puente MCP antes de publicar.
 - En Windows, los hooks y `scripts/git_hook_runner.py` (`_run-venv-unittest` con `site.addsitedir`) resuelven el intérprete base registrado en `scripts/mcp/.venv/pyvenv.cfg` para evitar fallos `0xC0000142` / `_rust.pyd` de `venvlauncher.exe` bajo shells restringidos.
 
