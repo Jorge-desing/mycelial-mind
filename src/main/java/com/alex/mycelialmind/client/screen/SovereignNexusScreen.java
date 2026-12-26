@@ -1014,7 +1014,7 @@ public class SovereignNexusScreen extends Screen {
         if (!isDialectCandidateReady(source, target, habit, stage)) {
             return hasDialectConflict(source, target, habit) && stage < 0 ? 0xFFFCA5A5 : 0xFFFDE68A;
         }
-        return 0xFF9BF6B0;
+        return MycelialUiPalette.STATUS_SUCCESS;
     }
 
     private boolean isDialectCandidateReady(
@@ -1208,7 +1208,7 @@ public class SovereignNexusScreen extends Screen {
                     Component.translatable("gui.mycelialmind.colony.memory_no_sites"),
                     left + 10,
                     top + 34,
-                    0xFFD8F3DC,
+                    MycelialUiPalette.TEXT_PRIMARY,
                     false);
             return;
         }
@@ -1229,14 +1229,14 @@ public class SovereignNexusScreen extends Screen {
                         getSiteName(memory.sitePos(), nexusPos)),
                 left + PANEL_W / 2,
                 top + 34,
-                0xFF9BF6B0);
+                MycelialUiPalette.STATUS_SUCCESS);
         graphics.drawString(
                 this.font,
                 Component.translatable(
                         "gui.mycelialmind.colony.memory_learned", Component.translatable(learned.translationKey())),
                 left + 10,
                 top + 56,
-                0xFFE9ECEF,
+                MycelialUiPalette.TEXT_PRIMARY,
                 false);
         graphics.drawString(
                 this.font,
@@ -1247,7 +1247,7 @@ public class SovereignNexusScreen extends Screen {
                         2),
                 left + 10,
                 top + 72,
-                trial == ColonySiteHabit.NONE ? 0xFFADB5BD : 0xFFFFD166,
+                trial == ColonySiteHabit.NONE ? MycelialUiPalette.TEXT_MUTED : MycelialUiPalette.STATUS_WARNING,
                 false);
         graphics.drawString(
                 this.font,
@@ -1257,7 +1257,7 @@ public class SovereignNexusScreen extends Screen {
                         Component.translatable(incidentTranslationKey(memory.lastIncidentCode()))),
                 left + 10,
                 top + 88,
-                0xFF72EFDD,
+                MycelialUiPalette.ACCENT_CYAN,
                 false);
         graphics.drawString(
                 this.font,
@@ -1267,7 +1267,7 @@ public class SovereignNexusScreen extends Screen {
                         memory.failedTrials()),
                 left + 10,
                 top + 104,
-                0xFFD8F3DC,
+                MycelialUiPalette.TEXT_SECONDARY,
                 false);
 
         List<ClientColonyCache.ReconstructionSnapshot> reconstructions = ClientColonyCache.getReconstructions();
@@ -1282,7 +1282,7 @@ public class SovereignNexusScreen extends Screen {
                             reconstructions.size()),
                     left + 10,
                     top + 215,
-                    0xFFD8B4FE,
+                    MycelialUiPalette.ACCENT_CYAN,
                     true);
             List<ClientColonyCache.ReconstructionWitnessSnapshot> witnesses = entry.witnesses();
             if (!witnesses.isEmpty()) {
@@ -1302,7 +1302,7 @@ public class SovereignNexusScreen extends Screen {
                         this.font.plainSubstrByWidth(detail, PANEL_W - 20),
                         left + 10,
                         top + 312,
-                        0xFFE9ECEF,
+                        MycelialUiPalette.TEXT_PRIMARY,
                         false);
                 graphics.drawString(
                         this.font,
@@ -1312,7 +1312,7 @@ public class SovereignNexusScreen extends Screen {
                                         statusFromIndex(selected.status()).translationKey())),
                         left + 10,
                         top + 326,
-                        0xFFFFD166,
+                        MycelialUiPalette.STATUS_WARNING,
                         false);
             } else {
                 graphics.drawString(
@@ -1320,7 +1320,7 @@ public class SovereignNexusScreen extends Screen {
                         Component.translatable("gui.mycelialmind.colony.reconstruction.no_witnesses"),
                         left + 10,
                         top + 312,
-                        0xFFFFD166,
+                        MycelialUiPalette.STATUS_WARNING,
                         false);
             }
         } else {
@@ -1329,7 +1329,7 @@ public class SovereignNexusScreen extends Screen {
                     Component.translatable("gui.mycelialmind.colony.reconstruction.none"),
                     left + 10,
                     top + 215,
-                    0xFFADB5BD,
+                    MycelialUiPalette.TEXT_MUTED,
                     false);
         }
 
@@ -1345,14 +1345,14 @@ public class SovereignNexusScreen extends Screen {
                                     ? "gui.mycelialmind.colony.memory_carried"
                                     : "gui.mycelialmind.colony.memory_not_carried"));
             String trimmed = this.font.plainSubstrByWidth(transfer.getString(), PANEL_W - 20);
-            graphics.drawString(this.font, trimmed, left + 10, top + 193, 0xFF72EFDD, false);
+            graphics.drawString(this.font, trimmed, left + 10, top + 193, MycelialUiPalette.ACCENT_CYAN, false);
         } else {
             graphics.drawString(
                     this.font,
                     Component.translatable("gui.mycelialmind.colony.memory_idle"),
                     left + 10,
                     top + 193,
-                    0xFFADB5BD,
+                    MycelialUiPalette.TEXT_MUTED,
                     false);
         }
     }

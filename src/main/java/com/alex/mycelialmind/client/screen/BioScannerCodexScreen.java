@@ -474,23 +474,26 @@ public class BioScannerCodexScreen extends Screen {
                         ClientHiveCache.getActiveNetworkLinks()),
                 x,
                 y,
-                0xFF72EFDD,
+                MycelialUiPalette.ACCENT_CYAN,
                 true);
         y += 14;
 
         String n2Str = String.format("%.0f", n2);
         for (StimulusType type : StimulusType.values()) {
             double score = ClientHiveCache.getStimulusScore(type);
-            graphics.drawString(this.font, MycelialText.stimulus(type), x, y, 0xFFE6C2FF, true);
-            graphics.drawString(this.font, String.format("%.1f / %s", score, n2Str), x + 92, y, 0xFFADB5BD, true);
+            graphics.drawString(this.font, MycelialText.stimulus(type), x, y, MycelialUiPalette.TEXT_PRIMARY, true);
+            graphics.drawString(
+                    this.font, String.format("%.1f / %s", score, n2Str), x + 92, y, MycelialUiPalette.TEXT_MUTED, true);
             int barX = x + 152;
             int barW = 132;
-            graphics.fill(barX, y + 1, barX + barW, y + 8, 0xFF2B193D);
+            graphics.fill(barX, y + 1, barX + barW, y + 8, MycelialUiPalette.SURFACE_INSET);
             int fill = (int) Math.round(barW * Math.min(1.0, score / n2));
-            int col = score >= n2 ? 0xFFFF4D8D : (score >= n1 ? 0xFFFFB703 : 0xFF64DFDF);
+            int col = score >= n2
+                    ? MycelialUiPalette.STATUS_DANGER
+                    : (score >= n1 ? MycelialUiPalette.ACCENT_AMBER : MycelialUiPalette.ACCENT_CYAN);
             graphics.fill(barX, y + 1, barX + fill, y + 8, col);
             int n1TickX = barX + (int) Math.round(barW * Math.min(1.0, n1 / n2));
-            graphics.fill(n1TickX, y, n1TickX + 1, y + 9, 0xCCFFFFFF);
+            graphics.fill(n1TickX, y, n1TickX + 1, y + 9, MycelialUiPalette.TEXT_PRIMARY);
             y += 14;
         }
         graphics.drawString(
@@ -498,7 +501,7 @@ public class BioScannerCodexScreen extends Screen {
                 Component.translatable("codex.mycelialmind.telemetry.thresholds", String.format("%.0f", n1), n2Str),
                 x,
                 y + 2,
-                0xFF9DE0AD,
+                MycelialUiPalette.STATUS_SUCCESS,
                 true);
         y += 13;
 
@@ -519,7 +522,7 @@ public class BioScannerCodexScreen extends Screen {
                         String.format("%.0f", shd)),
                 x,
                 y,
-                anyHabitActive ? 0xFFFFD166 : 0xFFE6C2FF,
+                anyHabitActive ? MycelialUiPalette.STATUS_WARNING : MycelialUiPalette.TEXT_PRIMARY,
                 true);
         y += 12;
 
@@ -536,14 +539,26 @@ public class BioScannerCodexScreen extends Screen {
                 : (decCd > 0
                         ? Component.translatable("codex.mycelialmind.telemetry.deception_cd", decCd, bufStr)
                         : Component.translatable("codex.mycelialmind.telemetry.deception_ready", bufStr));
-        graphics.drawString(this.font, decText, x, y, decSec > 0 ? 0xFF38B000 : 0xFF72EFDD, true);
+        graphics.drawString(
+                this.font,
+                decText,
+                x,
+                y,
+                decSec > 0 ? MycelialUiPalette.STATUS_SUCCESS : MycelialUiPalette.ACCENT_CYAN,
+                true);
         y += 12;
 
         int tideSec = ClientHiveCache.getFungalTideSecondsRemaining();
         Component tideText = tideSec > 0
                 ? Component.translatable("codex.mycelialmind.telemetry.tide_active", tideSec / 60, tideSec % 60)
                 : Component.translatable("codex.mycelialmind.telemetry.tide_dormant");
-        graphics.drawString(this.font, tideText, x, y, tideSec > 0 ? 0xFFFF4D8D : 0xFF8D99AE, true);
+        graphics.drawString(
+                this.font,
+                tideText,
+                x,
+                y,
+                tideSec > 0 ? MycelialUiPalette.STATUS_DANGER : MycelialUiPalette.TEXT_MUTED,
+                true);
         y += 12;
 
         HiveProgressionTier stage = ClientDiscoveryCache.getEffectiveActTier();

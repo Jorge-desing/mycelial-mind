@@ -70,7 +70,6 @@ public final class SovereignColonyDirector {
             applyGuardianAura(level, colony);
             stepEpigeneticAssimilation(level, colony, saved, now);
 
-            // Check raid timeout
             if (colony.getActiveRaidRemaining() > 0 && now >= colony.getActiveRaidUntilTick()) {
                 colony.setActiveRaidRemaining(0);
                 saved.setDirty();

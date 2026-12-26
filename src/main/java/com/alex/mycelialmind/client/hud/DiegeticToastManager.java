@@ -23,10 +23,10 @@ public final class DiegeticToastManager {
     private static final int MAX_QUEUE = 8;
 
     public enum ToastCategory {
-        ACT_TRANSITION(0xFFFFD166, "toast.mycelialmind.category.act"),
-        FIELD_ENGRAM(0xFF72EFDD, "toast.mycelialmind.category.engram"),
-        SECRET_UNLOCKED(0xFFFFB703, "toast.mycelialmind.category.secret"),
-        CYCLE_EVENT(0xFFFF4D8D, "toast.mycelialmind.category.cycle");
+        ACT_TRANSITION(MycelialUiPalette.STATUS_WARNING, "toast.mycelialmind.category.act"),
+        FIELD_ENGRAM(MycelialUiPalette.ACCENT_CYAN, "toast.mycelialmind.category.engram"),
+        SECRET_UNLOCKED(MycelialUiPalette.ACCENT_AMBER, "toast.mycelialmind.category.secret"),
+        CYCLE_EVENT(MycelialUiPalette.STATUS_DANGER, "toast.mycelialmind.category.cycle");
 
         private final int accentArgb;
         private final String tagKey;

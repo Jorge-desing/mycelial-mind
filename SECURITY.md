@@ -1,4 +1,4 @@
-# Política de Seguridad — Mycelial Mind
+# Política de Seguridad: Mycelial Mind
 
 ## Versiones soportadas
 

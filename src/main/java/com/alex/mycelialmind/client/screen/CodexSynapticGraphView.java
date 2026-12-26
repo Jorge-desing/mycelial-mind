@@ -132,7 +132,6 @@ public final class CodexSynapticGraphView {
             byId.put(node.entry().id(), node);
         }
 
-        // Render parent -> child hyphae strands & travelling pulse sparks
         int edgeIdx = 0;
         for (GraphNode child : nodes) {
             for (String parentId : child.entry().parents()) {

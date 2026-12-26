@@ -121,9 +121,9 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             Component visText = Component.translatable("hud.mycelialmind.synaptic_vision", pulseSec);
             int vw = mc.font.width(visText) + 10;
             int vx = sw - vw - 8;
-            graphics.fill(vx, 8, vx + vw, 20, 0xBB05262E);
-            graphics.renderOutline(vx, 8, vw, 12, 0xFF00F5D4);
-            graphics.drawString(mc.font, visText, vx + 5, 10, 0xFF72EFDD, true);
+            graphics.fill(vx, 8, vx + vw, 20, MycelialUiPalette.SURFACE_BASE);
+            graphics.renderOutline(vx, 8, vw, 12, MycelialUiPalette.ACCENT_CYAN);
+            graphics.drawString(mc.font, visText, vx + 5, 10, MycelialUiPalette.ACCENT_CYAN, true);
         }
 
         int bannerTop = Math.max(6, BossOverlaySpace.bottom() + 4);
@@ -155,8 +155,10 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                             "hud.mycelialmind.dimension_irritated", String.format(Locale.ROOT, "%.0f", homeoStress));
             int bw = mc.font.width(banner) + 14;
             int bx = (sw - bw) / 2;
-            int bg = homeoStage == HomeostasisStage.IMMUNE_RESPONSE ? 0xCC330614 : 0xCC2E1D05;
-            int fg = homeoStage == HomeostasisStage.IMMUNE_RESPONSE ? 0xFFFF758F : 0xFFFFD166;
+            int bg = MycelialUiPalette.SURFACE_ELEVATED;
+            int fg = homeoStage == HomeostasisStage.IMMUNE_RESPONSE
+                    ? MycelialUiPalette.STATUS_DANGER
+                    : MycelialUiPalette.STATUS_WARNING;
             graphics.fill(bx, bannerY, bx + bw, bannerY + 14, bg);
             graphics.renderOutline(bx, bannerY, bw, 14, homeoStage.argbColor());
             graphics.drawCenteredString(mc.font, banner, sw / 2, bannerY + 3, fg);
@@ -172,9 +174,9 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             Component remBanner = Component.translatable("hud.mycelialmind.matriarch_remission", mins, secs);
             int bw = mc.font.width(remBanner) + 14;
             int bx = (sw - bw) / 2;
-            graphics.fill(bx, bannerY, bx + bw, bannerY + 14, 0xCC06281E);
-            graphics.renderOutline(bx, bannerY, bw, 14, 0xFF4AD66D);
-            graphics.drawCenteredString(mc.font, remBanner, sw / 2, bannerY + 3, 0xFF9BF6B0);
+            graphics.fill(bx, bannerY, bx + bw, bannerY + 14, MycelialUiPalette.SURFACE_BASE);
+            graphics.renderOutline(bx, bannerY, bw, 14, MycelialUiPalette.STATUS_SUCCESS);
+            graphics.drawCenteredString(mc.font, remBanner, sw / 2, bannerY + 3, MycelialUiPalette.STATUS_SUCCESS);
         }
 
         bossPanelWidth = 0;
@@ -437,8 +439,9 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
             int height,
             double threat,
             boolean protectedZone) {
-        graphics.fill(x, y, x + width, y + height, 0xAA160C24);
-        graphics.renderOutline(x, y, width, height, protectedZone ? 0xFF4CC9F0 : 0xFF8C42B8);
+        graphics.fill(x, y, x + width, y + height, MycelialUiPalette.SURFACE_BASE);
+        graphics.renderOutline(
+                x, y, width, height, protectedZone ? MycelialUiPalette.ACCENT_CYAN : MycelialUiPalette.BORDER_PANEL);
 
         HiveProgressionTier stage = ClientDiscoveryCache.getEffectiveActTier();
         graphics.drawString(
@@ -449,18 +452,22 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
                         MycelialText.progressionTier(stage)),
                 x + 6,
                 y + 6,
-                0xFFE6C2FF,
+                MycelialUiPalette.TEXT_PRIMARY,
                 true);
 
         int barX = x + 6;
         int barY = y + 17;
         int barW = width - 12;
         float shownThreat = computeShownThreat((float) threat);
-        graphics.fill(barX, barY, barX + barW, barY + 6, 0xFF2B193D);
+        graphics.fill(barX, barY, barX + barW, barY + 6, MycelialUiPalette.SURFACE_INSET);
         int fillW = (int) Math.round(barW * Math.min(1.0, Math.max(0.0, shownThreat / 100.0)));
-        int barColor = threat >= 75.0 ? 0xFFFF3366 : (threat >= 25.0 ? 0xFFE07A5F : 0xFF64DFDF);
+        int barColor = threat >= 75.0
+                ? MycelialUiPalette.STATUS_DANGER
+                : (threat >= 25.0 ? MycelialUiPalette.STATUS_WARNING : MycelialUiPalette.ACCENT_CYAN);
         graphics.fill(barX, barY, barX + fillW, barY + 6, barColor);
-        float pulseAlpha = com.alex.mycelialmind.hive.UxJuiceEngine.computeBarPulseAlpha((float) threat - shownThreat);
+        float pulseAlpha = MycelialClientConfig.isReducedUiMotion()
+                ? 0.0F
+                : com.alex.mycelialmind.hive.UxJuiceEngine.computeBarPulseAlpha((float) threat - shownThreat);
         if (pulseAlpha > 0.05F && fillW > 1) {
             int pByte = Math.min(220, Math.round(pulseAlpha * 200.0F)) & 0xFF;
             graphics.fill(barX + Math.max(0, fillW - 2), barY, barX + fillW, barY + 6, (pByte << 24) | 0x00FFFFFF);
@@ -468,7 +475,7 @@ public final class BioScannerHudOverlay implements LayeredDraw.Layer {
 
         Component zoneText = Component.translatable(
                 protectedZone ? "hud.mycelialmind.zone_protected" : "hud.mycelialmind.zone_exposed");
-        int zoneColor = protectedZone ? 0xFF72EFDD : 0xFFF4A261;
+        int zoneColor = protectedZone ? MycelialUiPalette.ACCENT_CYAN : MycelialUiPalette.STATUS_WARNING;
         graphics.drawString(font, zoneText, x + 6, y + 27, zoneColor, true);
     }
 

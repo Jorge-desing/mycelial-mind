@@ -41,16 +41,16 @@
     @media (max-width: 1200px) { .viz-deck { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 760px) { .viz-deck { grid-template-columns: 1fr; } }
     .viz-box {
-      background: #090a0f; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
     }
     .viz-title { font-size: 0.74rem; color: var(--muted); display: flex; justify-content: space-between; font-family: ui-monospace, Consolas, monospace; }
-    canvas { width: 100%; height: 84px; display: block; border-radius: 6px; background: #07080c; }
+    canvas { width: 100%; height: 84px; display: block; border-radius: 6px; background: var(--bg); }
     .ab-box {
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 6px; font-size: 0.82rem;
     }
     .ab-slot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .ab-name { font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem; color: #f3e8ff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 155px; }
+    .ab-name { font-family: ui-monospace, Consolas, monospace; font-size: 0.76rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 155px; }
     .mix-deck {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; align-items: center;
@@ -82,15 +82,15 @@
     .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
     .btn.active { background: var(--accent); border-color: var(--accent); color: #0B1117; font-weight: 600; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-    .btn.play { background: #261b3a; border-color: var(--accent); }
-    .btn.tech { background: #122936; border-color: var(--tech); }
-    .btn.seam { background: #142b23; border-color: var(--good); color: #d1fae5; }
+    .btn.play { background: var(--panel-2); border-color: var(--accent); }
+    .btn.tech { background: var(--panel-2); border-color: var(--tech); }
+    .btn.seam { background: var(--panel-2); border-color: var(--good); color: var(--good); }
     .btn.ab { padding: 4px 7px; font-size: 0.74rem; color: var(--muted); }
     table.main { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
     table.main th, table.main td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; font-size: 0.86rem; }
     table.main th { background: var(--panel-2); color: var(--muted); font-weight: 600; }
-    table.main tr:hover td { background: rgba(168, 85, 247, 0.06); }
-    .id { font-family: ui-monospace, Consolas, monospace; font-weight: 600; color: #f3e8ff; }
+    table.main tr:hover td { background: rgba(114, 239, 221, 0.06); }
+    .id { font-family: ui-monospace, Consolas, monospace; font-weight: 600; color: var(--text); }
     .sub { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
     .takes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .metrics { font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; color: var(--muted); line-height: 1.48; }
@@ -205,10 +205,10 @@
       </div>
       <canvas id="barkCanvas" width="560" height="120" style="height:120px;"></canvas>
       <div class="sub" style="display:flex;gap:12px;flex-wrap:wrap;">
-        <span style="color:#94a3b8;">■ Camas Ambientales</span>
-        <span style="color:#f43f5e;">■ Jefes Tácticos</span>
-        <span style="color:#22d3ee;">■ Alertas / UI</span>
-        <span style="color:#34d399;">■ Vocales / Contrajuego</span>
+        <span style="color:var(--muted);">■ Camas Ambientales</span>
+        <span style="color:var(--crimson);">■ Jefes Tácticos</span>
+        <span style="color:var(--tech);">■ Alertas / UI</span>
+        <span style="color:var(--good);">■ Vocales / Contrajuego</span>
       </div>
     </div>
     <div class="viz-box" style="max-height:190px;overflow:auto;">
@@ -337,13 +337,13 @@
       }).join("");
       const bCanvas = document.getElementById("barkCanvas");
       const bCtx = bCanvas.getContext("2d");
-      bCtx.fillStyle = "#07080c";
+      bCtx.fillStyle = "#0B1117";
       bCtx.fillRect(0, 0, bCanvas.width, bCanvas.height);
       const layers = [
-        ["ambient_beds", "#94a3b8"],
-        ["boss_tactical", "#f43f5e"],
-        ["alerts_ui", "#22d3ee"],
-        ["entity_vocals", "#34d399"],
+        ["ambient_beds", "#C9D4DC"],
+        ["boss_tactical", "#FF5D73"],
+        ["alerts_ui", "#72EFDD"],
+        ["entity_vocals", "#80ED99"],
       ];
       const avgs = DATA.masking.layer_bark_averages || {};
       let maxVal = 0.05;
@@ -670,7 +670,9 @@
         wetGain.connect(analyser);
         analyser.connect(audioCtx.destination);
         applyEfxPreset();
-        requestAnimationFrame(drawVisualizers);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          requestAnimationFrame(drawVisualizers);
+        }
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
       return audioCtx;
@@ -682,8 +684,11 @@
       return `rgb(250, ${Math.round(210 + (v - 0.65) * 120)}, ${Math.round(120 + (v - 0.65) * 300)})`;
     }
 
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function drawVisualizers() {
-      requestAnimationFrame(drawVisualizers);
+      if (!prefersReducedMotion) {
+        requestAnimationFrame(drawVisualizers);
+      }
       if (!analyser) return;
       const wCanvas = document.getElementById("waveCanvas");
       const fCanvas = document.getElementById("fftCanvas");
@@ -694,9 +699,9 @@
 
       const timeBuf = new Uint8Array(analyser.fftSize);
       analyser.getByteTimeDomainData(timeBuf);
-      wCtx.fillStyle = "#07080c";
+      wCtx.fillStyle = "#0B1117";
       wCtx.fillRect(0, 0, wCanvas.width, wCanvas.height);
-      wCtx.strokeStyle = "#22d3ee";
+      wCtx.strokeStyle = "#72EFDD";
       wCtx.lineWidth = 1.6;
       wCtx.beginPath();
       const slice = wCanvas.width / timeBuf.length;
@@ -709,7 +714,7 @@
 
       const freqBuf = new Uint8Array(analyser.frequencyBinCount);
       analyser.getByteFrequencyData(freqBuf);
-      fCtx.fillStyle = "#07080c";
+      fCtx.fillStyle = "#0B1117";
       fCtx.fillRect(0, 0, fCanvas.width, fCanvas.height);
       const bars = 64;
       const barW = (fCanvas.width / bars) - 1.5;
@@ -717,7 +722,7 @@
         const bin = Math.min(freqBuf.length - 1, Math.floor(Math.pow(i / bars, 1.7) * (freqBuf.length * 0.65)));
         const val = freqBuf[bin] / 255.0;
         const h = Math.max(2, val * (fCanvas.height - 6));
-        fCtx.fillStyle = i < 16 ? "#a855f7" : (i < 42 ? "#22d3ee" : "#34d399");
+        fCtx.fillStyle = i < 16 ? "#FFD166" : (i < 42 ? "#72EFDD" : "#80ED99");
         fCtx.fillRect(i * (barW + 1.5), fCanvas.height - h, barW, h);
       }
 
@@ -831,7 +836,7 @@
         const orgText = m.organic_index != null ? ` · Org:${m.organic_index}` : "";
         const seamText = e.is_loop && m.loop_seam_delta != null ? ` · SeamΔ:${m.loop_seam_delta}` : "";
         const baseD = e.baseline_delta ? ` · BaseΔRMS:${e.baseline_delta.active_rms_delta_db > 0 ? '+' : ''}${e.baseline_delta.active_rms_delta_db}dB` : "";
-        const stemLabel = e.stem_id ? `<span class="pill" style="border-color:#22d3ee;color:#22d3ee;">AI-Hybrid · Stem: ${e.stem_id}</span>` : "";
+        const stemLabel = e.stem_id ? `<span class="pill" style="border-color:var(--tech);color:var(--tech);">AI-Hybrid · Stem: ${e.stem_id}</span>` : "";
         return `<tr>
           <td>
             <div class="id">${e.sound_id}</div>
