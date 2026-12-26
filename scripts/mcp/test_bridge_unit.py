@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_79_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_80_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 79)
+        self.assertEqual(health["tool_count"], 80)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -791,11 +791,11 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
-    def test_modular_tools_package_reexports_all_79_tools_and_facts(self) -> None:
+    def test_modular_tools_package_reexports_all_80_tools_and_facts(self) -> None:
         facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
-        self.assertEqual(facts["tool_count"], 79)
-        self.assertEqual(facts["resource_count"], 9)
-        self.assertEqual(len(server._TOOL_TAGS), 79)
+        self.assertEqual(facts["tool_count"], 80)
+        self.assertEqual(facts["resource_count"], 10)
+        self.assertEqual(len(server._TOOL_TAGS), 80)
         self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
@@ -1183,6 +1183,36 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res["mind"]["cognitive_tier"], "DEEP")
         self.assertEqual(res["ai_perf"]["htn_granted"], 18)
         self.assertIn("hive_cognitive_and_htn", live_sessions_mod._LIVE_SCENARIO_PRESETS)
+
+    def test_memory_tail_summary_search_and_resource(self) -> None:
+        tail = server.get_memory_tail(lines=40, include_summary=True)
+        self.assertTrue(tail["exists"])
+        self.assertGreater(tail["size_bytes"], 0)
+        self.assertGreaterEqual(tail["entry_count"], 20)
+        self.assertFalse(tail["needs_compaction"])
+        self.assertIn("1. Estado Vigente del Proyecto (Snapshot 2026-12-26)", tail["sections"])
+        self.assertIn("Estado Vigente", tail.get("summary", ""))
+
+        res_q = server.search_memory(query="HiveMind", limit=5)
+        self.assertTrue(res_q["ok"])
+        self.assertGreaterEqual(res_q["returned"], 1)
+
+        res_type = server.search_memory(entry_type="CORRECCIÓN", limit=5)
+        self.assertTrue(res_type["ok"])
+        self.assertGreaterEqual(res_type["returned"], 1)
+
+        res_sec = server.search_memory(section="Decisiones")
+        self.assertTrue(res_sec["ok"])
+        self.assertGreaterEqual(res_sec["returned"], 1)
+
+        bad_re = server.search_memory(query="[invalid")
+        self.assertFalse(bad_re["ok"])
+        self.assertIn("Invalid regex", bad_re["error"])
+
+        summary_md = server.resource_memory_summary()
+        self.assertIn("Estado Vigente", summary_md)
+        tail_md = server.resource_memory_tail()
+        self.assertIn("bytes", tail_md)
 
 
 if __name__ == "__main__":

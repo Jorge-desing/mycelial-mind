@@ -2,9 +2,9 @@
 
 ## 0. Protocolo obligatorio de sesión (`MEMORY.md`)
 
-1. **Antes de planificar, responder sobre el estado del proyecto o editar:** consulta la línea base de `MEMORY.md` (busca «Línea base inicial») y las entradas recientes o pertinentes. Usa `mycelial://memory/tail` o una lectura acotada del final; busca por tema si necesitas más historial. **No cargues toda la bitácora.**
-2. **Antes de cerrar una sesión con cambios, decisiones, pruebas o hallazgos relevantes:** anexa una entrada fechada siguiendo la plantilla de `MEMORY.md`. Registra las verificaciones y qué skills cambiaste o comprobaste que no requerían cambios (ver §8).
-3. **Solo anexión (`append-only`):** no edites, sobrescribas, reordenes ni borres entradas anteriores. Usa `Append=true` o un mecanismo equivalente. Ver [.agents/rules/memory-protocol.md](.agents/rules/memory-protocol.md).
+1. **Antes de planificar, responder sobre el estado del proyecto o editar:** consulta primero `mycelial://memory/summary` + `mycelial://memory/tail` (o vía CodeMode `get_memory_tail(include_summary=True)` / `search_memory(query)`), o lee de forma acotada la cabecera (`## 1`–`## 2`) y el final de `MEMORY.md`. **No cargues toda la bitácora si no es necesario.**
+2. **Antes de cerrar una sesión con cambios, decisiones, pruebas o hallazgos relevantes:** anexa una entrada fechada siguiendo el formato compacto de `MEMORY.md` en `## 4. Bitácora Reciente`. Registra las verificaciones y qué skills cambiaste o comprobaste que no requerían cambios (ver §8).
+3. **Solo anexión diario (`append-only`) + compactación controlada:** en sesiones ordinarias no edites, sobrescribas, reordenes ni borres entradas recientes (usa `Append=true`). Solo se permite compactar el historial antiguo en `## 3` cuando `MEMORY.md` supere `800` líneas o `150 KB` (`needs_compaction=True`) o por petición explícita del usuario (el historial literal queda en Git). Ver [.agents/rules/memory-protocol.md](.agents/rules/memory-protocol.md).
 
 ## 1–4. Contexto bajo demanda
 
