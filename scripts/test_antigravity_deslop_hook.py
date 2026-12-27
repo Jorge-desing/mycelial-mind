@@ -129,6 +129,8 @@ class AntigravityDeslopHookTests(unittest.TestCase):
             })
             self.assertEqual(deny_unstamped["decision"], "deny")
             self.assertIn("SKILL.md", deny_unstamped["reason"])
+            self.assertIn("run_deslop_check", deny_unstamped["reason"])
+            self.assertIn("include_diff", deny_unstamped["reason"])
 
             # 4. PostToolUse (run_command deslop_check.py) stamps hash -> PreToolUse allows
             post_res = antigravity_deslop_hook.handle_hook_event({
@@ -167,7 +169,7 @@ class AntigravityDeslopHookTests(unittest.TestCase):
             })
             self.assertEqual(deny_stale["decision"], "deny")
 
-            # 6. PostToolUse via CodeMode call_mcp_tool also stamps hash -> PreToolUse allows
+            # 5b. run_preflight_audit(mode='fast') must NOT stamp
             antigravity_deslop_hook.handle_hook_event({
                 "hookEventName": "PostToolUse",
                 "conversationId": "conv-1",
@@ -178,7 +180,31 @@ class AntigravityDeslopHookTests(unittest.TestCase):
                     "args": {
                         "ServerName": "mycelial-mind-dev",
                         "ToolName": "execute",
-                        "Arguments": {"code": 'return await call_tool("run_deslop_check", {})'},
+                        "Arguments": {"code": 'return await call_tool("run_preflight_audit", {"mode": "fast"})'},
+                    },
+                },
+            })
+            still_denied = antigravity_deslop_hook.handle_hook_event({
+                "hookEventName": "PreToolUse",
+                "conversationId": "conv-1",
+                "artifactDirectoryPath": str(art_dir),
+                "cwd": str(root),
+                "toolCall": {"name": "run_command", "args": {"CommandLine": "git commit -m 'fast not stamped'"}},
+            })
+            self.assertEqual(still_denied["decision"], "deny")
+
+            # 6. PostToolUse via CodeMode run_preflight_audit(mode='changed') stamps hash -> PreToolUse allows
+            antigravity_deslop_hook.handle_hook_event({
+                "hookEventName": "PostToolUse",
+                "conversationId": "conv-1",
+                "artifactDirectoryPath": str(art_dir),
+                "cwd": str(root),
+                "toolCall": {
+                    "name": "call_mcp_tool",
+                    "args": {
+                        "ServerName": "mycelial-mind-dev",
+                        "ToolName": "execute",
+                        "Arguments": {"code": 'return await call_tool("run_preflight_audit", {"mode": "changed"})'},
                     },
                 },
             })

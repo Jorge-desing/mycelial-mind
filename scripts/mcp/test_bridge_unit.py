@@ -1244,10 +1244,21 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             "advisory_warnings": ["scripts/sample.py:2 [redundant_comment_tell] Remove redundant narration."],
         }
         with patch.object(deslop_check, "analyze_diff", return_value=sample_report) as analyze_mock:
-            res = await server.run_deslop_check(base_ref="origin/main", strict=False)
+            res = await server.run_deslop_check(
+                base_ref="origin/main",
+                strict=False,
+                include_diff=True,
+                max_diff_lines=120,
+            )
         self.assertTrue(res["ok"])
         self.assertEqual(res["findings_count"], 1)
         analyze_mock.assert_called_once()
+        self.assertTrue(analyze_mock.call_args.kwargs["include_diff"])
+        self.assertEqual(analyze_mock.call_args.kwargs["max_diff_lines"], 120)
+
+        bad_wt = await server.run_deslop_check(worktree_path="C:/nonexistent/disallowed_wt_12345")
+        self.assertFalse(bad_wt["ok"])
+        self.assertIn("worktree_path", bad_wt["error"])
 
         with (
             patch.object(git_hook_runner, "_execute_step", return_value=True),

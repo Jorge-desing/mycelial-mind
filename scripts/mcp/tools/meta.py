@@ -108,6 +108,7 @@ def _compact_preflight_result(res: dict[str, Any]) -> dict[str, Any]:
         "findings_count",
         "files_scanned",
         "advisory_warnings",
+        "diff_hash",
     )
     compact = {k: res[k] for k in keep_keys if k in res}
     if "ok" not in compact:
@@ -388,17 +389,27 @@ async def run_deslop_check(
     staged_only: bool = False,
     paths: list[str] | None = None,
     strict: bool = False,
+    include_diff: bool = False,
+    max_diff_lines: int = 200,
+    worktree_path: str = "",
 ) -> dict[str, Any]:
     """Run heuristic pre-commit deslop scan on git diff against base_ref (advisory unless strict=True)."""
-    from scripts.deslop_check import analyze_diff
+    from scripts.deslop_check import analyze_diff, resolve_allowed_worktree
+
+    try:
+        target_root = resolve_allowed_worktree(_s.REPO_ROOT, worktree_path)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
 
     return await asyncio.to_thread(
         analyze_diff,
-        _s.REPO_ROOT,
+        target_root,
         base_ref=base_ref,
         staged_only=staged_only,
         paths=paths,
         strict=strict,
+        include_diff=include_diff,
+        max_diff_lines=max_diff_lines,
     )
 
 

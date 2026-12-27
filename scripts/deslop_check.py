@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import json
 import os
 import re
@@ -435,6 +436,82 @@ def scan_diff_text(diff_text: str, repo_root: Path) -> tuple[list[DeslopFinding]
     return deduped, files_scanned
 
 
+def compute_diff_fingerprint(diff_text: str) -> tuple[list[str], str]:
+    """Return `(sorted_inspectable_files, sha256_hex)` for added lines in `diff_text`."""
+    added_by_file = _parse_added_lines(diff_text)
+    inspectable = sorted(f for f in added_by_file if is_inspectable_path(f))
+    if not inspectable:
+        return [], ""
+
+    hasher = hashlib.sha256()
+    for rel_path in inspectable:
+        hasher.update(rel_path.encode("utf-8"))
+        hasher.update(b"\0")
+        for lineno, line_text in added_by_file[rel_path]:
+            hasher.update(f"{lineno}:{line_text}\n".encode("utf-8", errors="replace"))
+    return inspectable, hasher.hexdigest()
+
+
+def _extract_inspectable_diff_excerpt(
+    diff_text: str,
+    inspectable_set: set[str],
+    max_lines: int,
+) -> tuple[str, int, bool]:
+    """Filter unified diff text to inspectable files and bound output to `max_lines`."""
+    if not inspectable_set or not diff_text:
+        return "", 0, False
+
+    filtered: list[str] = []
+    include_block = False
+    for raw_line in diff_text.splitlines():
+        if raw_line.startswith("diff --git "):
+            parts = raw_line.split()
+            cand = parts[-1] if parts else ""
+            rel = _normalize_rel(cand[2:] if cand.startswith("b/") else cand)
+            include_block = rel in inspectable_set
+        elif raw_line.startswith("+++ "):
+            target = raw_line[4:].strip()
+            if target != "/dev/null":
+                rel = _normalize_rel(target[2:] if target.startswith("b/") else target)
+                include_block = rel in inspectable_set
+        if include_block:
+            filtered.append(raw_line)
+
+    cap = max(1, min(500, int(max_lines)))
+    total_lines = len(filtered)
+    truncated = total_lines > cap
+    return "\n".join(filtered[:cap]), total_lines, truncated
+
+
+def resolve_allowed_worktree(repo_root: Path, worktree_path: str = "") -> Path:
+    """Resolve `worktree_path` only if it matches a registered worktree in `git worktree list`."""
+    base_root = Path(repo_root).resolve()
+    raw = worktree_path.strip()
+    if not raw:
+        return base_root
+
+    candidate = Path(raw)
+    if not candidate.is_absolute():
+        candidate = (base_root / candidate).resolve()
+    else:
+        candidate = candidate.resolve()
+
+    res = _run_git(["worktree", "list", "--porcelain"], base_root)
+    if res.returncode != 0:
+        raise ValueError(f"Could not enumerate git worktrees: {(res.stderr or res.stdout).strip()}")
+
+    registered: set[Path] = {base_root}
+    for line in res.stdout.splitlines():
+        if line.startswith("worktree "):
+            wt = line[9:].strip()
+            if wt:
+                registered.add(Path(wt).resolve())
+
+    if candidate not in registered:
+        raise ValueError(f"Unregistered or disallowed worktree_path: {worktree_path}")
+    return candidate
+
+
 def analyze_diff(
     repo_root: Path,
     *,
@@ -442,6 +519,8 @@ def analyze_diff(
     staged_only: bool = False,
     paths: Sequence[str] | None = None,
     strict: bool = False,
+    include_diff: bool = False,
+    max_diff_lines: int = 200,
 ) -> dict[str, Any]:
     """Run heuristic deslop scan over staged or branch-vs-base git diff."""
     root = Path(repo_root).resolve()
@@ -471,23 +550,34 @@ def analyze_diff(
         if res_working.returncode == 0 and res_working.stdout.strip():
             diff_text = f"{diff_text}\n{res_working.stdout}"
 
+    inspectable_files, diff_hash = compute_diff_fingerprint(diff_text)
     findings, files_scanned = scan_diff_text(diff_text, root)
     counts = dict(sorted(Counter(f.rule for f in findings).items()))
     advisory_warnings = [
         f"{f.file}:{f.line} [{f.rule}] {f.message}"
         for f in findings[:20]
     ]
-    return {
+    out: dict[str, Any] = {
         "ok": (not strict) or (len(findings) == 0),
         "strict": strict,
         "base_ref": resolved_ref,
         "staged_only": staged_only,
         "files_scanned": files_scanned,
+        "inspectable_files": inspectable_files,
+        "diff_hash": diff_hash,
         "findings_count": len(findings),
         "counts_by_rule": counts,
         "findings": [asdict(f) for f in findings],
         "advisory_warnings": advisory_warnings,
     }
+    if include_diff:
+        excerpt, total_lines, truncated = _extract_inspectable_diff_excerpt(
+            diff_text, set(inspectable_files), max_diff_lines
+        )
+        out["diff_excerpt"] = excerpt
+        out["diff_total_lines"] = total_lines
+        out["diff_truncated"] = truncated
+    return out
 
 
 def main(argv: Sequence[str] | None = None) -> int:
