@@ -1709,6 +1709,7 @@
   "message.mycelialmind.cycle_started": "¡Ciclo %d de la Colmena iniciado! Mutadores activos: %s",
   "message.mycelialmind.cycle_synthesis_bonus": "Bono de Síntesis Epigenética Endgame: +%d pts",
   "message.mycelialmind.deception_revealed": "[Engaño Pavloviano] ¡La Colmena detectó tu mentira de %s! Vulnerabilidad cancelada (CD 60s).",
+  "message.mycelialmind.synaptic_lobotomy": "[Lobotomía Sináptica] Relé crítico amputado: combos de 2do orden purgados y escuadrones desincronizados!",
   "message.mycelialmind.decoy_deployed": "[Señuelo de Eco Neural] Emitiendo pulsos sísmicos falsos durante 12s.",
   "message.mycelialmind.deep_mycelium_premature_entry": "[Micelio Profundo] ¡Brecha prematura detectada! El organismo reacciona defensivamente (+25%% estrés).",
   "message.mycelialmind.diplomacy_betrayal": "[Traición Química] ¡Atacaste a la cepa %s! -35 Reputación y 30s de bloqueo.",

@@ -123,7 +123,8 @@ public class SporelingEntity extends MycelialMob {
         if (this.level() instanceof ServerLevel serverLevel && cause.getEntity() instanceof ServerPlayer player) {
             BlockPos respawn = player.getRespawnPosition();
             if (respawn != null && respawn.distSqr(this.blockPosition()) <= 32.0 * 32.0) {
-                HiveMindSavedData.get(serverLevel).recordStimulus(StimulusType.MELEE, 5.0, serverLevel.getGameTime());
+                HiveMindSavedData.get(serverLevel)
+                        .recordConsolidatedStimulus(StimulusType.MELEE, 5.0, serverLevel.getGameTime());
                 serverLevel.sendParticles(
                         ModParticles.NECROTIC_MIST.get(),
                         this.getX(),

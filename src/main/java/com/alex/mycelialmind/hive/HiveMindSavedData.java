@@ -539,10 +539,34 @@ public class HiveMindSavedData extends SavedData {
     }
 
     public void recordStimulus(StimulusType type, double rawAmount, long currentGameTime) {
+        recordStimulusInternal(type, rawAmount, currentGameTime, true, false, false);
+    }
+
+    public void recordConsolidatedStimulus(StimulusType type, double rawAmount, long currentGameTime) {
+        recordStimulusInternal(type, rawAmount, currentGameTime, false, false, false);
+    }
+
+    public void recordCombatStimulus(StimulusType type, double rawAmount, long currentGameTime, boolean passiveDot) {
+        recordStimulusInternal(type, rawAmount, currentGameTime, true, true, passiveDot);
+    }
+
+    private void recordStimulusInternal(
+            StimulusType type,
+            double rawAmount,
+            long currentGameTime,
+            boolean observeInCortex,
+            boolean useCombatSalience,
+            boolean passiveDot) {
         if (rawAmount <= 0.0 || Double.isNaN(rawAmount) || Double.isInfinite(rawAmount)) {
             return;
         }
-        this.predictiveCortex.observeStimulus(type, currentGameTime);
+        if (observeInCortex) {
+            if (useCombatSalience) {
+                this.predictiveCortex.observeCombatStimulus(type, currentGameTime, rawAmount, passiveDot);
+            } else {
+                this.predictiveCortex.observeStimulus(type, currentGameTime);
+            }
+        }
         double threshold =
                 MycelialConfig.readDoubleSafe(MycelialConfig.TRAIT_ACTIVATION_THRESHOLD) * cycleThresholdScale;
         double momentumMult = 1.0;

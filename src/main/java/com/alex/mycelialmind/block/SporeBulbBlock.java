@@ -183,7 +183,7 @@ public class SporeBulbBlock extends Block {
             }
             target.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, duration, 0));
         }
-        HiveMindSavedData.get(level).recordStimulus(StimulusType.MELEE, 2.0, level.getGameTime());
+        HiveMindSavedData.get(level).recordConsolidatedStimulus(StimulusType.MELEE, 2.0, level.getGameTime());
     }
 
     @Override

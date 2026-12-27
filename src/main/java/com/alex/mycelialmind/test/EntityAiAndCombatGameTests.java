@@ -3793,4 +3793,101 @@ public final class EntityAiAndCombatGameTests {
             hive.resetAll();
         }
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hive_mind_order2_loop",
+            timeoutTicks = 120)
+    public static void hiveMindCausalHygieneSynapticLobotomyAndDeploymentPrimingWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        HiveMindSavedData hive = resetHive(level);
+        HiveBlackboard.clear(level);
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        BlockPos origin = helper.absolutePos(new BlockPos(6, 2, 6));
+        BlockPos nodeA = origin.offset(-18, 0, 0);
+        BlockPos nodeB = origin;
+        BlockPos nodeC = origin.offset(18, 0, 0);
+        for (BlockPos pylon : tracker.getPylonsWithin(origin, 64, 64)) {
+            tracker.removePylon(pylon);
+        }
+        for (var entry : tracker.getNodesWithin(origin, 64, 64)) {
+            tracker.removeNode(entry.getKey());
+        }
+        var stalker = ModEntities.MYCELIAL_STALKER.get().create(level);
+        if (stalker == null) {
+            helper.fail("Failed to spawn stalker for synaptic lobotomy test.");
+            return;
+        }
+        try {
+            long now = level.getGameTime();
+            level.setBlockAndUpdate(nodeA, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
+            level.setBlockAndUpdate(nodeB, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
+            level.setBlockAndUpdate(nodeC, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
+            tracker.addNode(nodeA, SynapticNodeType.RELAY);
+            tracker.addNode(nodeB, SynapticNodeType.RELAY);
+            tracker.addNode(nodeC, SynapticNodeType.RELAY);
+
+            // 1. Train FIRE -> MELEE -> PROJECTILE in cortex
+            for (int i = 0; i < 4; i++) {
+                hive.recordCombatStimulus(StimulusType.FIRE, 6.0D, now + i * 30L, false);
+                hive.recordCombatStimulus(StimulusType.MELEE, 8.0D, now + i * 30L + 10L, false);
+                hive.recordCombatStimulus(StimulusType.PROJECTILE, 8.0D, now + i * 30L + 20L, false);
+            }
+            hive.recordCombatStimulus(StimulusType.FIRE, 6.0D, now + 130L, false);
+            hive.recordCombatStimulus(StimulusType.MELEE, 8.0D, now + 135L, false);
+
+            // 2. Volatile consolidation must NOT alter predictiveCortex.getLastObserved()
+            if (level.getBlockEntity(nodeB) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be) {
+                be.addVolatileStimulus(StimulusType.EXPLOSION, 15.0D);
+                helper.assertTrue(be.consolidateVolatileBuffer(level), "Volatile buffer must consolidate.");
+            }
+            helper.assertTrue(
+                    hive.getPredictiveCortex().getLastObserved() == StimulusType.MELEE,
+                    "Volatile consolidation must not overwrite Markov lastObserved.");
+
+            // 3. Deployment priming biases connected mob weights
+            stalker.setPos(origin.getX() + 2.5D, origin.getY(), origin.getZ() + 2.5D);
+            level.addFreshEntity(stalker);
+            helper.assertTrue(
+                    com.alex.mycelialmind.hive.HiveSquadComposer.applyDeploymentSynapticPriming(
+                            stalker,
+                            true,
+                            com.alex.mycelialmind.hive.HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT,
+                            StimulusType.PROJECTILE,
+                            2,
+                            com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE,
+                            false),
+                    "Deployment priming must succeed on connected mob.");
+            helper.assertTrue(
+                    stalker.getHiveBrain()
+                                    .getSynapticWeights()
+                                    .getWeight(
+                                            com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights.TacticalAxis
+                                                    .FLANK)
+                            > 1.2F,
+                    "Primed stalker must inherit FLANK bias.");
+
+            // 4. Severing critical articulation nodeB triggers Synaptic Lobotomy & desyncs nearby stalker
+            helper.assertTrue(
+                    tracker.isCriticalArticulationNode(nodeB),
+                    "Middle bridge nodeB must be a critical articulation point.");
+            com.alex.mycelialmind.hive.DamageTelemetryTracker.applySynapticLobotomyCounterplay(level, nodeB, null);
+            helper.assertTrue(
+                    hive.getPredictiveCortex().getLobotomyCount() >= 1L
+                            && hive.getPredictiveCortex().isInCognitiveShock(now + 10L),
+                    "Synaptic Lobotomy must increment counter and trigger Cognitive Shock.");
+            helper.assertTrue(stalker.isDesynced(), "Synaptic Lobotomy must desync nearby hostile mobs.");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail("hiveMindCausalHygieneSynapticLobotomyAndDeploymentPrimingWork threw: " + ex.getMessage());
+        } finally {
+            tracker.removeNode(nodeA);
+            tracker.removeNode(nodeB);
+            tracker.removeNode(nodeC);
+            stalker.discard();
+            hive.resetAll();
+        }
+    }
 }

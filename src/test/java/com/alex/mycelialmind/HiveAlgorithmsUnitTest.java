@@ -6,6 +6,7 @@ import com.alex.mycelialmind.entity.ai.HiveAiBlackboard;
 import com.alex.mycelialmind.entity.ai.HiveTacticalTree;
 import com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator;
 import com.alex.mycelialmind.entity.ai.brain.btree.HiveBehaviorTree;
+import com.alex.mycelialmind.hive.BossCombatArchitectureEngine;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveCampaignDirector;
@@ -886,5 +887,105 @@ class HiveAlgorithmsUnitTest {
                 100L + HiveCampaignDirector.HTN_FEEDBACK_COOLDOWN_TICKS));
         assertTrue(director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT) > before);
         assertEquals(2, director.getHtnFeedbackAccepted());
+    }
+
+    @Test
+    void predictiveCortexSalienceScalingDotDebounceAndSynapticLobotomyWork() {
+        float lowSalience = HivePredictiveCortex.computeSalienceWeight(1.0D);
+        float highSalience = HivePredictiveCortex.computeSalienceWeight(16.0D);
+        assertTrue(highSalience > lowSalience);
+        assertEquals(HivePredictiveCortex.MIN_SALIENCE_WEIGHT, HivePredictiveCortex.computeSalienceWeight(-1.0D));
+
+        HivePredictiveCortex cortex = new HivePredictiveCortex();
+        long tick = 100L;
+        for (int i = 0; i < 4; i++) {
+            cortex.observeCombatStimulus(StimulusType.FIRE, tick, 8.0D, false);
+            cortex.observeCombatStimulus(StimulusType.MELEE, tick + 10L, 12.0D, false);
+            cortex.observeCombatStimulus(StimulusType.PROJECTILE, tick + 20L, 10.0D, false);
+            tick += 40L;
+        }
+        cortex.observeCombatStimulus(StimulusType.FIRE, tick, 8.0D, false);
+        cortex.observeCombatStimulus(StimulusType.MELEE, tick + 10L, 12.0D, false);
+        // Passive DoT ticks within debounce window or repeating lastObserved must not clobber FIRE->MELEE
+        cortex.observeCombatStimulus(StimulusType.FIRE, tick + 12L, 1.0D, true);
+        cortex.observeCombatStimulus(StimulusType.MELEE, tick + 14L, 1.0D, true);
+
+        var predBefore = cortex.predictNext(HiveCognitiveBandwidth.PREDICTIVE_BASE_BANDWIDTH, null, tick + 16L);
+        assertTrue(predBefore.active());
+        assertEquals(2, predBefore.order());
+        assertEquals(StimulusType.PROJECTILE, predBefore.predictedNext());
+
+        float order2Before =
+                cortex.getOrder2TransitionWeight(StimulusType.FIRE, StimulusType.MELEE, StimulusType.PROJECTILE);
+        cortex.applySynapticLobotomy(tick + 20L);
+        float order2After =
+                cortex.getOrder2TransitionWeight(StimulusType.FIRE, StimulusType.MELEE, StimulusType.PROJECTILE);
+        assertTrue(order2After < order2Before * 0.30F);
+        assertTrue(cortex.isInCognitiveShock(tick + 25L));
+        assertEquals(1L, cortex.getLobotomyCount());
+
+        CompoundTag saved = cortex.saveToTag();
+        HivePredictiveCortex restored = new HivePredictiveCortex();
+        restored.loadFromTag(saved);
+        assertEquals(1L, restored.getLobotomyCount());
+    }
+
+    @Test
+    void cognitiveBandwidthPenalizesDisconnectedClustersAndDemotesFragmentedIslands() {
+        var cohesive = HiveCognitiveBandwidth.evaluate(
+                new SynapticNetworkTopology.TopologySummary(4, 4, 1, java.util.Set.of(new BlockPos(0, 64, 0))));
+        assertEquals(HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE, cohesive.tier());
+
+        var fragmentedIslands = HiveCognitiveBandwidth.evaluate(
+                new SynapticNetworkTopology.TopologySummary(5, 2, 3, java.util.Set.of()));
+        assertEquals(HiveCognitiveBandwidth.CognitiveTier.REACTIVE, fragmentedIslands.tier());
+        assertTrue(fragmentedIslands.bandwidth() < HiveCognitiveBandwidth.PREDICTIVE_BASE_BANDWIDTH);
+    }
+
+    @Test
+    void bossCombatEngineFactorsNewHabitsLivePredictionAndCognitiveShock() {
+        var kit = List.of(
+                BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_SLAM,
+                BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SPORE_RAIN);
+        // Order-2 live prediction (FIRE -> BEHEMOTH_SPORE_RAIN) outweighs historical dominant MELEE
+        var chosen = BossCombatArchitectureEngine.selectNextAttack(
+                kit,
+                1,
+                5.0D,
+                java.util.Map.of(),
+                BossCombatArchitectureEngine.BossAttackId.NONE,
+                StimulusType.MELEE,
+                java.util.Set.of(PlayerHabit.AERIAL_KITER),
+                true,
+                0.0D,
+                new BossCombatArchitectureEngine.BossCognitiveContext(StimulusType.FIRE, 2, false));
+        assertEquals(BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SPORE_RAIN, chosen);
+
+        // Cognitive shock cancels advanced-phase combo follow-up and widens recovery punish window by 35%
+        var normalCombo = BossCombatArchitectureEngine.resolveComboFollowUp(
+                BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE, 2, 5.0D, false, false);
+        var shockedCombo = BossCombatArchitectureEngine.resolveComboFollowUp(
+                BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_CHARGE, 2, 5.0D, false, true);
+        assertEquals(BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_SLAM, normalCombo);
+        assertEquals(BossCombatArchitectureEngine.BossAttackId.NONE, shockedCombo);
+
+        int normalRec = BossCombatArchitectureEngine.resolveEffectiveRecoveryTicks(
+                BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_SLAM, false);
+        int shockedRec = BossCombatArchitectureEngine.resolveEffectiveRecoveryTicks(
+                BossCombatArchitectureEngine.BossAttackId.BEHEMOTH_SEISMIC_SLAM, true);
+        assertTrue(shockedRec > normalRec);
+    }
+
+    @Test
+    void campaignDirectorPersistsHtnFeedbackCountInNbt() {
+        HiveCampaignDirector director = new HiveCampaignDirector();
+        assertTrue(director.recordHtnFieldFeedback(
+                HiveCampaignDirector.HiveCampaignOperation.PYLON_ATTRITION, true, 100L));
+        assertTrue(director.formatCompact().contains("htnFb=1"));
+
+        CompoundTag saved = director.saveToTag();
+        HiveCampaignDirector restored = new HiveCampaignDirector();
+        restored.loadFromTag(saved);
+        assertEquals(1, restored.getHtnFeedbackAccepted());
     }
 }

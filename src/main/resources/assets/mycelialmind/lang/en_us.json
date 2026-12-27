@@ -1709,6 +1709,7 @@
   "message.mycelialmind.cycle_started": "Hive Cycle %d initiated! Active mutators: %s",
   "message.mycelialmind.cycle_synthesis_bonus": "Endgame Epigenetic Synthesis Bonus: +%d pts",
   "message.mycelialmind.deception_revealed": "[Pavlovian Deception] Hive detected your %s lie! Vulnerability ended (60s CD).",
+  "message.mycelialmind.synaptic_lobotomy": "[Synaptic Lobotomy] Critical relay severed: 2nd-order combos purged & nearby squads desynced!",
   "message.mycelialmind.decoy_deployed": "[Neural Echo Decoy] Emitting false seismic pulses for 12s.",
   "message.mycelialmind.deep_mycelium_premature_entry": "[Deep Mycelium] Premature breach detected: the living organism surges defensively (+25%% stress)!",
   "message.mycelialmind.diplomacy_betrayal": "[Chemical Betrayal] You attacked %s kin! -35 Reputation & 30s immunity lock.",

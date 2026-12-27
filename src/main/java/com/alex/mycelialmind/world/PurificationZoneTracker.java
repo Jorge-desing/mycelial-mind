@@ -383,6 +383,14 @@ public class PurificationZoneTracker extends SavedData {
         return typedNodes.getOrDefault(pos, SynapticNodeType.RELAY);
     }
 
+    public synchronized boolean isCriticalArticulationNode(@Nullable BlockPos pos) {
+        return pos != null
+                && nodePositions.contains(pos)
+                && getNodeType(pos) != SynapticNodeType.SYMBIOTIC
+                && !isProtected(pos)
+                && getNetworkTopologySummary().criticalNodes().contains(pos);
+    }
+
     public synchronized boolean isProtected(BlockPos pos) {
         if (pos == null) {
             return false;

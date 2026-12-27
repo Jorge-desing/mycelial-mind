@@ -458,10 +458,15 @@ public abstract class MycelialBossMob extends MycelialMob {
                     lastCompletedAttack = activeAttack;
 
                     // Check for single-step advanced phase combo
+                    var snap = com.alex.mycelialmind.hive.HiveBlackboard.getPredictiveSnapshot(level);
                     if (target != null && target.isAlive()) {
                         double dist = this.distanceTo(target);
                         BossAttackId followUp = BossCombatArchitectureEngine.resolveComboFollowUp(
-                                activeAttack, currentPhase, dist, comboChainedThisSequence);
+                                activeAttack,
+                                currentPhase,
+                                dist,
+                                comboChainedThisSequence,
+                                snap.cognitiveShockActive());
                         if (followUp != BossAttackId.NONE) {
                             comboChainedThisSequence = true;
                             startAttackWindup(level, followUp, target, currentPhase, true);
@@ -472,7 +477,10 @@ public abstract class MycelialBossMob extends MycelialMob {
                     // Transition ACTIVE -> RECOVERY
                     comboChainedThisSequence = false;
                     this.entityData.set(DATA_COMBO_ACTIVE, false);
-                    setCombatState(BossCombatState.RECOVERY, Math.max(1, activeAttack.recoveryTicks()));
+                    setCombatState(
+                            BossCombatState.RECOVERY,
+                            BossCombatArchitectureEngine.resolveEffectiveRecoveryTicks(
+                                    activeAttack, snap.cognitiveShockActive()));
                 }
             }
             case RECOVERY -> {
@@ -494,6 +502,9 @@ public abstract class MycelialBossMob extends MycelialMob {
                 HiveMindSavedData hive = HiveMindSavedData.get(level);
                 StimulusType dominant = resolveDominantStimulus(hive);
                 Set<PlayerHabit> habits = resolveActiveHabits(hive);
+                var snap = com.alex.mycelialmind.hive.HiveBlackboard.getPredictiveSnapshot(level);
+                var cogCtx = new BossCombatArchitectureEngine.BossCognitiveContext(
+                        snap.predictedStimulus(), snap.predictionOrder(), snap.cognitiveShockActive());
                 double distance = this.distanceTo(target);
                 double targetHeightDelta = target.getY() - this.getY();
                 BossAttackId chosen = BossCombatArchitectureEngine.selectNextAttack(
@@ -505,7 +516,8 @@ public abstract class MycelialBossMob extends MycelialMob {
                         dominant,
                         habits,
                         isShieldAttackAllowed(level),
-                        targetHeightDelta);
+                        targetHeightDelta,
+                        cogCtx);
                 if (chosen != BossAttackId.NONE) {
                     comboChainedThisSequence = false;
                     startAttackWindup(level, chosen, target, currentPhase, false);

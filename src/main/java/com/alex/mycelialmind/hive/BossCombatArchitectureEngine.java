@@ -3,6 +3,7 @@ package com.alex.mycelialmind.hive;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * Pure, Minecraft-free combat architecture engine shared by all Mycelial Mind bosses
@@ -327,6 +328,11 @@ public final class BossCombatArchitectureEngine {
         }
     }
 
+    public record BossCognitiveContext(
+            @Nullable StimulusType predictedStimulus, int predictionOrder, boolean cognitiveShockActive) {
+        public static final BossCognitiveContext NONE = new BossCognitiveContext(null, 0, false);
+    }
+
     /**
      * Evaluates a boss's attack kit and picks the highest-utility eligible attack
      * based on phase, target distance, cooldowns, anti-spam history, and Hive Mind telemetry.
@@ -349,7 +355,8 @@ public final class BossCombatArchitectureEngine {
                 dominantStimulus,
                 activeHabits,
                 shieldAllowed,
-                0.0D);
+                0.0D,
+                BossCognitiveContext.NONE);
     }
 
     /**
@@ -367,9 +374,34 @@ public final class BossCombatArchitectureEngine {
             Set<PlayerHabit> activeHabits,
             boolean shieldAllowed,
             double targetHeightDelta) {
+        return selectNextAttack(
+                kit,
+                currentPhase,
+                distance,
+                cooldowns,
+                lastAttack,
+                dominantStimulus,
+                activeHabits,
+                shieldAllowed,
+                targetHeightDelta,
+                BossCognitiveContext.NONE);
+    }
+
+    public static BossAttackId selectNextAttack(
+            List<BossAttackId> kit,
+            int currentPhase,
+            double distance,
+            Map<BossAttackId, Integer> cooldowns,
+            BossAttackId lastAttack,
+            StimulusType dominantStimulus,
+            Set<PlayerHabit> activeHabits,
+            boolean shieldAllowed,
+            double targetHeightDelta,
+            @Nullable BossCognitiveContext cognitive) {
         if (kit == null || kit.isEmpty()) {
             return BossAttackId.NONE;
         }
+        BossCognitiveContext cogCtx = cognitive != null ? cognitive : BossCognitiveContext.NONE;
         boolean targetElevated = targetHeightDelta >= ELEVATED_TARGET_HEIGHT_THRESHOLD;
         BossAttackId best = BossAttackId.NONE;
         double bestScore = Double.NEGATIVE_INFINITY;
@@ -409,10 +441,17 @@ public final class BossCombatArchitectureEngine {
             if (dominantStimulus != null && candidate.counterStimulus() == dominantStimulus) {
                 score += 3.5D;
             }
-            if (activeHabits != null
-                    && candidate.counterHabit() != null
-                    && activeHabits.contains(candidate.counterHabit())) {
+            if (matchesCounterHabit(candidate, activeHabits)) {
                 score += 4.0D;
+            }
+
+            // Live Markov prediction and Cognitive Shock modulation
+            if (!cogCtx.cognitiveShockActive()
+                    && cogCtx.predictedStimulus() != null
+                    && candidate.counterStimulus() == cogCtx.predictedStimulus()) {
+                score += cogCtx.predictionOrder() >= 2 ? 6.5D : 4.5D;
+            } else if (cogCtx.cognitiveShockActive() && candidate.minPhase() >= 3) {
+                score -= 2.0D;
             }
 
             // Anti-pillar elevation response: favor ranged/teleport/vertical attacks when target pillars >= 4 blocks
@@ -435,6 +474,37 @@ public final class BossCombatArchitectureEngine {
             }
         }
         return best;
+    }
+
+    private static boolean matchesCounterHabit(BossAttackId candidate, @Nullable Set<PlayerHabit> activeHabits) {
+        if (activeHabits == null || activeHabits.isEmpty()) {
+            return false;
+        }
+        if (candidate.counterHabit() != null && activeHabits.contains(candidate.counterHabit())) {
+            return true;
+        }
+        if (activeHabits.contains(PlayerHabit.SHIELD_TURTLE)
+                && (candidate == BossAttackId.BEHEMOTH_SEISMIC_SLAM
+                        || candidate == BossAttackId.HIVE_CORE_SYNAPTIC_SWEEP
+                        || candidate == BossAttackId.HIVE_CORE_SPORE_SHOCKWAVE
+                        || candidate == BossAttackId.MATRIARCH_HOMEOSTATIC_PULSE
+                        || candidate == BossAttackId.MATRIARCH_SYNAPTIC_STORM)) {
+            return true;
+        }
+        if (activeHabits.contains(PlayerHabit.AERIAL_KITER)
+                && (candidate == BossAttackId.BEHEMOTH_SPORE_RAIN
+                        || candidate == BossAttackId.HIVE_CORE_ACID_FAN
+                        || candidate == BossAttackId.HIVE_CORE_ANCHOR_RAY
+                        || candidate == BossAttackId.MATRIARCH_SPORE_BARRAGE
+                        || candidate == BossAttackId.MATRIARCH_ECHO_TELEPORT)) {
+            return true;
+        }
+        return activeHabits.contains(PlayerHabit.TRAP_ENGINEER)
+                && (candidate == BossAttackId.BEHEMOTH_SPORE_RAIN
+                        || candidate == BossAttackId.BEHEMOTH_MYCELIAL_SHIELD
+                        || candidate == BossAttackId.HIVE_CORE_COMMAND_PULSE
+                        || candidate == BossAttackId.MATRIARCH_HOMEOSTATIC_PULSE
+                        || candidate == BossAttackId.MATRIARCH_ECHO_TELEPORT);
     }
 
     public static boolean isAntiPillarAttack(BossAttackId attack) {
@@ -496,6 +566,26 @@ public final class BossCombatArchitectureEngine {
         float playerBonus = Math.min(MULTIPLAYER_CARAPACE_MAX_BONUS, extraPlayers * MULTIPLAYER_CARAPACE_STEP);
         float cycleScale = Math.max(1.0F, cycleHpMultiplier);
         return Math.round(baseMaxIntegrity * (1.0F + playerBonus) * cycleScale * 10.0F) / 10.0F;
+    }
+
+    public static BossAttackId resolveComboFollowUp(
+            BossAttackId completedAttack,
+            int currentPhase,
+            double distance,
+            boolean alreadyChained,
+            boolean cognitiveShockActive) {
+        if (cognitiveShockActive) {
+            return BossAttackId.NONE;
+        }
+        return resolveComboFollowUp(completedAttack, currentPhase, distance, alreadyChained);
+    }
+
+    public static int resolveEffectiveRecoveryTicks(BossAttackId attack, boolean cognitiveShockActive) {
+        if (attack == null || attack == BossAttackId.NONE) {
+            return 0;
+        }
+        int base = attack.recoveryTicks();
+        return cognitiveShockActive ? Math.max(1, Math.round(base * 1.35F)) : base;
     }
 
     /**

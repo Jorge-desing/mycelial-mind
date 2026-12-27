@@ -24,6 +24,7 @@ public final class HiveCampaignDirector {
     private static final String TAG_LAST_TICK = "LastDecisionTick";
     private static final String TAG_COMPLETED = "CompletedOps";
     private static final String TAG_FAILED = "FailedOps";
+    private static final String TAG_HTN_FEEDBACK = "HtnFeedbackAccepted";
 
     public enum HiveCampaignOperation {
         PROBE_FEINT(HiveOrder.FLANK_PERIMETER, "PREPARE_AMBUSH"),
@@ -251,6 +252,8 @@ public final class HiveCampaignDirector {
                 .append(this.completedOps)
                 .append("/fail=")
                 .append(this.failedOps)
+                .append("/htnFb=")
+                .append(this.htnFeedbackAccepted)
                 .append(") weights={");
         boolean first = true;
         for (Map.Entry<HiveCampaignOperation, Float> entry : this.operationWeights.entrySet()) {
@@ -275,6 +278,7 @@ public final class HiveCampaignDirector {
         tag.putLong(TAG_LAST_TICK, this.lastDecisionTick);
         tag.putInt(TAG_COMPLETED, this.completedOps);
         tag.putInt(TAG_FAILED, this.failedOps);
+        tag.putInt(TAG_HTN_FEEDBACK, this.htnFeedbackAccepted);
         return tag;
     }
 
@@ -306,5 +310,6 @@ public final class HiveCampaignDirector {
         this.lastDecisionTick = tag.getLong(TAG_LAST_TICK);
         this.completedOps = Math.max(0, tag.getInt(TAG_COMPLETED));
         this.failedOps = Math.max(0, tag.getInt(TAG_FAILED));
+        this.htnFeedbackAccepted = Math.max(0, tag.getInt(TAG_HTN_FEEDBACK));
     }
 }

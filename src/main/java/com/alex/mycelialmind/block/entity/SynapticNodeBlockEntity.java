@@ -239,7 +239,7 @@ public class SynapticNodeBlockEntity extends BlockEntity {
         long now = level.getGameTime();
         for (Map.Entry<StimulusType, Double> entry : volatileStimuli.entrySet()) {
             if (entry.getValue() > 0.0) {
-                hive.recordStimulus(entry.getKey(), entry.getValue(), now);
+                hive.recordConsolidatedStimulus(entry.getKey(), entry.getValue(), now);
             }
         }
         for (Map.Entry<PlayerHabit, Double> entry : volatileHabits.entrySet()) {
@@ -609,10 +609,17 @@ public class SynapticNodeBlockEntity extends BlockEntity {
 
     private static int dispatchIncubatorSquad(
             ServerLevel level, BlockPos pos, Player target, double threat, boolean hasLinks) {
+        var hive = com.alex.mycelialmind.hive.HiveMindSavedData.get(level);
+        long now = level.getGameTime();
+        var op = com.alex.mycelialmind.hive.HiveBlackboard.getActiveCampaignOperation(level);
+        var predSnap = com.alex.mycelialmind.hive.HiveBlackboard.getPredictiveSnapshot(level);
+        boolean poisoned = hive.isDeceptionActive(now);
         var pair = com.alex.mycelialmind.hive.HiveSquadComposer.composeIncubatorPair(
-                com.alex.mycelialmind.hive.HiveMindSavedData.get(level),
+                hive,
                 com.alex.mycelialmind.hive.HiveBlackboard.getDoctrine(level),
-                hasLinks);
+                hasLinks,
+                op,
+                predSnap.predictedStimulus());
         MycelialMob first = pair.get(0).create(level);
         MycelialMob escort = pair.get(1).create(level);
         int spawned = 0;
@@ -624,6 +631,14 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                 if (hasLinks) {
                     first.promoteRank(threat >= 65.0 ? EvolutionRank.ELITE : EvolutionRank.MUTATED);
                 }
+                com.alex.mycelialmind.hive.HiveSquadComposer.applyDeploymentSynapticPriming(
+                        first,
+                        hasLinks,
+                        op,
+                        predSnap.predictedStimulus(),
+                        predSnap.predictionOrder(),
+                        predSnap.dominantHabit(),
+                        poisoned);
                 first.setTarget(target);
                 if (level.noCollision(first) && level.addFreshEntity(first)) {
                     spawned++;
@@ -637,6 +652,14 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                 if (hasLinks) {
                     escort.promoteRank(EvolutionRank.MUTATED);
                 }
+                com.alex.mycelialmind.hive.HiveSquadComposer.applyDeploymentSynapticPriming(
+                        escort,
+                        hasLinks,
+                        op,
+                        predSnap.predictedStimulus(),
+                        predSnap.predictionOrder(),
+                        predSnap.dominantHabit(),
+                        poisoned);
                 escort.setTarget(target);
                 if (level.noCollision(escort) && level.addFreshEntity(escort)) {
                     spawned++;

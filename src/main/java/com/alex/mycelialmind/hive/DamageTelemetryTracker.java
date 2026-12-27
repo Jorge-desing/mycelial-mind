@@ -584,11 +584,13 @@ public final class DamageTelemetryTracker {
                     0.20D,
                     0.03D);
         }
+        boolean passiveDot = isPassiveDotDamage(source);
         SynapticMemoryRouter.routeStimulus(
                 serverLevel,
                 mob.blockPosition(),
                 stimulus,
-                dealt * relayMult * symbiosisMult * resolveStimulusWeightMultiplier(source));
+                dealt * relayMult * symbiosisMult * resolveStimulusWeightMultiplier(source),
+                passiveDot);
         if (dealt >= 4.0F) {
             hive.recordCombatHotspot(
                     mob.blockPosition(), Math.min(25.0, dealt * 1.5), serverLevel.getGameTime(), stimulus);
@@ -924,7 +926,7 @@ public final class DamageTelemetryTracker {
                 0.03);
         level.playSound(
                 null, victim.blockPosition(), ModSounds.INFECTED_MOB_CONVERT.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
-        HiveMindSavedData.get(level).recordStimulus(StimulusType.MAGIC, 2.5, level.getGameTime());
+        HiveMindSavedData.get(level).recordConsolidatedStimulus(StimulusType.MAGIC, 2.5, level.getGameTime());
         victim.removeEffect(ModEffects.MYCELIAL_INFECTION);
 
         if (discardOriginal) {
@@ -951,8 +953,12 @@ public final class DamageTelemetryTracker {
                 nodeBe.purgeVolatileBuffer(serverLevel, pos, true);
             }
             PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
+            boolean wasCriticalRelay = tracker.isCriticalArticulationNode(pos);
             tracker.alertNearbyNodes(serverLevel, pos, 240);
             HiveBlackboard.reportNodeLoss(serverLevel, pos);
+            if (wasCriticalRelay) {
+                applySynapticLobotomyCounterplay(serverLevel, pos, event.getPlayer());
+            }
             HiveBlackboard.broadcastTacticalAlarm(serverLevel, pos, 22.0D, 100);
             double threatBefore = hive.getThreatLevel();
             hive.applyNodeDestructionBleed(
@@ -1019,9 +1025,72 @@ public final class DamageTelemetryTracker {
                 }
             }
         } else if (state.is(ModBlocks.SPORE_VENT.get())) {
-            hive.recordStimulus(StimulusType.MELEE, 4.0, serverLevel.getGameTime());
+            hive.recordConsolidatedStimulus(StimulusType.MELEE, 4.0, serverLevel.getGameTime());
         } else if (state.is(ModBlocks.CREEPING_MYCELIUM.get())) {
-            hive.recordStimulus(StimulusType.MELEE, 1.5, serverLevel.getGameTime());
+            hive.recordConsolidatedStimulus(StimulusType.MELEE, 1.5, serverLevel.getGameTime());
+        }
+    }
+
+    private static boolean isPassiveDotDamage(DamageSource source) {
+        return source.getDirectEntity() == null
+                && (source.is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.IN_FIRE)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.WITHER)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS)
+                        || source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH));
+    }
+
+    public static void applySynapticLobotomyCounterplay(
+            ServerLevel serverLevel, BlockPos pos, @org.jetbrains.annotations.Nullable Player actor) {
+        long now = serverLevel.getGameTime();
+        HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        hive.getPredictiveCortex().applySynapticLobotomy(now);
+        hive.getCampaignDirector().recordOutcome(HiveBlackboard.getActiveCampaignOperation(serverLevel), false);
+        HiveCampaignProgressData.get(serverLevel).record(HiveCampaignProgressData.Evidence.COGNITIVE_COUNTERPLAY);
+        HiveBlackboard.updateStrategicState(serverLevel, hive);
+
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(pos).inflate(24.0D);
+        for (MycelialMob mob : serverLevel.getEntitiesOfClass(
+                MycelialMob.class, box, m -> m.isAlive() && !m.isBossMob() && !m.isAlliedEscort())) {
+            com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.triggerQuorumFracture(
+                    serverLevel, mob.getUUID(), 60, now);
+            HiveBrain<MycelialMob> brain = mob.getHiveBrain();
+            if (brain == null) {
+                continue;
+            }
+            HiveHtnPlanModule.invalidate(brain);
+            brain.getTrace().record(now, HiveBrainTrace.EventKind.PLAN, "synaptic_lobotomy");
+            mob.triggerDesync(60);
+            mob.dispatchBrainSignal(serverLevel, mob, HiveBrainSignal.desyncTriggered(60, now));
+        }
+
+        serverLevel.sendParticles(
+                ModParticles.DESYNC_FRAGMENT.get(),
+                pos.getX() + 0.5D,
+                pos.getY() + 0.65D,
+                pos.getZ() + 0.5D,
+                16,
+                0.55D,
+                0.45D,
+                0.55D,
+                0.05D);
+        serverLevel.sendParticles(
+                ModParticles.SYNAPSE_SPARK.get(),
+                pos.getX() + 0.5D,
+                pos.getY() + 0.65D,
+                pos.getZ() + 0.5D,
+                14,
+                0.50D,
+                0.45D,
+                0.50D,
+                0.05D);
+        serverLevel.playSound(null, pos, ModSounds.BOSS_STAGGER_BREAK.get(), SoundSource.PLAYERS, 0.90F, 0.85F);
+        if (actor instanceof ServerPlayer sp) {
+            sp.displayClientMessage(
+                    Component.translatable("message.mycelialmind.synaptic_lobotomy")
+                            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+                    true);
         }
     }
 

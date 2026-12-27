@@ -89,7 +89,8 @@ public class ChimeraOvumItem extends Item {
         chimera.setOwnerUUID(player.getUUID());
 
         be.setSymbioticStability(be.getSymbioticStability() - STABILITY_COST);
-        HiveMindSavedData.get(serverLevel).recordStimulus(StimulusType.MAGIC, 5.0, serverLevel.getGameTime());
+        HiveMindSavedData.get(serverLevel)
+                .recordConsolidatedStimulus(StimulusType.MAGIC, 5.0, serverLevel.getGameTime());
 
         serverLevel.sendParticles(
                 ModParticles.SPORE_MOTE.get(),

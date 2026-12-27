@@ -1,9 +1,13 @@
 package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.entity.MycelialMob;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnMethodWeights;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.registry.ModEntities;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 
@@ -125,15 +129,146 @@ public final class HiveSquadComposer {
 
     public static List<EntityType<? extends MycelialMob>> composeIncubatorPair(
             HiveMindSavedData hive, HiveDoctrine doctrine, boolean hasLinks) {
+        return composeIncubatorPair(hive, doctrine, hasLinks, null, null);
+    }
+
+    public static List<EntityType<? extends MycelialMob>> composeIncubatorPair(
+            HiveMindSavedData hive,
+            HiveDoctrine doctrine,
+            boolean hasLinks,
+            @Nullable HiveCampaignDirector.HiveCampaignOperation operation,
+            @Nullable StimulusType predictedStimulus) {
         StimulusType dominant = findDominantStimulus(hive);
         List<EntityType<? extends MycelialMob>> pool = counterPoolFor(dominant);
-        EntityType<? extends MycelialMob> lead = doctrine == HiveDoctrine.RECOVERY
-                ? ModEntities.SPORE_ARCHITECT.get()
-                : (hive.getThreatLevel() >= 50.0 && hasLinks ? ModEntities.SYNAPTIC_MIMIC.get() : pool.get(0));
-        EntityType<? extends MycelialMob> escort = hasLinks && doctrine == HiveDoctrine.SIEGE_ASSAULT
-                ? ModEntities.SYNAPSE_WEAVER.get()
-                : pool.get(Math.min(1, pool.size() - 1));
+        EntityType<? extends MycelialMob> lead;
+        if (doctrine == HiveDoctrine.RECOVERY
+                || (hasLinks && operation == HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION)) {
+            lead = ModEntities.SPORE_ARCHITECT.get();
+        } else if (hasLinks && operation != null) {
+            lead = switch (operation) {
+                case PYLON_ATTRITION -> hive.getThreatLevel() >= 75.0
+                        ? ModEntities.COLONY_WARDEN.get()
+                        : ModEntities.CHITIN_BRUTE.get();
+                case PINCER_ASSAULT -> ModEntities.BURROWER.get();
+                case PROBE_FEINT -> ModEntities.MYCELIAL_STALKER.get();
+                case SYNAPTIC_CONSOLIDATION -> ModEntities.SPORE_ARCHITECT.get();
+            };
+        } else {
+            lead = hive.getThreatLevel() >= 50.0 && hasLinks ? ModEntities.SYNAPTIC_MIMIC.get() : pool.get(0);
+        }
+
+        PlayerHabit dominantHabit = hive.getDominantHabit();
+        EntityType<? extends MycelialMob> habitCounter =
+                (dominantHabit != null && hive.hasHabitAdaptation(dominantHabit))
+                        ? habitCounterFor(dominantHabit)
+                        : null;
+        EntityType<? extends MycelialMob> escort;
+        if (predictedStimulus != null) {
+            escort = counterPoolFor(predictedStimulus).get(0);
+        } else if (habitCounter != null) {
+            escort = habitCounter;
+        } else if (hasLinks && doctrine == HiveDoctrine.SIEGE_ASSAULT) {
+            escort = ModEntities.SYNAPSE_WEAVER.get();
+        } else {
+            escort = pool.get(Math.min(1, pool.size() - 1));
+        }
         return List.of(lead, escort);
+    }
+
+    public static boolean applyDeploymentSynapticPriming(
+            @Nullable MycelialMob mob,
+            boolean networkConnected,
+            @Nullable HiveCampaignDirector.HiveCampaignOperation operation,
+            @Nullable StimulusType predictedStimulus,
+            int predictionOrder,
+            @Nullable PlayerHabit dominantHabit,
+            boolean poisonedByDeception) {
+        if (mob == null || mob.isBossMob() || mob.isAlliedEscort()) {
+            return false;
+        }
+        HiveBrain<MycelialMob> brain = mob.getHiveBrain();
+        if (brain == null) {
+            return false;
+        }
+        return primeSynapticAndHtnWeights(
+                brain.getSynapticWeights(),
+                brain.getHtnMethodWeights(),
+                networkConnected,
+                operation,
+                predictedStimulus,
+                predictionOrder,
+                dominantHabit,
+                poisonedByDeception);
+    }
+
+    /**
+     * Pure deterministic priming of initial synaptic and HTN method weights for units deployed
+     * from a connected Synaptic Node. Inverted below neutral when Pavlovian FalseEngram
+     * deception is active, or skipped when the node is network-isolated.
+     */
+    public static boolean primeSynapticAndHtnWeights(
+            @Nullable HiveSynapticWeights synapticWeights,
+            @Nullable HiveHtnMethodWeights methodWeights,
+            boolean networkConnected,
+            @Nullable HiveCampaignDirector.HiveCampaignOperation operation,
+            @Nullable StimulusType predictedStimulus,
+            int predictionOrder,
+            @Nullable PlayerHabit dominantHabit,
+            boolean poisonedByDeception) {
+        if (!networkConnected || synapticWeights == null || methodWeights == null) {
+            return false;
+        }
+        float axisDelta = predictionOrder >= 2 ? 0.34F : 0.22F;
+        float htnDelta = predictionOrder >= 2 ? 0.28F : 0.18F;
+        if (poisonedByDeception) {
+            axisDelta = -axisDelta;
+            htnDelta = -htnDelta;
+        }
+
+        if (operation != null) {
+            switch (operation) {
+                case PINCER_ASSAULT -> {
+                    shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.FLANK, axisDelta);
+                    shiftHtnMethod(methodWeights, "PREPARE_AMBUSH:dorsal_pincer", htnDelta);
+                }
+                case PYLON_ATTRITION -> {
+                    shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.SIEGE, axisDelta);
+                    shiftHtnMethod(methodWeights, "ASSAULT_REFUGE:shield_breach", htnDelta);
+                }
+                case SYNAPTIC_CONSOLIDATION -> {
+                    shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.SHELTER, axisDelta);
+                    shiftHtnMethod(methodWeights, "REGROUP_RECOVERY:node_anchor", htnDelta);
+                }
+                case PROBE_FEINT -> {
+                    shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.PRESSURE, axisDelta);
+                    shiftHtnMethod(methodWeights, "HUNT_PLAYER:flank_strike", htnDelta);
+                }
+            }
+        }
+        if (predictedStimulus == StimulusType.PROJECTILE || predictedStimulus == StimulusType.MAGIC) {
+            shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.FLANK, axisDelta * 0.75F);
+        } else if (predictedStimulus == StimulusType.MELEE) {
+            shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.KITING, axisDelta * 0.75F);
+        }
+        if (dominantHabit == PlayerHabit.SHIELD_TURTLE || dominantHabit == PlayerHabit.TRAP_ENGINEER) {
+            shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.FLANK, axisDelta * 0.60F);
+        } else if (dominantHabit == PlayerHabit.AERIAL_KITER) {
+            shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.KITING, axisDelta * 0.60F);
+        }
+        return true;
+    }
+
+    private static void shiftSynapticAxis(
+            HiveSynapticWeights weights, HiveSynapticWeights.TacticalAxis axis, float delta) {
+        weights.setWeight(axis, weights.getWeight(axis) + delta);
+    }
+
+    private static void shiftHtnMethod(HiveHtnMethodWeights weights, String key, float delta) {
+        if (delta >= 0.0F) {
+            weights.reinforce(key, delta);
+        } else {
+            weights.penalize(key, -delta);
+        }
     }
 
     private static List<EntityType<? extends MycelialMob>> counterPoolFor(StimulusType dominant) {

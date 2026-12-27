@@ -18,6 +18,11 @@ public final class SynapticMemoryRouter {
     private SynapticMemoryRouter() {}
 
     public static boolean routeStimulus(ServerLevel level, BlockPos origin, StimulusType type, double amount) {
+        return routeStimulus(level, origin, type, amount, false);
+    }
+
+    public static boolean routeStimulus(
+            ServerLevel level, BlockPos origin, StimulusType type, double amount, boolean passiveDot) {
         if (amount <= 0.0 || Double.isNaN(amount) || Double.isInfinite(amount)) {
             return false;
         }
@@ -25,11 +30,11 @@ public final class SynapticMemoryRouter {
         long now = level.getGameTime();
         BlockPos nearestNode = PurificationZoneTracker.get(level).findNearestEnemyNode(origin, BUFFER_NODE_RANGE);
         if (nearestNode != null && level.getBlockEntity(nearestNode) instanceof SynapticNodeBlockEntity nodeBe) {
-            hive.recordStimulus(type, amount * DIRECT_RATIO, now);
+            hive.recordCombatStimulus(type, amount * DIRECT_RATIO, now, passiveDot);
             nodeBe.addVolatileStimulus(type, amount * BUFFER_RATIO);
             return true;
         }
-        hive.recordStimulus(type, amount, now);
+        hive.recordCombatStimulus(type, amount, now, passiveDot);
         return false;
     }
 

@@ -74,8 +74,13 @@ public class SynapticGraftItem extends Item {
         if (serverLevel.getBlockEntity(pos) instanceof SynapticNodeBlockEntity prevBe) {
             prevBe.purgeVolatileBuffer(serverLevel, pos, true);
         }
+        boolean wasCriticalRelay = tracker.isCriticalArticulationNode(pos);
         serverLevel.setBlockAndUpdate(pos, ModBlocks.SYMBIOTIC_NODE.get().defaultBlockState());
         tracker.addNode(pos, SynapticNodeType.SYMBIOTIC);
+        if (wasCriticalRelay) {
+            com.alex.mycelialmind.hive.DamageTelemetryTracker.applySynapticLobotomyCounterplay(
+                    serverLevel, pos, player);
+        }
         if (serverLevel.getBlockEntity(pos) instanceof SynapticNodeBlockEntity be) {
             be.setSymbioticStability(100);
         }

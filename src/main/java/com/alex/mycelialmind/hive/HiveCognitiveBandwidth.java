@@ -62,14 +62,23 @@ public final class HiveCognitiveBandwidth {
         int clusters = Math.max(1, summary.clusterCount());
         int relays = summary.criticalNodes().size();
 
+        int extraClusters = Math.max(0, clusters - 1);
+        float clusterPenalty = Math.min(0.24F, extraClusters * 0.08F);
+        float relayBonus = (clusters == 1 && relays > 0) ? Math.min(0.06F, relays * 0.02F) : 0.0F;
+
         if (nodes >= 3 && links >= 2) {
-            float raw = PREDICTIVE_BASE_BANDWIDTH + Math.min(0.15F, (links - 2) * 0.03F);
-            float clamped = Math.max(0.85F, Math.min(1.00F, raw));
+            float raw = PREDICTIVE_BASE_BANDWIDTH + Math.min(0.15F, (links - 2) * 0.03F) + relayBonus - clusterPenalty;
+            if ((clusters >= 3 && links < nodes) || raw < PREDICTIVE_BASE_BANDWIDTH) {
+                float demoted = Math.max(REACTIVE_BASE_BANDWIDTH, Math.min(0.78F, raw));
+                return new BandwidthSnapshot(CognitiveTier.REACTIVE, demoted, nodes, links, clusters, relays);
+            }
+            float clamped = Math.max(PREDICTIVE_BASE_BANDWIDTH, Math.min(1.00F, raw));
             return new BandwidthSnapshot(CognitiveTier.PREDICTIVE, clamped, nodes, links, clusters, relays);
         }
 
-        float reactive = REACTIVE_BASE_BANDWIDTH + Math.min(0.20F, nodes * 0.08F + links * 0.05F);
-        float clampedReactive = Math.max(0.45F, Math.min(0.65F, reactive));
+        float reactive =
+                REACTIVE_BASE_BANDWIDTH + Math.min(0.20F, nodes * 0.08F + links * 0.05F) - clusterPenalty * 0.5F;
+        float clampedReactive = Math.max(REACTIVE_BASE_BANDWIDTH, Math.min(0.65F, reactive));
         return new BandwidthSnapshot(CognitiveTier.REACTIVE, clampedReactive, nodes, links, clusters, relays);
     }
 }

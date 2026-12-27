@@ -26,9 +26,13 @@ public final class HivePredictiveCortex {
     public static final float BOSS_ORDER2_COGNITIVE_SHOCK_DAMAGE_MULT = 1.14F;
     public static final long COGNITIVE_SHOCK_COOLDOWN_TICKS = 80L;
     public static final long ORDER2_SHOCK_COOLDOWN_TICKS = 100L;
+    public static final long LOBOTOMY_SHOCK_TICKS = 140L;
     public static final long COMBO_WINDOW_TICKS = 200L;
+    public static final long DOT_DEBOUNCE_TICKS = 8L;
     public static final float MIN_TRANSITION_SAMPLES = 2.0F;
     public static final float MIN_ORDER2_SAMPLES = 2.0F;
+    public static final float MIN_SALIENCE_WEIGHT = 0.35F;
+    public static final float MAX_SALIENCE_WEIGHT = 1.85F;
     private static final float MAX_CELL_WEIGHT = 32.0F;
 
     private static final String TAG_MATRIX = "Matrix";
@@ -41,6 +45,7 @@ public final class HivePredictiveCortex {
     private static final String TAG_ANTICIPATION_HITS = "AnticipationHits";
     private static final String TAG_ORDER2_HITS = "Order2Hits";
     private static final String TAG_ORDER2_SHOCKS = "Order2Shocks";
+    private static final String TAG_LOBOTOMIES = "LobotomyCount";
 
     public record Prediction(
             @Nullable StimulusType predictedNext,
@@ -104,6 +109,7 @@ public final class HivePredictiveCortex {
     private long anticipationHits = 0L;
     private long order2Hits = 0L;
     private long order2Shocks = 0L;
+    private long lobotomyCount = 0L;
 
     public HivePredictiveCortex() {
         int n = StimulusType.VALUES.size();
@@ -111,10 +117,39 @@ public final class HivePredictiveCortex {
         this.transitions2 = new float[n * n][n];
     }
 
+    public static float computeSalienceWeight(double rawAmount) {
+        if (!Double.isFinite(rawAmount) || rawAmount <= 0.0D) {
+            return MIN_SALIENCE_WEIGHT;
+        }
+        float raw = 0.45F + (float) Math.sqrt(rawAmount) * 0.30F;
+        return Math.max(MIN_SALIENCE_WEIGHT, Math.min(MAX_SALIENCE_WEIGHT, raw));
+    }
+
     public synchronized void observeStimulus(@Nullable StimulusType current, long gameTime) {
+        observeStimulusInternal(current, gameTime, 1.0F, false);
+    }
+
+    public synchronized void observeCombatStimulus(
+            @Nullable StimulusType current, long gameTime, double rawAmount, boolean passiveDot) {
+        observeStimulusInternal(current, gameTime, computeSalienceWeight(rawAmount), passiveDot);
+    }
+
+    private void observeStimulusInternal(
+            @Nullable StimulusType current, long gameTime, float salienceWeight, boolean passiveDot) {
         if (current == null) {
             return;
         }
+        if (passiveDot
+                && this.lastObserved != null
+                && (current == this.lastObserved
+                        || (gameTime >= 0L
+                                && this.lastTransitionTick >= 0L
+                                && (gameTime - this.lastTransitionTick) < DOT_DEBOUNCE_TICKS))) {
+            return;
+        }
+        float clampedSalience = Float.isFinite(salienceWeight)
+                ? Math.max(MIN_SALIENCE_WEIGHT, Math.min(MAX_SALIENCE_WEIGHT, salienceWeight))
+                : 1.0F;
         int n = StimulusType.VALUES.size();
         boolean withinComboWindow =
                 this.lastTransitionTick >= 0L && (gameTime - this.lastTransitionTick) <= COMBO_WINDOW_TICKS;
@@ -125,7 +160,7 @@ public final class HivePredictiveCortex {
                 weights[c] *= 0.96F;
             }
             int col = current.ordinal();
-            weights[col] = Math.min(MAX_CELL_WEIGHT, weights[col] + 1.0F);
+            weights[col] = Math.min(MAX_CELL_WEIGHT, weights[col] + clampedSalience);
 
             if (this.prevObserved != null && withinComboWindow) {
                 int row2 = this.prevObserved.ordinal() * n + row;
@@ -133,12 +168,30 @@ public final class HivePredictiveCortex {
                 for (int c = 0; c < weights2.length; c++) {
                     weights2[c] *= 0.94F;
                 }
-                weights2[col] = Math.min(MAX_CELL_WEIGHT, weights2[col] + 1.0F);
+                weights2[col] = Math.min(MAX_CELL_WEIGHT, weights2[col] + clampedSalience);
             }
         }
         this.prevObserved = withinComboWindow ? this.lastObserved : null;
         this.lastObserved = current;
         this.lastTransitionTick = gameTime;
+    }
+
+    public synchronized void applySynapticLobotomy(long gameTime) {
+        for (float[] row : this.transitions) {
+            for (int c = 0; c < row.length; c++) {
+                row[c] = row[c] * 0.70F < 0.01F ? 0.0F : row[c] * 0.70F;
+            }
+        }
+        for (float[] row2 : this.transitions2) {
+            for (int c = 0; c < row2.length; c++) {
+                row2[c] = row2[c] * 0.25F < 0.01F ? 0.0F : row2[c] * 0.25F;
+            }
+        }
+        this.prevObserved = null;
+        this.lobotomyCount++;
+        if (gameTime >= 0L) {
+            this.cognitiveShockUntilTick = Math.max(this.cognitiveShockUntilTick, gameTime + LOBOTOMY_SHOCK_TICKS);
+        }
     }
 
     public synchronized Prediction predictNext(
@@ -298,6 +351,7 @@ public final class HivePredictiveCortex {
         this.anticipationHits = 0L;
         this.order2Hits = 0L;
         this.order2Shocks = 0L;
+        this.lobotomyCount = 0L;
     }
 
     @Nullable
@@ -337,6 +391,10 @@ public final class HivePredictiveCortex {
         return this.order2Shocks;
     }
 
+    public synchronized long getLobotomyCount() {
+        return this.lobotomyCount;
+    }
+
     public synchronized String formatCompact(
             float cognitiveBandwidth, @Nullable StimulusType activeFalseStimulus, long gameTime) {
         Prediction p = predictNext(cognitiveBandwidth, activeFalseStimulus, gameTime);
@@ -344,7 +402,7 @@ public final class HivePredictiveCortex {
         String seqStr = p.sequenceLabel() != null && !p.sequenceLabel().isEmpty() ? p.sequenceLabel() : "-";
         return String.format(
                 Locale.ROOT,
-                "next=%s ord=%d seq=%s conf=%.2f (raw=%.2f) active=%s%s hits=%d(o2=%d) shocks=%d(o2=%d)",
+                "next=%s ord=%d seq=%s conf=%.2f (raw=%.2f) active=%s%s hits=%d(o2=%d) shocks=%d(o2=%d) lob=%d",
                 nextStr,
                 p.order(),
                 seqStr,
@@ -355,7 +413,8 @@ public final class HivePredictiveCortex {
                 this.anticipationHits,
                 this.order2Hits,
                 this.shockCount,
-                this.order2Shocks);
+                this.order2Shocks,
+                this.lobotomyCount);
     }
 
     public synchronized CompoundTag saveToTag() {
@@ -387,6 +446,7 @@ public final class HivePredictiveCortex {
         tag.putLong(TAG_ANTICIPATION_HITS, this.anticipationHits);
         tag.putLong(TAG_ORDER2_HITS, this.order2Hits);
         tag.putLong(TAG_ORDER2_SHOCKS, this.order2Shocks);
+        tag.putLong(TAG_LOBOTOMIES, this.lobotomyCount);
         return tag;
     }
 
@@ -431,6 +491,7 @@ public final class HivePredictiveCortex {
         this.anticipationHits = Math.max(0L, tag.getLong(TAG_ANTICIPATION_HITS));
         this.order2Hits = Math.max(0L, tag.getLong(TAG_ORDER2_HITS));
         this.order2Shocks = Math.max(0L, tag.getLong(TAG_ORDER2_SHOCKS));
+        this.lobotomyCount = Math.max(0L, tag.getLong(TAG_LOBOTOMIES));
     }
 
     @Nullable

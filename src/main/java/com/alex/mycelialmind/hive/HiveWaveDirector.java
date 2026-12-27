@@ -491,6 +491,14 @@ public final class HiveWaveDirector {
                                 0.0F);
                         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null);
                         prepareWaveMob(mob, hive, random, promoChance);
+                        HiveSquadComposer.applyDeploymentSynapticPriming(
+                                mob,
+                                bw.tier() != HiveCognitiveBandwidth.CognitiveTier.FRAGMENTED,
+                                HiveBlackboard.getActiveCampaignOperation(level),
+                                pred.active() ? pred.predictedNext() : null,
+                                pred.active() ? pred.order() : 0,
+                                hive.getDominantHabit(),
+                                pred.poisonedByDeception());
                         mob.setTarget(player);
                         BlockPos floor = spawnPos.below();
                         if (level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)

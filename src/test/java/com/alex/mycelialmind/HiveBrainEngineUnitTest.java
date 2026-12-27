@@ -1138,4 +1138,48 @@ class HiveBrainEngineUnitTest {
                 scorer.score(List.of(soloPrim), List.of(soloMethod), "PREPARE_AMBUSH", shieldOrder2State);
         assertTrue(flankUnderShield > soloUnderShield);
     }
+
+    @Test
+    void deploymentSynapticPrimingBiasesConnectedMobsAndInvertsUnderFalseEngram() {
+        HiveSynapticWeights isolatedSyn = new HiveSynapticWeights();
+        HiveHtnMethodWeights isolatedHtn = new HiveHtnMethodWeights();
+        assertFalse(com.alex.mycelialmind.hive.HiveSquadComposer.primeSynapticAndHtnWeights(
+                isolatedSyn,
+                isolatedHtn,
+                false,
+                com.alex.mycelialmind.hive.HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT,
+                com.alex.mycelialmind.hive.StimulusType.PROJECTILE,
+                2,
+                com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE,
+                false));
+        assertEquals(1.0F, isolatedSyn.getWeight(HiveSynapticWeights.TacticalAxis.FLANK), 1.0E-5F);
+
+        HiveSynapticWeights connectedSyn = new HiveSynapticWeights();
+        HiveHtnMethodWeights connectedHtn = new HiveHtnMethodWeights();
+        assertTrue(com.alex.mycelialmind.hive.HiveSquadComposer.primeSynapticAndHtnWeights(
+                connectedSyn,
+                connectedHtn,
+                true,
+                com.alex.mycelialmind.hive.HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT,
+                com.alex.mycelialmind.hive.StimulusType.PROJECTILE,
+                2,
+                com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE,
+                false));
+        assertTrue(connectedSyn.getWeight(HiveSynapticWeights.TacticalAxis.FLANK) > 1.3F);
+        assertTrue(connectedHtn.getWeight("PREPARE_AMBUSH", "dorsal_pincer") > 1.15F);
+
+        HiveSynapticWeights deceivedSyn = new HiveSynapticWeights();
+        HiveHtnMethodWeights deceivedHtn = new HiveHtnMethodWeights();
+        assertTrue(com.alex.mycelialmind.hive.HiveSquadComposer.primeSynapticAndHtnWeights(
+                deceivedSyn,
+                deceivedHtn,
+                true,
+                com.alex.mycelialmind.hive.HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT,
+                com.alex.mycelialmind.hive.StimulusType.PROJECTILE,
+                2,
+                com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE,
+                true));
+        assertTrue(deceivedSyn.getWeight(HiveSynapticWeights.TacticalAxis.FLANK) < 0.9F);
+        assertTrue(deceivedHtn.getWeight("PREPARE_AMBUSH", "dorsal_pincer") < 0.9F);
+    }
 }
