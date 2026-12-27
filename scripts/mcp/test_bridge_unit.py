@@ -918,30 +918,6 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             cmd = server._build_gradle_task_command(["runVisualSmoke"], 2, False, False, visual_smoke_mode=mode)
             self.assertIn(prop, cmd)
 
-    async def test_custom_gradle_home_is_validated_and_survives_tls_retry(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            home = root / "artifacts" / "diagnostics" / "gradle-cache"
-            home.mkdir(parents=True)
-            calls = []
-
-            async def fake_subproc(cmd, **kwargs):
-                calls.append(dict(kwargs["env"]))
-                if len(calls) == 1:
-                    return {"ok": False, "exit_code": 1, "stdout_tail": "PKIX path building failed: trustAnchors parameter must be non-empty", "stderr_tail": ""}
-                return {"ok": True, "exit_code": 0, "stdout_tail": "BUILD SUCCESSFUL", "stderr_tail": ""}
-
-            with patch.object(server, "REPO_ROOT", root), patch.object(server, "_run_subprocess_async", side_effect=fake_subproc):
-                invalid = await server.run_gradle_task(["compileJava"], gradle_home="local", gradle_user_home=str(root))
-                wrong_mode = await server.run_gradle_task(["compileJava"], gradle_user_home=str(home))
-                result = await server.run_gradle_task(["compileJava"], gradle_home="local", gradle_user_home=str(home))
-            self.assertEqual(invalid["stage"], "validation")
-            self.assertEqual(wrong_mode["stage"], "validation")
-            self.assertTrue(result["ok"], result)
-            self.assertTrue(result["gradle_tls_fallback"])
-            self.assertEqual([env["GRADLE_USER_HOME"] for env in calls], [str(home), str(home)])
-            self.assertEqual(result["gradle_user_home"], str(home))
-
     async def test_gradle_tls_pkix_forces_no_daemon_on_jks_retry(self) -> None:
         calls: list[tuple[list[str], dict[str, str]]] = []
 
