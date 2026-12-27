@@ -25,6 +25,9 @@ _SKILL_OR_AUTOMATION_EXACT = frozenset({
     "scripts/git_hook_runner.py",
     "scripts/deslop_check.py",
     "scripts/test_deslop_check.py",
+    "scripts/antigravity_deslop_hook.py",
+    "scripts/test_antigravity_deslop_hook.py",
+    ".agents/hooks.json",
     "Taskfile.yml",
     "docs/development-automation.md",
 })
@@ -32,6 +35,7 @@ _MCP_BRIDGE_UNIT_TESTS = (
     "scripts/mcp/test_bridge_unit.py",
     "scripts/mcp/test_live_lifecycle.py",
     "scripts/test_deslop_check.py",
+    "scripts/test_antigravity_deslop_hook.py",
 )
 
 
@@ -219,12 +223,26 @@ def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
         if p.endswith(".py")
         and (
             p.startswith("scripts/mcp/")
-            or p in {"scripts/git_hook_runner.py", "scripts/deslop_check.py", "scripts/test_deslop_check.py"}
+            or p
+            in {
+                "scripts/git_hook_runner.py",
+                "scripts/deslop_check.py",
+                "scripts/test_deslop_check.py",
+                "scripts/antigravity_deslop_hook.py",
+                "scripts/test_antigravity_deslop_hook.py",
+            }
         )
     ]
     touches_mcp_or_hook = any(
         p.startswith("scripts/mcp/")
-        or p in {"scripts/git_hook_runner.py", "scripts/deslop_check.py", "scripts/test_deslop_check.py"}
+        or p
+        in {
+            "scripts/git_hook_runner.py",
+            "scripts/deslop_check.py",
+            "scripts/test_deslop_check.py",
+            "scripts/antigravity_deslop_hook.py",
+            "scripts/test_antigravity_deslop_hook.py",
+        }
         for p in normalized
     )
     touches_spotless_java = any(

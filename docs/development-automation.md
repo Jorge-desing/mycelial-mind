@@ -41,7 +41,8 @@ Para agentes conectados al bridge del proyecto, `run_preflight_audit(mode="chang
 
 Con `task hooks:install`, `.githooks/pre-commit` y `.githooks/pre-push` delegan en `scripts/git_hook_runner.py`:
 
-- **`pre-commit` (selectivo, `<2 s`):** bloquea cualquier archivo staged bajo `.agent-tmp/`, ejecuta `scripts/validate_agent_skills.py` si se tocan `.agents/`, `scripts/mcp/`, `Taskfile.yml` o `.githooks/`, corre `py_compile` + suite unitaria MCP si cambian `scripts/mcp/`, `scripts/git_hook_runner.py` o `scripts/deslop_check.py`, y emite un aviso no bloqueante (`deslop`) si detecta posibles restos de slop en líneas añadidas del diff staged.
+- **`pre-commit` (selectivo, `<2 s`):** bloquea cualquier archivo staged bajo `.agent-tmp/`, ejecuta `scripts/validate_agent_skills.py` si se tocan `.agents/`, `scripts/mcp/`, `Taskfile.yml` o `.githooks/`, corre `py_compile` + suite unitaria MCP si cambian `scripts/mcp/`, `scripts/git_hook_runner.py`, `scripts/deslop_check.py` o `scripts/antigravity_deslop_hook.py`, y emite un aviso no bloqueante (`deslop`) si detecta posibles restos de slop en líneas añadidas del diff staged.
+- **Hooks de ciclo de vida Antigravity (`.agents/hooks.json`):** `scripts/antigravity_deslop_hook.py` refuerza `deslop` automáticamente para agentes (`SessionStart` + `PostToolUse` sella el hash del diff revisado + `PreToolUse` bloquea `git commit` con cambios Java/Python/PowerShell si hay hallazgos o si el diff actual no fue revisado, salvo `--no-verify`).
 - **`pre-push` (`<3 s`):** ejecuta `python scripts/mcp/codemode_sync.py --check --strict` y las pruebas unitarias del puente MCP antes de publicar.
 - En Windows, los hooks y `scripts/git_hook_runner.py` (`_run-venv-unittest` con `site.addsitedir`) resuelven el intérprete base registrado en `scripts/mcp/.venv/pyvenv.cfg` para evitar fallos `0xC0000142` / `_rust.pyd` de `venvlauncher.exe` bajo shells restringidos.
 

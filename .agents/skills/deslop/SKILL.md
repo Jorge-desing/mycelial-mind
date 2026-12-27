@@ -46,7 +46,14 @@ Aplica las simplificaciones **únicamente** en tu diff y respetando las frontera
 2. Vuelve a correr `run_deslop_check` / `task deslop:check` para confirmar `0` hallazgos evitables.
 3. **Cierre obligatorio estilo `brianlovin/deslop`:** reporta al final únicamente un **resumen compacto de 1 a 3 frases** con lo eliminado o simplificado (o `"Sin slop detectado en el diff."`).
 
-## 3. Relación con Otras Skills
+## 3. Puerta Automática en Antigravity (`.agents/hooks.json`)
+
+El workspace refuerza `deslop` automáticamente para el agente principal y subagentes mediante [hooks.json](../../hooks.json) y [antigravity_deslop_hook.py](../../../scripts/antigravity_deslop_hook.py):
+- **`SessionStart`:** inyecta un recordatorio de sistema al iniciar la conversación.
+- **`PostToolUse`:** al ejecutarse `run_deslop_check` (CodeMode), `deslop_check.py` o `task deslop:check` sin errores, sella el hash SHA-256 del diff inspeccionable actual en `<artifactDirectoryPath>/scratch/.deslop_reviewed.json`.
+- **`PreToolUse` (`run_command`):** antes de cualquier `git commit` con archivos Java/Python/PowerShell inspeccionables, bloquea (`deny`) si `deslop_check.py` detecta hallazgos o si falta el sello de revisión para el hash actual del diff (bypass explícito solo con `--no-verify` ante falsos positivos justificados).
+
+## 4. Relación con Otras Skills
 
 | Skill | Cuándo usarla | Alcance |
 | --- | --- | --- |
