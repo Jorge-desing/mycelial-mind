@@ -641,11 +641,24 @@ async def run_skill_dod(
 ) -> dict[str, Any]:
     """Universal 15/15 skill Definition-of-Done runner dispatching any workspace skill via CodeMode."""
     if skill_name == "neoforge-modding":
-        return await run_modding_dod(include_gradle=include_gradle, dry_run=dry_run)
+        return await run_modding_dod(
+            include_gradle=include_gradle,
+            include_gametests=include_gametests,
+            dry_run=dry_run,
+        )
     if skill_name == "minecraft-world-generation":
-        return await run_worldgen_dod(include_structures=include_gradle, dry_run=dry_run)
+        return await run_worldgen_dod(
+            include_gradle=include_gradle,
+            include_gametests=include_gametests,
+            dry_run=dry_run,
+        )
     if skill_name == "minecraft-testing":
-        return await run_testing_dod(include_junit=include_gradle, test_filter=test_filter, dry_run=dry_run)
+        return await run_testing_dod(
+            include_gradle=include_gradle,
+            include_gametests=include_gametests,
+            test_filter=test_filter,
+            dry_run=dry_run,
+        )
     if skill_name == "minecraft-commands-scripting":
         return await run_commands_dod(dry_run=dry_run)
     if skill_name == "minecraft-imagegen":
