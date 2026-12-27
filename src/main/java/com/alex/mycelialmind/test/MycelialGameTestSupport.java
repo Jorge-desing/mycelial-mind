@@ -84,6 +84,7 @@ final class MycelialGameTestSupport {
                 if (refs > 0) {
                     ARENA_CHUNK_REFS.put(key, refs + 1);
                 } else {
+                    level.setChunkForced(cx, cz, true);
                     level.getChunkSource().addRegionTicket(ARENA_ENTITY_TICKET, cp, 3, cp, true);
                     level.getChunk(cx, cz);
                     ARENA_CHUNK_REFS.put(key, 1);
@@ -91,6 +92,7 @@ final class MycelialGameTestSupport {
                 tracked.add(cp);
             }
         }
+        level.getChunkSource().tick(() -> true, false);
         return tracked;
     }
 
@@ -115,6 +117,7 @@ final class MycelialGameTestSupport {
             int refs = ARENA_CHUNK_REFS.getOrDefault(key, 0);
             if (refs <= 1) {
                 ARENA_CHUNK_REFS.remove(key);
+                level.setChunkForced(cp.x, cp.z, false);
                 level.getChunkSource().removeRegionTicket(ARENA_ENTITY_TICKET, cp, 3, cp, true);
             } else {
                 ARENA_CHUNK_REFS.put(key, refs - 1);

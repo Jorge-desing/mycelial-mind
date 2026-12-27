@@ -1382,15 +1382,15 @@ public final class HomeostasisAndHyphalGameTests {
             timeoutTicks = 240)
     public static void hyphalFilamentEntitySimulatesVerletAndSnapsWhenAnchorBreaks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 4, 16, 12, 20);
-        BlockPos anchorA = helper.absolutePos(new BlockPos(8, 15, 16));
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -2, 6, -2, 4);
+        BlockPos anchorA = helper.absolutePos(new BlockPos(0, 15, 1));
         BlockPos anchorB = anchorA.offset(4, 0, 0);
         final com.alex.mycelialmind.entity.HyphalVeinEntity[] strandRef =
                 new com.alex.mycelialmind.entity.HyphalVeinEntity[1];
 
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
-                        entityChunksReady(level, anchorA.offset(2, 0, 0), 4),
+                        entityChunksReady(level, anchorA.offset(2, 0, 0), 2),
                         "Expected entity-ticking chunks around Verlet filament arena."))
                 .thenExecute(() -> {
                     for (int dx = 0; dx <= 4; dx++) {

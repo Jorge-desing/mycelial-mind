@@ -1631,7 +1631,7 @@ public final class EntityAiAndCombatGameTests {
     public static void chimeraGeneRerollRankEvolutionAndAutonomousMutation(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(new BlockPos(3, 1, 3));
-        List<ChunkPos> forced = forceArenaChunks(helper, -9, 15, -9, 15);
+        List<ChunkPos> forced = forceArenaChunks(helper, -4, 10, -4, 10);
         MycelialChimeraEntity[] chimera = new MycelialChimeraEntity[1];
         SporelingEntity[] hostile = new SporelingEntity[1];
         double[] health = new double[3];
@@ -1639,7 +1639,7 @@ public final class EntityAiAndCombatGameTests {
 
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
-                        entityChunksReady(level, center, 12), "Chimera arena chunks must be entity-ticking"))
+                        entityChunksReady(level, center, 4), "Chimera arena chunks must be entity-ticking"))
                 .thenExecute(() -> {
                     chimera[0] = helper.spawnWithNoFreeWill(ModEntities.MYCELIAL_CHIMERA.get(), 3, 1, 3);
                     chimera[0].setNoGravity(true);

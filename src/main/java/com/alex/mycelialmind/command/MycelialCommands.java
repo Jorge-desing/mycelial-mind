@@ -163,8 +163,45 @@ public final class MycelialCommands {
                         .then(Commands.literal("cycles").executes(ctx -> verifyCycles(ctx.getSource())))
                         .then(Commands.literal("colony").executes(ctx -> verifyColony(ctx.getSource())))
                         .then(Commands.literal("sinkhole").executes(ctx -> verifySinkhole(ctx.getSource())))
+                        .then(Commands.literal("epigenetics").executes(ctx -> verifyEpigenetics(ctx.getSource())))
                         .then(Commands.literal("worldgen").executes(ctx -> runWorldgenAudit(ctx.getSource(), 6, 64)))
                         .then(Commands.literal("all").executes(ctx -> verifyAll(ctx.getSource()))))
+                .then(Commands.literal("epigenetics")
+                        .then(Commands.literal("status")
+                                .requires(src ->
+                                        MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_STATUS))
+                                .executes(ctx -> reportEpigeneticsStatus(
+                                        ctx.getSource(),
+                                        BlockPos.containing(ctx.getSource().getPosition())))
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .executes(ctx -> reportEpigeneticsStatus(
+                                                ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos")))))
+                        .then(Commands.literal("set")
+                                .requires(src ->
+                                        MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
+                                .then(Commands.argument("spore", DoubleArgumentType.doubleArg(0.0D, 100.0D))
+                                        .then(Commands.argument("trauma", DoubleArgumentType.doubleArg(0.0D, 100.0D))
+                                                .executes(ctx -> setEpigeneticsCmd(
+                                                        ctx.getSource(),
+                                                        DoubleArgumentType.getDouble(ctx, "spore"),
+                                                        DoubleArgumentType.getDouble(ctx, "trauma"),
+                                                        BlockPos.containing(
+                                                                ctx.getSource().getPosition())))
+                                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                                        .executes(ctx -> setEpigeneticsCmd(
+                                                                ctx.getSource(),
+                                                                DoubleArgumentType.getDouble(ctx, "spore"),
+                                                                DoubleArgumentType.getDouble(ctx, "trauma"),
+                                                                BlockPosArgument.getLoadedBlockPos(ctx, "pos")))))))
+                        .then(Commands.literal("reset")
+                                .requires(src ->
+                                        MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
+                                .executes(ctx -> resetEpigeneticsCmd(
+                                        ctx.getSource(),
+                                        BlockPos.containing(ctx.getSource().getPosition())))
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .executes(ctx -> resetEpigeneticsCmd(
+                                                ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"))))))
                 .then(Commands.literal("filament")
                         .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("anchorA", BlockPosArgument.blockPos())
@@ -3041,5 +3078,95 @@ public final class MycelialCommands {
         }
         source.sendSuccess(() -> Component.literal(sb.toString()).withStyle(ChatFormatting.LIGHT_PURPLE), false);
         return 1;
+    }
+
+    private static int reportEpigeneticsStatus(CommandSourceStack source, BlockPos pos) {
+        ServerLevel level = source.getLevel();
+        var chunk = level.getChunkAt(pos);
+        var data = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
+        data.applyPassiveDecay(level.getGameTime());
+        source.sendSuccess(
+                () -> Component.literal(String.format(
+                                "[Mycelial Epigenetics] chunk=(%d,%d) state=%s spore=%.1f trauma=%.1f spread=%.2fx turret=%.2fx",
+                                chunk.getPos().x,
+                                chunk.getPos().z,
+                                data.getEpigeneticStateId(),
+                                data.getSporeSaturation(),
+                                data.getPurificationTrauma(),
+                                data.computeSpreadMultiplier(),
+                                data.computeTurretCadenceMultiplier()))
+                        .withStyle(ChatFormatting.AQUA),
+                false);
+        return 1;
+    }
+
+    private static int setEpigeneticsCmd(CommandSourceStack source, double spore, double trauma, BlockPos pos) {
+        ServerLevel level = source.getLevel();
+        var chunk = level.getChunkAt(pos);
+        var data = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
+        data.reset();
+        long tick = level.getGameTime();
+        if (spore > 0.0D) {
+            data.recordSporeActivity((float) spore, tick);
+        }
+        if (trauma > 0.0D) {
+            data.recordPurificationTrauma((float) trauma, tick);
+        }
+        chunk.setUnsaved(true);
+        return pass(
+                source,
+                String.format(
+                        "[Mycelial Epigenetics] chunk=(%d,%d) updated: state=%s spore=%.1f trauma=%.1f",
+                        chunk.getPos().x,
+                        chunk.getPos().z,
+                        data.getEpigeneticStateId(),
+                        data.getSporeSaturation(),
+                        data.getPurificationTrauma()));
+    }
+
+    private static int resetEpigeneticsCmd(CommandSourceStack source, BlockPos pos) {
+        ServerLevel level = source.getLevel();
+        var chunk = level.getChunkAt(pos);
+        var data = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
+        data.reset();
+        chunk.setUnsaved(true);
+        return pass(
+                source,
+                String.format(
+                        "[Mycelial Epigenetics] chunk=(%d,%d) reset to balanced.", chunk.getPos().x, chunk.getPos().z));
+    }
+
+    private static int verifyEpigenetics(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        BlockPos pos = BlockPos.containing(source.getPosition());
+        var chunk = level.getChunkAt(pos);
+        var data = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
+        CompoundTag snapshot = data.serializeNBT(level.registryAccess());
+        long tick = level.getGameTime();
+        try {
+            data.reset();
+            data.recordSporeActivity(80.0F, tick);
+            boolean hyperOk = data.isHyperSaturated() && data.computeSpreadMultiplier() > 1.3D;
+            float drained = data.assimilateSporeSaturation(60.0F, tick + 1L);
+            data.recordPurificationTrauma(85.0F, tick + 2L);
+            boolean scarOk = data.isCauterizedScar() && data.computeTurretCadenceMultiplier() < 1.0F;
+            data.reset();
+            boolean resetOk = "balanced".equals(data.getEpigeneticStateId());
+            if (!hyperOk || drained <= 0.0F || !scarOk || !resetOk) {
+                return fail(
+                        source,
+                        String.format(
+                                "[Mycelial Verify] epigenetics failed: hyper=%s drained=%.1f scar=%s reset=%s",
+                                hyperOk, drained, scarOk, resetOk));
+            }
+            return pass(
+                    source,
+                    String.format(
+                            "[Mycelial Verify] epigenetics PASSED (chunk=%d,%d, drained=%.1f).",
+                            chunk.getPos().x, chunk.getPos().z, drained));
+        } finally {
+            data.deserializeNBT(level.registryAccess(), snapshot);
+            chunk.setUnsaved(true);
+        }
     }
 }

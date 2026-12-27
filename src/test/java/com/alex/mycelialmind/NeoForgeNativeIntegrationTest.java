@@ -468,4 +468,35 @@ class NeoForgeNativeIntegrationTest {
         assertFalse(
                 com.alex.mycelialmind.colony.ColonySymbioticResonance.canHarvestSeveredHypha(true, true, true, 0.5F));
     }
+
+    @Test
+    void chunkEpigeneticsSpreadTurretCadenceAndResetBoundariesWork() {
+        var data = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        assertEquals(1.0D, data.computeSpreadMultiplier(), 1.0e-6D);
+        assertEquals(1.0F, data.computeTurretCadenceMultiplier(), 1.0e-6F);
+        assertEquals(0.0F, data.computeMobRegenBonusPerPulse(), 1.0e-6F);
+
+        data.recordSporeActivity(90.0F, 100L);
+        assertTrue(data.isHyperSaturated());
+        assertTrue(data.computeSpreadMultiplier() > 1.3D);
+        assertTrue(data.computeMobRegenBonusPerPulse() > 0.5F);
+        assertEquals(1.0F, data.computeTurretCadenceMultiplier(), 1.0e-6F);
+
+        data.recordPurificationTrauma(95.0F, 150L);
+        data.assimilateSporeSaturation(60.0F, 160L);
+        assertTrue(data.isCauterizedScar());
+        assertEquals(0.85F, data.computeTurretCadenceMultiplier(), 1.0e-6F);
+        assertTrue(data.computeSpreadMultiplier() <= 0.70D);
+
+        float drainedTrauma = data.consumePurificationTrauma(20.0F, 180L);
+        assertEquals(20.0F, drainedTrauma, 1.0e-4F);
+
+        data.applyPassiveDecay(180L + com.alex.mycelialmind.world.ChunkEpigeneticsData.DECAY_INTERVAL_TICKS * 2);
+        assertTrue(data.getPurificationTrauma() < 75.0F);
+
+        data.reset();
+        assertEquals(0.0F, data.getSporeSaturation(), 1.0e-6F);
+        assertEquals(0.0F, data.getPurificationTrauma(), 1.0e-6F);
+        assertEquals("balanced", data.getEpigeneticStateId());
+    }
 }
