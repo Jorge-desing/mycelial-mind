@@ -1,0 +1,36 @@
+{
+  "deslop-precommit-gate": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python ../scripts/antigravity_deslop_hook.py",
+        "timeout": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ../scripts/antigravity_deslop_hook.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "run_command|call_mcp_tool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ../scripts/antigravity_deslop_hook.py",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
