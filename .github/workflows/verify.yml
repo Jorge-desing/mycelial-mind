@@ -128,7 +128,7 @@ jobs:
     name: Asset checks
     needs: changes
     if: needs.changes.outputs.assets == 'true'
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -139,43 +139,8 @@ jobs:
           version: '0.13.9'
           enable-cache: true
       - name: Verify models, textures, and particles
-        shell: bash
-        run: |
-          set -euo pipefail
-          uv sync --locked
-          tmpdir="$(mktemp -d)"
-          trap 'rm -rf "$tmpdir"' EXIT
-
-          run_studio() {
-            local name="$1"
-            local check_args=("--check")
-            if [ "$name" = "texture" ]; then
-              check_args+=("--pbr")
-            fi
-            {
-              uv run --locked --no-sync python -m unittest discover -s "scripts/${name}_studio/tests" -v
-              uv run --locked --no-sync python "scripts/${name}_studio/build_${name}s.py" "${check_args[@]}"
-            } >"$tmpdir/${name}.log" 2>&1
-          }
-
-          pids=()
-          for studio in model texture particle; do
-            run_studio "$studio" &
-            pids+=("$!")
-          done
-
-          failed=0
-          studios=(model texture particle)
-          for i in "${!pids[@]}"; do
-            if ! wait "${pids[$i]}"; then
-              failed=1
-            fi
-            echo "=== ${studios[$i]}_studio ==="
-            cat "$tmpdir/${studios[$i]}.log"
-          done
-          exit "$failed"
+        run: ./scripts/Verify-Assets.ps1
       - name: Confirm checks leave versioned files intact
-        shell: bash
         run: git diff --exit-code HEAD
 
   gradle:
