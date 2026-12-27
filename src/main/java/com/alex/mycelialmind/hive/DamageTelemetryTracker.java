@@ -969,6 +969,8 @@ public final class DamageTelemetryTracker {
                     0.4,
                     0.04);
             ChunkEpigeneticsData.recordPurificationTrauma(serverLevel, pos, 22.0F);
+            com.alex.mycelialmind.world.StructureAssimilationDirector.tryPurifyAssimilatedChunk(
+                    serverLevel, pos, event.getPlayer());
             serverLevel.sendParticles(
                     ModParticles.SYNAPSE_SPARK.get(),
                     pos.getX() + 0.5,

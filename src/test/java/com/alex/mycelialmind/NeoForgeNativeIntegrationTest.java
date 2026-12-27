@@ -499,4 +499,47 @@ class NeoForgeNativeIntegrationTest {
         assertEquals(0.0F, data.getPurificationTrauma(), 1.0e-6F);
         assertEquals("balanced", data.getEpigeneticStateId());
     }
+
+    @Test
+    void structureAssimilationEngineAndChunkPersistenceWork() {
+        var village =
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId("minecraft:village_plains");
+        assertEquals(com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.VILLAGE, village);
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.MINESHAFT,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId("minecraft:mineshaft_mesa"));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId("minecraft:ancient_city"));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.MINESHAFT,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyBlockSignature(1, 3, 0));
+
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.AssimilationStage.HIJACKED,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(75.0F));
+        assertTrue(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeThreatMultiplier(village, 75.0F) > 1.15D);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(village, true, false, 80.0F),
+                1.0e-6F);
+
+        var data = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        data.setStructureAssimilation(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM, 45.0F, 100L);
+        data.advanceStructureAssimilation(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM, 30.0F, 120L);
+        assertEquals(75.0F, data.getAssimilationProgress(), 1.0e-4F);
+
+        var outcome = com.alex.mycelialmind.hive.StructureAssimilationEngine.evaluatePurification(
+                data.getAssimilatedArchetype(), data.getAssimilationProgress());
+        assertTrue(outcome.collapsed());
+        assertTrue(outcome.magicStimulusReduction() > 10.0D);
+
+        data.cauterizeStructureAssimilation(outcome.traumaApplied(), outcome.cauterizeDurationTicks(), 200L);
+        assertEquals(0.0F, data.getAssimilationProgress(), 1.0e-6F);
+        assertTrue(data.isAssimilationCauterized(300L));
+        assertTrue(data.isCauterizedScar());
+    }
 }

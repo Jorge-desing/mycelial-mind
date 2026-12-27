@@ -2,6 +2,8 @@ package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.hive.AdaptationCounterWindow;
+import com.alex.mycelialmind.hive.StructureAssimilationEngine;
+import com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype;
 import com.alex.mycelialmind.registry.ModAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -30,11 +32,17 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
     private static final String TAG_SPORE_SATURATION = "SporeSaturation";
     private static final String TAG_PURIFICATION_TRAUMA = "PurificationTrauma";
     private static final String TAG_LAST_UPDATED_TICK = "LastUpdatedTick";
+    private static final String TAG_ASSIMILATED_ARCHETYPE = "AssimilatedArchetype";
+    private static final String TAG_ASSIMILATION_PROGRESS = "AssimilationProgress";
+    private static final String TAG_ASSIMILATION_CAUTERIZED_UNTIL = "AssimilationCauterizedUntil";
 
     private float sporeSaturation = 0.0F;
     private float purificationTrauma = 0.0F;
     private long lastUpdatedTick = 0L;
     private long lastCauterizationEchoTick = -1L;
+    private StructureArchetype assimilatedArchetype = StructureArchetype.NONE;
+    private float assimilationProgress = 0.0F;
+    private long assimilationCauterizedUntilTick = 0L;
 
     public float getSporeSaturation() {
         return sporeSaturation;
@@ -52,11 +60,60 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         return lastCauterizationEchoTick;
     }
 
+    public StructureArchetype getAssimilatedArchetype() {
+        return assimilatedArchetype;
+    }
+
+    public float getAssimilationProgress() {
+        return assimilationProgress;
+    }
+
+    public long getAssimilationCauterizedUntilTick() {
+        return assimilationCauterizedUntilTick;
+    }
+
+    public boolean isAssimilationCauterized(long gameTick) {
+        return this.assimilationCauterizedUntilTick > gameTick;
+    }
+
+    public void setStructureAssimilation(StructureArchetype archetype, float progress, long gameTick) {
+        this.assimilatedArchetype = archetype == null ? StructureArchetype.NONE : archetype;
+        this.assimilationProgress = this.assimilatedArchetype == StructureArchetype.NONE ? 0.0F : clamp(progress);
+        this.lastUpdatedTick = Math.max(this.lastUpdatedTick, gameTick);
+    }
+
+    public void advanceStructureAssimilation(StructureArchetype archetype, float delta, long gameTick) {
+        if (archetype == null
+                || archetype == StructureArchetype.NONE
+                || delta <= 0.0F
+                || isAssimilationCauterized(gameTick)) {
+            return;
+        }
+        if (this.assimilatedArchetype == StructureArchetype.NONE) {
+            this.assimilatedArchetype = archetype;
+        }
+        this.assimilationProgress =
+                Math.min(StructureAssimilationEngine.MAX_PROGRESS, this.assimilationProgress + delta);
+        this.lastUpdatedTick = Math.max(this.lastUpdatedTick, gameTick);
+    }
+
+    public void cauterizeStructureAssimilation(float traumaDelta, long cauterizeDurationTicks, long gameTick) {
+        this.assimilationProgress = 0.0F;
+        if (cauterizeDurationTicks > 0L) {
+            this.assimilationCauterizedUntilTick =
+                    Math.max(this.assimilationCauterizedUntilTick, gameTick + cauterizeDurationTicks);
+        }
+        recordPurificationTrauma(traumaDelta, gameTick);
+    }
+
     public void reset() {
         this.sporeSaturation = 0.0F;
         this.purificationTrauma = 0.0F;
         this.lastUpdatedTick = 0L;
         this.lastCauterizationEchoTick = -1L;
+        this.assimilatedArchetype = StructureArchetype.NONE;
+        this.assimilationProgress = 0.0F;
+        this.assimilationCauterizedUntilTick = 0L;
     }
 
     /**
@@ -291,6 +348,15 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         tag.putFloat(TAG_SPORE_SATURATION, this.sporeSaturation);
         tag.putFloat(TAG_PURIFICATION_TRAUMA, this.purificationTrauma);
         tag.putLong(TAG_LAST_UPDATED_TICK, this.lastUpdatedTick);
+        if (this.assimilatedArchetype != StructureArchetype.NONE) {
+            tag.putString(TAG_ASSIMILATED_ARCHETYPE, this.assimilatedArchetype.id());
+        }
+        if (this.assimilationProgress > 0.0F) {
+            tag.putFloat(TAG_ASSIMILATION_PROGRESS, this.assimilationProgress);
+        }
+        if (this.assimilationCauterizedUntilTick > 0L) {
+            tag.putLong(TAG_ASSIMILATION_CAUTERIZED_UNTIL, this.assimilationCauterizedUntilTick);
+        }
         return tag;
     }
 
@@ -299,5 +365,12 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         this.sporeSaturation = clamp(nbt.getFloat(TAG_SPORE_SATURATION));
         this.purificationTrauma = clamp(nbt.getFloat(TAG_PURIFICATION_TRAUMA));
         this.lastUpdatedTick = Math.max(0L, nbt.getLong(TAG_LAST_UPDATED_TICK));
+        this.assimilatedArchetype = nbt.contains(TAG_ASSIMILATED_ARCHETYPE)
+                ? StructureArchetype.fromId(nbt.getString(TAG_ASSIMILATED_ARCHETYPE))
+                : StructureArchetype.NONE;
+        this.assimilationProgress = this.assimilatedArchetype == StructureArchetype.NONE
+                ? 0.0F
+                : clamp(nbt.getFloat(TAG_ASSIMILATION_PROGRESS));
+        this.assimilationCauterizedUntilTick = Math.max(0L, nbt.getLong(TAG_ASSIMILATION_CAUTERIZED_UNTIL));
     }
 }

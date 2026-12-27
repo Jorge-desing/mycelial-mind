@@ -2553,5 +2553,16 @@
   "trait_t2.mycelialmind.flanking_swarm": "Flanking Swarm",
   "trait_t2.mycelialmind.phalanx_breach": "Phalanx Breach",
   "trait_t2.mycelialmind.psychic_disrupt": "Psychic Disrupt",
+  "jade.mycelialmind.structure_assimilation": "Structure Assimilation: %s (%s%%)",
+  "jade.mycelialmind.structure_cauterized": "Structure Cauterized: %s",
+  "message.mycelialmind.scanner_structure_assimilation": "[Bio-Scanner] Structure Assimilation: %s [%s, %s%%]",
+  "message.mycelialmind.scanner_structure_cauterized": "[Bio-Scanner] Structure Cauterized: %s (%ss immunity)",
+  "mycelialmind.assimilation_stage.dormant": "Dormant",
+  "mycelialmind.assimilation_stage.hijacked": "Hijacked",
+  "mycelialmind.assimilation_stage.parasitized": "Parasitized",
+  "mycelialmind.structure_archetype.ancient_sanctum": "Ancient Sanctum",
+  "mycelialmind.structure_archetype.mineshaft": "Mineshaft",
+  "mycelialmind.structure_archetype.none": "None",
+  "mycelialmind.structure_archetype.village": "Village",
   "trait_t2.mycelialmind.pyro_surge": "Pyro Surge"
 }

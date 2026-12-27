@@ -449,6 +449,10 @@ public class SynapticNodeBlockEntity extends BlockEntity {
             PurificationZoneTracker tracker,
             SynapticNodeType nodeType,
             List<BlockPos> linked) {
+        if (be.tickCounter % 100 == 0) {
+            com.alex.mycelialmind.world.StructureAssimilationDirector.tickHostileNodeAssimilation(
+                    serverLevel, pos, be, tracker);
+        }
         boolean slowedBySymbiotic = tracker.hasNearbySymbioticNode(pos, 32);
         if (nodeType == SynapticNodeType.SENTINEL) {
             tickSentinelNode(serverLevel, pos, be);

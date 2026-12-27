@@ -333,6 +333,20 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                     MycelialText.nodeType(node.getNodeType()),
                     node.getBiomassCharge(),
                     MycelialText.strain(node.getSchismStrain())));
+            var serverData = accessor.getServerData();
+            if (serverData.getBoolean("AssimilationCauterized")) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.structure_cauterized",
+                        Component.translatable(
+                                "mycelialmind.structure_archetype." + serverData.getString("AssimilatedArchetype"))));
+            } else if (serverData.contains("AssimilatedArchetype")
+                    && !"none".equals(serverData.getString("AssimilatedArchetype"))) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.structure_assimilation",
+                        Component.translatable(
+                                "mycelialmind.structure_archetype." + serverData.getString("AssimilatedArchetype")),
+                        serverData.getInt("AssimilationProgress")));
+            }
             if (node.getNodeType() != SynapticNodeType.SYMBIOTIC) {
                 return;
             }
@@ -701,6 +715,10 @@ public final class MycelialJadePlugin implements IWailaPlugin {
         data.putInt("ChunkSpore", Math.round(epigenetics.getSporeSaturation()));
         data.putInt("ChunkTrauma", Math.round(epigenetics.getPurificationTrauma()));
         data.putString("EpigeneticState", epigenetics.getEpigeneticStateId());
+        data.putString(
+                "AssimilatedArchetype", epigenetics.getAssimilatedArchetype().id());
+        data.putInt("AssimilationProgress", Math.round(epigenetics.getAssimilationProgress()));
+        data.putBoolean("AssimilationCauterized", epigenetics.isAssimilationCauterized(serverLevel.getGameTime()));
     }
 
     public enum EpigeneticsServerDataProvider implements IServerDataProvider<BlockAccessor> {

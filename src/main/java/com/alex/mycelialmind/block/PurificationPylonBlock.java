@@ -297,6 +297,7 @@ public class PurificationPylonBlock extends AbstractZoneFocusBlock {
             level.playSound(null, pos, ModSounds.PURIFICATION_PYLON_PULSE.get(), SoundSource.BLOCKS, 0.6F, 1.05F);
             com.alex.mycelialmind.world.ChunkEpigeneticsData.recordPurificationTrauma(level, pos, 6.0F);
         }
+        com.alex.mycelialmind.world.StructureAssimilationDirector.tryPurifyAssimilatedChunk(level, pos, null);
         drainPylonFocusIfNeeded(level, state, pos, tracker, focus, tier, purifiedAny, hasAmberConduit);
         emitActivePylonParticles(level, pos, focus);
         level.scheduleTick(pos, this, 40);

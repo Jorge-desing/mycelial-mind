@@ -953,6 +953,7 @@ public class BioScannerItem extends Item {
                         String.format("%.0f", epigenetics.getPurificationTrauma()),
                         String.format("%.2f", epigenetics.computeSpreadMultiplier()))
                 .withStyle(ChatFormatting.GREEN));
+        reportStructureAssimilationTelemetry(serverLevel, player, epigenetics);
         reportColonyResonanceTelemetry(serverLevel, player, epigenetics);
         reportEndgameEpigeneticsTelemetry(serverLevel, player, epigenetics);
         var accent = hive.getArchitecturalAccent();
@@ -969,6 +970,31 @@ public class BioScannerItem extends Item {
         if (hive.isDeceptionActive(serverLevel.getGameTime())) {
             player.sendSystemMessage(Component.translatable("message.mycelialmind.scanner_hyphal_deception_active")
                     .withStyle(ChatFormatting.GOLD));
+        }
+    }
+
+    private static void reportStructureAssimilationTelemetry(
+            ServerLevel serverLevel, Player player, com.alex.mycelialmind.world.ChunkEpigeneticsData epigenetics) {
+        var archetype = epigenetics.getAssimilatedArchetype();
+        long now = serverLevel.getGameTime();
+        if (epigenetics.isAssimilationCauterized(now)) {
+            long remSeconds = Math.max(1L, (epigenetics.getAssimilationCauterizedUntilTick() - now) / 20L);
+            player.sendSystemMessage(Component.translatable(
+                            "message.mycelialmind.scanner_structure_cauterized",
+                            Component.translatable("mycelialmind.structure_archetype." + archetype.id()),
+                            remSeconds)
+                    .withStyle(ChatFormatting.AQUA));
+            return;
+        }
+        if (archetype != com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.NONE) {
+            var stage = com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(
+                    epigenetics.getAssimilationProgress());
+            player.sendSystemMessage(Component.translatable(
+                            "message.mycelialmind.scanner_structure_assimilation",
+                            Component.translatable("mycelialmind.structure_archetype." + archetype.id()),
+                            Component.translatable("mycelialmind.assimilation_stage." + stage.id()),
+                            Math.round(epigenetics.getAssimilationProgress()))
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
     }
 

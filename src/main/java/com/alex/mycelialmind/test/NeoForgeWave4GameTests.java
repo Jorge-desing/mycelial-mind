@@ -663,4 +663,64 @@ public final class NeoForgeWave4GameTests {
             colonyStore.resetAll();
         }
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "neoforge_wave4_structure_assimilation")
+    public static void functionalStructureAssimilationAndPurificationCauterizationWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        var chunk = level.getChunkAt(origin);
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(level, origin);
+        var snapshot = epigenetics.serializeNBT(level.registryAccess());
+        try {
+            hive.resetAll();
+            epigenetics.reset();
+            level.setBlockAndUpdate(
+                    origin.east(1), net.minecraft.world.level.block.Blocks.HAY_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(
+                    origin.east(2), net.minecraft.world.level.block.Blocks.COMPOSTER.defaultBlockState());
+            level.setBlockAndUpdate(
+                    origin,
+                    com.alex.mycelialmind.registry.ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
+
+            var detected = com.alex.mycelialmind.world.StructureAssimilationDirector.detectArchetype(level, origin);
+            helper.assertTrue(
+                    detected == com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.VILLAGE,
+                    "Signature village blocks must classify chunk as VILLAGE (got=" + detected + ").");
+
+            if (level.getBlockEntity(origin)
+                    instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity node) {
+                var tracker = com.alex.mycelialmind.world.PurificationZoneTracker.get(level);
+                for (int i = 0; i < 8; i++) {
+                    com.alex.mycelialmind.world.StructureAssimilationDirector.tickHostileNodeAssimilation(
+                            level, origin, node, tracker);
+                }
+            }
+            helper.assertTrue(
+                    epigenetics.getAssimilationProgress()
+                            >= com.alex.mycelialmind.hive.StructureAssimilationEngine.PARASITIZED_THRESHOLD,
+                    "Hostile node assimilation ticks must push chunk to at least PARASITIZED.");
+
+            hive.recordStimulus(com.alex.mycelialmind.hive.StimulusType.MELEE, 80.0D, level.getGameTime());
+            double threatBefore = hive.getThreatLevel();
+            var outcome = com.alex.mycelialmind.world.StructureAssimilationDirector.tryPurifyAssimilatedChunk(
+                    level, origin, null);
+            helper.assertTrue(outcome.collapsed(), "Purification must collapse parasitized structure assimilation.");
+            helper.assertTrue(
+                    epigenetics.getAssimilationProgress() == 0.0F
+                            && epigenetics.isAssimilationCauterized(level.getGameTime()),
+                    "Purification must reset progress and apply cauterization immunity.");
+            helper.assertTrue(
+                    hive.getThreatLevel() < threatBefore, "Collapsing village assimilation must reduce hive threat.");
+
+            helper.succeed();
+        } finally {
+            epigenetics.deserializeNBT(level.registryAccess(), snapshot);
+            chunk.setUnsaved(true);
+            hive.resetAll();
+        }
+    }
 }
