@@ -33,6 +33,8 @@ jobs:
       automation: ${{ steps.filter.outputs.automation }}
       assets: ${{ steps.filter.outputs.assets }}
       gradle: ${{ steps.filter.outputs.gradle }}
+      gametests: ${{ steps.filter.outputs.gametests }}
+      publish_dry_run: ${{ steps.filter.outputs.publish_dry_run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -48,6 +50,8 @@ jobs:
             echo "automation=true" >> "$GITHUB_OUTPUT"
             echo "assets=true" >> "$GITHUB_OUTPUT"
             echo "gradle=true" >> "$GITHUB_OUTPUT"
+            echo "gametests=true" >> "$GITHUB_OUTPUT"
+            echo "publish_dry_run=true" >> "$GITHUB_OUTPUT"
           }
 
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -87,6 +91,8 @@ jobs:
           echo "automation=$(has_match '^(scripts/|\.agents/|renovate\.json$|\.github/workflows/verify\.yml$)')" >> "$GITHUB_OUTPUT"
           echo "assets=$(has_match '^(scripts/(model|texture|particle)_studio/|scripts/Verify-Assets\.ps1$|pyproject\.toml$|uv\.lock$|src/main/resources/assets/|src/generated/resources/assets/|\.github/workflows/verify\.yml$)')" >> "$GITHUB_OUTPUT"
           echo "gradle=$(has_match '^(src/|gradle/|gradle\.properties$|build\.gradle$|settings\.gradle$|gradlew(\.bat)?$|config/|rewrite\.yml$|\.github/workflows/verify\.yml$)')" >> "$GITHUB_OUTPUT"
+          echo "gametests=$(has_match '^(src/main/|src/generated/|gradle/|gradle\.properties$|build\.gradle$|settings\.gradle$|gradlew(\.bat)?$|\.github/workflows/verify\.yml$)')" >> "$GITHUB_OUTPUT"
+          echo "publish_dry_run=$(has_match '^(build\.gradle$|gradle\.properties$|settings\.gradle$|\.github/workflows/verify\.yml$)')" >> "$GITHUB_OUTPUT"
 
   automation-config:
     name: Validate automation config
@@ -160,15 +166,39 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Cache ModDev artifacts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            build/moddev/artifacts
+            .gradle/*/executionHistory
+          key: ${{ runner.os }}-moddev-artifacts-v1-${{ hashFiles('gradle.properties', 'build.gradle', 'src/main/resources/META-INF/accesstransformer.cfg') }}
+          restore-keys: |
+            ${{ runner.os }}-moddev-artifacts-v1-${{ hashFiles('gradle.properties') }}-
+            ${{ runner.os }}-moddev-artifacts-v1-
       - name: Run JUnit, build, GameTests, and release dry-run
         id: gradle-verification
         shell: bash
+        env:
+          RUN_GAMETESTS: ${{ needs.changes.outputs.gametests }}
+          RUN_PUBLISH_DRY_RUN: ${{ needs.changes.outputs.publish_dry_run }}
         run: |
           set -euo pipefail
           chmod +x ./gradlew
-          ./gradlew --console=plain --max-workers=4 -Dorg.gradle.jvmargs=-Xmx3G --no-daemon build runGameTestServer publishMods -PpublishDryRun=true 2>&1 | tee gradle-ci.log
-          grep -Eq 'All [1-9][0-9]* required tests passed' gradle-ci.log
-          grep -Fq 'Dry run publishGithub' gradle-ci.log
+          TASKS=(build)
+          if [ "$RUN_GAMETESTS" = "true" ]; then
+            TASKS+=(runGameTestServer)
+          fi
+          if [ "$RUN_PUBLISH_DRY_RUN" = "true" ]; then
+            TASKS+=(publishMods -PpublishDryRun=true)
+          fi
+          ./gradlew --console=plain --max-workers=4 "-Dorg.gradle.jvmargs=-Xmx3G -XX:TieredStopAtLevel=1 -XX:+UseParallelGC" --no-daemon -x downloadAssets "${TASKS[@]}" 2>&1 | tee gradle-ci.log
+          if [ "$RUN_GAMETESTS" = "true" ]; then
+            grep -Eq 'All [1-9][0-9]* required tests passed' gradle-ci.log
+          fi
+          if [ "$RUN_PUBLISH_DRY_RUN" = "true" ]; then
+            grep -Fq 'Dry run publishGithub' gradle-ci.log
+          fi
       - name: Upload verification reports
         if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
