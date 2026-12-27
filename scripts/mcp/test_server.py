@@ -324,7 +324,7 @@ async def verify_code_mode(ci_mode: bool = False) -> None:
             res_tools_raw = await client.read_resource("mycelial://bridge/tools")
             first_item = res_tools_raw[0] if isinstance(res_tools_raw, list) else res_tools_raw.contents[0]
             res_tools = json.loads(first_item.text)
-            assert res_tools.get("count") == 87, res_tools
+            assert res_tools.get("count") == 88, res_tools
             res_mem_raw = await client.read_resource("mycelial://memory/summary")
             mem_item = res_mem_raw[0] if isinstance(res_mem_raw, list) else res_mem_raw.contents[0]
             assert "Estado Vigente" in mem_item.text, mem_item.text

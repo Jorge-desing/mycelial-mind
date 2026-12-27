@@ -32,6 +32,7 @@ __all__ = [
     "run_testing_dod",
     "run_commands_dod",
     "run_imagegen_dod",
+    "run_skill_dod",
     "audit_codemode_sync",
     "run_deslop_check",
     "run_preflight_audit",
@@ -630,9 +631,99 @@ async def run_imagegen_dod(
     return await _execute_skill_dod("minecraft-imagegen", dry_run, steps)
 
 
+@_s._tool(tags={"skills", "diagnostics", "meta"})
+async def run_skill_dod(
+    skill_name: str,
+    dry_run: bool = False,
+    include_gradle: bool = False,
+    include_gametests: bool = False,
+    test_filter: str = "",
+) -> dict[str, Any]:
+    """Universal 15/15 skill Definition-of-Done runner dispatching any workspace skill via CodeMode."""
+    if skill_name == "neoforge-modding":
+        return await run_modding_dod(include_gradle=include_gradle, dry_run=dry_run)
+    if skill_name == "minecraft-world-generation":
+        return await run_worldgen_dod(include_structures=include_gradle, dry_run=dry_run)
+    if skill_name == "minecraft-testing":
+        return await run_testing_dod(include_junit=include_gradle, test_filter=test_filter, dry_run=dry_run)
+    if skill_name == "minecraft-commands-scripting":
+        return await run_commands_dod(dry_run=dry_run)
+    if skill_name == "minecraft-imagegen":
+        return await run_imagegen_dod(dry_run=dry_run)
+
+    steps_by_skill: dict[str, list[tuple[str, Callable[[], Any]]]] = {
+        "mycelial-texture-studio": [
+            ("texture_studio", lambda: _s.run_texture_studio(check_only=True)),
+            ("assets", lambda: _s.audit_mod_assets()),
+        ],
+        "mycelial-model-studio": [
+            ("model_studio", lambda: _s.run_model_studio(check_only=True)),
+            ("uv_manifest", lambda: _s.get_uv_manifest()),
+        ],
+        "mycelial-particle-studio": [
+            ("particle_studio", lambda: _s.run_particle_studio(check_only=True)),
+            ("assets", lambda: _s.audit_mod_assets()),
+        ],
+        "mycelial-sound-studio": [
+            ("sound_studio", lambda: _s.run_sound_studio(check_only=True)),
+            ("sound_masking", lambda: _s.audit_sound_masking()),
+        ],
+        "mycelial-ai-hive": [
+            ("hive_ai_overview", lambda: _s.get_hive_ai_overview()),
+            ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
+        ],
+        "neoforge-gametest": [
+            ("gametests", lambda: _s.list_gametests()),
+            *(
+                [(
+                    "run_gametest_server",
+                    lambda: _s.run_gradle_task(
+                        tasks=["runGameTestServer"],
+                        isolated_gametests=True,
+                        test_filter=test_filter,
+                    ),
+                )]
+                if include_gametests
+                else []
+            ),
+        ],
+        "mycelial-diagnostics": [
+            ("bridge_health", lambda: get_bridge_health()),
+            ("diagnostic_artifacts", lambda: _s.list_diagnostic_artifacts()),
+        ],
+        "mycelial-codemode": [
+            ("validate_skills", lambda: validate_skills()),
+            ("codemode_sync", lambda: audit_codemode_sync(strict_tests=False)),
+        ],
+        "clean-slop": [
+            ("quality_report", lambda: _s.get_latest_quality_report()),
+            *(
+                [("clean_slop_check", lambda: _s.run_clean_slop_check())]
+                if include_gradle
+                else []
+            ),
+        ],
+        "deslop": [
+            ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
+        ],
+    }
+
+    steps = steps_by_skill.get(skill_name)
+    if steps is None:
+        return {
+            "ok": False,
+            "skill": skill_name,
+            "error": f"Unknown skill: {skill_name}",
+            "available_skills": [s["name"] for s in list_skills().get("skills", [])],
+        }
+    return await _execute_skill_dod(skill_name, dry_run, steps)
+
+
 @_s._tool(tags={"skills"})
 def get_skill_guide(skill_name: str, doc: str = "SKILL.md") -> dict[str, Any]:
     """Read any workspace skill's SKILL.md or reference markdown (e.g. 'mycelial-codemode', 'mycelial-ai-hive', 'neoforge-gametest')."""
+    from scripts.agy_skill_router import get_skill_codemode_tools
+
     skills_root = (_s.REPO_ROOT / ".agents" / "skills").resolve()
     target = (skills_root / skill_name / doc).resolve()
     if skills_root not in target.parents:
@@ -644,6 +735,9 @@ def get_skill_guide(skill_name: str, doc: str = "SKILL.md") -> dict[str, Any]:
         "skill": skill_name,
         "doc": doc,
         "path": target.relative_to(_s.REPO_ROOT).as_posix(),
+        "resource_uri": f"mycelial://skills/{skill_name}",
+        "codemode_tools": get_skill_codemode_tools(skill_name),
+        "dod_example": f'await call_tool("run_skill_dod", {{"skill_name": "{skill_name}", "dry_run": False}})',
         "content": target.read_text(encoding="utf-8", errors="replace"),
     }
 

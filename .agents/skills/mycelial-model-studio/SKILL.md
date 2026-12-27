@@ -98,3 +98,8 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; .\gradlew.bat build
 - `-PanimationPair=burrower_stalker` coloca un Burrower y un Stalker con objetivos reales: comienzan a moverse al tick 48 y se reduce su velocidad al tick 100; guarda fotogramas hasta el tick 130 y registra posición, intensidad de marcha, ángulo del taladro o espinilla y ataque. La cámara es fija y algunas unidades pueden salir del encuadre; contrastar capturas y log, sin suponer cobertura de todos los ángulos.
 - La escena usa 1600×900 y registra `target`, `aggressive` y `swinging`. Para aislar la capa de brillo se puede añadir `-PanimationHideEmissive=true`; ese interruptor solo se aplica al smoke de animación. Las capturas de diferentes ejecuciones pueden variar de fase y no constituyen una comparación sincronizada cuadro por cuadro.
 - Para Architect y Warden, el log `AnimationVisualSmoke pose` también registra ángulos de ambos brazos medidos en el modelo de cliente, junto al estado de agresividad. Son muestras por tick de la última pose renderizada, no una medición de todos los fotogramas ni una prueba automática de ausencia de parpadeo.
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/mycelial-model-studio`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "mycelial-model-studio"})` (o `run_model_studio(check_only=True)`, `get_uv_manifest()`, `check_visual_regression()`).

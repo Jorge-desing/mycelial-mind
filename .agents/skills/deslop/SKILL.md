@@ -72,3 +72,8 @@ El workspace refuerza `deslop` automáticamente para el agente principal y subag
 | **`deslop`** (esta skill) | **Antes de cada `git commit`** | Revisión semántica rápida del `git diff` contra `main` (Java, Python, PowerShell) |
 | **[clean-slop](../clean-slop/SKILL.md)** | Limpieza estructural o auditoría Java profunda | Pipeline Gradle completo (`OpenRewrite` + `Spotless` + `PMD` + `CPD`) |
 | `antislop-code` (global) | Edición focalizada solo en comentarios | Higiene estricta de comentarios sin tocar código ejecutable |
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/deslop`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "deslop"})` (o `run_deslop_check(base_ref="origin/main")`).

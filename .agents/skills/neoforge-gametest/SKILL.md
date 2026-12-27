@@ -87,3 +87,8 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 - El viaje de HiveLifecycleSmoke comprueba que una quimera en seguimiento y un dron seguidor llegan con el jugador, mientras una quimera en espera y un dron de patrulla quedan en el origen. Los cuatro aliados son preparados en servidor.
 
 - El mismo smoke monta al jugador sobre una quimera en espera, activa el nodo por llamada directa y comprueba que ambos llegan y el jugador termina desmontado. La bandera de agacharse se cambia sin avanzar ticks, por lo que el caso no demuestra que la interacción sea realizable con los controles físicos del cliente.
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/neoforge-gametest`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "neoforge-gametest", "include_gametests": True, "test_filter": "..."})` (o `list_gametests()`, `get_latest_gametest_timings()`).

@@ -46,3 +46,8 @@ Fallback por consola en Windows (JDK 21 obligatorio):
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; .\gradlew.bat build
 ```
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/mycelial-texture-studio`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "mycelial-texture-studio"})` (o `run_texture_studio(check_only=True)`, `audit_mod_assets()`).

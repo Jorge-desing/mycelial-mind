@@ -59,3 +59,8 @@ python -m unittest discover -s scripts/particle_studio/tests -v
 
 - La silueta de recuperación se genera con la receta procedural heart; la purga reutiliza sus sprites para ocho fragmentos verdes. El proveedor reduce la densidad ambiental lejana al alcanzar 48 partículas en el motor, muestreadas una vez por tick.
 - Los emisores usan ParticleEmissionBudget.scaled con el ajuste de densidad y el máximo por emisión. `-PparticleVisualSmoke=true -PparticleBenchmark=true` ejecuta tres pasadas de curación, combate y ambiente y registra mediana y p95 de intervalos de fotograma; compara siempre contra la misma escena y configuración.
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/mycelial-particle-studio`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "mycelial-particle-studio"})` (o `run_particle_studio(check_only=True)`, `audit_mod_assets()`).

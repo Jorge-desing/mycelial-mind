@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_87_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_88_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 87)
+        self.assertEqual(health["tool_count"], 88)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -796,11 +796,11 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
-    def test_modular_tools_package_reexports_all_87_tools_and_facts(self) -> None:
+    def test_modular_tools_package_reexports_all_88_tools_and_facts(self) -> None:
         facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
-        self.assertEqual(facts["tool_count"], 87)
+        self.assertEqual(facts["tool_count"], 88)
         self.assertEqual(facts["resource_count"], 10)
-        self.assertEqual(len(server._TOOL_TAGS), 87)
+        self.assertEqual(len(server._TOOL_TAGS), 88)
         self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")

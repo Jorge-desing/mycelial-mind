@@ -45,3 +45,8 @@ La validación `--check` decodifica todos los Ogg a flotante antes de medir el p
    - `await call_tool("audit_mod_assets", {})` (`sounds_json_count == 226`, `ogg_files_count == 596`, `missing_sound_files == []`, `vanilla_event_redirects == 0`, `audio_quality_ok == True`).
 2. **Previsualización humana local:** abrir `scripts/sound_studio/exports/sound_audition.html` (Consola WebAudio v8 con `Org μ`, simulador OpenAL EFX/inmersión, crossfader de camas adaptativas y matriz Bark).
 3. **Fallback por CLI:** `python scripts/sound_studio/build_sounds.py --all --update-baseline --check` (o `--changed-only --check-baseline`) y `python -m unittest scripts/sound_studio/tests/test_sound_studio.py -v` (GPU y `CUDA_VISIBLE_DEVICES=-1`).
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/mycelial-sound-studio`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "mycelial-sound-studio"})` (o `run_sound_studio(check_only=True)`, `audit_sound_masking()`, `inspect_sound_event()`).

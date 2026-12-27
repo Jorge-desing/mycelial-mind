@@ -63,3 +63,8 @@ return {"brain_files": overview.get("brain_files_count"), "enums": overview.get(
 ```
 
 Consulta [recipes-and-pitfalls.md](references/recipes-and-pitfalls.md) para la guía completa de comandos, playbooks de test y trampas resueltas.
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/mycelial-ai-hive`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "mycelial-ai-hive"})` (o `get_hive_ai_overview()`, `get_live_hive_status()`, `get_live_colony_status()`).

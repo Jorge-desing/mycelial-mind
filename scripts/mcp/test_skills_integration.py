@@ -112,6 +112,27 @@ class SkillsCodeModeIntegrationTests(unittest.IsolatedAsyncioTestCase):
     def test_validate_agent_skills_passes_with_hooks_and_router_checks(self) -> None:
         self.assertEqual(validate_agent_skills.validate_all(), 0)
 
+    async def test_run_skill_dod_supports_all_fifteen_skills_in_dry_run(self) -> None:
+        skills_list = [s["name"] for s in server.list_skills()["skills"]]
+        self.assertGreaterEqual(len(skills_list), 15)
+        for name in skills_list:
+            with self.subTest(skill=name):
+                res = await server.run_skill_dod(skill_name=name, dry_run=True)
+                self.assertTrue(res["ok"], msg=f"run_skill_dod dry_run failed for {name}: {res}")
+                self.assertTrue(res["dry_run"])
+                self.assertTrue(res["planned_steps"])
+
+        unknown = await server.run_skill_dod(skill_name="nonexistent-skill", dry_run=True)
+        self.assertFalse(unknown["ok"])
+        self.assertIn("available_skills", unknown)
+
+    def test_get_skill_guide_includes_codemode_tools_and_dod_example(self) -> None:
+        guide = server.get_skill_guide("mycelial-ai-hive")
+        self.assertTrue(guide["ok"])
+        self.assertEqual(guide["resource_uri"], "mycelial://skills/mycelial-ai-hive")
+        self.assertTrue(guide["codemode_tools"])
+        self.assertIn("run_skill_dod", guide["dod_example"])
+
 
 if __name__ == "__main__":
     unittest.main()
