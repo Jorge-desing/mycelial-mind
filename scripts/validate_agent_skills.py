@@ -165,6 +165,9 @@ def validate_hooks_router_and_rules(entries: list[str], known_tools: set[str]) -
     from scripts.agy_skill_router import SKILL_RULES
 
     entry_set = set(entries)
+    routed_rule_names = {rule.name for rule in SKILL_RULES}
+    missing_in_router = sorted(entry_set - routed_rule_names)
+    assert not missing_in_router, f"agy_skill_router: missing SkillRule for skills: {missing_in_router}"
     for rule in SKILL_RULES:
         assert rule.name in entry_set, f"agy_skill_router: unknown skill '{rule.name}'"
         assert rule.codemode_tools, f"agy_skill_router: skill '{rule.name}' has no codemode_tools"
@@ -174,6 +177,7 @@ def validate_hooks_router_and_rules(entries: list[str], known_tools: set[str]) -
             )
 
     rules_dir = agents_dir / "rules"
+    referenced_skills: set[str] = set()
     if rules_dir.is_dir():
         for rule_file in sorted(rules_dir.glob("*-routing.md")):
             text = rule_file.read_text(encoding="utf-8")
@@ -182,6 +186,13 @@ def validate_hooks_router_and_rules(entries: list[str], known_tools: set[str]) -
             for rel_ref in refs:
                 target = Path(REPO_ROOT) / rel_ref
                 assert target.is_file(), f"{rule_file}: missing skill doc '{rel_ref}'"
+                parts = Path(rel_ref).parts
+                if len(parts) >= 3 and parts[0] == ".agents" and parts[1] == "skills":
+                    referenced_skills.add(parts[2])
+    missing_glob_rules = sorted(entry_set - referenced_skills)
+    assert not missing_glob_rules, (
+        f".agents/rules/*-routing.md: missing glob routing rule for skills: {missing_glob_rules}"
+    )
 
 
 def validate_all() -> int:

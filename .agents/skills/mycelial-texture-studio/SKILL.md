@@ -1,9 +1,9 @@
 ---
 name: mycelial-texture-studio
 description: >-
-  Workflow para generar, validar y compilar texturas HD pixel-art en Mycelial Mind
-  usando scripts/texture_studio/ (SDF v2, Bayer 4x4/8x8, Oklab, compositor y LabPBR)
-  y Gradle con JDK 21.
+  ACTIVA cuando generes, retoques o valides texturas in-game HD pixel-art,
+  atlas 3D, skins o mapas LabPBR (_n/_s) en scripts/texture_studio/. NO usar
+  para banners, logos o look-dev promocional externo (usa minecraft-imagegen).
 ---
 
 # Mycelial Texture Studio Workflow

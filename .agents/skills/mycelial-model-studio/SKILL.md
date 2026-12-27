@@ -1,9 +1,9 @@
 ---
 name: mycelial-model-studio
 description: >-
-  Workflow para diseñar, validar y emitir EntityModels 3D multi-articulados en
-  scripts/model_studio/, sincronizar uv_manifest.json con scripts/texture_studio/
-  y verificar el renderizado in-game con runVisualSmoke usando JDK 21.
+  ACTIVA cuando diseñes, valides o modifiques EntityModels 3D multi-articulados
+  y modelos 3D en scripts/model_studio/ o client/model/, sincronices
+  uv_manifest.json con texture_studio o verifiques renderizado con runVisualSmoke.
 ---
 
 # Mycelial Model Studio Workflow

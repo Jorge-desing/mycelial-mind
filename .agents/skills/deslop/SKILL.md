@@ -1,6 +1,10 @@
 ---
 name: deslop
-description: Revisión semántica pre-commit del diff contra main (adaptación de brianlovin/agent-config para Mycelial Mind): elimina abstracciones innecesarias, métodos envoltorio vacíos, comentarios redundantes, bloques defensivos excesivos y atajos de tipado antes de cada commit.
+description: >-
+  ACTIVA antes de cada git commit para revisión semántica del diff contra main
+  (run_deslop_check / deslop:check): elimina abstracciones innecesarias,
+  envoltorios vacíos, comentarios redundantes y atajos de tipado. NO usar para
+  barridos globales OpenRewrite/PMD/CPD (usa clean-slop).
 ---
 
 # `deslop` — Limpieza Semántica Pre-Commit del Diff

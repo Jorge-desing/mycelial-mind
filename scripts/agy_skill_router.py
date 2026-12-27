@@ -432,6 +432,82 @@ def _state_file(payload: dict[str, Any]) -> Path | None:
     return Path(artifact_dir) / "scratch" / ".skill_router_state.json"
 
 
+def _load_conv_state(state_path: Path | None, conv_id: str) -> tuple[dict[str, Any], set[str], list[str]]:
+    if state_path is None or not state_path.is_file():
+        return {}, set(), []
+    try:
+        loaded = json.loads(state_path.read_text(encoding="utf-8"))
+        if not isinstance(loaded, dict):
+            return {}, set(), []
+    except (OSError, ValueError):
+        return {}, set(), []
+
+    raw_entry = loaded.get(conv_id)
+    if isinstance(raw_entry, list):
+        return loaded, {str(x) for x in raw_entry if isinstance(x, str)}, []
+    if isinstance(raw_entry, dict):
+        seen = {str(x) for x in raw_entry.get("seen", []) if isinstance(x, str)}
+        pending = [str(x) for x in raw_entry.get("pending_paths", []) if isinstance(x, str)]
+        return loaded, seen, pending
+    return loaded, set(), []
+
+
+def _save_conv_state(
+    state_path: Path | None,
+    state: dict[str, Any],
+    conv_id: str,
+    seen: set[str],
+    pending_paths: list[str],
+) -> None:
+    if state_path is None:
+        return
+    state[conv_id] = {
+        "seen": sorted(seen),
+        "pending_paths": pending_paths,
+    }
+    try:
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _extract_tool_path(payload: dict[str, Any]) -> str:
+    tool_call = payload.get("toolCall")
+    if not isinstance(tool_call, dict):
+        return ""
+    args = tool_call.get("args")
+    if not isinstance(args, dict):
+        return ""
+    raw_path = args.get("Path") or args.get("path") or ""
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        return ""
+    norm = raw_path.strip().replace("\\", "/")
+    repo_prefix = REPO_ROOT.as_posix().rstrip("/") + "/"
+    if norm.lower().startswith(repo_prefix.lower()):
+        norm = norm[len(repo_prefix) :]
+    return norm.lstrip("./")
+
+
+def handle_pre_tool_use(payload: dict[str, Any], skills_dir: Path = SKILLS_DIR) -> dict[str, Any]:
+    """Record matching unseen skill paths on PreToolUse without blocking tool execution."""
+    rel_path = _extract_tool_path(payload)
+    if not rel_path:
+        return {"decision": "allow"}
+
+    candidates = route_skills_for_context(paths=[rel_path], skills_dir=skills_dir)
+    if not candidates:
+        return {"decision": "allow"}
+
+    conv_id = str(payload.get("conversationId") or "default")
+    state_path = _state_file(payload)
+    state, seen, pending_paths = _load_conv_state(state_path, conv_id)
+    if any(item["name"] not in seen for item in candidates) and rel_path not in pending_paths:
+        pending_paths.append(rel_path)
+        _save_conv_state(state_path, state, conv_id, seen, pending_paths)
+    return {"decision": "allow"}
+
+
 def _filter_unseen_skills(payload: dict[str, Any], candidates: list[str]) -> list[str]:
     if not candidates:
         return []
@@ -440,39 +516,33 @@ def _filter_unseen_skills(payload: dict[str, Any], candidates: list[str]) -> lis
     if state_path is None:
         return candidates
 
-    state: dict[str, list[str]] = {}
-    try:
-        if state_path.is_file():
-            loaded = json.loads(state_path.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                state = {str(k): list(v) for k, v in loaded.items() if isinstance(v, list)}
-    except (OSError, ValueError):
-        state = {}
-
-    seen = set(state.get(conv_id, []))
+    state, seen, pending_paths = _load_conv_state(state_path, conv_id)
     unseen = [name for name in candidates if name not in seen]
     if not unseen:
         return []
 
-    state[conv_id] = sorted(seen | set(unseen))
-    try:
-        state_path.parent.mkdir(parents=True, exist_ok=True)
-        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-    except OSError:
-        pass
+    _save_conv_state(state_path, state, conv_id, seen | set(unseen), pending_paths)
     return unseen
 
 
 def route_hook_payload(payload: dict[str, Any], skills_dir: Path = SKILLS_DIR) -> dict[str, Any]:
-    """Compute strict camelCase PreInvocationHookResult for Antigravity."""
-    if payload.get("invocationNum", 0) != 0:
-        return {}
+    """Compute strict camelCase PreToolUse or PreInvocationHookResult for Antigravity."""
+    if str(payload.get("hookEventName") or "") == "PreToolUse":
+        return handle_pre_tool_use(payload, skills_dir=skills_dir)
 
+    conv_id = str(payload.get("conversationId") or "default")
+    state_path = _state_file(payload)
+    state, seen, pending_paths = _load_conv_state(state_path, conv_id)
+    if pending_paths and state_path is not None:
+        _save_conv_state(state_path, state, conv_id, seen, [])
+
+    is_first = payload.get("invocationNum", 0) == 0
     prompt = payload.get("lastUserInput")
-    if not isinstance(prompt, str) or not prompt.strip():
+    prompt_text = prompt.strip() if is_first and isinstance(prompt, str) else ""
+    if not prompt_text and not pending_paths:
         return {}
 
-    ranked = route_skills_for_context(prompt=prompt, skills_dir=skills_dir)
+    ranked = route_skills_for_context(prompt=prompt_text, paths=pending_paths, skills_dir=skills_dir)
     unseen_names = set(_filter_unseen_skills(payload, [item["name"] for item in ranked]))
     selected = [item for item in ranked if item["name"] in unseen_names]
     if not selected:

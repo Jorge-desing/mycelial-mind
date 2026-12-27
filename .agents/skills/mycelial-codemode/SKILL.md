@@ -1,13 +1,11 @@
 ---
 name: mycelial-codemode
 description: >-
-  Guía operativa maestra de FastMCP CodeMode (mycelial-mind-dev) para Mycelial
-  Mind: conexión con clientes MCP (.mcp.json, Antigravity, Codex), descubrimiento
-  con search/get_schema, sandbox Monty en execute (50 llamadas, 600 s, 100 MB),
-  las 87 herramientas del bridge (NeoForge 21.1.267, Colonia Soberana/Dialectos,
-  Ciclos, Expediciones, HiveBrain, Mixins, JMH, Sound Studio v9, anti-drift y preflight
-  inteligente), matriz de 309 JUnit / 234 GameTests, ciclo servidor+cliente aislado,
-  auditorías y fallback.
+  ACTIVA cuando operes, audites o amplíes FastMCP CodeMode (mycelial-mind-dev)
+  en scripts/mcp/: descubrimiento con search/get_schema, sandbox Monty en
+  execute (50 llamadas, 600 s, 100 MB), las 87 herramientas del bridge (NeoForge
+  21.1.267, Colonia Soberana/Dialectos, Ciclos, Expediciones, HiveBrain, Mixins,
+  JMH, Sound Studio v9, anti-drift y preflight inteligente), matriz de 309 JUnit / 234 GameTests, ciclo servidor+cliente aislado, auditorías y fallback.
 ---
 
 # Guía Maestra de FastMCP `CodeMode` (`mycelial-mind-dev`)

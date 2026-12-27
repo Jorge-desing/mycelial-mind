@@ -1,9 +1,10 @@
 ---
 name: neoforge-gametest
 description: >-
-  Workflow y convenciones para escribir, depurar y ejecutar pruebas automatizadas
-  @GameTest en Mycelial Mind (NeoForge 21.1.267 / Minecraft 1.21.1) con JDK 21,
-  batches en MycelialGameTestRegistry y smoke tests RCON / MC Pilot.
+  ACTIVA cuando escribas, depures o ejecutes pruebas @GameTest in-world en
+  Mycelial Mind (NeoForge 21.1.267 / 1.21.1, MycelialGameTestRegistry,
+  runGameTestServer, runHiveLifecycleSmoke). NO usar para JUnit headless o
+  ArchUnit (usa minecraft-testing).
 ---
 
 # NeoForge GameTest & Runtime Verification Workflow

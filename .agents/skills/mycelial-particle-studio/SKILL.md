@@ -1,6 +1,10 @@
 ---
 name: mycelial-particle-studio
-description: Workflow para diseñar, generar, validar y verificar las 34 partículas procedurales de Mycelial Mind (scripts/particle_studio/, client/particle/, presupuestos, render aditivo, galería visual y paridad con el Códice). Úsala al crear o retocar sprites de partículas, arquetipos de movimiento, emisores cliente, config [particles] o auditorías de partículas.
+description: >-
+  ACTIVA cuando crees, edites o audites sprites, arquetipos o emisores de las 34
+  partículas procedurales (scripts/particle_studio/, client/particle/,
+  ModParticles, config [particles]). NO usar para arte promocional externo
+  (usa minecraft-imagegen).
 ---
 
 # Mycelial Particle Studio

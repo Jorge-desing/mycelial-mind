@@ -117,6 +117,48 @@ class AgySkillRouterTests(unittest.TestCase):
         self.assertIn("mycelial-ai-hive/SKILL.md", msg)
         self.assertIn("get_hive_ai_overview", msg)
 
+    def test_pre_tool_use_queues_unseen_path_and_followup_pre_invocation_injects(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            pre_tool_payload = {
+                "conversationId": "conv-pretool",
+                "artifactDirectoryPath": tmp,
+                "hookEventName": "PreToolUse",
+                "toolCall": {
+                    "name": "read_file",
+                    "args": {
+                        "Path": str(REPO_ROOT / "scripts" / "sound_studio" / "build_sounds.py"),
+                    },
+                },
+            }
+            tool_res = router.route_hook_payload(pre_tool_payload)
+            self.assertEqual(tool_res, {"decision": "allow"})
+
+            followup_payload = {
+                "conversationId": "conv-pretool",
+                "artifactDirectoryPath": tmp,
+                "hookEventName": "PreInvocation",
+                "invocationNum": 1,
+                "lastUserInput": "hola",
+            }
+            inv_res = router.route_hook_payload(followup_payload)
+            self.assertIn("injectSteps", inv_res)
+            msg = inv_res["injectSteps"][0]["systemMessage"]["systemMessage"]
+            self.assertIn("mycelial-sound-studio/SKILL.md", msg)
+
+            # Next turn with no new matching paths must not re-inject
+            self.assertEqual(router.route_hook_payload(followup_payload), {})
+
+    def test_all_fifteen_skills_have_rules_and_glob_routing_files(self) -> None:
+        disk_skills = {p.name for p in router.SKILLS_DIR.iterdir() if p.is_dir() and (p / "SKILL.md").is_file()}
+        rule_names = {r.name for r in router.SKILL_RULES}
+        self.assertEqual(disk_skills, rule_names)
+
+        rules_dir = REPO_ROOT / ".agents" / "rules"
+        routing_text = "\n".join(p.read_text(encoding="utf-8") for p in rules_dir.glob("*-routing.md"))
+        for skill in sorted(disk_skills):
+            with self.subTest(skill=skill):
+                self.assertIn(f".agents/skills/{skill}/SKILL.md", routing_text)
+
 
 if __name__ == "__main__":
     unittest.main()

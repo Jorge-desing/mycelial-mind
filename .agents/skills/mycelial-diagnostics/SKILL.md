@@ -1,6 +1,9 @@
 ---
 name: mycelial-diagnostics
-description: Diagnostica fallos funcionales, visuales, de red y rendimiento de Mycelial Mind usando GameTest, RCON, MC Pilot, spark, Observable y JFR; reproduce escenarios y registra evidencia.
+description: >-
+  ACTIVA cuando diagnostiques crashes, lag, TPS/MSPT, desincronizaciones, fallos
+  visuales, de red o audio de Mycelial Mind usando GameTest, RCON, MC Pilot,
+  spark, Observable, JFR y diagnose_symptom / collect_diagnostic_bundle.
 ---
 
 # Diagnóstico de Mycelial Mind

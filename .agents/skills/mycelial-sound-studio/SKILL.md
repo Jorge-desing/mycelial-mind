@@ -1,9 +1,9 @@
 ---
 name: mycelial-sound-studio
 description: >-
-  Workflow para sintetizar, validar y sincronizar efectos de sonido procedurales
-  bio-horror / purifier-tech en Ogg Vorbis mono 44100 Hz (scripts/sound_studio/),
-  múltiples variaciones, sounds.json, subtítulos, ModSounds.java y dinámica vocal Java.
+  ACTIVA cuando sintetices, valides o sincronices efectos de sonido procedurales
+  (.ogg mono 44100 Hz) en scripts/sound_studio/, sounds.json, subtítulos,
+  ModSounds.java o acústica OpenAL EFX en client/audio/.
 ---
 
 # Estudio Procedural de Audio y Motor OpenAL EFX v9 — Mobs Micelio-Hongos-Monstruoso y Jefes Épico-Legendarios (`scripts/sound_studio/` + `client/audio/`)

@@ -1,8 +1,8 @@
 ---
 name: mycelial-ai-hive
 description: >-
-  Router maestro de arquitectura, recetas y diagnóstico para la IA adaptativa de
-  la Mente Colmena y el motor nativo HiveBrain 4.5 en Mycelial Mind
+  ACTIVA cuando diseñes, ajustes o depures la IA adaptativa de la Mente Colmena
+  y el motor nativo HiveBrain 4.5 en hive/, colony/ o entity/ai/
   (HiveMindSavedData, HiveBrainOwner, SensoryCortex, TacticalPlanner, HTN
   recursivo, HiveSquadBlackboard, HiveDeferredPathfinder, SynapticWeights,
   ContextSteering, Governor, Colonia Soberana y ecosistemas).

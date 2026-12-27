@@ -92,3 +92,28 @@ Ver `.agents/rules/mixins-and-datagen.md`. Reglas permanentes de obligatorio cum
 - **Aislamiento de helpers en Mixins:** Todo método o campo auxiliar agregado dentro de una clase `@Mixin` debe llevar `@Unique` y no debe ser llamado desde fuera del propio Mixin (usa interfaces `Duck` o `@Accessor` si necesitas acceso externo).
 - **Cero edición manual en `src/generated`:** Nunca edites ni borres archivos manualmente dentro de `src/generated/resources`. Toda limpieza de modelos, recetas, tags o traducciones generadas se hace modificando las clases de `DataProvider` y ejecutando `./gradlew runData`.
 - **Validación completa:** Tras cualquier limpieza o refactorización, ejecuta `./gradlew classes` (o `compileJava`) antes de dar la tarea por terminada. Después de tocar Mixins o DataGen, verifica siempre con `./gradlew compileJava runData`.
+
+
+---
+
+## 12. Enrutamiento Automático de Skills (`15/15`)
+
+Antes de planificar, editar o ejecutar checks en cualquiera de estas áreas, consulta la skill correspondiente (también reforzado por `.agents/rules/*-routing.md`, `.agents/hooks.json` y `route_skills(...)` en CodeMode):
+
+| Skill | Dominio / Rutas clave | Herramienta CodeMode principal |
+| --- | --- | --- |
+| `neoforge-modding` | `registry/`, `network/`, `block/`, `item/`, `entity/`, `mixin/`, `datagen/` | `run_modding_dod` |
+| `minecraft-world-generation` | `world/`, `MycelialDatapackProvider`, `scripts/build_structures.py` | `run_worldgen_dod` |
+| `minecraft-commands-scripting` | `command/MycelialCommands`, `scripts/rcon_verify.py` | `run_commands_dod` |
+| `minecraft-testing` | `src/test/java/**`, `src/jmh/java/**` (JUnit, ArchUnit, Pitest, JMH) | `run_testing_dod` |
+| `neoforge-gametest` | `src/main/java/com/alex/mycelialmind/test/**` (`@GameTest`) | `list_gametests` |
+| `minecraft-imagegen` | `mycelialmind_logo.png`, `docs/media/v2.5.0/`, banners/look-dev | `run_imagegen_dod` |
+| `mycelial-texture-studio` | `scripts/texture_studio/**`, `assets/mycelialmind/textures/**` | `run_texture_studio` |
+| `mycelial-model-studio` | `scripts/model_studio/**`, `client/model/**`, `assets/.../models/**` | `run_model_studio` |
+| `mycelial-particle-studio` | `scripts/particle_studio/**`, `client/particle/**`, `assets/.../particles/**` | `run_particle_studio` |
+| `mycelial-sound-studio` | `scripts/sound_studio/**`, `assets/.../sounds/**`, `sounds.json` | `run_sound_studio` |
+| `mycelial-ai-hive` | `hive/**`, `colony/**`, `entity/ai/**` (`HiveBrain`) | `get_hive_ai_overview` |
+| `mycelial-diagnostics` | `artifacts/diagnostics/**`, `Invoke-Jfr.ps1`, `Invoke-McPilot.ps1` | `diagnose_symptom` |
+| `mycelial-codemode` | `scripts/mcp/**`, `.agents/skills/mycelial-codemode/**` | `audit_codemode_sync` |
+| `clean-slop` | `config/pmd/**`, `rewrite.yml`, `/clean-slop` | `run_clean_slop_check` |
+| `deslop` | `scripts/deslop_check.py`, `scripts/antigravity_deslop_hook.py` | `run_deslop_check` |

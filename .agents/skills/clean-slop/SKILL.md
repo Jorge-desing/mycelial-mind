@@ -1,6 +1,9 @@
 ---
 name: clean-slop
-description: Flujo secuencial automatizado de limpieza anti-slop para Mycelial Mind (`/clean-slop`) usando OpenRewrite, Spotless, PMD 7, CPD, JUnit y Gradle DataGen.
+description: >-
+  ACTIVA cuando ejecutes /clean-slop, recetas OpenRewrite o barridos globales de
+  Spotless, PMD 7, CPD y Gradle DataGen en Mycelial Mind. NO usar para revisión
+  rápida pre-commit del diff contra main (usa deslop).
 ---
 
 # Flujo `/clean-slop` — Limpieza Secuencial Anti-Slop

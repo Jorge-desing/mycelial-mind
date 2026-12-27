@@ -41,6 +41,18 @@
         "command": "python ../scripts/agy_skill_router.py",
         "timeout": 5
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "read_file|edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ../scripts/agy_skill_router.py",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }
