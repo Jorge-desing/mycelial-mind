@@ -24,45 +24,88 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      renovate: ${{ steps.filter.outputs.renovate }}
+      automation: ${{ steps.filter.outputs.automation }}
+      assets: ${{ steps.filter.outputs.assets }}
+      gradle: ${{ steps.filter.outputs.gradle }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Classify changed paths
+        id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          emit_all_true() {
+            echo "renovate=true" >> "$GITHUB_OUTPUT"
+            echo "automation=true" >> "$GITHUB_OUTPUT"
+            echo "assets=true" >> "$GITHUB_OUTPUT"
+            echo "gradle=true" >> "$GITHUB_OUTPUT"
+          }
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            emit_all_true
+            exit 0
+          fi
+
+          CHANGED_FILES=""
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            if git fetch --no-tags --depth=1 origin "$BASE_SHA" 2>/dev/null; then
+              CHANGED_FILES="$(git diff --name-only "$BASE_SHA" HEAD)"
+            else
+              emit_all_true
+              exit 0
+            fi
+          else
+            BEFORE_SHA="${{ github.event.before }}"
+            if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+              if git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BEFORE_SHA" 2>/dev/null; then
+                CHANGED_FILES="$(git diff --name-only "$BEFORE_SHA" HEAD)"
+              else
+                emit_all_true
+                exit 0
+              fi
+            else
+              emit_all_true
+              exit 0
+            fi
+          fi
+
+          has_match() {
+            printf '%s\n' "$CHANGED_FILES" | grep -Eq "$1" && echo "true" || echo "false"
+          }
+
+          echo "renovate=$(has_match '^renovate\.json$')" >> "$GITHUB_OUTPUT"
+          echo "automation=$(has_match '^(scripts/|\.agents/|renovate\.json$|\.github/workflows/verify\.yml$)')" >> "$GITHUB_OUTPUT"
+          echo "assets=$(has_match '^(scripts/(model|texture|particle)_studio/|scripts/Verify-Assets\.ps1$|pyproject\.toml$|uv\.lock$|src/main/resources/assets/|src/generated/resources/assets/|\.github/workflows/verify\.yml$)')" >> "$GITHUB_OUTPUT"
+          echo "gradle=$(has_match '^(src/|gradle/|gradle\.properties$|build\.gradle$|settings\.gradle$|gradlew(\.bat)?$|config/|rewrite\.yml$|\.github/workflows/verify\.yml$)')" >> "$GITHUB_OUTPUT"
+
   automation-config:
     name: Validate automation config
+    needs: changes
+    if: needs.changes.outputs.automation == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          fetch-depth: 2
-      - name: Detect Renovate config changes
-        id: changes
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "renovate=true" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE_SHA="${{ github.event.pull_request.base.sha }}"
-            if git fetch --no-tags --depth=1 origin "$BASE_SHA" 2>/dev/null && ! git diff --name-only "$BASE_SHA" HEAD | grep -qx 'renovate.json'; then
-              echo "renovate=false" >> "$GITHUB_OUTPUT"
-            else
-              echo "renovate=true" >> "$GITHUB_OUTPUT"
-            fi
-          else
-            BEFORE_SHA="${{ github.event.before }}"
-            if [ -n "$BEFORE_SHA" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null && ! git diff --name-only "$BEFORE_SHA" HEAD | grep -qx 'renovate.json'; then
-              echo "renovate=false" >> "$GITHUB_OUTPUT"
-            else
-              echo "renovate=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
       - name: Cache npm for Renovate validator
-        if: steps.changes.outputs.renovate == 'true'
+        if: needs.changes.outputs.renovate == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
           key: ${{ runner.os }}-renovate-44.257.9
       - name: Validate Renovate configuration
-        if: steps.changes.outputs.renovate == 'true'
+        if: needs.changes.outputs.renovate == 'true'
         run: npx --yes --package renovate@44.257.9 -- renovate-config-validator --no-global --strict
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -74,16 +117,18 @@ jobs:
           set -euo pipefail
           python3 scripts/validate_agent_skills.py
           python3 scripts/mcp/codemode_sync.py --check
-          python3 -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/rcon.py scripts/mcp/tools/mcpilot.py scripts/mcp/tools/live_sessions.py scripts/clean_diagnostics.py scripts/git_hook_runner.py scripts/deslop_check.py scripts/test_deslop_check.py scripts/antigravity_deslop_hook.py scripts/test_antigravity_deslop_hook.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py
+          python3 -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/rcon.py scripts/mcp/tools/mcpilot.py scripts/mcp/tools/live_sessions.py scripts/clean_diagnostics.py scripts/git_hook_runner.py scripts/deslop_check.py scripts/test_deslop_check.py scripts/antigravity_deslop_hook.py scripts/test_antigravity_deslop_hook.py scripts/agy_skill_router.py scripts/tests/test_agy_skill_router.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/mcp/test_skills_integration.py scripts/validate_agent_skills.py
           PYTHONPATH="scripts/mcp:." uv run --python 3.12 --with-requirements scripts/mcp/requirements.txt bash -c '
             set -euo pipefail
-            python -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/test_deslop_check.py scripts/test_antigravity_deslop_hook.py
+            python -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/mcp/test_skills_integration.py scripts/test_deslop_check.py scripts/test_antigravity_deslop_hook.py scripts/tests/test_agy_skill_router.py
             python scripts/mcp/test_server.py --ci
           '
 
   assets:
     name: Asset checks
-    runs-on: windows-latest
+    needs: changes
+    if: needs.changes.outputs.assets == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -94,12 +139,49 @@ jobs:
           version: '0.13.9'
           enable-cache: true
       - name: Verify models, textures, and particles
-        run: ./scripts/Verify-Assets.ps1
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "$tmpdir"' EXIT
+
+          run_studio() {
+            local name="$1"
+            local check_args=("--check")
+            if [ "$name" = "texture" ]; then
+              check_args+=("--pbr")
+            fi
+            {
+              uv run --locked --no-sync python -m unittest discover -s "scripts/${name}_studio/tests" -v
+              uv run --locked --no-sync python "scripts/${name}_studio/build_${name}s.py" "${check_args[@]}"
+            } >"$tmpdir/${name}.log" 2>&1
+          }
+
+          pids=()
+          for studio in model texture particle; do
+            run_studio "$studio" &
+            pids+=("$!")
+          done
+
+          failed=0
+          studios=(model texture particle)
+          for i in "${!pids[@]}"; do
+            if ! wait "${pids[$i]}"; then
+              failed=1
+            fi
+            echo "=== ${studios[$i]}_studio ==="
+            cat "$tmpdir/${studios[$i]}.log"
+          done
+          exit "$failed"
       - name: Confirm checks leave versioned files intact
+        shell: bash
         run: git diff --exit-code HEAD
 
   gradle:
     name: Build and GameTests
+    needs: changes
+    if: needs.changes.outputs.gradle == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -123,7 +205,7 @@ jobs:
           grep -Eq 'All [1-9][0-9]* required tests passed' gradle-ci.log
           grep -Fq 'Dry run publishGithub' gradle-ci.log
       - name: Upload verification reports
-        if: always()
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: gradle-verification
