@@ -10,7 +10,7 @@ description: >-
 
 # Guía Maestra de FastMCP `CodeMode` (`mycelial-mind-dev`)
 
-`scripts/mcp/server.py` (**FastMCP 4.2.1+** + `CodeMode`/`MontySandboxProvider`, modularizado en `scripts/mcp/tools/{meta,code,studios,gradle_tools,diagnostics,rcon,mcpilot,live_sessions}.py` con `parsers.py`, `gradle_support.py` y `codemode_sync.py`) expone **88 herramientas** para **Mycelial Mind (Minecraft 1.21.1 / NeoForge 21.1.267, JUnit 6, Observable 5, Mod Publish Plugin v2)** detrás de tres meta-herramientas: `search`, `get_schema` y `execute`. Es la interfaz obligatoria del proyecto para auditar suites, inspeccionar registros/IA/Colonia/activos y operar Minecraft/NeoForge ([.agents/rules/codemode-first.md](../../rules/codemode-first.md)).
+`scripts/mcp/server.py` (**FastMCP 4.2.1+** + `CodeMode`/`MontySandboxProvider`, modularizado en `scripts/mcp/tools/{meta,code,studios,gradle_tools,diagnostics,rcon,mcpilot,live_sessions}.py` con `parsers.py`, `gradle_support.py` y `codemode_sync.py`) expone **88 herramientas** para **Mycelial Mind (Minecraft 1.21.1 / NeoForge 21.1.267, JUnit 6, Observable 5, Mod Publish Plugin v2)** detrás de tres meta-herramientas: `search`, `get_schema` y `execute`. Es la interfaz obligatoria del proyecto para auditar suites, inspeccionar registros/IA/Colonia/activos y operar Minecraft/NeoForge ([.agents/rules/codemode-first.md](../../rules/codemode-first.md), equivalencias CLI → CodeMode en [references/equivalences.md](references/equivalences.md)).
 
 ## 1. Conexión, salud y coexistencia
 
