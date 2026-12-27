@@ -447,6 +447,7 @@ public final class NeoForgeWave4GameTests {
             return;
         }
         target.moveTo(nexusPos.getX() + 1.5D, nexusPos.getY() + 1.0D, nexusPos.getZ() + 0.5D, 0.0F, 0.0F);
+        ChunkEpigeneticsData.get(level, target.blockPosition()).reset();
         ChunkEpigeneticsData.recordPurificationTrauma(level, target.blockPosition(), 95.0F);
         helper.assertTrue(
                 ChunkEpigeneticsData.get(level, target.blockPosition()).isCauterizedScar(),
