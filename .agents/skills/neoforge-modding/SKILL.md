@@ -76,7 +76,7 @@ Usa esta skill para implementar o revisar código Java del mod y diseñar **futu
 
 ## 9. Definition of Done (CodeMode-First)
 
-Para cerrar cualquier nueva función o cambio Java (detalle completo en [references/feature-blueprints.md](references/feature-blueprints.md)):
+Para una comprobación rápida en un paso vía `mycelial-mind-dev`, ejecuta `run_modding_dod()` (añade `include_gradle=True` / `include_gametests=True` para validación completa) o consulta `route_skills()`. Detalle completo en [references/feature-blueprints.md](references/feature-blueprints.md):
 1. `run_preflight_audit(mode="changed")` vía `mycelial-mind-dev`.
 2. Si añadiste texturas, modelos, partículas o sonidos, ejecuta los `run_*_studio(check_only=True)` afectados + `audit_mod_assets`.
 3. `run_gradle_task(tasks=["spotlessApply", "pmdMain", "pmdTest", "compileJava", "runData", "archTest", "test"])` (omite `runData` solo si no tocaste registros/DataGen).

@@ -44,7 +44,7 @@ Todo arte generado para el mod debe reflejar su propuesta inédita (organismo mi
 2. Consulta [references/prompt-patterns.md](references/prompt-patterns.md), [references/asset-recipes.md](references/asset-recipes.md) y [references/brand-and-releases.md](references/brand-and-releases.md); usa [references/asset-brief-template.md](references/asset-brief-template.md) si conviene alinear un brief antes de iterar.
 3. Genera o edita en una ruta versionada o temporal (`.agent-tmp/` si es borrador, o la ruta exacta pedida por el usuario). **Nunca deposites salidas crudas de IA dentro de `src/main/resources/assets/mycelialmind/textures/`**; cualquier textura in-game debe nacer o compilarse en `scripts/texture_studio/`.
 4. Inspecciona el resultado al tamaño real de uso (p. ej. `64x64` para `mycelialmind_logo.png`) y ajusta una variable por iteración si hace falta.
-5. **Definition of Done:** si actualizaste `mycelialmind_logo.png` o cualquier asset del repo, ejecuta `audit_mod_assets` vía `mycelial-mind-dev` (`CodeMode`) y limpia borradores temporales de `.agent-tmp/` antes de entregar.
+5. **Definition of Done:** si actualizaste `mycelialmind_logo.png` o cualquier asset del repo, ejecuta `run_imagegen_dod()` (respaldado por `audit_mod_assets` + verificación de logo) vía `mycelial-mind-dev` (`CodeMode`) y limpia borradores temporales de `.agent-tmp/` antes de entregar.
 
 ## 5. Review Checklist
 

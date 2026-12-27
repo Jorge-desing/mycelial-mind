@@ -54,6 +54,8 @@ Consultar [references/test-layouts.md](references/test-layouts.md) para el mapa 
 
 ## 5. Definition of Done vía FastMCP `CodeMode` (`mycelial-mind-dev`)
 
+Atajo directo: `run_testing_dod()` (inventario/reporte/deslop en `<10s`; pasa `include_gradle=True, test_filter="..."` para ejecutar Gradle) o el bloque completo:
+
 En lugar de scripts `.sh` o comandos sueltos, usa `mycelial-mind-dev` (`execute`):
 
 ```python

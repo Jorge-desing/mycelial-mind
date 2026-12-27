@@ -29,6 +29,11 @@ class AgySkillRouterTests(unittest.TestCase):
         script_rel = cmd.split()[-1]
         self.assertTrue((hooks_path.parent / script_rel).resolve().is_file())
 
+    def test_all_rules_define_codemode_tools(self) -> None:
+        for rule in router.SKILL_RULES:
+            with self.subTest(skill=rule.name):
+                self.assertTrue(rule.codemode_tools)
+
     def test_skips_followup_invocations_and_empty_prompts(self) -> None:
         self.assertEqual(router.route_hook_payload({"invocationNum": 1, "lastUserInput": "neoforge block"}), {})
         self.assertEqual(router.route_hook_payload({"invocationNum": 0, "lastUserInput": "hola"}), {})
@@ -45,6 +50,21 @@ class AgySkillRouterTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 selected = router.score_skills(prompt)
                 self.assertIn(expected, selected)
+
+    def test_routes_by_repository_paths(self) -> None:
+        routed = router.route_skills_for_context(
+            paths=[
+                "src/main/java/com/alex/mycelialmind/world/MycelialSinkholeFeature.java",
+                "src/main/java/com/alex/mycelialmind/command/MycelialCommands.java",
+            ],
+            max_skills=5,
+        )
+        names = [item["name"] for item in routed]
+        self.assertIn("minecraft-world-generation", names)
+        self.assertIn("minecraft-commands-scripting", names)
+        for item in routed:
+            self.assertIn("paths", item["matched_by"])
+            self.assertTrue(item["codemode_tools"])
 
     def test_anti_overlap_excludes_wrong_skill(self) -> None:
         tex = router.score_skills("Actualizar texturas in-game con LabPBR y Oklab en texture_studio")
@@ -70,6 +90,7 @@ class AgySkillRouterTests(unittest.TestCase):
             self.assertEqual(first["terminationBehavior"], "")
             msg = first["injectSteps"][0]["systemMessage"]["systemMessage"]
             self.assertEqual(msg.count(".agents/skills/"), 3)
+            self.assertIn("CodeMode:", msg)
 
             # Second turn with same prompt should be deduplicated in scratch/
             second = router.route_hook_payload(payload)
@@ -94,6 +115,7 @@ class AgySkillRouterTests(unittest.TestCase):
         self.assertIn("injectSteps", out)
         msg = out["injectSteps"][0]["systemMessage"]["systemMessage"]
         self.assertIn("mycelial-ai-hive/SKILL.md", msg)
+        self.assertIn("get_hive_ai_overview", msg)
 
 
 if __name__ == "__main__":

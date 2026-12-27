@@ -49,6 +49,8 @@ En `mycelial-mind-dev` (`execute`), usa las herramientas nativas en lugar de scr
 
 ## 5. Definition of Done
 
+Atajo directo vía `CodeMode`: `run_commands_dod(verify_suite="...")` (rápido por defecto; añade `include_gradle=True` si modificaste `MycelialCommands` / `MycelialPermissions`).
+
 1. Si añadiste o modificaste nodos en `MycelialPermissions`, verifica las claves `permission.mycelialmind.*` en `en_us.json`/`es_es.json` y ejecuta `NeoForgeNativeIntegrationTest`.
 2. Ejecuta `run_gradle_task(["spotlessApply", "pmdMain", "pmdTest", "compileJava", "test"])`.
 3. Si añadiste un subcomando o suite `/mycelial verify`, pruébalo vía `rcon_command` / `run_rcon_verify_suite` en una sesión aislada y ciérrala con `stop_live_session(..., cleanup_dir=True)`.

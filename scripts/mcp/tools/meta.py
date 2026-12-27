@@ -26,6 +26,12 @@ __all__ = [
     "validate_skills",
     "list_skills",
     "get_skill_guide",
+    "route_skills",
+    "run_modding_dod",
+    "run_worldgen_dod",
+    "run_testing_dod",
+    "run_commands_dod",
+    "run_imagegen_dod",
     "audit_codemode_sync",
     "run_deslop_check",
     "run_preflight_audit",
@@ -337,26 +343,291 @@ async def validate_skills() -> dict[str, Any]:
     return _s._cache_set("validate_skills", res)
 
 
+def _extract_skill_description(skill_md: Path) -> str:
+    """Extract the YAML frontmatter description from a SKILL.md without extra dependencies."""
+    if not skill_md.is_file():
+        return ""
+    lines = skill_md.read_text(encoding="utf-8", errors="replace").splitlines()
+    if not lines or lines[0].strip() != "---":
+        return ""
+    in_desc = False
+    buf: list[str] = []
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if in_desc:
+            if line.startswith((" ", "\t")):
+                buf.append(line.strip())
+                continue
+            break
+        if line.startswith("description:"):
+            val = line.split(":", 1)[1].strip()
+            if val in (">-", "|", ">", "|-"):
+                in_desc = True
+            else:
+                return val.strip("\"'")
+    return " ".join(buf).strip()
+
+
 @_s._tool(tags={"skills"})
-def list_skills() -> dict[str, Any]:
-    """List all workspace Open Agent Skills under .agents/skills/ and their reference files."""
+def list_skills(include_descriptions: bool = True) -> dict[str, Any]:
+    """List all workspace Open Agent Skills under .agents/skills/ with references, descriptions, and CodeMode tools."""
+    from scripts.agy_skill_router import get_skill_codemode_tools
+
     skills_dir = _s.REPO_ROOT / ".agents" / "skills"
     if not skills_dir.is_dir():
         return {"count": 0, "skills": []}
     skills: list[dict[str, Any]] = []
     for folder in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
-        refs = [
-            r.relative_to(folder).as_posix()
-            for r in sorted((folder / "references").rglob("*.md"))
-        ] if (folder / "references").is_dir() else []
-        skills.append(
-            {
-                "name": folder.name,
-                "has_skill_md": (folder / "SKILL.md").is_file(),
-                "references": refs,
-            }
+        skill_md = folder / "SKILL.md"
+        refs = (
+            [r.relative_to(folder).as_posix() for r in sorted((folder / "references").rglob("*.md"))]
+            if (folder / "references").is_dir()
+            else []
         )
+        entry: dict[str, Any] = {
+            "name": folder.name,
+            "has_skill_md": skill_md.is_file(),
+            "references": refs,
+            "codemode_tools": get_skill_codemode_tools(folder.name),
+        }
+        if include_descriptions:
+            entry["description"] = _extract_skill_description(skill_md)
+        skills.append(entry)
     return {"count": len(skills), "skills": skills}
+
+
+@_s._tool(tags={"skills", "meta"})
+def route_skills(
+    prompt: str = "",
+    paths: list[str] | None = None,
+    include_tools: bool = True,
+    include_references: bool = True,
+) -> dict[str, Any]:
+    """Route a prompt and/or repository paths to matching workspace skills, references, and CodeMode tools."""
+    from scripts.agy_skill_router import route_skills_for_context
+
+    skills_dir = _s.REPO_ROOT / ".agents" / "skills"
+    ranked = route_skills_for_context(prompt=prompt, paths=paths, skills_dir=skills_dir)
+    items: list[dict[str, Any]] = []
+    for entry in ranked:
+        folder = skills_dir / entry["name"]
+        item: dict[str, Any] = {
+            "name": entry["name"],
+            "path": entry["path"],
+            "matched_by": entry["matched_by"],
+            "score": entry["score"],
+            "description": _extract_skill_description(folder / "SKILL.md"),
+        }
+        if include_references:
+            item["references"] = (
+                [r.relative_to(folder).as_posix() for r in sorted((folder / "references").rglob("*.md"))]
+                if (folder / "references").is_dir()
+                else []
+            )
+        if include_tools:
+            item["codemode_tools"] = entry["codemode_tools"]
+        items.append(item)
+    return {"ok": True, "count": len(items), "skills": items}
+
+
+async def _execute_skill_dod(
+    skill_name: str,
+    dry_run: bool,
+    steps: list[tuple[str, Callable[[], Any]]],
+) -> dict[str, Any]:
+    """Run or dry-run a skill's Definition of Done steps uniformly."""
+    if dry_run:
+        return {
+            "ok": True,
+            "skill": skill_name,
+            "dry_run": True,
+            "planned_steps": [name for name, _ in steps],
+        }
+
+    t0 = time.monotonic()
+    raw_results = await asyncio.gather(*(_invoke_preflight_check(fn) for _, fn in steps))
+    results: dict[str, Any] = {}
+    failed: list[str] = []
+    for (name, _), raw in zip(steps, raw_results):
+        compact = _compact_preflight_result(raw)
+        results[name] = compact
+        if not compact.get("ok", False):
+            failed.append(name)
+    return {
+        "ok": len(failed) == 0,
+        "skill": skill_name,
+        "dry_run": False,
+        "executed_steps": [name for name, _ in steps],
+        "failed_steps": failed,
+        "results": results,
+        "duration_secs": round(time.monotonic() - t0, 3),
+    }
+
+
+@_s._tool(tags={"skills", "code", "diagnostics"})
+async def run_modding_dod(
+    dry_run: bool = False,
+    include_gradle: bool = False,
+    include_gametests: bool = False,
+    test_filter: str = "",
+    gametest_filter: str = "",
+) -> dict[str, Any]:
+    """Run neoforge-modding Definition of Done checks (fast by default, optional Gradle/GameTests)."""
+    steps: list[tuple[str, Callable[[], Any]]] = [
+        ("mixins", lambda: _s.get_mixin_overview()),
+        ("assets", lambda: _s.audit_mod_assets()),
+        ("deslop", lambda: _s.run_deslop_check(strict=False)),
+    ]
+    if include_gradle:
+        steps.append(
+            (
+                "gradle",
+                lambda: _s.run_gradle_task(
+                    ["spotlessApply", "pmdMain", "pmdTest", "compileJava", "archTest", "test"],
+                    test_filter=test_filter,
+                ),
+            )
+        )
+    if include_gametests:
+        steps.append(
+            (
+                "gametests",
+                lambda: _s.run_gradle_task(
+                    ["runGameTestServer"],
+                    isolated_gametests=True,
+                    gametest_filter=gametest_filter,
+                ),
+            )
+        )
+    return await _execute_skill_dod("neoforge-modding", dry_run, steps)
+
+
+@_s._tool(tags={"skills", "structures", "diagnostics"})
+async def run_worldgen_dod(
+    dry_run: bool = False,
+    include_gradle: bool = False,
+    include_gametests: bool = False,
+    include_visual_smoke: bool = False,
+) -> dict[str, Any]:
+    """Run minecraft-world-generation Definition of Done checks (fast by default, optional DataGen/GameTests/Visual)."""
+    steps: list[tuple[str, Callable[[], Any]]] = [
+        ("structure_studio", lambda: _s.run_structure_studio(check_only=True)),
+        ("assets", lambda: _s.audit_mod_assets()),
+        ("worldgen_audit", lambda: _s.get_latest_worldgen_audit()),
+    ]
+    if include_gradle:
+        steps.append(
+            (
+                "gradle",
+                lambda: _s.run_gradle_task(
+                    ["runData", "test"],
+                    test_filter="*DataGenIntegrityTest,*Worldgen*,*Homeostasis*",
+                ),
+            )
+        )
+    if include_gametests:
+        steps.append(
+            (
+                "gametests",
+                lambda: _s.run_gradle_task(
+                    ["runGameTestServer"],
+                    isolated_gametests=True,
+                    gametest_filter="WorldgenAndOutbreakGameTests",
+                ),
+            )
+        )
+    if include_visual_smoke:
+        steps.append(("structure_visual_smoke", lambda: _s.run_gradle_task(["runStructureVisualSmoke"])))
+    return await _execute_skill_dod("minecraft-world-generation", dry_run, steps)
+
+
+@_s._tool(tags={"skills", "diagnostics"})
+async def run_testing_dod(
+    dry_run: bool = False,
+    include_gradle: bool = False,
+    include_gametests: bool = False,
+    test_filter: str = "",
+    gametest_filter: str = "",
+) -> dict[str, Any]:
+    """Run minecraft-testing Definition of Done checks (fast test inventory/report/deslop, optional Gradle/GameTests)."""
+    steps: list[tuple[str, Callable[[], Any]]] = [
+        ("unit_tests_index", lambda: _s.list_unit_tests()),
+        ("gametests_index", lambda: _s.list_gametests()),
+        ("junit_report", lambda: _s.get_latest_junit_report()),
+        ("deslop", lambda: _s.run_deslop_check(strict=False)),
+    ]
+    if include_gradle:
+        steps.append(
+            (
+                "gradle",
+                lambda: _s.run_gradle_task(
+                    ["spotlessApply", "pmdTest", "archTest", "test"],
+                    test_filter=test_filter,
+                ),
+            )
+        )
+    if include_gametests:
+        steps.append(
+            (
+                "gametests",
+                lambda: _s.run_gradle_task(
+                    ["runGameTestServer"],
+                    isolated_gametests=True,
+                    gametest_filter=gametest_filter,
+                ),
+            )
+        )
+    return await _execute_skill_dod("minecraft-testing", dry_run, steps)
+
+
+@_s._tool(tags={"skills", "rcon", "diagnostics"})
+async def run_commands_dod(
+    dry_run: bool = False,
+    include_gradle: bool = False,
+    verify_suite: str = "",
+) -> dict[str, Any]:
+    """Run minecraft-commands-scripting Definition of Done checks (fast skills/deslop, optional Gradle/RCON verify suite)."""
+    steps: list[tuple[str, Callable[[], Any]]] = [
+        ("skills", lambda: _s.validate_skills()),
+        ("deslop", lambda: _s.run_deslop_check(strict=False)),
+    ]
+    suite = verify_suite.strip()
+    if suite:
+        steps.append(("rcon_verify", lambda: _s.run_rcon_verify_suite(suite=suite)))
+    if include_gradle:
+        steps.append(
+            (
+                "gradle",
+                lambda: _s.run_gradle_task(
+                    ["spotlessApply", "pmdMain", "pmdTest", "compileJava", "test"],
+                    test_filter="*NeoForgeNativeIntegrationTest*",
+                ),
+            )
+        )
+    return await _execute_skill_dod("minecraft-commands-scripting", dry_run, steps)
+
+
+@_s._tool(tags={"skills", "assets", "visual"})
+async def run_imagegen_dod(
+    dry_run: bool = False,
+    include_logo_check: bool = True,
+) -> dict[str, Any]:
+    """Run minecraft-imagegen Definition of Done checks (mod asset audit and optional logo presence check)."""
+    steps: list[tuple[str, Callable[[], Any]]] = [
+        ("assets", lambda: _s.audit_mod_assets()),
+    ]
+    if include_logo_check:
+        def _check_logo() -> dict[str, Any]:
+            logo = _s.REPO_ROOT / "src" / "main" / "resources" / "mycelialmind_logo.png"
+            return {
+                "ok": logo.is_file() and logo.stat().st_size > 0,
+                "path": "src/main/resources/mycelialmind_logo.png",
+                "size_bytes": logo.stat().st_size if logo.is_file() else 0,
+            }
+
+        steps.append(("logo_check", _check_logo))
+    return await _execute_skill_dod("minecraft-imagegen", dry_run, steps)
 
 
 @_s._tool(tags={"skills"})
@@ -544,8 +815,13 @@ async def run_preflight_audit(
         "duration_secs": round(time.monotonic() - t0, 3),
     }
     if mode_norm == "changed":
+        from scripts.agy_skill_router import route_skills_for_context
+
         out["inferred_test_filter"] = inferred_test_filter
         out["inferred_gametest_filter"] = inferred_gametest_filter
+        out["recommended_skills"] = [
+            item["name"] for item in route_skills_for_context(paths=dirty_paths, max_skills=6)
+        ]
     return out
 
 

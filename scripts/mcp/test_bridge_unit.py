@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_81_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_87_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 81)
+        self.assertEqual(health["tool_count"], 87)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -796,11 +796,11 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
-    def test_modular_tools_package_reexports_all_81_tools_and_facts(self) -> None:
+    def test_modular_tools_package_reexports_all_87_tools_and_facts(self) -> None:
         facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
-        self.assertEqual(facts["tool_count"], 81)
+        self.assertEqual(facts["tool_count"], 87)
         self.assertEqual(facts["resource_count"], 10)
-        self.assertEqual(len(server._TOOL_TAGS), 81)
+        self.assertEqual(len(server._TOOL_TAGS), 87)
         self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
@@ -917,6 +917,30 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         ):
             cmd = server._build_gradle_task_command(["runVisualSmoke"], 2, False, False, visual_smoke_mode=mode)
             self.assertIn(prop, cmd)
+
+    async def test_custom_gradle_home_is_validated_and_survives_tls_retry(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            home = root / "artifacts" / "diagnostics" / "gradle-cache"
+            home.mkdir(parents=True)
+            calls = []
+
+            async def fake_subproc(cmd, **kwargs):
+                calls.append(dict(kwargs["env"]))
+                if len(calls) == 1:
+                    return {"ok": False, "exit_code": 1, "stdout_tail": "PKIX path building failed: trustAnchors parameter must be non-empty", "stderr_tail": ""}
+                return {"ok": True, "exit_code": 0, "stdout_tail": "BUILD SUCCESSFUL", "stderr_tail": ""}
+
+            with patch.object(server, "REPO_ROOT", root), patch.object(server, "_run_subprocess_async", side_effect=fake_subproc):
+                invalid = await server.run_gradle_task(["compileJava"], gradle_home="local", gradle_user_home=str(root))
+                wrong_mode = await server.run_gradle_task(["compileJava"], gradle_user_home=str(home))
+                result = await server.run_gradle_task(["compileJava"], gradle_home="local", gradle_user_home=str(home))
+            self.assertEqual(invalid["stage"], "validation")
+            self.assertEqual(wrong_mode["stage"], "validation")
+            self.assertTrue(result["ok"], result)
+            self.assertTrue(result["gradle_tls_fallback"])
+            self.assertEqual([env["GRADLE_USER_HOME"] for env in calls], [str(home), str(home)])
+            self.assertEqual(result["gradle_user_home"], str(home))
 
     async def test_gradle_tls_pkix_forces_no_daemon_on_jks_retry(self) -> None:
         calls: list[tuple[list[str], dict[str, str]]] = []

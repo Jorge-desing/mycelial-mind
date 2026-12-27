@@ -46,6 +46,8 @@ Consulta [references/worldgen-blueprints.md](references/worldgen-blueprints.md) 
 
 ## 4. Definition of Done vía `CodeMode` (`mycelial-mind-dev`)
 
+Atajo directo: `run_worldgen_dod()` (rápido por defecto; usa `include_gradle=True, include_gametests=True, include_visual_smoke=True` para la suite completa) o el bloque detallado:
+
 ```python
 import asyncio
 

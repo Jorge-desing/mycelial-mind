@@ -3,23 +3,27 @@
 from __future__ import annotations
 
 import json
+import json
 import os
 import re
 import sys
 from pathlib import Path
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 MCP_SCRIPTS_DIR = os.path.join(REPO_ROOT, "scripts", "mcp")
 if MCP_SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, MCP_SCRIPTS_DIR)
 
-from codemode_sync import audit_codemode_sync  # noqa: E402
+from codemode_sync import audit_codemode_sync, collect_codemode_facts  # noqa: E402
 
 SKILLS_DIR = os.path.join(REPO_ROOT, ".agents", "skills")
 MAX_SKILL_MD_BYTES = 32_768
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FENCED_CODE_RE = re.compile(r"```[\s\S]*?```")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
+SKILL_PATH_RE = re.compile(r"\.agents/skills/[a-z0-9-]+/(?:SKILL\.md|references/[a-z0-9._/-]+\.md)")
 IGNORED_SCHEMES = ("http://", "https://", "mailto:", "file://", "mycelial://")
 
 
@@ -134,6 +138,52 @@ def validate_hooks_json(repo_root: Path) -> tuple[int, int]:
     return hook_count, handler_count
 
 
+def validate_hooks_router_and_rules(entries: list[str], known_tools: set[str]) -> None:
+    """Verify .agents/hooks.json, scripts/agy_skill_router.py, and *-routing.md stay synced."""
+    agents_dir = Path(REPO_ROOT) / ".agents"
+    hooks_path = agents_dir / "hooks.json"
+    assert hooks_path.is_file(), f"Missing {hooks_path}"
+    hooks_data = json.loads(hooks_path.read_text(encoding="utf-8"))
+    assert isinstance(hooks_data, dict), "hooks.json root must be a JSON object"
+    for hook_name, cfg in hooks_data.items():
+        if not isinstance(cfg, dict):
+            continue
+        for event_name, handlers in cfg.items():
+            if event_name == "enabled" or not isinstance(handlers, list):
+                continue
+            for item in handlers:
+                sub = item.get("hooks", [item]) if isinstance(item, dict) else []
+                for handler in sub:
+                    cmd = handler.get("command", "") if isinstance(handler, dict) else ""
+                    if cmd:
+                        parts = cmd.split()
+                        script_arg = parts[-1].strip("\"'")
+                        if script_arg.endswith(".py"):
+                            resolved = (agents_dir / script_arg).resolve()
+                            assert resolved.is_file(), f"hooks.json[{hook_name}.{event_name}]: missing script {resolved}"
+
+    from scripts.agy_skill_router import SKILL_RULES
+
+    entry_set = set(entries)
+    for rule in SKILL_RULES:
+        assert rule.name in entry_set, f"agy_skill_router: unknown skill '{rule.name}'"
+        assert rule.codemode_tools, f"agy_skill_router: skill '{rule.name}' has no codemode_tools"
+        for tool_name in rule.codemode_tools:
+            assert tool_name in known_tools, (
+                f"agy_skill_router: skill '{rule.name}' references unknown CodeMode tool '{tool_name}'"
+            )
+
+    rules_dir = agents_dir / "rules"
+    if rules_dir.is_dir():
+        for rule_file in sorted(rules_dir.glob("*-routing.md")):
+            text = rule_file.read_text(encoding="utf-8")
+            refs = SKILL_PATH_RE.findall(text)
+            assert refs, f"{rule_file}: routing rule must reference at least one .agents/skills/* doc"
+            for rel_ref in refs:
+                target = Path(REPO_ROOT) / rel_ref
+                assert target.is_file(), f"{rule_file}: missing skill doc '{rel_ref}'"
+
+
 def validate_all() -> int:
     if not os.path.isdir(SKILLS_DIR):
         print(f"ERROR: Missing skills dir: {SKILLS_DIR}")
@@ -182,9 +232,12 @@ def validate_all() -> int:
             print(f"ERROR: {err}")
         return 1
     facts = sync_report["facts"]
+    known_tools = set(collect_codemode_facts(Path(REPO_ROOT)).get("tools", ()))
+    validate_hooks_router_and_rules(entries, known_tools)
     print(
         f"OK: CodeMode bridge contract synced "
-        f"({facts['tool_count']} tools, {facts['tag_count']} tags, {facts['resource_count']} resources)."
+        f"({facts['tool_count']} tools, {facts['tag_count']} tags, {facts['resource_count']} resources) "
+        f"and hooks/router/rules verified."
     )
     return 0
 

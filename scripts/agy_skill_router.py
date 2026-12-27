@@ -1,4 +1,4 @@
-"""Antigravity PreInvocation hook that routes user prompts to relevant project skills."""
+"""Antigravity PreInvocation hook and shared router for workspace skills."""
 
 from __future__ import annotations
 
@@ -18,13 +18,15 @@ MAX_SKILLS = 3
 
 @dataclass(frozen=True)
 class SkillRule:
-    """Weighted regex patterns for matching a workspace skill."""
+    """Weighted regex patterns, repo path prefixes, and CodeMode tools for a skill."""
 
     name: str
     strong_patterns: tuple[re.Pattern[str], ...]
     weak_patterns: tuple[re.Pattern[str], ...]
     anti_patterns: tuple[re.Pattern[str], ...] = ()
     priority: int = 0
+    codemode_tools: tuple[str, ...] = ()
+    path_prefixes: tuple[str, ...] = ()
 
 
 def _compile(patterns: tuple[str, ...]) -> tuple[re.Pattern[str], ...]:
@@ -54,6 +56,18 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b1\.21\.1\b",
         )),
         priority=9,
+        codemode_tools=("run_modding_dod", "get_registered_content", "get_mixin_overview", "run_preflight_audit"),
+        path_prefixes=(
+            "src/main/java/com/alex/mycelialmind/registry/",
+            "src/main/java/com/alex/mycelialmind/network/",
+            "src/main/java/com/alex/mycelialmind/block/",
+            "src/main/java/com/alex/mycelialmind/item/",
+            "src/main/java/com/alex/mycelialmind/entity/",
+            "src/main/java/com/alex/mycelialmind/compat/",
+            "src/main/java/com/alex/mycelialmind/mixin/",
+            "src/main/java/com/alex/mycelialmind/datagen/ModDataGenerators.java",
+            "src/main/java/com/alex/mycelialmind/datagen/MycelialRecipeProvider.java",
+        ),
     ),
     SkillRule(
         name="minecraft-world-generation",
@@ -77,6 +91,21 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(bioma|biome|dimensión|dimension|estructura|structure|\.nbt|feature|outbreak|procesador|processor)\b",
         )),
         priority=10,
+        codemode_tools=(
+            "run_worldgen_dod",
+            "run_structure_studio",
+            "get_latest_worldgen_audit",
+            "check_structure_visual_regression",
+        ),
+        path_prefixes=(
+            "src/main/java/com/alex/mycelialmind/world/",
+            "src/main/java/com/alex/mycelialmind/datagen/MycelialDatapackProvider.java",
+            "src/main/java/com/alex/mycelialmind/datagen/MycelialBiomeBootstrap.java",
+            "src/main/java/com/alex/mycelialmind/datagen/MycelialDimensionBootstrap.java",
+            "src/main/java/com/alex/mycelialmind/datagen/MycelialFeatureBootstrap.java",
+            "src/main/java/com/alex/mycelialmind/datagen/MycelialStructureBootstrap.java",
+            "scripts/build_structures.py",
+        ),
     ),
     SkillRule(
         name="minecraft-commands-scripting",
@@ -90,12 +119,17 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\brcon\b",
             r"/execute\b",
             r"\bmcfunction\b",
-            r"\bpermissiongatherEvent\b",
+            r"\bpermissiongatherevent\b",
         )),
         weak_patterns=_compile((
             r"\b(comando|command|selector|scoreboard|datacomponents?\s*\[)\b",
         )),
         priority=10,
+        codemode_tools=("run_commands_dod", "rcon_command", "run_rcon_verify_suite", "start_live_session"),
+        path_prefixes=(
+            "src/main/java/com/alex/mycelialmind/command/",
+            "scripts/rcon_verify.py",
+        ),
     ),
     SkillRule(
         name="minecraft-testing",
@@ -117,6 +151,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
         )),
         anti_patterns=_compile((r"@gametest\b|\brungametestserver\b",)),
         priority=8,
+        codemode_tools=("run_testing_dod", "list_unit_tests", "get_latest_junit_report", "list_jmh_benchmarks"),
+        path_prefixes=("src/test/java/", "src/jmh/java/"),
     ),
     SkillRule(
         name="neoforge-gametest",
@@ -132,6 +168,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(in-world|batch(es)?|smoke\s+test)\b",
         )),
         priority=10,
+        codemode_tools=("list_gametests", "run_gradle_task", "get_latest_gametest_timings"),
+        path_prefixes=("src/main/java/com/alex/mycelialmind/test/",),
     ),
     SkillRule(
         name="minecraft-imagegen",
@@ -150,6 +188,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(textura(s)?\s+in-?game|labpbr|oklab|atlas_3d|entity_skins|part[ií]cula|particle_studio|texture_studio)\b",
         )),
         priority=8,
+        codemode_tools=("run_imagegen_dod", "audit_mod_assets"),
+        path_prefixes=("src/main/resources/mycelialmind_logo.png", "docs/releasing.md"),
     ),
     SkillRule(
         name="mycelial-texture-studio",
@@ -167,6 +207,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(textura|texture|pbr|specular|normal\s+map|codex_book)\b",
         )),
         priority=9,
+        codemode_tools=("run_texture_studio", "audit_mod_assets"),
+        path_prefixes=("scripts/texture_studio/", "src/main/resources/assets/mycelialmind/textures/"),
     ),
     SkillRule(
         name="mycelial-model-studio",
@@ -183,6 +225,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(modelo\s+3d|animaci[oó]n|entity_specs|hitbox|cube|cubos)\b",
         )),
         priority=9,
+        codemode_tools=("run_model_studio", "get_uv_manifest", "check_visual_regression"),
+        path_prefixes=("scripts/model_studio/", "src/main/resources/assets/mycelialmind/models/", "client/model/"),
     ),
     SkillRule(
         name="mycelial-particle-studio",
@@ -197,6 +241,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(part[ií]cula(s)?|particle(s)?|sprite(s)?|emisor(es)?)\b",
         )),
         priority=9,
+        codemode_tools=("run_particle_studio", "audit_mod_assets"),
+        path_prefixes=("scripts/particle_studio/", "src/main/resources/assets/mycelialmind/particles/", "client/particle/"),
     ),
     SkillRule(
         name="mycelial-sound-studio",
@@ -213,6 +259,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(sonido(s)?|audio|ogg|vorbis|subt[ií]tulo(s)?|lufs)\b",
         )),
         priority=9,
+        codemode_tools=("run_sound_studio", "inspect_sound_event", "audit_sound_masking"),
+        path_prefixes=("scripts/sound_studio/", "src/main/resources/assets/mycelialmind/sounds/"),
     ),
     SkillRule(
         name="mycelial-ai-hive",
@@ -231,6 +279,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(mente\s+colmena|hive\s*mind|dialecto(s)?|simulaci[oó]n\s+ia|mutaci[oó]n\s+t[aá]ctica)\b",
         )),
         priority=9,
+        codemode_tools=("get_hive_ai_overview", "get_live_hive_status", "get_live_colony_status"),
+        path_prefixes=("src/main/java/com/alex/mycelialmind/hive/", "src/main/java/com/alex/mycelialmind/colony/"),
     ),
     SkillRule(
         name="mycelial-diagnostics",
@@ -248,6 +298,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(diagn[oó]stico|perfilado|profiling|tps|mspt|bug\s+en\s+vivo)\b",
         )),
         priority=7,
+        codemode_tools=("diagnose_symptom", "collect_diagnostic_bundle", "read_diagnostic_logs", "run_jfr"),
+        path_prefixes=("artifacts/diagnostics/",),
     ),
     SkillRule(
         name="mycelial-codemode",
@@ -263,6 +315,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\bmcp\b",
         )),
         priority=7,
+        codemode_tools=("get_bridge_health", "audit_codemode_sync", "run_bridge_self_tests", "route_skills"),
+        path_prefixes=("scripts/mcp/", ".agents/skills/mycelial-codemode/"),
     ),
     SkillRule(
         name="clean-slop",
@@ -277,6 +331,8 @@ SKILL_RULES: tuple[SkillRule, ...] = (
             r"\b(limpieza\s+profunda|formato\s+java)\b",
         )),
         priority=6,
+        codemode_tools=("run_clean_slop_check", "get_latest_quality_report", "run_gradle_task"),
+        path_prefixes=("config/pmd/", "rewrite.yml"),
     ),
     SkillRule(
         name="deslop",
@@ -287,35 +343,86 @@ SKILL_RULES: tuple[SkillRule, ...] = (
         )),
         weak_patterns=(),
         priority=6,
+        codemode_tools=("run_deslop_check", "run_preflight_audit"),
+        path_prefixes=("scripts/deslop_check.py", "scripts/antigravity_deslop_hook.py"),
     ),
 )
 
+_RULES_BY_NAME: dict[str, SkillRule] = {rule.name: rule for rule in SKILL_RULES}
 
-def score_skills(prompt: str, skills_dir: Path = SKILLS_DIR) -> list[str]:
-    """Return up to MAX_SKILLS matching skill names sorted by relevance."""
+
+def get_skill_rule(name: str) -> SkillRule | None:
+    """Return the SkillRule for a skill name, if defined."""
+    return _RULES_BY_NAME.get(name)
+
+
+def get_skill_codemode_tools(name: str) -> list[str]:
+    """Return primary CodeMode tool names associated with a skill."""
+    rule = _RULES_BY_NAME.get(name)
+    return list(rule.codemode_tools) if rule else []
+
+
+def route_skills_for_context(
+    prompt: str = "",
+    paths: list[str] | None = None,
+    skills_dir: Path = SKILLS_DIR,
+    max_skills: int = MAX_SKILLS,
+) -> list[dict[str, Any]]:
+    """Score and rank matching skills using prompt text and/or repository file paths."""
     text = prompt.strip()
-    if not text:
+    norm_paths = [p.replace("\\", "/").lstrip("./") for p in (paths or ()) if isinstance(p, str) and p.strip()]
+    if not text and not norm_paths:
         return []
 
-    scored: list[tuple[int, int, str]] = []
+    scored: list[tuple[int, int, str, list[str], SkillRule]] = []
     for rule in SKILL_RULES:
         if not (skills_dir / rule.name / "SKILL.md").is_file():
             continue
         score = 0
-        for pat in rule.strong_patterns:
-            if pat.search(text):
-                score += 3
-        for pat in rule.weak_patterns:
-            if pat.search(text):
-                score += 1
-        for pat in rule.anti_patterns:
-            if pat.search(text):
-                score -= 4
-        if score >= MIN_SCORE:
-            scored.append((score, rule.priority, rule.name))
+        matched_by: list[str] = []
+
+        if text:
+            prompt_score = 0
+            for pat in rule.strong_patterns:
+                if pat.search(text):
+                    prompt_score += 3
+            for pat in rule.weak_patterns:
+                if pat.search(text):
+                    prompt_score += 1
+            for pat in rule.anti_patterns:
+                if pat.search(text):
+                    prompt_score -= 4
+            if prompt_score >= MIN_SCORE:
+                score += prompt_score
+                matched_by.append("prompt")
+
+        if norm_paths and rule.path_prefixes:
+            path_hits = sum(
+                1 for p in norm_paths if any(prefix in p for prefix in rule.path_prefixes)
+            )
+            if path_hits > 0:
+                score += 4 + min(path_hits, 3)
+                matched_by.append("paths")
+
+        if score >= MIN_SCORE and matched_by:
+            scored.append((score, rule.priority, rule.name, matched_by, rule))
 
     scored.sort(key=lambda item: (item[0], item[1], item[2]), reverse=True)
-    return [name for _, _, name in scored[:MAX_SKILLS]]
+    return [
+        {
+            "name": name,
+            "path": f".agents/skills/{name}/SKILL.md",
+            "score": score,
+            "matched_by": matched_by,
+            "codemode_tools": list(rule.codemode_tools),
+        }
+        for score, _, name, matched_by, rule in scored[:max_skills]
+    ]
+
+
+def score_skills(prompt: str, skills_dir: Path = SKILLS_DIR) -> list[str]:
+    """Return up to MAX_SKILLS matching skill names sorted by relevance."""
+    return [item["name"] for item in route_skills_for_context(prompt=prompt, skills_dir=skills_dir)]
 
 
 def _state_file(payload: dict[str, Any]) -> Path | None:
@@ -365,17 +472,23 @@ def route_hook_payload(payload: dict[str, Any], skills_dir: Path = SKILLS_DIR) -
     if not isinstance(prompt, str) or not prompt.strip():
         return {}
 
-    selected = _filter_unseen_skills(payload, score_skills(prompt, skills_dir=skills_dir))
+    ranked = route_skills_for_context(prompt=prompt, skills_dir=skills_dir)
+    unseen_names = set(_filter_unseen_skills(payload, [item["name"] for item in ranked]))
+    selected = [item for item in ranked if item["name"] in unseen_names]
     if not selected:
         return {}
 
-    paths_list = ", ".join(f".agents/skills/{name}/SKILL.md" for name in selected)
+    entries = []
+    for item in selected:
+        tools = ", ".join(item["codemode_tools"]) if item["codemode_tools"] else "search/execute"
+        entries.append(f"{item['path']} (CodeMode: {tools})")
     return {
         "injectSteps": [
             {
                 "systemMessage": {
                     "systemMessage": (
-                        f"[Antigravity Skill Router] Antes de planificar o editar, lee obligatoriamente: {paths_list}"
+                        "[Antigravity Skill Router] Antes de planificar o editar, lee obligatoriamente: "
+                        + "; ".join(entries)
                     )
                 }
             }
