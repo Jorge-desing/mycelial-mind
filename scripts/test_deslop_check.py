@@ -149,13 +149,22 @@ class DeslopCheckTests(unittest.TestCase):
             target.write_text("def clean(x):\n    # Step 1: add one\n    return x + 1\n", encoding="utf-8")
             subprocess.run(["git", "add", "scripts/ok.py"], cwd=root, check=True, capture_output=True)
 
-            advisory = deslop_check.analyze_diff(root, staged_only=True, strict=False)
+            advisory = deslop_check.analyze_diff(root, staged_only=True, strict=False, include_diff=True, max_diff_lines=2)
             self.assertTrue(advisory["ok"])
             self.assertEqual(advisory["findings_count"], 1)
+            self.assertEqual(advisory["inspectable_files"], ["scripts/ok.py"])
+            self.assertTrue(advisory["diff_hash"])
+            self.assertTrue(advisory["diff_truncated"])
+            self.assertGreater(advisory["diff_total_lines"], 2)
+            self.assertEqual(len(advisory["diff_excerpt"].splitlines()), 2)
 
             strict = deslop_check.analyze_diff(root, staged_only=True, strict=True)
             self.assertFalse(strict["ok"])
             self.assertEqual(strict["counts_by_rule"], {"redundant_comment_tell": 1})
+
+            self.assertEqual(deslop_check.resolve_allowed_worktree(root, ""), root.resolve())
+            with self.assertRaises(ValueError):
+                deslop_check.resolve_allowed_worktree(root, str(root.parent / "outside-wt"))
 
 
 if __name__ == "__main__":

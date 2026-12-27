@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import subprocess
@@ -21,6 +20,14 @@ _GIT_COMMIT_RE = re.compile(r"(?:^|[;&|\r\n]\s*)(?:git(?:\.exe)?\s+(?:[^;&|\r\n]
 _GIT_ADD_RE = re.compile(r"(?:^|[;&|\r\n]\s*)(?:git(?:\.exe)?\s+(?:[^;&|\r\n]*?\s+)?add\b)")
 _NO_VERIFY_RE = re.compile(r"(?:^|\s)--no-verify(?:\s|$|[;&|\r\n])")
 _DESLOP_CMD_RE = re.compile(r"(?:deslop_check\.py|\bdeslop:check(?::staged)?\b)", re.IGNORECASE)
+_PREFLIGHT_EXCLUDED_MODE_RE = re.compile(
+    r"""(?:["']mode["']\s*:\s*|\bmode\s*=\s*)["'](?:fast|full)["']""",
+    re.IGNORECASE,
+)
+_WORKTREE_HINT_RE = re.compile(
+    r"""(?:["']worktree_path["']\s*:\s*|\bworktree_path\s*=\s*)["']([^"']+)["']""",
+    re.IGNORECASE,
+)
 _PATH_HINT_RES = (
     re.compile(r"""(?:Push-Location|Set-Location|cd)\s+["']([^"']+)["']""", re.IGNORECASE),
     re.compile(r"""(?:Push-Location|Set-Location|cd)\s+([^\s;&|]+)""", re.IGNORECASE),
@@ -98,18 +105,7 @@ def _get_inspectable_diff_info(repo_root: Path, *, staged_only: bool) -> tuple[l
             parts.append(res_working.stdout)
         diff_text = "\n".join(p for p in parts if p)
 
-    added_by_file = deslop_check._parse_added_lines(diff_text)
-    inspectable = sorted(f for f in added_by_file if deslop_check.is_inspectable_path(f))
-    if not inspectable:
-        return [], ""
-
-    hasher = hashlib.sha256()
-    for rel_path in inspectable:
-        hasher.update(rel_path.encode("utf-8"))
-        hasher.update(b"\0")
-        for lineno, line_text in added_by_file[rel_path]:
-            hasher.update(f"{lineno}:{line_text}\n".encode("utf-8", errors="replace"))
-    return inspectable, hasher.hexdigest()
+    return deslop_check.compute_diff_fingerprint(diff_text)
 
 
 def _stamp_path(payload: dict[str, Any], repo_root: Path) -> Path:
@@ -148,6 +144,7 @@ def _handle_post_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
 
     matched = False
     command_line = ""
+    worktree_hint = ""
     if tool_name == "run_command":
         command_line = str(args.get("CommandLine") or "")
         matched = bool(_DESLOP_CMD_RE.search(command_line))
@@ -156,16 +153,26 @@ def _handle_post_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
         mcp_tool = str(args.get("ToolName") or "")
         mcp_args = args.get("Arguments") or {}
         code = str(mcp_args.get("code") or "") if isinstance(mcp_args, dict) else ""
-        if server_name == "mycelial-mind-dev" and (
-            mcp_tool == "run_deslop_check"
-            or (mcp_tool == "execute" and "run_deslop_check" in code)
-        ):
-            matched = True
+        if server_name == "mycelial-mind-dev":
+            if mcp_tool == "run_deslop_check":
+                matched = True
+            elif mcp_tool == "execute":
+                if "run_deslop_check" in code:
+                    matched = True
+                elif "run_preflight_audit" in code and not _PREFLIGHT_EXCLUDED_MODE_RE.search(code):
+                    matched = True
+        if matched and code:
+            wt_m = _WORKTREE_HINT_RE.search(code)
+            if wt_m:
+                worktree_hint = wt_m.group(1).strip()
 
     if not matched:
         return {}
 
-    target_root = resolve_target_repo_root(command_line, str(payload.get("cwd") or ""))
+    target_root = resolve_target_repo_root(
+        command_line,
+        worktree_hint or str(payload.get("cwd") or ""),
+    )
     _, staged_hash = _get_inspectable_diff_info(target_root, staged_only=True)
     _, combined_hash = _get_inspectable_diff_info(target_root, staged_only=False)
     hashes = [h for h in (staged_hash, combined_hash) if h]
@@ -217,7 +224,8 @@ def _handle_pre_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
             "reason": (
                 f"Puerta deslop (Antigravity): se detectaron {len(findings)} posible(s) hallazgo(s) de slop "
                 f"({preview}). Límpialos siguiendo `.agents/skills/deslop/SKILL.md` y vuelve a ejecutar "
-                "`run_deslop_check` / `task deslop:check` antes de hacer `git commit` (o usa `--no-verify` "
+                "`await call_tool(\"run_deslop_check\", {\"base_ref\": \"origin/main\", \"include_diff\": True})` "
+                "en CodeMode (o `task deslop:check`) antes de hacer `git commit` (o usa `--no-verify` "
                 "solo ante un falso positivo justificado)."
             ),
         }
@@ -230,9 +238,9 @@ def _handle_pre_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
             "decision": "deny",
             "reason": (
                 "Puerta deslop (Antigravity): ejecuta primero `.agents/skills/deslop/SKILL.md` "
-                "(`run_deslop_check` vía CodeMode o `task deslop:check` + revisión semántica del diff) "
-                "sobre los cambios actuales antes de reintentar `git commit` (o usa `--no-verify` solo ante "
-                "un falso positivo justificado)."
+                "(`await call_tool(\"run_deslop_check\", {\"base_ref\": \"origin/main\", \"include_diff\": True})` "
+                "en CodeMode o `task deslop:check` + revisión semántica del diff) sobre los cambios actuales "
+                "antes de reintentar `git commit` (o usa `--no-verify` solo ante un falso positivo justificado)."
             ),
         }
 

@@ -17,10 +17,18 @@ Adaptación para **Mycelial Mind** de la skill `deslop` (`brianlovin/agent-confi
 
 ## 2. Flujo de Ejecución (4 Pasos)
 
-### Paso 1 — Barrido heurístico rápido (`<1 s`)
+### Paso 1 — Barrido heurístico rápido y receta unificada en `CodeMode` (`<1 s`)
 
-Ejecuta el detector determinista sobre las líneas añadidas (`+`) del diff:
-- Vía FastMCP `CodeMode` (`mycelial-mind-dev`): `await call_tool("run_deslop_check", {"base_ref": "origin/main"})` (o `{"staged_only": True}`).
+Ejecuta el detector determinista sobre las líneas añadidas (`+`) del diff (opcionalmente con `include_diff=True` para inspeccionar los hunks sin salir al shell y `worktree_path="..."` para worktrees registrados):
+- **Receta unificada en un solo `execute()` (`mycelial-mind-dev`):**
+  ```python
+  import asyncio
+  deslop_res, preflight_res = await asyncio.gather(
+      call_tool("run_deslop_check", {"base_ref": "origin/main", "include_diff": True, "max_diff_lines": 200}),
+      call_tool("run_preflight_audit", {"mode": "changed"}),
+  )
+  return {"deslop": deslop_res, "preflight_ok": preflight_res.get("ok")}
+  ```
 - Vía CLI / Taskfile: `task deslop:check` (o `task deslop:check:staged`).
 
 ### Paso 2 — Revisión semántica línea por línea del diff
@@ -50,7 +58,7 @@ Aplica las simplificaciones **únicamente** en tu diff y respetando las frontera
 
 El workspace refuerza `deslop` automáticamente para el agente principal y subagentes mediante [hooks.json](../../hooks.json) y [antigravity_deslop_hook.py](../../../scripts/antigravity_deslop_hook.py):
 - **`SessionStart`:** inyecta un recordatorio de sistema al iniciar la conversación.
-- **`PostToolUse`:** al ejecutarse `run_deslop_check` (CodeMode), `deslop_check.py` o `task deslop:check` sin errores, sella el hash SHA-256 del diff inspeccionable actual en `<artifactDirectoryPath>/scratch/.deslop_reviewed.json`.
+- **`PostToolUse`:** al ejecutarse `run_deslop_check` o `run_preflight_audit` (en modo `changed`/predeterminado) vía `CodeMode`, o `deslop_check.py` / `task deslop:check` sin errores, sella el hash SHA-256 del diff inspeccionable actual en `<artifactDirectoryPath>/scratch/.deslop_reviewed.json`.
 - **`PreToolUse` (`run_command`):** antes de cualquier `git commit` con archivos Java/Python/PowerShell inspeccionables, bloquea (`deny`) si `deslop_check.py` detecta hallazgos o si falta el sello de revisión para el hash actual del diff (bypass explícito solo con `--no-verify` ante falsos positivos justificados).
 
 ## 4. Relación con Otras Skills
