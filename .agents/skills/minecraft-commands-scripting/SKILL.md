@@ -1,9 +1,9 @@
 ---
 name: minecraft-commands-scripting
 description: >-
-  Diseña y mantiene el árbol Brigadier /mycelial (MycelialCommands, MycelialPermissions),
-  suites /mycelial verify, sintaxis /execute y DataComponents 1.21.1, y automatización
-  RCON/Live aislada vía CodeMode (mycelial-mind-dev) en Mycelial Mind.
+  ACTIVA cuando añadas, edites o automatices comandos /mycelial (MycelialCommands,
+  MycelialPermissions, suites /mycelial verify), sintaxis /execute, selectores o
+  DataComponents 1.21.1, y scripts RCON/Live aislados vía CodeMode (mycelial-mind-dev).
 ---
 
 # Minecraft Commands & RCON Scripting (Mycelial Mind · 1.21.1)

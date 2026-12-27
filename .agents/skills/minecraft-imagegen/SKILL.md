@@ -1,9 +1,10 @@
 ---
 name: minecraft-imagegen
 description: >-
-  Genera o edita arte raster externo y conceptual para Mycelial Mind (logo/pack icon,
-  banners de lanzamiento para Modrinth/CurseForge/GitHub, thumbnails, hojas look-dev
-  y mockups UI). No usar para texturas in-game ni sprites de particulas.
+  ACTIVA cuando generes o edites arte raster externo o conceptual: mycelialmind_logo.png,
+  pack.png, banners de lanzamiento (GitHub/Modrinth/CurseForge), thumbnails, hojas
+  look-dev y mockups UI. NO usar para texturas in-game (mycelial-texture-studio) ni
+  sprites de partículas (mycelial-particle-studio).
 ---
 
 # Minecraft Image Generation Skill (Mycelial Mind)

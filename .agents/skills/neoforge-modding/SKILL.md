@@ -1,9 +1,10 @@
 ---
 name: neoforge-modding
 description: >-
-  Implementa, revisa y depura código NeoForge 21.1.267 para Minecraft 1.21.1 en Mycelial Mind
-  (Java 21, ParchmentMC 2024.11.17, DeferredRegister, capacidades, eventos, lados,
-  ModNetworking v"32", MixinExtras y DataGen dual-root).
+  ACTIVA cuando diseñes, implementes o revises código Java del mod en NeoForge 21.1.267 /
+  Minecraft 1.21.1: bloques, ítems, entidades, jefes multiparte, registry/Mod*.java,
+  DeferredRegister, Capabilities, eventos, lados cliente/servidor, ModNetworking v"32",
+  DataComponents, DataMaps, MixinExtras, ModDataGenerators, compat/* y nuevas funciones.
 ---
 
 # NeoForge Modding (Mycelial Mind · 1.21.1 / 21.1.267)

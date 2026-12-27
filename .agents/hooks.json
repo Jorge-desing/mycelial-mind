@@ -32,5 +32,15 @@
         ]
       }
     ]
+  },
+  "mycelial-skill-router": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python ../scripts/agy_skill_router.py",
+        "timeout": 5
+      }
+    ]
   }
 }

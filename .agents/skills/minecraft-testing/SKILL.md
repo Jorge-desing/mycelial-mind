@@ -1,9 +1,10 @@
 ---
 name: minecraft-testing
 description: >-
-  Estrategia integral de pruebas automatizadas y QA headless en Mycelial Mind
-  (JUnit 5/6 sin bootstrap, ArchUnit, DataGenIntegrityTest, Pitest, JMH y suites
-  unittest de Studios Python) con enrutamiento a CodeMode y neoforge-gametest.
+  ACTIVA cuando elijas capa de prueba o escribas/depures QA headless en Mycelial Mind:
+  JUnit 5/6 (src/test/java), ArchUnit (MycelialArchitectureTest), DataGenIntegrityTest,
+  ModCompatTest, MixinInfrastructureTest, Pitest, benchmarks JMH (src/jmh/java) y suites
+  unittest de Studios Python. Delega @GameTest in-world a neoforge-gametest.
 ---
 
 # Minecraft Testing & Headless QA Strategy (Mycelial Mind)

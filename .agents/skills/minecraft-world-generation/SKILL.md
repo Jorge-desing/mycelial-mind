@@ -1,9 +1,10 @@
 ---
 name: minecraft-world-generation
 description: >-
-  Diseña, registra, genera y depura generación de mundo en Mycelial Mind (Minecraft 1.21.1,
-  NeoForge 21.1.267, DataGen en MycelialDatapackProvider, ModWorldgenKeys, dimensiones,
-  biomas, features, sumideros, estructuras Jigsaw/WFC, .nbt y homeostasis territorial).
+  ACTIVA cuando diseñes, registres, generes o depures generación de mundo (worldgen):
+  world/*, MycelialDatapackProvider, ModWorldgenKeys, dimensiones (deep_mycelium),
+  biomas, features, sumideros, estructuras Jigsaw/WFC, procesadores, .nbt
+  (build_structures.py), BiomeModifier y homeostasis territorial en 1.21.1.
 ---
 
 # Minecraft World Generation (Mycelial Mind · 1.21.1 / 21.1.267)
