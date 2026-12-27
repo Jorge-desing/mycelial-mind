@@ -35,6 +35,10 @@ public final class HiveHtnWorldState {
     public static final String KEY_CHIMERA_MODE = "chimera_mode";
     public static final String KEY_HAS_OWNER = "has_owner";
     public static final String KEY_HAS_PROJECTILE = "has_projectile";
+    public static final String KEY_PREDICTED_STIMULUS = "predicted_stimulus";
+    public static final String KEY_PREDICTION_ORDER = "prediction_order";
+    public static final String KEY_COGNITIVE_SHOCK = "cognitive_shock";
+    public static final String KEY_DOMINANT_HABIT = "dominant_habit";
 
     private final Map<String, Object> facts;
 

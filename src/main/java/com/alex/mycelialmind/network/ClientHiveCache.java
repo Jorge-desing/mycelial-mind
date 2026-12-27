@@ -109,6 +109,9 @@ public final class ClientHiveCache {
         habitScores.put(PlayerHabit.HIGH_MOBILITY, safe.mobilityHabitScore());
         habitScores.put(PlayerHabit.BASTION_BUILDER, safe.bastionHabitScore());
         habitScores.put(PlayerHabit.SHADOW_INFILTRATOR, safe.shadowHabitScore());
+        habitScores.put(PlayerHabit.SHIELD_TURTLE, safe.shieldHabitScore());
+        habitScores.put(PlayerHabit.AERIAL_KITER, safe.aerialHabitScore());
+        habitScores.put(PlayerHabit.TRAP_ENGINEER, safe.trapHabitScore());
         falseStimulusOrdinal = safe.falseStimulusOrdinal();
         deceptionSecondsRemaining = safe.deceptionSecondsRemaining();
         deceptionCooldownSecondsRemaining = safe.deceptionCooldownSecondsRemaining();

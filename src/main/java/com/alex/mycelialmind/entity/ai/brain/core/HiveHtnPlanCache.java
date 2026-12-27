@@ -18,6 +18,8 @@ public final class HiveHtnPlanCache {
             String rootId,
             String campaignOp,
             String role,
+            String dominantHabit,
+            int predictionOrder,
             int hpBucket,
             int flagsMask,
             int bandwidthTierOrdinal) {
@@ -37,15 +39,20 @@ public final class HiveHtnPlanCache {
                 if (state.getBool(HiveHtnWorldState.KEY_NEEDS_REST)) flags |= 1 << 8;
                 if (state.getBool(HiveHtnWorldState.KEY_HAS_COLONY_ORDER)) flags |= 1 << 9;
                 if (state.getBool(HiveHtnWorldState.KEY_FRACTURED)) flags |= 1 << 10;
+                if (state.getBool(HiveHtnWorldState.KEY_COGNITIVE_SHOCK)) flags |= 1 << 11;
             }
             int bwOrdinal = state != null ? state.getInt(HiveHtnWorldState.KEY_BANDWIDTH_TIER, 2) : 2;
+            int predOrder = state != null ? state.getInt(HiveHtnWorldState.KEY_PREDICTION_ORDER, 0) : 0;
             String op = state != null ? state.getString(HiveHtnWorldState.KEY_CAMPAIGN_OP, "") : "";
             String role = state != null ? state.getString(HiveHtnWorldState.KEY_SQUAD_ROLE, "") : "";
+            String habit = state != null ? state.getString(HiveHtnWorldState.KEY_DOMINANT_HABIT, "") : "";
             return new Signature(
                     archetype != null ? archetype : "",
                     rootId != null ? rootId : "",
                     op,
                     role,
+                    habit,
+                    predOrder,
                     hpBucket,
                     flags,
                     bwOrdinal);

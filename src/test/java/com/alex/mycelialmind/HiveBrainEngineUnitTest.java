@@ -1092,4 +1092,50 @@ class HiveBrainEngineUnitTest {
         assertTrue(brain.removeSignalListener(HiveBrainSignal.SignalType.DAMAGE_TAKEN, listener));
         assertFalse(brain.removeSignalListener(HiveBrainSignal.SignalType.DAMAGE_TAKEN, listener));
     }
+
+    @Test
+    void htnScorerReactsToCognitiveShockDominantHabitAndOrder2Prediction() {
+        HiveHtnTask.Primitive soloPrim = new HiveHtnTask.Primitive(
+                "SOLO_STEP",
+                s -> true,
+                s -> {},
+                "SOLO_STEP",
+                0.10F,
+                40,
+                HiveHtnTask.SyncKind.NONE,
+                s -> false,
+                s -> true,
+                s -> 0.50D);
+        HiveHtnTask.Primitive flankPrim = new HiveHtnTask.Primitive(
+                "FLANK_STEP",
+                s -> true,
+                s -> {},
+                "FLANK_STEP",
+                0.10F,
+                40,
+                HiveHtnTask.SyncKind.NONE,
+                s -> false,
+                s -> true,
+                s -> 0.50D);
+        HiveHtnTask.Method soloMethod =
+                new HiveHtnTask.Method("solo_improv", s -> true, List.of("SOLO_STEP"), 0.10F, "");
+        HiveHtnTask.Method coordFlank =
+                new HiveHtnTask.Method("coordinated_flank", s -> true, List.of("FLANK_STEP"), 0.10F, "");
+
+        HiveHtnScorer scorer = HiveHtnScorer.weighted(null, null);
+        HiveHtnWorldState shockState = new HiveHtnWorldState().set(HiveHtnWorldState.KEY_COGNITIVE_SHOCK, true);
+        float soloUnderShock = scorer.score(List.of(soloPrim), List.of(soloMethod), "PREPARE_AMBUSH", shockState);
+        float coordUnderShock = scorer.score(List.of(flankPrim), List.of(coordFlank), "PREPARE_AMBUSH", shockState);
+        assertTrue(soloUnderShock > coordUnderShock);
+
+        HiveHtnWorldState shieldOrder2State = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_DOMINANT_HABIT, "SHIELD_TURTLE")
+                .set(HiveHtnWorldState.KEY_PREDICTION_ORDER, 2)
+                .set(HiveHtnWorldState.KEY_PREDICTED_STIMULUS, "projectile");
+        float flankUnderShield =
+                scorer.score(List.of(flankPrim), List.of(coordFlank), "PREPARE_AMBUSH", shieldOrder2State);
+        float soloUnderShield =
+                scorer.score(List.of(soloPrim), List.of(soloMethod), "PREPARE_AMBUSH", shieldOrder2State);
+        assertTrue(flankUnderShield > soloUnderShield);
+    }
 }

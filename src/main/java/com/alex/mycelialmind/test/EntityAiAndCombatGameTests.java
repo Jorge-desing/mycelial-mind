@@ -408,31 +408,54 @@ public final class EntityAiAndCombatGameTests {
         com.alex.mycelialmind.hive.MycorrhizalAcousticTracker.clearDecoys(level);
         List<ChunkPos> forced = forceArenaChunks(helper, -4, 18, -4, 8);
         BlockPos origin = helper.absolutePos(BlockPos.ZERO);
-        fillPlatform(level, origin, -3, 17, -3, 7, 0, Blocks.STONE.defaultBlockState());
-        clearAirBox(level, origin.offset(-3, 1, -3), origin.offset(17, 4, 7));
         BlockPos node = helper.absolutePos(new BlockPos(13, 1, 2));
-        level.setBlockAndUpdate(node, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
-        var spitter = helper.spawn(ModEntities.ACID_SPITTER.get(), 3, 1, 2);
-        new com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor().tick(level, spitter);
-        helper.assertTrue(
-                com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter) < 0.65F,
-                "Healthy spitter must remain below the regroup threshold");
-        spitter.setHealth(spitter.getMaxHealth() * 0.1F);
-        helper.assertTrue(
-                com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter) >= 0.65F,
-                "Injured spitter must cross the regroup threshold");
-        double initialDistance = spitter.distanceToSqr(Vec3.atCenterOf(node));
+        final com.alex.mycelialmind.entity.AcidSpitterEntity[] spitterRef =
+                new com.alex.mycelialmind.entity.AcidSpitterEntity[1];
+        final double[] initialDistRef = new double[1];
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
-                        spitter.distanceToSqr(Vec3.atCenterOf(node)) < initialDistance - 4,
+                        level.isPositionEntityTicking(origin.offset(3, 1, 2)) && level.isPositionEntityTicking(node),
+                        "Spitter regroup arena chunks must be entity-ticking"))
+                .thenExecute(() -> {
+                    fillPlatform(level, origin, -3, 17, -3, 7, 0, Blocks.STONE.defaultBlockState());
+                    clearAirBox(level, origin.offset(-3, 1, -3), origin.offset(17, 4, 7));
+                    PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+                    for (BlockPos pylon : tracker.getPylonsWithin(node, 64, 64)) {
+                        tracker.removePylon(pylon);
+                    }
+                    for (var entry : tracker.getNodesWithin(node, 64, 64)) {
+                        tracker.removeNode(entry.getKey());
+                    }
+                    level.setBlockAndUpdate(node, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
+                    var spitter = helper.spawn(ModEntities.ACID_SPITTER.get(), 3, 1, 2);
+                    new com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor().tick(level, spitter);
+                    BlockPos sensedNode =
+                            com.alex.mycelialmind.entity.ai.brain.hive.HiveBrainBridge.getNearestNodePos(spitter);
+                    helper.assertTrue(
+                            node.equals(sensedNode),
+                            "Expected spitter nearest node " + node + " but got " + sensedNode);
+                    helper.assertTrue(
+                            com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter)
+                                    < 0.65F,
+                            "Healthy spitter must remain below the regroup threshold");
+                    spitter.setHealth(spitter.getMaxHealth() * 0.1F);
+                    helper.assertTrue(
+                            com.alex.mycelialmind.entity.ai.HiveUtilityEvaluator.evaluateRegroupUtility(spitter)
+                                    >= 0.65F,
+                            "Injured spitter must cross the regroup threshold");
+                    spitterRef[0] = spitter;
+                    initialDistRef[0] = spitter.distanceToSqr(Vec3.atCenterOf(node));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(
+                        spitterRef[0].distanceToSqr(Vec3.atCenterOf(node)) < initialDistRef[0] - 4,
                         "Injured spitter must move toward the node"))
                 .thenExecute(() -> {
                     level.removeBlock(node, false);
                     PurificationZoneTracker.get(level).removeNode(node);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(
-                        spitter.getNavigation().isDone()
-                                || !node.equals(spitter.getNavigation().getTargetPos()),
+                        spitterRef[0].getNavigation().isDone()
+                                || !node.equals(spitterRef[0].getNavigation().getTargetPos()),
                         "Destroyed node must stop being the navigation target"))
                 .thenExecute(() -> {
                     HiveBlackboard.clear(level);
@@ -3660,6 +3683,114 @@ public final class EntityAiAndCombatGameTests {
         } finally {
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
             chimera.discard();
+        }
+    }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hive_mind_order2_loop",
+            timeoutTicks = 120)
+    public static void hiveMindOrder2CascadeShockNewHabitsAndHtnCampaignFeedbackWorkEndToEnd(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        HiveMindSavedData hive = resetHive(level);
+        var tracker = PurificationZoneTracker.get(level);
+        BlockPos origin = helper.absolutePos(new BlockPos(4, 2, 4));
+        BlockPos nodeA = origin.offset(2, 0, 2);
+        BlockPos nodeB = origin.offset(6, 0, 2);
+        BlockPos nodeC = origin.offset(4, 0, 6);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var brute = ModEntities.CHITIN_BRUTE.get().create(level);
+        var stalker = ModEntities.MYCELIAL_STALKER.get().create(level);
+        var arrow = new Arrow(level, player, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+        if (brute == null || stalker == null) {
+            helper.fail("Failed to create HiveMind 5.5 test entities.");
+            return;
+        }
+        try {
+            long now = level.getGameTime();
+            tracker.addNode(nodeA, SynapticNodeType.RELAY);
+            tracker.addNode(nodeB, SynapticNodeType.RELAY);
+            tracker.addNode(nodeC, SynapticNodeType.INCUBATOR);
+            HiveBlackboard.updateStrategicState(level, hive);
+
+            // Train order-2 combo FIRE -> MELEE -> PROJECTILE, leaving FIRE -> MELEE active
+            for (int i = 0; i < 4; i++) {
+                hive.recordStimulus(StimulusType.FIRE, 3.0D, now + i * 30L);
+                hive.recordStimulus(StimulusType.MELEE, 3.0D, now + i * 30L + 5L);
+                hive.recordStimulus(StimulusType.PROJECTILE, 3.0D, now + i * 30L + 10L);
+            }
+            hive.recordStimulus(StimulusType.FIRE, 3.0D, now + 130L);
+            hive.recordStimulus(StimulusType.MELEE, 3.0D, now + 135L);
+
+            brute.setPos(origin.getX() + 2.5D, origin.getY(), origin.getZ() + 2.5D);
+            stalker.setPos(origin.getX() + 5.5D, origin.getY(), origin.getZ() + 2.5D);
+            level.addFreshEntity(brute);
+            level.addFreshEntity(stalker);
+
+            stalker.setTarget(player);
+            HiveBrainUtils.setMemory(stalker, ModMemoryTypes.SHARED_TARGET_POS.get(), origin);
+            stalker.getHiveBrain().tick(level, stalker);
+            helper.assertTrue(
+                    stalker.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) != null,
+                    "Stalker must hold an active HTN plan before order-2 shock.");
+
+            // Break FIRE->MELEE=>PROJECTILE with player MAGIC -> triggers order-2 Cognitive Shock + HTN cascade
+            float beforeHp = brute.getHealth();
+            brute.hurt(level.damageSources().indirectMagic(player, player), 10.0F);
+            float dealt = beforeHp - brute.getHealth();
+            helper.assertTrue(
+                    dealt > 10.0F && hive.getPredictiveCortex().getOrder2Shocks() >= 1,
+                    "Breaking order-2 combo must deal amplified shock damage and record order2Shock.");
+            helper.assertTrue(
+                    stalker.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null,
+                    "Order-2 Cognitive Shock cascade must invalidate nearby mob HTN queue.");
+            helper.assertTrue(
+                    stalker.getHiveBrain().getTrace().recentEntries().stream()
+                            .anyMatch(e -> e.detail().contains("cognitive_shock_cascade")),
+                    "Cascade must record cognitive_shock_cascade in nearby mob HiveBrainTrace.");
+
+            // Verify 3 new PlayerHabits, Campaign feedback, and /mycelial habits + /mycelial mind predict
+            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE, 65.0D);
+            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.AERIAL_KITER, 25.0D);
+            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.TRAP_ENGINEER, 30.0D);
+            helper.assertTrue(
+                    hive.hasHabitAdaptation(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE),
+                    "SHIELD_TURTLE must unlock above threshold.");
+            HiveBlackboard.updateStrategicState(level, hive);
+            helper.assertTrue(
+                    HiveBlackboard.getPredictiveSnapshot(level).dominantHabit()
+                            == com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE,
+                    "HiveBlackboard PredictiveSnapshot must expose SHIELD_TURTLE dominant habit.");
+            helper.assertTrue(
+                    hive.getCampaignDirector()
+                            .recordHtnFieldFeedback(HiveBlackboard.getActiveCampaignOperation(level), true, now + 150L),
+                    "CampaignDirector must accept HTN field feedback outside cooldown.");
+
+            var server = level.getServer();
+            var src = server.createCommandSourceStack()
+                    .withLevel(level)
+                    .withPosition(origin.getCenter())
+                    .withPermission(2);
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial habits", src) > 0,
+                    "/mycelial habits must succeed with 7 habits.");
+            helper.assertTrue(
+                    server.getCommands().getDispatcher().execute("mycelial mind predict", src) > 0,
+                    "/mycelial mind predict must succeed with order-2 telemetry.");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail(
+                    "hiveMindOrder2CascadeShockNewHabitsAndHtnCampaignFeedbackWorkEndToEnd threw: " + ex.getMessage());
+        } finally {
+            tracker.removeNode(nodeA);
+            tracker.removeNode(nodeB);
+            tracker.removeNode(nodeC);
+            arrow.discard();
+            brute.discard();
+            stalker.discard();
+            hive.resetAll();
         }
     }
 }

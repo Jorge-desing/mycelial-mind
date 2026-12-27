@@ -10,7 +10,10 @@ public enum PlayerHabit {
     COMBAT_MEDIC("combat_medic"),
     HIGH_MOBILITY("high_mobility"),
     BASTION_BUILDER("bastion_builder"),
-    SHADOW_INFILTRATOR("shadow_infiltrator");
+    SHADOW_INFILTRATOR("shadow_infiltrator"),
+    SHIELD_TURTLE("shield_turtle"),
+    AERIAL_KITER("aerial_kiter"),
+    TRAP_ENGINEER("trap_engineer");
 
     /** Precomputed immutable view avoiding repeated {@code values()} array allocations in hot loops. */
     public static final List<PlayerHabit> VALUES = List.of(values());

@@ -529,14 +529,20 @@ class MigratedGameTestLogicTest {
         HiveMindSavedData hive = new HiveMindSavedData();
         hive.recordStimulus(StimulusType.MELEE, 42.5, 100L);
         hive.recordStimulus(StimulusType.MAGIC, 88.0, 100L);
+        hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE, 24.0);
+        hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.AERIAL_KITER, 31.5);
+        hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.TRAP_ENGINEER, 17.25);
         HiveSyncPayload original = HiveSyncPayload.fromSavedData(hive);
 
         ByteBuf buf = Unpooled.buffer();
         try {
             HiveSyncPayload.STREAM_CODEC.encode(buf, original);
             HiveSyncPayload decoded = HiveSyncPayload.STREAM_CODEC.decode(buf);
-            assertEquals(42.5, decoded.meleeScore(), 0.001);
-            assertEquals(88.0, decoded.magicScore(), 0.001);
+            assertEquals(original.meleeScore(), decoded.meleeScore(), 0.001);
+            assertEquals(original.magicScore(), decoded.magicScore(), 0.001);
+            assertEquals(original.shieldHabitScore(), decoded.shieldHabitScore(), 0.001);
+            assertEquals(original.aerialHabitScore(), decoded.aerialHabitScore(), 0.001);
+            assertEquals(original.trapHabitScore(), decoded.trapHabitScore(), 0.001);
         } finally {
             buf.release();
         }

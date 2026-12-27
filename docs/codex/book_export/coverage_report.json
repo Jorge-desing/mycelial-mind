@@ -3,7 +3,7 @@
   "stats": {
     "chapters": 9,
     "entries": 64,
-    "pages": 274
+    "pages": 276
   },
   "summary": {
     "blocks": {
@@ -157,8 +157,8 @@
       "missing": 0
     },
     "habits": {
-      "expected": 4,
-      "covered": 4,
+      "expected": 7,
+      "covered": 7,
       "missing": 0
     },
     "doctrines": {

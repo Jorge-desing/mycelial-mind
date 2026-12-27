@@ -32,6 +32,14 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
     private String archetypeId = HiveHtnDomains.ID_DEFAULT_HOSTILE;
 
     @Nullable
+    private OutcomeFeedback outcomeFeedback;
+
+    @FunctionalInterface
+    public interface OutcomeFeedback {
+        void onPlanOutcome(ServerLevel level, String rootId, boolean success, long gameTime);
+    }
+
+    @Nullable
     private HiveBehaviour<? super E> activeHandler;
 
     @Nullable
@@ -59,6 +67,11 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
 
     public HiveHtnExecutorBehaviour<E> withArchetypeId(String archetypeId) {
         this.archetypeId = archetypeId;
+        return this;
+    }
+
+    public HiveHtnExecutorBehaviour<E> withOutcomeFeedback(@Nullable OutcomeFeedback outcomeFeedback) {
+        this.outcomeFeedback = outcomeFeedback;
         return this;
     }
 
@@ -210,6 +223,9 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
             brain.getTacticalPlanner().recordHtnOutcome(true, brain.getSynapticWeights(), 0.50F);
             brain.getTrace().record(gameTime, HiveBrainTrace.EventKind.PLAN, "HTN_OK:" + rootId);
             brain.getHtnPlanState().setStatus("COMPLETE");
+            if (this.outcomeFeedback != null) {
+                this.outcomeFeedback.onPlanOutcome(level, rootId, true, gameTime);
+            }
         } else {
             HiveHtnTask.Primitive nextHead = q.peekFirst();
             brain.getTacticalPlanner()
@@ -241,6 +257,9 @@ public final class HiveHtnExecutorBehaviour<E extends LivingEntity & HiveBrainOw
                         gameTime,
                         HiveBrainTrace.EventKind.PLAN,
                         "HTN_" + reason + ":" + (failedPrim != null ? failedPrim.id() : "-"));
+        if (this.outcomeFeedback != null) {
+            this.outcomeFeedback.onPlanOutcome(level, planState.getRootId(), false, gameTime);
+        }
 
         if (gameTime < this.repairCooldownUntilTick) {
             return;

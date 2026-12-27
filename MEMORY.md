@@ -246,3 +246,130 @@
   - Documentada la receta unificada de pre-commit en un solo `execute()` en `.agents/skills/deslop/SKILL.md` y ampliadas las pruebas en `test_deslop_check.py`, `test_antigravity_deslop_hook.py` y `test_bridge_unit.py`.
 - **Archivos / Símbolos:** `scripts/{deslop_check.py,antigravity_deslop_hook.py,validate_agent_skills.py,test_deslop_check.py,test_antigravity_deslop_hook.py}`, `scripts/mcp/tools/meta.py`, `scripts/mcp/test_bridge_unit.py`, `.agents/skills/deslop/SKILL.md`.
 - **Verificación / Skills / Estado:** `validate_agent_skills.py` (`15/15` skills, `.agents/hooks.json` `2/4`, `81/17/10`), `codemode_sync.py --check --strict` **PASS**, `py_compile` **PASS**, `unittest` (`73/73` tests), `test_server.py --ci` **PASS**, `deslop_check.py --base origin/main --strict` (`0` hallazgos). Skills revisadas: actualizada `deslop`; las `14` restantes sin cambios requeridos.
+
+## [2026-12-26 11:04] — Auditoría y limpieza quirúrgica de código y recursos huérfanos
+- **Tipo:** `VERIFICACIÓN` / `CORRECCIÓN`
+- **Resumen:**
+  - Auditoría completa en `src/main/java` (572 archivos) y `src/main/resources`: 0 huérfanos en `DeferredRegister`, `blockstates/`, `models/`, `particles/`, `sounds/`, `.mcmeta`, `data/mycelialmind/`, `lang/` y `src/generated/resources`.
+  - Eliminadas 3 texturas huérfanas (`atlas_items_weapons{,_n,_s}.png`) y movido `_WEAPON_ATLAS_BASE` fuera de `ATLAS_SPECS` en `atlas_3d.py`.
+  - Eliminados 16 métodos `static` muertos en 13 clases Java; preservadas fachadas API (`MycelialParticles`, `HiveBrainKey`, `Client*Cache`, `HyphalPhysics`) y clases latentes/solo-test (`PackedSectionIndex`, `WfcCavernLayout`).
+- **Archivos / Símbolos:** `scripts/texture_studio/generators/atlas_3d.py`, `textures/model_atlas/atlas_items_weapons*.png`, `ReclaimedBloomBlock`, `MonumentRenderParts`, `ModelAnimationMath`, `OpenAlEfxBridge`, `SovereignColonyData`, `DamageTelemetryTracker`, `HiveBlackboard`, `HiveSwarmCoordinator`, `HiveWaveDirector`, `PostMatriarchExpeditionRules`, `HiveHtnBudget`, `HiveBrainFactory`, `HiveBrainUtils`.
+- **Verificación / Skills / Estado:** Gradle `spotlessApply pmdTest test build runGameTestServer -PisolatedGameTests=true` verde (`232/232` GameTests); CodeMode `run_texture_studio`, `run_model_studio`, `junit` (`305/305`), `audit_mod_assets`, `validate_skills`, `audit_codemode_sync` y `run_bridge_self_tests` en `ok: true`. Skills revisadas: ninguna requirió cambios.
+
+## [2026-12-26 13:45] — Instalación y adaptación de skills `neoforge-modding`, `minecraft-testing` y `minecraft-imagegen`
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - Verificados requisitos de `siredvin/minecraft-modding-skills` (`neoforge-modding`) y `jahrome907/minecraft-agent-skills` (`minecraft-testing`, `minecraft-imagegen`) frente a Mycelial Mind (`1.21.1` / NeoForge `21.1.267` / JDK `21` / Windows sin `bash` en PATH).
+  - Instaladas las `3` skills en `.agents/skills/` adaptadas al proyecto: podados MockBukkit/Fabric/NeoForge `26.x`/scripts `.sh`, enlazado `CodeMode` (`mycelial-mind-dev`), delegados `@GameTest`/RCON/MC Pilot a `neoforge-gametest` y restringida `minecraft-imagegen` a arte externo/promo/logo/look-dev fuera de `mycelial-texture-studio` y `mycelial-particle-studio`.
+  - Añadidas notas mínimas de enrutamiento en `.agents/skills/neoforge-gametest/SKILL.md` y `.agents/skills/mycelial-texture-studio/SKILL.md`.
+- **Archivos / Símbolos:** `.agents/skills/neoforge-modding/{SKILL.md,references/version-contracts.md}`, `.agents/skills/minecraft-testing/{SKILL.md,references/test-layouts.md}`, `.agents/skills/minecraft-imagegen/{SKILL.md,references/{asset-recipes,prompt-patterns,asset-brief-template}.md}`, `.agents/skills/{neoforge-gametest,mycelial-texture-studio}/SKILL.md`.
+- **Verificación / Skills / Estado:** CodeMode `validate_skills` (`12/12` Open Agent Skills, `36` enlaces), `audit_codemode_sync` (`80` tools / `17` tags / `10` resources, `0` errores), `run_bridge_self_tests` (`67/67`) y `git diff --check` todos en verde.
+
+## [2026-12-26 14:05] — Especialización profunda de `neoforge-modding`, `minecraft-testing` y `minecraft-imagegen` para futuras funciones
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - `neoforge-modding`: añadido `references/feature-blueprints.md` con playbooks *end-to-end* para bloques/red sináptica, ítems/DataComponents, criaturas/jefes multiparte (`MycelialBossPart`)/`HiveBrain`, payloads `ModNetworking v"32"` (`sendToPlayerIfReady`), worldgen/Colonia/expediciones, `DataMaps`/`GlobalLootModifiers`/compat aislada (`compat.<modid>`) y Mixins, integrando la puerta de iniciativa inédita (`.agents/rules/mod-vision-and-originality.md`) y DoD vía `CodeMode`.
+  - `minecraft-testing`: añadido `references/test-recipes.md` con el mapa exacto de las suites en `src/test/java/` (ampliar antes de duplicar), recetas sin bootstrap (`MycelialConfig.read*Safe`, `RandomSource` único), escalado a las `7` clases `@GameTest`, JMH y `pitest`.
+  - `minecraft-imagegen`: añadido `references/brand-and-releases.md` con narrativa visual por Acto (`I–III` + Post-Matriarca), entregables para GitHub Releases (`Jorge-desing/mycelial-mind`)/Modrinth/CurseForge y frontera estricta frente a `texture_studio`/`particle_studio`.
+- **Archivos / Símbolos:** `.agents/skills/neoforge-modding/{SKILL.md,references/feature-blueprints.md}`, `.agents/skills/minecraft-testing/{SKILL.md,references/test-recipes.md}`, `.agents/skills/minecraft-imagegen/{SKILL.md,references/brand-and-releases.md}`.
+- **Verificación / Skills / Estado:** CodeMode `validate_skills` (`12/12`, `42` enlaces), `audit_codemode_sync` (`80/17/10`, `0` errores), `run_bridge_self_tests` (`67/67`) y `git diff --check` en verde. Skills hermanas revisadas: sin cambios adicionales requeridos.
+
+## [2026-12-26 14:45] — Instalación y adaptación de `minecraft-world-generation` y `minecraft-commands-scripting`
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - Instalada `minecraft-world-generation` en `.agents/skills/minecraft-world-generation/` (`SKILL.md` + `references/worldgen-blueprints.md`) adaptada a `1.21.1` / `NeoForge 21.1.267` (`MycelialDatapackProvider` `13` registros, `ModWorldgenKeys`, `4` procesadores, `31` `.nbt` en `build_structures.py`, `WorldgenAuditEngine`, `DimensionalHomeostasisEngine`, `!level.isOutsideBuildHeight(pos)` y DoD vía `CodeMode`), podando `26.x`/Fabric/`.sh`.
+  - Instalada `minecraft-commands-scripting` en `.agents/skills/minecraft-commands-scripting/` (`SKILL.md` + `references/{command-blueprints,vanilla-1211-cheatsheet}.md`) adaptada a `MycelialCommands.java`, `MycelialPermissions.java` (`PermissionAPI`), `27` suites `verify`, sintaxis `1.21.1` (`/execute`, selectores, `DataComponents [...]`) y automatización RCON/Live aislada vía `mycelial-mind-dev`.
+  - Añadidas notas de enrutamiento en `.agents/skills/neoforge-modding/SKILL.md`.
+- **Archivos / Símbolos:** `.agents/skills/minecraft-world-generation/{SKILL.md,references/worldgen-blueprints.md}`, `.agents/skills/minecraft-commands-scripting/{SKILL.md,references/{command-blueprints,vanilla-1211-cheatsheet}.md}`, `.agents/skills/neoforge-modding/SKILL.md`.
+- **Verificación / Skills / Estado:** CodeMode `validate_skills` (`15/15` Open Agent Skills, `52` enlaces), `audit_codemode_sync` (`81/17/10`, `0` errores), `run_bridge_self_tests` (`68/68`) y `git diff --check` en verde.
+
+## [2026-12-26 17:42] — Refuerzo automático de skills en Antigravity (3 capas)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - **Capa 1 (`description` frontmatter):** optimizadas las `description` de `neoforge-modding`, `minecraft-testing`, `minecraft-imagegen`, `minecraft-world-generation` y `minecraft-commands-scripting` con disparadores ES/EN, símbolos exactos y fronteras anti-solapamiento.
+  - **Capa 2 (`trigger: glob`):** creadas `5` reglas contextuales en `.agents/rules/` (`{neoforge-modding,worldgen,commands,testing,imagegen}-routing.md`) sin consumir presupuesto `always_on`.
+  - **Capa 3 (`PreInvocation` hook):** añadido `.agents/hooks.json` + `scripts/agy_skill_router.py` (cubre las `15` skills, `invocationNum == 0`, top-3 por puntaje, deduplicación por `conversationId` en `scratch/.skill_router_state.json`, contrato estricto camelCase y *fail-open*) + `scripts/tests/test_agy_skill_router.py` (`6/6` unittest).
+- **Archivos / Símbolos:** `.agents/hooks.json`, `.agents/rules/{neoforge-modding,worldgen,commands,testing,imagegen}-routing.md`, `.agents/skills/{neoforge-modding,minecraft-testing,minecraft-imagegen,minecraft-world-generation,minecraft-commands-scripting}/SKILL.md`, `scripts/agy_skill_router.py`, `scripts/tests/test_agy_skill_router.py`.
+- **Verificación / Skills / Estado:** `test_agy_skill_router.py` (`6/6`), CodeMode `validate_skills` (`15/15`, `54` enlaces), `audit_codemode_sync` (`81/17/10`, `0` errores), `run_bridge_self_tests` (`68/68`), `run_deslop_check` (`0` hallazgos) y `git diff --check` todos en verde.
+
+## [2026-12-26 18:15] — Integración bidireccional avanzada `Skills ↔ CodeMode` (`87` tools)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - **Fuente única de verdad (`scripts/agy_skill_router.py`):** ampliadas las `15` `SkillRule` con `codemode_tools` y `path_prefixes`; añadidos `route_skills_for_context(prompt, paths)` y mención de herramientas `CodeMode` en el `systemMessage` del hook `PreInvocation`.
+  - **Skills -> CodeMode (`scripts/mcp/tools/meta.py`, `81 -> 87` tools):** añadidos `route_skills(prompt, paths)` y `5` ejecutores dedicados rápidos por defecto con escalado opcional (`run_modding_dod`, `run_worldgen_dod`, `run_testing_dod`, `run_commands_dod`, `run_imagegen_dod`) sobre un motor común `_execute_skill_dod`; enriquecido `list_skills()` con `description` y `codemode_tools`; añadido `recommended_skills` a `run_preflight_audit(mode="changed")`.
+  - **Anti-drift (`scripts/validate_agent_skills.py`):** valida `.agents/hooks.json`, `agy_skill_router.py` (skills y `codemode_tools` contra `collect_codemode_facts`) y `.agents/rules/*-routing.md`.
+  - **Sincronización y pruebas:** ejecutado `codemode_sync.py --sync` (`mycelial-codemode/*` + `scripts/mcp/README.md`), enlazados los `run_*_dod` en las `5` skills nuevas y añadida suite `scripts/mcp/test_skills_integration.py`.
+- **Archivos / Símbolos:** `scripts/agy_skill_router.py`, `scripts/mcp/tools/meta.py`, `scripts/validate_agent_skills.py`, `scripts/tests/test_agy_skill_router.py`, `scripts/mcp/test_skills_integration.py`, `scripts/mcp/test_bridge_unit.py`, `scripts/mcp/README.md`, `.agents/skills/{mycelial-codemode,neoforge-modding,minecraft-world-generation,minecraft-testing,minecraft-commands-scripting,minecraft-imagegen}/*`.
+- **Verificación / Skills / Estado:** `84/84` unit tests Python (`test_agy_skill_router`, `test_antigravity_deslop_hook`, `test_skills_integration`, `test_bridge_unit`, `test_live_lifecycle`), `validate_agent_skills.py` (`15/15`, `54` enlaces, `.agents/hooks.json`, `87/17/10`), `codemode_sync.py --check` en verde.
+
+## [2026-12-26 18:22] — Optimización de `.github/workflows/verify.yml` (`Verify Mycelial Mind`)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - Añadido job ligero `changes` (`Detect changed paths`, `ubuntu-latest`) que clasifica `renovate`, `automation`, `assets` y `gradle` en una sola pasada de `git diff --name-only` (con fallback a todo `true` en `workflow_dispatch`, cambios en `verify.yml` o ausencia de base SHA), conservando los `3` nombres requeridos (`Validate automation config`, `Asset checks`, `Build and GameTests`).
+  - Migrado `Asset checks` de `windows-latest` (`2x` coste) a `ubuntu-latest` (`1x` coste) ejecutando `uv sync --locked` y los studios `model`/`texture --pbr`/`particle` en paralelo vía bash.
+  - Configurado `upload-artifact` solo en fallo o `workflow_dispatch` (`if: failure() || github.event_name == 'workflow_dispatch'`) y añadidos `scripts/agy_skill_router.py`, `scripts/tests/test_agy_skill_router.py` y `scripts/mcp/test_skills_integration.py` a `Validate automation config`.
+- **Archivos / Símbolos:** `.github/workflows/verify.yml`.
+- **Verificación / Skills / Estado:** YAML válido (`['changes', 'automation-config', 'assets', 'gradle']`), `validate_agent_skills.py` (`15/15`, `87/17/10`) y `git diff --check` en verde. Skills revisadas: sin cambios necesarios.
+
+## [2026-12-26 18:45] — Estabilización de `@GameTest` en CI, `/mycelial epigenetics` y kit visual `v2.5.0`
+- **Tipo:** `CORRECCIÓN` | `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - **`minecraft-testing` / `neoforge-gametest`:** reforzado `MycelialGameTestSupport.forceArenaChunks`/`releaseArenaChunks` (`setChunkForced` + `getChunkSource().tick(() -> true, false)`), ajustados `hyphalFilamentEntitySimulatesVerletAndSnapsWhenAnchorBreaks` y `chimeraGeneRerollRankEvolutionAndAutonomousMutation` (de fallar en CI a **2/2 PASS en 598.5 ms**), y añadido `@Test` `chunkEpigeneticsSpreadTurretCadenceAndResetBoundariesWork` en `NeoForgeNativeIntegrationTest`.
+  - **`minecraft-commands-scripting`:** añadidos `/mycelial epigenetics <status|set|reset> [pos]` (`COMMAND_STATUS`/`COMMAND_ADMIN`) y `/mycelial verify epigenetics` (reversible con snapshot NBT) en `MycelialCommands.java`.
+  - **`minecraft-imagegen`:** generado y verificado el kit visual voxel Minecraft `1.21.1` `16:9` (`1344x756`) en `docs/media/v2.5.0/` (`release-banner-v2-5-0.png`, `spotlight-hive-mind.png`, `spotlight-homeostasis.png`, `spotlight-sovereign-colony.png`) usando exclusivamente bloques, ítems y mobs reales de `texture_studio/exports/`.
+- **Archivos / Símbolos:** `MycelialGameTestSupport.java`, `HomeostasisAndHyphalGameTests.java`, `EntityAiAndCombatGameTests.java`, `NeoForgeNativeIntegrationTest.java`, `MycelialCommands.java`, `docs/media/v2.5.0/*.png`, `.agents/skills/mycelial-codemode/*`, `scripts/mcp/README.md`.
+- **Verificación / Skills / Estado:** `spotlessApply pmdTest compileJava archTest test --tests *NeoForgeNativeIntegrationTest*` (**PASS**), `runGameTestServer` (`2/2` **PASS**), CodeMode `run_imagegen_dod`/`run_testing_dod`/`run_commands_dod` (`0` hallazgos `deslop`), `validate_skills` (`15/15`, `54` enlaces) y `codemode_sync` (`303` JUnit) en verde. Skills revisadas: sin cambios adicionales requeridos.
+
+## [2026-12-26 18:52] — Banco oficial de referencia visual (`docs/media/v2.5.0/`) enlazado a Studio y Modding skills
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - Creado `docs/media/v2.5.0/README.md` catalogando los `4` PNGs voxel (`release-banner-v2-5-0.png`, `spotlight-hive-mind.png`, `spotlight-homeostasis.png`, `spotlight-sovereign-colony.png`) como referencia visual oficial (*look-dev*) para crear o recrear bloques, armaduras, ítems y mobs.
+  - Enlazado este banco visual en `.agents/skills/mycelial-texture-studio/SKILL.md`, `.agents/skills/mycelial-model-studio/SKILL.md`, `.agents/skills/neoforge-modding/references/feature-blueprints.md`, `.agents/skills/minecraft-imagegen/SKILL.md` y `.agents/skills/minecraft-imagegen/references/brand-and-releases.md`.
+- **Archivos / Símbolos:** `docs/media/v2.5.0/README.md`, `.agents/skills/{mycelial-texture-studio,mycelial-model-studio,minecraft-imagegen}/SKILL.md`, `.agents/skills/neoforge-modding/references/feature-blueprints.md`, `.agents/skills/minecraft-imagegen/references/brand-and-releases.md`.
+- **Verificación / Skills / Estado:** Validado con `validate_skills` y `run_deslop_check`; publicado en `main` junto con la vigilancia de `Verify Mycelial Mind` sobre `3b70664c`.
+
+## [2026-12-26 19:05] — Optimización de Build and GameTests en GitHub Actions (`verify.yml`)
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Aplicado paquete equilibrado en `.github/workflows/verify.yml`: nuevos filtros `gametests` y `publish_dry_run` en el job `changes` para omitir `runGameTestServer` en commits puros de `src/test/**`/`config/**`/`rewrite.yml` y `publishMods -PpublishDryRun=true` en commits ordinarios de `src/**`.
+  - Añadido caché de `build/moddev/artifacts` y `.gradle/*/executionHistory` en el job `gradle` (`actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0`), `-x downloadAssets` para `gameTestServer` headless y `-XX:TieredStopAtLevel=1 -XX:+UseParallelGC` en `org.gradle.jvmargs`.
+- **Archivos / Símbolos:** `.github/workflows/verify.yml` (`changes`, `gradle`).
+- **Verificación / Skills / Estado:** YAML validado con PyYAML, `run_deslop_check` limpio (`0` hallazgos). Skills revisadas (`mycelial-codemode`, `neoforge-gametest`): sin cambios requeridos. Pendiente push y medición de runs cold/warm en GitHub Actions.
+
+## [2026-12-26 19:13] — Verificación CI cold/warm de `Build and GameTests` (`verify.yml`)
+- **Tipo:** `VERIFICACIÓN`
+- **Resumen:**
+  - Corregido en `b66b1044` el fallo de `5e1496e0` (`52042041244`): eliminado `-x downloadAssets` (requerido por `:prepareGameTestServerRun` vía `build/moddev/minecraft_assets.properties`) y añadido `build/moddev/minecraft_assets.properties` al caché `moddev-artifacts-v2`.
+  - Medición en `Verify Mycelial Mind`:
+    - Baseline previo (`52041137031`): `Build and GameTests` **1m 31s** (Gradle `1m 01s`).
+    - Caché fría (`52042272487`, commit `b66b1044`): **1m 15s** en verde.
+    - Caché caliente (`52042643746`, `workflow_dispatch` completo): **1m 07s** en verde (Gradle **45s**, `:downloadAssets` ~0.3s, `232/232` `@GameTest` + `303` JUnit + dry-run publish).
+- **Archivos / Símbolos:** `.github/workflows/verify.yml`.
+- **Verificación / Skills / Estado:** `Verify Mycelial Mind` verde en `origin/main` (`52042272487`, `52042643746`). Skills revisadas sin cambios adicionales.
+
+## [2026-12-26 22:55] — Asimilación Funcional de Estructuras (`VILLAGE`, `MINESHAFT`, `ANCIENT_SANCTUM`)
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - Implementado motor puro `StructureAssimilationEngine` (`DORMANT` -> `PARASITIZED` -> `HIJACKED`) y coordinador runtime `StructureAssimilationDirector` acoplados a `ChunkEpigeneticsData` (campos NBT retrocompatibles + inmunidad por cauterización).
+  - Conectado al tick de `SynapticNodeBlockEntity` (carga de biomasa en minas, pulsos `MAGIC` en santuarios, saturación en aldeas) y al contrajuego de Purificación/Cauterización en `PurificationPylonBlock`, destrucción de nodos (`DamageTelemetryTracker`) y `/mycelial assimilation` + `/mycelial verify assimilation`.
+  - Añadida telemetría en `BioScannerItem` y `MycelialJadePlugin`, claves bilingües `en_us`/`es_es`, JUnit `structureAssimilationEngineAndChunkPersistenceWork` y `@GameTest` `functionalStructureAssimilationAndPurificationCauterizationWork`.
+- **Archivos / Símbolos:** `StructureAssimilationEngine.java`, `StructureAssimilationDirector.java`, `ChunkEpigeneticsData.java`, `SynapticNodeBlockEntity.java`, `PurificationPylonBlock.java`, `DamageTelemetryTracker.java`, `BioScannerItem.java`, `MycelialJadePlugin.java`, `MycelialCommands.java`, `NeoForgeWave4GameTests.java`, `NeoForgeNativeIntegrationTest.java`, `en_us.json`, `es_es.json`, `docs/project-context.md`.
+- **Verificación / Skills / Estado:** `spotlessApply`, `compileJava`, `pmdTest`, `archTest`, `NeoForgeNativeIntegrationTest`, `LocalizationTest` y `runGameTestServer` (`neoforge_wave4_structure_assimilation`: 1/1 PASS en 334.3 ms) en verde; `run_deslop_check` (`0` hallazgos). Skills revisadas: `mycelial-codemode` sincronizada (`304` JUnit / `233` `@GameTest`, batch `neoforge_wave4_structure_assimilation` documentado en `test-matrix.md`); resto sin cambios.
+
+## [2026-12-26 23:03] — Mejora del motor puro `StructureAssimilationEngine`, Pitest y tests de bordes
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - Ampliado `StructureAssimilationEngine`: sanitización `clampProgress` (`NaN`/`Infinity`/negativos), clasificación extendida (`pillager_outpost`, `igloo`, `trail_ruins`, `swamp_hut`, `ruined_portal`, `fortress`, `bastion`, `end_city`), sobrecarga 8-arg `computeAdvanceDelta` (resistencia por `purificationTrauma`, `HiveProgressionTier`, pausa en Remisión y nodos enlazados), `computePassiveDecay`, `computeComparatorSignal` (`0..15`) y recompensas escalonadas `PARASITIZED` vs `HIJACKED` en `evaluatePurification`.
+  - Registrado `com.alex.mycelialmind.hive.StructureAssimilationEngine*` en `pitest.targetClasses` (`build.gradle`) y añadidos 2 `@Test` de bordes/mutación en `NeoForgeNativeIntegrationTest` (`306` JUnit total).
+- **Archivos / Símbolos:** `StructureAssimilationEngine.java`, `build.gradle`, `NeoForgeNativeIntegrationTest.java`, `.agents/skills/mycelial-codemode/*`, `scripts/mcp/README.md`.
+- **Verificación / Skills / Estado:** `spotlessApply`, `compileJava`, `pmdTest`, `archTest`, `NeoForgeNativeIntegrationTest` en verde; `run_deslop_check` limpio (`0` hallazgos). Skills revisadas: `mycelial-codemode` sincronizada (`306` JUnit / `233` `@GameTest`).
+
+## [2026-12-27 00:00] — Evolución de HiveMind 5.0: Markov de orden variable, 3 nuevos hábitos, bucle bidireccional HTN-Campaña y sync v33
+- **Tipo:** `IMPLEMENTACIÓN` | `VERIFICACIÓN`
+- **Resumen:**
+  - **Corteza Predictiva de Orden Variable (`HivePredictiveCortex`):** añadida matriz de 2do orden `25x5` (`prev2->prev1->next`, ventana `200t`, `MIN_ORDER2_SAMPLES = 2.0F`, filtro anti-oscilación de 2 ciclos y backoff automático a orden 1), habilitada solo con `HiveCognitiveBandwidth >= 0.85F`; multiplicadores de orden 2 (`0.80F`/`1.28F`) y **Choque Cognitivo en Cascada** (`DamageTelemetryTracker.broadcastCognitiveShockCascade`, radio `16m`, invalida planes HTN 2.0 cercanos y despacha `HiveBrainSignal.desyncTriggered(40, now)`).
+  - **3 nuevos `PlayerHabit` (`7` totales):** `SHIELD_TURTLE` (`LivingShieldBlockEvent` + desarme Brute/Warden `120t`), `AERIAL_KITER` (elytra o `>= 3.5m` sobre mobs hostiles) y `TRAP_ENGINEER` (`TNT`/`FIRE`/`MAGMA_BLOCK`/`CAMPFIRE` + contramedida `FIRE_RESISTANCE`), enrutados por `HabitTelemetryTracker`, `SynapticMimicArchitectureEngine`, `HiveSquadComposer` y `HiveCampaignDirector`.
+  - **Bucle Bidireccional Macro <-> Micro:** `HiveBlackboard.PredictiveSnapshot` inyecta predicción, choque y hábito dominante en `HiveHtnWorldState`/`HiveHtnPlanCache`/`HiveHtnScorer`; `HiveHtnExecutorBehaviour.OutcomeFeedback` reenvía resultados coincidentes a `HiveCampaignDirector.recordHtnFieldFeedback` (`40t` cooldown).
+  - **Red `v"33"`, UI, Códice y aislamiento de tests:** `ModNetworking` a `"33"`, `HiveSyncPayload`/`ClientHiveCache`/`BioScannerCodexScreen`/EN+ES/`/mycelial habits`, cobertura en `scripts/codex_studio/content_part1.py` + JSONs regenerados, y limpieza de `PurificationZoneTracker` en `injuredSpitterRegroupsAndReevaluatesDestroyedNode` y `outbreakFissureRespectsSlopesAndProtectedBlocks`.
+- **Archivos / Símbolos:** `HivePredictiveCortex.java`, `DamageTelemetryTracker.java`, `PlayerHabit.java`, `HabitTelemetryTracker.java`, `SynapticMimicArchitectureEngine.java`, `HiveBlackboard.java`, `HiveCampaignDirector.java`, `HiveSquadComposer.java`, `HiveHtn{WorldState,PlanCache,Scorer,ExecutorBehaviour,Behaviours}.java`, `ModNetworking.java`, `HiveSyncPayload.java`, `ClientHiveCache.java`, `BioScannerCodexScreen.java`, `MycelialCommands.java`, `en_us.json`, `es_es.json`, `scripts/codex_studio/content_part1.py`, `codex_book.json`, `habitos_telemetria.json`, `HiveAlgorithmsUnitTest.java`, `HiveBrainEngineUnitTest.java`, `MigratedGameTestLogicTest.java`, `EntityAiAndCombatGameTests.java`, `WorldgenAndOutbreakGameTests.java`, `scripts/mcp/test_server.py`.
+- **Verificación / Skills / Estado:** `spotlessApply pmdTest archTest test build runGameTestServer -PisolatedGameTests=true` en verde (`312/312` JUnit en `26` suites, `234/234` `@GameTest` en `69` batches); `run_codex_studio`, `audit_mod_assets` (`2574/2574` EN/ES), `validate_skills`, `audit_codemode_sync(strict_tests=True)`, `run_deslop_check` (`0` hallazgos) y `scripts/mcp/test_server.py --ci` todos en verde. Skills actualizadas: `mycelial-ai-hive`, `mycelial-codemode`, `neoforge-modding`; resto revisadas sin cambios necesarios.

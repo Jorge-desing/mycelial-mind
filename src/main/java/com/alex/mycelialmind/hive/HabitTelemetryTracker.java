@@ -3,6 +3,7 @@ package com.alex.mycelialmind.hive;
 import com.alex.mycelialmind.entity.AcidSpitterEntity;
 import com.alex.mycelialmind.entity.BurrowerEntity;
 import com.alex.mycelialmind.entity.ChitinBruteEntity;
+import com.alex.mycelialmind.entity.ColonyWardenEntity;
 import com.alex.mycelialmind.entity.MycelialChimeraEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
@@ -14,14 +15,17 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -39,6 +43,11 @@ public final class HabitTelemetryTracker {
     private static final Map<UUID, Long> LAST_BASTION_HIT = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_SIEGE_ABSORPTION = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> LAST_SHADOW_HIT = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_SHIELD_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_SHIELD_BREAK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_AERIAL_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_TRAP_HIT = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_TRAP_FIRE_RES = new ConcurrentHashMap<>();
     private static long lastCachePruneTick = Long.MIN_VALUE;
 
     private HabitTelemetryTracker() {}
@@ -100,6 +109,29 @@ public final class HabitTelemetryTracker {
                 SynapticMemoryRouter.routeHabit(serverLevel, player.blockPosition(), PlayerHabit.HIGH_MOBILITY, 2.0);
             }
         }
+
+        Long lastAerial = LAST_AERIAL_TICK.get(player.getUUID());
+        if (lastAerial == null || (now - lastAerial) >= 40L) {
+            var nearbyHostiles = serverLevel.getEntitiesOfClass(
+                    MycelialMob.class,
+                    new AABB(player.blockPosition()).inflate(18.0D),
+                    mob -> mob.isAlive() && !MycelialMob.isFriendlyToPlayer(mob, player));
+            if (!nearbyHostiles.isEmpty()) {
+                boolean elevated = player.isFallFlying();
+                if (!elevated) {
+                    for (MycelialMob mob : nearbyHostiles) {
+                        if ((player.getY() - mob.getY()) >= 3.5D) {
+                            elevated = true;
+                            break;
+                        }
+                    }
+                }
+                if (elevated) {
+                    LAST_AERIAL_TICK.put(player.getUUID(), now);
+                    SynapticMemoryRouter.routeHabit(serverLevel, player.blockPosition(), PlayerHabit.AERIAL_KITER, 2.5);
+                }
+            }
+        }
     }
 
     @SubscribeEvent
@@ -115,6 +147,59 @@ public final class HabitTelemetryTracker {
         Block placed = event.getPlacedBlock().getBlock();
         if (placed == ModBlocks.PURIFICATION_PYLON.get() || placed == ModBlocks.PURIFICATION_TURRET.get()) {
             SynapticMemoryRouter.routeHabit(serverLevel, event.getPos(), PlayerHabit.BASTION_BUILDER, 6.0);
+        } else if (placed == Blocks.TNT
+                || placed == Blocks.FIRE
+                || placed == Blocks.MAGMA_BLOCK
+                || placed == Blocks.CAMPFIRE) {
+            boolean mobsNearby = !serverLevel
+                    .getEntitiesOfClass(
+                            MycelialMob.class,
+                            new AABB(event.getPos()).inflate(16.0D),
+                            mob -> mob.isAlive() && !MycelialMob.isFriendlyToPlayer(mob, player))
+                    .isEmpty();
+            if (mobsNearby) {
+                SynapticMemoryRouter.routeHabit(serverLevel, event.getPos(), PlayerHabit.TRAP_ENGINEER, 4.0);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onShieldBlock(LivingShieldBlockEvent event) {
+        if (event.isCanceled()
+                || !(event.getEntity() instanceof Player player)
+                || !(player.level() instanceof ServerLevel serverLevel)
+                || player.isCreative()
+                || player.isSpectator()) {
+            return;
+        }
+        if (!(event.getDamageSource().getEntity() instanceof MycelialMob attacker)
+                || MycelialMob.isFriendlyToPlayer(attacker, player)) {
+            return;
+        }
+        long now = globalGameTime(serverLevel);
+        Long lastShield = LAST_SHIELD_TICK.get(player.getUUID());
+        if (lastShield == null || (now - lastShield) >= 40L) {
+            LAST_SHIELD_TICK.put(player.getUUID(), now);
+            SynapticMemoryRouter.routeHabit(serverLevel, player.blockPosition(), PlayerHabit.SHIELD_TURTLE, 3.5);
+        }
+        HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        if (hive.hasHabitAdaptation(PlayerHabit.SHIELD_TURTLE)
+                && (attacker instanceof ChitinBruteEntity || attacker instanceof ColonyWardenEntity)) {
+            Long lastBreak = LAST_SHIELD_BREAK.get(player.getUUID());
+            if (lastBreak == null || (now - lastBreak) >= 120L) {
+                LAST_SHIELD_BREAK.put(player.getUUID(), now);
+                player.disableShield();
+                serverLevel.sendParticles(
+                        ModParticles.INSIGHT.get(),
+                        player.getX(),
+                        player.getY() + 1.0,
+                        player.getZ(),
+                        8,
+                        0.3,
+                        0.2,
+                        0.3,
+                        0.02);
+            }
         }
     }
 
@@ -186,8 +271,38 @@ public final class HabitTelemetryTracker {
                                 serverLevel, mob.blockPosition(), PlayerHabit.SHADOW_INFILTRATOR, 2.5);
                     }
                 }
+            } else if (isEnvironmentalTrapDamage(event.getSource())) {
+                boolean playerNearby = !serverLevel
+                        .getEntitiesOfClass(
+                                Player.class,
+                                new AABB(mob.blockPosition()).inflate(20.0D),
+                                p -> p.isAlive() && !p.isCreative() && !p.isSpectator())
+                        .isEmpty();
+                if (playerNearby) {
+                    Long lastTrap = LAST_TRAP_HIT.get(mob.getUUID());
+                    if (lastTrap == null || (now - lastTrap) >= 40L) {
+                        LAST_TRAP_HIT.put(mob.getUUID(), now);
+                        SynapticMemoryRouter.routeHabit(
+                                serverLevel, mob.blockPosition(), PlayerHabit.TRAP_ENGINEER, 3.0);
+                    }
+                    if (hive.hasHabitAdaptation(PlayerHabit.TRAP_ENGINEER)) {
+                        Long lastRes = LAST_TRAP_FIRE_RES.get(mob.getUUID());
+                        if (lastRes == null || (now - lastRes) >= 160L) {
+                            LAST_TRAP_FIRE_RES.put(mob.getUUID(), now);
+                            mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 60, 0, false, false));
+                        }
+                    }
+                }
             }
         }
+    }
+
+    private static boolean isEnvironmentalTrapDamage(net.minecraft.world.damagesource.DamageSource source) {
+        return source.is(DamageTypeTags.IS_FIRE)
+                || source.is(DamageTypeTags.IS_EXPLOSION)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.CACTUS)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR);
     }
 
     @SubscribeEvent
@@ -199,6 +314,11 @@ public final class HabitTelemetryTracker {
             LAST_BASTION_HIT.clear();
             LAST_SIEGE_ABSORPTION.clear();
             LAST_SHADOW_HIT.clear();
+            LAST_SHIELD_TICK.clear();
+            LAST_SHIELD_BREAK.clear();
+            LAST_AERIAL_TICK.clear();
+            LAST_TRAP_HIT.clear();
+            LAST_TRAP_FIRE_RES.clear();
             lastCachePruneTick = Long.MIN_VALUE;
         }
     }
@@ -218,6 +338,11 @@ public final class HabitTelemetryTracker {
         LAST_BASTION_HIT.entrySet().removeIf(entry -> entry.getValue() < cutoff);
         LAST_SIEGE_ABSORPTION.entrySet().removeIf(entry -> entry.getValue() < cutoff);
         LAST_SHADOW_HIT.entrySet().removeIf(entry -> entry.getValue() < cutoff);
+        LAST_SHIELD_TICK.entrySet().removeIf(entry -> entry.getValue() < cutoff);
+        LAST_SHIELD_BREAK.entrySet().removeIf(entry -> entry.getValue() < cutoff);
+        LAST_AERIAL_TICK.entrySet().removeIf(entry -> entry.getValue() < cutoff);
+        LAST_TRAP_HIT.entrySet().removeIf(entry -> entry.getValue() < cutoff);
+        LAST_TRAP_FIRE_RES.entrySet().removeIf(entry -> entry.getValue() < cutoff);
         lastCachePruneTick = now;
     }
 }

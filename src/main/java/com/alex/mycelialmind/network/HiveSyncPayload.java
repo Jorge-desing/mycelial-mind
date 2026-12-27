@@ -63,6 +63,9 @@ public record HiveSyncPayload(
         double mobilityHabitScore,
         double bastionHabitScore,
         double shadowHabitScore,
+        double shieldHabitScore,
+        double aerialHabitScore,
+        double trapHabitScore,
         int falseStimulusOrdinal,
         int deceptionSecondsRemaining,
         int deceptionCooldownSecondsRemaining,
@@ -129,6 +132,9 @@ public record HiveSyncPayload(
         private double mobilityHabitScore;
         private double bastionHabitScore;
         private double shadowHabitScore;
+        private double shieldHabitScore;
+        private double aerialHabitScore;
+        private double trapHabitScore;
         private int falseStimulusOrdinal = -1;
         private int deceptionSecondsRemaining;
         private int deceptionCooldownSecondsRemaining;
@@ -301,6 +307,21 @@ public record HiveSyncPayload(
             return this;
         }
 
+        public Builder shieldHabitScore(double shieldHabitScore) {
+            this.shieldHabitScore = shieldHabitScore;
+            return this;
+        }
+
+        public Builder aerialHabitScore(double aerialHabitScore) {
+            this.aerialHabitScore = aerialHabitScore;
+            return this;
+        }
+
+        public Builder trapHabitScore(double trapHabitScore) {
+            this.trapHabitScore = trapHabitScore;
+            return this;
+        }
+
         public Builder falseStimulusOrdinal(int falseStimulusOrdinal) {
             this.falseStimulusOrdinal = falseStimulusOrdinal;
             return this;
@@ -419,6 +440,9 @@ public record HiveSyncPayload(
                     mobilityHabitScore,
                     bastionHabitScore,
                     shadowHabitScore,
+                    shieldHabitScore,
+                    aerialHabitScore,
+                    trapHabitScore,
                     falseStimulusOrdinal,
                     deceptionSecondsRemaining,
                     deceptionCooldownSecondsRemaining,
@@ -472,6 +496,9 @@ public record HiveSyncPayload(
         ByteBufCodecs.DOUBLE.encode(buf, payload.mobilityHabitScore());
         ByteBufCodecs.DOUBLE.encode(buf, payload.bastionHabitScore());
         ByteBufCodecs.DOUBLE.encode(buf, payload.shadowHabitScore());
+        ByteBufCodecs.DOUBLE.encode(buf, payload.shieldHabitScore());
+        ByteBufCodecs.DOUBLE.encode(buf, payload.aerialHabitScore());
+        ByteBufCodecs.DOUBLE.encode(buf, payload.trapHabitScore());
         ByteBufCodecs.VAR_INT.encode(buf, payload.falseStimulusOrdinal());
         ByteBufCodecs.VAR_INT.encode(buf, payload.deceptionSecondsRemaining());
         ByteBufCodecs.VAR_INT.encode(buf, payload.deceptionCooldownSecondsRemaining());
@@ -534,6 +561,9 @@ public record HiveSyncPayload(
         double hMob = ByteBufCodecs.DOUBLE.decode(buf);
         double hBastion = ByteBufCodecs.DOUBLE.decode(buf);
         double hShadow = ByteBufCodecs.DOUBLE.decode(buf);
+        double hShield = ByteBufCodecs.DOUBLE.decode(buf);
+        double hAerial = ByteBufCodecs.DOUBLE.decode(buf);
+        double hTrap = ByteBufCodecs.DOUBLE.decode(buf);
         int falseOrd = ByteBufCodecs.VAR_INT.decode(buf);
         int decSec = ByteBufCodecs.VAR_INT.decode(buf);
         int decCd = ByteBufCodecs.VAR_INT.decode(buf);
@@ -589,6 +619,9 @@ public record HiveSyncPayload(
                 hMob,
                 hBastion,
                 hShadow,
+                hShield,
+                hAerial,
+                hTrap,
                 falseOrd,
                 decSec,
                 decCd,
@@ -725,6 +758,9 @@ public record HiveSyncPayload(
                 data.getHabitScore(PlayerHabit.HIGH_MOBILITY),
                 data.getHabitScore(PlayerHabit.BASTION_BUILDER),
                 data.getHabitScore(PlayerHabit.SHADOW_INFILTRATOR),
+                data.getHabitScore(PlayerHabit.SHIELD_TURTLE),
+                data.getHabitScore(PlayerHabit.AERIAL_KITER),
+                data.getHabitScore(PlayerHabit.TRAP_ENGINEER),
                 falseType != null ? falseType.ordinal() : -1,
                 data.getDeceptionRemainingSeconds(now),
                 data.getDeceptionCooldownRemainingSeconds(now),

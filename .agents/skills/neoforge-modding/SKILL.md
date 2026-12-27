@@ -3,13 +3,13 @@ name: neoforge-modding
 description: >-
   ACTIVA cuando diseñes, implementes o revises código Java del mod en NeoForge 21.1.267 /
   Minecraft 1.21.1: bloques, ítems, entidades, jefes multiparte, registry/Mod*.java,
-  DeferredRegister, Capabilities, eventos, lados cliente/servidor, ModNetworking v"32",
+  DeferredRegister, Capabilities, eventos, lados cliente/servidor, ModNetworking v"33",
   DataComponents, DataMaps, MixinExtras, ModDataGenerators, compat/* y nuevas funciones.
 ---
 
 # NeoForge Modding (Mycelial Mind · 1.21.1 / 21.1.267)
 
-Usa esta skill para implementar o revisar código Java del mod y diseñar **futuras funciones** en NeoForge `21.1.267` (Minecraft `1.21.1`, Java `21`, ParchmentMC `2024.11.17`, `mod_id = mycelialmind`, paquete `com.alex.mycelialmind`, `ModNetworking v"32"`).
+Usa esta skill para implementar o revisar código Java del mod y diseñar **futuras funciones** en NeoForge `21.1.267` (Minecraft `1.21.1`, Java `21`, ParchmentMC `2024.11.17`, `mod_id = mycelialmind`, paquete `com.alex.mycelialmind`, `ModNetworking v"33"`).
 
 ## 1. Routing Boundaries & Puerta de Originalidad
 
@@ -20,14 +20,14 @@ Usa esta skill para implementar o revisar código Java del mod y diseñar **futu
   - `../minecraft-world-generation/SKILL.md`: dimensiones, biomas, features, sumideros, estructuras Jigsaw/WFC, `.nbt` y `MycelialDatapackProvider`.
   - `../minecraft-commands-scripting/SKILL.md`: árbol Brigadier `/mycelial` (`MycelialCommands`/`MycelialPermissions`), suites `verify` y scripting RCON/Live en `CodeMode`.
   - `../minecraft-testing/SKILL.md`: estrategia integral de pruebas, mapa de las `28` suites JUnit headless, ArchUnit, `DataGenIntegrityTest`, `pitest` y JMH.
-  - `../neoforge-gametest/SKILL.md`: pruebas `@GameTest` in-world (`232` tests / `67` batches), `MycelialGameTestSupport`, RCON, MC Pilot y `HiveLifecycleSmoke`.
+  - `../neoforge-gametest/SKILL.md`: pruebas `@GameTest` in-world (`234` tests / `69` batches), `MycelialGameTestSupport`, RCON, MC Pilot y `HiveLifecycleSmoke`.
   - `../clean-slop/SKILL.md`: limpieza automatizada anti-slop (OpenRewrite, Spotless, PMD 7, CPD).
   - `../mycelial-ai-hive/SKILL.md`: arquitectura de IA adaptativa (`HiveBrain` 4.5, HTN, `SensoryCortex`, Colonia Soberana).
   - `../mycelial-codemode/SKILL.md`: operación de suites, Gradle y diagnósticos vía MCP `mycelial-mind-dev`.
 
 ## 2. First Checks & Version Contract
 
-- Confirma versiones en `gradle.properties` y `build.gradle` (`Minecraft 1.21.1`, `NeoForge 21.1.267`, `Java 21`, `Mixin 0.8.7` / `MixinExtras 0.5.5`, `ModNetworking v"32"`).
+- Confirma versiones en `gradle.properties` y `build.gradle` (`Minecraft 1.21.1`, `NeoForge 21.1.267`, `Java 21`, `Mixin 0.8.7` / `MixinExtras 0.5.5`, `ModNetworking v"33"`).
 - Consulta [references/version-contracts.md](references/version-contracts.md) antes de adaptar ejemplos externos; **prohibido backportear APIs de 1.21.2+ / 26.1** (`Item.Properties#setId`, `GatherDataEvent.Client`/`Server`, `RegisterClientPayloadHandlersEvent`, `ClientPacketDistributor`, Java 25).
 - Usa `mycelial-mind-dev` (`CodeMode`) antes de editar para inspeccionar registros y Mixins existentes: `get_registered_content()`, `get_mixin_overview()`, `get_hive_ai_overview()`.
 
@@ -56,9 +56,9 @@ Usa esta skill para implementar o revisar código Java del mod y diseñar **futu
   - Para bypass de creativo en servidor, comprueba `player.isCreative() || player.getAbilities().instabuild` (soporte `makeMockPlayer`).
 - **Compatibilidad opcional (`compat/<modid>/`):** cualquier integración con mods externos debe quedar aislada en su subpaquete `compat.<modid>` (`MycelialArchitectureTest` lo exige).
 
-## 6. Networking (`ModNetworking v"32"`)
+## 6. Networking (`ModNetworking v"33"`)
 
-- Payloads en `network/` (`24` clases, `Client*Cache` y `*Payload`) registrados en `ModNetworking.onRegisterPayloads` (`event.registrar(MycelialMind.MODID).versioned("32")`).
+- Payloads en `network/` (`24` clases, `Client*Cache` y `*Payload`) registrados en `ModNetworking.onRegisterPayloads` (`event.registrar(MycelialMind.MODID).versioned("33")`).
 - `StreamCodec.composite(...)` soporta máximo **6 campos**; para `>= 7` campos implementa `StreamCodec` explícito (ver `NetworkCodecSupport.java`).
 - Usa siempre `ModNetworking.sendToPlayerIfReady` / `sendToAllReady` / `sendToPlayersInLevelReady` (guarda `player.connection != null` por `FakePlayer`) y `PacketDistributor.sendToServer` desde cliente.
 - Valida permisos, distancias, conteos y chunks cargados en servidor (`<= 32 KiB` serverbound, `<= 1 MiB` clientbound).

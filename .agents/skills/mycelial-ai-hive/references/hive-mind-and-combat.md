@@ -43,7 +43,7 @@ Subsistemas de memoria global (`hive/`), progresión en 4 Actos, combate de enja
 ## 3. Engaño Pavloviano, Guerra Civil, IA Táctica y Campo Vivo
 
 - **Memoria Sináptica (`HabitTelemetryTracker`, `SynapticMemoryRouter`):**
-  - Observa 4 `PlayerHabit` (`COMBAT_MEDIC`, `HIGH_MOBILITY`, `BASTION_BUILDER`, `SHADOW_INFILTRATOR`, umbral `60.0`) contando solo mobs vivos no amistosos al jugador.
+  - Observa `7` `PlayerHabit` (`COMBAT_MEDIC`, `HIGH_MOBILITY`, `BASTION_BUILDER`, `SHADOW_INFILTRATOR`, `SHIELD_TURTLE`, `AERIAL_KITER`, `TRAP_ENGINEER`, umbral `60.0`) contando solo mobs vivos no amistosos al jugador; detecta bloqueos con escudo (`LivingShieldBlockEvent` + desarme temporal Brute/Warden `120t`), kiting aéreo/elytra (`>= 3.5m` sobre mobs hostiles) y trampas ambientales (`TNT`/`FIRE`/`MAGMA_BLOCK`/`CAMPFIRE` + contramedida `FIRE_RESISTANCE`).
   - Divide estímulos `40%` directo / `60%` al Búfer Volátil del nodo enemigo más cercano (`<= 48m`, consolida cada `30s`); destruir/injertar/suprimir el nodo purga el búfer y suelta `VolatileEngramItem` (`SYNAPTIC_INSIGHT` `+15%` daño `45s` o `FalseEngramInjectorItem`: sobre-especialización falsa `90s` con `+25%` vulnerabilidad a otros tipos y `60s` CD).
 - **Guerra Civil y Diplomacia (`HiveStrain`, `PlayerDiplomacyData`):**
   - Cepas `ORTHODOX`, `AMBER`, `CRIMSON`; `induceSchism` excluye muertos, jefes y escoltas aliadas (`SchismInjectorItem` verifica `!isAlive()`).
@@ -77,14 +77,14 @@ Subsistemas de memoria global (`hive/`), progresión en 4 Actos, combate de enja
 
 - **Ancho de Banda Cognitivo Físico (`HiveCognitiveBandwidth`, pura JUnit):**
   - Evalúa `PurificationZoneTracker.getNetworkTopologySummary()` (`nodeCount`, `edgeCount`, `clusterCount`, `criticalNodes`) en `3` niveles (`CognitiveTier`): `FRAGMENTED` (`0` nodos, `0.20F`), `REACTIVE` (`1–2` nodos o `<2` enlaces, `0.45F..0.65F`) y `PREDICTIVE` (`>= 3` nodos y `>= 2` enlaces, `0.85F..1.00F`). Destruir o purificar Nodos Sinápticos degrada inmediatamente la capacidad cognitiva de toda la dimensión.
-- **Corteza Predictiva Markoviana y Choque Cognitivo (`HivePredictiveCortex`, NBT `"PredictiveCortex"`):**
-  - Matriz de transición $5 \times 5$ sobre `StimulusType` (`observeStimulus` en `HiveMindSavedData.recordStimulus`), escalada por `bandwidth`. Cuando la confianza efectiva alcanza `>= 0.52F`:
-    - **Golpe anticipado:** `+15%` resistencia anticipatoria (`0.85F` normal / `0.92F` jefe) y refuerzo positivo de la campaña.
-    - **Ruptura del patrón (**Choque Cognitivo**):** golpear con otro estímulo dispara **`+20%` de daño (`1.20F` normal / `1.10F` jefe)**, partículas `SYNAPSE_SPARK` + `DESYNC_FRAGMENT`, cooldown `80t`, penalización de campaña y caída de confianza en la transición rota.
+- **Corteza Predictiva Markoviana de Orden Variable y Choque en Cascada (`HivePredictiveCortex`, NBT `"PredictiveCortex"`):**
+  - Matriz de 1er orden $5 \times 5$ + matriz de 2do orden $25 \times 5$ (`prev2 -> prev1 -> next`, ventana de combo `200t`, `MIN_ORDER2_SAMPLES = 2.0F`, filtro anti-oscilación 2-ciclos y backoff automático a orden 1), habilitada en orden 2 solo con `bandwidth >= 0.85F`. Cuando la confianza efectiva alcanza `>= 0.52F`:
+    - **Golpe anticipado:** `+15%` resistencia en orden 1 (`0.85F` / `0.92F` jefe) y `+20%` en orden 2 (`0.80F` / `0.90F` jefe), con refuerzo positivo de campaña.
+    - **Ruptura del patrón (**Choque Cognitivo**):** golpear con otro estímulo dispara `+20%` de daño en orden 1 (`1.20F` / `1.10F` jefe, cooldown `80t`) o `+28%` en orden 2 (`1.28F` / `1.14F` jefe, cooldown `100t`), además de **Choque Cognitivo en Cascada** (`16m` en `DamageTelemetryTracker`: invalida planes HTN 2.0 de aliados no-jefe cercanos vía `HiveHtnPlanModule.invalidate` y despacha `HiveBrainSignal.desyncTriggered(40, now)`).
     - **Envenenamiento por `FalseEngram`:** bloquea la hipótesis hacia `falseStimulus` mientras dura el engaño.
-- **Director Estratégico de Campaña y Puente hacia `HiveBrain 4.5` (`HiveCampaignDirector`, NBT `"CampaignDirector"`):**
-  - Selecciona entre `PROBE_FEINT`, `PINCER_ASSAULT`, `PYLON_ATTRITION` y `SYNAPTIC_CONSOLIDATION` según doctrina, `CognitiveTier`, `PacingPhase`, presión de Pilones y `PlayerHabit` dominante con pesos adaptativos `[0.35F..2.00F]` (actualizados por golpes anticipados, Choques Cognitivos y pérdidas de nodo en `HiveBlackboard`).
-  - Alimenta `HiveSquadComposer` (escort contra estímulo predicho + especialista de operación), `HiveHtnWorldState.KEY_CAMPAIGN_OP` en `MycelialMob.cortexHtnModule`, `/mycelial mind [status|predict|campaign]` y el escaneo `[HiveMind]` de nodos en `BioScannerItem`.
+- **Bucle Bidireccional Macro <-> Micro (`HiveCampaignDirector` <-> `HiveBrain 4.5`):**
+  - **Top-down:** `HiveBlackboard.PredictiveSnapshot` publica `predictedStimulus`, `predictionOrder`, `cognitiveShockActive` y `dominantHabit` hacia `HiveHtnWorldState` (`KEY_PREDICTED_STIMULUS`, `KEY_PREDICTION_ORDER`, `KEY_COGNITIVE_SHOCK`, `KEY_DOMINANT_HABIT`), `HiveHtnPlanCache`, `HiveHtnScorer` y `HiveSquadComposer` (escort + especialista por hábito).
+  - **Bottom-up:** `HiveHtnExecutorBehaviour.OutcomeFeedback` reenvía resultados de raíz HTN que coinciden con `activeOp.htnDirectiveHint()` a `HiveCampaignDirector.recordHtnFieldFeedback` (cooldown `40t`, `+0.035F`/`-0.045F`), cerrando el ciclo con `/mycelial mind [status|predict|campaign]` y `[HiveMind]` en `BioScannerItem`.
 
 ## Progreso compartido de campaña
 El estado autoritativo se guarda en el Overworld mediante HiveCampaignProgressData y se sincroniza con CampaignProgressPayload. Las evidencias de escaneo, extracción, interrupción de onda, contrajuego cognitivo y expedición habilitan altares, grieta y primer ciclo; la migración preserva hitos existentes. Verificar que cada evento provenga de la interacción real y que el rechazo no consuma recursos.

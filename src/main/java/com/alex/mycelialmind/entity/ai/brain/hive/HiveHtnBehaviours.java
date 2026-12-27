@@ -72,6 +72,7 @@ public final class HiveHtnBehaviours {
         boolean fractured = HiveSquadBlackboard.isMemberFractured(level, entity.getUUID(), gameTime);
         int bwTier = HiveBlackboard.getCognitiveBandwidth(level).tier().ordinal();
         String campaignOp = HiveBlackboard.getActiveCampaignOperation(level).name();
+        HiveBlackboard.PredictiveSnapshot predSnap = HiveBlackboard.getPredictiveSnapshot(level);
 
         return new HiveHtnWorldState()
                 .set(HiveHtnWorldState.KEY_ARCHETYPE, resolveArchetypeId(entity))
@@ -89,15 +90,34 @@ public final class HiveHtnBehaviours {
                 .set(HiveHtnWorldState.KEY_TRAUMA, trauma)
                 .set(HiveHtnWorldState.KEY_BANDWIDTH_TIER, bwTier)
                 .set(HiveHtnWorldState.KEY_SQUAD_ROLE, squadRole != null ? squadRole.name() : "")
-                .set(HiveHtnWorldState.KEY_CAMPAIGN_OP, campaignOp);
+                .set(HiveHtnWorldState.KEY_CAMPAIGN_OP, campaignOp)
+                .set(
+                        HiveHtnWorldState.KEY_PREDICTED_STIMULUS,
+                        predSnap.predictedStimulus() != null
+                                ? predSnap.predictedStimulus().id()
+                                : "")
+                .set(HiveHtnWorldState.KEY_PREDICTION_ORDER, predSnap.predictionOrder())
+                .set(HiveHtnWorldState.KEY_COGNITIVE_SHOCK, predSnap.cognitiveShockActive())
+                .set(
+                        HiveHtnWorldState.KEY_DOMINANT_HABIT,
+                        predSnap.dominantHabit() != null
+                                ? predSnap.dominantHabit().name()
+                                : "");
     }
 
     public static HiveHtnExecutorBehaviour<MycelialMob> createHostileExecutor(MycelialMob mob) {
         String arch = resolveArchetypeId(mob);
         HiveHtnExecutorBehaviour<MycelialMob> exec = new HiveHtnExecutorBehaviour<MycelialMob>()
                 .withArchetypeId(arch)
-                .withWorldStateSupplier(
-                        (lvl, e) -> buildHostileWorldState(lvl, e, e.getHiveBrain(), lvl.getGameTime()));
+                .withWorldStateSupplier((lvl, e) -> buildHostileWorldState(lvl, e, e.getHiveBrain(), lvl.getGameTime()))
+                .withOutcomeFeedback((lvl, rootId, success, gameTime) -> {
+                    var activeOp = HiveBlackboard.getActiveCampaignOperation(lvl);
+                    if (activeOp.htnDirectiveHint().equals(rootId)) {
+                        com.alex.mycelialmind.hive.HiveMindSavedData.get(lvl)
+                                .getCampaignDirector()
+                                .recordHtnFieldFeedback(activeOp, success, gameTime);
+                    }
+                });
         exec.registerHandler("FLANK_RING", new FlankRingBehaviour());
         exec.registerHandler("CONVERGE_STRIKE", new ConvergeStrikeBehaviour());
         exec.registerHandler("BREAK_LOS", new BreakLosBehaviour());

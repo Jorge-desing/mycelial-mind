@@ -73,8 +73,14 @@ public final class HiveSquadComposer {
         }
 
         List<EntityType<? extends MycelialMob>> pool = counterPoolFor(dominant);
+        PlayerHabit dominantHabit = hive.getDominantHabit();
+        EntityType<? extends MycelialMob> habitCounter =
+                (dominantHabit != null && hive.hasHabitAdaptation(dominantHabit))
+                        ? habitCounterFor(dominantHabit)
+                        : null;
         List<EntityType<? extends MycelialMob>> squad = new ArrayList<>(count);
         boolean addedDominantCounter = false;
+        boolean addedHabitCounter = habitCounter == null;
         boolean addedPredictiveCounter = predictedStimulus == null || predictedStimulus == dominant;
         boolean appliedOpSpecialty = operation == null;
         for (int i = 0; i < count; i++) {
@@ -100,6 +106,9 @@ public final class HiveSquadComposer {
             } else if (!addedPredictiveCounter) {
                 addedPredictiveCounter = true;
                 squad.add(counterPoolFor(predictedStimulus).get(0));
+            } else if (!addedHabitCounter) {
+                addedHabitCounter = true;
+                squad.add(habitCounter);
             } else if (i == 1 && hive.getThreatLevel() >= 50.0 && random.nextFloat() < 0.35F) {
                 squad.add(ModEntities.SYNAPTIC_MIMIC.get());
             } else if (!addedDominantCounter) {
@@ -139,6 +148,19 @@ public final class HiveSquadComposer {
                     ModEntities.GOLIATH_CARRIER.get(), ModEntities.SPORELING.get(), ModEntities.BURROWER.get());
             case MAGIC -> List.of(
                     ModEntities.SYNAPSE_WEAVER.get(), ModEntities.LEECH_PARASITE.get(), ModEntities.ACID_SPITTER.get());
+        };
+    }
+
+    @javax.annotation.Nullable
+    private static EntityType<? extends MycelialMob> habitCounterFor(PlayerHabit habit) {
+        return switch (habit) {
+            case SHIELD_TURTLE -> ModEntities.CHITIN_BRUTE.get();
+            case AERIAL_KITER -> ModEntities.ACID_SPITTER.get();
+            case TRAP_ENGINEER -> ModEntities.PYRO_SHROOM.get();
+            case HIGH_MOBILITY -> ModEntities.MYCELIAL_STALKER.get();
+            case BASTION_BUILDER -> ModEntities.BURROWER.get();
+            case COMBAT_MEDIC -> ModEntities.SPORE_ARCHITECT.get();
+            case SHADOW_INFILTRATOR -> ModEntities.SYNAPSE_WEAVER.get();
         };
     }
 }

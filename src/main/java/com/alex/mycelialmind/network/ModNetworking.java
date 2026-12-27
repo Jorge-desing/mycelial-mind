@@ -48,7 +48,7 @@ public final class ModNetworking {
     }
 
     private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar(MycelialMind.MODID).versioned("32");
+        PayloadRegistrar registrar = event.registrar(MycelialMind.MODID).versioned("33");
         registrar.playToClient(
                 CampaignProgressPayload.TYPE,
                 CampaignProgressPayload.STREAM_CODEC,

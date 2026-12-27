@@ -1938,11 +1938,14 @@ public final class MycelialCommands {
         HiveMindSavedData hive = HiveMindSavedData.get(source.getLevel());
         source.sendSuccess(
                 () -> Component.literal(String.format(
-                                "[Habits] Medic=%.1f | Mobility=%.1f | Bastion=%.1f | Shadow=%.1f | False=%s",
+                                "[Habits] Medic=%.1f | Mobility=%.1f | Bastion=%.1f | Shadow=%.1f | Shield=%.1f | Aerial=%.1f | Trap=%.1f | False=%s",
                                 hive.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.COMBAT_MEDIC),
                                 hive.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.HIGH_MOBILITY),
                                 hive.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.BASTION_BUILDER),
                                 hive.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.SHADOW_INFILTRATOR),
+                                hive.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE),
+                                hive.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.AERIAL_KITER),
+                                hive.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.TRAP_ENGINEER),
                                 hive.getFalseStimulus() != null
                                         ? hive.getFalseStimulus().id()
                                         : "none"))

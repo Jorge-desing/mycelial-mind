@@ -734,7 +734,7 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
         CodexEntry(
             id="habitos_telemetria",
             order=4,
-            title=lt("Los 4 Hábitos del Jugador", "The 4 Player Habits"),
+            title=lt("Los 7 Hábitos del Jugador", "The 7 Player Habits"),
             subtitle=lt(
                 "HabitTelemetryTracker: contra-adaptaciones desde 60.0",
                 "HabitTelemetryTracker: Vanilla+ counter-adaptations at 60.0",
@@ -751,6 +751,9 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
                 "HIGH_MOBILITY",
                 "BASTION_BUILDER",
                 "SHADOW_INFILTRATOR",
+                "SHIELD_TURTLE",
+                "AERIAL_KITER",
+                "TRAP_ENGINEER",
             ),
             pages=tuple(
                 chunk_paired_blocks(
@@ -781,6 +784,24 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
                             "de escuadrón. Rota tu estilo para enfriar cada marcador.",
                             "• `SHADOW_INFILTRATOR`: heavy stealth/crouching triggers synaptic sweep reveals. "
                             "Vary tactics to let habit gauges cool down.",
+                        ),
+                        (
+                            "• `SHIELD_TURTLE`: bloquear ataques repetidos con escudo arma a Brute/Warden para "
+                            "desarmarlo temporalmente (`120t`) y prioriza escuadrones de flanqueo.",
+                            "• `SHIELD_TURTLE`: repeated shield blocks trigger Brute/Warden shield-break "
+                            "disarms (`120t`) and flanking squad pressure.",
+                        ),
+                        (
+                            "• `AERIAL_KITER`: vuelo con Elytra o combate elevado (>=3.5m) atrae interceptores "
+                            "aéreos (`SporeGlider`) y artillería (`AcidSpitter`).",
+                            "• `AERIAL_KITER`: Elytra flight or elevated kiting (>=3.5m) draws aerial "
+                            "interceptors (`SporeGlider`) and ranged suppressors (`AcidSpitter`).",
+                        ),
+                        (
+                            "• `TRAP_ENGINEER`: colocar TNT/fuego/magma/fogatas o causar daño ambiental cerca "
+                            "de mobs otorga `FIRE_RESISTANCE` adaptativa y prioridad `Burrower`.",
+                            "• `TRAP_ENGINEER`: placing TNT/fire/magma/campfires or environmental traps near "
+                            "mobs grants adaptive `FIRE_RESISTANCE` and `Burrower` sapper priority.",
                         ),
                     ],
                 )
@@ -840,7 +861,7 @@ def build_chapters_1_to_4() -> tuple[CodexChapter, ...]:
         title=lt("Memoria Inmune y Rasgos", "Immune Memory & Traits"),
         subtitle=lt(
             "Router 40/60, 5 Rasgos, 5 Sinergias, 4 Hábitos y Engaño",
-            "40/60 Router, 5 Traits, 5 Synergies, 4 Habits & Deception",
+            "40/60 Router, 5 Traits, 5 Synergies, 7 Habits & Deception",
         ),
         icon_item="mycelialmind:false_engram_injector",
         entries=ch3_entries,

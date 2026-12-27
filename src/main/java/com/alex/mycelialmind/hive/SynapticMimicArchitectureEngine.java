@@ -86,13 +86,15 @@ public final class SynapticMimicArchitectureEngine {
 
         if (activeHabits != null && !activeHabits.isEmpty()) {
             if (activeHabits.contains(PlayerHabit.HIGH_MOBILITY)
-                    || activeHabits.contains(PlayerHabit.BASTION_BUILDER)) {
+                    || activeHabits.contains(PlayerHabit.BASTION_BUILDER)
+                    || activeHabits.contains(PlayerHabit.AERIAL_KITER)) {
                 return MimicStance.SPORE_MARKSMAN;
             }
-            if (activeHabits.contains(PlayerHabit.SHADOW_INFILTRATOR)) {
+            if (activeHabits.contains(PlayerHabit.SHADOW_INFILTRATOR)
+                    || activeHabits.contains(PlayerHabit.TRAP_ENGINEER)) {
                 return MimicStance.AEGIS_MIRROR;
             }
-            if (activeHabits.contains(PlayerHabit.COMBAT_MEDIC)) {
+            if (activeHabits.contains(PlayerHabit.COMBAT_MEDIC) || activeHabits.contains(PlayerHabit.SHIELD_TURTLE)) {
                 return MimicStance.BLADE_DANCER;
             }
         }

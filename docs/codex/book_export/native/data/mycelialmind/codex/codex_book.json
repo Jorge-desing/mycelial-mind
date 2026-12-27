@@ -642,7 +642,10 @@
             "COMBAT_MEDIC",
             "HIGH_MOBILITY",
             "BASTION_BUILDER",
-            "SHADOW_INFILTRATOR"
+            "SHADOW_INFILTRATOR",
+            "SHIELD_TURTLE",
+            "AERIAL_KITER",
+            "TRAP_ENGINEER"
           ],
           "pages": [
             {
@@ -667,6 +670,22 @@
               "type": "text",
               "title_key": "codex.mycelialmind.entry.mente_colmena.habitos_telemetria.page.3.title",
               "text_key": "codex.mycelialmind.entry.mente_colmena.habitos_telemetria.page.3.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 4,
+              "id": "habits_p4",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.mente_colmena.habitos_telemetria.page.4.title",
+              "text_key": "codex.mycelialmind.entry.mente_colmena.habitos_telemetria.page.4.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 5,
+              "id": "habits_p5",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.mente_colmena.habitos_telemetria.page.5.title",
+              "text_key": "codex.mycelialmind.entry.mente_colmena.habitos_telemetria.page.5.text",
               "is_spoiler": false
             }
           ]

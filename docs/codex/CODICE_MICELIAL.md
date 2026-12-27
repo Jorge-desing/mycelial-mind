@@ -1,7 +1,7 @@
 # Códice de la Colmena Viva
 
 > **Versión:** `Mycelial Mind v2.2.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
-> **Cobertura Auditada:** `9` capítulos, `64` entradas y `274` páginas de libro validadas al **100%** contra el código fuente.
+> **Cobertura Auditada:** `9` capítulos, `64` entradas y `276` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
@@ -18,7 +18,7 @@
   - [Memoria Inmune y Enrutador](#cap2-enrutamiento_memoria): _40% directo / 60% búfer nodal (48m) con consolidación en 30s_
   - [Estímulos (5) y Rasgos (5)](#cap2-estimulos_y_rasgos): _StimulusType -> AdaptationTrait Nivel 1 (70) y Nivel 2 (200)_
   - [Las 5 Sinergias (`HiveSynergy`)](#cap2-sinergias_evolutivas): _Combinaciones compuestas al coincidir pares de rasgos_
-  - [Los 4 Hábitos del Jugador](#cap2-habitos_telemetria): _HabitTelemetryTracker: contra-adaptaciones desde 60.0_
+  - [Los 7 Hábitos del Jugador](#cap2-habitos_telemetria): _HabitTelemetryTracker: contra-adaptaciones desde 60.0_
   - [Engaño Pavloviano y Contramedidas](#cap2-engano_pavloviano): _FalseEngramInjector, CounterSerum y SynapticSuppressor_
   - [Arquitectura Nativa HiveBrain](#cap2-arquitectura_hivebrain): _HiveBrain, HiveBehaviorTree, HiveSteeringEngine, 11 MemoryTypes y Sensor_
   - [Doctrinas, Escuadrones y Pacing](#cap2-doctrina_escuadron_pacing): _HiveDoctrine, HiveOrder, SwarmRole, Frenesí y Desync (5s)_
@@ -333,23 +333,32 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 • `SIEGE_JUGGERNAUT` (`BLAST_SHIELDED` + `PROJECTILE_DEFLECT`): garantiza **>=0.75** resistencia al empuje y potencia ruptura de fortificaciones (`18t`).
 
 <a id="cap2-habitos_telemetria"></a>
-### 7. Los 4 Hábitos del Jugador
+### 7. Los 7 Hábitos del Jugador
 
 - **ID de Entrada:** `mente_colmena/habitos_telemetria` | **Ícono:** `mycelialmind:antibody_cyst` | **Unlock:** `act_2`
 - **Resumen:** HabitTelemetryTracker: contra-adaptaciones desde 60.0
 
-#### [Libro: Cap.2 / habitos_telemetria / Pág.1] Hábitos Tácticos (>=60 / 500) (1/3)
+#### [Libro: Cap.2 / habitos_telemetria / Pág.1] Hábitos Tácticos (>=60 / 500) (1/5)
 
 • `COMBAT_MEDIC`: curarte >=1.5 HP en combate (<16m) acumula hábito; a >=**60.0** aplica `spore_rot` reduciendo curaciones un **-30%** (`* 0.70F`).
 • `HIGH_MOBILITY`: kiting/sprint constante provoca emboscadas rápidas y ajuste vectorial de flanco (`Stalker`, `SwarmFlankGoal`).
 
-#### [Libro: Cap.2 / habitos_telemetria / Pág.2] Hábitos Tácticos (>=60 / 500) (2/3)
+#### [Libro: Cap.2 / habitos_telemetria / Pág.2] Hábitos Tácticos (>=60 / 500) (2/5)
 
 • `BASTION_BUILDER`: levantar muros, torretas o mejoras de laboratorio despierta prioridad zapadora (`Burrower`, `SporeArchitect`, carga de asedio).
 
-#### [Libro: Cap.2 / habitos_telemetria / Pág.3] Hábitos Tácticos (>=60 / 500) (3/3)
+#### [Libro: Cap.2 / habitos_telemetria / Pág.3] Hábitos Tácticos (>=60 / 500) (3/5)
 
 • `SHADOW_INFILTRATOR`: abuso de invisibilidad/agacharse activa detección sináptica de escuadrón. Rota tu estilo para enfriar cada marcador.
+
+#### [Libro: Cap.2 / habitos_telemetria / Pág.4] Hábitos Tácticos (>=60 / 500) (4/5)
+
+• `SHIELD_TURTLE`: bloquear ataques repetidos con escudo arma a Brute/Warden para desarmarlo temporalmente (`120t`) y prioriza escuadrones de flanqueo.
+• `AERIAL_KITER`: vuelo con Elytra o combate elevado (>=3.5m) atrae interceptores aéreos (`SporeGlider`) y artillería (`AcidSpitter`).
+
+#### [Libro: Cap.2 / habitos_telemetria / Pág.5] Hábitos Tácticos (>=60 / 500) (5/5)
+
+• `TRAP_ENGINEER`: colocar TNT/fuego/magma/fogatas o causar daño ambiental cerca de mobs otorga `FIRE_RESISTANCE` adaptativa y prioridad `Burrower`.
 
 <a id="cap2-engano_pavloviano"></a>
 ### 8. Engaño Pavloviano y Contramedidas

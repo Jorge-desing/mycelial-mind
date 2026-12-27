@@ -17,6 +17,7 @@ public final class HiveCampaignDirector {
     public static final float MIN_WEIGHT = 0.35F;
     public static final float MAX_WEIGHT = 2.00F;
     public static final float HYSTERESIS_BONUS = 0.15F;
+    public static final long HTN_FEEDBACK_COOLDOWN_TICKS = 40L;
 
     private static final String TAG_WEIGHTS = "Weights";
     private static final String TAG_ACTIVE_OP = "ActiveOp";
@@ -62,6 +63,8 @@ public final class HiveCampaignDirector {
     private long lastDecisionTick = -1L;
     private int completedOps = 0;
     private int failedOps = 0;
+    private long lastHtnFeedbackTick = Long.MIN_VALUE;
+    private int htnFeedbackAccepted = 0;
 
     public HiveCampaignDirector() {
         resetWeights();
@@ -118,8 +121,12 @@ public final class HiveCampaignDirector {
                 if (ctx.nearPylonPressure()) {
                     score += 0.65F;
                 }
-                if (ctx.dominantHabit() == PlayerHabit.BASTION_BUILDER) {
-                    score += 0.45F;
+                if (ctx.dominantHabit() == PlayerHabit.BASTION_BUILDER
+                        || ctx.dominantHabit() == PlayerHabit.TRAP_ENGINEER) {
+                    score += ctx.dominantHabit() == PlayerHabit.BASTION_BUILDER ? 0.45F : 0.35F;
+                }
+                if (ctx.dominantHabit() == PlayerHabit.SHIELD_TURTLE) {
+                    score += 0.25F;
                 }
                 if (ctx.doctrine() == HiveDoctrine.SIEGE_ASSAULT || ctx.fungalTideActive()) {
                     score += 0.55F;
@@ -133,6 +140,11 @@ public final class HiveCampaignDirector {
                 } else if (ctx.tier() == HiveCognitiveBandwidth.CognitiveTier.REACTIVE) {
                     score += 0.30F;
                 }
+                if (ctx.dominantHabit() == PlayerHabit.SHIELD_TURTLE) {
+                    score += 0.35F;
+                } else if (ctx.dominantHabit() == PlayerHabit.AERIAL_KITER) {
+                    score += 0.25F;
+                }
                 if (ctx.threatLevel() >= 40.0D) {
                     score += 0.35F;
                 }
@@ -145,6 +157,11 @@ public final class HiveCampaignDirector {
                 float score = 0.55F;
                 if (ctx.doctrine() == HiveDoctrine.FORAGING || ctx.doctrine() == HiveDoctrine.DORMANT) {
                     score += 0.55F;
+                }
+                if (ctx.dominantHabit() == PlayerHabit.AERIAL_KITER) {
+                    score += 0.35F;
+                } else if (ctx.dominantHabit() == PlayerHabit.TRAP_ENGINEER) {
+                    score += 0.25F;
                 }
                 if (ctx.pacing() == HiveBlackboard.PacingPhase.RELAXATION) {
                     score += 0.50F;
@@ -171,6 +188,27 @@ public final class HiveCampaignDirector {
         }
     }
 
+    public synchronized boolean recordHtnFieldFeedback(
+            @Nullable HiveCampaignOperation op, boolean succeeded, long gameTime) {
+        if (op == null) {
+            return false;
+        }
+        if (this.lastHtnFeedbackTick != Long.MIN_VALUE
+                && (gameTime - this.lastHtnFeedbackTick) < HTN_FEEDBACK_COOLDOWN_TICKS) {
+            return false;
+        }
+        this.lastHtnFeedbackTick = gameTime;
+        float current = this.operationWeights.getOrDefault(op, DEFAULT_WEIGHT);
+        float updated = succeeded ? Math.min(MAX_WEIGHT, current + 0.035F) : Math.max(MIN_WEIGHT, current - 0.045F);
+        this.operationWeights.put(op, updated);
+        this.htnFeedbackAccepted++;
+        return true;
+    }
+
+    public synchronized int getHtnFeedbackAccepted() {
+        return this.htnFeedbackAccepted;
+    }
+
     public synchronized void applyHomeostaticDecay() {
         for (HiveCampaignOperation op : HiveCampaignOperation.values()) {
             float cur = this.operationWeights.getOrDefault(op, DEFAULT_WEIGHT);
@@ -185,6 +223,8 @@ public final class HiveCampaignDirector {
         this.lastDecisionTick = -1L;
         this.completedOps = 0;
         this.failedOps = 0;
+        this.lastHtnFeedbackTick = Long.MIN_VALUE;
+        this.htnFeedbackAccepted = 0;
     }
 
     public synchronized HiveCampaignOperation getActiveOperation() {

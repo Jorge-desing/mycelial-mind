@@ -809,4 +809,82 @@ class HiveAlgorithmsUnitTest {
                 200L);
         assertEquals(HiveCampaignDirector.HiveCampaignOperation.SYNAPTIC_CONSOLIDATION, opRecovery);
     }
+
+    @Test
+    void predictiveCortexOrder2LearnsCombosBackoffsByBandwidthAndTriggersCascadeShock() {
+        HivePredictiveCortex cortex = new HivePredictiveCortex();
+        long tick = 100L;
+        for (int i = 0; i < 4; i++) {
+            cortex.observeStimulus(StimulusType.FIRE, tick);
+            cortex.observeStimulus(StimulusType.MELEE, tick + 10L);
+            cortex.observeStimulus(StimulusType.PROJECTILE, tick + 20L);
+            tick += 40L;
+        }
+        // Leave last two steps as FIRE -> MELEE within combo window
+        cortex.observeStimulus(StimulusType.FIRE, tick);
+        cortex.observeStimulus(StimulusType.MELEE, tick + 10L);
+
+        var order2Pred = cortex.predictNext(HiveCognitiveBandwidth.PREDICTIVE_BASE_BANDWIDTH, null, tick + 15L);
+        assertTrue(order2Pred.active());
+        assertEquals(2, order2Pred.order());
+        assertEquals(StimulusType.PROJECTILE, order2Pred.predictedNext());
+        assertTrue(order2Pred.sequenceLabel().contains("fire->melee=>projectile"));
+
+        // Degraded bandwidth (< PREDICTIVE_BASE_BANDWIDTH) backs off to order 1
+        var backoffPred = cortex.predictNext(0.60F, null, tick + 15L);
+        assertTrue(backoffPred.order() <= 1);
+
+        // Exceeding combo window disables order-2 context
+        var stalePred = cortex.predictNext(
+                HiveCognitiveBandwidth.PREDICTIVE_BASE_BANDWIDTH,
+                null,
+                tick + 10L + HivePredictiveCortex.COMBO_WINDOW_TICKS + 1L);
+        assertTrue(stalePred.order() <= 1);
+
+        // Breaking order-2 prediction triggers cascade shock and amplified multiplier
+        var shockEval = cortex.evaluateIncomingStrike(
+                StimulusType.MAGIC, false, HiveCognitiveBandwidth.PREDICTIVE_BASE_BANDWIDTH, null, tick + 15L);
+        assertTrue(shockEval.cognitiveShock());
+        assertTrue(shockEval.cascadeShock());
+        assertEquals(2, shockEval.predictionOrder());
+        assertEquals(HivePredictiveCortex.ORDER2_COGNITIVE_SHOCK_DAMAGE_MULT, shockEval.damageMultiplier(), 1.0E-5F);
+        assertEquals(1L, cortex.getOrder2Shocks());
+
+        // NBT round-trip preserves order-2 weights and counters
+        CompoundTag saved = cortex.saveToTag();
+        HivePredictiveCortex restored = new HivePredictiveCortex();
+        restored.loadFromTag(saved);
+        assertEquals(1L, restored.getOrder2Shocks());
+        assertTrue(restored.getOrder2TransitionWeight(StimulusType.FIRE, StimulusType.MELEE, StimulusType.PROJECTILE)
+                > 0.0F);
+    }
+
+    @Test
+    void campaignDirectorFactorsNewHabitsAndThrottlesHtnFieldFeedback() {
+        HiveCampaignDirector director = new HiveCampaignDirector();
+        var opShield = director.selectOperation(
+                new HiveCampaignDirector.CampaignContext(
+                        HiveDoctrine.ADAPTIVE_HUNT,
+                        HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE,
+                        HiveBlackboard.PacingPhase.PEAK,
+                        60.0D,
+                        PlayerHabit.SHIELD_TURTLE,
+                        true,
+                        false,
+                        false),
+                100L);
+        assertEquals(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT, opShield);
+
+        float before = director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT);
+        assertTrue(
+                director.recordHtnFieldFeedback(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT, true, 100L));
+        assertFalse(
+                director.recordHtnFieldFeedback(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT, true, 110L));
+        assertTrue(director.recordHtnFieldFeedback(
+                HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT,
+                true,
+                100L + HiveCampaignDirector.HTN_FEEDBACK_COOLDOWN_TICKS));
+        assertTrue(director.getOperationWeight(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT) > before);
+        assertEquals(2, director.getHtnFeedbackAccepted());
+    }
 }

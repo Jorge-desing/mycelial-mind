@@ -729,7 +729,7 @@ return {{
             assert payload["hive_enums"].get("HiveDoctrine") == 5
             assert payload["hive_enums"].get("HiveProgressionTier") == 4
             assert payload["hive_enums"].get("HiveStrain") == 3
-            assert payload["hive_enums"].get("PlayerHabit", 0) >= 3
+            assert payload["hive_enums"].get("PlayerHabit", 0) >= 7
             assert payload["hive_enums"].get("SwarmRole", 0) >= 3
             assert payload["hive_enums"].get("CognitiveTier") == 3
             assert payload["hive_enums"].get("HiveCampaignOperation") == 4

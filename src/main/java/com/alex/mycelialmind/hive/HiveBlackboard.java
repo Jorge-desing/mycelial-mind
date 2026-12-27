@@ -34,6 +34,15 @@ public final class HiveBlackboard {
             new ConcurrentHashMap<>();
     private static final Map<ServerLevel, HiveCampaignDirector.HiveCampaignOperation> ACTIVE_CAMPAIGN_OPS =
             new ConcurrentHashMap<>();
+    private static final Map<ServerLevel, PredictiveSnapshot> PREDICTIVE_SNAPSHOTS = new ConcurrentHashMap<>();
+
+    public record PredictiveSnapshot(
+            @Nullable StimulusType predictedStimulus,
+            int predictionOrder,
+            boolean cognitiveShockActive,
+            @Nullable PlayerHabit dominantHabit) {
+        public static final PredictiveSnapshot EMPTY = new PredictiveSnapshot(null, 0, false, null);
+    }
 
     public enum PacingPhase {
         BUILD_UP,
@@ -159,6 +168,19 @@ public final class HiveBlackboard {
                 nearPylonPressure,
                 hive.isFungalTideActive(now));
         ACTIVE_CAMPAIGN_OPS.put(level, hive.getCampaignDirector().selectOperation(ctx, now));
+        StimulusType falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
+        var pred = hive.getPredictiveCortex().predictNext(bw.bandwidth(), falseHint, now);
+        PREDICTIVE_SNAPSHOTS.put(
+                level,
+                new PredictiveSnapshot(
+                        pred.active() ? pred.predictedNext() : null,
+                        pred.active() ? pred.order() : 0,
+                        hive.getPredictiveCortex().isInCognitiveShock(now),
+                        hive.getDominantHabit()));
+    }
+
+    public static PredictiveSnapshot getPredictiveSnapshot(ServerLevel level) {
+        return PREDICTIVE_SNAPSHOTS.getOrDefault(level, PredictiveSnapshot.EMPTY);
     }
 
     public static HiveCognitiveBandwidth.BandwidthSnapshot getCognitiveBandwidth(ServerLevel level) {
@@ -400,6 +422,7 @@ public final class HiveBlackboard {
         TACTICAL_ALARMS.remove(level);
         COGNITIVE_BANDWIDTHS.remove(level);
         ACTIVE_CAMPAIGN_OPS.remove(level);
+        PREDICTIVE_SNAPSHOTS.remove(level);
         com.alex.mycelialmind.entity.ai.brain.core.HiveBrainGovernor.clearLevel(level);
         com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
         com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard.clearLevel(level);

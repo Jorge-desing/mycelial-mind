@@ -37,8 +37,21 @@ public interface HiveHtnScorer {
             @Nullable HiveHtnMethodWeights methodWeights,
             String campaignOp,
             String squadRole,
-            float traumaRisk) {
-        public static final ScoreInputs EMPTY = new ScoreInputs(null, null, "", "", 0.0F);
+            float traumaRisk,
+            boolean cognitiveShock,
+            String dominantHabit,
+            int predictionOrder,
+            String predictedStimulus) {
+        public static final ScoreInputs EMPTY = new ScoreInputs(null, null, "", "", 0.0F, false, "", 0, "");
+
+        public ScoreInputs(
+                @Nullable HiveSynapticWeights synapticWeights,
+                @Nullable HiveHtnMethodWeights methodWeights,
+                String campaignOp,
+                String squadRole,
+                float traumaRisk) {
+            this(synapticWeights, methodWeights, campaignOp, squadRole, traumaRisk, false, "", 0, "");
+        }
     }
 
     static HiveHtnScorer weighted(
@@ -47,12 +60,17 @@ public interface HiveHtnScorer {
             String op = state != null ? state.getString(HiveHtnWorldState.KEY_CAMPAIGN_OP, "") : "";
             String role = state != null ? state.getString(HiveHtnWorldState.KEY_SQUAD_ROLE, "") : "";
             float trauma = state != null ? state.getFloat(HiveHtnWorldState.KEY_TRAUMA, 0.0F) : 0.0F;
+            boolean shock = state != null && state.getBool(HiveHtnWorldState.KEY_COGNITIVE_SHOCK);
+            String habit = state != null ? state.getString(HiveHtnWorldState.KEY_DOMINANT_HABIT, "") : "";
+            int predOrder = state != null ? state.getInt(HiveHtnWorldState.KEY_PREDICTION_ORDER, 0) : 0;
+            String predStim = state != null ? state.getString(HiveHtnWorldState.KEY_PREDICTED_STIMULUS, "") : "";
             return scorePlan(
                     primitives,
                     methods,
                     rootId,
                     state,
-                    new ScoreInputs(synapticWeights, methodWeights, op, role, trauma));
+                    new ScoreInputs(
+                            synapticWeights, methodWeights, op, role, trauma, shock, habit, predOrder, predStim));
         };
     }
 
@@ -84,7 +102,43 @@ public interface HiveHtnScorer {
             HiveHtnTask.Method m, String rootId, ScoreInputs inputs, Function<String, Float> weightLookup) {
         float learnedWeight = weightLookup.apply(HiveHtnMethodWeights.key(rootId, m.name()));
         float delta = -m.cost() + (learnedWeight - 1.0F) * 0.45F;
+        delta += scoreCognitiveAndHabitBias(m.name(), inputs);
         return delta + scoreMethodAxisBonus(m.name(), inputs);
+    }
+
+    private static float scoreCognitiveAndHabitBias(String methodName, ScoreInputs inputs) {
+        float delta = 0.0F;
+        if (inputs.cognitiveShock()) {
+            if (methodName.contains("solo_") || methodName.contains("cover_fallback")) {
+                delta += 0.20F;
+            } else if (methodName.contains("coordinated")
+                    || methodName.contains("ambush")
+                    || methodName.contains("shield_breach")) {
+                delta -= 0.25F;
+            }
+        }
+        String habit = inputs.dominantHabit();
+        if ("SHIELD_TURTLE".equals(habit)
+                && (methodName.contains("flank")
+                        || methodName.contains("breach")
+                        || methodName.startsWith("dorsal_"))) {
+            delta += 0.22F;
+        } else if ("AERIAL_KITER".equals(habit)
+                && (methodName.contains("kite") || methodName.contains("tunnel") || methodName.contains("shelter"))) {
+            delta += 0.22F;
+        } else if ("TRAP_ENGINEER".equals(habit)
+                && (methodName.contains("flank") || methodName.contains("probe") || methodName.contains("solo_"))) {
+            delta += 0.20F;
+        }
+        if (inputs.predictionOrder() >= 2
+                && ("projectile".equals(inputs.predictedStimulus()) || "magic".equals(inputs.predictedStimulus()))
+                && (methodName.contains("flank")
+                        || methodName.contains("cover")
+                        || methodName.startsWith("dorsal_")
+                        || methodName.contains("tunnel"))) {
+            delta += 0.18F;
+        }
+        return delta;
     }
 
     private static float scoreMethodAxisBonus(String methodName, ScoreInputs inputs) {

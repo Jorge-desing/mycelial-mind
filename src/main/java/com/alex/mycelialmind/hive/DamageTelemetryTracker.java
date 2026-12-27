@@ -14,6 +14,7 @@ import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrain;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainSignal;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBrainTrace;
+import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnPlanModule;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights;
 import com.alex.mycelialmind.entity.projectile.AcidSpitProjectile;
 import com.alex.mycelialmind.entity.projectile.NeutralizingSporeProjectile;
@@ -244,9 +245,28 @@ public final class DamageTelemetryTracker {
                     0.35D,
                     0.35D,
                     0.04D);
+            if (eval.cascadeShock()) {
+                broadcastCognitiveShockCascade(sl, mob, now);
+            }
         } else if (eval.anticipatedHit()) {
             hive.getCampaignDirector().recordOutcome(HiveBlackboard.getActiveCampaignOperation(sl), true);
             spawnSparkBurst(sl, mob, 4, 0.25D, 0.03D);
+        }
+    }
+
+    private static void broadcastCognitiveShockCascade(ServerLevel sl, MycelialMob originMob, long now) {
+        for (MycelialMob ally : sl.getEntitiesOfClass(
+                MycelialMob.class, originMob.getBoundingBox().inflate(16.0D), m -> m.isAlive() && !m.isBossMob())) {
+            HiveBrain<MycelialMob> allyBrain = ally.getHiveBrain();
+            if (allyBrain == null) {
+                continue;
+            }
+            HiveHtnPlanModule.invalidate(allyBrain);
+            allyBrain.getTrace().record(now, HiveBrainTrace.EventKind.PLAN, "cognitive_shock_cascade");
+            ally.dispatchBrainSignal(sl, ally, HiveBrainSignal.desyncTriggered(40, now));
+            if (ally != originMob) {
+                spawnSparkBurst(sl, ally, 5, 0.25D, 0.03D);
+            }
         }
     }
 

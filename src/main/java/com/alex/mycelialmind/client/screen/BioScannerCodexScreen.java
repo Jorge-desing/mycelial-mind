@@ -509,9 +509,17 @@ public class BioScannerCodexScreen extends Screen {
         double mob = ClientHiveCache.getHabitScore(PlayerHabit.HIGH_MOBILITY);
         double bas = ClientHiveCache.getHabitScore(PlayerHabit.BASTION_BUILDER);
         double shd = ClientHiveCache.getHabitScore(PlayerHabit.SHADOW_INFILTRATOR);
+        double shl = ClientHiveCache.getHabitScore(PlayerHabit.SHIELD_TURTLE);
+        double aer = ClientHiveCache.getHabitScore(PlayerHabit.AERIAL_KITER);
+        double trp = ClientHiveCache.getHabitScore(PlayerHabit.TRAP_ENGINEER);
         double habitThreshold = HiveMindSavedData.HABIT_ACTIVATION_THRESHOLD;
-        boolean anyHabitActive =
-                med >= habitThreshold || mob >= habitThreshold || bas >= habitThreshold || shd >= habitThreshold;
+        boolean anyHabitActive = med >= habitThreshold
+                || mob >= habitThreshold
+                || bas >= habitThreshold
+                || shd >= habitThreshold
+                || shl >= habitThreshold
+                || aer >= habitThreshold
+                || trp >= habitThreshold;
         graphics.drawString(
                 this.font,
                 Component.translatable(
@@ -520,6 +528,18 @@ public class BioScannerCodexScreen extends Screen {
                         String.format("%.0f", mob),
                         String.format("%.0f", bas),
                         String.format("%.0f", shd)),
+                x,
+                y,
+                anyHabitActive ? MycelialUiPalette.STATUS_WARNING : MycelialUiPalette.TEXT_PRIMARY,
+                true);
+        y += 11;
+        graphics.drawString(
+                this.font,
+                Component.translatable(
+                        "codex.mycelialmind.telemetry.habits_line_ext",
+                        String.format("%.0f", shl),
+                        String.format("%.0f", aer),
+                        String.format("%.0f", trp)),
                 x,
                 y,
                 anyHabitActive ? MycelialUiPalette.STATUS_WARNING : MycelialUiPalette.TEXT_PRIMARY,
