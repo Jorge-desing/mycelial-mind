@@ -564,7 +564,8 @@ if (enablePitest) {
                 'com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine*',
                 'com.alex.mycelialmind.entity.ai.brain.core.HiveBrainScheduler*',
                 'com.alex.mycelialmind.entity.ai.brain.btree.*',
-                'com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine*'
+                'com.alex.mycelialmind.entity.ai.brain.steering.HiveSteeringEngine*',
+                'com.alex.mycelialmind.hive.StructureAssimilationEngine*'
         ]
         targetTests = ['com.alex.mycelialmind.*Test']
         threads = Math.max(2, Runtime.runtime.availableProcessors() - 1)

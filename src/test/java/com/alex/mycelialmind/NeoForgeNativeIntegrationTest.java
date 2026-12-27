@@ -542,4 +542,228 @@ class NeoForgeNativeIntegrationTest {
         assertTrue(data.isAssimilationCauterized(300L));
         assertTrue(data.isCauterizedScar());
     }
+
+    @Test
+    void structureAssimilationClassificationAndSanitizationBoundariesWork() {
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.NONE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.fromId(null));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.NONE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.fromId("   "));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.VILLAGE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.fromId(" VILLAGE "));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.NONE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.fromId("unknown_id"));
+
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.NONE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId(null));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.NONE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId(""));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.VILLAGE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId(
+                        "minecraft:pillager_outpost"));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.VILLAGE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId("igloo"));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.MINESHAFT,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId("minecraft:trail_ruins"));
+        for (String id : java.util.List.of(
+                "minecraft:stronghold",
+                "minecraft:trial_chambers",
+                "minecraft:desert_pyramid",
+                "minecraft:jungle_pyramid",
+                "minecraft:monument",
+                "minecraft:mansion",
+                "minecraft:swamp_hut",
+                "minecraft:ruined_portal",
+                "minecraft:fortress",
+                "minecraft:bastion_remnant",
+                "minecraft:end_city")) {
+            assertEquals(
+                    com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM,
+                    com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyStructureId(id));
+        }
+
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.NONE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyBlockSignature(-5, 1, 1));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyBlockSignature(2, 2, 2));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.VILLAGE,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.classifyBlockSignature(2, 2, 1));
+
+        assertEquals(0.0F, com.alex.mycelialmind.hive.StructureAssimilationEngine.clampProgress(Float.NaN), 1.0e-6F);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.clampProgress(Float.NEGATIVE_INFINITY),
+                1.0e-6F);
+        assertEquals(0.0F, com.alex.mycelialmind.hive.StructureAssimilationEngine.clampProgress(-5.0F), 1.0e-6F);
+        assertEquals(100.0F, com.alex.mycelialmind.hive.StructureAssimilationEngine.clampProgress(120.0F), 1.0e-6F);
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.AssimilationStage.DORMANT,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(39.99F));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.AssimilationStage.PARASITIZED,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(40.0F));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.AssimilationStage.PARASITIZED,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(69.99F));
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.AssimilationStage.HIJACKED,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(70.0F));
+    }
+
+    @Test
+    void structureAssimilationAdvanceDecayComparatorAndTieredPurificationWork() {
+        var village = com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.VILLAGE;
+        var mineshaft = com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.MINESHAFT;
+        var sanctum = com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM;
+
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(null, false, false, 80.0F),
+                1.0e-6F);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(village, false, true, 80.0F),
+                1.0e-6F);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(
+                        village,
+                        false,
+                        false,
+                        80.0F,
+                        0.0F,
+                        com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND,
+                        true,
+                        4),
+                1.0e-6F);
+
+        float dormantDelta = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(
+                village,
+                false,
+                false,
+                Float.NaN,
+                Float.NaN,
+                com.alex.mycelialmind.hive.HiveProgressionTier.DORMANT,
+                false,
+                0);
+        float awakenedDelta = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(
+                village, false, false, 0.0F, 0.0F, null, false, 0);
+        float overmindLinkedDelta = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(
+                village,
+                false,
+                false,
+                100.0F,
+                0.0F,
+                com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND,
+                false,
+                10);
+        float traumatizedDelta = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(
+                village,
+                false,
+                false,
+                50.0F,
+                200.0F,
+                com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
+                false,
+                0);
+        assertTrue(dormantDelta < awakenedDelta);
+        assertEquals(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.MAX_ADVANCE_DELTA, overmindLinkedDelta, 1.0e-4F);
+        assertTrue(traumatizedDelta > 0.0F && traumatizedDelta < awakenedDelta);
+
+        assertEquals(
+                1.0D,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeThreatMultiplier(village, 20.0F),
+                1.0e-6D);
+        assertEquals(
+                1.10D,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeThreatMultiplier(village, 50.0F),
+                1.0e-6D);
+        assertEquals(
+                1.20D,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeThreatMultiplier(village, 80.0F),
+                1.0e-6D);
+        assertEquals(0, com.alex.mycelialmind.hive.StructureAssimilationEngine.computeNodeChargeBonus(village, 80.0F));
+        assertEquals(
+                1, com.alex.mycelialmind.hive.StructureAssimilationEngine.computeNodeChargeBonus(mineshaft, 45.0F));
+        assertEquals(
+                3, com.alex.mycelialmind.hive.StructureAssimilationEngine.computeNodeChargeBonus(mineshaft, 85.0F));
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeSanctumMagicPulse(mineshaft, 80.0F),
+                1.0e-6D);
+        assertEquals(
+                1.5D,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeSanctumMagicPulse(sanctum, 50.0F),
+                1.0e-6D);
+        assertEquals(
+                4.0D,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeSanctumMagicPulse(sanctum, 85.0F),
+                1.0e-6D);
+
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computePassiveDecay(0.0F, 5000L, false, false),
+                1.0e-6F);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computePassiveDecay(50.0F, 1199L, false, false),
+                1.0e-6F);
+        assertEquals(
+                0.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computePassiveDecay(50.0F, 3600L, true, false),
+                1.0e-6F);
+        assertEquals(
+                50.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computePassiveDecay(50.0F, 100L, true, true),
+                1.0e-6F);
+        assertEquals(
+                4.0F,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computePassiveDecay(50.0F, 2500L, false, false),
+                1.0e-6F);
+
+        assertEquals(
+                0, com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(null, 50.0F, false));
+        assertEquals(
+                0,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(village, 50.0F, true));
+        assertEquals(
+                0,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(village, 0.0F, false));
+        assertEquals(
+                1,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(village, 0.5F, false));
+        assertEquals(
+                6,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(village, 40.0F, false));
+        assertEquals(
+                11,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(village, 70.0F, false));
+        assertEquals(
+                15,
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(village, 100.0F, false));
+
+        assertFalse(com.alex.mycelialmind.hive.StructureAssimilationEngine.evaluatePurification(village, 39.99F)
+                .collapsed());
+        for (var arch : java.util.List.of(village, mineshaft, sanctum)) {
+            var parasitized = com.alex.mycelialmind.hive.StructureAssimilationEngine.evaluatePurification(arch, 45.0F);
+            var hijacked = com.alex.mycelialmind.hive.StructureAssimilationEngine.evaluatePurification(arch, 85.0F);
+            assertTrue(parasitized.collapsed() && hijacked.collapsed());
+            assertTrue(parasitized.traumaApplied() >= 50.0F && hijacked.traumaApplied() >= 50.0F);
+            assertTrue(hijacked.threatReduction() > parasitized.threatReduction());
+            assertTrue(hijacked.cauterizeDurationTicks() > parasitized.cauterizeDurationTicks());
+        }
+    }
 }
