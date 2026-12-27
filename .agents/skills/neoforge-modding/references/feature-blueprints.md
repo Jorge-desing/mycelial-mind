@@ -23,7 +23,7 @@ Antes de escribir código de gameplay o contenido (`.agents/rules/mod-vision-and
    - Si tiene `BlockEntityRenderer`, sobrescribe `getRenderBoundingBox` para evitar *culling* prematuro.
 3. **DataGen y Assets:**
    - Añade estado en `MycelialBlockStateProvider.java`, loot en `MycelialBlockLootSubProvider.java` y tags en `MycelialBlockTagsProvider.java`.
-   - Genera texturas `16x16` + LabPBR 1.3 (`_n`/`_s`) en `scripts/texture_studio/generators/blocks.py`.
+   - Genera texturas `16x16` + LabPBR 1.3 (`_n`/`_s`) en `scripts/texture_studio/generators/blocks.py`, tomando como referencia visual `docs/media/v2.5.0/release-banner-v2-5-0.png` / `spotlight-homeostasis.png` (o un *look-dev* previo vía `../minecraft-imagegen/SKILL.md`).
    - Añade claves bilingües exactas en `en_us.json` y `es_es.json`.
    - Ejecuta `runData`, `run_texture_studio(check_only=True)` y `DataGenIntegrityTest`.
 
@@ -37,7 +37,8 @@ Antes de escribir código de gameplay o contenido (`.agents/rules/mod-vision-and
    - Modelo boilerplate en `MycelialItemModelProvider.java` (o modelo 3D `elements` en `src/main/resources/assets/mycelialmind/models/item/` + atlas en `scripts/texture_studio/generators/atlas_3d.py`).
    - Tags en `MycelialItemTagsProvider.java`.
    - Receta vanilla en `MycelialRecipeProvider.java` o receta de síntesis en `data/mycelialmind/recipe/synaptic_synthesis/*.json` (`ModRecipes.java`).
-4. **Icono y Localización:**
+4. **Icono, Armadura y Localización:**
+   - Toma como referencia visual `docs/media/v2.5.0/spotlight-hive-mind.png` / `spotlight-sovereign-colony.png` (o genera un *look-dev* previo con `../minecraft-imagegen/SKILL.md`) para siluetas, armaduras y paletas antes de codificar.
    - Implementa el icono con `IconCanvas` + LabPBR en `scripts/texture_studio/generators/items.py` (IoU <= `0.95`, contraste >= `90`).
    - Sincroniza `en_us.json` y `es_es.json` + ejecuta `runData` y `DataGenIntegrityTest`.
 
@@ -51,6 +52,7 @@ Antes de escribir código de gameplay o contenido (`.agents/rules/mod-vision-and
 2. **IA (`hive/` + `ModMemoryTypes.java`):**
    - Consulta `../mycelial-ai-hive/SKILL.md` para integrar sensores, `TacticalPlanner`, HTN y pesos sinápticos sin Mixins sobre clases vanilla.
 3. **Studios Visuales y Audio (obligatorio sin placeholders vanilla):**
+   - Inspecciona `docs/media/v2.5.0/` (o genera un *look-dev* voxel previo con `../minecraft-imagegen/SKILL.md`) para alinear proporciones y estética antes de modelar.
    - Modelo 3D + capas MUTATED/ELITE: `scripts/model_studio/` + `ClientSetup.java` (`RegisterLayerDefinitions`).
    - Pieles por cara (`BASE`/`MUTATED`/`ELITE` + firma de especie): `scripts/texture_studio/generators/entity_skins.py`.
    - Audio mono `44100 Hz` + subtítulos: `scripts/sound_studio/` + `ModSounds.java` + `sounds.json`.

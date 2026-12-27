@@ -8,7 +8,7 @@ description: >-
 
 # Mycelial Texture Studio Workflow
 
-Para arte raster promocional externo, banners, logos o *look-dev* conceptual fuera de `scripts/texture_studio/`, consultar `../minecraft-imagegen/SKILL.md`; toda textura in-game debe generarse aquí con LabPBR y Oklab.
+Para arte raster promocional externo, banners, logos o *look-dev* conceptual fuera de `scripts/texture_studio/`, consultar `../minecraft-imagegen/SKILL.md`; toda textura in-game debe generarse aquí con LabPBR y Oklab. Antes de crear o recrear texturas de bloques, armaduras, ítems o entidades, inspecciona con `read_file` el banco oficial de referencia visual en `docs/media/v2.5.0/` (y los *look-dev* generados con `minecraft-imagegen`) para alinear silueta, contraste y materiales.
 
 ## 1. Pruebas del Motor Procedural
 Antes o después de modificar `sdf_engine.py`, `palette_oklab.py` o `compositor.py`:

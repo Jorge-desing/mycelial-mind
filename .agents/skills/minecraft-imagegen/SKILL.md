@@ -17,7 +17,7 @@ Usa esta skill cuando el proyecto necesite arte raster promocional, iconos de mo
   - Icono del mod/pack (`src/main/resources/mycelialmind_logo.png` o propuestas alternativas)
   - Banners de lanzamiento para GitHub Releases (`Jorge-desing/mycelial-mind`), Modrinth o CurseForge (`docs/releasing.md`)
   - Thumbnails, tarjetas *spotlight* de nuevas features o portadas de presentación
-  - Hojas de *concept art* / *look-dev* previas a implementar en Python
+  - Hojas de *concept art* / *look-dev* previas a implementar en Python (incluyendo el banco oficial en `docs/media/v2.5.0/` usado como referencia para crear o recrear bloques, armaduras, ítems y mobs del mod)
   - Mockups visuales de UI antes de programarlos
 - **PROHIBIDO usar cuando:**
   - El activo sea una **textura in-game** de bloque, ítem, entidad, armadura, atlas 3D `64x64`, icono HUD `18x18` o atlas GUI del Códice: usa `../mycelial-texture-studio/SKILL.md` (pipeline determinista SDF v2 + Oklab + LabPBR 1.3 `_n`/`_s`).

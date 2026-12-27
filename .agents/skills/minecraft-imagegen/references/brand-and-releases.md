@@ -26,7 +26,9 @@ El repositorio publica actualmente hacia **GitHub Releases (`Jorge-desing/myceli
 4. **Hojas Look-Dev de Futuras Criaturas / Bloques / Biomas:**
    - Vista plana, frontal y con iluminación neutra para traducir después a `scripts/model_studio/` y `scripts/texture_studio/` (nunca copiar el render IA directo a `textures/`).
 
-## 3. Regla de Originalidad Visual
+## 3. Banco Activo de Referencia Visual (`docs/media/v2.5.0/`) y Originalidad
+
+El directorio `docs/media/v2.5.0/` (`README.md` + 4 PNGs `1344x756` voxel) actúa como **referencia visual oficial (*look-dev*)** para la creación o recreación de nuevos bloques, armaduras, ítems y mobs en `scripts/model_studio/` y `scripts/texture_studio/`.
 
 Alineado con `.agents/rules/mod-vision-and-originality.md`:
 - Rechaza clichés genéricos de "plaga púrpura" o cristales sculk repetidos.

@@ -8,7 +8,7 @@ description: >-
 
 # Mycelial Model Studio Workflow
 
-Para rediseñar las flores de los jardines de expedición, consulta la [guía de la flor recuperada](reclaimed-bloom.md).
+Para rediseñar las flores de los jardines de expedición, consulta la [guía de la flor recuperada](reclaimed-bloom.md). Antes de diseñar o recrear modelos 3D de bloques, ítems o mobs, inspecciona con `read_file` el banco oficial de referencia visual en `docs/media/v2.5.0/` (y los *look-dev* de `minecraft-imagegen`) para alinear proporciones y volúmenes voxel.
 
 ## 1. Orden Obligatorio de Regeneración (Geometría → Manifiesto → Texturas)
 1. Editar o agregar definiciones de entidades en `scripts/model_studio/model_defs.py`; la anatomía legendaria y las capas de evolución se aplican en `scripts/model_studio/legendary_upgrades.py` (post-proceso sobre el árbol `PartNode`). Los modelos JSON 3D Masterwork de bloques/ítems viven en `scripts/model_studio/block_item_3d.py` (mapeados a 13 atlas `64x64` en `textures/model_atlas/`; los siete atlas `atlas_relic_*` son exclusivos del Supresor Sináptico, la Baliza de Marea, la Corona de la Mente Suprema, el Sello de Quórum, el Catalizador de Grieta, el Corazón de la Colmena y la Esencia de la Mente Suprema).
