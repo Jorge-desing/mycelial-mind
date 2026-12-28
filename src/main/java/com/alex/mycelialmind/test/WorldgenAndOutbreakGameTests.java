@@ -2842,4 +2842,59 @@ public final class WorldgenAndOutbreakGameTests {
         tracker.addNode(source, com.alex.mycelialmind.world.SynapticNodeType.RELAY);
         level.setBlock(grown, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState(), 18);
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_epigenetic_stratum")
+    public static void epigeneticStratumProcessorTransformsBlocksByChunkHistory(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(
+                com.alex.mycelialmind.registry.ModStructures.EPIGENETIC_STRATUM_PROCESSOR.get() != null,
+                "EPIGENETIC_STRATUM_PROCESSOR must be registered.");
+        BlockPos basePos = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos amberPos = BlockPos.ZERO;
+        for (int dx = 0; dx < 8; dx++) {
+            BlockPos candidate = basePos.offset(dx, 0, 0);
+            if (com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.shouldOverExpressAmber(candidate)) {
+                amberPos = candidate;
+                break;
+            }
+        }
+        helper.assertTrue(
+                !amberPos.equals(BlockPos.ZERO), "Must find a BlockPos matching amber over-expression stride.");
+
+        var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+        var scarProc = new com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR);
+        var myceliumInfo =
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                        basePos, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState(), null);
+        var ventInfo =
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                        basePos, ModBlocks.SPORE_VENT.get().defaultBlockState(), null);
+        var scarMycelium = scarProc.processBlock(level, basePos, basePos, myceliumInfo, myceliumInfo, settings);
+        var scarVent = scarProc.processBlock(level, basePos, basePos, ventInfo, ventInfo, settings);
+        helper.assertTrue(
+                scarMycelium != null && scarMycelium.state().is(ModBlocks.MYCELIAL_STONE.get()),
+                "CAUTERIZED_SCAR must vitrify creeping_mycelium into mycelial_stone.");
+        helper.assertTrue(
+                scarVent != null && scarVent.state().is(ModBlocks.CHITIN_PILLAR.get()),
+                "CAUTERIZED_SCAR must vitrify spore_vent into chitin_pillar.");
+
+        var hyperProc = new com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED);
+        var stoneInfo =
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                        amberPos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), null);
+        var hyperStone = hyperProc.processBlock(level, amberPos, amberPos, stoneInfo, stoneInfo, settings);
+        helper.assertTrue(
+                hyperStone != null && hyperStone.state().is(ModBlocks.LUMINESCENT_AMBER_VEIN.get()),
+                "HYPER_SATURATED must over-express mycelial_stone into luminescent_amber_vein.");
+
+        var balancedProc = new com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED);
+        var balancedOut = balancedProc.processBlock(level, basePos, basePos, myceliumInfo, myceliumInfo, settings);
+        helper.assertTrue(
+                balancedOut != null && balancedOut.state().is(ModBlocks.CREEPING_MYCELIUM.get()),
+                "BALANCED mode must preserve template blocks untouched.");
+        helper.succeed();
+    }
 }

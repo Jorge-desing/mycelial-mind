@@ -13,6 +13,9 @@
       "processor_type": "mycelialmind:architectural_accent"
     },
     {
+      "processor_type": "mycelialmind:epigenetic_stratum"
+    },
+    {
       "processor_type": "minecraft:rule",
       "rules": [
         {

@@ -4,6 +4,7 @@ import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.world.structure.ArchitecturalAccentProcessor;
 import com.alex.mycelialmind.world.structure.EndSpirePiece;
 import com.alex.mycelialmind.world.structure.EndSpireStructure;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
 import com.alex.mycelialmind.world.structure.HiveSanctumStructure;
 import com.alex.mycelialmind.world.structure.MatriarchCitadelPiece;
 import com.alex.mycelialmind.world.structure.MatriarchCitadelStructure;
@@ -81,6 +82,10 @@ public final class ModStructures {
     public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<MycelialBiomeDegradeProcessor>>
             BIOME_DEGRADE_PROCESSOR =
                     STRUCTURE_PROCESSORS.register("biome_degrade", () -> () -> MycelialBiomeDegradeProcessor.CODEC);
+
+    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<EpigeneticStratumProcessor>>
+            EPIGENETIC_STRATUM_PROCESSOR =
+                    STRUCTURE_PROCESSORS.register("epigenetic_stratum", () -> () -> EpigeneticStratumProcessor.CODEC);
 
     private ModStructures() {}
 

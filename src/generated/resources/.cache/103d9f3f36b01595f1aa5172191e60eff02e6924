@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-01T22:56:54.1504606	Registries
+// 1.21.1	2026-12-27T17:54:21.4177031	Registries
 411cdb8b399b25318217bcd8c53f8bafb3f971b9 data/mycelialmind/damage_type/acid_rain.json
 2e1fb595b263c5782ecf6ece629f67e022b8cd2e data/mycelialmind/damage_type/acid_spit.json
 3335faaaf8520ead434b8dd9421756e523553efa data/mycelialmind/damage_type/bio_enzyme.json
@@ -31,7 +31,7 @@ f592fd3ad842b7ff75119e54ee46abcd1a20173d data/mycelialmind/worldgen/placed_featu
 dc8d1334ebec8a00285758cc87f90b3cd387b9e5 data/mycelialmind/worldgen/placed_feature/sanctum_amber_monolith.json
 6b8e7d865a07aca764f72a5e5b1249af8bcd54e5 data/mycelialmind/worldgen/placed_feature/surface_hive.json
 c21d37259f129a984b77c29e7c2926ec318938bf data/mycelialmind/worldgen/placed_feature/surface_spore_patch.json
-11a5004b52204c34529bb52942ba228bfbb1b4f5 data/mycelialmind/worldgen/processor_list/architectural_reflection.json
+a0f9ddad74970147eb28ca3e2aad16e33e02ae50 data/mycelialmind/worldgen/processor_list/architectural_reflection.json
 146f1c6c5c5d22fa95d8dbecbb0a3e8a4af7ea3b data/mycelialmind/worldgen/processor_list/end_spire_degrade.json
 c9b64b9a28ffcc3d7efa6bd096fcf153b008b490 data/mycelialmind/worldgen/processor_list/nether_breach_degrade.json
 c47f5cacdd84544b5345455a80841bf1f6903d68 data/mycelialmind/worldgen/structure/end_spore_spire.json

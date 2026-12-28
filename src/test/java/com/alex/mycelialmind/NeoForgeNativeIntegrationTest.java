@@ -803,4 +803,54 @@ class NeoForgeNativeIntegrationTest {
                 com.alex.mycelialmind.command.MycelialCommandSupport.stimulusIds()
                         .size());
     }
+
+    @Test
+    void epigeneticStratumProcessorModeResolutionAndDeterminismWork() {
+        assertEquals(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.resolveStratumMode(null, 100L));
+
+        var data = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        assertEquals(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.resolveStratumMode(data, 100L));
+
+        data.recordPurificationTrauma(80.0F, 100L);
+        assertEquals(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR,
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.resolveStratumMode(data, 100L));
+
+        data.reset();
+        data.cauterizeStructureAssimilation(10.0F, 6000L, 200L);
+        assertEquals(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR,
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.resolveStratumMode(data, 500L));
+
+        data.reset();
+        data.recordSporeActivity(80.0F, 100L);
+        assertEquals(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.resolveStratumMode(data, 100L));
+
+        data.reset();
+        data.setStructureAssimilation(
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM, 75.0F, 100L);
+        assertEquals(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.resolveStratumMode(data, 100L));
+
+        int amberHits = 0;
+        int bulbHits = 0;
+        for (int i = 0; i < 8; i++) {
+            var pos = new net.minecraft.core.BlockPos(i, 64, 0);
+            if (com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.shouldOverExpressAmber(pos)) {
+                amberHits++;
+            }
+            if (com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.shouldOverExpressBulb(pos)) {
+                bulbHits++;
+            }
+        }
+        assertTrue(amberHits > 0 && amberHits < 8);
+        assertTrue(bulbHits > 0 && bulbHits < 8);
+    }
 }

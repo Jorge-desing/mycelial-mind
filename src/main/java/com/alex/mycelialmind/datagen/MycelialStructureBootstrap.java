@@ -4,6 +4,7 @@ import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.world.ModWorldgenKeys;
 import com.alex.mycelialmind.world.structure.ArchitecturalAccentProcessor;
 import com.alex.mycelialmind.world.structure.EndSpireStructure;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
 import com.alex.mycelialmind.world.structure.HiveSanctumStructure;
 import com.alex.mycelialmind.world.structure.MatriarchCitadelStructure;
 import com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor;
@@ -75,6 +76,7 @@ public final class MycelialStructureBootstrap {
                         new MycelialFoundationPillarProcessor(),
                         new MycelialBiomeDegradeProcessor(),
                         new ArchitecturalAccentProcessor(),
+                        new EpigeneticStratumProcessor(),
                         organicWeathering,
                         new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE))));
 
