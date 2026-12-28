@@ -7,6 +7,7 @@ import com.alex.mycelialmind.block.MycelialRiftBlock;
 import com.alex.mycelialmind.block.RootCapShelfBlock;
 import com.alex.mycelialmind.block.SporeBulbBlock;
 import com.alex.mycelialmind.block.SporeVentBlock;
+import com.alex.mycelialmind.entity.HyphalVeinEntity;
 import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.HiveSynergy;
@@ -101,5 +102,22 @@ public final class MycelialCompatTooltipSupport {
                     marker.outcomeId(), marker.pos().getX(), marker.pos().getZ(), marker.stability()));
         }
         return snapshots;
+    }
+
+    public static List<Component> buildHyphalVeinMorphologyLines(HyphalVeinEntity vein) {
+        List<Component> lines = new ArrayList<>(4);
+        lines.add(Component.translatable(
+                "jade.mycelialmind.hyphal_vein_morphology",
+                Component.translatable(vein.getMorphology().translationKey())));
+        if (vein.isSymbioticGraft()) {
+            lines.add(Component.translatable("jade.mycelialmind.hyphal_vein_state_symbiotic"));
+        }
+        if (vein.isAnastomosed()) {
+            lines.add(Component.translatable("jade.mycelialmind.hyphal_vein_state_anastomosed"));
+        }
+        if (vein.isCauterized()) {
+            lines.add(Component.translatable("jade.mycelialmind.hyphal_vein_state_cauterized"));
+        }
+        return lines;
     }
 }

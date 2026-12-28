@@ -688,4 +688,68 @@ class HyphalPhysicsTest {
         assertEquals(4, HyphalVerletRope.selectTubeSidesForDistanceSq(900.0D));
         assertEquals(2, HyphalVerletRope.selectTubeSidesForDistanceSq(3600.0D));
     }
+
+    @Test
+    void morphologyHysteresisPreventsSingleTickFlickerAndSupportsImmediateSwitch() {
+        var first = HyphalPhysics.stepMorphologyHysteresis(
+                HyphalMorphology.EXPLORATORY, null, 0, HyphalMorphology.TENDON, false);
+        assertFalse(first.changed());
+        assertEquals(HyphalMorphology.EXPLORATORY, first.active());
+        assertEquals(HyphalMorphology.TENDON, first.pending());
+        assertEquals(1, first.pendingCount());
+
+        var second = HyphalPhysics.stepMorphologyHysteresis(
+                first.active(), first.pending(), first.pendingCount(), HyphalMorphology.TENDON, false);
+        assertTrue(second.changed());
+        assertEquals(HyphalMorphology.TENDON, second.active());
+        assertNull(second.pending());
+        assertEquals(0, second.pendingCount());
+
+        var immediate = HyphalPhysics.stepMorphologyHysteresis(
+                HyphalMorphology.EXPLORATORY, null, 0, HyphalMorphology.ARTERIAL, true);
+        assertTrue(immediate.changed());
+        assertEquals(HyphalMorphology.ARTERIAL, immediate.active());
+    }
+
+    @Test
+    void tendonResistanceSoftensWhenCauterizedAndArterialBonusRequiresLivePressurizedTool() {
+        assertTrue(HyphalPhysics.canTendonResistHit(HyphalMorphology.TENDON, false, false, 1.0F, false));
+        assertFalse(
+                HyphalPhysics.canTendonResistHit(HyphalMorphology.TENDON, false, true, 1.0F, false),
+                "Cauterized tendon must soften chitin so bare-hand hits sever it");
+        assertFalse(HyphalPhysics.canTendonResistHit(HyphalMorphology.TENDON, false, false, 1.0F, true));
+
+        assertEquals(1, HyphalPhysics.computeSeverBiomassBonus(HyphalMorphology.ARTERIAL, true, false, 0.80F, true));
+        assertEquals(0, HyphalPhysics.computeSeverBiomassBonus(HyphalMorphology.ARTERIAL, true, true, 0.80F, true));
+        assertEquals(0, HyphalPhysics.computeSeverBiomassBonus(HyphalMorphology.ARTERIAL, true, false, 0.40F, true));
+        assertEquals(0, HyphalPhysics.computeSeverBiomassBonus(HyphalMorphology.TENDON, true, false, 0.80F, true));
+    }
+
+    @Test
+    void morphologySilhouettesAndEmissiveBoostDifferAcrossExploratoryArterialTendon() {
+        float expRoot =
+                HyphalVerletRope.visualHalfWidth(15, 0.05F, 0.8F, 1.0F, HyphalMorphology.EXPLORATORY, -1.0F, 0.0F);
+        float expTip =
+                HyphalVerletRope.visualHalfWidth(15, 0.95F, 0.8F, 1.0F, HyphalMorphology.EXPLORATORY, -1.0F, 0.0F);
+        assertTrue(expTip < expRoot * 0.65F, "Exploratory strand must taper sharply toward its sensory tip");
+
+        float tendonPeak =
+                HyphalVerletRope.visualHalfWidth(15, 0.25F, 0.8F, 1.0F, HyphalMorphology.TENDON, -1.0F, 0.0F);
+        float tendonTrough =
+                HyphalVerletRope.visualHalfWidth(15, 0.35F, 0.8F, 1.0F, HyphalMorphology.TENDON, -1.0F, 0.0F);
+        assertTrue(tendonPeak > tendonTrough, "Tendon must exhibit periodic chitinous ribbing along its span");
+
+        assertTrue(HyphalVerletRope.morphologyEmissiveBoost(HyphalMorphology.EXPLORATORY, 0.95F, 1.0F, false) > 0.35F);
+        assertEquals(0.0F, HyphalVerletRope.morphologyEmissiveBoost(HyphalMorphology.EXPLORATORY, 0.95F, 1.0F, true));
+        assertTrue(HyphalVerletRope.morphologyEmissiveBoost(HyphalMorphology.TENDON, 0.5F, 1.6F, false) > 0.30F);
+        assertEquals(0.0F, HyphalVerletRope.morphologyEmissiveBoost(HyphalMorphology.TENDON, 0.5F, 1.1F, false));
+    }
+
+    @Test
+    void exploratoryWaveDetachVulnerabilityExceedsArterialAndTendon() {
+        assertTrue(HyphalPhysics.shouldDetachFromWave(0.50F, 1, 0.50F, HyphalMorphology.EXPLORATORY));
+        assertFalse(HyphalPhysics.shouldDetachFromWave(0.50F, 1, 0.50F, HyphalMorphology.ARTERIAL));
+        assertFalse(HyphalPhysics.shouldDetachFromWave(0.50F, 0, 0.40F, HyphalMorphology.TENDON));
+        assertTrue(HyphalPhysics.shouldDetachFromWave(0.90F, 0, 0.20F, HyphalMorphology.TENDON));
+    }
 }

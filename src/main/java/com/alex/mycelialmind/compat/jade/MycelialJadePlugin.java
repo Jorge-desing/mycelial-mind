@@ -274,6 +274,10 @@ public final class MycelialJadePlugin implements IWailaPlugin {
             tooltip.add(Component.translatable(
                     vein.hasRoot() ? "jade.mycelialmind.hyphal_vein_root_yes" : "jade.mycelialmind.hyphal_vein_root_no",
                     vein.getNodeCount()));
+            for (Component line :
+                    com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.buildHyphalVeinMorphologyLines(vein)) {
+                tooltip.add(line);
+            }
             int deceptionSecs = com.alex.mycelialmind.network.ClientHiveCache.getDeceptionSecondsRemaining();
             if (deceptionSecs > 0) {
                 tooltip.add(Component.translatable("jade.mycelialmind.hyphal_vein_deception_hijacked", deceptionSecs));

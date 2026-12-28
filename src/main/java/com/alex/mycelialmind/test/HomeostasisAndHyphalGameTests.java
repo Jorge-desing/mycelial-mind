@@ -1481,6 +1481,13 @@ public final class HomeostasisAndHyphalGameTests {
                     level.setBlockAndUpdate(waterBase.offset(-1, 0, 0), Blocks.STONE.defaultBlockState());
                     level.setBlockAndUpdate(waterBase.offset(5, 0, 0), Blocks.STONE.defaultBlockState());
                     level.setBlockAndUpdate(waterBase.offset(0, 0, 0), Blocks.WATER.defaultBlockState());
+                    for (int dx = 1; dx <= 4; dx++) {
+                        level.setBlockAndUpdate(
+                                waterBase.offset(dx, 0, 0),
+                                Blocks.WATER
+                                        .defaultBlockState()
+                                        .setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, dx));
+                    }
                     var waterStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
                             level, waterBase.offset(1, 0, 0), waterBase.offset(4, 0, 0), 6, true, 0.5F);
                     level.addFreshEntity(waterStrand);
@@ -1839,6 +1846,164 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.assertTrue(splineCachedAndValid, "Catmull-Rom tick cache must return 25 subdivided nodes");
                     helper.assertTrue(
                             remainsIntact, "Adaptive substepped Verlet must remain stable after wave impulse");
+                    helper.succeed();
+                });
+    }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 260)
+    public static void hyphalDynamicMorphologyHysteresisSnareArterialHealAndCauterizedTendonWork(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 36, 52);
+        BlockPos base = helper.absolutePos(new BlockPos(4, 10, 40));
+        BlockPos tendonEnd = base.east(5);
+        BlockPos artBase = base.south(4);
+        BlockPos expBase = base.south(8);
+        AABB cleanupBox = AABB.encapsulatingFullBlocks(base.offset(-2, -2, -2), base.offset(8, 4, 10));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, base.east(2), 10),
+                        "Expected entity-ticking chunks for dynamic morphology gameplay test."))
+                .thenExecute(() -> {
+                    for (int dx = -2; dx <= 7; dx++) {
+                        for (int dz = -2; dz <= 10; dz++) {
+                            level.setBlockAndUpdate(base.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, 1, dz), false);
+                        }
+                    }
+                    for (var drop :
+                            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, cleanupBox)) {
+                        drop.discard();
+                    }
+
+                    // 1. Hysteresis + TENDON sprint snare + cauterized softening
+                    level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(tendonEnd, Blocks.STONE.defaultBlockState());
+                    var tendon =
+                            new com.alex.mycelialmind.entity.HyphalVeinEntity(level, base, tendonEnd, 8, true, 0.70F);
+                    tendon.setStrengthFloor(3);
+                    level.addFreshEntity(tendon);
+
+                    tendon.refreshMorphology(level, true);
+                    boolean heldFirstStep =
+                            tendon.getMorphology() == com.alex.mycelialmind.hive.HyphalMorphology.EXPLORATORY;
+                    tendon.refreshMorphology(level, true);
+                    boolean shiftedSecondStep =
+                            tendon.getMorphology() == com.alex.mycelialmind.hive.HyphalMorphology.TENDON;
+
+                    Player runner = helper.makeMockPlayer(GameType.SURVIVAL);
+                    runner.setSprinting(true);
+                    runner.moveTo(base.getX() + 2.5D, base.getY() + 0.1D, base.getZ() + 0.5D);
+                    runner.setDeltaMovement(0.32D, 0.0D, 0.0D);
+                    tendon.interactWithEntity(runner);
+                    boolean tendonSnared = runner.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN)
+                            && tendon.getWaveAmp() >= 0.70F;
+
+                    int nodesBeforeCut = tendon.getNodeCount();
+                    runner.setXRot(90.0F);
+                    tendon.cauterizeStrand();
+                    tendon.hurt(level.damageSources().playerAttack(runner), 1.0F);
+                    boolean cauterizedTendonCut =
+                            !tendon.isAlive() || tendon.isRemoved() || tendon.getNodeCount() < nodesBeforeCut;
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+
+                    // 2. ARTERIAL peristaltic bolus delivery + live pressurized harvest
+                    level.setBlockAndUpdate(
+                            artBase, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    level.setBlockAndUpdate(artBase.east(3), Blocks.STONE.defaultBlockState());
+                    var arterial = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, artBase, artBase.east(3), 6, true, 0.85F);
+                    arterial.setStrengthFloor(2);
+                    arterial.setAnastomosed(true);
+                    arterial.refreshMorphology(level, false);
+                    level.addFreshEntity(arterial);
+
+                    var mob = ModEntities.SPORELING.get().create(level);
+                    float hpBefore = 0.0F;
+                    float hpAfter = 0.0F;
+                    if (mob != null) {
+                        mob.setNoAi(true);
+                        mob.setPos(artBase.getX() + 2.0D, artBase.getY() + 0.1D, artBase.getZ() + 0.5D);
+                        mob.setHealth(Math.max(1.0F, mob.getMaxHealth() - 4.0F));
+                        hpBefore = mob.getHealth();
+                        level.addFreshEntity(mob);
+                        for (int t = 1; t <= 45; t++) {
+                            arterial.tickCount = t;
+                            arterial.tick();
+                        }
+                        hpAfter = mob.getHealth();
+                        mob.discard();
+                    }
+
+                    Player harvester = helper.makeMockPlayer(GameType.SURVIVAL);
+                    harvester.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+                    arterial.severAt(arterial.getMidpointNode(), harvester, harvester.getMainHandItem());
+                    boolean droppedBiomass = !level.getEntitiesOfClass(
+                                    net.minecraft.world.entity.item.ItemEntity.class, cleanupBox, e -> e.getItem()
+                                            .is(ModItems.MYCELIAL_BIOMASS.get()))
+                            .isEmpty();
+
+                    // 3. EXPLORATORY sensory antenna with Chitin Boots counterplay
+                    level.setBlockAndUpdate(
+                            expBase, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    var exploratory = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, expBase, expBase.east(2), 4, true, 0.60F);
+                    level.addFreshEntity(exploratory);
+
+                    var stand = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level);
+                    boolean ignoredBoots = false;
+                    boolean detectedUnbooted = false;
+                    if (stand != null) {
+                        stand.setPos(expBase.getX() + 2.5D, expBase.getY() + 0.1D, expBase.getZ() + 0.5D);
+                        stand.setItemSlot(
+                                net.minecraft.world.entity.EquipmentSlot.FEET,
+                                new ItemStack(ModItems.CHITIN_BOOTS.get()));
+                        level.addFreshEntity(stand);
+                        exploratory.tickCount = 10;
+                        exploratory.tick();
+                        ignoredBoots = exploratory.getWaveAmp() < 0.1F;
+
+                        stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ItemStack.EMPTY);
+                        exploratory.tickCount = 20;
+                        exploratory.tick();
+                        detectedUnbooted = exploratory.getWaveAmp() >= 0.45F;
+                        stand.discard();
+                    }
+
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+                    for (var drop :
+                            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, cleanupBox)) {
+                        drop.discard();
+                    }
+                    for (int dx = -2; dx <= 7; dx++) {
+                        for (int dz = -2; dz <= 10; dz++) {
+                            level.removeBlock(base.offset(dx, 1, dz), false);
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, -1, dz), false);
+                        }
+                    }
+                    releaseArenaChunks(level, forcedChunks);
+
+                    helper.assertTrue(heldFirstStep && shiftedSecondStep, "Morphology hysteresis must wait 2 checks");
+                    helper.assertTrue(tendonSnared, "TENDON must snare sprinting intruder and trigger alarm wave");
+                    helper.assertTrue(cauterizedTendonCut, "Cauterized TENDON must be softened for bare-hand sever");
+                    helper.assertTrue(hpAfter > hpBefore, "ARTERIAL bolus cycle must heal nearby MycelialMob");
+                    helper.assertTrue(droppedBiomass, "Live pressurized ARTERIAL sever with shears must drop biomass");
+                    helper.assertTrue(
+                            ignoredBoots && detectedUnbooted,
+                            "EXPLORATORY must ignore Chitin Boots and sense unshielded intruder");
                     helper.succeed();
                 });
     }

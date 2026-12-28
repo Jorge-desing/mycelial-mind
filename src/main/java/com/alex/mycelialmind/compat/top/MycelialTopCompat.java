@@ -249,6 +249,11 @@ public final class MycelialTopCompat {
                                 ? "jade.mycelialmind.hyphal_vein_root_yes"
                                 : "jade.mycelialmind.hyphal_vein_root_no",
                         vein.getNodeCount()));
+                for (Component line :
+                        com.alex.mycelialmind.compat.MycelialCompatTooltipSupport.buildHyphalVeinMorphologyLines(
+                                vein)) {
+                    probeInfo.mcText(line);
+                }
             }
         }
 

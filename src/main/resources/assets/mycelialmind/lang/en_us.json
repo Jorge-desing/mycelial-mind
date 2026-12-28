@@ -2609,5 +2609,17 @@
   "trait_t2.mycelialmind.flanking_swarm": "Flanking Swarm",
   "trait_t2.mycelialmind.phalanx_breach": "Phalanx Breach",
   "trait_t2.mycelialmind.psychic_disrupt": "Psychic Disrupt",
-  "trait_t2.mycelialmind.pyro_surge": "Pyro Surge"
+  "trait_t2.mycelialmind.pyro_surge": "Pyro Surge",
+  "morphology.mycelialmind.exploratory": "Exploratory Antenna",
+  "morphology.mycelialmind.arterial": "Arterial Conduit",
+  "morphology.mycelialmind.tendon": "Chitinous Tendon",
+  "jade.mycelialmind.hyphal_vein_morphology": "Morphology: %s",
+  "jade.mycelialmind.hyphal_vein_state_symbiotic": "State: Symbiotic Graft (Allied Conduit)",
+  "jade.mycelialmind.hyphal_vein_state_anastomosed": "State: Anastomosed Vascular Loop",
+  "jade.mycelialmind.hyphal_vein_state_cauterized": "State: Cauterized (Sealed & Softened)",
+  "message.mycelialmind.scanner_hyphal_vein_morphology": "Morphology: %s | Turgor: %d%% | Tension: %d%% | State: %s",
+  "status.mycelialmind.hyphal_state_active": "Active",
+  "status.mycelialmind.hyphal_state_symbiotic": "Symbiotic Graft",
+  "status.mycelialmind.hyphal_state_anastomosed": "Anastomosed",
+  "status.mycelialmind.hyphal_state_cauterized": "Cauterized"
 }

@@ -70,6 +70,30 @@ public enum HyphalMorphology {
         return this == ARTERIAL;
     }
 
+    public String translationKey() {
+        return "morphology.mycelialmind." + serializedName;
+    }
+
+    public double sensoryRadius() {
+        return this == EXPLORATORY ? 2.2D : 0.0D;
+    }
+
+    public boolean snaresSprintingIntruders() {
+        return this == TENDON;
+    }
+
+    public boolean resistsBareHandWhenUncauterized() {
+        return this == TENDON;
+    }
+
+    public float waveDetachVulnerability() {
+        return switch (this) {
+            case EXPLORATORY -> 0.45F;
+            case ARTERIAL -> 0.65F;
+            case TENDON -> 0.85F;
+        };
+    }
+
     public static HyphalMorphology fromId(int id) {
         for (HyphalMorphology m : VALUES) {
             if (m.id == id) {

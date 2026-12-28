@@ -161,17 +161,34 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 }
             }
             float bolus = HyphalVerletRope.bolusPulseAt(nodeProgress, bolusPhase, bolusStrength);
-            nodeEmissive[i] = Math.min(1.0F, Math.max(pulse, bolus * 0.85F));
+            float morphBoost =
+                    HyphalVerletRope.morphologyEmissiveBoost(morphology, nodeProgress, tensionRatio, cauterized);
+            nodeEmissive[i] = Math.min(1.0F, Math.max(Math.max(pulse, bolus * 0.85F), morphBoost));
 
-            nodeR[i] =
-                    Math.min(255, Math.round(tintedBase.r() + pulse * 175.0F + bolus * (symbiotic ? 110.0F : 135.0F)));
-            nodeG[i] = Math.min(255, Math.round(tintedBase.g() + pulse * 95.0F + bolus * (symbiotic ? 165.0F : 75.0F)));
-            nodeB[i] =
-                    Math.min(255, Math.round(tintedBase.b() + pulse * 195.0F + bolus * (symbiotic ? 130.0F : 95.0F)));
+            boolean stressedTendon =
+                    morphology == HyphalMorphology.TENDON && tensionRatio > 1.25F && !cauterized && !symbiotic;
+            boolean sensoryTip =
+                    morphology == HyphalMorphology.EXPLORATORY && nodeProgress > 0.72F && !cauterized && !symbiotic;
+            int boostR = stressedTendon
+                    ? Math.round(morphBoost * 195.0F)
+                    : (sensoryTip ? Math.round(morphBoost * 110.0F) : 0);
+            int boostG = stressedTendon
+                    ? Math.round(morphBoost * 120.0F)
+                    : (sensoryTip ? Math.round(morphBoost * 165.0F) : 0);
+            int boostB = stressedTendon
+                    ? Math.round(morphBoost * 25.0F)
+                    : (sensoryTip ? Math.round(morphBoost * 210.0F) : 0);
+
+            nodeR[i] = Math.min(
+                    255, Math.round(tintedBase.r() + pulse * 175.0F + bolus * (symbiotic ? 110.0F : 135.0F)) + boostR);
+            nodeG[i] = Math.min(
+                    255, Math.round(tintedBase.g() + pulse * 95.0F + bolus * (symbiotic ? 165.0F : 75.0F)) + boostG);
+            nodeB[i] = Math.min(
+                    255, Math.round(tintedBase.b() + pulse * 195.0F + bolus * (symbiotic ? 130.0F : 95.0F)) + boostB);
             nodeA[i] = Math.min(255, Math.round(tintedBase.a() * nutrientOpacity + (pulse + bolus * 0.5F) * 75.0F));
 
             int baseLight = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(nodes[i]));
-            float glow = Math.max(pulse, bolus * 0.7F);
+            float glow = Math.max(Math.max(pulse, bolus * 0.7F), morphBoost * 0.85F);
             if (glow > 0.15F) {
                 int blk = Math.max(LightTexture.block(baseLight), Math.min(15, Math.round(glow * 15.0F)));
                 int sky = Math.max(LightTexture.sky(baseLight), Math.min(15, Math.round(glow * 12.0F)));
@@ -282,9 +299,15 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 VertexConsumer glowVc = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(VEIN_TEXTURE));
                 int ga0 = Math.round(nodeEmissive[i] * 165.0F);
                 int ga1 = Math.round(nodeEmissive[i + 1] * 165.0F);
-                int gr = symbiotic ? 90 : 210;
-                int gg = symbiotic ? 245 : 135;
-                int gb = symbiotic ? 215 : 255;
+                boolean stressedTendon =
+                        morphology == HyphalMorphology.TENDON && tensionRatio > 1.25F && !cauterized && !symbiotic;
+                boolean sensoryTip = morphology == HyphalMorphology.EXPLORATORY
+                        && (i / (float) Math.max(1, n - 1)) > 0.72F
+                        && !cauterized
+                        && !symbiotic;
+                int gr = symbiotic ? 90 : (stressedTendon ? 255 : (sensoryTip ? 175 : 210));
+                int gg = symbiotic ? 245 : (stressedTendon ? 175 : (sensoryTip ? 225 : 135));
+                int gb = symbiotic ? 215 : (stressedTendon ? 55 : (sensoryTip ? 255 : 255));
                 if (sides >= 4) {
                     emitVolumetricSegment(
                             glowVc,
@@ -352,8 +375,13 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                     nutrientOpacity,
                     nodeLight[0]);
         }
-        // 3D organic octahedral bulb at distal anastomosis knot
-        if (entity.isAnastomosed() && witherProgress < 0.85F) {
+        // 3D organic octahedral bulb at distal anastomosis knot or exploratory sensory tip
+        if ((entity.isAnastomosed() || (morphology == HyphalMorphology.EXPLORATORY && !entity.isPinEnd()))
+                && witherProgress < 0.85F) {
+            float tipScale = entity.isAnastomosed() ? 1.35F : 1.25F;
+            int tipLight = morphology == HyphalMorphology.EXPLORATORY && !cauterized
+                    ? LightTexture.FULL_BRIGHT
+                    : nodeLight[n - 1];
             emitEndpointBulb(
                     bufferSource,
                     pose,
@@ -361,10 +389,10 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                     nodes[n - 1].subtract(nodes[n - 2]),
                     unitA[n - 1],
                     unitB[n - 1],
-                    halfWidths[n - 1] * 1.35F,
+                    halfWidths[n - 1] * tipScale,
                     tintedBase,
                     nutrientOpacity,
-                    nodeLight[n - 1]);
+                    tipLight);
         }
 
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);

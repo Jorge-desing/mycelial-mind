@@ -38,6 +38,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -156,6 +158,14 @@ public class HyphalVeinEntity extends Entity {
     private int cachedSplineTick = -1;
     private boolean cachedSplineSafe = true;
     private int cachedSplineSubdivisions = -1;
+
+    @Nullable
+    private HyphalMorphology pendingMorphology = null;
+
+    private int pendingMorphologySteps = 0;
+    private int lastBolusCycle = -1;
+    private long lastSensoryAlertTick = -100L;
+    private long lastSnareTick = -100L;
 
     public void wakePhysics() {
         this.physicsSleeping = false;
@@ -781,13 +791,35 @@ public class HyphalVeinEntity extends Entity {
         if (level() instanceof ServerLevel serverLevel
                 && !isSymbioticGraft()
                 && !isMycelial
+                && !isColonyAlly
                 && !crouching
                 && !wearingChitinBoots
-                && entity instanceof LivingEntity) {
+                && entity instanceof LivingEntity living) {
             double hSq = vel.x * vel.x + vel.z * vel.z;
+            long now = serverLevel.getGameTime();
+            if (getMorphology().snaresSprintingIntruders()
+                    && !isCauterized()
+                    && (living.isSprinting() || hSq > 0.045D)
+                    && (now - lastSnareTick) >= 30L) {
+                lastSnareTick = now;
+                living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 35, 1, false, true));
+                living.setDeltaMovement(vel.x * 0.35D, vel.y, vel.z * 0.35D);
+                injectWaveNear(living.position(), 0.85F);
+                Vec3 lp = living.position();
+                serverLevel.playSound(
+                        null,
+                        lp.x,
+                        lp.y,
+                        lp.z,
+                        ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                        SoundSource.BLOCKS,
+                        0.55F,
+                        1.55F);
+                serverLevel.sendParticles(
+                        ModParticles.CHITIN_SHARD.get(), lp.x, lp.y + 0.15D, lp.z, 4, 0.14D, 0.08D, 0.14D, 0.02D);
+            }
             double speedSqThresh = getMorphology() == HyphalMorphology.EXPLORATORY ? 0.003D : 0.008D;
             float waveAmp = getMorphology() == HyphalMorphology.EXPLORATORY ? 0.58F : 0.45F;
-            long now = serverLevel.getGameTime();
             if ((hSq > speedSqThresh || entity.fallDistance > 0.5F) && (now - lastStepWaveTick) >= 10L) {
                 lastStepWaveTick = now;
                 injectWaveNear(entity.position(), waveAmp);
@@ -1206,11 +1238,17 @@ public class HyphalVeinEntity extends Entity {
                 && tickCount % HyphalPhysics.WAVE_STEP_TICKS == 0) {
             tickTravelingWaveStep(serverLevel, waveAmp, wavePos);
         }
+        if (hasActiveBolus()) {
+            tickArterialBolusDelivery(serverLevel);
+        }
+        if (tickCount % 10 == 0) {
+            tickExploratorySensoryAntenna(serverLevel);
+        }
         // Periodic turgor, cauterization & morphology recalculation (every 20 ticks)
         if (tickCount % 20 == 0) {
             recomputeTurgor(serverLevel);
             checkThermalAndPhotophobicCauterization(serverLevel);
-            refreshMorphology(serverLevel);
+            refreshMorphology(serverLevel, !isSymbioticGraft() && !isAnastomosed());
         }
         tickRootWitherOrGrowth(serverLevel);
         tickThigmotropicReanchor(serverLevel, outcome);
@@ -1254,6 +1292,10 @@ public class HyphalVeinEntity extends Entity {
     }
 
     public void refreshMorphology(ServerLevel serverLevel) {
+        refreshMorphology(serverLevel, false);
+    }
+
+    public void refreshMorphology(ServerLevel serverLevel, boolean applyHysteresis) {
         HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
         double span = computeAnchorVec(serverLevel, getRootAnchor())
                 .distanceTo(computeAnchorVec(serverLevel, getTipAnchor()));
@@ -1261,7 +1303,7 @@ public class HyphalVeinEntity extends Entity {
         boolean feedsNode = hive.getBlindSpotSite(getTipAnchor()) != null
                 || (serverLevel.isLoaded(getTipAnchor())
                         && serverLevel.getBlockEntity(getTipAnchor()) instanceof SynapticNodeBlockEntity);
-        HyphalMorphology next = HyphalPhysics.resolveMorphology(
+        HyphalMorphology target = HyphalPhysics.resolveMorphology(
                 isPinStart(),
                 isPinEnd(),
                 isAnastomosed(),
@@ -1272,8 +1314,151 @@ public class HyphalVeinEntity extends Entity {
                 getTurgor(),
                 span,
                 siege);
-        if (next != getMorphology()) {
+        HyphalPhysics.MorphologyTransition transition = HyphalPhysics.stepMorphologyHysteresis(
+                getMorphology(), pendingMorphology, pendingMorphologySteps, target, !applyHysteresis);
+        this.pendingMorphology = transition.pending();
+        this.pendingMorphologySteps = transition.pendingCount();
+        if (transition.changed()) {
+            HyphalMorphology next = transition.active();
             setMorphology(next);
+            emitMorphogenesisCue(serverLevel, next);
+        }
+    }
+
+    private void emitMorphogenesisCue(ServerLevel serverLevel, HyphalMorphology next) {
+        Vec3 mid = getMidpointNode();
+        switch (next) {
+            case TENDON -> {
+                serverLevel.sendParticles(
+                        ModParticles.CHITIN_SHARD.get(), mid.x, mid.y + 0.08D, mid.z, 5, 0.14D, 0.08D, 0.14D, 0.02D);
+                serverLevel.playSound(
+                        null,
+                        mid.x,
+                        mid.y,
+                        mid.z,
+                        ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                        SoundSource.BLOCKS,
+                        0.32F,
+                        1.25F);
+            }
+            case ARTERIAL -> {
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(), mid.x, mid.y + 0.08D, mid.z, 5, 0.14D, 0.08D, 0.14D, 0.02D);
+                serverLevel.playSound(
+                        null,
+                        mid.x,
+                        mid.y,
+                        mid.z,
+                        ModSounds.MYCORRHIZAL_TREMOR.get(),
+                        SoundSource.BLOCKS,
+                        0.24F,
+                        1.45F);
+            }
+            case EXPLORATORY -> serverLevel.sendParticles(
+                    ModParticles.SPORE_MOTE.get(), mid.x, mid.y + 0.08D, mid.z, 4, 0.12D, 0.06D, 0.12D, 0.01D);
+        }
+    }
+
+    private void tickExploratorySensoryAntenna(ServerLevel serverLevel) {
+        HyphalMorphology morph = getMorphology();
+        double radius = morph.sensoryRadius();
+        if (radius <= 0.0D
+                || !hasRoot()
+                || isCauterized()
+                || isSymbioticGraft()
+                || verletPos.length < HyphalVerletRope.MIN_NODE_COUNT) {
+            return;
+        }
+        long now = serverLevel.getGameTime();
+        if ((now - lastSensoryAlertTick) < 40L) {
+            return;
+        }
+        Vec3 tipVec = verletPos[verletPos.length - 1];
+        AABB sensorBox = new AABB(tipVec, tipVec).inflate(radius);
+        for (LivingEntity living : serverLevel.getEntitiesOfClass(LivingEntity.class, sensorBox)) {
+            if (living.isSpectator()
+                    || !living.isAlive()
+                    || living instanceof MycelialMob
+                    || living instanceof MycelialChimeraEntity
+                    || living instanceof ColonySymbiontEntity
+                    || living.isCrouching()
+                    || living.getItemBySlot(EquipmentSlot.FEET).is(ModItems.CHITIN_BOOTS.get())) {
+                continue;
+            }
+            lastSensoryAlertTick = now;
+            injectWave(verletPos.length - 1, 0.52F);
+            if (!isPinEnd()) {
+                Vec3 toward = living.position().subtract(tipVec);
+                if (toward.lengthSqr() > 1.0E-4D) {
+                    Vec3 nudge = toward.normalize().scale(0.035D);
+                    verletPrevPos[verletPos.length - 1] = verletPrevPos[verletPos.length - 1].subtract(nudge);
+                    wakePhysics();
+                }
+            }
+            serverLevel.sendParticles(
+                    ModParticles.SYNAPSE_SPARK.get(),
+                    tipVec.x,
+                    tipVec.y + 0.08D,
+                    tipVec.z,
+                    3,
+                    0.10D,
+                    0.05D,
+                    0.10D,
+                    0.01D);
+            HiveBlackboard.getInfluenceMap(serverLevel).addInfluence(BlockPos.containing(tipVec), 0.06F, 0.18F, 0.16F);
+            return;
+        }
+    }
+
+    private void tickArterialBolusDelivery(ServerLevel serverLevel) {
+        if (verletPos.length < HyphalVerletRope.MIN_NODE_COUNT) {
+            return;
+        }
+        int cycle = Math.floorDiv(tickCount + getId() * 13, 40);
+        if (lastBolusCycle < 0) {
+            lastBolusCycle = cycle;
+            return;
+        }
+        if (cycle <= lastBolusCycle) {
+            return;
+        }
+        lastBolusCycle = cycle;
+        Vec3 tipVec = verletPos[verletPos.length - 1];
+        AABB healBox = new AABB(tipVec, tipVec).inflate(3.5D);
+        if (isSymbioticGraft()) {
+            for (ColonySymbiontEntity symbiont : serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, healBox)) {
+                if (symbiont.isAlive() && symbiont.getHealth() < symbiont.getMaxHealth()) {
+                    symbiont.heal(1.0F);
+                    serverLevel.sendParticles(
+                            ModParticles.SYNAPSE_SPARK.get(),
+                            symbiont.getX(),
+                            symbiont.getY() + 0.6D,
+                            symbiont.getZ(),
+                            3,
+                            0.12D,
+                            0.12D,
+                            0.12D,
+                            0.01D);
+                    return;
+                }
+            }
+            return;
+        }
+        for (MycelialMob mob : serverLevel.getEntitiesOfClass(MycelialMob.class, healBox)) {
+            if (mob.isAlive() && mob.getHealth() < mob.getMaxHealth()) {
+                mob.heal(1.0F);
+                serverLevel.sendParticles(
+                        ModParticles.SPORE_MOTE.get(),
+                        mob.getX(),
+                        mob.getY() + 0.6D,
+                        mob.getZ(),
+                        3,
+                        0.12D,
+                        0.12D,
+                        0.12D,
+                        0.01D);
+                return;
+            }
         }
     }
 
@@ -1378,7 +1563,7 @@ public class HyphalVeinEntity extends Entity {
         wakePhysics();
         Vec3 nodeVec = verletPos[idx];
         BlockPos nodeBlock = BlockPos.containing(nodeVec);
-        if (HyphalPhysics.shouldDetachFromWave(waveAmp, getEffectiveStrength(), getTurgor())) {
+        if (HyphalPhysics.shouldDetachFromWave(waveAmp, getEffectiveStrength(), getTurgor(), getMorphology())) {
             setPinStart(false);
             setPinEnd(false);
             entityData.set(DATA_WAVE_AMP, 0.0F);
@@ -1539,7 +1724,12 @@ public class HyphalVeinEntity extends Entity {
             com.alex.mycelialmind.hive.HiveCampaignProgressData.get(serverLevel)
                     .record(com.alex.mycelialmind.hive.HiveCampaignProgressData.Evidence.SIGNAL_INTERRUPTED);
         }
-        if (HyphalPhysics.isPressurizedForSpray(getTurgor())) {
+        boolean severingTool = tool.is(Items.SHEARS)
+                || HyphalSiegeDirector.isSeveringTool(tool)
+                || HyphalSiegeDirector.isRightClickSeveringTool(tool);
+        int arterialBonus = HyphalPhysics.computeSeverBiomassBonus(
+                getMorphology(), hasRoot(), isCauterized(), getTurgor(), severingTool);
+        if (!isCauterized() && HyphalPhysics.isPressurizedForSpray(getTurgor())) {
             HyphalSiegeDirector.triggerPressurizedSpray(serverLevel, BlockPos.containing(hitPos), getTurgor());
         }
 
@@ -1588,17 +1778,22 @@ public class HyphalVeinEntity extends Entity {
                     oldTurgor * 0.5F);
             severedHalf.applyCutRecoil(false, hitPos, 0.16D);
             serverLevel.addFreshEntity(severedHalf);
-            if (serverLevel.random.nextFloat() < 0.35F) {
+            if (arterialBonus > 0 || serverLevel.random.nextFloat() < 0.35F) {
                 Block.popResource(
-                        serverLevel, BlockPos.containing(hitPos), new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
+                        serverLevel,
+                        BlockPos.containing(hitPos),
+                        new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), Math.max(1, arterialBonus)));
             }
             HyphalVascularNetwork.reconcileLocalConnectivity(serverLevel, BlockPos.containing(hitPos), 18.0D);
             return split.severedSegment().length;
         }
 
         int count = verletPos.length;
-        if (serverLevel.random.nextFloat() < 0.35F) {
-            Block.popResource(serverLevel, BlockPos.containing(hitPos), new ItemStack(ModItems.MYCELIAL_BIOMASS.get()));
+        if (arterialBonus > 0 || serverLevel.random.nextFloat() < 0.35F) {
+            Block.popResource(
+                    serverLevel,
+                    BlockPos.containing(hitPos),
+                    new ItemStack(ModItems.MYCELIAL_BIOMASS.get(), Math.max(1, arterialBonus)));
         }
         HiveMindSavedData.get(serverLevel).severHyphalVein(getRootAnchor(), 0.0, serverLevel.getGameTime());
         disintegrateWithSpores();
@@ -1679,6 +1874,21 @@ public class HyphalVeinEntity extends Entity {
                                                 ? "message.mycelialmind.yes"
                                                 : "message.mycelialmind.no"))
                         .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+                String stateKey = isSymbioticGraft()
+                        ? "status.mycelialmind.hyphal_state_symbiotic"
+                        : (isCauterized()
+                                ? "status.mycelialmind.hyphal_state_cauterized"
+                                : (isAnastomosed()
+                                        ? "status.mycelialmind.hyphal_state_anastomosed"
+                                        : "status.mycelialmind.hyphal_state_active"));
+                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                                "message.mycelialmind.scanner_hyphal_vein_morphology",
+                                net.minecraft.network.chat.Component.translatable(
+                                        getMorphology().translationKey()),
+                                Math.round(getTurgor() * 100.0F),
+                                Math.round(getTensionRatio() * 100.0F),
+                                net.minecraft.network.chat.Component.translatable(stateKey))
+                        .withStyle(net.minecraft.ChatFormatting.AQUA));
                 Vec3 hp = hit.hitPoint();
                 serverLevel.playSound(
                         null, hp.x, hp.y, hp.z, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.45F);
@@ -1745,13 +1955,12 @@ public class HyphalVeinEntity extends Entity {
                     return true;
                 }
             }
-            if (getMorphology() == HyphalMorphology.TENDON
-                    && !isSymbioticGraft()
-                    && player != null
-                    && amount < 3.0F
-                    && !tool.is(Items.SHEARS)
-                    && !HyphalSiegeDirector.isSeveringTool(tool)
-                    && !HyphalSiegeDirector.isRightClickSeveringTool(tool)) {
+            boolean isSeveringTool = tool.is(Items.SHEARS)
+                    || HyphalSiegeDirector.isSeveringTool(tool)
+                    || HyphalSiegeDirector.isRightClickSeveringTool(tool);
+            if (player != null
+                    && HyphalPhysics.canTendonResistHit(
+                            getMorphology(), isSymbioticGraft(), isCauterized(), amount, isSeveringTool)) {
                 injectWaveNear(hitPos, 0.75F);
                 HyphalVerletRope.applyTransverseWaveImpulse(
                         verletPos, verletPrevPos, verletPos.length * 0.5F, 0.85F, 1, isPinStart(), isPinEnd());

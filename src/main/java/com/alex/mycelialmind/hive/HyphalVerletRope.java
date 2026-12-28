@@ -1166,7 +1166,7 @@ public final class HyphalVerletRope {
         return u * u * Mth.clamp(bolusStrength, 0.0F, 1.0F);
     }
 
-    /** Applies morphology scaling and peristaltic bolus swelling to visual strand half-width. */
+    /** Applies morphology scaling, distinct silhouette profile, and peristaltic bolus swelling. */
     public static float visualHalfWidth(
             int nutrient,
             float progress,
@@ -1176,8 +1176,31 @@ public final class HyphalVerletRope {
             float bolusPhase,
             float bolusStrength) {
         HyphalMorphology safeMorph = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
-        float base = visualHalfWidth(nutrient, progress, turgor, tensionRatio) * safeMorph.widthScale();
-        return base + 0.024F * bolusPulseAt(progress, bolusPhase, bolusStrength);
+        float clampedProgress = Mth.clamp(progress, 0.0F, 1.0F);
+        float base = visualHalfWidth(nutrient, clampedProgress, turgor, tensionRatio) * safeMorph.widthScale();
+        switch (safeMorph) {
+            case EXPLORATORY -> base *= Mth.lerp(clampedProgress, 1.0F, 0.58F);
+            case TENDON -> base *= 1.0F + 0.14F * (float) Math.sin(clampedProgress * Math.PI * 10.0D);
+            case ARTERIAL -> {}
+        }
+        float bolusScale = safeMorph == HyphalMorphology.ARTERIAL ? 0.032F : 0.024F;
+        return base + bolusScale * bolusPulseAt(clampedProgress, bolusPhase, bolusStrength);
+    }
+
+    /** Computes morphology-specific emissive highlight (exploratory sensory tip or stressed tendon). */
+    public static float morphologyEmissiveBoost(
+            HyphalMorphology morphology, float nodeProgress, float tensionRatio, boolean cauterized) {
+        if (cauterized || morphology == null) {
+            return 0.0F;
+        }
+        float p = Mth.clamp(nodeProgress, 0.0F, 1.0F);
+        return switch (morphology) {
+            case EXPLORATORY -> p > 0.72F ? Mth.clamp((p - 0.72F) / 0.28F, 0.0F, 1.0F) * 0.55F : 0.0F;
+            case TENDON -> Float.isFinite(tensionRatio) && tensionRatio > 1.25F
+                    ? Mth.clamp((tensionRatio - 1.25F) * 1.1F, 0.0F, 0.75F)
+                    : 0.0F;
+            case ARTERIAL -> 0.0F;
+        };
     }
 
     /** Computes final RGBA incorporating length, morphology, cauterization, symbiotic graft, and withering. */

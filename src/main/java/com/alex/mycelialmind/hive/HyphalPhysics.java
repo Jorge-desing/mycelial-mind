@@ -38,6 +38,7 @@ public final class HyphalPhysics {
     // Internal fluid turgor / pressure constants
     public static final float HIGH_TURGOR_SPRAY_THRESHOLD = 0.65F;
     public static final int PHOTOPHOBIC_CAUTERIZE_LIGHT = 13;
+    public static final int MORPHOLOGY_HYSTERESIS_STEPS = 2;
 
     // Diagonal connection bitmask (horizontal plane: X/Z)
     public static final byte DIAG_NE = 1 << 0; // +X, -Z
@@ -281,9 +282,72 @@ public final class HyphalPhysics {
     }
 
     public static boolean shouldDetachFromWave(float waveAmplitude, int strength, float turgor) {
+        return shouldDetachFromWave(waveAmplitude, strength, turgor, HyphalMorphology.ARTERIAL);
+    }
+
+    public static boolean shouldDetachFromWave(
+            float waveAmplitude, int strength, float turgor, @Nullable HyphalMorphology morphology) {
         float safeAmp = Float.isFinite(waveAmplitude) ? waveAmplitude : 0.0F;
         float safeTurgor = Float.isFinite(turgor) ? turgor : 0.0F;
-        return safeAmp >= WAVE_EXPLOSION_DETACH_THRESHOLD && strength == 0 && safeTurgor < 0.45F;
+        HyphalMorphology safeMorph = morphology != null ? morphology : HyphalMorphology.ARTERIAL;
+        float threshold = safeMorph.waveDetachVulnerability();
+        return switch (safeMorph) {
+            case EXPLORATORY -> safeAmp >= threshold && strength <= 1 && safeTurgor < 0.60F;
+            case ARTERIAL -> safeAmp >= threshold && strength == 0 && safeTurgor < 0.45F;
+            case TENDON -> safeAmp >= threshold && strength == 0 && safeTurgor < 0.30F;
+        };
+    }
+
+    public record MorphologyTransition(
+            HyphalMorphology active, @Nullable HyphalMorphology pending, int pendingCount, boolean changed) {}
+
+    public static MorphologyTransition stepMorphologyHysteresis(
+            HyphalMorphology current,
+            @Nullable HyphalMorphology pending,
+            int pendingCount,
+            HyphalMorphology target,
+            boolean immediate) {
+        HyphalMorphology safeCurrent = current != null ? current : HyphalMorphology.EXPLORATORY;
+        HyphalMorphology safeTarget = target != null ? target : HyphalMorphology.EXPLORATORY;
+        if (safeTarget == safeCurrent) {
+            return new MorphologyTransition(safeCurrent, null, 0, false);
+        }
+        if (immediate) {
+            return new MorphologyTransition(safeTarget, null, 0, true);
+        }
+        if (pending == safeTarget) {
+            int nextCount = Math.max(0, pendingCount) + 1;
+            if (nextCount >= MORPHOLOGY_HYSTERESIS_STEPS) {
+                return new MorphologyTransition(safeTarget, null, 0, true);
+            }
+            return new MorphologyTransition(safeCurrent, safeTarget, nextCount, false);
+        }
+        return new MorphologyTransition(safeCurrent, safeTarget, 1, false);
+    }
+
+    public static boolean canTendonResistHit(
+            HyphalMorphology morphology,
+            boolean symbioticGraft,
+            boolean cauterized,
+            float damageAmount,
+            boolean isSeveringTool) {
+        return morphology == HyphalMorphology.TENDON
+                && !symbioticGraft
+                && !cauterized
+                && damageAmount < 3.0F
+                && !isSeveringTool;
+    }
+
+    public static int computeSeverBiomassBonus(
+            HyphalMorphology morphology, boolean hasRoot, boolean cauterized, float turgor, boolean isSeveringTool) {
+        if (morphology == HyphalMorphology.ARTERIAL
+                && hasRoot
+                && !cauterized
+                && isPressurizedForSpray(turgor)
+                && isSeveringTool) {
+            return 1;
+        }
+        return 0;
     }
 
     public static float computeTurgor(int nutrient, boolean inRainOrWaterNearby, boolean nearHeatOrNether) {
