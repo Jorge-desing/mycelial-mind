@@ -88,8 +88,8 @@ public enum HyphalMorphology {
 
     public float waveDetachVulnerability() {
         return switch (this) {
-            case EXPLORATORY -> 0.45F;
-            case ARTERIAL -> 0.65F;
+            case EXPLORATORY -> 0.62F;
+            case ARTERIAL -> 0.68F;
             case TENDON -> 0.85F;
         };
     }

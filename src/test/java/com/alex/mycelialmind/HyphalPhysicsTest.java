@@ -747,9 +747,12 @@ class HyphalPhysicsTest {
 
     @Test
     void exploratoryWaveDetachVulnerabilityExceedsArterialAndTendon() {
-        assertTrue(HyphalPhysics.shouldDetachFromWave(0.50F, 1, 0.50F, HyphalMorphology.EXPLORATORY));
-        assertFalse(HyphalPhysics.shouldDetachFromWave(0.50F, 1, 0.50F, HyphalMorphology.ARTERIAL));
-        assertFalse(HyphalPhysics.shouldDetachFromWave(0.50F, 0, 0.40F, HyphalMorphology.TENDON));
+        assertFalse(
+                HyphalPhysics.shouldDetachFromWave(0.58F, 1, 0.50F, HyphalMorphology.EXPLORATORY),
+                "Exploratory strand must not self-detach from its own 0.58F footstep wave");
+        assertTrue(HyphalPhysics.shouldDetachFromWave(0.63F, 1, 0.50F, HyphalMorphology.EXPLORATORY));
+        assertFalse(HyphalPhysics.shouldDetachFromWave(0.63F, 1, 0.50F, HyphalMorphology.ARTERIAL));
+        assertFalse(HyphalPhysics.shouldDetachFromWave(0.63F, 0, 0.40F, HyphalMorphology.TENDON));
         assertTrue(HyphalPhysics.shouldDetachFromWave(0.90F, 0, 0.20F, HyphalMorphology.TENDON));
     }
 }
