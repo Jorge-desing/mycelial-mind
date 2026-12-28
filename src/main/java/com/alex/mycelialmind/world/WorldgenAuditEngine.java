@@ -3,6 +3,8 @@ package com.alex.mycelialmind.world;
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
+import com.alex.mycelialmind.hive.StructureAssimilationEngine;
+import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.world.structure.EndSpireStructure;
@@ -206,6 +208,45 @@ public final class WorldgenAuditEngine {
         }
     }
 
+    public record EpigeneticAuditStats(
+            int chunksSampled,
+            int cauterizedScarChunks,
+            int hyperSaturatedChunks,
+            int hijackedChunks,
+            double meanSporeSaturation,
+            double meanPurificationTrauma) {
+        public static EpigeneticAuditStats empty() {
+            return new EpigeneticAuditStats(0, 0, 0, 0, 0.0D, 0.0D);
+        }
+
+        public JsonObject toJson() {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("chunks_sampled", chunksSampled);
+            obj.addProperty("cauterized_scar_chunks", cauterizedScarChunks);
+            obj.addProperty("hyper_saturated_chunks", hyperSaturatedChunks);
+            obj.addProperty("hijacked_chunks", hijackedChunks);
+            obj.addProperty("mean_spore_saturation", round1(meanSporeSaturation));
+            obj.addProperty("mean_purification_trauma", round1(meanPurificationTrauma));
+            return obj;
+        }
+    }
+
+    public record SinkholeAuditStats(
+            int updraftVentsTotal, int activeUpdraftVents, int purifiedUpdraftVents, int rootSapMossBlocks) {
+        public static SinkholeAuditStats empty() {
+            return new SinkholeAuditStats(0, 0, 0, 0);
+        }
+
+        public JsonObject toJson() {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("updraft_vents_total", updraftVentsTotal);
+            obj.addProperty("active_updraft_vents", activeUpdraftVents);
+            obj.addProperty("purified_updraft_vents", purifiedUpdraftVents);
+            obj.addProperty("root_sap_moss_blocks", rootSapMossBlocks);
+            return obj;
+        }
+    }
+
     public record WorldgenAuditReport(
             String dimension,
             long seed,
@@ -233,15 +274,17 @@ public final class WorldgenAuditEngine {
             SanctumGridStats sanctumGridStats,
             TerrainQualityStats terrainQualityStats,
             DeepMyceliumStats deepMyceliumStats,
+            EpigeneticAuditStats epigeneticStats,
+            SinkholeAuditStats sinkholeStats,
             List<String> failures,
             boolean passed) {
         public String toCompactAgentLine() {
             int validHives = (int) hiveIntegrityReports.stream()
                     .filter(HiveIntegrityReport::valid)
                     .count();
-            String base = String.format(
+            StringBuilder sb = new StringBuilder(String.format(
                     Locale.ROOT,
-                    "[Mycelial WorldgenAudit] %s | dim=%s | chunks=%d ms=%d | outbreaks=%d(cave=%d,surf=%d) hives=%d(valid=%d/%d) nodes=%d(R=%d,I=%d,S=%d) | nn_xz(outbreak=%.1f/%.1f/%.1f,hive=%.1f,o2h=%.1f) | net(links=%d,clusters=%d,max=%d,iso=%.2f) | sanctum(cand=%d,min_chk=%.1f,sep=%d) | terrain(sites=%d,float=%d,fluid=%d,spawn=%d,biome=%d)",
+                    "[Mycelial WorldgenAudit] %s | dim=%s | chunks=%d ms=%d | outbreaks=%d(cave=%d,surf=%d) hives=%d(valid=%d/%d) nodes=%d(R=%d,I=%d,S=%d) | nn_xz(outbreak=%.1f/%.1f/%.1f,hive=%.1f,o2h=%.1f) | net(links=%d,clusters=%d,max=%d,iso=%.2f) | sanctum(cand=%d,min_chk=%.1f,sep=%d) | terrain(sites=%d,float=%d,fluid=%d,spawn=%d,biome=%d) | epi(scar=%d,hyper=%d,hijack=%d) | sinkhole(vents=%d[act=%d,pur=%d],sap=%d)",
                     passed ? "PASS" : "FAIL",
                     dimension,
                     chunksScanned,
@@ -272,21 +315,27 @@ public final class WorldgenAuditEngine {
                     terrainQualityStats.floatingFoundationViolations(),
                     terrainQualityStats.fluidIntrusionViolations(),
                     terrainQualityStats.spawnSafeZoneViolations(),
-                    terrainQualityStats.excludedBiomeViolations());
-            if (!deepMyceliumStats.isDeepMycelium()) {
-                return base;
+                    terrainQualityStats.excludedBiomeViolations(),
+                    epigeneticStats.cauterizedScarChunks(),
+                    epigeneticStats.hyperSaturatedChunks(),
+                    epigeneticStats.hijackedChunks(),
+                    sinkholeStats.updraftVentsTotal(),
+                    sinkholeStats.activeUpdraftVents(),
+                    sinkholeStats.purifiedUpdraftVents(),
+                    sinkholeStats.rootSapMossBlocks()));
+            if (deepMyceliumStats.isDeepMycelium()) {
+                sb.append(String.format(
+                        Locale.ROOT,
+                        " | deep(cols=%d,cavern=%d,tiers=%d,br_err=%d,feat=%d,mat_cand=%d,tw_cand=%d)",
+                        deepMyceliumStats.sampledColumns(),
+                        deepMyceliumStats.cavernColumns(),
+                        deepMyceliumStats.multiTierColumns(),
+                        deepMyceliumStats.bedrockViolations(),
+                        deepMyceliumStats.biomeFeatureBlocks(),
+                        deepMyceliumStats.matriarchGrid().candidateCount(),
+                        deepMyceliumStats.twistedGrid().candidateCount()));
             }
-            return base
-                    + String.format(
-                            Locale.ROOT,
-                            " | deep(cols=%d,cavern=%d,tiers=%d,br_err=%d,feat=%d,mat_cand=%d,tw_cand=%d)",
-                            deepMyceliumStats.sampledColumns(),
-                            deepMyceliumStats.cavernColumns(),
-                            deepMyceliumStats.multiTierColumns(),
-                            deepMyceliumStats.bedrockViolations(),
-                            deepMyceliumStats.biomeFeatureBlocks(),
-                            deepMyceliumStats.matriarchGrid().candidateCount(),
-                            deepMyceliumStats.twistedGrid().candidateCount());
+            return sb.toString();
         }
 
         public JsonObject toJson() {
@@ -345,6 +394,8 @@ public final class WorldgenAuditEngine {
             root.add("sanctum_jigsaw_grid", sanctumGridStats.toJson());
             root.add("terrain_quality", terrainQualityStats.toJson());
             root.add("deep_mycelium", deepMyceliumStats.toJson());
+            root.add("epigenetics", epigeneticStats.toJson());
+            root.add("sinkhole_ecosystem", sinkholeStats.toJson());
 
             JsonObject invariants = new JsonObject();
             invariants.addProperty("passed", passed);
@@ -370,15 +421,24 @@ public final class WorldgenAuditEngine {
         final Block bulbBlock = ModBlocks.SPORE_BULB.get();
         final Block tendrilsBlock = ModBlocks.MYCELIAL_TENDRILS.get();
         final Block sapMossBlock = ModBlocks.ROOT_SAP_MOSS.get();
+        final Block updraftVentBlock = ModBlocks.SPORE_UPDRAFT_VENT.get();
         final Block amberBlock = ModBlocks.LUMINESCENT_AMBER_VEIN.get();
         final Block archBrickBlock = ModBlocks.MYCELIAL_ARCH_BRICK.get();
         final Block chitinPillarBlock = ModBlocks.CHITIN_PILLAR.get();
         final boolean isDeepMycelium;
         final Map<BlockPos, SynapticNodeType> detectedNodes = new HashMap<>();
+        final List<BlockPos> updraftVentPositions = new ArrayList<>();
         int myceliumCount;
         int stoneCount;
         int floraCount;
         int deepFeatureBlocks;
+        int rootSapMossBlocks;
+        int epigeneticChunksSampled;
+        int cauterizedScarChunks;
+        int hyperSaturatedChunks;
+        int hijackedChunks;
+        double totalSporeSaturation;
+        double totalPurificationTrauma;
         int sampledColumns;
         int cavernColumns;
         int multiTierColumns;
@@ -399,6 +459,8 @@ public final class WorldgenAuditEngine {
                     || state.is(capBlock)
                     || state.is(bulbBlock)
                     || state.is(tendrilsBlock)
+                    || state.is(updraftVentBlock)
+                    || state.is(sapMossBlock)
                     || (isDeepMycelium && isDeepFeatureBlock(state.getBlock()));
         }
 
@@ -416,14 +478,21 @@ public final class WorldgenAuditEngine {
                 detectedNodes.put(new BlockPos(wx, wy, wz), SynapticNodeType.INCUBATOR);
             } else if (block == sentinelBlock) {
                 detectedNodes.put(new BlockPos(wx, wy, wz), SynapticNodeType.SENTINEL);
+            } else if (block == updraftVentBlock) {
+                updraftVentPositions.add(new BlockPos(wx, wy, wz));
             } else if (block == myceliumBlock) {
                 myceliumCount++;
             } else if (block == stoneBlock) {
                 stoneCount++;
             } else if (block == ventBlock || block == capBlock || block == bulbBlock || block == tendrilsBlock) {
                 floraCount++;
-            } else if (isDeepMycelium && isDeepFeatureBlock(block)) {
-                deepFeatureBlocks++;
+            } else {
+                if (block == sapMossBlock) {
+                    rootSapMossBlocks++;
+                }
+                if (isDeepMycelium && isDeepFeatureBlock(block)) {
+                    deepFeatureBlocks++;
+                }
             }
         }
     }
@@ -463,6 +532,8 @@ public final class WorldgenAuditEngine {
         TerrainQualityStats terrainQualityStats = auditTerrainQuality(level, surfaceHives, surfaceOutbreaks);
         DeepMyceliumStats deepMyceliumStats =
                 buildDeepMyceliumStats(level, centerChunk, sanctumGridChunks, isDeepMycelium, acc);
+        EpigeneticAuditStats epigeneticStats = buildEpigeneticStats(acc);
+        SinkholeAuditStats sinkholeStats = buildSinkholeStats(acc, tracker);
         List<String> failures = collectAuditFailures(
                 level,
                 isNether,
@@ -504,6 +575,8 @@ public final class WorldgenAuditEngine {
                 sanctumGridStats,
                 terrainQualityStats,
                 deepMyceliumStats,
+                epigeneticStats,
+                sinkholeStats,
                 failures,
                 failures.isEmpty());
     }
@@ -550,6 +623,52 @@ public final class WorldgenAuditEngine {
         if (acc.isDeepMycelium) {
             sampleDeepChunkColumns(chunk, baseX, baseZ, columnProbes, probePos, acc);
         }
+        sampleChunkEpigenetics(chunk, acc);
+    }
+
+    private static void sampleChunkEpigenetics(LevelChunk chunk, AuditAccumulator acc) {
+        acc.epigeneticChunksSampled++;
+        if (!chunk.hasData(ModAttachments.CHUNK_EPIGENETICS)) {
+            return;
+        }
+        ChunkEpigeneticsData epi = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+        acc.totalSporeSaturation += epi.getSporeSaturation();
+        acc.totalPurificationTrauma += epi.getPurificationTrauma();
+        if (epi.isCauterizedScar()) {
+            acc.cauterizedScarChunks++;
+        }
+        if (epi.isHyperSaturated()) {
+            acc.hyperSaturatedChunks++;
+        }
+        if (StructureAssimilationEngine.stageForProgress(epi.getAssimilationProgress())
+                == StructureAssimilationEngine.AssimilationStage.HIJACKED) {
+            acc.hijackedChunks++;
+        }
+    }
+
+    private static EpigeneticAuditStats buildEpigeneticStats(AuditAccumulator acc) {
+        if (acc.epigeneticChunksSampled <= 0) {
+            return EpigeneticAuditStats.empty();
+        }
+        double n = acc.epigeneticChunksSampled;
+        return new EpigeneticAuditStats(
+                acc.epigeneticChunksSampled,
+                acc.cauterizedScarChunks,
+                acc.hyperSaturatedChunks,
+                acc.hijackedChunks,
+                acc.totalSporeSaturation / n,
+                acc.totalPurificationTrauma / n);
+    }
+
+    private static SinkholeAuditStats buildSinkholeStats(AuditAccumulator acc, PurificationZoneTracker tracker) {
+        int purified = 0;
+        for (BlockPos pos : acc.updraftVentPositions) {
+            if (tracker != null && tracker.isProtected(pos)) {
+                purified++;
+            }
+        }
+        int total = acc.updraftVentPositions.size();
+        return new SinkholeAuditStats(total, total - purified, purified, acc.rootSapMossBlocks);
     }
 
     private static void scanSectionBlocks(

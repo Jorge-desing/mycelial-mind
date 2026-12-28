@@ -2897,4 +2897,64 @@ public final class WorldgenAndOutbreakGameTests {
                 "BALANCED mode must preserve template blocks untouched.");
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_audit_epigenetics_sinkhole")
+    public static void worldgenAuditCapturesEpigeneticsAndSinkholeEcosystemTelemetry(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        BlockPos origin = helper.absolutePos(new BlockPos(4, 2, 4));
+        BlockPos nodePos = origin.offset(2, 0, 0);
+        BlockPos sapPos = origin.offset(1, 0, 1);
+        BlockPos purifiedVentPos = origin.offset(0, 0, 2);
+        BlockPos activeVentPos = origin.offset(32, 0, 0);
+        BlockPos pylonPos = purifiedVentPos.offset(0, 1, 0);
+
+        var chunk = level.getChunkAt(origin);
+        var epi = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+        epi.reset();
+        epi.recordPurificationTrauma(80.0F, level.getGameTime());
+
+        level.setBlock(nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
+        tracker.addNode(nodePos, SynapticNodeType.RELAY);
+        level.setBlock(sapPos, ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState(), 18);
+        level.setBlock(purifiedVentPos, ModBlocks.SPORE_UPDRAFT_VENT.get().defaultBlockState(), 18);
+        level.setBlock(activeVentPos, ModBlocks.SPORE_UPDRAFT_VENT.get().defaultBlockState(), 18);
+        tracker.addPylon(pylonPos);
+
+        try {
+            var report = com.alex.mycelialmind.world.WorldgenAuditEngine.runAudit(level, origin, 2, 16);
+            helper.assertTrue(
+                    report.epigeneticStats().cauterizedScarChunks() >= 1,
+                    "Expected at least 1 cauterized scar chunk in epigenetic telemetry.");
+            helper.assertTrue(
+                    report.sinkholeStats().updraftVentsTotal() >= 2,
+                    "Expected at least 2 updraft vents in sinkhole telemetry.");
+            helper.assertTrue(
+                    report.sinkholeStats().purifiedUpdraftVents() >= 1,
+                    "Expected at least 1 purified updraft vent protected by pylon.");
+            helper.assertTrue(
+                    report.sinkholeStats().activeUpdraftVents() >= 1,
+                    "Expected at least 1 active unpurified updraft vent.");
+            helper.assertTrue(
+                    report.sinkholeStats().rootSapMossBlocks() >= 1,
+                    "Expected at least 1 root_sap_moss block in sinkhole telemetry.");
+            var json = report.toJson();
+            helper.assertTrue(
+                    json.has("epigenetics") && json.has("sinkhole_ecosystem"),
+                    "WorldgenAuditReport JSON must expose epigenetics and sinkhole_ecosystem sections.");
+            String line = report.toCompactAgentLine();
+            helper.assertTrue(
+                    line.contains("epi(") && line.contains("sinkhole("),
+                    "WorldgenAuditReport compact line must expose epi() and sinkhole() summaries.");
+        } finally {
+            tracker.removePylon(pylonPos);
+            tracker.removeNode(nodePos);
+            level.setBlock(nodePos, Blocks.AIR.defaultBlockState(), 18);
+            level.setBlock(sapPos, Blocks.AIR.defaultBlockState(), 18);
+            level.setBlock(purifiedVentPos, Blocks.AIR.defaultBlockState(), 18);
+            level.setBlock(activeVentPos, Blocks.AIR.defaultBlockState(), 18);
+            epi.reset();
+        }
+        helper.succeed();
+    }
 }

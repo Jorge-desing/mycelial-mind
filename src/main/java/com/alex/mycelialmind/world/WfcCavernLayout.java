@@ -13,6 +13,13 @@ public final class WfcCavernLayout {
     public enum Tile {
         STONE(0, 0, 0, 0),
         MYCELIUM_EDGE(0, 1, 1, 0),
+        MYCELIUM_EDGE_NE(0, 0, 1, 1),
+        MYCELIUM_EDGE_SE(1, 0, 0, 1),
+        MYCELIUM_EDGE_SW(1, 1, 0, 0),
+        MYCELIUM_BORDER_N(0, 1, 1, 1),
+        MYCELIUM_BORDER_E(1, 0, 1, 1),
+        MYCELIUM_BORDER_S(1, 1, 0, 1),
+        MYCELIUM_BORDER_W(1, 1, 1, 0),
         MYCELIUM_CORE(1, 1, 1, 1),
         VENT_PATCH(1, 1, 1, 1);
         final int n, e, s, w;
@@ -23,11 +30,34 @@ public final class WfcCavernLayout {
             this.s = s;
             this.w = w;
         }
+
+        public int north() {
+            return n;
+        }
+
+        public int east() {
+            return e;
+        }
+
+        public int south() {
+            return s;
+        }
+
+        public int west() {
+            return w;
+        }
+
+        public boolean isMycelial() {
+            return this != STONE;
+        }
     }
 
     private WfcCavernLayout() {}
 
     public static Tile[][] generate(int width, int height, long seed) {
+        if (width <= 0 || height <= 0) {
+            return new Tile[0][0];
+        }
         Tile[] all = Tile.values();
         int nTiles = all.length;
         int fullMask = (1 << nTiles) - 1;
@@ -35,12 +65,44 @@ public final class WfcCavernLayout {
         int[][] compat = buildCompatibilityTables(all);
 
         int[][] wave = new int[height][width];
-        for (int attempt = 0; attempt < 8; attempt++) {
+        for (int attempt = 0; attempt < 16; attempt++) {
             if (trySolveWave(wave, width, height, fullMask, nTiles, compat, rng)) {
                 return decodeSolvedWave(wave, width, height, all);
             }
         }
         return buildFallbackGrid(width, height);
+    }
+
+    public static boolean verifyAdjacency(Tile[][] grid) {
+        if (grid == null || grid.length == 0 || grid[0] == null || grid[0].length == 0) {
+            return false;
+        }
+        int height = grid.length;
+        int width = grid[0].length;
+        for (int y = 0; y < height; y++) {
+            Tile[] row = grid[y];
+            if (row == null || row.length != width) {
+                return false;
+            }
+            for (int x = 0; x < width; x++) {
+                if (!verifyCellAdjacency(grid, x, y, width, height)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean verifyCellAdjacency(Tile[][] grid, int x, int y, int width, int height) {
+        Tile cell = grid[y][x];
+        if (cell == null) {
+            return false;
+        }
+        if (x + 1 < width && (grid[y][x + 1] == null || cell.east() != grid[y][x + 1].west())) {
+            return false;
+        }
+        return y + 1 >= height
+                || (grid[y + 1] != null && grid[y + 1][x] != null && cell.south() == grid[y + 1][x].north());
     }
 
     private static int[][] buildCompatibilityTables(Tile[] all) {

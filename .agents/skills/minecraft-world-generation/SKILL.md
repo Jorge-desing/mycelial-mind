@@ -29,7 +29,7 @@ Usa esta skill para crear, ampliar o depurar **dimensiones, biomas, features, su
 - **DataGen (`datagen/`):** `MycelialDatapackProvider.BUILDER` (`13` registros) agrupa `MycelialDimensionBootstrap`, `MycelialBiomeBootstrap` (incluidos `BIOME_MODIFIERS`), `MycelialFeatureBootstrap` y `MycelialStructureBootstrap`, complementados por `MycelialBiomeTagsProvider` y `MycelialStructureTagsProvider`.
 - **Motores en `world/`:**
   - Features y colocación: `MycelialOutbreakFeature`, `MycelialSinkholeFeature`, `SurfaceHiveFeature`, `DeepMyceliumTerrainFeature`, `HiveTierRarityPlacement`, `WorldgenFeatureSupport`, `TerrainPlacementPolicy`, `OutbreakNaturalGrowth`, `OutbreakSurfaceEmergence`.
-  - Algoritmos e homeostasis: `WfcCavernLayout`, `MycelialFastNoise` / `FastNoiseLite`, `MycelialSpatialBitset`, `DimensionalHomeostasisEngine`, `DimensionalHomeostasisDirector`, `SinkholeEcosystemEngine`, `ChunkEpigeneticsData`, `WorldgenAuditEngine`.
+  - Algoritmos e homeostasis: `WfcCavernLayout` (`11` tiles direccionales + `verifyAdjacency`), `MycelialFastNoise` / `FastNoiseLite`, `MycelialSpatialBitset`, `DimensionalHomeostasisEngine`, `DimensionalHomeostasisDirector`, `SinkholeEcosystemEngine`, `ChunkEpigeneticsData`, `WorldgenAuditEngine` (incluye telemetría `epigenetics` y `sinkhole_ecosystem`).
 - **Estructuras (`world/structure/`):**
   - Estructuras: `HiveSanctumStructure`, `MatriarchCitadelStructure`, `TwistedCitadelStructure`, `NetherBreachStructure`, `EndSpireStructure`, `AbstractMycelialJigsawStructure`, `AbstractGuardedStructurePiece`, `StructureProgressionPolicy`.
   - `5` procesadores custom: `MycelialBiomeDegradeProcessor`, `MycelialFluidClearProcessor`, `MycelialFoundationPillarProcessor`, `ArchitecturalAccentProcessor`, `EpigeneticStratumProcessor`.

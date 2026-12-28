@@ -916,4 +916,106 @@ class HiveWorldgenAndTerrainUnitTest {
                 com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
                         com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH, base, 0, 5));
     }
+
+    @Test
+    void wfcCavernLayoutEnforcesStrictAdjacencyAndHandlesInvalidDimensions() {
+        assertEquals(0, com.alex.mycelialmind.world.WfcCavernLayout.generate(0, 5, 1L).length);
+        assertEquals(0, com.alex.mycelialmind.world.WfcCavernLayout.generate(5, 0, 1L).length);
+        assertEquals(0, com.alex.mycelialmind.world.WfcCavernLayout.generate(-3, 4, 1L).length);
+
+        long[] seeds = {42L, 1337L, 99999L, -7L};
+        int[][] sizes = {{4, 4}, {8, 8}, {12, 10}};
+        for (int[] size : sizes) {
+            for (long seed : seeds) {
+                var grid = com.alex.mycelialmind.world.WfcCavernLayout.generate(size[0], size[1], seed);
+                assertEquals(size[1], grid.length);
+                assertEquals(size[0], grid[0].length);
+                assertTrue(com.alex.mycelialmind.world.WfcCavernLayout.verifyAdjacency(grid));
+            }
+        }
+
+        assertFalse(com.alex.mycelialmind.world.WfcCavernLayout.verifyAdjacency(null));
+        assertFalse(com.alex.mycelialmind.world.WfcCavernLayout.verifyAdjacency(
+                new com.alex.mycelialmind.world.WfcCavernLayout.Tile[0][0]));
+        assertFalse(com.alex.mycelialmind.world.WfcCavernLayout.verifyAdjacency(
+                new com.alex.mycelialmind.world.WfcCavernLayout.Tile[][] {
+                    {
+                        com.alex.mycelialmind.world.WfcCavernLayout.Tile.STONE,
+                        com.alex.mycelialmind.world.WfcCavernLayout.Tile.MYCELIUM_CORE
+                    }
+                }));
+        assertFalse(com.alex.mycelialmind.world.WfcCavernLayout.Tile.STONE.isMycelial());
+        assertTrue(com.alex.mycelialmind.world.WfcCavernLayout.Tile.MYCELIUM_BORDER_N.isMycelial());
+    }
+
+    @Test
+    void sinkholeEcosystemEngineHandlesNullTiersNaNInfinityAndBoundaryHeights() {
+        assertEquals(14, com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftHeight(null, false));
+        assertEquals(
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.PURIFIED_UPDRAFT_HEIGHT,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftHeight(null, true));
+        assertEquals(
+                0.05D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computePassiveThreatPulse(null, false, true),
+                1.0E-9D);
+        assertEquals(
+                10.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeRootKeeperAggroRange(null, false),
+                1.0E-9D);
+        assertEquals(
+                0.12F, com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeSapRegrowthChance(null), 1.0E-6F);
+
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(Double.NaN, 14, false),
+                1.0E-9D);
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(
+                        Double.POSITIVE_INFINITY, 14, false),
+                1.0E-9D);
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(-0.1D, 14, false),
+                1.0E-9D);
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(14.1D, 14, false),
+                1.0E-9D);
+        assertEquals(
+                0.0D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(2.0D, 0, false),
+                1.0E-9D);
+        assertEquals(
+                0.16D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(0.0D, 14, false),
+                1.0E-9D);
+        assertEquals(
+                0.08D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(14.0D, 14, false),
+                1.0E-9D);
+        assertEquals(
+                -0.06D,
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.computeUpdraftVerticalBoost(5.0D, 14, true),
+                1.0E-9D);
+    }
+
+    @Test
+    void worldgenAuditEpigeneticAndSinkholeRecordsSerializeCleanly() {
+        var epi = new com.alex.mycelialmind.world.WorldgenAuditEngine.EpigeneticAuditStats(4, 1, 2, 1, 42.34D, 19.67D);
+        var epiJson = epi.toJson();
+        assertEquals(4, epiJson.get("chunks_sampled").getAsInt());
+        assertEquals(1, epiJson.get("cauterized_scar_chunks").getAsInt());
+        assertEquals(2, epiJson.get("hyper_saturated_chunks").getAsInt());
+        assertEquals(1, epiJson.get("hijacked_chunks").getAsInt());
+        assertEquals(42.3D, epiJson.get("mean_spore_saturation").getAsDouble(), 1.0E-9D);
+        assertEquals(19.7D, epiJson.get("mean_purification_trauma").getAsDouble(), 1.0E-9D);
+
+        var sink = new com.alex.mycelialmind.world.WorldgenAuditEngine.SinkholeAuditStats(3, 2, 1, 7);
+        var sinkJson = sink.toJson();
+        assertEquals(3, sinkJson.get("updraft_vents_total").getAsInt());
+        assertEquals(2, sinkJson.get("active_updraft_vents").getAsInt());
+        assertEquals(1, sinkJson.get("purified_updraft_vents").getAsInt());
+        assertEquals(7, sinkJson.get("root_sap_moss_blocks").getAsInt());
+    }
 }
