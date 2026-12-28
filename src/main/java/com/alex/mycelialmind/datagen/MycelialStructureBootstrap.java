@@ -100,6 +100,7 @@ public final class MycelialStructureBootstrap {
                 new StructureProcessorList(List.of(
                         new MycelialFluidClearProcessor(),
                         new MycelialFoundationPillarProcessor(),
+                        new MycelialBiomeDegradeProcessor(),
                         new EpigeneticStratumProcessor(),
                         new DoctrineFortificationProcessor(),
                         netherWeathering,
@@ -242,6 +243,10 @@ public final class MycelialStructureBootstrap {
                                         4),
                                 Pair.of(
                                         StructurePoolElement.single(
+                                                "mycelialmind:nether_breach/obsidian_bridge", netherDegrade),
+                                        2),
+                                Pair.of(
+                                        StructurePoolElement.single(
                                                 "mycelialmind:nether_breach/magma_conduit", netherDegrade),
                                         2),
                                 Pair.of(
@@ -318,6 +323,10 @@ public final class MycelialStructureBootstrap {
                                 Pair.of(
                                         StructurePoolElement.single(
                                                 "mycelialmind:end_spore_spire/purpur_bastion", endDegrade),
+                                        2),
+                                Pair.of(
+                                        StructurePoolElement.single(
+                                                "mycelialmind:end_spore_spire/chorus_incubator", endDegrade),
                                         2)),
                         Projection.RIGID));
         context.register(

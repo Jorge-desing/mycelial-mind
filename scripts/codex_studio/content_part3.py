@@ -936,10 +936,10 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "with `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`, `engram_vault`) & epigenetics.",
                         ),
                         (
-                            "• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 7 piezas Jigsaw incl. `cauterized_crucible`, botín `nether_breach_reliquary`) "
-                            "y `end_spore_spire` (`end_spire_piece`, 7 piezas Jigsaw en el anillo exterior incl. `resonance_bridge`, botín `end_spire_vault`).",
-                            "• **Nether & End:** `nether_mycelial_breach` (`nether_breach_piece`, 7 Jigsaw pieces incl. `cauterized_crucible`, `nether_breach_reliquary` loot) "
-                            "and `end_spore_spire` (`end_spire_piece`, 7 outer-ring Jigsaw pieces incl. `resonance_bridge`, `end_spire_vault` loot).",
+                            "• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 8 piezas Jigsaw incl. `cauterized_crucible`, botín `nether_breach_reliquary`) "
+                            "y `end_spore_spire` (`end_spire_piece`, 8 piezas Jigsaw en el anillo exterior incl. `resonance_bridge`, botín `end_spire_vault`).",
+                            "• **Nether & End:** `nether_mycelial_breach` (`nether_breach_piece`, 8 Jigsaw pieces incl. `cauterized_crucible`, `nether_breach_reliquary` loot) "
+                            "and `end_spore_spire` (`end_spire_piece`, 8 outer-ring Jigsaw pieces incl. `resonance_bridge`, `end_spire_vault` loot).",
                         ),
                     ],
                 )

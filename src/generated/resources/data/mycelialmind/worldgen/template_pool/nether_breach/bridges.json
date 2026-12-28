@@ -12,6 +12,15 @@
     {
       "element": {
         "element_type": "minecraft:single_pool_element",
+        "location": "mycelialmind:nether_breach/obsidian_bridge",
+        "processors": "mycelialmind:nether_breach_degrade",
+        "projection": "rigid"
+      },
+      "weight": 2
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
         "location": "mycelialmind:nether_breach/magma_conduit",
         "processors": "mycelialmind:nether_breach_degrade",
         "projection": "rigid"

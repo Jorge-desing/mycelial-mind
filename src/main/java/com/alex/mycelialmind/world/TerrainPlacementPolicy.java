@@ -643,6 +643,10 @@ public final class TerrainPlacementPolicy {
         DRIPSTONE,
         DEEP_DARK,
         DEEP_MYCELIUM,
+        SOUL_SAND_VALLEY,
+        CRIMSON_FOREST,
+        WARPED_FOREST,
+        BASALT_DELTAS,
         TEMPERATE
     }
 
@@ -666,6 +670,18 @@ public final class TerrainPlacementPolicy {
                 || biome.is(ModWorldgenKeys.HIVE_HEART_SANCTUM)
                 || biome.is(ModWorldgenKeys.LATENT_SPORE_FOREST)) {
             return CaveBiomeDegradeStyle.DEEP_MYCELIUM;
+        }
+        if (biome.is(Biomes.SOUL_SAND_VALLEY)) {
+            return CaveBiomeDegradeStyle.SOUL_SAND_VALLEY;
+        }
+        if (biome.is(Biomes.CRIMSON_FOREST)) {
+            return CaveBiomeDegradeStyle.CRIMSON_FOREST;
+        }
+        if (biome.is(Biomes.WARPED_FOREST)) {
+            return CaveBiomeDegradeStyle.WARPED_FOREST;
+        }
+        if (biome.is(Biomes.BASALT_DELTAS)) {
+            return CaveBiomeDegradeStyle.BASALT_DELTAS;
         }
         return CaveBiomeDegradeStyle.TEMPERATE;
     }

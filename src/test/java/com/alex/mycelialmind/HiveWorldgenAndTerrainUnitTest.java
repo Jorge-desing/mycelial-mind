@@ -1040,4 +1040,44 @@ class HiveWorldgenAndTerrainUnitTest {
         assertEquals(41, grid[0].length);
         assertTrue(com.alex.mycelialmind.world.WfcCavernLayout.verifyAdjacency(grid));
     }
+
+    @Test
+    void netherBiomeDegradeSelectsDistinctBlocksForAllNetherArchetypes() {
+        String base = "minecraft:polished_blackstone_bricks";
+        assertEquals(
+                "minecraft:soul_soil",
+                com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.SOUL_SAND_VALLEY,
+                        base,
+                        0,
+                        0));
+        assertEquals(
+                "minecraft:bone_block",
+                com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.SOUL_SAND_VALLEY,
+                        base,
+                        2,
+                        0));
+        assertEquals(
+                "minecraft:crimson_nylium",
+                com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.CRIMSON_FOREST,
+                        base,
+                        0,
+                        0));
+        assertEquals(
+                "minecraft:warped_wart_block",
+                com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.WARPED_FOREST,
+                        base,
+                        2,
+                        1));
+        assertEquals(
+                "minecraft:basalt",
+                com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor.selectAdaptedBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.BASALT_DELTAS,
+                        base,
+                        1,
+                        0));
+    }
 }

@@ -1052,6 +1052,30 @@ def build_nether_basalt_bridge() -> StructureBuilder:
     return s
 
 
+def build_nether_obsidian_bridge() -> StructureBuilder:
+    s = StructureBuilder(7, 9, 11)
+    _carve_themed_room(
+        s,
+        "minecraft:polished_blackstone_bricks",
+        "minecraft:nether_bricks",
+        "mycelialmind:mycelial_arch_brick",
+    )
+    for z in (2, 5, 8):
+        for y in range(1, 8):
+            s.set(1, y, z, "mycelialmind:chitin_pillar", {"axis": "y"})
+            s.set(5, y, z, "mycelialmind:chitin_pillar", {"axis": "y"})
+        s.set(1, 4, z, "minecraft:crying_obsidian")
+        s.set(5, 4, z, "minecraft:crying_obsidian")
+        s.set(3, 7, z, "mycelialmind:luminescent_amber_vein")
+    for z in (3, 5, 7):
+        s.set(3, 0, z, "mycelialmind:creeping_mycelium")
+    _open_z_doorway(s, 3, 10)
+    _open_z_doorway(s, 3, 0)
+    s.jigsaw(3, 1, 10, "south", "mycelialmind:nether_breach/bridges", name="mycelialmind:nether_socket")
+    s.jigsaw(3, 1, 0, "north", "mycelialmind:nether_breach/wings", name="mycelialmind:nether_socket")
+    return s
+
+
 def build_nether_pyro_barracks() -> StructureBuilder:
     s = StructureBuilder(11, 11, 11)
     _carve_themed_room(s, "minecraft:polished_blackstone_bricks", "minecraft:nether_bricks", "mycelialmind:mycelial_arch_brick")
@@ -1246,6 +1270,22 @@ def build_end_purpur_bastion() -> StructureBuilder:
     return s
 
 
+def build_end_chorus_incubator() -> StructureBuilder:
+    s = StructureBuilder(11, 11, 11)
+    _carve_themed_room(s, "minecraft:end_stone_bricks", "minecraft:purpur_block", "mycelialmind:mycelial_arch_brick")
+    for px, pz in ((2, 2), (8, 2), (2, 8), (8, 8)):
+        for y in range(1, 10):
+            s.set(px, y, pz, "mycelialmind:chitin_pillar", {"axis": "y"})
+    s.set(5, 1, 5, "mycelialmind:incubator_node")
+    s.set(3, 1, 5, "mycelialmind:spore_bulb")
+    s.set(7, 1, 5, "mycelialmind:spore_bulb")
+    s.set(5, 9, 5, "minecraft:amethyst_block")
+    s.chest(5, 1, 2, "south", [], loot_table="mycelialmind:chests/end_spire_vault")
+    _open_z_doorway(s, 5, 10)
+    s.jigsaw(5, 1, 10, "south", "mycelialmind:end_spore_spire/caps", name="mycelialmind:end_socket")
+    return s
+
+
 def build_end_spire_cap() -> StructureBuilder:
     s = StructureBuilder(7, 8, 3)
     _carve_themed_room(s, "minecraft:end_stone_bricks", "minecraft:purpur_block", "minecraft:purpur_pillar")
@@ -1318,6 +1358,7 @@ def main() -> None:
     _emit_group("nether_breach", {
         "breach_sanctum.nbt": build_nether_breach_sanctum(),
         "basalt_bridge.nbt": build_nether_basalt_bridge(),
+        "obsidian_bridge.nbt": build_nether_obsidian_bridge(),
         "pyro_barracks.nbt": build_nether_pyro_barracks(),
         "magma_conduit.nbt": build_nether_magma_conduit(),
         "watchtower_keep.nbt": build_nether_watchtower_keep(),
@@ -1331,6 +1372,7 @@ def main() -> None:
         "resonance_observatory.nbt": build_end_resonance_observatory(),
         "void_crypt.nbt": build_end_void_crypt(),
         "purpur_bastion.nbt": build_end_purpur_bastion(),
+        "chorus_incubator.nbt": build_end_chorus_incubator(),
         "spire_cap.nbt": build_end_spire_cap(),
     }, output_dir)
 

@@ -3214,4 +3214,34 @@ public final class WorldgenAndOutbreakGameTests {
                 "END_SPIRE_DEGRADE must include both EpigeneticStratum and DoctrineFortification.");
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_nether_biome_and_pieces")
+    public static void netherBiomeDegradeAndNewNetherEndPiecesWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var obsidianBridge = level.getStructureManager()
+                .get(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "nether_breach/obsidian_bridge"));
+        helper.assertTrue(
+                obsidianBridge.isPresent()
+                        && obsidianBridge.get().getSize().getX() == 7
+                        && obsidianBridge.get().getSize().getZ() == 11,
+                "nether_breach/obsidian_bridge.nbt must load with 7x9x11 footprint.");
+
+        var chorusIncubator = level.getStructureManager()
+                .get(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "end_spore_spire/chorus_incubator"));
+        helper.assertTrue(
+                chorusIncubator.isPresent()
+                        && chorusIncubator.get().getSize().getX() == 11
+                        && chorusIncubator.get().getSize().getZ() == 11,
+                "end_spore_spire/chorus_incubator.nbt must load with 11x11x11 footprint.");
+
+        var processorRegistry = level.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST);
+        var netherList =
+                processorRegistry.getOrThrow(com.alex.mycelialmind.world.ModWorldgenKeys.NETHER_BREACH_DEGRADE);
+        helper.assertTrue(
+                netherList.list().stream()
+                        .anyMatch(
+                                p -> p instanceof com.alex.mycelialmind.world.structure.MycelialBiomeDegradeProcessor),
+                "NETHER_BREACH_DEGRADE must include MycelialBiomeDegradeProcessor.");
+        helper.succeed();
+    }
 }

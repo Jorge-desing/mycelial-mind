@@ -1022,7 +1022,7 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puert
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.5] Megaestructuras End-Game (5/5)
 
-• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 7 piezas Jigsaw incl. `cauterized_crucible`, botín `nether_breach_reliquary`) y `end_spore_spire` (`end_spire_piece`, 7 piezas Jigsaw en el anillo exterior incl. `resonance_bridge`, botín `end_spire_vault`).
+• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 8 piezas Jigsaw incl. `cauterized_crucible`, botín `nether_breach_reliquary`) y `end_spore_spire` (`end_spire_piece`, 8 piezas Jigsaw en el anillo exterior incl. `resonance_bridge`, botín `end_spire_vault`).
 
 <a id="cap6-homeostasis_dimensional"></a>
 ### 4. Homeostasis Dimensional y Quistes

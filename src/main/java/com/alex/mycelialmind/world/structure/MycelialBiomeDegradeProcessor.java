@@ -68,7 +68,11 @@ public class MycelialBiomeDegradeProcessor extends StructureProcessor {
         return state.is(Blocks.DEEPSLATE_BRICKS)
                 || state.is(Blocks.CRACKED_DEEPSLATE_BRICKS)
                 || state.is(Blocks.DEEPSLATE_TILES)
-                || state.is(ModBlocks.MYCELIAL_STONE.get());
+                || state.is(ModBlocks.MYCELIAL_STONE.get())
+                || state.is(Blocks.POLISHED_BLACKSTONE_BRICKS)
+                || state.is(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)
+                || state.is(Blocks.NETHER_BRICKS)
+                || state.is(Blocks.POLISHED_BASALT);
     }
 
     public static String selectAdaptedBlockId(
@@ -87,6 +91,16 @@ public class MycelialBiomeDegradeProcessor extends StructureProcessor {
             case DEEP_MYCELIUM -> hashMod8 == 0 && templateLocalY == 0
                     ? "mycelialmind:creeping_mycelium"
                     : "mycelialmind:mycelial_stone";
+            case SOUL_SAND_VALLEY -> hashMod8 == 0
+                    ? (templateLocalY == 0 ? "minecraft:soul_soil" : "minecraft:bone_block")
+                    : "minecraft:blackstone";
+            case CRIMSON_FOREST -> hashMod8 == 0 && templateLocalY == 0
+                    ? "minecraft:crimson_nylium"
+                    : "minecraft:nether_wart_block";
+            case WARPED_FOREST -> hashMod8 == 0 && templateLocalY == 0
+                    ? "minecraft:warped_nylium"
+                    : "minecraft:warped_wart_block";
+            case BASALT_DELTAS -> hashMod8 == 0 ? "minecraft:basalt" : "minecraft:blackstone";
             case TEMPERATE -> fallbackId;
         };
     }
@@ -113,6 +127,20 @@ public class MycelialBiomeDegradeProcessor extends StructureProcessor {
             case DEEP_MYCELIUM -> hashMod8 == 0 && templateLocalY == 0
                     ? ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState()
                     : ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
+            case SOUL_SAND_VALLEY -> hashMod8 == 0
+                    ? (templateLocalY == 0
+                            ? Blocks.SOUL_SOIL.defaultBlockState()
+                            : Blocks.BONE_BLOCK.defaultBlockState())
+                    : Blocks.BLACKSTONE.defaultBlockState();
+            case CRIMSON_FOREST -> hashMod8 == 0 && templateLocalY == 0
+                    ? Blocks.CRIMSON_NYLIUM.defaultBlockState()
+                    : Blocks.NETHER_WART_BLOCK.defaultBlockState();
+            case WARPED_FOREST -> hashMod8 == 0 && templateLocalY == 0
+                    ? Blocks.WARPED_NYLIUM.defaultBlockState()
+                    : Blocks.WARPED_WART_BLOCK.defaultBlockState();
+            case BASALT_DELTAS -> hashMod8 == 0
+                    ? Blocks.BASALT.defaultBlockState()
+                    : Blocks.BLACKSTONE.defaultBlockState();
             case TEMPERATE -> fallback;
         };
     }

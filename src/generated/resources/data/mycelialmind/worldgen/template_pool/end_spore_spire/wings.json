@@ -26,6 +26,15 @@
         "projection": "rigid"
       },
       "weight": 2
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mycelialmind:end_spore_spire/chorus_incubator",
+        "processors": "mycelialmind:end_spire_degrade",
+        "projection": "rigid"
+      },
+      "weight": 2
     }
   ],
   "fallback": "mycelialmind:end_spore_spire/caps"
