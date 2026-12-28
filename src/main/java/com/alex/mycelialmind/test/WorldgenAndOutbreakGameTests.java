@@ -2957,4 +2957,63 @@ public final class WorldgenAndOutbreakGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_doctrine_fortification")
+    public static void doctrineFortificationProcessorAndNewStructureTemplatesWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(
+                com.alex.mycelialmind.registry.ModStructures.DOCTRINE_FORTIFICATION_PROCESSOR.get() != null,
+                "DOCTRINE_FORTIFICATION_PROCESSOR must be registered.");
+
+        var crucibleTemplate = level.getStructureManager()
+                .get(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "nether_breach/cauterized_crucible"));
+        helper.assertTrue(
+                crucibleTemplate.isPresent() && crucibleTemplate.get().getSize().getX() == 11,
+                "nether_breach/cauterized_crucible.nbt must load with expected 11-wide footprint.");
+        var bridgeTemplate = level.getStructureManager()
+                .get(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "end_spore_spire/resonance_bridge"));
+        helper.assertTrue(
+                bridgeTemplate.isPresent() && bridgeTemplate.get().getSize().getZ() == 11,
+                "end_spore_spire/resonance_bridge.nbt must load with expected 11-long footprint.");
+
+        BlockPos stride10 = BlockPos.ZERO;
+        var settings = new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings();
+        var siegeProc = new com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor(
+                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT);
+        var blackstoneInfo =
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                        stride10, Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState(), null);
+        var siegeOut = siegeProc.processBlock(level, stride10, stride10, blackstoneInfo, blackstoneInfo, settings);
+        helper.assertTrue(
+                siegeOut != null && siegeOut.state().is(ModBlocks.CHITIN_PILLAR.get()),
+                "SIEGE_ASSAULT must fortify blackstone bricks into chitin_pillar at stride 10.");
+
+        var huntProc = new com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor(
+                com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT);
+        var purpurInfo =
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                        stride10, Blocks.PURPUR_BLOCK.defaultBlockState(), null);
+        var huntOut = huntProc.processBlock(level, stride10, stride10, purpurInfo, purpurInfo, settings);
+        helper.assertTrue(
+                huntOut != null && huntOut.state().is(ModBlocks.CREEPING_MYCELIUM.get()),
+                "ADAPTIVE_HUNT must seed creeping_mycelium on purpur_block at stride 5.");
+
+        var recoveryProc = new com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor(
+                com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY);
+        var basaltInfo =
+                new net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo(
+                        stride10, Blocks.POLISHED_BASALT.defaultBlockState(), null);
+        var recoveryOut = recoveryProc.processBlock(level, stride10, stride10, basaltInfo, basaltInfo, settings);
+        helper.assertTrue(
+                recoveryOut != null && recoveryOut.state().is(ModBlocks.LUMINESCENT_AMBER_VEIN.get()),
+                "RECOVERY must embed luminescent_amber_vein into polished_basalt at stride 4.");
+
+        var dormantProc = new com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor(
+                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT);
+        var dormantOut = dormantProc.processBlock(level, stride10, stride10, blackstoneInfo, blackstoneInfo, settings);
+        helper.assertTrue(
+                dormantOut != null && dormantOut.state().is(Blocks.POLISHED_BLACKSTONE_BRICKS),
+                "DORMANT doctrine must preserve masonry untouched.");
+        helper.succeed();
+    }
 }

@@ -26,6 +26,15 @@
         "projection": "rigid"
       },
       "weight": 2
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mycelialmind:nether_breach/cauterized_crucible",
+        "processors": "mycelialmind:nether_breach_degrade",
+        "projection": "rigid"
+      },
+      "weight": 2
     }
   ],
   "fallback": "mycelialmind:nether_breach/caps"

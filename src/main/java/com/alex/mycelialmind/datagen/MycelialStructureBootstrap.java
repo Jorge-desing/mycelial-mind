@@ -3,6 +3,7 @@ package com.alex.mycelialmind.datagen;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.world.ModWorldgenKeys;
 import com.alex.mycelialmind.world.structure.ArchitecturalAccentProcessor;
+import com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor;
 import com.alex.mycelialmind.world.structure.EndSpireStructure;
 import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
 import com.alex.mycelialmind.world.structure.HiveSanctumStructure;
@@ -77,6 +78,7 @@ public final class MycelialStructureBootstrap {
                         new MycelialBiomeDegradeProcessor(),
                         new ArchitecturalAccentProcessor(),
                         new EpigeneticStratumProcessor(),
+                        new DoctrineFortificationProcessor(),
                         organicWeathering,
                         new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE))));
 
@@ -98,6 +100,7 @@ public final class MycelialStructureBootstrap {
                 new StructureProcessorList(List.of(
                         new MycelialFluidClearProcessor(),
                         new MycelialFoundationPillarProcessor(),
+                        new DoctrineFortificationProcessor(),
                         netherWeathering,
                         new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE))));
 
@@ -115,6 +118,7 @@ public final class MycelialStructureBootstrap {
                 new StructureProcessorList(List.of(
                         new MycelialFluidClearProcessor(),
                         new MycelialFoundationPillarProcessor(),
+                        new DoctrineFortificationProcessor(),
                         endWeathering,
                         new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE))));
     }
@@ -233,6 +237,10 @@ public final class MycelialStructureBootstrap {
                                 Pair.of(
                                         StructurePoolElement.single(
                                                 "mycelialmind:nether_breach/magma_conduit", netherDegrade),
+                                        2),
+                                Pair.of(
+                                        StructurePoolElement.single(
+                                                "mycelialmind:nether_breach/cauterized_crucible", netherDegrade),
                                         2)),
                         Projection.RIGID));
         context.register(
@@ -251,6 +259,10 @@ public final class MycelialStructureBootstrap {
                                 Pair.of(
                                         StructurePoolElement.single(
                                                 "mycelialmind:nether_breach/magma_conduit", netherDegrade),
+                                        2),
+                                Pair.of(
+                                        StructurePoolElement.single(
+                                                "mycelialmind:nether_breach/cauterized_crucible", netherDegrade),
                                         2)),
                         Projection.RIGID));
         context.register(
@@ -274,9 +286,15 @@ public final class MycelialStructureBootstrap {
                 ModWorldgenKeys.END_SPIRE_BRIDGES,
                 new StructureTemplatePool(
                         endCaps,
-                        List.of(Pair.of(
-                                StructurePoolElement.single("mycelialmind:end_spore_spire/void_bridge", endDegrade),
-                                4)),
+                        List.of(
+                                Pair.of(
+                                        StructurePoolElement.single(
+                                                "mycelialmind:end_spore_spire/void_bridge", endDegrade),
+                                        4),
+                                Pair.of(
+                                        StructurePoolElement.single(
+                                                "mycelialmind:end_spore_spire/resonance_bridge", endDegrade),
+                                        3)),
                         Projection.RIGID));
         context.register(
                 ModWorldgenKeys.END_SPIRE_WINGS,

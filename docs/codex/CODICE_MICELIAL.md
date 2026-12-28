@@ -1010,7 +1010,7 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puert
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.2] Megaestructuras End-Game (2/5)
 
-• **Procesadores Jigsaw:** `fluid_clear`, `foundation_pillar` y `biome_degrade` sanean fluidos, cimentan pilares y adaptan biomas.
+• **Procesadores Jigsaw:** `fluid_clear`, `foundation_pillar`, `biome_degrade` y `doctrine_fortification` sanean fluidos, cimentan pilares, adaptan biomas y mutan la mampostería según la `HiveDoctrine` activa.
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.3] Megaestructuras End-Game (3/5)
 
@@ -1022,7 +1022,7 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puert
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.5] Megaestructuras End-Game (5/5)
 
-• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 6 piezas Jigsaw, botín `nether_breach_reliquary`) y `end_spore_spire` (`end_spire_piece`, 6 piezas Jigsaw en el anillo exterior, botín `end_spire_vault`).
+• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 7 piezas Jigsaw incl. `cauterized_crucible`, botín `nether_breach_reliquary`) y `end_spore_spire` (`end_spire_piece`, 7 piezas Jigsaw en el anillo exterior incl. `resonance_bridge`, botín `end_spire_vault`).
 
 <a id="cap6-homeostasis_dimensional"></a>
 ### 4. Homeostasis Dimensional y Quistes

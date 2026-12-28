@@ -32,8 +32,8 @@ Usa esta skill para crear, ampliar o depurar **dimensiones, biomas, features, su
   - Algoritmos e homeostasis: `WfcCavernLayout` (`11` tiles direccionales + `verifyAdjacency`), `MycelialFastNoise` / `FastNoiseLite`, `MycelialSpatialBitset`, `DimensionalHomeostasisEngine`, `DimensionalHomeostasisDirector`, `SinkholeEcosystemEngine`, `ChunkEpigeneticsData`, `WorldgenAuditEngine` (incluye telemetría `epigenetics` y `sinkhole_ecosystem`).
 - **Estructuras (`world/structure/`):**
   - Estructuras: `HiveSanctumStructure`, `MatriarchCitadelStructure`, `TwistedCitadelStructure`, `NetherBreachStructure`, `EndSpireStructure`, `AbstractMycelialJigsawStructure`, `AbstractGuardedStructurePiece`, `StructureProgressionPolicy`.
-  - `5` procesadores custom: `MycelialBiomeDegradeProcessor`, `MycelialFluidClearProcessor`, `MycelialFoundationPillarProcessor`, `ArchitecturalAccentProcessor`, `EpigeneticStratumProcessor`.
-  - `31` plantillas `.nbt` en `src/main/resources/data/mycelialmind/structure/` construidas por `scripts/build_structures.py` (`run_structure_studio`).
+  - `6` procesadores custom: `MycelialBiomeDegradeProcessor`, `MycelialFluidClearProcessor`, `MycelialFoundationPillarProcessor`, `ArchitecturalAccentProcessor`, `EpigeneticStratumProcessor`, `DoctrineFortificationProcessor`.
+  - `32` plantillas `.nbt` en `src/main/resources/data/mycelialmind/structure/` construidas por `scripts/build_structures.py` (`run_structure_studio`).
 - **Trampa `1.21.1` en `WorldGenLevel`:** usa `!level.isOutsideBuildHeight(pos)` (no existe `isInWorldBounds(BlockPos)`).
 
 ## 3. Playbooks para Futuras Funciones

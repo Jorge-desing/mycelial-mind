@@ -1018,4 +1018,18 @@ class HiveWorldgenAndTerrainUnitTest {
         assertEquals(1, sinkJson.get("purified_updraft_vents").getAsInt());
         assertEquals(7, sinkJson.get("root_sap_moss_blocks").getAsInt());
     }
+
+    @Test
+    void doctrineFortificationProcessorDeterministicStrideAndCodecExist() {
+        assertNotNull(com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor.CODEC);
+        assertFalse(com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor.shouldMutate(
+                new BlockPos(0, 64, 0), 0L));
+        BlockPos origin = new BlockPos(0, 0, 0);
+        assertTrue(com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor.shouldMutate(origin, 5L));
+        boolean same = com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor.shouldMutate(
+                        new BlockPos(7, 13, 19), 5L)
+                == com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor.shouldMutate(
+                        new BlockPos(7, 13, 19), 5L);
+        assertTrue(same);
+    }
 }

@@ -1079,6 +1079,29 @@ def build_nether_breach_cap() -> StructureBuilder:
     return s
 
 
+def build_nether_cauterized_crucible() -> StructureBuilder:
+    s = StructureBuilder(11, 11, 11)
+    _carve_themed_room(
+        s,
+        "minecraft:polished_blackstone_bricks",
+        "minecraft:polished_basalt",
+        "mycelialmind:mycelial_arch_brick",
+    )
+    for x in (2, 8):
+        for z in (2, 8):
+            for y in range(1, 10):
+                s.set(x, y, z, "mycelialmind:chitin_pillar", {"axis": "y"})
+    s.fill(4, 0, 4, 6, 0, 6, "minecraft:magma_block")
+    s.set(5, 0, 5, "mycelialmind:luminescent_amber_vein")
+    s.set(5, 1, 5, "mycelialmind:spore_vent")
+    s.set(3, 0, 5, "mycelialmind:creeping_mycelium")
+    s.set(7, 0, 5, "mycelialmind:creeping_mycelium")
+    s.chest(5, 1, 2, "south", [], loot_table="mycelialmind:chests/nether_breach_reliquary")
+    _open_z_doorway(s, 5, 10)
+    s.jigsaw(5, 1, 10, "south", "mycelialmind:nether_breach/caps", name="mycelialmind:nether_socket")
+    return s
+
+
 def build_end_spire_keep() -> StructureBuilder:
     s = StructureBuilder(13, 21, 13)
     _carve_themed_room(s, "minecraft:end_stone_bricks", "minecraft:purpur_block", "mycelialmind:mycelial_arch_brick")
@@ -1188,6 +1211,25 @@ def build_end_spire_cap() -> StructureBuilder:
     return s
 
 
+def build_end_resonance_bridge() -> StructureBuilder:
+    s = StructureBuilder(7, 9, 11)
+    _carve_themed_room(s, "minecraft:end_stone_bricks", "minecraft:purpur_block", "mycelialmind:mycelial_arch_brick")
+    for z in (2, 5, 8):
+        for y in range(1, 8):
+            s.set(1, y, z, "mycelialmind:chitin_pillar", {"axis": "y"})
+            s.set(5, y, z, "mycelialmind:chitin_pillar", {"axis": "y"})
+        s.set(1, 4, z, "mycelialmind:spore_bulb")
+        s.set(5, 4, z, "mycelialmind:spore_bulb")
+        s.set(3, 7, z, "minecraft:amethyst_block")
+    for z in (3, 5, 7):
+        s.set(3, 0, z, "mycelialmind:luminescent_amber_vein")
+    _open_z_doorway(s, 3, 10)
+    _open_z_doorway(s, 3, 0)
+    s.jigsaw(3, 1, 10, "south", "mycelialmind:end_spore_spire/bridges", name="mycelialmind:end_socket")
+    s.jigsaw(3, 1, 0, "north", "mycelialmind:end_spore_spire/wings", name="mycelialmind:end_socket")
+    return s
+
+
 def _emit_group(rel_dir: str, pieces: dict[str, StructureBuilder], output_dir: str) -> None:
     target_dir = os.path.join(output_dir, rel_dir)
     os.makedirs(target_dir, exist_ok=True)
@@ -1231,11 +1273,13 @@ def main() -> None:
         "pyro_barracks.nbt": build_nether_pyro_barracks(),
         "magma_conduit.nbt": build_nether_magma_conduit(),
         "watchtower_keep.nbt": build_nether_watchtower_keep(),
+        "cauterized_crucible.nbt": build_nether_cauterized_crucible(),
         "breach_cap.nbt": build_nether_breach_cap(),
     }, output_dir)
     _emit_group("end_spore_spire", {
         "spire_keep.nbt": build_end_spire_keep(),
         "void_bridge.nbt": build_end_void_bridge(),
+        "resonance_bridge.nbt": build_end_resonance_bridge(),
         "resonance_observatory.nbt": build_end_resonance_observatory(),
         "void_crypt.nbt": build_end_void_crypt(),
         "purpur_bastion.nbt": build_end_purpur_bastion(),

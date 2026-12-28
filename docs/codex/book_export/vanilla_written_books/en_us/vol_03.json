@@ -44,7 +44,7 @@
         "raw": "`secret_reliquary`."
       },
       {
-        "raw": "Endgame\nMegastructures (2/5)\n• Jigsaw Processors:\n`fluid_clear`,\n`foundation_pillar`,\nand `biome_degrade`\nclear fluids, anchor\npillars, and weather\nblocks by biome."
+        "raw": "Endgame\nMegastructures (2/5)\n• Jigsaw Processors:\n`fluid_clear`,\n`foundation_pillar`,\n`biome_degrade`, and\n`doctrine_fortification`\nclear fluids, anchor\npillars, weather blocks\nby biome, and mutate\nmasonry by active\n`HiveDoctrine`."
       },
       {
         "raw": "Endgame\nMegastructures (3/5)\n• `matriarch_citadel`\n(`matriarch_citadel_pi\nece`): features\n`AMBER` & `CRIMSON`\nchapels\n(`citadel_*_chapel`),\nRoyal Apse\n(`citadel_royal_crypt`\n), and persistent\n`spore_behemoth` + 2\n`colony_warden`\nguardians."
@@ -56,10 +56,10 @@
         "raw": "`sentinel_cloister`)\nadapted to your\npalette and chunk\nepigenetics."
       },
       {
-        "raw": "Endgame\nMegastructures (5/5)\n• Nether & End:\n`nether_mycelial_brea\nch`\n(`nether_breach_piec\ne`, 6 Jigsaw pieces,\n`nether_breach_reliqu\nary` loot) and\n`end_spore_spire`\n(`end_spire_piece`, 6\nouter-ring Jigsaw\npieces,\n`end_spire_vault`"
+        "raw": "Endgame\nMegastructures (5/5)\n• Nether & End:\n`nether_mycelial_brea\nch`\n(`nether_breach_piec\ne`, 7 Jigsaw pieces\nincl.\n`cauterized_crucible`,\n`nether_breach_reliqu\nary` loot) and\n`end_spore_spire`\n(`end_spire_piece`, 7\nouter-ring Jigsaw"
       },
       {
-        "raw": "loot)."
+        "raw": "pieces incl.\n`resonance_bridge`,\n`end_spire_vault`\nloot)."
       },
       {
         "raw": "Cap.6: Dimensional\nHomeostasis & Cysts\nDimension Immune\nSystem (1/4)\n• 3 Stages\n(`HomeostasisStage`):\n`STABLE` (<40),\n`IRRITATED` (>=40) &\n`IMMUNE_RESPONSE`\n(>=70; cytokine >=85).\nBlasts, Pylon spam &\nMatriarch P2 (+20)\nraise chunk"

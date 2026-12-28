@@ -8,6 +8,15 @@
         "projection": "rigid"
       },
       "weight": 4
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mycelialmind:end_spore_spire/resonance_bridge",
+        "processors": "mycelialmind:end_spire_degrade",
+        "projection": "rigid"
+      },
+      "weight": 3
     }
   ],
   "fallback": "mycelialmind:end_spore_spire/caps"

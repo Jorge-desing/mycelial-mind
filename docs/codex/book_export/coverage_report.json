@@ -62,8 +62,8 @@
       "missing": 0
     },
     "structures": {
-      "expected": 15,
-      "covered": 15,
+      "expected": 16,
+      "covered": 16,
       "missing": 0
     },
     "memory_types": {

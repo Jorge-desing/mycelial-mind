@@ -900,6 +900,7 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                 "mycelialmind:end_spire_piece",
                 "mycelialmind:architectural_accent",
                 "mycelialmind:epigenetic_stratum",
+                "mycelialmind:doctrine_fortification",
                 "mycelialmind:fluid_clear",
                 "mycelialmind:foundation_pillar",
                 "mycelialmind:biome_degrade",
@@ -917,8 +918,8 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "`ossuary_crypt`, `spore_vault`, `quarantine_ward`, `tactical_gallery`, `vertical_shaft` & `secret_reliquary`.",
                         ),
                         (
-                            "• **Procesadores Jigsaw:** `fluid_clear`, `foundation_pillar` y `biome_degrade` sanean fluidos, cimentan pilares y adaptan biomas.",
-                            "• **Jigsaw Processors:** `fluid_clear`, `foundation_pillar`, and `biome_degrade` clear fluids, anchor pillars, and weather blocks by biome.",
+                            "• **Procesadores Jigsaw:** `fluid_clear`, `foundation_pillar`, `biome_degrade` y `doctrine_fortification` sanean fluidos, cimentan pilares, adaptan biomas y mutan la mampostería según la `HiveDoctrine` activa.",
+                            "• **Jigsaw Processors:** `fluid_clear`, `foundation_pillar`, `biome_degrade`, and `doctrine_fortification` clear fluids, anchor pillars, weather blocks by biome, and mutate masonry by active `HiveDoctrine`.",
                         ),
                         (
                             "• **`matriarch_citadel` (`matriarch_citadel_piece`):** incluye capillas `AMBER` y "
@@ -935,10 +936,10 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "in Deep Mycelium using `.nbt` templates (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adapted to your palette and chunk epigenetics.",
                         ),
                         (
-                            "• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 6 piezas Jigsaw, botín `nether_breach_reliquary`) "
-                            "y `end_spore_spire` (`end_spire_piece`, 6 piezas Jigsaw en el anillo exterior, botín `end_spire_vault`).",
-                            "• **Nether & End:** `nether_mycelial_breach` (`nether_breach_piece`, 6 Jigsaw pieces, `nether_breach_reliquary` loot) "
-                            "and `end_spore_spire` (`end_spire_piece`, 6 outer-ring Jigsaw pieces, `end_spire_vault` loot).",
+                            "• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 7 piezas Jigsaw incl. `cauterized_crucible`, botín `nether_breach_reliquary`) "
+                            "y `end_spore_spire` (`end_spire_piece`, 7 piezas Jigsaw en el anillo exterior incl. `resonance_bridge`, botín `end_spire_vault`).",
+                            "• **Nether & End:** `nether_mycelial_breach` (`nether_breach_piece`, 7 Jigsaw pieces incl. `cauterized_crucible`, `nether_breach_reliquary` loot) "
+                            "and `end_spore_spire` (`end_spire_piece`, 7 outer-ring Jigsaw pieces incl. `resonance_bridge`, `end_spire_vault` loot).",
                         ),
                     ],
                 )

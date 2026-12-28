@@ -7,6 +7,9 @@
       "processor_type": "mycelialmind:foundation_pillar"
     },
     {
+      "processor_type": "mycelialmind:doctrine_fortification"
+    },
+    {
       "processor_type": "minecraft:rule",
       "rules": [
         {

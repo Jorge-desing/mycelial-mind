@@ -2,6 +2,7 @@ package com.alex.mycelialmind.registry;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.world.structure.ArchitecturalAccentProcessor;
+import com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor;
 import com.alex.mycelialmind.world.structure.EndSpirePiece;
 import com.alex.mycelialmind.world.structure.EndSpireStructure;
 import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
@@ -86,6 +87,11 @@ public final class ModStructures {
     public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<EpigeneticStratumProcessor>>
             EPIGENETIC_STRATUM_PROCESSOR =
                     STRUCTURE_PROCESSORS.register("epigenetic_stratum", () -> () -> EpigeneticStratumProcessor.CODEC);
+
+    public static final DeferredHolder<
+                    StructureProcessorType<?>, StructureProcessorType<DoctrineFortificationProcessor>>
+            DOCTRINE_FORTIFICATION_PROCESSOR = STRUCTURE_PROCESSORS.register(
+                    "doctrine_fortification", () -> () -> DoctrineFortificationProcessor.CODEC);
 
     private ModStructures() {}
 

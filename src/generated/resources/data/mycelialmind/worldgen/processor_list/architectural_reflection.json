@@ -16,6 +16,9 @@
       "processor_type": "mycelialmind:epigenetic_stratum"
     },
     {
+      "processor_type": "mycelialmind:doctrine_fortification"
+    },
+    {
       "processor_type": "minecraft:rule",
       "rules": [
         {
