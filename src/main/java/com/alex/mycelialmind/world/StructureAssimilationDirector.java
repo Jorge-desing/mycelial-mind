@@ -3,6 +3,7 @@ package com.alex.mycelialmind.world;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.StructureAssimilationEngine;
 import com.alex.mycelialmind.hive.StructureAssimilationEngine.AssimilationStage;
@@ -83,6 +84,15 @@ public final class StructureAssimilationDirector {
 
     public static void tickHostileNodeAssimilation(
             ServerLevel level, BlockPos pos, SynapticNodeBlockEntity node, PurificationZoneTracker tracker) {
+        tickHostileNodeAssimilation(level, pos, node, tracker, 0);
+    }
+
+    public static void tickHostileNodeAssimilation(
+            ServerLevel level,
+            BlockPos pos,
+            SynapticNodeBlockEntity node,
+            PurificationZoneTracker tracker,
+            int linkedHostileNodes) {
         if (!MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED)
                 || !level.hasChunkAt(pos)
                 || tracker.isProtected(pos)) {
@@ -95,8 +105,19 @@ public final class StructureAssimilationDirector {
         if (archetype == StructureArchetype.NONE) {
             archetype = detectArchetype(level, pos);
         }
+        HiveMindSavedData hive = HiveMindSavedData.get(level);
+        HiveProgressionTier effectiveTier =
+                HiveProgressionTier.resolveEffectiveTier(hive.getThreatLevel(), hive.getHighestTierReached());
+        boolean inRemission = hive.isMatriarchRemissionActive(now);
         float delta = StructureAssimilationEngine.computeAdvanceDelta(
-                archetype, false, data.isAssimilationCauterized(now), data.getSporeSaturation());
+                archetype,
+                false,
+                data.isAssimilationCauterized(now),
+                data.getSporeSaturation(),
+                data.getPurificationTrauma(),
+                effectiveTier,
+                inRemission,
+                linkedHostileNodes);
         if (delta <= 0.0F) {
             return;
         }

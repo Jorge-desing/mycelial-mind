@@ -754,6 +754,15 @@ class NeoForgeNativeIntegrationTest {
         assertEquals(
                 15,
                 com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(village, 100.0F, false));
+        assertEquals(11, com.alex.mycelialmind.util.MycelialRedstoneTelemetry.hostileNodeSignal(0.0D, 0, 11));
+        assertEquals(15, com.alex.mycelialmind.util.MycelialRedstoneTelemetry.hostileNodeSignal(100.0D, 0, 6));
+
+        var chunkData = new com.alex.mycelialmind.world.ChunkEpigeneticsData();
+        chunkData.setStructureAssimilation(village, 50.0F, 100L);
+        assertEquals(0.0F, chunkData.applyAssimilationPassiveDecay(1500L, true), 1.0e-6F);
+        float drained = chunkData.applyAssimilationPassiveDecay(2500L, false);
+        assertEquals(4.0F, drained, 1.0e-4F);
+        assertEquals(46.0F, chunkData.getAssimilationProgress(), 1.0e-4F);
 
         assertFalse(com.alex.mycelialmind.hive.StructureAssimilationEngine.evaluatePurification(village, 39.99F)
                 .collapsed());

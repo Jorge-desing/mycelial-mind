@@ -188,6 +188,22 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         this.lastUpdatedTick = Math.max(this.lastUpdatedTick, gameTick);
     }
 
+    public float applyAssimilationPassiveDecay(long currentTick, boolean hasActiveHostileNode) {
+        if (this.lastUpdatedTick <= 0L) {
+            this.lastUpdatedTick = Math.max(0L, currentTick);
+            return 0.0F;
+        }
+        long elapsed = Math.max(0L, currentTick - this.lastUpdatedTick);
+        float decay = StructureAssimilationEngine.computePassiveDecay(
+                this.assimilationProgress, elapsed, hasActiveHostileNode, isAssimilationCauterized(currentTick));
+        if (decay <= 0.0F) {
+            return 0.0F;
+        }
+        this.assimilationProgress = Math.max(0.0F, this.assimilationProgress - decay);
+        this.lastUpdatedTick = Math.max(this.lastUpdatedTick, currentTick);
+        return decay;
+    }
+
     public void applyPassiveDecay(long currentTick) {
         if (this.lastUpdatedTick <= 0L) {
             this.lastUpdatedTick = Math.max(0L, currentTick);
@@ -196,6 +212,11 @@ public class ChunkEpigeneticsData implements INBTSerializable<CompoundTag> {
         long elapsed = currentTick - this.lastUpdatedTick;
         if (elapsed < DECAY_INTERVAL_TICKS) {
             return;
+        }
+        float assimilationDecay = StructureAssimilationEngine.computePassiveDecay(
+                this.assimilationProgress, elapsed, false, isAssimilationCauterized(currentTick));
+        if (assimilationDecay > 0.0F) {
+            this.assimilationProgress = Math.max(0.0F, this.assimilationProgress - assimilationDecay);
         }
         long intervals = elapsed / DECAY_INTERVAL_TICKS;
         float decay = intervals * 1.0F;

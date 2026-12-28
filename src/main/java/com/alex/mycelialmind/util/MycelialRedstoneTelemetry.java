@@ -63,6 +63,12 @@ public final class MycelialRedstoneTelemetry {
         return (int) Math.round(norm * 15.0D);
     }
 
+    public static int hostileNodeSignal(double volatileTotal, int biomassCharge, int assimilationSignal) {
+        int base = hostileNodeSignal(volatileTotal, biomassCharge);
+        int clampedAssim = Math.max(0, Math.min(15, assimilationSignal));
+        return Math.max(base, clampedAssim);
+    }
+
     public static int antibodyCystSignal(boolean active, double chunkStress, int adjacentCysts) {
         if (!active) {
             return 0;

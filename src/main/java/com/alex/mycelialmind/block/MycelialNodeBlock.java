@@ -107,7 +107,19 @@ public class MycelialNodeBlock extends Block implements ServerTickingEntityBlock
             if (nodeType() == SynapticNodeType.SYMBIOTIC) {
                 return MycelialRedstoneTelemetry.symbioticNodeSignal(be.getSymbioticStability());
             }
-            return MycelialRedstoneTelemetry.hostileNodeSignal(be.getVolatileTotal(), be.getBiomassCharge());
+            int assimilationSignal = 0;
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
+                    && com.alex.mycelialmind.config.MycelialConfig.readBooleanSafe(
+                            com.alex.mycelialmind.config.MycelialConfig.CHUNK_EPIGENETICS_ENABLED)
+                    && serverLevel.hasChunkAt(pos)) {
+                var epigenetics = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(serverLevel, pos);
+                assimilationSignal = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(
+                        epigenetics.getAssimilatedArchetype(),
+                        epigenetics.getAssimilationProgress(),
+                        epigenetics.isAssimilationCauterized(serverLevel.getGameTime()));
+            }
+            return MycelialRedstoneTelemetry.hostileNodeSignal(
+                    be.getVolatileTotal(), be.getBiomassCharge(), assimilationSignal);
         }
         return 0;
     }

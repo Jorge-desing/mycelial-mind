@@ -585,11 +585,12 @@ public final class DamageTelemetryTracker {
                     0.03D);
         }
         boolean passiveDot = isPassiveDotDamage(source);
+        double assimilationMult = resolveStructureAssimilationMultiplier(serverLevel, mob.blockPosition());
         SynapticMemoryRouter.routeStimulus(
                 serverLevel,
                 mob.blockPosition(),
                 stimulus,
-                dealt * relayMult * symbiosisMult * resolveStimulusWeightMultiplier(source),
+                dealt * relayMult * symbiosisMult * assimilationMult * resolveStimulusWeightMultiplier(source),
                 passiveDot);
         if (dealt >= 4.0F) {
             hive.recordCombatHotspot(
@@ -603,6 +604,15 @@ public final class DamageTelemetryTracker {
         }
         notifyNewEvolutions(serverLevel, mob.blockPosition(), prevT2, prevSyn, hive);
         notifyTierAdvancement(serverLevel, hive);
+    }
+
+    private static double resolveStructureAssimilationMultiplier(ServerLevel serverLevel, BlockPos pos) {
+        if (!MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED) || !serverLevel.hasChunkAt(pos)) {
+            return 1.0D;
+        }
+        ChunkEpigeneticsData epigenetics = ChunkEpigeneticsData.get(serverLevel, pos);
+        return StructureAssimilationEngine.computeThreatMultiplier(
+                epigenetics.getAssimilatedArchetype(), epigenetics.getAssimilationProgress());
     }
 
     private static void applyMeleeThornsCounter(

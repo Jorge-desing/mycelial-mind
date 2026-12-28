@@ -238,7 +238,33 @@ public final class MycelialCommands {
                                         BlockPos.containing(ctx.getSource().getPosition())))
                                 .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(ctx -> purifyAssimilationCmd(
-                                                ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos"))))))
+                                                ctx.getSource(), BlockPosArgument.getLoadedBlockPos(ctx, "pos")))))
+                        .then(Commands.literal("decay")
+                                .requires(src ->
+                                        MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
+                                .executes(ctx -> decayAssimilationCmd(
+                                        ctx.getSource(),
+                                        2400,
+                                        BlockPos.containing(ctx.getSource().getPosition())))
+                                .then(Commands.argument("ticks", IntegerArgumentType.integer(1200, 72000))
+                                        .executes(ctx -> decayAssimilationCmd(
+                                                ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "ticks"),
+                                                BlockPos.containing(
+                                                        ctx.getSource().getPosition())))
+                                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                                .executes(ctx -> decayAssimilationCmd(
+                                                        ctx.getSource(),
+                                                        IntegerArgumentType.getInteger(ctx, "ticks"),
+                                                        BlockPosArgument.getLoadedBlockPos(ctx, "pos"))))))
+                        .then(Commands.literal("scan")
+                                .requires(src ->
+                                        MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_STATUS))
+                                .executes(ctx -> scanAssimilationCmd(ctx.getSource(), 2))
+                                .then(Commands.argument("radiusChunks", IntegerArgumentType.integer(1, 6))
+                                        .executes(ctx -> scanAssimilationCmd(
+                                                ctx.getSource(),
+                                                IntegerArgumentType.getInteger(ctx, "radiusChunks"))))))
                 .then(Commands.literal("filament")
                         .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("anchorA", BlockPosArgument.blockPos())
@@ -3219,17 +3245,23 @@ public final class MycelialCommands {
         var detected = com.alex.mycelialmind.world.StructureAssimilationDirector.detectArchetype(level, pos);
         var stage =
                 com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(data.getAssimilationProgress());
+        int comparator = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(
+                archetype, data.getAssimilationProgress(), data.isAssimilationCauterized(now));
+        double threatMult = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeThreatMultiplier(
+                archetype, data.getAssimilationProgress());
         return pass(
                 source,
                 String.format(
-                        "[Mycelial Assimilation] chunk=(%d,%d) archetype=%s detected=%s stage=%s progress=%.1f%% cauterized=%s",
+                        "[Mycelial Assimilation] chunk=(%d,%d) archetype=%s detected=%s stage=%s progress=%.1f%% cauterized=%s comparator=%d threatMult=%.2fx",
                         chunk.getPos().x,
                         chunk.getPos().z,
                         archetype.id(),
                         detected.id(),
                         stage.id(),
                         data.getAssimilationProgress(),
-                        data.isAssimilationCauterized(now)));
+                        data.isAssimilationCauterized(now),
+                        comparator,
+                        threatMult));
     }
 
     private static int setAssimilationCmd(
@@ -3274,6 +3306,54 @@ public final class MycelialCommands {
                         outcome.cauterizeDurationTicks()));
     }
 
+    private static int decayAssimilationCmd(CommandSourceStack source, int ticks, BlockPos pos) {
+        ServerLevel level = source.getLevel();
+        var chunk = level.getChunkAt(pos);
+        var data = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
+        long targetTick = level.getGameTime() + ticks;
+        float drained = data.applyAssimilationPassiveDecay(targetTick, false);
+        chunk.setUnsaved(true);
+        var stage =
+                com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(data.getAssimilationProgress());
+        return pass(
+                source,
+                String.format(
+                        "[Mycelial Assimilation] chunk=(%d,%d) decayed=%.1f%% -> progress=%.1f%% stage=%s",
+                        chunk.getPos().x, chunk.getPos().z, drained, data.getAssimilationProgress(), stage.id()));
+    }
+
+    private static int scanAssimilationCmd(CommandSourceStack source, int radiusChunks) {
+        ServerLevel level = source.getLevel();
+        var center = level.getChunkAt(BlockPos.containing(source.getPosition())).getPos();
+        long now = level.getGameTime();
+        var hits = new java.util.ArrayList<String>();
+        for (int dx = -radiusChunks; dx <= radiusChunks; dx++) {
+            for (int dz = -radiusChunks; dz <= radiusChunks; dz++) {
+                int cx = center.x + dx;
+                int cz = center.z + dz;
+                if (!level.hasChunk(cx, cz)) {
+                    continue;
+                }
+                var data =
+                        level.getChunk(cx, cz).getData(com.alex.mycelialmind.registry.ModAttachments.CHUNK_EPIGENETICS);
+                var arch = data.getAssimilatedArchetype();
+                if (arch == com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.NONE
+                        && !data.isAssimilationCauterized(now)) {
+                    continue;
+                }
+                String state = data.isAssimilationCauterized(now)
+                        ? "cauterized"
+                        : String.format("%.0f%%", data.getAssimilationProgress());
+                hits.add(String.format("(%d,%d):%s@%s", cx, cz, arch.id(), state));
+            }
+        }
+        return pass(
+                source,
+                String.format(
+                        "[Mycelial Assimilation] Scan r=%d chunks -> %d active [%s]",
+                        radiusChunks, hits.size(), hits.isEmpty() ? "none" : String.join(", ", hits)));
+    }
+
     private static int verifyAssimilation(CommandSourceStack source) {
         ServerLevel level = source.getLevel();
         BlockPos pos = BlockPos.containing(source.getPosition());
@@ -3286,6 +3366,24 @@ public final class MycelialCommands {
         long tick = level.getGameTime();
         try {
             data.reset();
+            float baseDelta = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(
+                    com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM,
+                    false,
+                    false,
+                    40.0F,
+                    0.0F,
+                    com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
+                    false,
+                    0);
+            float linkedDelta = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeAdvanceDelta(
+                    com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM,
+                    false,
+                    false,
+                    40.0F,
+                    0.0F,
+                    com.alex.mycelialmind.hive.HiveProgressionTier.AWAKENED,
+                    false,
+                    2);
             data.setStructureAssimilation(
                     com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.ANCIENT_SANCTUM,
                     45.0F,
@@ -3297,23 +3395,26 @@ public final class MycelialCommands {
             boolean hijackedOk = com.alex.mycelialmind.hive.StructureAssimilationEngine.stageForProgress(
                             data.getAssimilationProgress())
                     == com.alex.mycelialmind.hive.StructureAssimilationEngine.AssimilationStage.HIJACKED;
+            int comparator = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(
+                    data.getAssimilatedArchetype(), data.getAssimilationProgress(), false);
+            float decayed = data.applyAssimilationPassiveDecay(tick + 1201L, false);
             var outcome = com.alex.mycelialmind.world.StructureAssimilationDirector.tryPurifyAssimilatedChunk(
                     level, pos, null);
             boolean purifiedOk = outcome.collapsed()
                     && data.getAssimilationProgress() == 0.0F
-                    && data.isAssimilationCauterized(tick + 2L);
-            if (!hijackedOk || !purifiedOk) {
+                    && data.isAssimilationCauterized(tick + 1202L);
+            if (!(linkedDelta > baseDelta) || !hijackedOk || comparator < 11 || decayed <= 0.0F || !purifiedOk) {
                 return fail(
                         source,
                         String.format(
-                                "[Mycelial Verify] assimilation failed: hijacked=%s purified=%s",
-                                hijackedOk, purifiedOk));
+                                "[Mycelial Verify] assimilation failed: linked=%s hijacked=%s comp=%d decayed=%.1f purified=%s",
+                                linkedDelta > baseDelta, hijackedOk, comparator, decayed, purifiedOk));
             }
             return pass(
                     source,
                     String.format(
-                            "[Mycelial Verify] assimilation PASSED (chunk=%d,%d, cleared=%.1f%%).",
-                            chunk.getPos().x, chunk.getPos().z, outcome.clearedProgress()));
+                            "[Mycelial Verify] assimilation PASSED (chunk=%d,%d, comp=%d, decayed=%.1f, cleared=%.1f%%).",
+                            chunk.getPos().x, chunk.getPos().z, comparator, decayed, outcome.clearedProgress()));
         } finally {
             data.deserializeNBT(level.registryAccess(), snapshot);
             chunk.setUnsaved(true);

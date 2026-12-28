@@ -696,13 +696,25 @@ public final class NeoForgeWave4GameTests {
                 var tracker = com.alex.mycelialmind.world.PurificationZoneTracker.get(level);
                 for (int i = 0; i < 8; i++) {
                     com.alex.mycelialmind.world.StructureAssimilationDirector.tickHostileNodeAssimilation(
-                            level, origin, node, tracker);
+                            level, origin, node, tracker, 2);
                 }
             }
             helper.assertTrue(
                     epigenetics.getAssimilationProgress()
                             >= com.alex.mycelialmind.hive.StructureAssimilationEngine.PARASITIZED_THRESHOLD,
                     "Hostile node assimilation ticks must push chunk to at least PARASITIZED.");
+
+            int analogSignal = level.getBlockState(origin).getAnalogOutputSignal(level, origin);
+            helper.assertTrue(
+                    analogSignal > 0,
+                    "Assimilated hostile node must emit positive comparator telemetry (got=" + analogSignal + ").");
+
+            float decayed = epigenetics.applyAssimilationPassiveDecay(level.getGameTime() + 1201L, false);
+            helper.assertTrue(decayed > 0.0F, "Passive decay must drain assimilation when no hostile node holds it.");
+            epigenetics.advanceStructureAssimilation(
+                    com.alex.mycelialmind.hive.StructureAssimilationEngine.StructureArchetype.VILLAGE,
+                    5.0F,
+                    level.getGameTime() + 1202L);
 
             hive.recordStimulus(com.alex.mycelialmind.hive.StimulusType.MELEE, 80.0D, level.getGameTime());
             double threatBefore = hive.getThreatLevel();
