@@ -13,6 +13,46 @@ import org.junit.jupiter.api.Test;
  */
 class HyphalPhysicsTest {
     @Test
+    void unsafeVisualCurveFallsBackToPhysicalCuttingPath() {
+        assertEquals(0, HyphalVerletRope.safeVisualNodes(new Vec3[0], 0.2D, (a, b) -> true).length);
+        assertEquals(1, HyphalVerletRope.safeVisualNodes(new Vec3[] {Vec3.ZERO}, 0.2D, (a, b) -> true).length);
+        Vec3[] corner = {new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(1, 0, 1)};
+        assertArrayEquals(corner, HyphalVerletRope.safeVisualNodes(corner, 0.01D, (a, b) -> true));
+        assertArrayEquals(corner, HyphalVerletRope.safeVisualNodes(corner, 1.0D, (a, b) -> false));
+        assertTrue(HyphalVerletRope.safeVisualNodes(corner, 1.0D, (a, b) -> true).length > corner.length);
+    }
+
+    @Test
+    void visualSmoothingPreservesEndpointsAndRoundsCornerWithoutOvershoot() {
+        Vec3[] nodes = {new Vec3(0, 0, 0), new Vec3(1, 0, 0), new Vec3(1, 0, 1)};
+        Vec3[] smooth = HyphalVerletRope.smoothVisualNodes(nodes);
+        assertEquals(nodes[0], smooth[0]);
+        assertEquals(nodes[2], smooth[smooth.length - 1]);
+        assertTrue(smooth.length > nodes.length);
+        for (Vec3 point : smooth) {
+            assertTrue(point.x >= 0 && point.x <= 1 && point.z >= 0 && point.z <= 1);
+            assertEquals(0, point.y, 1.0E-9D);
+        }
+        assertFalse(java.util.Arrays.asList(smooth).contains(nodes[1]));
+    }
+
+    @Test
+    void routeSlackIsAppliedWithoutChangingStoredLengthOrFreeEnds() {
+        double saved = 7.23D;
+        assertEquals(saved * (1.15D / 1.03D), HyphalVerletRope.effectiveRestLength(saved, true, true), 1.0E-9D);
+        assertEquals(saved, HyphalVerletRope.effectiveRestLength(saved, true, false), 1.0E-9D);
+        assertEquals(saved, HyphalVerletRope.effectiveRestLength(saved, false, true), 1.0E-9D);
+        Vec3[] oldNodes = {Vec3.ZERO, new Vec3(1, 0, 0)};
+        Vec3[] grownNodes = {Vec3.ZERO, new Vec3(1, 0, 0), new Vec3(2, 0, 0)};
+        Vec3[] history = HyphalVerletRope.growthRenderHistory(oldNodes, grownNodes);
+        assertNotNull(history);
+        assertEquals(oldNodes[1], history[2]);
+        assertNull(HyphalVerletRope.growthRenderHistory(oldNodes, new Vec3[] {Vec3.ZERO, Vec3.ZERO}));
+        assertNull(
+                HyphalVerletRope.growthRenderHistory(oldNodes, new Vec3[] {new Vec3(5, 0, 0), Vec3.ZERO, Vec3.ZERO}));
+    }
+
+    @Test
     void visualWidthAndOpacityIncreaseWithNutrients() {
         float previousWidth = 0.0F;
         float previousOpacity = 0.0F;
@@ -251,5 +291,194 @@ class HyphalPhysicsTest {
         int healthySpread = Math.abs(healthy.b() - healthy.g());
         int witherSpread = Math.abs(withering.b() - withering.g());
         assertTrue(witherSpread < healthySpread, "Withering must desaturate violet hue toward dry ash gray");
+    }
+
+    @Test
+    void bendingStiffnessResistsSharpKinkMoreWhenTurgid() {
+        double dryBend = HyphalVerletRope.bendingStiffnessForTurgor(0.0F);
+        double turgidBend = HyphalVerletRope.bendingStiffnessForTurgor(1.0F);
+        assertTrue(turgidBend > dryBend);
+
+        Vec3 anchorA = new Vec3(0.0D, 10.0D, 0.0D);
+        Vec3 anchorB = new Vec3(2.0D, 10.0D, 0.0D);
+        Vec3[] dryPos = {anchorA, new Vec3(1.0D, 9.0D, 0.0D), anchorB};
+        Vec3[] dryPrev = dryPos.clone();
+        Vec3[] turgidPos = {anchorA, new Vec3(1.0D, 9.0D, 0.0D), anchorB};
+        Vec3[] turgidPrev = turgidPos.clone();
+
+        for (int step = 0; step < 5; step++) {
+            HyphalVerletRope.stepVerletAdvanced(
+                    dryPos, dryPrev, anchorA, anchorB, true, true, 1.45D, 0.0D, 0.94D, dryBend, Vec3.ZERO, 5, null,
+                    null);
+            HyphalVerletRope.stepVerletAdvanced(
+                    turgidPos,
+                    turgidPrev,
+                    anchorA,
+                    anchorB,
+                    true,
+                    true,
+                    1.45D,
+                    0.0D,
+                    0.94D,
+                    turgidBend,
+                    Vec3.ZERO,
+                    5,
+                    null,
+                    null);
+        }
+        assertTrue(
+                turgidPos[1].y > dryPos[1].y,
+                "Turgid strand with higher bending stiffness should straighten sharp kink faster than dry strand");
+    }
+
+    @Test
+    void surfaceFrictionDampsTangentialSlidingAndCeilingPushesDownward() {
+        Vec3 anchorA = new Vec3(0.5D, 11.0D, 0.5D);
+        Vec3 anchorB = new Vec3(3.5D, 11.0D, 0.5D);
+        Vec3[] noFricPos = HyphalVerletRope.initLine(anchorA, anchorB, 5);
+        Vec3[] noFricPrev = noFricPos.clone();
+        Vec3[] highFricPos = HyphalVerletRope.initLine(anchorA, anchorB, 5);
+        Vec3[] highFricPrev = highFricPos.clone();
+
+        noFricPrev[2] = noFricPos[2].subtract(0.0D, 0.0D, 0.25D);
+        highFricPrev[2] = highFricPos[2].subtract(0.0D, 0.0D, 0.25D);
+
+        HyphalVerletRope.SurfaceCollider noFricFloor = (x, y, z, out) -> {
+            if (y < 11.05D) {
+                out[0] = x;
+                out[1] = 11.05D;
+                out[2] = z;
+                out[3] = 0.0D;
+                return true;
+            }
+            return false;
+        };
+        HyphalVerletRope.SurfaceCollider highFricFloor = (x, y, z, out) -> {
+            if (y < 11.05D) {
+                out[0] = x;
+                out[1] = 11.05D;
+                out[2] = z;
+                out[3] = 0.85D;
+                return true;
+            }
+            return false;
+        };
+
+        for (int step = 0; step < 3; step++) {
+            HyphalVerletRope.stepVerletAdvanced(
+                    noFricPos,
+                    noFricPrev,
+                    anchorA,
+                    anchorB,
+                    true,
+                    false,
+                    0.75D,
+                    0.035D,
+                    0.94D,
+                    0.0D,
+                    Vec3.ZERO,
+                    4,
+                    noFricFloor,
+                    null);
+            HyphalVerletRope.stepVerletAdvanced(
+                    highFricPos,
+                    highFricPrev,
+                    anchorA,
+                    anchorB,
+                    true,
+                    false,
+                    0.75D,
+                    0.035D,
+                    0.94D,
+                    0.0D,
+                    Vec3.ZERO,
+                    4,
+                    highFricFloor,
+                    null);
+        }
+        assertTrue(
+                highFricPos[2].z < noFricPos[2].z,
+                "High tangential surface friction must damp horizontal sliding along floor");
+
+        // Ceiling push test via stepVerlet Predicate<BlockPos>: ceiling block at y=12 with air below at y=11
+        Vec3[] ceilPos = {new Vec3(0.5D, 11.5D, 0.5D), new Vec3(1.5D, 12.4D, 0.5D), new Vec3(2.5D, 11.5D, 0.5D)};
+        Vec3[] ceilPrev = ceilPos.clone();
+        boolean touchedCeil = HyphalVerletRope.stepVerlet(
+                ceilPos,
+                ceilPrev,
+                ceilPos[0],
+                ceilPos[2],
+                true,
+                true,
+                1.25D,
+                0.0D,
+                0.94D,
+                Vec3.ZERO,
+                3,
+                bp -> bp.getY() >= 12);
+        assertTrue(touchedCeil);
+        assertTrue(ceilPos[1].y < 12.0D, "Ceiling block with air below must push node downward below y=12");
+    }
+
+    @Test
+    void fluidBuoyancyViscosityAndFlowCurrentAffectSubmergedStrand() {
+        Vec3 anchorA = new Vec3(0.5D, 10.5D, 0.5D);
+        Vec3 anchorB = new Vec3(4.5D, 10.5D, 0.5D);
+        Vec3[] airPos = HyphalVerletRope.initLine(anchorA, anchorB, 7);
+        Vec3[] airPrev = airPos.clone();
+        Vec3[] waterPos = HyphalVerletRope.initLine(anchorA, anchorB, 7);
+        Vec3[] waterPrev = waterPos.clone();
+
+        HyphalVerletRope.FluidSampler waterFlow = (x, y, z, out) -> {
+            out[0] = 0.0D;
+            out[1] = 0.0D;
+            out[2] = 1.0D;
+            out[3] = 0.028D;
+            out[4] = 0.84D;
+            out[5] = 0.0D;
+            return true;
+        };
+
+        HyphalVerletRope.StepOutcome waterOutcome = null;
+        for (int step = 0; step < 12; step++) {
+            HyphalVerletRope.stepVerletAdvanced(
+                    airPos, airPrev, anchorA, anchorB, true, true, 0.72D, 0.035D, 0.94D, 0.1D, Vec3.ZERO, 5, null,
+                    null);
+            waterOutcome = HyphalVerletRope.stepVerletAdvanced(
+                    waterPos, waterPrev, anchorA, anchorB, true, true, 0.72D, 0.035D, 0.94D, 0.1D, Vec3.ZERO, 5, null,
+                    waterFlow);
+        }
+        assertNotNull(waterOutcome);
+        assertTrue(waterOutcome.inFluid());
+        assertFalse(waterOutcome.inHazardFluid());
+        assertTrue(waterPos[3].y > airPos[3].y, "Water buoyancy should reduce sag compared to air");
+        assertTrue(waterPos[3].z > airPos[3].z + 0.05D, "Water flow along +Z should drift submerged midpoint");
+    }
+
+    @Test
+    void transverseWaveImpulseAndEntityBoxImpulseMoveInteriorNodesWithoutMovingPins() {
+        Vec3 anchorA = new Vec3(0.5D, 10.5D, 0.5D);
+        Vec3 anchorB = new Vec3(5.5D, 10.5D, 0.5D);
+        Vec3[] pos = HyphalVerletRope.initLine(anchorA, anchorB, 7);
+        Vec3[] prev = pos.clone();
+
+        HyphalVerletRope.applyTransverseWaveImpulse(pos, prev, 3.0F, 0.90F, 1, true, true);
+        assertEquals(pos[0], prev[0], "Pinned start must not receive wave velocity");
+        assertEquals(pos[6], prev[6], "Pinned end must not receive wave velocity");
+        assertTrue(pos[3].subtract(prev[3]).lengthSqr() > 1.0E-4D, "Wave center node must receive transverse velocity");
+
+        Vec3[] boxPos = HyphalVerletRope.initLine(anchorA, anchorB, 7);
+        Vec3[] boxPrev = boxPos.clone();
+        HyphalVerletRope.applyEntityBoxImpulse(
+                boxPos, boxPrev, 2.5D, 10.0D, 0.0D, 3.5D, 11.5D, 1.0D, new Vec3(0.0D, 0.0D, 0.4D), true, true);
+        assertEquals(boxPos[0], boxPrev[0]);
+        assertTrue(boxPos[3].z - boxPrev[3].z > 0.05D, "Entity box impulse should push nearby interior node along +Z");
+    }
+
+    @Test
+    void poissonStretchThinsVisualWidthUnderTension() {
+        float relaxed = HyphalVerletRope.visualHalfWidth(15, 0.5F, 0.8F, 1.0F);
+        float stretched = HyphalVerletRope.visualHalfWidth(15, 0.5F, 0.8F, 1.5F);
+        assertTrue(stretched < relaxed, "Stretched strand must visibly thin via Poisson effect");
     }
 }

@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.hive;
 
 import java.util.Arrays;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -32,7 +33,105 @@ public final class HyphalVerletRope {
 
     public record RaycastHit(int segmentIndex, int closestNodeIndex, Vec3 hitPoint, double distance) {}
 
+    @FunctionalInterface
+    public interface SurfaceCollider {
+        boolean resolve(double x, double y, double z, double[] outPosAndFriction);
+    }
+
+    @FunctionalInterface
+    public interface FluidSampler {
+        boolean sample(double x, double y, double z, double[] outFluid);
+    }
+
+    public record StepOutcome(
+            boolean touchedSolid,
+            boolean inFluid,
+            boolean inHazardFluid,
+            double maxSegmentStrain,
+            int maxStrainSegmentIndex,
+            double kineticEnergy,
+            boolean tipTouchedSolid) {}
+
     private HyphalVerletRope() {}
+
+    /** Preserve the previous pose when a single node is appended to an existing strand. */
+    @Nullable
+    public static Vec3[] growthRenderHistory(Vec3[] previous, Vec3[] incoming) {
+        if (previous.length < MIN_NODE_COUNT || incoming.length != previous.length + 1) {
+            return null;
+        }
+        for (int i = 0; i < previous.length; i++) {
+            if (previous[i].distanceToSqr(incoming[i]) > 2.25D) {
+                return null;
+            }
+        }
+        Vec3[] history = Arrays.copyOf(previous, incoming.length);
+        history[history.length - 1] = previous[previous.length - 1];
+        return history;
+    }
+
+    /** Smooth the visual centerline without moving endpoints or changing physics nodes. */
+    public static Vec3[] smoothVisualNodes(Vec3[] nodes) {
+        if (nodes.length < 3) {
+            return nodes.clone();
+        }
+        Vec3[] current = nodes.clone();
+        for (int pass = 0; pass < 2; pass++) {
+            Vec3[] next = new Vec3[current.length * 2];
+            next[0] = current[0];
+            for (int i = 0; i < current.length - 1; i++) {
+                next[i * 2 + 1] = current[i].lerp(current[i + 1], 0.25D);
+                next[i * 2 + 2] = current[i].lerp(current[i + 1], 0.75D);
+            }
+            next[next.length - 1] = current[current.length - 1];
+            current = next;
+        }
+        return current;
+    }
+
+    /** Reject smoothing that moves the visible line away from its physical cutting geometry or through terrain. */
+    public static Vec3[] safeVisualNodes(Vec3[] physical, double maxDeviation, BiPredicate<Vec3, Vec3> clearSegment) {
+        if (physical.length < MIN_NODE_COUNT) {
+            return physical.clone();
+        }
+        Vec3[] smooth = smoothVisualNodes(physical);
+        double limitSq = maxDeviation * maxDeviation;
+        for (int sample = 0; sample < smooth.length; sample++) {
+            Vec3 point = smooth[sample];
+            boolean withinRange = false;
+            // Nearby segments usually contain the source of this sample. Check them first,
+            // then the rest for self-crossing strands so the result remains exact.
+            int segmentCount = physical.length - 1;
+            int first = Math.min(segmentCount - 1, sample / 4);
+            for (int offset = 0; offset < segmentCount; offset++) {
+                int i = (first + offset) % segmentCount;
+                Vec3 delta = physical[i + 1].subtract(physical[i]);
+                double lengthSq = delta.lengthSqr();
+                double t = lengthSq < 1.0E-12D
+                        ? 0.0D
+                        : Mth.clamp(point.subtract(physical[i]).dot(delta) / lengthSq, 0.0D, 1.0D);
+                if (point.distanceToSqr(physical[i].add(delta.scale(t))) <= limitSq) {
+                    withinRange = true;
+                    break;
+                }
+            }
+            if (!withinRange) {
+                return physical.clone();
+            }
+        }
+        for (int i = 0; i < smooth.length - 1; i++) {
+            if (!clearSegment.test(smooth[i], smooth[i + 1])) {
+                return physical.clone();
+            }
+        }
+        return smooth;
+    }
+
+    /** Route strands need enough slack to bend on the ground, where gravity cannot create sag. */
+    public static double effectiveRestLength(double savedLength, boolean route, boolean pinnedAtBothEnds) {
+        double length = Double.isFinite(savedLength) ? Math.max(0.5D, savedLength) : 0.5D;
+        return route && pinnedAtBothEnds ? length * (1.15D / 1.03D) : length;
+    }
 
     public static Vec3[] initLine(Vec3 anchorA, Vec3 anchorB, int nodeCount) {
         int n = Math.max(MIN_NODE_COUNT, Math.min(MAX_NODE_COUNT, nodeCount));
@@ -89,81 +188,302 @@ public final class HyphalVerletRope {
             @Nullable Vec3 windAccel,
             int constraintIterations,
             @Nullable Predicate<BlockPos> isSolidBlock) {
+        SurfaceCollider collider = isSolidBlock == null
+                ? null
+                : (x, y, z, out) -> {
+                    Vec3 resolved = resolveSolidCollision(new Vec3(x, y, z), isSolidBlock);
+                    if (resolved.x == x && resolved.y == y && resolved.z == z) {
+                        return false;
+                    }
+                    out[0] = resolved.x;
+                    out[1] = resolved.y;
+                    out[2] = resolved.z;
+                    out[3] = 0.35D;
+                    return true;
+                };
+        return stepVerletAdvanced(
+                        pos,
+                        prevPos,
+                        anchorA,
+                        anchorB,
+                        pinStart,
+                        pinEnd,
+                        restSegmentLen,
+                        gravity,
+                        damping,
+                        0.0D,
+                        windAccel,
+                        constraintIterations,
+                        collider,
+                        null)
+                .touchedSolid();
+    }
+
+    /**
+     * Advances a Verlet strand using zero-allocation primitive arrays, root-to-tip mass taper,
+     * 2-hop bending stiffness, exact surface collision with tangential friction, and fluid
+     * buoyancy/viscosity/current forces.
+     */
+    public static StepOutcome stepVerletAdvanced(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            Vec3 anchorA,
+            Vec3 anchorB,
+            boolean pinStart,
+            boolean pinEnd,
+            double restSegmentLen,
+            double gravity,
+            double damping,
+            double bendingStiffness,
+            @Nullable Vec3 windAccel,
+            int constraintIterations,
+            @Nullable SurfaceCollider surfaceCollider,
+            @Nullable FluidSampler fluidSampler) {
         int n = pos.length;
         if (n < MIN_NODE_COUNT || prevPos.length != n) {
-            return false;
+            return new StepOutcome(false, false, false, 1.0D, 0, 0.0D, false);
         }
         double safeSeg = Math.max(0.05D, restSegmentLen);
         double safeDamping = Math.max(0.0D, Math.min(0.999D, damping));
+        double safeBend = Double.isFinite(bendingStiffness) ? Math.max(0.0D, Math.min(0.8D, bendingStiffness)) : 0.0D;
         Vec3 safeWind = windAccel != null ? windAccel : Vec3.ZERO;
 
+        double[] px = new double[n];
+        double[] py = new double[n];
+        double[] pz = new double[n];
+        double[] ox = new double[n];
+        double[] oy = new double[n];
+        double[] oz = new double[n];
+        double[] invMass = new double[n];
+
         for (int i = 0; i < n; i++) {
+            px[i] = pos[i].x;
+            py[i] = pos[i].y;
+            pz[i] = pos[i].z;
+            ox[i] = prevPos[i].x;
+            oy[i] = prevPos[i].y;
+            oz[i] = prevPos[i].z;
             boolean pinned = (i == 0 && pinStart) || (i == n - 1 && pinEnd);
             if (pinned) {
-                Vec3 pin = i == 0 ? anchorA : anchorB;
-                pos[i] = pin;
-                prevPos[i] = pin;
+                invMass[i] = 0.0D;
             } else {
-                Vec3 cur = pos[i];
-                Vec3 prev = prevPos[i];
-                Vec3 vel = cur.subtract(prev).scale(safeDamping);
-                prevPos[i] = cur;
-                pos[i] = cur.add(vel).add(safeWind.x, safeWind.y - gravity, safeWind.z);
+                double t = i / (double) Math.max(1, n - 1);
+                double mass = Mth.lerp(t, 1.35D, 0.65D);
+                invMass[i] = 1.0D / mass;
+            }
+        }
+
+        boolean inFluid = false;
+        boolean inHazardFluid = false;
+        double[] fluidOut = new double[6];
+
+        for (int i = 0; i < n; i++) {
+            if (invMass[i] == 0.0D) {
+                Vec3 pin = i == 0 ? anchorA : anchorB;
+                px[i] = pin.x;
+                py[i] = pin.y;
+                pz[i] = pin.z;
+                ox[i] = pin.x;
+                oy[i] = pin.y;
+                oz[i] = pin.z;
+            } else {
+                double vx = (px[i] - ox[i]) * safeDamping;
+                double vy = (py[i] - oy[i]) * safeDamping;
+                double vz = (pz[i] - oz[i]) * safeDamping;
+                double ax = safeWind.x;
+                double ay = safeWind.y - gravity;
+                double az = safeWind.z;
+
+                if (fluidSampler != null && fluidSampler.sample(px[i], py[i], pz[i], fluidOut)) {
+                    inFluid = true;
+                    if (fluidOut[5] > 0.05D) {
+                        inHazardFluid = true;
+                    }
+                    double visc = Mth.clamp(fluidOut[4], 0.50D, 1.0D);
+                    vx *= visc;
+                    vy *= visc;
+                    vz *= visc;
+                    ax += fluidOut[0] * 0.025D;
+                    ay += fluidOut[1] * 0.025D + fluidOut[3];
+                    az += fluidOut[2] * 0.025D;
+                }
+
+                ox[i] = px[i];
+                oy[i] = py[i];
+                oz[i] = pz[i];
+                px[i] += vx + ax;
+                py[i] += vy + ay;
+                pz[i] += vz + az;
             }
         }
 
         boolean touchedSolid = false;
+        boolean tipTouchedSolid = false;
+        double[] colOut = new double[4];
         int iterations = Math.max(1, constraintIterations);
+        double minChord = safeSeg * 1.85D;
+
         for (int iter = 0; iter < iterations; iter++) {
             if (pinStart) {
-                pos[0] = anchorA;
+                px[0] = anchorA.x;
+                py[0] = anchorA.y;
+                pz[0] = anchorA.z;
             }
             if (pinEnd) {
-                pos[n - 1] = anchorB;
+                px[n - 1] = anchorB.x;
+                py[n - 1] = anchorB.y;
+                pz[n - 1] = anchorB.z;
             }
+
             for (int i = 0; i < n - 1; i++) {
-                Vec3 a = pos[i];
-                Vec3 b = pos[i + 1];
-                Vec3 delta = b.subtract(a);
-                double dist = delta.length();
+                double wSum = invMass[i] + invMass[i + 1];
+                if (wSum <= 0.0D) {
+                    continue;
+                }
+                double dx = px[i + 1] - px[i];
+                double dy = py[i + 1] - py[i];
+                double dz = pz[i + 1] - pz[i];
+                double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
                 if (dist < 1.0E-6D) {
                     continue;
                 }
                 double diff = (dist - safeSeg) / dist;
-                boolean pA = i == 0 && pinStart;
-                boolean pB = i + 1 == n - 1 && pinEnd;
-                if (pA && pB) {
-                    continue;
-                } else if (pA) {
-                    pos[i + 1] = b.subtract(delta.scale(diff));
-                } else if (pB) {
-                    pos[i] = a.add(delta.scale(diff));
-                } else {
-                    Vec3 half = delta.scale(diff * 0.5D);
-                    pos[i] = a.add(half);
-                    pos[i + 1] = b.subtract(half);
+                double wA = invMass[i] / wSum;
+                double wB = invMass[i + 1] / wSum;
+                px[i] += dx * diff * wA;
+                py[i] += dy * diff * wA;
+                pz[i] += dz * diff * wA;
+                px[i + 1] -= dx * diff * wB;
+                py[i + 1] -= dy * diff * wB;
+                pz[i + 1] -= dz * diff * wB;
+            }
+
+            if (safeBend > 1.0E-4D && n >= 3) {
+                for (int i = 0; i < n - 2; i++) {
+                    double dx = px[i + 2] - px[i];
+                    double dy = py[i + 2] - py[i];
+                    double dz = pz[i + 2] - pz[i];
+                    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    if (dist < minChord && dist > 1.0E-6D) {
+                        double wSum = invMass[i] + invMass[i + 2];
+                        if (wSum > 0.0D) {
+                            double push = ((minChord - dist) / dist) * safeBend * 0.35D;
+                            double wA = invMass[i] / wSum;
+                            double wB = invMass[i + 2] / wSum;
+                            px[i] -= dx * push * wA;
+                            py[i] -= dy * push * wA;
+                            pz[i] -= dz * push * wA;
+                            px[i + 2] += dx * push * wB;
+                            py[i + 2] += dy * push * wB;
+                            pz[i + 2] += dz * push * wB;
+                        }
+                        if (invMass[i + 1] > 0.0D) {
+                            double midX = (px[i] + px[i + 2]) * 0.5D;
+                            double midY = (py[i] + py[i + 2]) * 0.5D;
+                            double midZ = (pz[i] + pz[i + 2]) * 0.5D;
+                            double pull = safeBend * 0.15D;
+                            px[i + 1] += (midX - px[i + 1]) * pull;
+                            py[i + 1] += (midY - py[i + 1]) * pull;
+                            pz[i + 1] += (midZ - pz[i + 1]) * pull;
+                        }
+                    }
                 }
             }
-            if (isSolidBlock != null) {
+
+            if (surfaceCollider != null) {
+                boolean lastIter = (iter == iterations - 1);
                 for (int i = 0; i < n; i++) {
-                    if ((i == 0 && pinStart) || (i == n - 1 && pinEnd)) {
+                    if (invMass[i] == 0.0D) {
                         continue;
                     }
-                    Vec3 resolved = resolveSolidCollision(pos[i], isSolidBlock);
-                    if (resolved != pos[i]) {
-                        pos[i] = resolved;
+                    if (surfaceCollider.resolve(px[i], py[i], pz[i], colOut)) {
+                        double nx = colOut[0];
+                        double ny = colOut[1];
+                        double nz = colOut[2];
+                        double pushX = nx - px[i];
+                        double pushY = ny - py[i];
+                        double pushZ = nz - pz[i];
+                        px[i] = nx;
+                        py[i] = ny;
+                        pz[i] = nz;
                         touchedSolid = true;
+                        if (i == n - 1) {
+                            tipTouchedSolid = true;
+                        }
+                        if (lastIter) {
+                            double fric = Mth.clamp(colOut[3], 0.0D, 0.95D);
+                            if (fric > 1.0E-4D) {
+                                double vx = px[i] - ox[i];
+                                double vy = py[i] - oy[i];
+                                double vz = pz[i] - oz[i];
+                                double pushLenSq = pushX * pushX + pushY * pushY + pushZ * pushZ;
+                                if (pushLenSq > 1.0E-10D) {
+                                    double invLen = 1.0D / Math.sqrt(pushLenSq);
+                                    double nrmX = pushX * invLen;
+                                    double nrmY = pushY * invLen;
+                                    double nrmZ = pushZ * invLen;
+                                    double vDotN = vx * nrmX + vy * nrmY + vz * nrmZ;
+                                    double tx = vx - vDotN * nrmX;
+                                    double ty = vy - vDotN * nrmY;
+                                    double tz = vz - vDotN * nrmZ;
+                                    double scale = 1.0D - fric;
+                                    ox[i] = px[i] - (vDotN * nrmX + tx * scale);
+                                    oy[i] = py[i] - (vDotN * nrmY + ty * scale);
+                                    oz[i] = pz[i] - (vDotN * nrmZ + tz * scale);
+                                } else {
+                                    double scale = 1.0D - fric;
+                                    ox[i] = px[i] - vx * scale;
+                                    oy[i] = py[i] - vy * scale;
+                                    oz[i] = pz[i] - vz * scale;
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
+
         if (pinStart) {
-            pos[0] = anchorA;
+            px[0] = anchorA.x;
+            py[0] = anchorA.y;
+            pz[0] = anchorA.z;
         }
         if (pinEnd) {
-            pos[n - 1] = anchorB;
+            px[n - 1] = anchorB.x;
+            py[n - 1] = anchorB.y;
+            pz[n - 1] = anchorB.z;
         }
-        return touchedSolid;
+
+        double keSum = 0.0D;
+        int unpinnedCount = 0;
+        for (int i = 0; i < n; i++) {
+            pos[i] = new Vec3(px[i], py[i], pz[i]);
+            prevPos[i] = new Vec3(ox[i], oy[i], oz[i]);
+            if (invMass[i] > 0.0D) {
+                double dx = px[i] - ox[i];
+                double dy = py[i] - oy[i];
+                double dz = pz[i] - oz[i];
+                keSum += dx * dx + dy * dy + dz * dz;
+                unpinnedCount++;
+            }
+        }
+
+        double maxStrain = 0.0D;
+        int maxStrainIdx = 0;
+        for (int i = 0; i < n - 1; i++) {
+            double dx = px[i + 1] - px[i];
+            double dy = py[i + 1] - py[i];
+            double dz = pz[i + 1] - pz[i];
+            double strain = Math.sqrt(dx * dx + dy * dy + dz * dz) / safeSeg;
+            if (strain > maxStrain) {
+                maxStrain = strain;
+                maxStrainIdx = i;
+            }
+        }
+
+        double kineticEnergy = unpinnedCount > 0 ? keSum / unpinnedCount : 0.0D;
+        return new StepOutcome(
+                touchedSolid, inFluid, inHazardFluid, maxStrain, maxStrainIdx, kineticEnergy, tipTouchedSolid);
     }
 
     private static Vec3 resolveSolidCollision(Vec3 node, Predicate<BlockPos> isSolidBlock) {
@@ -175,6 +495,10 @@ public final class HyphalVerletRope {
         BlockPos above = bp.above();
         if (!isSolidBlock.test(above)) {
             return new Vec3(node.x, topY, node.z);
+        }
+        BlockPos below = bp.below();
+        if (!isSolidBlock.test(below)) {
+            return new Vec3(node.x, bp.getY() - 0.05D, node.z);
         }
         // Push horizontally out of solid wall toward closest open face
         double fracX = node.x - bp.getX();
@@ -206,6 +530,124 @@ public final class HyphalVerletRope {
                     push = push.normalize().scale(0.20D);
                 }
                 pos[i] = node.add(push);
+            }
+        }
+    }
+
+    /**
+     * Applies a soft Verlet velocity impulse from an entity AABB onto nearby unpinned nodes
+     * without teleporting node positions directly.
+     */
+    public static void applyEntityBoxImpulse(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            double minX,
+            double minY,
+            double minZ,
+            double maxX,
+            double maxY,
+            double maxZ,
+            @Nullable Vec3 entityVel,
+            boolean pinStart,
+            boolean pinEnd) {
+        int n = pos.length;
+        if (n < MIN_NODE_COUNT || prevPos.length != n) {
+            return;
+        }
+        Vec3 safeVel = entityVel != null ? entityVel : Vec3.ZERO;
+        double cx = (minX + maxX) * 0.5D;
+        double cy = (minY + maxY) * 0.5D;
+        double cz = (minZ + maxZ) * 0.5D;
+        double maxDist = 0.35D;
+        double maxDistSq = maxDist * maxDist;
+
+        for (int i = 0; i < n; i++) {
+            if ((i == 0 && pinStart) || (i == n - 1 && pinEnd)) {
+                continue;
+            }
+            Vec3 node = pos[i];
+            double clampedX = Mth.clamp(node.x, minX, maxX);
+            double clampedY = Mth.clamp(node.y, minY, maxY);
+            double clampedZ = Mth.clamp(node.z, minZ, maxZ);
+            double dx = node.x - clampedX;
+            double dy = node.y - clampedY;
+            double dz = node.z - clampedZ;
+            double dSq = dx * dx + dy * dy + dz * dz;
+            if (dSq > maxDistSq) {
+                continue;
+            }
+            double falloff = 1.0D - Math.sqrt(dSq) / maxDist;
+            Vec3 impulse = safeVel.scale(0.30D * falloff);
+            if (dSq < 1.0E-8D) {
+                Vec3 outward = new Vec3(node.x - cx, node.y - cy, node.z - cz);
+                if (outward.lengthSqr() > 1.0E-6D) {
+                    impulse = impulse.add(outward.normalize().scale(0.05D));
+                }
+            }
+            double lenSq = impulse.lengthSqr();
+            if (lenSq > 0.0324D) {
+                impulse = impulse.scale(0.18D / Math.sqrt(lenSq));
+            }
+            prevPos[i] = prevPos[i].subtract(impulse);
+        }
+    }
+
+    /**
+     * Imparts a physical transverse whip impulse onto nodes near the traveling seismic wave pulse.
+     */
+    public static void applyTransverseWaveImpulse(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            float wavePos,
+            float waveAmp,
+            int waveDirection,
+            boolean pinStart,
+            boolean pinEnd) {
+        int n = pos.length;
+        if (n < 3
+                || prevPos.length != n
+                || !Float.isFinite(wavePos)
+                || !Float.isFinite(waveAmp)
+                || waveAmp < HyphalPhysics.WAVE_MIN_AMPLITUDE) {
+            return;
+        }
+        int centerIdx = Mth.clamp(Math.round(wavePos), 0, n - 1);
+        Vec3 tan;
+        if (centerIdx == 0) {
+            tan = pos[1].subtract(pos[0]);
+        } else if (centerIdx == n - 1) {
+            tan = pos[n - 1].subtract(pos[n - 2]);
+        } else {
+            tan = pos[centerIdx + 1].subtract(pos[centerIdx - 1]);
+        }
+        if (tan.lengthSqr() < 1.0E-6D) {
+            tan = new Vec3(1.0D, 0.0D, 0.0D);
+        } else {
+            tan = tan.normalize();
+        }
+        Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
+        Vec3 perp = up.subtract(tan.scale(up.dot(tan)));
+        if (perp.lengthSqr() < 1.0E-4D) {
+            Vec3 side = new Vec3(1.0D, 0.0D, 0.0D);
+            perp = side.subtract(tan.scale(side.dot(tan)));
+        }
+        perp = perp.normalize();
+        if (waveDirection < 0) {
+            Vec3 lateral = tan.cross(perp);
+            if (lateral.lengthSqr() > 1.0E-6D) {
+                perp = perp.add(lateral.normalize().scale(0.35D)).normalize();
+            }
+        }
+
+        for (int i = 0; i < n; i++) {
+            if ((i == 0 && pinStart) || (i == n - 1 && pinEnd)) {
+                continue;
+            }
+            float dist = Math.abs(i - wavePos);
+            if (dist <= 2.5F) {
+                double w = 1.0D - dist / 2.5D;
+                double mag = Math.min(0.14D, waveAmp * 0.09D * w);
+                prevPos[i] = prevPos[i].subtract(perp.scale(mag));
             }
         }
     }
@@ -304,6 +746,21 @@ public final class HyphalVerletRope {
         float baseWidth = Mth.lerp(progress, 0.035F, 0.016F);
         float nourishedWidth = Mth.lerp(progress, 0.10F, 0.055F) + turgor * 0.018F;
         return Mth.lerp(visualNutrition(nutrient), baseWidth, nourishedWidth);
+    }
+
+    /** Applies Poisson-ratio thinning to strand half-width when stretched above rest length. */
+    public static float visualHalfWidth(int nutrient, float progress, float turgor, float tensionRatio) {
+        float base = visualHalfWidth(nutrient, progress, turgor);
+        if (Float.isFinite(tensionRatio) && tensionRatio > 1.0F) {
+            return (float) (base / Math.sqrt(Math.min(1.65F, tensionRatio)));
+        }
+        return base;
+    }
+
+    /** Turgidity modulates flexural bending stiffness against sharp kinks. */
+    public static double bendingStiffnessForTurgor(float turgor) {
+        float t = Float.isFinite(turgor) ? Mth.clamp(turgor, 0.0F, 1.0F) : 0.5F;
+        return Mth.lerp(t, 0.08F, 0.38F);
     }
 
     public static float visualNutrientOpacity(int nutrient) {

@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -53,24 +55,34 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             PoseStack poseStack,
             MultiBufferSource bufferSource,
             int packedLight) {
-        Vec3[] nodes = entity.getInterpolatedNodePositions(partialTick);
+        Vec3[] physicalNodes = entity.getInterpolatedNodePositions(partialTick);
+        Vec3[] nodes = HyphalVerletRope.safeVisualNodes(
+                physicalNodes,
+                HyphalVeinEntity.PICK_TOLERANCE * 0.5D,
+                (start, end) -> entity.level()
+                                .clip(new ClipContext(
+                                        start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity))
+                                .getType()
+                        == HitResult.Type.MISS);
         int n = nodes.length;
         if (n < 2) {
             return;
         }
         Vec3 origin = entity.getPosition(partialTick);
-        double totalLen = HyphalVerletRope.computeTotalLength(nodes);
-        HyphalVerletRope.StrandRgba baseRgba = HyphalVerletRope.computeColorAndAlphaForLength(n, totalLen);
+        double totalLen = HyphalVerletRope.computeTotalLength(physicalNodes);
+        HyphalVerletRope.StrandRgba baseRgba =
+                HyphalVerletRope.computeColorAndAlphaForLength(physicalNodes.length, totalLen);
         float witherProgress = entity.getWitherProgress();
         HyphalVerletRope.StrandRgba tintedBase = HyphalVerletRope.applyWitherTint(baseRgba, witherProgress);
 
         float turgor = entity.getTurgor();
+        float tensionRatio = entity.getTensionRatio();
         int nutrient = entity.getNutrient();
         float nutrientOpacity = HyphalVerletRope.visualNutrientOpacity(nutrient);
         float wavePos = entity.getWavePos();
         float waveAmp = entity.getWaveAmp();
 
-        // Precompute smooth tangents, twist-free ribbon axes, and root-to-tip width taper per node
+        // Precompute smooth tangents, twist-free parallel-transport ribbon axes, and root-to-tip width taper per node
         Vec3[] unitA = new Vec3[n];
         Vec3[] unitB = new Vec3[n];
         float[] halfWidths = new float[n];
@@ -92,24 +104,29 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 prevTangent = tan;
             }
 
-            Vec3 refUp = Math.abs(tan.y) > 0.92D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
-            Vec3 sA = tan.cross(refUp);
-            if (sA.lengthSqr() < 1.0E-6D) {
-                sA = tan.cross(new Vec3(0.0D, 0.0D, 1.0D));
-            }
-            sA = sA.normalize();
-            if (i > 0 && sA.dot(unitA[i - 1]) < 0.0D) {
-                sA = sA.scale(-1.0D);
+            Vec3 sA;
+            if (i == 0) {
+                Vec3 refUp = Math.abs(tan.y) > 0.92D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+                sA = tan.cross(refUp);
+                if (sA.lengthSqr() < 1.0E-6D) {
+                    sA = tan.cross(new Vec3(0.0D, 0.0D, 1.0D));
+                }
+                sA = sA.normalize();
+            } else {
+                Vec3 proj = unitA[i - 1].subtract(tan.scale(unitA[i - 1].dot(tan)));
+                if (proj.lengthSqr() > 1.0E-6D) {
+                    sA = proj.normalize();
+                } else {
+                    Vec3 refUp = Math.abs(tan.y) > 0.92D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D);
+                    sA = tan.cross(refUp).normalize();
+                }
             }
             Vec3 sB = tan.cross(sA).normalize();
-            if (i > 0 && sB.dot(unitB[i - 1]) < 0.0D) {
-                sB = sB.scale(-1.0D);
-            }
             unitA[i] = sA;
             unitB[i] = sB;
 
             float nodeProgress = i / (float) Math.max(1, n - 1);
-            halfWidths[i] = HyphalVerletRope.visualHalfWidth(nutrient, nodeProgress, turgor);
+            halfWidths[i] = HyphalVerletRope.visualHalfWidth(nutrient, nodeProgress, turgor, tensionRatio);
         }
 
         PoseStack.Pose pose = poseStack.last();
@@ -131,7 +148,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             // Luminous wave pulse along the strand
             float pulse = 0.0F;
             if (wavePos >= 0.0F && waveAmp > 0.05F) {
-                float distToWave = Math.abs((i + 0.5F) - wavePos);
+                float physicalProgress = (i + 0.5F) * (physicalNodes.length - 1) / (n - 1);
+                float distToWave = Math.abs(physicalProgress - wavePos);
                 if (distToWave < 2.2F) {
                     pulse = (1.0F - distToWave / 2.2F) * waveAmp;
                 }

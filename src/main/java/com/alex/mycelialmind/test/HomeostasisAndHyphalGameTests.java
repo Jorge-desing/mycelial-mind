@@ -1436,4 +1436,169 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.succeed();
                 });
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 240)
+    public static void hyphalVoxelShapeSlabWaterCurrentAndLocalizedTensionSnapWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 8, 22, -2, 12);
+        BlockPos slabBase = helper.absolutePos(new BlockPos(12, 10, 2));
+        BlockPos waterBase = slabBase.south(5);
+        BlockPos snapBase = slabBase.east(5);
+        AABB cleanupBox = new AABB(slabBase).inflate(12.0D, 6.0D, 12.0D);
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, slabBase.east(2), 6),
+                        "Expected entity-ticking chunks for VoxelShape/water/snap test."))
+                .thenExecute(() -> {
+                    for (int dx = -1; dx <= 5; dx++) {
+                        level.setBlockAndUpdate(slabBase.offset(dx, 0, 0), Blocks.STONE_SLAB.defaultBlockState());
+                        level.removeBlock(slabBase.offset(dx, 1, 0), false);
+                    }
+                    var slabStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, slabBase.above(), slabBase.offset(4, 1, 0), 7, true, 0.5F);
+                    level.addFreshEntity(slabStrand);
+                    for (int t = 0; t < 20; t++) {
+                        slabStrand.tick();
+                    }
+                    double slabMidY = slabStrand.getMidpointNode().y;
+                    helper.assertTrue(
+                            slabMidY >= slabBase.getY() + 0.45D && slabMidY < slabBase.getY() + 0.90D,
+                            "Expected strand over bottom slab to drape near y+0.5, got " + slabMidY);
+
+                    for (int dx = 0; dx <= 4; dx++) {
+                        level.setBlockAndUpdate(waterBase.offset(dx, -1, 0), Blocks.STONE.defaultBlockState());
+                        level.setBlockAndUpdate(waterBase.offset(dx, 0, -1), Blocks.STONE.defaultBlockState());
+                        level.setBlockAndUpdate(waterBase.offset(dx, 0, 1), Blocks.STONE.defaultBlockState());
+                        level.removeBlock(waterBase.offset(dx, 0, 0), false);
+                    }
+                    level.setBlockAndUpdate(waterBase.offset(-1, 0, 0), Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(waterBase.offset(5, 0, 0), Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(waterBase.offset(0, 0, 0), Blocks.WATER.defaultBlockState());
+                    var waterStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, waterBase.offset(1, 1, 0), waterBase.offset(4, 1, 0), 6, true, 0.5F);
+                    level.addFreshEntity(waterStrand);
+                    double initialWaterMidX = waterStrand.getMidpointNode().x;
+                    for (int t = 0; t < 16; t++) {
+                        waterStrand.tick();
+                    }
+                    helper.assertTrue(
+                            waterStrand.getMidpointNode().x > initialWaterMidX + 0.03D,
+                            "Expected water current flowing +X to drift submerged strand midpoint");
+
+                    // Overstretched rooted strand (>= 4 nodes) should split locally into rooted + unrooted halves
+                    level.setBlockAndUpdate(snapBase, Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(snapBase.east(4), Blocks.STONE.defaultBlockState());
+                    var snapStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, snapBase, snapBase.east(4), 6, true, 0.65F);
+                    snapStrand.configureStrand(
+                            com.alex.mycelialmind.hive.HyphalVerletRope.initLine(
+                                    Vec3.atCenterOf(snapBase), Vec3.atCenterOf(snapBase.east(4)), 6),
+                            snapBase,
+                            snapBase.east(4),
+                            true,
+                            true,
+                            true,
+                            15,
+                            0.65F,
+                            1.8D);
+                    level.addFreshEntity(snapStrand);
+                    snapStrand.tick();
+                    var severed = level.getEntitiesOfClass(
+                            com.alex.mycelialmind.entity.HyphalVeinEntity.class,
+                            cleanupBox,
+                            e -> e != snapStrand && !e.hasRoot());
+                    helper.assertTrue(
+                            !snapStrand.isRemoved() && snapStrand.hasRoot() && !severed.isEmpty(),
+                            "Expected overstretched rooted strand to split locally into rooted + unrooted halves");
+
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+                    for (var item :
+                            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, cleanupBox)) {
+                        item.discard();
+                    }
+                    for (int dx = -1; dx <= 5; dx++) {
+                        level.removeBlock(slabBase.offset(dx, 0, 0), false);
+                        level.removeBlock(waterBase.offset(dx, -1, 0), false);
+                        level.removeBlock(waterBase.offset(dx, 0, -1), false);
+                        level.removeBlock(waterBase.offset(dx, 0, 1), false);
+                        level.removeBlock(waterBase.offset(dx, 0, 0), false);
+                    }
+                    level.removeBlock(snapBase, false);
+                    level.removeBlock(snapBase.east(4), false);
+                    releaseArenaChunks(level, forcedChunks);
+                    helper.succeed();
+                });
+    }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 240)
+    public static void hyphalRootedLooseTipThigmotropicReanchorsOutsideProtectedZone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 24, 38, -2, 12);
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        BlockPos freeBase = helper.absolutePos(new BlockPos(28, 10, 2));
+        BlockPos protectedBase = freeBase.south(6);
+        BlockPos pylonPos = protectedBase.east(4);
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, freeBase.east(2), 6),
+                        "Expected entity-ticking chunks for thigmotropic re-anchoring test."))
+                .thenExecute(() -> {
+                    for (int dx = -1; dx <= 5; dx++) {
+                        level.setBlockAndUpdate(freeBase.offset(dx, 0, 0), Blocks.STONE.defaultBlockState());
+                        level.removeBlock(freeBase.offset(dx, 1, 0), false);
+                        level.setBlockAndUpdate(protectedBase.offset(dx, 0, 0), Blocks.STONE.defaultBlockState());
+                        level.removeBlock(protectedBase.offset(dx, 1, 0), false);
+                    }
+                    var freeStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, freeBase.above(), freeBase.offset(3, 1, 0), 6, true, 0.70F);
+                    freeStrand.setPinEnd(false);
+                    level.addFreshEntity(freeStrand);
+                    for (int t = 0; t < 45; t++) {
+                        freeStrand.tick();
+                    }
+                    boolean freeReanchored = freeStrand.isPinEnd();
+                    freeStrand.discard();
+
+                    level.setBlockAndUpdate(
+                            pylonPos, ModBlocks.PURIFICATION_PYLON.get().defaultBlockState());
+                    tracker.addPylon(pylonPos);
+
+                    var protStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, protectedBase.above(), protectedBase.offset(3, 1, 0), 6, true, 0.70F);
+                    protStrand.setPinEnd(false);
+                    level.addFreshEntity(protStrand);
+
+                    for (int t = 0; t < 45; t++) {
+                        protStrand.tick();
+                    }
+
+                    boolean protBlocked = !protStrand.isPinEnd();
+                    protStrand.discard();
+                    tracker.removePylon(pylonPos);
+                    level.removeBlock(pylonPos, false);
+                    for (int dx = -1; dx <= 5; dx++) {
+                        level.removeBlock(freeBase.offset(dx, 0, 0), false);
+                        level.removeBlock(protectedBase.offset(dx, 0, 0), false);
+                    }
+                    releaseArenaChunks(level, forcedChunks);
+
+                    helper.assertTrue(freeReanchored, "Expected rooted loose tip on solid floor to re-anchor");
+                    helper.assertTrue(
+                            protBlocked, "Expected PurificationPylon zone to block thigmotropic re-anchoring");
+                    helper.succeed();
+                });
+    }
 }

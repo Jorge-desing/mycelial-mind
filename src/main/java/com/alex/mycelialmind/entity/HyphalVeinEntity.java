@@ -12,6 +12,7 @@ import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.perf.MycelialDirections;
+import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.List;
@@ -19,6 +20,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
@@ -43,8 +45,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Unified 3D Hyphal Vein entity replacing HyphalVeinBlock and HyphalFilamentEntity.
@@ -64,6 +68,8 @@ public class HyphalVeinEntity extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_PIN_END =
             SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_HAS_ROOT =
+            SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_ROUTE_STRAND =
             SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_NUTRIENT =
             SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.INT);
@@ -116,6 +122,21 @@ public class HyphalVeinEntity extends Entity {
     private long lastStepWaveTick = -100L;
     private long lastCreakTick = -100L;
     private long nextGrowthTick = 0L;
+    private int settleTicks = 0;
+    private boolean physicsSleeping = false;
+    private int tipContactTicks = 0;
+    private int lavaHazardTicks = 0;
+    private long lastSeverTick = -100L;
+    private int lastMaxStrainSegment = -1;
+
+    public void wakePhysics() {
+        this.physicsSleeping = false;
+        this.settleTicks = 0;
+    }
+
+    public boolean isPhysicsSleeping() {
+        return physicsSleeping;
+    }
 
     public HyphalVeinEntity(EntityType<? extends HyphalVeinEntity> type, Level level) {
         super(type, level);
@@ -168,6 +189,7 @@ public class HyphalVeinEntity extends Entity {
         builder.define(DATA_PIN_START, Boolean.TRUE);
         builder.define(DATA_PIN_END, Boolean.TRUE);
         builder.define(DATA_HAS_ROOT, Boolean.TRUE);
+        builder.define(DATA_ROUTE_STRAND, Boolean.FALSE);
         builder.define(DATA_NUTRIENT, HyphalPhysics.MAX_NUTRIENT);
         builder.define(DATA_STRENGTH_FLOOR, 0);
         builder.define(DATA_TURGOR, 0.5F);
@@ -204,6 +226,7 @@ public class HyphalVeinEntity extends Entity {
         entityData.set(DATA_TURGOR, clamp01(turgor));
         entityData.set(DATA_REST_LENGTH, (float) Math.max(0.5D, restLength));
         entityData.set(DATA_WITHER_PROGRESS, 0.0F);
+        wakePhysics();
         pushNodesToSynchedData();
         recenterEntity();
     }
@@ -228,6 +251,15 @@ public class HyphalVeinEntity extends Entity {
     }
 
     private void syncNodesFromClientDataIfNeeded() {
+        syncNodesFromClientDataIfNeeded(false);
+    }
+
+    private void syncNodesFromClientDataIfNeeded(boolean clientTick) {
+        // Once initialized, reconcile only after the tick has saved the previous render pose.
+        // Culling and rendering also query nodes between ticks and must not jump the strand.
+        if (level().isClientSide() && !clientTick && verletPos.length >= HyphalVerletRope.MIN_NODE_COUNT) {
+            return;
+        }
         CompoundTag tag = entityData.get(DATA_PACKED_NODES);
         if (tag.contains(TAG_VERSION)) {
             int ver = tag.getInt(TAG_VERSION);
@@ -255,13 +287,18 @@ public class HyphalVeinEntity extends Entity {
                                 }
                             }
                             this.localNodeVersion = ver;
+                            wakePhysics();
                             return;
                         }
                     }
+                    Vec3[] growthHistory = level().isClientSide() && clientTick
+                            ? HyphalVerletRope.growthRenderHistory(this.renderPrevPos, loaded)
+                            : null;
                     this.verletPos = loaded;
                     this.verletPrevPos = loaded.clone();
-                    this.renderPrevPos = loaded.clone();
+                    this.renderPrevPos = growthHistory != null ? growthHistory : loaded.clone();
                     this.localNodeVersion = ver;
+                    wakePhysics();
                     return;
                 }
             }
@@ -320,6 +357,7 @@ public class HyphalVeinEntity extends Entity {
 
     public void setPinStart(boolean pin) {
         entityData.set(DATA_PIN_START, pin);
+        wakePhysics();
     }
 
     public boolean isPinEnd() {
@@ -328,6 +366,7 @@ public class HyphalVeinEntity extends Entity {
 
     public void setPinEnd(boolean pin) {
         entityData.set(DATA_PIN_END, pin);
+        wakePhysics();
     }
 
     public boolean hasRoot() {
@@ -372,6 +411,7 @@ public class HyphalVeinEntity extends Entity {
 
     public void setTurgor(float turgor) {
         entityData.set(DATA_TURGOR, clamp01(turgor));
+        wakePhysics();
     }
 
     public float getTensionRatio() {
@@ -400,6 +440,7 @@ public class HyphalVeinEntity extends Entity {
 
     public void setTrailIndex(int trailIndex) {
         this.trailIndex = trailIndex;
+        entityData.set(DATA_ROUTE_STRAND, trailIndex >= 0);
     }
 
     public int getNodeCount() {
@@ -488,6 +529,7 @@ public class HyphalVeinEntity extends Entity {
         growthAnchors.add(newTipAnchor.asLong());
         entityData.set(DATA_PIN_END, Boolean.TRUE);
         entityData.set(DATA_REST_LENGTH, (float) Math.max(0.5D, getRestLength() + addedLen * 1.03D));
+        wakePhysics();
         pushNodesToSynchedData();
         recenterEntity();
         return true;
@@ -520,6 +562,7 @@ public class HyphalVeinEntity extends Entity {
         this.lastWaveTick = now;
         entityData.set(DATA_WAVE_POS, (float) clampedIdx);
         entityData.set(DATA_WAVE_AMP, Math.min(1.0F, amplitude));
+        wakePhysics();
         if (amplitude >= 0.65F && level() instanceof ServerLevel serverLevel) {
             Vec3 origin = verletPos[clampedIdx];
             serverLevel.playSound(
@@ -576,8 +619,20 @@ public class HyphalVeinEntity extends Entity {
             return;
         }
         syncNodesFromClientDataIfNeeded();
-        Vec3 entityMid = entity.position().add(0.0D, entity.getBbHeight() * 0.4D, 0.0D);
-        HyphalVerletRope.applyEntityImpulse(verletPos, verletPrevPos, entityMid, entity.getDeltaMovement(), 1.15D);
+        AABB bb = entity.getBoundingBox();
+        HyphalVerletRope.applyEntityBoxImpulse(
+                verletPos,
+                verletPrevPos,
+                bb.minX,
+                bb.minY,
+                bb.minZ,
+                bb.maxX,
+                bb.maxY,
+                bb.maxZ,
+                entity.getDeltaMovement(),
+                isPinStart(),
+                isPinEnd());
+        wakePhysics();
 
         int strength = getEffectiveStrength();
         float turgor = getTurgor();
@@ -616,14 +671,16 @@ public class HyphalVeinEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
-        syncNodesFromClientDataIfNeeded();
+        // Preserve the last rendered shape before applying authoritative node updates.
+        // Otherwise reconciliation is instantaneous instead of interpolated over this tick.
+        updateRenderPrevPositions();
+        syncNodesFromClientDataIfNeeded(true);
         if (verletPos.length < HyphalVerletRope.MIN_NODE_COUNT) {
             if (!level().isClientSide()) {
                 discard();
             }
             return;
         }
-        updateRenderPrevPositions();
         BlockPos rootA = getRootAnchor();
         BlockPos tipB = getTipAnchor();
         if (!level().isClientSide()) {
@@ -632,10 +689,34 @@ public class HyphalVeinEntity extends Entity {
         boolean pinA = isPinStart();
         boolean pinB = isPinEnd();
         float currentTurgor = getTurgor();
-        double restLen = Math.max(0.5D, getRestLength());
+        double restLen =
+                HyphalVerletRope.effectiveRestLength(getRestLength(), entityData.get(DATA_ROUTE_STRAND), pinA && pinB);
         interactWithTouchingEntities();
-        boolean touchedSolid = stepRopeVerlet(rootA, tipB, pinA, pinB, restLen, currentTurgor);
-        recenterEntity();
+        if (!pinA
+                || !pinB
+                || getWaveAmp() >= HyphalPhysics.WAVE_MIN_AMPLITUDE
+                || (tickCount % 20 == 0 && !level().isClientSide())) {
+            wakePhysics();
+        }
+        HyphalVerletRope.StepOutcome outcome = null;
+        if (!physicsSleeping) {
+            outcome = stepRopeVerlet(rootA, tipB, pinA, pinB, restLen, currentTurgor);
+            this.lastMaxStrainSegment = outcome.maxStrainSegmentIndex();
+            recenterEntity();
+            if (pinA
+                    && pinB
+                    && !outcome.inFluid()
+                    && getWaveAmp() < HyphalPhysics.WAVE_MIN_AMPLITUDE
+                    && outcome.kineticEnergy() < 1.0E-5D) {
+                settleTicks++;
+                if (settleTicks >= 15) {
+                    physicsSleeping = true;
+                }
+            } else {
+                settleTicks = 0;
+            }
+        }
+        boolean touchedSolid = outcome != null && outcome.touchedSolid();
         if (handleFreeFallCheck(pinA, pinB, touchedSolid)) {
             return;
         }
@@ -644,7 +725,7 @@ public class HyphalVeinEntity extends Entity {
             return;
         }
         if (level() instanceof ServerLevel serverLevel) {
-            tickServerVeinState(serverLevel, pinA, pinB, restLen);
+            tickServerVeinState(serverLevel, pinA, pinB, restLen, outcome);
         }
     }
 
@@ -700,14 +781,14 @@ public class HyphalVeinEntity extends Entity {
         }
     }
 
-    private boolean stepRopeVerlet(
+    private HyphalVerletRope.StepOutcome stepRopeVerlet(
             BlockPos rootA, BlockPos tipB, boolean pinA, boolean pinB, double restLen, float currentTurgor) {
         Vec3 pA = computeAnchorVec(level(), rootA);
         Vec3 pB = computeAnchorVec(level(), tipB);
         double segLen = Math.max(0.08D, restLen / (double) (verletPos.length - 1));
         double phase = (tickCount + getId() * 7) * 0.08D;
         Vec3 wind = new Vec3(Math.sin(phase) * 0.0022D, 0.0D, Math.cos(phase * 0.7D) * 0.0022D);
-        return HyphalVerletRope.stepVerlet(
+        return HyphalVerletRope.stepVerletAdvanced(
                 verletPos,
                 verletPrevPos,
                 pA,
@@ -717,12 +798,146 @@ public class HyphalVeinEntity extends Entity {
                 segLen,
                 HyphalVerletRope.effectiveGravityForTurgor(currentTurgor),
                 HyphalVerletRope.DEFAULT_DAMPING,
+                HyphalVerletRope.bendingStiffnessForTurgor(currentTurgor),
                 wind,
                 HyphalVerletRope.constraintIterationsForTurgor(currentTurgor),
-                bp -> !(pinA && bp.equals(rootA))
-                        && !(pinB && bp.equals(tipB))
-                        && level().isLoaded(bp)
-                        && level().getBlockState(bp).blocksMotion());
+                (x, y, z, out) -> resolveVoxelCollision(rootA, tipB, pinA, pinB, x, y, z, out),
+                this::sampleFluidAt);
+    }
+
+    private boolean resolveVoxelCollision(
+            BlockPos rootA, BlockPos tipB, boolean pinA, boolean pinB, double x, double y, double z, double[] out) {
+        BlockPos bp = BlockPos.containing(x, y, z);
+        if (resolveVoxelBoxAt(bp, rootA, tipB, pinA, pinB, x, y, z, out)) {
+            return true;
+        }
+        if ((y - bp.getY()) <= 0.06D) {
+            return resolveVoxelBoxAt(bp.below(), rootA, tipB, pinA, pinB, x, y, z, out);
+        }
+        return false;
+    }
+
+    private boolean resolveVoxelBoxAt(
+            BlockPos bp,
+            BlockPos rootA,
+            BlockPos tipB,
+            boolean pinA,
+            boolean pinB,
+            double x,
+            double y,
+            double z,
+            double[] out) {
+        if ((pinA && bp.equals(rootA)) || (pinB && bp.equals(tipB)) || !level().isLoaded(bp)) {
+            return false;
+        }
+        VoxelShape shape = level().getBlockState(bp).getCollisionShape(level(), bp);
+        if (shape.isEmpty()) {
+            return false;
+        }
+        final double skin = 0.04D;
+        final double[] bestPen = {Double.MAX_VALUE};
+        final double[] bestPos = {x, y, z};
+        final boolean[] hit = {false};
+
+        shape.forAllBoxes((bMinX, bMinY, bMinZ, bMaxX, bMaxY, bMaxZ) -> {
+            double minX = bp.getX() + bMinX - skin;
+            double minY = bp.getY() + bMinY - skin;
+            double minZ = bp.getZ() + bMinZ - skin;
+            double maxX = bp.getX() + bMaxX + skin;
+            double maxY = bp.getY() + bMaxY + skin;
+            double maxZ = bp.getZ() + bMaxZ + skin;
+
+            if (x > minX && x < maxX && y > minY && y <= maxY + 0.005D && z > minZ && z < maxZ) {
+                double penTop = Math.max(0.0D, maxY - y);
+                double penBot = y - minY;
+                double penEast = maxX - x;
+                double penWest = x - minX;
+                double penSouth = maxZ - z;
+                double penNorth = z - minZ;
+
+                double minPen = penTop - 0.03D;
+                double rx = x;
+                double ry = maxY;
+                double rz = z;
+
+                if (penBot < minPen) {
+                    minPen = penBot;
+                    rx = x;
+                    ry = minY - 0.01D;
+                    rz = z;
+                }
+                if (penEast < minPen) {
+                    minPen = penEast;
+                    rx = maxX + 0.01D;
+                    ry = y;
+                    rz = z;
+                }
+                if (penWest < minPen) {
+                    minPen = penWest;
+                    rx = minX - 0.01D;
+                    ry = y;
+                    rz = z;
+                }
+                if (penSouth < minPen) {
+                    minPen = penSouth;
+                    rx = x;
+                    ry = y;
+                    rz = maxZ + 0.01D;
+                }
+                if (penNorth < minPen) {
+                    minPen = penNorth;
+                    rx = x;
+                    ry = y;
+                    rz = minZ - 0.01D;
+                }
+
+                if (minPen < bestPen[0]) {
+                    bestPen[0] = minPen;
+                    bestPos[0] = rx;
+                    bestPos[1] = ry;
+                    bestPos[2] = rz;
+                    hit[0] = true;
+                }
+            }
+        });
+
+        if (hit[0]) {
+            out[0] = bestPos[0];
+            out[1] = bestPos[1];
+            out[2] = bestPos[2];
+            out[3] = 0.55D;
+            return true;
+        }
+        return false;
+    }
+
+    private boolean sampleFluidAt(double x, double y, double z, double[] out) {
+        BlockPos bp = BlockPos.containing(x, y, z);
+        if (!level().isLoaded(bp)) {
+            return false;
+        }
+        FluidState fs = level().getFluidState(bp);
+        if (fs.isEmpty()) {
+            return false;
+        }
+        double fluidTop = bp.getY() + fs.getHeight(level(), bp);
+        if (y > fluidTop + 0.05D) {
+            return false;
+        }
+        Vec3 flow = fs.getFlow(level(), bp);
+        out[0] = flow.x;
+        out[1] = flow.y;
+        out[2] = flow.z;
+        if (fs.is(FluidTags.LAVA)) {
+            out[3] = 0.015D;
+            out[4] = 0.72D;
+            out[5] = 1.0D;
+        } else {
+            out[3] = 0.028D;
+            out[4] = 0.84D;
+            out[5] = 0.0D;
+        }
+        return true;
     }
 
     private boolean handleFreeFallCheck(boolean pinA, boolean pinB, boolean touchedSolid) {
@@ -739,6 +954,15 @@ public class HyphalVeinEntity extends Entity {
     }
 
     private void tickClientVeinEffects(float currentTurgor) {
+        float waveAmp = getWaveAmp();
+        float wavePos = getWavePos();
+        if (waveAmp >= HyphalPhysics.WAVE_MIN_AMPLITUDE
+                && wavePos >= 0.0F
+                && tickCount % HyphalPhysics.WAVE_STEP_TICKS == 0) {
+            HyphalVerletRope.applyTransverseWaveImpulse(
+                    verletPos, verletPrevPos, wavePos, waveAmp, waveDirection, isPinStart(), isPinEnd());
+            wakePhysics();
+        }
         if (currentTurgor < 0.70F || !hasRoot() || verletPos.length < HyphalVerletRope.MIN_NODE_COUNT) {
             return;
         }
@@ -768,7 +992,26 @@ public class HyphalVeinEntity extends Entity {
         }
     }
 
-    private void tickServerVeinState(ServerLevel serverLevel, boolean pinA, boolean pinB, double restLen) {
+    private void tickServerVeinState(
+            ServerLevel serverLevel,
+            boolean pinA,
+            boolean pinB,
+            double restLen,
+            @Nullable HyphalVerletRope.StepOutcome outcome) {
+        if (outcome != null && outcome.inHazardFluid()) {
+            lavaHazardTicks++;
+            if (lavaHazardTicks % 5 == 0) {
+                setTurgor(getTurgor() - 0.10F);
+                Vec3 mid = getMidpointNode();
+                serverLevel.sendParticles(ParticleTypes.SMOKE, mid.x, mid.y + 0.1D, mid.z, 2, 0.1D, 0.08D, 0.1D, 0.02D);
+            }
+            if (lavaHazardTicks >= 25) {
+                disintegrateWithSpores();
+                return;
+            }
+        } else {
+            lavaHazardTicks = 0;
+        }
         if (tickServerTensionAndSnap(serverLevel, pinA, pinB, restLen)) {
             return;
         }
@@ -785,6 +1028,63 @@ public class HyphalVeinEntity extends Entity {
             recomputeTurgor(serverLevel);
         }
         tickRootWitherOrGrowth(serverLevel);
+        tickThigmotropicReanchor(serverLevel, outcome);
+    }
+
+    private void tickThigmotropicReanchor(ServerLevel serverLevel, @Nullable HyphalVerletRope.StepOutcome outcome) {
+        if (!hasRoot()
+                || !isPinStart()
+                || isPinEnd()
+                || verletPos.length < HyphalVerletRope.MIN_NODE_COUNT
+                || (serverLevel.getGameTime() - lastSeverTick) < 30L) {
+            tipContactTicks = 0;
+            return;
+        }
+        if (outcome != null && outcome.tipTouchedSolid()) {
+            tipContactTicks++;
+        } else {
+            tipContactTicks = 0;
+            return;
+        }
+        if (tipContactTicks < 12) {
+            return;
+        }
+        Vec3 tipVec = verletPos[verletPos.length - 1];
+        BlockPos candidate = BlockPos.containing(tipVec);
+        BlockPos rootAnchor = getRootAnchor();
+        if (!serverLevel.isLoaded(candidate)
+                || candidate.equals(rootAnchor)
+                || candidate.distSqr(rootAnchor) < 1.5D
+                || !isAnchorSupported(serverLevel, candidate)
+                || PurificationZoneTracker.get(serverLevel).isProtected(candidate)) {
+            return;
+        }
+        Vec3 tipAnchorVec = computeAnchorVec(serverLevel, candidate);
+        Vec3 rootAnchorVec = computeAnchorVec(serverLevel, rootAnchor);
+        verletPos[verletPos.length - 1] = tipAnchorVec;
+        verletPrevPos[verletPos.length - 1] = tipAnchorVec;
+        double newRest = Math.max(
+                0.8D,
+                Math.max(HyphalVerletRope.computeTotalLength(verletPos), rootAnchorVec.distanceTo(tipAnchorVec))
+                        * 1.12D);
+
+        entityData.set(DATA_TIP_ANCHOR, candidate.immutable());
+        setPinEnd(true);
+        entityData.set(DATA_REST_LENGTH, (float) newRest);
+        tipContactTicks = 0;
+        wakePhysics();
+        pushNodesToSynchedData();
+        serverLevel.playSound(
+                null,
+                tipVec.x,
+                tipVec.y,
+                tipVec.z,
+                ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                SoundSource.BLOCKS,
+                0.25F,
+                1.35F);
+        serverLevel.sendParticles(
+                ModParticles.SPORE_MOTE.get(), tipVec.x, tipVec.y + 0.05D, tipVec.z, 3, 0.08D, 0.05D, 0.08D, 0.01D);
     }
 
     private boolean tickServerTensionAndSnap(ServerLevel serverLevel, boolean pinA, boolean pinB, double restLen) {
@@ -808,7 +1108,15 @@ public class HyphalVeinEntity extends Entity {
             }
         }
         if (pinA && pinB && HyphalVerletRope.shouldSnap(tension, HyphalVerletRope.DEFAULT_MAX_TENSION_RATIO)) {
-            disintegrateWithSpores();
+            if (verletPos.length >= 4 && hasRoot()) {
+                int idx = (lastMaxStrainSegment >= 0 && lastMaxStrainSegment < verletPos.length - 1)
+                        ? lastMaxStrainSegment
+                        : (verletPos.length / 2);
+                Vec3 snapPoint = verletPos[idx].lerp(verletPos[idx + 1], 0.5D);
+                severAt(snapPoint, null, ItemStack.EMPTY);
+            } else {
+                disintegrateWithSpores();
+            }
             return true;
         }
         return false;
@@ -816,6 +1124,9 @@ public class HyphalVeinEntity extends Entity {
 
     private void tickTravelingWaveStep(ServerLevel serverLevel, float waveAmp, float wavePos) {
         int idx = Math.max(0, Math.min(verletPos.length - 1, Math.round(wavePos)));
+        HyphalVerletRope.applyTransverseWaveImpulse(
+                verletPos, verletPrevPos, wavePos, waveAmp, waveDirection, isPinStart(), isPinEnd());
+        wakePhysics();
         Vec3 nodeVec = verletPos[idx];
         BlockPos nodeBlock = BlockPos.containing(nodeVec);
         if (HyphalPhysics.shouldDetachFromWave(waveAmp, getEffectiveStrength(), getTurgor())) {
@@ -956,6 +1267,9 @@ public class HyphalVeinEntity extends Entity {
             return 0;
         }
         syncNodesFromClientDataIfNeeded();
+        this.lastSeverTick = serverLevel.getGameTime();
+        this.tipContactTicks = 0;
+        wakePhysics();
         boolean interruptedWave = getWavePos() >= 0.0F && getWaveAmp() >= HyphalPhysics.WAVE_MIN_AMPLITUDE;
         if (interruptedWave) {
             entityData.set(DATA_WAVE_AMP, 0.0F);
@@ -1066,6 +1380,7 @@ public class HyphalVeinEntity extends Entity {
     public void applyCutRecoil(boolean atEnd, Vec3 cutPoint, double magnitude) {
         syncNodesFromClientDataIfNeeded();
         HyphalVerletRope.applySeverRecoil(this.verletPos, this.verletPrevPos, atEnd, cutPoint, magnitude);
+        wakePhysics();
         pushNodesToSynchedData();
     }
 
@@ -1166,6 +1481,7 @@ public class HyphalVeinEntity extends Entity {
         float rLen = tag.contains(TAG_REST_LENGTH) ? tag.getFloat(TAG_REST_LENGTH) : 2.0F;
         float wither = tag.getFloat(TAG_WITHER);
         trailIndex = tag.contains(TAG_TRAIL_INDEX) ? tag.getInt(TAG_TRAIL_INDEX) : -1;
+        entityData.set(DATA_ROUTE_STRAND, trailIndex >= 0);
 
         Vec3[] nodes = null;
         if (tag.contains(TAG_NODES, Tag.TAG_LIST)) {
