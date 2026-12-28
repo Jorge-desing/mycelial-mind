@@ -1032,4 +1032,12 @@ class HiveWorldgenAndTerrainUnitTest {
                         new BlockPos(7, 13, 19), 5L);
         assertTrue(same);
     }
+
+    @Test
+    void wfcArena41x41GridSatisfiesStrictAdjacency() {
+        var grid = com.alex.mycelialmind.world.WfcCavernLayout.generate(41, 41, 12345L);
+        assertEquals(41, grid.length);
+        assertEquals(41, grid[0].length);
+        assertTrue(com.alex.mycelialmind.world.WfcCavernLayout.verifyAdjacency(grid));
+    }
 }

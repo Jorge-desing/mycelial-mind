@@ -82,6 +82,15 @@ public class TwistedCitadelPiece extends StructurePiece {
         };
     }
 
+    public static StructurePlaceSettings createPlacementSettings(BoundingBox box, ArchitecturalAccentSnapshot accent) {
+        return new StructurePlaceSettings()
+                .setBoundingBox(box)
+                .setIgnoreEntities(false)
+                .addProcessor(new ArchitecturalAccentProcessor(accent))
+                .addProcessor(new EpigeneticStratumProcessor())
+                .addProcessor(new DoctrineFortificationProcessor());
+    }
+
     @Override
     public void postProcess(
             WorldGenLevel level,
@@ -107,10 +116,7 @@ public class TwistedCitadelPiece extends StructurePiece {
         }
 
         StructureTemplate primaryTpl = primaryOpt.get();
-        StructurePlaceSettings settings = new StructurePlaceSettings()
-                .setBoundingBox(box)
-                .setIgnoreEntities(false)
-                .addProcessor(new ArchitecturalAccentProcessor(accent));
+        StructurePlaceSettings settings = createPlacementSettings(box, accent);
 
         // Place primary hub structure centered at center
         int centerHalfX = primaryTpl.getSize().getX() / 2;

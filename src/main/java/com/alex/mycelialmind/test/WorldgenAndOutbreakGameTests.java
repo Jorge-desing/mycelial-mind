@@ -3016,4 +3016,122 @@ public final class WorldgenAndOutbreakGameTests {
                 "DORMANT doctrine must preserve masonry untouched.");
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_citadel_adaptation")
+    public static void citadelsAdaptPaletteWfcFloorAndProcessorsToDoctrineAndEpigenetics(GameTestHelper helper) {
+        var settings = com.alex.mycelialmind.world.structure.TwistedCitadelPiece.createPlacementSettings(
+                new net.minecraft.world.level.levelgen.structure.BoundingBox(0, 0, 0, 16, 16, 16),
+                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot.EMPTY);
+        var processors = settings.getProcessors();
+        helper.assertTrue(
+                processors.stream()
+                                .anyMatch(p ->
+                                        p instanceof com.alex.mycelialmind.world.structure.ArchitecturalAccentProcessor)
+                        && processors.stream()
+                                .anyMatch(p ->
+                                        p instanceof com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor)
+                        && processors.stream()
+                                .anyMatch(p -> p
+                                        instanceof
+                                        com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor),
+                "TwistedCitadelPiece must wire ArchitecturalAccent, EpigeneticStratum, and DoctrineFortification processors.");
+
+        var wfcGrid = com.alex.mycelialmind.world.WfcCavernLayout.generate(41, 41, 12345L);
+        helper.assertTrue(
+                com.alex.mycelialmind.world.WfcCavernLayout.verifyAdjacency(wfcGrid),
+                "41x41 WfcCavernLayout arena grid must satisfy strict adjacency.");
+
+        BlockState deepslate = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
+        BlockState stone = ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
+        BlockState mycelium = ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState();
+        BlockState amber = ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
+        BlockState vent = ModBlocks.SPORE_VENT.get().defaultBlockState();
+
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.MatriarchCitadelPiece.selectWfcFloorState(
+                                com.alex.mycelialmind.world.WfcCavernLayout.Tile.VENT_PATCH,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT,
+                                deepslate,
+                                stone,
+                                mycelium,
+                                amber,
+                                vent)
+                        .is(ModBlocks.SPORE_VENT.get()),
+                "VENT_PATCH must place SPORE_VENT under SIEGE_ASSAULT.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.MatriarchCitadelPiece.selectWfcFloorState(
+                                com.alex.mycelialmind.world.WfcCavernLayout.Tile.VENT_PATCH,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode
+                                        .HYPER_SATURATED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.FORAGING,
+                                deepslate,
+                                stone,
+                                mycelium,
+                                amber,
+                                vent)
+                        .is(ModBlocks.LUMINESCENT_AMBER_VEIN.get()),
+                "VENT_PATCH must place LUMINESCENT_AMBER_VEIN under HYPER_SATURATED.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.MatriarchCitadelPiece.selectWfcFloorState(
+                                com.alex.mycelialmind.world.WfcCavernLayout.Tile.VENT_PATCH,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY,
+                                deepslate,
+                                stone,
+                                mycelium,
+                                amber,
+                                vent)
+                        .is(ModBlocks.LUMINESCENT_AMBER_VEIN.get()),
+                "VENT_PATCH must place LUMINESCENT_AMBER_VEIN under RECOVERY.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.MatriarchCitadelPiece.selectWfcFloorState(
+                                com.alex.mycelialmind.world.WfcCavernLayout.Tile.VENT_PATCH,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+                                deepslate,
+                                stone,
+                                mycelium,
+                                amber,
+                                vent)
+                        .is(ModBlocks.MYCELIAL_STONE.get()),
+                "VENT_PATCH must place MYCELIAL_STONE under DORMANT.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.MatriarchCitadelPiece.selectWfcFloorState(
+                                com.alex.mycelialmind.world.WfcCavernLayout.Tile.STONE,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+                                deepslate,
+                                stone,
+                                mycelium,
+                                amber,
+                                vent)
+                        .is(Blocks.DEEPSLATE_BRICKS),
+                "STONE tile must map to deepslate.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.MatriarchCitadelPiece.selectWfcFloorState(
+                                com.alex.mycelialmind.world.WfcCavernLayout.Tile.MYCELIUM_CORE,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+                                deepslate,
+                                stone,
+                                mycelium,
+                                amber,
+                                vent)
+                        .is(ModBlocks.CREEPING_MYCELIUM.get()),
+                "MYCELIUM_CORE tile must map to mycelium.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.MatriarchCitadelPiece.selectWfcFloorState(
+                                com.alex.mycelialmind.world.WfcCavernLayout.Tile.MYCELIUM_BORDER_N,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+                                deepslate,
+                                stone,
+                                mycelium,
+                                amber,
+                                vent)
+                        .is(ModBlocks.MYCELIAL_STONE.get()),
+                "Directional border tile must map to stone.");
+        helper.succeed();
+    }
 }

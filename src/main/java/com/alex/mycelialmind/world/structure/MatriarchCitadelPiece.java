@@ -3,15 +3,21 @@ package com.alex.mycelialmind.world.structure;
 import static com.alex.mycelialmind.world.structure.StructurePieceSupport.registerNodeIfInside;
 import static com.alex.mycelialmind.world.structure.StructurePieceSupport.setIfInside;
 
+import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.entity.ColonyWardenEntity;
 import com.alex.mycelialmind.entity.SporeBehemothEntity;
 import com.alex.mycelialmind.hive.EvolutionRank;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModStructures;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.MycelialLootSystem;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import com.alex.mycelialmind.world.WfcCavernLayout;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -93,17 +99,39 @@ public class MatriarchCitadelPiece extends StructurePiece {
             BlockState chandelierLight) {
         static CitadelPalette resolve(
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot accent,
-                ArchitecturalStructureAdapter.ResolvedPalette palette) {
+                ArchitecturalStructureAdapter.ResolvedPalette palette,
+                StratumMode stratumMode,
+                HiveDoctrine doctrine) {
             boolean custom = accent.hasCustomAccent();
+            BlockState baseMycelium = ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState();
+            if (stratumMode == StratumMode.CAUTERIZED_SCAR) {
+                baseMycelium = ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
+            } else if (doctrine == HiveDoctrine.RECOVERY) {
+                baseMycelium = ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState();
+            }
+            BlockState baseStone = stratumMode == StratumMode.HYPER_SATURATED
+                    ? ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState()
+                    : ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
+            BlockState baseDeepslate = custom
+                    ? palette.primaryWall()
+                    : (doctrine == HiveDoctrine.SIEGE_ASSAULT
+                            ? ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState()
+                            : Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+            BlockState baseDeepslateTiles = stratumMode == StratumMode.CAUTERIZED_SCAR
+                    ? ModBlocks.CHITIN_PILLAR.get().defaultBlockState()
+                    : (custom ? palette.primaryWall() : Blocks.DEEPSLATE_TILES.defaultBlockState());
+            BlockState baseChandelierLight = stratumMode == StratumMode.HYPER_SATURATED
+                    ? ModBlocks.SPORE_BULB.get().defaultBlockState()
+                    : (custom ? palette.glowBlock() : Blocks.SHROOMLIGHT.defaultBlockState());
             return new CitadelPalette(
                     ModBlocks.MYCELIAL_ARCH_BRICK.get().defaultBlockState(),
                     ModBlocks.CHITIN_PILLAR.get().defaultBlockState(),
                     ModBlocks.BIO_CHITIN_LATTICE.get().defaultBlockState(),
                     ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState(),
-                    ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState(),
-                    ModBlocks.MYCELIAL_STONE.get().defaultBlockState(),
-                    custom ? palette.primaryWall() : Blocks.DEEPSLATE_BRICKS.defaultBlockState(),
-                    custom ? palette.primaryWall() : Blocks.DEEPSLATE_TILES.defaultBlockState(),
+                    baseMycelium,
+                    baseStone,
+                    baseDeepslate,
+                    baseDeepslateTiles,
                     custom ? palette.structuralPillar() : Blocks.POLISHED_BASALT.defaultBlockState(),
                     Blocks.BONE_BLOCK.defaultBlockState(),
                     Blocks.CRYING_OBSIDIAN.defaultBlockState(),
@@ -112,8 +140,57 @@ public class MatriarchCitadelPiece extends StructurePiece {
                     custom ? palette.slab() : Blocks.DEEPSLATE_BRICK_SLAB.defaultBlockState(),
                     custom ? palette.wallOrFence() : Blocks.DEEPSLATE_BRICK_WALL.defaultBlockState(),
                     custom ? palette.stairBase() : Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState(),
-                    custom ? palette.glowBlock() : Blocks.SHROOMLIGHT.defaultBlockState());
+                    baseChandelierLight);
         }
+    }
+
+    private static StratumMode resolveStratumModeForLevel(WorldGenLevel level, BlockPos pos) {
+        if (level.getLevel() instanceof ServerLevel serverLevel
+                && MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED)
+                && serverLevel.hasChunkAt(pos)) {
+            return EpigeneticStratumProcessor.resolveStratumMode(
+                    ChunkEpigeneticsData.get(serverLevel, pos), serverLevel.getGameTime());
+        }
+        return StratumMode.BALANCED;
+    }
+
+    private static HiveDoctrine resolveDoctrineForLevel(WorldGenLevel level) {
+        if (level.getLevel() instanceof ServerLevel serverLevel) {
+            return HiveBlackboard.getDoctrine(serverLevel);
+        }
+        return HiveDoctrine.DORMANT;
+    }
+
+    public static BlockState selectWfcFloorState(
+            WfcCavernLayout.Tile tile,
+            StratumMode stratumMode,
+            HiveDoctrine doctrine,
+            BlockState deepslate,
+            BlockState stone,
+            BlockState mycelium,
+            BlockState amberVein,
+            BlockState sporeVent) {
+        return switch (tile) {
+            case STONE -> deepslate;
+            case MYCELIUM_CORE -> mycelium;
+            case VENT_PATCH -> {
+                if (doctrine == HiveDoctrine.SIEGE_ASSAULT) {
+                    yield sporeVent;
+                }
+                if (stratumMode == StratumMode.HYPER_SATURATED || doctrine == HiveDoctrine.RECOVERY) {
+                    yield amberVein;
+                }
+                yield stone;
+            }
+            case MYCELIUM_EDGE,
+                    MYCELIUM_EDGE_NE,
+                    MYCELIUM_EDGE_SE,
+                    MYCELIUM_EDGE_SW,
+                    MYCELIUM_BORDER_N,
+                    MYCELIUM_BORDER_E,
+                    MYCELIUM_BORDER_S,
+                    MYCELIUM_BORDER_W -> stone;
+        };
     }
 
     @Override
@@ -127,10 +204,12 @@ public class MatriarchCitadelPiece extends StructurePiece {
             BlockPos pivot) {
         var accent = ArchitecturalStructureAdapter.resolveAccentForLevel(level);
         var accentPalette = ArchitecturalStructureAdapter.resolvePalette(accent);
-        CitadelPalette p = CitadelPalette.resolve(accent, accentPalette);
+        StratumMode stratumMode = resolveStratumModeForLevel(level, center);
+        HiveDoctrine doctrine = resolveDoctrineForLevel(level);
+        CitadelPalette p = CitadelPalette.resolve(accent, accentPalette, stratumMode, doctrine);
         HiveProgressionTier tier = StructureProgressionPolicy.resolveTier(level);
 
-        buildArenaFloorAndClearance(level, box, p);
+        buildArenaFloorAndClearance(level, box, p, stratumMode, doctrine);
         buildGroundRoots(level, box, p);
         buildMidArenaButtresses(level, box, p);
         buildThroneCrypt(level, box, random, tier, p);
@@ -148,8 +227,11 @@ public class MatriarchCitadelPiece extends StructurePiece {
         spawnCitadelGuardiansIfNeeded(level, box, tier);
     }
 
-    private void buildArenaFloorAndClearance(WorldGenLevel level, BoundingBox box, CitadelPalette p) {
+    private void buildArenaFloorAndClearance(
+            WorldGenLevel level, BoundingBox box, CitadelPalette p, StratumMode stratumMode, HiveDoctrine doctrine) {
         BlockState air = Blocks.AIR.defaultBlockState();
+        BlockState sporeVent = ModBlocks.SPORE_VENT.get().defaultBlockState();
+        WfcCavernLayout.Tile[][] wfcFloor = WfcCavernLayout.generate(41, 41, center.asLong());
         for (int dx = -23; dx <= 23; dx++) {
             for (int dz = -23; dz <= 23; dz++) {
                 double dist = Math.sqrt(dx * dx + dz * dz);
@@ -159,7 +241,22 @@ public class MatriarchCitadelPiece extends StructurePiece {
                 if (isCorbelRadial(dx, dz)) {
                     placeCorbelSteps(level, box, dx, dz, dist, p);
                 }
-                setIfInside(level, box, center.offset(dx, 0, dz), selectArenaFloorBlock(dx, dz, dist, p));
+                BlockState floorState;
+                if (dist > 8.0 && dist < 20.5) {
+                    WfcCavernLayout.Tile tile = wfcFloor[dz + 20][dx + 20];
+                    floorState = selectWfcFloorState(
+                            tile,
+                            stratumMode,
+                            doctrine,
+                            p.deepslate(),
+                            p.stone(),
+                            p.mycelium(),
+                            p.amberVein(),
+                            sporeVent);
+                } else {
+                    floorState = selectArenaFloorBlock(dx, dz, dist, p);
+                }
+                setIfInside(level, box, center.offset(dx, 0, dz), floorState);
                 if (dist < 21.5) {
                     clearColumnAboveFloor(level, box, dx, dz, air);
                 }
