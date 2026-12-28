@@ -33,7 +33,7 @@ Usa esta skill para crear, ampliar o depurar **dimensiones, biomas, features, su
 - **Estructuras (`world/structure/`):**
   - Estructuras: `HiveSanctumStructure`, `MatriarchCitadelStructure` (suelo WFC `41×41` + paleta/defensas por epigenética y `HiveDoctrine`), `TwistedCitadelStructure` (`ArchitecturalAccent` + `EpigeneticStratum` + `DoctrineFortification`), `NetherBreachStructure`, `EndSpireStructure`, `AbstractMycelialJigsawStructure`, `AbstractGuardedStructurePiece`, `StructureProgressionPolicy`.
   - `6` procesadores custom: `MycelialBiomeDegradeProcessor`, `MycelialFluidClearProcessor`, `MycelialFoundationPillarProcessor`, `ArchitecturalAccentProcessor`, `EpigeneticStratumProcessor`, `DoctrineFortificationProcessor`.
-  - `32` plantillas `.nbt` en `src/main/resources/data/mycelialmind/structure/` construidas por `scripts/build_structures.py` (`run_structure_studio`).
+  - `34` plantillas `.nbt` en `src/main/resources/data/mycelialmind/structure/` construidas por `scripts/build_structures.py` (`run_structure_studio`).
 - **Trampa `1.21.1` en `WorldGenLevel`:** usa `!level.isOutsideBuildHeight(pos)` (no existe `isInWorldBounds(BlockPos)`).
 
 ## 3. Playbooks para Futuras Funciones

@@ -57,6 +57,15 @@
     {
       "element": {
         "element_type": "minecraft:single_pool_element",
+        "location": "mycelialmind:hive_sanctum/engram_sanctuary",
+        "processors": "mycelialmind:architectural_reflection",
+        "projection": "rigid"
+      },
+      "weight": 2
+    },
+    {
+      "element": {
+        "element_type": "minecraft:single_pool_element",
         "location": "mycelialmind:hive_sanctum/corridor_straight",
         "processors": "mycelialmind:architectural_reflection",
         "projection": "rigid"

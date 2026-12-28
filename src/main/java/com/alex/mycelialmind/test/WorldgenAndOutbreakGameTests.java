@@ -3134,4 +3134,84 @@ public final class WorldgenAndOutbreakGameTests {
                 "Directional border tile must map to stone.");
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_engram_templates")
+    public static void engramTemplatesAndCrossDimensionalEpigeneticParityWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var sanctuaryTemplate = level.getStructureManager()
+                .get(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "hive_sanctum/engram_sanctuary"));
+        helper.assertTrue(
+                sanctuaryTemplate.isPresent()
+                        && sanctuaryTemplate.get().getSize().getX() == 11
+                        && sanctuaryTemplate.get().getSize().getZ() == 11,
+                "hive_sanctum/engram_sanctuary.nbt must load with 11x11x11 footprint.");
+
+        var vaultTemplate = level.getStructureManager()
+                .get(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "twisted_reflection/engram_vault"));
+        helper.assertTrue(
+                vaultTemplate.isPresent()
+                        && vaultTemplate.get().getSize().getX() == 11
+                        && vaultTemplate.get().getSize().getZ() == 11,
+                "twisted_reflection/engram_vault.nbt must load with 11x11x11 footprint.");
+
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.TwistedCitadelPiece.selectWestWingTemplate(
+                                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion
+                                        .BUNKER_VAULT,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .equals(com.alex.mycelialmind.world.structure.TwistedCitadelPiece.ENGRAM_VAULT_TEMPLATE),
+                "BUNKER_VAULT must select ENGRAM_VAULT_TEMPLATE for West wing.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.TwistedCitadelPiece.selectWestWingTemplate(
+                                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion
+                                        .HALL_GALLERY,
+                                com.alex.mycelialmind.hive.HiveDoctrine.FORAGING)
+                        .equals(com.alex.mycelialmind.world.structure.TwistedCitadelPiece.ENGRAM_VAULT_TEMPLATE),
+                "HALL_GALLERY must select ENGRAM_VAULT_TEMPLATE for West wing.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.TwistedCitadelPiece.selectWestWingTemplate(
+                                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion
+                                        .TOWER_SPIRE,
+                                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT)
+                        .equals(com.alex.mycelialmind.world.structure.TwistedCitadelPiece.ENGRAM_VAULT_TEMPLATE),
+                "SIEGE_ASSAULT must select ENGRAM_VAULT_TEMPLATE for West wing.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.TwistedCitadelPiece.selectWestWingTemplate(
+                                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion
+                                        .TOWER_SPIRE,
+                                com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY)
+                        .equals(com.alex.mycelialmind.world.structure.TwistedCitadelPiece.ENGRAM_VAULT_TEMPLATE),
+                "RECOVERY must select ENGRAM_VAULT_TEMPLATE for West wing.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.structure.TwistedCitadelPiece.selectWestWingTemplate(
+                                com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion
+                                        .TOWER_SPIRE,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .equals(com.alex.mycelialmind.world.structure.TwistedCitadelPiece.SPIRE_TEMPLATE),
+                "TOWER_SPIRE + DORMANT must keep SPIRE_TEMPLATE for West wing.");
+
+        var processorRegistry = level.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST);
+        var netherList =
+                processorRegistry.getOrThrow(com.alex.mycelialmind.world.ModWorldgenKeys.NETHER_BREACH_DEGRADE);
+        var endList = processorRegistry.getOrThrow(com.alex.mycelialmind.world.ModWorldgenKeys.END_SPIRE_DEGRADE);
+        helper.assertTrue(
+                netherList.list().stream()
+                                .anyMatch(p ->
+                                        p instanceof com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor)
+                        && netherList.list().stream()
+                                .anyMatch(p -> p
+                                        instanceof
+                                        com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor),
+                "NETHER_BREACH_DEGRADE must include both EpigeneticStratum and DoctrineFortification.");
+        helper.assertTrue(
+                endList.list().stream()
+                                .anyMatch(p ->
+                                        p instanceof com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor)
+                        && endList.list().stream()
+                                .anyMatch(p -> p
+                                        instanceof
+                                        com.alex.mycelialmind.world.structure.DoctrineFortificationProcessor),
+                "END_SPIRE_DEGRADE must include both EpigeneticStratum and DoctrineFortification.");
+        helper.succeed();
+    }
 }

@@ -1006,7 +1006,7 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puert
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.1] Megaestructuras End-Game (1/5)
 
-• **`hive_sanctum` (Jigsaw, 14 piezas `.nbt`):** `sanctum_atrium`, `forbidden_lab`, `ossuary_crypt`, `spore_vault`, `quarantine_ward`, `tactical_gallery`, `vertical_shaft` y `secret_reliquary`.
+• **`hive_sanctum` (Jigsaw, 15 piezas `.nbt`):** `sanctum_atrium`, `forbidden_lab`, `ossuary_crypt`, `spore_vault`, `quarantine_ward`, `tactical_gallery`, `vertical_shaft`, `secret_reliquary` y `engram_sanctuary`.
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.2] Megaestructuras End-Game (2/5)
 
@@ -1018,7 +1018,7 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puert
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.4] Megaestructuras End-Game (4/5)
 
-• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** reflejo arquitectónico en Micelio Profundo con plantillas `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adaptadas a tu paleta y epigenética del chunk.
+• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** reflejo con `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`, `engram_vault`) y epigenética.
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.5] Megaestructuras End-Game (5/5)
 

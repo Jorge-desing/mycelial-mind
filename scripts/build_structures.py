@@ -940,6 +940,30 @@ def build_secret_reliquary() -> StructureBuilder:
     return s
 
 
+def build_engram_sanctuary() -> StructureBuilder:
+    s = StructureBuilder(11, 11, 11)
+    _carve_themed_room(
+        s,
+        "minecraft:deepslate_bricks",
+        "mycelialmind:mycelial_arch_brick",
+        "mycelialmind:mycelial_stone",
+    )
+    for px, pz in ((2, 2), (8, 2), (2, 8), (8, 8)):
+        for y in range(1, 10):
+            s.set(px, y, pz, "mycelialmind:chitin_pillar", {"axis": "y"})
+    s.set(5, 1, 5, "mycelialmind:mycelial_node")
+    s.set(3, 1, 5, "mycelialmind:luminescent_amber_vein")
+    s.set(7, 1, 5, "mycelialmind:luminescent_amber_vein")
+    s.set(3, 2, 5, "mycelialmind:spore_bulb")
+    s.set(7, 2, 5, "mycelialmind:spore_bulb")
+    s.set(5, 0, 7, "mycelialmind:creeping_mycelium")
+    s.set(5, 0, 3, "mycelialmind:creeping_mycelium")
+    s.chest(5, 1, 2, "south", [], loot_table="mycelialmind:chests/sanctum_spore_vault")
+    _open_z_doorway(s, 5, 10)
+    s.jigsaw(5, 1, 10, "south", "mycelialmind:hive_sanctum/caps")
+    return s
+
+
 def build_twisted_sentinel_cloister() -> StructureBuilder:
     s = StructureBuilder(11, 11, 11)
     _carve_themed_room(s, "minecraft:polished_basalt", "mycelialmind:mycelial_arch_brick", "mycelialmind:mycelial_stone")
@@ -959,6 +983,28 @@ def build_twisted_sentinel_cloister() -> StructureBuilder:
     s.set(5, 2, 2, "minecraft:cracked_deepslate_bricks")
     s.set(5, 1, 2, "minecraft:cracked_deepslate_bricks")
     s.chest(5, 1, 1, "south", [], loot_table="mycelialmind:chests/sanctum_quarantine_cache")
+    _open_z_doorway(s, 5, 10)
+    return s
+
+
+def build_twisted_engram_vault() -> StructureBuilder:
+    s = StructureBuilder(11, 11, 11)
+    _carve_themed_room(
+        s,
+        "minecraft:polished_basalt",
+        "mycelialmind:mycelial_arch_brick",
+        "mycelialmind:mycelial_stone",
+    )
+    for px, pz in ((2, 2), (8, 2), (2, 8), (8, 8)):
+        for y in range(1, 10):
+            s.set(px, y, pz, "mycelialmind:chitin_pillar", {"axis": "y"})
+    s.set(3, 1, 6, "mycelialmind:reinforced_bio_barrier")
+    s.set(7, 1, 6, "mycelialmind:reinforced_bio_barrier")
+    s.set(5, 1, 5, "mycelialmind:luminescent_amber_vein")
+    s.set(5, 2, 5, "mycelialmind:spore_bulb")
+    s.set(4, 0, 5, "mycelialmind:root_sap_moss")
+    s.set(6, 0, 5, "mycelialmind:root_sap_moss")
+    s.chest(5, 1, 2, "south", [], loot_table="mycelialmind:chests/sanctum_quarantine_cache")
     _open_z_doorway(s, 5, 10)
     return s
 
@@ -1259,6 +1305,7 @@ def main() -> None:
         "quarantine_ward.nbt": build_quarantine_ward(),
         "tactical_gallery.nbt": build_tactical_gallery(),
         "secret_reliquary.nbt": build_secret_reliquary(),
+        "engram_sanctuary.nbt": build_engram_sanctuary(),
         "cap_end.nbt": build_cap_end(),
     }, output_dir)
     _emit_group("twisted_reflection", {
@@ -1266,6 +1313,7 @@ def main() -> None:
         "gallery_hall.nbt": build_twisted_gallery_hall(),
         "vault_bunker.nbt": build_twisted_vault_bunker(),
         "sentinel_cloister.nbt": build_twisted_sentinel_cloister(),
+        "engram_vault.nbt": build_twisted_engram_vault(),
     }, output_dir)
     _emit_group("nether_breach", {
         "breach_sanctum.nbt": build_nether_breach_sanctum(),

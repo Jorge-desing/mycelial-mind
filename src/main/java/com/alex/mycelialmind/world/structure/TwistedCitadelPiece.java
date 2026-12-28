@@ -2,6 +2,8 @@ package com.alex.mycelialmind.world.structure;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.entity.HyphalVeinEntity;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalAccentSnapshot;
 import com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.ArchitecturalProportion;
 import com.alex.mycelialmind.registry.ModBlocks;
@@ -45,6 +47,8 @@ public class TwistedCitadelPiece extends StructurePiece {
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "twisted_reflection/sentinel_cloister");
     public static final ResourceLocation VAULT_TEMPLATE =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "twisted_reflection/vault_bunker");
+    public static final ResourceLocation ENGRAM_VAULT_TEMPLATE =
+            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "twisted_reflection/engram_vault");
 
     private final BlockPos center;
 
@@ -80,6 +84,16 @@ public class TwistedCitadelPiece extends StructurePiece {
             case BUNKER_VAULT -> VAULT_TEMPLATE;
             case HALL_GALLERY -> GALLERY_TEMPLATE;
         };
+    }
+
+    public static ResourceLocation selectWestWingTemplate(ArchitecturalProportion proportion, HiveDoctrine doctrine) {
+        if (proportion == ArchitecturalProportion.BUNKER_VAULT
+                || proportion == ArchitecturalProportion.HALL_GALLERY
+                || doctrine == HiveDoctrine.SIEGE_ASSAULT
+                || doctrine == HiveDoctrine.RECOVERY) {
+            return ENGRAM_VAULT_TEMPLATE;
+        }
+        return SPIRE_TEMPLATE;
     }
 
     public static StructurePlaceSettings createPlacementSettings(BoundingBox box, ArchitecturalAccentSnapshot accent) {
@@ -145,30 +159,36 @@ public class TwistedCitadelPiece extends StructurePiece {
             int wingHalfX = wingTpl.getSize().getX() / 2;
             int wingHalfZ = wingTpl.getSize().getZ() / 2;
 
-            // West wing centered at (-15, deltaY, 0)
+            // West wing centered at (-15, deltaY, 0): dynamic Engram Vault or Spire reflection
+            HiveDoctrine doctrine =
+                    level.getLevel() instanceof ServerLevel sl ? HiveBlackboard.getDoctrine(sl) : HiveDoctrine.DORMANT;
+            StructureTemplate westTpl =
+                    tplMgr.get(selectWestWingTemplate(proportion, doctrine)).orElse(wingTpl);
+            int westHalfX = westTpl.getSize().getX() / 2;
+            int westHalfZ = westTpl.getSize().getZ() / 2;
             BlockPos westProbe = center.offset(-15, 0, 0);
             int westDy = probeWingDeltaY(level, westProbe);
             BlockPos westCenter = westProbe.offset(0, westDy, 0);
-            BlockPos westOrigin = westCenter.offset(-wingHalfX, 0, -wingHalfZ);
+            BlockPos westOrigin = westCenter.offset(-westHalfX, 0, -westHalfZ);
             clearInteriorIfNeeded(
                     level,
                     box,
                     westOrigin,
-                    wingTpl.getSize().getX(),
-                    wingTpl.getSize().getY(),
-                    wingTpl.getSize().getZ());
-            wingTpl.placeInWorld(level, westOrigin, westOrigin, settings, random, 2);
+                    westTpl.getSize().getX(),
+                    westTpl.getSize().getY(),
+                    westTpl.getSize().getZ());
+            westTpl.placeInWorld(level, westOrigin, westOrigin, settings, random, 2);
             groundTemplateCorners(
                     level,
                     box,
                     westOrigin,
-                    wingTpl.getSize().getX(),
-                    wingTpl.getSize().getZ(),
+                    westTpl.getSize().getX(),
+                    westTpl.getSize().getZ(),
                     palette);
             placeWalkwayBridge(
                     level,
                     box,
-                    center.getX() - 15 + wingHalfX - 1,
+                    center.getX() - 15 + westHalfX - 1,
                     center.getX() - centerHalfX + 1,
                     westCenter.getY(),
                     center.getY(),

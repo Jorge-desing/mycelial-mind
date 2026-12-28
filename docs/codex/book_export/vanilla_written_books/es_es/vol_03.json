@@ -4,7 +4,7 @@
     "mundo_dimension",
     "endgame_colonia"
   ],
-  "page_count": 43,
+  "page_count": 42,
   "component": {
     "title": {
       "raw": "Códice Micelial Vol.III"
@@ -53,10 +53,10 @@
         "raw": ")."
       },
       {
-        "raw": "Cap.6: Santuario\nJigsaw y Ciudadela\nMatriarca\nMegaestructuras\nEnd-Game (1/5)\n• `hive_sanctum`\n(Jigsaw, 14 piezas\n`.nbt`):\n`sanctum_atrium`,\n`forbidden_lab`,\n`ossuary_crypt`,\n`spore_vault`,\n`quarantine_ward`,\n`tactical_gallery`,"
+        "raw": "Cap.6: Santuario\nJigsaw y Ciudadela\nMatriarca\nMegaestructuras\nEnd-Game (1/5)\n• `hive_sanctum`\n(Jigsaw, 15 piezas\n`.nbt`):\n`sanctum_atrium`,\n`forbidden_lab`,\n`ossuary_crypt`,\n`spore_vault`,\n`quarantine_ward`,\n`tactical_gallery`,"
       },
       {
-        "raw": "`vertical_shaft` y\n`secret_reliquary`."
+        "raw": "`vertical_shaft`,\n`secret_reliquary` y\n`engram_sanctuary`."
       },
       {
         "raw": "Megaestructuras\nEnd-Game (2/5)\n• Procesadores\nJigsaw: `fluid_clear`,\n`foundation_pillar`,\n`biome_degrade` y\n`doctrine_fortification`\nsanean fluidos,\ncimentan pilares,\nadaptan biomas y\nmutan la mampostería\nsegún la\n`HiveDoctrine` activa."
@@ -68,10 +68,7 @@
         "raw": "(`spore_behemoth` + 2\n`colony_warden`)."
       },
       {
-        "raw": "Megaestructuras\nEnd-Game (4/5)\n• `twisted_citadel`\n(`twisted_citadel_piece\n`,\n`architectural_accent`\n, `epigenetic_stratum`):\nreflejo arquitectónico\nen Micelio Profundo\ncon plantillas `.nbt`\n(`spire_tower`,\n`gallery_hall`,\n`vault_bunker`,"
-      },
-      {
-        "raw": "`sentinel_cloister`)\nadaptadas a tu paleta\ny epigenética del\nchunk."
+        "raw": "Megaestructuras\nEnd-Game (4/5)\n• `twisted_citadel`\n(`twisted_citadel_piece\n`,\n`architectural_accent`\n, `epigenetic_stratum`):\nreflejo con `.nbt`\n(`spire_tower`,\n`gallery_hall`,\n`vault_bunker`,\n`sentinel_cloister`,\n`engram_vault`) y\nepigenética."
       },
       {
         "raw": "Megaestructuras\nEnd-Game (5/5)\n• Nether y End:\n`nether_mycelial_brea\nch`\n(`nether_breach_piec\ne`, 7 piezas Jigsaw\nincl.\n`cauterized_crucible`,\nbotín\n`nether_breach_reliqu\nary`) y\n`end_spore_spire`\n(`end_spire_piece`, 7"

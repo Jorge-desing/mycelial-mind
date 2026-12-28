@@ -100,6 +100,7 @@ public final class MycelialStructureBootstrap {
                 new StructureProcessorList(List.of(
                         new MycelialFluidClearProcessor(),
                         new MycelialFoundationPillarProcessor(),
+                        new EpigeneticStratumProcessor(),
                         new DoctrineFortificationProcessor(),
                         netherWeathering,
                         new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE))));
@@ -118,6 +119,7 @@ public final class MycelialStructureBootstrap {
                 new StructureProcessorList(List.of(
                         new MycelialFluidClearProcessor(),
                         new MycelialFoundationPillarProcessor(),
+                        new EpigeneticStratumProcessor(),
                         new DoctrineFortificationProcessor(),
                         endWeathering,
                         new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE))));
@@ -201,6 +203,10 @@ public final class MycelialStructureBootstrap {
                                         StructurePoolElement.single(
                                                 "mycelialmind:hive_sanctum/secret_reliquary", reflection),
                                         1),
+                                Pair.of(
+                                        StructurePoolElement.single(
+                                                "mycelialmind:hive_sanctum/engram_sanctuary", reflection),
+                                        2),
                                 Pair.of(
                                         StructurePoolElement.single(
                                                 "mycelialmind:hive_sanctum/corridor_straight", reflection),

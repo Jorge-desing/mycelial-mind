@@ -912,10 +912,10 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                     "Endgame Megastructures",
                     [
                         (
-                            "• **`hive_sanctum` (Jigsaw, 14 piezas `.nbt`):** `sanctum_atrium`, `forbidden_lab`, "
-                            "`ossuary_crypt`, `spore_vault`, `quarantine_ward`, `tactical_gallery`, `vertical_shaft` y `secret_reliquary`.",
-                            "• **`hive_sanctum` (Jigsaw, 14 `.nbt` pieces):** `sanctum_atrium`, `forbidden_lab`, "
-                            "`ossuary_crypt`, `spore_vault`, `quarantine_ward`, `tactical_gallery`, `vertical_shaft` & `secret_reliquary`.",
+                            "• **`hive_sanctum` (Jigsaw, 15 piezas `.nbt`):** `sanctum_atrium`, `forbidden_lab`, "
+                            "`ossuary_crypt`, `spore_vault`, `quarantine_ward`, `tactical_gallery`, `vertical_shaft`, `secret_reliquary` y `engram_sanctuary`.",
+                            "• **`hive_sanctum` (Jigsaw, 15 `.nbt` pieces):** `sanctum_atrium`, `forbidden_lab`, "
+                            "`ossuary_crypt`, `spore_vault`, `quarantine_ward`, `tactical_gallery`, `vertical_shaft`, `secret_reliquary` & `engram_sanctuary`.",
                         ),
                         (
                             "• **Procesadores Jigsaw:** `fluid_clear`, `foundation_pillar`, `biome_degrade` y `doctrine_fortification` sanean fluidos, cimentan pilares, adaptan biomas y mutan la mampostería según la `HiveDoctrine` activa.",
@@ -930,10 +930,10 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "`spore_behemoth` + 2 `colony_warden` guardians.",
                         ),
                         (
-                            "• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** reflejo arquitectónico "
-                            "en Micelio Profundo con plantillas `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adaptadas a tu paleta y epigenética del chunk.",
-                            "• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** twisted architectural reflection "
-                            "in Deep Mycelium using `.nbt` templates (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adapted to your palette and chunk epigenetics.",
+                            "• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** reflejo "
+                            "con `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`, `engram_vault`) y epigenética.",
+                            "• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** reflection "
+                            "with `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`, `engram_vault`) & epigenetics.",
                         ),
                         (
                             "• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 7 piezas Jigsaw incl. `cauterized_crucible`, botín `nether_breach_reliquary`) "
