@@ -496,3 +496,11 @@
   - Añadida prueba unitaria `gameTestShardSpecPartitionsBatchesAndDefaultBatchDeterministically` en `CodexBookScreenLogicTest` y actualizado el conteo commiteado de JUnit a `325`.
 - **Archivos / Símbolos:** `MycelialGameTestRegistry`, `build.gradle`, `CodexBookScreenLogicTest`, `.github/workflows/verify.yml`, `.agents/skills/neoforge-gametest/SKILL.md`, `.agents/skills/mycelial-codemode/*`, `scripts/mcp/README.md`.
 - **Verificación / Skills / Estado:** `task verify:quick` (`CodexBookScreenLogicTest`), `yaml.safe_load`, `validate_skills`, `audit_codemode_sync` y `run_deslop_check` (`0` hallazgos) en verde; pendiente de verificar el run en GitHub Actions tras el push. Skills revisadas y sincronizadas (`neoforge-gametest`, `mycelial-codemode`).
+
+## [2026-12-27 23:22] — Benchmark empírico en CI: invocación única vs 2 shards en runner de 4 vCPUs
+- **Tipo:** `VERIFICACIÓN`
+- **Resumen:**
+  - Los runs `52237673495` (`1m30s`) y `52238274465` (`1m50s`) demostraron que lanzar 2 procesos Gradle+GameTestServer simultáneos en el runner de 4 vCPUs añade contención de CPU/arranque y resulta más lento que la invocación única `./gradlew build runGameTestServer` (`1m25s` en `52236663864`), además de aislar peor `hive_htn_v2`.
+  - Se conserva el soporte `-PgameTestShard` / `-PgameTestDir` en `MycelialGameTestRegistry` y `build.gradle`, y se restaura la invocación única en `.github/workflows/verify.yml` manteniendo `cache-read-only`, `.gradle/configuration-cache` (`v3`) y `-Dorg.gradle.vfs.watch=false`.
+- **Archivos / Símbolos:** `.github/workflows/verify.yml`, `MycelialGameTestRegistry`, `build.gradle`, `EntityAiAndCombatGameTests`.
+- **Verificación / Skills / Estado:** `yaml.safe_load` y `run_deslop_check` en verde; pendiente de confirmar el run en GitHub Actions tras el push. Skills revisadas sin cambios adicionales.
