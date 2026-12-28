@@ -77,21 +77,23 @@ def _split_endgame_cycles(cycles_entry: CodexEntry) -> Dict[str, CodexEntry]:
 
 def _place(
     pool: Dict[str, CodexEntry],
-    spec: Sequence[Tuple[str, int, int, Tuple[str, ...]]],
+    spec: Sequence[Tuple[str, int, int, Tuple[str, ...]] | Tuple[str, int, int, Tuple[str, ...], str]],
 ) -> Tuple[CodexEntry, ...]:
     placed: List[CodexEntry] = []
     seen_xy = set()
-    for order, (entry_id, gx, gy, parents) in enumerate(spec, 1):
+    for order, item in enumerate(spec, 1):
+        entry_id, gx, gy, parents = item[0], item[1], item[2], item[3]
         base = pool.pop(entry_id)
         if (gx, gy) in seen_xy:
             raise ValueError(f"Duplicate node coordinates ({gx}, {gy}) on entry {entry_id}")
         seen_xy.add((gx, gy))
-        placed.append(replace(base, order=order, x=gx, y=gy, parents=parents))
+        gate = item[4] if len(item) > 4 else base.unlock_gate
+        placed.append(replace(base, order=order, x=gx, y=gy, parents=parents, unlock_gate=gate))
     return tuple(placed)
 
 
 def build_codex_book() -> CodexBook:
-    """Assemble the restructured 9-section (8 chapters + Engram Archive) Mycelial Mind Codex."""
+    """Assemble the restructured 10-section (9 player chapters + Technical Appendix) Mycelial Mind Codex."""
     raw_chapters = (
         *build_chapters_1_to_4(),
         *build_chapters_5_to_8(),
@@ -118,11 +120,11 @@ def build_codex_book() -> CodexBook:
         entries=_place(
             pool,
             [
-                ("identidad_organismica", 0, 0, ()),
-                ("supervivencia_dia_uno", 2, 0, ("identidad_organismica",)),
-                ("bio_scanner_telemetria", 4, 0, ("supervivencia_dia_uno",)),
-                ("efectos_clinicos", 1, 2, ("supervivencia_dia_uno",)),
-                ("atlas_particulas", 3, 2, ("bio_scanner_telemetria",)),
+                ("identidad_organismica", 0, 0, (), "always"),
+                ("supervivencia_dia_uno", 2, 0, ("identidad_organismica",), "always"),
+                ("bio_scanner_telemetria", 4, 0, ("supervivencia_dia_uno",), "milestone:bio_scanner"),
+                ("efectos_clinicos", 1, 2, ("supervivencia_dia_uno",), "research:spore_found"),
+                ("atlas_particulas", 3, 2, ("bio_scanner_telemetria",), "milestone:bio_scanner"),
             ],
         ),
     )
@@ -140,17 +142,17 @@ def build_codex_book() -> CodexBook:
         entries=_place(
             pool,
             [
-                ("actos_y_amenaza", 0, 0, ()),
-                ("motor_metas_progresion", 2, 0, ("actos_y_amenaza",)),
-                ("oleadas_marea_remision", 4, 0, ("motor_metas_progresion",)),
-                ("enrutamiento_memoria", 0, 2, ("actos_y_amenaza",)),
-                ("estimulos_y_rasgos", 2, 2, ("enrutamiento_memoria",)),
-                ("sinergias_evolutivas", 4, 2, ("estimulos_y_rasgos",)),
-                ("habitos_telemetria", 6, 2, ("estimulos_y_rasgos",)),
-                ("engano_pavloviano", 6, 4, ("habitos_telemetria",)),
-                ("arquitectura_hivebrain", 0, 4, ("enrutamiento_memoria",)),
-                ("doctrina_escuadron_pacing", 2, 4, ("arquitectura_hivebrain",)),
-                ("campo_batalla_vivo", 4, 4, ("doctrina_escuadron_pacing",)),
+                ("actos_y_amenaza", 0, 0, (), "always"),
+                ("motor_metas_progresion", 2, 0, ("actos_y_amenaza",), "milestone:bio_scanner"),
+                ("oleadas_marea_remision", 4, 0, ("motor_metas_progresion",), "act_2"),
+                ("enrutamiento_memoria", 0, 2, ("actos_y_amenaza",), "research:spore_found"),
+                ("estimulos_y_rasgos", 2, 2, ("enrutamiento_memoria",), "trait_count:1"),
+                ("sinergias_evolutivas", 4, 2, ("estimulos_y_rasgos",), "trait_count:2"),
+                ("habitos_telemetria", 6, 2, ("estimulos_y_rasgos",), "act_2"),
+                ("engano_pavloviano", 6, 4, ("habitos_telemetria",), "act_3"),
+                ("arquitectura_hivebrain", 0, 4, ("enrutamiento_memoria",), "trait_count:1"),
+                ("doctrina_escuadron_pacing", 2, 4, ("arquitectura_hivebrain",), "act_2"),
+                ("campo_batalla_vivo", 4, 4, ("doctrina_escuadron_pacing",), "act_3"),
             ],
         ),
     )
@@ -164,21 +166,21 @@ def build_codex_book() -> CodexBook:
             "20 HiveBrain species, bosses, chimeras, sinkhole fauna & 20 eggs",
         ),
         icon_item="mycelialmind:sporeling_spawn_egg",
-        unlock_gate="always",
+        unlock_gate="milestone:bio_scanner",
         entries=_place(
             pool,
             [
-                ("rangos_y_primordiales", 0, 0, ()),
-                ("bestiario_enjambre_ligero", 2, 0, ("rangos_y_primordiales",)),
-                ("bestiario_artilleria_fuego", 4, 0, ("bestiario_enjambre_ligero",)),
-                ("bestiario_ingenieros_soporte", 6, 0, ("bestiario_artilleria_fuego",)),
-                ("bestiario_pesados_mimico", 2, 2, ("bestiario_enjambre_ligero",)),
-                ("bestiario_elite_campeon", 4, 2, ("bestiario_pesados_mimico",)),
-                ("bestiario_jefe_hive_core", 6, 2, ("bestiario_elite_campeon",)),
-                ("bestiario_jefe_matriarca", 8, 2, ("bestiario_jefe_hive_core",)),
-                ("bestiario_aliados_quimera", 2, 4, ("rangos_y_primordiales",)),
-                ("fauna_sima_micelial", 4, 4, ("bestiario_aliados_quimera",)),
-                ("proyectiles_y_huevos", 6, 4, ("bestiario_pesados_mimico",)),
+                ("rangos_y_primordiales", 0, 0, (), "species_count:1"),
+                ("bestiario_enjambre_ligero", 2, 0, ("rangos_y_primordiales",), "species_count:1"),
+                ("bestiario_artilleria_fuego", 4, 0, ("bestiario_enjambre_ligero",), "species_count:3"),
+                ("bestiario_ingenieros_soporte", 6, 0, ("bestiario_artilleria_fuego",), "act_2"),
+                ("bestiario_pesados_mimico", 2, 2, ("bestiario_enjambre_ligero",), "act_2"),
+                ("bestiario_elite_campeon", 4, 2, ("bestiario_pesados_mimico",), "act_3"),
+                ("bestiario_jefe_hive_core", 6, 2, ("bestiario_elite_campeon",), "act_3"),
+                ("bestiario_jefe_matriarca", 8, 2, ("bestiario_jefe_hive_core",), "deep_mycelium"),
+                ("bestiario_aliados_quimera", 2, 4, ("rangos_y_primordiales",), "milestone:synthesized_biotech"),
+                ("fauna_sima_micelial", 4, 4, ("bestiario_aliados_quimera",), "act_2"),
+                ("proyectiles_y_huevos", 6, 4, ("bestiario_pesados_mimico",), "species_count:4"),
             ],
         ),
     )
@@ -196,12 +198,12 @@ def build_codex_book() -> CodexBook:
         entries=_place(
             pool,
             [
-                ("nodos_y_malla_sinaptica", 0, 0, ()),
-                ("injerto_y_viaje_micorrizal", 2, 0, ("nodos_y_malla_sinaptica",)),
-                ("acustica_micorrizal_senuelo", 4, 0, ("injerto_y_viaje_micorrizal",)),
-                ("mesa_investigacion_sinaptica", 0, 2, ("nodos_y_malla_sinaptica",)),
-                ("simbiosis_mutagenos", 2, 2, ("mesa_investigacion_sinaptica",)),
-                ("cisma_y_diplomacia_quimica", 4, 2, ("simbiosis_mutagenos",)),
+                ("nodos_y_malla_sinaptica", 0, 0, (), "act_2"),
+                ("injerto_y_viaje_micorrizal", 2, 0, ("nodos_y_malla_sinaptica",), "milestone:bio_extractor"),
+                ("acustica_micorrizal_senuelo", 4, 0, ("injerto_y_viaje_micorrizal",), "act_3"),
+                ("mesa_investigacion_sinaptica", 0, 2, ("nodos_y_malla_sinaptica",), "milestone:synaptic_bench"),
+                ("simbiosis_mutagenos", 2, 2, ("mesa_investigacion_sinaptica",), "milestone:synthesized_biotech"),
+                ("cisma_y_diplomacia_quimica", 4, 2, ("simbiosis_mutagenos",), "strain_count:1"),
             ],
         ),
     )
@@ -215,14 +217,14 @@ def build_codex_book() -> CodexBook:
             "Evolving Chitin, weapons, 4 Relics, Pylons & Turrets",
         ),
         icon_item="mycelialmind:chitin_chestplate",
-        unlock_gate="always",
+        unlock_gate="milestone:bio_extractor",
         entries=_place(
             pool,
             [
-                ("armadura_quitina_reactiva", 0, 0, ()),
-                ("arsenal_tactico_completo", 2, 0, ("armadura_quitina_reactiva",)),
-                ("reliquias_endgame", 4, 0, ("arsenal_tactico_completo",)),
-                ("bastion_defensivo", 2, 2, ("armadura_quitina_reactiva",)),
+                ("armadura_quitina_reactiva", 0, 0, (), "milestone:chitin_evolved"),
+                ("arsenal_tactico_completo", 2, 0, ("armadura_quitina_reactiva",), "milestone:synthesized_biotech"),
+                ("reliquias_endgame", 4, 0, ("arsenal_tactico_completo",), "milestone:hive_core_defeated"),
+                ("bastion_defensivo", 2, 2, ("armadura_quitina_reactiva",), "milestone:station_upgraded"),
             ],
         ),
     )
@@ -236,14 +238,14 @@ def build_codex_book() -> CodexBook:
             "Overworld, Deep Mycelium (3 biomes), Sanctum, Citadel & Cysts",
         ),
         icon_item="mycelialmind:mycelial_rift",
-        unlock_gate="always",
+        unlock_gate="act_2",
         entries=_place(
             pool,
             [
-                ("generacion_overworld_ruido", 0, 0, ()),
-                ("micelio_profundo_y_biomas", 2, 0, ("generacion_overworld_ruido",)),
-                ("megaestructuras_santuario_ciudadela", 4, 0, ("micelio_profundo_y_biomas",)),
-                ("homeostasis_dimensional", 2, 2, ("micelio_profundo_y_biomas",)),
+                ("generacion_overworld_ruido", 0, 0, (), "act_2"),
+                ("micelio_profundo_y_biomas", 2, 0, ("generacion_overworld_ruido",), "deep_mycelium"),
+                ("megaestructuras_santuario_ciudadela", 4, 0, ("micelio_profundo_y_biomas",), "deep_mycelium"),
+                ("homeostasis_dimensional", 2, 2, ("micelio_profundo_y_biomas",), "deep_mycelium"),
             ],
         ),
     )
@@ -261,9 +263,9 @@ def build_codex_book() -> CodexBook:
         entries=_place(
             pool,
             [
-                ("ciclos_de_la_colmena", 0, 0, ()),
-                ("enclaves_expediciones", 2, 0, ("ciclos_de_la_colmena",)),
-                ("sinergias_ecosistemicas_endgame", 4, 0, ("enclaves_expediciones",)),
+                ("ciclos_de_la_colmena", 0, 0, (), "post_matriarch"),
+                ("enclaves_expediciones", 2, 0, ("ciclos_de_la_colmena",), "post_matriarch"),
+                ("sinergias_ecosistemicas_endgame", 4, 0, ("enclaves_expediciones",), "post_matriarch"),
             ],
         ),
     )
@@ -271,26 +273,22 @@ def build_codex_book() -> CodexBook:
     ch8 = CodexChapter(
         id="economia_referencia",
         number=8,
-        title=lt("Economía, Secretos y Técnica", "Economy, Secrets & Tech"),
+        title=lt("Guía de Campo y Secretos", "Field Guide & Secrets"),
         subtitle=lt(
-            "Bloques/Ítems, Recetas, Botín, 8 Secretos, Logros, Configs y Red v31",
-            "Blocks/Items, Recipes, Loot, 8 Secrets, Advancements, Configs & Net v31",
+            "Catálogo, recetas, oficios, 8 secretos y logros de campaña",
+            "Catalog, recipes, trades, 8 secrets & campaign advancements",
         ),
         icon_item="mycelialmind:mycelial_codex",
         unlock_gate="always",
         entries=_place(
             pool,
             [
-                ("catalogo_bloques_items", 0, 0, ()),
-                ("recetas_36_datapack", 2, 0, ("catalogo_bloques_items",)),
-                ("vanilla_brew_compost_trades", 4, 0, ("catalogo_bloques_items",)),
-                ("botin_48_tablas", 6, 0, ("recetas_36_datapack",)),
-                ("redstone_y_ecosistema_mods", 8, 0, ("vanilla_brew_compost_trades",)),
-                ("secretos_pistas_seguras", 0, 2, ()),
-                ("secretos_revelaciones_spoiler", 2, 2, ("secretos_pistas_seguras",)),
-                ("logros_30_advancements", 4, 2, ("secretos_pistas_seguras",)),
-                ("configuracion_cliente_servidor", 6, 2, ("redstone_y_ecosistema_mods",)),
-                ("comandos_red_y_verificacion", 8, 2, ("configuracion_cliente_servidor",)),
+                ("catalogo_bloques_items", 0, 0, (), "milestone:bio_scanner"),
+                ("recetas_36_datapack", 2, 0, ("catalogo_bloques_items",), "milestone:synaptic_bench"),
+                ("vanilla_brew_compost_trades", 4, 0, ("catalogo_bloques_items",), "milestone:bio_scanner"),
+                ("logros_30_advancements", 0, 2, (), "always"),
+                ("secretos_pistas_seguras", 2, 2, ("logros_30_advancements",), "secret_hint"),
+                ("secretos_revelaciones_spoiler", 4, 2, ("secretos_pistas_seguras",), "secret_spoiler"),
             ],
         ),
     )
@@ -322,6 +320,27 @@ def build_codex_book() -> CodexBook:
         ),
     )
 
+    ch10 = CodexChapter(
+        id="apendice_tecnico",
+        number=10,
+        title=lt("Apéndice Técnico (Creativo / OP)", "Technical Appendix (Creative / OP)"),
+        subtitle=lt(
+            "Tablas de botín, ecosistema de mods, configuración, Red v31 y /mycelial",
+            "Loot tables, mod ecosystem, config, Net v31 & /mycelial",
+        ),
+        icon_item="mycelialmind:bio_scanner",
+        unlock_gate="admin",
+        entries=_place(
+            pool,
+            [
+                ("botin_48_tablas", 0, 0, (), "admin"),
+                ("redstone_y_ecosistema_mods", 2, 0, ("botin_48_tablas",), "admin"),
+                ("configuracion_cliente_servidor", 4, 0, ("redstone_y_ecosistema_mods",), "admin"),
+                ("comandos_red_y_verificacion", 6, 0, ("configuracion_cliente_servidor",), "admin"),
+            ],
+        ),
+    )
+
     if pool:
         raise AssertionError(f"Unplaced Codex entries remained after restructuring: {sorted(pool)}")
 
@@ -329,13 +348,13 @@ def build_codex_book() -> CodexBook:
         id="mycelial_codex",
         title=lt("Códice de la Colmena Viva", "Codex of the Living Hive"),
         subtitle=lt(
-            "Enciclopedia estructural de Mycelial Mind v2.2.0 (8 Capítulos + Archivo de Engramas)",
-            "Restructured Encyclopedia of Mycelial Mind v2.2.0 (8 Chapters + Engram Archive)",
+            "Guía viva progresiva de Mycelial Mind (9 Capítulos + Apéndice Técnico)",
+            "Progressive Living Guide of Mycelial Mind (9 Chapters + Technical Appendix)",
         ),
         tooltip=lt(
-            "Manual vivo con Red Sináptica, Bestiario, Biotecnología, Homeostasis, Colonia y Archivo de Engramas.",
-            "Living manual featuring Synaptic Web, Bestiary, Biotech, Homeostasis, Colony & Engram Archive.",
+            "Guía progresiva del jugador con Red Sináptica, Bestiario, Biotecnología, Homeostasis, Colonia y Engramas.",
+            "Progressive player guide with Synaptic Web, Bestiary, Biotech, Homeostasis, Colony & Engrams.",
         ),
         icon_item="mycelialmind:bio_scanner",
-        chapters=(ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9),
+        chapters=(ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10),
     )

@@ -122,6 +122,7 @@ public final class ClientDiscoveryCache {
 
     public static void update(DiscoverySyncPayload payload) {
         boolean wasInitialized = initialized;
+        ProgressionGoalEngine.CodexProgressState prevState = wasInitialized ? buildProgressState(false, false) : null;
         int prevSecrets = discoveredSecretsMask;
         int prevEngrams = discoveredEngramsMask;
 
@@ -151,6 +152,9 @@ public final class ClientDiscoveryCache {
             lastAnnouncedActNumber = Math.max(1, effectiveAct);
             return;
         }
+
+        ProgressionGoalEngine.CodexProgressState nextState = buildProgressState(false, false);
+        com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker.notifyNewlyUnlockedEntries(prevState, nextState);
 
         if (effectiveAct > lastAnnouncedActNumber) {
             lastAnnouncedActNumber = effectiveAct;
@@ -190,6 +194,49 @@ public final class ClientDiscoveryCache {
                             Component.translatable("toast.mycelialmind.secret_unlocked.sub"));
                 }
             }
+        }
+    }
+
+    public static ProgressionGoalEngine.CodexProgressState buildProgressState(
+            boolean hasAdminPermission, boolean isCreative) {
+        return new ProgressionGoalEngine.CodexProgressState(
+                getEffectiveActTier().actNumber(),
+                ClientHiveCache.isDeepMyceliumBreached(),
+                hasAdminPermission,
+                isCreative,
+                discoveredEngramsMask,
+                ClientHiveCache.isMatriarchDefeated(),
+                scannedSpeciesMask,
+                discoveredTraitsMask,
+                discoveredStrainsMask,
+                discoveredSecretsMask,
+                craftedMilestonesMask,
+                researchStageMask);
+    }
+
+    public static void onHiveGateTransition(boolean prevDeepBreached, boolean prevMatriarchDefeated) {
+        if (!initialized) {
+            return;
+        }
+        boolean nowDeep = ClientHiveCache.isDeepMyceliumBreached();
+        boolean nowMatriarch = ClientHiveCache.isMatriarchDefeated();
+        if ((!prevDeepBreached && nowDeep) || (!prevMatriarchDefeated && nowMatriarch)) {
+            ProgressionGoalEngine.CodexProgressState prevState = new ProgressionGoalEngine.CodexProgressState(
+                    getEffectiveActTier().actNumber(),
+                    prevDeepBreached,
+                    false,
+                    false,
+                    discoveredEngramsMask,
+                    prevMatriarchDefeated,
+                    scannedSpeciesMask,
+                    discoveredTraitsMask,
+                    discoveredStrainsMask,
+                    discoveredSecretsMask,
+                    craftedMilestonesMask,
+                    researchStageMask);
+            ProgressionGoalEngine.CodexProgressState nextState = buildProgressState(false, false);
+            com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker.notifyNewlyUnlockedEntries(
+                    prevState, nextState);
         }
     }
 

@@ -26,7 +26,8 @@ public final class DiegeticToastManager {
         ACT_TRANSITION(MycelialUiPalette.STATUS_WARNING, "toast.mycelialmind.category.act"),
         FIELD_ENGRAM(MycelialUiPalette.ACCENT_CYAN, "toast.mycelialmind.category.engram"),
         SECRET_UNLOCKED(MycelialUiPalette.ACCENT_AMBER, "toast.mycelialmind.category.secret"),
-        CYCLE_EVENT(MycelialUiPalette.STATUS_DANGER, "toast.mycelialmind.category.cycle");
+        CYCLE_EVENT(MycelialUiPalette.STATUS_DANGER, "toast.mycelialmind.category.cycle"),
+        CODEX_ENTRY(MycelialUiPalette.STATUS_SUCCESS, "toast.mycelialmind.category.codex");
 
         private final int accentArgb;
         private final String tagKey;
@@ -220,6 +221,7 @@ public final class DiegeticToastManager {
                         case FIELD_ENGRAM -> 1.38F;
                         case SECRET_UNLOCKED -> 1.48F;
                         case CYCLE_EVENT -> 0.92F;
+                        case CODEX_ENTRY -> 1.28F;
                     };
             mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SYNAPTIC_PULSE.get(), pitch, 0.55F));
         }

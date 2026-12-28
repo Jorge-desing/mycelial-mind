@@ -103,7 +103,7 @@
           "parents": [
             "primer_brote/supervivencia_dia_uno"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:bio_scanner",
           "registry_refs": [
             "mycelialmind:bio_scanner",
             "BioScannerCodexScreen",
@@ -158,7 +158,7 @@
           "parents": [
             "primer_brote/supervivencia_dia_uno"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "research:spore_found",
           "registry_refs": [
             "mycelialmind:mycelial_infection",
             "mycelialmind:spore_rot",
@@ -211,7 +211,7 @@
           "parents": [
             "primer_brote/bio_scanner_telemetria"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:bio_scanner",
           "registry_refs": [
             "mycelialmind:infection",
             "mycelialmind:rot",
@@ -365,7 +365,7 @@
           "parents": [
             "mente_colmena/actos_y_amenaza"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:bio_scanner",
           "registry_refs": [
             "ProgressionGoalEngine",
             "ShortTermGoal",
@@ -460,7 +460,7 @@
           "parents": [
             "mente_colmena/actos_y_amenaza"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "research:spore_found",
           "registry_refs": [
             "SynapticMemoryRouter",
             "mycelialmind:volatile_engram"
@@ -495,7 +495,7 @@
           "parents": [
             "mente_colmena/enrutamiento_memoria"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "trait_count:1",
           "registry_refs": [
             "StimulusType",
             "MELEE",
@@ -572,7 +572,7 @@
           "parents": [
             "mente_colmena/estimulos_y_rasgos"
           ],
-          "unlock_gate": "act_2",
+          "unlock_gate": "trait_count:2",
           "registry_refs": [
             "HiveSynergy",
             "PYROLYTIC_SHELL",
@@ -701,7 +701,7 @@
           "parents": [
             "mente_colmena/habitos_telemetria"
           ],
-          "unlock_gate": "act_2",
+          "unlock_gate": "act_3",
           "registry_refs": [
             "mycelialmind:false_engram_injector",
             "mycelialmind:counter_serum",
@@ -738,7 +738,7 @@
           "parents": [
             "mente_colmena/enrutamiento_memoria"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "trait_count:1",
           "registry_refs": [
             "HiveBrain",
             "HiveBrainBridge",
@@ -827,7 +827,7 @@
           "parents": [
             "mente_colmena/arquitectura_hivebrain"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "act_2",
           "registry_refs": [
             "HiveDoctrine",
             "HiveOrder",
@@ -888,7 +888,7 @@
           "parents": [
             "mente_colmena/doctrina_escuadron_pacing"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "act_3",
           "registry_refs": [
             "LivingBattlefieldSystem",
             "mycelialmind:ephemeral_chitin",
@@ -946,7 +946,7 @@
       "title_key": "codex.mycelialmind.chapter.bestiario.name",
       "subtitle_key": "codex.mycelialmind.chapter.bestiario.desc",
       "icon_item": "mycelialmind:sporeling_spawn_egg",
-      "unlock_gate": "always",
+      "unlock_gate": "milestone:bio_scanner",
       "entries": [
         {
           "id": "rangos_y_primordiales",
@@ -957,7 +957,7 @@
           "x": 0,
           "y": 0,
           "parents": [],
-          "unlock_gate": "always",
+          "unlock_gate": "species_count:1",
           "registry_refs": [
             "EvolutionRank",
             "BASE",
@@ -995,7 +995,7 @@
           "parents": [
             "bestiario/rangos_y_primordiales"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "species_count:1",
           "registry_refs": [
             "mycelialmind:sporeling",
             "mycelialmind:leech_parasite",
@@ -1048,7 +1048,7 @@
           "parents": [
             "bestiario/bestiario_enjambre_ligero"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "species_count:3",
           "registry_refs": [
             "mycelialmind:acid_spitter",
             "mycelialmind:pyro_shroom"
@@ -1316,7 +1316,7 @@
           "parents": [
             "bestiario/rangos_y_primordiales"
           ],
-          "unlock_gate": "act_2",
+          "unlock_gate": "milestone:synthesized_biotech",
           "registry_refs": [
             "mycelialmind:purifier_drone",
             "mycelialmind:mycelial_chimera",
@@ -1397,7 +1397,7 @@
           "parents": [
             "bestiario/bestiario_aliados_quimera"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "act_2",
           "registry_refs": [
             "mycelialmind:spore_glider",
             "mycelialmind:spore_raptor",
@@ -1453,7 +1453,7 @@
           "parents": [
             "bestiario/bestiario_pesados_mimico"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "species_count:4",
           "registry_refs": [
             "mycelialmind:acid_spit",
             "mycelialmind:neutralizing_spore",
@@ -1549,7 +1549,7 @@
           "x": 0,
           "y": 0,
           "parents": [],
-          "unlock_gate": "always",
+          "unlock_gate": "act_2",
           "registry_refs": [
             "SynapticNodeType",
             "RELAY",
@@ -1600,7 +1600,7 @@
           "parents": [
             "red_biotecnologia/nodos_y_malla_sinaptica"
           ],
-          "unlock_gate": "act_2",
+          "unlock_gate": "milestone:bio_extractor",
           "registry_refs": [
             "mycelialmind:synaptic_graft",
             "mycelialmind:symbiotic_node"
@@ -1644,7 +1644,7 @@
           "parents": [
             "red_biotecnologia/injerto_y_viaje_micorrizal"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "act_3",
           "registry_refs": [
             "MycorrhizalAcousticTracker",
             "mycelialmind:neural_echo_decoy"
@@ -1672,7 +1672,7 @@
           "parents": [
             "red_biotecnologia/nodos_y_malla_sinaptica"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:synaptic_bench",
           "registry_refs": [
             "mycelialmind:synaptic_research_bench",
             "mycelialmind:synaptic_bench",
@@ -1726,7 +1726,7 @@
           "parents": [
             "red_biotecnologia/mesa_investigacion_sinaptica"
           ],
-          "unlock_gate": "act_2",
+          "unlock_gate": "milestone:synthesized_biotech",
           "registry_refs": [
             "mycelialmind:symbiosis",
             "mycelialmind:symbiotic_mutagen",
@@ -1807,7 +1807,7 @@
           "parents": [
             "red_biotecnologia/simbiosis_mutagenos"
           ],
-          "unlock_gate": "act_2",
+          "unlock_gate": "strain_count:1",
           "registry_refs": [
             "mycelialmind:diplomacy",
             "HiveStrain",
@@ -1859,7 +1859,7 @@
       "title_key": "codex.mycelialmind.chapter.arsenal_defensa.name",
       "subtitle_key": "codex.mycelialmind.chapter.arsenal_defensa.desc",
       "icon_item": "mycelialmind:chitin_chestplate",
-      "unlock_gate": "always",
+      "unlock_gate": "milestone:bio_extractor",
       "entries": [
         {
           "id": "armadura_quitina_reactiva",
@@ -1870,7 +1870,7 @@
           "x": 0,
           "y": 0,
           "parents": [],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:chitin_evolved",
           "registry_refs": [
             "mycelialmind:chitin",
             "mycelialmind:chitin_helmet",
@@ -1919,7 +1919,7 @@
           "parents": [
             "arsenal_defensa/armadura_quitina_reactiva"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:synthesized_biotech",
           "registry_refs": [
             "mycelialmind:symbiotic_blade",
             "mycelialmind:enzyme_lance",
@@ -1984,7 +1984,7 @@
           "parents": [
             "arsenal_defensa/arsenal_tactico_completo"
           ],
-          "unlock_gate": "act_3",
+          "unlock_gate": "milestone:hive_core_defeated",
           "registry_refs": [
             "mycelialmind:tide_beacon",
             "mycelialmind:synaptic_suppressor",
@@ -2030,7 +2030,7 @@
           "parents": [
             "arsenal_defensa/armadura_quitina_reactiva"
           ],
-          "unlock_gate": "act_2",
+          "unlock_gate": "milestone:station_upgraded",
           "registry_refs": [
             "mycelialmind:purification_pylon",
             "mycelialmind:monument_focus",
@@ -2065,7 +2065,7 @@
       "title_key": "codex.mycelialmind.chapter.mundo_dimension.name",
       "subtitle_key": "codex.mycelialmind.chapter.mundo_dimension.desc",
       "icon_item": "mycelialmind:mycelial_rift",
-      "unlock_gate": "always",
+      "unlock_gate": "act_2",
       "entries": [
         {
           "id": "generacion_overworld_ruido",
@@ -2076,7 +2076,7 @@
           "x": 0,
           "y": 0,
           "parents": [],
-          "unlock_gate": "always",
+          "unlock_gate": "act_2",
           "registry_refs": [
             "mycelialmind:mycelial_outbreak",
             "mycelialmind:surface_hive",
@@ -2134,7 +2134,7 @@
           "parents": [
             "mundo_dimension/generacion_overworld_ruido"
           ],
-          "unlock_gate": "act_3",
+          "unlock_gate": "deep_mycelium",
           "registry_refs": [
             "mycelialmind:deep_mycelium",
             "mycelialmind:deep_mycelium_caverns",
@@ -2471,7 +2471,7 @@
           "x": 0,
           "y": 0,
           "parents": [],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:bio_scanner",
           "registry_refs": [
             "mycelialmind:creeping_mycelium",
             "mycelialmind:hyphal_vein",
@@ -2735,7 +2735,7 @@
           "parents": [
             "economia_referencia/catalogo_bloques_items"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:synaptic_bench",
           "registry_refs": [
             "mycelialmind:bio_extractor",
             "mycelialmind:bio_scanner",
@@ -3050,7 +3050,7 @@
           "parents": [
             "economia_referencia/catalogo_bloques_items"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "milestone:bio_scanner",
           "registry_refs": [
             "MycelialVanillaIntegration",
             "compostables"
@@ -3091,391 +3091,14 @@
           ]
         },
         {
-          "id": "botin_48_tablas",
-          "order": 4,
-          "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.name",
-          "subtitle_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.desc",
-          "icon_item": "mycelialmind:hive_heart",
-          "x": 6,
-          "y": 0,
-          "parents": [
-            "economia_referencia/recetas_36_datapack"
-          ],
-          "unlock_gate": "always",
-          "registry_refs": [
-            "MycelialLootSystem",
-            "gameplay/hero_of_the_village/cleric_mycelial_gift",
-            "blocks/antibody_cyst",
-            "blocks/bio_chitin_lattice",
-            "blocks/bioluminescent_mycelial_cap",
-            "blocks/chitin_pillar",
-            "blocks/creeping_mycelium",
-            "blocks/hive_altar",
-            "blocks/incubator_node",
-            "blocks/luminescent_amber_vein",
-            "blocks/matriarch_altar",
-            "blocks/mycelial_arch_brick",
-            "blocks/mycelial_node",
-            "blocks/mycelial_stone",
-            "blocks/mycelial_tendrils",
-            "blocks/purification_pylon",
-            "blocks/purification_turret",
-            "blocks/reclaimed_bloom",
-            "blocks/reinforced_bio_barrier",
-            "blocks/root_cap_shelf",
-            "blocks/root_sap_moss",
-            "blocks/sentinel_node",
-            "blocks/sovereign_nexus",
-            "blocks/spore_bulb",
-            "blocks/spore_updraft_vent",
-            "blocks/spore_vent",
-            "blocks/symbiotic_node",
-            "blocks/synaptic_research_bench",
-            "chests/citadel_amber_chapel",
-            "chests/citadel_crimson_chapel",
-            "chests/citadel_royal_crypt",
-            "chests/end_spire_vault",
-            "chests/nether_breach_reliquary",
-            "chests/outbreak_sealed_vault",
-            "chests/sanctum_forbidden_lab",
-            "chests/sanctum_ossuary_crypt",
-            "chests/sanctum_quarantine_cache",
-            "chests/sanctum_spore_vault",
-            "chests/sinkhole_root_vault",
-            "chests/surface_hive_cache",
-            "chests/surface_hive_crypt",
-            "chests/surface_hive_gallery",
-            "entities/acid_spitter",
-            "entities/apex_matriarch",
-            "entities/burrower",
-            "entities/chitin_brute",
-            "entities/colony_warden",
-            "entities/goliath_carrier",
-            "entities/hive_core",
-            "entities/leech_parasite",
-            "entities/mycelial_chimera",
-            "entities/mycelial_stalker",
-            "entities/purifier_drone",
-            "entities/pyro_shroom",
-            "entities/root_keeper",
-            "entities/spore_architect",
-            "entities/spore_behemoth",
-            "entities/spore_glider",
-            "entities/spore_raptor",
-            "entities/sporeling",
-            "entities/synapse_weaver",
-            "entities/synaptic_mimic"
-          ],
-          "pages": [
-            {
-              "page_number": 1,
-              "id": "loot_tables_p1",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.1.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.1.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 2,
-              "id": "loot_tables_p2",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.2.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.2.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 3,
-              "id": "loot_tables_p3",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.3.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.3.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 4,
-              "id": "loot_tables_p4",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.4.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.4.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 5,
-              "id": "loot_tables_p5",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.5.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.5.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 6,
-              "id": "loot_tables_p6",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.6.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.6.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 7,
-              "id": "loot_tables_p7",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.7.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.7.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 8,
-              "id": "loot_tables_p8",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.8.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.8.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 9,
-              "id": "loot_tables_p9",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.9.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.9.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 10,
-              "id": "loot_tables_p10",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.10.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.10.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 11,
-              "id": "loot_tables_p11",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.11.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.botin_48_tablas.page.11.text",
-              "is_spoiler": false
-            }
-          ]
-        },
-        {
-          "id": "redstone_y_ecosistema_mods",
-          "order": 5,
-          "title_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.name",
-          "subtitle_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.desc",
-          "icon_item": "mycelialmind:purification_turret",
-          "x": 8,
-          "y": 0,
-          "parents": [
-            "economia_referencia/vanilla_brew_compost_trades"
-          ],
-          "unlock_gate": "always",
-          "registry_refs": [
-            "MycelialRedstoneTelemetry",
-            "MycelialJadePlugin",
-            "MycelialJeiPlugin",
-            "MycelialEmiPlugin",
-            "MycelialIrisCompat",
-            "MycelialModonomiconCompat",
-            "MycelialAzureLibCompat",
-            "ModEnchantments",
-            "ModDataMaps",
-            "MycelialBuiltInPacks",
-            "MycelialClientCommands",
-            "ChunkEpigeneticsData",
-            "DataMapEntryIngredient",
-            "MycelialConfigCondition",
-            "MycelialPermissions",
-            "mycelialmind:chunk_epigenetics"
-          ],
-          "pages": [
-            {
-              "page_number": 1,
-              "id": "redstone_compat_p1",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.1.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.1.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 2,
-              "id": "redstone_compat_p2",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.2.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.2.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 3,
-              "id": "redstone_compat_p3",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.3.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.3.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 4,
-              "id": "redstone_compat_p4",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.4.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.4.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 5,
-              "id": "redstone_compat_p5",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.5.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.5.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 6,
-              "id": "redstone_compat_p6",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.6.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.6.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 7,
-              "id": "redstone_compat_p7",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.7.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.redstone_y_ecosistema_mods.page.7.text",
-              "is_spoiler": false
-            }
-          ]
-        },
-        {
-          "id": "secretos_pistas_seguras",
-          "order": 6,
-          "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.name",
-          "subtitle_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.desc",
-          "icon_item": "mycelialmind:bio_scanner",
-          "x": 0,
-          "y": 2,
-          "parents": [],
-          "unlock_gate": "secret_hint",
-          "registry_refs": [
-            "PlayerDiscoveryData",
-            "mycelialmind:discovery",
-            "SECRET_EXP_SYNAPTIC_CORE",
-            "SECRET_EXP_TRUCE_PHEROMONE",
-            "SECRET_EXP_VOLATILE_ENGRAM",
-            "SECRET_EXP_NEURAL_ECHO",
-            "SECRET_WORLD_VENT_PURIFICATION",
-            "SECRET_WORLD_AMBER_CRYSTALLIZATION",
-            "SECRET_PRIMORDIAL_SPECIMEN",
-            "SECRET_SEALED_BIO_VAULT"
-          ],
-          "pages": [
-            {
-              "page_number": 1,
-              "id": "secrets_hints_p1",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.1.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.1.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 2,
-              "id": "secrets_hints_p2",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.2.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.2.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 3,
-              "id": "secrets_hints_p3",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.3.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.3.text",
-              "is_spoiler": false
-            }
-          ]
-        },
-        {
-          "id": "secretos_revelaciones_spoiler",
-          "order": 7,
-          "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.name",
-          "subtitle_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.desc",
-          "icon_item": "mycelialmind:neural_echo_core",
-          "x": 2,
-          "y": 2,
-          "parents": [
-            "economia_referencia/secretos_pistas_seguras"
-          ],
-          "unlock_gate": "secret_spoiler",
-          "registry_refs": [],
-          "pages": [
-            {
-              "page_number": 1,
-              "id": "secrets_spoilers_p1",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.1.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.1.text",
-              "is_spoiler": true,
-              "accent_color": "#FFB703"
-            },
-            {
-              "page_number": 2,
-              "id": "secrets_spoilers_p2",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.2.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.2.text",
-              "is_spoiler": true,
-              "accent_color": "#FFB703"
-            },
-            {
-              "page_number": 3,
-              "id": "secrets_spoilers_p3",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.3.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.3.text",
-              "is_spoiler": true,
-              "accent_color": "#FFB703"
-            },
-            {
-              "page_number": 4,
-              "id": "secrets_spoilers_p4",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.4.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.4.text",
-              "is_spoiler": true,
-              "accent_color": "#FFB703"
-            },
-            {
-              "page_number": 5,
-              "id": "secrets_spoilers_p5",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.5.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.5.text",
-              "is_spoiler": true,
-              "accent_color": "#FFB703"
-            },
-            {
-              "page_number": 6,
-              "id": "secrets_spoilers_p6",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.6.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.6.text",
-              "is_spoiler": true,
-              "accent_color": "#FFB703"
-            }
-          ]
-        },
-        {
           "id": "logros_30_advancements",
-          "order": 8,
+          "order": 4,
           "title_key": "codex.mycelialmind.entry.economia_referencia.logros_30_advancements.name",
           "subtitle_key": "codex.mycelialmind.entry.economia_referencia.logros_30_advancements.desc",
           "icon_item": "mycelialmind:overmind_crown",
-          "x": 4,
+          "x": 0,
           "y": 2,
-          "parents": [
-            "economia_referencia/secretos_pistas_seguras"
-          ],
+          "parents": [],
           "unlock_gate": "always",
           "registry_refs": [
             "root",
@@ -3563,275 +3186,123 @@
           ]
         },
         {
-          "id": "configuracion_cliente_servidor",
-          "order": 9,
-          "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.name",
-          "subtitle_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.desc",
-          "icon_item": "mycelialmind:synaptic_research_bench",
-          "x": 6,
+          "id": "secretos_pistas_seguras",
+          "order": 5,
+          "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.name",
+          "subtitle_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.desc",
+          "icon_item": "mycelialmind:bio_scanner",
+          "x": 2,
           "y": 2,
           "parents": [
-            "economia_referencia/redstone_y_ecosistema_mods"
+            "economia_referencia/logros_30_advancements"
           ],
-          "unlock_gate": "always",
+          "unlock_gate": "secret_hint",
           "registry_refs": [
-            "MycelialConfig",
-            "MycelialClientConfig",
-            "HudAnchor",
-            "MycelialKeyBindings"
+            "PlayerDiscoveryData",
+            "mycelialmind:discovery",
+            "SECRET_EXP_SYNAPTIC_CORE",
+            "SECRET_EXP_TRUCE_PHEROMONE",
+            "SECRET_EXP_VOLATILE_ENGRAM",
+            "SECRET_EXP_NEURAL_ECHO",
+            "SECRET_WORLD_VENT_PURIFICATION",
+            "SECRET_WORLD_AMBER_CRYSTALLIZATION",
+            "SECRET_PRIMORDIAL_SPECIMEN",
+            "SECRET_SEALED_BIO_VAULT"
           ],
           "pages": [
             {
               "page_number": 1,
-              "id": "config_ref_p1",
+              "id": "secrets_hints_p1",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.1.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.1.text",
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.1.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.1.text",
               "is_spoiler": false
             },
             {
               "page_number": 2,
-              "id": "config_ref_p2",
+              "id": "secrets_hints_p2",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.2.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.2.text",
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.2.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.2.text",
               "is_spoiler": false
             },
             {
               "page_number": 3,
-              "id": "config_ref_p3",
+              "id": "secrets_hints_p3",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.3.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.3.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 4,
-              "id": "config_ref_p4",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.4.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.4.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 5,
-              "id": "config_ref_p5",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.5.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.5.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 6,
-              "id": "config_ref_p6",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.6.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.6.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 7,
-              "id": "config_ref_p7",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.7.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.7.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 8,
-              "id": "config_ref_p8",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.8.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.8.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 9,
-              "id": "config_ref_p9",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.9.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.9.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 10,
-              "id": "config_ref_p10",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.10.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.10.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 11,
-              "id": "config_ref_p11",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.11.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.11.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 12,
-              "id": "config_ref_p12",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.12.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.12.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 13,
-              "id": "config_ref_p13",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.13.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.13.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 14,
-              "id": "config_ref_p14",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.14.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.14.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 15,
-              "id": "config_ref_p15",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.15.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.15.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 16,
-              "id": "config_ref_p16",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.16.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.16.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 17,
-              "id": "config_ref_p17",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.17.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.17.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 18,
-              "id": "config_ref_p18",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.18.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.configuracion_cliente_servidor.page.18.text",
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.3.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_pistas_seguras.page.3.text",
               "is_spoiler": false
             }
           ]
         },
         {
-          "id": "comandos_red_y_verificacion",
-          "order": 10,
-          "title_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.name",
-          "subtitle_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.desc",
-          "icon_item": "mycelialmind:bio_scanner",
-          "x": 8,
+          "id": "secretos_revelaciones_spoiler",
+          "order": 6,
+          "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.name",
+          "subtitle_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.desc",
+          "icon_item": "mycelialmind:neural_echo_core",
+          "x": 4,
           "y": 2,
           "parents": [
-            "economia_referencia/configuracion_cliente_servidor"
+            "economia_referencia/secretos_pistas_seguras"
           ],
-          "unlock_gate": "admin",
-          "registry_refs": [
-            "ModNetworking",
-            "HiveSyncPayload",
-            "SymbiosisSyncPayload",
-            "DiplomacySyncPayload",
-            "DiscoverySyncPayload",
-            "CycleProtocolSyncPayload",
-            "CycleProtocolActionPayload",
-            "SovereignColonySyncPayload",
-            "SovereignColonyActionPayload",
-            "MycelialCommands",
-            "projectile_adaptation",
-            "pylon_containment",
-            "boss_encounter",
-            "tier2_synergy",
-            "synaptic_network",
-            "symbiosis",
-            "units",
-            "expansion",
-            "tide",
-            "counteroffensive",
-            "arsenal",
-            "mycorrhizal",
-            "hive_ai",
-            "chimera",
-            "memory",
-            "tactical_ai",
-            "field_ai",
-            "hyphal_siege",
-            "loot",
-            "homeostasis",
-            "polish",
-            "dimension_progression",
-            "cycles",
-            "colony",
-            "sinkhole"
-          ],
+          "unlock_gate": "secret_spoiler",
+          "registry_refs": [],
           "pages": [
             {
               "page_number": 1,
-              "id": "commands_net_p1",
+              "id": "secrets_spoilers_p1",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.1.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.1.text",
-              "is_spoiler": false
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.1.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.1.text",
+              "is_spoiler": true,
+              "accent_color": "#FFB703"
             },
             {
               "page_number": 2,
-              "id": "commands_net_p2",
+              "id": "secrets_spoilers_p2",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.2.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.2.text",
-              "is_spoiler": false
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.2.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.2.text",
+              "is_spoiler": true,
+              "accent_color": "#FFB703"
             },
             {
               "page_number": 3,
-              "id": "commands_net_p3",
+              "id": "secrets_spoilers_p3",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.3.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.3.text",
-              "is_spoiler": false
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.3.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.3.text",
+              "is_spoiler": true,
+              "accent_color": "#FFB703"
             },
             {
               "page_number": 4,
-              "id": "commands_net_p4",
+              "id": "secrets_spoilers_p4",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.4.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.4.text",
-              "is_spoiler": false
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.4.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.4.text",
+              "is_spoiler": true,
+              "accent_color": "#FFB703"
             },
             {
               "page_number": 5,
-              "id": "commands_net_p5",
+              "id": "secrets_spoilers_p5",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.5.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.5.text",
-              "is_spoiler": false
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.5.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.5.text",
+              "is_spoiler": true,
+              "accent_color": "#FFB703"
             },
             {
               "page_number": 6,
-              "id": "commands_net_p6",
+              "id": "secrets_spoilers_p6",
               "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.6.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.6.text",
-              "is_spoiler": false
-            },
-            {
-              "page_number": 7,
-              "id": "commands_net_p7",
-              "type": "text",
-              "title_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.7.title",
-              "text_key": "codex.mycelialmind.entry.economia_referencia.comandos_red_y_verificacion.page.7.text",
-              "is_spoiler": false
+              "title_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.6.title",
+              "text_key": "codex.mycelialmind.entry.economia_referencia.secretos_revelaciones_spoiler.page.6.text",
+              "is_spoiler": true,
+              "accent_color": "#FFB703"
             }
           ]
         }
@@ -4157,6 +3628,543 @@
               "type": "text",
               "title_key": "codex.mycelialmind.entry.archivo_engramas.engram_overmind_cycle.page.2.title",
               "text_key": "codex.mycelialmind.entry.archivo_engramas.engram_overmind_cycle.page.2.text",
+              "is_spoiler": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apendice_tecnico",
+      "number": 10,
+      "title_key": "codex.mycelialmind.chapter.apendice_tecnico.name",
+      "subtitle_key": "codex.mycelialmind.chapter.apendice_tecnico.desc",
+      "icon_item": "mycelialmind:bio_scanner",
+      "unlock_gate": "admin",
+      "entries": [
+        {
+          "id": "botin_48_tablas",
+          "order": 1,
+          "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.name",
+          "subtitle_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.desc",
+          "icon_item": "mycelialmind:hive_heart",
+          "x": 0,
+          "y": 0,
+          "parents": [],
+          "unlock_gate": "admin",
+          "registry_refs": [
+            "MycelialLootSystem",
+            "gameplay/hero_of_the_village/cleric_mycelial_gift",
+            "blocks/antibody_cyst",
+            "blocks/bio_chitin_lattice",
+            "blocks/bioluminescent_mycelial_cap",
+            "blocks/chitin_pillar",
+            "blocks/creeping_mycelium",
+            "blocks/hive_altar",
+            "blocks/incubator_node",
+            "blocks/luminescent_amber_vein",
+            "blocks/matriarch_altar",
+            "blocks/mycelial_arch_brick",
+            "blocks/mycelial_node",
+            "blocks/mycelial_stone",
+            "blocks/mycelial_tendrils",
+            "blocks/purification_pylon",
+            "blocks/purification_turret",
+            "blocks/reclaimed_bloom",
+            "blocks/reinforced_bio_barrier",
+            "blocks/root_cap_shelf",
+            "blocks/root_sap_moss",
+            "blocks/sentinel_node",
+            "blocks/sovereign_nexus",
+            "blocks/spore_bulb",
+            "blocks/spore_updraft_vent",
+            "blocks/spore_vent",
+            "blocks/symbiotic_node",
+            "blocks/synaptic_research_bench",
+            "chests/citadel_amber_chapel",
+            "chests/citadel_crimson_chapel",
+            "chests/citadel_royal_crypt",
+            "chests/end_spire_vault",
+            "chests/nether_breach_reliquary",
+            "chests/outbreak_sealed_vault",
+            "chests/sanctum_forbidden_lab",
+            "chests/sanctum_ossuary_crypt",
+            "chests/sanctum_quarantine_cache",
+            "chests/sanctum_spore_vault",
+            "chests/sinkhole_root_vault",
+            "chests/surface_hive_cache",
+            "chests/surface_hive_crypt",
+            "chests/surface_hive_gallery",
+            "entities/acid_spitter",
+            "entities/apex_matriarch",
+            "entities/burrower",
+            "entities/chitin_brute",
+            "entities/colony_warden",
+            "entities/goliath_carrier",
+            "entities/hive_core",
+            "entities/leech_parasite",
+            "entities/mycelial_chimera",
+            "entities/mycelial_stalker",
+            "entities/purifier_drone",
+            "entities/pyro_shroom",
+            "entities/root_keeper",
+            "entities/spore_architect",
+            "entities/spore_behemoth",
+            "entities/spore_glider",
+            "entities/spore_raptor",
+            "entities/sporeling",
+            "entities/synapse_weaver",
+            "entities/synaptic_mimic"
+          ],
+          "pages": [
+            {
+              "page_number": 1,
+              "id": "loot_tables_p1",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.1.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.1.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 2,
+              "id": "loot_tables_p2",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.2.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.2.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 3,
+              "id": "loot_tables_p3",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.3.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.3.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 4,
+              "id": "loot_tables_p4",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.4.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.4.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 5,
+              "id": "loot_tables_p5",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.5.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.5.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 6,
+              "id": "loot_tables_p6",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.6.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.6.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 7,
+              "id": "loot_tables_p7",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.7.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.7.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 8,
+              "id": "loot_tables_p8",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.8.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.8.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 9,
+              "id": "loot_tables_p9",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.9.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.9.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 10,
+              "id": "loot_tables_p10",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.10.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.10.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 11,
+              "id": "loot_tables_p11",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.11.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.botin_48_tablas.page.11.text",
+              "is_spoiler": false
+            }
+          ]
+        },
+        {
+          "id": "redstone_y_ecosistema_mods",
+          "order": 2,
+          "title_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.name",
+          "subtitle_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.desc",
+          "icon_item": "mycelialmind:purification_turret",
+          "x": 2,
+          "y": 0,
+          "parents": [
+            "apendice_tecnico/botin_48_tablas"
+          ],
+          "unlock_gate": "admin",
+          "registry_refs": [
+            "MycelialRedstoneTelemetry",
+            "MycelialJadePlugin",
+            "MycelialJeiPlugin",
+            "MycelialEmiPlugin",
+            "MycelialIrisCompat",
+            "MycelialModonomiconCompat",
+            "MycelialAzureLibCompat",
+            "ModEnchantments",
+            "ModDataMaps",
+            "MycelialBuiltInPacks",
+            "MycelialClientCommands",
+            "ChunkEpigeneticsData",
+            "DataMapEntryIngredient",
+            "MycelialConfigCondition",
+            "MycelialPermissions",
+            "mycelialmind:chunk_epigenetics"
+          ],
+          "pages": [
+            {
+              "page_number": 1,
+              "id": "redstone_compat_p1",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.1.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.1.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 2,
+              "id": "redstone_compat_p2",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.2.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.2.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 3,
+              "id": "redstone_compat_p3",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.3.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.3.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 4,
+              "id": "redstone_compat_p4",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.4.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.4.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 5,
+              "id": "redstone_compat_p5",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.5.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.5.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 6,
+              "id": "redstone_compat_p6",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.6.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.6.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 7,
+              "id": "redstone_compat_p7",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.7.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.redstone_y_ecosistema_mods.page.7.text",
+              "is_spoiler": false
+            }
+          ]
+        },
+        {
+          "id": "configuracion_cliente_servidor",
+          "order": 3,
+          "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.name",
+          "subtitle_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.desc",
+          "icon_item": "mycelialmind:synaptic_research_bench",
+          "x": 4,
+          "y": 0,
+          "parents": [
+            "apendice_tecnico/redstone_y_ecosistema_mods"
+          ],
+          "unlock_gate": "admin",
+          "registry_refs": [
+            "MycelialConfig",
+            "MycelialClientConfig",
+            "HudAnchor",
+            "MycelialKeyBindings"
+          ],
+          "pages": [
+            {
+              "page_number": 1,
+              "id": "config_ref_p1",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.1.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.1.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 2,
+              "id": "config_ref_p2",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.2.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.2.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 3,
+              "id": "config_ref_p3",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.3.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.3.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 4,
+              "id": "config_ref_p4",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.4.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.4.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 5,
+              "id": "config_ref_p5",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.5.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.5.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 6,
+              "id": "config_ref_p6",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.6.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.6.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 7,
+              "id": "config_ref_p7",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.7.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.7.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 8,
+              "id": "config_ref_p8",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.8.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.8.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 9,
+              "id": "config_ref_p9",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.9.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.9.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 10,
+              "id": "config_ref_p10",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.10.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.10.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 11,
+              "id": "config_ref_p11",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.11.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.11.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 12,
+              "id": "config_ref_p12",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.12.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.12.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 13,
+              "id": "config_ref_p13",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.13.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.13.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 14,
+              "id": "config_ref_p14",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.14.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.14.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 15,
+              "id": "config_ref_p15",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.15.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.15.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 16,
+              "id": "config_ref_p16",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.16.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.16.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 17,
+              "id": "config_ref_p17",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.17.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.17.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 18,
+              "id": "config_ref_p18",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.18.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.configuracion_cliente_servidor.page.18.text",
+              "is_spoiler": false
+            }
+          ]
+        },
+        {
+          "id": "comandos_red_y_verificacion",
+          "order": 4,
+          "title_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.name",
+          "subtitle_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.desc",
+          "icon_item": "mycelialmind:bio_scanner",
+          "x": 6,
+          "y": 0,
+          "parents": [
+            "apendice_tecnico/configuracion_cliente_servidor"
+          ],
+          "unlock_gate": "admin",
+          "registry_refs": [
+            "ModNetworking",
+            "HiveSyncPayload",
+            "SymbiosisSyncPayload",
+            "DiplomacySyncPayload",
+            "DiscoverySyncPayload",
+            "CycleProtocolSyncPayload",
+            "CycleProtocolActionPayload",
+            "SovereignColonySyncPayload",
+            "SovereignColonyActionPayload",
+            "MycelialCommands",
+            "projectile_adaptation",
+            "pylon_containment",
+            "boss_encounter",
+            "tier2_synergy",
+            "synaptic_network",
+            "symbiosis",
+            "units",
+            "expansion",
+            "tide",
+            "counteroffensive",
+            "arsenal",
+            "mycorrhizal",
+            "hive_ai",
+            "chimera",
+            "memory",
+            "tactical_ai",
+            "field_ai",
+            "hyphal_siege",
+            "loot",
+            "homeostasis",
+            "polish",
+            "dimension_progression",
+            "cycles",
+            "colony",
+            "sinkhole"
+          ],
+          "pages": [
+            {
+              "page_number": 1,
+              "id": "commands_net_p1",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.1.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.1.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 2,
+              "id": "commands_net_p2",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.2.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.2.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 3,
+              "id": "commands_net_p3",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.3.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.3.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 4,
+              "id": "commands_net_p4",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.4.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.4.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 5,
+              "id": "commands_net_p5",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.5.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.5.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 6,
+              "id": "commands_net_p6",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.6.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.6.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 7,
+              "id": "commands_net_p7",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.7.title",
+              "text_key": "codex.mycelialmind.entry.apendice_tecnico.comandos_red_y_verificacion.page.7.text",
               "is_spoiler": false
             }
           ]

@@ -5,21 +5,14 @@
   "icon": {
     "item": "mycelialmind:overmind_crown"
   },
-  "x": 4,
+  "x": 0,
   "y": 2,
   "background_u_index": 0,
   "background_v_index": 0,
   "hide_while_locked": false,
   "show_when_any_parent_unlocked": true,
-  "sort_number": 8,
-  "parents": [
-    {
-      "entry": "mycelialmind:economia_referencia/secretos_pistas_seguras",
-      "draw_arrow": true,
-      "line_enabled": true,
-      "line_reversed": false
-    }
-  ],
+  "sort_number": 4,
+  "parents": [],
   "pages": [
     {
       "type": "modonomicon:text",

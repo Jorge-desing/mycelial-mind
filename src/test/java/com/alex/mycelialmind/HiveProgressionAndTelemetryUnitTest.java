@@ -1457,6 +1457,8 @@ class HiveProgressionAndTelemetryUnitTest {
         assertTrue(
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("admin", 1, false, true, false));
         assertTrue(
+                com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("always", 1, false, false, false));
+        assertFalse(
                 com.alex.mycelialmind.hive.ProgressionGoalEngine.isCodexGateUnlocked("custom", 1, false, false, false));
     }
 

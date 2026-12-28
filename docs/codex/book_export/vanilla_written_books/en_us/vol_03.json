@@ -2,10 +2,9 @@
   "volume": 3,
   "chapters": [
     "mundo_dimension",
-    "endgame_colonia",
-    "economia_referencia"
+    "endgame_colonia"
   ],
-  "page_count": 64,
+  "page_count": 35,
   "component": {
     "title": {
       "raw": "Mycelial Codex Vol.III"
@@ -118,93 +117,6 @@
       },
       {
         "raw": "Ecosystem Synergies\n(2/2)\n• Field Synergies\n(Wave 2): Pavlovian\nDeception desyncs\nsieges (backlash if\nstress `>=60`),\nDialects (`30s`) stun\nraiders, allied\nChimeras heal/calm,\nand\n`spore_behemoth`/`ro\not_keeper` drop\ntactical loot."
-      },
-      {
-        "raw": "Cap.8: Catalog: 29\nBlocks & 67 Items\nFlora, Geology &\nStructural Blocks\n(1/5)\n• `creeping_mycelium`:\nspreads mycelium and\nacoustic tremors\n(32m); smelts into\n`mycelial_stone`."
-      },
-      {
-        "raw": "Flora, Geology &\nStructural Blocks\n(2/5)\n• `hyphal_vein`\n(Verlet physics\nentity): lightning-black\nfilament strand\ncrawling over player\nroutes (scales\ndarker/more opaque\nwith length, fluid\nturgor, seismic waves,\nand mid-strand split"
-      },
-      {
-        "raw": "with Shears, Hoes, or\nSymbiotic Blade)."
-      },
-      {
-        "raw": "Flora, Geology &\nStructural Blocks\n(3/5)\n• `spore_vent`: vents\ntoxic\nspores/infection;\npurified with\n`spore_antidote`\n(Secret #5)."
-      },
-      {
-        "raw": "Flora, Geology &\nStructural Blocks\n(4/5)\n•\n`bioluminescent_myceli\nal_cap`, `spore_bulb`,\n`mycelial_tendrils`:\nregenerative flora\n(`MATURE` comparator\nsignal);\nbone-mealing/pulsing\nuncovers Vaults\n(Secret #8)."
-      },
-      {
-        "raw": "Flora, Geology &\nStructural Blocks\n(5/5)\n• `mycelial_stone`,\n`chitin_pillar`,\n`mycelial_arch_brick`,\n`bio_chitin_lattice`,\n`luminescent_amber_ve\nin`, `mycelial_rift`,\n`hive_altar`,\n`matriarch_altar`,\n`ephemeral_chitin`,\n`antibody_cyst`."
-      },
-      {
-        "raw": "All 28 Blocks\n(`ModBlocks`) (1/4)\n• Network &\nContainment (8):\n`creeping_mycelium`,\n`spore_vent`,\n`mycelial_node`,\n`incubator_node`,\n`sentinel_node`,\n`symbiotic_node`,\n`purification_pylon`,\n`purification_turret`\n(plus the physical"
-      },
-      {
-        "raw": "`hyphal_vein` entity)."
-      },
-      {
-        "raw": "All 28 Blocks\n(`ModBlocks`) (2/4)\n• Bastion & Flora (8):\n`reinforced_bio_barri\ner`,\n`synaptic_research_b\nench`, `hive_altar`,\n`matriarch_altar`,\n`bioluminescent_myceli\nal_cap`, `spore_bulb`,\n`mycelial_tendrils`,\n`antibody_cyst`."
-      },
-      {
-        "raw": "All 28 Blocks\n(`ModBlocks`) (3/4)\n• Architecture &\nColony (9):\n`mycelial_stone`,\n`mycelial_rift`,\n`chitin_pillar`,\n`mycelial_arch_brick`,\n`bio_chitin_lattice`,\n`luminescent_amber_ve\nin`, `ephemeral_chitin`,\n`reclaimed_bloom`,\n`sovereign_nexus`."
-      },
-      {
-        "raw": "All 28 Blocks\n(`ModBlocks`) (4/4)\n• Sinkhole Stratum (3):\n`spore_updraft_vent`\n(vertical updraft),\n`root_sap_moss`\n(bottlable sap), and\n`root_cap_shelf`\n(elastic shelf)."
-      },
-      {
-        "raw": "Items & Armor\n(`ModItems`) (1/6)\n• Tools & Weapons\n(11): `bio_scanner`,\n`bio_extractor`,\n`enzyme_lance`,\n`neutralizing_spore_la\nuncher`,\n`symbiotic_blade`,\n`purifier_grenade`,\n`synaptic_suppressor`\n, `overmind_crown`,\n`rift_catalyst`,"
-      },
-      {
-        "raw": "`mycelial_codex`,\n`sovereign_command_s\ntaff` (`staff_mode`)."
-      },
-      {
-        "raw": "Items & Armor\n(`ModItems`) (2/6)\n• Armor & Serums\n(10): `chitin_helmet`,\n`chitin_chestplate`,\n`chitin_leggings`,\n`chitin_boots`,\n`spore_antidote`,\n`concentrated_antidot\ne`, `genetic_sample`,\n`symbiotic_mutagen`,\n`counter_serum`,\n`tide_beacon`."
-      },
-      {
-        "raw": "Items & Armor\n(`ModItems`) (3/6)\n• Diplomacy &\nCognition (10):\n`purifier_drone_core`,\n`neural_echo_core`,\n`synaptic_graft`,\n`neural_echo_decoy`,\n`schism_injector`,\n`truce_pheromone`,\n`quorum_seal`,\n`chimera_ovum`,\n`volatile_engram`,\n`field_engram`."
-      },
-      {
-        "raw": "Items & Armor\n(`ModItems`) (4/6)\n• Deception &\nReagents (7):\n`false_engram_injecto\nr`, `mycelial_biomass`,\n`chitin_plate`,\n`latent_spore`,\n`synaptic_core`,\n`hive_heart`,\n`overmind_essence` (+\n20 `*_spawn_egg` in\nCh.5)."
-      },
-      {
-        "raw": "Items & Armor\n(`ModItems`) (5/6)\n• Reclaimed Blooms\n(5):\n`reclaimed_bloom_mele\ne`,\n`reclaimed_bloom_proj\nectile`,\n`reclaimed_bloom_fire`,\n`reclaimed_bloom_expl\nosion`,\n`reclaimed_bloom_magi\nc`."
-      },
-      {
-        "raw": "Items & Armor\n(`ModItems`) (6/6)\n• Sinkhole Reagents\n(4 + 2 Eggs):\n`root_sap_vial`,\n`resonant_sap_elixir`\n(Synaptic Bench),\n`canopy_membrane`\n(`spore_glider`), and\n`root_heart_resin`\n(`root_keeper`)."
-      },
-      {
-        "raw": "Post-Matriarch\nSovereign Hive Colony\n(1/7)\n• Anchor & Outposts\n(`SovereignNexusBlock\n` /\n`SovereignNexusBlock\nEntity`):\npost-Matriarch\nendgame hub\naccepting\n`mycelial_biomass`\n(manual or hopper)\nand linking up to 4"
-      },
-      {
-        "raw": "nearby\n`symbiotic_node`\noutposts (+8m radius\neach)."
-      },
-      {
-        "raw": "Post-Matriarch\nSovereign Hive Colony\n(2/7)\n• Tiers & Control\n(`SovereignColonyDire\nctor`): Tiers 1–3\n(4/8/12 cap,\n24/36/48m radius).\nUse\n`sovereign_command_s\ntaff` (`staff_mode`) to\ntag `INPUT`/`OUTPUT`\nchests & work zones,\nunlocking global"
-      },
-      {
-        "raw": "`SovereignTrait` buffs\nand ranks."
-      },
-      {
-        "raw": "Post-Matriarch\nSovereign Hive Colony\n(3/7)\n• Castes & Rival\nProbes: `HARVESTER`,\n`EXCAVATOR`, `COURIER`,\n`ARCHITECT` &\n`SENTINEL` claim\n`ColonyOrderBoard`\ntasks via priority/TTL\nlocks while managing\nrest &\n`SymbiontTemperament`.\nRepelling rival Hive"
-      },
-      {
-        "raw": "probes awards Domain\nXP & morale."
-      },
-      {
-        "raw": "Post-Matriarch\nSovereign Hive Colony\n(4/7)\n• Territorial Memory:\neach Nexus or\noutpost learns from\nlocal incidents. Two\nsimilar incidents open\na trial; two successful\noutcomes establish\nthe behavior."
-      },
-      {
-        "raw": "Post-Matriarch\nSovereign Hive Colony\n(5/7)\n• Habits: sites can\nlearn courier\nescorts, rest before\nreturning, or taking\nturns collecting. The\nfirst memory is\nlearned automatically;\nadopt a second tested\nbehavior in `Memory`."
-      },
-      {
-        "raw": "Post-Matriarch\nSovereign Hive Colony\n(6/7)\n• Teaching: in\n`Memory`, select a\nsource site and\ndestination. A courier\ncarries the learned\nmemory; the\ndestination tests it\nthrough its own work.\n• Bio Scanner: use on\n`symbiotic_node`\n(dialect/trials) or"
-      },
-      {
-        "raw": "symbiont (lesson\nrole). Forgetting\nclears site history."
-      },
-      {
-        "raw": "Post-Matriarch\nSovereign Hive Colony\n(7/7)\n• Colony Dialect\n(`ColonyDialect`): in\n`Dialect` pick teacher,\napprentice & pulses\n(`1–3·1–3`), clear\nconflicts & call via\n`sovereign_command_s\ntaff`."
       }
     ]
   }

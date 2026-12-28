@@ -136,9 +136,12 @@ public final class ClientHiveCache {
                 smotheredList == null || smotheredList.isEmpty() ? Set.of() : Set.copyOf(new HashSet<>(smotheredList));
         List<HiveSyncPayload.InflamedChunkMarker> inflamedList = safe.inflamedChunks();
         inflamedChunks = inflamedList == null ? List.of() : List.copyOf(inflamedList);
+        boolean prevDeepBreached = deepMyceliumBreached;
+        boolean prevMatriarchDefeated = matriarchDefeated;
         deepMyceliumBreached = safe.deepMyceliumBreached();
         matriarchDefeated = safe.matriarchDefeated();
         matriarchRemissionSecondsRemaining = Math.max(0, safe.matriarchRemissionSecondsRemaining());
+        ClientDiscoveryCache.onHiveGateTransition(prevDeepBreached, prevMatriarchDefeated);
         notifyUpdateListeners();
     }
 

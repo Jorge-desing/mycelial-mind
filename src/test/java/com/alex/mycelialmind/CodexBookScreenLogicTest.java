@@ -3,6 +3,7 @@ package com.alex.mycelialmind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.alex.mycelialmind.client.screen.CodexSynapticGraphView;
@@ -10,7 +11,9 @@ import com.alex.mycelialmind.client.screen.MycelialCodexBookScreen;
 import com.alex.mycelialmind.client.screen.MycelialUiPalette;
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.data.CodexBookData;
+import com.alex.mycelialmind.data.CodexProgressionGuide;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
+import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.item.MycelialCodexItem;
 import com.google.gson.JsonParser;
 import java.util.HashSet;
@@ -350,5 +353,111 @@ class CodexBookScreenLogicTest {
         assertEquals(
                 MycelialCodexItem.CodexKeyAction.REQUIRE_SCANNER,
                 MycelialCodexItem.resolveCodexKeyAction(false, false, false, false));
+    }
+
+    @Test
+    void granularCodexGatesRequireMatchingProgressAndFailClosed() {
+        var fresh = new ProgressionGoalEngine.CodexProgressState(1, false, false, false, 0, false, 0, 0, 0, 0, 0, 0);
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("always", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("milestone:bio_scanner", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("research:spore_found", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("species_count:2", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("trait_count:1", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("strain_count:1", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("secret_hint", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("secret_spoiler", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("admin", fresh));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("nonexistent_gate", fresh));
+
+        var progressed = new ProgressionGoalEngine.CodexProgressState(
+                2,
+                false,
+                false,
+                false,
+                0,
+                false,
+                0b11,
+                0b1,
+                0b1,
+                0b1,
+                1 << ProgressionGoalEngine.MILESTONE_BIO_SCANNER,
+                ProgressionGoalEngine.RESEARCH_BIT_SPORE_FOUND);
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("milestone:bio_scanner", progressed));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("research:spore_found", progressed));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("species_count:2", progressed));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("species_count:3", progressed));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("trait_count:1", progressed));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("strain_count:1", progressed));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("secret_hint", progressed));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("secret_spoiler", progressed));
+        assertFalse(ProgressionGoalEngine.isCodexGateUnlocked("admin", progressed));
+
+        var creative = new ProgressionGoalEngine.CodexProgressState(1, false, false, true, 0, false, 0, 0, 0, 0, 0, 0);
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("admin", creative));
+        assertTrue(ProgressionGoalEngine.isCodexGateUnlocked("post_matriarch", creative));
+    }
+
+    @Test
+    void fogOfWarVisibilityChapterHidingAndNextFrontierWorkCorrectly() {
+        CodexBookData.Entry root = new CodexBookData.Entry(
+                "root", 1, "t1", "s1", "mycelialmind:bio_scanner", "always", 0, 0, List.of(), List.of());
+        CodexBookData.Entry mid = new CodexBookData.Entry(
+                "mid",
+                2,
+                "t2",
+                "s2",
+                "mycelialmind:bio_scanner",
+                "milestone:bio_scanner",
+                2,
+                0,
+                List.of("root"),
+                List.of());
+        CodexBookData.Entry leaf = new CodexBookData.Entry(
+                "leaf", 3, "t3", "s3", "mycelialmind:bio_scanner", "act_2", 4, 0, List.of("mid"), List.of());
+        CodexBookData.Chapter ch1 = new CodexBookData.Chapter(
+                "primer_brote", 1, "ch1", "d1", "mycelialmind:bio_scanner", "always", List.of(root, mid, leaf));
+        CodexBookData.Chapter ch2 = new CodexBookData.Chapter(
+                "bestiario", 2, "ch2", "d2", "mycelialmind:bio_scanner", "milestone:bio_scanner", List.of(mid));
+        CodexBookData.Chapter ch3 = new CodexBookData.Chapter(
+                "endgame_colonia", 3, "ch3", "d3", "mycelialmind:sovereign_nexus", "post_matriarch", List.of(leaf));
+        CodexBookData.Chapter adminCh = new CodexBookData.Chapter(
+                "apendice_tecnico", 4, "ch4", "d4", "mycelialmind:bio_scanner", "admin", List.of(root));
+        CodexBookData book = new CodexBookData(
+                "mycelialmind:mycelial_codex", "title", "sub", "tip", List.of(ch1, ch2, ch3, adminCh));
+
+        var fresh = new ProgressionGoalEngine.CodexProgressState(1, false, false, false, 0, false, 0, 0, 0, 0, 0, 0);
+        java.util.function.Predicate<String> gateCheck = g -> ProgressionGoalEngine.isCodexGateUnlocked(g, fresh);
+
+        assertEquals(
+                CodexProgressionGuide.EntryVisibility.UNLOCKED,
+                CodexProgressionGuide.resolveEntryVisibility(ch1, root, gateCheck, false));
+        assertEquals(
+                CodexProgressionGuide.EntryVisibility.FRONTIER_LOCKED,
+                CodexProgressionGuide.resolveEntryVisibility(ch1, mid, gateCheck, false));
+        assertEquals(
+                CodexProgressionGuide.EntryVisibility.HIDDEN,
+                CodexProgressionGuide.resolveEntryVisibility(ch1, leaf, gateCheck, false));
+
+        List<CodexSynapticGraphView.GraphNode> visibleNodes = CodexSynapticGraphView.computeNodeLayout(
+                ch1, 0, 0, 300, 140, e -> gateCheck.test(e.unlockGate()), (c, e) -> false, false);
+        assertEquals(2, visibleNodes.size());
+        assertEquals(
+                CodexProgressionGuide.EntryVisibility.FRONTIER_LOCKED,
+                visibleNodes.get(1).visibility());
+
+        assertTrue(CodexProgressionGuide.isChapterVisible(book.chapters(), 0, gateCheck, false));
+        assertTrue(CodexProgressionGuide.isChapterVisible(book.chapters(), 1, gateCheck, false));
+        assertFalse(CodexProgressionGuide.isChapterVisible(book.chapters(), 2, gateCheck, false));
+        assertFalse(CodexProgressionGuide.isChapterVisible(book.chapters(), 3, gateCheck, false));
+        assertTrue(CodexProgressionGuide.isChapterVisible(book.chapters(), 3, gateCheck, true));
+
+        CodexProgressionGuide.FrontierTarget frontier = CodexProgressionGuide.findNextFrontier(book, gateCheck, false);
+        assertNotNull(frontier);
+        assertEquals("mid", frontier.entry().id());
+
+        var full = new ProgressionGoalEngine.CodexProgressState(
+                4, true, false, false, 0, true, 0, 0, 0, 0, 1 << ProgressionGoalEngine.MILESTONE_BIO_SCANNER, 0);
+        assertNull(CodexProgressionGuide.findNextFrontier(
+                book, g -> ProgressionGoalEngine.isCodexGateUnlocked(g, full), false));
     }
 }

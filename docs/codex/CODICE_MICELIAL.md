@@ -1,7 +1,7 @@
 # Códice de la Colmena Viva
 
 > **Versión:** `Mycelial Mind v2.2.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
-> **Cobertura Auditada:** `9` capítulos, `64` entradas y `278` páginas de libro validadas al **100%** contra el código fuente.
+> **Cobertura Auditada:** `10` capítulos, `64` entradas y `278` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
@@ -56,17 +56,13 @@
   - [Protocolo de Ciclos y Mutadores](#cap7-ciclos_de_la_colmena): _Rejugabilidad post-Matriarca con 1–3 mutadores y rango S+..C_
   - [Enclaves, Colonia y Expediciones](#cap7-enclaves_expediciones): _Biopsia SYNAPSE, corredores 256m, asedios y Anclas Resonantes_
   - [Sinergias Ecosistémicas de Campo](#cap7-sinergias_ecosistemicas_endgame): _Savia, Diplomacia, Engaño Pavloviano, Quimeras y botín de jefes_
-- **Capítulo 8: Economía, Secretos y Técnica** (`economia_referencia`): Bloques/Ítems, Recetas, Botín, 8 Secretos, Logros, Configs y Red v31
+- **Capítulo 8: Guía de Campo y Secretos** (`economia_referencia`): Catálogo, recetas, oficios, 8 secretos y logros de campaña
   - [Catálogo: 29 Bloques y 67 Ítems](#cap8-catalogo_bloques_items): _Inventario íntegro de flora, bloques e ítems registrados_
   - [Recetario Total (43 Datapack)](#cap8-recetas_36_datapack): _Todas las recetas de mesa, horno, ahumador y cortapiedras_
   - [Alambique, Compostaje y Comercio](#cap8-vanilla_brew_compost_trades): _Poción Awkward, 5 compostables NeoForge y ofertas Clérigo/Albañil_
-  - [Las 58 Tablas de Botín](#cap8-botin_48_tablas): _27 bloques, 11 cofres, 19 entidades y aldea + multiplicadores_
-  - [Redstone (7) y Ecosistema de Mods](#cap8-redstone_y_ecosistema_mods): _MycelialRedstoneTelemetry + HiveBrain, gdx-AI, Jade, JEI, EMI, Iris, Modonomicon_
+  - [Los 40 Logros (`advancement`)](#cap8-logros_30_advancements): _35 logros de campaña y 5 desbloqueos automáticos de recetas_
   - [Los 8 Secretos: Pistas de Campo](#cap8-secretos_pistas_seguras): _Indicios de investigación experimental y ecológica sin spoilers_
   - [Los 8 Secretos: Revelación Exacta](#cap8-secretos_revelaciones_spoiler): _[SPOILER] Fórmulas y disparadores exactos en código_
-  - [Los 40 Logros (`advancement`)](#cap8-logros_30_advancements): _35 logros de campaña y 5 desbloqueos automáticos de recetas_
-  - [Configuraciones (13 Cliente / 49 Servidor)](#cap8-configuracion_cliente_servidor): _MycelialClientConfig, KeyBindings y MycelialConfig TOML completo_
-  - [Red v31, `/mycelial` y Verify](#cap8-comandos_red_y_verificacion): _Payloads v31, /mycelial colony, field_engram y 24 verify_
 - **Capítulo 9: Archivo de Engramas de Campo** (`archivo_engramas`): Los 10 recuerdos sinápticos descubiertos en campaña (Engramas I–X)
   - [Engrama I: Señal de Brote](#cap9-engram_outbreak_signal): _Registro inicial del elemento field_engram (engram_id)_
   - [Engrama II: Floración Sináptica](#cap9-engram_synaptic_bloom): _Topología temprana de nodos y pilones_
@@ -78,6 +74,11 @@
   - [Engrama VIII: Linaje Primordial](#cap9-engram_primordial_lineage): _Extracción genética de variantes primordiales_
   - [Engrama IX: Réquiem Matriarcal](#cap9-engram_matriarch_requiem): _Remisión dimensional y protocolo de enclave_
   - [Engrama X: Ciclo de la Supramente](#cap9-engram_overmind_cycle): _Maestría post-Matriarca con mutadores activos_
+- **Capítulo 10: Apéndice Técnico (Creativo / OP)** (`apendice_tecnico`): Tablas de botín, ecosistema de mods, configuración, Red v31 y /mycelial
+  - [Las 58 Tablas de Botín](#cap10-botin_48_tablas): _27 bloques, 11 cofres, 19 entidades y aldea + multiplicadores_
+  - [Redstone (7) y Ecosistema de Mods](#cap10-redstone_y_ecosistema_mods): _MycelialRedstoneTelemetry + HiveBrain, gdx-AI, Jade, JEI, EMI, Iris, Modonomicon_
+  - [Configuraciones (13 Cliente / 49 Servidor)](#cap10-configuracion_cliente_servidor): _MycelialClientConfig, KeyBindings y MycelialConfig TOML completo_
+  - [Red v31, `/mycelial` y Verify](#cap10-comandos_red_y_verificacion): _Payloads v31, /mycelial colony, field_engram y 24 verify_
 
 ---
 
@@ -124,7 +125,7 @@ Al **25%** Amenaza, erige `purification_pylon` y `synaptic_research_bench`.
 <a id="cap1-bio_scanner_telemetria"></a>
 ### 3. Bio-Escáner y Visión Térmica
 
-- **ID de Entrada:** `primer_brote/bio_scanner_telemetria` | **Ícono:** `mycelialmind:bio_scanner` | **Unlock:** `always`
+- **ID de Entrada:** `primer_brote/bio_scanner_telemetria` | **Ícono:** `mycelialmind:bio_scanner` | **Unlock:** `milestone:bio_scanner`
 - **Resumen:** Tecla K, 5 pestañas, radar ±128m y códigos RGB
 
 #### [Libro: Cap.1 / bio_scanner_telemetria / Pág.1] Uso Activo y Códice (K)
@@ -151,7 +152,7 @@ Pulsa **K** (`open_codex`) para abrir las **5 pestañas** y radar `±128m`.
 <a id="cap1-efectos_clinicos"></a>
 ### 4. Efectos de Estado (4)
 
-- **ID de Entrada:** `primer_brote/efectos_clinicos` | **Ícono:** `mycelialmind:concentrated_antidote` | **Unlock:** `always`
+- **ID de Entrada:** `primer_brote/efectos_clinicos` | **Ícono:** `mycelialmind:concentrated_antidote` | **Unlock:** `research:spore_found`
 - **Resumen:** Los 4 ModEffects: infección, podredumbre, perspicacia y visión
 
 #### [Libro: Cap.1 / efectos_clinicos / Pág.1] Efectos Clínicos (ModEffects) (1/4)
@@ -173,7 +174,7 @@ Pulsa **K** (`open_codex`) para abrir las **5 pestañas** y radar `±128m`.
 <a id="cap1-atlas_particulas"></a>
 ### 5. Atlas de Partículas (34)
 
-- **ID de Entrada:** `primer_brote/atlas_particulas` | **Ícono:** `mycelialmind:volatile_engram` | **Unlock:** `always`
+- **ID de Entrada:** `primer_brote/atlas_particulas` | **Ícono:** `mycelialmind:volatile_engram` | **Unlock:** `milestone:bio_scanner`
 - **Resumen:** Telemetría visual de los 34 ModParticles, cepas y presupuestos
 
 #### [Libro: Cap.1 / atlas_particulas / Pág.1] Partículas Personalizadas (34) (1/6)
@@ -228,7 +229,7 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 <a id="cap2-motor_metas_progresion"></a>
 ### 2. Motor de Metas y Maestría
 
-- **ID de Entrada:** `mente_colmena/motor_metas_progresion` | **Ícono:** `mycelialmind:overmind_essence` | **Unlock:** `always`
+- **ID de Entrada:** `mente_colmena/motor_metas_progresion` | **Ícono:** `mycelialmind:overmind_essence` | **Unlock:** `milestone:bio_scanner`
 - **Resumen:** ShortTermGoal (6), MidTermGoal (5) y pilares a largo plazo
 
 #### [Libro: Cap.2 / motor_metas_progresion / Pág.1] Metas de Progresión (1/3)
@@ -265,7 +266,7 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 <a id="cap2-enrutamiento_memoria"></a>
 ### 4. Memoria Inmune y Enrutador
 
-- **ID de Entrada:** `mente_colmena/enrutamiento_memoria` | **Ícono:** `mycelialmind:volatile_engram` | **Unlock:** `always`
+- **ID de Entrada:** `mente_colmena/enrutamiento_memoria` | **Ícono:** `mycelialmind:volatile_engram` | **Unlock:** `research:spore_found`
 - **Resumen:** 40% directo / 60% búfer nodal (48m) con consolidación en 30s
 
 #### [Libro: Cap.2 / enrutamiento_memoria / Pág.1] Enrutamiento Sináptico (1/2)
@@ -279,7 +280,7 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 <a id="cap2-estimulos_y_rasgos"></a>
 ### 5. Estímulos (5) y Rasgos (5)
 
-- **ID de Entrada:** `mente_colmena/estimulos_y_rasgos` | **Ícono:** `mycelialmind:genetic_sample` | **Unlock:** `always`
+- **ID de Entrada:** `mente_colmena/estimulos_y_rasgos` | **Ícono:** `mycelialmind:genetic_sample` | **Unlock:** `trait_count:1`
 - **Resumen:** StimulusType -> AdaptationTrait Nivel 1 (70) y Nivel 2 (200)
 
 #### [Libro: Cap.2 / estimulos_y_rasgos / Pág.1] 5 Estímulos y 5 Rasgos (1/6)
@@ -309,7 +310,7 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 <a id="cap2-sinergias_evolutivas"></a>
 ### 6. Las 5 Sinergias (`HiveSynergy`)
 
-- **ID de Entrada:** `mente_colmena/sinergias_evolutivas` | **Ícono:** `mycelialmind:hive_altar` | **Unlock:** `act_2`
+- **ID de Entrada:** `mente_colmena/sinergias_evolutivas` | **Ícono:** `mycelialmind:hive_altar` | **Unlock:** `trait_count:2`
 - **Resumen:** Combinaciones compuestas al coincidir pares de rasgos
 
 #### [Libro: Cap.2 / sinergias_evolutivas / Pág.1] Sinergias Compuestas (5) (1/5)
@@ -363,7 +364,7 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 <a id="cap2-engano_pavloviano"></a>
 ### 8. Engaño Pavloviano y Contramedidas
 
-- **ID de Entrada:** `mente_colmena/engano_pavloviano` | **Ícono:** `mycelialmind:false_engram_injector` | **Unlock:** `act_2`
+- **ID de Entrada:** `mente_colmena/engano_pavloviano` | **Ícono:** `mycelialmind:false_engram_injector` | **Unlock:** `act_3`
 - **Resumen:** FalseEngramInjector, CounterSerum y SynapticSuppressor
 
 #### [Libro: Cap.2 / engano_pavloviano / Pág.1] Contra-Ingeniería Cognitiva (1/2)
@@ -378,7 +379,7 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 <a id="cap2-arquitectura_hivebrain"></a>
 ### 9. Arquitectura Nativa HiveBrain
 
-- **ID de Entrada:** `mente_colmena/arquitectura_hivebrain` | **Ícono:** `mycelialmind:neural_echo_core` | **Unlock:** `always`
+- **ID de Entrada:** `mente_colmena/arquitectura_hivebrain` | **Ícono:** `mycelialmind:neural_echo_core` | **Unlock:** `trait_count:1`
 - **Resumen:** HiveBrain, HiveBehaviorTree, HiveSteeringEngine, 11 MemoryTypes y Sensor
 
 #### [Libro: Cap.2 / arquitectura_hivebrain / Pág.1] HiveBrain Nativo, Memorias y Steering (1/6)
@@ -408,7 +409,7 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 <a id="cap2-doctrina_escuadron_pacing"></a>
 ### 10. Doctrinas, Escuadrones y Pacing
 
-- **ID de Entrada:** `mente_colmena/doctrina_escuadron_pacing` | **Ícono:** `mycelialmind:purifier_grenade` | **Unlock:** `always`
+- **ID de Entrada:** `mente_colmena/doctrina_escuadron_pacing` | **Ícono:** `mycelialmind:purifier_grenade` | **Unlock:** `act_2`
 - **Resumen:** HiveDoctrine, HiveOrder, SwarmRole, Frenesí y Desync (5s)
 
 #### [Libro: Cap.2 / doctrina_escuadron_pacing / Pág.1] Mando Táctico e Influencia (1/4)
@@ -430,7 +431,7 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 <a id="cap2-campo_batalla_vivo"></a>
 ### 11. IA de Campo Vivo y Goals
 
-- **ID de Entrada:** `mente_colmena/campo_batalla_vivo` | **Ícono:** `mycelialmind:ephemeral_chitin` | **Unlock:** `always`
+- **ID de Entrada:** `mente_colmena/campo_batalla_vivo` | **Ícono:** `mycelialmind:ephemeral_chitin` | **Unlock:** `act_3`
 - **Resumen:** Trauma, Carroña, Quitina Efímera, Atascos y Goals personalizados
 
 #### [Libro: Cap.2 / campo_batalla_vivo / Pág.1] Mecánicas de Campo Vivo (1/4)
@@ -454,12 +455,12 @@ _4 Actos, Memoria Inmune, Sinergias, Hábitos, Engaño y HiveBrain_ | Puerta rec
 
 ## Capítulo 3: Bestiario y Aliados
 
-_20 especies HiveBrain, jefes, quimeras, fauna de sima y 20 huevos_ | Puerta recomendada: `always` | Ícono: `mycelialmind:sporeling_spawn_egg`
+_20 especies HiveBrain, jefes, quimeras, fauna de sima y 20 huevos_ | Puerta recomendada: `milestone:bio_scanner` | Ícono: `mycelialmind:sporeling_spawn_egg`
 
 <a id="cap3-rangos_y_primordiales"></a>
 ### 1. Rangos Evolutivos y Primordiales
 
-- **ID de Entrada:** `bestiario/rangos_y_primordiales` | **Ícono:** `mycelialmind:spore_behemoth_spawn_egg` | **Unlock:** `always`
+- **ID de Entrada:** `bestiario/rangos_y_primordiales` | **Ícono:** `mycelialmind:spore_behemoth_spawn_egg` | **Unlock:** `species_count:1`
 - **Resumen:** BASE, MUTATED, ELITE, Primordiales y proyección vocal
 
 #### [Libro: Cap.3 / rangos_y_primordiales / Pág.1] Rangos y Variantes Primordiales (1/2)
@@ -475,7 +476,7 @@ _20 especies HiveBrain, jefes, quimeras, fauna de sima y 20 huevos_ | Puerta rec
 <a id="cap3-bestiario_enjambre_ligero"></a>
 ### 2. Enjambre Ligero y Parasitario
 
-- **ID de Entrada:** `bestiario/bestiario_enjambre_ligero` | **Ícono:** `mycelialmind:sporeling_spawn_egg` | **Unlock:** `always`
+- **ID de Entrada:** `bestiario/bestiario_enjambre_ligero` | **Ícono:** `mycelialmind:sporeling_spawn_egg` | **Unlock:** `species_count:1`
 - **Resumen:** sporeling, leech_parasite y mycelial_stalker
 
 #### [Libro: Cap.3 / bestiario_enjambre_ligero / Pág.1] Sporeling
@@ -502,7 +503,7 @@ Invisibilidad sobre `creeping_mycelium`. Golpear por la espalda o invisible infl
 <a id="cap3-bestiario_artilleria_fuego"></a>
 ### 3. Artillería Ácida y Pirófitos
 
-- **ID de Entrada:** `bestiario/bestiario_artilleria_fuego` | **Ícono:** `mycelialmind:acid_spitter_spawn_egg` | **Unlock:** `always`
+- **ID de Entrada:** `bestiario/bestiario_artilleria_fuego` | **Ícono:** `mycelialmind:acid_spitter_spawn_egg` | **Unlock:** `species_count:3`
 - **Resumen:** acid_spitter y pyro_shroom
 
 #### [Libro: Cap.3 / bestiario_artilleria_fuego / Pág.1] Escupidor de Ácido
@@ -632,7 +633,7 @@ Campeón de Marea y `MatriarchCitadel`. Suelta `tide_beacon`.
 <a id="cap3-bestiario_aliados_quimera"></a>
 ### 9. Aliados Bioforjados: Dron, Quimera y Colonia
 
-- **ID de Entrada:** `bestiario/bestiario_aliados_quimera` | **Ícono:** `mycelialmind:chimera_ovum` | **Unlock:** `act_2`
+- **ID de Entrada:** `bestiario/bestiario_aliados_quimera` | **Ícono:** `mycelialmind:chimera_ovum` | **Unlock:** `milestone:synthesized_biotech`
 - **Resumen:** purifier_drone, mycelial_chimera y colony_symbiont (Colonia Soberana)
 
 #### [Libro: Cap.3 / bestiario_aliados_quimera / Pág.1] Dron Purificador
@@ -671,7 +672,7 @@ De `sovereign_nexus`: `HARVESTER`, `EXCAVATOR`, `COURIER`, `ARCHITECT`, `SENTINE
 <a id="cap3-fauna_sima_micelial"></a>
 ### 10. Fauna de Sima: Planeador y Guardián
 
-- **ID de Entrada:** `bestiario/fauna_sima_micelial` | **Ícono:** `mycelialmind:root_keeper_spawn_egg` | **Unlock:** `always`
+- **ID de Entrada:** `bestiario/fauna_sima_micelial` | **Ícono:** `mycelialmind:root_keeper_spawn_egg` | **Unlock:** `act_2`
 - **Resumen:** spore_glider (polinizador) y root_keeper (guardián de Caverna Raíz)
 
 #### [Libro: Cap.3 / fauna_sima_micelial / Pág.1] Planeador de Esporas
@@ -698,7 +699,7 @@ Guarda la Caverna Raíz: golpe `3.5m` y rango `10–28m`. Pilón lo debilita; su
 <a id="cap3-proyectiles_y_huevos"></a>
 ### 11. Proyectiles (3) y Spawn Eggs (20)
 
-- **ID de Entrada:** `bestiario/proyectiles_y_huevos` | **Ícono:** `mycelialmind:hive_core_spawn_egg` | **Unlock:** `always`
+- **ID de Entrada:** `bestiario/proyectiles_y_huevos` | **Ícono:** `mycelialmind:hive_core_spawn_egg` | **Unlock:** `species_count:4`
 - **Resumen:** acid_spit, neutralizing_spore, purifier_grenade y los 20 huevos
 
 #### [Libro: Cap.3 / proyectiles_y_huevos / Pág.1] Proyectiles y Huevos Generadores (1/6)
@@ -734,7 +735,7 @@ _Nodos, Injerto, Viaje Micorrizal 96m, Mesa N1–N3, Mutágenos y Diplomacia_ | 
 <a id="cap4-nodos_y_malla_sinaptica"></a>
 ### 1. Los 4 Nodos Sinápticos
 
-- **ID de Entrada:** `red_biotecnologia/nodos_y_malla_sinaptica` | **Ícono:** `mycelialmind:mycelial_node` | **Unlock:** `always`
+- **ID de Entrada:** `red_biotecnologia/nodos_y_malla_sinaptica` | **Ícono:** `mycelialmind:mycelial_node` | **Unlock:** `act_2`
 - **Resumen:** SynapticNodeType: RELAY, INCUBATOR, SENTINEL y SYMBIOTIC
 
 #### [Libro: Cap.4 / nodos_y_malla_sinaptica / Pág.1] Tipología de Red Nodal (1/3)
@@ -753,7 +754,7 @@ _Nodos, Injerto, Viaje Micorrizal 96m, Mesa N1–N3, Mutágenos y Diplomacia_ | 
 <a id="cap4-injerto_y_viaje_micorrizal"></a>
 ### 2. Injerto y Viaje Micorrizal
 
-- **ID de Entrada:** `red_biotecnologia/injerto_y_viaje_micorrizal` | **Ícono:** `mycelialmind:symbiotic_node` | **Unlock:** `act_2`
+- **ID de Entrada:** `red_biotecnologia/injerto_y_viaje_micorrizal` | **Ícono:** `mycelialmind:symbiotic_node` | **Unlock:** `milestone:bio_extractor`
 - **Resumen:** Reprogramación nodal y salto rápido a 96m con Quimeras y Drones
 
 #### [Libro: Cap.4 / injerto_y_viaje_micorrizal / Pág.1] Secuestro con Injerto Sináptico
@@ -774,7 +775,7 @@ Aplica `synaptic_graft` en un nodo hostil -> `symbiotic_node` (máx. `maxSymbiot
 <a id="cap4-acustica_micorrizal_senuelo"></a>
 ### 3. Acústica Micorrizal y Señuelo Eco
 
-- **ID de Entrada:** `red_biotecnologia/acustica_micorrizal_senuelo` | **Ícono:** `mycelialmind:neural_echo_decoy` | **Unlock:** `always`
+- **ID de Entrada:** `red_biotecnologia/acustica_micorrizal_senuelo` | **Ícono:** `mycelialmind:neural_echo_decoy` | **Unlock:** `act_3`
 - **Resumen:** MycorrhizalAcousticTracker (32m/18m) y neural_echo_decoy (16m/20m)
 
 #### [Libro: Cap.4 / acustica_micorrizal_senuelo / Pág.1] Vibraciones y Silencio Acústico
@@ -786,7 +787,7 @@ Pisar `creeping_mycelium` alerta Nodos (`32m`) y patrullas (`18m`, `40t` CD). `n
 <a id="cap4-mesa_investigacion_sinaptica"></a>
 ### 4. Mesa Sináptica y Niveles Lab 1–3
 
-- **ID de Entrada:** `red_biotecnologia/mesa_investigacion_sinaptica` | **Ícono:** `mycelialmind:synaptic_research_bench` | **Unlock:** `always`
+- **ID de Entrada:** `red_biotecnologia/mesa_investigacion_sinaptica` | **Ícono:** `mycelialmind:synaptic_research_bench` | **Unlock:** `milestone:synaptic_bench`
 - **Resumen:** SynapticBenchBlockEntity, ranuras, tolvas y 4 síntesis base
 
 #### [Libro: Cap.4 / mesa_investigacion_sinaptica / Pág.1] Mejora de Laboratorio (N1->N2->N3)
@@ -812,7 +813,7 @@ Pisar `creeping_mycelium` alerta Nodos (`32m`) y patrullas (`18m`, `40t` CD). `n
 <a id="cap4-simbiosis_mutagenos"></a>
 ### 5. Simbiosis y los 5 Mutágenos
 
-- **ID de Entrada:** `red_biotecnologia/simbiosis_mutagenos` | **Ícono:** `mycelialmind:symbiotic_mutagen` | **Unlock:** `act_2`
+- **ID de Entrada:** `red_biotecnologia/simbiosis_mutagenos` | **Ícono:** `mycelialmind:symbiotic_mutagen` | **Unlock:** `milestone:synthesized_biotech`
 - **Resumen:** SymbioticMutagen: injertos corporales, límites y riesgos
 
 #### [Libro: Cap.4 / simbiosis_mutagenos / Pág.1] Los 5 Mutágenos Simbióticos (1/7)
@@ -848,7 +849,7 @@ Pisar `creeping_mycelium` alerta Nodos (`32m`) y patrullas (`18m`, `40t` CD). `n
 <a id="cap4-cisma_y_diplomacia_quimica"></a>
 ### 6. Cismas y Diplomacia Química
 
-- **ID de Entrada:** `red_biotecnologia/cisma_y_diplomacia_quimica` | **Ícono:** `mycelialmind:quorum_seal` | **Unlock:** `act_2`
+- **ID de Entrada:** `red_biotecnologia/cisma_y_diplomacia_quimica` | **Ícono:** `mycelialmind:quorum_seal` | **Unlock:** `strain_count:1`
 - **Resumen:** Cepas ORTHODOX/AMBER/CRIMSON, Pactos, Truce y Quorum
 
 #### [Libro: Cap.4 / cisma_y_diplomacia_quimica / Pág.1] Guerra Civil de Cepas
@@ -869,12 +870,12 @@ Usa `schism_injector` en un nodo/mob: `ORTHODOX` (#9B4DFF, -100) vs `AMBER` (#F2
 
 ## Capítulo 5: Arsenal, Quitina y Bastión
 
-_Quitina evolutiva, armas, 4 Reliquias, Pilones y Torretas_ | Puerta recomendada: `always` | Ícono: `mycelialmind:chitin_chestplate`
+_Quitina evolutiva, armas, 4 Reliquias, Pilones y Torretas_ | Puerta recomendada: `milestone:bio_extractor` | Ícono: `mycelialmind:chitin_chestplate`
 
 <a id="cap5-armadura_quitina_reactiva"></a>
 ### 1. Armadura de Quitina Evolutiva
 
-- **ID de Entrada:** `arsenal_defensa/armadura_quitina_reactiva` | **Ícono:** `mycelialmind:chitin_chestplate` | **Unlock:** `always`
+- **ID de Entrada:** `arsenal_defensa/armadura_quitina_reactiva` | **Ícono:** `mycelialmind:chitin_chestplate` | **Unlock:** `milestone:chitin_evolved`
 - **Resumen:** Material chitin, DataComponents (armor_rank, trait_id) y evolución
 
 #### [Libro: Cap.5 / armadura_quitina_reactiva / Pág.1] Estadísticas del Material `chitin`
@@ -894,7 +895,7 @@ Defensa `[2, 5, 6, 2]` (Cuerpo **9**), Encant. **14**, Dureza **1.0F**, repara c
 <a id="cap5-arsenal_tactico_completo"></a>
 ### 2. Arsenal de Combate y Campo
 
-- **ID de Entrada:** `arsenal_defensa/arsenal_tactico_completo` | **Ícono:** `mycelialmind:symbiotic_blade` | **Unlock:** `always`
+- **ID de Entrada:** `arsenal_defensa/arsenal_tactico_completo` | **Ícono:** `mycelialmind:symbiotic_blade` | **Unlock:** `milestone:synthesized_biotech`
 - **Resumen:** Espadas, lanzas, lanzadores, granadas y herramientas de campo
 
 #### [Libro: Cap.5 / arsenal_tactico_completo / Pág.1] Armas y Consumibles Tácticos (1/4)
@@ -917,7 +918,7 @@ Defensa `[2, 5, 6, 2]` (Cuerpo **9**), Encant. **14**, Dureza **1.0F**, repara c
 <a id="cap5-reliquias_endgame"></a>
 ### 3. Las 4 Reliquias Endgame
 
-- **ID de Entrada:** `arsenal_defensa/reliquias_endgame` | **Ícono:** `mycelialmind:overmind_crown` | **Unlock:** `act_3`
+- **ID de Entrada:** `arsenal_defensa/reliquias_endgame` | **Ícono:** `mycelialmind:overmind_crown` | **Unlock:** `milestone:hive_core_defeated`
 - **Resumen:** TideBeacon, SynapticSuppressor, RiftCatalyst y OvermindCrown
 
 #### [Libro: Cap.5 / reliquias_endgame / Pág.1] Corona de la Supramente
@@ -939,7 +940,7 @@ Defensa `[2, 5, 6, 2]` (Cuerpo **9**), Encant. **14**, Dureza **1.0F**, repara c
 <a id="cap5-bastion_defensivo"></a>
 ### 4. Defensa del Bastión y Torretas
 
-- **ID de Entrada:** `arsenal_defensa/bastion_defensivo` | **Ícono:** `mycelialmind:purification_pylon` | **Unlock:** `act_2`
+- **ID de Entrada:** `arsenal_defensa/bastion_defensivo` | **Ícono:** `mycelialmind:purification_pylon` | **Unlock:** `milestone:station_upgraded`
 - **Resumen:** Pilón (monument_focus), Torreta (3 tiers), Dron y Bio-Barrera
 
 #### [Libro: Cap.5 / bastion_defensivo / Pág.1] Ingeniería del Bastión (1/2)
@@ -955,12 +956,12 @@ Defensa `[2, 5, 6, 2]` (Cuerpo **9**), Encant. **14**, Dureza **1.0F**, repara c
 
 ## Capítulo 6: Mundo, Dimensiones y Homeostasis
 
-_Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puerta recomendada: `always` | Ícono: `mycelialmind:mycelial_rift`
+_Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puerta recomendada: `act_2` | Ícono: `mycelialmind:mycelial_rift`
 
 <a id="cap6-generacion_overworld_ruido"></a>
 ### 1. Brotes, Colmenas y Simas del Overworld
 
-- **ID de Entrada:** `mundo_dimension/generacion_overworld_ruido` | **Ícono:** `mycelialmind:luminescent_amber_vein` | **Unlock:** `always`
+- **ID de Entrada:** `mundo_dimension/generacion_overworld_ruido` | **Ícono:** `mycelialmind:luminescent_amber_vein` | **Unlock:** `act_2`
 - **Resumen:** MycelialOutbreak, SurfaceHive, MycelialSinkhole y FastNoiseLite
 
 #### [Libro: Cap.6 / generacion_overworld_ruido / Pág.1] Estructuras y Características Overworld (1/4)
@@ -982,7 +983,7 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puert
 <a id="cap6-micelio_profundo_y_biomas"></a>
 ### 2. Dimensión Micelio Profundo (3 Biomas)
 
-- **ID de Entrada:** `mundo_dimension/micelio_profundo_y_biomas` | **Ícono:** `mycelialmind:rift_catalyst` | **Unlock:** `act_3`
+- **ID de Entrada:** `mundo_dimension/micelio_profundo_y_biomas` | **Ícono:** `mycelialmind:rift_catalyst` | **Unlock:** `deep_mycelium`
 - **Resumen:** Portal mycelial_rift, WfcCavernLayout y los 3 biomas
 
 #### [Libro: Cap.6 / micelio_profundo_y_biomas / Pág.1] Dimensión y Topología WFC (1/3)
@@ -1115,14 +1116,14 @@ _Ciclos post-Matriarca, Colonia Soberana, Expediciones y Sinergias_ | Puerta rec
 
 ---
 
-## Capítulo 8: Economía, Secretos y Técnica
+## Capítulo 8: Guía de Campo y Secretos
 
-_Bloques/Ítems, Recetas, Botín, 8 Secretos, Logros, Configs y Red v31_ | Puerta recomendada: `always` | Ícono: `mycelialmind:mycelial_codex`
+_Catálogo, recetas, oficios, 8 secretos y logros de campaña_ | Puerta recomendada: `always` | Ícono: `mycelialmind:mycelial_codex`
 
 <a id="cap8-catalogo_bloques_items"></a>
 ### 1. Catálogo: 29 Bloques y 67 Ítems
 
-- **ID de Entrada:** `economia_referencia/catalogo_bloques_items` | **Ícono:** `mycelialmind:mycelial_biomass` | **Unlock:** `always`
+- **ID de Entrada:** `economia_referencia/catalogo_bloques_items` | **Ícono:** `mycelialmind:mycelial_biomass` | **Unlock:** `milestone:bio_scanner`
 - **Resumen:** Inventario íntegro de flora, bloques e ítems registrados
 
 #### [Libro: Cap.8 / catalogo_bloques_items / Pág.1] Flora, Geología y Bloques Estructurales (1/5)
@@ -1217,7 +1218,7 @@ _Bloques/Ítems, Recetas, Botín, 8 Secretos, Logros, Configs y Red v31_ | Puert
 <a id="cap8-recetas_36_datapack"></a>
 ### 2. Recetario Total (43 Datapack)
 
-- **ID de Entrada:** `economia_referencia/recetas_36_datapack` | **Ícono:** `mycelialmind:chitin_plate` | **Unlock:** `always`
+- **ID de Entrada:** `economia_referencia/recetas_36_datapack` | **Ícono:** `mycelialmind:chitin_plate` | **Unlock:** `milestone:synaptic_bench`
 - **Resumen:** Todas las recetas de mesa, horno, ahumador y cortapiedras
 
 #### [Libro: Cap.8 / recetas_36_datapack / Pág.1] Bio-Escáner y Bio-Extractor
@@ -1387,7 +1388,7 @@ Síntesis sin mesa usando `root_sap_vial` embotellado de `root_sap_moss`, `laten
 <a id="cap8-vanilla_brew_compost_trades"></a>
 ### 3. Alambique, Compostaje y Comercio
 
-- **ID de Entrada:** `economia_referencia/vanilla_brew_compost_trades` | **Ícono:** `mycelialmind:latent_spore` | **Unlock:** `always`
+- **ID de Entrada:** `economia_referencia/vanilla_brew_compost_trades` | **Ícono:** `mycelialmind:latent_spore` | **Unlock:** `milestone:bio_scanner`
 - **Resumen:** Poción Awkward, 5 compostables NeoForge y ofertas Clérigo/Albañil
 
 #### [Libro: Cap.8 / vanilla_brew_compost_trades / Pág.1] Integración Económica Vanilla+ (1/4)
@@ -1406,92 +1407,34 @@ Síntesis sin mesa usando `root_sap_vial` embotellado de `root_sap_moss`, `laten
 
 • **Aldeanos y Errante:** Clérigos (N2–N5) comercian `mycelial_biomass`, `spore_antidote`, `latent_spore`, `concentrated_antidote`; Albañiles y Vendedor Errante ofrecen bloques miceliales y `truce_pheromone`.
 
-<a id="cap8-botin_48_tablas"></a>
-### 4. Las 58 Tablas de Botín
+<a id="cap8-logros_30_advancements"></a>
+### 4. Los 40 Logros (`advancement`)
 
-- **ID de Entrada:** `economia_referencia/botin_48_tablas` | **Ícono:** `mycelialmind:hive_heart` | **Unlock:** `always`
-- **Resumen:** 27 bloques, 11 cofres, 19 entidades y aldea + multiplicadores
+- **ID de Entrada:** `economia_referencia/logros_30_advancements` | **Ícono:** `mycelialmind:overmind_crown` | **Unlock:** `always`
+- **Resumen:** 35 logros de campaña y 5 desbloqueos automáticos de recetas
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.1] Botín Multi-Pool (62 Tablas) (1/11)
+#### [Libro: Cap.8 / logros_30_advancements / Pág.1] Cadena Completa de Logros (1/5)
 
-• **Bloques 1/4:** `blocks/antibody_cyst`, `blocks/bio_chitin_lattice`, `blocks/bioluminescent_mycelial_cap`, `blocks/chitin_pillar`, `blocks/creeping_mycelium`.
+• **Acto I y Base (11):** `root`, `sinkhole_descend`, `sinkhole_elixir`, `first_adaptation`, `genetic_sampler`, `sever_the_network`, `biotech_research`, `targeted_purge`, `chitin_bulwark`, `tier2_awakening`, `base_sentinel`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.2] Botín Multi-Pool (62 Tablas) (2/11)
+#### [Libro: Cap.8 / logros_30_advancements / Pág.2] Cadena Completa de Logros (2/5)
 
-• **Bloques 2/4:** `blocks/hive_altar`, `blocks/incubator_node`, `blocks/luminescent_amber_vein`, `blocks/matriarch_altar`, `blocks/mycelial_arch_brick`, `blocks/mycelial_node`.
+• **Táctica y Biotecnología (9):** `bastion_tier3`, `purifier_drone_deployed`, `symbiotic_vessel`, `synaptic_graft_network`, `pavlovian_deceiver`, `chemical_diplomat`, `architect_bane`, `chimera_bioforge`, `hive_core_slayer`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.3] Botín Multi-Pool (62 Tablas) (3/11)
+#### [Libro: Cap.8 / logros_30_advancements / Pág.3] Cadena Completa de Logros (3/5)
 
-• **Bloques 3/4:** `blocks/mycelial_stone`, `blocks/mycelial_tendrils`, `blocks/purification_pylon`, `blocks/purification_turret`, `blocks/reclaimed_bloom`, `blocks/reinforced_bio_barrier`.
+• **Endgame y Maestría (11):** `synaptic_mastery`, `tide_breaker`, `counteroffensive_master`, `enter_deep_mycelium`, `immune_homeostasis`, `overmind_ascendant`, `apex_matriarch_slayer`, `sovereign_nexus`, `sovereign_colony_tier3`, `recovered_garden`, `recovered_route` (`discovery`).
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.4] Botín Multi-Pool (62 Tablas) (4/11)
+#### [Libro: Cap.8 / logros_30_advancements / Pág.4] Cadena Completa de Logros (4/5)
 
-• **Bloques 4/4:** `blocks/root_cap_shelf`, `blocks/root_sap_moss`, `blocks/sentinel_node`, `blocks/sovereign_nexus`, `blocks/spore_bulb`, `blocks/spore_updraft_vent`, `blocks/spore_vent`, `blocks/symbiotic_node`, `blocks/synaptic_research_bench`.
+• **Expediciones Avanzadas (4):** `mycorrhizal_corridor`, `tactical_directive`, `siege_breaker`, `interdimensional_anchors`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.5] Botín Multi-Pool (62 Tablas) (5/11)
+#### [Libro: Cap.8 / logros_30_advancements / Pág.5] Cadena Completa de Logros (5/5)
 
-• **Cofres 1/2:** `chests/outbreak_sealed_vault`, `chests/sinkhole_root_vault`, `chests/surface_hive_cache`, `chests/surface_hive_crypt`, `chests/surface_hive_gallery`.
-
-#### [Libro: Cap.8 / botin_48_tablas / Pág.6] Botín Multi-Pool (62 Tablas) (6/11)
-
-• **Cofres 2/3:** `chests/sanctum_spore_vault`, `chests/sanctum_forbidden_lab`, `chests/sanctum_ossuary_crypt`, `chests/sanctum_quarantine_cache`.
-
-#### [Libro: Cap.8 / botin_48_tablas / Pág.7] Botín Multi-Pool (62 Tablas) (7/11)
-
-• **Cofres 3/3:** `chests/citadel_amber_chapel`, `chests/citadel_crimson_chapel`, `chests/citadel_royal_crypt`, `chests/nether_breach_reliquary`, `chests/end_spire_vault`.
-
-#### [Libro: Cap.8 / botin_48_tablas / Pág.8] Botín Multi-Pool (62 Tablas) (8/11)
-
-• **Entidades 1/3:** `entities/acid_spitter`, `entities/apex_matriarch`, `entities/burrower`, `entities/chitin_brute`, `entities/colony_warden`, `entities/goliath_carrier`.
-
-#### [Libro: Cap.8 / botin_48_tablas / Pág.9] Botín Multi-Pool (62 Tablas) (9/11)
-
-• **Entidades 2/3:** `entities/hive_core`, `entities/leech_parasite`, `entities/mycelial_chimera`, `entities/mycelial_stalker`, `entities/purifier_drone`, `entities/pyro_shroom`, `entities/root_keeper`.
-
-#### [Libro: Cap.8 / botin_48_tablas / Pág.10] Botín Multi-Pool (62 Tablas) (10/11)
-
-• **Entidades 3/3:** `entities/spore_architect`, `entities/spore_behemoth`, `entities/spore_glider`, `entities/spore_raptor`, `entities/sporeling`, `entities/synapse_weaver`, `entities/synaptic_mimic` (escala con Saqueo/Rango/Cepa).
-
-#### [Libro: Cap.8 / botin_48_tablas / Pág.11] Botín Multi-Pool (62 Tablas) (11/11)
-
-• **Aldea / Héroe:** `gameplay/hero_of_the_village/cleric_mycelial_gift` (regalo de Clérigo al defender aldeas).
-
-<a id="cap8-redstone_y_ecosistema_mods"></a>
-### 5. Redstone (7) y Ecosistema de Mods
-
-- **ID de Entrada:** `economia_referencia/redstone_y_ecosistema_mods` | **Ícono:** `mycelialmind:purification_turret` | **Unlock:** `always`
-- **Resumen:** MycelialRedstoneTelemetry + HiveBrain, gdx-AI, Jade, JEI, EMI, Iris, Modonomicon
-
-#### [Libro: Cap.8 / redstone_y_ecosistema_mods / Pág.1] Telemetría Redstone y Compatibilidad (1/7)
-
-• **Comparadores Redstone 1/2:** `antibody_cyst` (estrés chunk 1–15), `bioluminescent_mycelial_cap`, `mycelial_tendrils` y `reclaimed_bloom` (`MATURE`), `mycelial_node`/`symbiotic_node`.
-
-#### [Libro: Cap.8 / redstone_y_ecosistema_mods / Pág.2] Telemetría Redstone y Compatibilidad (2/7)
-
-• **Comparadores Redstone 2/2 (`MycelialRedstoneTelemetry`):** `purification_pylon` (estado/sofoco), `purification_turret` (tier/atasco), `synaptic_research_bench` (entradas/salida) y `sovereign_nexus` (nivel/simbiontes/biomasa).
-
-#### [Libro: Cap.8 / redstone_y_ecosistema_mods / Pág.3] Telemetría Redstone y Compatibilidad (3/7)
-
-• **Compat IA/Mundo:** **Vanilla+** (Trades/Brew/Compost/Loot), **HiveBrain** (`HiveBrainBridge`), **HiveBehaviorTree / HiveSteeringEngine** (`HiveTacticalTree`) y **Jade** (`MycelialJadePlugin`).
-
-#### [Libro: Cap.8 / redstone_y_ecosistema_mods / Pág.4] Telemetría Redstone y Compatibilidad (4/7)
-
-• **Compat UI/Render:** **JEI** (`MycelialJeiPlugin`), **EMI** (`MycelialEmiPlugin`), **Iris** (`MycelialIrisCompat` PBR), **Modonomicon** (`MycelialModonomiconCompat`) y **AzureLib**.
-
-#### [Libro: Cap.8 / redstone_y_ecosistema_mods / Pág.5] Telemetría Redstone y Compatibilidad (5/7)
-
-• **NeoForge Nativo 1/3:** `ModEnchantments` tesoro (`antimycotic`, `bio_ward`, `synaptic_harvest`) y `ModDataMaps` sincronizados (`pylon_fuel`, `turret_ammo`, `symbiotic_nutrient`, `damage_stimulus`).
-
-#### [Libro: Cap.8 / redstone_y_ecosistema_mods / Pág.6] Telemetría Redstone y Compatibilidad (6/7)
-
-• **NeoForge Nativo 2/3:** Memoria epigenética `chunk_epigenetics` (`ChunkEpigeneticsData`), `Capabilities.EnergyStorage.BLOCK` conservadora en Pilón/Torreta y eventos `ItemAttributeModifierEvent`/`AnvilUpdateEvent`.
-
-#### [Libro: Cap.8 / redstone_y_ecosistema_mods / Pág.7] Telemetría Redstone y Compatibilidad (7/7)
-
-• **NeoForge Nativo 3/3:** `DataMapEntryIngredient`, `MycelialConfigCondition` (`config_flag`), `MycelialPermissions` (`PermissionAPI`), `MycelialBuiltInPacks` y `/mycelialclient` (`MycelialClientCommands`).
+• **Desbloqueos de Receta (5):** `recipes/unlock_biomass_recipes`, `recipes/unlock_chitin_recipes`, `recipes/unlock_hive_heart_recipes`, `recipes/unlock_latent_spore_recipes`, `recipes/unlock_synaptic_core_recipes`.
 
 <a id="cap8-secretos_pistas_seguras"></a>
-### 6. Los 8 Secretos: Pistas de Campo
+### 5. Los 8 Secretos: Pistas de Campo
 
 - **ID de Entrada:** `economia_referencia/secretos_pistas_seguras` | **Ícono:** `mycelialmind:bio_scanner` | **Unlock:** `secret_hint`
 - **Resumen:** Indicios de investigación experimental y ecológica sin spoilers
@@ -1514,7 +1457,7 @@ Síntesis sin mesa usando `root_sap_vial` embotellado de `root_sap_moss`, `laten
 • **Secreto 8 (Campo):** pulsa el Bio-Escáner bajo brotes o fertiliza Sombreros bioluminiscentes.
 
 <a id="cap8-secretos_revelaciones_spoiler"></a>
-### 7. Los 8 Secretos: Revelación Exacta
+### 6. Los 8 Secretos: Revelación Exacta
 
 - **ID de Entrada:** `economia_referencia/secretos_revelaciones_spoiler` | **Ícono:** `mycelialmind:neural_echo_core` | **Unlock:** `secret_spoiler`
 - **Resumen:** [SPOILER] Fórmulas y disparadores exactos en código
@@ -1574,153 +1517,6 @@ Síntesis sin mesa usando `root_sap_vial` embotellado de `root_sap_moss`, `laten
 • **#8 `SECRET_SEALED_BIO_VAULT`:** localizar `outbreak_sealed_vault` vía Bio-Escáner o fertilizar `BioluminescentMycelialCap`.
 
 </details>
-
-<a id="cap8-logros_30_advancements"></a>
-### 8. Los 40 Logros (`advancement`)
-
-- **ID de Entrada:** `economia_referencia/logros_30_advancements` | **Ícono:** `mycelialmind:overmind_crown` | **Unlock:** `always`
-- **Resumen:** 35 logros de campaña y 5 desbloqueos automáticos de recetas
-
-#### [Libro: Cap.8 / logros_30_advancements / Pág.1] Cadena Completa de Logros (1/5)
-
-• **Acto I y Base (11):** `root`, `sinkhole_descend`, `sinkhole_elixir`, `first_adaptation`, `genetic_sampler`, `sever_the_network`, `biotech_research`, `targeted_purge`, `chitin_bulwark`, `tier2_awakening`, `base_sentinel`.
-
-#### [Libro: Cap.8 / logros_30_advancements / Pág.2] Cadena Completa de Logros (2/5)
-
-• **Táctica y Biotecnología (9):** `bastion_tier3`, `purifier_drone_deployed`, `symbiotic_vessel`, `synaptic_graft_network`, `pavlovian_deceiver`, `chemical_diplomat`, `architect_bane`, `chimera_bioforge`, `hive_core_slayer`.
-
-#### [Libro: Cap.8 / logros_30_advancements / Pág.3] Cadena Completa de Logros (3/5)
-
-• **Endgame y Maestría (11):** `synaptic_mastery`, `tide_breaker`, `counteroffensive_master`, `enter_deep_mycelium`, `immune_homeostasis`, `overmind_ascendant`, `apex_matriarch_slayer`, `sovereign_nexus`, `sovereign_colony_tier3`, `recovered_garden`, `recovered_route` (`discovery`).
-
-#### [Libro: Cap.8 / logros_30_advancements / Pág.4] Cadena Completa de Logros (4/5)
-
-• **Expediciones Avanzadas (4):** `mycorrhizal_corridor`, `tactical_directive`, `siege_breaker`, `interdimensional_anchors`.
-
-#### [Libro: Cap.8 / logros_30_advancements / Pág.5] Cadena Completa de Logros (5/5)
-
-• **Desbloqueos de Receta (5):** `recipes/unlock_biomass_recipes`, `recipes/unlock_chitin_recipes`, `recipes/unlock_hive_heart_recipes`, `recipes/unlock_latent_spore_recipes`, `recipes/unlock_synaptic_core_recipes`.
-
-<a id="cap8-configuracion_cliente_servidor"></a>
-### 9. Configuraciones (13 Cliente / 49 Servidor)
-
-- **ID de Entrada:** `economia_referencia/configuracion_cliente_servidor` | **Ícono:** `mycelialmind:synaptic_research_bench` | **Unlock:** `always`
-- **Resumen:** MycelialClientConfig, KeyBindings y MycelialConfig TOML completo
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.1] Claves de Configuración TOML (1/18)
-
-• `[hud] hudAnchor` = `TOP_LEFT` (`TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`).
-• `[hud] hudOffsetX` = `0` (`-200..200`); `hudOffsetY` = `0` (`-200..200`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.2] Claves de Configuración TOML (2/18)
-
-• `[hud] hudCompactMode` = `false`; `hudContextualCombat` = `true`; `hudRequireHeld` = `true`; `showSynapticVisionBorder` = `true`.
-• `[atmosphere] sporeFogDensityScale` = `1.0` (`0.25..1.0`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.3] Claves de Configuración TOML (3/18)
-
-• `[audio]` `ambientSoundscapeVolume` = `1.0` (`0..1`); `hiveAdaptationAudioAlerts` = `true`; `caveSoundOcclusion` = `true`; `dynamicAudioDucking` = `true`; `bossTensionBedEnabled` = `true`.
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.4] Claves de Configuración TOML (4/18)
-
-• `[audio] (v4)` `openAlEfxAcousticsEnabled` = `true`; `openAlEfxVanillaInMycelialZones` = `true`; `swarmVoiceLimitingEnabled` = `true`; `sinkholeUpdraftBedEnabled` = `true`.
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.5] Claves de Configuración TOML (5/18)
-
-• `[audio] (v5)` `openAlEfxDynamicTrackingEnabled` = `true`; `adaptiveAmbientLayersEnabled` = `true`; `spatialMicroAmbienceEnabled` = `true`.
-• `[audio]` `openAlEfxReverbScale` = `1.0` y `openAlEfxOcclusionScale` = `1.0` (`0..1.5`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.6] Claves de Configuración TOML (6/18)
-
-• `[integrations]` `journeymapOverlaysEnabled` = `true` muestra zonas y nodos en JourneyMap.
-• `[particles]` `particleDensityScale` = `1.0` (`0.25..1.5`); `enableAdditiveParticleGlow` = `true`.
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.7] Claves de Configuración TOML (7/18)
-
-• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`; `reducedUiMotion` = `false`.
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.8] Claves de Configuración TOML (8/18)
-
-• `[hive_memory]` `learningMultiplier`=`1.0` (`0.1..10`), `decayPerMinute`=`2.0` (`0..50`), `traitActivationThreshold`=`70.0` (`5..500`).
-• `[hive_memory]` `tier2ActivationThreshold`=`200.0` (`25..500`), `tier2DecayMultiplier`=`1.75` (`1..5`), `synergiesEnabled`=`true`.
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.9] Claves de Configuración TOML (9/18)
-
-• `[hive_memory]` `suppressorCooldownSeconds`=`120` (`15..600`), `projectileDeflectChance`=`0.30` (`0..0.95`), `symbiosisThreatMultiplierPerSlot`=`0.15` (`0..1`).
-• `[hive_memory]` `maxMutagenSlots`=`2` (`1..5`), `counterSerumBleedRatio`=`0.50` (`0.1..0.95`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.10] Claves de Configuración TOML (10/18)
-
-• `[territory]` `myceliumSpreadEnabled`=`true`, `myceliumSpreadChance`=`0.12` (`0..1`), `pylonPurificationRadius`=`24` (`4..64`), `pylonTier3ChunkLoadingEnabled`=`true`.
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.11] Claves de Configuración TOML (11/18)
-
-• `[territory]` `synapticNodeLinkRadius`=`28` (`8..64`), `nodeDestructionStimulusBleed`=`18.0` (`0..100`), `burrowerBlockBreaking`=`true`, `respectClaimedChunks`=`true`.
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.12] Claves de Configuración TOML (12/18)
-
-• `[territory]` `playerCountScaling`=`0.15` (`0..1`), `wavesEnabled`=`true`, `waveCooldownTicks`=`3600` (`200..72000`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.13] Claves de Configuración TOML (13/18)
-
-• `[territory]` `autonomousExpansionEnabled`=`true`, `aggressiveVillageAssimilation`=`true`, `maxAutonomousNodes`=`32` (`4..128`), `minNodeSpacing`=`18` (`8..48`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.14] Claves de Configuración TOML (14/18)
-
-• `[territory]` `infectionConversionEnabled`=`true`, `fungalTideEnabled`=`true`, `fungalTideDurationTicks`=`6000` (`600..24000`).
-• `[territory]` `fungalTideCooldownTicks`=`24000` (`1200..72000`), `mycorrhizalAcousticsEnabled`=`true`, `maxSymbioticNodes`=`4` (`1..16`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.15] Claves de Configuración TOML (15/18)
-
-• `[territory]` `mycorrhizalTravelRange`=`96` (`16..256`), `mycorrhizalTravelCooldownTicks`=`1500` (`100..6000`).
-• `[territory]` `progressiveThreatScaling`=`true`, `deathThreatPenalty`=`5.0` (`0..25`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.16] Claves de Configuración TOML (16/18)
-
-• `[dimensional_homeostasis]` `homeostasisEnabled`=`true`, `homeostasisExplosionStressScale`=`1.0` (`0.1..5`), `homeostasisAcidRainDamage`=`2.0` (`0.5..10`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.17] Claves de Configuración TOML (17/18)
-
-• `[dimensional_homeostasis]` `homeostasisAntibodyEncapsulationEnabled`=`true`, `homeostasisMaxCystsPerChunk`=`64` (`8..256`).
-• `[hyphal_network]` `rootTraversalThreshold`=`5` (`2..32`), `growthIntervalTicks`=`10` (`1..100`), `maxTrailPointsPerChunk`=`64` (`16..256`).
-
-#### [Libro: Cap.8 / configuracion_cliente_servidor / Pág.18] Claves de Configuración TOML (18/18)
-
-• `[neoforge_integration]` `feIntegrationEnabled`=`true`, `fePerPylonEnergy`=`2000`, `fePerTurretAmmo`=`4000`, `chunkEpigeneticsEnabled`=`true`, `commandStatusPublic`=`false`.
-
-<a id="cap8-comandos_red_y_verificacion"></a>
-### 10. Red v31, `/mycelial` y Verify
-
-- **ID de Entrada:** `economia_referencia/comandos_red_y_verificacion` | **Ícono:** `mycelialmind:bio_scanner` | **Unlock:** `admin`
-- **Resumen:** Payloads v31, /mycelial colony, field_engram y 24 verify
-
-#### [Libro: Cap.8 / comandos_red_y_verificacion / Pág.1] Comandos Admin, Payloads y Verify (1/7)
-
-• **Red (`ModNetworking` v31):** `HiveSyncPayload` (`<=64` nodos, `<=32` pilones, `<=64` chunks inflamados), `SymbiosisSyncPayload`, `DiplomacySyncPayload` y `DiscoverySyncPayload`.
-
-#### [Libro: Cap.8 / comandos_red_y_verificacion / Pág.2] Comandos Admin, Payloads y Verify (2/7)
-
-• **Payloads Ciclos y Colonia:** `CycleProtocolSyncPayload`, `CycleProtocolActionPayload`, `SovereignColonySyncPayload` y `SovereignColonyActionPayload`.
-
-#### [Libro: Cap.8 / comandos_red_y_verificacion / Pág.3] Comandos Admin, Payloads y Verify (3/7)
-
-• **Engramas y Comandos (`perm 2`):** `field_engram` (`engram_id`), `/mycelial status`, `/mycelial reset`, `/mycelial stimulus <type> <0.1..500>`, `/mycelial habits`, `/mycelial schism <strain>`, `/mycelial diplomacy <strain> <-100..100>`.
-
-#### [Libro: Cap.8 / comandos_red_y_verificacion / Pág.4] Comandos Admin, Payloads y Verify (4/7)
-
-• **Colonia y Simbiosis:** `/mycelial colony <status|incubate|upgrade|raid>`, `/mycelial symbiosis <status|clear|grant <mutagen>>`.
-
-#### [Libro: Cap.8 / comandos_red_y_verificacion / Pág.5] Comandos Admin, Payloads y Verify (5/7)
-
-• **Ciclos, Homeostasis, Audio y Mundo:** `/mycelial cycle <status|start|abort|reset>`, `/mycelial homeostasis <status|stress <0..100>|sedate>`, `/mycelial audio <status|test <sound_id>>`, `/mycelial worldgen audit [radius] [grid]`.
-
-#### [Libro: Cap.8 / comandos_red_y_verificacion / Pág.6] Comandos Admin, Payloads y Verify (6/7)
-
-• **`/mycelial verify <escenario|worldgen|all>` (1–11):** `projectile_adaptation`, `pylon_containment`, `boss_encounter`, `tier2_synergy`, `synaptic_network`, `symbiosis`, `units`, `expansion`, `tide`, `counteroffensive`, `arsenal`.
-
-#### [Libro: Cap.8 / comandos_red_y_verificacion / Pág.7] Comandos Admin, Payloads y Verify (7/7)
-
-• **`/mycelial verify` (12–24):** `mycorrhizal`, `hive_ai`, `chimera`, `memory`, `tactical_ai`, `field_ai`, `hyphal_siege`, `loot`, `homeostasis`, `polish`, `dimension_progression`, `cycles`, `colony`, `sinkhole`.
 
 ---
 
@@ -1855,5 +1651,216 @@ _Los 10 recuerdos sinápticos descubiertos en campaña (Engramas I–X)_ | Puert
 #### [Libro: Cap.9 / engram_overmind_cycle / Pág.2] Engrama X: Ciclo de la Supramente (2/2)
 
 • **Lectura Táctica (Ciclos):** Combina hasta 3 mutadores de alto riesgo (`primordial_apex` + `perpetual_tide` + `synaptic_swarm`) y minimiza bajas para **S+**.
+
+---
+
+## Capítulo 10: Apéndice Técnico (Creativo / OP)
+
+_Tablas de botín, ecosistema de mods, configuración, Red v31 y /mycelial_ | Puerta recomendada: `admin` | Ícono: `mycelialmind:bio_scanner`
+
+<a id="cap10-botin_48_tablas"></a>
+### 1. Las 58 Tablas de Botín
+
+- **ID de Entrada:** `apendice_tecnico/botin_48_tablas` | **Ícono:** `mycelialmind:hive_heart` | **Unlock:** `admin`
+- **Resumen:** 27 bloques, 11 cofres, 19 entidades y aldea + multiplicadores
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.1] Botín Multi-Pool (62 Tablas) (1/11)
+
+• **Bloques 1/4:** `blocks/antibody_cyst`, `blocks/bio_chitin_lattice`, `blocks/bioluminescent_mycelial_cap`, `blocks/chitin_pillar`, `blocks/creeping_mycelium`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.2] Botín Multi-Pool (62 Tablas) (2/11)
+
+• **Bloques 2/4:** `blocks/hive_altar`, `blocks/incubator_node`, `blocks/luminescent_amber_vein`, `blocks/matriarch_altar`, `blocks/mycelial_arch_brick`, `blocks/mycelial_node`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.3] Botín Multi-Pool (62 Tablas) (3/11)
+
+• **Bloques 3/4:** `blocks/mycelial_stone`, `blocks/mycelial_tendrils`, `blocks/purification_pylon`, `blocks/purification_turret`, `blocks/reclaimed_bloom`, `blocks/reinforced_bio_barrier`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.4] Botín Multi-Pool (62 Tablas) (4/11)
+
+• **Bloques 4/4:** `blocks/root_cap_shelf`, `blocks/root_sap_moss`, `blocks/sentinel_node`, `blocks/sovereign_nexus`, `blocks/spore_bulb`, `blocks/spore_updraft_vent`, `blocks/spore_vent`, `blocks/symbiotic_node`, `blocks/synaptic_research_bench`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.5] Botín Multi-Pool (62 Tablas) (5/11)
+
+• **Cofres 1/2:** `chests/outbreak_sealed_vault`, `chests/sinkhole_root_vault`, `chests/surface_hive_cache`, `chests/surface_hive_crypt`, `chests/surface_hive_gallery`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.6] Botín Multi-Pool (62 Tablas) (6/11)
+
+• **Cofres 2/3:** `chests/sanctum_spore_vault`, `chests/sanctum_forbidden_lab`, `chests/sanctum_ossuary_crypt`, `chests/sanctum_quarantine_cache`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.7] Botín Multi-Pool (62 Tablas) (7/11)
+
+• **Cofres 3/3:** `chests/citadel_amber_chapel`, `chests/citadel_crimson_chapel`, `chests/citadel_royal_crypt`, `chests/nether_breach_reliquary`, `chests/end_spire_vault`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.8] Botín Multi-Pool (62 Tablas) (8/11)
+
+• **Entidades 1/3:** `entities/acid_spitter`, `entities/apex_matriarch`, `entities/burrower`, `entities/chitin_brute`, `entities/colony_warden`, `entities/goliath_carrier`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.9] Botín Multi-Pool (62 Tablas) (9/11)
+
+• **Entidades 2/3:** `entities/hive_core`, `entities/leech_parasite`, `entities/mycelial_chimera`, `entities/mycelial_stalker`, `entities/purifier_drone`, `entities/pyro_shroom`, `entities/root_keeper`.
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.10] Botín Multi-Pool (62 Tablas) (10/11)
+
+• **Entidades 3/3:** `entities/spore_architect`, `entities/spore_behemoth`, `entities/spore_glider`, `entities/spore_raptor`, `entities/sporeling`, `entities/synapse_weaver`, `entities/synaptic_mimic` (escala con Saqueo/Rango/Cepa).
+
+#### [Libro: Cap.10 / botin_48_tablas / Pág.11] Botín Multi-Pool (62 Tablas) (11/11)
+
+• **Aldea / Héroe:** `gameplay/hero_of_the_village/cleric_mycelial_gift` (regalo de Clérigo al defender aldeas).
+
+<a id="cap10-redstone_y_ecosistema_mods"></a>
+### 2. Redstone (7) y Ecosistema de Mods
+
+- **ID de Entrada:** `apendice_tecnico/redstone_y_ecosistema_mods` | **Ícono:** `mycelialmind:purification_turret` | **Unlock:** `admin`
+- **Resumen:** MycelialRedstoneTelemetry + HiveBrain, gdx-AI, Jade, JEI, EMI, Iris, Modonomicon
+
+#### [Libro: Cap.10 / redstone_y_ecosistema_mods / Pág.1] Telemetría Redstone y Compatibilidad (1/7)
+
+• **Comparadores Redstone 1/2:** `antibody_cyst` (estrés chunk 1–15), `bioluminescent_mycelial_cap`, `mycelial_tendrils` y `reclaimed_bloom` (`MATURE`), `mycelial_node`/`symbiotic_node`.
+
+#### [Libro: Cap.10 / redstone_y_ecosistema_mods / Pág.2] Telemetría Redstone y Compatibilidad (2/7)
+
+• **Comparadores Redstone 2/2 (`MycelialRedstoneTelemetry`):** `purification_pylon` (estado/sofoco), `purification_turret` (tier/atasco), `synaptic_research_bench` (entradas/salida) y `sovereign_nexus` (nivel/simbiontes/biomasa).
+
+#### [Libro: Cap.10 / redstone_y_ecosistema_mods / Pág.3] Telemetría Redstone y Compatibilidad (3/7)
+
+• **Compat IA/Mundo:** **Vanilla+** (Trades/Brew/Compost/Loot), **HiveBrain** (`HiveBrainBridge`), **HiveBehaviorTree / HiveSteeringEngine** (`HiveTacticalTree`) y **Jade** (`MycelialJadePlugin`).
+
+#### [Libro: Cap.10 / redstone_y_ecosistema_mods / Pág.4] Telemetría Redstone y Compatibilidad (4/7)
+
+• **Compat UI/Render:** **JEI** (`MycelialJeiPlugin`), **EMI** (`MycelialEmiPlugin`), **Iris** (`MycelialIrisCompat` PBR), **Modonomicon** (`MycelialModonomiconCompat`) y **AzureLib**.
+
+#### [Libro: Cap.10 / redstone_y_ecosistema_mods / Pág.5] Telemetría Redstone y Compatibilidad (5/7)
+
+• **NeoForge Nativo 1/3:** `ModEnchantments` tesoro (`antimycotic`, `bio_ward`, `synaptic_harvest`) y `ModDataMaps` sincronizados (`pylon_fuel`, `turret_ammo`, `symbiotic_nutrient`, `damage_stimulus`).
+
+#### [Libro: Cap.10 / redstone_y_ecosistema_mods / Pág.6] Telemetría Redstone y Compatibilidad (6/7)
+
+• **NeoForge Nativo 2/3:** Memoria epigenética `chunk_epigenetics` (`ChunkEpigeneticsData`), `Capabilities.EnergyStorage.BLOCK` conservadora en Pilón/Torreta y eventos `ItemAttributeModifierEvent`/`AnvilUpdateEvent`.
+
+#### [Libro: Cap.10 / redstone_y_ecosistema_mods / Pág.7] Telemetría Redstone y Compatibilidad (7/7)
+
+• **NeoForge Nativo 3/3:** `DataMapEntryIngredient`, `MycelialConfigCondition` (`config_flag`), `MycelialPermissions` (`PermissionAPI`), `MycelialBuiltInPacks` y `/mycelialclient` (`MycelialClientCommands`).
+
+<a id="cap10-configuracion_cliente_servidor"></a>
+### 3. Configuraciones (13 Cliente / 49 Servidor)
+
+- **ID de Entrada:** `apendice_tecnico/configuracion_cliente_servidor` | **Ícono:** `mycelialmind:synaptic_research_bench` | **Unlock:** `admin`
+- **Resumen:** MycelialClientConfig, KeyBindings y MycelialConfig TOML completo
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.1] Claves de Configuración TOML (1/18)
+
+• `[hud] hudAnchor` = `TOP_LEFT` (`TOP_LEFT`, `TOP_RIGHT`, `BOTTOM_LEFT`, `BOTTOM_RIGHT`).
+• `[hud] hudOffsetX` = `0` (`-200..200`); `hudOffsetY` = `0` (`-200..200`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.2] Claves de Configuración TOML (2/18)
+
+• `[hud] hudCompactMode` = `false`; `hudContextualCombat` = `true`; `hudRequireHeld` = `true`; `showSynapticVisionBorder` = `true`.
+• `[atmosphere] sporeFogDensityScale` = `1.0` (`0.25..1.0`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.3] Claves de Configuración TOML (3/18)
+
+• `[audio]` `ambientSoundscapeVolume` = `1.0` (`0..1`); `hiveAdaptationAudioAlerts` = `true`; `caveSoundOcclusion` = `true`; `dynamicAudioDucking` = `true`; `bossTensionBedEnabled` = `true`.
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.4] Claves de Configuración TOML (4/18)
+
+• `[audio] (v4)` `openAlEfxAcousticsEnabled` = `true`; `openAlEfxVanillaInMycelialZones` = `true`; `swarmVoiceLimitingEnabled` = `true`; `sinkholeUpdraftBedEnabled` = `true`.
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.5] Claves de Configuración TOML (5/18)
+
+• `[audio] (v5)` `openAlEfxDynamicTrackingEnabled` = `true`; `adaptiveAmbientLayersEnabled` = `true`; `spatialMicroAmbienceEnabled` = `true`.
+• `[audio]` `openAlEfxReverbScale` = `1.0` y `openAlEfxOcclusionScale` = `1.0` (`0..1.5`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.6] Claves de Configuración TOML (6/18)
+
+• `[integrations]` `journeymapOverlaysEnabled` = `true` muestra zonas y nodos en JourneyMap.
+• `[particles]` `particleDensityScale` = `1.0` (`0.25..1.5`); `enableAdditiveParticleGlow` = `true`.
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.7] Claves de Configuración TOML (7/18)
+
+• `[juice]` `screenShakeScale` = `0.65` (`0..1.0`); `statusVignetteEnabled` = `true`; `uiAudioFeedbackEnabled` = `true`; `smoothHudBarsEnabled` = `true`; `fovPulseScale` = `0.55` (`0..1.0`); `reticleCuesEnabled` = `true`; `reducedUiMotion` = `false`.
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.8] Claves de Configuración TOML (8/18)
+
+• `[hive_memory]` `learningMultiplier`=`1.0` (`0.1..10`), `decayPerMinute`=`2.0` (`0..50`), `traitActivationThreshold`=`70.0` (`5..500`).
+• `[hive_memory]` `tier2ActivationThreshold`=`200.0` (`25..500`), `tier2DecayMultiplier`=`1.75` (`1..5`), `synergiesEnabled`=`true`.
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.9] Claves de Configuración TOML (9/18)
+
+• `[hive_memory]` `suppressorCooldownSeconds`=`120` (`15..600`), `projectileDeflectChance`=`0.30` (`0..0.95`), `symbiosisThreatMultiplierPerSlot`=`0.15` (`0..1`).
+• `[hive_memory]` `maxMutagenSlots`=`2` (`1..5`), `counterSerumBleedRatio`=`0.50` (`0.1..0.95`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.10] Claves de Configuración TOML (10/18)
+
+• `[territory]` `myceliumSpreadEnabled`=`true`, `myceliumSpreadChance`=`0.12` (`0..1`), `pylonPurificationRadius`=`24` (`4..64`), `pylonTier3ChunkLoadingEnabled`=`true`.
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.11] Claves de Configuración TOML (11/18)
+
+• `[territory]` `synapticNodeLinkRadius`=`28` (`8..64`), `nodeDestructionStimulusBleed`=`18.0` (`0..100`), `burrowerBlockBreaking`=`true`, `respectClaimedChunks`=`true`.
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.12] Claves de Configuración TOML (12/18)
+
+• `[territory]` `playerCountScaling`=`0.15` (`0..1`), `wavesEnabled`=`true`, `waveCooldownTicks`=`3600` (`200..72000`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.13] Claves de Configuración TOML (13/18)
+
+• `[territory]` `autonomousExpansionEnabled`=`true`, `aggressiveVillageAssimilation`=`true`, `maxAutonomousNodes`=`32` (`4..128`), `minNodeSpacing`=`18` (`8..48`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.14] Claves de Configuración TOML (14/18)
+
+• `[territory]` `infectionConversionEnabled`=`true`, `fungalTideEnabled`=`true`, `fungalTideDurationTicks`=`6000` (`600..24000`).
+• `[territory]` `fungalTideCooldownTicks`=`24000` (`1200..72000`), `mycorrhizalAcousticsEnabled`=`true`, `maxSymbioticNodes`=`4` (`1..16`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.15] Claves de Configuración TOML (15/18)
+
+• `[territory]` `mycorrhizalTravelRange`=`96` (`16..256`), `mycorrhizalTravelCooldownTicks`=`1500` (`100..6000`).
+• `[territory]` `progressiveThreatScaling`=`true`, `deathThreatPenalty`=`5.0` (`0..25`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.16] Claves de Configuración TOML (16/18)
+
+• `[dimensional_homeostasis]` `homeostasisEnabled`=`true`, `homeostasisExplosionStressScale`=`1.0` (`0.1..5`), `homeostasisAcidRainDamage`=`2.0` (`0.5..10`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.17] Claves de Configuración TOML (17/18)
+
+• `[dimensional_homeostasis]` `homeostasisAntibodyEncapsulationEnabled`=`true`, `homeostasisMaxCystsPerChunk`=`64` (`8..256`).
+• `[hyphal_network]` `rootTraversalThreshold`=`5` (`2..32`), `growthIntervalTicks`=`10` (`1..100`), `maxTrailPointsPerChunk`=`64` (`16..256`).
+
+#### [Libro: Cap.10 / configuracion_cliente_servidor / Pág.18] Claves de Configuración TOML (18/18)
+
+• `[neoforge_integration]` `feIntegrationEnabled`=`true`, `fePerPylonEnergy`=`2000`, `fePerTurretAmmo`=`4000`, `chunkEpigeneticsEnabled`=`true`, `commandStatusPublic`=`false`.
+
+<a id="cap10-comandos_red_y_verificacion"></a>
+### 4. Red v31, `/mycelial` y Verify
+
+- **ID de Entrada:** `apendice_tecnico/comandos_red_y_verificacion` | **Ícono:** `mycelialmind:bio_scanner` | **Unlock:** `admin`
+- **Resumen:** Payloads v31, /mycelial colony, field_engram y 24 verify
+
+#### [Libro: Cap.10 / comandos_red_y_verificacion / Pág.1] Comandos Admin, Payloads y Verify (1/7)
+
+• **Red (`ModNetworking` v31):** `HiveSyncPayload` (`<=64` nodos, `<=32` pilones, `<=64` chunks inflamados), `SymbiosisSyncPayload`, `DiplomacySyncPayload` y `DiscoverySyncPayload`.
+
+#### [Libro: Cap.10 / comandos_red_y_verificacion / Pág.2] Comandos Admin, Payloads y Verify (2/7)
+
+• **Payloads Ciclos y Colonia:** `CycleProtocolSyncPayload`, `CycleProtocolActionPayload`, `SovereignColonySyncPayload` y `SovereignColonyActionPayload`.
+
+#### [Libro: Cap.10 / comandos_red_y_verificacion / Pág.3] Comandos Admin, Payloads y Verify (3/7)
+
+• **Engramas y Comandos (`perm 2`):** `field_engram` (`engram_id`), `/mycelial status`, `/mycelial reset`, `/mycelial stimulus <type> <0.1..500>`, `/mycelial habits`, `/mycelial schism <strain>`, `/mycelial diplomacy <strain> <-100..100>`.
+
+#### [Libro: Cap.10 / comandos_red_y_verificacion / Pág.4] Comandos Admin, Payloads y Verify (4/7)
+
+• **Colonia y Simbiosis:** `/mycelial colony <status|incubate|upgrade|raid>`, `/mycelial symbiosis <status|clear|grant <mutagen>>`.
+
+#### [Libro: Cap.10 / comandos_red_y_verificacion / Pág.5] Comandos Admin, Payloads y Verify (5/7)
+
+• **Ciclos, Homeostasis, Audio y Mundo:** `/mycelial cycle <status|start|abort|reset>`, `/mycelial homeostasis <status|stress <0..100>|sedate>`, `/mycelial audio <status|test <sound_id>>`, `/mycelial worldgen audit [radius] [grid]`.
+
+#### [Libro: Cap.10 / comandos_red_y_verificacion / Pág.6] Comandos Admin, Payloads y Verify (6/7)
+
+• **`/mycelial verify <escenario|worldgen|all>` (1–11):** `projectile_adaptation`, `pylon_containment`, `boss_encounter`, `tier2_synergy`, `synaptic_network`, `symbiosis`, `units`, `expansion`, `tide`, `counteroffensive`, `arsenal`.
+
+#### [Libro: Cap.10 / comandos_red_y_verificacion / Pág.7] Comandos Admin, Payloads y Verify (7/7)
+
+• **`/mycelial verify` (12–24):** `mycorrhizal`, `hive_ai`, `chimera`, `memory`, `tactical_ai`, `field_ai`, `hyphal_siege`, `loot`, `homeostasis`, `polish`, `dimension_progression`, `cycles`, `colony`, `sinkhole`.
 
 ---

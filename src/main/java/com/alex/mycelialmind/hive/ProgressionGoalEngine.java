@@ -398,6 +398,20 @@ public final class ProgressionGoalEngine {
         return Math.max(0, Math.min(100, (int) Math.round(weighted)));
     }
 
+    public record CodexProgressState(
+            int effectiveActNumber,
+            boolean deepMyceliumBreached,
+            boolean hasAdminPermission,
+            boolean isCreative,
+            int discoveredEngramsMask,
+            boolean matriarchDefeated,
+            int scannedSpeciesMask,
+            int discoveredTraitsMask,
+            int discoveredStrainsMask,
+            int discoveredSecretsMask,
+            int craftedMilestonesMask,
+            int researchStageMask) {}
+
     public static boolean isCodexGateUnlocked(
             String gate,
             int effectiveActNumber,
@@ -416,22 +430,104 @@ public final class ProgressionGoalEngine {
             boolean isCreative,
             int discoveredEngramsMask,
             boolean matriarchDefeated) {
-        if (isCreative || gate == null || gate.isEmpty()) {
+        return isCodexGateUnlocked(
+                gate,
+                new CodexProgressState(
+                        effectiveActNumber,
+                        deepMyceliumBreached,
+                        hasAdminPermission,
+                        isCreative,
+                        discoveredEngramsMask,
+                        matriarchDefeated,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0));
+    }
+
+    public static boolean isCodexGateUnlocked(@javax.annotation.Nullable String gate, CodexProgressState state) {
+        if (state == null) {
+            return false;
+        }
+        if ("admin".equals(gate)) {
+            return state.isCreative() || state.hasAdminPermission();
+        }
+        if (state.isCreative() || gate == null || gate.isEmpty() || "always".equals(gate)) {
             return true;
         }
         if (gate.startsWith("engram:")) {
             FieldEngramId engram = FieldEngramId.byIdOrNull(gate.substring("engram:".length()));
-            return engram != null && engram.isUnlocked(discoveredEngramsMask);
+            return engram != null && engram.isUnlocked(state.discoveredEngramsMask());
+        }
+        if (gate.startsWith("milestone:")) {
+            return isMilestoneGateUnlocked(gate.substring("milestone:".length()), state.craftedMilestonesMask());
+        }
+        if (gate.startsWith("research:")) {
+            return isResearchGateUnlocked(gate.substring("research:".length()), state.researchStageMask());
+        }
+        if (gate.startsWith("species_count:")) {
+            return countMaskAtLeast(state.scannedSpeciesMask(), gate.substring("species_count:".length()));
+        }
+        if (gate.startsWith("trait_count:")) {
+            return countMaskAtLeast(state.discoveredTraitsMask(), gate.substring("trait_count:".length()));
+        }
+        if (gate.startsWith("strain_count:")) {
+            return countMaskAtLeast(state.discoveredStrainsMask(), gate.substring("strain_count:".length()));
+        }
+        if (gate.startsWith("secret_count:")) {
+            return countMaskAtLeast(state.discoveredSecretsMask(), gate.substring("secret_count:".length()));
         }
         return switch (gate) {
-            case "act_2" -> effectiveActNumber >= 2;
-            case "act_3" -> effectiveActNumber >= 3;
-            case "act_4" -> effectiveActNumber >= 4;
-            case "deep_mycelium" -> deepMyceliumBreached;
-            case "post_matriarch" -> matriarchDefeated;
-            case "admin" -> hasAdminPermission;
-            default -> true;
+            case "act_2" -> state.effectiveActNumber() >= 2;
+            case "act_3" -> state.effectiveActNumber() >= 3;
+            case "act_4" -> state.effectiveActNumber() >= 4;
+            case "deep_mycelium" -> state.deepMyceliumBreached();
+            case "post_matriarch" -> state.matriarchDefeated();
+            case "secret_hint" -> state.effectiveActNumber() >= 2 || state.discoveredSecretsMask() != 0;
+            case "secret_spoiler" -> state.discoveredSecretsMask() != 0;
+            default -> false;
         };
+    }
+
+    private static boolean isMilestoneGateUnlocked(String key, int milestonesMask) {
+        int bit =
+                switch (key) {
+                    case "bio_scanner" -> MILESTONE_BIO_SCANNER;
+                    case "synaptic_bench" -> MILESTONE_SYNAPTIC_BENCH;
+                    case "bio_extractor" -> MILESTONE_BIO_EXTRACTOR;
+                    case "synthesized_biotech" -> MILESTONE_SYNTHESIZED_BIOTECH;
+                    case "station_upgraded" -> MILESTONE_STATION_UPGRADED;
+                    case "chitin_evolved" -> MILESTONE_CHITIN_EVOLVED;
+                    case "hive_core_defeated" -> MILESTONE_HIVE_CORE_DEFEATED;
+                    default -> -1;
+                };
+        return bit >= 0 && (milestonesMask & (1 << bit)) != 0;
+    }
+
+    private static boolean isResearchGateUnlocked(String key, int researchMask) {
+        int flag =
+                switch (key) {
+                    case "spore_found" -> RESEARCH_BIT_SPORE_FOUND;
+                    case "deflection_witnessed" -> RESEARCH_BIT_DEFLECTION_WITNESSED;
+                    case "adaptation_identified" -> RESEARCH_BIT_ADAPTATION_IDENTIFIED;
+                    case "sample_extracted" -> RESEARCH_BIT_SAMPLE_EXTRACTED;
+                    case "biotech_synthesized" -> RESEARCH_BIT_BIOTECH_SYNTHESIZED;
+                    case "node_threat_recorded" -> RESEARCH_BIT_NODE_THREAT_RECORDED;
+                    case "node_destroyed" -> RESEARCH_BIT_NODE_DESTROYED;
+                    default -> 0;
+                };
+        return flag != 0 && (researchMask & flag) != 0;
+    }
+
+    private static boolean countMaskAtLeast(int mask, String rawCount) {
+        try {
+            int required = Integer.parseInt(rawCount.trim());
+            return required >= 0 && Integer.bitCount(mask) >= required;
+        } catch (NumberFormatException ignored) {
+            return false;
+        }
     }
 
     public static CreatureObservation resolveCreatureObservation(

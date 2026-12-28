@@ -1,10 +1,10 @@
 {
   "volume": 5,
   "chapters": [
-    "economia_referencia",
-    "archivo_engramas"
+    "archivo_engramas",
+    "apendice_tecnico"
   ],
-  "page_count": 58,
+  "page_count": 83,
   "component": {
     "title": {
       "raw": "Códice Micelial Vol.V"
@@ -14,7 +14,142 @@
     "resolved": true,
     "pages": [
       {
-        "raw": "Cap.8: Configuraciones\n(13 Cliente / 49\nServidor)\nClaves de\nConfiguración TOML\n(1/18)\n• `[hud] hudAnchor` =\n`TOP_LEFT`\n(`TOP_LEFT`,\n`TOP_RIGHT`,\n`BOTTOM_LEFT`,\n`BOTTOM_RIGHT`).\n• `[hud] hudOffsetX` =\n`0` (`-200..200`);"
+        "raw": "Cap.9: Engrama I:\nSeñal de Brote\nEngrama I: Señal de\nBrote (1/2)\n• Bitácora de Campo:\nTodo `field_engram`\nporta su identificador\nen `engram_id` y se\nabsorbe con clic\nderecho directo al\nCódice sin ocupar\ninventario."
+      },
+      {
+        "raw": "Engrama I: Señal de\nBrote (2/2)\n• Lectura Táctica\n(Acto I): Las bóvedas\nselladas de brotes\nguardan bio-muestras\ntempranas antes de\nque la Colmena\naprenda tus daños\ndominantes."
+      },
+      {
+        "raw": "Cap.9: Engrama II:\nFloración Sináptica\nEngrama II: Floración\nSináptica\n• Bitácora de Campo:\nLos nodos relé\nmultiplican por `1.5x`\nel aprendizaje en\ncombate cercano y\nenlazan hasta `28`\nbloques entre sí.\n• Lectura Táctica\n(Acto I):\nInterponiendo un"
+      },
+      {
+        "raw": "`purification_pylon`\ncortas los enlaces\nactivos y evitas la\nalerta en cascada\nantes de romper el\nnodo."
+      },
+      {
+        "raw": "Cap.9: Engrama III:\nResonancia Quitina\nEngrama III:\nResonancia Quitina\n(1/2)\n• Bitácora de Campo:\nRecuperado tras\ncolapsar a\n`hive_core`. Sus\nplacas quitinosas\nvibran con armaduras\nde rango `ELITE` y\nnúcleos sinápticos."
+      },
+      {
+        "raw": "Engrama III:\nResonancia Quitina\n(2/2)\n• Lectura Táctica\n(Acto II): Asciende el\nbanco a Lab T2 con\n`synaptic_core` para\ndesbloquear fórmulas\nexperimentales y\nahorrar biomasa."
+      },
+      {
+        "raw": "Cap.9: Engrama VI:\nMemoria Hifal\nEngrama VI: Memoria\nHifal (1/2)\n• Bitácora de Campo:\nLas rutas frecuentes\ncristalizan en\n`hyphal_vein` tras\nsuperar el umbral de\ntránsito y aceleran\npatrullas hacia bases\nactivas."
+      },
+      {
+        "raw": "Engrama VI: Memoria\nHifal (2/2)\n• Lectura Táctica\n(Acto II): Reprograma\nhasta 4 nodos aliados\ncon `synaptic_graft` o\nusa\n`neural_echo_decoy`\npara desviar asedios\nde ruta."
+      },
+      {
+        "raw": "Cap.9: Engrama IV:\nPresión de Marea\nEngrama IV: Presión\nde Marea\n• Bitácora de Campo:\nExtraído del colapso\nde `spore_behemoth`.\nSu caparazón posee\ncajas de impacto\ndiferenciadas\n(`ARMORED_CARAPACE`\ny `WEAK_POINT`).\n• Lectura Táctica"
+      },
+      {
+        "raw": "(Acto III): Rompe el\ncaparazón para\nprovocar `STAGGERED`:\nel punto débil\ndesciende físicamente\ny recibe `1.35x` de\ndaño."
+      },
+      {
+        "raw": "Cap.9: Engrama V:\nEngaño del Mímico\nEngrama V: Engaño del\nMímico\n• Bitácora de Campo:\nLos `synaptic_mimic`\ncopian tu patrón de\ndaño dominante y\nalternan posturas\npara castigar ataques\nrepetitivos.\n• Lectura Táctica\n(Acto III): Alterna\nfuego, magia o"
+      },
+      {
+        "raw": "`purifier_grenade`, o\nusa\n`false_engram_injecto\nr` para sesgar su\nlectura antes del\nchoque."
+      },
+      {
+        "raw": "Cap.9: Engrama VII:\nTrauma Inmune\nEngrama VII: Trauma\nInmune\n• Bitácora de Campo:\nEn `deep_mycelium`,\nexplosiones y exceso\nde pilones elevan el\nestrés hasta\n`IMMUNE_RESPONSE`,\nlluvia ácida y\nsensibilización `0–3`.\n• Lectura Táctica\n(Acto III): Si"
+      },
+      {
+        "raw": "`antibody_cyst` cubre\n>=4 caras de un pilón\nlo sofoca hasta\ndespejarlo; sedar el\nchunk detiene\npatrullas."
+      },
+      {
+        "raw": "Cap.9: Engrama VIII:\nLinaje Primordial\nEngrama VIII: Linaje\nPrimordial (1/2)\n• Bitácora de Campo:\nObtenido al usar\n`bio_extractor` sobre\nejemplares\nprimordiales\ndebilitados (`<=60%`\nHP) portadores de\nesencias ancestrales."
+      },
+      {
+        "raw": "Engrama VIII: Linaje\nPrimordial (2/2)\n• Lectura Táctica\n(Acto IV): Asciende a\nLab T3 con\n`neural_echo_core` o\n`overmind_essence`\npara duplicar\nconsumibles apilables\ny abrir Secreto #4."
+      },
+      {
+        "raw": "Cap.9: Engrama IX:\nRéquiem Matriarcal\nEngrama IX: Réquiem\nMatriarcal (1/2)\n• Bitácora de Campo:\nSellado al caer\n`apex_matriarch`. La\ncaída activa una\nventana de remisión\nsináptica que\npreserva tu rango de\nActo adquirido."
+      },
+      {
+        "raw": "Engrama IX: Réquiem\nMatriarcal (2/2)\n• Lectura Táctica\n(Acto IV): Con la\nMatriarca derrotada\npuedes usar\n`matriarch_altar` sin\nofrenda para abrir el\nprotocolo de Ciclos."
+      },
+      {
+        "raw": "Cap.9: Engrama X: Ciclo\nde la Supramente\nEngrama X: Ciclo de la\nSupramente (1/2)\n• Bitácora de Campo:\nEmitido al completar un\nCiclo de la Colmena\nvenciendo a\n`apex_matriarch` bajo\nmutadores tácticos en\n`CycleProtocolScreen`."
+      },
+      {
+        "raw": "Engrama X: Ciclo de la\nSupramente (2/2)\n• Lectura Táctica\n(Ciclos): Combina\nhasta 3 mutadores de\nalto riesgo\n(`primordial_apex` +\n`perpetual_tide` +\n`synaptic_swarm`) y\nminimiza bajas para\nS+."
+      },
+      {
+        "raw": "Cap.10: Las 58 Tablas\nde Botín\nBotín Multi-Pool (62\nTablas) (1/11)\n• Bloques 1/4:\n`blocks/antibody_cyst`\n,\n`blocks/bio_chitin_latti\nce`,\n`blocks/bioluminescent\n_mycelial_cap`,\n`blocks/chitin_pillar`,\n`blocks/creeping_myc\nelium`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (2/11)\n• Bloques 2/4:\n`blocks/hive_altar`,\n`blocks/incubator_nod\ne`,\n`blocks/luminescent_a\nmber_vein`,\n`blocks/matriarch_alta\nr`,\n`blocks/mycelial_arch\n_brick`,\n`blocks/mycelial_node`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (3/11)\n• Bloques 3/4:\n`blocks/mycelial_stone\n`,\n`blocks/mycelial_tendr\nils`,\n`blocks/purification_p\nylon`,\n`blocks/purification_tu\nrret`,\n`blocks/reclaimed_blo\nom`,\n`blocks/reinforced_bi"
+      },
+      {
+        "raw": "o_barrier`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (4/11)\n• Bloques 4/4:\n`blocks/root_cap_shel\nf`,\n`blocks/root_sap_mos\ns`,\n`blocks/sentinel_node`\n,\n`blocks/sovereign_ne\nxus`,\n`blocks/spore_bulb`,\n`blocks/spore_updraf\nt_vent`,"
+      },
+      {
+        "raw": "`blocks/spore_vent`,\n`blocks/symbiotic_nod\ne`,\n`blocks/synaptic_rese\narch_bench`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (5/11)\n• Cofres 1/2:\n`chests/outbreak_sea\nled_vault`,\n`chests/sinkhole_root\n_vault`,\n`chests/surface_hive\n_cache`,\n`chests/surface_hive\n_crypt`,\n`chests/surface_hive\n_gallery`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (6/11)\n• Cofres 2/3:\n`chests/sanctum_spor\ne_vault`,\n`chests/sanctum_forbi\ndden_lab`,\n`chests/sanctum_ossu\nary_crypt`,\n`chests/sanctum_quar\nantine_cache`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (7/11)\n• Cofres 3/3:\n`chests/citadel_amber\n_chapel`,\n`chests/citadel_crimso\nn_chapel`,\n`chests/citadel_royal\n_crypt`,\n`chests/nether_breac\nh_reliquary`,\n`chests/end_spire_va\nult`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (8/11)\n• Entidades 1/3:\n`entities/acid_spitter`,\n`entities/apex_matriar\nch`,\n`entities/burrower`,\n`entities/chitin_brute`,\n`entities/colony_warde\nn`,\n`entities/goliath_carri\ner`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (9/11)\n• Entidades 2/3:\n`entities/hive_core`,\n`entities/leech_parasit\ne`,\n`entities/mycelial_chim\nera`,\n`entities/mycelial_stalk\ner`,\n`entities/purifier_dron\ne`,\n`entities/pyro_shroom`\n,"
+      },
+      {
+        "raw": "`entities/root_keeper`."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (10/11)\n• Entidades 3/3:\n`entities/spore_archit\nect`,\n`entities/spore_behem\noth`,\n`entities/spore_glider`\n,\n`entities/spore_rapto\nr`, `entities/sporeling`,\n`entities/synapse_wea\nver`,\n`entities/synaptic_mimi"
+      },
+      {
+        "raw": "c` (escala con\nSaqueo/Rango/Cepa)."
+      },
+      {
+        "raw": "Botín Multi-Pool (62\nTablas) (11/11)\n• Aldea / Héroe:\n`gameplay/hero_of_th\ne_village/cleric_myceli\nal_gift` (regalo de\nClérigo al defender\naldeas)."
+      },
+      {
+        "raw": "Cap.10: Redstone (7) y\nEcosistema de Mods\nTelemetría Redstone\ny Compatibilidad (1/7)\n• Comparadores\nRedstone 1/2:\n`antibody_cyst`\n(estrés chunk 1–15),\n`bioluminescent_myceli\nal_cap`,\n`mycelial_tendrils` y\n`reclaimed_bloom`\n(`MATURE`),"
+      },
+      {
+        "raw": "`mycelial_node`/`symbi\notic_node`."
+      },
+      {
+        "raw": "Telemetría Redstone\ny Compatibilidad (2/7)\n• Comparadores\nRedstone 2/2\n(`MycelialRedstoneTele\nmetry`):\n`purification_pylon`\n(estado/sofoco),\n`purification_turret`\n(tier/atasco),\n`synaptic_research_b\nench`\n(entradas/salida) y\n`sovereign_nexus`"
+      },
+      {
+        "raw": "(nivel/simbiontes/biom\nasa)."
+      },
+      {
+        "raw": "Telemetría Redstone\ny Compatibilidad (3/7)\n• Compat IA/Mundo:\nVanilla+\n(Trades/Brew/Compos\nt/Loot), HiveBrain\n(`HiveBrainBridge`),\nHiveBehaviorTree /\nHiveSteeringEngine\n(`HiveTacticalTree`) y\nJade\n(`MycelialJadePlugin`)."
+      },
+      {
+        "raw": "Telemetría Redstone\ny Compatibilidad (4/7)\n• Compat UI/Render:\nJEI\n(`MycelialJeiPlugin`),\nEMI\n(`MycelialEmiPlugin`),\nIris\n(`MycelialIrisCompat`\nPBR), Modonomicon\n(`MycelialModonomiconC\nompat`) y AzureLib."
+      },
+      {
+        "raw": "Telemetría Redstone\ny Compatibilidad (5/7)\n• NeoForge Nativo\n1/3:\n`ModEnchantments`\ntesoro (`antimycotic`,\n`bio_ward`,\n`synaptic_harvest`) y\n`ModDataMaps`\nsincronizados\n(`pylon_fuel`,\n`turret_ammo`,\n`symbiotic_nutrient`,\n`damage_stimulus`)."
+      },
+      {
+        "raw": "Telemetría Redstone\ny Compatibilidad (6/7)\n• NeoForge Nativo\n2/3: Memoria\nepigenética\n`chunk_epigenetics`\n(`ChunkEpigeneticsDat\na`),\n`Capabilities.EnergySto\nrage.BLOCK`\nconservadora en\nPilón/Torreta y\neventos\n`ItemAttributeModifierE"
+      },
+      {
+        "raw": "vent`/`AnvilUpdateEve\nnt`."
+      },
+      {
+        "raw": "Telemetría Redstone\ny Compatibilidad (7/7)\n• NeoForge Nativo\n3/3:\n`DataMapEntryIngredie\nnt`,\n`MycelialConfigConditio\nn` (`config_flag`),\n`MycelialPermissions`\n(`PermissionAPI`),\n`MycelialBuiltInPacks` y\n`/mycelialclient`\n(`MycelialClientComman\nds`)."
+      },
+      {
+        "raw": "Cap.10:\nConfiguraciones (13\nCliente / 49 Servidor)\nClaves de\nConfiguración TOML\n(1/18)\n• `[hud] hudAnchor` =\n`TOP_LEFT`\n(`TOP_LEFT`,\n`TOP_RIGHT`,\n`BOTTOM_LEFT`,\n`BOTTOM_RIGHT`).\n• `[hud] hudOffsetX` =\n`0` (`-200..200`);"
       },
       {
         "raw": "`hudOffsetY` = `0`\n(`-200..200`)."
@@ -95,7 +230,7 @@
         "raw": "`commandStatusPublic`\n=`false`."
       },
       {
-        "raw": "Cap.8: Red v31,\n`/mycelial` y Verify\nComandos Admin,\nPayloads y Verify\n(1/7)\n• Red (`ModNetworking`\nv31):\n`HiveSyncPayload`\n(`<=64` nodos, `<=32`\npilones, `<=64` chunks\ninflamados),\n`SymbiosisSyncPayload\n`,\n`DiplomacySyncPayload"
+        "raw": "Cap.10: Red v31,\n`/mycelial` y Verify\nComandos Admin,\nPayloads y Verify\n(1/7)\n• Red (`ModNetworking`\nv31):\n`HiveSyncPayload`\n(`<=64` nodos, `<=32`\npilones, `<=64` chunks\ninflamados),\n`SymbiosisSyncPayload\n`,\n`DiplomacySyncPayload"
       },
       {
         "raw": "` y\n`DiscoverySyncPayloa\nd`."
@@ -126,66 +261,6 @@
       },
       {
         "raw": "Comandos Admin,\nPayloads y Verify\n(7/7)\n• `/mycelial verify`\n(12–24): `mycorrhizal`,\n`hive_ai`, `chimera`,\n`memory`, `tactical_ai`,\n`field_ai`,\n`hyphal_siege`, `loot`,\n`homeostasis`, `polish`,\n`dimension_progressio\nn`, `cycles`, `colony`,\n`sinkhole`."
-      },
-      {
-        "raw": "Cap.9: Engrama I:\nSeñal de Brote\nEngrama I: Señal de\nBrote (1/2)\n• Bitácora de Campo:\nTodo `field_engram`\nporta su identificador\nen `engram_id` y se\nabsorbe con clic\nderecho directo al\nCódice sin ocupar\ninventario."
-      },
-      {
-        "raw": "Engrama I: Señal de\nBrote (2/2)\n• Lectura Táctica\n(Acto I): Las bóvedas\nselladas de brotes\nguardan bio-muestras\ntempranas antes de\nque la Colmena\naprenda tus daños\ndominantes."
-      },
-      {
-        "raw": "Cap.9: Engrama II:\nFloración Sináptica\nEngrama II: Floración\nSináptica\n• Bitácora de Campo:\nLos nodos relé\nmultiplican por `1.5x`\nel aprendizaje en\ncombate cercano y\nenlazan hasta `28`\nbloques entre sí.\n• Lectura Táctica\n(Acto I):\nInterponiendo un"
-      },
-      {
-        "raw": "`purification_pylon`\ncortas los enlaces\nactivos y evitas la\nalerta en cascada\nantes de romper el\nnodo."
-      },
-      {
-        "raw": "Cap.9: Engrama III:\nResonancia Quitina\nEngrama III:\nResonancia Quitina\n(1/2)\n• Bitácora de Campo:\nRecuperado tras\ncolapsar a\n`hive_core`. Sus\nplacas quitinosas\nvibran con armaduras\nde rango `ELITE` y\nnúcleos sinápticos."
-      },
-      {
-        "raw": "Engrama III:\nResonancia Quitina\n(2/2)\n• Lectura Táctica\n(Acto II): Asciende el\nbanco a Lab T2 con\n`synaptic_core` para\ndesbloquear fórmulas\nexperimentales y\nahorrar biomasa."
-      },
-      {
-        "raw": "Cap.9: Engrama VI:\nMemoria Hifal\nEngrama VI: Memoria\nHifal (1/2)\n• Bitácora de Campo:\nLas rutas frecuentes\ncristalizan en\n`hyphal_vein` tras\nsuperar el umbral de\ntránsito y aceleran\npatrullas hacia bases\nactivas."
-      },
-      {
-        "raw": "Engrama VI: Memoria\nHifal (2/2)\n• Lectura Táctica\n(Acto II): Reprograma\nhasta 4 nodos aliados\ncon `synaptic_graft` o\nusa\n`neural_echo_decoy`\npara desviar asedios\nde ruta."
-      },
-      {
-        "raw": "Cap.9: Engrama IV:\nPresión de Marea\nEngrama IV: Presión\nde Marea\n• Bitácora de Campo:\nExtraído del colapso\nde `spore_behemoth`.\nSu caparazón posee\ncajas de impacto\ndiferenciadas\n(`ARMORED_CARAPACE`\ny `WEAK_POINT`).\n• Lectura Táctica"
-      },
-      {
-        "raw": "(Acto III): Rompe el\ncaparazón para\nprovocar `STAGGERED`:\nel punto débil\ndesciende físicamente\ny recibe `1.35x` de\ndaño."
-      },
-      {
-        "raw": "Cap.9: Engrama V:\nEngaño del Mímico\nEngrama V: Engaño del\nMímico\n• Bitácora de Campo:\nLos `synaptic_mimic`\ncopian tu patrón de\ndaño dominante y\nalternan posturas\npara castigar ataques\nrepetitivos.\n• Lectura Táctica\n(Acto III): Alterna\nfuego, magia o"
-      },
-      {
-        "raw": "`purifier_grenade`, o\nusa\n`false_engram_injecto\nr` para sesgar su\nlectura antes del\nchoque."
-      },
-      {
-        "raw": "Cap.9: Engrama VII:\nTrauma Inmune\nEngrama VII: Trauma\nInmune\n• Bitácora de Campo:\nEn `deep_mycelium`,\nexplosiones y exceso\nde pilones elevan el\nestrés hasta\n`IMMUNE_RESPONSE`,\nlluvia ácida y\nsensibilización `0–3`.\n• Lectura Táctica\n(Acto III): Si"
-      },
-      {
-        "raw": "`antibody_cyst` cubre\n>=4 caras de un pilón\nlo sofoca hasta\ndespejarlo; sedar el\nchunk detiene\npatrullas."
-      },
-      {
-        "raw": "Cap.9: Engrama VIII:\nLinaje Primordial\nEngrama VIII: Linaje\nPrimordial (1/2)\n• Bitácora de Campo:\nObtenido al usar\n`bio_extractor` sobre\nejemplares\nprimordiales\ndebilitados (`<=60%`\nHP) portadores de\nesencias ancestrales."
-      },
-      {
-        "raw": "Engrama VIII: Linaje\nPrimordial (2/2)\n• Lectura Táctica\n(Acto IV): Asciende a\nLab T3 con\n`neural_echo_core` o\n`overmind_essence`\npara duplicar\nconsumibles apilables\ny abrir Secreto #4."
-      },
-      {
-        "raw": "Cap.9: Engrama IX:\nRéquiem Matriarcal\nEngrama IX: Réquiem\nMatriarcal (1/2)\n• Bitácora de Campo:\nSellado al caer\n`apex_matriarch`. La\ncaída activa una\nventana de remisión\nsináptica que\npreserva tu rango de\nActo adquirido."
-      },
-      {
-        "raw": "Engrama IX: Réquiem\nMatriarcal (2/2)\n• Lectura Táctica\n(Acto IV): Con la\nMatriarca derrotada\npuedes usar\n`matriarch_altar` sin\nofrenda para abrir el\nprotocolo de Ciclos."
-      },
-      {
-        "raw": "Cap.9: Engrama X: Ciclo\nde la Supramente\nEngrama X: Ciclo de la\nSupramente (1/2)\n• Bitácora de Campo:\nEmitido al completar un\nCiclo de la Colmena\nvenciendo a\n`apex_matriarch` bajo\nmutadores tácticos en\n`CycleProtocolScreen`."
-      },
-      {
-        "raw": "Engrama X: Ciclo de la\nSupramente (2/2)\n• Lectura Táctica\n(Ciclos): Combina\nhasta 3 mutadores de\nalto riesgo\n(`primordial_apex` +\n`perpetual_tide` +\n`synaptic_swarm`) y\nminimiza bajas para\nS+."
       }
     ]
   }

@@ -329,7 +329,7 @@ async def run_codex_studio(
     report: bool = False,
     run_tests: bool = True,
 ) -> dict[str, Any]:
-    """Run Mycelial Mind Codex Studio (12 chapters / 62 entries) and its unit tests.
+    """Run Mycelial Mind Codex Studio (10 chapters / 64 entries) and its unit tests.
 
     Args:
         check_only: If True, audits coverage, refs, recipe pairs, and page budgets without exporting files.

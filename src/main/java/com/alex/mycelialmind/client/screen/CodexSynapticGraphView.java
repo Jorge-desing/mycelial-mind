@@ -2,6 +2,7 @@ package com.alex.mycelialmind.client.screen;
 
 import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.data.CodexBookData;
+import com.alex.mycelialmind.data.CodexProgressionGuide;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,7 +24,29 @@ public final class CodexSynapticGraphView {
     public static final int NODE_SIZE = 20;
 
     public record GraphNode(
-            int entryIndex, CodexBookData.Entry entry, int x, int y, int size, boolean unlocked, boolean unread) {
+            int entryIndex,
+            CodexBookData.Entry entry,
+            int x,
+            int y,
+            int size,
+            boolean unlocked,
+            boolean unread,
+            CodexProgressionGuide.EntryVisibility visibility) {
+        public GraphNode(
+                int entryIndex, CodexBookData.Entry entry, int x, int y, int size, boolean unlocked, boolean unread) {
+            this(
+                    entryIndex,
+                    entry,
+                    x,
+                    y,
+                    size,
+                    unlocked,
+                    unread,
+                    unlocked
+                            ? CodexProgressionGuide.EntryVisibility.UNLOCKED
+                            : CodexProgressionGuide.EntryVisibility.FRONTIER_LOCKED);
+        }
+
         public int centerX() {
             return x + size / 2;
         }
@@ -51,10 +74,31 @@ public final class CodexSynapticGraphView {
             int areaH,
             Predicate<CodexBookData.Entry> unlockedCheck,
             BiPredicate<String, String> unreadCheck) {
+        return computeNodeLayout(chapter, areaX, areaY, areaW, areaH, unlockedCheck, unreadCheck, true);
+    }
+
+    /**
+     * Computes node layout with optional fog-of-war filtering that omits {@code HIDDEN} entries
+     * whose parent nodes are still unrevealed.
+     */
+    public static List<GraphNode> computeNodeLayout(
+            CodexBookData.Chapter chapter,
+            int areaX,
+            int areaY,
+            int areaW,
+            int areaH,
+            Predicate<CodexBookData.Entry> unlockedCheck,
+            BiPredicate<String, String> unreadCheck,
+            boolean revealAll) {
         List<CodexBookData.Entry> entries = chapter.entries();
         if (entries.isEmpty()) {
             return List.of();
         }
+        Map<String, Boolean> unlockedById = new HashMap<>(entries.size() * 2);
+        for (CodexBookData.Entry e : entries) {
+            unlockedById.put(e.id(), unlockedCheck.test(e));
+        }
+
         int minX = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE;
         int minY = Integer.MAX_VALUE;
@@ -81,15 +125,39 @@ public final class CodexSynapticGraphView {
         List<GraphNode> nodes = new ArrayList<>(entries.size());
         for (int i = 0; i < entries.size(); i++) {
             CodexBookData.Entry entry = entries.get(i);
+            boolean unlocked = Boolean.TRUE.equals(unlockedById.get(entry.id()));
+            CodexProgressionGuide.EntryVisibility vis =
+                    resolveEntryVisibilityByIds(chapter, entry, unlockedById, revealAll);
+            if (vis == CodexProgressionGuide.EntryVisibility.HIDDEN) {
+                continue;
+            }
             float normX = maxX == minX ? 0.5F : (float) (entry.x() - minX) / (float) spanX;
             float normY = maxY == minY ? 0.5F : (float) (entry.y() - minY) / (float) spanY;
             int nx = Mth.clamp(areaX + padX + Math.round(normX * usableW), minLeft, maxLeft);
             int ny = Mth.clamp(areaY + padTop + Math.round(normY * usableH), minTop, maxTop);
-            boolean unlocked = unlockedCheck.test(entry);
             boolean unread = unlocked && unreadCheck.test(chapter.id(), entry.id());
-            nodes.add(new GraphNode(i, entry, nx, ny, NODE_SIZE, unlocked, unread));
+            nodes.add(new GraphNode(i, entry, nx, ny, NODE_SIZE, unlocked, unread, vis));
         }
         return List.copyOf(nodes);
+    }
+
+    private static CodexProgressionGuide.EntryVisibility resolveEntryVisibilityByIds(
+            CodexBookData.Chapter chapter,
+            CodexBookData.Entry entry,
+            Map<String, Boolean> unlockedById,
+            boolean revealAll) {
+        if (revealAll || Boolean.TRUE.equals(unlockedById.get(entry.id()))) {
+            return CodexProgressionGuide.EntryVisibility.UNLOCKED;
+        }
+        if (entry.parents().isEmpty()) {
+            return CodexProgressionGuide.EntryVisibility.FRONTIER_LOCKED;
+        }
+        for (String parentId : entry.parents()) {
+            if (Boolean.TRUE.equals(unlockedById.get(parentId))) {
+                return CodexProgressionGuide.EntryVisibility.FRONTIER_LOCKED;
+            }
+        }
+        return CodexProgressionGuide.EntryVisibility.HIDDEN;
     }
 
     /**
@@ -195,8 +263,17 @@ public final class CodexSynapticGraphView {
             }
             graphics.renderOutline(node.x(), node.y(), node.size(), node.size(), border);
 
-            graphics.renderItem(
-                    CodexPageWidgetRenderer.resolveItem(node.entry().iconItem()), node.x() + 2, node.y() + 2);
+            if (node.unlocked()) {
+                graphics.renderItem(
+                        CodexPageWidgetRenderer.resolveItem(node.entry().iconItem()), node.x() + 2, node.y() + 2);
+            } else {
+                graphics.drawCenteredString(
+                        font,
+                        Component.literal("?"),
+                        node.centerX(),
+                        node.centerY() - 4,
+                        MycelialUiPalette.STATUS_WARNING);
+            }
 
             if (node.unread()) {
                 int bx = node.x() + node.size() - 6;
@@ -204,17 +281,9 @@ public final class CodexSynapticGraphView {
                 graphics.fill(bx, by, bx + 7, by + 8, 0xEE0B1117);
                 graphics.renderOutline(bx, by, 7, 8, MycelialUiPalette.ACCENT_CYAN);
                 graphics.drawString(font, "!", bx + 2, by, MycelialUiPalette.ACCENT_CYAN, false);
-            } else if (!node.unlocked()) {
-                graphics.drawString(
-                        font,
-                        "?",
-                        node.x() + node.size() - 6,
-                        node.y() + node.size() - 8,
-                        MycelialUiPalette.STATUS_WARNING,
-                        true);
             }
 
-            String tag = "#" + node.entry().order();
+            String tag = node.unlocked() ? ("#" + node.entry().order()) : "#?";
             graphics.drawCenteredString(
                     font,
                     Component.literal(tag),
