@@ -60,7 +60,7 @@ public final class CodexProgressionGuide {
         if (canSeeAdmin || chapterIndex == 0) {
             return true;
         }
-        if (gateCheck.test(ch.unlockGate()) && hasAnyUnlockedEntry(ch, gateCheck)) {
+        if (hasAnyUnlockedEntry(ch, gateCheck)) {
             return true;
         }
         for (int prevIdx = chapterIndex - 1; prevIdx >= 0; prevIdx--) {
@@ -105,5 +105,28 @@ public final class CodexProgressionGuide {
             }
         }
         return null;
+    }
+
+    /**
+     * Steps from {@code currentIndex} in direction {@code Integer.signum(delta)} and returns the first
+     * non-{@code HIDDEN} entry index in {@code chapter}, or {@code currentIndex} if none exists.
+     */
+    public static int stepVisibleEntryIndex(
+            @Nullable CodexBookData.Chapter chapter,
+            int currentIndex,
+            int delta,
+            Predicate<String> gateCheck,
+            boolean revealAll) {
+        if (chapter == null || chapter.entries().isEmpty() || delta == 0) {
+            return currentIndex;
+        }
+        int dir = Integer.signum(delta);
+        List<CodexBookData.Entry> entries = chapter.entries();
+        for (int idx = currentIndex + dir; idx >= 0 && idx < entries.size(); idx += dir) {
+            if (resolveEntryVisibility(chapter, entries.get(idx), gateCheck, revealAll) != EntryVisibility.HIDDEN) {
+                return idx;
+            }
+        }
+        return currentIndex;
     }
 }

@@ -460,4 +460,71 @@ class CodexBookScreenLogicTest {
         assertNull(CodexProgressionGuide.findNextFrontier(
                 book, g -> ProgressionGoalEngine.isCodexGateUnlocked(g, full), false));
     }
+
+    @Test
+    void unlockedEntryMakesLockedChapterVisibleAndArrowStepSkipsHiddenEntries() {
+        CodexBookData.Entry root = new CodexBookData.Entry(
+                "root", 1, "t1", "s1", "mycelialmind:bio_scanner", "always", 0, 0, List.of(), List.of());
+        CodexBookData.Entry lockedMid = new CodexBookData.Entry(
+                "locked_mid", 2, "t2", "s2", "mycelialmind:bio_scanner", "act_2", 2, 0, List.of(), List.of());
+        CodexBookData.Entry hiddenLeaf = new CodexBookData.Entry(
+                "hidden_leaf",
+                3,
+                "t3",
+                "s3",
+                "mycelialmind:bio_scanner",
+                "act_3",
+                4,
+                0,
+                List.of("locked_mid"),
+                List.of());
+        CodexBookData.Entry benchUnlocked = new CodexBookData.Entry(
+                "bench",
+                4,
+                "t4",
+                "s4",
+                "mycelialmind:synaptic_research_bench",
+                "milestone:synaptic_bench",
+                6,
+                0,
+                List.of(),
+                List.of());
+        CodexBookData.Chapter ch1 = new CodexBookData.Chapter(
+                "primer_brote", 1, "ch1", "d1", "mycelialmind:bio_scanner", "always", List.of(root));
+        CodexBookData.Chapter lockedChWithUnlockedEntry = new CodexBookData.Chapter(
+                "red_biotecnologia",
+                4,
+                "ch4",
+                "d4",
+                "mycelialmind:synaptic_research_bench",
+                "act_2",
+                List.of(lockedMid, hiddenLeaf, benchUnlocked));
+
+        var act1WithBench = new ProgressionGoalEngine.CodexProgressState(
+                1, false, false, false, 0, false, 0, 0, 0, 0, 1 << ProgressionGoalEngine.MILESTONE_SYNAPTIC_BENCH, 0);
+        java.util.function.Predicate<String> gateCheck =
+                g -> ProgressionGoalEngine.isCodexGateUnlocked(g, act1WithBench);
+
+        assertTrue(
+                CodexProgressionGuide.isChapterVisible(List.of(ch1, lockedChWithUnlockedEntry), 1, gateCheck, false));
+
+        // Stepping down from index 0 (lockedMid, FRONTIER_LOCKED) skips index 1 (hiddenLeaf, HIDDEN) -> index 2
+        assertEquals(2, CodexProgressionGuide.stepVisibleEntryIndex(lockedChWithUnlockedEntry, 0, 1, gateCheck, false));
+        // Stepping up from index 2 skips index 1 (HIDDEN) -> index 0
+        assertEquals(
+                0, CodexProgressionGuide.stepVisibleEntryIndex(lockedChWithUnlockedEntry, 2, -1, gateCheck, false));
+        // Boundary stays at 2
+        assertEquals(2, CodexProgressionGuide.stepVisibleEntryIndex(lockedChWithUnlockedEntry, 2, 1, gateCheck, false));
+        // Admin/Creative revealAll traverses every entry including index 1
+        assertEquals(1, CodexProgressionGuide.stepVisibleEntryIndex(lockedChWithUnlockedEntry, 0, 1, gateCheck, true));
+    }
+
+    @Test
+    void survivalUnlockedSecretSpoilerIsNotMaskedWhileAdminToggleControlsPreview() {
+        assertFalse(MycelialCodexBookScreen.shouldMaskSpoilerPage(false, false, false, "always", true));
+        assertFalse(MycelialCodexBookScreen.shouldMaskSpoilerPage(true, false, false, "secret_spoiler", true));
+        assertTrue(MycelialCodexBookScreen.shouldMaskSpoilerPage(true, false, false, "secret_spoiler", false));
+        assertTrue(MycelialCodexBookScreen.shouldMaskSpoilerPage(true, false, true, "secret_spoiler", true));
+        assertFalse(MycelialCodexBookScreen.shouldMaskSpoilerPage(true, true, true, "secret_spoiler", true));
+    }
 }

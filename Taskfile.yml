@@ -34,9 +34,11 @@ tasks:
   mcp:test:
     desc: Ejecuta py_compile y suites unitarias del puente MCP mycelial-mind-dev y deslop
     dir: '{{.ROOT_DIR}}'
+    env:
+      PYTHONPATH: 'scripts/mcp;.'
     cmds:
       - python -m py_compile scripts/mcp/server.py scripts/mcp/parsers.py scripts/mcp/gradle_support.py scripts/mcp/codemode_sync.py scripts/mcp/tools/__init__.py scripts/mcp/tools/meta.py scripts/mcp/tools/code.py scripts/mcp/tools/studios.py scripts/mcp/tools/gradle_tools.py scripts/mcp/tools/diagnostics.py scripts/mcp/tools/rcon.py scripts/mcp/tools/mcpilot.py scripts/mcp/tools/live_sessions.py scripts/mcp/test_server.py scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/validate_agent_skills.py scripts/git_hook_runner.py scripts/deslop_check.py scripts/test_deslop_check.py scripts/antigravity_deslop_hook.py scripts/test_antigravity_deslop_hook.py
-      - scripts/mcp/.venv/Scripts/python.exe -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/test_deslop_check.py scripts/test_antigravity_deslop_hook.py
+      - scripts/mcp/.venv/Scripts/python.exe -m unittest -v scripts/mcp/test_live_lifecycle.py scripts/mcp/test_bridge_unit.py scripts/mcp/test_skills_integration.py scripts/test_deslop_check.py scripts/test_antigravity_deslop_hook.py scripts/tests/test_agy_skill_router.py
 
   deslop:check:
     desc: Escanea el diff contra origin/main en busca de slop heurístico (modo aviso)
@@ -60,13 +62,13 @@ tasks:
     desc: Desactiva los Git hooks del repo restaurando .git/hooks por defecto
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "git config --unset core.hooksPath; if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 5) { exit $LASTEXITCODE }"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'git config --unset core.hooksPath; if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 5) { exit $LASTEXITCODE }'
 
   hooks:status:
     desc: Muestra la ruta actual de core.hooksPath configurada en Git
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$v = git config --get core.hooksPath; if ($LASTEXITCODE -eq 0) { Write-Host $v } else { Write-Host '(default .git/hooks)' }"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command '$v = git config --get core.hooksPath; if ($LASTEXITCODE -eq 0) { Write-Host $v } else { Write-Host "(default .git/hooks)" }'
 
   verify:
     desc: Ejecuta la verificación completa local
@@ -90,55 +92,55 @@ tasks:
     desc: Formatea el código Java de main y test con Spotless (Palantir Java Format)
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat spotlessApply --console=plain --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; & .\gradlew.bat spotlessApply --console=plain --max-workers=1'
 
   format:check:
     desc: Verifica el formato Java de main y test con Spotless sin modificar archivos
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat spotlessCheck --console=plain --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; & .\gradlew.bat spotlessCheck --console=plain --max-workers=1'
 
   lint:pmd:
     desc: Ejecuta PMD 7.7.0 sobre main y test (excluye FastNoiseLite y modelos 3D generados)
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat pmdMain pmdTest --console=plain --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; & .\gradlew.bat pmdMain pmdTest --console=plain --max-workers=1'
 
   lint:cpd:
     desc: Detecta bloques duplicados (>= 60 tokens en src/main/java y >= 80 tokens en src/test/java) con CPD
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat cpdCheck --console=plain --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; & .\gradlew.bat cpdCheck --console=plain --max-workers=1'
 
   lint:cpd:prod:
     desc: Detecta duplicación en código de producción real (>= 60 tokens, excluyendo test/, datagen/ y modelos 3D)
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat cpdProductionCheck --console=plain --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; & .\gradlew.bat cpdProductionCheck --console=plain --max-workers=1'
 
   lint:
     desc: Ejecuta PMD 7.7.0 y CPD (estricto, bajo demanda)
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat pmdMain pmdTest cpdCheck --console=plain --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; & .\gradlew.bat pmdMain pmdTest cpdCheck --console=plain --max-workers=1'
 
   rewrite:dry-run:
     desc: Previsualiza el patch de OpenRewrite (com.mod.CleanupAISlop) sin modificar archivos
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat rewriteDryRun --no-configuration-cache --console=plain --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; & .\gradlew.bat rewriteDryRun --no-configuration-cache --console=plain --max-workers=1'
 
   rewrite:run:
     desc: Aplica la receta OpenRewrite (com.mod.CleanupAISlop) sobre el código fuente
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat rewriteRun --no-configuration-cache --console=plain --max-workers=1"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; & .\gradlew.bat rewriteRun --no-configuration-cache --console=plain --max-workers=1'
 
   verify:quick:
     desc: Iteración rápida local (spotlessApply + TEST=... y/o FILTER=... sin duplicar las baterías completas de CI)
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; $tasks = @('spotlessApply'); $extra = @('--offline','--no-daemon','--console=plain','--max-workers=1'); if ($env:TEST) { $tasks += 'test'; $extra += @('--tests', $env:TEST) } else { $tasks += 'compileJava' }; & .\gradlew.bat @($tasks + $extra); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; if ($env:FILTER) { & .\gradlew.bat runGameTestServer -PisolatedGameTests=true ('-PgameTestFilter=' + $env:FILTER) --offline --no-daemon --console=plain --max-workers=1 }"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command 'if (Test-Path "C:\Program Files\Java\jdk-21\bin\java.exe") { $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; $env:PATH = $env:JAVA_HOME + "\bin;" + $env:PATH }; $tasks = @("spotlessApply"); $extra = @("--offline","--no-daemon","--console=plain","--max-workers=1"); if ($env:TEST) { $tasks += @("test", "--tests", $env:TEST) } else { $tasks += "compileJava" }; & .\gradlew.bat @($tasks + $extra); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; if ($env:FILTER) { & .\gradlew.bat runGameTestServer -PisolatedGameTests=true ("-PgameTestFilter=" + $env:FILTER) --offline --no-daemon --console=plain --max-workers=1 }'
 
   verify:unit:
     desc: Ejecuta la suite headless JUnit 6 rápidamente en modo offline
@@ -156,13 +158,13 @@ tasks:
     desc: Ejecuta los GameTests NeoForge en carpeta aislada (opcional FILTER=...)
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$argsList = @('runGameTestServer','-PisolatedGameTests=true','--offline','--no-daemon','--max-workers=1'); if ($env:FILTER) { $argsList += ('-PgameTestFilter=' + $env:FILTER) }; & .\gradlew.bat @argsList"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command '$argsList = @("runGameTestServer","-PisolatedGameTests=true","--offline","--no-daemon","--max-workers=1"); if ($env:FILTER) { $argsList += ("-PgameTestFilter=" + $env:FILTER) }; & .\gradlew.bat @argsList'
 
   verify:jmh:
     desc: Ejecuta benchmarks JMH del mod (opcional TASK=runJmh, runVoxelJmh o runPerfJmh, y JMH_INCLUDE=...)
     dir: '{{.ROOT_DIR}}'
     cmds:
-      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$t = if ($env:TASK) { $env:TASK } else { 'runJmh' }; $argsList = @($t,'--offline','--no-daemon','--max-workers=1'); if ($env:JMH_INCLUDE) { $argsList += ('-PjmhInclude=' + $env:JMH_INCLUDE) }; & .\gradlew.bat @argsList"
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command '$t = if ($env:TASK) { $env:TASK } else { "runJmh" }; $argsList = @($t,"--offline","--no-daemon","--max-workers=1"); if ($env:JMH_INCLUDE) { $argsList += ("-PjmhInclude=" + $env:JMH_INCLUDE) }; & .\gradlew.bat @argsList'
 
   verify:jmh:perf:
     desc: Ejecuta los micro-benchmarks clean-room util/perf (OptimizationPrimitivesBenchmark -prof gc)

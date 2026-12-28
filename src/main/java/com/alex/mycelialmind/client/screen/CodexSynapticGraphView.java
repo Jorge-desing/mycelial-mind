@@ -298,7 +298,9 @@ public final class CodexSynapticGraphView {
         if ("archivo_engramas".equals(chapter.id())) {
             long unlockedEngrams = nodes.stream().filter(GraphNode::unlocked).count();
             Component banner = Component.translatable(
-                    "gui.mycelialmind.codex.engram_archive_progress", (int) unlockedEngrams, nodes.size());
+                    "gui.mycelialmind.codex.engram_archive_progress",
+                    (int) unlockedEngrams,
+                    chapter.entries().size());
             int bw = Math.min(areaW - 12, font.width(banner) + 12);
             int bx = areaX + (areaW - bw) / 2;
             int by = areaY + 4;

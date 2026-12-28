@@ -1275,6 +1275,7 @@
   "gui.mycelialmind.codex.locked.research_spore_found": "Discover or collect Latent Spores in the field.",
   "gui.mycelialmind.codex.locked.secret_hint": "Reach Act II or uncover your first hidden Hive Secret.",
   "gui.mycelialmind.codex.locked.secret_spoiler": "Uncover at least one hidden Hive Secret in Survival.",
+  "gui.mycelialmind.codex.locked.secret_count": "Discover at least %s experimental secret(s) to reveal this entry.",
   "gui.mycelialmind.codex.locked.species_count": "Scan %d distinct Mycelial species with the Bio-Scanner.",
   "gui.mycelialmind.codex.locked.strain_count": "Establish contact with %d Hive Strain in diplomacy.",
   "gui.mycelialmind.codex.locked.trait_count": "Observe %d Hive Adaptation Traits in combat.",

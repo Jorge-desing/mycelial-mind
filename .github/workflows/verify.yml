@@ -13,7 +13,6 @@ on:
       - 'SECURITY.md'
       - 'CONTRIBUTING.md'
       - 'docs/**'
-      - '.agents/**'
   workflow_dispatch:
 
 concurrency:

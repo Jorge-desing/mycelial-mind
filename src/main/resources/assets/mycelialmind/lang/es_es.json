@@ -1275,6 +1275,7 @@
   "gui.mycelialmind.codex.locked.research_spore_found": "Encuentra o recoge Esporas Latentes en el mundo.",
   "gui.mycelialmind.codex.locked.secret_hint": "Alcanza el Acto II o descubre tu primer Secreto oculto de la Colmena.",
   "gui.mycelialmind.codex.locked.secret_spoiler": "Descubre al menos un Secreto oculto de la Colmena en Supervivencia.",
+  "gui.mycelialmind.codex.locked.secret_count": "Descubre al menos %s secreto(s) experimental(es) para revelar esta entrada.",
   "gui.mycelialmind.codex.locked.species_count": "Escanea %d especies miceliales distintas con el Bio-Escáner.",
   "gui.mycelialmind.codex.locked.strain_count": "Entabla contacto diplomático con %d Cepa de la Colmena.",
   "gui.mycelialmind.codex.locked.trait_count": "Observa %d Rasgos de Adaptación de la Colmena en combate.",

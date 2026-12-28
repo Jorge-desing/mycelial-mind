@@ -760,6 +760,11 @@ public class MycelialCodexBookScreen extends Screen {
             return;
         }
         CodexBookData.Entry curEntry = entries.get(Math.min(entryIdx, entries.size() - 1));
+        if (!isGateUnlocked(curEntry.unlockGate())) {
+            this.prevPageBtn.active = false;
+            this.nextPageBtn.active = false;
+            return;
+        }
         int totalPages = Math.max(1, curEntry.pages().size());
         this.prevPageBtn.active = this.pageIdx > 0;
         this.nextPageBtn.active = this.pageIdx + 1 < totalPages;
@@ -823,6 +828,9 @@ public class MycelialCodexBookScreen extends Screen {
             return;
         }
         CodexBookData.Entry curEntry = entries.get(Math.min(entryIdx, entries.size() - 1));
+        if (!isGateUnlocked(curEntry.unlockGate())) {
+            return;
+        }
         int totalPages = Math.max(1, curEntry.pages().size());
         int next = Mth.clamp(this.pageIdx + delta, 0, totalPages - 1);
         if (next != this.pageIdx) {
@@ -997,16 +1005,18 @@ public class MycelialCodexBookScreen extends Screen {
                 turnPage(1);
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_UP && this.entryIdx > 0) {
-                selectEntry(this.chapterIdx, this.entryIdx - 1);
-                return true;
-            }
-            if (keyCode == GLFW.GLFW_KEY_DOWN
+            if ((keyCode == GLFW.GLFW_KEY_UP || keyCode == GLFW.GLFW_KEY_DOWN)
                     && book != null
                     && !book.chapters().isEmpty()) {
-                int count = book.chapters().get(chapterIdx).entries().size();
-                if (this.entryIdx + 1 < count) {
-                    selectEntry(this.chapterIdx, this.entryIdx + 1);
+                CodexBookData.Chapter activeCh = book.chapters().get(this.chapterIdx);
+                int nextEntryIdx = CodexProgressionGuide.stepVisibleEntryIndex(
+                        activeCh,
+                        this.entryIdx,
+                        keyCode == GLFW.GLFW_KEY_UP ? -1 : 1,
+                        MycelialCodexBookScreen::isGateUnlocked,
+                        canUseAdminFeatures());
+                if (nextEntryIdx != this.entryIdx) {
+                    selectEntry(this.chapterIdx, nextEntryIdx);
                     return true;
                 }
             }
@@ -1532,6 +1542,9 @@ public class MycelialCodexBookScreen extends Screen {
         if (gate.startsWith("strain_count:")) {
             return Component.translatable("gui.mycelialmind.codex.locked.strain_count", parseGateCount(gate, 1));
         }
+        if (gate.startsWith("secret_count:")) {
+            return Component.translatable("gui.mycelialmind.codex.locked.secret_count", parseGateCount(gate, 1));
+        }
         return switch (gate) {
             case "act_2" -> Component.translatable("gui.mycelialmind.codex.locked.act_2");
             case "act_3" -> Component.translatable("gui.mycelialmind.codex.locked.act_3");
@@ -1698,7 +1711,8 @@ public class MycelialCodexBookScreen extends Screen {
                     graphics, this.font, atlas, page, contentX, textY, contentW, mouseX, mouseY, pulse);
         }
 
-        if (page.isSpoiler() && !showSpoilers) {
+        if (shouldMaskSpoilerPage(
+                page.isSpoiler(), this.showSpoilers, canUseAdminFeatures(), entry.unlockGate(), true)) {
             graphics.fill(contentX, textY, contentX + contentW, textY + 26, 0xAA2A1810);
             graphics.renderOutline(contentX, textY, contentW, 26, 0xFFFFB703);
             List<FormattedCharSequence> spLines =
@@ -1810,6 +1824,18 @@ public class MycelialCodexBookScreen extends Screen {
         String prefix = this.previewActOverride >= 0 ? "[Vista] " : "";
         String statText = prefix + tierLabel.getString() + " (" + Math.round(threatLevel) + "%)";
         drawScaledText(graphics, Component.literal(statText), x, y + 5, width, MycelialUiPalette.TEXT_MUTED, false);
+    }
+
+    public static boolean shouldMaskSpoilerPage(
+            boolean isSpoilerPage,
+            boolean showSpoilers,
+            boolean adminMode,
+            @Nullable String entryUnlockGate,
+            boolean entryUnlocked) {
+        if (!isSpoilerPage || showSpoilers) {
+            return false;
+        }
+        return !(!adminMode && entryUnlocked && "secret_spoiler".equals(entryUnlockGate));
     }
 
     /**
