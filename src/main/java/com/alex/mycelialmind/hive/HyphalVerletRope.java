@@ -22,6 +22,50 @@ public final class HyphalVerletRope {
     public static final double DEFAULT_DAMPING = 0.94D;
     public static final int DEFAULT_CONSTRAINT_ITERATIONS = 5;
     public static final double DEFAULT_MAX_TENSION_RATIO = 1.65D;
+    public static final double MAX_NODE_SPEED = 0.65D;
+    public static final double DEFAULT_STRETCH_DAMPING = 0.12D;
+
+    /** Reusable zero-GC primitive workspace for {@link #stepVerletAdvanced}. */
+    public static final class SolverWorkspace {
+        double[] px = new double[0];
+        double[] py = new double[0];
+        double[] pz = new double[0];
+        double[] ox = new double[0];
+        double[] oy = new double[0];
+        double[] oz = new double[0];
+        double[] invMass = new double[0];
+        boolean[] nodeHitSolid = new boolean[0];
+        double[] nodeFriction = new double[0];
+        double[] nodePushX = new double[0];
+        double[] nodePushY = new double[0];
+        double[] nodePushZ = new double[0];
+        final double[] fluidOut = new double[6];
+        final double[] colOut = new double[4];
+
+        void ensureCapacity(int n) {
+            if (px.length < n) {
+                px = new double[n];
+                py = new double[n];
+                pz = new double[n];
+                ox = new double[n];
+                oy = new double[n];
+                oz = new double[n];
+                invMass = new double[n];
+                nodeHitSolid = new boolean[n];
+                nodeFriction = new double[n];
+                nodePushX = new double[n];
+                nodePushY = new double[n];
+                nodePushZ = new double[n];
+            }
+            for (int i = 0; i < n; i++) {
+                nodeHitSolid[i] = false;
+                nodeFriction[i] = 0.0D;
+                nodePushX[i] = 0.0D;
+                nodePushY[i] = 0.0D;
+                nodePushZ[i] = 0.0D;
+            }
+        }
+    }
 
     public record SplitResult(Vec3[] rootSegment, Vec3[] severedSegment) {}
 
@@ -127,6 +171,111 @@ public final class HyphalVerletRope {
         return smooth;
     }
 
+    /** Computes a Catmull-Rom visual spline passing smoothly through every physical node. */
+    public static Vec3[] catmullRomVisualNodes(Vec3[] nodes, int subdivisionsPerSegment) {
+        int n = nodes.length;
+        if (n < 3) {
+            return nodes.clone();
+        }
+        int sub = Math.max(1, Math.min(4, subdivisionsPerSegment));
+        if (sub == 1) {
+            return nodes.clone();
+        }
+        Vec3[] out = new Vec3[(n - 1) * sub + 1];
+        int idx = 0;
+        for (int i = 0; i < n - 1; i++) {
+            Vec3 p0 = i == 0 ? nodes[0] : nodes[i - 1];
+            Vec3 p1 = nodes[i];
+            Vec3 p2 = nodes[i + 1];
+            Vec3 p3 = (i + 2 >= n) ? nodes[n - 1] : nodes[i + 2];
+            out[idx++] = p1;
+            for (int s = 1; s < sub; s++) {
+                double t = s / (double) sub;
+                double t2 = t * t;
+                double t3 = t2 * t;
+                double x = 0.5D
+                        * ((2.0D * p1.x)
+                                + (-p0.x + p2.x) * t
+                                + (2.0D * p0.x - 5.0D * p1.x + 4.0D * p2.x - p3.x) * t2
+                                + (-p0.x + 3.0D * p1.x - 3.0D * p2.x + p3.x) * t3);
+                double y = 0.5D
+                        * ((2.0D * p1.y)
+                                + (-p0.y + p2.y) * t
+                                + (2.0D * p0.y - 5.0D * p1.y + 4.0D * p2.y - p3.y) * t2
+                                + (-p0.y + 3.0D * p1.y - 3.0D * p2.y + p3.y) * t3);
+                double z = 0.5D
+                        * ((2.0D * p1.z)
+                                + (-p0.z + p2.z) * t
+                                + (2.0D * p0.z - 5.0D * p1.z + 4.0D * p2.z - p3.z) * t2
+                                + (-p0.z + 3.0D * p1.z - 3.0D * p2.z + p3.z) * t3);
+                out[idx++] = new Vec3(x, y, z);
+            }
+        }
+        out[idx] = nodes[n - 1];
+        return out;
+    }
+
+    /** Rejects Catmull-Rom subdivisions that deviate from physical segments or clip through solid terrain. */
+    public static Vec3[] safeCatmullRomVisualNodes(
+            Vec3[] physical, int subdivisions, double maxDeviation, BiPredicate<Vec3, Vec3> clearSegment) {
+        if (physical.length < 3 || subdivisions <= 1) {
+            return physical.clone();
+        }
+        Vec3[] smooth = catmullRomVisualNodes(physical, subdivisions);
+        double limitSq = maxDeviation * maxDeviation;
+        int segmentCount = physical.length - 1;
+        for (int sample = 0; sample < smooth.length; sample++) {
+            Vec3 point = smooth[sample];
+            boolean withinRange = false;
+            int first = Math.min(segmentCount - 1, sample / Math.max(1, subdivisions));
+            for (int offset = 0; offset < segmentCount; offset++) {
+                int i = (first + offset) % segmentCount;
+                Vec3 delta = physical[i + 1].subtract(physical[i]);
+                double lengthSq = delta.lengthSqr();
+                double t = lengthSq < 1.0E-12D
+                        ? 0.0D
+                        : Mth.clamp(point.subtract(physical[i]).dot(delta) / lengthSq, 0.0D, 1.0D);
+                if (point.distanceToSqr(physical[i].add(delta.scale(t))) <= limitSq) {
+                    withinRange = true;
+                    break;
+                }
+            }
+            if (!withinRange) {
+                return physical.clone();
+            }
+        }
+        for (int i = 0; i < smooth.length - 1; i++) {
+            if (!clearSegment.test(smooth[i], smooth[i + 1])) {
+                return physical.clone();
+            }
+        }
+        return smooth;
+    }
+
+    /** Selects 3D tube polygon sides by squared camera distance (6 close, 4 mid, 2 crossed far). */
+    public static int selectTubeSidesForDistanceSq(double distSq) {
+        if (!Double.isFinite(distSq) || distSq <= 400.0D) {
+            return 6;
+        }
+        if (distSq <= 2304.0D) {
+            return 4;
+        }
+        return 2;
+    }
+
+    /** Spatially varying 3D wind gust acceleration per strand node. */
+    public static Vec3 computeSpatialWind(int nodeIndex, double phase, double amplitude) {
+        if (!Double.isFinite(amplitude) || amplitude <= 1.0E-7D) {
+            return Vec3.ZERO;
+        }
+        double localPhase = phase - nodeIndex * 0.45D;
+        double gust = 0.65D + 0.35D * Math.sin(phase * 0.23D);
+        return new Vec3(
+                Math.sin(localPhase) * amplitude * gust,
+                Math.sin(localPhase * 1.3D) * amplitude * 0.15D,
+                Math.cos(localPhase * 0.77D) * amplitude * gust);
+    }
+
     /** Route strands need enough slack to bend on the ground, where gravity cannot create sag. */
     public static double effectiveRestLength(double savedLength, boolean route, boolean pinnedAtBothEnds) {
         double length = Double.isFinite(savedLength) ? Math.max(0.5D, savedLength) : 0.5D;
@@ -149,6 +298,22 @@ public final class HyphalVerletRope {
         for (int i = 0; i < n; i++) {
             double t = i / (double) (n - 1);
             nodes[i] = anchorA.lerp(anchorB, t);
+        }
+        return nodes;
+    }
+
+    /** Initializes a suspended strand along a natural parabolic catenary to avoid initial drop bounce. */
+    public static Vec3[] initCatenary(Vec3 anchorA, Vec3 anchorB, int nodeCount, double restLength) {
+        int n = Math.max(MIN_NODE_COUNT, Math.min(MAX_NODE_COUNT, nodeCount));
+        double span = anchorA.distanceTo(anchorB);
+        double sag = (span > 0.25D && Double.isFinite(restLength) && restLength > span)
+                ? Math.min(span * 0.35D, Math.sqrt(restLength * restLength - span * span) * 0.38D)
+                : 0.0D;
+        Vec3[] nodes = new Vec3[n];
+        for (int i = 0; i < n; i++) {
+            double t = i / (double) (n - 1);
+            double drop = 4.0D * t * (1.0D - t) * sag;
+            nodes[i] = anchorA.lerp(anchorB, t).subtract(0.0D, drop, 0.0D);
         }
         return nodes;
     }
@@ -290,6 +455,57 @@ public final class HyphalVerletRope {
             @Nullable FluidSampler fluidSampler,
             float bolusPhase,
             float bolusStrength) {
+        return stepVerletAdvanced(
+                pos,
+                prevPos,
+                anchorA,
+                anchorB,
+                pinStart,
+                pinEnd,
+                restSegmentLen,
+                gravity,
+                damping,
+                bendingStiffness,
+                windAccel,
+                0.0D,
+                0.0D,
+                constraintIterations,
+                1,
+                DEFAULT_STRETCH_DAMPING,
+                surfaceCollider,
+                fluidSampler,
+                bolusPhase,
+                bolusStrength,
+                null);
+    }
+
+    /**
+     * Advances a Verlet strand using a zero-GC {@link SolverWorkspace}, adaptive sub-stepping,
+     * velocity clamping, Rayleigh longitudinal stretch damping, spatially varying wind gusts,
+     * mid-segment corner protection, peristaltic mass waves, and fluid buoyancy/viscosity/current.
+     */
+    public static StepOutcome stepVerletAdvanced(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            Vec3 anchorA,
+            Vec3 anchorB,
+            boolean pinStart,
+            boolean pinEnd,
+            double restSegmentLen,
+            double gravity,
+            double damping,
+            double bendingStiffness,
+            @Nullable Vec3 windAccel,
+            double windPhase,
+            double windAmplitude,
+            int constraintIterations,
+            int substeps,
+            double stretchDamping,
+            @Nullable SurfaceCollider surfaceCollider,
+            @Nullable FluidSampler fluidSampler,
+            float bolusPhase,
+            float bolusStrength,
+            @Nullable SolverWorkspace workspace) {
         int n = pos.length;
         if (n < MIN_NODE_COUNT || prevPos.length != n) {
             return new StepOutcome(false, false, false, 1.0D, 0, 0.0D, false);
@@ -297,28 +513,46 @@ public final class HyphalVerletRope {
         double safeSeg = Math.max(0.05D, restSegmentLen);
         double safeDamping = Math.max(0.0D, Math.min(0.999D, damping));
         double safeBend = Double.isFinite(bendingStiffness) ? Math.max(0.0D, Math.min(0.8D, bendingStiffness)) : 0.0D;
+        double safeStretchDamp = Double.isFinite(stretchDamping) ? Mth.clamp(stretchDamping, 0.0D, 0.45D) : 0.0D;
         Vec3 safeWind = windAccel != null ? windAccel : Vec3.ZERO;
+        boolean hasSpatialWind = Double.isFinite(windAmplitude) && windAmplitude > 1.0E-7D;
         boolean hasBolus = Float.isFinite(bolusPhase)
                 && bolusPhase >= 0.0F
                 && Float.isFinite(bolusStrength)
                 && bolusStrength > 1.0E-4F;
         double bolusNode = hasBolus ? Mth.clamp(bolusPhase, 0.0F, 1.0F) * (n - 1) : -10.0D;
 
-        double[] px = new double[n];
-        double[] py = new double[n];
-        double[] pz = new double[n];
-        double[] ox = new double[n];
-        double[] oy = new double[n];
-        double[] oz = new double[n];
-        double[] invMass = new double[n];
+        SolverWorkspace ws = workspace != null ? workspace : new SolverWorkspace();
+        ws.ensureCapacity(n);
+        double[] px = ws.px;
+        double[] py = ws.py;
+        double[] pz = ws.pz;
+        double[] ox = ws.ox;
+        double[] oy = ws.oy;
+        double[] oz = ws.oz;
+        double[] invMass = ws.invMass;
+        boolean[] nodeHitSolid = ws.nodeHitSolid;
+        double[] nodeFriction = ws.nodeFriction;
+        double[] nodePushX = ws.nodePushX;
+        double[] nodePushY = ws.nodePushY;
+        double[] nodePushZ = ws.nodePushZ;
+        double[] fluidOut = ws.fluidOut;
+        double[] colOut = ws.colOut;
+
+        int steps = Mth.clamp(substeps, 1, 2);
+        double dt = 1.0D / steps;
+        double dtSq = dt * dt;
+        double subDamp = Math.pow(safeDamping, dt);
+        double maxSubSpeed = MAX_NODE_SPEED * dt;
+        double maxSubSpeedSq = maxSubSpeed * maxSubSpeed;
 
         for (int i = 0; i < n; i++) {
             px[i] = pos[i].x;
             py[i] = pos[i].y;
             pz[i] = pos[i].z;
-            ox[i] = prevPos[i].x;
-            oy[i] = prevPos[i].y;
-            oz[i] = prevPos[i].z;
+            ox[i] = px[i] - (px[i] - prevPos[i].x) * dt;
+            oy[i] = py[i] - (py[i] - prevPos[i].y) * dt;
+            oz[i] = pz[i] - (pz[i] - prevPos[i].z) * dt;
             boolean pinned = (i == 0 && pinStart) || (i == n - 1 && pinEnd);
             if (pinned) {
                 invMass[i] = 0.0D;
@@ -338,68 +572,198 @@ public final class HyphalVerletRope {
 
         boolean inFluid = false;
         boolean inHazardFluid = false;
-        double[] fluidOut = new double[6];
-
-        for (int i = 0; i < n; i++) {
-            if (invMass[i] == 0.0D) {
-                Vec3 pin = i == 0 ? anchorA : anchorB;
-                px[i] = pin.x;
-                py[i] = pin.y;
-                pz[i] = pin.z;
-                ox[i] = pin.x;
-                oy[i] = pin.y;
-                oz[i] = pin.z;
-            } else {
-                double vx = (px[i] - ox[i]) * safeDamping;
-                double vy = (py[i] - oy[i]) * safeDamping;
-                double vz = (pz[i] - oz[i]) * safeDamping;
-                double localGravity = gravity;
-                if (hasBolus) {
-                    double d = Math.abs(i - bolusNode);
-                    if (d < 1.8D) {
-                        double w = 1.0D - d / 1.8D;
-                        localGravity *= 1.0D + 0.35D * w * bolusStrength;
-                    }
-                }
-                double ax = safeWind.x;
-                double ay = safeWind.y - localGravity;
-                double az = safeWind.z;
-
-                if (fluidSampler != null && fluidSampler.sample(px[i], py[i], pz[i], fluidOut)) {
-                    inFluid = true;
-                    if (fluidOut[5] > 0.05D) {
-                        inHazardFluid = true;
-                    }
-                    double visc = Mth.clamp(fluidOut[4], 0.50D, 1.0D);
-                    vx *= visc;
-                    vy *= visc;
-                    vz *= visc;
-                    ax += fluidOut[0] * 0.025D;
-                    ay += fluidOut[1] * 0.025D + fluidOut[3];
-                    az += fluidOut[2] * 0.025D;
-                }
-
-                ox[i] = px[i];
-                oy[i] = py[i];
-                oz[i] = pz[i];
-                px[i] += vx + ax;
-                py[i] += vy + ay;
-                pz[i] += vz + az;
-            }
-        }
-
         boolean touchedSolid = false;
         boolean tipTouchedSolid = false;
-        boolean[] nodeHitSolid = new boolean[n];
-        double[] nodeFriction = new double[n];
-        double[] nodePushX = new double[n];
-        double[] nodePushY = new double[n];
-        double[] nodePushZ = new double[n];
-        double[] colOut = new double[4];
         int iterations = Math.max(1, constraintIterations);
+        int subIters = steps > 1 ? Math.max(2, (iterations + 1) / 2) : iterations;
         double minChord = safeSeg * 1.85D;
 
-        for (int iter = 0; iter < iterations; iter++) {
+        for (int step = 0; step < steps; step++) {
+            for (int i = 0; i < n; i++) {
+                nodeHitSolid[i] = false;
+                nodeFriction[i] = 0.0D;
+                nodePushX[i] = 0.0D;
+                nodePushY[i] = 0.0D;
+                nodePushZ[i] = 0.0D;
+                if (invMass[i] == 0.0D) {
+                    Vec3 pin = i == 0 ? anchorA : anchorB;
+                    px[i] = pin.x;
+                    py[i] = pin.y;
+                    pz[i] = pin.z;
+                    ox[i] = pin.x;
+                    oy[i] = pin.y;
+                    oz[i] = pin.z;
+                } else {
+                    double vx = (px[i] - ox[i]) * subDamp;
+                    double vy = (py[i] - oy[i]) * subDamp;
+                    double vz = (pz[i] - oz[i]) * subDamp;
+                    double speedSq = vx * vx + vy * vy + vz * vz;
+                    if (speedSq > maxSubSpeedSq) {
+                        double scale = maxSubSpeed / Math.sqrt(speedSq);
+                        vx *= scale;
+                        vy *= scale;
+                        vz *= scale;
+                    }
+
+                    double localGravity = gravity;
+                    if (hasBolus) {
+                        double d = Math.abs(i - bolusNode);
+                        if (d < 1.8D) {
+                            double w = 1.0D - d / 1.8D;
+                            localGravity *= 1.0D + 0.35D * w * bolusStrength;
+                        }
+                    }
+
+                    double ax = safeWind.x;
+                    double ay = safeWind.y - localGravity;
+                    double az = safeWind.z;
+                    if (hasSpatialWind) {
+                        Vec3 sw = computeSpatialWind(i, windPhase, windAmplitude);
+                        ax += sw.x;
+                        ay += sw.y;
+                        az += sw.z;
+                    }
+
+                    if (fluidSampler != null && fluidSampler.sample(px[i], py[i], pz[i], fluidOut)) {
+                        inFluid = true;
+                        if (fluidOut[5] > 0.05D) {
+                            inHazardFluid = true;
+                        }
+                        double visc = Mth.clamp(fluidOut[4], 0.50D, 1.0D);
+                        double subVisc = steps > 1 ? Math.pow(visc, dt) : visc;
+                        vx *= subVisc;
+                        vy *= subVisc;
+                        vz *= subVisc;
+                        ax += fluidOut[0] * 0.025D;
+                        ay += fluidOut[1] * 0.025D + fluidOut[3];
+                        az += fluidOut[2] * 0.025D;
+                    }
+
+                    ox[i] = px[i];
+                    oy[i] = py[i];
+                    oz[i] = pz[i];
+                    px[i] += vx + ax * dtSq;
+                    py[i] += vy + ay * dtSq;
+                    pz[i] += vz + az * dtSq;
+                }
+            }
+
+            for (int iter = 0; iter < subIters; iter++) {
+                if (pinStart) {
+                    px[0] = anchorA.x;
+                    py[0] = anchorA.y;
+                    pz[0] = anchorA.z;
+                }
+                if (pinEnd) {
+                    px[n - 1] = anchorB.x;
+                    py[n - 1] = anchorB.y;
+                    pz[n - 1] = anchorB.z;
+                }
+
+                for (int i = 0; i < n - 1; i++) {
+                    double wSum = invMass[i] + invMass[i + 1];
+                    if (wSum <= 0.0D) {
+                        continue;
+                    }
+                    double dx = px[i + 1] - px[i];
+                    double dy = py[i + 1] - py[i];
+                    double dz = pz[i + 1] - pz[i];
+                    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    if (dist < 1.0E-6D) {
+                        continue;
+                    }
+                    double diff = (dist - safeSeg) / dist;
+                    double wA = invMass[i] / wSum;
+                    double wB = invMass[i + 1] / wSum;
+                    px[i] += dx * diff * wA;
+                    py[i] += dy * diff * wA;
+                    pz[i] += dz * diff * wA;
+                    px[i + 1] -= dx * diff * wB;
+                    py[i + 1] -= dy * diff * wB;
+                    pz[i + 1] -= dz * diff * wB;
+                }
+
+                if (safeBend > 1.0E-4D && n >= 3) {
+                    for (int i = 0; i < n - 2; i++) {
+                        double dx = px[i + 2] - px[i];
+                        double dy = py[i + 2] - py[i];
+                        double dz = pz[i + 2] - pz[i];
+                        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                        if (dist < minChord && dist > 1.0E-6D) {
+                            double wSum = invMass[i] + invMass[i + 2];
+                            if (wSum > 0.0D) {
+                                double push = ((minChord - dist) / dist) * safeBend * 0.35D;
+                                double wA = invMass[i] / wSum;
+                                double wB = invMass[i + 2] / wSum;
+                                px[i] -= dx * push * wA;
+                                py[i] -= dy * push * wA;
+                                pz[i] -= dz * push * wA;
+                                px[i + 2] += dx * push * wB;
+                                py[i + 2] += dy * push * wB;
+                                pz[i + 2] += dz * push * wB;
+                            }
+                            if (invMass[i + 1] > 0.0D) {
+                                double midX = (px[i] + px[i + 2]) * 0.5D;
+                                double midY = (py[i] + py[i + 2]) * 0.5D;
+                                double midZ = (pz[i] + pz[i + 2]) * 0.5D;
+                                double pull = safeBend * 0.15D;
+                                px[i + 1] += (midX - px[i + 1]) * pull;
+                                py[i + 1] += (midY - py[i + 1]) * pull;
+                                pz[i + 1] += (midZ - pz[i + 1]) * pull;
+                            }
+                        }
+                    }
+                }
+
+                if (surfaceCollider != null) {
+                    for (int i = 0; i < n; i++) {
+                        if (invMass[i] == 0.0D) {
+                            continue;
+                        }
+                        if (surfaceCollider.resolve(px[i], py[i], pz[i], colOut)) {
+                            double nx = colOut[0];
+                            double ny = colOut[1];
+                            double nz = colOut[2];
+                            nodePushX[i] += nx - px[i];
+                            nodePushY[i] += ny - py[i];
+                            nodePushZ[i] += nz - pz[i];
+                            px[i] = nx;
+                            py[i] = ny;
+                            pz[i] = nz;
+                            touchedSolid = true;
+                            nodeHitSolid[i] = true;
+                            nodeFriction[i] = Math.max(nodeFriction[i], Mth.clamp(colOut[3], 0.0D, 0.95D));
+                            if (i == n - 1) {
+                                tipTouchedSolid = true;
+                            }
+                        }
+                    }
+                    for (int i = 0; i < n - 1; i++) {
+                        double wSum = invMass[i] + invMass[i + 1];
+                        if (wSum <= 0.0D) {
+                            continue;
+                        }
+                        double mx = (px[i] + px[i + 1]) * 0.5D;
+                        double my = (py[i] + py[i + 1]) * 0.5D;
+                        double mz = (pz[i] + pz[i + 1]) * 0.5D;
+                        if (surfaceCollider.resolve(mx, my, mz, colOut)) {
+                            double dx = (colOut[0] - mx) * 1.15D;
+                            double dy = (colOut[1] - my) * 1.15D;
+                            double dz = (colOut[2] - mz) * 1.15D;
+                            double wA = invMass[i] / wSum;
+                            double wB = invMass[i + 1] / wSum;
+                            px[i] += dx * wA;
+                            py[i] += dy * wA;
+                            pz[i] += dz * wA;
+                            px[i + 1] += dx * wB;
+                            py[i + 1] += dy * wB;
+                            pz[i + 1] += dz * wB;
+                            touchedSolid = true;
+                        }
+                    }
+                }
+            }
+
             if (pinStart) {
                 px[0] = anchorA.x;
                 py[0] = anchorA.y;
@@ -411,147 +775,75 @@ public final class HyphalVerletRope {
                 pz[n - 1] = anchorB.z;
             }
 
-            for (int i = 0; i < n - 1; i++) {
-                double wSum = invMass[i] + invMass[i + 1];
-                if (wSum <= 0.0D) {
-                    continue;
-                }
-                double dx = px[i + 1] - px[i];
-                double dy = py[i + 1] - py[i];
-                double dz = pz[i + 1] - pz[i];
-                double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                if (dist < 1.0E-6D) {
-                    continue;
-                }
-                double diff = (dist - safeSeg) / dist;
-                double wA = invMass[i] / wSum;
-                double wB = invMass[i + 1] / wSum;
-                px[i] += dx * diff * wA;
-                py[i] += dy * diff * wA;
-                pz[i] += dz * diff * wA;
-                px[i + 1] -= dx * diff * wB;
-                py[i + 1] -= dy * diff * wB;
-                pz[i + 1] -= dz * diff * wB;
-            }
-
-            if (safeBend > 1.0E-4D && n >= 3) {
-                for (int i = 0; i < n - 2; i++) {
-                    double dx = px[i + 2] - px[i];
-                    double dy = py[i + 2] - py[i];
-                    double dz = pz[i + 2] - pz[i];
-                    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    if (dist < minChord && dist > 1.0E-6D) {
-                        double wSum = invMass[i] + invMass[i + 2];
-                        if (wSum > 0.0D) {
-                            double push = ((minChord - dist) / dist) * safeBend * 0.35D;
-                            double wA = invMass[i] / wSum;
-                            double wB = invMass[i + 2] / wSum;
-                            px[i] -= dx * push * wA;
-                            py[i] -= dy * push * wA;
-                            pz[i] -= dz * push * wA;
-                            px[i + 2] += dx * push * wB;
-                            py[i + 2] += dy * push * wB;
-                            pz[i + 2] += dz * push * wB;
-                        }
-                        if (invMass[i + 1] > 0.0D) {
-                            double midX = (px[i] + px[i + 2]) * 0.5D;
-                            double midY = (py[i] + py[i + 2]) * 0.5D;
-                            double midZ = (pz[i] + pz[i + 2]) * 0.5D;
-                            double pull = safeBend * 0.15D;
-                            px[i + 1] += (midX - px[i + 1]) * pull;
-                            py[i + 1] += (midY - py[i + 1]) * pull;
-                            pz[i + 1] += (midZ - pz[i + 1]) * pull;
-                        }
-                    }
-                }
-            }
-
-            if (surfaceCollider != null) {
-                for (int i = 0; i < n; i++) {
-                    if (invMass[i] == 0.0D) {
-                        continue;
-                    }
-                    if (surfaceCollider.resolve(px[i], py[i], pz[i], colOut)) {
-                        double nx = colOut[0];
-                        double ny = colOut[1];
-                        double nz = colOut[2];
-                        nodePushX[i] += nx - px[i];
-                        nodePushY[i] += ny - py[i];
-                        nodePushZ[i] += nz - pz[i];
-                        px[i] = nx;
-                        py[i] = ny;
-                        pz[i] = nz;
-                        touchedSolid = true;
-                        nodeHitSolid[i] = true;
-                        nodeFriction[i] = Math.max(nodeFriction[i], Mth.clamp(colOut[3], 0.0D, 0.95D));
-                        if (i == n - 1) {
-                            tipTouchedSolid = true;
-                        }
-                    }
-                }
+            // Rayleigh longitudinal stretch damping along segments
+            if (safeStretchDamp > 1.0E-4D) {
                 for (int i = 0; i < n - 1; i++) {
                     double wSum = invMass[i] + invMass[i + 1];
                     if (wSum <= 0.0D) {
                         continue;
                     }
-                    double mx = (px[i] + px[i + 1]) * 0.5D;
-                    double my = (py[i] + py[i + 1]) * 0.5D;
-                    double mz = (pz[i] + pz[i + 1]) * 0.5D;
-                    if (surfaceCollider.resolve(mx, my, mz, colOut)) {
-                        double dx = (colOut[0] - mx) * 1.15D;
-                        double dy = (colOut[1] - my) * 1.15D;
-                        double dz = (colOut[2] - mz) * 1.15D;
-                        double wA = invMass[i] / wSum;
-                        double wB = invMass[i + 1] / wSum;
-                        px[i] += dx * wA;
-                        py[i] += dy * wA;
-                        pz[i] += dz * wA;
-                        px[i + 1] += dx * wB;
-                        py[i + 1] += dy * wB;
-                        pz[i + 1] += dz * wB;
-                        touchedSolid = true;
+                    double dx = px[i + 1] - px[i];
+                    double dy = py[i + 1] - py[i];
+                    double dz = pz[i + 1] - pz[i];
+                    double lenSq = dx * dx + dy * dy + dz * dz;
+                    if (lenSq < 1.0E-8D) {
+                        continue;
                     }
+                    double invLen = 1.0D / Math.sqrt(lenSq);
+                    double ux = dx * invLen;
+                    double uy = dy * invLen;
+                    double uz = dz * invLen;
+                    double rvx = (px[i + 1] - ox[i + 1]) - (px[i] - ox[i]);
+                    double rvy = (py[i + 1] - oy[i + 1]) - (py[i] - oy[i]);
+                    double rvz = (pz[i + 1] - oz[i + 1]) - (pz[i] - oz[i]);
+                    double relAlong = (rvx * ux + rvy * uy + rvz * uz) * safeStretchDamp;
+                    double wA = invMass[i] / wSum;
+                    double wB = invMass[i + 1] / wSum;
+                    ox[i] -= ux * relAlong * wA;
+                    oy[i] -= uy * relAlong * wA;
+                    oz[i] -= uz * relAlong * wA;
+                    ox[i + 1] += ux * relAlong * wB;
+                    oy[i + 1] += uy * relAlong * wB;
+                    oz[i + 1] += uz * relAlong * wB;
+                }
+            }
+
+            for (int i = 0; i < n; i++) {
+                if (invMass[i] == 0.0D || !nodeHitSolid[i] || nodeFriction[i] <= 1.0E-4D) {
+                    continue;
+                }
+                double fric = nodeFriction[i];
+                double vx = px[i] - ox[i];
+                double vy = py[i] - oy[i];
+                double vz = pz[i] - oz[i];
+                double pushLenSq =
+                        nodePushX[i] * nodePushX[i] + nodePushY[i] * nodePushY[i] + nodePushZ[i] * nodePushZ[i];
+                double scale = 1.0D - fric;
+                if (pushLenSq > 1.0E-10D) {
+                    double invLen = 1.0D / Math.sqrt(pushLenSq);
+                    double nrmX = nodePushX[i] * invLen;
+                    double nrmY = nodePushY[i] * invLen;
+                    double nrmZ = nodePushZ[i] * invLen;
+                    double vDotN = vx * nrmX + vy * nrmY + vz * nrmZ;
+                    double tx = vx - vDotN * nrmX;
+                    double ty = vy - vDotN * nrmY;
+                    double tz = vz - vDotN * nrmZ;
+                    ox[i] = px[i] - (vDotN * nrmX + tx * scale);
+                    oy[i] = py[i] - (vDotN * nrmY + ty * scale);
+                    oz[i] = pz[i] - (vDotN * nrmZ + tz * scale);
+                } else {
+                    ox[i] = px[i] - vx * scale;
+                    oy[i] = py[i] - vy * scale;
+                    oz[i] = pz[i] - vz * scale;
                 }
             }
         }
 
-        if (pinStart) {
-            px[0] = anchorA.x;
-            py[0] = anchorA.y;
-            pz[0] = anchorA.z;
-        }
-        if (pinEnd) {
-            px[n - 1] = anchorB.x;
-            py[n - 1] = anchorB.y;
-            pz[n - 1] = anchorB.z;
-        }
-
-        for (int i = 0; i < n; i++) {
-            if (invMass[i] == 0.0D || !nodeHitSolid[i] || nodeFriction[i] <= 1.0E-4D) {
-                continue;
-            }
-            double fric = nodeFriction[i];
-            double vx = px[i] - ox[i];
-            double vy = py[i] - oy[i];
-            double vz = pz[i] - oz[i];
-            double pushLenSq = nodePushX[i] * nodePushX[i] + nodePushY[i] * nodePushY[i] + nodePushZ[i] * nodePushZ[i];
-            double scale = 1.0D - fric;
-            if (pushLenSq > 1.0E-10D) {
-                double invLen = 1.0D / Math.sqrt(pushLenSq);
-                double nrmX = nodePushX[i] * invLen;
-                double nrmY = nodePushY[i] * invLen;
-                double nrmZ = nodePushZ[i] * invLen;
-                double vDotN = vx * nrmX + vy * nrmY + vz * nrmZ;
-                double tx = vx - vDotN * nrmX;
-                double ty = vy - vDotN * nrmY;
-                double tz = vz - vDotN * nrmZ;
-                ox[i] = px[i] - (vDotN * nrmX + tx * scale);
-                oy[i] = py[i] - (vDotN * nrmY + ty * scale);
-                oz[i] = pz[i] - (vDotN * nrmZ + tz * scale);
-            } else {
-                ox[i] = px[i] - vx * scale;
-                oy[i] = py[i] - vy * scale;
-                oz[i] = pz[i] - vz * scale;
+        if (steps > 1) {
+            for (int i = 0; i < n; i++) {
+                ox[i] = px[i] - (px[i] - ox[i]) * steps;
+                oy[i] = py[i] - (py[i] - oy[i]) * steps;
+                oz[i] = pz[i] - (pz[i] - oz[i]) * steps;
             }
         }
 

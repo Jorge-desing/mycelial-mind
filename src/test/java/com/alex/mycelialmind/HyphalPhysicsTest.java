@@ -603,4 +603,89 @@ class HyphalPhysicsTest {
         assertEquals(1.00F, symPlayer, 1.0E-4F);
         assertTrue(bareTendon < 0.65F, "Hostile tendon must strongly slow unarmored non-mycelial intruders");
     }
+
+    @Test
+    void adaptiveSubsteppingAndRayleighDampingStabilizeHighEnergyStrand() {
+        Vec3 anchorA = new Vec3(0.5D, 12.0D, 0.5D);
+        Vec3 anchorB = new Vec3(5.5D, 12.0D, 0.5D);
+        Vec3[] pos = HyphalVerletRope.initCatenary(anchorA, anchorB, 9, 5.4D);
+        Vec3[] prev = pos.clone();
+        // Inject strong downward velocity spike into midpoint
+        prev[4] = pos[4].add(0.0D, 1.2D, 0.0D);
+        HyphalVerletRope.SolverWorkspace ws = new HyphalVerletRope.SolverWorkspace();
+
+        HyphalVerletRope.StepOutcome outcome = null;
+        for (int step = 0; step < 12; step++) {
+            outcome = HyphalVerletRope.stepVerletAdvanced(
+                    pos,
+                    prev,
+                    anchorA,
+                    anchorB,
+                    true,
+                    true,
+                    0.68D,
+                    0.035D,
+                    0.94D,
+                    0.25D,
+                    Vec3.ZERO,
+                    step * 0.2D,
+                    0.004D,
+                    5,
+                    2,
+                    HyphalVerletRope.DEFAULT_STRETCH_DAMPING,
+                    null,
+                    null,
+                    -1.0F,
+                    0.0F,
+                    ws);
+        }
+        assertNotNull(outcome);
+        assertTrue(Double.isFinite(outcome.kineticEnergy()));
+        assertTrue(outcome.kineticEnergy() < 0.05D, "Substepping + Rayleigh damping must dissipate impulse smoothly");
+        assertTrue(outcome.maxSegmentStrain() < 1.35D, "Max segment strain must remain bounded under 2 substeps");
+    }
+
+    @Test
+    void initCatenaryProducesNaturalSymmetricSagAndZeroBounce() {
+        Vec3 anchorA = new Vec3(0.5D, 12.0D, 0.5D);
+        Vec3 anchorB = new Vec3(6.5D, 12.0D, 0.5D);
+        Vec3[] cat = HyphalVerletRope.initCatenary(anchorA, anchorB, 9, 6.8D);
+        assertEquals(anchorA, cat[0]);
+        assertEquals(anchorB, cat[8]);
+        assertTrue(cat[4].y < anchorA.y - 0.5D, "Catenary midpoint must start naturally sagged");
+        assertEquals(cat[2].y, cat[6].y, 1.0E-9D, "Catenary sag must be symmetric around midpoint");
+    }
+
+    @Test
+    void catmullRomVisualSplineInterpolatesPhysicalNodesAndRespectsClearance() {
+        Vec3[] nodes = {
+            new Vec3(0.0D, 10.0D, 0.0D),
+            new Vec3(1.0D, 9.6D, 0.0D),
+            new Vec3(2.0D, 9.6D, 0.0D),
+            new Vec3(3.0D, 10.0D, 0.0D)
+        };
+        Vec3[] smooth = HyphalVerletRope.catmullRomVisualNodes(nodes, 3);
+        assertEquals(10, smooth.length);
+        assertEquals(nodes[0], smooth[0]);
+        assertEquals(nodes[1], smooth[3]);
+        assertEquals(nodes[2], smooth[6]);
+        assertEquals(nodes[3], smooth[9]);
+
+        Vec3[] blocked = HyphalVerletRope.safeCatmullRomVisualNodes(nodes, 3, 0.5D, (a, b) -> false);
+        assertArrayEquals(nodes, blocked, "Blocked clearance predicate must fall back to physical nodes");
+        Vec3[] clear = HyphalVerletRope.safeCatmullRomVisualNodes(nodes, 3, 0.5D, (a, b) -> true);
+        assertEquals(10, clear.length);
+    }
+
+    @Test
+    void spatialWindGustsVaryAlongStrandAndLodSelectsTubeSidesByDistance() {
+        Vec3 w0 = HyphalVerletRope.computeSpatialWind(0, 1.2D, 0.006D);
+        Vec3 w4 = HyphalVerletRope.computeSpatialWind(4, 1.2D, 0.006D);
+        assertNotEquals(w0, w4, "Spatial wind must vary across nodes along the strand");
+        assertEquals(Vec3.ZERO, HyphalVerletRope.computeSpatialWind(2, 1.2D, 0.0D));
+
+        assertEquals(6, HyphalVerletRope.selectTubeSidesForDistanceSq(100.0D));
+        assertEquals(4, HyphalVerletRope.selectTubeSidesForDistanceSq(900.0D));
+        assertEquals(2, HyphalVerletRope.selectTubeSidesForDistanceSq(3600.0D));
+    }
 }

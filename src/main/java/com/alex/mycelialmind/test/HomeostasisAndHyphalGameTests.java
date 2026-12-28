@@ -1781,4 +1781,65 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.succeed();
                 });
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 240)
+    public static void hyphalCatenarySpawnSubstepStabilityAndSolverWorkspaceReuseWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 24, 40, 12, 26);
+        BlockPos anchorA = helper.absolutePos(new BlockPos(28, 16, 18));
+        BlockPos anchorB = anchorA.east(5);
+        AABB cleanupBox = new AABB(anchorA).inflate(10.0D, 8.0D, 10.0D);
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, anchorA.east(2), 5),
+                        "Expected entity-ticking chunks for catenary/substep/spline test."))
+                .thenExecute(() -> {
+                    for (int dx = 0; dx <= 5; dx++) {
+                        for (int dy = -6; dy <= 0; dy++) {
+                            level.removeBlock(anchorA.offset(dx, dy, 0), false);
+                        }
+                    }
+                    level.setBlockAndUpdate(anchorA, Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(anchorB, Blocks.STONE.defaultBlockState());
+
+                    var strand =
+                            new com.alex.mycelialmind.entity.HyphalVeinEntity(level, anchorA, anchorB, 9, true, 0.70F);
+                    level.addFreshEntity(strand);
+
+                    double initialMidY = strand.getMidpointNode().y;
+                    boolean catenaryStartedSagged = initialMidY < Vec3.atCenterOf(anchorA).y - 0.12D;
+
+                    // Inject high-amplitude wave to engage adaptive 2-substep solver and tick 16 times
+                    strand.injectWave(4, 0.90F);
+                    for (int t = 0; t < 16; t++) {
+                        strand.tick();
+                    }
+
+                    Vec3[] phys = strand.getNodePositions();
+                    Vec3[] spline1 = strand.resolveVisualSplineNodes(phys, 3);
+                    Vec3[] spline2 = strand.resolveVisualSplineNodes(phys, 3);
+                    boolean splineCachedAndValid = spline1.length == 25 && spline2.length == 25;
+                    boolean remainsIntact =
+                            strand.isAlive() && !strand.isRemoved() && Double.isFinite(strand.getTensionRatio());
+
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+                    level.removeBlock(anchorA, false);
+                    level.removeBlock(anchorB, false);
+                    releaseArenaChunks(level, forcedChunks);
+
+                    helper.assertTrue(catenaryStartedSagged, "Suspended strand must initialize in natural catenary");
+                    helper.assertTrue(splineCachedAndValid, "Catmull-Rom tick cache must return 25 subdivided nodes");
+                    helper.assertTrue(
+                            remainsIntact, "Adaptive substepped Verlet must remain stable after wave impulse");
+                    helper.succeed();
+                });
+    }
 }

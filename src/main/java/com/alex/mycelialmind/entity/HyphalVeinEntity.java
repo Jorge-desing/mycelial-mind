@@ -45,6 +45,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -52,6 +53,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -147,6 +150,12 @@ public class HyphalVeinEntity extends Entity {
     private long lastSeverTick = -100L;
     private int lastMaxStrainSegment = -1;
     private boolean secondaryBranch = false;
+    private final HyphalVerletRope.SolverWorkspace solverWorkspace = new HyphalVerletRope.SolverWorkspace();
+    private double lastKineticEnergy = 0.0D;
+    private double cachedWindAmplitude = 0.0020D;
+    private int cachedSplineTick = -1;
+    private boolean cachedSplineSafe = true;
+    private int cachedSplineSubdivisions = -1;
 
     public void wakePhysics() {
         this.physicsSleeping = false;
@@ -223,7 +232,14 @@ public class HyphalVeinEntity extends Entity {
         this(ModEntities.HYPHAL_VEIN.get(), level);
         Vec3 pA = computeAnchorVec(level, rootAnchor);
         Vec3 pB = computeAnchorVec(level, tipAnchor);
-        Vec3[] init = HyphalVerletRope.initLine(pA, pB, nodeCount);
+        double restLen = Math.max(1.0D, pA.distanceTo(pB)) * 1.05D;
+        BlockPos midUnder = BlockPos.containing(pA.lerp(pB, 0.5D)).below();
+        boolean suspended = level != null
+                && level.isLoaded(midUnder)
+                && !level.getBlockState(midUnder).blocksMotion();
+        Vec3[] init = suspended
+                ? HyphalVerletRope.initCatenary(pA, pB, nodeCount, restLen)
+                : HyphalVerletRope.initLine(pA, pB, nodeCount);
         configureStrand(
                 init,
                 rootAnchor,
@@ -233,7 +249,7 @@ public class HyphalVeinEntity extends Entity {
                 hasRoot,
                 hasRoot ? HyphalPhysics.MAX_NUTRIENT : 0,
                 turgor,
-                Math.max(1.0D, pA.distanceTo(pB)) * 1.05D);
+                restLen);
     }
 
     public HyphalVeinEntity(
@@ -814,6 +830,7 @@ public class HyphalVeinEntity extends Entity {
         if (!physicsSleeping) {
             outcome = stepRopeVerlet(rootA, tipB, pinA, pinB, restLen, currentTurgor);
             this.lastMaxStrainSegment = outcome.maxStrainSegmentIndex();
+            this.lastKineticEnergy = outcome.kineticEnergy();
             recenterEntity();
             if (pinA
                     && pinB
@@ -893,13 +910,59 @@ public class HyphalVeinEntity extends Entity {
         }
     }
 
+    /**
+     * Resolves Catmull-Rom visual spline nodes, caching collider clearance per tick so
+     * multi-pass/high-FPS rendering avoids redundant {@code level.clip()} raycasts.
+     */
+    public Vec3[] resolveVisualSplineNodes(Vec3[] physicalNodes, int subdivisions) {
+        if (physicalNodes.length < 3 || subdivisions <= 1) {
+            return physicalNodes;
+        }
+        if (tickCount != cachedSplineTick || subdivisions != cachedSplineSubdivisions) {
+            BlockPos rootA = getRootAnchor();
+            BlockPos tipB = getTipAnchor();
+            boolean pinA = isPinStart();
+            boolean pinB = isPinEnd();
+            Vec3[] checked = HyphalVerletRope.safeCatmullRomVisualNodes(
+                    physicalNodes, subdivisions, PICK_TOLERANCE * 0.5D, (start, end) -> {
+                        HitResult hit = level().clip(new ClipContext(
+                                start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                        if (hit.getType() == HitResult.Type.MISS) {
+                            return true;
+                        }
+                        if (hit instanceof BlockHitResult bhr) {
+                            BlockPos hp = bhr.getBlockPos();
+                            return (pinA && hp.equals(rootA)) || (pinB && hp.equals(tipB));
+                        }
+                        return false;
+                    });
+            cachedSplineSafe = (checked.length > physicalNodes.length);
+            cachedSplineTick = tickCount;
+            cachedSplineSubdivisions = subdivisions;
+            return checked;
+        }
+        return cachedSplineSafe ? HyphalVerletRope.catmullRomVisualNodes(physicalNodes, subdivisions) : physicalNodes;
+    }
+
     private HyphalVerletRope.StepOutcome stepRopeVerlet(
             BlockPos rootA, BlockPos tipB, boolean pinA, boolean pinB, double restLen, float currentTurgor) {
         Vec3 pA = computeAnchorVec(level(), rootA);
         Vec3 pB = computeAnchorVec(level(), tipB);
         double segLen = Math.max(0.08D, restLen / (double) (verletPos.length - 1));
         double phase = (tickCount + getId() * 7) * 0.08D;
-        Vec3 wind = new Vec3(Math.sin(phase) * 0.0022D, 0.0D, Math.cos(phase * 0.7D) * 0.0022D);
+        if (tickCount == 1 || tickCount % 20 == 0) {
+            BlockPos midBp = BlockPos.containing(getMidpointNode());
+            boolean sky = level().isLoaded(midBp) && level().canSeeSky(midBp);
+            this.cachedWindAmplitude =
+                    !sky ? 0.0018D : (level().isThundering() ? 0.0095D : (level().isRaining() ? 0.0062D : 0.0032D));
+        }
+        int substeps = (!pinA
+                        || !pinB
+                        || getWaveAmp() >= HyphalPhysics.WAVE_MIN_AMPLITUDE
+                        || lastKineticEnergy > 0.008D
+                        || lavaHazardTicks > 0)
+                ? 2
+                : 1;
         return HyphalVerletRope.stepVerletAdvanced(
                 verletPos,
                 verletPrevPos,
@@ -911,12 +974,17 @@ public class HyphalVeinEntity extends Entity {
                 HyphalVerletRope.effectiveGravityForTurgor(currentTurgor),
                 HyphalVerletRope.DEFAULT_DAMPING,
                 HyphalVerletRope.bendingStiffnessForTurgor(currentTurgor),
-                wind,
+                Vec3.ZERO,
+                phase,
+                cachedWindAmplitude,
                 HyphalVerletRope.constraintIterationsForTurgor(currentTurgor),
+                substeps,
+                HyphalVerletRope.DEFAULT_STRETCH_DAMPING,
                 (x, y, z, out) -> resolveVoxelCollision(rootA, tipB, pinA, pinB, x, y, z, out),
                 this::sampleFluidAt,
                 getEffectiveBolusPhase(0.0F),
-                getBolusStrength());
+                getBolusStrength(),
+                solverWorkspace);
     }
 
     private boolean resolveVoxelCollision(

@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.client.renderer;
 
 import com.alex.mycelialmind.MycelialMind;
+import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.entity.HyphalVeinEntity;
 import com.alex.mycelialmind.hive.HyphalMorphology;
 import com.alex.mycelialmind.hive.HyphalVerletRope;
@@ -16,15 +17,13 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Translucent 3D Verlet strand renderer for {@link HyphalVeinEntity}.
- * Renders smooth partialTick-interpolated crossed ribbons with continuous joint tangents,
- * per-segment block light sampling, emissive seismic wave pulses, length-scaled opacity/color,
- * dry ash desaturation when withering, and a subtle root knot marker.
+ * Volumetric 3D Verlet strand renderer for {@link HyphalVeinEntity}.
+ * Uses distance-based polygonal tube LOD (6-sided close, 4-sided mid, crossed ribbon far),
+ * tick-cached Catmull-Rom spline smoothing, smooth outward radial normals, per-vertex
+ * color/light interpolation, animated UV sap scroll, emissive pulse shell, and 3D endpoint bulbs.
  */
 public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
     private static final ResourceLocation VEIN_TEXTURE =
@@ -33,6 +32,24 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "textures/block/hyphal_vein_climb.png");
     private static final ResourceLocation ROOT_DOT_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "textures/block/hyphal_vein_dot.png");
+
+    private static final float[] HEX_COS = new float[6];
+    private static final float[] HEX_SIN = new float[6];
+    private static final float[] QUAD_COS = new float[4];
+    private static final float[] QUAD_SIN = new float[4];
+
+    static {
+        for (int i = 0; i < 6; i++) {
+            double ang = (Math.PI * 2.0D * i) / 6.0D;
+            HEX_COS[i] = (float) Math.cos(ang);
+            HEX_SIN[i] = (float) Math.sin(ang);
+        }
+        for (int i = 0; i < 4; i++) {
+            double ang = (Math.PI * 2.0D * i) / 4.0D + Math.PI * 0.25D;
+            QUAD_COS[i] = (float) Math.cos(ang);
+            QUAD_SIN[i] = (float) Math.sin(ang);
+        }
+    }
 
     public HyphalVeinRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -57,18 +74,15 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             MultiBufferSource bufferSource,
             int packedLight) {
         Vec3[] physicalNodes = entity.getInterpolatedNodePositions(partialTick);
-        Vec3[] nodes = HyphalVerletRope.safeVisualNodes(
-                physicalNodes,
-                HyphalVeinEntity.PICK_TOLERANCE * 0.5D,
-                (start, end) -> entity.level()
-                                .clip(new ClipContext(
-                                        start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity))
-                                .getType()
-                        == HitResult.Type.MISS);
+        double distSq = this.entityRenderDispatcher.distanceToSqr(entity);
+        int sides = HyphalVerletRope.selectTubeSidesForDistanceSq(distSq);
+        int subs = sides >= 6 ? 3 : (sides == 4 ? 2 : 1);
+        Vec3[] nodes = sides >= 4 ? entity.resolveVisualSplineNodes(physicalNodes, subs) : physicalNodes;
         int n = nodes.length;
         if (n < 2) {
             return;
         }
+
         Vec3 origin = entity.getPosition(partialTick);
         double totalLen = HyphalVerletRope.computeTotalLength(physicalNodes);
         float witherProgress = entity.getWitherProgress();
@@ -87,10 +101,15 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
         float wavePos = entity.getWavePos();
         float waveAmp = entity.getWaveAmp();
 
-        // Precompute smooth tangents, twist-free parallel-transport ribbon axes, and root-to-tip width taper per node
         Vec3[] unitA = new Vec3[n];
         Vec3[] unitB = new Vec3[n];
         float[] halfWidths = new float[n];
+        int[] nodeR = new int[n];
+        int[] nodeG = new int[n];
+        int[] nodeB = new int[n];
+        int[] nodeA = new int[n];
+        int[] nodeLight = new int[n];
+        float[] nodeEmissive = new float[n];
         Vec3 prevTangent = new Vec3(1.0D, 0.0D, 0.0D);
 
         for (int i = 0; i < n; i++) {
@@ -126,18 +145,49 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                     sA = tan.cross(refUp).normalize();
                 }
             }
-            Vec3 sB = tan.cross(sA).normalize();
             unitA[i] = sA;
-            unitB[i] = sB;
+            unitB[i] = tan.cross(sA).normalize();
 
             float nodeProgress = i / (float) Math.max(1, n - 1);
             halfWidths[i] = HyphalVerletRope.visualHalfWidth(
                     nutrient, nodeProgress, turgor, tensionRatio, morphology, bolusPhase, bolusStrength);
+
+            float pulse = 0.0F;
+            if (wavePos >= 0.0F && waveAmp > 0.05F) {
+                float physicalProgress = nodeProgress * (physicalNodes.length - 1);
+                float distToWave = Math.abs(physicalProgress - wavePos);
+                if (distToWave < 2.2F) {
+                    pulse = (1.0F - distToWave / 2.2F) * waveAmp;
+                }
+            }
+            float bolus = HyphalVerletRope.bolusPulseAt(nodeProgress, bolusPhase, bolusStrength);
+            nodeEmissive[i] = Math.min(1.0F, Math.max(pulse, bolus * 0.85F));
+
+            nodeR[i] =
+                    Math.min(255, Math.round(tintedBase.r() + pulse * 175.0F + bolus * (symbiotic ? 110.0F : 135.0F)));
+            nodeG[i] = Math.min(255, Math.round(tintedBase.g() + pulse * 95.0F + bolus * (symbiotic ? 165.0F : 75.0F)));
+            nodeB[i] =
+                    Math.min(255, Math.round(tintedBase.b() + pulse * 195.0F + bolus * (symbiotic ? 130.0F : 95.0F)));
+            nodeA[i] = Math.min(255, Math.round(tintedBase.a() * nutrientOpacity + (pulse + bolus * 0.5F) * 75.0F));
+
+            int baseLight = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(nodes[i]));
+            float glow = Math.max(pulse, bolus * 0.7F);
+            if (glow > 0.15F) {
+                int blk = Math.max(LightTexture.block(baseLight), Math.min(15, Math.round(glow * 15.0F)));
+                int sky = Math.max(LightTexture.sky(baseLight), Math.min(15, Math.round(glow * 12.0F)));
+                baseLight = LightTexture.pack(blk, sky);
+            }
+            nodeLight[i] = baseLight;
         }
 
         PoseStack.Pose pose = poseStack.last();
+        float uvScroll = (entity.hasActiveBolus() && !MycelialClientConfig.isReducedUiMotion())
+                ? -((entity.tickCount + partialTick) * 0.035F)
+                : 0.0F;
+        float[] cosTable = sides >= 6 ? HEX_COS : QUAD_COS;
+        float[] sinTable = sides >= 6 ? HEX_SIN : QUAD_SIN;
 
-        float accV = 0.0F;
+        float accV = uvScroll;
         for (int i = 0; i < n - 1; i++) {
             Vec3 p0 = nodes[i].subtract(origin);
             Vec3 p1 = nodes[i + 1].subtract(origin);
@@ -151,108 +201,313 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             accV += (float) (segLen * 1.5D);
             float v1 = accV;
 
-            // Luminous wave pulse and peristaltic bolus glow along the strand
-            float pulse = 0.0F;
-            if (wavePos >= 0.0F && waveAmp > 0.05F) {
-                float physicalProgress = (i + 0.5F) * (physicalNodes.length - 1) / (n - 1);
-                float distToWave = Math.abs(physicalProgress - wavePos);
-                if (distToWave < 2.2F) {
-                    pulse = (1.0F - distToWave / 2.2F) * waveAmp;
-                }
-            }
-            float segProgress = (i + 0.5F) / (float) Math.max(1, n - 1);
-            float bolus = HyphalVerletRope.bolusPulseAt(segProgress, bolusPhase, bolusStrength);
-
-            int r = Math.min(255, Math.round(tintedBase.r() + pulse * 175.0F + bolus * (symbiotic ? 110.0F : 135.0F)));
-            int g = Math.min(255, Math.round(tintedBase.g() + pulse * 95.0F + bolus * (symbiotic ? 165.0F : 75.0F)));
-            int b = Math.min(255, Math.round(tintedBase.b() + pulse * 195.0F + bolus * (symbiotic ? 130.0F : 95.0F)));
-            int a = Math.min(255, Math.round(tintedBase.a() * nutrientOpacity + (pulse + bolus * 0.5F) * 75.0F));
-
-            Vec3 midWorld = nodes[i].add(nodes[i + 1]).scale(0.5D);
-            int segLight = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(midWorld));
-            float glow = Math.max(pulse, bolus * 0.7F);
-            if (glow > 0.15F) {
-                int blk = Math.max(LightTexture.block(segLight), Math.min(15, Math.round(glow * 15.0F)));
-                int sky = Math.max(LightTexture.sky(segLight), Math.min(15, Math.round(glow * 12.0F)));
-                segLight = LightTexture.pack(blk, sky);
-            }
-
-            Vec3 off0A = unitA[i].scale(halfWidths[i]);
-            Vec3 off1A = unitA[i + 1].scale(halfWidths[i + 1]);
-            Vec3 off0B = unitB[i].scale(halfWidths[i]);
-            Vec3 off1B = unitB[i + 1].scale(halfWidths[i + 1]);
-
             ResourceLocation texture = Math.abs(dir.y) / segLen > 0.75D ? CLIMB_TEXTURE : VEIN_TEXTURE;
             VertexConsumer vc = bufferSource.getBuffer(RenderType.entityTranslucent(texture));
-            Vec3 normA = unitB[i];
-            Vec3 normB = unitA[i];
-            emitRibbonQuad(vc, pose, p0, p1, off0A, off1A, normA, v0, v1, r, g, b, a, segLight);
-            emitRibbonQuad(vc, pose, p0, p1, off0B, off1B, normB, v0, v1, r, g, b, a, segLight);
+
+            if (sides >= 4) {
+                emitVolumetricSegment(
+                        vc,
+                        pose,
+                        p0,
+                        p1,
+                        unitA[i],
+                        unitB[i],
+                        unitA[i + 1],
+                        unitB[i + 1],
+                        halfWidths[i],
+                        halfWidths[i + 1],
+                        cosTable,
+                        sinTable,
+                        v0,
+                        v1,
+                        nodeR[i],
+                        nodeG[i],
+                        nodeB[i],
+                        nodeA[i],
+                        nodeLight[i],
+                        nodeR[i + 1],
+                        nodeG[i + 1],
+                        nodeB[i + 1],
+                        nodeA[i + 1],
+                        nodeLight[i + 1]);
+            } else {
+                Vec3 off0A = unitA[i].scale(halfWidths[i]);
+                Vec3 off1A = unitA[i + 1].scale(halfWidths[i + 1]);
+                Vec3 off0B = unitB[i].scale(halfWidths[i]);
+                Vec3 off1B = unitB[i + 1].scale(halfWidths[i + 1]);
+                emitRibbonQuad(
+                        vc,
+                        pose,
+                        p0,
+                        p1,
+                        off0A,
+                        off1A,
+                        unitB[i],
+                        v0,
+                        v1,
+                        nodeR[i],
+                        nodeG[i],
+                        nodeB[i],
+                        nodeA[i],
+                        nodeLight[i],
+                        nodeR[i + 1],
+                        nodeG[i + 1],
+                        nodeB[i + 1],
+                        nodeA[i + 1],
+                        nodeLight[i + 1]);
+                emitRibbonQuad(
+                        vc,
+                        pose,
+                        p0,
+                        p1,
+                        off0B,
+                        off1B,
+                        unitA[i],
+                        v0,
+                        v1,
+                        nodeR[i],
+                        nodeG[i],
+                        nodeB[i],
+                        nodeA[i],
+                        nodeLight[i],
+                        nodeR[i + 1],
+                        nodeG[i + 1],
+                        nodeB[i + 1],
+                        nodeA[i + 1],
+                        nodeLight[i + 1]);
+            }
+
+            float maxEmissive = Math.max(nodeEmissive[i], nodeEmissive[i + 1]);
+            if (maxEmissive > 0.12F) {
+                VertexConsumer glowVc = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(VEIN_TEXTURE));
+                int ga0 = Math.round(nodeEmissive[i] * 165.0F);
+                int ga1 = Math.round(nodeEmissive[i + 1] * 165.0F);
+                int gr = symbiotic ? 90 : 210;
+                int gg = symbiotic ? 245 : 135;
+                int gb = symbiotic ? 215 : 255;
+                if (sides >= 4) {
+                    emitVolumetricSegment(
+                            glowVc,
+                            pose,
+                            p0,
+                            p1,
+                            unitA[i],
+                            unitB[i],
+                            unitA[i + 1],
+                            unitB[i + 1],
+                            halfWidths[i] * 1.14F,
+                            halfWidths[i + 1] * 1.14F,
+                            QUAD_COS,
+                            QUAD_SIN,
+                            v0,
+                            v1,
+                            gr,
+                            gg,
+                            gb,
+                            ga0,
+                            LightTexture.FULL_BRIGHT,
+                            gr,
+                            gg,
+                            gb,
+                            ga1,
+                            LightTexture.FULL_BRIGHT);
+                } else {
+                    Vec3 off0 = unitA[i].scale(halfWidths[i] * 1.14F);
+                    Vec3 off1 = unitA[i + 1].scale(halfWidths[i + 1] * 1.14F);
+                    emitRibbonQuad(
+                            glowVc,
+                            pose,
+                            p0,
+                            p1,
+                            off0,
+                            off1,
+                            unitB[i],
+                            v0,
+                            v1,
+                            gr,
+                            gg,
+                            gb,
+                            ga0,
+                            LightTexture.FULL_BRIGHT,
+                            gr,
+                            gg,
+                            gb,
+                            ga1,
+                            LightTexture.FULL_BRIGHT);
+                }
+            }
         }
 
-        // Subtle root knot marker on node 0 when strand is connected to a live Hive root
+        // 3D organic octahedral bulb at root node 0
         if (entity.hasRoot() && witherProgress < 0.85F) {
-            emitEndpointKnot(
+            emitEndpointBulb(
                     bufferSource,
                     pose,
-                    nodes[0],
+                    nodes[0].subtract(origin),
                     nodes[1].subtract(nodes[0]),
-                    origin,
                     unitA[0],
                     unitB[0],
                     halfWidths[0] * 1.45F,
-                    entity.level(),
                     tintedBase,
-                    nutrientOpacity);
+                    nutrientOpacity,
+                    nodeLight[0]);
         }
-        // Anastomosis knot marker on distal tip when fused into a vascular circuit
+        // 3D organic octahedral bulb at distal anastomosis knot
         if (entity.isAnastomosed() && witherProgress < 0.85F) {
-            emitEndpointKnot(
+            emitEndpointBulb(
                     bufferSource,
                     pose,
-                    nodes[n - 1],
+                    nodes[n - 1].subtract(origin),
                     nodes[n - 1].subtract(nodes[n - 2]),
-                    origin,
                     unitA[n - 1],
                     unitB[n - 1],
                     halfWidths[n - 1] * 1.35F,
-                    entity.level(),
                     tintedBase,
-                    nutrientOpacity);
+                    nutrientOpacity,
+                    nodeLight[n - 1]);
         }
 
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 
-    private static void emitEndpointKnot(
+    private static void emitVolumetricSegment(
+            VertexConsumer vc,
+            PoseStack.Pose pose,
+            Vec3 p0,
+            Vec3 p1,
+            Vec3 a0,
+            Vec3 b0,
+            Vec3 a1,
+            Vec3 b1,
+            float r0,
+            float r1,
+            float[] cosTable,
+            float[] sinTable,
+            float v0,
+            float v1,
+            int cr0,
+            int cg0,
+            int cb0,
+            int ca0,
+            int light0,
+            int cr1,
+            int cg1,
+            int cb1,
+            int ca1,
+            int light1) {
+        int sides = cosTable.length;
+        for (int k = 0; k < sides; k++) {
+            int next = (k + 1) % sides;
+            float u0 = k / (float) sides;
+            float u1 = (k + 1) / (float) sides;
+
+            Vec3 n0A = a0.scale(cosTable[k]).add(b0.scale(sinTable[k]));
+            Vec3 n0B = a0.scale(cosTable[next]).add(b0.scale(sinTable[next]));
+            Vec3 n1A = a1.scale(cosTable[k]).add(b1.scale(sinTable[k]));
+            Vec3 n1B = a1.scale(cosTable[next]).add(b1.scale(sinTable[next]));
+
+            vc.addVertex(pose, (float) (p0.x + n0A.x * r0), (float) (p0.y + n0A.y * r0), (float) (p0.z + n0A.z * r0))
+                    .setColor(cr0, cg0, cb0, ca0)
+                    .setUv(u0, v0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light0)
+                    .setNormal(pose, (float) n0A.x, (float) n0A.y, (float) n0A.z);
+            vc.addVertex(pose, (float) (p0.x + n0B.x * r0), (float) (p0.y + n0B.y * r0), (float) (p0.z + n0B.z * r0))
+                    .setColor(cr0, cg0, cb0, ca0)
+                    .setUv(u1, v0)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light0)
+                    .setNormal(pose, (float) n0B.x, (float) n0B.y, (float) n0B.z);
+            vc.addVertex(pose, (float) (p1.x + n1B.x * r1), (float) (p1.y + n1B.y * r1), (float) (p1.z + n1B.z * r1))
+                    .setColor(cr1, cg1, cb1, ca1)
+                    .setUv(u1, v1)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light1)
+                    .setNormal(pose, (float) n1B.x, (float) n1B.y, (float) n1B.z);
+            vc.addVertex(pose, (float) (p1.x + n1A.x * r1), (float) (p1.y + n1A.y * r1), (float) (p1.z + n1A.z * r1))
+                    .setColor(cr1, cg1, cb1, ca1)
+                    .setUv(u0, v1)
+                    .setOverlay(OverlayTexture.NO_OVERLAY)
+                    .setLight(light1)
+                    .setNormal(pose, (float) n1A.x, (float) n1A.y, (float) n1A.z);
+        }
+    }
+
+    private static void emitEndpointBulb(
             MultiBufferSource bufferSource,
             PoseStack.Pose pose,
-            Vec3 worldNode,
+            Vec3 center,
             Vec3 dirVec,
-            Vec3 origin,
             Vec3 axisA,
             Vec3 axisB,
-            float knotRadius,
-            net.minecraft.world.level.Level level,
+            float radius,
             HyphalVerletRope.StrandRgba tintedBase,
-            float nutrientOpacity) {
-        Vec3 local = worldNode.subtract(origin);
-        int knotLight = LevelRenderer.getLightColor(level, BlockPos.containing(worldNode));
-        int ka = Math.round(tintedBase.a() * nutrientOpacity * 0.92F);
+            float nutrientOpacity,
+            int packedLight) {
+        int ka = Math.round(tintedBase.a() * nutrientOpacity * 0.94F);
         int kr = Math.min(255, tintedBase.r() + 45);
         int kg = Math.min(255, tintedBase.g() + 18);
         int kb = Math.min(255, tintedBase.b() + 65);
 
-        VertexConsumer dotVc = bufferSource.getBuffer(RenderType.entityTranslucent(ROOT_DOT_TEXTURE));
-        Vec3 kx = axisA.scale(knotRadius);
-        Vec3 ky = axisB.scale(knotRadius);
-        Vec3 kz =
-                dirVec.lengthSqr() > 1.0E-6D ? dirVec.normalize().scale(knotRadius) : new Vec3(0.0D, 0.0D, knotRadius);
+        Vec3 tan = dirVec.lengthSqr() > 1.0E-6D ? dirVec.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+        Vec3 apexPos = center.add(tan.scale(radius * 1.15D));
+        Vec3 apexNeg = center.subtract(tan.scale(radius * 1.15D));
 
-        emitRibbonQuad(
-                dotVc, pose, local.subtract(kz), local.add(kz), kx, kx, axisB, 0.0F, 1.0F, kr, kg, kb, ka, knotLight);
-        emitRibbonQuad(
-                dotVc, pose, local.subtract(kz), local.add(kz), ky, ky, axisA, 0.0F, 1.0F, kr, kg, kb, ka, knotLight);
+        VertexConsumer vc = bufferSource.getBuffer(RenderType.entityTranslucent(ROOT_DOT_TEXTURE));
+        for (int k = 0; k < 4; k++) {
+            int next = (k + 1) % 4;
+            Vec3 rA = axisA.scale(QUAD_COS[k]).add(axisB.scale(QUAD_SIN[k])).scale(radius);
+            Vec3 rB =
+                    axisA.scale(QUAD_COS[next]).add(axisB.scale(QUAD_SIN[next])).scale(radius);
+            Vec3 pA = center.add(rA);
+            Vec3 pB = center.add(rB);
+            Vec3 nPos = rA.add(rB).add(tan.scale(radius)).normalize();
+            Vec3 nNeg = rA.add(rB).subtract(tan.scale(radius)).normalize();
+
+            emitTriAsQuad(vc, pose, pA, pB, apexPos, nPos, kr, kg, kb, ka, packedLight);
+            emitTriAsQuad(vc, pose, pB, pA, apexNeg, nNeg, kr, kg, kb, ka, packedLight);
+        }
+    }
+
+    private static void emitTriAsQuad(
+            VertexConsumer vc,
+            PoseStack.Pose pose,
+            Vec3 a,
+            Vec3 b,
+            Vec3 apex,
+            Vec3 normal,
+            int r,
+            int g,
+            int bCol,
+            int aCol,
+            int packedLight) {
+        float nx = (float) normal.x;
+        float ny = (float) normal.y;
+        float nz = (float) normal.z;
+        vc.addVertex(pose, (float) a.x, (float) a.y, (float) a.z)
+                .setColor(r, g, bCol, aCol)
+                .setUv(0.0F, 0.0F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, nx, ny, nz);
+        vc.addVertex(pose, (float) b.x, (float) b.y, (float) b.z)
+                .setColor(r, g, bCol, aCol)
+                .setUv(1.0F, 0.0F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, nx, ny, nz);
+        vc.addVertex(pose, (float) apex.x, (float) apex.y, (float) apex.z)
+                .setColor(r, g, bCol, aCol)
+                .setUv(0.5F, 1.0F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, nx, ny, nz);
+        vc.addVertex(pose, (float) apex.x, (float) apex.y, (float) apex.z)
+                .setColor(r, g, bCol, aCol)
+                .setUv(0.5F, 1.0F)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(packedLight)
+                .setNormal(pose, nx, ny, nz);
     }
 
     private static void emitRibbonQuad(
@@ -265,38 +520,43 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             Vec3 normal,
             float v0,
             float v1,
-            int r,
-            int g,
-            int b,
-            int a,
-            int packedLight) {
+            int r0,
+            int g0,
+            int b0,
+            int a0,
+            int light0,
+            int r1,
+            int g1,
+            int b1,
+            int a1,
+            int light1) {
         float nx = (float) normal.x;
         float ny = (float) normal.y;
         float nz = (float) normal.z;
 
         vc.addVertex(pose, (float) (p0.x - offset0.x), (float) (p0.y - offset0.y), (float) (p0.z - offset0.z))
-                .setColor(r, g, b, a)
+                .setColor(r0, g0, b0, a0)
                 .setUv(0.0F, v0)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(packedLight)
+                .setLight(light0)
                 .setNormal(pose, nx, ny, nz);
         vc.addVertex(pose, (float) (p0.x + offset0.x), (float) (p0.y + offset0.y), (float) (p0.z + offset0.z))
-                .setColor(r, g, b, a)
+                .setColor(r0, g0, b0, a0)
                 .setUv(1.0F, v0)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(packedLight)
+                .setLight(light0)
                 .setNormal(pose, nx, ny, nz);
         vc.addVertex(pose, (float) (p1.x + offset1.x), (float) (p1.y + offset1.y), (float) (p1.z + offset1.z))
-                .setColor(r, g, b, a)
+                .setColor(r1, g1, b1, a1)
                 .setUv(1.0F, v1)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(packedLight)
+                .setLight(light1)
                 .setNormal(pose, nx, ny, nz);
         vc.addVertex(pose, (float) (p1.x - offset1.x), (float) (p1.y - offset1.y), (float) (p1.z - offset1.z))
-                .setColor(r, g, b, a)
+                .setColor(r1, g1, b1, a1)
                 .setUv(0.0F, v1)
                 .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(packedLight)
+                .setLight(light1)
                 .setNormal(pose, nx, ny, nz);
     }
 }
