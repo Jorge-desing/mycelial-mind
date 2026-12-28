@@ -899,6 +899,7 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                 "mycelialmind:end_spore_spire",
                 "mycelialmind:end_spire_piece",
                 "mycelialmind:architectural_accent",
+                "mycelialmind:epigenetic_stratum",
                 "mycelialmind:fluid_clear",
                 "mycelialmind:foundation_pillar",
                 "mycelialmind:biome_degrade",
@@ -928,10 +929,10 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                             "`spore_behemoth` + 2 `colony_warden` guardians.",
                         ),
                         (
-                            "• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`):** reflejo arquitectónico "
-                            "en Micelio Profundo con plantillas `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adaptadas a tu paleta.",
-                            "• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`):** twisted architectural reflection "
-                            "in Deep Mycelium using `.nbt` templates (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adapted to your palette.",
+                            "• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** reflejo arquitectónico "
+                            "en Micelio Profundo con plantillas `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adaptadas a tu paleta y epigenética del chunk.",
+                            "• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** twisted architectural reflection "
+                            "in Deep Mycelium using `.nbt` templates (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adapted to your palette and chunk epigenetics.",
                         ),
                         (
                             "• **Nether y End:** `nether_mycelial_breach` (`nether_breach_piece`, 6 piezas Jigsaw, botín `nether_breach_reliquary`) "

@@ -51,10 +51,10 @@
         "raw": "Endgame\nMegastructures (3/5)\n• `matriarch_citadel`\n(`matriarch_citadel_pi\nece`): features\n`AMBER` & `CRIMSON`\nchapels\n(`citadel_*_chapel`),\nRoyal Apse\n(`citadel_royal_crypt`\n), and persistent\n`spore_behemoth` + 2\n`colony_warden`\nguardians."
       },
       {
-        "raw": "Endgame\nMegastructures (4/5)\n• `twisted_citadel`\n(`twisted_citadel_piece\n`,\n`architectural_accent`\n): twisted\narchitectural\nreflection in Deep\nMycelium using `.nbt`\ntemplates\n(`spire_tower`,\n`gallery_hall`,\n`vault_bunker`,"
+        "raw": "Endgame\nMegastructures (4/5)\n• `twisted_citadel`\n(`twisted_citadel_piece\n`,\n`architectural_accent`\n, `epigenetic_stratum`):\ntwisted architectural\nreflection in Deep\nMycelium using `.nbt`\ntemplates\n(`spire_tower`,\n`gallery_hall`,\n`vault_bunker`,"
       },
       {
-        "raw": "`sentinel_cloister`)\nadapted to your\npalette."
+        "raw": "`sentinel_cloister`)\nadapted to your\npalette and chunk\nepigenetics."
       },
       {
         "raw": "Endgame\nMegastructures (5/5)\n• Nether & End:\n`nether_mycelial_brea\nch`\n(`nether_breach_piec\ne`, 6 Jigsaw pieces,\n`nether_breach_reliqu\nary` loot) and\n`end_spore_spire`\n(`end_spire_piece`, 6\nouter-ring Jigsaw\npieces,\n`end_spire_vault`"

@@ -1017,7 +1017,7 @@ _Overworld, Micelio Profundo (3 biomas), Santuario, Ciudadela y Quistes_ | Puert
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.4] Megaestructuras End-Game (4/5)
 
-• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`):** reflejo arquitectónico en Micelio Profundo con plantillas `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adaptadas a tu paleta.
+• **`twisted_citadel` (`twisted_citadel_piece`, `architectural_accent`, `epigenetic_stratum`):** reflejo arquitectónico en Micelio Profundo con plantillas `.nbt` (`spire_tower`, `gallery_hall`, `vault_bunker`, `sentinel_cloister`) adaptadas a tu paleta y epigenética del chunk.
 
 #### [Libro: Cap.6 / megaestructuras_santuario_ciudadela / Pág.5] Megaestructuras End-Game (5/5)
 
