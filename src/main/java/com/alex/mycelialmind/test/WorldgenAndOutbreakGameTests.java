@@ -3244,4 +3244,60 @@ public final class WorldgenAndOutbreakGameTests {
                 "NETHER_BREACH_DEGRADE must include MycelialBiomeDegradeProcessor.");
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_sinkhole_adaptation")
+    public static void sinkholeFeatureSelectsBiomeAndDoctrineBlockStates(GameTestHelper helper) {
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectThroatAccentState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(Blocks.MOSS_BLOCK),
+                "LUSH sinkhole throat must select MOSS_BLOCK.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectThroatAccentState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DRIPSTONE,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(Blocks.DRIPSTONE_BLOCK),
+                "DRIPSTONE sinkhole throat must select DRIPSTONE_BLOCK.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectThroatAccentState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_DARK,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(Blocks.SCULK),
+                "DEEP_DARK sinkhole throat must select SCULK.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectThroatAccentState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT)
+                        .is(ModBlocks.CHITIN_PILLAR.get()),
+                "TEMPERATE + SIEGE_ASSAULT sinkhole throat must select CHITIN_PILLAR.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectThroatAccentState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                                com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY)
+                        .is(ModBlocks.ROOT_SAP_MOSS.get()),
+                "TEMPERATE + RECOVERY sinkhole throat must select ROOT_SAP_MOSS.");
+
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectCavernFloraState(
+                                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT)
+                        .is(ModBlocks.SPORE_VENT.get()),
+                "SIEGE_ASSAULT sinkhole cavern flora must select SPORE_VENT.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectCavernFloraState(
+                                com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY)
+                        .is(ModBlocks.ROOT_SAP_MOSS.get()),
+                "RECOVERY sinkhole cavern flora must select ROOT_SAP_MOSS.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectCavernFloraState(
+                                com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT)
+                        .is(ModBlocks.SPORE_BULB.get()),
+                "ADAPTIVE_HUNT sinkhole cavern flora must select SPORE_BULB.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.MycelialSinkholeFeature.selectCavernFloraState(
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get()),
+                "DORMANT sinkhole cavern flora must select BIOLUMINESCENT_MYCELIAL_CAP.");
+        helper.succeed();
+    }
 }

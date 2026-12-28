@@ -1,5 +1,6 @@
 package com.alex.mycelialmind.world;
 
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 
 /**
@@ -95,5 +96,47 @@ public final class SinkholeEcosystemEngine {
      */
     public static boolean isBreachSealed(boolean rootNodeAlive, boolean pylonProtected) {
         return !rootNodeAlive || pylonProtected;
+    }
+
+    public static String selectThroatAccentBlockId(
+            TerrainPlacementPolicy.CaveBiomeDegradeStyle style, HiveDoctrine doctrine) {
+        if (style != null) {
+            switch (style) {
+                case LUSH -> {
+                    return "minecraft:moss_block";
+                }
+                case DRIPSTONE -> {
+                    return "minecraft:dripstone_block";
+                }
+                case DEEP_DARK -> {
+                    return "minecraft:sculk";
+                }
+                case DEEP_MYCELIUM -> {
+                    return "mycelialmind:mycelial_arch_brick";
+                }
+                default -> {}
+            }
+        }
+        if (doctrine == null) {
+            return "mycelialmind:mycelial_stone";
+        }
+        return switch (doctrine) {
+            case SIEGE_ASSAULT -> "mycelialmind:chitin_pillar";
+            case RECOVERY -> "mycelialmind:root_sap_moss";
+            case ADAPTIVE_HUNT -> "mycelialmind:creeping_mycelium";
+            case DORMANT, FORAGING -> "mycelialmind:mycelial_stone";
+        };
+    }
+
+    public static String selectCavernFloraBlockId(HiveDoctrine doctrine) {
+        if (doctrine == null) {
+            return "mycelialmind:bioluminescent_mycelial_cap";
+        }
+        return switch (doctrine) {
+            case SIEGE_ASSAULT -> "mycelialmind:spore_vent";
+            case RECOVERY -> "mycelialmind:root_sap_moss";
+            case ADAPTIVE_HUNT -> "mycelialmind:spore_bulb";
+            case DORMANT, FORAGING -> "mycelialmind:bioluminescent_mycelial_cap";
+        };
     }
 }

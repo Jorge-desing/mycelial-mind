@@ -9,6 +9,8 @@ import com.alex.mycelialmind.block.RootCapShelfBlock;
 import com.alex.mycelialmind.block.RootSapMossBlock;
 import com.alex.mycelialmind.entity.RootKeeperEntity;
 import com.alex.mycelialmind.entity.SporeGliderEntity;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModEntities;
@@ -67,6 +69,42 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         return generateSinkholeAt(level, origin, random, source);
     }
 
+    public static String selectThroatAccentBlockId(
+            TerrainPlacementPolicy.CaveBiomeDegradeStyle style, HiveDoctrine doctrine) {
+        return SinkholeEcosystemEngine.selectThroatAccentBlockId(style, doctrine);
+    }
+
+    public static String selectCavernFloraBlockId(HiveDoctrine doctrine) {
+        return SinkholeEcosystemEngine.selectCavernFloraBlockId(doctrine);
+    }
+
+    public static BlockState selectThroatAccentState(
+            TerrainPlacementPolicy.CaveBiomeDegradeStyle style, HiveDoctrine doctrine) {
+        return switch (selectThroatAccentBlockId(style, doctrine)) {
+            case "minecraft:moss_block" -> Blocks.MOSS_BLOCK.defaultBlockState();
+            case "minecraft:dripstone_block" -> Blocks.DRIPSTONE_BLOCK.defaultBlockState();
+            case "minecraft:sculk" -> Blocks.SCULK.defaultBlockState();
+            case "mycelialmind:mycelial_arch_brick" -> ModBlocks.MYCELIAL_ARCH_BRICK
+                    .get()
+                    .defaultBlockState();
+            case "mycelialmind:chitin_pillar" -> ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
+            case "mycelialmind:root_sap_moss" -> ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState();
+            case "mycelialmind:creeping_mycelium" -> ModBlocks.CREEPING_MYCELIUM
+                    .get()
+                    .defaultBlockState();
+            default -> ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
+        };
+    }
+
+    public static BlockState selectCavernFloraState(HiveDoctrine doctrine) {
+        return switch (selectCavernFloraBlockId(doctrine)) {
+            case "mycelialmind:spore_vent" -> ModBlocks.SPORE_VENT.get().defaultBlockState();
+            case "mycelialmind:root_sap_moss" -> ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState();
+            case "mycelialmind:spore_bulb" -> ModBlocks.SPORE_BULB.get().defaultBlockState();
+            default -> ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get().defaultBlockState();
+        };
+    }
+
     private record SinkholePalette(
             BlockState air,
             BlockState mycelium,
@@ -80,10 +118,18 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             BlockState sporeVent,
             BlockState sapMoss,
             BlockState updraftVent,
-            BlockState water) {
-        static SinkholePalette create(BlockPos sourceNode) {
+            BlockState water,
+            BlockState throatAccent,
+            BlockState doctrineFlora) {
+        static SinkholePalette create(WorldGenLevel level, BlockPos origin, BlockPos sourceNode) {
             WorldgenFeatureSupport.SharedMycelialBlocks base =
                     WorldgenFeatureSupport.SharedMycelialBlocks.create(sourceNode);
+            BlockPos biomeProbe = new BlockPos(
+                    origin.getX(), Math.max(level.getMinBuildHeight() + 1, origin.getY() - 24), origin.getZ());
+            TerrainPlacementPolicy.CaveBiomeDegradeStyle style =
+                    TerrainPlacementPolicy.classifyCaveBiomeStyle(level.getBiome(biomeProbe));
+            HiveDoctrine doctrine =
+                    level.getLevel() instanceof ServerLevel sl ? HiveBlackboard.getDoctrine(sl) : HiveDoctrine.DORMANT;
             return new SinkholePalette(
                     Blocks.AIR.defaultBlockState(),
                     base.mycelium(),
@@ -97,7 +143,9 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                     ModBlocks.SPORE_VENT.get().defaultBlockState(),
                     ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState().setValue(RootSapMossBlock.SAP_READY, true),
                     ModBlocks.SPORE_UPDRAFT_VENT.get().defaultBlockState(),
-                    Blocks.WATER.defaultBlockState());
+                    Blocks.WATER.defaultBlockState(),
+                    selectThroatAccentState(style, doctrine),
+                    selectCavernFloraState(doctrine));
         }
     }
 
@@ -111,7 +159,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
 
-        SinkholePalette p = SinkholePalette.create(sourceNode);
+        SinkholePalette p = SinkholePalette.create(level, origin, sourceNode);
         buildSurfaceCrownAndRim(level, origin, random, p);
         buildTwilightThroat(level, origin, random, p);
         buildRootCavernVault(level, origin, random, p);
@@ -308,7 +356,10 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
         if (amberBand && random.nextFloat() < 0.16F) {
             return p.amberVein();
         }
-        return random.nextFloat() < 0.14F ? p.archBrick() : p.stone();
+        if (random.nextFloat() < 0.14F) {
+            return p.archBrick();
+        }
+        return random.nextFloat() < 0.25F ? p.throatAccent() : p.stone();
     }
 
     private static void placeThroatShelfPair(
@@ -561,7 +612,7 @@ public class MycelialSinkholeFeature extends Feature<NoneFeatureConfiguration> {
                             && isOpenAirOrReplaceable(level, floraPos)
                             && random.nextFloat() < 0.14F) {
                         WorldgenFeatureSupport.safeSetBlock(
-                                level, floraPos, random.nextFloat() < 0.65F ? p.cap() : p.sporeBulb());
+                                level, floraPos, random.nextFloat() < 0.55F ? p.doctrineFlora() : p.sporeBulb());
                     }
                 }
             }

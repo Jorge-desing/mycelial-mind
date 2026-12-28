@@ -1080,4 +1080,65 @@ class HiveWorldgenAndTerrainUnitTest {
                         1,
                         0));
     }
+
+    @Test
+    void sinkholeFeatureAdaptsThroatAndCavernFloraByBiomeAndDoctrine() {
+        assertEquals(
+                "minecraft:moss_block",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectThroatAccentBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                "minecraft:dripstone_block",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectThroatAccentBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DRIPSTONE,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                "minecraft:sculk",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectThroatAccentBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_DARK,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                "mycelialmind:mycelial_arch_brick",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectThroatAccentBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_MYCELIUM,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                "mycelialmind:chitin_pillar",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectThroatAccentBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+        assertEquals(
+                "mycelialmind:root_sap_moss",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectThroatAccentBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                        com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY));
+        assertEquals(
+                "mycelialmind:creeping_mycelium",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectThroatAccentBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                        com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT));
+        assertEquals(
+                "mycelialmind:mycelial_stone",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectThroatAccentBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+
+        assertEquals(
+                "mycelialmind:spore_vent",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectCavernFloraBlockId(
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+        assertEquals(
+                "mycelialmind:root_sap_moss",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectCavernFloraBlockId(
+                        com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY));
+        assertEquals(
+                "mycelialmind:spore_bulb",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectCavernFloraBlockId(
+                        com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT));
+        assertEquals(
+                "mycelialmind:bioluminescent_mycelial_cap",
+                com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectCavernFloraBlockId(
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+    }
 }
