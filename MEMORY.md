@@ -477,3 +477,13 @@
   - Actualizado el conteo de JUnit commiteados a `324` en `mycelial-codemode` y `scripts/mcp/README.md` tras añadir 2 pruebas en `CodexBookScreenLogicTest`.
 - **Archivos / Símbolos:** `CodexProgressionGuide`, `CodexSynapticGraphView`, `MycelialCodexBookScreen`, `CodexBookScreenLogicTest`, `es_es.json`, `en_us.json`, `Taskfile.yml`, `.github/workflows/verify.yml`, `.agents/skills/mycelial-codemode/*`, `scripts/mcp/README.md`.
 - **Verificación / Skills / Estado:** `task hooks:status`, `task verify:quick` (`CodexBookScreenLogicTest`), `HiveProgressionAndTelemetryUnitTest`, `DataGenIntegrityTest`, `@GameTest` aislados (`hyphalEcosystemPurificationAcousticsRemissionAndCodexWork`, `fieldEngramAbsorptionPersistsAndSyncs`), `run_codex_studio`, `audit_mod_assets` (`2611` claves `es_es`/`en_us`), `validate_skills`, `audit_codemode_sync` y `run_deslop_check` en verde; `task mcp:test` `89/90` (único fallo esperado por `HyphalPhysicsTest.java` sucio ajeno `+3`). Skills revisadas y sincronizadas (`mycelial-codemode`).
+
+## [2026-12-27 23:06] — Optimización sin pérdida de cobertura en Build and GameTests (CI)
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Optimizado el job `Build and GameTests` en `.github/workflows/verify.yml` manteniendo los `237` `@GameTest` en cualquier cambio de `src/main/`:
+    - Activado `cache-read-only` en `gradle/actions/setup-gradle` para pushes ordinarios en `main` salvo cambios de build/workflow (`publish_dry_run == 'true'` o `workflow_dispatch`), evitando re-subidas redundantes de caché.
+    - Añadido `.gradle/configuration-cache` al caché `moddev-artifacts-v3` (con hash de `settings.gradle` y `gradle-wrapper.properties`).
+    - Añadido `-Dorg.gradle.vfs.watch=false` a `./gradlew` en CI efímero.
+- **Archivos / Símbolos:** `.github/workflows/verify.yml`.
+- **Verificación / Skills / Estado:** `yaml.safe_load` (`YAML_OK`), `validate_skills`, `audit_codemode_sync` y `run_deslop_check` (`0` hallazgos) en verde; pendiente de verificar el run en GitHub Actions tras el push. Skills revisadas sin cambios necesarios.

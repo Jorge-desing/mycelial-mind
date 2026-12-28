@@ -164,7 +164,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' || (needs.changes.outputs.publish_dry_run != 'true' && github.event_name != 'workflow_dispatch') }}
       - name: Cache ModDev artifacts
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -172,10 +172,11 @@ jobs:
             build/moddev/artifacts
             build/moddev/minecraft_assets.properties
             .gradle/*/executionHistory
-          key: ${{ runner.os }}-moddev-artifacts-v2-${{ hashFiles('gradle.properties', 'build.gradle', 'src/main/resources/META-INF/accesstransformer.cfg') }}
+            .gradle/configuration-cache
+          key: ${{ runner.os }}-moddev-artifacts-v3-${{ hashFiles('gradle.properties', 'build.gradle', 'settings.gradle', 'gradle/wrapper/gradle-wrapper.properties', 'src/main/resources/META-INF/accesstransformer.cfg') }}
           restore-keys: |
-            ${{ runner.os }}-moddev-artifacts-v2-${{ hashFiles('gradle.properties') }}-
-            ${{ runner.os }}-moddev-artifacts-v2-
+            ${{ runner.os }}-moddev-artifacts-v3-${{ hashFiles('gradle.properties') }}-
+            ${{ runner.os }}-moddev-artifacts-v3-
       - name: Run JUnit, build, GameTests, and release dry-run
         id: gradle-verification
         shell: bash
@@ -192,7 +193,7 @@ jobs:
           if [ "$RUN_PUBLISH_DRY_RUN" = "true" ]; then
             TASKS+=(publishMods -PpublishDryRun=true)
           fi
-          ./gradlew --console=plain --max-workers=4 "-Dorg.gradle.jvmargs=-Xmx3G -XX:TieredStopAtLevel=1 -XX:+UseParallelGC" --no-daemon "${TASKS[@]}" 2>&1 | tee gradle-ci.log
+          ./gradlew --console=plain --max-workers=4 "-Dorg.gradle.jvmargs=-Xmx3G -XX:TieredStopAtLevel=1 -XX:+UseParallelGC" -Dorg.gradle.vfs.watch=false --no-daemon "${TASKS[@]}" 2>&1 | tee gradle-ci.log
           if [ "$RUN_GAMETESTS" = "true" ]; then
             grep -Eq 'All [1-9][0-9]* required tests passed' gradle-ci.log
           fi
