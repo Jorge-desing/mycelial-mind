@@ -120,12 +120,26 @@ public final class MycelialCommands {
                 .then(Commands.literal("status")
                         .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_STATUS))
                         .executes(ctx -> reportStatus(ctx.getSource())))
+                .then(Commands.literal("query")
+                        .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_STATUS))
+                        .then(Commands.argument("metric", StringArgumentType.word())
+                                .suggests(MycelialCommandSupport.suggestFrom(MycelialCommandSupport.queryMetricIds()))
+                                .executes(ctx -> queryMetricCmd(
+                                        ctx.getSource(),
+                                        StringArgumentType.getString(ctx, "metric"),
+                                        BlockPos.containing(ctx.getSource().getPosition())))
+                                .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                                        .executes(ctx -> queryMetricCmd(
+                                                ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "metric"),
+                                                BlockPosArgument.getLoadedBlockPos(ctx, "pos"))))))
                 .then(Commands.literal("reset")
                         .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .executes(ctx -> resetHive(ctx.getSource())))
                 .then(Commands.literal("stimulus")
                         .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("type", StringArgumentType.word())
+                                .suggests(MycelialCommandSupport.suggestFrom(MycelialCommandSupport.stimulusIds()))
                                 .then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.1, 500.0))
                                         .executes(ctx -> addStimulus(
                                                 ctx.getSource(),
@@ -217,6 +231,8 @@ public final class MycelialCommands {
                                 .requires(src ->
                                         MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                                 .then(Commands.argument("archetype", StringArgumentType.word())
+                                        .suggests(MycelialCommandSupport.suggestFrom(
+                                                MycelialCommandSupport.archetypeIds()))
                                         .then(Commands.argument("progress", DoubleArgumentType.doubleArg(0.0D, 100.0D))
                                                 .executes(ctx -> setAssimilationCmd(
                                                         ctx.getSource(),
@@ -280,6 +296,8 @@ public final class MycelialCommands {
                         .then(Commands.literal("reset").executes(ctx -> resetCycleCmd(ctx.getSource())))
                         .then(Commands.literal("start")
                                 .then(Commands.argument("mutators", StringArgumentType.greedyString())
+                                        .suggests(MycelialCommandSupport.suggestFrom(
+                                                MycelialCommandSupport.cycleMutatorIds()))
                                         .executes(ctx -> startCycleCmd(
                                                 ctx.getSource(), StringArgumentType.getString(ctx, "mutators"))))))
                 .then(Commands.literal("homeostasis")
@@ -325,11 +343,14 @@ public final class MycelialCommands {
                         .then(Commands.literal("clear").executes(ctx -> clearSymbiosis(ctx.getSource())))
                         .then(Commands.literal("grant")
                                 .then(Commands.argument("mutagen", StringArgumentType.word())
+                                        .suggests(
+                                                MycelialCommandSupport.suggestFrom(MycelialCommandSupport.mutagenIds()))
                                         .executes(ctx -> grantMutagen(
                                                 ctx.getSource(), StringArgumentType.getString(ctx, "mutagen"))))))
                 .then(Commands.literal("diplomacy")
                         .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("strain", StringArgumentType.word())
+                                .suggests(MycelialCommandSupport.suggestFrom(MycelialCommandSupport.strainIds()))
                                 .then(Commands.argument("value", IntegerArgumentType.integer(-100, 100))
                                         .executes(ctx -> setDiplomacyRep(
                                                 ctx.getSource(),
@@ -338,6 +359,7 @@ public final class MycelialCommands {
                 .then(Commands.literal("schism")
                         .requires(src -> MycelialPermissions.hasPermission(src, MycelialPermissions.COMMAND_ADMIN))
                         .then(Commands.argument("strain", StringArgumentType.word())
+                                .suggests(MycelialCommandSupport.suggestFrom(MycelialCommandSupport.strainIds()))
                                 .executes(ctx -> triggerSchismCommand(
                                         ctx.getSource(), StringArgumentType.getString(ctx, "strain")))))
                 .then(Commands.literal("habits")
@@ -416,6 +438,7 @@ public final class MycelialCommands {
                         .then(Commands.literal("status").executes(ctx -> reportColonyStatus(ctx.getSource())))
                         .then(Commands.literal("spawn")
                                 .then(Commands.argument("caste", StringArgumentType.word())
+                                        .suggests(MycelialCommandSupport.suggestFrom(MycelialCommandSupport.casteIds()))
                                         .executes(ctx -> spawnColonySymbiontCmd(
                                                 ctx.getSource(), StringArgumentType.getString(ctx, "caste")))))
                         .then(Commands.literal("upgrade").executes(ctx -> upgradeColonyCmd(ctx.getSource())))
@@ -599,7 +622,9 @@ public final class MycelialCommands {
                         new VerifyCheck("dimension_progression", MycelialCommands::verifyDimensionProgression),
                         new VerifyCheck("cycles", MycelialCommands::verifyCycles),
                         new VerifyCheck("colony", MycelialCommands::verifyColony),
-                        new VerifyCheck("sinkhole", MycelialCommands::verifySinkhole)));
+                        new VerifyCheck("sinkhole", MycelialCommands::verifySinkhole),
+                        new VerifyCheck("epigenetics", MycelialCommands::verifyEpigenetics),
+                        new VerifyCheck("assimilation", MycelialCommands::verifyAssimilation)));
     }
 
     private static int verifyProjectileAdaptation(CommandSourceStack source) {
@@ -3234,6 +3259,31 @@ public final class MycelialCommands {
             data.deserializeNBT(level.registryAccess(), snapshot);
             chunk.setUnsaved(true);
         }
+    }
+
+    private static int queryMetricCmd(CommandSourceStack source, String metricRaw, BlockPos pos) {
+        ServerLevel level = source.getLevel();
+        String metric = metricRaw == null ? "" : metricRaw.trim().toLowerCase(java.util.Locale.ROOT);
+        long now = level.getGameTime();
+        var data = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
+        int value;
+        switch (metric) {
+            case "threat" -> value =
+                    (int) Math.round(HiveMindSavedData.get(level).getThreatLevel());
+            case "spore" -> value = Math.round(data.getSporeSaturation());
+            case "trauma" -> value = Math.round(data.getPurificationTrauma());
+            case "assimilation" -> value = Math.round(data.getAssimilationProgress());
+            case "comparator" -> value = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(
+                    data.getAssimilatedArchetype(), data.getAssimilationProgress(), data.isAssimilationCauterized(now));
+            default -> {
+                return fail(source, "[Mycelial Query] Unknown metric: " + metricRaw);
+            }
+        }
+        source.sendSuccess(
+                () -> Component.literal(String.format("[Mycelial Query] %s=%d", metric, value))
+                        .withStyle(ChatFormatting.AQUA),
+                false);
+        return value;
     }
 
     private static int reportAssimilationStatus(CommandSourceStack source, BlockPos pos) {

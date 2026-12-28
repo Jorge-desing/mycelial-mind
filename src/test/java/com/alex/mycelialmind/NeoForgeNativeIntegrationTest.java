@@ -775,4 +775,32 @@ class NeoForgeNativeIntegrationTest {
             assertTrue(hijacked.cauterizeDurationTicks() > parasitized.cauterizeDurationTicks());
         }
     }
+
+    @Test
+    void mycelialCommandSuggestionListsAndQueryMetricsWork() {
+        var lists = java.util.List.of(
+                com.alex.mycelialmind.command.MycelialCommandSupport.stimulusIds(),
+                com.alex.mycelialmind.command.MycelialCommandSupport.archetypeIds(),
+                com.alex.mycelialmind.command.MycelialCommandSupport.mutagenIds(),
+                com.alex.mycelialmind.command.MycelialCommandSupport.strainIds(),
+                com.alex.mycelialmind.command.MycelialCommandSupport.casteIds(),
+                com.alex.mycelialmind.command.MycelialCommandSupport.cycleMutatorIds(),
+                com.alex.mycelialmind.command.MycelialCommandSupport.queryMetricIds());
+        for (var list : lists) {
+            assertFalse(list.isEmpty());
+            assertEquals(list.size(), new java.util.HashSet<>(list).size());
+            for (String item : list) {
+                assertFalse(item.isBlank());
+                assertEquals(item, item.toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+        assertEquals(
+                5,
+                com.alex.mycelialmind.command.MycelialCommandSupport.queryMetricIds()
+                        .size());
+        assertEquals(
+                com.alex.mycelialmind.hive.StimulusType.VALUES.size(),
+                com.alex.mycelialmind.command.MycelialCommandSupport.stimulusIds()
+                        .size());
+    }
 }

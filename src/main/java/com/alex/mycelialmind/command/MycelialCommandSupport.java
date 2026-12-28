@@ -1,8 +1,16 @@
 package com.alex.mycelialmind.command;
 
+import com.alex.mycelialmind.colony.SymbiontCaste;
+import com.alex.mycelialmind.hive.HiveCycleMutator;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HiveStrain;
+import com.alex.mycelialmind.hive.StimulusType;
+import com.alex.mycelialmind.hive.StructureAssimilationEngine;
 import com.alex.mycelialmind.network.HiveSyncPayload;
+import com.alex.mycelialmind.symbiosis.SymbioticMutagen;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +18,7 @@ import java.util.Set;
 import java.util.function.ToIntFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -22,13 +31,72 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Shared command messaging, block/hive snapshot restoration, and verification suite helpers for {@link MycelialCommands}.
  */
-final class MycelialCommandSupport {
+public final class MycelialCommandSupport {
 
     record SavedBlock(BlockState state, CompoundTag blockEntityData) {}
 
     record VerifyCheck(String name, ToIntFunction<CommandSourceStack> runner) {}
 
     private MycelialCommandSupport() {}
+
+    public static List<String> stimulusIds() {
+        List<String> ids = new ArrayList<>(StimulusType.VALUES.size());
+        for (StimulusType type : StimulusType.VALUES) {
+            ids.add(type.id());
+        }
+        return List.copyOf(ids);
+    }
+
+    public static List<String> archetypeIds() {
+        var values = StructureAssimilationEngine.StructureArchetype.values();
+        List<String> ids = new ArrayList<>(values.length);
+        for (var value : values) {
+            ids.add(value.id());
+        }
+        return List.copyOf(ids);
+    }
+
+    public static List<String> mutagenIds() {
+        var values = SymbioticMutagen.values();
+        List<String> ids = new ArrayList<>(values.length);
+        for (var value : values) {
+            ids.add(value.id());
+        }
+        return List.copyOf(ids);
+    }
+
+    public static List<String> strainIds() {
+        List<String> ids = new ArrayList<>(HiveStrain.VALUES.size());
+        for (HiveStrain strain : HiveStrain.VALUES) {
+            ids.add(strain.serializedName());
+        }
+        return List.copyOf(ids);
+    }
+
+    public static List<String> casteIds() {
+        List<String> ids = new ArrayList<>(SymbiontCaste.VALUES.size());
+        for (SymbiontCaste caste : SymbiontCaste.VALUES) {
+            ids.add(caste.id());
+        }
+        return List.copyOf(ids);
+    }
+
+    public static List<String> cycleMutatorIds() {
+        var values = HiveCycleMutator.values();
+        List<String> ids = new ArrayList<>(values.length);
+        for (var value : values) {
+            ids.add(value.id());
+        }
+        return List.copyOf(ids);
+    }
+
+    public static List<String> queryMetricIds() {
+        return List.of("threat", "spore", "trauma", "assimilation", "comparator");
+    }
+
+    static SuggestionProvider<CommandSourceStack> suggestFrom(List<String> candidates) {
+        return (ctx, builder) -> SharedSuggestionProvider.suggest(candidates, builder);
+    }
 
     static int fail(CommandSourceStack source, String message) {
         source.sendFailure(Component.literal(message));

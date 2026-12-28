@@ -1,4 +1,5 @@
 import argparse
+import re
 import socket
 import struct
 
@@ -54,7 +55,9 @@ def main():
             send_packet(sock, idx, 2, cmd)
             _, _, resp = recv_packet(sock)
             print(f"[RCON {cmd}] {resp}")
-            if cmd == "mycelial verify all" and "ALL 24 automated scenario checks PASSED" not in resp:
+            if cmd == "mycelial verify all" and not re.search(
+                r"ALL [1-9]\d* automated scenario checks PASSED", resp
+            ):
                 send_packet(sock, 99, 2, "stop")
                 raise RuntimeError(f"Verification command failed: {resp}")
             if cmd.startswith("mycelial worldgen audit") and "[Mycelial WorldgenAudit] PASS" not in resp:

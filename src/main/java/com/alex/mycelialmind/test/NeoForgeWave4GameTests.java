@@ -709,6 +709,19 @@ public final class NeoForgeWave4GameTests {
                     analogSignal > 0,
                     "Assimilated hostile node must emit positive comparator telemetry (got=" + analogSignal + ").");
 
+            var cmdSrc = level.getServer().createCommandSourceStack().withPosition(origin.getCenter());
+            try {
+                int queryAssim =
+                        level.getServer().getCommands().getDispatcher().execute("mycelial query assimilation", cmdSrc);
+                int queryComp =
+                        level.getServer().getCommands().getDispatcher().execute("mycelial query comparator", cmdSrc);
+                helper.assertTrue(
+                        queryAssim >= 40 && queryComp > 0,
+                        "mycelial query must return exact integer metrics for /execute store result.");
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException ex) {
+                helper.fail("Unexpected command syntax error: " + ex.getMessage());
+            }
+
             float decayed = epigenetics.applyAssimilationPassiveDecay(level.getGameTime() + 1201L, false);
             helper.assertTrue(decayed > 0.0F, "Passive decay must drain assimilation when no hostile node holds it.");
             epigenetics.advanceStructureAssimilation(
