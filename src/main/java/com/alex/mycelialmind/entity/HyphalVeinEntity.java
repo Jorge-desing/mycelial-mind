@@ -20,7 +20,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
@@ -1003,7 +1002,8 @@ public class HyphalVeinEntity extends Entity {
             if (lavaHazardTicks % 5 == 0) {
                 setTurgor(getTurgor() - 0.10F);
                 Vec3 mid = getMidpointNode();
-                serverLevel.sendParticles(ParticleTypes.SMOKE, mid.x, mid.y + 0.1D, mid.z, 2, 0.1D, 0.08D, 0.1D, 0.02D);
+                serverLevel.sendParticles(
+                        ModParticles.SPORE_MOTE.get(), mid.x, mid.y + 0.1D, mid.z, 2, 0.1D, 0.08D, 0.1D, 0.02D);
             }
             if (lavaHazardTicks >= 25) {
                 disintegrateWithSpores();
