@@ -2849,6 +2849,7 @@ public final class EntityAiAndCombatGameTests {
         var brute = helper.spawnWithNoFreeWill(ModEntities.CHITIN_BRUTE.get(), 2, 1, 2);
         var behemoth = helper.spawnWithNoFreeWill(ModEntities.SPORE_BEHEMOTH.get(), 6, 1, 5);
         try {
+            MycelialGameTestSupport.resetHive(level);
             long now = level.getGameTime();
             HiveBrain<MycelialMob> bruteBrain = brute.getHiveBrain();
             helper.assertTrue(bruteBrain != null, "ChitinBrute must have HiveBrain.");
@@ -3017,6 +3018,7 @@ public final class EntityAiAndCombatGameTests {
             return;
         }
         try {
+            MycelialGameTestSupport.resetHive(level);
             long now = level.getGameTime();
             donor.setPos(origin.getX() + 0.5D, origin.getY(), origin.getZ() + 0.5D);
             ally.setPos(origin.getX() + 4.5D, origin.getY(), origin.getZ() + 0.5D);
@@ -3188,6 +3190,7 @@ public final class EntityAiAndCombatGameTests {
             return;
         }
         try {
+            MycelialGameTestSupport.resetHive(level);
             long now = level.getGameTime();
             brute.setPos(origin.getX() + 0.5D, origin.getY(), origin.getZ() + 0.5D);
             stalker.setPos(origin.getX() + 3.5D, origin.getY(), origin.getZ() + 0.5D);
@@ -3512,6 +3515,7 @@ public final class EntityAiAndCombatGameTests {
         var s1 = helper.spawn(ModEntities.MYCELIAL_STALKER.get(), 2, 2, 2);
         var s2 = helper.spawn(ModEntities.MYCELIAL_STALKER.get(), 3, 2, 4);
         try {
+            MycelialGameTestSupport.resetHive(level);
             long now = level.getGameTime();
             s1.setTarget(player);
             s2.setTarget(player);
@@ -3570,6 +3574,7 @@ public final class EntityAiAndCombatGameTests {
                     "hiveHtnV2StalkerPlanExecutesFlankHoldStrikeAndRepairsOnBarrierBreak threw: " + ex.getMessage());
         } finally {
             HiveSquadBlackboard.clearLevel(level);
+            MycelialGameTestSupport.resetHive(level);
             com.alex.mycelialmind.entity.ai.brain.core.HiveHtnBudget.clearLevel(level);
             s1.discard();
             s2.discard();
@@ -3586,6 +3591,7 @@ public final class EntityAiAndCombatGameTests {
         com.alex.mycelialmind.entity.ColonySymbiontEntity harvester = null;
         com.alex.mycelialmind.entity.ColonySymbiontEntity sentinel = null;
         try {
+            MycelialGameTestSupport.resetHive(level);
             long now = level.getGameTime();
             var nexusBe = harness.placeNexus(nexusPos);
             var colony = nexusBe.getOrCreateColony(level);
@@ -3708,6 +3714,7 @@ public final class EntityAiAndCombatGameTests {
             return;
         }
         try {
+            MycelialGameTestSupport.resetHive(level);
             long now = level.getGameTime();
             tracker.addNode(nodeA, SynapticNodeType.RELAY);
             tracker.addNode(nodeB, SynapticNodeType.RELAY);
@@ -3820,6 +3827,7 @@ public final class EntityAiAndCombatGameTests {
             return;
         }
         try {
+            MycelialGameTestSupport.resetHive(level);
             long now = level.getGameTime();
             level.setBlockAndUpdate(nodeA, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
             level.setBlockAndUpdate(nodeB, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
