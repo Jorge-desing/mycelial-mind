@@ -120,6 +120,7 @@ public final class ModCreativeTabs {
                                 ModItems.SPORE_BEHEMOTH_SPAWN_EGG,
                                 ModItems.PURIFIER_DRONE_SPAWN_EGG,
                                 ModItems.SPORE_GLIDER_SPAWN_EGG,
+                                ModItems.SPORE_RAPTOR_SPAWN_EGG,
                                 ModItems.ROOT_KEEPER_SPAWN_EGG,
                                 ModItems.HIVE_CORE_SPAWN_EGG,
                                 ModItems.APEX_MATRIARCH_SPAWN_EGG);

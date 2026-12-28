@@ -8,6 +8,7 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.MycelialStalkerEntity;
 import com.alex.mycelialmind.entity.PyroShroomEntity;
 import com.alex.mycelialmind.entity.SporeArchitectEntity;
+import com.alex.mycelialmind.entity.SporeRaptorEntity;
 import com.alex.mycelialmind.entity.SporelingEntity;
 import com.alex.mycelialmind.entity.SynapseWeaverEntity;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveBehaviour;
@@ -19,6 +20,8 @@ import com.alex.mycelialmind.entity.ai.brain.core.HiveHtnWorldState;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveResourceChannel;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveHabitProfile;
+import com.alex.mycelialmind.hive.PlayerHabit;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
@@ -49,6 +52,7 @@ public final class HiveHtnBehaviours {
         if (mob instanceof SporeArchitectEntity) return HiveHtnDomains.ID_ARCHITECT;
         if (mob instanceof ColonyWardenEntity) return HiveHtnDomains.ID_WARDEN;
         if (mob instanceof SporelingEntity) return HiveHtnDomains.ID_SPORELING;
+        if (mob instanceof SporeRaptorEntity) return HiveHtnDomains.ID_RAPTOR;
         return HiveHtnDomains.ID_DEFAULT_HOSTILE;
     }
 
@@ -73,6 +77,8 @@ public final class HiveHtnBehaviours {
         int bwTier = HiveBlackboard.getCognitiveBandwidth(level).tier().ordinal();
         String campaignOp = HiveBlackboard.getActiveCampaignOperation(level).name();
         HiveBlackboard.PredictiveSnapshot predSnap = HiveBlackboard.getPredictiveSnapshot(level);
+        HiveHabitProfile habitProfile =
+                predSnap.habitProfile() != null ? predSnap.habitProfile() : HiveHabitProfile.EMPTY;
 
         return new HiveHtnWorldState()
                 .set(HiveHtnWorldState.KEY_ARCHETYPE, resolveArchetypeId(entity))
@@ -102,7 +108,14 @@ public final class HiveHtnBehaviours {
                         HiveHtnWorldState.KEY_DOMINANT_HABIT,
                         predSnap.dominantHabit() != null
                                 ? predSnap.dominantHabit().name()
-                                : "");
+                                : "")
+                .set(HiveHtnWorldState.KEY_HABIT_SHIELD, habitProfile.weight(PlayerHabit.SHIELD_TURTLE))
+                .set(HiveHtnWorldState.KEY_HABIT_AERIAL, habitProfile.weight(PlayerHabit.AERIAL_KITER))
+                .set(HiveHtnWorldState.KEY_HABIT_TRAP, habitProfile.weight(PlayerHabit.TRAP_ENGINEER))
+                .set(HiveHtnWorldState.KEY_HABIT_MEDIC, habitProfile.weight(PlayerHabit.COMBAT_MEDIC))
+                .set(HiveHtnWorldState.KEY_HABIT_MOBILITY, habitProfile.weight(PlayerHabit.HIGH_MOBILITY))
+                .set(HiveHtnWorldState.KEY_HABIT_BASTION, habitProfile.weight(PlayerHabit.BASTION_BUILDER))
+                .set(HiveHtnWorldState.KEY_HABIT_SHADOW, habitProfile.weight(PlayerHabit.SHADOW_INFILTRATOR));
     }
 
     public static HiveHtnExecutorBehaviour<MycelialMob> createHostileExecutor(MycelialMob mob) {
@@ -130,6 +143,8 @@ public final class HiveHtnBehaviours {
         exec.registerHandler("KEEP_RANGE", new KeepRangeBehaviour());
         exec.registerHandler("SUPPORT_ALLY", new SupportAllyBehaviour());
         exec.registerHandler("SURFACE_BEHIND_TARGET", new SurfaceBehindTargetBehaviour());
+        exec.registerHandler("ORBIT_ELEVATED", new OrbitElevatedBehaviour());
+        exec.registerHandler("DIVE_BALLAST_STRIKE", new DiveBallastStrikeBehaviour());
         return exec;
     }
 
@@ -398,6 +413,39 @@ public final class HiveHtnBehaviours {
                     null,
                     0.0D);
             writeWalkTarget(mob, best != null ? best : targetPos, 1.18F, 1);
+        }
+    }
+
+    private static final class OrbitElevatedBehaviour extends WalkPrimitiveBehaviour {
+        @Override
+        protected void start(ServerLevel level, MycelialMob mob, long gameTime) {
+            BlockPos obj = resolveObjectivePos(level, mob, gameTime);
+            if (obj == null) {
+                return;
+            }
+            if (mob instanceof SporeRaptorEntity raptor) {
+                raptor.requestHtnOrbit(obj);
+            }
+            writeWalkTarget(mob, obj.above(8), 1.15F, 2);
+        }
+    }
+
+    private static final class DiveBallastStrikeBehaviour extends WalkPrimitiveBehaviour {
+        DiveBallastStrikeBehaviour() {
+            requireChannels(HiveResourceChannel.MOVE, HiveResourceChannel.COMBAT);
+            channelPriority(55);
+        }
+
+        @Override
+        protected void start(ServerLevel level, MycelialMob mob, long gameTime) {
+            BlockPos obj = resolveObjectivePos(level, mob, gameTime);
+            if (obj == null) {
+                return;
+            }
+            if (mob instanceof SporeRaptorEntity raptor) {
+                raptor.requestHtnDive(obj);
+            }
+            writeWalkTarget(mob, obj, 1.35F, 1);
         }
     }
 }

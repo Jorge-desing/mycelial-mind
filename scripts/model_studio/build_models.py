@@ -22,6 +22,7 @@ from scripts.model_studio.uv_packer import pack_model_uvs
 JAVA_MODEL_DIR = os.path.join(REPO_ROOT, "src", "main", "java", "com", "alex", "mycelialmind", "client", "model")
 MANIFEST_PATH = os.path.join(os.path.dirname(__file__), "exports", "uv_manifest.json")
 BBMODEL_DIR = os.path.join(os.path.dirname(__file__), "exports", "blockbench")
+UV_SHARED_MODEL_ALIASES = {"spore_raptor": "spore_glider"}
 
 
 def _print_metrics(models) -> None:
@@ -70,6 +71,9 @@ def build_all(check_only: bool = False) -> None:
 
     num_blocks, num_items = emit_block_and_item_3d_models(check_only=check_only)
     if not check_only:
+        for alias_id, base_id in UV_SHARED_MODEL_ALIASES.items():
+            if base_id in manifest and alias_id not in manifest:
+                manifest[alias_id] = dict(manifest[base_id])
         with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=2)
         print(f"Emitted {len(models)} EntityModels, {num_blocks} 3D blocks, {num_items} 3D items, and UV manifest: {MANIFEST_PATH}")

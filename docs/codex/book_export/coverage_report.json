@@ -3,7 +3,7 @@
   "stats": {
     "chapters": 9,
     "entries": 64,
-    "pages": 276
+    "pages": 278
   },
   "summary": {
     "blocks": {
@@ -12,13 +12,13 @@
       "missing": 0
     },
     "items": {
-      "expected": 68,
-      "covered": 68,
+      "expected": 69,
+      "covered": 69,
       "missing": 0
     },
     "entities": {
-      "expected": 24,
-      "covered": 24,
+      "expected": 25,
+      "covered": 25,
       "missing": 0
     },
     "effects": {
@@ -82,8 +82,8 @@
       "missing": 0
     },
     "loot_tables": {
-      "expected": 60,
-      "covered": 60,
+      "expected": 61,
+      "covered": 61,
       "missing": 0
     },
     "biomes": {
@@ -197,8 +197,8 @@
       "missing": 0
     },
     "entity_widgets": {
-      "expected": 20,
-      "covered": 20,
+      "expected": 21,
+      "covered": 21,
       "missing": 0
     }
   },

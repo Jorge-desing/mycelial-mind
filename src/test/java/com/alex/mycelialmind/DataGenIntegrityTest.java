@@ -184,7 +184,7 @@ class DataGenIntegrityTest {
         Set<String> registeredItems = new TreeSet<>();
         registeredItems.addAll(extractMatches(REGISTRY_ROOT.resolve("ModBlocks.java"), REGISTER_BLOCK_PATTERN));
         registeredItems.addAll(extractMatches(REGISTRY_ROOT.resolve("ModItems.java"), REGISTER_ITEM_PATTERN));
-        assertEquals(96, registeredItems.size(), "Expected 96 unique registered item + block-item IDs");
+        assertEquals(97, registeredItems.size(), "Expected 97 unique registered item + block-item IDs");
 
         Set<String> itemModels =
                 collectJsonByName("assets/mycelialmind/models/item").keySet();
@@ -231,9 +231,9 @@ class DataGenIntegrityTest {
         }
 
         assertEquals(
-                176,
+                177,
                 parsedFiles,
-                "Expected 176 generated JSON files across recipes/loot/worldgen/dimension/damage_type/enchantment/neoforge");
+                "Expected 177 generated JSON files across recipes/loot/worldgen/dimension/damage_type/enchantment/neoforge");
 
         Path synapticRecipesDir = genModData.resolve("recipe/synaptic_synthesis");
         assertTrue(Files.isDirectory(synapticRecipesDir), "Missing generated recipe/synaptic_synthesis directory");

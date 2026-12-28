@@ -39,6 +39,13 @@ public final class HiveHtnWorldState {
     public static final String KEY_PREDICTION_ORDER = "prediction_order";
     public static final String KEY_COGNITIVE_SHOCK = "cognitive_shock";
     public static final String KEY_DOMINANT_HABIT = "dominant_habit";
+    public static final String KEY_HABIT_SHIELD = "habit_shield";
+    public static final String KEY_HABIT_AERIAL = "habit_aerial";
+    public static final String KEY_HABIT_TRAP = "habit_trap";
+    public static final String KEY_HABIT_MEDIC = "habit_medic";
+    public static final String KEY_HABIT_MOBILITY = "habit_mobility";
+    public static final String KEY_HABIT_BASTION = "habit_bastion";
+    public static final String KEY_HABIT_SHADOW = "habit_shadow";
 
     private final Map<String, Object> facts;
 

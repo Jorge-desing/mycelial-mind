@@ -3890,4 +3890,102 @@ public final class EntityAiAndCombatGameTests {
             hive.resetAll();
         }
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hive_mind_order2_loop",
+            timeoutTicks = 120)
+    public static void sporeRaptorBallastShieldParryPylonRepulsionAndHtnWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        HiveMindSavedData hive = resetHive(level);
+        HiveBlackboard.clear(level);
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        BlockPos origin = helper.absolutePos(new BlockPos(6, 2, 6));
+        for (BlockPos pylon : tracker.getPylonsWithin(origin, 64, 64)) {
+            tracker.removePylon(pylon);
+        }
+
+        com.alex.mycelialmind.entity.SporeRaptorEntity raptor =
+                com.alex.mycelialmind.registry.ModEntities.SPORE_RAPTOR.get().create(level);
+        helper.assertTrue(raptor != null, "SporeRaptorEntity must instantiate cleanly.");
+        raptor.moveTo(origin.getX() + 0.5D, origin.getY() + 4.0D, origin.getZ() + 0.5D, 0.0F, 0.0F);
+        level.addFreshEntity(raptor);
+
+        Player player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.moveTo(origin.getX() + 4.5D, origin.getY(), origin.getZ() + 0.5D, 0.0F, 0.0F);
+
+        try {
+            helper.assertTrue(
+                    com.alex.mycelialmind.entity.ai.brain.hive.HiveHtnBehaviours.resolveArchetypeId(raptor)
+                            .equals(com.alex.mycelialmind.entity.ai.brain.core.HiveHtnDomains.ID_RAPTOR),
+                    "SporeRaptorEntity must resolve to ID_RAPTOR HTN domain.");
+
+            // Unblocked dive hit applies Mycelial Ballast: removes Slow Falling & applies Slowness
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.SLOW_FALLING, 120, 0));
+            com.alex.mycelialmind.entity.SporeRaptorEntity.applyMycelialBallast(player);
+            helper.assertTrue(
+                    !player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING)
+                            && player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN),
+                    "Mycelial Ballast must strip Slow Falling and apply Slowness.");
+
+            // Shield parry counterplay grounds and stuns SporeRaptor for 40 ticks
+            raptor.onShieldParried(level, origin);
+            helper.assertTrue(
+                    raptor.getDivePhase() == com.alex.mycelialmind.entity.SporeRaptorEntity.DivePhase.GROUNDED_STUN,
+                    "Shield parry must transition SporeRaptor into GROUNDED_STUN.");
+            helper.assertTrue(
+                    raptor.getGroundedStunTicks() > 0, "Shield parry must set positive grounded stun duration.");
+
+            // Desync disruption marks raptor desynced
+            raptor.setDesyncTicks(40);
+            helper.assertTrue(raptor.isDesynced(), "Desync ticks must mark SporeRaptor desynced.");
+
+            // Pylon protection zone covers origin
+            tracker.addPylon(origin);
+            helper.assertTrue(
+                    tracker.isProtected(raptor.blockPosition()),
+                    "Purification Pylon must register protection zone over SporeRaptor position.");
+
+            // SquadComposer injects SporeRaptor only when AERIAL_KITER is adapted, plus secondary habit in waves >= 4
+            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.AERIAL_KITER, 25.0D);
+            var unadaptedSquad = com.alex.mycelialmind.hive.HiveSquadComposer.composeWaveSquad(
+                    hive,
+                    com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT,
+                    50,
+                    level.random,
+                    com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.PEAK,
+                    0,
+                    false);
+            helper.assertTrue(
+                    !unadaptedSquad.contains(com.alex.mycelialmind.registry.ModEntities.SPORE_RAPTOR.get()),
+                    "Unadapted AERIAL_KITER must not inject SporeRaptor.");
+
+            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.AERIAL_KITER, 160.0D);
+            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE, 110.0D);
+            var adaptedSquad = com.alex.mycelialmind.hive.HiveSquadComposer.composeWaveSquad(
+                    hive,
+                    com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT,
+                    50,
+                    level.random,
+                    com.alex.mycelialmind.hive.HiveBlackboard.PacingPhase.PEAK,
+                    0,
+                    false);
+            helper.assertTrue(
+                    adaptedSquad.contains(com.alex.mycelialmind.registry.ModEntities.SPORE_RAPTOR.get()),
+                    "Adapted AERIAL_KITER must inject SporeRaptor.");
+            helper.assertTrue(
+                    adaptedSquad.contains(com.alex.mycelialmind.registry.ModEntities.CHITIN_BRUTE.get()),
+                    "Waves >= 4 must also inject secondary adapted habit counter (Chitin Brute for SHIELD_TURTLE).");
+
+            helper.succeed();
+        } catch (Exception ex) {
+            helper.fail("sporeRaptorBallastShieldParryPylonRepulsionAndHtnWork threw: " + ex.getMessage());
+        } finally {
+            tracker.removePylon(origin);
+            raptor.discard();
+            hive.resetAll();
+        }
+    }
 }

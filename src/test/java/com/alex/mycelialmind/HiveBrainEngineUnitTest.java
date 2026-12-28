@@ -1182,4 +1182,100 @@ class HiveBrainEngineUnitTest {
         assertTrue(deceivedSyn.getWeight(HiveSynapticWeights.TacticalAxis.FLANK) < 0.9F);
         assertTrue(deceivedHtn.getWeight("PREPARE_AMBUSH", "dorsal_pincer") < 0.9F);
     }
+
+    @Test
+    void htnRootMethodScorerAndCacheRespondToMultiHabitWeights() {
+        HiveHtnWorldState raptorState = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_ARCHETYPE, HiveHtnDomains.ID_RAPTOR)
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true);
+        assertEquals(HiveHtnTask.TASK_HUNT_PLAYER, HiveHtnTask.resolveRootTaskId(raptorState));
+
+        HiveHtnWorldState raptorPylonState = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_ARCHETYPE, HiveHtnDomains.ID_RAPTOR)
+                .set(HiveHtnWorldState.KEY_NEAR_PYLON, true);
+        assertEquals(HiveHtnTask.TASK_REGROUP_RECOVERY, HiveHtnTask.resolveRootTaskId(raptorPylonState));
+
+        HiveHtnWorldState trapState = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_ARCHETYPE, HiveHtnDomains.ID_STALKER)
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                .set(HiveHtnWorldState.KEY_TRAUMA, 0.45F)
+                .set(HiveHtnWorldState.KEY_HABIT_TRAP, 0.72F);
+        assertEquals(HiveHtnTask.TASK_ASSAULT_REFUGE, HiveHtnTask.resolveRootTaskId(trapState));
+
+        HiveHtnWorldState shieldState = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_ARCHETYPE, HiveHtnDomains.ID_BRUTE)
+                .set(HiveHtnWorldState.KEY_HAS_TARGET, true)
+                .set(HiveHtnWorldState.KEY_HABIT_SHIELD, 0.72F);
+        assertEquals(HiveHtnTask.TASK_PREPARE_AMBUSH, HiveHtnTask.resolveRootTaskId(shieldState));
+
+        HiveHtnTask.Primitive flankPrim = new HiveHtnTask.Primitive(
+                "FLANK_STEP",
+                s -> true,
+                s -> {},
+                "FLANK_STEP",
+                0.10F,
+                40,
+                HiveHtnTask.SyncKind.NONE,
+                s -> false,
+                s -> true,
+                s -> 0.50D);
+        HiveHtnTask.Method coordFlank =
+                new HiveHtnTask.Method("dorsal_ambush", s -> true, List.of("FLANK_STEP"), 0.10F, "");
+        HiveHtnTask.Method soloFlank =
+                new HiveHtnTask.Method("solo_dorsal_pincer", s -> true, List.of("FLANK_STEP"), 0.10F, "");
+
+        HiveHtnScorer scorer = HiveHtnScorer.weighted(null, null);
+        HiveHtnWorldState multiHabitState = new HiveHtnWorldState()
+                .set(HiveHtnWorldState.KEY_HABIT_SHIELD, 0.85F)
+                .set(HiveHtnWorldState.KEY_HABIT_TRAP, 0.65F)
+                .set(HiveHtnWorldState.KEY_TRAUMA, 0.70F);
+        float coordScore = scorer.score(List.of(flankPrim), List.of(coordFlank), "PREPARE_AMBUSH", multiHabitState);
+        float soloScore = scorer.score(List.of(flankPrim), List.of(soloFlank), "PREPARE_AMBUSH", multiHabitState);
+        assertTrue(coordScore > soloScore);
+
+        HiveHtnPlanCache.Signature sigLow = HiveHtnPlanCache.Signature.fromState(
+                HiveHtnDomains.ID_STALKER, HiveHtnTask.TASK_PREPARE_AMBUSH, new HiveHtnWorldState());
+        HiveHtnPlanCache.Signature sigHigh = HiveHtnPlanCache.Signature.fromState(
+                HiveHtnDomains.ID_STALKER, HiveHtnTask.TASK_PREPARE_AMBUSH, multiHabitState);
+        org.junit.jupiter.api.Assertions.assertNotEquals(sigLow.habitProfileMask(), sigHigh.habitProfileMask());
+        org.junit.jupiter.api.Assertions.assertNotEquals(sigLow, sigHigh);
+    }
+
+    @Test
+    void squadRoleAllocatorShiftsQuotasForShieldAerialAndTrapHabits() {
+        var b1 = java.util.UUID.fromString("00000000-0000-0000-0000-000000000001");
+        var b2 = java.util.UUID.fromString("00000000-0000-0000-0000-000000000002");
+        var m3 = java.util.UUID.fromString("00000000-0000-0000-0000-000000000003");
+        var m4 = java.util.UUID.fromString("00000000-0000-0000-0000-000000000004");
+        var r5 = java.util.UUID.fromString("00000000-0000-0000-0000-000000000005");
+
+        List<HiveSquadBlackboard.MemberCandidate> members = List.of(
+                new HiveSquadBlackboard.MemberCandidate(m3, 100, false, false),
+                new HiveSquadBlackboard.MemberCandidate(b1, 80, false, true),
+                new HiveSquadBlackboard.MemberCandidate(b2, 70, false, true),
+                new HiveSquadBlackboard.MemberCandidate(m4, 60, false, false),
+                new HiveSquadBlackboard.MemberCandidate(r5, 90, true, false));
+
+        var shieldRoles = HiveSquadBlackboard.assignRolesForMembers(
+                members, new HiveSquadBlackboard.SquadHabitDirective(0.85F, 0.0F, 0.0F));
+        long shieldBreachers = shieldRoles.values().stream()
+                .filter(r -> r == HiveSquadBlackboard.SquadTacticalRole.BREACHER)
+                .count();
+        assertEquals(2L, shieldBreachers);
+
+        var trapRoles = HiveSquadBlackboard.assignRolesForMembers(
+                members, new HiveSquadBlackboard.SquadHabitDirective(0.0F, 0.0F, 0.85F));
+        long trapFlankers = trapRoles.values().stream()
+                .filter(r -> r == HiveSquadBlackboard.SquadTacticalRole.FLANKER)
+                .count();
+        assertTrue(trapFlankers <= 1L);
+
+        List<HiveSquadBlackboard.MemberCandidate> aerialFirst = List.of(
+                new HiveSquadBlackboard.MemberCandidate(r5, 100, true, false),
+                new HiveSquadBlackboard.MemberCandidate(m3, 80, false, false));
+        var aerialRoles = HiveSquadBlackboard.assignRolesForMembers(
+                aerialFirst, new HiveSquadBlackboard.SquadHabitDirective(0.0F, 0.85F, 0.0F));
+        assertEquals(HiveSquadBlackboard.SquadTacticalRole.RANGED_SUPPORT, aerialRoles.get(r5));
+        assertEquals(HiveSquadBlackboard.SquadTacticalRole.VANGUARD, aerialRoles.get(m3));
+    }
 }

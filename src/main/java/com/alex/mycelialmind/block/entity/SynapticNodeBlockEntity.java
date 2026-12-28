@@ -638,6 +638,7 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                         predSnap.predictedStimulus(),
                         predSnap.predictionOrder(),
                         predSnap.dominantHabit(),
+                        predSnap.habitProfile(),
                         poisoned);
                 first.setTarget(target);
                 if (level.noCollision(first) && level.addFreshEntity(first)) {
@@ -659,6 +660,7 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                         predSnap.predictedStimulus(),
                         predSnap.predictionOrder(),
                         predSnap.dominantHabit(),
+                        predSnap.habitProfile(),
                         poisoned);
                 escort.setTarget(target);
                 if (level.noCollision(escort) && level.addFreshEntity(escort)) {

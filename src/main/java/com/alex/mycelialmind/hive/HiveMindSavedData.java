@@ -1349,6 +1349,10 @@ public class HiveMindSavedData extends SavedData {
         return best;
     }
 
+    public HiveHabitProfile getHabitProfile() {
+        return HiveHabitProfile.fromScores(this.habitScores);
+    }
+
     public HivePredictiveCortex getPredictiveCortex() {
         return this.predictiveCortex;
     }

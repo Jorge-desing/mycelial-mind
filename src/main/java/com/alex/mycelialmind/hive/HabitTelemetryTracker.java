@@ -183,6 +183,15 @@ public final class HabitTelemetryTracker {
             SynapticMemoryRouter.routeHabit(serverLevel, player.blockPosition(), PlayerHabit.SHIELD_TURTLE, 3.5);
         }
         HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
+        if (attacker instanceof com.alex.mycelialmind.entity.SporeRaptorEntity raptor) {
+            raptor.onShieldParried(serverLevel, player.blockPosition());
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                sp.displayClientMessage(
+                        net.minecraft.network.chat.Component.translatable("message.mycelialmind.raptor_parried")
+                                .withStyle(net.minecraft.ChatFormatting.GREEN),
+                        true);
+            }
+        }
         if (hive.hasHabitAdaptation(PlayerHabit.SHIELD_TURTLE)
                 && (attacker instanceof ChitinBruteEntity || attacker instanceof ColonyWardenEntity)) {
             Long lastBreak = LAST_SHIELD_BREAK.get(player.getUUID());

@@ -19,6 +19,7 @@ public final class HiveHtnPlanCache {
             String campaignOp,
             String role,
             String dominantHabit,
+            int habitProfileMask,
             int predictionOrder,
             int hpBucket,
             int flagsMask,
@@ -46,16 +47,29 @@ public final class HiveHtnPlanCache {
             String op = state != null ? state.getString(HiveHtnWorldState.KEY_CAMPAIGN_OP, "") : "";
             String role = state != null ? state.getString(HiveHtnWorldState.KEY_SQUAD_ROLE, "") : "";
             String habit = state != null ? state.getString(HiveHtnWorldState.KEY_DOMINANT_HABIT, "") : "";
+            int habitMask = state == null
+                    ? 0
+                    : (bucketWeight(state.getFloat(HiveHtnWorldState.KEY_HABIT_SHIELD, 0.0F)))
+                            | (bucketWeight(state.getFloat(HiveHtnWorldState.KEY_HABIT_AERIAL, 0.0F)) << 2)
+                            | (bucketWeight(state.getFloat(HiveHtnWorldState.KEY_HABIT_TRAP, 0.0F)) << 4);
             return new Signature(
                     archetype != null ? archetype : "",
                     rootId != null ? rootId : "",
                     op,
                     role,
                     habit,
+                    habitMask,
                     predOrder,
                     hpBucket,
                     flags,
                     bwOrdinal);
+        }
+
+        private static int bucketWeight(float weight) {
+            if (weight <= 0.0F) return 0;
+            if (weight < 0.35F) return 1;
+            if (weight < 0.70F) return 2;
+            return 3;
         }
     }
 

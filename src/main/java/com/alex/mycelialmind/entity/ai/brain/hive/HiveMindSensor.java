@@ -12,13 +12,16 @@ import com.alex.mycelialmind.entity.MycelialMob;
 import com.alex.mycelialmind.entity.PurifierDroneEntity;
 import com.alex.mycelialmind.entity.PyroShroomEntity;
 import com.alex.mycelialmind.entity.SporeArchitectEntity;
+import com.alex.mycelialmind.entity.SporeRaptorEntity;
 import com.alex.mycelialmind.entity.SynapseWeaverEntity;
 import com.alex.mycelialmind.entity.ai.brain.core.HiveSquadBlackboard;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveHabitProfile;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveOrder;
 import com.alex.mycelialmind.hive.MycorrhizalAcousticTracker;
+import com.alex.mycelialmind.hive.PlayerHabit;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
 import com.alex.mycelialmind.registry.ModMemoryTypes;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
@@ -76,7 +79,8 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
         if (!entity.isBossMob()) {
             boolean rangedCapable = entity instanceof AcidSpitterEntity
                     || entity instanceof SynapseWeaverEntity
-                    || entity instanceof SporeArchitectEntity;
+                    || entity instanceof SporeArchitectEntity
+                    || entity instanceof SporeRaptorEntity;
             boolean breacherCapable = entity instanceof ChitinBruteEntity
                     || entity instanceof BurrowerEntity
                     || entity instanceof PyroShroomEntity
@@ -84,6 +88,14 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
             int priority = entity.getCommandRole() == SynapticCommandSystem.CommandRole.LEADER
                     ? 100
                     : (entity.isPrimordialVariant() ? 50 : 10);
+            HiveHabitProfile habitProfile =
+                    HiveBlackboard.getPredictiveSnapshot(level).habitProfile();
+            HiveSquadBlackboard.SquadHabitDirective directive = habitProfile != null
+                    ? new HiveSquadBlackboard.SquadHabitDirective(
+                            habitProfile.weight(PlayerHabit.SHIELD_TURTLE),
+                            habitProfile.weight(PlayerHabit.AERIAL_KITER),
+                            habitProfile.weight(PlayerHabit.TRAP_ENGINEER))
+                    : HiveSquadBlackboard.SquadHabitDirective.NONE;
             HiveSquadBlackboard.registerOrUpdateMember(
                     level,
                     entity.getUUID(),
@@ -92,7 +104,8 @@ public class HiveMindSensor extends HiveSensor<MycelialMob> {
                     priority,
                     rangedCapable,
                     breacherCapable,
-                    gameTime);
+                    gameTime,
+                    directive);
             if (currentTarget != null && currentTarget.isAlive() && !entity.isDesynced()) {
                 var vel = currentTarget.getDeltaMovement();
                 HiveSquadBlackboard.publishTarget(

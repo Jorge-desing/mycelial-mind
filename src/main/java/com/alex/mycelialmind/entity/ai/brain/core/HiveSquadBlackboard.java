@@ -39,6 +39,10 @@ public final class HiveSquadBlackboard {
 
     public record MemberCandidate(UUID id, int priority, boolean rangedCapable, boolean breacherCapable) {}
 
+    public record SquadHabitDirective(float shieldWeight, float aerialWeight, float trapWeight) {
+        public static final SquadHabitDirective NONE = new SquadHabitDirective(0.0F, 0.0F, 0.0F);
+    }
+
     public record SharedTargetSnapshot(
             @Nullable UUID targetId,
             BlockPos targetPos,
@@ -146,6 +150,10 @@ public final class HiveSquadBlackboard {
         }
 
         private void rebalanceRoles() {
+            rebalanceRoles(null);
+        }
+
+        private void rebalanceRoles(@Nullable SquadHabitDirective directive) {
             if (this.members.isEmpty()) {
                 this.anchorId = null;
                 return;
@@ -154,7 +162,7 @@ public final class HiveSquadBlackboard {
             for (SquadMember m : this.members.values()) {
                 list.add(new MemberCandidate(m.id, m.priority, m.rangedCapable, m.breacherCapable));
             }
-            Map<UUID, SquadTacticalRole> roles = assignRolesForMembers(list);
+            Map<UUID, SquadTacticalRole> roles = assignRolesForMembers(list, directive);
             UUID bestAnchor = null;
             int bestPriority = Integer.MIN_VALUE;
             for (SquadMember m : this.members.values()) {
@@ -186,30 +194,44 @@ public final class HiveSquadBlackboard {
      * Pure deterministic role allocator tested directly in headless JUnit 6.
      */
     public static Map<UUID, SquadTacticalRole> assignRolesForMembers(List<MemberCandidate> members) {
+        return assignRolesForMembers(members, SquadHabitDirective.NONE);
+    }
+
+    /**
+     * Habit-weighted deterministic role allocator: shifts squad quotas when
+     * shield-turtle, aerial-kiter, or trap-engineer habits are active.
+     */
+    public static Map<UUID, SquadTacticalRole> assignRolesForMembers(
+            List<MemberCandidate> members, @Nullable SquadHabitDirective directive) {
         Map<UUID, SquadTacticalRole> out = new LinkedHashMap<>();
         if (members == null || members.isEmpty()) {
             return out;
         }
+        SquadHabitDirective dir = directive != null ? directive : SquadHabitDirective.NONE;
+        int maxBreachers = dir.shieldWeight() >= 0.45F ? 2 : 1;
+        int maxFlankers = dir.trapWeight() >= 0.45F ? 1 : 2;
+        boolean prioritizeRanged = dir.aerialWeight() >= 0.45F;
+
         List<MemberCandidate> sorted = new ArrayList<>(members);
         sorted.sort(
                 Comparator.comparingInt(MemberCandidate::priority).reversed().thenComparing(MemberCandidate::id));
 
         boolean vanguardAssigned = false;
-        boolean breacherAssigned = false;
+        int breachersAssigned = 0;
         int flankersAssigned = 0;
 
         for (MemberCandidate m : sorted) {
-            if (m.rangedCapable() && vanguardAssigned) {
+            if (m.rangedCapable() && (vanguardAssigned || prioritizeRanged)) {
                 out.put(m.id(), SquadTacticalRole.RANGED_SUPPORT);
             } else if (!vanguardAssigned && !m.rangedCapable()) {
                 out.put(m.id(), SquadTacticalRole.VANGUARD);
                 vanguardAssigned = true;
-            } else if (m.breacherCapable() && !breacherAssigned) {
+            } else if (m.breacherCapable() && breachersAssigned < maxBreachers) {
                 out.put(m.id(), SquadTacticalRole.BREACHER);
-                breacherAssigned = true;
+                breachersAssigned++;
             } else if (m.rangedCapable()) {
                 out.put(m.id(), SquadTacticalRole.RANGED_SUPPORT);
-            } else if (flankersAssigned < 2 || !vanguardAssigned) {
+            } else if (flankersAssigned < maxFlankers || !vanguardAssigned) {
                 if (!vanguardAssigned) {
                     out.put(m.id(), SquadTacticalRole.VANGUARD);
                     vanguardAssigned = true;
@@ -233,6 +255,20 @@ public final class HiveSquadBlackboard {
             boolean rangedCapable,
             boolean breacherCapable,
             long gameTime) {
+        return registerOrUpdateMember(
+                level, entityId, pos, strainOrdinal, priority, rangedCapable, breacherCapable, gameTime, null);
+    }
+
+    public static MemberRegistration registerOrUpdateMember(
+            ServerLevel level,
+            UUID entityId,
+            BlockPos pos,
+            int strainOrdinal,
+            int priority,
+            boolean rangedCapable,
+            boolean breacherCapable,
+            long gameTime,
+            @Nullable SquadHabitDirective directive) {
         LevelSquads state = getOrCreateState(level);
         pruneStale(state, gameTime);
 
@@ -263,7 +299,7 @@ public final class HiveSquadBlackboard {
             member.breacherCapable = breacherCapable;
             member.lastHeartbeatTick = gameTime;
         }
-        current.rebalanceRoles();
+        current.rebalanceRoles(directive);
 
         SharedTargetSnapshot shared = current.sharedTarget(gameTime);
         return new MemberRegistration(

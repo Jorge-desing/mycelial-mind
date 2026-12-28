@@ -12,8 +12,10 @@ import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveCampaignDirector;
 import com.alex.mycelialmind.hive.HiveCognitiveBandwidth;
 import com.alex.mycelialmind.hive.HiveDoctrine;
+import com.alex.mycelialmind.hive.HiveHabitProfile;
 import com.alex.mycelialmind.hive.HiveInfluenceMap;
 import com.alex.mycelialmind.hive.HivePredictiveCortex;
+import com.alex.mycelialmind.hive.HiveSquadComposer;
 import com.alex.mycelialmind.hive.PlayerHabit;
 import com.alex.mycelialmind.hive.StimulusType;
 import com.alex.mycelialmind.hive.SynapticCommandSystem;
@@ -987,5 +989,74 @@ class HiveAlgorithmsUnitTest {
         HiveCampaignDirector restored = new HiveCampaignDirector();
         restored.loadFromTag(saved);
         assertEquals(1, restored.getHtnFeedbackAccepted());
+    }
+
+    @Test
+    void habitProfileIntensityAndMultiHabitCampaignFitScaleProportionally() {
+        assertEquals(0.0F, HiveHabitProfile.computeIntensity(25.0D), 1.0E-5F);
+        assertEquals(0.0F, HiveHabitProfile.computeIntensity(30.0D), 1.0E-5F);
+        assertEquals(1.0F, HiveHabitProfile.computeIntensity(250.0D), 1.0E-5F);
+        float mid = HiveHabitProfile.computeIntensity(115.0D);
+        assertEquals(0.5F, mid, 1.0E-5F);
+
+        HiveHabitProfile profile = HiveHabitProfile.fromScores(java.util.Map.of(
+                PlayerHabit.SHIELD_TURTLE, 180.0D,
+                PlayerHabit.AERIAL_KITER, 115.0D,
+                PlayerHabit.TRAP_ENGINEER, 35.0D));
+        assertEquals(PlayerHabit.SHIELD_TURTLE, profile.dominantActiveHabit());
+        assertEquals(PlayerHabit.AERIAL_KITER, profile.secondaryActiveHabit(PlayerHabit.SHIELD_TURTLE));
+        assertFalse(profile.isActive(PlayerHabit.TRAP_ENGINEER));
+        assertNotEquals(0, profile.quantizeMask());
+
+        HiveCampaignDirector director = new HiveCampaignDirector();
+        HiveCampaignDirector.CampaignContext multiHabitCtx = new HiveCampaignDirector.CampaignContext(
+                HiveDoctrine.ADAPTIVE_HUNT,
+                HiveCognitiveBandwidth.CognitiveTier.PREDICTIVE,
+                HiveBlackboard.PacingPhase.PEAK,
+                60.0D,
+                PlayerHabit.SHIELD_TURTLE,
+                true,
+                false,
+                false,
+                profile);
+        var chosen = director.selectOperation(multiHabitCtx, 200L);
+        assertEquals(HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT, chosen);
+    }
+
+    @Test
+    void multiHabitDeploymentPrimingScalesAndInvertsUnderFalseEngram() {
+        HiveHabitProfile profile = HiveHabitProfile.of(java.util.Map.of(
+                PlayerHabit.SHIELD_TURTLE, 0.90F,
+                PlayerHabit.AERIAL_KITER, 0.75F,
+                PlayerHabit.TRAP_ENGINEER, 0.60F));
+        var syn = new com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights();
+        var htn = new com.alex.mycelialmind.entity.ai.brain.core.HiveHtnMethodWeights();
+        assertTrue(HiveSquadComposer.primeSynapticAndHtnWeights(
+                syn,
+                htn,
+                true,
+                HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT,
+                StimulusType.PROJECTILE,
+                2,
+                PlayerHabit.SHIELD_TURTLE,
+                profile,
+                false));
+        assertTrue(htn.getWeight("ASSAULT_REFUGE", "shield_breach") > 1.05F);
+        assertTrue(htn.getWeight("PREPARE_AMBUSH", "stealth_flank_ambush") > 1.05F);
+        assertTrue(htn.getWeight("HUNT_PLAYER", "aerial_intercept") > 1.05F);
+
+        var decSyn = new com.alex.mycelialmind.entity.ai.brain.core.HiveSynapticWeights();
+        var decHtn = new com.alex.mycelialmind.entity.ai.brain.core.HiveHtnMethodWeights();
+        assertTrue(HiveSquadComposer.primeSynapticAndHtnWeights(
+                decSyn,
+                decHtn,
+                true,
+                HiveCampaignDirector.HiveCampaignOperation.PINCER_ASSAULT,
+                StimulusType.PROJECTILE,
+                2,
+                PlayerHabit.SHIELD_TURTLE,
+                profile,
+                true));
+        assertTrue(decHtn.getWeight("HUNT_PLAYER", "aerial_intercept") < 1.0F);
     }
 }

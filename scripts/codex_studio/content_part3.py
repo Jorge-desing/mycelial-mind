@@ -660,6 +660,7 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                 "entities/spore_architect",
                 "entities/spore_behemoth",
                 "entities/spore_glider",
+                "entities/spore_raptor",
                 "entities/sporeling",
                 "entities/synapse_weaver",
                 "entities/synaptic_mimic",
@@ -667,8 +668,8 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
             pages=tuple(
                 chunk_paired_blocks(
                     "loot_tables",
-                    "Botín Multi-Pool (61 Tablas)",
-                    "Multi-Pool Loot (61 Tables)",
+                    "Botín Multi-Pool (62 Tablas)",
+                    "Multi-Pool Loot (62 Tables)",
                     [
                         (
                             "• **Bloques 1/4:** `blocks/antibody_cyst`, `blocks/bio_chitin_lattice`, "
@@ -730,9 +731,9 @@ def build_chapters_9_to_12() -> tuple[CodexChapter, ...]:
                         ),
                         (
                             "• **Entidades 3/3:** `entities/spore_architect`, `entities/spore_behemoth`, `entities/spore_glider`, "
-                            "`entities/sporeling`, `entities/synapse_weaver`, `entities/synaptic_mimic` (escala con Saqueo/Rango/Cepa).",
+                            "`entities/spore_raptor`, `entities/sporeling`, `entities/synapse_weaver`, `entities/synaptic_mimic` (escala con Saqueo/Rango/Cepa).",
                             "• **Entities 3/3:** `entities/spore_architect`, `entities/spore_behemoth`, `entities/spore_glider`, "
-                            "`entities/sporeling`, `entities/synapse_weaver`, `entities/synaptic_mimic` (scales via Looting/Rank/Strain).",
+                            "`entities/spore_raptor`, `entities/sporeling`, `entities/synapse_weaver`, `entities/synaptic_mimic` (scales via Looting/Rank/Strain).",
                         ),
                         (
                             "• **Aldea / Héroe:** `gameplay/hero_of_the_village/cleric_mycelial_gift` (regalo de Clérigo al defender aldeas).",

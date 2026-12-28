@@ -61,6 +61,7 @@ public final class MycelialEntityLootSubProvider extends EntityLootSubProvider {
                 ModEntities.SPORE_ARCHITECT.get(),
                 ModEntities.SPORE_BEHEMOTH.get(),
                 ModEntities.SPORE_GLIDER.get(),
+                ModEntities.SPORE_RAPTOR.get(),
                 ModEntities.SPORELING.get(),
                 ModEntities.SYNAPSE_WEAVER.get(),
                 ModEntities.SYNAPTIC_MIMIC.get());
@@ -337,6 +338,20 @@ public final class MycelialEntityLootSubProvider extends EntityLootSubProvider {
                                 .setRolls(ConstantValue.exactly(1.0F))
                                 .when(LootItemRandomChanceCondition.randomChance(0.45F))
                                 .add(LootItem.lootTableItem(ModItems.LATENT_SPORE.get()))));
+
+        add(
+                ModEntities.SPORE_RAPTOR.get(),
+                LootTable.lootTable()
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(lootingItem(ModItems.CANOPY_MEMBRANE.get(), 1.0F, 2.0F)))
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .add(lootingItem(ModItems.CHITIN_PLATE.get(), 1.0F, 2.0F)))
+                        .withPool(LootPool.lootPool()
+                                .setRolls(ConstantValue.exactly(1.0F))
+                                .when(LootItemRandomChanceCondition.randomChance(0.35F))
+                                .add(LootItem.lootTableItem(ModItems.MYCELIAL_BIOMASS.get()))));
 
         add(
                 ModEntities.ROOT_KEEPER.get(),

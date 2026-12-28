@@ -403,6 +403,15 @@ public final class ClientSetup {
                         false,
                         1.0F));
         event.registerEntityRenderer(
+                ModEntities.SPORE_RAPTOR.get(),
+                ctx -> buildMobRenderer(
+                        ctx,
+                        new SporeGliderModel<>(ctx.bakeLayer(SporeGliderModel.LAYER_LOCATION)),
+                        0.55F,
+                        "spore_raptor",
+                        false,
+                        1.0F));
+        event.registerEntityRenderer(
                 ModEntities.ROOT_KEEPER.get(),
                 ctx -> buildMobRenderer(
                         ctx,

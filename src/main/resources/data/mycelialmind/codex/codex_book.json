@@ -1400,8 +1400,10 @@
           "unlock_gate": "always",
           "registry_refs": [
             "mycelialmind:spore_glider",
+            "mycelialmind:spore_raptor",
             "mycelialmind:root_keeper",
             "mycelialmind:spore_glider_spawn_egg",
+            "mycelialmind:spore_raptor_spawn_egg",
             "mycelialmind:root_keeper_spawn_egg"
           ],
           "pages": [
@@ -1418,14 +1420,25 @@
             },
             {
               "page_number": 2,
-              "id": "ent_root_keeper",
+              "id": "ent_spore_raptor",
               "type": "entity",
               "title_key": "codex.mycelialmind.entry.bestiario.fauna_sima_micelial.page.2.title",
               "text_key": "codex.mycelialmind.entry.bestiario.fauna_sima_micelial.page.2.text",
               "is_spoiler": false,
+              "entity_id": "mycelialmind:spore_raptor",
+              "entity_scale": 0.84,
+              "entity_name_key": "codex.mycelialmind.entry.bestiario.fauna_sima_micelial.page.2.entity"
+            },
+            {
+              "page_number": 3,
+              "id": "ent_root_keeper",
+              "type": "entity",
+              "title_key": "codex.mycelialmind.entry.bestiario.fauna_sima_micelial.page.3.title",
+              "text_key": "codex.mycelialmind.entry.bestiario.fauna_sima_micelial.page.3.text",
+              "is_spoiler": false,
               "entity_id": "mycelialmind:root_keeper",
               "entity_scale": 0.72,
-              "entity_name_key": "codex.mycelialmind.entry.bestiario.fauna_sima_micelial.page.2.entity"
+              "entity_name_key": "codex.mycelialmind.entry.bestiario.fauna_sima_micelial.page.3.entity"
             }
           ]
         },
@@ -1505,6 +1518,14 @@
               "type": "text",
               "title_key": "codex.mycelialmind.entry.bestiario.proyectiles_y_huevos.page.5.title",
               "text_key": "codex.mycelialmind.entry.bestiario.proyectiles_y_huevos.page.5.text",
+              "is_spoiler": false
+            },
+            {
+              "page_number": 6,
+              "id": "proj_eggs_p6",
+              "type": "text",
+              "title_key": "codex.mycelialmind.entry.bestiario.proyectiles_y_huevos.page.6.title",
+              "text_key": "codex.mycelialmind.entry.bestiario.proyectiles_y_huevos.page.6.text",
               "is_spoiler": false
             }
           ]
@@ -3139,6 +3160,7 @@
             "entities/spore_architect",
             "entities/spore_behemoth",
             "entities/spore_glider",
+            "entities/spore_raptor",
             "entities/sporeling",
             "entities/synapse_weaver",
             "entities/synaptic_mimic"

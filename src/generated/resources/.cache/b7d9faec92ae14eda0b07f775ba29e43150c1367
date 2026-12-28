@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-01T22:56:54.1544613	Item Models: mycelialmind
+// 1.21.1	2026-12-27T17:04:22.608789	Item Models: mycelialmind
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/mycelialmind/models/item/acid_spitter_spawn_egg.json
 47b15a1522ec43e924fdac7047a8e9c12d03377e assets/mycelialmind/models/item/antibody_cyst.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/mycelialmind/models/item/apex_matriarch_spawn_egg.json
@@ -54,6 +54,7 @@ c73dcc996831bb7f0e7e28a97b53301559aa09f6 assets/mycelialmind/models/item/soverei
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/mycelialmind/models/item/spore_behemoth_spawn_egg.json
 56c06c07754dc40d00a219a0780e883947f13532 assets/mycelialmind/models/item/spore_bulb.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/mycelialmind/models/item/spore_glider_spawn_egg.json
+63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/mycelialmind/models/item/spore_raptor_spawn_egg.json
 afe167d67d1716887bee283fcc6bbf840b084e37 assets/mycelialmind/models/item/spore_updraft_vent.json
 3ec75c00e1e34b4417ae030491fe327e05889dcb assets/mycelialmind/models/item/spore_vent.json
 6d69ec69d1037fc18a56dd9efbec877d2eb5f678 assets/mycelialmind/models/item/symbiotic_node.json

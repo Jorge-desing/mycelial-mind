@@ -77,14 +77,21 @@ public final class HiveSquadComposer {
         }
 
         List<EntityType<? extends MycelialMob>> pool = counterPoolFor(dominant);
+        HiveHabitProfile habitProfile = hive.getHabitProfile();
         PlayerHabit dominantHabit = hive.getDominantHabit();
         EntityType<? extends MycelialMob> habitCounter =
                 (dominantHabit != null && hive.hasHabitAdaptation(dominantHabit))
                         ? habitCounterFor(dominantHabit)
                         : null;
+        PlayerHabit secondaryHabit = dominantHabit != null ? habitProfile.secondaryActiveHabit(dominantHabit) : null;
+        EntityType<? extends MycelialMob> secondaryHabitCounter =
+                (count >= 4 && secondaryHabit != null && hive.hasHabitAdaptation(secondaryHabit))
+                        ? habitCounterFor(secondaryHabit)
+                        : null;
         List<EntityType<? extends MycelialMob>> squad = new ArrayList<>(count);
         boolean addedDominantCounter = false;
         boolean addedHabitCounter = habitCounter == null;
+        boolean addedSecondaryHabitCounter = secondaryHabitCounter == null || secondaryHabitCounter == habitCounter;
         boolean addedPredictiveCounter = predictedStimulus == null || predictedStimulus == dominant;
         boolean appliedOpSpecialty = operation == null;
         for (int i = 0; i < count; i++) {
@@ -113,6 +120,9 @@ public final class HiveSquadComposer {
             } else if (!addedHabitCounter) {
                 addedHabitCounter = true;
                 squad.add(habitCounter);
+            } else if (!addedSecondaryHabitCounter) {
+                addedSecondaryHabitCounter = true;
+                squad.add(secondaryHabitCounter);
             } else if (i == 1 && hive.getThreatLevel() >= 50.0 && random.nextFloat() < 0.35F) {
                 squad.add(ModEntities.SYNAPTIC_MIMIC.get());
             } else if (!addedDominantCounter) {
@@ -183,6 +193,26 @@ public final class HiveSquadComposer {
             int predictionOrder,
             @Nullable PlayerHabit dominantHabit,
             boolean poisonedByDeception) {
+        return applyDeploymentSynapticPriming(
+                mob,
+                networkConnected,
+                operation,
+                predictedStimulus,
+                predictionOrder,
+                dominantHabit,
+                null,
+                poisonedByDeception);
+    }
+
+    public static boolean applyDeploymentSynapticPriming(
+            @Nullable MycelialMob mob,
+            boolean networkConnected,
+            @Nullable HiveCampaignDirector.HiveCampaignOperation operation,
+            @Nullable StimulusType predictedStimulus,
+            int predictionOrder,
+            @Nullable PlayerHabit dominantHabit,
+            @Nullable HiveHabitProfile habitProfile,
+            boolean poisonedByDeception) {
         if (mob == null || mob.isBossMob() || mob.isAlliedEscort()) {
             return false;
         }
@@ -198,6 +228,7 @@ public final class HiveSquadComposer {
                 predictedStimulus,
                 predictionOrder,
                 dominantHabit,
+                habitProfile,
                 poisonedByDeception);
     }
 
@@ -214,6 +245,28 @@ public final class HiveSquadComposer {
             @Nullable StimulusType predictedStimulus,
             int predictionOrder,
             @Nullable PlayerHabit dominantHabit,
+            boolean poisonedByDeception) {
+        return primeSynapticAndHtnWeights(
+                synapticWeights,
+                methodWeights,
+                networkConnected,
+                operation,
+                predictedStimulus,
+                predictionOrder,
+                dominantHabit,
+                null,
+                poisonedByDeception);
+    }
+
+    public static boolean primeSynapticAndHtnWeights(
+            @Nullable HiveSynapticWeights synapticWeights,
+            @Nullable HiveHtnMethodWeights methodWeights,
+            boolean networkConnected,
+            @Nullable HiveCampaignDirector.HiveCampaignOperation operation,
+            @Nullable StimulusType predictedStimulus,
+            int predictionOrder,
+            @Nullable PlayerHabit dominantHabit,
+            @Nullable HiveHabitProfile habitProfile,
             boolean poisonedByDeception) {
         if (!networkConnected || synapticWeights == null || methodWeights == null) {
             return false;
@@ -250,10 +303,33 @@ public final class HiveSquadComposer {
         } else if (predictedStimulus == StimulusType.MELEE) {
             shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.KITING, axisDelta * 0.75F);
         }
-        if (dominantHabit == PlayerHabit.SHIELD_TURTLE || dominantHabit == PlayerHabit.TRAP_ENGINEER) {
-            shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.FLANK, axisDelta * 0.60F);
-        } else if (dominantHabit == PlayerHabit.AERIAL_KITER) {
-            shiftSynapticAxis(synapticWeights, HiveSynapticWeights.TacticalAxis.KITING, axisDelta * 0.60F);
+        float shieldW = habitProfile != null
+                ? habitProfile.weight(PlayerHabit.SHIELD_TURTLE)
+                : (dominantHabit == PlayerHabit.SHIELD_TURTLE ? 0.65F : 0.0F);
+        float aerialW = habitProfile != null
+                ? habitProfile.weight(PlayerHabit.AERIAL_KITER)
+                : (dominantHabit == PlayerHabit.AERIAL_KITER ? 0.65F : 0.0F);
+        float trapW = habitProfile != null
+                ? habitProfile.weight(PlayerHabit.TRAP_ENGINEER)
+                : (dominantHabit == PlayerHabit.TRAP_ENGINEER ? 0.65F : 0.0F);
+        if (shieldW >= HiveHabitProfile.ACTIVE_WEIGHT_THRESHOLD) {
+            shiftSynapticAxis(
+                    synapticWeights,
+                    HiveSynapticWeights.TacticalAxis.FLANK,
+                    axisDelta * 0.60F * Math.max(0.5F, shieldW));
+            shiftHtnMethod(methodWeights, "ASSAULT_REFUGE:shield_breach", htnDelta * 0.60F * shieldW);
+        }
+        if (trapW >= HiveHabitProfile.ACTIVE_WEIGHT_THRESHOLD) {
+            shiftSynapticAxis(
+                    synapticWeights, HiveSynapticWeights.TacticalAxis.FLANK, axisDelta * 0.55F * Math.max(0.5F, trapW));
+            shiftHtnMethod(methodWeights, "PREPARE_AMBUSH:stealth_flank_ambush", htnDelta * 0.60F * trapW);
+        }
+        if (aerialW >= HiveHabitProfile.ACTIVE_WEIGHT_THRESHOLD) {
+            shiftSynapticAxis(
+                    synapticWeights,
+                    HiveSynapticWeights.TacticalAxis.KITING,
+                    axisDelta * 0.65F * Math.max(0.5F, aerialW));
+            shiftHtnMethod(methodWeights, "HUNT_PLAYER:aerial_intercept", htnDelta * 0.70F * aerialW);
         }
         return true;
     }
@@ -290,7 +366,7 @@ public final class HiveSquadComposer {
     private static EntityType<? extends MycelialMob> habitCounterFor(PlayerHabit habit) {
         return switch (habit) {
             case SHIELD_TURTLE -> ModEntities.CHITIN_BRUTE.get();
-            case AERIAL_KITER -> ModEntities.ACID_SPITTER.get();
+            case AERIAL_KITER -> ModEntities.SPORE_RAPTOR.get();
             case TRAP_ENGINEER -> ModEntities.PYRO_SHROOM.get();
             case HIGH_MOBILITY -> ModEntities.MYCELIAL_STALKER.get();
             case BASTION_BUILDER -> ModEntities.BURROWER.get();

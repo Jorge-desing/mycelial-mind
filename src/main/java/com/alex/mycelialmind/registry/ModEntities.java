@@ -20,6 +20,7 @@ import com.alex.mycelialmind.entity.RootKeeperEntity;
 import com.alex.mycelialmind.entity.SporeArchitectEntity;
 import com.alex.mycelialmind.entity.SporeBehemothEntity;
 import com.alex.mycelialmind.entity.SporeGliderEntity;
+import com.alex.mycelialmind.entity.SporeRaptorEntity;
 import com.alex.mycelialmind.entity.SporelingEntity;
 import com.alex.mycelialmind.entity.SynapseWeaverEntity;
 import com.alex.mycelialmind.entity.SynapticMimicEntity;
@@ -167,6 +168,12 @@ public final class ModEntities {
                             .sized(0.85F, 0.55F)
                             .build("spore_glider"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<SporeRaptorEntity>> SPORE_RAPTOR =
+            ENTITY_TYPES.register(
+                    "spore_raptor", () -> EntityType.Builder.of(SporeRaptorEntity::new, MobCategory.MONSTER)
+                            .sized(0.95F, 0.65F)
+                            .build("spore_raptor"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<RootKeeperEntity>> ROOT_KEEPER =
             ENTITY_TYPES.register("root_keeper", () -> EntityType.Builder.of(RootKeeperEntity::new, MobCategory.MONSTER)
                     .sized(1.15F, 2.3F)
@@ -220,7 +227,8 @@ public final class ModEntities {
                 COLONY_WARDEN,
                 SPORE_ARCHITECT,
                 SYNAPTIC_MIMIC,
-                ROOT_KEEPER)) {
+                ROOT_KEEPER,
+                SPORE_RAPTOR)) {
             event.register(
                     holder.get(),
                     SpawnPlacementTypes.ON_GROUND,
@@ -252,6 +260,7 @@ public final class ModEntities {
         event.put(HIVE_CORE.get(), HiveCoreBossEntity.createAttributes().build());
         event.put(APEX_MATRIARCH.get(), ApexMatriarchEntity.createAttributes().build());
         event.put(SPORE_GLIDER.get(), SporeGliderEntity.createAttributes().build());
+        event.put(SPORE_RAPTOR.get(), SporeRaptorEntity.createAttributes().build());
         event.put(ROOT_KEEPER.get(), RootKeeperEntity.createAttributes().build());
     }
 }

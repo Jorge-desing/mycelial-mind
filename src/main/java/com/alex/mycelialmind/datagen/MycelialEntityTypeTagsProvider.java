@@ -86,7 +86,8 @@ public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider
             ModEntities.SPORE_ARCHITECT.get(),
             ModEntities.GOLIATH_CARRIER.get(),
             ModEntities.COLONY_WARDEN.get(),
-            ModEntities.ROOT_KEEPER.get()
+            ModEntities.ROOT_KEEPER.get(),
+            ModEntities.SPORE_RAPTOR.get()
         };
         for (TagKey<EntityType<?>> tagKey : List.of(
                 APOTHIC_SPAWNERS_BLACKLIST,
@@ -117,6 +118,7 @@ public final class MycelialEntityTypeTagsProvider extends EntityTypeTagsProvider
                         ModEntities.HIVE_CORE.get(),
                         ModEntities.APEX_MATRIARCH.get(),
                         ModEntities.SPORE_GLIDER.get(),
+                        ModEntities.SPORE_RAPTOR.get(),
                         ModEntities.ROOT_KEEPER.get());
     }
 }

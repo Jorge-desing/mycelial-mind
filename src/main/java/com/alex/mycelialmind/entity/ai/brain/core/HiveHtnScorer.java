@@ -41,8 +41,12 @@ public interface HiveHtnScorer {
             boolean cognitiveShock,
             String dominantHabit,
             int predictionOrder,
-            String predictedStimulus) {
-        public static final ScoreInputs EMPTY = new ScoreInputs(null, null, "", "", 0.0F, false, "", 0, "");
+            String predictedStimulus,
+            float shieldWeight,
+            float aerialWeight,
+            float trapWeight) {
+        public static final ScoreInputs EMPTY =
+                new ScoreInputs(null, null, "", "", 0.0F, false, "", 0, "", 0.0F, 0.0F, 0.0F);
 
         public ScoreInputs(
                 @Nullable HiveSynapticWeights synapticWeights,
@@ -50,7 +54,32 @@ public interface HiveHtnScorer {
                 String campaignOp,
                 String squadRole,
                 float traumaRisk) {
-            this(synapticWeights, methodWeights, campaignOp, squadRole, traumaRisk, false, "", 0, "");
+            this(synapticWeights, methodWeights, campaignOp, squadRole, traumaRisk, false, "", 0, "", 0.0F, 0.0F, 0.0F);
+        }
+
+        public ScoreInputs(
+                @Nullable HiveSynapticWeights synapticWeights,
+                @Nullable HiveHtnMethodWeights methodWeights,
+                String campaignOp,
+                String squadRole,
+                float traumaRisk,
+                boolean cognitiveShock,
+                String dominantHabit,
+                int predictionOrder,
+                String predictedStimulus) {
+            this(
+                    synapticWeights,
+                    methodWeights,
+                    campaignOp,
+                    squadRole,
+                    traumaRisk,
+                    cognitiveShock,
+                    dominantHabit,
+                    predictionOrder,
+                    predictedStimulus,
+                    0.0F,
+                    0.0F,
+                    0.0F);
         }
     }
 
@@ -64,13 +93,27 @@ public interface HiveHtnScorer {
             String habit = state != null ? state.getString(HiveHtnWorldState.KEY_DOMINANT_HABIT, "") : "";
             int predOrder = state != null ? state.getInt(HiveHtnWorldState.KEY_PREDICTION_ORDER, 0) : 0;
             String predStim = state != null ? state.getString(HiveHtnWorldState.KEY_PREDICTED_STIMULUS, "") : "";
+            float shieldW = state != null ? state.getFloat(HiveHtnWorldState.KEY_HABIT_SHIELD, 0.0F) : 0.0F;
+            float aerialW = state != null ? state.getFloat(HiveHtnWorldState.KEY_HABIT_AERIAL, 0.0F) : 0.0F;
+            float trapW = state != null ? state.getFloat(HiveHtnWorldState.KEY_HABIT_TRAP, 0.0F) : 0.0F;
             return scorePlan(
                     primitives,
                     methods,
                     rootId,
                     state,
                     new ScoreInputs(
-                            synapticWeights, methodWeights, op, role, trauma, shock, habit, predOrder, predStim));
+                            synapticWeights,
+                            methodWeights,
+                            op,
+                            role,
+                            trauma,
+                            shock,
+                            habit,
+                            predOrder,
+                            predStim,
+                            shieldW,
+                            aerialW,
+                            trapW));
         };
     }
 
@@ -118,17 +161,36 @@ public interface HiveHtnScorer {
             }
         }
         String habit = inputs.dominantHabit();
-        if ("SHIELD_TURTLE".equals(habit)
-                && (methodName.contains("flank")
-                        || methodName.contains("breach")
-                        || methodName.startsWith("dorsal_"))) {
-            delta += 0.22F;
-        } else if ("AERIAL_KITER".equals(habit)
-                && (methodName.contains("kite") || methodName.contains("tunnel") || methodName.contains("shelter"))) {
-            delta += 0.22F;
-        } else if ("TRAP_ENGINEER".equals(habit)
-                && (methodName.contains("flank") || methodName.contains("probe") || methodName.contains("solo_"))) {
-            delta += 0.20F;
+        float shieldW =
+                inputs.shieldWeight() > 0.0F ? inputs.shieldWeight() : ("SHIELD_TURTLE".equals(habit) ? 0.65F : 0.0F);
+        float aerialW =
+                inputs.aerialWeight() > 0.0F ? inputs.aerialWeight() : ("AERIAL_KITER".equals(habit) ? 0.65F : 0.0F);
+        float trapW = inputs.trapWeight() > 0.0F ? inputs.trapWeight() : ("TRAP_ENGINEER".equals(habit) ? 0.65F : 0.0F);
+
+        if (shieldW > 0.0F) {
+            if (methodName.contains("flank") || methodName.contains("breach") || methodName.startsWith("dorsal_")) {
+                delta += 0.32F * shieldW;
+            } else if (methodName.contains("direct") || methodName.contains("pressure")) {
+                delta -= 0.18F * shieldW;
+            }
+        }
+        if (aerialW > 0.0F
+                && (methodName.contains("aerial_intercept")
+                        || methodName.contains("kite")
+                        || methodName.contains("spit")
+                        || methodName.contains("tunnel")
+                        || methodName.contains("shelter"))) {
+            delta += 0.35F * aerialW;
+        }
+        if (trapW > 0.0F) {
+            if (methodName.contains("flank")
+                    || methodName.contains("probe")
+                    || methodName.contains("tunnel")
+                    || methodName.contains("breach")) {
+                delta += 0.30F * trapW;
+            } else if (methodName.contains("direct") || methodName.contains("pressure")) {
+                delta -= 0.25F * trapW * inputs.traumaRisk();
+            }
         }
         if (inputs.predictionOrder() >= 2
                 && ("projectile".equals(inputs.predictedStimulus()) || "magic".equals(inputs.predictedStimulus()))

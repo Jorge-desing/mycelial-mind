@@ -22,6 +22,7 @@ public final class HiveHtnDomains {
     public static final String ID_ARCHITECT = "ARCHITECT";
     public static final String ID_WARDEN = "WARDEN";
     public static final String ID_SPORELING = "SPORELING";
+    public static final String ID_RAPTOR = "RAPTOR";
     public static final String ID_COLONY_SYMBIONT = "COLONY_SYMBIONT";
     public static final String ID_CHIMERA = "CHIMERA";
 
@@ -298,6 +299,62 @@ public final class HiveHtnDomains {
                 .overlay(BASE_HOSTILE);
         map.put(ID_WEAVER, supportOverlay);
         map.put(ID_ARCHITECT, supportOverlay);
+
+        HiveHtnTask.HiveHtnDomain raptorDomain = new HiveHtnTask.HiveHtnDomain()
+                .register(new HiveHtnTask.Primitive(
+                        "ORBIT_ELEVATED",
+                        s -> s.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
+                                && !s.getBool(HiveHtnWorldState.KEY_NEAR_PYLON)
+                                && !s.getBool(HiveHtnWorldState.KEY_DESYNCED),
+                        s -> {},
+                        "ORBIT_ELEVATED",
+                        0.10F,
+                        60,
+                        HiveHtnTask.SyncKind.NONE,
+                        s -> false,
+                        s -> !s.getBool(HiveHtnWorldState.KEY_NEAR_PYLON) && !s.getBool(HiveHtnWorldState.KEY_DESYNCED),
+                        s -> 0.85D))
+                .register(new HiveHtnTask.Primitive(
+                        "DIVE_BALLAST_STRIKE",
+                        s -> s.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
+                                && !s.getBool(HiveHtnWorldState.KEY_NEAR_PYLON)
+                                && !s.getBool(HiveHtnWorldState.KEY_DESYNCED),
+                        s -> s.set(HiveHtnWorldState.KEY_TARGET_PINNED, true),
+                        "DIVE_BALLAST_STRIKE",
+                        0.15F,
+                        45,
+                        HiveHtnTask.SyncKind.NONE,
+                        s -> s.getBool(HiveHtnWorldState.KEY_TARGET_PINNED),
+                        s -> !s.getBool(HiveHtnWorldState.KEY_NEAR_PYLON) && !s.getBool(HiveHtnWorldState.KEY_DESYNCED),
+                        s -> 0.90D))
+                .register(new HiveHtnTask.Compound(
+                        HiveHtnTask.TASK_HUNT_PLAYER,
+                        List.of(
+                                new HiveHtnTask.Method(
+                                        "aerial_intercept",
+                                        s -> s.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
+                                                && !s.getBool(HiveHtnWorldState.KEY_NEAR_PYLON)
+                                                && !s.getBool(HiveHtnWorldState.KEY_DESYNCED),
+                                        List.of("ORBIT_ELEVATED", "DIVE_BALLAST_STRIKE"),
+                                        0.05F,
+                                        ID_RAPTOR),
+                                new HiveHtnTask.Method(
+                                        "solo_aerial_harass",
+                                        s -> s.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
+                                                && !s.getBool(HiveHtnWorldState.KEY_NEAR_PYLON),
+                                        List.of("PRESSURE_STRIKE"),
+                                        0.25F,
+                                        ID_RAPTOR))))
+                .register(new HiveHtnTask.Compound(
+                        HiveHtnTask.TASK_REGROUP_RECOVERY,
+                        List.of(new HiveHtnTask.Method(
+                                "evade_pylon_aloft",
+                                s -> true,
+                                List.of("SEEK_SHELTER_COVER", "REGROUP_NODE"),
+                                0.10F,
+                                ID_RAPTOR))))
+                .overlay(BASE_HOSTILE);
+        map.put(ID_RAPTOR, raptorDomain);
 
         map.put(ID_COLONY_SYMBIONT, buildColonyDomain());
         map.put(ID_CHIMERA, buildChimeraDomain());

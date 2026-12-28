@@ -1,7 +1,7 @@
 # Códice de la Colmena Viva
 
 > **Versión:** `Mycelial Mind v2.2.0` | **Minecraft:** `1.21.1` | **NeoForge:** `21.1.267`  
-> **Cobertura Auditada:** `9` capítulos, `64` entradas y `276` páginas de libro validadas al **100%** contra el código fuente.
+> **Cobertura Auditada:** `9` capítulos, `64` entradas y `278` páginas de libro validadas al **100%** contra el código fuente.
 
 ## Índice General
 
@@ -681,7 +681,14 @@ De `sovereign_nexus`: `HARVESTER`, `EXCAVATOR`, `COURIER`, `ARCHITECT`, `SENTINE
 **16 HP | 0.36 Vuelo | Pacífico**
 Planea en la sima, esquiva tiros y regenera `root_sap_moss`. Suelta `canopy_membrane`.
 
-#### [Libro: Cap.3 / fauna_sima_micelial / Pág.2] Guardián de Raíz
+#### [Libro: Cap.3 / fauna_sima_micelial / Pág.2] Raptor de Esporas
+
+> **[Modelo 3D Entidad]** `mycelialmind:spore_raptor` (Raptor de Esporas, escala `0.84`)
+
+**22 HP | 0.44 Vuelo | Antiaéreo**
+Picados telegrafiados con **Hifa Lastre** (corta Elytra). Escudo lo aturde `40t`; Pilón lo repele.
+
+#### [Libro: Cap.3 / fauna_sima_micelial / Pág.3] Guardián de Raíz
 
 > **[Modelo 3D Entidad]** `mycelialmind:root_keeper` (Guardián de Raíz, escala `0.72`)
 
@@ -694,26 +701,29 @@ Guarda la Caverna Raíz: golpe `3.5m` y rango `10–28m`. Pilón lo debilita; su
 - **ID de Entrada:** `bestiario/proyectiles_y_huevos` | **Ícono:** `mycelialmind:hive_core_spawn_egg` | **Unlock:** `always`
 - **Resumen:** acid_spit, neutralizing_spore, purifier_grenade y los 20 huevos
 
-#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.1] Proyectiles y Huevos Generadores (1/5)
+#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.1] Proyectiles y Huevos Generadores (1/6)
 
 • **3 Proyectiles Registrados (`ModEntities`):** `acid_spit` (escupitajo corrosivo que atasca torretas **120t** y refleja `KINETIC_MIRROR`), `neutralizing_spore` (lanzador/dron purificador) y `purifier_grenade` (desincroniza escuadrones **5s**).
 
-#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.2] Proyectiles y Huevos Generadores (2/5)
+#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.2] Proyectiles y Huevos Generadores (2/6)
 
 • **Huevos 1/5:** `sporeling_spawn_egg`, `chitin_brute_spawn_egg`, `mycelial_stalker_spawn_egg`, `acid_spitter_spawn_egg`.
 
-#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.3] Proyectiles y Huevos Generadores (3/5)
+#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.3] Proyectiles y Huevos Generadores (3/6)
 
 • **Huevos 2/5:** `burrower_spawn_egg`, `pyro_shroom_spawn_egg`, `synapse_weaver_spawn_egg`, `goliath_carrier_spawn_egg`, `leech_parasite_spawn_egg`.
 
-#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.4] Proyectiles y Huevos Generadores (4/5)
+#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.4] Proyectiles y Huevos Generadores (4/6)
 
 • **Huevos 3/5:** `colony_warden_spawn_egg`, `spore_architect_spawn_egg`, `synaptic_mimic_spawn_egg`, `spore_behemoth_spawn_egg`.
 
-#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.5] Proyectiles y Huevos Generadores (5/5)
+#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.5] Proyectiles y Huevos Generadores (5/6)
 
 • **Huevos 4/5:** `hive_core_spawn_egg`, `apex_matriarch_spawn_egg`, `purifier_drone_spawn_egg`, `mycelial_chimera_spawn_egg`, `colony_symbiont_spawn_egg`.
-• **Huevos 5/5:** `spore_glider_spawn_egg`, `root_keeper_spawn_egg`.
+
+#### [Libro: Cap.3 / proyectiles_y_huevos / Pág.6] Proyectiles y Huevos Generadores (6/6)
+
+• **Huevos 5/5:** `spore_glider_spawn_egg`, `spore_raptor_spawn_egg`, `root_keeper_spawn_egg`.
 
 ---
 
@@ -1402,47 +1412,47 @@ Síntesis sin mesa usando `root_sap_vial` embotellado de `root_sap_moss`, `laten
 - **ID de Entrada:** `economia_referencia/botin_48_tablas` | **Ícono:** `mycelialmind:hive_heart` | **Unlock:** `always`
 - **Resumen:** 27 bloques, 11 cofres, 19 entidades y aldea + multiplicadores
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.1] Botín Multi-Pool (61 Tablas) (1/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.1] Botín Multi-Pool (62 Tablas) (1/11)
 
 • **Bloques 1/4:** `blocks/antibody_cyst`, `blocks/bio_chitin_lattice`, `blocks/bioluminescent_mycelial_cap`, `blocks/chitin_pillar`, `blocks/creeping_mycelium`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.2] Botín Multi-Pool (61 Tablas) (2/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.2] Botín Multi-Pool (62 Tablas) (2/11)
 
 • **Bloques 2/4:** `blocks/hive_altar`, `blocks/incubator_node`, `blocks/luminescent_amber_vein`, `blocks/matriarch_altar`, `blocks/mycelial_arch_brick`, `blocks/mycelial_node`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.3] Botín Multi-Pool (61 Tablas) (3/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.3] Botín Multi-Pool (62 Tablas) (3/11)
 
 • **Bloques 3/4:** `blocks/mycelial_stone`, `blocks/mycelial_tendrils`, `blocks/purification_pylon`, `blocks/purification_turret`, `blocks/reclaimed_bloom`, `blocks/reinforced_bio_barrier`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.4] Botín Multi-Pool (61 Tablas) (4/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.4] Botín Multi-Pool (62 Tablas) (4/11)
 
 • **Bloques 4/4:** `blocks/root_cap_shelf`, `blocks/root_sap_moss`, `blocks/sentinel_node`, `blocks/sovereign_nexus`, `blocks/spore_bulb`, `blocks/spore_updraft_vent`, `blocks/spore_vent`, `blocks/symbiotic_node`, `blocks/synaptic_research_bench`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.5] Botín Multi-Pool (61 Tablas) (5/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.5] Botín Multi-Pool (62 Tablas) (5/11)
 
 • **Cofres 1/2:** `chests/outbreak_sealed_vault`, `chests/sinkhole_root_vault`, `chests/surface_hive_cache`, `chests/surface_hive_crypt`, `chests/surface_hive_gallery`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.6] Botín Multi-Pool (61 Tablas) (6/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.6] Botín Multi-Pool (62 Tablas) (6/11)
 
 • **Cofres 2/3:** `chests/sanctum_spore_vault`, `chests/sanctum_forbidden_lab`, `chests/sanctum_ossuary_crypt`, `chests/sanctum_quarantine_cache`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.7] Botín Multi-Pool (61 Tablas) (7/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.7] Botín Multi-Pool (62 Tablas) (7/11)
 
 • **Cofres 3/3:** `chests/citadel_amber_chapel`, `chests/citadel_crimson_chapel`, `chests/citadel_royal_crypt`, `chests/nether_breach_reliquary`, `chests/end_spire_vault`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.8] Botín Multi-Pool (61 Tablas) (8/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.8] Botín Multi-Pool (62 Tablas) (8/11)
 
 • **Entidades 1/3:** `entities/acid_spitter`, `entities/apex_matriarch`, `entities/burrower`, `entities/chitin_brute`, `entities/colony_warden`, `entities/goliath_carrier`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.9] Botín Multi-Pool (61 Tablas) (9/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.9] Botín Multi-Pool (62 Tablas) (9/11)
 
 • **Entidades 2/3:** `entities/hive_core`, `entities/leech_parasite`, `entities/mycelial_chimera`, `entities/mycelial_stalker`, `entities/purifier_drone`, `entities/pyro_shroom`, `entities/root_keeper`.
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.10] Botín Multi-Pool (61 Tablas) (10/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.10] Botín Multi-Pool (62 Tablas) (10/11)
 
-• **Entidades 3/3:** `entities/spore_architect`, `entities/spore_behemoth`, `entities/spore_glider`, `entities/sporeling`, `entities/synapse_weaver`, `entities/synaptic_mimic` (escala con Saqueo/Rango/Cepa).
+• **Entidades 3/3:** `entities/spore_architect`, `entities/spore_behemoth`, `entities/spore_glider`, `entities/spore_raptor`, `entities/sporeling`, `entities/synapse_weaver`, `entities/synaptic_mimic` (escala con Saqueo/Rango/Cepa).
 
-#### [Libro: Cap.8 / botin_48_tablas / Pág.11] Botín Multi-Pool (61 Tablas) (11/11)
+#### [Libro: Cap.8 / botin_48_tablas / Pág.11] Botín Multi-Pool (62 Tablas) (11/11)
 
 • **Aldea / Héroe:** `gameplay/hero_of_the_village/cleric_mycelial_gift` (regalo de Clérigo al defender aldeas).
 

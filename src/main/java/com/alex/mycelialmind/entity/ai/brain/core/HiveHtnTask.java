@@ -157,11 +157,21 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
         float trauma = state.getFloat(HiveHtnWorldState.KEY_TRAUMA, 0.0F);
         String role = state.getString(HiveHtnWorldState.KEY_SQUAD_ROLE, "");
         String campaignOp = state.getString(HiveHtnWorldState.KEY_CAMPAIGN_OP, "");
+        String arch = state.getString(HiveHtnWorldState.KEY_ARCHETYPE, "");
+        float shieldW = state.getFloat(HiveHtnWorldState.KEY_HABIT_SHIELD, 0.0F);
+        float aerialW = state.getFloat(HiveHtnWorldState.KEY_HABIT_AERIAL, 0.0F);
+        float trapW = state.getFloat(HiveHtnWorldState.KEY_HABIT_TRAP, 0.0F);
 
         if (!frenzy && ((hp <= 0.40F && hasNode) || (hp <= 0.35F && trauma >= 0.55F))) {
             return TASK_REGROUP_RECOVERY;
         }
+        if (HiveHtnDomains.ID_RAPTOR.equals(arch)) {
+            return nearPylon ? TASK_REGROUP_RECOVERY : TASK_HUNT_PLAYER;
+        }
         if ("PYLON_ATTRITION".equals(campaignOp) && nearPylon) {
+            return TASK_ASSAULT_REFUGE;
+        }
+        if (trapW >= 0.45F && (nearPylon || trauma >= 0.30F)) {
             return TASK_ASSAULT_REFUGE;
         }
         if ("SYNAPTIC_CONSOLIDATION".equals(campaignOp) && !frenzy && hasNode && hp < 0.70F) {
@@ -170,8 +180,16 @@ public sealed interface HiveHtnTask permits HiveHtnTask.Primitive, HiveHtnTask.C
         if (nearPylon && ("BREACHER".equals(role) || state.getInt(HiveHtnWorldState.KEY_NEARBY_ALLIES, 0) >= 1)) {
             return TASK_ASSAULT_REFUGE;
         }
+        if (shieldW >= 0.45F && !frenzy && state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)) {
+            return TASK_PREPARE_AMBUSH;
+        }
         if ("PINCER_ASSAULT".equals(campaignOp) && !frenzy && state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)) {
             return TASK_PREPARE_AMBUSH;
+        }
+        if (aerialW >= 0.45F
+                && state.getBool(HiveHtnWorldState.KEY_HAS_TARGET)
+                && HiveHtnDomains.ID_SPITTER.equals(arch)) {
+            return TASK_HUNT_PLAYER;
         }
         if ("FLANKER".equals(role)
                 || (!frenzy

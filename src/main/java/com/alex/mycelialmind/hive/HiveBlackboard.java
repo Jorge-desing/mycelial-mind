@@ -40,8 +40,22 @@ public final class HiveBlackboard {
             @Nullable StimulusType predictedStimulus,
             int predictionOrder,
             boolean cognitiveShockActive,
-            @Nullable PlayerHabit dominantHabit) {
-        public static final PredictiveSnapshot EMPTY = new PredictiveSnapshot(null, 0, false, null);
+            @Nullable PlayerHabit dominantHabit,
+            HiveHabitProfile habitProfile) {
+        public static final PredictiveSnapshot EMPTY =
+                new PredictiveSnapshot(null, 0, false, null, HiveHabitProfile.EMPTY);
+
+        public PredictiveSnapshot {
+            habitProfile = habitProfile != null ? habitProfile : HiveHabitProfile.EMPTY;
+        }
+
+        public PredictiveSnapshot(
+                @Nullable StimulusType predictedStimulus,
+                int predictionOrder,
+                boolean cognitiveShockActive,
+                @Nullable PlayerHabit dominantHabit) {
+            this(predictedStimulus, predictionOrder, cognitiveShockActive, dominantHabit, HiveHabitProfile.EMPTY);
+        }
     }
 
     public enum PacingPhase {
@@ -166,7 +180,8 @@ public final class HiveBlackboard {
                 hive.getDominantHabit(),
                 bw.enemyNodes() > 0,
                 nearPylonPressure,
-                hive.isFungalTideActive(now));
+                hive.isFungalTideActive(now),
+                hive.getHabitProfile());
         ACTIVE_CAMPAIGN_OPS.put(level, hive.getCampaignDirector().selectOperation(ctx, now));
         StimulusType falseHint = hive.isDeceptionActive(now) ? hive.getFalseStimulus() : null;
         var pred = hive.getPredictiveCortex().predictNext(bw.bandwidth(), falseHint, now);
@@ -176,7 +191,8 @@ public final class HiveBlackboard {
                         pred.active() ? pred.predictedNext() : null,
                         pred.active() ? pred.order() : 0,
                         hive.getPredictiveCortex().isInCognitiveShock(now),
-                        hive.getDominantHabit()));
+                        hive.getDominantHabit(),
+                        hive.getHabitProfile()));
     }
 
     public static PredictiveSnapshot getPredictiveSnapshot(ServerLevel level) {

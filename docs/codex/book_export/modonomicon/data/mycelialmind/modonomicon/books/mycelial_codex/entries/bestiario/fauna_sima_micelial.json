@@ -34,12 +34,22 @@
     {
       "type": "modonomicon:entity",
       "name": "book.mycelialmind.mycelial_codex.bestiario.fauna_sima_micelial.page2.entity_name",
+      "entity_id": "mycelialmind:spore_raptor",
+      "scale": 0.84,
+      "offset": 0.0,
+      "rotate": true,
+      "default_rotation": -45.0,
+      "text": "book.mycelialmind.mycelial_codex.bestiario.fauna_sima_micelial.page2.text"
+    },
+    {
+      "type": "modonomicon:entity",
+      "name": "book.mycelialmind.mycelial_codex.bestiario.fauna_sima_micelial.page3.entity_name",
       "entity_id": "mycelialmind:root_keeper",
       "scale": 0.72,
       "offset": 0.0,
       "rotate": true,
       "default_rotation": -45.0,
-      "text": "book.mycelialmind.mycelial_codex.bestiario.fauna_sima_micelial.page2.text"
+      "text": "book.mycelialmind.mycelial_codex.bestiario.fauna_sima_micelial.page3.text"
     }
   ]
 }

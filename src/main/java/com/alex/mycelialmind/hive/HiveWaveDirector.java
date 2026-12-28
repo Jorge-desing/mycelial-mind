@@ -498,6 +498,7 @@ public final class HiveWaveDirector {
                                 pred.active() ? pred.predictedNext() : null,
                                 pred.active() ? pred.order() : 0,
                                 hive.getDominantHabit(),
+                                hive.getHabitProfile(),
                                 pred.poisonedByDeception());
                         mob.setTarget(player);
                         BlockPos floor = spawnPos.below();

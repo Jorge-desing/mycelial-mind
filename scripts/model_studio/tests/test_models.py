@@ -677,11 +677,13 @@ class TestModelStudio(unittest.TestCase):
 
     def test_no_duplicate_part_names_and_manifest_sync(self):
         import json
+        from scripts.model_studio.build_models import UV_SHARED_MODEL_ALIASES
         models = build_all_models()
         manifest_path = os.path.join(REPO_ROOT, "scripts", "model_studio", "exports", "uv_manifest.json")
         with open(manifest_path, encoding="utf-8") as f:
             manifest = json.load(f)
-        self.assertEqual(set(manifest.keys()), {m.registry_id for m in models})
+        expected_keys = {m.registry_id for m in models} | set(UV_SHARED_MODEL_ALIASES.keys())
+        self.assertEqual(set(manifest.keys()), expected_keys)
 
         def walk_parts(parts, seen_names, class_name):
             for p in parts:

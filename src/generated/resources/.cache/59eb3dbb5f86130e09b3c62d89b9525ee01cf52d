@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-01T22:56:54.1403798	Loot Tables
+// 1.21.1	2026-12-27T17:04:22.6047889	Loot Tables
 2a6f69018a0c88ddbebe2ae3182e9b5f0274d589 data/mycelialmind/loot_table/blocks/antibody_cyst.json
 89be14cddb48d8cd1fcdcd8696958e5ed61ebcd1 data/mycelialmind/loot_table/blocks/bioluminescent_mycelial_cap.json
 44dd048b5441f34a91a621994ce422e12410f983 data/mycelialmind/loot_table/blocks/bio_chitin_lattice.json
@@ -56,6 +56,7 @@ e71df4a6c4080b0916fb0b1427576fc1f4a967f3 data/mycelialmind/loot_table/entities/p
 325d44e2f607841c169b29b420ec6ecc2b893f64 data/mycelialmind/loot_table/entities/spore_architect.json
 50f5336c815122658c131784d285e9f6521fe81e data/mycelialmind/loot_table/entities/spore_behemoth.json
 ea0964edffc458fc63c51f30cb8330addbcc3cf8 data/mycelialmind/loot_table/entities/spore_glider.json
+dd2de7f33d5b8a16f2fffc2b42a1b819467fc314 data/mycelialmind/loot_table/entities/spore_raptor.json
 c85869c55aacefe83db7efc61889905927eb4acf data/mycelialmind/loot_table/entities/synapse_weaver.json
 ce1ba933dc7190587e7526ff85267c7d173edc64 data/mycelialmind/loot_table/entities/synaptic_mimic.json
 c16f459a0dd69963efcaa5b88548ec5551584566 data/mycelialmind/loot_table/gameplay/hero_of_the_village/cleric_mycelial_gift.json

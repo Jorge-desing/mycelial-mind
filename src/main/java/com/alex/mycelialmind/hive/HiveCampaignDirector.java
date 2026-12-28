@@ -57,7 +57,29 @@ public final class HiveCampaignDirector {
             @Nullable PlayerHabit dominantHabit,
             boolean hasEnemyNodes,
             boolean nearPylonPressure,
-            boolean fungalTideActive) {}
+            boolean fungalTideActive,
+            @Nullable HiveHabitProfile habitProfile) {
+        public CampaignContext(
+                HiveDoctrine doctrine,
+                HiveCognitiveBandwidth.CognitiveTier tier,
+                HiveBlackboard.PacingPhase pacing,
+                double threatLevel,
+                @Nullable PlayerHabit dominantHabit,
+                boolean hasEnemyNodes,
+                boolean nearPylonPressure,
+                boolean fungalTideActive) {
+            this(
+                    doctrine,
+                    tier,
+                    pacing,
+                    threatLevel,
+                    dominantHabit,
+                    hasEnemyNodes,
+                    nearPylonPressure,
+                    fungalTideActive,
+                    null);
+        }
+    }
 
     private final EnumMap<HiveCampaignOperation, Float> operationWeights = new EnumMap<>(HiveCampaignOperation.class);
     private HiveCampaignOperation activeOperation = HiveCampaignOperation.PROBE_FEINT;
@@ -103,6 +125,26 @@ public final class HiveCampaignDirector {
     }
 
     private static float computeBaseFit(HiveCampaignOperation op, CampaignContext ctx) {
+        HiveHabitProfile hp = ctx.habitProfile();
+        float shieldW = hp != null
+                ? hp.weight(PlayerHabit.SHIELD_TURTLE)
+                : (ctx.dominantHabit() == PlayerHabit.SHIELD_TURTLE ? 0.65F : 0.0F);
+        float aerialW = hp != null
+                ? hp.weight(PlayerHabit.AERIAL_KITER)
+                : (ctx.dominantHabit() == PlayerHabit.AERIAL_KITER ? 0.65F : 0.0F);
+        float trapW = hp != null
+                ? hp.weight(PlayerHabit.TRAP_ENGINEER)
+                : (ctx.dominantHabit() == PlayerHabit.TRAP_ENGINEER ? 0.65F : 0.0F);
+        float bastionW = hp != null
+                ? hp.weight(PlayerHabit.BASTION_BUILDER)
+                : (ctx.dominantHabit() == PlayerHabit.BASTION_BUILDER ? 0.65F : 0.0F);
+        float medicW = hp != null
+                ? hp.weight(PlayerHabit.COMBAT_MEDIC)
+                : (ctx.dominantHabit() == PlayerHabit.COMBAT_MEDIC ? 0.65F : 0.0F);
+        float shadowW = hp != null
+                ? hp.weight(PlayerHabit.SHADOW_INFILTRATOR)
+                : (ctx.dominantHabit() == PlayerHabit.SHADOW_INFILTRATOR ? 0.65F : 0.0F);
+
         return switch (op) {
             case SYNAPTIC_CONSOLIDATION -> {
                 float score = 0.25F;
@@ -115,6 +157,7 @@ public final class HiveCampaignDirector {
                 if (ctx.tier() == HiveCognitiveBandwidth.CognitiveTier.FRAGMENTED) {
                     score += 0.35F;
                 }
+                score += 0.20F * medicW;
                 yield score;
             }
             case PYLON_ATTRITION -> {
@@ -122,13 +165,7 @@ public final class HiveCampaignDirector {
                 if (ctx.nearPylonPressure()) {
                     score += 0.65F;
                 }
-                if (ctx.dominantHabit() == PlayerHabit.BASTION_BUILDER
-                        || ctx.dominantHabit() == PlayerHabit.TRAP_ENGINEER) {
-                    score += ctx.dominantHabit() == PlayerHabit.BASTION_BUILDER ? 0.45F : 0.35F;
-                }
-                if (ctx.dominantHabit() == PlayerHabit.SHIELD_TURTLE) {
-                    score += 0.25F;
-                }
+                score += 0.55F * bastionW + 0.45F * trapW + 0.30F * shieldW;
                 if (ctx.doctrine() == HiveDoctrine.SIEGE_ASSAULT || ctx.fungalTideActive()) {
                     score += 0.55F;
                 }
@@ -141,11 +178,7 @@ public final class HiveCampaignDirector {
                 } else if (ctx.tier() == HiveCognitiveBandwidth.CognitiveTier.REACTIVE) {
                     score += 0.30F;
                 }
-                if (ctx.dominantHabit() == PlayerHabit.SHIELD_TURTLE) {
-                    score += 0.35F;
-                } else if (ctx.dominantHabit() == PlayerHabit.AERIAL_KITER) {
-                    score += 0.25F;
-                }
+                score += 0.45F * shieldW + 0.35F * aerialW + 0.25F * shadowW;
                 if (ctx.threatLevel() >= 40.0D) {
                     score += 0.35F;
                 }
@@ -159,11 +192,7 @@ public final class HiveCampaignDirector {
                 if (ctx.doctrine() == HiveDoctrine.FORAGING || ctx.doctrine() == HiveDoctrine.DORMANT) {
                     score += 0.55F;
                 }
-                if (ctx.dominantHabit() == PlayerHabit.AERIAL_KITER) {
-                    score += 0.35F;
-                } else if (ctx.dominantHabit() == PlayerHabit.TRAP_ENGINEER) {
-                    score += 0.25F;
-                }
+                score += 0.45F * aerialW + 0.35F * trapW + 0.25F * shadowW;
                 if (ctx.pacing() == HiveBlackboard.PacingPhase.RELAXATION) {
                     score += 0.50F;
                 }

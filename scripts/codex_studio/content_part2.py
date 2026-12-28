@@ -519,8 +519,8 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
                             "`purifier_drone_spawn_egg`, `mycelial_chimera_spawn_egg`, `colony_symbiont_spawn_egg`.",
                         ),
                         (
-                            "• **Huevos 5/5:** `spore_glider_spawn_egg`, `root_keeper_spawn_egg`.",
-                            "• **Eggs 5/5:** `spore_glider_spawn_egg`, `root_keeper_spawn_egg`.",
+                            "• **Huevos 5/5:** `spore_glider_spawn_egg`, `spore_raptor_spawn_egg`, `root_keeper_spawn_egg`.",
+                            "• **Eggs 5/5:** `spore_glider_spawn_egg`, `spore_raptor_spawn_egg`, `root_keeper_spawn_egg`.",
                         ),
                     ],
                 )
@@ -541,8 +541,10 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
             unlock_gate="always",
             registry_refs=(
                 "mycelialmind:spore_glider",
+                "mycelialmind:spore_raptor",
                 "mycelialmind:root_keeper",
                 "mycelialmind:spore_glider_spawn_egg",
+                "mycelialmind:spore_raptor_spawn_egg",
                 "mycelialmind:root_keeper_spawn_egg",
             ),
             pages=(
@@ -554,6 +556,15 @@ def build_chapters_5_to_8() -> tuple[CodexChapter, ...]:
                     "**16 HP | 0.36 Vuelo | Pacífico**\nPlanea en la sima, esquiva tiros y regenera `root_sap_moss`. Suelta `canopy_membrane`.",
                     "**16 HP | 0.36 Fly | Peaceful**\nGlides in sinkholes, evades shots & restores `root_sap_moss`. Drops `canopy_membrane`.",
                     scale=0.82,
+                ),
+                entity_page(
+                    "ent_spore_raptor",
+                    "mycelialmind:spore_raptor",
+                    "Raptor de Esporas",
+                    "Spore Raptor",
+                    "**22 HP | 0.44 Vuelo | Antiaéreo**\nPicados telegrafiados con **Hifa Lastre** (corta Elytra). Escudo lo aturde `40t`; Pilón lo repele.",
+                    "**22 HP | 0.44 Fly | `AERIAL_KITER` Counter**\nOrbits aloft and telegraphs **Mycelial Ballast** dives (cancels Elytra). Shield blocks stun/ground it `40t`; Pylons repel it.",
+                    scale=0.84,
                 ),
                 entity_page(
                     "ent_root_keeper",

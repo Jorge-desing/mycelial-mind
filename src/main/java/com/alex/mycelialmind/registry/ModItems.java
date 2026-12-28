@@ -314,6 +314,9 @@ public final class ModItems {
     public static final DeferredItem<Item> SPORE_GLIDER_SPAWN_EGG =
             ITEMS.register("spore_glider_spawn_egg", spawnEgg(ModEntities.SPORE_GLIDER, 0x26547C, 0x72EFDD));
 
+    public static final DeferredItem<Item> SPORE_RAPTOR_SPAWN_EGG =
+            ITEMS.register("spore_raptor_spawn_egg", spawnEgg(ModEntities.SPORE_RAPTOR, 0x3D1229, 0xE63946));
+
     public static final DeferredItem<Item> ROOT_KEEPER_SPAWN_EGG =
             ITEMS.register("root_keeper_spawn_egg", spawnEgg(ModEntities.ROOT_KEEPER, 0x3A1F47, 0xFFB703));
 
