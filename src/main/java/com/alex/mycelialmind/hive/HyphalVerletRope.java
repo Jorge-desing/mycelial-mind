@@ -133,6 +133,16 @@ public final class HyphalVerletRope {
         return route && pinnedAtBothEnds ? length * (1.15D / 1.03D) : length;
     }
 
+    /** Morphology-aware rest length: tendons maintain taut structural catenary without shrinking. */
+    public static double effectiveRestLength(
+            double savedLength, boolean route, boolean pinnedAtBothEnds, HyphalMorphology morphology) {
+        double length = Double.isFinite(savedLength) ? Math.max(0.5D, savedLength) : 0.5D;
+        if (pinnedAtBothEnds && morphology == HyphalMorphology.TENDON) {
+            return length * (1.015D / 1.03D);
+        }
+        return effectiveRestLength(savedLength, route, pinnedAtBothEnds);
+    }
+
     public static Vec3[] initLine(Vec3 anchorA, Vec3 anchorB, int nodeCount) {
         int n = Math.max(MIN_NODE_COUNT, Math.min(MAX_NODE_COUNT, nodeCount));
         Vec3[] nodes = new Vec3[n];
@@ -239,6 +249,47 @@ public final class HyphalVerletRope {
             int constraintIterations,
             @Nullable SurfaceCollider surfaceCollider,
             @Nullable FluidSampler fluidSampler) {
+        return stepVerletAdvanced(
+                pos,
+                prevPos,
+                anchorA,
+                anchorB,
+                pinStart,
+                pinEnd,
+                restSegmentLen,
+                gravity,
+                damping,
+                bendingStiffness,
+                windAccel,
+                constraintIterations,
+                surfaceCollider,
+                fluidSampler,
+                -1.0F,
+                0.0F);
+    }
+
+    /**
+     * Advances a Verlet strand using zero-allocation primitive arrays, root-to-tip mass taper,
+     * 2-hop bending stiffness, exact surface collision with mid-segment corner protection and
+     * tangential friction, peristaltic mass waves, and fluid buoyancy/viscosity/current forces.
+     */
+    public static StepOutcome stepVerletAdvanced(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            Vec3 anchorA,
+            Vec3 anchorB,
+            boolean pinStart,
+            boolean pinEnd,
+            double restSegmentLen,
+            double gravity,
+            double damping,
+            double bendingStiffness,
+            @Nullable Vec3 windAccel,
+            int constraintIterations,
+            @Nullable SurfaceCollider surfaceCollider,
+            @Nullable FluidSampler fluidSampler,
+            float bolusPhase,
+            float bolusStrength) {
         int n = pos.length;
         if (n < MIN_NODE_COUNT || prevPos.length != n) {
             return new StepOutcome(false, false, false, 1.0D, 0, 0.0D, false);
@@ -247,6 +298,11 @@ public final class HyphalVerletRope {
         double safeDamping = Math.max(0.0D, Math.min(0.999D, damping));
         double safeBend = Double.isFinite(bendingStiffness) ? Math.max(0.0D, Math.min(0.8D, bendingStiffness)) : 0.0D;
         Vec3 safeWind = windAccel != null ? windAccel : Vec3.ZERO;
+        boolean hasBolus = Float.isFinite(bolusPhase)
+                && bolusPhase >= 0.0F
+                && Float.isFinite(bolusStrength)
+                && bolusStrength > 1.0E-4F;
+        double bolusNode = hasBolus ? Mth.clamp(bolusPhase, 0.0F, 1.0F) * (n - 1) : -10.0D;
 
         double[] px = new double[n];
         double[] py = new double[n];
@@ -269,6 +325,13 @@ public final class HyphalVerletRope {
             } else {
                 double t = i / (double) Math.max(1, n - 1);
                 double mass = Mth.lerp(t, 1.35D, 0.65D);
+                if (hasBolus) {
+                    double d = Math.abs(i - bolusNode);
+                    if (d < 1.8D) {
+                        double w = 1.0D - d / 1.8D;
+                        mass *= 1.0D + 0.45D * w * bolusStrength;
+                    }
+                }
                 invMass[i] = 1.0D / mass;
             }
         }
@@ -290,8 +353,16 @@ public final class HyphalVerletRope {
                 double vx = (px[i] - ox[i]) * safeDamping;
                 double vy = (py[i] - oy[i]) * safeDamping;
                 double vz = (pz[i] - oz[i]) * safeDamping;
+                double localGravity = gravity;
+                if (hasBolus) {
+                    double d = Math.abs(i - bolusNode);
+                    if (d < 1.8D) {
+                        double w = 1.0D - d / 1.8D;
+                        localGravity *= 1.0D + 0.35D * w * bolusStrength;
+                    }
+                }
                 double ax = safeWind.x;
-                double ay = safeWind.y - gravity;
+                double ay = safeWind.y - localGravity;
                 double az = safeWind.z;
 
                 if (fluidSampler != null && fluidSampler.sample(px[i], py[i], pz[i], fluidOut)) {
@@ -319,6 +390,11 @@ public final class HyphalVerletRope {
 
         boolean touchedSolid = false;
         boolean tipTouchedSolid = false;
+        boolean[] nodeHitSolid = new boolean[n];
+        double[] nodeFriction = new double[n];
+        double[] nodePushX = new double[n];
+        double[] nodePushY = new double[n];
+        double[] nodePushZ = new double[n];
         double[] colOut = new double[4];
         int iterations = Math.max(1, constraintIterations);
         double minChord = safeSeg * 1.85D;
@@ -391,7 +467,6 @@ public final class HyphalVerletRope {
             }
 
             if (surfaceCollider != null) {
-                boolean lastIter = (iter == iterations - 1);
                 for (int i = 0; i < n; i++) {
                     if (invMass[i] == 0.0D) {
                         continue;
@@ -400,44 +475,41 @@ public final class HyphalVerletRope {
                         double nx = colOut[0];
                         double ny = colOut[1];
                         double nz = colOut[2];
-                        double pushX = nx - px[i];
-                        double pushY = ny - py[i];
-                        double pushZ = nz - pz[i];
+                        nodePushX[i] += nx - px[i];
+                        nodePushY[i] += ny - py[i];
+                        nodePushZ[i] += nz - pz[i];
                         px[i] = nx;
                         py[i] = ny;
                         pz[i] = nz;
                         touchedSolid = true;
+                        nodeHitSolid[i] = true;
+                        nodeFriction[i] = Math.max(nodeFriction[i], Mth.clamp(colOut[3], 0.0D, 0.95D));
                         if (i == n - 1) {
                             tipTouchedSolid = true;
                         }
-                        if (lastIter) {
-                            double fric = Mth.clamp(colOut[3], 0.0D, 0.95D);
-                            if (fric > 1.0E-4D) {
-                                double vx = px[i] - ox[i];
-                                double vy = py[i] - oy[i];
-                                double vz = pz[i] - oz[i];
-                                double pushLenSq = pushX * pushX + pushY * pushY + pushZ * pushZ;
-                                if (pushLenSq > 1.0E-10D) {
-                                    double invLen = 1.0D / Math.sqrt(pushLenSq);
-                                    double nrmX = pushX * invLen;
-                                    double nrmY = pushY * invLen;
-                                    double nrmZ = pushZ * invLen;
-                                    double vDotN = vx * nrmX + vy * nrmY + vz * nrmZ;
-                                    double tx = vx - vDotN * nrmX;
-                                    double ty = vy - vDotN * nrmY;
-                                    double tz = vz - vDotN * nrmZ;
-                                    double scale = 1.0D - fric;
-                                    ox[i] = px[i] - (vDotN * nrmX + tx * scale);
-                                    oy[i] = py[i] - (vDotN * nrmY + ty * scale);
-                                    oz[i] = pz[i] - (vDotN * nrmZ + tz * scale);
-                                } else {
-                                    double scale = 1.0D - fric;
-                                    ox[i] = px[i] - vx * scale;
-                                    oy[i] = py[i] - vy * scale;
-                                    oz[i] = pz[i] - vz * scale;
-                                }
-                            }
-                        }
+                    }
+                }
+                for (int i = 0; i < n - 1; i++) {
+                    double wSum = invMass[i] + invMass[i + 1];
+                    if (wSum <= 0.0D) {
+                        continue;
+                    }
+                    double mx = (px[i] + px[i + 1]) * 0.5D;
+                    double my = (py[i] + py[i + 1]) * 0.5D;
+                    double mz = (pz[i] + pz[i + 1]) * 0.5D;
+                    if (surfaceCollider.resolve(mx, my, mz, colOut)) {
+                        double dx = (colOut[0] - mx) * 1.15D;
+                        double dy = (colOut[1] - my) * 1.15D;
+                        double dz = (colOut[2] - mz) * 1.15D;
+                        double wA = invMass[i] / wSum;
+                        double wB = invMass[i + 1] / wSum;
+                        px[i] += dx * wA;
+                        py[i] += dy * wA;
+                        pz[i] += dz * wA;
+                        px[i + 1] += dx * wB;
+                        py[i + 1] += dy * wB;
+                        pz[i + 1] += dz * wB;
+                        touchedSolid = true;
                     }
                 }
             }
@@ -452,6 +524,35 @@ public final class HyphalVerletRope {
             px[n - 1] = anchorB.x;
             py[n - 1] = anchorB.y;
             pz[n - 1] = anchorB.z;
+        }
+
+        for (int i = 0; i < n; i++) {
+            if (invMass[i] == 0.0D || !nodeHitSolid[i] || nodeFriction[i] <= 1.0E-4D) {
+                continue;
+            }
+            double fric = nodeFriction[i];
+            double vx = px[i] - ox[i];
+            double vy = py[i] - oy[i];
+            double vz = pz[i] - oz[i];
+            double pushLenSq = nodePushX[i] * nodePushX[i] + nodePushY[i] * nodePushY[i] + nodePushZ[i] * nodePushZ[i];
+            double scale = 1.0D - fric;
+            if (pushLenSq > 1.0E-10D) {
+                double invLen = 1.0D / Math.sqrt(pushLenSq);
+                double nrmX = nodePushX[i] * invLen;
+                double nrmY = nodePushY[i] * invLen;
+                double nrmZ = nodePushZ[i] * invLen;
+                double vDotN = vx * nrmX + vy * nrmY + vz * nrmZ;
+                double tx = vx - vDotN * nrmX;
+                double ty = vy - vDotN * nrmY;
+                double tz = vz - vDotN * nrmZ;
+                ox[i] = px[i] - (vDotN * nrmX + tx * scale);
+                oy[i] = py[i] - (vDotN * nrmY + ty * scale);
+                oz[i] = pz[i] - (vDotN * nrmZ + tz * scale);
+            } else {
+                ox[i] = px[i] - vx * scale;
+                oy[i] = py[i] - vy * scale;
+                oz[i] = pz[i] - vz * scale;
+            }
         }
 
         double keSum = 0.0D;
@@ -755,6 +856,87 @@ public final class HyphalVerletRope {
             return (float) (base / Math.sqrt(Math.min(1.65F, tensionRatio)));
         }
         return base;
+    }
+
+    /** Computes peristaltic nutrient bolus pulse intensity [0..1] at normalized strand coordinate. */
+    public static float bolusPulseAt(float nodeProgress, float bolusPhase, float bolusStrength) {
+        if (!Float.isFinite(bolusPhase)
+                || bolusPhase < 0.0F
+                || !Float.isFinite(bolusStrength)
+                || bolusStrength <= 1.0E-4F) {
+            return 0.0F;
+        }
+        float d = Math.abs(nodeProgress - bolusPhase);
+        if (d >= 0.18F) {
+            return 0.0F;
+        }
+        float u = 1.0F - d / 0.18F;
+        return u * u * Mth.clamp(bolusStrength, 0.0F, 1.0F);
+    }
+
+    /** Applies morphology scaling and peristaltic bolus swelling to visual strand half-width. */
+    public static float visualHalfWidth(
+            int nutrient,
+            float progress,
+            float turgor,
+            float tensionRatio,
+            HyphalMorphology morphology,
+            float bolusPhase,
+            float bolusStrength) {
+        HyphalMorphology safeMorph = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
+        float base = visualHalfWidth(nutrient, progress, turgor, tensionRatio) * safeMorph.widthScale();
+        return base + 0.024F * bolusPulseAt(progress, bolusPhase, bolusStrength);
+    }
+
+    /** Computes final RGBA incorporating length, morphology, cauterization, symbiotic graft, and withering. */
+    public static StrandRgba computeStrandAppearance(
+            int nodeCount,
+            double totalLength,
+            float witherProgress,
+            HyphalMorphology morphology,
+            boolean cauterized,
+            boolean symbioticGraft) {
+        StrandRgba base = computeColorAndAlphaForLength(nodeCount, totalLength);
+        HyphalMorphology safeMorph = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
+        int r = base.r();
+        int g = base.g();
+        int b = base.b();
+        int a = base.a();
+
+        if (symbioticGraft) {
+            r = Math.round(Mth.lerp(0.75F, r, 0x2A));
+            g = Math.round(Mth.lerp(0.75F, g, 0xC8));
+            b = Math.round(Mth.lerp(0.75F, b, 0xB8));
+            a = Math.max(155, a);
+        } else {
+            switch (safeMorph) {
+                case EXPLORATORY -> {
+                    r = Math.round(Mth.lerp(0.45F, r, 0xC6));
+                    g = Math.round(Mth.lerp(0.45F, g, 0xB8));
+                    b = Math.round(Mth.lerp(0.45F, b, 0xD8));
+                }
+                case ARTERIAL -> {
+                    r = Math.round(Mth.lerp(0.55F, r, 0x4A));
+                    g = Math.round(Mth.lerp(0.55F, g, 0x0E));
+                    b = Math.round(Mth.lerp(0.55F, b, 0x54));
+                    a = Math.max(110, a);
+                }
+                case TENDON -> {
+                    r = Math.round(Mth.lerp(0.65F, r, 0x1C));
+                    g = Math.round(Mth.lerp(0.65F, g, 0x06));
+                    b = Math.round(Mth.lerp(0.65F, b, 0x26));
+                    a = Math.max(170, a);
+                }
+            }
+        }
+
+        if (cauterized) {
+            r = Math.round(Mth.lerp(0.55F, r, 0x5C));
+            g = Math.round(Mth.lerp(0.55F, g, 0x43));
+            b = Math.round(Mth.lerp(0.55F, b, 0x32));
+        }
+
+        return applyWitherTint(new StrandRgba(r, g, b, a), witherProgress);
     }
 
     /** Turgidity modulates flexural bending stiffness against sharp kinks. */

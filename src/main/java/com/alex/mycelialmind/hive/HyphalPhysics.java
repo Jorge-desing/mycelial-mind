@@ -1,11 +1,14 @@
 package com.alex.mycelialmind.hive;
 
 import com.alex.mycelialmind.config.MycelialConfig;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 
 /**
  * Pure, world-independent physics and topology primitives for literal-trail Hyphal Veins:
@@ -34,6 +37,7 @@ public final class HyphalPhysics {
 
     // Internal fluid turgor / pressure constants
     public static final float HIGH_TURGOR_SPRAY_THRESHOLD = 0.65F;
+    public static final int PHOTOPHOBIC_CAUTERIZE_LIGHT = 13;
 
     // Diagonal connection bitmask (horizontal plane: X/Z)
     public static final byte DIAG_NE = 1 << 0; // +X, -Z
@@ -296,5 +300,141 @@ public final class HyphalPhysics {
 
     public static boolean isPressurizedForSpray(float turgor) {
         return Float.isFinite(turgor) && turgor >= HIGH_TURGOR_SPRAY_THRESHOLD;
+    }
+
+    /**
+     * Evaluates a growth candidate using chemotropism (trail traffic), epigenetic spore saturation,
+     * anastomosis attraction, hydrotropism, negative phototropism, and thermal/scar repulsion.
+     */
+    public static double scoreTropicCandidate(
+            int trailTraversals,
+            float sporeSaturation,
+            boolean nearAnastomosisTarget,
+            boolean moist,
+            int blockLight,
+            boolean nearHeatOrScar) {
+        if (blockLight >= PHOTOPHOBIC_CAUTERIZE_LIGHT || nearHeatOrScar) {
+            return -10.0D;
+        }
+        double safeSpore = Float.isFinite(sporeSaturation) ? Mth.clamp(sporeSaturation / 100.0F, 0.0F, 1.0F) : 0.0D;
+        double chemo = Math.min(0.55D, Math.max(0, trailTraversals) * 0.08D);
+        double spore = safeSpore * 0.30D;
+        double anastomosis = nearAnastomosisTarget ? 0.45D : 0.0D;
+        double hydro = moist ? 0.15D : 0.0D;
+        double photo = blockLight >= 9 ? -0.35D * ((blockLight - 8) / 4.0D) : (blockLight <= 4 ? 0.12D : 0.0D);
+        return chemo + spore + anastomosis + hydro + photo;
+    }
+
+    /** Resolves dynamic strand morphology from vascular connectivity, span, strength, and doctrine. */
+    public static HyphalMorphology resolveMorphology(
+            boolean pinStart,
+            boolean pinEnd,
+            boolean anastomosed,
+            boolean feedsNodeOrOutbreak,
+            boolean symbioticGraft,
+            int effectiveStrength,
+            int nutrient,
+            float turgor,
+            double spanDistance,
+            boolean siegeDoctrine) {
+        if (symbioticGraft
+                || anastomosed
+                || feedsNodeOrOutbreak
+                || (pinStart
+                        && pinEnd
+                        && nutrient >= 12
+                        && turgor >= 0.72F
+                        && effectiveStrength >= 2
+                        && !siegeDoctrine
+                        && spanDistance < 4.5D)) {
+            return HyphalMorphology.ARTERIAL;
+        }
+        if (pinStart
+                && pinEnd
+                && effectiveStrength >= 2
+                && (siegeDoctrine || spanDistance >= 4.5D || effectiveStrength >= 3)) {
+            return HyphalMorphology.TENDON;
+        }
+        return HyphalMorphology.EXPLORATORY;
+    }
+
+    /**
+     * Propagates vascular nutrients across a local strand graph via BFS from primary sources.
+     * Cauterized strands seal off downstream nutrient relay; unreachable branches receive 0.
+     */
+    public static int[] computeVascularNutrients(
+            int strandCount, boolean[] directPrimarySource, boolean[] cauterized, int[][] adjacency) {
+        if (strandCount <= 0
+                || directPrimarySource == null
+                || cauterized == null
+                || adjacency == null
+                || directPrimarySource.length < strandCount
+                || cauterized.length < strandCount
+                || adjacency.length < strandCount) {
+            return new int[0];
+        }
+        int[] nutrients = new int[strandCount];
+        Queue<Integer> queue = new ArrayDeque<>();
+        for (int i = 0; i < strandCount; i++) {
+            if (directPrimarySource[i]) {
+                nutrients[i] = MAX_NUTRIENT;
+                if (!cauterized[i]) {
+                    queue.add(i);
+                }
+            }
+        }
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            int nextNutrient = Math.max(0, nutrients[u] - 2);
+            if (nextNutrient <= 0) {
+                continue;
+            }
+            int[] neighbors = adjacency[u];
+            if (neighbors == null) {
+                continue;
+            }
+            for (int v : neighbors) {
+                if (v < 0 || v >= strandCount || v == u) {
+                    continue;
+                }
+                if (nextNutrient > nutrients[v]) {
+                    nutrients[v] = nextNutrient;
+                    if (!cauterized[v]) {
+                        queue.add(v);
+                    }
+                }
+            }
+        }
+        return nutrients;
+    }
+
+    /** Morphology- and symbiotic-graft-aware horizontal movement multiplier. */
+    public static float computeEntityDragFactor(
+            int strength,
+            float turgor,
+            HyphalMorphology morphology,
+            boolean symbioticGraft,
+            boolean isMycelialMob,
+            boolean isColonyAlly,
+            boolean wearingChitinBoots,
+            boolean isCrouching) {
+        HyphalMorphology safeMorph = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
+        if (symbioticGraft) {
+            return (isColonyAlly || wearingChitinBoots) ? 1.10F : 1.0F;
+        }
+        if (isMycelialMob) {
+            return safeMorph.mycelialSpeedBoost();
+        }
+        if (strength < 2 && safeMorph != HyphalMorphology.TENDON) {
+            return 1.0F;
+        }
+        float safeTurgor = Float.isFinite(turgor) ? Math.max(0.0F, Math.min(1.0F, turgor)) : 0.0F;
+        float baseDrag =
+                safeMorph == HyphalMorphology.TENDON ? safeMorph.bareDragBase() : (strength >= 3 ? 0.72F : 0.84F);
+        float drag = Math.max(0.48F, baseDrag - 0.06F * safeTurgor);
+        if (wearingChitinBoots || isCrouching) {
+            drag = 1.0F - (1.0F - drag) * 0.25F;
+        }
+        return drag;
     }
 }

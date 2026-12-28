@@ -2,6 +2,7 @@ package com.alex.mycelialmind.client.renderer;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.entity.HyphalVeinEntity;
+import com.alex.mycelialmind.hive.HyphalMorphology;
 import com.alex.mycelialmind.hive.HyphalVerletRope;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -70,10 +71,14 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
         }
         Vec3 origin = entity.getPosition(partialTick);
         double totalLen = HyphalVerletRope.computeTotalLength(physicalNodes);
-        HyphalVerletRope.StrandRgba baseRgba =
-                HyphalVerletRope.computeColorAndAlphaForLength(physicalNodes.length, totalLen);
         float witherProgress = entity.getWitherProgress();
-        HyphalVerletRope.StrandRgba tintedBase = HyphalVerletRope.applyWitherTint(baseRgba, witherProgress);
+        HyphalMorphology morphology = entity.getMorphology();
+        boolean cauterized = entity.isCauterized();
+        boolean symbiotic = entity.isSymbioticGraft();
+        float bolusPhase = entity.getEffectiveBolusPhase(partialTick);
+        float bolusStrength = entity.getBolusStrength();
+        HyphalVerletRope.StrandRgba tintedBase = HyphalVerletRope.computeStrandAppearance(
+                physicalNodes.length, totalLen, witherProgress, morphology, cauterized, symbiotic);
 
         float turgor = entity.getTurgor();
         float tensionRatio = entity.getTensionRatio();
@@ -126,7 +131,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             unitB[i] = sB;
 
             float nodeProgress = i / (float) Math.max(1, n - 1);
-            halfWidths[i] = HyphalVerletRope.visualHalfWidth(nutrient, nodeProgress, turgor, tensionRatio);
+            halfWidths[i] = HyphalVerletRope.visualHalfWidth(
+                    nutrient, nodeProgress, turgor, tensionRatio, morphology, bolusPhase, bolusStrength);
         }
 
         PoseStack.Pose pose = poseStack.last();
@@ -145,7 +151,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             accV += (float) (segLen * 1.5D);
             float v1 = accV;
 
-            // Luminous wave pulse along the strand
+            // Luminous wave pulse and peristaltic bolus glow along the strand
             float pulse = 0.0F;
             if (wavePos >= 0.0F && waveAmp > 0.05F) {
                 float physicalProgress = (i + 0.5F) * (physicalNodes.length - 1) / (n - 1);
@@ -154,17 +160,20 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                     pulse = (1.0F - distToWave / 2.2F) * waveAmp;
                 }
             }
+            float segProgress = (i + 0.5F) / (float) Math.max(1, n - 1);
+            float bolus = HyphalVerletRope.bolusPulseAt(segProgress, bolusPhase, bolusStrength);
 
-            int r = Math.min(255, Math.round(tintedBase.r() + pulse * 175.0F));
-            int g = Math.min(255, Math.round(tintedBase.g() + pulse * 95.0F));
-            int b = Math.min(255, Math.round(tintedBase.b() + pulse * 195.0F));
-            int a = Math.min(255, Math.round(tintedBase.a() * nutrientOpacity + pulse * 75.0F));
+            int r = Math.min(255, Math.round(tintedBase.r() + pulse * 175.0F + bolus * (symbiotic ? 110.0F : 135.0F)));
+            int g = Math.min(255, Math.round(tintedBase.g() + pulse * 95.0F + bolus * (symbiotic ? 165.0F : 75.0F)));
+            int b = Math.min(255, Math.round(tintedBase.b() + pulse * 195.0F + bolus * (symbiotic ? 130.0F : 95.0F)));
+            int a = Math.min(255, Math.round(tintedBase.a() * nutrientOpacity + (pulse + bolus * 0.5F) * 75.0F));
 
             Vec3 midWorld = nodes[i].add(nodes[i + 1]).scale(0.5D);
             int segLight = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(midWorld));
-            if (pulse > 0.15F) {
-                int blk = Math.max(LightTexture.block(segLight), Math.min(15, Math.round(pulse * 15.0F)));
-                int sky = Math.max(LightTexture.sky(segLight), Math.min(15, Math.round(pulse * 12.0F)));
+            float glow = Math.max(pulse, bolus * 0.7F);
+            if (glow > 0.15F) {
+                int blk = Math.max(LightTexture.block(segLight), Math.min(15, Math.round(glow * 15.0F)));
+                int sky = Math.max(LightTexture.sky(segLight), Math.min(15, Math.round(glow * 12.0F)));
                 segLight = LightTexture.pack(blk, sky);
             }
 
@@ -183,53 +192,67 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
 
         // Subtle root knot marker on node 0 when strand is connected to a live Hive root
         if (entity.hasRoot() && witherProgress < 0.85F) {
-            Vec3 rootLocal = nodes[0].subtract(origin);
-            float knotRadius = halfWidths[0] * 1.45F;
-            int knotLight = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(nodes[0]));
-            int ka = Math.round(tintedBase.a() * nutrientOpacity * 0.92F);
-            int kr = Math.min(255, tintedBase.r() + 45);
-            int kg = Math.min(255, tintedBase.g() + 18);
-            int kb = Math.min(255, tintedBase.b() + 65);
-
-            VertexConsumer dotVc = bufferSource.getBuffer(RenderType.entityTranslucent(ROOT_DOT_TEXTURE));
-            Vec3 kx = unitA[0].scale(knotRadius);
-            Vec3 ky = unitB[0].scale(knotRadius);
-            Vec3 kz = nodes[1].subtract(nodes[0]);
-            kz = kz.lengthSqr() > 1.0E-6D ? kz.normalize().scale(knotRadius) : new Vec3(0.0D, 0.0D, knotRadius);
-
-            emitRibbonQuad(
-                    dotVc,
+            emitEndpointKnot(
+                    bufferSource,
                     pose,
-                    rootLocal.subtract(kz),
-                    rootLocal.add(kz),
-                    kx,
-                    kx,
-                    unitB[0],
-                    0.0F,
-                    1.0F,
-                    kr,
-                    kg,
-                    kb,
-                    ka,
-                    knotLight);
-            emitRibbonQuad(
-                    dotVc,
-                    pose,
-                    rootLocal.subtract(kz),
-                    rootLocal.add(kz),
-                    ky,
-                    ky,
+                    nodes[0],
+                    nodes[1].subtract(nodes[0]),
+                    origin,
                     unitA[0],
-                    0.0F,
-                    1.0F,
-                    kr,
-                    kg,
-                    kb,
-                    ka,
-                    knotLight);
+                    unitB[0],
+                    halfWidths[0] * 1.45F,
+                    entity.level(),
+                    tintedBase,
+                    nutrientOpacity);
+        }
+        // Anastomosis knot marker on distal tip when fused into a vascular circuit
+        if (entity.isAnastomosed() && witherProgress < 0.85F) {
+            emitEndpointKnot(
+                    bufferSource,
+                    pose,
+                    nodes[n - 1],
+                    nodes[n - 1].subtract(nodes[n - 2]),
+                    origin,
+                    unitA[n - 1],
+                    unitB[n - 1],
+                    halfWidths[n - 1] * 1.35F,
+                    entity.level(),
+                    tintedBase,
+                    nutrientOpacity);
         }
 
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+    }
+
+    private static void emitEndpointKnot(
+            MultiBufferSource bufferSource,
+            PoseStack.Pose pose,
+            Vec3 worldNode,
+            Vec3 dirVec,
+            Vec3 origin,
+            Vec3 axisA,
+            Vec3 axisB,
+            float knotRadius,
+            net.minecraft.world.level.Level level,
+            HyphalVerletRope.StrandRgba tintedBase,
+            float nutrientOpacity) {
+        Vec3 local = worldNode.subtract(origin);
+        int knotLight = LevelRenderer.getLightColor(level, BlockPos.containing(worldNode));
+        int ka = Math.round(tintedBase.a() * nutrientOpacity * 0.92F);
+        int kr = Math.min(255, tintedBase.r() + 45);
+        int kg = Math.min(255, tintedBase.g() + 18);
+        int kb = Math.min(255, tintedBase.b() + 65);
+
+        VertexConsumer dotVc = bufferSource.getBuffer(RenderType.entityTranslucent(ROOT_DOT_TEXTURE));
+        Vec3 kx = axisA.scale(knotRadius);
+        Vec3 ky = axisB.scale(knotRadius);
+        Vec3 kz =
+                dirVec.lengthSqr() > 1.0E-6D ? dirVec.normalize().scale(knotRadius) : new Vec3(0.0D, 0.0D, knotRadius);
+
+        emitRibbonQuad(
+                dotVc, pose, local.subtract(kz), local.add(kz), kx, kx, axisB, 0.0F, 1.0F, kr, kg, kb, ka, knotLight);
+        emitRibbonQuad(
+                dotVc, pose, local.subtract(kz), local.add(kz), ky, ky, axisA, 0.0F, 1.0F, kr, kg, kb, ka, knotLight);
     }
 
     private static void emitRibbonQuad(

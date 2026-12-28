@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`340` JUnit, `245` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`345` JUnit, `247` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -20,7 +20,7 @@ Mapa canónico de las suites actuales del repositorio (`340` JUnit, `245` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**340** tests en **26** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**345** tests en **26** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -36,7 +36,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | `AcousticPhysicsEngineTest` | 14 | Absorción por material (`MaterialAbsorption`), oclusión multi-bloque, `SubmersionState`, `SwarmVoiceBudget`, capas EFX |
 | `OpenAlEfxLoopbackTest` | 12 | Audio OpenAL `ALC_SOFT_loopback` + `ALC_EXT_EFX` real + Hann/FFT radix-2 (`4` slots `EAXReverb`, `16` LPF, inmersión, sin Minecraft) |
 | `MigratedGameTestLogicTest` | 19 | Serialización NBT de `HiveMindSavedData`, snapshots de reconstrucción, lectura headless segura de config y lógica pura migrada desde `@GameTest` |
-| `HyphalPhysicsTest` | 19 | Física Verlet 3D (`HyphalVerletRope` + `stepVerletAdvanced`), rigidez a flexión, fricción superficial, fluidos, ondas transversales, impulso AABB, efecto Poisson, raycast de corte diagonal, retroceso y marchitamiento |
+| `HyphalPhysicsTest` | 24 | Física Verlet 3D (`HyphalVerletRope` + `stepVerletAdvanced` + colisión de segmentos contra aristas + ondas peristálticas), tropismos, BFS vascular causal, 3 morfologías (`HyphalMorphology`), fricción, fluidos, impulso AABB y efecto Poisson |
 | `ModCompatTest` | 10 | `ClaimProtectionCompat` (FTB Chunks/OPAC), `ModdedDamageClassifier`, `MycelialCuriosCompat`, `39` recetas `recipe/compat/`, Better Combat, Epic Fight (`weapons`/`armors`), Silent Gear, Cold Sweat, EMI |
 | `ColonyDialectLessonTest` | 7 | Lecciones origen→destino, protagonista maestro, colisiones/variantes de secuencia, limpieza |
 | `ColonyReconstructionTest` | 7 | Recuerdos de ruta/patrulla/hábito por testigo, estados bloqueados y abandono |
@@ -59,7 +59,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 ---
 
-## 2. `@GameTest` NeoForge (**245** tests en **76** batches, ~6–12 s)
+## 2. `@GameTest` NeoForge (**247** tests en **76** batches, ~6–12 s)
 
 - **Ejecución aislada canónica:** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "no_daemon": True, "max_workers": 1})` (usa `artifacts/diagnostics/isolated-gametest-server` sin contaminar mundos del usuario).
 - **Ejecución filtrada (`gametest_filter`) y tiempos por batch (`get_latest_gametest_timings`):** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "gametest_filter": "homeostasis,entity_ai_*"})` y `await call_tool("get_latest_gametest_timings", {"isolated": True})`.
@@ -68,7 +68,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | Categoría | Batches registrados (`76` totales) | Cobertura / Tests destacados |
 | --- | --- | --- |
 | Núcleo e IA `HiveBrain` / `HiveMind 5.0` | `hive_brain_clean_room` (9), `hive_brain_clean_room_core` (1), `hive_htn_v2` (3), `hive_mind_cognitive` (1), `hive_mind_order2_loop` (3), `chimera_evolution` (1), `entity_ai_weaver` (4), `entity_ai_stalker_combat` (1), `entity_ai_local` (2), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0–4.5 (Utility/HTN 2.0 puntuado + barreras + reparación + gates Colonia/Quimera + Squad Blackboard/Quórum/DeferredPathfinder, Cortex, herencia/contrajuego sináptico, Context Steering 3D, Governor, `/mycelial ai htn`), `HiveMind 5.0` (`hive_mind_cognitive`, `hive_mind_order2_loop`: `HivePredictiveCortex` orden 2 + Choque en Cascada + `7` hábitos + feedback HTN-Campaña + `/mycelial mind`), evolución/mutación de quimera aislada, 20/20 entidades `HiveBrainOwner` |
-| Hifas Verlet 3D y Acústica | `hyphal_route_veins` (7), `hyphal_route_ambush` (1), `hyphal_verlet_filament` (3) | Física Verlet, `VoxelShape`/fluidos, ruptura localizada, tigmotropismo vivo, crecimiento en rastro, ondas sísmicas, corte con división y latigazo, spray presurizado, acústica micorrízica y emboscada táctica aislada |
+| Hifas Verlet 3D y Acústica | `hyphal_route_veins` (7), `hyphal_route_ambush` (1), `hyphal_verlet_filament` (5) | Física Verlet, `VoxelShape`/aristas/fluidos, red vascular causal + anastomosis, 3 morfologías (`EXPLORATORY`/`ARTERIAL`/`TENDON`), cauterización, injerto simbiótico, ruptura localizada, tigmotropismo vivo, crecimiento trópico y emboscada táctica aislada |
 | Colonia Soberana y Dialectos | `colony_integration` (1), `colony_dialect_integration` (1), `colony_dialect_journey` (1), `colony_creative_override` (1), `colony_progression_gate` (1), `colony_symbiont_incubation` (1), `dialect_live_navigation` (1), `sovereign_colony_sync` (1), `sovereign_nexus_hopper` (1), `sovereign_nexus_upgrade` (1), `sovereign_rival_raid` (1) | Incubación, tolvas, mejoras T1–T3, bloqueo Post-Matriarca, navegación real de aprendiz y conflictos de dialecto |
 | Ecosistema, Progresión y UX | `acquisition_difficulty` (1), `ecosystem_purpose` (1), `first_outbreak_research` (1), `four_act_progression` (1), `full_endgame_integration` (2), `expedition_epigenetic_endgame` (4), `homeostasis` (6), `general_polish` (1), `purge_volatile_buffer` (1) | 4 capas funcionales, progresión de 4 actos, expediciones Post-Matriarca / Tríada Resonante, mantenimiento/cargas de estaciones, homeostasis, remisión y limpieza de búfer volátil |
 | Worldgen y Estructuras | `sinkhole_ecosystem` (1), `worldgen_sinkhole_adaptation` (1), `worldgen_terrain_balance` (3), `worldgen_epigenetic_stratum` (1), `worldgen_audit_epigenetics_sinkhole` (1), `worldgen_doctrine_fortification` (1), `worldgen_citadel_adaptation` (1), `worldgen_engram_templates` (1), `worldgen_nether_biome_and_pieces` (1), `structures` (5), `structures_surface_hive` (1), `architectural_reflection` (1), `outbreak_and_hive_fixes` (1), `outbreak_cave_seed` (1), `outbreak_worldgen` (2), `outbreak_grown_sinkhole` (1), `outbreak_grown_surface` (1), `outbreak_growth_to_surface` (1), `outbreak_surface_source` (1), `outbreak_surface_structures` (1), `outbreak_vertical_taproot` (1), `surface_hive_feature` (1), `blind_spot_outbreak` (1) | Topografía `deep_mycelium` `0..192`, Sima Micelial de 3 estratos (adaptada por bioma + `HiveDoctrine`), procesador epigenético (paridad 5 estructuras), procesador por `HiveDoctrine`, meteorización por bioma (Overworld + Nether), adaptación de ciudadelas (`MatriarchCitadel` WFC + `TwistedCitadel` `engram_vault`), telemetría epigenética/sumideros en `WorldgenAuditEngine`, pilares/meteorización multi-pieza (`hive_sanctum` `engram_sanctuary`, Nether/End) |

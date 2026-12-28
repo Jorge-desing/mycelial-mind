@@ -1165,6 +1165,8 @@ public final class HomeostasisAndHyphalGameTests {
                         entityChunksReady(level, veinPos, 2),
                         "Expected entity-ticking chunks around falling hyphal vein arena to be ready."))
                 .thenExecute(() -> {
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dropBounds)
+                            .forEach(net.minecraft.world.entity.Entity::discard);
                     for (int dx = -1; dx <= 3; dx++) {
                         for (int dy = 1; dy >= -5; dy--) {
                             level.removeBlock(veinPos.offset(dx, dy, 0), false);
@@ -1480,10 +1482,10 @@ public final class HomeostasisAndHyphalGameTests {
                     level.setBlockAndUpdate(waterBase.offset(5, 0, 0), Blocks.STONE.defaultBlockState());
                     level.setBlockAndUpdate(waterBase.offset(0, 0, 0), Blocks.WATER.defaultBlockState());
                     var waterStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
-                            level, waterBase.offset(1, 1, 0), waterBase.offset(4, 1, 0), 6, true, 0.5F);
+                            level, waterBase.offset(1, 0, 0), waterBase.offset(4, 0, 0), 6, true, 0.5F);
                     level.addFreshEntity(waterStrand);
                     double initialWaterMidX = waterStrand.getMidpointNode().x;
-                    for (int t = 0; t < 16; t++) {
+                    for (int t = 0; t < 20; t++) {
                         waterStrand.tick();
                     }
                     helper.assertTrue(
@@ -1598,6 +1600,184 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.assertTrue(freeReanchored, "Expected rooted loose tip on solid floor to re-anchor");
                     helper.assertTrue(
                             protBlocked, "Expected PurificationPylon zone to block thigmotropic re-anchoring");
+                    helper.succeed();
+                });
+    }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 240)
+    public static void hyphalAnastomosisLoopSurvivesSingleCutWhileOrphanBranchWithers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 14, 10, 26);
+        BlockPos base = helper.absolutePos(new BlockPos(2, 10, 14));
+        BlockPos trunkAStart = base;
+        BlockPos trunkAEnd = base.east(3);
+        BlockPos orphanEnd = base.north(2);
+        BlockPos loopNodePos = base.south(3).east(3);
+        AABB cleanupBox = new AABB(base).inflate(10.0D, 6.0D, 10.0D);
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, base.east(1), 5),
+                        "Expected entity-ticking chunks for anastomosis vascular test."))
+                .thenExecute(() -> {
+                    for (int dx = -1; dx <= 5; dx++) {
+                        for (int dz = -3; dz <= 4; dz++) {
+                            level.setBlockAndUpdate(base.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                        }
+                    }
+                    level.setBlockAndUpdate(trunkAStart, Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(trunkAEnd, Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(orphanEnd, Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(
+                            loopNodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState());
+
+                    var trunkA = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, trunkAStart, trunkAEnd, 5, true, 0.70F);
+                    level.addFreshEntity(trunkA);
+
+                    var orphanBranch = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, trunkAStart, orphanEnd, 4, true, 0.65F);
+                    orphanBranch.setSecondaryBranch(true);
+                    level.addFreshEntity(orphanBranch);
+
+                    var loopBranch = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, trunkAEnd, loopNodePos, 5, true, 0.75F);
+                    loopBranch.setSecondaryBranch(true);
+                    level.addFreshEntity(loopBranch);
+                    com.alex.mycelialmind.hive.HyphalVascularNetwork.tryAnastomoseTip(level, loopBranch);
+
+                    // Sever trunkA completely (3-node/small sever disintegrates trunkA and reconciles BFS)
+                    trunkA.disintegrateWithSpores();
+
+                    boolean orphanDisconnected = !orphanBranch.hasRoot() && orphanBranch.getNutrient() == 0;
+                    boolean loopSurvived = loopBranch.hasRoot()
+                            && loopBranch.getNutrient() > 0
+                            && loopBranch.isAnastomosed()
+                            && loopBranch.getMorphology() == com.alex.mycelialmind.hive.HyphalMorphology.ARTERIAL;
+
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+                    for (int dx = -1; dx <= 5; dx++) {
+                        for (int dz = -3; dz <= 4; dz++) {
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, -1, dz), false);
+                        }
+                    }
+                    releaseArenaChunks(level, forcedChunks);
+
+                    helper.assertTrue(
+                            orphanDisconnected,
+                            "Expected orphan secondary branch to lose root and wither when trunk is severed");
+                    helper.assertTrue(
+                            loopSurvived,
+                            "Expected anastomosed branch connected to MycelialNode to survive as ARTERIAL");
+                    helper.succeed();
+                });
+    }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 240)
+    public static void hyphalTendonResistsBareHandCauterizesWithLightOrFireAndAcceptsSymbioticGraft(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 10, 26, 12, 26);
+        BlockPos base = helper.absolutePos(new BlockPos(14, 10, 16));
+        BlockPos tendonEnd = base.east(5);
+        BlockPos expBase = base.south(4);
+        BlockPos graftBase = base.south(8);
+        AABB cleanupBox = new AABB(base).inflate(14.0D, 6.0D, 14.0D);
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, base.east(2), 6),
+                        "Expected entity-ticking chunks for tendon/cauterize/graft test."))
+                .thenExecute(() -> {
+                    for (int dx = -1; dx <= 6; dx++) {
+                        for (int dz = -1; dz <= 9; dz++) {
+                            level.setBlockAndUpdate(base.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                        }
+                    }
+                    level.setBlockAndUpdate(base, Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(tendonEnd, Blocks.STONE.defaultBlockState());
+
+                    // 1. TENDON morphology resists bare-hand hit < 3.0F and vibrates with seismic wave
+                    var tendon =
+                            new com.alex.mycelialmind.entity.HyphalVeinEntity(level, base, tendonEnd, 8, true, 0.70F);
+                    tendon.setStrengthFloor(3);
+                    tendon.refreshMorphology(level);
+                    level.addFreshEntity(tendon);
+
+                    Player attacker = helper.makeMockPlayer(GameType.SURVIVAL);
+                    attacker.moveTo(base.getX() + 2.5D, base.getY() + 1.0D, base.getZ() + 0.5D, 0.0F, 90.0F);
+                    tendon.hurt(level.damageSources().playerAttack(attacker), 1.0F);
+                    boolean tendonResisted = tendon.isAlive()
+                            && !tendon.isRemoved()
+                            && tendon.getMorphology() == com.alex.mycelialmind.hive.HyphalMorphology.TENDON
+                            && tendon.getWaveAmp() >= 0.50F;
+
+                    // 2. Exploratory strand cauterizes when bright light (>= 13) is placed next to tip
+                    var expStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, expBase, expBase.east(2), 4, true, 0.60F);
+                    level.addFreshEntity(expStrand);
+                    level.setBlockAndUpdate(expBase.east(2).above(), Blocks.GLOWSTONE.defaultBlockState());
+                    expStrand.checkThermalAndPhotophobicCauterization(level);
+                    boolean cauterizedOk = expStrand.isCauterized()
+                            && !com.alex.mycelialmind.hive.HyphalSiegeDirector.growStrandOneStep(level, expStrand);
+
+                    // 3. Symbiotic graft via ROOT_SAP_VIAL dampens waves and boosts ColonySymbiontEntity
+                    var graftStrand = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, graftBase, graftBase.east(3), 5, true, 0.70F);
+                    level.addFreshEntity(graftStrand);
+                    Player grafter = helper.makeMockPlayer(GameType.SURVIVAL);
+                    grafter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.ROOT_SAP_VIAL.get()));
+                    grafter.moveTo(
+                            graftBase.getX() + 1.5D, graftBase.getY() + 1.0D, graftBase.getZ() + 0.5D, 0.0F, 90.0F);
+                    var graftRes = graftStrand.interact(grafter, InteractionHand.MAIN_HAND);
+                    graftStrand.injectWave(0, 0.80F);
+                    boolean waveDampened = graftStrand.getWaveAmp() < 0.30F;
+
+                    var symbiont = ModEntities.COLONY_SYMBIONT.get().create(level);
+                    double symbiontSpeedX = 0.0D;
+                    if (symbiont != null) {
+                        symbiont.setPos(graftBase.getX() + 1.5D, graftBase.getY() + 0.1D, graftBase.getZ() + 0.5D);
+                        symbiont.setDeltaMovement(0.20D, 0.0D, 0.0D);
+                        graftStrand.interactWithEntity(symbiont);
+                        symbiontSpeedX = symbiont.getDeltaMovement().x;
+                        symbiont.discard();
+                    }
+
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+                    for (int dx = -1; dx <= 6; dx++) {
+                        for (int dz = -1; dz <= 9; dz++) {
+                            level.removeBlock(base.offset(dx, 1, dz), false);
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, -1, dz), false);
+                        }
+                    }
+                    releaseArenaChunks(level, forcedChunks);
+
+                    helper.assertTrue(tendonResisted, "Expected TENDON to resist bare-hand hit < 3.0F and vibrate");
+                    helper.assertTrue(cauterizedOk, "Expected bright light to cauterize EXPLORATORY strand");
+                    helper.assertTrue(
+                            graftRes.consumesAction()
+                                    && graftStrand.isSymbioticGraft()
+                                    && waveDampened
+                                    && symbiontSpeedX > 0.205D,
+                            "Expected ROOT_SAP_VIAL graft to dampen waves and boost ColonySymbiontEntity");
                     helper.succeed();
                 });
     }

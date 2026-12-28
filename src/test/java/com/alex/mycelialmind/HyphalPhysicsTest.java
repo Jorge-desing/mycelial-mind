@@ -2,6 +2,7 @@ package com.alex.mycelialmind;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.alex.mycelialmind.hive.HyphalMorphology;
 import com.alex.mycelialmind.hive.HyphalPhysics;
 import com.alex.mycelialmind.hive.HyphalVerletRope;
 import net.minecraft.world.phys.Vec3;
@@ -480,5 +481,126 @@ class HyphalPhysicsTest {
         float relaxed = HyphalVerletRope.visualHalfWidth(15, 0.5F, 0.8F, 1.0F);
         float stretched = HyphalVerletRope.visualHalfWidth(15, 0.5F, 0.8F, 1.5F);
         assertTrue(stretched < relaxed, "Stretched strand must visibly thin via Poisson effect");
+    }
+
+    @Test
+    void tropicScoringPrefersDarkMoistSaturatedAndAnastomosisTargetsOverBrightOrHotCells() {
+        double ideal = HyphalPhysics.scoreTropicCandidate(4, 70.0F, true, true, 2, false);
+        double dimDry = HyphalPhysics.scoreTropicCandidate(2, 10.0F, false, false, 6, false);
+        double bright = HyphalPhysics.scoreTropicCandidate(5, 80.0F, true, true, 14, false);
+        double scarred = HyphalPhysics.scoreTropicCandidate(5, 80.0F, true, true, 2, true);
+
+        assertTrue(ideal > dimDry, "Dark moist saturated anastomosis cell must outscore dim dry cell");
+        assertTrue(bright < -5.0D, "Light >= 13 must reject growth via negative phototropism");
+        assertTrue(scarred < -5.0D, "Heat/cauterized scar must reject growth");
+    }
+
+    @Test
+    void vascularGraphBfsDisconnectsOrphanedBranchesAndPreservesAnastomosedLoops() {
+        // After severing the shared trunk: 0-1 is an orphaned branch, while 2-3 remains fed by primary source 3
+        boolean[] directPrimary = {false, false, false, true};
+        boolean[] cauterized = {false, false, false, false};
+        int[][] adj = {{1}, {0}, {3}, {2}};
+        int[] nutrients = HyphalPhysics.computeVascularNutrients(4, directPrimary, cauterized, adj);
+        assertEquals(0, nutrients[0]);
+        assertEquals(0, nutrients[1], "Orphan branch without alternative primary route must lose nutrients");
+        assertEquals(13, nutrients[2], "Anastomosed branch connected to secondary primary source must stay fed");
+        assertEquals(15, nutrients[3]);
+
+        // Cauterized relay blocks downstream flow
+        boolean[] cautPrimary = {true, false};
+        boolean[] cautMask = {true, false};
+        int[][] cautAdj = {{1}, {0}};
+        int[] blocked = HyphalPhysics.computeVascularNutrients(2, cautPrimary, cautMask, cautAdj);
+        assertEquals(15, blocked[0]);
+        assertEquals(0, blocked[1], "Cauterized strand must seal off downstream nutrient relay");
+    }
+
+    @Test
+    void midSegmentCollisionPreventsBlockCornerClippingBetweenNodes() {
+        // Put nodes on either side of a narrow wall at x in [1.2, 1.8], y <= 11.0 so midpoint hits it
+        Vec3[] wallPos = {new Vec3(0.8D, 10.8D, 0.5D), new Vec3(2.2D, 10.8D, 0.5D)};
+        Vec3[] wallPrev = wallPos.clone();
+
+        HyphalVerletRope.SurfaceCollider cornerStep = (x, y, z, out) -> {
+            if (x >= 1.2D && x <= 1.8D && y <= 11.0D) {
+                out[0] = x;
+                out[1] = 11.05D;
+                out[2] = z;
+                out[3] = 0.2D;
+                return true;
+            }
+            return false;
+        };
+
+        HyphalVerletRope.StepOutcome outcome = HyphalVerletRope.stepVerletAdvanced(
+                wallPos,
+                wallPrev,
+                wallPos[0],
+                wallPos[1],
+                false,
+                false,
+                1.4D,
+                0.0D,
+                0.94D,
+                0.0D,
+                Vec3.ZERO,
+                3,
+                cornerStep,
+                null,
+                -1.0F,
+                0.0F);
+        assertTrue(outcome.touchedSolid(), "Midpoint of segment straddling corner must trigger collision");
+        assertTrue(wallPos[0].y > 10.85D && wallPos[1].y > 10.85D, "Both endpoints must be lifted clear of corner");
+    }
+
+    @Test
+    void peristalticBolusIncreasesLocalSagAndVisualWidthAlongStrand() {
+        Vec3 anchorA = new Vec3(0.5D, 11.0D, 0.5D);
+        Vec3 anchorB = new Vec3(4.5D, 11.0D, 0.5D);
+        Vec3[] plainPos = HyphalVerletRope.initLine(anchorA, anchorB, 7);
+        Vec3[] plainPrev = plainPos.clone();
+        Vec3[] bolusPos = HyphalVerletRope.initLine(anchorA, anchorB, 7);
+        Vec3[] bolusPrev = bolusPos.clone();
+
+        for (int step = 0; step < 6; step++) {
+            HyphalVerletRope.stepVerletAdvanced(
+                    plainPos, plainPrev, anchorA, anchorB, true, true, 0.72D, 0.035D, 0.94D, 0.1D, Vec3.ZERO, 5, null,
+                    null, -1.0F, 0.0F);
+            HyphalVerletRope.stepVerletAdvanced(
+                    bolusPos, bolusPrev, anchorA, anchorB, true, true, 0.72D, 0.035D, 0.94D, 0.1D, Vec3.ZERO, 5, null,
+                    null, 0.5F, 1.0F);
+        }
+        assertTrue(bolusPos[3].y < plainPos[3].y, "Peristaltic mass bolus at midpoint must increase local sag");
+
+        float plainWidth =
+                HyphalVerletRope.visualHalfWidth(15, 0.5F, 0.8F, 1.0F, HyphalMorphology.ARTERIAL, -1.0F, 0.0F);
+        float bolusWidth =
+                HyphalVerletRope.visualHalfWidth(15, 0.5F, 0.8F, 1.0F, HyphalMorphology.ARTERIAL, 0.5F, 1.0F);
+        assertTrue(bolusWidth > plainWidth, "Peristaltic bolus peak must widen arterial strand visually");
+    }
+
+    @Test
+    void morphologyClassificationAndSymbioticDragBehaveDeterministically() {
+        assertEquals(
+                HyphalMorphology.EXPLORATORY,
+                HyphalPhysics.resolveMorphology(true, false, false, false, false, 1, 10, 0.5F, 2.0D, false));
+        assertEquals(
+                HyphalMorphology.ARTERIAL,
+                HyphalPhysics.resolveMorphology(true, true, true, false, false, 1, 10, 0.5F, 2.0D, false));
+        assertEquals(
+                HyphalMorphology.TENDON,
+                HyphalPhysics.resolveMorphology(true, true, false, false, false, 3, 10, 0.5F, 5.5D, true));
+
+        float symAlly = HyphalPhysics.computeEntityDragFactor(
+                3, 0.8F, HyphalMorphology.TENDON, true, false, true, false, false);
+        float symPlayer = HyphalPhysics.computeEntityDragFactor(
+                3, 0.8F, HyphalMorphology.TENDON, true, false, false, false, false);
+        float bareTendon = HyphalPhysics.computeEntityDragFactor(
+                3, 0.8F, HyphalMorphology.TENDON, false, false, false, false, false);
+
+        assertEquals(1.10F, symAlly, 1.0E-4F);
+        assertEquals(1.00F, symPlayer, 1.0E-4F);
+        assertTrue(bareTendon < 0.65F, "Hostile tendon must strongly slow unarmored non-mycelial intruders");
     }
 }

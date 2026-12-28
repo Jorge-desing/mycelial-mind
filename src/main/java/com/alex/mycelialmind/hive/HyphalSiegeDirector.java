@@ -199,6 +199,22 @@ public final class HyphalSiegeDirector {
         if (placed.getLightEmission() >= 8 || placed.is(ModBlocks.PURIFICATION_PYLON.get())) {
             checkActiveBlindSpotsForPhotophobia(serverLevel, pos);
         }
+        if (placed.getLightEmission() >= HyphalPhysics.PHOTOPHOBIC_CAUTERIZE_LIGHT
+                || placed.is(Blocks.FIRE)
+                || placed.is(Blocks.SOUL_FIRE)
+                || placed.is(Blocks.MAGMA_BLOCK)) {
+            boolean isHeat = placed.is(Blocks.FIRE) || placed.is(Blocks.SOUL_FIRE) || placed.is(Blocks.MAGMA_BLOCK);
+            for (HyphalVeinEntity strand :
+                    serverLevel.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(pos).inflate(2.2D))) {
+                if (!strand.isRemoved()
+                        && !strand.isCauterized()
+                        && (isHeat
+                                || (!strand.isSymbioticGraft()
+                                        && strand.getMorphology() == HyphalMorphology.EXPLORATORY))) {
+                    strand.cauterizeStrand();
+                }
+            }
+        }
     }
 
     @SubscribeEvent
@@ -449,7 +465,9 @@ public final class HyphalSiegeDirector {
         }
         if (existingStrands.size() >= MAX_STRANDS_PER_CHUNK
                 || !canSproutVeinOver(level, supportPos, level.getBlockState(supportPos))
-                || !canPlaceVeinOverlayAt(level.getBlockState(veinPos))) {
+                || !canPlaceVeinOverlayAt(level.getBlockState(veinPos))
+                || (!HyphalVascularNetwork.isPrimaryRootSource(level, hive, supportPos, true, false)
+                        && !HyphalVascularNetwork.isPrimaryRootSource(level, hive, veinPos, true, false))) {
             return false;
         }
         spawnSproutedStrand(level, hive, tracker, orderedTrail, existingStrands, veinPos, strength, trailIndex);
@@ -518,7 +536,10 @@ public final class HyphalSiegeDirector {
     }
 
     public static boolean growStrandOneStep(ServerLevel level, HyphalVeinEntity strand) {
-        if (!strand.hasRoot() || strand.getNodeCount() >= HyphalVerletRope.MAX_NODE_COUNT) {
+        if (!strand.hasRoot()
+                || strand.isCauterized()
+                || strand.isSymbioticGraft()
+                || strand.getNodeCount() >= HyphalVerletRope.MAX_NODE_COUNT) {
             return false;
         }
         HiveMindSavedData hive = HiveMindSavedData.get(level);
@@ -526,6 +547,13 @@ public final class HyphalSiegeDirector {
             return false;
         }
         BlockPos tipPos = strand.getTipAnchor();
+        if (strand.getMorphology() == HyphalMorphology.EXPLORATORY
+                && level.isLoaded(tipPos)
+                && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, tipPos)
+                        >= HyphalPhysics.PHOTOPHOBIC_CAUTERIZE_LIGHT) {
+            strand.cauterizeStrand();
+            return false;
+        }
         ChunkPos chunkPos = new ChunkPos(tipPos);
         List<BlockPos> trail = hive.getOrderedTrail(chunkPos);
         if (trail.isEmpty()) {
@@ -541,6 +569,11 @@ public final class HyphalSiegeDirector {
         }
 
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        List<HyphalVeinEntity> nearbyStrands = getChunkHyphalStrands(level, chunkPos);
+        int bestCandidateIdx = -1;
+        BlockPos bestVeinPos = null;
+        double bestScore = -5.0D;
+
         for (int delta : new int[] {1, -1}) {
             int candidateIdx = idx + delta;
             if (candidateIdx < 0 || candidateIdx >= trail.size()) {
@@ -561,22 +594,35 @@ public final class HyphalSiegeDirector {
                     || tracker.isProtected(nextVeinPos)
                     || tracker.isProtected(nextSupport)
                     || hasForeignBlockEntity(level, nextVeinPos)
-                    || hasForeignBlockEntity(level, nextSupport)) {
-                continue;
-            }
-            if (strand.touchesBlockPos(nextVeinPos, 0.70D)) {
+                    || hasForeignBlockEntity(level, nextSupport)
+                    || strand.touchesBlockPos(nextVeinPos, 0.70D)) {
                 continue;
             }
             BlockState supportState = level.getBlockState(nextSupport);
             BlockState targetState = level.getBlockState(nextVeinPos);
-            if (canSproutVeinOver(level, nextSupport, supportState)
-                    && canPlaceVeinOverlayAt(targetState)
-                    && strand.extendTipTo(nextVeinPos)) {
-                strand.setTrailIndex(candidateIdx);
-                strand.recomputeTurgor(level);
-                hive.registerHyphalVein(nextVeinPos);
-                return true;
+            if (!canSproutVeinOver(level, nextSupport, supportState) || !canPlaceVeinOverlayAt(targetState)) {
+                continue;
             }
+            double score = HyphalVascularNetwork.scoreWorldCandidate(
+                    level, hive, nextVeinPos, strand.isSymbioticGraft(), nearbyStrands);
+            if (score > bestScore) {
+                bestScore = score;
+                bestCandidateIdx = candidateIdx;
+                bestVeinPos = nextVeinPos;
+            }
+        }
+        if (bestVeinPos != null && strand.extendTipTo(bestVeinPos)) {
+            strand.setTrailIndex(bestCandidateIdx);
+            strand.recomputeTurgor(level);
+            HyphalVascularNetwork.tryAnastomoseTip(level, strand);
+            strand.refreshMorphology(level);
+            if (strand.getMorphology() == HyphalMorphology.ARTERIAL
+                    && strand.getNodeCount() >= 6
+                    && level.random.nextFloat() < 0.20F) {
+                HyphalVascularNetwork.trySpawnLateralBranch(level, hive, strand);
+            }
+            hive.registerHyphalVein(bestVeinPos);
+            return true;
         }
         return false;
     }
