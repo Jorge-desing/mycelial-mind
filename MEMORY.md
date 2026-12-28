@@ -487,3 +487,12 @@
     - Añadido `-Dorg.gradle.vfs.watch=false` a `./gradlew` en CI efímero.
 - **Archivos / Símbolos:** `.github/workflows/verify.yml`.
 - **Verificación / Skills / Estado:** `yaml.safe_load` (`YAML_OK`), `validate_skills`, `audit_codemode_sync` y `run_deslop_check` (`0` hallazgos) en verde; pendiente de verificar el run en GitHub Actions tras el push. Skills revisadas sin cambios necesarios.
+
+## [2026-12-27 23:13] — Paralelización de @GameTest en 2 shards deterministas en CI
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Añadido sharding determinista (`-PgameTestShard=<i>/<n>` y `-PgameTestDir=<ruta>`) en `MycelialGameTestRegistry` y `build.gradle` (particionando `defaultBatch` por método y manteniendo intactos los batches dedicados).
+  - Paralelizado `runGameTestServer` en `.github/workflows/verify.yml` en 2 shards (`0/2` y `1/2`) sobre directorios aislados, validando que la suma de `@GameTest` aprobados sea `>= 237`.
+  - Añadida prueba unitaria `gameTestShardSpecPartitionsBatchesAndDefaultBatchDeterministically` en `CodexBookScreenLogicTest` y actualizado el conteo commiteado de JUnit a `325`.
+- **Archivos / Símbolos:** `MycelialGameTestRegistry`, `build.gradle`, `CodexBookScreenLogicTest`, `.github/workflows/verify.yml`, `.agents/skills/neoforge-gametest/SKILL.md`, `.agents/skills/mycelial-codemode/*`, `scripts/mcp/README.md`.
+- **Verificación / Skills / Estado:** `task verify:quick` (`CodexBookScreenLogicTest`), `yaml.safe_load`, `validate_skills`, `audit_codemode_sync` y `run_deslop_check` (`0` hallazgos) en verde; pendiente de verificar el run en GitHub Actions tras el push. Skills revisadas y sincronizadas (`neoforge-gametest`, `mycelial-codemode`).

@@ -15,6 +15,7 @@ import com.alex.mycelialmind.data.CodexProgressionGuide;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.hive.ProgressionGoalEngine;
 import com.alex.mycelialmind.item.MycelialCodexItem;
+import com.alex.mycelialmind.test.MycelialGameTestRegistry;
 import com.google.gson.JsonParser;
 import java.util.HashSet;
 import java.util.List;
@@ -526,5 +527,39 @@ class CodexBookScreenLogicTest {
         assertTrue(MycelialCodexBookScreen.shouldMaskSpoilerPage(true, false, false, "secret_spoiler", false));
         assertTrue(MycelialCodexBookScreen.shouldMaskSpoilerPage(true, false, true, "secret_spoiler", true));
         assertFalse(MycelialCodexBookScreen.shouldMaskSpoilerPage(true, true, true, "secret_spoiler", true));
+    }
+
+    @Test
+    void gameTestShardSpecPartitionsBatchesAndDefaultBatchDeterministically() {
+        assertNull(MycelialGameTestRegistry.parseShardSpec(null));
+        assertNull(MycelialGameTestRegistry.parseShardSpec("  "));
+        int[] s0 = MycelialGameTestRegistry.parseShardSpec("0/2");
+        int[] s1 = MycelialGameTestRegistry.parseShardSpec("1/2");
+        assertNotNull(s0);
+        assertNotNull(s1);
+        assertEquals(0, s0[0]);
+        assertEquals(2, s0[1]);
+        assertEquals(1, s1[0]);
+        assertEquals(2, s1[1]);
+
+        for (String bad : List.of("0", "2/2", "-1/2", "0/0", "a/2")) {
+            org.junit.jupiter.api.Assertions.assertThrows(
+                    IllegalArgumentException.class, () -> MycelialGameTestRegistry.parseShardSpec(bad));
+        }
+
+        List<String> defaultMethods = List.of("testAlpha", "testBeta", "testGamma", "testDelta", "testEpsilon");
+        for (String method : defaultMethods) {
+            boolean in0 = MycelialGameTestRegistry.matchesShard("defaultBatch", method, 0, 2);
+            boolean in1 = MycelialGameTestRegistry.matchesShard("defaultBatch", method, 1, 2);
+            assertTrue(in0 ^ in1, "Method " + method + " must belong to exactly one shard");
+        }
+
+        for (String batch : List.of("homeostasis", "hive_mind_cognitive", "structures", "outbreak_worldgen")) {
+            boolean in0 = MycelialGameTestRegistry.matchesShard(batch, "anyMethodA", 0, 2);
+            boolean in0b = MycelialGameTestRegistry.matchesShard(batch, "anyMethodB", 0, 2);
+            boolean in1 = MycelialGameTestRegistry.matchesShard(batch, "anyMethodA", 1, 2);
+            assertEquals(in0, in0b, "Dedicated batch " + batch + " must stay intact in one shard");
+            assertTrue(in0 ^ in1, "Batch " + batch + " must belong to exactly one shard");
+        }
     }
 }

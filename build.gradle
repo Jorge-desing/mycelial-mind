@@ -220,11 +220,15 @@ neoForge {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             type = "gameTestServer"
-            if (providers.gradleProperty('isolatedGameTests').getOrElse('false') == 'true') {
+            def customGameTestDir = providers.gradleProperty('gameTestDir').getOrElse('')
+            if (!customGameTestDir.isBlank()) {
+                gameDirectory = project.file(customGameTestDir)
+            } else if (providers.gradleProperty('isolatedGameTests').getOrElse('false') == 'true') {
                 gameDirectory = project.file('artifacts/diagnostics/isolated-gametest-server')
             }
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'mycelialmind.gameTestFilter', providers.gradleProperty('gameTestFilter').getOrElse('')
+            systemProperty 'mycelialmind.gameTestShard', providers.gradleProperty('gameTestShard').getOrElse('')
             jvmArguments.addAll '-XX:TieredStopAtLevel=1', '-Xms512m', '-Xmx2G', '-XX:+UseParallelGC'
             logLevel = org.slf4j.event.Level.INFO
         }

@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 public final class MycelialGameTestRegistry {
 
     public static final String FILTER_PROPERTY = "mycelialmind.gameTestFilter";
+    public static final String SHARD_PROPERTY = "mycelialmind.gameTestShard";
 
     private static final List<Class<?>> TEST_CLASSES = List.of(
             MycelialGameTests.class,
@@ -31,6 +32,7 @@ public final class MycelialGameTestRegistry {
 
     public static void onRegisterGameTests(RegisterGameTestsEvent event) {
         String rawFilter = System.getProperty(FILTER_PROPERTY, "").trim();
+        int[] shard = parseShardSpec(System.getProperty(SHARD_PROPERTY, "").trim());
         int registered = 0;
         Set<String> availableBatches = new LinkedHashSet<>();
         List<String> availableClasses = new ArrayList<>(TEST_CLASSES.size());
@@ -45,7 +47,8 @@ public final class MycelialGameTestRegistry {
                 }
                 String batchName = annotation.batch().isBlank() ? "defaultBatch" : annotation.batch();
                 availableBatches.add(batchName);
-                if (matchesFilter(rawFilter, className, method.getName(), batchName)) {
+                if (matchesFilter(rawFilter, className, method.getName(), batchName)
+                        && (shard == null || matchesShard(batchName, method.getName(), shard[0], shard[1]))) {
                     event.register(method);
                     registered++;
                 }
@@ -53,13 +56,47 @@ public final class MycelialGameTestRegistry {
         }
 
         if (!rawFilter.isEmpty()) {
-            if (registered == 0) {
+            if (registered == 0 && shard == null) {
                 throw new IllegalArgumentException("No GameTest methods matched -PgameTestFilter='" + rawFilter
                         + "'. Available classes=" + availableClasses
                         + ", batches=" + availableBatches);
             }
             MycelialMind.LOGGER.info("Registered {} GameTests matching filter '{}'", registered, rawFilter);
         }
+        if (shard != null) {
+            MycelialMind.LOGGER.info("Registered {} GameTests for shard {}/{}", registered, shard[0], shard[1]);
+        }
+    }
+
+    public static int[] parseShardSpec(String rawShard) {
+        if (rawShard == null || rawShard.isBlank()) {
+            return null;
+        }
+        String[] parts = rawShard.trim().split("/");
+        if (parts.length != 2) {
+            throw new IllegalArgumentException(
+                    "Invalid -PgameTestShard='" + rawShard + "' (expected '<index>/<total>', e.g. '0/2')");
+        }
+        try {
+            int index = Integer.parseInt(parts[0].trim());
+            int total = Integer.parseInt(parts[1].trim());
+            if (total < 1 || index < 0 || index >= total) {
+                throw new IllegalArgumentException(
+                        "Out-of-bounds -PgameTestShard='" + rawShard + "' (expected 0 <= index < total >= 1)");
+            }
+            return new int[] {index, total};
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException(
+                    "Invalid -PgameTestShard='" + rawShard + "' (non-integer index or total)", ex);
+        }
+    }
+
+    public static boolean matchesShard(String batchName, String methodName, int shardIndex, int shardTotal) {
+        if (shardTotal <= 1) {
+            return true;
+        }
+        String key = "defaultBatch".equals(batchName) ? methodName : batchName;
+        return Math.floorMod(key.hashCode(), shardTotal) == shardIndex;
     }
 
     public static boolean matchesFilter(String rawFilter, String className, String methodName, String batchName) {

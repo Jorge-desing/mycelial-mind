@@ -187,18 +187,39 @@ jobs:
           set -euo pipefail
           chmod +x ./gradlew
           TASKS=(build)
-          if [ "$RUN_GAMETESTS" = "true" ]; then
-            TASKS+=(runGameTestServer)
-          fi
           if [ "$RUN_PUBLISH_DRY_RUN" = "true" ]; then
             TASKS+=(publishMods -PpublishDryRun=true)
           fi
           ./gradlew --console=plain --max-workers=4 "-Dorg.gradle.jvmargs=-Xmx3G -XX:TieredStopAtLevel=1 -XX:+UseParallelGC" -Dorg.gradle.vfs.watch=false --no-daemon "${TASKS[@]}" 2>&1 | tee gradle-ci.log
-          if [ "$RUN_GAMETESTS" = "true" ]; then
-            grep -Eq 'All [1-9][0-9]* required tests passed' gradle-ci.log
-          fi
           if [ "$RUN_PUBLISH_DRY_RUN" = "true" ]; then
             grep -Fq 'Dry run publishGithub' gradle-ci.log
+          fi
+          if [ "$RUN_GAMETESTS" = "true" ]; then
+            ./gradlew --console=plain --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx2G -XX:TieredStopAtLevel=1 -XX:+UseParallelGC" -Dorg.gradle.vfs.watch=false --no-daemon runGameTestServer -PgameTestShard=0/2 -PgameTestDir=artifacts/diagnostics/gametest-shard-0 > gradle-gametest-0.log 2>&1 &
+            PID0=$!
+            ./gradlew --console=plain --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx2G -XX:TieredStopAtLevel=1 -XX:+UseParallelGC" -Dorg.gradle.vfs.watch=false --no-daemon runGameTestServer -PgameTestShard=1/2 -PgameTestDir=artifacts/diagnostics/gametest-shard-1 > gradle-gametest-1.log 2>&1 &
+            PID1=$!
+            STATUS0=0
+            STATUS1=0
+            wait "$PID0" || STATUS0=$?
+            wait "$PID1" || STATUS1=$?
+            echo "=== GameTest Shard 0/2 (exit=$STATUS0) ===" | tee -a gradle-ci.log
+            cat gradle-gametest-0.log | tee -a gradle-ci.log
+            echo "=== GameTest Shard 1/2 (exit=$STATUS1) ===" | tee -a gradle-ci.log
+            cat gradle-gametest-1.log | tee -a gradle-ci.log
+            if [ "$STATUS0" -ne 0 ] || [ "$STATUS1" -ne 0 ]; then
+              exit 1
+            fi
+            grep -Eq 'All [1-9][0-9]* required tests passed' gradle-gametest-0.log
+            grep -Eq 'All [1-9][0-9]* required tests passed' gradle-gametest-1.log
+            COUNT0="$(grep -Eo 'All [0-9]+ required tests passed' gradle-gametest-0.log | tail -n1 | grep -Eo '[0-9]+')"
+            COUNT1="$(grep -Eo 'All [0-9]+ required tests passed' gradle-gametest-1.log | tail -n1 | grep -Eo '[0-9]+')"
+            TOTAL_PASSED=$((COUNT0 + COUNT1))
+            echo "Total GameTests passed across 2 shards: ${COUNT0} + ${COUNT1} = ${TOTAL_PASSED}"
+            if [ "$TOTAL_PASSED" -lt 237 ]; then
+              echo "Expected at least 237 GameTests across shards, got $TOTAL_PASSED" >&2
+              exit 1
+            fi
           fi
       - name: Upload verification reports
         if: failure() || github.event_name == 'workflow_dispatch'
