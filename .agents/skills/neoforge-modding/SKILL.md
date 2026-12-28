@@ -74,10 +74,11 @@ Usa esta skill para implementar o revisar código Java del mod y diseñar **futu
 - Usa `RegistrySetBuilder` + `BootstrapContext` en `MycelialDatapackProvider` y extrae helpers parametrizados si hay `> 3` variantes similares.
 - **Cero edición manual en `src/generated/resources/`**: modifica el provider Java, elimina duplicados en `src/main/resources/` y valida con `runData` + `DataGenIntegrityTest`.
 
-## 9. Definition of Done (CodeMode-First)
+## 9. Definition of Done (Local Rápido + CI Completo)
 
-Para una comprobación rápida en un paso vía `mycelial-mind-dev`, ejecuta `run_modding_dod()` (añade `include_gradle=True` / `include_gametests=True` para validación completa) o consulta `route_skills()`. Detalle completo en [references/feature-blueprints.md](references/feature-blueprints.md):
-1. `run_preflight_audit(mode="changed")` vía `mycelial-mind-dev`.
-2. Si añadiste texturas, modelos, partículas o sonidos, ejecuta los `run_*_studio(check_only=True)` afectados + `audit_mod_assets`.
-3. `run_gradle_task(tasks=["spotlessApply", "pmdMain", "pmdTest", "compileJava", "runData", "archTest", "test"])` (omite `runData` solo si no tocaste registros/DataGen).
-4. Si hay cambios in-world, entidades, estructuras o UI/render, ejecuta `@GameTest` (`isolated_gametests=True`) y el smoke visual correspondiente (`runVisualSmoke` / `runStructureVisualSmoke` / `runHiveLifecycleSmoke`).
+Para evitar duplicar en local lo que ya valida GitHub Actions (`.github/workflows/verify.yml`), separa la verificación en dos capas:
+1. **Local rápido (obligatorio antes de commit/push):**
+   - `run_preflight_audit(mode="changed")` vía `mycelial-mind-dev` (o `task verify:quick` con `TEST=...` / `FILTER=...` para correr `spotlessApply` + los tests JUnit o `@GameTest` filtrados del área modificada, y `pmdTest` si añadiste pruebas).
+   - Ejecuta solo los checks que **no** corren en CI cuando toquen esa área: `runData` (si cambiaste registros/DataGen), `run_codex_studio` / `run_sound_studio` / `run_structure_studio` y `runVisualSmoke` / `runStructureVisualSmoke` / `runHiveLifecycleSmoke` (si cambiaste render, UI, entidades o estructuras).
+2. **Delegado a GitHub Actions (`verify.yml` tras push):**
+   - `build` completo (compilación + todos los JUnit + `archTest` + `spotlessCheck` + `publishMods` dry-run), los `237` `@GameTest` sin filtrar, `Verify-Assets.ps1` y la batería completa del puente MCP/skills (`run_modding_dod(include_gradle=True, include_gametests=True)` queda reservado para auditorías completas explícitas).

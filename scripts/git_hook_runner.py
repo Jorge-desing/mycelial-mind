@@ -18,19 +18,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 _AGENT_TMP_RE = re.compile(r"^(?:.*/)?\.agent-tmp(?:/|$)")
-_SKILL_OR_AUTOMATION_PREFIXES = (".agents/", "scripts/mcp/", ".githooks/")
 _SPOTLESS_JAVA_PREFIXES = ("src/main/java/", "src/test/java/")
-_SKILL_OR_AUTOMATION_EXACT = frozenset({
-    "scripts/validate_agent_skills.py",
-    "scripts/git_hook_runner.py",
-    "scripts/deslop_check.py",
-    "scripts/test_deslop_check.py",
-    "scripts/antigravity_deslop_hook.py",
-    "scripts/test_antigravity_deslop_hook.py",
-    ".agents/hooks.json",
-    "Taskfile.yml",
-    "docs/development-automation.md",
-})
 _MCP_BRIDGE_UNIT_TESTS = (
     "scripts/mcp/test_bridge_unit.py",
     "scripts/mcp/test_live_lifecycle.py",
@@ -208,15 +196,10 @@ def get_staged_files(repo_root: Path = REPO_ROOT) -> list[str]:
 
 
 def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
-    """Determine blocked `.agent-tmp/` paths and selective checks for staged files."""
+    """Determine blocked `.agent-tmp/` paths and fast local checks (`py_compile`, `spotlessCheck`)."""
     normalized = [p.strip().replace("\\", "/") for p in staged_files if p.strip()]
     blocked_tmp = [p for p in normalized if _AGENT_TMP_RE.match(p)]
 
-    touches_skills_or_automation = any(
-        p in _SKILL_OR_AUTOMATION_EXACT
-        or any(p.startswith(prefix) for prefix in _SKILL_OR_AUTOMATION_PREFIXES)
-        for p in normalized
-    )
     mcp_or_hook_py = [
         p
         for p in normalized
@@ -233,18 +216,6 @@ def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
             }
         )
     ]
-    touches_mcp_or_hook = any(
-        p.startswith("scripts/mcp/")
-        or p
-        in {
-            "scripts/git_hook_runner.py",
-            "scripts/deslop_check.py",
-            "scripts/test_deslop_check.py",
-            "scripts/antigravity_deslop_hook.py",
-            "scripts/test_antigravity_deslop_hook.py",
-        }
-        for p in normalized
-    )
     touches_spotless_java = any(
         p.endswith(".java")
         and any(p.startswith(prefix) for prefix in _SPOTLESS_JAVA_PREFIXES)
@@ -253,9 +224,9 @@ def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
 
     return {
         "blocked_tmp": blocked_tmp,
-        "run_skills_check": touches_skills_or_automation,
+        "run_skills_check": False,
         "py_compile_targets": mcp_or_hook_py,
-        "run_mcp_unit_tests": touches_mcp_or_hook,
+        "run_mcp_unit_tests": False,
         "run_spotless_check": touches_spotless_java,
     }
 
@@ -384,10 +355,9 @@ def run_pre_commit(
 
 
 def run_pre_push(*, repo_root: Path = REPO_ROOT) -> int:
-    """Execute pre-push CodeMode anti-drift and MCP bridge unit tests (<3s)."""
+    """Execute fast pre-push CodeMode contract check (<0.5s); full suites run in CI."""
     steps: list[tuple[str, list[str]]] = [
-        ("codemode_sync", [sys.executable, "scripts/mcp/codemode_sync.py", "--check", "--strict"]),
-        ("mcp_unit_tests", _resolve_mcp_unittest_command(repo_root=repo_root)),
+        ("codemode_sync", [sys.executable, "scripts/mcp/codemode_sync.py", "--check"]),
     ]
     for name, cmd in steps:
         if not _execute_step(name, cmd, repo_root=repo_root):

@@ -26,6 +26,7 @@ Estas tareas usan el entorno local que ya requiere `scripts/Verify-Mod.ps1`: Jav
 | `task hooks:install` | Activa los Git hooks opt-in de `.githooks/` (`git config core.hooksPath .githooks`). |
 | `task hooks:uninstall` | Restaura `.git/hooks` desactivando `core.hooksPath` del repo. |
 | `task hooks:status` | Muestra la configuración activa de `core.hooksPath`. |
+| `task verify:quick` | Iteración rápida local: `spotlessApply` + `compileJava` (o `TEST=...` para JUnit puntual y/o `FILTER=...` para `@GameTest` filtrado). |
 | `task verify:unit` | Ejecuta la suite headless JUnit 6 en modo offline (~3 s). |
 | `task verify:gametest` | Ejecuta los `@GameTest` aislados (opcional `$env:FILTER='...'` → `-PgameTestFilter=...`). |
 | `task verify:jmh` | Ejecuta benchmarks JMH (`TASK=runJmh` o `runVoxelJmh`). |
@@ -41,9 +42,9 @@ Para agentes conectados al bridge del proyecto, `run_preflight_audit(mode="chang
 
 Con `task hooks:install`, `.githooks/pre-commit` y `.githooks/pre-push` delegan en `scripts/git_hook_runner.py`:
 
-- **`pre-commit` (selectivo, `<2 s`):** bloquea cualquier archivo staged bajo `.agent-tmp/`, ejecuta `scripts/validate_agent_skills.py` si se tocan `.agents/`, `scripts/mcp/`, `Taskfile.yml` o `.githooks/`, corre `py_compile` + suite unitaria MCP si cambian `scripts/mcp/`, `scripts/git_hook_runner.py`, `scripts/deslop_check.py` o `scripts/antigravity_deslop_hook.py`, y emite un aviso no bloqueante (`deslop`) si detecta posibles restos de slop en líneas añadidas del diff staged.
+- **`pre-commit` (ligero, `<2 s`):** bloquea cualquier archivo staged bajo `.agent-tmp/`, ejecuta `py_compile` si se editan scripts Python de `scripts/mcp/` o hooks, ejecuta `spotlessCheck` si hay archivos `.java` en `src/{main,test}/java/`, y emite un aviso no bloqueante (`deslop`) si detecta posibles restos de slop en líneas añadidas del diff staged (`validate_agent_skills.py` y las suites MCP unitarias se delegan a GitHub Actions).
 - **Hooks de ciclo de vida Antigravity (`.agents/hooks.json`):** `scripts/antigravity_deslop_hook.py` refuerza `deslop` automáticamente para agentes (`SessionStart` + `PostToolUse` sella el hash del diff revisado + `PreToolUse` bloquea `git commit` con cambios Java/Python/PowerShell si hay hallazgos o si el diff actual no fue revisado, salvo `--no-verify`).
-- **`pre-push` (`<3 s`):** ejecuta `python scripts/mcp/codemode_sync.py --check --strict` y las pruebas unitarias del puente MCP antes de publicar.
+- **`pre-push` (`<0.5 s`):** ejecuta `python scripts/mcp/codemode_sync.py --check` antes de publicar; la verificación estricta (`--strict`) y las pruebas unitarias completas del puente MCP se ejecutan en GitHub Actions (`Validate automation config`).
 - En Windows, los hooks y `scripts/git_hook_runner.py` (`_run-venv-unittest` con `site.addsitedir`) resuelven el intérprete base registrado en `scripts/mcp/.venv/pyvenv.cfg` para evitar fallos `0xC0000142` / `_rust.pyd` de `venvlauncher.exe` bajo shells restringidos.
 
 Si LWJGL o JNA no pueden extraer sus DLL en el directorio temporal predeterminado, configura uno escribible para esa sesión de PowerShell y vuelve a ejecutar la tarea visual.
@@ -65,7 +66,16 @@ task verify:visual
 - `concurrency` cancela automáticamente ejecuciones previas en el mismo PR cuando se sube un nuevo commit.
 - El job `gradle` anula `org.gradle.jvmargs` con `-Xmx2G` para evitar `WINDOWS-ROOT` en Linux y retiene los artefactos durante 7 días.
 
-**Asset checks** ejecuta las mismas pruebas que `task verify:assets`. **Build and GameTests** ejecuta JUnit, compila el mod y verifica que NeoForge informe que aprobó los GameTests requeridos.
+**Asset checks** ejecuta las mismas pruebas que `task verify:assets`. **Build and GameTests** ejecuta JUnit, compila el mod y verifica que NeoForge informe que aprobó los GameTests requeridos. **Validate automation config** ejecuta `validate_agent_skills.py`, `codemode_sync.py --check`, `py_compile`, las suites unitarias Python (`scripts/mcp/` + `deslop`/`router`), `test_server.py --ci` y Renovate.
+
+### Política recomendada: Local rápido vs GitHub Actions
+
+| Tipo de prueba | En tu PC (día a día) | En GitHub Actions (`verify.yml`) |
+| --- | --- | --- |
+| Formato Java + test puntual (`TEST=` / `FILTER=`) | `task verify:quick` | `build` + `spotlessCheck` + 237 `@GameTest` |
+| Assets de modelos, texturas y partículas | Opcional (`task verify:assets` si regeneras) | `Asset checks` (`Verify-Assets.ps1`) |
+| Skills, hooks y puente MCP | `pre-commit` (`py_compile`/`spotlessCheck`) + `pre-push` (`codemode_sync --check`) | `Validate automation config` (suite completa + `test_server.py --ci`) |
+| Smoke visual, RCON/MC Pilot, `codex_studio`, `sound_studio`, `structure_studio`, `runData`, PMD/CPD, Pitest, JMH | Ejecutar en local cuando toques esa área | No corren en CI |
 
 En la página de la ejecución, **Artifacts → gradle-verification** contiene la salida de Gradle y los informes JUnit disponibles. Consulta los logs de **Asset checks** para los fallos de recursos. Las pruebas gráficas, RCON y los estudios de audio con CUDA se ejecutan localmente.
 

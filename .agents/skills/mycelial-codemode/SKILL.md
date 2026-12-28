@@ -79,14 +79,17 @@ return {"health": health["ok"], "tools": health["tool_count"],
         "masking": masking["ok"], "codex": codex["ok"], "assets": assets["ok"]}
 ```
 
-**Build + tests completos (o suite puntual con `test_filter`):**
+**Iteración local rápida vs batería completa de CI:**
+
+En el día a día local evita duplicar lo que ya valida `.github/workflows/verify.yml` (`build` completo, `237` `@GameTest`, `Verify-Assets.ps1` y suites completas del puente MCP): ejecuta `task verify:quick` (o `run_gradle_task` con `test_filter` / `gametest_filter` + `spotlessApply`) junto con los checks locales que no corren en CI (`codex_studio`, `sound_studio`, `structure_studio`, `runData`, `runVisualSmoke`, RCON, PMD/JMH) cuando toques esa área, y deja la batería completa para CI (o auditorías explícitas):
 
 ```python
+# Iteración rápida: run_gradle_task({"tasks": ["spotlessApply", "test"], "test_filter": "OpenAlEfxLoopbackTest"})
+# Batería completa bajo demanda:
 build = await call_tool("run_gradle_task", {
     "tasks": ["runData", "test", "build", "runGameTestServer"],
     "isolated_gametests": True, "no_daemon": True, "max_workers": 1, "timeout_secs": 600,
 })
-# Iteración rápida: run_gradle_task({"tasks": ["test"], "test_filter": "OpenAlEfxLoopbackTest"})
 # :pitest filtrado perezosamente vía objects.fileCollection() (reporte en build/reports/pitest/mutations.csv)
 return {"ok": build["ok"], "markers": build.get("summary_markers"),
         "errors": build.get("error_lines", [])[:10],

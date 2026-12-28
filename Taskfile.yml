@@ -134,6 +134,12 @@ tasks:
     cmds:
       - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; & .\gradlew.bat rewriteRun --no-configuration-cache --console=plain --max-workers=1"
 
+  verify:quick:
+    desc: Iteración rápida local (spotlessApply + TEST=... y/o FILTER=... sin duplicar las baterías completas de CI)
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "if (Test-Path 'C:\Program Files\Java\jdk-21\bin\java.exe') { $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'; $env:PATH = $env:JAVA_HOME + '\bin;' + $env:PATH }; $tasks = @('spotlessApply'); $extra = @('--offline','--no-daemon','--console=plain','--max-workers=1'); if ($env:TEST) { $tasks += 'test'; $extra += @('--tests', $env:TEST) } else { $tasks += 'compileJava' }; & .\gradlew.bat @($tasks + $extra); if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; if ($env:FILTER) { & .\gradlew.bat runGameTestServer -PisolatedGameTests=true ('-PgameTestFilter=' + $env:FILTER) --offline --no-daemon --console=plain --max-workers=1 }"
+
   verify:unit:
     desc: Ejecuta la suite headless JUnit 6 rápidamente en modo offline
     dir: '{{.ROOT_DIR}}'

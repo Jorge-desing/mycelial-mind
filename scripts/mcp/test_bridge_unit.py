@@ -694,13 +694,13 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(java_test["run_spotless_check"])
 
         skill_only = git_hook_runner.plan_pre_commit_checks([".agents/skills/mycelial-codemode/SKILL.md"])
-        self.assertTrue(skill_only["run_skills_check"])
+        self.assertFalse(skill_only["run_skills_check"])
         self.assertFalse(skill_only["run_mcp_unit_tests"])
         self.assertFalse(skill_only["run_spotless_check"])
 
         mcp_edit = git_hook_runner.plan_pre_commit_checks(["scripts/mcp/server.py", "scripts/git_hook_runner.py"])
-        self.assertTrue(mcp_edit["run_skills_check"])
-        self.assertTrue(mcp_edit["run_mcp_unit_tests"])
+        self.assertFalse(mcp_edit["run_skills_check"])
+        self.assertFalse(mcp_edit["run_mcp_unit_tests"])
         self.assertFalse(mcp_edit["run_spotless_check"])
         self.assertEqual(
             mcp_edit["py_compile_targets"],
@@ -718,8 +718,8 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(push_rc, 0)
         step_names = [call.args[0] for call in exec_mock.call_args_list]
-        self.assertEqual(step_names, ["codemode_sync", "mcp_unit_tests"])
-        self.assertIn("--strict", exec_mock.call_args_list[0].args[1])
+        self.assertEqual(step_names, ["codemode_sync"])
+        self.assertNotIn("--strict", exec_mock.call_args_list[0].args[1])
 
     def test_hook_strips_empty_git_config_values_only_on_windows(self) -> None:
         from scripts import git_hook_runner
