@@ -18,7 +18,17 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 _AGENT_TMP_RE = re.compile(r"^(?:.*/)?\.agent-tmp(?:/|$)")
+_GENERATED_RESOURCES_PREFIX = "src/generated/resources/"
 _SPOTLESS_JAVA_PREFIXES = ("src/main/java/", "src/test/java/")
+_SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("github_token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")),
+    ("github_pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b")),
+    ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("private_key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
+    ("google_api_key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
+    ("api_secret_sk", re.compile(r"\bsk-[A-Za-z0-9_-]{24,}\b")),
+)
+_DIFF_HUNK_RE = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 _MCP_BRIDGE_UNIT_TESTS = (
     "scripts/mcp/test_bridge_unit.py",
     "scripts/mcp/test_live_lifecycle.py",
@@ -196,25 +206,13 @@ def get_staged_files(repo_root: Path = REPO_ROOT) -> list[str]:
 
 
 def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
-    """Determine blocked `.agent-tmp/` paths and fast local checks (`py_compile`, `spotlessCheck`)."""
+    """Determine blocked paths and fast local checks (`py_compile`, `spotlessCheck`)."""
     normalized = [p.strip().replace("\\", "/") for p in staged_files if p.strip()]
     blocked_tmp = [p for p in normalized if _AGENT_TMP_RE.match(p)]
+    blocked_generated = [p for p in normalized if p.startswith(_GENERATED_RESOURCES_PREFIX)]
 
-    mcp_or_hook_py = [
-        p
-        for p in normalized
-        if p.endswith(".py")
-        and (
-            p.startswith("scripts/mcp/")
-            or p
-            in {
-                "scripts/git_hook_runner.py",
-                "scripts/deslop_check.py",
-                "scripts/test_deslop_check.py",
-                "scripts/antigravity_deslop_hook.py",
-                "scripts/test_antigravity_deslop_hook.py",
-            }
-        )
+    script_py_targets = [
+        p for p in normalized if p.endswith(".py") and p.startswith("scripts/")
     ]
     touches_spotless_java = any(
         p.endswith(".java")
@@ -224,11 +222,42 @@ def plan_pre_commit_checks(staged_files: Sequence[str]) -> dict[str, Any]:
 
     return {
         "blocked_tmp": blocked_tmp,
+        "blocked_generated": blocked_generated,
         "run_skills_check": False,
-        "py_compile_targets": mcp_or_hook_py,
+        "py_compile_targets": script_py_targets,
         "run_mcp_unit_tests": False,
         "run_spotless_check": touches_spotless_java,
     }
+
+
+def scan_diff_for_secrets(diff_text: str) -> list[dict[str, Any]]:
+    """Scan added lines in a unified diff for common secret/token patterns without echoing values."""
+    findings: list[dict[str, Any]] = []
+    current_file = ""
+    lineno = 0
+    for raw_line in diff_text.splitlines():
+        if raw_line.startswith("+++ b/"):
+            current_file = raw_line[6:].strip()
+            continue
+        if raw_line.startswith("@@ "):
+            match = _DIFF_HUNK_RE.match(raw_line)
+            lineno = int(match.group(1)) if match else 0
+            continue
+        if raw_line.startswith("+") and not raw_line.startswith("+++"):
+            content = raw_line[1:]
+            for rule_name, pattern in _SECRET_PATTERNS:
+                if pattern.search(content):
+                    findings.append({"file": current_file or "<unknown>", "line": lineno, "rule": rule_name})
+            lineno += 1
+        elif not raw_line.startswith("-"):
+            lineno += 1
+    return findings
+
+
+def get_staged_diff(repo_root: Path = REPO_ROOT) -> str:
+    """Return the unified diff of staged additions/modifications for lightweight secret scanning."""
+    res = _run_cmd(["git", "diff", "--cached", "--unified=0", "--no-color"], repo_root=repo_root)
+    return res.stdout if res.returncode == 0 else ""
 
 
 def _resolve_spotless_check_command(repo_root: Path = REPO_ROOT) -> list[str]:
@@ -313,8 +342,9 @@ def run_pre_commit(
     staged_files: Sequence[str] | None = None,
     *,
     repo_root: Path = REPO_ROOT,
+    staged_diff: str | None = None,
 ) -> int:
-    """Execute pre-commit hygiene block and selective validation checks."""
+    """Execute pre-commit hygiene blocks, secret scan, and selective validation checks."""
     files = list(staged_files) if staged_files is not None else get_staged_files(repo_root=repo_root)
     plan = plan_pre_commit_checks(files)
 
@@ -322,6 +352,27 @@ def run_pre_commit(
         print(
             "[git-hook] BLOCKED: staged files inside .agent-tmp/ are not allowed:\n  - "
             + "\n  - ".join(plan["blocked_tmp"]),
+            file=sys.stderr,
+        )
+        return 1
+
+    if plan["blocked_generated"]:
+        print(
+            "[git-hook] BLOCKED: staged files inside src/generated/resources/ are protected "
+            "(edit the DataProvider and run `./gradlew runData`, using `--no-verify` only when "
+            "intentionally committing regenerated output):\n  - "
+            + "\n  - ".join(plan["blocked_generated"]),
+            file=sys.stderr,
+        )
+        return 1
+
+    diff_text = staged_diff if staged_diff is not None else (get_staged_diff(repo_root=repo_root) if staged_files is None else "")
+    secret_hits = scan_diff_for_secrets(diff_text) if diff_text else []
+    if secret_hits:
+        details = "\n  - ".join(f"{h['file']}:{h['line']} ({h['rule']})" for h in secret_hits)
+        print(
+            "[git-hook] BLOCKED: potential secret/token detected in staged diff (values redacted):\n  - "
+            + details,
             file=sys.stderr,
         )
         return 1

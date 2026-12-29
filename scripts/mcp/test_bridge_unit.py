@@ -698,16 +698,34 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(skill_only["run_mcp_unit_tests"])
         self.assertFalse(skill_only["run_spotless_check"])
 
-        mcp_edit = git_hook_runner.plan_pre_commit_checks(["scripts/mcp/server.py", "scripts/git_hook_runner.py"])
+        mcp_edit = git_hook_runner.plan_pre_commit_checks(
+            ["scripts/mcp/server.py", "scripts/git_hook_runner.py", "scripts/agy_skill_router.py"]
+        )
         self.assertFalse(mcp_edit["run_skills_check"])
         self.assertFalse(mcp_edit["run_mcp_unit_tests"])
         self.assertFalse(mcp_edit["run_spotless_check"])
         self.assertEqual(
             mcp_edit["py_compile_targets"],
-            ["scripts/mcp/server.py", "scripts/git_hook_runner.py"],
+            ["scripts/mcp/server.py", "scripts/git_hook_runner.py", "scripts/agy_skill_router.py"],
         )
 
         self.assertEqual(git_hook_runner.run_pre_commit(staged_files=[".agent-tmp/scratch.py"]), 1)
+        self.assertEqual(
+            git_hook_runner.run_pre_commit(staged_files=["src/generated/resources/data/mycelialmind/test.json"]),
+            1,
+        )
+
+        fake_tok = "ghp_" + "A" * 36
+        secret_diff = f"+++ b/scripts/leak.py\n@@ -0,0 +1,2 @@\n+TOKEN = '{fake_tok}'\n+x = 1\n"
+        self.assertEqual(
+            git_hook_runner.scan_diff_for_secrets(secret_diff),
+            [{"file": "scripts/leak.py", "line": 1, "rule": "github_token"}],
+        )
+        self.assertEqual(git_hook_runner.scan_diff_for_secrets("+++ b/scripts/ok.py\n@@ -0,0 +1 @@\n+x = 1\n"), [])
+        self.assertEqual(
+            git_hook_runner.run_pre_commit(staged_files=["scripts/leak.py"], staged_diff=secret_diff),
+            1,
+        )
 
         with patch.object(git_hook_runner, "_execute_step", return_value=False) as spotless_fail_mock:
             self.assertEqual(git_hook_runner.run_pre_commit(staged_files=["src/test/java/BarTest.java"]), 1)

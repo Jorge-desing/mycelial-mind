@@ -217,6 +217,82 @@ class AntigravityDeslopHookTests(unittest.TestCase):
             })
             self.assertEqual(allow_mcp, {"decision": "allow"})
 
+    def test_no_verify_flag_parsing_comment_ignore_and_fail_closed(self) -> None:
+        self.assertTrue(antigravity_deslop_hook._has_real_no_verify_flag("git commit --no-verify -m 'bypass'"))
+        self.assertFalse(antigravity_deslop_hook._has_real_no_verify_flag('git commit -m "avoid --no-verify in docs"'))
+        self.assertFalse(antigravity_deslop_hook._has_real_no_verify_flag("git commit -m 'msg' -- --no-verify"))
+        self.assertFalse(antigravity_deslop_hook._has_real_no_verify_flag("echo --no-verify; git commit -m 'msg'"))
+
+        # Comment or failed MCP output must not count as a deslop review call
+        self.assertFalse(antigravity_deslop_hook._is_mcp_execute_deslop_call("# call_tool('run_deslop_check', {})"))
+        self.assertTrue(antigravity_deslop_hook._is_mcp_execute_deslop_call('return await call_tool("run_deslop_check", {})'))
+        self.assertFalse(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": {"ok": False}}))
+        self.assertFalse(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": json.dumps({"findings": [{"rule": "x"}]})}))
+        self.assertTrue(antigravity_deslop_hook._post_tool_use_succeeded({"toolOutput": json.dumps({"ok": True, "findings": []})}))
+
+        # Chained `git add <file>; git commit` extracts explicit path and ignores broad add
+        self.assertEqual(
+            antigravity_deslop_hook._extract_chained_git_add_paths("git add 'scripts/a.py' 'scripts/b.py'; git commit -m 'ok'"),
+            ["scripts/a.py", "scripts/b.py"],
+        )
+        self.assertEqual(
+            antigravity_deslop_hook._extract_chained_git_add_paths("git add .; git commit -m 'all'"),
+            [],
+        )
+
+        # Fail-closed on PreToolUse exception for `git commit`
+        payload = json.dumps({
+            "hookEventName": "PreToolUse",
+            "toolCall": {"name": "run_command", "args": {"CommandLine": "git commit -m 'test'"}},
+        })
+        with patch.object(antigravity_deslop_hook, "handle_hook_event", side_effect=RuntimeError("boom")), \
+             patch("sys.stdin", new=sys.modules["io"].StringIO(payload)), \
+             patch("sys.stdout", new=sys.modules["io"].StringIO()) as fake_out:
+            rc = antigravity_deslop_hook.main()
+        self.assertEqual(rc, 0)
+        parsed = json.loads(fake_out.getvalue())
+        self.assertEqual(parsed["decision"], "deny")
+        self.assertIn("fail-closed", parsed["reason"])
+
+    def test_chained_git_add_scopes_diff_to_selected_file(self) -> None:
+        with patch.dict(os.environ, _clean_git_env(), clear=True), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            art_dir = Path(tmp) / "artifacts"
+            root.mkdir()
+            art_dir.mkdir()
+
+            subprocess.run(["git", "init", "-b", "main"], cwd=root, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.name", "Tester"], cwd=root, check=True, capture_output=True)
+
+            clean_py = root / "scripts" / "clean.py"
+            dirty_py = root / "scripts" / "dirty.py"
+            clean_py.parent.mkdir(parents=True, exist_ok=True)
+            clean_py.write_text("x = 1\n", encoding="utf-8")
+            dirty_py.write_text("y = 1\n", encoding="utf-8")
+            subprocess.run(["git", "add", "."], cwd=root, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "init"], cwd=root, check=True, capture_output=True)
+
+            # Unrelated dirty file has slop; target file is clean
+            dirty_py.write_text("y = 2\n# Step 1: slop\n", encoding="utf-8")
+            clean_py.write_text("x = 2\n", encoding="utf-8")
+
+            # PostToolUse full scan would fail if findings exist, so stamp clean scoped hash directly via analyze?
+            # Verify PreToolUse asks for stamp (not dirty.py slop!) when adding only scripts/clean.py
+            res = antigravity_deslop_hook.handle_hook_event({
+                "hookEventName": "PreToolUse",
+                "conversationId": "conv-scope",
+                "artifactDirectoryPath": str(art_dir),
+                "cwd": str(root),
+                "toolCall": {
+                    "name": "run_command",
+                    "args": {"CommandLine": "git add 'scripts/clean.py'; git commit -m 'clean only'"},
+                },
+            })
+            self.assertEqual(res["decision"], "deny")
+            self.assertNotIn("redundant_comment_tell", res["reason"])
+            self.assertIn("SKILL.md", res["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()

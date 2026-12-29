@@ -62,8 +62,8 @@ Aplica las simplificaciones **únicamente** en tu diff y respetando las frontera
 
 El workspace refuerza `deslop` automáticamente para el agente principal y subagentes mediante [hooks.json](../../hooks.json) y [antigravity_deslop_hook.py](../../../scripts/antigravity_deslop_hook.py):
 - **`SessionStart`:** inyecta un recordatorio de sistema al iniciar la conversación.
-- **`PostToolUse`:** al ejecutarse `run_deslop_check` o `run_preflight_audit` (en modo `changed`/predeterminado) vía `CodeMode`, o `deslop_check.py` / `task deslop:check` sin errores, sella el hash SHA-256 del diff inspeccionable actual en `<artifactDirectoryPath>/scratch/.deslop_reviewed.json`.
-- **`PreToolUse` (`run_command`):** antes de cualquier `git commit` con archivos Java/Python/PowerShell inspeccionables, bloquea (`deny`) si `deslop_check.py` detecta hallazgos o si falta el sello de revisión para el hash actual del diff (bypass explícito solo con `--no-verify` ante falsos positivos justificados).
+- **`PostToolUse`:** al ejecutarse `run_deslop_check` o `run_preflight_audit` (en modo `changed`/predeterminado) vía `CodeMode` (validado por AST para no aceptar menciones en comentarios), o `deslop_check.py` / `task deslop:check` sin errores ni hallazgos, sella el hash SHA-256 del diff inspeccionable actual en `<artifactDirectoryPath>/scratch/.deslop_reviewed.json`.
+- **`PreToolUse` (`run_command`):** antes de cualquier `git commit` con archivos Java/Python/PowerShell inspeccionables (acotando el diff a los archivos explícitos en `git add <paths>; git commit`), bloquea (`deny`) si `deslop_check.py` detecta hallazgos, si falta el sello de revisión o ante errores internos (`fail-closed`). Solo omite el bloqueo cuando `--no-verify` se pasa como flag real de `git commit` (no dentro de `-m`).
 
 ## 4. Relación con Otras Skills
 
