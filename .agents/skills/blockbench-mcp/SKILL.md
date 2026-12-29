@@ -51,7 +51,12 @@ Blockbench MCP es un **complemento interactivo y de prototipado/inspección** pa
 
 ## 5. CodeMode y Verificación (DoD)
 
+`mycelial-mind-dev` integra **9 herramientas nativas** bajo la etiqueta `blockbench` (`scripts/mcp/tools/blockbench.py`) usando cliente TCP crudo para el quirk `Transfer-Encoding: chunked` de Windows `v1.11.0`, reconexión automática de `Mcp-Session-Id` y auto-arranque/cierre limpio opcional de Blockbench Desktop (`auto_launch=True` vía `Start-Process`; solo cierra la instancia que lanzó el puente):
+
+- **Sin abrir Blockbench Desktop:** `list_blockbench_models`, `validate_blockbench_model`, `export_blockbench_java_block` (normaliza para MC `1.21.1`) e `inspect_blockbench_contact_sheet` (`render_if_missing=True`).
+- **En vivo con Blockbench Desktop (`localhost:3000/bb-mcp`):** `get_blockbench_status`, `list_blockbench_tools`, `call_blockbench_tool` (proxy JSON-RPC genérico que guarda imágenes en `.agent-tmp/blockbench/`), `open_blockbench_model` (lee desde disco con `fs.readFileSync` evitando `//` en `risky_eval`, permite `show_conditional_layers=True` y `animation`) y `capture_blockbench_screenshot` (`mode="viewport"|"app"`, devuelve ruta y dimensiones PNG sin base64).
+
 Tras exportar o modificar modelos/texturas desde Blockbench hacia `src/main/resources/assets/mycelialmind/`:
 
-- Ejecuta `await call_tool("run_skill_dod", {"skill_name": "blockbench-mcp"})` (verifica `audit_mod_assets` y `get_uv_manifest`).
+- Ejecuta `await call_tool("run_skill_dod", {"skill_name": "blockbench-mcp"})` (verifica `get_blockbench_status`, `audit_mod_assets` y `get_uv_manifest`).
 - Si tocaste modelos de entidades o bloques/ítems visibles, valida con `run_model_studio(check_only=True)` y `run_texture_studio(check_only=True)`.
