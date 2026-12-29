@@ -69,7 +69,7 @@ public class RootKeeperModel<T extends Entity> extends EntityModel<T> {
                         .texOffs(133, 20)
                         .addBox(2.8F, -10.0F, -4.0F, 2.0F, 7.0F, 1.0F)
                         .mirror(false)
-                        .texOffs(53, 30)
+                        .texOffs(76, 30)
                         .addBox(-2.0F, -2.5F, -4.0F, 4.0F, 2.0F, 1.0F)
                         .texOffs(195, 0)
                         .addBox(-6.0F, -13.0F, -3.0F, 12.0F, 3.0F, 6.0F)
@@ -85,6 +85,8 @@ public class RootKeeperModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(103, 0)
                         .addBox(-4.0F, -7.0F, -4.0F, 8.0F, 7.0F, 8.0F)
+                        .texOffs(53, 30)
+                        .addBox(-4.5F, -5.5F, -4.5F, 9.0F, 1.0F, 2.0F)
                         .texOffs(52, 20)
                         .addBox(-2.5F, -10.0F, -2.5F, 5.0F, 3.0F, 5.0F),
                 PartPose.offset(0.0F, -12.0F, 0.0F));
@@ -97,10 +99,10 @@ public class RootKeeperModel<T extends Entity> extends EntityModel<T> {
                         .texOffs(147, 20)
                         .addBox(3.0F, -4.0F, -1.0F, 2.0F, 5.0F, 2.0F)
                         .mirror(false)
-                        .texOffs(89, 30)
+                        .texOffs(112, 30)
                         .addBox(-3.5F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(82, 30)
+                        .texOffs(105, 30)
                         .addBox(2.5F, -1.0F, -1.0F, 1.0F, 1.0F, 2.0F)
                         .mirror(false)
                         .texOffs(35, 30)
@@ -124,7 +126,7 @@ public class RootKeeperModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(0, 20)
                         .addBox(-3.0F, -2.0F, -2.5F, 5.0F, 4.0F, 5.0F)
-                        .texOffs(73, 30)
+                        .texOffs(96, 30)
                         .addBox(-1.5F, 11.0F, -4.5F, 3.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition part_armL_8_2 = part_torso_8_0.addOrReplaceChild(
@@ -144,7 +146,7 @@ public class RootKeeperModel<T extends Entity> extends EntityModel<T> {
                         .mirror(true)
                         .texOffs(232, 0)
                         .addBox(-2.0F, -2.0F, -2.5F, 5.0F, 4.0F, 5.0F)
-                        .texOffs(64, 30)
+                        .texOffs(87, 30)
                         .addBox(-1.5F, 11.0F, -4.5F, 3.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild(

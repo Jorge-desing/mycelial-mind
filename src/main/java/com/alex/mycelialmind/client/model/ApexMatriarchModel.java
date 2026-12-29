@@ -506,7 +506,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
         part_abdomen_8_5.addOrReplaceChild(
                 "mantle_membrane_l",
                 CubeListBuilder.create().mirror(true).texOffs(356, 50).addBox(0.0F, -8.0F, -2.0F, 1.0F, 10.0F, 2.0F),
-                PartPose.offset(1.0F, -4.0F, 8.0F));
+                PartPose.offset(0.0F, -4.0F, 8.0F));
         part_abdomen_8_5.addOrReplaceChild(
                 "phase2_wing_upper_r",
                 CubeListBuilder.create()
@@ -595,7 +595,7 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(-6.0F, -10.0F, 5.0F));
         part_body_8_0.addOrReplaceChild(
                 "royal_cloak_l",
-                CubeListBuilder.create().mirror(true).texOffs(288, 0).addBox(-1.0F, 0.0F, 0.0F, 1.0F, 14.0F, 6.0F),
+                CubeListBuilder.create().mirror(true).texOffs(288, 0).addBox(0.0F, 0.0F, 0.0F, 1.0F, 14.0F, 6.0F),
                 PartPose.offset(6.0F, -10.0F, 5.0F));
         PartDefinition part_mLegR1_8_1 = root.addOrReplaceChild(
                 "m_leg_r1",

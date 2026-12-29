@@ -58,7 +58,7 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
                         .addBox(-2.0F, 1.0F, -3.0F, 4.0F, 2.0F, 6.0F)
                         .texOffs(33, 0)
                         .addBox(-1.0F, -3.0F, -4.0F, 2.0F, 1.0F, 8.0F)
-                        .texOffs(56, 15)
+                        .texOffs(86, 15)
                         .addBox(-2.0F, -4.0F, 0.0F, 4.0F, 1.0F, 3.0F)
                         .texOffs(195, 0)
                         .addBox(-3.5F, -2.0F, -1.0F, 1.0F, 4.0F, 3.0F)
@@ -71,12 +71,12 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(75, 0)
                         .addBox(-2.5F, -2.5F, -4.0F, 5.0F, 4.0F, 4.0F)
-                        .texOffs(21, 15)
+                        .texOffs(51, 15)
                         .addBox(-1.5F, -4.0F, -3.0F, 3.0F, 2.0F, 3.0F)
-                        .texOffs(94, 15)
+                        .texOffs(142, 15)
                         .addBox(-2.0F, -4.0F, -3.5F, 1.0F, 2.0F, 1.0F)
                         .mirror(true)
-                        .texOffs(89, 15)
+                        .texOffs(137, 15)
                         .addBox(1.0F, -4.0F, -3.5F, 1.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -0.5F, -5.0F));
         part_body_8_0.addOrReplaceChild(
@@ -84,7 +84,9 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(125, 0)
                         .addBox(-9.0F, -0.5F, -3.0F, 9.0F, 1.0F, 6.0F)
-                        .texOffs(120, 15)
+                        .texOffs(36, 15)
+                        .addBox(-12.0F, -0.5F, -2.0F, 3.0F, 1.0F, 4.0F)
+                        .texOffs(168, 15)
                         .addBox(-9.0F, -1.0F, -3.0F, 9.0F, 1.0F, 1.0F)
                         .texOffs(217, 0)
                         .addBox(-7.0F, -1.0F, -2.0F, 1.0F, 1.0F, 5.0F),
@@ -95,7 +97,9 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
                         .mirror(true)
                         .texOffs(94, 0)
                         .addBox(0.0F, -0.5F, -3.0F, 9.0F, 1.0F, 6.0F)
-                        .texOffs(99, 15)
+                        .texOffs(21, 15)
+                        .addBox(9.0F, -0.5F, -2.0F, 3.0F, 1.0F, 4.0F)
+                        .texOffs(147, 15)
                         .addBox(0.0F, -1.0F, -3.0F, 9.0F, 1.0F, 1.0F)
                         .texOffs(204, 0)
                         .addBox(6.0F, -1.0F, -2.0F, 1.0F, 1.0F, 5.0F),
@@ -105,7 +109,9 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(0, 15)
                         .addBox(-6.0F, -0.5F, -1.0F, 6.0F, 1.0F, 4.0F)
-                        .texOffs(45, 15)
+                        .texOffs(128, 15)
+                        .addBox(-8.0F, -0.5F, 0.0F, 2.0F, 1.0F, 2.0F)
+                        .texOffs(75, 15)
                         .addBox(-5.0F, -1.0F, -1.0F, 1.0F, 1.0F, 4.0F),
                 PartPose.offset(-2.5F, 0.0F, 3.0F));
         part_body_8_0.addOrReplaceChild(
@@ -114,7 +120,9 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
                         .mirror(true)
                         .texOffs(230, 0)
                         .addBox(0.0F, -0.5F, -1.0F, 6.0F, 1.0F, 4.0F)
-                        .texOffs(34, 15)
+                        .texOffs(119, 15)
+                        .addBox(6.0F, -0.5F, 0.0F, 2.0F, 1.0F, 2.0F)
+                        .texOffs(64, 15)
                         .addBox(4.0F, -1.0F, -1.0F, 1.0F, 1.0F, 4.0F),
                 PartPose.offset(2.5F, 0.0F, 3.0F));
         part_body_8_0.addOrReplaceChild(
@@ -122,7 +130,7 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(171, 0)
                         .addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 6.0F)
-                        .texOffs(80, 15)
+                        .texOffs(110, 15)
                         .addBox(-1.0F, -1.0F, 5.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(-1.5F, 0.5F, 5.0F));
         part_body_8_0.addOrReplaceChild(
@@ -131,7 +139,7 @@ public class SporeGliderModel<T extends Entity> extends EntityModel<T> {
                         .mirror(true)
                         .texOffs(156, 0)
                         .addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 6.0F)
-                        .texOffs(71, 15)
+                        .texOffs(101, 15)
                         .addBox(-1.0F, -1.0F, 5.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(1.5F, 0.5F, 5.0F));
 

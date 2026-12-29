@@ -191,7 +191,7 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(-4.0F, -10.0F, 2.0F));
         part_body_8_0.addOrReplaceChild(
                 "echo_tendril_l",
-                CubeListBuilder.create().mirror(true).texOffs(0, 17).addBox(-1.0F, 0.0F, 0.0F, 1.0F, 6.0F, 2.0F),
+                CubeListBuilder.create().mirror(true).texOffs(0, 17).addBox(0.0F, 0.0F, 0.0F, 1.0F, 6.0F, 2.0F),
                 PartPose.offset(4.0F, -10.0F, 2.0F));
         root.addOrReplaceChild(
                 "right_leg",

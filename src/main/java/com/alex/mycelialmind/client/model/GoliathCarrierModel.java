@@ -148,7 +148,7 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                         .texOffs(213, 0)
                         .addBox(10.0F, -15.0F, -6.0F, 2.0F, 3.0F, 12.0F)
                         .texOffs(225, 67)
-                        .addBox(12.0F, -13.0F, -2.0F, 2.0F, 2.0F, 4.0F),
+                        .addBox(11.0F, -13.0F, -2.0F, 2.0F, 2.0F, 4.0F),
                 PartPose.offset(0.0F, 12.0F, 0.0F));
         part_body_8_0.addOrReplaceChild(
                 "head",
@@ -195,7 +195,7 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
                 PartPose.offset(-8.0F, -2.0F, -8.0F));
         part_body_8_0.addOrReplaceChild(
                 "carrier_banner_l",
-                CubeListBuilder.create().mirror(true).texOffs(129, 42).addBox(-1.0F, 0.0F, 0.0F, 1.0F, 8.0F, 4.0F),
+                CubeListBuilder.create().mirror(true).texOffs(129, 42).addBox(0.0F, 0.0F, 0.0F, 1.0F, 8.0F, 4.0F),
                 PartPose.offset(8.0F, -2.0F, -8.0F));
         part_body_8_0.addOrReplaceChild(
                 "incubator_tendril_1",
