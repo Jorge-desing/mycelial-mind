@@ -2140,4 +2140,158 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.succeed();
                 });
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 260)
+    public static void hyphalSporangialHarvestBurstTendonWhiplashAndNbtPersistenceWork(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 72, 88);
+        BlockPos base = helper.absolutePos(new BlockPos(4, 10, 76));
+        BlockPos whipBase = base.south(4);
+        BlockPos nbtBase = base.south(8);
+        AABB cleanupBox = AABB.encapsulatingFullBlocks(base.offset(-2, -2, -2), base.offset(8, 4, 11));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, base.east(2), 10),
+                        "Expected entity-ticking chunks for sporangial/whiplash/NBT test."))
+                .thenExecute(() -> {
+                    for (int dx = -2; dx <= 7; dx++) {
+                        for (int dz = -2; dz <= 10; dz++) {
+                            level.setBlockAndUpdate(base.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, 1, dz), false);
+                        }
+                    }
+                    for (var drop :
+                            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, cleanupBox)) {
+                        drop.discard();
+                    }
+
+                    // 1. SPORANGIAL emergence near SPORE_VENT, shear harvest at >=70%, and chemical burst at 100%
+                    level.setBlockAndUpdate(base, ModBlocks.SPORE_VENT.get().defaultBlockState());
+                    level.setBlockAndUpdate(base.east(3), Blocks.STONE.defaultBlockState());
+                    var sporangial = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, base, base.east(3), 6, true, 0.85F);
+                    sporangial.setNutrient(15);
+                    sporangial.refreshMorphology(level, false);
+                    level.addFreshEntity(sporangial);
+                    boolean becameSporangial =
+                            sporangial.getMorphology() == com.alex.mycelialmind.hive.HyphalMorphology.SPORANGIAL;
+
+                    sporangial.setSporangialCharge(0.75F);
+                    Player harvester = helper.makeMockPlayer(GameType.SURVIVAL);
+                    harvester.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+                    harvester.moveTo(base.getX() + 1.5D, base.getY() + 1.0D, base.getZ() + 0.5D, 0.0F, 90.0F);
+                    var harvestRes = sporangial.interact(harvester, InteractionHand.MAIN_HAND);
+                    boolean harvestedSpore = harvestRes.consumesAction()
+                            && sporangial.isAlive()
+                            && sporangial.getSporangialCharge() < 0.1F
+                            && !level.getEntitiesOfClass(
+                                            net.minecraft.world.entity.item.ItemEntity.class,
+                                            cleanupBox,
+                                            e -> e.getItem().is(ModItems.LATENT_SPORE.get()))
+                                    .isEmpty();
+
+                    sporangial.setSporangialCharge(1.0F);
+                    var victim = net.minecraft.world.entity.EntityType.COW.create(level);
+                    boolean burstedDebuffs = false;
+                    if (victim != null) {
+                        victim.setNoAi(true);
+                        victim.setPos(base.getX() + 1.5D, base.getY() + 0.1D, base.getZ() + 0.5D);
+                        level.addFreshEntity(victim);
+                        sporangial.tickCount = 10;
+                        sporangial.tick();
+                        burstedDebuffs = victim.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)
+                                && victim.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
+                                && sporangial.getSporangialCharge() < 0.1F;
+                        victim.discard();
+                    }
+
+                    // 2. TENDON over-tension snap whiplash damages nearby non-mycelial mob
+                    level.setBlockAndUpdate(
+                            whipBase, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    level.setBlockAndUpdate(whipBase.east(4), Blocks.STONE.defaultBlockState());
+                    var whipTendon = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, whipBase, whipBase.east(4), 6, true, 0.70F);
+                    whipTendon.configureStrand(
+                            com.alex.mycelialmind.hive.HyphalVerletRope.initLine(
+                                    Vec3.atCenterOf(whipBase), Vec3.atCenterOf(whipBase.east(4)), 6),
+                            whipBase,
+                            whipBase.east(4),
+                            true,
+                            true,
+                            true,
+                            15,
+                            0.70F,
+                            1.5D);
+                    whipTendon.setStrengthFloor(3);
+                    whipTendon.refreshMorphology(level, false);
+                    level.addFreshEntity(whipTendon);
+
+                    var whipTarget = net.minecraft.world.entity.EntityType.COW.create(level);
+                    boolean whiplashHit = false;
+                    if (whipTarget != null) {
+                        whipTarget.setNoAi(true);
+                        whipTarget.setPos(whipBase.getX() + 2.0D, whipBase.getY() + 0.1D, whipBase.getZ() + 0.5D);
+                        float hp0 = whipTarget.getHealth();
+                        level.addFreshEntity(whipTarget);
+                        whipTendon.tickCount = 1;
+                        whipTendon.tick();
+                        whiplashHit = whipTarget.getHealth() < hp0;
+                        whipTarget.discard();
+                    }
+
+                    // 3. NBT round-trip persistence of PrimedTicks, ArterialBoostUntil, and SporangialCharge
+                    level.setBlockAndUpdate(nbtBase, ModBlocks.SPORE_VENT.get().defaultBlockState());
+                    level.setBlockAndUpdate(nbtBase.east(3), Blocks.STONE.defaultBlockState());
+                    var savedVein = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, nbtBase, nbtBase.east(3), 5, true, 0.85F);
+                    savedVein.setStrengthFloor(3);
+                    savedVein.setMorphology(com.alex.mycelialmind.hive.HyphalMorphology.TENDON);
+                    savedVein.primeTendon(55);
+                    savedVein.grantArterialGrowthBoost(12345L);
+                    savedVein.setSporangialCharge(0.82F);
+                    net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+                    savedVein.saveWithoutId(tag);
+
+                    var reloaded = ModEntities.HYPHAL_VEIN.get().create(level);
+                    boolean nbtRestored = false;
+                    if (reloaded != null) {
+                        reloaded.load(tag);
+                        nbtRestored = reloaded.getPrimedTicks() == 55
+                                && reloaded.isArterialGrowthBoosted(12345L)
+                                && Math.abs(reloaded.getSporangialCharge() - 0.82F) < 1.0E-4F;
+                        reloaded.discard();
+                    }
+
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+                    for (var drop :
+                            level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, cleanupBox)) {
+                        drop.discard();
+                    }
+                    for (int dx = -2; dx <= 7; dx++) {
+                        for (int dz = -2; dz <= 10; dz++) {
+                            level.removeBlock(base.offset(dx, 1, dz), false);
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, -1, dz), false);
+                        }
+                    }
+                    releaseArenaChunks(level, forcedChunks);
+
+                    helper.assertTrue(
+                            becameSporangial, "Strand near SPORE_VENT with high turgor must become SPORANGIAL");
+                    helper.assertTrue(harvestedSpore, "Shearing mature SPORANGIAL sac must yield LATENT_SPORE");
+                    helper.assertTrue(burstedDebuffs, "Full SPORANGIAL sac must burst Glowing+Blindness on intruder");
+                    helper.assertTrue(whiplashHit, "Over-stretched TENDON snap must inflict whiplash damage");
+                    helper.assertTrue(nbtRestored, "NBT round-trip must preserve primed, boost, and sporangial charge");
+                    helper.succeed();
+                });
+    }
 }

@@ -429,6 +429,33 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                     tipLight);
         }
 
+        // 3D mature spore sacs along SPORANGIAL organ strands
+        if (morphology == HyphalMorphology.SPORANGIAL && !cauterized && witherProgress < 0.85F) {
+            float charge = entity.getSporangialCharge();
+            if (charge >= 0.20F) {
+                int sacLight = charge >= 0.70F ? LightTexture.FULL_BRIGHT : nodeLight[n / 2];
+                float[] sacFractions = {0.30F, 0.55F, 0.80F};
+                for (float frac : sacFractions) {
+                    int idx = Math.max(1, Math.min(n - 2, Math.round((n - 1) * frac)));
+                    float sacR = HyphalVerletRope.sporangialSacRadius(halfWidths[idx], charge);
+                    if (sacR > 0.0F) {
+                        Vec3 dirVec = nodes[Math.min(n - 1, idx + 1)].subtract(nodes[Math.max(0, idx - 1)]);
+                        emitEndpointBulb(
+                                bufferSource,
+                                pose,
+                                nodes[idx].subtract(origin),
+                                dirVec,
+                                unitA[idx],
+                                unitB[idx],
+                                sacR,
+                                tintedBase,
+                                nutrientOpacity,
+                                sacLight);
+                    }
+                }
+            }
+        }
+
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
     }
 

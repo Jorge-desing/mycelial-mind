@@ -816,4 +816,75 @@ class HyphalPhysicsTest {
         assertEquals(1.0F, normal, 1.0E-5F);
         assertTrue(boosted < 0.76F, "Arterial growth boost must accelerate exploratory interval (~1/1.35)");
     }
+
+    @Test
+    void sporangialMorphologyEmergesUnderFertileConditionsAndRespectsSiegeAndCauterization() {
+        assertEquals(
+                HyphalMorphology.SPORANGIAL,
+                HyphalPhysics.resolveMorphology(
+                        true, true, false, false, false, 2, 13, 0.80F, 3.0D, HiveDoctrine.FORAGING, 55.0F, 0.0F, false),
+                "High spore saturation + high turgor must promote SPORANGIAL");
+
+        assertEquals(
+                HyphalMorphology.SPORANGIAL,
+                HyphalPhysics.resolveMorphology(
+                        true, true, false, false, true, 1, 12, 0.78F, 3.0D, HiveDoctrine.FORAGING, 10.0F, 0.0F, true),
+                "Near sporangial anchor + high turgor must promote SPORANGIAL even on symbiotic graft");
+
+        assertNotEquals(
+                HyphalMorphology.SPORANGIAL,
+                HyphalPhysics.resolveMorphology(
+                        true,
+                        true,
+                        false,
+                        false,
+                        false,
+                        2,
+                        13,
+                        0.80F,
+                        3.0D,
+                        HiveDoctrine.SIEGE_ASSAULT,
+                        60.0F,
+                        0.0F,
+                        true),
+                "SIEGE_ASSAULT must favor TENDON rather than SPORANGIAL");
+    }
+
+    @Test
+    void sporangialHarvestAndBurstThresholdsRequireUncauterizedRootedCharge() {
+        assertFalse(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, false, 0.65F, true));
+        assertTrue(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, false, 0.70F, true));
+        assertFalse(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, true, 0.90F, true));
+        assertFalse(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, false, 0.90F, false));
+
+        assertFalse(HyphalPhysics.canBurstSporangialCloud(HyphalMorphology.SPORANGIAL, true, false, 0.95F));
+        assertTrue(HyphalPhysics.canBurstSporangialCloud(HyphalMorphology.SPORANGIAL, true, false, 1.0F));
+        assertFalse(HyphalPhysics.canBurstSporangialCloud(HyphalMorphology.SPORANGIAL, true, true, 1.0F));
+    }
+
+    @Test
+    void tendonWhiplashDamageAndSporangialSacRadiusScaleDeterministically() {
+        assertEquals(
+                2.0F, HyphalPhysics.computeTendonWhiplashDamage(HyphalMorphology.TENDON, false, false, 2.10D), 1.0E-5F);
+        assertEquals(
+                0.0F, HyphalPhysics.computeTendonWhiplashDamage(HyphalMorphology.TENDON, true, false, 2.10D), 1.0E-5F);
+        assertEquals(
+                0.0F, HyphalPhysics.computeTendonWhiplashDamage(HyphalMorphology.TENDON, false, true, 2.10D), 1.0E-5F);
+        assertEquals(
+                0.0F,
+                HyphalPhysics.computeTendonWhiplashDamage(HyphalMorphology.ARTERIAL, false, false, 2.10D),
+                1.0E-5F);
+
+        assertEquals(0.0F, HyphalVerletRope.sporangialSacRadius(0.06F, 0.15F), 1.0E-5F);
+        assertTrue(
+                HyphalVerletRope.sporangialSacRadius(0.06F, 1.0F) > HyphalVerletRope.sporangialSacRadius(0.06F, 0.50F));
+    }
+
+    @Test
+    void sporangialWaveDetachVulnerabilitySitsBetweenExploratoryAndArterial() {
+        assertTrue(HyphalPhysics.shouldDetachFromWave(0.60F, 1, 0.45F, HyphalMorphology.SPORANGIAL));
+        assertFalse(HyphalPhysics.shouldDetachFromWave(0.60F, 1, 0.55F, HyphalMorphology.SPORANGIAL));
+        assertEquals(3, HyphalMorphology.SPORANGIAL.id());
+        assertEquals(HyphalMorphology.SPORANGIAL, HyphalMorphology.fromId(3));
+    }
 }

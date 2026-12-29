@@ -118,6 +118,11 @@ public final class MycelialCompatTooltipSupport {
         if (vein.isTendonPrimed()) {
             lines.add(Component.translatable("jade.mycelialmind.hyphal_vein_state_primed"));
         }
+        if (vein.getMorphology().isSporangial() && !vein.isCauterized()) {
+            lines.add(Component.translatable(
+                    "jade.mycelialmind.hyphal_vein_sporangial_charge",
+                    Math.round(vein.getSporangialCharge() * 100.0F)));
+        }
         if (vein.isCauterized()) {
             lines.add(Component.translatable("jade.mycelialmind.hyphal_vein_state_cauterized"));
         }

@@ -289,6 +289,9 @@ public final class HyphalVerletRope {
         if (pinnedAtBothEnds && morphology == HyphalMorphology.TENDON) {
             return length * (1.015D / 1.03D);
         }
+        if (pinnedAtBothEnds && morphology == HyphalMorphology.SPORANGIAL) {
+            return length * (1.04D / 1.03D);
+        }
         return effectiveRestLength(savedLength, route, pinnedAtBothEnds);
     }
 
@@ -1181,6 +1184,7 @@ public final class HyphalVerletRope {
         switch (safeMorph) {
             case EXPLORATORY -> base *= Mth.lerp(clampedProgress, 1.0F, 0.58F);
             case TENDON -> base *= 1.0F + 0.14F * (float) Math.sin(clampedProgress * Math.PI * 10.0D);
+            case SPORANGIAL -> base *= 1.0F + 0.10F * (float) Math.sin(clampedProgress * Math.PI * 6.0D);
             case ARTERIAL -> {}
         }
         float bolusScale = safeMorph == HyphalMorphology.ARTERIAL ? 0.032F : 0.024F;
@@ -1199,8 +1203,18 @@ public final class HyphalVerletRope {
             case TENDON -> Float.isFinite(tensionRatio) && tensionRatio > 1.25F
                     ? Mth.clamp((tensionRatio - 1.25F) * 1.1F, 0.0F, 0.75F)
                     : 0.0F;
+            case SPORANGIAL -> 0.18F;
             case ARTERIAL -> 0.0F;
         };
+    }
+
+    /** Computes 3D sporangial spore-sac radius for mature fertile strands. */
+    public static float sporangialSacRadius(float baseHalfWidth, float sporangialCharge) {
+        float c = Float.isFinite(sporangialCharge) ? Mth.clamp(sporangialCharge, 0.0F, 1.0F) : 0.0F;
+        if (c < 0.20F) {
+            return 0.0F;
+        }
+        return Math.max(0.01F, baseHalfWidth) * Mth.lerp(c, 0.85F, 2.35F);
     }
 
     /** Root-to-tip local blend factor for smooth 3D morphogenesis transitions. */
@@ -1293,6 +1307,12 @@ public final class HyphalVerletRope {
                     g = Math.round(Mth.lerp(0.65F, g, 0x06));
                     b = Math.round(Mth.lerp(0.65F, b, 0x26));
                     a = Math.max(170, a);
+                }
+                case SPORANGIAL -> {
+                    r = Math.round(Mth.lerp(0.60F, r, 0x8E));
+                    g = Math.round(Mth.lerp(0.60F, g, 0x24));
+                    b = Math.round(Mth.lerp(0.60F, b, 0x7A));
+                    a = Math.max(145, a);
                 }
             }
         }

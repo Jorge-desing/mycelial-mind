@@ -41,6 +41,10 @@ public final class HyphalPhysics {
     public static final int MORPHOLOGY_HYSTERESIS_STEPS = 2;
     public static final int TENDON_PRIMED_TICKS = 80;
     public static final int DUAL_ARTERY_PURGE_INFUSIONS = 3;
+    public static final float SPORANGIAL_HARVEST_THRESHOLD = 0.70F;
+    public static final float SPORANGIAL_MATURATION_STEP = 0.01F;
+    public static final double TENDON_WHIPLASH_RADIUS = 1.8D;
+    public static final float TENDON_WHIPLASH_DAMAGE = 2.0F;
 
     // Diagonal connection bitmask (horizontal plane: X/Z)
     public static final byte DIAG_NE = 1 << 0; // +X, -Z
@@ -297,6 +301,7 @@ public final class HyphalPhysics {
             case EXPLORATORY -> safeAmp >= threshold && strength <= 1 && safeTurgor < 0.60F;
             case ARTERIAL -> safeAmp >= threshold && strength == 0 && safeTurgor < 0.45F;
             case TENDON -> safeAmp >= threshold && strength == 0 && safeTurgor < 0.30F;
+            case SPORANGIAL -> safeAmp >= threshold && strength <= 1 && safeTurgor < 0.50F;
         };
     }
 
@@ -359,6 +364,41 @@ public final class HyphalPhysics {
 
     public static float computeArterialGrowthIntervalFactor(boolean arterialFed) {
         return arterialFed ? (1.0F / 1.35F) : 1.0F;
+    }
+
+    public static boolean canHarvestSporangialSac(
+            HyphalMorphology morphology,
+            boolean hasRoot,
+            boolean cauterized,
+            float sporangialCharge,
+            boolean isShears) {
+        return morphology == HyphalMorphology.SPORANGIAL
+                && hasRoot
+                && !cauterized
+                && isShears
+                && Float.isFinite(sporangialCharge)
+                && sporangialCharge >= SPORANGIAL_HARVEST_THRESHOLD;
+    }
+
+    public static boolean canBurstSporangialCloud(
+            HyphalMorphology morphology, boolean hasRoot, boolean cauterized, float sporangialCharge) {
+        return morphology == HyphalMorphology.SPORANGIAL
+                && hasRoot
+                && !cauterized
+                && Float.isFinite(sporangialCharge)
+                && sporangialCharge >= 0.999F;
+    }
+
+    public static float computeTendonWhiplashDamage(
+            HyphalMorphology morphology, boolean cauterized, boolean symbioticGraft, double tensionRatio) {
+        if (morphology == HyphalMorphology.TENDON
+                && !cauterized
+                && !symbioticGraft
+                && Double.isFinite(tensionRatio)
+                && tensionRatio > morphology.maxTensionRatio()) {
+            return TENDON_WHIPLASH_DAMAGE;
+        }
+        return 0.0F;
     }
 
     public static float computeTurgor(int nutrient, boolean inRainOrWaterNearby, boolean nearHeatOrNether) {
@@ -441,8 +481,50 @@ public final class HyphalPhysics {
             @Nullable HiveDoctrine doctrine,
             float chunkSporeSaturation,
             float chunkPurificationTrauma) {
+        return resolveMorphology(
+                pinStart,
+                pinEnd,
+                anastomosed,
+                feedsNodeOrOutbreak,
+                symbioticGraft,
+                effectiveStrength,
+                nutrient,
+                turgor,
+                spanDistance,
+                doctrine,
+                chunkSporeSaturation,
+                chunkPurificationTrauma,
+                false);
+    }
+
+    /** Resolves dynamic strand morphology including SPORANGIAL fertile anchors and saturation. */
+    public static HyphalMorphology resolveMorphology(
+            boolean pinStart,
+            boolean pinEnd,
+            boolean anastomosed,
+            boolean feedsNodeOrOutbreak,
+            boolean symbioticGraft,
+            int effectiveStrength,
+            int nutrient,
+            float turgor,
+            double spanDistance,
+            @Nullable HiveDoctrine doctrine,
+            float chunkSporeSaturation,
+            float chunkPurificationTrauma,
+            boolean nearSporangialAnchor) {
         HiveDoctrine safeDoc = doctrine != null ? doctrine : HiveDoctrine.FORAGING;
+        float safeSpore = Float.isFinite(chunkSporeSaturation) ? Math.max(0.0F, chunkSporeSaturation) : 0.0F;
         float safeTrauma = Float.isFinite(chunkPurificationTrauma) ? Math.max(0.0F, chunkPurificationTrauma) : 0.0F;
+        if (pinStart
+                && pinEnd
+                && nutrient >= 12
+                && turgor >= 0.75F
+                && (nearSporangialAnchor || safeSpore >= 50.0F)
+                && !anastomosed
+                && !feedsNodeOrOutbreak
+                && safeDoc != HiveDoctrine.SIEGE_ASSAULT) {
+            return HyphalMorphology.SPORANGIAL;
+        }
         if (symbioticGraft || anastomosed || feedsNodeOrOutbreak) {
             return HyphalMorphology.ARTERIAL;
         }
