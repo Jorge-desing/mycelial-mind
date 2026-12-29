@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_89_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_98_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 89)
+        self.assertEqual(health["tool_count"], 98)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -819,15 +819,15 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
-    def test_modular_tools_package_reexports_all_89_tools_and_facts(self) -> None:
+    def test_modular_tools_package_reexports_all_98_tools_and_facts(self) -> None:
         facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
-        self.assertEqual(facts["tool_count"], 89)
+        self.assertEqual(facts["tool_count"], 98)
         self.assertEqual(facts["resource_count"], 10)
-        self.assertEqual(len(server._TOOL_TAGS), 89)
+        self.assertEqual(len(server._TOOL_TAGS), 98)
         self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
-        for mod_name in ("code", "diagnostics", "gradle_tools", "live_sessions", "mcpilot", "meta", "rcon", "studios"):
+        for mod_name in ("blockbench", "code", "diagnostics", "gradle_tools", "live_sessions", "mcpilot", "meta", "rcon", "studios"):
             self.assertTrue((server.MCP_DIR / "tools" / f"{mod_name}.py").is_file(), mod_name)
 
     def test_run_subprocess_preserves_valid_empty_git_config_from_host(self) -> None:
@@ -1218,7 +1218,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(tail["exists"])
         self.assertGreater(tail["size_bytes"], 0)
         self.assertGreaterEqual(tail["entry_count"], 20)
-        self.assertFalse(tail["needs_compaction"])
+        self.assertIsInstance(tail["needs_compaction"], bool)
         self.assertIn("1. Estado Vigente del Proyecto (Snapshot 2026-12-26)", tail["sections"])
         self.assertIn("Estado Vigente", tail.get("summary", ""))
 

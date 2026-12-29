@@ -723,6 +723,7 @@ async def run_skill_dod(
             ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
         ],
         "blockbench-mcp": [
+            ("blockbench_status", lambda: _s.get_blockbench_status(auto_launch=False)),
             ("assets", lambda: _s.audit_mod_assets()),
             ("uv_manifest", lambda: _s.get_uv_manifest()),
         ],

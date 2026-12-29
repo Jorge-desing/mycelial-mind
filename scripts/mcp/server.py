@@ -669,6 +669,7 @@ def _get_host_env_snapshot() -> dict[str, Any]:
 
 # --- Register and re-export modular domain tools ---------------------------
 from tools import (  # noqa: E402
+    blockbench as _tools_blockbench,
     code as _tools_code,
     diagnostics as _tools_diagnostics,
     gradle_tools as _tools_gradle,
@@ -683,6 +684,7 @@ for _domain_mod in (
     _tools_meta,
     _tools_code,
     _tools_studios,
+    _tools_blockbench,
     _tools_gradle,
     _tools_diagnostics,
     _tools_rcon,

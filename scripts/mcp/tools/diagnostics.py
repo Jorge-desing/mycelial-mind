@@ -137,7 +137,7 @@ _DIAGNOSTIC_SYMPTOM_MATRIX: dict[str, dict[str, Any]] = {
         "label": "Modelos 3D Blockbench, DataMaps Outbreak o telemetría Jade/TOP",
         "keywords": ("blockbench", "bbmodel", "outbreak", "brote", "datamap", "outbreak_substrate", "jade", "top", "amber_vein"),
         "tools": ["audit_mod_assets", "run_model_studio", "run_gradle_task", "run_skill_dod"],
-        "first_step": "Verify .bbmodel export parity via audit_mod_assets() (missing_blockbench_exports) and run Blockbench3dBlockModelsTest, OutbreakNeoForgeApiTest, or ModCompatTest.",
+        "first_step": "Check Desktop MCP via get_blockbench_status(), verify .bbmodel parity via audit_mod_assets() (missing_blockbench_exports) / validate_blockbench_model(), and run Blockbench3dBlockModelsTest, OutbreakNeoForgeApiTest, or ModCompatTest.",
     },
 }
 
