@@ -11609,8 +11609,8 @@
               ],
               "uuid": "7bc719cf-1667-5883-a10c-4d300a98b73b",
               "export": true,
-              "isOpen": true,
-              "visibility": true,
+              "isOpen": false,
+              "visibility": false,
               "children": [
                 "798799d6-d946-5882-88c6-938aa3249753",
                 "f4a06586-bc50-5e96-abf0-fb2101058848",
@@ -11636,8 +11636,8 @@
           ],
           "uuid": "0f6dd1ed-4e1e-58e8-8d76-d75dfdbcf654",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "9a11cb80-be95-5b37-8c0c-df73c2b513b1",
             "e4b0c83c-c9e2-5cc4-bf83-cac279c54b36",
@@ -11661,8 +11661,8 @@
           ],
           "uuid": "114f881f-78f3-57f8-8dde-a3d9385244e8",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "8de467fe-036c-5408-837f-c08189a29e19",
             "2481b3de-d478-5a76-94b6-920bb602dec7",
@@ -11810,8 +11810,8 @@
           ],
           "uuid": "bbf7af3a-45d4-5e8f-8d34-feb5f7df101e",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "d1b85f71-dd93-5be5-94b8-476bf31f420c",
             "a4516b69-4c56-5b03-b3db-b44ff821cc5b",
@@ -11833,8 +11833,8 @@
           ],
           "uuid": "08ad57cf-10c1-55d2-8070-a6f401e280c9",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "e8fcc40c-33b6-5a63-9c1f-05875932db79",
             "3f5e6284-d20d-5aa8-baaf-ecfc719bc579",
@@ -12341,7 +12341,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "14",
+                  "x": "10",
                   "y": "0",
                   "z": "0"
                 }
@@ -12367,7 +12367,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-14",
+                  "x": "-10",
                   "y": "0",
                   "z": "0"
                 }
@@ -12412,7 +12412,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-14",
+                  "x": "-10",
                   "y": "0",
                   "z": "0"
                 }
@@ -12438,7 +12438,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "14",
+                  "x": "10",
                   "y": "0",
                   "z": "0"
                 }
@@ -12492,7 +12492,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-8",
+                  "x": "-4",
                   "y": "0",
                   "z": "0"
                 }
@@ -12505,7 +12505,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "6",
+                  "x": "4",
                   "y": "0",
                   "z": "0"
                 }
@@ -12782,7 +12782,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-24",
+                  "x": "-22",
                   "y": "0",
                   "z": "0"
                 }
@@ -12795,7 +12795,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "10",
+                  "x": "0",
                   "y": "0",
                   "z": "0"
                 }
@@ -12956,7 +12956,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-24",
+                  "x": "-22",
                   "y": "0",
                   "z": "0"
                 }
@@ -12969,7 +12969,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "10",
+                  "x": "0",
                   "y": "0",
                   "z": "0"
                 }

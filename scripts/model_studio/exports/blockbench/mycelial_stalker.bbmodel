@@ -4715,8 +4715,8 @@
               ],
               "uuid": "1ebf3580-9c2b-51dd-86f4-5e42e3e10d57",
               "export": true,
-              "isOpen": true,
-              "visibility": true,
+              "isOpen": false,
+              "visibility": false,
               "children": [
                 "a8128822-d2ca-5370-83f4-efda21845163",
                 "750ca673-953f-5e0a-8629-c157d003c94c",
@@ -4738,8 +4738,8 @@
               ],
               "uuid": "06e799d8-06ba-54be-8c1c-eada3721b02a",
               "export": true,
-              "isOpen": true,
-              "visibility": true,
+              "isOpen": false,
+              "visibility": false,
               "children": [
                 "4c34ac23-e494-5870-86ea-fc2ce5a7ce39",
                 "4ec515e4-3b99-5716-bb24-26eb7167c358",
@@ -4762,8 +4762,8 @@
           ],
           "uuid": "6dca8522-ae8f-5fae-bf16-1800b6983efe",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "0a78efd5-e1bc-5706-930f-d27811bdcc52",
             "8932a504-6945-5684-b45a-d10f26071628",
@@ -4843,8 +4843,8 @@
                       ],
                       "uuid": "c14bf304-906b-568a-bf36-3e74bc163d15",
                       "export": true,
-                      "isOpen": true,
-                      "visibility": true,
+                      "isOpen": false,
+                      "visibility": false,
                       "children": [
                         "0f2d9e1d-6e88-5503-9601-c5814e519480",
                         "426f84ef-9d5a-5681-9b34-4bff18e73341"
@@ -4890,8 +4890,8 @@
               ],
               "uuid": "c9c6b03d-6262-59a9-b728-2bc9e96ad335",
               "export": true,
-              "isOpen": true,
-              "visibility": true,
+              "isOpen": false,
+              "visibility": false,
               "children": [
                 "454aa4c0-9fa0-5dcc-98bf-d8697b2a1225"
               ]
@@ -4932,8 +4932,8 @@
               ],
               "uuid": "acce8273-f2e2-5431-8a3b-5acc3e32b75c",
               "export": true,
-              "isOpen": true,
-              "visibility": true,
+              "isOpen": false,
+              "visibility": false,
               "children": [
                 "74c1720a-ec86-50b2-a0a2-eb29ff25592a"
               ]
@@ -4954,8 +4954,8 @@
           ],
           "uuid": "4beaeec7-5d9c-5676-b8eb-29b28b42edc9",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "195bed4c-e244-546c-a3f5-55ba73e58df4",
             "a0a9ab47-48eb-50cc-95ab-d4c19635a4a6",
@@ -4976,8 +4976,8 @@
           ],
           "uuid": "b0c21278-d081-500e-80a4-aa031bfa0150",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "b23039e3-84db-5cf3-9029-e5431de1cd03",
             "86bd5edf-5c9e-51bd-8c75-84e416b20681",

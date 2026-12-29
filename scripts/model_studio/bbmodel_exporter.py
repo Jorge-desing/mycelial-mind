@@ -114,7 +114,7 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
 
             elif clip == "walk":
                 if role in ("biped_leg_r", "quad_leg_a", "arachnid_coxa_r"):
-                    amp = 14 if "leg" in role else 10
+                    amp = 10 if "leg" in role else 8
                     kfs = [
                         _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
                         _kf(model_id, clip, p.name, 1, "rotation", 0.25, amp, 0, 0),
@@ -123,7 +123,7 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                         _kf(model_id, clip, p.name, 4, "rotation", 1.0, 0, 0, 0),
                     ]
                 elif role in ("biped_leg_l", "quad_leg_b", "arachnid_coxa_l"):
-                    amp = 14 if "leg" in role else 10
+                    amp = 10 if "leg" in role else 8
                     kfs = [
                         _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
                         _kf(model_id, clip, p.name, 1, "rotation", 0.25, -amp, 0, 0),
@@ -198,8 +198,8 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                 elif role == "forearm":
                     kfs = [
                         _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
-                        _kf(model_id, clip, p.name, 1, "rotation", 0.25, -24, 0, 0),
-                        _kf(model_id, clip, p.name, 2, "rotation", 0.45, 10, 0, 0),
+                        _kf(model_id, clip, p.name, 1, "rotation", 0.25, -22, 0, 0),
+                        _kf(model_id, clip, p.name, 2, "rotation", 0.45, 0, 0, 0),
                         _kf(model_id, clip, p.name, 3, "rotation", 0.9, 0, 0, 0),
                     ]
                 elif role == "piston_pump":
@@ -247,8 +247,8 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                 elif role in ("breath_chest", "sac_pulse", "float_bob"):
                     kfs = [
                         _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
-                        _kf(model_id, clip, p.name, 1, "rotation", 0.25, -8, 0, 0),
-                        _kf(model_id, clip, p.name, 2, "rotation", 0.45, 6, 0, 0),
+                        _kf(model_id, clip, p.name, 1, "rotation", 0.25, -4, 0, 0),
+                        _kf(model_id, clip, p.name, 2, "rotation", 0.45, 4, 0, 0),
                         _kf(model_id, clip, p.name, 3, "rotation", 0.9, 0, 0, 0),
                     ]
                 elif role == "tail_chain":
@@ -435,8 +435,8 @@ def export_bbmodel_dict(model: ModelDef) -> Dict[str, Any]:
                 "rotation": [_rad_to_deg(-p.rotation[0]), _rad_to_deg(-p.rotation[1]), _rad_to_deg(p.rotation[2])],
                 "uuid": _part_uuid(model.registry_id, p.name),
                 "export": True,
-                "isOpen": True,
-                "visibility": True,
+                "isOpen": p.rank_min is None and p.phase_min is None,
+                "visibility": p.rank_min is None and p.phase_min is None,
                 "children": children_entries,
             })
         return nodes

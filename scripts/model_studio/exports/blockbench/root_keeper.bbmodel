@@ -3517,8 +3517,8 @@
               ],
               "uuid": "5133994e-6bea-5e17-ba23-aa13c8dacc7b",
               "export": true,
-              "isOpen": true,
-              "visibility": true,
+              "isOpen": false,
+              "visibility": false,
               "children": [
                 "17f6c929-df0a-5478-afb1-4c866dabd310",
                 "ff4d2ec8-aaa2-59e8-a2d7-4e7901d6e44d",
@@ -3564,8 +3564,8 @@
               ],
               "uuid": "26fe733a-c47e-5da9-b8ea-9ea20dd1d0d0",
               "export": true,
-              "isOpen": true,
-              "visibility": true,
+              "isOpen": false,
+              "visibility": false,
               "children": [
                 "4f397bc0-76e7-59ca-ab7c-c39a3b73be07",
                 "1c5b62bd-b410-5242-bcee-d6918d2d9070"
@@ -3607,8 +3607,8 @@
               ],
               "uuid": "b68c2c93-b254-5539-888a-35f32948b2cc",
               "export": true,
-              "isOpen": true,
-              "visibility": true,
+              "isOpen": false,
+              "visibility": false,
               "children": [
                 "d476c6d6-1134-527b-9a43-df6e1191e8bd",
                 "5210e0ac-22af-53d4-a5a5-781a73f61032"
@@ -3630,8 +3630,8 @@
           ],
           "uuid": "2d0d454a-a1c7-5ac1-8374-590cdbf64cc8",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "507b99a2-cf28-535a-8d6f-e030e550ed87",
             "6e3493e1-d7c5-52b3-b859-414fa40d6e81",
@@ -3652,8 +3652,8 @@
           ],
           "uuid": "8dd81bc2-d50e-58d4-8a90-b3e25e6589b6",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "101df1f4-565b-571d-9a0d-00743fee7279",
             "66e849bb-1ca9-531b-bccf-72e47a5cb500",
@@ -3675,8 +3675,8 @@
           ],
           "uuid": "71562cea-0191-5d0b-817b-255b782e2aa0",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "05382b02-3d2c-511c-9afc-24ee0d0dbed5",
             "0005bff9-4b44-5180-b521-eb4b52917e7d"
