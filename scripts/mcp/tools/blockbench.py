@@ -213,18 +213,18 @@ class _BlockbenchDesktopClient:
                 else:
                     os.kill(pid, 15)
                 closed = True
-            except Exception:
-                pass
+            except (OSError, subprocess.SubprocessError):
+                closed = False
         if proc is not None and proc.poll() is None:
             try:
                 proc.terminate()
                 proc.wait(timeout=5)
                 closed = True
-            except Exception:
+            except (OSError, subprocess.SubprocessError):
                 try:
                     proc.kill()
-                except Exception:
-                    pass
+                except OSError:
+                    closed = False
         return closed
 
     def ensure_running(self, *, auto_launch: bool = False, timeout_secs: float = 15.0) -> bool:
