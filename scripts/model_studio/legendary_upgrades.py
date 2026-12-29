@@ -140,11 +140,11 @@ def _upgrade_spore_behemoth(model: ModelDef) -> None:
         ), anim_role="piston_pump"),
     ))
     _add_cubes(model, "arm_r", (
-        _c("pauldron_horn_r", -8.5, -5, -2, 3, 3, 8, role="armor"),
+        _c("pauldron_horn_rear_r", -8.5, -5, -2, 3, 3, 8, role="armor"),
         _c("pauldron_horn_tip_r", -11, -3, -1, 3, 3, 4, role="bone"),
     ))
     _add_cubes(model, "arm_l", (
-        _c("pauldron_horn_l", 5.5, -5, -2, 3, 3, 8, role="armor", mirror=True),
+        _c("pauldron_horn_rear_l", 5.5, -5, -2, 3, 3, 8, role="armor", mirror=True),
         _c("pauldron_horn_tip_l", 8, -3, -1, 3, 3, 4, role="bone", mirror=True),
     ))
     _add_cubes(model, "mace_forearm", (
@@ -346,7 +346,7 @@ def _upgrade_apex_matriarch(model: ModelDef) -> None:
             _c("royal_cloak_r", -1, 0, 0, 1, 14, 6, role="skin", tags=TAG_VEINS),
         ), anim_role="tendril_sway", anim_phase=0.4),
         _n("royal_cloak_l", (6, -10, 5), (
-            _c("royal_cloak_l", -1, 0, 0, 1, 14, 6, role="skin", mirror=True, tags=TAG_VEINS),
+            _c("royal_cloak_l", 0, 0, 0, 1, 14, 6, role="skin", mirror=True, tags=TAG_VEINS),
         ), anim_role="tendril_sway", anim_phase=1.4),
     ))
     _add_cubes(model, "head", (
@@ -420,7 +420,7 @@ def _upgrade_apex_matriarch(model: ModelDef) -> None:
         _n("mantle_membrane_r", (0, -4, 8), (
             _c("mantle_membrane_r", -1, -8, -2, 1, 10, 2, role="skin"),
         )),
-        _n("mantle_membrane_l", (1, -4, 8), (
+        _n("mantle_membrane_l", (0, -4, 8), (
             _c("mantle_membrane_l", 0, -8, -2, 1, 10, 2, role="skin", mirror=True),
         )),
     ))
@@ -505,14 +505,14 @@ def _upgrade_goliath_carrier(model: ModelDef) -> None:
         _c("howdah_rail_out_r", -12, -15, -6, 2, 3, 12, role="armor"),
         _c("howdah_spur_r", -13, -13, -2, 2, 2, 4, role="bone"),
         _c("howdah_rail_out_l", 10, -15, -6, 2, 3, 12, role="armor", mirror=True),
-        _c("howdah_spur_l", 12, -13, -2, 2, 2, 4, role="bone", mirror=True),
+        _c("howdah_spur_l", 11, -13, -2, 2, 2, 4, role="bone", mirror=True),
     ))
     _add_children(model, "body", (
         _n("carrier_banner_r", (-8, -2, -8), (
             _c("carrier_banner_r", -1, 0, 0, 1, 8, 4, role="glow_eye", emissive=True, tags=TAG_RUNE),
         ), anim_role="tendril_sway", anim_phase=0.5),
         _n("carrier_banner_l", (8, -2, -8), (
-            _c("carrier_banner_l", -1, 0, 0, 1, 8, 4, role="glow_eye", emissive=True, mirror=True, tags=TAG_RUNE),
+            _c("carrier_banner_l", 0, 0, 0, 1, 8, 4, role="glow_eye", emissive=True, mirror=True, tags=TAG_RUNE),
         ), anim_role="tendril_sway", anim_phase=1.5),
     ))
     for idx, (px, pz) in enumerate(((-5, -8), (5, -8), (-5, 8), (5, 8)), start=1):
@@ -764,7 +764,7 @@ def _upgrade_standard_mobs(model: ModelDef) -> None:
         _add_children(model, "body", (
             _n("echo_tendril_r", (-4, -10, 2), (_c("echo_tendril_r", -1, 0, 0, 1, 6, 2, role="skin"),),
               anim_role="tendril_sway", anim_phase=0.4),
-            _n("echo_tendril_l", (4, -10, 2), (_c("echo_tendril_l", -1, 0, 0, 1, 6, 2, role="skin", mirror=True),),
+            _n("echo_tendril_l", (4, -10, 2), (_c("echo_tendril_l", 0, 0, 0, 1, 6, 2, role="skin", mirror=True),),
               anim_role="tendril_sway", anim_phase=1.4),
         ))
     elif reg == "mycelial_chimera":

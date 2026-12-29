@@ -262,11 +262,14 @@ def build_all_models() -> List[ModelDef]:
         parts=(
             PartNode("head_seg", pivot=(0.0, 18.5, -5.0), anim_role="head", cubes=(
                 CubeSpec("head_seg", (-3, -2.5, -3), (6, 5, 4), role="armor", eye_pattern="two_eyes", detail_tags=("magma_fissures",)),
+                CubeSpec("head_crest", (-2, -3.5, -2.5), (4, 1, 3), role="bone", detail_tags=("magma_fissures",)),
                 CubeSpec("horn_r", (-3, -4, -3.5), (1, 2, 2), role="glow_core", emissive=True),
                 CubeSpec("horn_l", (2, -4, -3.5), (1, 2, 2), role="glow_core", emissive=True, mirror=True),
             )),
             PartNode("mid_seg", pivot=(0.0, 18.0, 0.0), cubes=(
                 CubeSpec("mid_seg", (-4, -3, -3), (8, 5, 7), role="armor", detail_tags=("magma_fissures",)),
+                CubeSpec("vent_plate_r", (-5, -2, -1), (1, 3, 4), role="bone", detail_tags=("magma_fissures",)),
+                CubeSpec("vent_plate_l", (4, -2, -1), (1, 3, 4), role="bone", mirror=True, detail_tags=("magma_fissures",)),
                 CubeSpec("thorax_joint", (-2.5, -1.5, -4.5), (5, 3, 2), role="bone"),
                 CubeSpec("tail_joint", (-2.5, -1.5, 3.5), (5, 3, 2), role="bone"),
                 CubeSpec("magma_core", (-3, -4, -2), (6, 4, 5), role="magma", emissive=True, inflation=0.1, detail_tags=("magma_fissures",)),
@@ -619,6 +622,11 @@ def build_all_models() -> List[ModelDef]:
                 CubeSpec("architect_rib_r", (-3.5, -8, -3), (1, 6, 1), role="bone", detail_tags=("chitin_plates",)),
                 CubeSpec("architect_rib_l", (2.5, -8, -3), (1, 6, 1), role="bone", mirror=True, detail_tags=("chitin_plates",)),
                 CubeSpec("architect_sternum", (-1.5, -5, -3), (3, 2, 1), role="armor", detail_tags=("neural_veins",)),
+                CubeSpec("arch_pauldron_r", (-5.5, -11, -3), (3, 3, 6), role="bone", detail_tags=("chitin_plates",)),
+                CubeSpec("arch_pauldron_l", (2.5, -11, -3), (3, 3, 6), role="bone", mirror=True, detail_tags=("chitin_plates",)),
+                CubeSpec("arch_belt_f", (-4.5, -1.5, -3), (9, 2, 1), role="bone", detail_tags=("neural_veins",)),
+                CubeSpec("arch_belt_r", (-4.5, -1.5, -2.5), (1, 2, 5), role="bone"),
+                CubeSpec("arch_belt_l", (3.5, -1.5, -2.5), (1, 2, 5), role="bone", mirror=True),
                 CubeSpec("tank_pack", (-3.5, -10, 2.5), (7, 12, 4), role="spore_sac", emissive=True),
                 CubeSpec("tank_cap", (-4, -11, 2), (8, 2, 5), role="bone"),
                 CubeSpec("tank_hose", (-5.5, -9.6, 0), (2, 2, 4), role="glow_core", emissive=True),
@@ -626,6 +634,9 @@ def build_all_models() -> List[ModelDef]:
                 PartNode("head", pivot=(0.0, -11.0, 0.0), anim_role="head", cubes=(
                     CubeSpec("head", (-3.5, -7, -3.5), (7, 7, 7), role="skin", eye_pattern="lens"),
                     CubeSpec("lens_rim", (-2.5, -5.5, -4.2), (5, 4, 1), role="bone"),
+                    CubeSpec("arch_cowl_top", (-4, -7.8, -3), (8, 1, 7), role="armor", detail_tags=("chitin_plates",)),
+                    CubeSpec("arch_cowl_r", (-4.2, -6.5, -2), (1, 5, 5), role="armor"),
+                    CubeSpec("arch_cowl_l", (3.2, -6.5, -2), (1, 5, 5), role="armor", mirror=True),
                     CubeSpec("antenna_tech", (2.5, -11, 0), (1, 4, 1), role="glow_core", emissive=True),
                 )),
                 # A fixed resonator mounts to the tank, below and behind the head.
@@ -659,9 +670,16 @@ def build_all_models() -> List[ModelDef]:
         parts=(
             PartNode("chassis", pivot=(0.0, 14.0, 0.0), anim_role="float_bob", cubes=(
                 CubeSpec("chassis", (-4, -3, -4), (8, 5, 8), role="metal", eye_pattern="lens", detail_tags=("brushed_metal",)),
+                CubeSpec("sensor_brow", (-3.5, -3.5, -4.5), (7, 1, 1), role="bone", detail_tags=("brushed_metal",)),
+                CubeSpec("cheek_plate_r", (-4.5, -2.5, -3), (1, 4, 5), role="bone", detail_tags=("brushed_metal",)),
+                CubeSpec("cheek_plate_l", (3.5, -2.5, -3), (1, 4, 5), role="bone", mirror=True, detail_tags=("brushed_metal",)),
                 CubeSpec("top_dome", (-3, -4.5, -3), (6, 2, 6), role="armor", detail_tags=("brushed_metal",)),
+                CubeSpec("dome_ridge", (-1, -5.2, -2), (2, 1, 4), role="metal", detail_tags=("brushed_metal",)),
+                CubeSpec("emitter_collar", (-3, 1.5, -3), (6, 1, 6), role="armor", detail_tags=("brushed_metal",)),
                 CubeSpec("purifier_core", (-2.5, 2, -2.5), (5, 2, 5), role="glow_core", emissive=True, detail_tags=("crystal_facets",)),
                 CubeSpec("tail_fin", (-0.5, -3, 4), (1, 4, 3), role="bone", detail_tags=("brushed_metal",)),
+                CubeSpec("stab_wing_r", (-4, -1, 4), (3, 1, 3), role="armor", detail_tags=("brushed_metal",)),
+                CubeSpec("stab_wing_l", (1, -1, 4), (3, 1, 3), role="armor", mirror=True, detail_tags=("brushed_metal",)),
                 CubeSpec("chassis_boom_r", (-6, -2.5, -1), (3, 1, 2), role="armor"),
                 CubeSpec("chassis_boom_l", (3, -2.5, -1), (3, 1, 2), role="armor", mirror=True),
             ), children=(
@@ -1259,20 +1277,24 @@ def build_all_models() -> List[ModelDef]:
                 )),
                 PartNode("wing_fore_r", pivot=(-3.0, -1.0, -2.0), anim_role="mantle_wing_r", cubes=(
                     CubeSpec("fore_membrane_r", (-9, -0.5, -3), (9, 1, 6), role="spore_sac"),
+                    CubeSpec("fore_tip_r", (-12, -0.5, -2), (3, 1, 4), role="glow_core", emissive=True),
                     CubeSpec("fore_rib_r", (-9, -1.0, -3), (9, 1, 1), role="bone"),
                     CubeSpec("fore_vein_r", (-7, -1.0, -2), (1, 1, 5), role="glow_core", emissive=True),
                 )),
                 PartNode("wing_fore_l", pivot=(3.0, -1.0, -2.0), anim_role="mantle_wing_l", cubes=(
                     CubeSpec("fore_membrane_l", (0, -0.5, -3), (9, 1, 6), role="spore_sac", mirror=True),
+                    CubeSpec("fore_tip_l", (9, -0.5, -2), (3, 1, 4), role="glow_core", emissive=True, mirror=True),
                     CubeSpec("fore_rib_l", (0, -1.0, -3), (9, 1, 1), role="bone", mirror=True),
                     CubeSpec("fore_vein_l", (6, -1.0, -2), (1, 1, 5), role="glow_core", emissive=True, mirror=True),
                 )),
                 PartNode("wing_aft_r", pivot=(-2.5, 0.0, 3.0), anim_role="mantle_wing_r", anim_phase=0.8, cubes=(
                     CubeSpec("aft_membrane_r", (-6, -0.5, -1), (6, 1, 4), role="spore_sac"),
+                    CubeSpec("aft_tip_r", (-8, -0.5, 0), (2, 1, 2), role="glow_core", emissive=True),
                     CubeSpec("aft_vein_r", (-5, -1, -1), (1, 1, 4), role="bone"),
                 )),
                 PartNode("wing_aft_l", pivot=(2.5, 0.0, 3.0), anim_role="mantle_wing_l", anim_phase=0.8, cubes=(
                     CubeSpec("aft_membrane_l", (0, -0.5, -1), (6, 1, 4), role="spore_sac", mirror=True),
+                    CubeSpec("aft_tip_l", (6, -0.5, 0), (2, 1, 2), role="glow_core", emissive=True, mirror=True),
                     CubeSpec("aft_vein_l", (4, -1, -1), (1, 1, 4), role="bone", mirror=True),
                 )),
                 PartNode("pollen_tail_r", pivot=(-1.5, 0.5, 5.0), anim_role="tendril_sway", anim_phase=0.0, cubes=(
@@ -1316,6 +1338,7 @@ def build_all_models() -> List[ModelDef]:
             ), children=(
                 PartNode("head", pivot=(0.0, -12.0, 0.0), anim_role="head", cubes=(
                     CubeSpec("head", (-4, -7, -4), (8, 7, 8), role="skin", eye_pattern="three_eyes", detail_tags=("neural_veins",)),
+                    CubeSpec("root_brow", (-4.5, -5.5, -4.5), (9, 1, 2), role="bone", detail_tags=("chitin_plates",)),
                     CubeSpec("amber_crown", (-2.5, -10, -2.5), (5, 3, 5), role="glow_eye", emissive=True, detail_tags=("crystal_facets",)),
                 ), children=(
                     PartNode("elite_antler_crown", pivot=(0.0, -9.0, 0.0), rank_min="ELITE", cubes=(

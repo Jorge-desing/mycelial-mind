@@ -2,11 +2,26 @@
 
 from __future__ import annotations
 
+import base64
 import math
+from pathlib import Path
 import uuid
 from typing import Any, Dict, List, Tuple
 
 from .uv_packer import ModelDef, PartNode
+
+_ENTITY_TEX_DIR = Path(__file__).resolve().parents[2] / "src" / "main" / "resources" / "assets" / "mycelialmind" / "textures" / "entity"
+
+
+def _box_uv_faces(u: int, v: int, w: int, h: int, d: int) -> Dict[str, Any]:
+    return {
+        "north": {"uv": [u + d, v + d, u + d + w, v + d + h], "texture": 0},
+        "east": {"uv": [u, v + d, u + d, v + d + h], "texture": 0},
+        "south": {"uv": [u + d + w + d, v + d, u + d + w + d + w, v + d + h], "texture": 0},
+        "west": {"uv": [u + d + w, v + d, u + d + w + d, v + d + h], "texture": 0},
+        "up": {"uv": [u + d, v, u + d + w, v + d], "texture": 0},
+        "down": {"uv": [u + d + w, v + d, u + d + w + w, v], "texture": 0},
+    }
 
 
 def _rad_to_deg(rad: float) -> float:
@@ -50,6 +65,7 @@ def export_bbmodel_dict(model: ModelDef) -> Dict[str, Any]:
                     "inflate": c.inflation,
                     "mirror_uv": bool(c.mirror),
                     "uv_offset": [int(u), int(v)],
+                    "faces": _box_uv_faces(int(u), int(v), int(w), int(h), int(d)),
                     "origin": [round(abs_pivot[0], 3), round(abs_pivot[1], 3), round(abs_pivot[2], 3)],
                     "uuid": elem_id,
                 })
@@ -91,6 +107,26 @@ def export_bbmodel_dict(model: ModelDef) -> Dict[str, Any]:
 
     collect_animators(model.parts)
 
+    tex_entry: Dict[str, Any] = {
+        "name": f"{model.registry_id}.png",
+        "folder": "entity",
+        "namespace": "mycelialmind",
+        "id": "0",
+        "uuid": _part_uuid(model.registry_id, f"texture.{model.registry_id}"),
+        "particle": True,
+        "visible": True,
+        "width": int(tex_w),
+        "height": int(tex_h),
+        "uv_width": int(tex_w),
+        "uv_height": int(tex_h),
+        "relative_path": f"../../../../src/main/resources/assets/mycelialmind/textures/entity/{model.registry_id}.png",
+    }
+    tex_path = _ENTITY_TEX_DIR / f"{model.registry_id}.png"
+    if tex_path.exists():
+        tex_entry["source"] = "data:image/png;base64," + base64.b64encode(tex_path.read_bytes()).decode("ascii")
+        tex_entry["internal"] = True
+        tex_entry["saved"] = False
+
     return {
         "meta": {
             "format_version": "4.10",
@@ -102,19 +138,7 @@ def export_bbmodel_dict(model: ModelDef) -> Dict[str, Any]:
         "resolution": {"width": int(tex_w), "height": int(tex_h)},
         "elements": elements,
         "outliner": outliner,
-        "textures": [
-            {
-                "name": f"{model.registry_id}.png",
-                "folder": "entity",
-                "namespace": "mycelialmind",
-                "id": "0",
-                "particle": True,
-                "visible": True,
-                "uv_width": int(tex_w),
-                "uv_height": int(tex_h),
-                "relative_path": f"../../../../src/main/resources/assets/mycelialmind/textures/entity/{model.registry_id}.png",
-            }
-        ],
+        "textures": [tex_entry],
         "animations": [
             {
                 "uuid": _part_uuid(model.registry_id, "anim.idle"),
