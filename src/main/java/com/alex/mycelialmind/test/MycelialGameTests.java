@@ -1669,8 +1669,17 @@ public final class MycelialGameTests {
         helper.setBlock(spawnRel.below(), ModBlocks.CREEPING_MYCELIUM.get());
         helper.setBlock(spawnRel, net.minecraft.world.level.block.Blocks.AIR);
         helper.setBlock(spawnRel.above(), net.minecraft.world.level.block.Blocks.AIR);
-        for (int dy = 2; dy <= 10; dy++) {
-            helper.setBlock(spawnRel.above(dy), net.minecraft.world.level.block.Blocks.AIR);
+        int clearTopY = Math.max(
+                spawnAbs.getY() + 10,
+                level.getHeight(
+                        net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                        spawnAbs.getX(),
+                        spawnAbs.getZ()));
+        for (int y = spawnAbs.getY() + 2; y <= clearTopY; y++) {
+            level.setBlock(
+                    new BlockPos(spawnAbs.getX(), y, spawnAbs.getZ()),
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
+                    18);
         }
 
         boolean daySpawnAt0 = com.alex.mycelialmind.entity.MycelialMob.checkMycelialSpawnRules(
