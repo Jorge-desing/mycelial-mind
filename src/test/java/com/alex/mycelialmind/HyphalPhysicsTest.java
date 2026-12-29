@@ -2,6 +2,7 @@ package com.alex.mycelialmind;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HyphalMorphology;
 import com.alex.mycelialmind.hive.HyphalPhysics;
 import com.alex.mycelialmind.hive.HyphalVerletRope;
@@ -754,5 +755,65 @@ class HyphalPhysicsTest {
         assertFalse(HyphalPhysics.shouldDetachFromWave(0.63F, 1, 0.50F, HyphalMorphology.ARTERIAL));
         assertFalse(HyphalPhysics.shouldDetachFromWave(0.63F, 0, 0.40F, HyphalMorphology.TENDON));
         assertTrue(HyphalPhysics.shouldDetachFromWave(0.90F, 0, 0.20F, HyphalMorphology.TENDON));
+    }
+
+    @Test
+    void doctrinalAndEpigeneticMorphologyBiasFollowsRecoverySiegeAndTrauma() {
+        assertEquals(
+                HyphalMorphology.ARTERIAL,
+                HyphalPhysics.resolveMorphology(
+                        true, true, false, false, false, 1, 10, 0.60F, 3.0D, HiveDoctrine.RECOVERY, 10.0F, 0.0F),
+                "RECOVERY doctrine must promote nourished pinned strands into ARTERIAL conduits");
+
+        assertEquals(
+                HyphalMorphology.TENDON,
+                HyphalPhysics.resolveMorphology(
+                        true, true, false, false, false, 2, 12, 0.75F, 3.0D, HiveDoctrine.ADAPTIVE_HUNT, 10.0F, 30.0F),
+                "ADAPTIVE_HUNT with high purification trauma must harden strands into TENDON");
+
+        assertEquals(
+                HyphalMorphology.EXPLORATORY,
+                HyphalPhysics.resolveMorphology(
+                        true, true, false, false, false, 1, 10, 0.60F, 3.0D, HiveDoctrine.FORAGING, 10.0F, 0.0F));
+    }
+
+    @Test
+    void dualArteryCauterizationPurgeRespectsConvergenceAndEpigeneticScar() {
+        assertFalse(HyphalPhysics.canPurgeCauterization(1, 3, false), "Single artery cannot purge cauterization");
+        assertFalse(HyphalPhysics.canPurgeCauterization(2, 2, false), "Requires 3 infusion cycles");
+        assertFalse(HyphalPhysics.canPurgeCauterization(2, 4, true), "Epigenetic scar blocks cauterization purge");
+        assertTrue(HyphalPhysics.canPurgeCauterization(2, 3, false), "2+ arteries over 3 cycles purge unscarred seal");
+    }
+
+    @Test
+    void morphBlendWaveFrontSmoothlyInterpolatesWidthColorAndGlow() {
+        assertEquals(0.0F, HyphalVerletRope.localMorphBlendFactor(0.5F, 0.0F), 1.0E-5F);
+        assertEquals(1.0F, HyphalVerletRope.localMorphBlendFactor(0.5F, 1.0F), 1.0E-5F);
+        assertTrue(
+                HyphalVerletRope.localMorphBlendFactor(0.1F, 0.5F) > HyphalVerletRope.localMorphBlendFactor(0.9F, 0.5F),
+                "Morph-lerp must advance from root (0.1) toward tip (0.9)");
+
+        assertTrue(HyphalVerletRope.morphWaveFrontGlow(0.5F, 0.5F) > 0.5F);
+        assertEquals(0.0F, HyphalVerletRope.morphWaveFrontGlow(0.5F, 1.0F), 1.0E-5F);
+
+        float wMid = HyphalVerletRope.visualHalfWidthBlended(
+                15, 0.5F, 0.8F, 1.0F, HyphalMorphology.EXPLORATORY, HyphalMorphology.ARTERIAL, 0.5F, -1.0F, 0.0F);
+        float wExp = HyphalVerletRope.visualHalfWidth(15, 0.5F, 0.8F, 1.0F, HyphalMorphology.EXPLORATORY, -1.0F, 0.0F);
+        float wArt = HyphalVerletRope.visualHalfWidth(15, 0.5F, 0.8F, 1.0F, HyphalMorphology.ARTERIAL, -1.0F, 0.0F);
+        assertTrue(wMid >= wExp && wMid <= wArt, "Blended half-width must stay bounded between morphologies");
+
+        var cMid = HyphalVerletRope.lerpStrandRgba(
+                new HyphalVerletRope.StrandRgba(100, 100, 100, 100),
+                new HyphalVerletRope.StrandRgba(200, 200, 200, 200),
+                0.5F);
+        assertEquals(150, cMid.r());
+    }
+
+    @Test
+    void arterialGrowthBoostAcceleratesExploratoryInterval() {
+        float normal = HyphalPhysics.computeArterialGrowthIntervalFactor(false);
+        float boosted = HyphalPhysics.computeArterialGrowthIntervalFactor(true);
+        assertEquals(1.0F, normal, 1.0E-5F);
+        assertTrue(boosted < 0.76F, "Arterial growth boost must accelerate exploratory interval (~1/1.35)");
     }
 }

@@ -115,6 +115,9 @@ public final class MycelialCompatTooltipSupport {
         if (vein.isAnastomosed()) {
             lines.add(Component.translatable("jade.mycelialmind.hyphal_vein_state_anastomosed"));
         }
+        if (vein.isTendonPrimed()) {
+            lines.add(Component.translatable("jade.mycelialmind.hyphal_vein_state_primed"));
+        }
         if (vein.isCauterized()) {
             lines.add(Component.translatable("jade.mycelialmind.hyphal_vein_state_cauterized"));
         }

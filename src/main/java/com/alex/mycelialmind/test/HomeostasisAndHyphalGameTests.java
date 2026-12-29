@@ -2007,4 +2007,137 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.succeed();
                 });
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 260)
+    public static void hyphalMorphologyNetworkSynergiesPrimedTendonArterialRelayAndDualPurgeWork(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 54, 70);
+        BlockPos base = helper.absolutePos(new BlockPos(4, 10, 58));
+        BlockPos artBase = base.south(4);
+        BlockPos purgeBase = base.south(8);
+        AABB cleanupBox = AABB.encapsulatingFullBlocks(base.offset(-2, -2, -2), base.offset(8, 4, 11));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, base.east(2), 10),
+                        "Expected entity-ticking chunks for morphology network synergy test."))
+                .thenExecute(() -> {
+                    for (int dx = -2; dx <= 7; dx++) {
+                        for (int dz = -2; dz <= 10; dz++) {
+                            level.setBlockAndUpdate(base.offset(dx, -1, dz), Blocks.STONE.defaultBlockState());
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, 1, dz), false);
+                        }
+                    }
+
+                    // 1. EXPLORATORY detection primes nearby TENDON, which snares with Slowness III and consumes prime
+                    level.setBlockAndUpdate(
+                            base, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    level.setBlockAndUpdate(base.east(4), Blocks.STONE.defaultBlockState());
+                    var tendon = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, base, base.east(4), 7, true, 0.70F);
+                    tendon.setStrengthFloor(3);
+                    tendon.refreshMorphology(level, false);
+                    level.addFreshEntity(tendon);
+
+                    var antenna = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, base, base.east(2), 4, true, 0.60F);
+                    level.addFreshEntity(antenna);
+
+                    var intruder = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level);
+                    boolean tendonWasPrimed = false;
+                    boolean primedSnareApplied = false;
+                    boolean primeConsumed = false;
+                    if (intruder != null) {
+                        intruder.setPos(base.getX() + 2.5D, base.getY() + 0.1D, base.getZ() + 0.5D);
+                        level.addFreshEntity(intruder);
+                        antenna.tickCount = 10;
+                        antenna.tick();
+                        tendonWasPrimed = tendon.isTendonPrimed();
+
+                        intruder.setDeltaMovement(0.05D, 0.0D, 0.0D);
+                        tendon.interactWithEntity(intruder);
+                        var slowness = intruder.getEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN);
+                        primedSnareApplied =
+                                slowness != null && slowness.getAmplifier() >= 2 && tendon.getWaveAmp() >= 0.85F;
+                        primeConsumed = !tendon.isTendonPrimed();
+                        intruder.discard();
+                    }
+
+                    // 2. ARTERIAL bolus cycle rehydrates connected EXPLORATORY and grants growth boost
+                    level.setBlockAndUpdate(
+                            artBase, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    level.setBlockAndUpdate(artBase.east(3), Blocks.STONE.defaultBlockState());
+                    var artery = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, artBase, artBase.east(3), 6, true, 0.85F);
+                    artery.setStrengthFloor(2);
+                    artery.setAnastomosed(true);
+                    artery.refreshMorphology(level, false);
+                    level.addFreshEntity(artery);
+
+                    var sprout = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, artBase.east(3), artBase.east(5), 4, true, 0.35F);
+                    sprout.setNutrient(6);
+                    level.addFreshEntity(sprout);
+                    float turgorBefore = sprout.getTurgor();
+                    for (int t = 1; t <= 45; t++) {
+                        artery.tickCount = t;
+                        artery.tick();
+                    }
+                    boolean arterialRelayed = sprout.getTurgor() > turgorBefore + 0.05F
+                            && sprout.isArterialGrowthBoosted(level.getGameTime());
+
+                    // 3. Dual converging healthy ARTERIAL strands purge cauterization on a non-scarred strand
+                    level.setBlockAndUpdate(
+                            purgeBase, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    level.setBlockAndUpdate(purgeBase.east(3), Blocks.STONE.defaultBlockState());
+                    var cauterizedTarget = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, purgeBase, purgeBase.east(3), 5, true, 0.40F);
+                    cauterizedTarget.setCauterized(true);
+                    level.addFreshEntity(cauterizedTarget);
+
+                    var feederA = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, purgeBase, purgeBase.east(2), 5, true, 0.85F);
+                    feederA.setAnastomosed(true);
+                    feederA.refreshMorphology(level, false);
+                    level.addFreshEntity(feederA);
+
+                    var feederB = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, purgeBase.east(1), purgeBase.east(3), 5, true, 0.85F);
+                    feederB.setAnastomosed(true);
+                    feederB.refreshMorphology(level, false);
+                    level.addFreshEntity(feederB);
+
+                    for (int t = 1; t <= 125; t++) {
+                        feederA.tickCount = t;
+                        feederA.tick();
+                    }
+                    boolean dualPurged = !cauterizedTarget.isCauterized();
+
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+                    for (int dx = -2; dx <= 7; dx++) {
+                        for (int dz = -2; dz <= 10; dz++) {
+                            level.removeBlock(base.offset(dx, 1, dz), false);
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, -1, dz), false);
+                        }
+                    }
+                    releaseArenaChunks(level, forcedChunks);
+
+                    helper.assertTrue(
+                            tendonWasPrimed && primedSnareApplied && primeConsumed,
+                            "EXPLORATORY must prime neighbor TENDON, which snares with Slowness III and consumes prime");
+                    helper.assertTrue(arterialRelayed, "ARTERIAL bolus must rehydrate and boost connected EXPLORATORY");
+                    helper.assertTrue(dualPurged, "Dual converging healthy ARTERIAL strands must purge cauterization");
+                    helper.succeed();
+                });
+    }
 }

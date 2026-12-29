@@ -374,4 +374,63 @@ public final class HyphalVascularNetwork {
                 level.isRainingAt(pos) || !level.getFluidState(pos.below()).isEmpty();
         return HyphalPhysics.scoreTropicCandidate(traversals, sporeSat, nearAnastomosis, moist, light, scar);
     }
+
+    /**
+     * Relays a completed {@code ARTERIAL} peristaltic bolus to connected/nearby strands:
+     * rehydrates and nourishes live strands (boosting {@code EXPLORATORY} growth), and infuses
+     * cauterized strands when 2+ healthy arteries converge outside a cauterized epigenetic scar.
+     */
+    public static int relayArterialBolus(ServerLevel level, HyphalVeinEntity source, Vec3 tipVec) {
+        List<HyphalVeinEntity> nearby =
+                level.getEntitiesOfClass(HyphalVeinEntity.class, new AABB(tipVec, tipVec).inflate(2.2D));
+        int relayed = 0;
+        for (HyphalVeinEntity other : nearby) {
+            if (other == source
+                    || other.isRemoved()
+                    || !other.hasRoot()
+                    || other.isSymbioticGraft() != source.isSymbioticGraft()) {
+                continue;
+            }
+            if (!other.isCauterized()) {
+                other.setTurgor(Math.min(1.0F, other.getTurgor() + 0.12F));
+                other.setNutrient(Math.min(HyphalPhysics.MAX_NUTRIENT, other.getNutrient() + 2));
+                if (other.getMorphology() == HyphalMorphology.EXPLORATORY) {
+                    other.grantArterialGrowthBoost(level.getGameTime() + 80L);
+                }
+                relayed++;
+            } else {
+                int convergingArteries = countConvergingHealthyArteries(level, other, tipVec);
+                LevelChunk chunk = level.getChunkAt(other.blockPosition());
+                boolean scarred = chunk.hasData(ModAttachments.CHUNK_EPIGENETICS)
+                        && chunk.getData(ModAttachments.CHUNK_EPIGENETICS).isCauterizedScar();
+                other.receiveArterialPurgeInfusion(level, convergingArteries, scarred);
+                relayed++;
+            }
+        }
+        return relayed;
+    }
+
+    private static int countConvergingHealthyArteries(ServerLevel level, HyphalVeinEntity target, Vec3 tipVec) {
+        Vec3 mid = target.getMidpointNode();
+        AABB box = new AABB(
+                        Math.min(mid.x, tipVec.x),
+                        Math.min(mid.y, tipVec.y),
+                        Math.min(mid.z, tipVec.z),
+                        Math.max(mid.x, tipVec.x),
+                        Math.max(mid.y, tipVec.y),
+                        Math.max(mid.z, tipVec.z))
+                .inflate(2.4D);
+        int count = 0;
+        for (HyphalVeinEntity candidate : level.getEntitiesOfClass(HyphalVeinEntity.class, box)) {
+            if (candidate != target
+                    && !candidate.isRemoved()
+                    && candidate.hasRoot()
+                    && !candidate.isCauterized()
+                    && candidate.getMorphology() == HyphalMorphology.ARTERIAL
+                    && candidate.isSymbioticGraft() == target.isSymbioticGraft()) {
+                count++;
+            }
+        }
+        return count;
+    }
 }

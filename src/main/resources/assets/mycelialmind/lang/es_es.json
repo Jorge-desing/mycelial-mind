@@ -2617,9 +2617,11 @@
   "jade.mycelialmind.hyphal_vein_state_symbiotic": "Estado: Injerto Simbiótico (Conducto Aliado)",
   "jade.mycelialmind.hyphal_vein_state_anastomosed": "Estado: Bucle Vascular Anastomosado",
   "jade.mycelialmind.hyphal_vein_state_cauterized": "Estado: Cauterizada (Sellada y Ablandada)",
+  "jade.mycelialmind.hyphal_vein_state_primed": "Estado: Lazo Armado (En Alerta)",
   "message.mycelialmind.scanner_hyphal_vein_morphology": "Morfología: %s | Turgencia: %d%% | Tensión: %d%% | Estado: %s",
   "status.mycelialmind.hyphal_state_active": "Activa",
   "status.mycelialmind.hyphal_state_symbiotic": "Injerto Simbiótico",
   "status.mycelialmind.hyphal_state_anastomosed": "Anastomosada",
-  "status.mycelialmind.hyphal_state_cauterized": "Cauterizada"
+  "status.mycelialmind.hyphal_state_cauterized": "Cauterizada",
+  "status.mycelialmind.hyphal_state_primed": "Lazo Armado"
 }

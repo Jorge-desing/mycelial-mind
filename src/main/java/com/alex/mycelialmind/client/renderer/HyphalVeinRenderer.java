@@ -87,12 +87,20 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
         double totalLen = HyphalVerletRope.computeTotalLength(physicalNodes);
         float witherProgress = entity.getWitherProgress();
         HyphalMorphology morphology = entity.getMorphology();
+        HyphalMorphology prevMorph = entity.getVisualPrevMorphology();
+        float morphProgress = entity.getMorphTransitionProgress(partialTick);
+        boolean isMorphing = prevMorph != morphology && morphProgress < 0.999F;
         boolean cauterized = entity.isCauterized();
         boolean symbiotic = entity.isSymbioticGraft();
+        boolean primed = entity.isTendonPrimed();
         float bolusPhase = entity.getEffectiveBolusPhase(partialTick);
         float bolusStrength = entity.getBolusStrength();
         HyphalVerletRope.StrandRgba tintedBase = HyphalVerletRope.computeStrandAppearance(
                 physicalNodes.length, totalLen, witherProgress, morphology, cauterized, symbiotic);
+        HyphalVerletRope.StrandRgba prevBaseRgba = isMorphing
+                ? HyphalVerletRope.computeStrandAppearance(
+                        physicalNodes.length, totalLen, witherProgress, prevMorph, cauterized, symbiotic)
+                : tintedBase;
 
         float turgor = entity.getTurgor();
         float tensionRatio = entity.getTensionRatio();
@@ -149,8 +157,25 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             unitB[i] = tan.cross(sA).normalize();
 
             float nodeProgress = i / (float) Math.max(1, n - 1);
-            halfWidths[i] = HyphalVerletRope.visualHalfWidth(
-                    nutrient, nodeProgress, turgor, tensionRatio, morphology, bolusPhase, bolusStrength);
+            halfWidths[i] = isMorphing
+                    ? HyphalVerletRope.visualHalfWidthBlended(
+                            nutrient,
+                            nodeProgress,
+                            turgor,
+                            tensionRatio,
+                            prevMorph,
+                            morphology,
+                            morphProgress,
+                            bolusPhase,
+                            bolusStrength)
+                    : HyphalVerletRope.visualHalfWidth(
+                            nutrient, nodeProgress, turgor, tensionRatio, morphology, bolusPhase, bolusStrength);
+            HyphalVerletRope.StrandRgba nodeBase = isMorphing
+                    ? HyphalVerletRope.lerpStrandRgba(
+                            prevBaseRgba,
+                            tintedBase,
+                            HyphalVerletRope.localMorphBlendFactor(nodeProgress, morphProgress))
+                    : tintedBase;
 
             float pulse = 0.0F;
             if (wavePos >= 0.0F && waveAmp > 0.05F) {
@@ -163,32 +188,41 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             float bolus = HyphalVerletRope.bolusPulseAt(nodeProgress, bolusPhase, bolusStrength);
             float morphBoost =
                     HyphalVerletRope.morphologyEmissiveBoost(morphology, nodeProgress, tensionRatio, cauterized);
-            nodeEmissive[i] = Math.min(1.0F, Math.max(Math.max(pulse, bolus * 0.85F), morphBoost));
+            float morphWave = isMorphing ? HyphalVerletRope.morphWaveFrontGlow(nodeProgress, morphProgress) : 0.0F;
+            float primedPulse = primed
+                    ? (MycelialClientConfig.isReducedUiMotion()
+                            ? 0.48F
+                            : (0.35F + 0.30F * (float) Math.sin((entity.tickCount + partialTick) * 0.45F)))
+                    : 0.0F;
+            nodeEmissive[i] = Math.min(
+                    1.0F,
+                    Math.max(Math.max(Math.max(pulse, bolus * 0.85F), morphBoost), Math.max(morphWave, primedPulse)));
 
-            boolean stressedTendon =
-                    morphology == HyphalMorphology.TENDON && tensionRatio > 1.25F && !cauterized && !symbiotic;
+            boolean stressedTendon = primed
+                    || (morphology == HyphalMorphology.TENDON && tensionRatio > 1.25F && !cauterized && !symbiotic);
             boolean sensoryTip =
                     morphology == HyphalMorphology.EXPLORATORY && nodeProgress > 0.72F && !cauterized && !symbiotic;
+            float effectiveMorphBoost = Math.max(morphBoost, Math.max(morphWave, primedPulse));
             int boostR = stressedTendon
-                    ? Math.round(morphBoost * 195.0F)
-                    : (sensoryTip ? Math.round(morphBoost * 110.0F) : 0);
+                    ? Math.round(effectiveMorphBoost * 195.0F)
+                    : (sensoryTip || isMorphing ? Math.round(effectiveMorphBoost * 110.0F) : 0);
             int boostG = stressedTendon
-                    ? Math.round(morphBoost * 120.0F)
-                    : (sensoryTip ? Math.round(morphBoost * 165.0F) : 0);
+                    ? Math.round(effectiveMorphBoost * 120.0F)
+                    : (sensoryTip || isMorphing ? Math.round(effectiveMorphBoost * 165.0F) : 0);
             int boostB = stressedTendon
-                    ? Math.round(morphBoost * 25.0F)
-                    : (sensoryTip ? Math.round(morphBoost * 210.0F) : 0);
+                    ? Math.round(effectiveMorphBoost * 25.0F)
+                    : (sensoryTip || isMorphing ? Math.round(effectiveMorphBoost * 210.0F) : 0);
 
             nodeR[i] = Math.min(
-                    255, Math.round(tintedBase.r() + pulse * 175.0F + bolus * (symbiotic ? 110.0F : 135.0F)) + boostR);
+                    255, Math.round(nodeBase.r() + pulse * 175.0F + bolus * (symbiotic ? 110.0F : 135.0F)) + boostR);
             nodeG[i] = Math.min(
-                    255, Math.round(tintedBase.g() + pulse * 95.0F + bolus * (symbiotic ? 165.0F : 75.0F)) + boostG);
+                    255, Math.round(nodeBase.g() + pulse * 95.0F + bolus * (symbiotic ? 165.0F : 75.0F)) + boostG);
             nodeB[i] = Math.min(
-                    255, Math.round(tintedBase.b() + pulse * 195.0F + bolus * (symbiotic ? 130.0F : 95.0F)) + boostB);
-            nodeA[i] = Math.min(255, Math.round(tintedBase.a() * nutrientOpacity + (pulse + bolus * 0.5F) * 75.0F));
+                    255, Math.round(nodeBase.b() + pulse * 195.0F + bolus * (symbiotic ? 130.0F : 95.0F)) + boostB);
+            nodeA[i] = Math.min(255, Math.round(nodeBase.a() * nutrientOpacity + (pulse + bolus * 0.5F) * 75.0F));
 
             int baseLight = LevelRenderer.getLightColor(entity.level(), BlockPos.containing(nodes[i]));
-            float glow = Math.max(Math.max(pulse, bolus * 0.7F), morphBoost * 0.85F);
+            float glow = Math.max(Math.max(pulse, bolus * 0.7F), effectiveMorphBoost * 0.85F);
             if (glow > 0.15F) {
                 int blk = Math.max(LightTexture.block(baseLight), Math.min(15, Math.round(glow * 15.0F)));
                 int sky = Math.max(LightTexture.sky(baseLight), Math.min(15, Math.round(glow * 12.0F)));
@@ -299,8 +333,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 VertexConsumer glowVc = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(VEIN_TEXTURE));
                 int ga0 = Math.round(nodeEmissive[i] * 165.0F);
                 int ga1 = Math.round(nodeEmissive[i + 1] * 165.0F);
-                boolean stressedTendon =
-                        morphology == HyphalMorphology.TENDON && tensionRatio > 1.25F && !cauterized && !symbiotic;
+                boolean stressedTendon = primed
+                        || (morphology == HyphalMorphology.TENDON && tensionRatio > 1.25F && !cauterized && !symbiotic);
                 boolean sensoryTip = morphology == HyphalMorphology.EXPLORATORY
                         && (i / (float) Math.max(1, n - 1)) > 0.72F
                         && !cauterized

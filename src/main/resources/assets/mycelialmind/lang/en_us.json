@@ -2617,9 +2617,11 @@
   "jade.mycelialmind.hyphal_vein_state_symbiotic": "State: Symbiotic Graft (Allied Conduit)",
   "jade.mycelialmind.hyphal_vein_state_anastomosed": "State: Anastomosed Vascular Loop",
   "jade.mycelialmind.hyphal_vein_state_cauterized": "State: Cauterized (Sealed & Softened)",
+  "jade.mycelialmind.hyphal_vein_state_primed": "State: Primed Snare (Alerted)",
   "message.mycelialmind.scanner_hyphal_vein_morphology": "Morphology: %s | Turgor: %d%% | Tension: %d%% | State: %s",
   "status.mycelialmind.hyphal_state_active": "Active",
   "status.mycelialmind.hyphal_state_symbiotic": "Symbiotic Graft",
   "status.mycelialmind.hyphal_state_anastomosed": "Anastomosed",
-  "status.mycelialmind.hyphal_state_cauterized": "Cauterized"
+  "status.mycelialmind.hyphal_state_cauterized": "Cauterized",
+  "status.mycelialmind.hyphal_state_primed": "Primed Snare"
 }

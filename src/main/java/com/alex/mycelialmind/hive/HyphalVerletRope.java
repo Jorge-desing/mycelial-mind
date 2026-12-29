@@ -1203,6 +1203,58 @@ public final class HyphalVerletRope {
         };
     }
 
+    /** Root-to-tip local blend factor for smooth 3D morphogenesis transitions. */
+    public static float localMorphBlendFactor(float nodeProgress, float morphProgress) {
+        float p = Mth.clamp(nodeProgress, 0.0F, 1.0F);
+        float m = Mth.clamp(morphProgress, 0.0F, 1.0F);
+        if (m <= 0.0F) {
+            return 0.0F;
+        }
+        if (m >= 1.0F) {
+            return 1.0F;
+        }
+        return Mth.clamp((m * 1.28F - p) / 0.28F, 0.0F, 1.0F);
+    }
+
+    /** Traveling luminous wave-front glow at the active morphogenesis boundary. */
+    public static float morphWaveFrontGlow(float nodeProgress, float morphProgress) {
+        if (!Float.isFinite(morphProgress) || morphProgress <= 0.01F || morphProgress >= 0.99F) {
+            return 0.0F;
+        }
+        float dist = Math.abs(Mth.clamp(nodeProgress, 0.0F, 1.0F) - Mth.clamp(morphProgress, 0.0F, 1.0F));
+        if (dist >= 0.22F) {
+            return 0.0F;
+        }
+        return (1.0F - dist / 0.22F) * 0.70F;
+    }
+
+    /** Linearly interpolates two strand RGBA colors. */
+    public static StrandRgba lerpStrandRgba(StrandRgba from, StrandRgba to, float t) {
+        float clamped = Float.isFinite(t) ? Mth.clamp(t, 0.0F, 1.0F) : 1.0F;
+        return new StrandRgba(
+                Math.round(Mth.lerp(clamped, from.r(), to.r())),
+                Math.round(Mth.lerp(clamped, from.g(), to.g())),
+                Math.round(Mth.lerp(clamped, from.b(), to.b())),
+                Math.round(Mth.lerp(clamped, from.a(), to.a())));
+    }
+
+    /** Computes morph-blended half-width along the strand during root-to-tip transitions. */
+    public static float visualHalfWidthBlended(
+            int nutrient,
+            float progress,
+            float turgor,
+            float tensionRatio,
+            HyphalMorphology fromMorph,
+            HyphalMorphology toMorph,
+            float morphProgress,
+            float bolusPhase,
+            float bolusStrength) {
+        float localT = localMorphBlendFactor(progress, morphProgress);
+        float wFrom = visualHalfWidth(nutrient, progress, turgor, tensionRatio, fromMorph, bolusPhase, bolusStrength);
+        float wTo = visualHalfWidth(nutrient, progress, turgor, tensionRatio, toMorph, bolusPhase, bolusStrength);
+        return Mth.lerp(localT, wFrom, wTo);
+    }
+
     /** Computes final RGBA incorporating length, morphology, cauterization, symbiotic graft, and withering. */
     public static StrandRgba computeStrandAppearance(
             int nodeCount,

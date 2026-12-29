@@ -39,6 +39,8 @@ public final class HyphalPhysics {
     public static final float HIGH_TURGOR_SPRAY_THRESHOLD = 0.65F;
     public static final int PHOTOPHOBIC_CAUTERIZE_LIGHT = 13;
     public static final int MORPHOLOGY_HYSTERESIS_STEPS = 2;
+    public static final int TENDON_PRIMED_TICKS = 80;
+    public static final int DUAL_ARTERY_PURGE_INFUSIONS = 3;
 
     // Diagonal connection bitmask (horizontal plane: X/Z)
     public static final byte DIAG_NE = 1 << 0; // +X, -Z
@@ -350,6 +352,15 @@ public final class HyphalPhysics {
         return 0;
     }
 
+    public static boolean canPurgeCauterization(
+            int convergingArterialCount, int infusionCycles, boolean chunkCauterizedScar) {
+        return !chunkCauterizedScar && convergingArterialCount >= 2 && infusionCycles >= DUAL_ARTERY_PURGE_INFUSIONS;
+    }
+
+    public static float computeArterialGrowthIntervalFactor(boolean arterialFed) {
+        return arterialFed ? (1.0F / 1.35F) : 1.0F;
+    }
+
     public static float computeTurgor(int nutrient, boolean inRainOrWaterNearby, boolean nearHeatOrNether) {
         int clampedNutrient = Math.max(0, Math.min(MAX_NUTRIENT, nutrient));
         float turgor = (clampedNutrient / (float) MAX_NUTRIENT) * 0.70F;
@@ -401,23 +412,66 @@ public final class HyphalPhysics {
             float turgor,
             double spanDistance,
             boolean siegeDoctrine) {
-        if (symbioticGraft
-                || anastomosed
-                || feedsNodeOrOutbreak
-                || (pinStart
-                        && pinEnd
-                        && nutrient >= 12
-                        && turgor >= 0.72F
-                        && effectiveStrength >= 2
-                        && !siegeDoctrine
-                        && spanDistance < 4.5D)) {
+        return resolveMorphology(
+                pinStart,
+                pinEnd,
+                anastomosed,
+                feedsNodeOrOutbreak,
+                symbioticGraft,
+                effectiveStrength,
+                nutrient,
+                turgor,
+                spanDistance,
+                siegeDoctrine ? HiveDoctrine.SIEGE_ASSAULT : HiveDoctrine.FORAGING,
+                0.0F,
+                0.0F);
+    }
+
+    /** Resolves dynamic strand morphology with full HiveDoctrine and chunk epigenetic bias. */
+    public static HyphalMorphology resolveMorphology(
+            boolean pinStart,
+            boolean pinEnd,
+            boolean anastomosed,
+            boolean feedsNodeOrOutbreak,
+            boolean symbioticGraft,
+            int effectiveStrength,
+            int nutrient,
+            float turgor,
+            double spanDistance,
+            @Nullable HiveDoctrine doctrine,
+            float chunkSporeSaturation,
+            float chunkPurificationTrauma) {
+        HiveDoctrine safeDoc = doctrine != null ? doctrine : HiveDoctrine.FORAGING;
+        float safeTrauma = Float.isFinite(chunkPurificationTrauma) ? Math.max(0.0F, chunkPurificationTrauma) : 0.0F;
+        if (symbioticGraft || anastomosed || feedsNodeOrOutbreak) {
+            return HyphalMorphology.ARTERIAL;
+        }
+        if (safeDoc == HiveDoctrine.RECOVERY
+                && pinStart
+                && pinEnd
+                && nutrient >= 9
+                && turgor >= 0.55F
+                && effectiveStrength >= 1) {
             return HyphalMorphology.ARTERIAL;
         }
         if (pinStart
                 && pinEnd
                 && effectiveStrength >= 2
-                && (siegeDoctrine || spanDistance >= 4.5D || effectiveStrength >= 3)) {
+                && (safeDoc == HiveDoctrine.SIEGE_ASSAULT
+                        || (safeDoc == HiveDoctrine.ADAPTIVE_HUNT && (spanDistance >= 3.8D || safeTrauma >= 25.0F))
+                        || spanDistance >= 4.5D
+                        || effectiveStrength >= 3
+                        || safeTrauma >= 40.0F)) {
             return HyphalMorphology.TENDON;
+        }
+        if (pinStart
+                && pinEnd
+                && nutrient >= 12
+                && turgor >= 0.72F
+                && effectiveStrength >= 2
+                && safeDoc != HiveDoctrine.SIEGE_ASSAULT
+                && spanDistance < 4.5D) {
+            return HyphalMorphology.ARTERIAL;
         }
         return HyphalMorphology.EXPLORATORY;
     }

@@ -10,11 +10,13 @@ import com.alex.mycelialmind.hive.HyphalPhysics;
 import com.alex.mycelialmind.hive.HyphalSiegeDirector;
 import com.alex.mycelialmind.hive.HyphalVascularNetwork;
 import com.alex.mycelialmind.hive.HyphalVerletRope;
+import com.alex.mycelialmind.registry.ModAttachments;
 import com.alex.mycelialmind.registry.ModEntities;
 import com.alex.mycelialmind.registry.ModItems;
 import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.util.perf.MycelialDirections;
+import com.alex.mycelialmind.world.ChunkEpigeneticsData;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -107,6 +109,8 @@ public class HyphalVeinEntity extends Entity {
             SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SYMBIOTIC_GRAFT =
             SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_PRIMED_TICKS =
+            SynchedEntityData.defineId(HyphalVeinEntity.class, EntityDataSerializers.INT);
 
     private static final String TAG_ROOT_ANCHOR = "RootAnchor";
     private static final String TAG_TIP_ANCHOR = "TipAnchor";
@@ -166,6 +170,89 @@ public class HyphalVeinEntity extends Entity {
     private int lastBolusCycle = -1;
     private long lastSensoryAlertTick = -100L;
     private long lastSnareTick = -100L;
+    private long arterialBoostUntilTick = -1L;
+    private int cauterizePurgeInfusions = 0;
+    private HyphalMorphology visualPrevMorphology = HyphalMorphology.EXPLORATORY;
+    private HyphalMorphology visualObservedMorphology = HyphalMorphology.EXPLORATORY;
+    private int morphTransitionTicks = 20;
+
+    public boolean isTendonPrimed() {
+        return getMorphology() == HyphalMorphology.TENDON
+                && entityData.get(DATA_PRIMED_TICKS) > 0
+                && !isCauterized()
+                && !isSymbioticGraft();
+    }
+
+    public int getPrimedTicks() {
+        return entityData.get(DATA_PRIMED_TICKS);
+    }
+
+    public void primeTendon(int ticks) {
+        if (getMorphology() != HyphalMorphology.TENDON
+                || !hasRoot()
+                || isCauterized()
+                || isSymbioticGraft()
+                || ticks <= 0) {
+            return;
+        }
+        int current = entityData.get(DATA_PRIMED_TICKS);
+        entityData.set(DATA_PRIMED_TICKS, Math.max(current, ticks));
+        wakePhysics();
+        if (level() instanceof ServerLevel serverLevel && current == 0) {
+            Vec3 mid = getMidpointNode();
+            serverLevel.sendParticles(
+                    ModParticles.HIVE_EMBER.get(), mid.x, mid.y + 0.08D, mid.z, 3, 0.14D, 0.06D, 0.14D, 0.01D);
+            serverLevel.playSound(
+                    null,
+                    mid.x,
+                    mid.y,
+                    mid.z,
+                    ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                    SoundSource.BLOCKS,
+                    0.28F,
+                    1.45F);
+        }
+    }
+
+    public void grantArterialGrowthBoost(long untilTick) {
+        this.arterialBoostUntilTick = Math.max(this.arterialBoostUntilTick, untilTick);
+    }
+
+    public boolean isArterialGrowthBoosted(long gameTime) {
+        return gameTime <= this.arterialBoostUntilTick;
+    }
+
+    public boolean receiveArterialPurgeInfusion(ServerLevel serverLevel, int convergingArteries, boolean chunkScarred) {
+        if (!isCauterized() || chunkScarred || convergingArteries < 2) {
+            cauterizePurgeInfusions = 0;
+            return false;
+        }
+        cauterizePurgeInfusions++;
+        if (HyphalPhysics.canPurgeCauterization(convergingArteries, cauterizePurgeInfusions, false)) {
+            setCauterized(false);
+            cauterizePurgeInfusions = 0;
+            setTurgor(Math.max(getTurgor(), 0.55F));
+            Vec3 mid = getMidpointNode();
+            serverLevel.sendParticles(
+                    ModParticles.SYNAPSE_SPARK.get(), mid.x, mid.y + 0.08D, mid.z, 6, 0.16D, 0.08D, 0.16D, 0.02D);
+            serverLevel.playSound(
+                    null, mid.x, mid.y, mid.z, ModSounds.BIO_SCANNER_PING.get(), SoundSource.BLOCKS, 0.40F, 1.35F);
+            HyphalVascularNetwork.reconcileLocalConnectivity(serverLevel, blockPosition(), 18.0D);
+            return true;
+        }
+        return false;
+    }
+
+    public HyphalMorphology getVisualPrevMorphology() {
+        return visualPrevMorphology;
+    }
+
+    public float getMorphTransitionProgress(float partialTick) {
+        if (morphTransitionTicks >= 20) {
+            return 1.0F;
+        }
+        return Mth.clamp((morphTransitionTicks + Math.max(0.0F, partialTick)) / 20.0F, 0.0F, 1.0F);
+    }
 
     public void wakePhysics() {
         this.physicsSleeping = false;
@@ -304,6 +391,7 @@ public class HyphalVeinEntity extends Entity {
         builder.define(DATA_ANASTOMOSED, Boolean.FALSE);
         builder.define(DATA_CAUTERIZED, Boolean.FALSE);
         builder.define(DATA_SYMBIOTIC_GRAFT, Boolean.FALSE);
+        builder.define(DATA_PRIMED_TICKS, 0);
     }
 
     public void configureStrand(
@@ -797,7 +885,31 @@ public class HyphalVeinEntity extends Entity {
                 && entity instanceof LivingEntity living) {
             double hSq = vel.x * vel.x + vel.z * vel.z;
             long now = serverLevel.getGameTime();
-            if (getMorphology().snaresSprintingIntruders()
+            if (isTendonPrimed()) {
+                entityData.set(DATA_PRIMED_TICKS, 0);
+                living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 45, 2, false, true));
+                Vec3 pull = getMidpointNode().subtract(living.position());
+                Vec3 horizPull = new Vec3(pull.x, 0.0D, pull.z);
+                if (horizPull.lengthSqr() > 1.0E-4D) {
+                    horizPull = horizPull.normalize().scale(0.18D);
+                } else {
+                    horizPull = Vec3.ZERO;
+                }
+                living.setDeltaMovement(vel.x * 0.25D + horizPull.x, vel.y, vel.z * 0.25D + horizPull.z);
+                injectWaveNear(living.position(), 0.95F);
+                Vec3 lp = living.position();
+                serverLevel.playSound(
+                        null,
+                        lp.x,
+                        lp.y,
+                        lp.z,
+                        ModSounds.SUBTERRANEAN_HYPHAL_CREAK.get(),
+                        SoundSource.BLOCKS,
+                        0.65F,
+                        1.65F);
+                serverLevel.sendParticles(
+                        ModParticles.CHITIN_SHARD.get(), lp.x, lp.y + 0.15D, lp.z, 6, 0.16D, 0.10D, 0.16D, 0.03D);
+            } else if (getMorphology().snaresSprintingIntruders()
                     && !isCauterized()
                     && (living.isSprinting() || hSq > 0.045D)
                     && (now - lastSnareTick) >= 30L) {
@@ -1168,6 +1280,14 @@ public class HyphalVeinEntity extends Entity {
     }
 
     private void tickClientVeinEffects(float currentTurgor) {
+        HyphalMorphology currentMorph = getMorphology();
+        if (currentMorph != visualObservedMorphology) {
+            visualPrevMorphology = visualObservedMorphology;
+            visualObservedMorphology = currentMorph;
+            morphTransitionTicks = 0;
+        } else if (morphTransitionTicks < 20) {
+            morphTransitionTicks++;
+        }
         float waveAmp = getWaveAmp();
         float wavePos = getWavePos();
         if (waveAmp >= HyphalPhysics.WAVE_MIN_AMPLITUDE
@@ -1238,6 +1358,14 @@ public class HyphalVeinEntity extends Entity {
                 && tickCount % HyphalPhysics.WAVE_STEP_TICKS == 0) {
             tickTravelingWaveStep(serverLevel, waveAmp, wavePos);
         }
+        int primed = entityData.get(DATA_PRIMED_TICKS);
+        if (primed > 0) {
+            if (getMorphology() != HyphalMorphology.TENDON || isCauterized() || isSymbioticGraft()) {
+                entityData.set(DATA_PRIMED_TICKS, 0);
+            } else {
+                entityData.set(DATA_PRIMED_TICKS, primed - 1);
+            }
+        }
         if (hasActiveBolus()) {
             tickArterialBolusDelivery(serverLevel);
         }
@@ -1299,7 +1427,15 @@ public class HyphalVeinEntity extends Entity {
         HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
         double span = computeAnchorVec(serverLevel, getRootAnchor())
                 .distanceTo(computeAnchorVec(serverLevel, getTipAnchor()));
-        boolean siege = HiveDoctrine.evaluate(hive, serverLevel.getGameTime(), false) == HiveDoctrine.SIEGE_ASSAULT;
+        HiveDoctrine doctrine = HiveDoctrine.evaluate(hive, serverLevel.getGameTime(), false);
+        float sporeSat = 0.0F;
+        float trauma = 0.0F;
+        var chunk = serverLevel.getChunkAt(blockPosition());
+        if (chunk.hasData(ModAttachments.CHUNK_EPIGENETICS)) {
+            ChunkEpigeneticsData epi = chunk.getData(ModAttachments.CHUNK_EPIGENETICS);
+            sporeSat = epi.getSporeSaturation();
+            trauma = epi.getPurificationTrauma();
+        }
         boolean feedsNode = hive.getBlindSpotSite(getTipAnchor()) != null
                 || (serverLevel.isLoaded(getTipAnchor())
                         && serverLevel.getBlockEntity(getTipAnchor()) instanceof SynapticNodeBlockEntity);
@@ -1313,7 +1449,9 @@ public class HyphalVeinEntity extends Entity {
                 getNutrient(),
                 getTurgor(),
                 span,
-                siege);
+                doctrine,
+                sporeSat,
+                trauma);
         HyphalPhysics.MorphologyTransition transition = HyphalPhysics.stepMorphologyHysteresis(
                 getMorphology(), pendingMorphology, pendingMorphologySteps, target, !applyHysteresis);
         this.pendingMorphology = transition.pending();
@@ -1406,7 +1544,22 @@ public class HyphalVeinEntity extends Entity {
                     0.10D,
                     0.01D);
             HiveBlackboard.getInfluenceMap(serverLevel).addInfluence(BlockPos.containing(tipVec), 0.06F, 0.18F, 0.16F);
+            primeNearbyTendons(serverLevel, tipVec, HyphalPhysics.TENDON_PRIMED_TICKS);
             return;
+        }
+    }
+
+    private void primeNearbyTendons(ServerLevel serverLevel, Vec3 tipVec, int ticks) {
+        AABB box = new AABB(tipVec, tipVec).inflate(5.0D);
+        for (HyphalVeinEntity neighbor : serverLevel.getEntitiesOfClass(HyphalVeinEntity.class, box)) {
+            if (neighbor != this
+                    && !neighbor.isRemoved()
+                    && neighbor.hasRoot()
+                    && neighbor.getMorphology() == HyphalMorphology.TENDON
+                    && !neighbor.isCauterized()
+                    && !neighbor.isSymbioticGraft()) {
+                neighbor.primeTendon(ticks);
+            }
         }
     }
 
@@ -1424,6 +1577,7 @@ public class HyphalVeinEntity extends Entity {
         }
         lastBolusCycle = cycle;
         Vec3 tipVec = verletPos[verletPos.length - 1];
+        HyphalVascularNetwork.relayArterialBolus(serverLevel, this, tipVec);
         AABB healBox = new AABB(tipVec, tipVec).inflate(3.5D);
         if (isSymbioticGraft()) {
             for (ColonySymbiontEntity symbiont : serverLevel.getEntitiesOfClass(ColonySymbiontEntity.class, healBox)) {
@@ -1632,7 +1786,9 @@ public class HyphalVeinEntity extends Entity {
             long interval = Math.max(
                     4L,
                     Math.round(HyphalPhysics.getGrowthIntervalTicks()
-                            * getMorphology().growthIntervalFactor()));
+                            * getMorphology().growthIntervalFactor()
+                            * HyphalPhysics.computeArterialGrowthIntervalFactor(
+                                    isArterialGrowthBoosted(serverLevel.getGameTime()))));
             nextGrowthTick = serverLevel.getGameTime() + interval;
             if (!grew) {
                 nextGrowthTick = serverLevel.getGameTime() + interval * 2L;
@@ -1878,9 +2034,11 @@ public class HyphalVeinEntity extends Entity {
                         ? "status.mycelialmind.hyphal_state_symbiotic"
                         : (isCauterized()
                                 ? "status.mycelialmind.hyphal_state_cauterized"
-                                : (isAnastomosed()
-                                        ? "status.mycelialmind.hyphal_state_anastomosed"
-                                        : "status.mycelialmind.hyphal_state_active"));
+                                : (isTendonPrimed()
+                                        ? "status.mycelialmind.hyphal_state_primed"
+                                        : (isAnastomosed()
+                                                ? "status.mycelialmind.hyphal_state_anastomosed"
+                                                : "status.mycelialmind.hyphal_state_active")));
                 player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                                 "message.mycelialmind.scanner_hyphal_vein_morphology",
                                 net.minecraft.network.chat.Component.translatable(
