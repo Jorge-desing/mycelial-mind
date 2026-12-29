@@ -22,7 +22,7 @@ Toda auditoría de suites, exploración de registros/IA/activos y control automa
 - **Objetivo del mod e iniciativa inédita:** [.agents/rules/mod-vision-and-originality.md](.agents/rules/mod-vision-and-originality.md).
 - **Mixins, DataGen y NeoForge Anti-Slop:** [.agents/rules/mixins-and-datagen.md](.agents/rules/mixins-and-datagen.md) y [.agents/rules/neoforge-anti-slop.md](.agents/rules/neoforge-anti-slop.md).
 
-## 6. Enrutamiento Automático de Skills (`15/15`)
+## 6. Enrutamiento Automático de Skills (`16/16`)
 
 | Skill | Dominio / Rutas clave | Herramienta CodeMode principal |
 | --- | --- | --- |
@@ -41,3 +41,4 @@ Toda auditoría de suites, exploración de registros/IA/activos y control automa
 | `mycelial-codemode` | `scripts/mcp/**`, `.agents/skills/mycelial-codemode/**` | `audit_codemode_sync` |
 | `clean-slop` | `config/pmd/**`, `rewrite.yml`, `/clean-slop` | `run_clean_slop_check` |
 | `deslop` | `scripts/deslop_check.py`, `scripts/antigravity_deslop_hook.py` | `run_deslop_check` |
+| `blockbench-mcp` | `.mcp.json`, `.agents/skills/blockbench-mcp/`, modelos Blockbench | `audit_mod_assets`, `get_uv_manifest` |

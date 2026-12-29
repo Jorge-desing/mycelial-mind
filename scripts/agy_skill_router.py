@@ -346,6 +346,23 @@ SKILL_RULES: tuple[SkillRule, ...] = (
         codemode_tools=("run_deslop_check", "run_preflight_audit"),
         path_prefixes=("scripts/deslop_check.py", "scripts/antigravity_deslop_hook.py"),
     ),
+    SkillRule(
+        name="blockbench-mcp",
+        strong_patterns=_compile((
+            r"\bblockbench\b",
+            r"\bbb-mcp\b",
+            r"\bblockbench-headless\b",
+            r"\bblockbench-mcp\b",
+            r"\.bbmodel\b",
+            r"\bbone_rigging\b",
+        )),
+        weak_patterns=_compile((
+            r"\b(modded_entity|java_block|texture_set\.json|snowstorm)\b",
+        )),
+        priority=10,
+        codemode_tools=("audit_mod_assets", "get_uv_manifest", "run_model_studio", "run_texture_studio"),
+        path_prefixes=(".mcp.json", ".agents/skills/blockbench-mcp/"),
+    ),
 )
 
 _RULES_BY_NAME: dict[str, SkillRule] = {rule.name: rule for rule in SKILL_RULES}

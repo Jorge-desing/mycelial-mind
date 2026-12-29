@@ -719,6 +719,10 @@ async def run_skill_dod(
         "deslop": [
             ("deslop", lambda: run_deslop_check(base_ref="origin/main")),
         ],
+        "blockbench-mcp": [
+            ("assets", lambda: _s.audit_mod_assets()),
+            ("uv_manifest", lambda: _s.get_uv_manifest()),
+        ],
     }
 
     steps = steps_by_skill.get(skill_name)

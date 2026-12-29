@@ -16,7 +16,9 @@ Usa esta skill para implementar o revisar código Java del mod y diseñar **futu
 - **Puerta obligatoria antes de diseñar nuevas mecánicas (`.agents/rules/mod-vision-and-originality.md`):**
   Toda futura función de gameplay debe aportar una **iniciativa inédita y única** (prohibido replicar fórmulas genéricas de infección o escalados planos), acoplarse a los subsistemas vivos (`HiveMindSavedData`, `DimensionalHomeostasisEngine`, `PlayerSymbiosisData`, `SovereignColonyDirector`) y ofrecer contrajuego diegético claro.
 - **Playbooks por tipo de feature:** consulta [references/feature-blueprints.md](references/feature-blueprints.md) para el paso a paso completo de bloques, ítems, criaturas/jefes multiparte, payloads, worldgen/Colonia, `DataMaps`, compat opcional y Mixins.
+- **Ecosistema inter-mod y migración (adaptado de `chouzz/minecraft-mod-dev`):** consulta [references/mod-links.md](references/mod-links.md) (documentación oficial NeoForge `1.21.1` y APIs de `JEI`/`EMI`/`Jade`/`Curios`/`AE2`/`Create`) y [references/migration-guide.md](references/migration-guide.md) (protocolo de migración de código legado a `1.21.1` y checklist de saltos de versión).
 - **Delegar a:**
+  - `../blockbench-mcp/SKILL.md`: modelado 3D, rigs, animaciones, texturas PBR y prototipado interactivo con Blockbench MCP (`blockbench` / `blockbench-headless`).
   - `../minecraft-world-generation/SKILL.md`: dimensiones, biomas, features, sumideros, estructuras Jigsaw/WFC, `.nbt` y `MycelialDatapackProvider`.
   - `../minecraft-commands-scripting/SKILL.md`: árbol Brigadier `/mycelial` (`MycelialCommands`/`MycelialPermissions`), suites `verify` y scripting RCON/Live en `CodeMode`.
   - `../minecraft-testing/SKILL.md`: estrategia integral de pruebas, mapa de las `28` suites JUnit headless, ArchUnit, `DataGenIntegrityTest`, `pitest` y JMH.

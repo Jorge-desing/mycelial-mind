@@ -45,6 +45,7 @@ class AgySkillRouterTests(unittest.TestCase):
             ("Generar banner de lanzamiento para Modrinth y nuevo mycelialmind_logo.png", "minecraft-imagegen"),
             ("Crear nuevo bioma en deep_mycelium con MycelialDatapackProvider y estructura .nbt", "minecraft-world-generation"),
             ("Agregar subcomando /mycelial verify nuevo en MycelialCommands con PermissionAPI", "minecraft-commands-scripting"),
+            ("Crear modelo .bbmodel en Blockbench MCP con blockbench-headless", "blockbench-mcp"),
         ]
         for prompt, expected in cases:
             with self.subTest(expected=expected):

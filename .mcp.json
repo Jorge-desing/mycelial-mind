@@ -5,6 +5,20 @@
       "args": [
         "c:\\Users\\Alex\\Documents\\Mod Minecraft\\scripts\\mcp\\server.py"
       ]
+    },
+    "blockbench": {
+      "type": "http",
+      "url": "http://localhost:3000/bb-mcp"
+    },
+    "blockbench-headless": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "https://github.com/jasonjgardner/blockbench-mcp-plugin/archive/refs/tags/v1.11.0.tar.gz",
+        "--root",
+        "c:\\Users\\Alex\\Documents\\Mod Minecraft"
+      ]
     }
   }
 }
