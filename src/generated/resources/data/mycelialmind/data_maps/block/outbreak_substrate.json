@@ -1,0 +1,31 @@
+{
+  "values": {
+    "minecraft:crying_obsidian": {
+      "growth_multiplier": 0.0,
+      "replaceable": false
+    },
+    "minecraft:deepslate": {
+      "growth_multiplier": 0.75
+    },
+    "minecraft:moss_block": {
+      "growth_multiplier": 1.5
+    },
+    "minecraft:mud": {
+      "growth_multiplier": 1.5
+    },
+    "minecraft:obsidian": {
+      "growth_multiplier": 0.0,
+      "replaceable": false
+    },
+    "minecraft:reinforced_deepslate": {
+      "growth_multiplier": 0.0,
+      "replaceable": false
+    },
+    "minecraft:tuff": {
+      "growth_multiplier": 0.75
+    },
+    "mycelialmind:mycelial_stone": {
+      "growth_multiplier": 1.5
+    }
+  }
+}

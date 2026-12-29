@@ -3445,4 +3445,66 @@ public final class WorldgenAndOutbreakGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_outbreak_neoforge_api")
+    public static void outbreakPreSpawnEventCanCancelGeneration(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(4, 2, 4));
+        level.setBlock(origin.below(), Blocks.STONE.defaultBlockState(), 18);
+        level.setBlock(origin, Blocks.STONE.defaultBlockState(), 18);
+        level.setBlock(origin.above(), Blocks.AIR.defaultBlockState(), 18);
+        java.util.concurrent.atomic.AtomicBoolean fired = new java.util.concurrent.atomic.AtomicBoolean(false);
+        java.util.function.Consumer<com.alex.mycelialmind.event.MycelialOutbreakEvent.PreSpawn> listener = event -> {
+            if (event.getPos().equals(origin)) {
+                fired.set(true);
+                event.setCanceled(true);
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(listener);
+        try {
+            boolean placed = com.alex.mycelialmind.world.MycelialOutbreakFeature.generateOutbreakAt(
+                    level, origin, level.getRandom());
+            helper.assertTrue(fired.get(), "Expected MycelialOutbreakEvent.PreSpawn to fire.");
+            helper.assertTrue(!placed, "Cancelling PreSpawn must prevent outbreak generation.");
+            helper.assertTrue(
+                    level.getBlockState(origin).is(Blocks.STONE),
+                    "Cancelled outbreak must leave target block unchanged.");
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
+            level.setBlock(origin, Blocks.AIR.defaultBlockState(), 18);
+            level.setBlock(origin.below(), Blocks.AIR.defaultBlockState(), 18);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_outbreak_neoforge_api")
+    public static void outbreakGrowthEventCanCancelNaturalSpread(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos source = helper.absolutePos(new BlockPos(5, 3, 5));
+        BlockPos seed = source.below();
+        level.setBlock(seed, Blocks.STONE.defaultBlockState(), 18);
+        level.setBlock(source, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
+        level.setBlock(source.above(), Blocks.AIR.defaultBlockState(), 18);
+        java.util.concurrent.atomic.AtomicBoolean fired = new java.util.concurrent.atomic.AtomicBoolean(false);
+        java.util.function.Consumer<com.alex.mycelialmind.event.MycelialOutbreakEvent.Growth> listener = event -> {
+            if (event.getPos().equals(seed)) {
+                fired.set(true);
+                event.setCanceled(true);
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(listener);
+        try {
+            BlockPos grown = com.alex.mycelialmind.world.OutbreakNaturalGrowth.grow(level, source, level.getRandom());
+            helper.assertTrue(fired.get(), "Expected MycelialOutbreakEvent.Growth to fire.");
+            helper.assertTrue(grown == null, "Cancelling Growth must return null.");
+            helper.assertTrue(
+                    level.getBlockState(seed).is(Blocks.STONE),
+                    "Cancelled Growth must leave substrate block unchanged.");
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
+            level.setBlock(source, Blocks.AIR.defaultBlockState(), 18);
+            level.setBlock(seed, Blocks.AIR.defaultBlockState(), 18);
+        }
+        helper.succeed();
+    }
 }

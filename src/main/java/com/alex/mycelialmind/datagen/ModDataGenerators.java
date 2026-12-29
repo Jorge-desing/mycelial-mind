@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -202,6 +203,32 @@ public final class ModDataGenerators {
                             false)
                     .add(ModItems.SPORE_ANTIDOTE.getId(), new ModDataMaps.TurretAmmoData(32), false)
                     .add(ModItems.CONCENTRATED_ANTIDOTE.getId(), new ModDataMaps.TurretAmmoData(64), false);
+
+            var blockRegistry = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+            builder(ModDataMaps.OUTBREAK_SUBSTRATE)
+                    .add(
+                            blockRegistry.getKey(Blocks.OBSIDIAN),
+                            new ModDataMaps.OutbreakSubstrateData(false, 0.0F),
+                            false)
+                    .add(
+                            blockRegistry.getKey(Blocks.CRYING_OBSIDIAN),
+                            new ModDataMaps.OutbreakSubstrateData(false, 0.0F),
+                            false)
+                    .add(
+                            blockRegistry.getKey(Blocks.REINFORCED_DEEPSLATE),
+                            new ModDataMaps.OutbreakSubstrateData(false, 0.0F),
+                            false)
+                    .add(
+                            blockRegistry.getKey(Blocks.MOSS_BLOCK),
+                            new ModDataMaps.OutbreakSubstrateData(true, 1.5F),
+                            false)
+                    .add(blockRegistry.getKey(Blocks.MUD), new ModDataMaps.OutbreakSubstrateData(true, 1.5F), false)
+                    .add(ModBlocks.MYCELIAL_STONE.getId(), new ModDataMaps.OutbreakSubstrateData(true, 1.5F), false)
+                    .add(
+                            blockRegistry.getKey(Blocks.DEEPSLATE),
+                            new ModDataMaps.OutbreakSubstrateData(true, 0.75F),
+                            false)
+                    .add(blockRegistry.getKey(Blocks.TUFF), new ModDataMaps.OutbreakSubstrateData(true, 0.75F), false);
         }
     }
 

@@ -10,6 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
@@ -48,6 +49,13 @@ public final class ModDataMaps {
             .synced(TurretAmmoData.CODEC, false)
             .build();
 
+    public static final DataMapType<Block, OutbreakSubstrateData> OUTBREAK_SUBSTRATE = DataMapType.builder(
+                    ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "outbreak_substrate"),
+                    Registries.BLOCK,
+                    OutbreakSubstrateData.CODEC)
+            .synced(OutbreakSubstrateData.CODEC, false)
+            .build();
+
     private ModDataMaps() {}
 
     public static void registerDataMaps(RegisterDataMapTypesEvent event) {
@@ -55,6 +63,7 @@ public final class ModDataMaps {
         event.register(SYMBIOTIC_NUTRIENT);
         event.register(PYLON_FUEL);
         event.register(TURRET_AMMO);
+        event.register(OUTBREAK_SUBSTRATE);
     }
 
     public record DamageStimulusData(StimulusType stimulus, float weightMultiplier) {
@@ -96,5 +105,22 @@ public final class ModDataMaps {
         public static final Codec<TurretAmmoData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                         Codec.intRange(1, 64).fieldOf("ammo_restore").forGetter(TurretAmmoData::ammoRestore))
                 .apply(instance, TurretAmmoData::new));
+    }
+
+    public record OutbreakSubstrateData(boolean replaceable, float growthMultiplier) {
+        public static final Codec<OutbreakSubstrateData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                        Codec.BOOL.optionalFieldOf("replaceable", true).forGetter(OutbreakSubstrateData::replaceable),
+                        Codec.floatRange(0.0F, 4.0F)
+                                .optionalFieldOf("growth_multiplier", 1.0F)
+                                .forGetter(OutbreakSubstrateData::growthMultiplier))
+                .apply(instance, OutbreakSubstrateData::new));
+
+        public static boolean resolveReplaceable(OutbreakSubstrateData data, boolean defaultReplaceable) {
+            return data != null ? data.replaceable() : defaultReplaceable;
+        }
+
+        public static float resolveGrowthMultiplier(OutbreakSubstrateData data) {
+            return data != null ? data.growthMultiplier() : 1.0F;
+        }
     }
 }

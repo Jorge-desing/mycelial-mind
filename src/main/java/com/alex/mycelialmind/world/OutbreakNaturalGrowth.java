@@ -1,9 +1,11 @@
 package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.event.MycelialOutbreakEvent;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.registry.ModDataMaps;
 import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
 import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode;
 import java.util.ArrayDeque;
@@ -15,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Advances a cave outbreak by one exposed, connected floor block per pulse. */
 public final class OutbreakNaturalGrowth {
@@ -73,16 +76,10 @@ public final class OutbreakNaturalGrowth {
             if (tracker.isProtected(seed)
                     || level.getBlockEntity(seed) != null
                     || !level.getFluidState(seed).isEmpty()
-                    || !(original.is(BlockTags.BASE_STONE_OVERWORLD)
-                            || original.is(BlockTags.DIRT)
-                            || original.is(ModBlocks.MYCELIAL_STONE.get()))) {
+                    || !isReplaceableSubstrate(original)) {
                 return null;
             }
-            if (level.setBlockAndUpdate(seed, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())) {
-                ChunkEpigeneticsData.recordSporeActivity(level, seed, 1.5F);
-                return seed;
-            }
-            return null;
+            return trySpreadToTarget(level, seed, source, original, random);
         }
 
         ArrayDeque<BlockPos> pending = new ArrayDeque<>();
@@ -115,9 +112,7 @@ public final class OutbreakNaturalGrowth {
                     if (level.isOutsideBuildHeight(next.above(2))
                             || level.getBlockEntity(next) != null
                             || !level.getFluidState(next).isEmpty()
-                            || !(state.is(BlockTags.BASE_STONE_OVERWORLD)
-                                    || state.is(BlockTags.DIRT)
-                                    || state.is(ModBlocks.MYCELIAL_STONE.get()))
+                            || !isReplaceableSubstrate(state)
                             || !state.isFaceSturdy(level, next, Direction.UP)
                             || !level.getBlockState(next.above()).isAir()
                             || !level.getBlockState(next.above(2)).isAir()) {
@@ -132,11 +127,39 @@ public final class OutbreakNaturalGrowth {
                 }
             }
         }
-        if (chosen != null
-                && level.setBlockAndUpdate(
-                        chosen, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())) {
-            ChunkEpigeneticsData.recordSporeActivity(level, chosen, 1.5F);
-            return chosen;
+        if (chosen != null) {
+            return trySpreadToTarget(level, chosen, source, level.getBlockState(chosen), random);
+        }
+        return null;
+    }
+
+    private static boolean isReplaceableSubstrate(BlockState state) {
+        boolean defaultReplaceable = state.is(BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(BlockTags.DIRT)
+                || state.is(ModBlocks.MYCELIAL_STONE.get());
+        ModDataMaps.OutbreakSubstrateData data = state.getBlockHolder().getData(ModDataMaps.OUTBREAK_SUBSTRATE);
+        return ModDataMaps.OutbreakSubstrateData.resolveReplaceable(data, defaultReplaceable);
+    }
+
+    private static float resolveGrowthMultiplier(BlockState state) {
+        ModDataMaps.OutbreakSubstrateData data = state.getBlockHolder().getData(ModDataMaps.OUTBREAK_SUBSTRATE);
+        return ModDataMaps.OutbreakSubstrateData.resolveGrowthMultiplier(data);
+    }
+
+    private static BlockPos trySpreadToTarget(
+            ServerLevel level, BlockPos target, BlockPos source, BlockState originalState, RandomSource random) {
+        float growthMultiplier = resolveGrowthMultiplier(originalState);
+        if (growthMultiplier <= 0.0F || (growthMultiplier < 1.0F && random.nextFloat() >= growthMultiplier)) {
+            return null;
+        }
+        if (NeoForge.EVENT_BUS
+                .post(new MycelialOutbreakEvent.Growth(level, target, source, originalState, growthMultiplier))
+                .isCanceled()) {
+            return null;
+        }
+        if (level.setBlockAndUpdate(target, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())) {
+            ChunkEpigeneticsData.recordSporeActivity(level, target, 1.5F);
+            return target;
         }
         return null;
     }

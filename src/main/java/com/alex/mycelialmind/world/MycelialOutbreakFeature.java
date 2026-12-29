@@ -1,10 +1,12 @@
 package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.event.MycelialOutbreakEvent;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.registry.ModDataMaps;
 import com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle;
 import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
 import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Generates a low mycelial fissure around a synaptic node. */
 public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
@@ -80,6 +83,11 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         SynapticNodeType nodeType = StructureProgressionPolicy.pickOutbreakNodeType(tier, random.nextFloat());
+        if (NeoForge.EVENT_BUS
+                .post(new MycelialOutbreakEvent.PreSpawn(level, center, nodeType, isSubterranean))
+                .isCanceled()) {
+            return false;
+        }
         int minSpacing = StructureProgressionPolicy.outbreakMinSpacing(tier);
         if (level.getLevel() instanceof ServerLevel serverLevel) {
             PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
@@ -406,7 +414,7 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean canReplaceGround(BlockState state) {
-        return state.is(BlockTags.DIRT)
+        boolean defaultReplaceable = state.is(BlockTags.DIRT)
                 || state.is(Blocks.GRASS_BLOCK)
                 || state.is(BlockTags.BASE_STONE_OVERWORLD)
                 || state.is(BlockTags.SAND)
@@ -417,5 +425,7 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
                 || state.is(Blocks.SNOW_BLOCK)
                 || state.is(ModBlocks.MYCELIAL_STONE.get())
                 || state.is(ModBlocks.CREEPING_MYCELIUM.get());
+        ModDataMaps.OutbreakSubstrateData data = state.getBlockHolder().getData(ModDataMaps.OUTBREAK_SUBSTRATE);
+        return ModDataMaps.OutbreakSubstrateData.resolveReplaceable(data, defaultReplaceable);
     }
 }
