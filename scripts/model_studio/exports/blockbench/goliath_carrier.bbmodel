@@ -6080,8 +6080,8 @@
           ],
           "uuid": "6515305f-047d-5117-8abc-2c89533256e2",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "56f8f3bb-e83c-5f07-b0a6-d63efd7dea8f",
             "f48137cf-4e15-5c7e-af5c-b752ce3109fc",
@@ -6103,8 +6103,8 @@
           ],
           "uuid": "089765de-da58-5538-bccd-b399f7a16e8e",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "e1f96db6-e13b-5281-8add-76a3dc454b3e",
             "17b8c439-bcba-535c-a4c7-cab9b810c429",
@@ -6246,8 +6246,8 @@
           ],
           "uuid": "1b47fa32-d4b5-5230-a82f-0c3087f75569",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "53aae14a-3771-5357-9c6a-ad47ba137131",
             "a8a3729b-a226-56af-a367-b201d00b71e2"
@@ -6267,8 +6267,8 @@
           ],
           "uuid": "84d76d81-2b1a-5bcb-90e1-905ce7bcb3ca",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "935df8ab-0424-5538-ba67-acf74b8f008e",
             "11b9b9d6-0e0c-5d9c-a7cb-9a7f17c0443e",
@@ -6289,8 +6289,8 @@
           ],
           "uuid": "d0f1c6c1-5839-58d8-9f7e-24fb252d3f7a",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "5656a753-5f39-516e-9336-179cd33be675"
           ]
@@ -6309,8 +6309,8 @@
           ],
           "uuid": "f88cda49-0ac3-54ce-af50-ce2e15ed8545",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "8be04566-5dd0-5a65-a136-6b8eb05d0076",
             "3e05ae34-5bee-51be-a29b-e74c719301fa",
@@ -6353,8 +6353,8 @@
           ],
           "uuid": "6744aabb-270f-5033-85e3-a246452b9d50",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "33f5cc7c-7042-5eb1-9142-6a81734d350c"
           ]
@@ -6395,8 +6395,8 @@
           ],
           "uuid": "7a00668c-5ae1-5586-9857-b4066ad67c38",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "4f83ab22-0638-5cf3-a5f0-ac09f56b4991"
           ]
@@ -7678,7 +7678,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "14",
+                  "x": "10",
                   "y": "0",
                   "z": "0"
                 }
@@ -7704,7 +7704,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-14",
+                  "x": "-10",
                   "y": "0",
                   "z": "0"
                 }
@@ -7749,7 +7749,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-14",
+                  "x": "-10",
                   "y": "0",
                   "z": "0"
                 }
@@ -7775,7 +7775,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "14",
+                  "x": "10",
                   "y": "0",
                   "z": "0"
                 }
@@ -7820,7 +7820,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-14",
+                  "x": "-10",
                   "y": "0",
                   "z": "0"
                 }
@@ -7846,7 +7846,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "14",
+                  "x": "10",
                   "y": "0",
                   "z": "0"
                 }
@@ -7891,7 +7891,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "14",
+                  "x": "10",
                   "y": "0",
                   "z": "0"
                 }
@@ -7917,7 +7917,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-14",
+                  "x": "-10",
                   "y": "0",
                   "z": "0"
                 }
@@ -8029,7 +8029,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-8",
+                  "x": "-4",
                   "y": "0",
                   "z": "0"
                 }
@@ -8042,7 +8042,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "6",
+                  "x": "4",
                   "y": "0",
                   "z": "0"
                 }
@@ -8087,7 +8087,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-8",
+                  "x": "-4",
                   "y": "0",
                   "z": "0"
                 }
@@ -8100,7 +8100,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "6",
+                  "x": "4",
                   "y": "0",
                   "z": "0"
                 }
@@ -8145,7 +8145,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-8",
+                  "x": "-4",
                   "y": "0",
                   "z": "0"
                 }
@@ -8158,7 +8158,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "6",
+                  "x": "4",
                   "y": "0",
                   "z": "0"
                 }

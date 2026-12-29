@@ -10939,8 +10939,8 @@
           ],
           "uuid": "042f8035-33da-5181-8fb1-4c7602cd3ca7",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "aaa60c74-0ff6-5038-8b73-7b22b495fe8e",
             "c5b1ccb9-b894-5b91-9f46-32f87de7bc0a",
@@ -10962,8 +10962,8 @@
           ],
           "uuid": "887f4f3f-8209-5eeb-b597-8e3a91ab2cf7",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "441102c9-67b6-51fe-9c31-87d1660765ae",
             "5c6fbf43-f76c-5a82-8cfa-35c665f08b54"
@@ -10983,8 +10983,8 @@
           ],
           "uuid": "942db380-f4e2-5a60-b698-aae52c9ed093",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "3246bc2c-21a0-5422-b868-d2d126686c49",
             "44e31c71-53bd-5996-8e78-64e695d5e65c"
@@ -11004,8 +11004,8 @@
           ],
           "uuid": "3138a44e-42f4-5883-a13f-ef0ea8f2386e",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "fd76eb68-32df-5643-83c2-d0380fa59eea",
             "22677a16-91bd-591c-8551-dc8ba6b6622c",
@@ -11030,8 +11030,8 @@
           ],
           "uuid": "fd5ed605-fef8-5292-9b8c-1d9e7a8be38f",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "e9eb18ed-aed4-587c-8b07-964f5732119d",
             "95b95473-7653-5629-8aa1-d5cc546cdc1b"
@@ -14173,7 +14173,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-8",
+                  "x": "-4",
                   "y": "0",
                   "z": "0"
                 }
@@ -14186,7 +14186,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "6",
+                  "x": "4",
                   "y": "0",
                   "z": "0"
                 }

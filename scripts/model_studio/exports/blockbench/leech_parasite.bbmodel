@@ -3347,8 +3347,8 @@
           ],
           "uuid": "04c09f1f-9593-5850-b2e2-db0010aa2b9a",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "a34bebc0-cf19-5bc8-a9ee-87d3206e0521",
             "0a1e1415-ad8f-5406-af7b-27413b9ffd7f"
@@ -3368,8 +3368,8 @@
           ],
           "uuid": "d9d1fb1f-f13c-5169-ad78-78089699d969",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "e089278f-4b03-5abf-9842-ccb9277b1e74",
             "2e5c9866-d954-5efc-b2d5-5e116a5c2a22",
@@ -3392,8 +3392,8 @@
           ],
           "uuid": "7ff34ea1-d1eb-5e24-a7fb-2be63e7204c1",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "43dc48a5-f085-5423-ac8f-e777208e3e46",
             "ff3320b7-5f37-5072-b319-c9217937cab8"
@@ -3456,8 +3456,8 @@
           ],
           "uuid": "034b4f53-81f0-5899-bc25-1b0092f86657",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "5c5a8441-fc87-5c36-9de3-4694daf29eb9",
             "a00dcae7-6788-5980-bd06-e4a46780d4a0",
@@ -3479,8 +3479,8 @@
           ],
           "uuid": "9c1be292-5e92-5c67-b093-e323eb39b940",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "79876649-1898-580e-b351-4360377a2b78"
           ]
@@ -3499,8 +3499,8 @@
           ],
           "uuid": "caa8e449-19e3-5fdb-9b37-108e97d63a81",
           "export": true,
-          "isOpen": true,
-          "visibility": true,
+          "isOpen": false,
+          "visibility": false,
           "children": [
             "c2d405c3-e986-54c2-941f-7784398b5c00",
             "f38be9ce-b90a-5a9d-a9fd-23edae17b63f",
