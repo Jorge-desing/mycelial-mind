@@ -15,7 +15,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
@@ -112,11 +111,15 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         BlockPos vaultCenter = center.below(4);
+        boolean bioVaultPlaced = false;
         if (random.nextFloat() < StructureProgressionPolicy.sealedBioVaultChance(tier)
                 && canPlaceSealedBioVault(level, vaultCenter)) {
             placeSealedBioVault(level, vaultCenter, random, tier);
+            bioVaultPlaced = true;
         }
 
+        NeoForge.EVENT_BUS.post(
+                new MycelialOutbreakEvent.PostSpawn(level, center, nodeType, isSubterranean, bioVaultPlaced));
         return true;
     }
 
@@ -414,17 +417,7 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean canReplaceGround(BlockState state) {
-        boolean defaultReplaceable = state.is(BlockTags.DIRT)
-                || state.is(Blocks.GRASS_BLOCK)
-                || state.is(BlockTags.BASE_STONE_OVERWORLD)
-                || state.is(BlockTags.SAND)
-                || state.is(BlockTags.TERRACOTTA)
-                || state.is(Blocks.GRAVEL)
-                || state.is(Blocks.MUD)
-                || state.is(Blocks.CLAY)
-                || state.is(Blocks.SNOW_BLOCK)
-                || state.is(ModBlocks.MYCELIAL_STONE.get())
-                || state.is(ModBlocks.CREEPING_MYCELIUM.get());
+        boolean defaultReplaceable = state.is(ModBlocks.OUTBREAK_REPLACEABLE_SUBSTRATES);
         ModDataMaps.OutbreakSubstrateData data = state.getBlockHolder().getData(ModDataMaps.OUTBREAK_SUBSTRATE);
         return ModDataMaps.OutbreakSubstrateData.resolveReplaceable(data, defaultReplaceable);
     }

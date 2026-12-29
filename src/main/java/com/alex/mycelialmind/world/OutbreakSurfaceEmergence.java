@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.event.MycelialOutbreakEvent;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.registry.ModBlocks;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** Allows a colony that has reached the surface to establish a related structure. */
 public final class OutbreakSurfaceEmergence {
@@ -70,6 +72,11 @@ public final class OutbreakSurfaceEmergence {
         boolean sinkhole =
                 origin.getY() - source.getY() >= 40 && sinkholeBound > 0 && random.nextInt(sinkholeBound) == 0;
         if (!isNaturalVolume(level, origin, sinkhole)) {
+            return false;
+        }
+        if (NeoForge.EVENT_BUS
+                .post(new MycelialOutbreakEvent.SurfaceEmergence(level, origin, source, sinkhole))
+                .isCanceled()) {
             return false;
         }
         List<BlockPos> grownSoil = new ArrayList<>();

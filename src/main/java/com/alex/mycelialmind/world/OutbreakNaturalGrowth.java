@@ -14,7 +14,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
@@ -134,9 +133,7 @@ public final class OutbreakNaturalGrowth {
     }
 
     private static boolean isReplaceableSubstrate(BlockState state) {
-        boolean defaultReplaceable = state.is(BlockTags.BASE_STONE_OVERWORLD)
-                || state.is(BlockTags.DIRT)
-                || state.is(ModBlocks.MYCELIAL_STONE.get());
+        boolean defaultReplaceable = state.is(ModBlocks.OUTBREAK_REPLACEABLE_SUBSTRATES);
         ModDataMaps.OutbreakSubstrateData data = state.getBlockHolder().getData(ModDataMaps.OUTBREAK_SUBSTRATE);
         return ModDataMaps.OutbreakSubstrateData.resolveReplaceable(data, defaultReplaceable);
     }

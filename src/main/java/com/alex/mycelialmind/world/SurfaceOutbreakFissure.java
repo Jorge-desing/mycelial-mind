@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.event.MycelialOutbreakEvent;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
@@ -19,6 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForge;
 
 /** A rare surface opening, only when it can be joined to an existing cave outbreak. */
 public final class SurfaceOutbreakFissure {
@@ -70,6 +72,11 @@ public final class SurfaceOutbreakFissure {
         }
         PurificationZoneTracker tracker = PurificationZoneTracker.get(server);
         if (hasProtectedAreaNear(tracker, surface)) {
+            return false;
+        }
+        if (NeoForge.EVENT_BUS
+                .post(new MycelialOutbreakEvent.SurfaceEmergence(level, surface, surface, false))
+                .isCanceled()) {
             return false;
         }
         int rotation = random.nextInt(RING.length);

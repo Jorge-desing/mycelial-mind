@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -56,6 +57,20 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
                 List.of(BlockTags.DRAGON_IMMUNE, BlockTags.WITHER_IMMUNE, BlockTags.NEEDS_DIAMOND_TOOL)) {
             tag(tagKey).add(bossImmuneAndDiamond);
         }
+
+        tag(ModBlocks.OUTBREAK_REPLACEABLE_SUBSTRATES)
+                .addTag(BlockTags.BASE_STONE_OVERWORLD)
+                .addTag(BlockTags.DIRT)
+                .addTag(BlockTags.SAND)
+                .addTag(BlockTags.TERRACOTTA)
+                .add(
+                        Blocks.GRASS_BLOCK,
+                        Blocks.GRAVEL,
+                        Blocks.MUD,
+                        Blocks.CLAY,
+                        Blocks.SNOW_BLOCK,
+                        ModBlocks.MYCELIAL_STONE.get(),
+                        ModBlocks.CREEPING_MYCELIUM.get());
 
         tag(BlockTags.NEEDS_IRON_TOOL)
                 .add(

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "minecraft:grass_block",
+    "minecraft:gravel",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:snow_block",
+    "mycelialmind:mycelial_stone",
+    "mycelialmind:creeping_mycelium"
+  ]
+}

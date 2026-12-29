@@ -51,6 +51,8 @@ public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MycelialMind.MODID);
     public static final TagKey<Block> HIVE_PROTECTED_BLOCKS =
             BlockTags.create(ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "hive_protected_blocks"));
+    public static final TagKey<Block> OUTBREAK_REPLACEABLE_SUBSTRATES = BlockTags.create(
+            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "outbreak_replaceable_substrates"));
 
     public static final DeferredBlock<Block> CREEPING_MYCELIUM = registerBlock(
             "creeping_mycelium",

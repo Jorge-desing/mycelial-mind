@@ -71,5 +71,21 @@ class OutbreakNeoForgeApiTest {
         assertFalse(growth.isCanceled());
         growth.setCanceled(true);
         assertTrue(growth.isCanceled());
+
+        MycelialOutbreakEvent.PostSpawn postSpawn =
+                new MycelialOutbreakEvent.PostSpawn(null, pos, SynapticNodeType.INCUBATOR, true, true);
+        assertEquals(pos, postSpawn.getPos());
+        assertEquals(SynapticNodeType.INCUBATOR, postSpawn.getNodeType());
+        assertTrue(postSpawn.isSubterranean());
+        assertTrue(postSpawn.isBioVaultPlaced());
+
+        MycelialOutbreakEvent.SurfaceEmergence emergence =
+                new MycelialOutbreakEvent.SurfaceEmergence(null, pos, source, true);
+        assertEquals(pos, emergence.getPos());
+        assertEquals(source, emergence.getSource());
+        assertTrue(emergence.isSinkhole());
+        assertFalse(emergence.isCanceled());
+        emergence.setCanceled(true);
+        assertTrue(emergence.isCanceled());
     }
 }

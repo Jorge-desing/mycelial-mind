@@ -74,4 +74,55 @@ public abstract class MycelialOutbreakEvent extends Event {
             return growthMultiplier;
         }
     }
+
+    /** Fired after an outbreak node, fissure, and optional sealed bio-vault have been placed. */
+    public static final class PostSpawn extends MycelialOutbreakEvent {
+        private final SynapticNodeType nodeType;
+        private final boolean subterranean;
+        private final boolean bioVaultPlaced;
+
+        public PostSpawn(
+                WorldGenLevel level,
+                BlockPos pos,
+                SynapticNodeType nodeType,
+                boolean subterranean,
+                boolean bioVaultPlaced) {
+            super(level, pos);
+            this.nodeType = nodeType;
+            this.subterranean = subterranean;
+            this.bioVaultPlaced = bioVaultPlaced;
+        }
+
+        public SynapticNodeType getNodeType() {
+            return nodeType;
+        }
+
+        public boolean isSubterranean() {
+            return subterranean;
+        }
+
+        public boolean isBioVaultPlaced() {
+            return bioVaultPlaced;
+        }
+    }
+
+    /** Fired before an underground outbreak emerges on the surface as a hive, sinkhole, or fissure. */
+    public static final class SurfaceEmergence extends MycelialOutbreakEvent implements ICancellableEvent {
+        private final BlockPos source;
+        private final boolean sinkhole;
+
+        public SurfaceEmergence(WorldGenLevel level, BlockPos pos, BlockPos source, boolean sinkhole) {
+            super(level, pos);
+            this.source = source;
+            this.sinkhole = sinkhole;
+        }
+
+        public BlockPos getSource() {
+            return source;
+        }
+
+        public boolean isSinkhole() {
+            return sinkhole;
+        }
+    }
 }

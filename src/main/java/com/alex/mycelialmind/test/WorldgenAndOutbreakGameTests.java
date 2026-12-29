@@ -3507,4 +3507,41 @@ public final class WorldgenAndOutbreakGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_outbreak_neoforge_api")
+    public static void outbreakPostSpawnAndReplaceableSubstrateTagWork(GameTestHelper helper) {
+        helper.assertTrue(
+                Blocks.STONE.defaultBlockState().is(ModBlocks.OUTBREAK_REPLACEABLE_SUBSTRATES),
+                "STONE must be in OUTBREAK_REPLACEABLE_SUBSTRATES.");
+        helper.assertTrue(
+                ModBlocks.MYCELIAL_STONE.get().defaultBlockState().is(ModBlocks.OUTBREAK_REPLACEABLE_SUBSTRATES),
+                "MYCELIAL_STONE must be in OUTBREAK_REPLACEABLE_SUBSTRATES.");
+        helper.assertTrue(
+                !Blocks.OBSIDIAN.defaultBlockState().is(ModBlocks.OUTBREAK_REPLACEABLE_SUBSTRATES),
+                "OBSIDIAN must not be in OUTBREAK_REPLACEABLE_SUBSTRATES.");
+
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(6, 2, 6));
+        level.setBlock(origin.below(), Blocks.STONE.defaultBlockState(), 18);
+        level.setBlock(origin, Blocks.STONE.defaultBlockState(), 18);
+        level.setBlock(origin.above(), Blocks.AIR.defaultBlockState(), 18);
+        java.util.concurrent.atomic.AtomicBoolean postFired = new java.util.concurrent.atomic.AtomicBoolean(false);
+        java.util.function.Consumer<com.alex.mycelialmind.event.MycelialOutbreakEvent.PostSpawn> listener = event -> {
+            if (event.getPos().equals(origin) && event.getNodeType() != null) {
+                postFired.set(true);
+            }
+        };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(listener);
+        try {
+            boolean placed = com.alex.mycelialmind.world.MycelialOutbreakFeature.generateOutbreakAt(
+                    level, origin, level.getRandom());
+            helper.assertTrue(placed, "Expected MycelialOutbreakFeature.generateOutbreakAt to succeed.");
+            helper.assertTrue(postFired.get(), "Expected MycelialOutbreakEvent.PostSpawn to fire.");
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
+            level.setBlock(origin, Blocks.AIR.defaultBlockState(), 18);
+            level.setBlock(origin.below(), Blocks.AIR.defaultBlockState(), 18);
+        }
+        helper.succeed();
+    }
 }
