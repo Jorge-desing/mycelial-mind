@@ -256,7 +256,8 @@ class DataGenIntegrityTest {
                 "data_maps/damage_type/damage_stimulus.json",
                 "data_maps/item/symbiotic_nutrient.json",
                 "data_maps/item/pylon_fuel.json",
-                "data_maps/item/turret_ammo.json")) {
+                "data_maps/item/turret_ammo.json",
+                "data_maps/block/outbreak_substrate.json")) {
             Path path = genModData.resolve(customDataMap);
             assertTrue(Files.isRegularFile(path), "Missing custom DataMap JSON: " + customDataMap);
             JsonElement parsed = parseJson(path);
@@ -264,6 +265,55 @@ class DataGenIntegrityTest {
                     parsed.isJsonObject() && parsed.getAsJsonObject().has("values"),
                     "Custom DataMap JSON must have 'values' object: " + customDataMap);
         }
+    }
+
+    @Test
+    void generatedDataMapsAndBlockTagsMatchRegistry() throws Exception {
+        String dataMapsSource = Files.readString(REGISTRY_ROOT.resolve("ModDataMaps.java"), StandardCharsets.UTF_8);
+        Matcher matcher = Pattern.compile("DataMapType\\.builder\\([^;]*?\"([a-z0-9_]+)\"", Pattern.DOTALL)
+                .matcher(dataMapsSource);
+        Set<String> registeredDataMaps = new TreeSet<>();
+        while (matcher.find()) {
+            registeredDataMaps.add(matcher.group(1));
+        }
+        assertEquals(5, registeredDataMaps.size(), "Expected 5 registered custom DataMaps in ModDataMaps.java");
+
+        Path dataMapsDir = GENERATED_RESOURCES.resolve("data/mycelialmind/data_maps");
+        Set<String> generatedDataMapIds = new TreeSet<>();
+        try (Stream<Path> walk = Files.walk(dataMapsDir)) {
+            for (Path file : walk.filter(Files::isRegularFile)
+                    .filter(p -> p.getFileName().toString().endsWith(".json"))
+                    .toList()) {
+                String name = file.getFileName().toString();
+                generatedDataMapIds.add(name.substring(0, name.length() - ".json".length()));
+                JsonObject obj = parseJson(file).getAsJsonObject();
+                assertTrue(
+                        obj.has("values") && !obj.getAsJsonObject("values").isEmpty(),
+                        "Generated DataMap JSON must have non-empty 'values': " + name);
+            }
+        }
+        assertEquals(
+                registeredDataMaps,
+                generatedDataMapIds,
+                "Generated custom DataMap JSONs must match ModDataMaps.java 1:1");
+
+        Path blockTagsDir = GENERATED_RESOURCES.resolve("data/mycelialmind/tags/block");
+        for (String tagFile : List.of("outbreak_replaceable_substrates.json", "hive_protected_blocks.json")) {
+            Path tagPath = blockTagsDir.resolve(tagFile);
+            assertTrue(Files.isRegularFile(tagPath), "Missing generated custom block tag: " + tagFile);
+            JsonObject tagObj = parseJson(tagPath).getAsJsonObject();
+            assertTrue(
+                    tagObj.has("values") && !tagObj.getAsJsonArray("values").isEmpty(),
+                    "Generated block tag must have non-empty 'values': " + tagFile);
+        }
+
+        Path cacheDir = GENERATED_RESOURCES.resolve(".cache");
+        assertTrue(Files.isDirectory(cacheDir), "Expected DataGen .cache directory under src/generated/resources");
+        long cacheCount;
+        try (Stream<Path> stream = Files.list(cacheDir)) {
+            cacheCount = stream.filter(Files::isRegularFile).count();
+        }
+        assertTrue(cacheCount >= 1, "Expected at least one DataGen cache manifest in src/generated/resources/.cache");
     }
 
     private static Set<String> extractMatches(Path sourceFile, Pattern pattern) throws IOException {
