@@ -12,9 +12,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * Generates the 61 boilerplate item models under {@code assets/mycelialmind/models/item/*.json}
- * (29 block-parented items, 20 auto-discovered spawn eggs, 11 flat generated items, and 1 handheld
- * staff), while preserving the 35 custom 3D voxel {@code elements} item models in {@code src/main/resources/}.
+ * Generates the boilerplate item models under {@code assets/mycelialmind/models/item/*.json}
+ * (block-parented items, flat block items, and auto-discovered spawn eggs), while preserving all
+ * custom 3D voxel {@code elements} item models in {@code src/main/resources/}.
  */
 public final class MycelialItemModelProvider extends ItemModelProvider {
     private static final List<DeferredBlock<?>> BLOCK_PARENTED_BLOCKS = List.of(
@@ -50,14 +50,6 @@ public final class MycelialItemModelProvider extends ItemModelProvider {
             ModItems.RECLAIMED_BLOOM_MELEE,
             ModItems.RECLAIMED_BLOOM_PROJECTILE);
 
-    private static final List<DeferredItem<?>> GENERATED_ITEMS = List.of(
-            ModItems.CANOPY_MEMBRANE,
-            ModItems.FIELD_ENGRAM,
-            ModItems.MYCELIAL_CODEX,
-            ModItems.RESONANT_SAP_ELIXIR,
-            ModItems.ROOT_HEART_RESIN,
-            ModItems.ROOT_SAP_VIAL);
-
     private static final List<DeferredBlock<?>> FLAT_BLOCK_ITEMS = List.of(
             ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP,
             ModBlocks.MYCELIAL_RIFT,
@@ -81,17 +73,11 @@ public final class MycelialItemModelProvider extends ItemModelProvider {
                 .filter(entry -> entry.get() instanceof DeferredSpawnEggItem)
                 .forEach(entry -> spawnEggItem(entry.get()));
 
-        for (DeferredItem<?> item : GENERATED_ITEMS) {
-            String path = item.getId().getPath();
-            generatedItem(path, "item/" + path);
-        }
         for (DeferredBlock<?> block : FLAT_BLOCK_ITEMS) {
             String path = block.getId().getPath();
             generatedItem(path, "block/" + path);
         }
         generatedItem(ModItems.HYPHAL_VEIN.getId().getPath(), "block/hyphal_vein_dot");
-
-        handheldItem(ModItems.SOVEREIGN_COMMAND_STAFF.get());
     }
 
     private void withBlockParent(String path) {

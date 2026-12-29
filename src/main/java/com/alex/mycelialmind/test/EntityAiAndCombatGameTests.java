@@ -155,7 +155,7 @@ public final class EntityAiAndCombatGameTests {
             timeoutTicks = 300)
     public static void weaverSupportWindowTracksCoverage(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 14);
+        List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 16);
         int arenaY = 165;
         prepareWeaverArena(level, helper, arenaY, 21);
         final MycelialMob[] actors = new MycelialMob[3];
@@ -263,7 +263,7 @@ public final class EntityAiAndCombatGameTests {
             timeoutTicks = 400)
     public static void weaverSupportCoversSeparatedSquad(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 14);
+        List<ChunkPos> forced = forceArenaChunks(helper, -4, 22, -5, 16);
         int arenaY = 195;
         prepareWeaverArena(level, helper, arenaY, 21);
         final MycelialMob[] allies = new MycelialMob[2];

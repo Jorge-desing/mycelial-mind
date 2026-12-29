@@ -467,7 +467,9 @@ def check_item_icon_language(check_pbr: bool = False) -> None:
             if filename == "mycelial_codex.json":
                 codex_model = model
     assert codex_model is not None, "Missing mycelial_codex.json in main/generated models/item"
-    assert codex_model["textures"]["layer0"] == "mycelialmind:item/mycelial_codex", "Codex icon must use the studio texture"
+    assert "mycelialmind:item/mycelial_codex" in codex_model.get("textures", {}).values(), (
+        "Codex icon must use the studio texture"
+    )
     print(f"Icon language checks PASSED ({len(names)} icons, worst silhouette IoU {worst:.3f}).")
 
 

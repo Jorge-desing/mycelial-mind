@@ -6,6 +6,7 @@ import com.alex.mycelialmind.block.BioluminescentMycelialCapBlock;
 import com.alex.mycelialmind.block.EphemeralChitinBlock;
 import com.alex.mycelialmind.block.HiveAltarBlock;
 import com.alex.mycelialmind.block.IncubatorNodeBlock;
+import com.alex.mycelialmind.block.LuminescentAmberVeinBlock;
 import com.alex.mycelialmind.block.MatriarchAltarBlock;
 import com.alex.mycelialmind.block.MycelialNodeBlock;
 import com.alex.mycelialmind.block.MycelialRiftBlock;
@@ -115,6 +116,7 @@ public final class MycelialJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(BlockProvider.INSTANCE, SporeUpdraftVentBlock.class);
         registration.registerBlockComponent(BlockProvider.INSTANCE, RootSapMossBlock.class);
         registration.registerBlockComponent(BlockProvider.INSTANCE, RootCapShelfBlock.class);
+        registration.registerBlockComponent(BlockProvider.INSTANCE, LuminescentAmberVeinBlock.class);
     }
 
     public enum EntityProvider implements IEntityComponentProvider {
@@ -558,6 +560,11 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                 boolean ready = accessor.getBlockState().hasProperty(RootSapMossBlock.SAP_READY)
                         && accessor.getBlockState().getValue(RootSapMossBlock.SAP_READY);
                 return ready ? "jade.mycelialmind.root_sap_moss_ready" : "jade.mycelialmind.root_sap_moss_depleted";
+            }
+            if (block instanceof LuminescentAmberVeinBlock) {
+                boolean linked = LuminescentAmberVeinBlock.hasAdjacentSymbioticAnchor(
+                        accessor.getLevel(), accessor.getPosition());
+                return linked ? "jade.mycelialmind.amber_vein_linked" : "jade.mycelialmind.amber_vein_idle";
             }
             return null;
         }

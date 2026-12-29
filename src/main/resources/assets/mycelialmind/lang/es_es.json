@@ -1574,6 +1574,8 @@
   "jade.mycelialmind.bench_output": "Sintetizando: %s",
   "jade.mycelialmind.bench_ready": "Síntesis Sináptica: Lista para reactivos",
   "jade.mycelialmind.bench_tier": "Laboratorio Nivel %d",
+  "jade.mycelialmind.amber_vein_linked": "Ámbar Resonante: Enlazado a Ancla Simbiótica (Savia Activa)",
+  "jade.mycelialmind.amber_vein_idle": "Ámbar Resonante: Latente (Requiere Ancla Simbiótica Adyacente)",
   "jade.mycelialmind.bloom_anchored": "Aura de Jardín: Anclada (Indefinida)",
   "jade.mycelialmind.bloom_needs_soil": "Aura de Jardín: Inactiva (Requiere Suelo Micelial/Pilón/Nexo)",
   "jade.mycelialmind.bloom_soil_ok": "Aura de Jardín: Fértil (6 pulsos/ciclo)",

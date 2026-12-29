@@ -278,7 +278,7 @@ public final class MycelialTopCompat {
                         || tryAppendSpecialBlockInfo(probeInfo, level, pos, state, be, block)) {
                     return;
                 }
-                String key = resolveSimpleBlockKey(state, block);
+                String key = resolveSimpleBlockKey(level, pos, state, block);
                 if (key != null) {
                     probeInfo.mcText(Component.translatable(key));
                 }
@@ -434,13 +434,14 @@ public final class MycelialTopCompat {
             }
 
             @org.jetbrains.annotations.Nullable
-            private static String resolveSimpleBlockKey(BlockState state, Block block) {
-                String stateKey = resolveStatePropertyBlockKey(state, block);
+            private static String resolveSimpleBlockKey(Level level, BlockPos pos, BlockState state, Block block) {
+                String stateKey = resolveStatePropertyBlockKey(level, pos, state, block);
                 return stateKey != null ? stateKey : resolveStaticBlockKey(block);
             }
 
             @org.jetbrains.annotations.Nullable
-            private static String resolveStatePropertyBlockKey(BlockState state, Block block) {
+            private static String resolveStatePropertyBlockKey(
+                    Level level, BlockPos pos, BlockState state, Block block) {
                 if (block instanceof BioluminescentMycelialCapBlock) {
                     boolean mature = state.hasProperty(BioluminescentMycelialCapBlock.MATURE)
                             && state.getValue(BioluminescentMycelialCapBlock.MATURE);
@@ -462,6 +463,10 @@ public final class MycelialTopCompat {
                     boolean ready =
                             state.hasProperty(RootSapMossBlock.SAP_READY) && state.getValue(RootSapMossBlock.SAP_READY);
                     return ready ? "jade.mycelialmind.root_sap_moss_ready" : "jade.mycelialmind.root_sap_moss_depleted";
+                }
+                if (block instanceof LuminescentAmberVeinBlock) {
+                    boolean linked = LuminescentAmberVeinBlock.hasAdjacentSymbioticAnchor(level, pos);
+                    return linked ? "jade.mycelialmind.amber_vein_linked" : "jade.mycelialmind.amber_vein_idle";
                 }
                 return null;
             }

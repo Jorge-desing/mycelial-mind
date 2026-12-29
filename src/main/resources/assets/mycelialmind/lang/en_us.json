@@ -1574,6 +1574,8 @@
   "jade.mycelialmind.bench_output": "Synthesizing: %s",
   "jade.mycelialmind.bench_ready": "Synaptic Synthesis: Ready for Reagents",
   "jade.mycelialmind.bench_tier": "Lab Tier %d",
+  "jade.mycelialmind.amber_vein_linked": "Resonant Amber: Linked to Symbiotic Anchor (Active Sap)",
+  "jade.mycelialmind.amber_vein_idle": "Resonant Amber: Dormant (Needs Adjacent Symbiotic Anchor)",
   "jade.mycelialmind.bloom_anchored": "Garden Aura: Anchored (Indefinite)",
   "jade.mycelialmind.bloom_needs_soil": "Garden Aura: Dormant (Needs Mycelial Soil/Pylon/Nexus)",
   "jade.mycelialmind.bloom_soil_ok": "Garden Aura: Fertile (6 pulses/cycle)",
