@@ -29,7 +29,7 @@ Usa esta skill para elegir la capa de prueba adecuada en **futuras funciones y c
 | **ArchUnit (`archTest`)** | Cero `net.minecraft.client.*` en común, aislamiento `compat/*` | Bytecode `build/classes/java/main` | `MycelialArchitectureTest.java` |
 | **DataGen & Compat** | Cero solapamientos `generated` vs `main`, 100% cobertura, DataMaps, packs | JUnit sobre recursos y registros puros | `DataGenIntegrityTest`, `ModCompatTest`, `NeoForgeNativeIntegrationTest` |
 | **NeoForge `@GameTest`** | Bloques, entidades, IA viva, chunks, mixins, recetas in-world | `GameTestServer` aislado (`-PisolatedGameTests=true`) | `src/main/java/com/alex/mycelialmind/test/` (`../neoforge-gametest/SKILL.md`) |
-| **Studios Python** | Motores procedurales de modelos (`58`), texturas (`42`), partículas (`6`), sonido v9 (`25`), códice (`5`) | `unittest` Python | `scripts/*_studio/tests/` |
+| **Studios Python** | Motores procedurales de modelos (`61`), texturas (`42`), partículas (`6`), sonido v9 (`25`), códice (`5`) | `unittest` Python | `scripts/*_studio/tests/` |
 | **JMH** | Regresiones de rendimiento en `HomeostasisMap`, `VoxelVisited`, `util/perf/` | JMH fork aislado (`runPerfJmh`/`runJmh`) | `src/jmh/java/com/alex/mycelialmind/` |
 | **Pitest** | Calidad de aserciones JUnit por mutación | Gradle `pitest` bajo demanda | `build.gradle` (`pitest`) |
 
