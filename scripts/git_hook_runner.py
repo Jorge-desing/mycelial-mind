@@ -377,6 +377,26 @@ def run_pre_commit(
         )
         return 1
 
+    if diff_text:
+        from scripts import deslop_check
+
+        copy_errors, copy_warnings = deslop_check.scan_copywriting_diff(diff_text)
+        if copy_errors:
+            details = "\n  - ".join(f"{e.file}:{e.line} ({e.rule})" for e in copy_errors[:8])
+            print(
+                "[git-hook] BLOCKED: antislop-copywriting R-02 violation (em dash `—` forbidden in lang/docs):\n  - "
+                + details,
+                file=sys.stderr,
+            )
+            return 1
+        if copy_warnings:
+            print(
+                f"[git-hook] ADVISORY (antislop-copywriting): {len(copy_warnings)} warning(s) in staged lang/docs:",
+                file=sys.stderr,
+            )
+            for w in copy_warnings[:8]:
+                print(f"  - {w.file}:{w.line} [{w.rule}] {w.message}", file=sys.stderr)
+
     steps: list[tuple[str, list[str], dict[str, str] | None]] = []
     if plan["run_skills_check"]:
         steps.append(("validate_agent_skills", [sys.executable, "scripts/validate_agent_skills.py"], None))

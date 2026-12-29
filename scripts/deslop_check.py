@@ -56,6 +56,13 @@ _PY_BROAD_EXCEPT_RE = re.compile(r"^\s*except(?:\s+(?:Exception|BaseException))?
 _JAVA_EMPTY_CATCH_RE = re.compile(
     r"\bcatch\s*\(\s*(?:Exception|Throwable)\s+[A-Za-z_][A-Za-z0-9_]*\s*\)\s*\{\s*\}"
 )
+_COPY_ROOT_DOCS = frozenset({"README.md", "CONTRIBUTING.md", "SECURITY.md"})
+_COPY_EM_DASH = "\u2014"
+_COPY_BUZZWORD_RE = re.compile(
+    r"\b(?:ai[- ]powered|next[- ]generation|cutting[- ]edge|game[- ]changer|seamless|revolutionary|unlock the power|let's dive in|i hope this helps|as of my last update)\b",
+    re.IGNORECASE,
+)
+_MD_HEADING_EMOJI_RE = re.compile(r"^\s*(?:#{1,6}|[-*])\s*[\u2705\U0001f680\U0001f512\U0001f527\U0001f4a1\u2728\U0001f525]")
 _JAVA_PASSTHROUGH_SIG_RE = re.compile(
     r"^\s*private\s+(?:static\s+)?[A-Za-z0-9_<>\[\],\s.?]+\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)\s*\{"
 )
@@ -91,6 +98,116 @@ def is_inspectable_path(rel_path: str) -> bool:
     if norm.endswith((".py", ".ps1")):
         return norm.startswith("scripts/")
     return False
+
+
+def is_copywriting_path(rel_path: str) -> bool:
+    """Return True if `rel_path` is user-facing lang JSON or Markdown documentation."""
+    norm = _normalize_rel(rel_path)
+    if not norm or norm == "/dev/null" or "book_export/" in norm:
+        return False
+    if norm in _COPY_ROOT_DOCS:
+        return True
+    if norm.startswith("src/main/resources/assets/mycelialmind/lang/") and norm.endswith(".json"):
+        return True
+    if norm.startswith("docs/") and norm.endswith(".md"):
+        return True
+    return False
+
+
+def scan_copywriting_diff(diff_text: str) -> tuple[list[DeslopFinding], list[DeslopFinding]]:
+    """Scan added lines in lang/docs diffs for R-02 em dashes (errors) and R-16 buzzwords/emoji (warnings)."""
+    added_by_file = _parse_added_lines(diff_text)
+    errors: list[DeslopFinding] = []
+    warnings: list[DeslopFinding] = []
+    for rel_path, added_entries in sorted(added_by_file.items()):
+        if not is_copywriting_path(rel_path):
+            continue
+        is_md = rel_path.endswith(".md")
+        for lineno, line_text in added_entries:
+            snippet = line_text.strip()[:120]
+            if _COPY_EM_DASH in line_text:
+                errors.append(
+                    DeslopFinding(
+                        file=rel_path,
+                        line=lineno,
+                        rule="em_dash_copywriting",
+                        severity="error",
+                        message="R-02 (antislop-copywriting): remove em dash (`—`) and use comma, period, colon, or parentheses.",
+                        snippet=snippet,
+                    )
+                )
+            if _COPY_BUZZWORD_RE.search(line_text):
+                warnings.append(
+                    DeslopFinding(
+                        file=rel_path,
+                        line=lineno,
+                        rule="copywriting_buzzword",
+                        severity="warn",
+                        message="R-16 (antislop-copywriting): replace AI buzzword or chatbot phrase with specific language.",
+                        snippet=snippet,
+                    )
+                )
+            if is_md and _MD_HEADING_EMOJI_RE.match(line_text):
+                warnings.append(
+                    DeslopFinding(
+                        file=rel_path,
+                        line=lineno,
+                        rule="copywriting_emoji",
+                        severity="warn",
+                        message="R-36 (antislop-copywriting): remove decorative emoji from Markdown heading or bullet.",
+                        snippet=snippet,
+                    )
+                )
+    return errors, warnings
+
+
+def _check_overexplained_comment_blocks(
+    rel_path: str,
+    file_text: str,
+    added_linenos: set[int],
+) -> list[DeslopFinding]:
+    """Flag added runs of 4+ consecutive single-line comments (antislop-code advisory)."""
+    ext = Path(rel_path).suffix.lower()
+    prefix = "//" if ext == ".java" else "#"
+    lines = file_text.splitlines()
+    findings: list[DeslopFinding] = []
+    run_start: int | None = None
+    run_len = 0
+    for idx, raw_line in enumerate(lines, start=1):
+        stripped = raw_line.lstrip()
+        is_single_comment = stripped.startswith(prefix) and not (ext != ".java" and idx == 1 and stripped.startswith("#!"))
+        if is_single_comment and idx > 10:
+            if run_start is None:
+                run_start = idx
+                run_len = 1
+            else:
+                run_len += 1
+        else:
+            if run_start is not None and run_len >= 4 and any(run_start <= ln < idx for ln in added_linenos):
+                findings.append(
+                    DeslopFinding(
+                        file=rel_path,
+                        line=run_start,
+                        rule="overexplained_comment_block",
+                        severity="warn",
+                        message=f"antislop-code: {run_len}-line comment block; trim to 1-2 lines capturing the core constraint.",
+                        snippet=lines[run_start - 1].strip()[:120],
+                    )
+                )
+            run_start = None
+            run_len = 0
+    if run_start is not None and run_len >= 4 and any(run_start <= ln <= len(lines) for ln in added_linenos):
+        findings.append(
+            DeslopFinding(
+                file=rel_path,
+                line=run_start,
+                rule="overexplained_comment_block",
+                severity="warn",
+                message=f"antislop-code: {run_len}-line comment block; trim to 1-2 lines capturing the core constraint.",
+                snippet=lines[run_start - 1].strip()[:120],
+            )
+        )
+    return findings
 
 
 def is_boundary_sensitive(rel_path: str) -> bool:
@@ -425,6 +542,7 @@ def scan_diff_text(diff_text: str, repo_root: Path) -> tuple[list[DeslopFinding]
                 findings.extend(_check_python_ast_and_catches(rel_path, file_text, added_linenos, boundary_sensitive))
             elif ext == ".java":
                 findings.extend(_check_java_catches_and_wrappers(rel_path, file_text, added_linenos, boundary_sensitive))
+            findings.extend(_check_overexplained_comment_blocks(rel_path, file_text, added_linenos))
 
     deduped: list[DeslopFinding] = []
     seen: set[tuple[str, int, str]] = set()

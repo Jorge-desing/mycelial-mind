@@ -726,6 +726,11 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             git_hook_runner.run_pre_commit(staged_files=["scripts/leak.py"], staged_diff=secret_diff),
             1,
         )
+        em_dash_diff = "+++ b/docs/guide.md\n@@ -0,0 +1,1 @@\n+Fast \u2014 bad\n"
+        self.assertEqual(
+            git_hook_runner.run_pre_commit(staged_files=["docs/guide.md"], staged_diff=em_dash_diff),
+            1,
+        )
 
         with patch.object(git_hook_runner, "_execute_step", return_value=False) as spotless_fail_mock:
             self.assertEqual(git_hook_runner.run_pre_commit(staged_files=["src/test/java/BarTest.java"]), 1)

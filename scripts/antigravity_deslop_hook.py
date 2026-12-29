@@ -33,10 +33,12 @@ _PATH_HINT_RES = (
 )
 
 _SESSION_REMINDER = (
-    "Puerta automática `deslop` activa en Antigravity: antes de cualquier `git commit` con cambios en "
+    "Puerta automática `deslop`/`antislop` activa en Antigravity: antes de cualquier `git commit` con cambios en "
     "Java/Python/PowerShell, ejecuta `.agents/skills/deslop/SKILL.md` (`run_deslop_check` en CodeMode o "
-    "`task deslop:check` + revisión semántica del diff contra `main`). `PreToolUse` bloqueará `git commit` "
-    "si hay hallazgos o si el diff actual no ha sido revisado (bypass explícito solo con `--no-verify`)."
+    "`task deslop:check` + revisión semántica del diff contra `main`). Para barridos Java profundos usa `/clean-slop`; "
+    "para UI (`client/screen/`, `client/hud/`), `lang/*.json`, `docs/` o comentarios aplica `antislop` "
+    "(`antislop-code`, `antislop-copywriting`). `PreToolUse` bloqueará `git commit` si hay hallazgos, rayas `—` "
+    "(R-02) en copy/docs o falta el sello de revisión (bypass explícito solo con `--no-verify`)."
 )
 
 
@@ -300,6 +302,21 @@ def _post_tool_use_succeeded(payload: dict[str, Any]) -> bool:
     return True
 
 
+def _get_raw_diff(
+    repo_root: Path,
+    *,
+    staged_only: bool,
+    paths: Sequence[str] | None = None,
+) -> str:
+    """Return raw unified=0 diff text for the target commit scope."""
+    path_args = ["--", *paths] if paths else []
+    if staged_only:
+        res = _run_git(["diff", "--cached", "--unified=0", "--no-color", *path_args], repo_root)
+        return res.stdout if res.returncode == 0 else ""
+    res_working = _run_git(["diff", "--unified=0", "--no-color", "HEAD", *path_args], repo_root)
+    return res_working.stdout if res_working.returncode == 0 else ""
+
+
 def _get_inspectable_diff_info(
     repo_root: Path,
     *,
@@ -433,6 +450,19 @@ def _handle_pre_tool_use(payload: dict[str, Any]) -> dict[str, Any]:
         inspectable, current_hash = _get_inspectable_diff_info(target_root, staged_only=False, paths=scope_paths)
     else:
         inspectable, current_hash = _get_inspectable_diff_info(target_root, staged_only=False)
+
+    copy_diff = _get_raw_diff(target_root, staged_only=use_staged_only, paths=scope_paths)
+    copy_errors, _ = deslop_check.scan_copywriting_diff(copy_diff)
+    if copy_errors:
+        preview = "; ".join(f"{e.file}:{e.line} ({e.rule})" for e in copy_errors[:5])
+        return {
+            "decision": "deny",
+            "reason": (
+                f"Puerta antislop-copywriting (R-02): se detectaron {len(copy_errors)} raya(s) `—` "
+                f"en copy/docs ({preview}). Sustitúyelas por coma, punto, dos puntos o paréntesis "
+                "antes de hacer `git commit` (o usa `--no-verify` solo ante excepción justificada)."
+            ),
+        }
 
     if not inspectable:
         return {"decision": "allow"}

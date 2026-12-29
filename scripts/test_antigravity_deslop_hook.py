@@ -293,6 +293,34 @@ class AntigravityDeslopHookTests(unittest.TestCase):
             self.assertNotIn("redundant_comment_tell", res["reason"])
             self.assertIn("SKILL.md", res["reason"])
 
+    def test_pre_tool_use_blocks_em_dash_in_lang_and_docs(self) -> None:
+        with patch.dict(os.environ, _clean_git_env(), clear=True), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            art_dir = Path(tmp) / "artifacts"
+            root.mkdir()
+            art_dir.mkdir()
+
+            subprocess.run(["git", "init", "-b", "main"], cwd=root, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=root, check=True, capture_output=True)
+            subprocess.run(["git", "config", "user.name", "Tester"], cwd=root, check=True, capture_output=True)
+
+            readme = root / "README.md"
+            readme.write_text("# Init\n", encoding="utf-8")
+            subprocess.run(["git", "add", "README.md"], cwd=root, check=True, capture_output=True)
+            subprocess.run(["git", "commit", "-m", "init"], cwd=root, check=True, capture_output=True)
+
+            readme.write_text("# Init\nFast \u2014 broken rule\n", encoding="utf-8")
+            subprocess.run(["git", "add", "README.md"], cwd=root, check=True, capture_output=True)
+            res = antigravity_deslop_hook.handle_hook_event({
+                "hookEventName": "PreToolUse",
+                "conversationId": "conv-copy",
+                "artifactDirectoryPath": str(art_dir),
+                "cwd": str(root),
+                "toolCall": {"name": "run_command", "args": {"CommandLine": "git commit -m 'docs'"}},
+            })
+            self.assertEqual(res["decision"], "deny")
+            self.assertIn("em_dash_copywriting", res["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()

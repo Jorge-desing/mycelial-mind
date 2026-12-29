@@ -166,6 +166,46 @@ class DeslopCheckTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 deslop_check.resolve_allowed_worktree(root, str(root.parent / "outside-wt"))
 
+    def test_copywriting_and_overexplained_comment_rules(self) -> None:
+        self.assertTrue(deslop_check.is_copywriting_path("src/main/resources/assets/mycelialmind/lang/es_es.json"))
+        self.assertTrue(deslop_check.is_copywriting_path("docs/guide.md"))
+        self.assertTrue(deslop_check.is_copywriting_path("README.md"))
+        self.assertFalse(deslop_check.is_copywriting_path("docs/codex/book_export/native/foo.json"))
+        self.assertFalse(deslop_check.is_copywriting_path("scripts/tool.py"))
+
+        copy_diff = "\n".join([
+            "+++ b/src/main/resources/assets/mycelialmind/lang/en_us.json",
+            "@@ -0,0 +1,2 @@",
+            '+  "item.test": "Fast \u2014 seamless tool",',
+            '+  "item.ok": "Clean tooltip",',
+            "+++ b/docs/notes.md",
+            "@@ -0,0 +1,1 @@",
+            "+## \U0001f680 Launch",
+        ])
+        errors, warnings = deslop_check.scan_copywriting_diff(copy_diff)
+        self.assertEqual([(e.file, e.line, e.rule) for e in errors], [
+            ("src/main/resources/assets/mycelialmind/lang/en_us.json", 1, "em_dash_copywriting")
+        ])
+        warn_rules = {(w.file, w.rule) for w in warnings}
+        self.assertIn(("src/main/resources/assets/mycelialmind/lang/en_us.json", "copywriting_buzzword"), warn_rules)
+        self.assertIn(("docs/notes.md", "copywriting_emoji"), warn_rules)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            py_file = root / "scripts" / "verbose.py"
+            py_file.parent.mkdir(parents=True, exist_ok=True)
+            lines = ["# header\n"] * 10 + [
+                "# line one\n",
+                "# line two\n",
+                "# line three\n",
+                "# line four\n",
+                "x = 1\n",
+            ]
+            py_file.write_text("".join(lines), encoding="utf-8")
+            diff_text = "+++ b/scripts/verbose.py\n@@ -0,0 +11,4 @@\n+# line one\n+# line two\n+# line three\n+# line four\n"
+            findings, _ = deslop_check.scan_diff_text(diff_text, root)
+            self.assertTrue(any(f.rule == "overexplained_comment_block" for f in findings))
+
 
 if __name__ == "__main__":
     unittest.main()
