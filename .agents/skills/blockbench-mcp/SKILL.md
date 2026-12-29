@@ -13,8 +13,17 @@ Skill consolidada y adaptada desde `jasonjgardner/blockbench-mcp-project` para o
 
 ## 1. Servidores MCP Disponibles
 
-- **`blockbench` (HTTP `http://localhost:3000/bb-mcp`):** conecta con una instancia abierta de Blockbench Desktop que tenga activo `blockbench-mcp-plugin`. Ideal para vista previa en vivo, inspección visual y capturas.
-- **`blockbench-headless` (stdio vía `npx -y https://github.com/jasonjgardner/blockbench-mcp-plugin/archive/refs/tags/v1.11.0.tar.gz`):** ejecuta herramientas MCP sin abrir Blockbench Desktop. Ideal para generación, inspección o exportación automatizada desde el agente.
+- **`blockbench` (HTTP `http://localhost:3000/bb-mcp`):** conecta con una instancia abierta de Blockbench Desktop (`5.2.4`) que tenga activo `blockbench-mcp-plugin` (`%APPDATA%\Blockbench\plugins\mcp.js`, v1.11.0). En la primera ejecución tras instalar el archivo, regístralo una sola vez en **File → Plugins → Load Plugin from File** (o desde URL `https://jasonjgardner.github.io/blockbench-mcp-plugin/mcp.js`).
+- **`blockbench-headless` (stdio vía `npx -y https://github.com/jasonjgardner/blockbench-mcp-plugin/archive/refs/tags/v1.11.0.tar.gz`):** ejecuta herramientas MCP sin abrir Blockbench Desktop (incluye validación y render WebGPU headless `three-blockbench` + Dawn).
+
+## 1.5 Exportación Completa del Mod (`94` `.bbmodel`)
+
+- `python scripts/model_studio/build_models.py --all` exporta automáticamente:
+  - **20 entidades** (`modded_entity`) en `scripts/model_studio/exports/blockbench/<id>.bbmodel` (+ `.geo.json`). Los 3 jefes y 2 mayores (`spore_behemoth`, `hive_core`, `apex_matriarch`, `goliath_carrier`, `colony_warden`) incluyen clips `idle`, `walk`, `attack` y `phase_shift`/`rally`; los otros 15 incluyen `idle` garantizado.
+  - **32 bloques 3D** y **42 ítems 3D** (`java_block`, incluyendo modelos manuales como `root_cap_shelf`) en `scripts/model_studio/exports/blockbench/{blocks,items}/<id>.bbmodel` con texturas `mycelialmind:` embebidas y perfiles `display`.
+  - **Índice global:** `scripts/model_studio/exports/blockbench/manifest.json`.
+- **Contact sheets 6-vistas:** `python scripts/model_studio/render_bbmodel_sheets.py --size 256 --workers 3` genera `contact_sheets/{entities,blocks,items}/<id>.png` usando el runtime cacheado en `%LOCALAPPDATA%\blockbench-mcp-headless\render\cli.mjs`.
+- **Pruebas:** `scripts/model_studio/tests/test_bbmodel_exports.py` valida conteos, huesos animados, texturas embebidas y formato.
 
 ## 2. Descubrimiento Obligatorio Antes de Editar
 

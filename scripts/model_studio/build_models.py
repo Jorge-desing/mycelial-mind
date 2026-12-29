@@ -7,11 +7,17 @@ import json
 import os
 import sys
 
+from pathlib import Path
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-from scripts.model_studio.bbmodel_exporter import export_bbmodel_dict, export_bedrock_geo_dict
+from scripts.model_studio.bbmodel_exporter import (
+    export_all_block_item_bbmodels,
+    export_bbmodel_dict,
+    export_bedrock_geo_dict,
+)
 from scripts.model_studio.block_item_3d import emit_block_and_item_3d_models
 from scripts.model_studio.entity_specs import validate_models
 from scripts.model_studio.java_emitter import emit_java_model
@@ -48,6 +54,7 @@ def build_all(check_only: bool = False) -> None:
         raise SystemExit(f"Model contract validation failed with {len(report['errors'])} error(s)")
     _print_metrics(models)
     manifest = {}
+    bb_entities = []
 
     for m in models:
         cubes_meta = pack_model_uvs(m)
@@ -64,10 +71,23 @@ def build_all(check_only: bool = False) -> None:
             with open(out_java, "w", encoding="utf-8") as f:
                 f.write(java_src)
             os.makedirs(BBMODEL_DIR, exist_ok=True)
+            bb_dict = export_bbmodel_dict(m)
             with open(os.path.join(BBMODEL_DIR, f"{m.registry_id}.bbmodel"), "w", encoding="utf-8") as f:
-                json.dump(export_bbmodel_dict(m), f, indent=2)
+                json.dump(bb_dict, f, indent=2)
             with open(os.path.join(BBMODEL_DIR, f"{m.registry_id}.geo.json"), "w", encoding="utf-8") as f:
                 json.dump(export_bedrock_geo_dict(m), f, indent=2)
+            bb_entities.append({
+                "id": m.registry_id,
+                "class_name": m.class_name,
+                "format": "modded_entity",
+                "file": f"{m.registry_id}.bbmodel",
+                "geo_file": f"{m.registry_id}.geo.json",
+                "tex_size": list(m.tex_size),
+                "elements": len(bb_dict["elements"]),
+                "textures": len(bb_dict["textures"]),
+                "embedded_textures": sum(1 for t in bb_dict["textures"] if t.get("source")),
+                "animations": [a["name"] for a in bb_dict.get("animations", [])],
+            })
 
     num_blocks, num_items = emit_block_and_item_3d_models(check_only=check_only)
     if not check_only:
@@ -76,7 +96,26 @@ def build_all(check_only: bool = False) -> None:
                 manifest[alias_id] = dict(manifest[base_id])
         with open(MANIFEST_PATH, "w", encoding="utf-8") as f:
             json.dump(manifest, f, indent=2)
-        print(f"Emitted {len(models)} EntityModels, {num_blocks} 3D blocks, {num_items} 3D items, and UV manifest: {MANIFEST_PATH}")
+        bb_world = export_all_block_item_bbmodels(Path(BBMODEL_DIR))
+        bb_manifest = {
+            "format_version": "4.10",
+            "counts": {
+                "entities": len(bb_entities),
+                "blocks": len(bb_world["blocks"]),
+                "items": len(bb_world["items"]),
+                "total": len(bb_entities) + len(bb_world["blocks"]) + len(bb_world["items"]),
+            },
+            "entities": bb_entities,
+            "blocks": bb_world["blocks"],
+            "items": bb_world["items"],
+        }
+        with open(os.path.join(BBMODEL_DIR, "manifest.json"), "w", encoding="utf-8") as f:
+            json.dump(bb_manifest, f, indent=2)
+        print(
+            f"Emitted {len(models)} EntityModels, {num_blocks} 3D blocks, {num_items} 3D items, "
+            f"{bb_manifest['counts']['total']} .bbmodel files ({len(bb_world['blocks'])} blocks, {len(bb_world['items'])} items), "
+            f"and UV manifest: {MANIFEST_PATH}"
+        )
     else:
         print(f"Checked {len(models)} EntityModels, {num_blocks} 3D blocks, {num_items} 3D items: 0 UV overlaps, all bounds valid, evolution budgets met.")
 

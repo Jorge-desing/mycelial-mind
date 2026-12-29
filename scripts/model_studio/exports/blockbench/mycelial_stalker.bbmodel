@@ -5111,7 +5111,7 @@
               ],
               "time": 0.0,
               "interpolation": "smooth",
-              "uuid": "7f988d73-f1ed-55bf-b2c8-a234f1995dcf"
+              "uuid": "35dc70dd-c405-548f-ab5a-45987d8b5e9a"
             },
             {
               "channel": "rotation",
@@ -5124,7 +5124,7 @@
               ],
               "time": 1.0,
               "interpolation": "smooth",
-              "uuid": "886f02c7-0601-5b99-9ecd-76be1f53bb56"
+              "uuid": "d73cd87a-f33f-5ec9-8477-0052267ab724"
             },
             {
               "channel": "rotation",
@@ -5137,7 +5137,7 @@
               ],
               "time": 2.0,
               "interpolation": "smooth",
-              "uuid": "282ac173-127a-5495-8658-961dc7818d1b"
+              "uuid": "72cdee23-26fd-5ca2-af43-348828fbc604"
             }
           ]
         }
