@@ -1141,4 +1141,63 @@ class HiveWorldgenAndTerrainUnitTest {
                 com.alex.mycelialmind.world.SinkholeEcosystemEngine.selectCavernFloraBlockId(
                         com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
     }
+
+    @Test
+    void outbreakFeatureAdaptsRimAndFloraByBiomeEpigeneticsAndDoctrine() {
+        assertEquals(
+                "mycelialmind:chitin_pillar",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakRimBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH,
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                "mycelialmind:luminescent_amber_vein",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakRimBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                "minecraft:moss_block",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakRimBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH,
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                "minecraft:sculk",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakRimBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_DARK,
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                "mycelialmind:root_sap_moss",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakRimBlockId(
+                        com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY));
+
+        assertEquals(
+                "mycelialmind:mycelial_arch_brick",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakFloraBlockId(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT,
+                        2));
+        assertEquals(
+                "mycelialmind:spore_bulb",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakFloraBlockId(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+                        4));
+        assertEquals(
+                "mycelialmind:spore_vent",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakFloraBlockId(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+                        2));
+        assertEquals(
+                "mycelialmind:bioluminescent_mycelial_cap",
+                com.alex.mycelialmind.world.TerrainPlacementPolicy.selectOutbreakFloraBlockId(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+                        4));
+    }
 }

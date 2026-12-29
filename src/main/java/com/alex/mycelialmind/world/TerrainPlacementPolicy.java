@@ -1,7 +1,9 @@
 package com.alex.mycelialmind.world;
 
 import com.alex.mycelialmind.MycelialMind;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
@@ -684,6 +686,66 @@ public final class TerrainPlacementPolicy {
             return CaveBiomeDegradeStyle.BASALT_DELTAS;
         }
         return CaveBiomeDegradeStyle.TEMPERATE;
+    }
+
+    public static String selectOutbreakRimBlockId(
+            CaveBiomeDegradeStyle style, StratumMode stratumMode, HiveDoctrine doctrine) {
+        if (stratumMode == StratumMode.CAUTERIZED_SCAR) {
+            return "mycelialmind:chitin_pillar";
+        }
+        if (stratumMode == StratumMode.HYPER_SATURATED) {
+            return "mycelialmind:luminescent_amber_vein";
+        }
+        if (style != null) {
+            switch (style) {
+                case LUSH -> {
+                    return "minecraft:moss_block";
+                }
+                case DRIPSTONE -> {
+                    return "minecraft:dripstone_block";
+                }
+                case DEEP_DARK -> {
+                    return "minecraft:sculk";
+                }
+                case DEEP_MYCELIUM -> {
+                    return "mycelialmind:mycelial_arch_brick";
+                }
+                default -> {}
+            }
+        }
+        if (doctrine == null) {
+            return "mycelialmind:mycelial_stone";
+        }
+        return switch (doctrine) {
+            case SIEGE_ASSAULT -> "mycelialmind:chitin_pillar";
+            case RECOVERY -> "mycelialmind:root_sap_moss";
+            case ADAPTIVE_HUNT -> "mycelialmind:creeping_mycelium";
+            case DORMANT, FORAGING -> "mycelialmind:mycelial_stone";
+        };
+    }
+
+    public static String selectOutbreakFloraBlockId(StratumMode stratumMode, HiveDoctrine doctrine, int distance) {
+        if (stratumMode == StratumMode.CAUTERIZED_SCAR) {
+            return "mycelialmind:mycelial_arch_brick";
+        }
+        if (stratumMode == StratumMode.HYPER_SATURATED) {
+            return "mycelialmind:spore_bulb";
+        }
+        if (doctrine != null) {
+            switch (doctrine) {
+                case SIEGE_ASSAULT -> {
+                    return "mycelialmind:spore_vent";
+                }
+                case RECOVERY -> {
+                    return "mycelialmind:root_sap_moss";
+                }
+                case ADAPTIVE_HUNT -> {
+                    return "mycelialmind:spore_bulb";
+                }
+                default -> {}
+            }
+        }
+        return distance == 2 ? "mycelialmind:spore_vent" : "mycelialmind:bioluminescent_mycelial_cap";
     }
 
     /**

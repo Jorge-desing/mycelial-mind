@@ -3300,4 +3300,70 @@ public final class WorldgenAndOutbreakGameTests {
                 "DORMANT sinkhole cavern flora must select BIOLUMINESCENT_MYCELIAL_CAP.");
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "worldgen_outbreak_adaptation")
+    public static void outbreakFeatureSelectsBiomeEpigeneticAndDoctrineBlockStates(GameTestHelper helper) {
+        helper.assertTrue(
+                MycelialOutbreakFeature.selectOutbreakRimState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode
+                                        .CAUTERIZED_SCAR,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(ModBlocks.CHITIN_PILLAR.get()),
+                "CAUTERIZED_SCAR outbreak rim must vitrify into CHITIN_PILLAR.");
+        helper.assertTrue(
+                MycelialOutbreakFeature.selectOutbreakRimState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.TEMPERATE,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode
+                                        .HYPER_SATURATED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(ModBlocks.LUMINESCENT_AMBER_VEIN.get()),
+                "HYPER_SATURATED outbreak rim must select LUMINESCENT_AMBER_VEIN.");
+        helper.assertTrue(
+                MycelialOutbreakFeature.selectOutbreakRimState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.LUSH,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(Blocks.MOSS_BLOCK),
+                "LUSH outbreak rim must select MOSS_BLOCK.");
+        helper.assertTrue(
+                MycelialOutbreakFeature.selectOutbreakRimState(
+                                com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle.DEEP_DARK,
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(Blocks.SCULK),
+                "DEEP_DARK outbreak rim must select SCULK.");
+
+        helper.assertTrue(
+                MycelialOutbreakFeature.selectOutbreakFloraState(
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode
+                                        .CAUTERIZED_SCAR,
+                                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT,
+                                2)
+                        .is(ModBlocks.MYCELIAL_ARCH_BRICK.get()),
+                "CAUTERIZED_SCAR outbreak flora must vitrify into MYCELIAL_ARCH_BRICK.");
+        helper.assertTrue(
+                MycelialOutbreakFeature.selectOutbreakFloraState(
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode
+                                        .HYPER_SATURATED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
+                                4)
+                        .is(ModBlocks.SPORE_BULB.get()),
+                "HYPER_SATURATED outbreak flora must select SPORE_BULB.");
+        helper.assertTrue(
+                MycelialOutbreakFeature.selectOutbreakFloraState(
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT,
+                                4)
+                        .is(ModBlocks.SPORE_VENT.get()),
+                "SIEGE_ASSAULT outbreak flora must select SPORE_VENT.");
+        helper.assertTrue(
+                MycelialOutbreakFeature.selectOutbreakFloraState(
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY,
+                                2)
+                        .is(ModBlocks.ROOT_SAP_MOSS.get()),
+                "RECOVERY outbreak flora must select ROOT_SAP_MOSS.");
+        helper.succeed();
+    }
 }

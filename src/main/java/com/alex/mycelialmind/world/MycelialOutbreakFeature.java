@@ -1,7 +1,13 @@
 package com.alex.mycelialmind.world;
 
+import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.world.TerrainPlacementPolicy.CaveBiomeDegradeStyle;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode;
 import com.alex.mycelialmind.world.structure.StructureProgressionPolicy;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
@@ -106,13 +112,70 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
+    public static BlockState selectOutbreakRimState(
+            CaveBiomeDegradeStyle style, StratumMode stratumMode, HiveDoctrine doctrine) {
+        return switch (TerrainPlacementPolicy.selectOutbreakRimBlockId(style, stratumMode, doctrine)) {
+            case "mycelialmind:chitin_pillar" -> ModBlocks.CHITIN_PILLAR.get().defaultBlockState();
+            case "mycelialmind:luminescent_amber_vein" -> ModBlocks.LUMINESCENT_AMBER_VEIN
+                    .get()
+                    .defaultBlockState();
+            case "minecraft:moss_block" -> Blocks.MOSS_BLOCK.defaultBlockState();
+            case "minecraft:dripstone_block" -> Blocks.DRIPSTONE_BLOCK.defaultBlockState();
+            case "minecraft:sculk" -> Blocks.SCULK.defaultBlockState();
+            case "mycelialmind:mycelial_arch_brick" -> ModBlocks.MYCELIAL_ARCH_BRICK
+                    .get()
+                    .defaultBlockState();
+            case "mycelialmind:root_sap_moss" -> ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState();
+            case "mycelialmind:creeping_mycelium" -> ModBlocks.CREEPING_MYCELIUM
+                    .get()
+                    .defaultBlockState();
+            default -> ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
+        };
+    }
+
+    public static BlockState selectOutbreakFloraState(StratumMode stratumMode, HiveDoctrine doctrine, int distance) {
+        return switch (TerrainPlacementPolicy.selectOutbreakFloraBlockId(stratumMode, doctrine, distance)) {
+            case "mycelialmind:mycelial_arch_brick" -> ModBlocks.MYCELIAL_ARCH_BRICK
+                    .get()
+                    .defaultBlockState();
+            case "mycelialmind:spore_bulb" -> ModBlocks.SPORE_BULB.get().defaultBlockState();
+            case "mycelialmind:spore_vent" -> ModBlocks.SPORE_VENT.get().defaultBlockState();
+            case "mycelialmind:root_sap_moss" -> ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState();
+            default -> ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get().defaultBlockState();
+        };
+    }
+
     static void buildFissure(WorldGenLevel level, BlockPos center, RandomSource random, boolean underground) {
+        CaveBiomeDegradeStyle style = TerrainPlacementPolicy.classifyCaveBiomeStyle(level.getBiome(center));
+        StratumMode stratumMode = StratumMode.BALANCED;
+        HiveDoctrine doctrine = HiveDoctrine.DORMANT;
+        if (level.getLevel() instanceof ServerLevel serverLevel) {
+            doctrine = HiveBlackboard.getDoctrine(serverLevel);
+            if (MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED)
+                    && serverLevel.hasChunkAt(center)) {
+                stratumMode = EpigeneticStratumProcessor.resolveStratumMode(
+                        ChunkEpigeneticsData.get(serverLevel, center), serverLevel.getGameTime());
+            }
+        }
+        BlockState rimState = selectOutbreakRimState(style, stratumMode, doctrine);
         Direction axis = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         Direction side = axis.getClockWise();
         int halfLength = 4 + random.nextInt(3);
         int bend = random.nextBoolean() ? 1 : -1;
         for (int sign : new int[] {-1, 1}) {
-            buildFissureArm(level, center, random, underground, axis, side, halfLength, bend, sign);
+            buildFissureArm(
+                    level,
+                    center,
+                    random,
+                    underground,
+                    axis,
+                    side,
+                    halfLength,
+                    bend,
+                    sign,
+                    rimState,
+                    stratumMode,
+                    doctrine);
         }
     }
 
@@ -125,7 +188,10 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
             Direction side,
             int halfLength,
             int bend,
-            int sign) {
+            int sign,
+            BlockState rimState,
+            StratumMode stratumMode,
+            HiveDoctrine doctrine) {
         int previousY = center.getY();
         for (int distance = 1; distance <= halfLength; distance++) {
             int shift = distance >= 3 ? bend : 0;
@@ -135,7 +201,7 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
                 break;
             }
             previousY = floor.getY();
-            carveFissureStep(level, floor, random, side, bend, sign, distance);
+            carveFissureStep(level, floor, random, side, bend, sign, distance, rimState, stratumMode, doctrine);
             if (underground && distance <= 3) {
                 placeFissureCeilingTendril(level, floor, random);
             }
@@ -149,10 +215,13 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
             Direction side,
             int bend,
             int sign,
-            int distance) {
+            int distance,
+            BlockState rimState,
+            StratumMode stratumMode,
+            HiveDoctrine doctrine) {
         carveFissureCell(level, floor, distance == 1 || (distance == 2 && random.nextBoolean()));
         carveFissureConnectorAndBranch(level, floor, side, bend, sign, distance);
-        placeFissureRimAndFlora(level, floor, side, sign, distance);
+        placeFissureRimAndFlora(level, floor, side, sign, distance, rimState, stratumMode, doctrine);
     }
 
     private static void carveFissureConnectorAndBranch(
@@ -172,25 +241,35 @@ public class MycelialOutbreakFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static void placeFissureRimAndFlora(
-            WorldGenLevel level, BlockPos floor, Direction side, int sign, int distance) {
-        placeFissureRimStone(level, floor.relative(side, sign == 1 ? -1 : 1));
+            WorldGenLevel level,
+            BlockPos floor,
+            Direction side,
+            int sign,
+            int distance,
+            BlockState rimState,
+            StratumMode stratumMode,
+            HiveDoctrine doctrine) {
+        placeFissureRimStone(
+                level,
+                floor.relative(side, sign == 1 ? -1 : 1),
+                ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
         BlockPos rim = floor.relative(side, sign == 1 ? 2 : -2);
-        if (placeFissureRimStone(level, rim) && distance % 2 == 0 && isOpenAirOrReplaceable(level, rim.above())) {
-            BlockState flora = (distance == 2
-                            ? ModBlocks.SPORE_VENT.get()
-                            : ModBlocks.BIOLUMINESCENT_MYCELIAL_CAP.get())
-                    .defaultBlockState();
-            level.setBlock(rim.above(), flora, 2);
+        BlockState outerRim =
+                distance % 2 == 0 ? rimState : ModBlocks.MYCELIAL_STONE.get().defaultBlockState();
+        if (placeFissureRimStone(level, rim, outerRim)
+                && distance % 2 == 0
+                && isOpenAirOrReplaceable(level, rim.above())) {
+            level.setBlock(rim.above(), selectOutbreakFloraState(stratumMode, doctrine, distance), 2);
         }
     }
 
-    private static boolean placeFissureRimStone(WorldGenLevel level, BlockPos pos) {
+    private static boolean placeFissureRimStone(WorldGenLevel level, BlockPos pos, BlockState state) {
         if (!isSafeToOverwrite(level, pos)
                 || !canReplaceGround(level.getBlockState(pos))
                 || !level.getFluidState(pos).isEmpty()) {
             return false;
         }
-        level.setBlock(pos, ModBlocks.MYCELIAL_STONE.get().defaultBlockState(), 2);
+        level.setBlock(pos, state, 2);
         return true;
     }
 
