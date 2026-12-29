@@ -68,6 +68,9 @@ _JAVA_FILTER_ROUTE_RULES: tuple[tuple[tuple[str, ...], str, str], ...] = (
     (("datagen/",), "DataGenIntegrityTest", ""),
     (("compat/",), "ModCompatTest", ""),
     (("worldgen/", "structure/"), "", "worldgen"),
+    (("blockbench", "Blockbench3dBlockModelsTest", "models/block/", "models/item/"), "Blockbench3dBlockModelsTest", "blockbench_3d_shapes"),
+    (("MycelialOutbreakEvent", "OutbreakNaturalGrowth", "OutbreakSurfaceEmergence", "MycelialOutbreakFeature", "SurfaceOutbreakFissure", "OutbreakNeoForgeApiTest"), "OutbreakNeoForgeApiTest", "worldgen"),
+    (("MycelialJadePlugin", "MycelialTopCompat"), "ModCompatTest", ""),
     (("homeostasis",), "HomeostasisPersistenceTest", "homeostasis"),
     (("util/perf/", "PerfPrimitivesUnitTest"), "PerfPrimitivesUnitTest", ""),
     (("expedition",), "PostMatriarchExpeditionRulesTest", "expedition_epigenetic_endgame"),
@@ -639,7 +642,7 @@ async def run_skill_dod(
     include_gametests: bool = False,
     test_filter: str = "",
 ) -> dict[str, Any]:
-    """Universal 15/15 skill Definition-of-Done runner dispatching any workspace skill via CodeMode."""
+    """Universal 16/16 skill Definition-of-Done runner dispatching any workspace skill via CodeMode."""
     if skill_name == "neoforge-modding":
         return await run_modding_dod(
             include_gradle=include_gradle,
@@ -693,7 +696,7 @@ async def run_skill_dod(
                     lambda: _s.run_gradle_task(
                         tasks=["runGameTestServer"],
                         isolated_gametests=True,
-                        test_filter=test_filter,
+                        gametest_filter=test_filter,
                     ),
                 )]
                 if include_gametests

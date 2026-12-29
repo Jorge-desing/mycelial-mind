@@ -36,6 +36,7 @@ async def _run_gradle_with_fallbacks(
     tail_lines: int,
     lock_wait_secs: float,
     gradle_home_mode: str = "auto",
+    custom_gradle_home: Path | None = None,
     build_retry_cmd: Callable[[bool, bool, bool], list[str]] | None = None,
 ) -> dict[str, Any]:
     """Run a Gradle or Verify-Mod command under the inter-process lock with lock, TLS JKS, and offline cache fallbacks."""
@@ -53,6 +54,8 @@ async def _run_gradle_with_fallbacks(
         force_local_home=init_local,
         force_global_home=init_global,
     )
+    if custom_gradle_home is not None:
+        initial_env["GRADLE_USER_HOME"] = str(custom_gradle_home)
     used_gradle_home = initial_env.get("GRADLE_USER_HOME") or (env_gradle_home if not init_global else None) or None
 
     try:
@@ -87,6 +90,8 @@ async def _run_gradle_with_fallbacks(
                     force_global_home=retry_force_global,
                     avoid_windows_root_tls=hit_tls,
                 )
+                if custom_gradle_home is not None:
+                    fallback_env["GRADLE_USER_HOME"] = str(custom_gradle_home)
                 res = await _s._run_subprocess_async(
                     retry_cmd,
                     env=fallback_env,
@@ -132,6 +137,7 @@ async def run_gradle_task(
     lock_wait_secs: float = 30.0,
     gradle_home: str = "auto",
     jmh_include: str = "",
+    gradle_user_home: str = "",
 ) -> dict[str, Any]:
     """Run allowlisted Gradle tasks; publishMods is restricted to a forced local dry-run.
 
@@ -143,6 +149,17 @@ async def run_gradle_task(
     (forcing --no-daemon + JKS), or offline cache misses (falling back from .gradle-user-home to global cache).
     """
     mode = _s._normalize_gradle_home_mode(gradle_home)
+    custom_home = None
+    if gradle_user_home:
+        custom_home = Path(gradle_user_home)
+        if not custom_home.is_absolute():
+            custom_home = _s.REPO_ROOT / custom_home
+        custom_home = custom_home.resolve()
+        diagnostics_root = (_s.REPO_ROOT / "artifacts" / "diagnostics").resolve()
+        if not custom_home.is_relative_to(diagnostics_root) or not custom_home.is_dir():
+            return {"ok": False, "stage": "validation", "error": "Gradle user home must be an existing directory under artifacts/diagnostics"}
+        if mode != "local":
+            return {"ok": False, "stage": "validation", "error": "A custom Gradle user home requires gradle_home=local"}
     env_gradle_home = os.environ.get("GRADLE_USER_HOME", "").rstrip("\\/")
     using_local_home = mode == "local" or (mode == "auto" and env_gradle_home.endswith(".gradle-user-home"))
     use_offline = (
@@ -193,6 +210,7 @@ async def run_gradle_task(
         tail_lines=60,
         lock_wait_secs=lock_wait_secs,
         gradle_home_mode=mode,
+        custom_gradle_home=custom_home,
         build_retry_cmd=_retry_cmd,
     )
 

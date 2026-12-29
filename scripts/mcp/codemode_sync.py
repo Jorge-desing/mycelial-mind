@@ -162,6 +162,9 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
                         count += 1
         studio_test_counts[studio_key] = count
 
+    skills_dir = repo_root / ".agents" / "skills"
+    skill_count = sum(1 for p in skills_dir.glob("*/SKILL.md") if p.is_file()) if skills_dir.is_dir() else 0
+
     return {
         "tool_count": len(tools),
         "tools": sorted(tools),
@@ -170,6 +173,7 @@ def collect_codemode_facts(repo_root: Path) -> dict[str, Any]:
         "tag_tools": sorted_tag_tools,
         "resource_count": len(resources),
         "resources": resources,
+        "skill_count": skill_count,
         "cached_tools": sorted(cached_tools),
         "cached_tools_count": len(cached_tools),
         "blocking_sync_tools": sorted(blocking_sync_tools),
@@ -268,9 +272,28 @@ def audit_codemode_sync(repo_root: Path, strict_tests: bool = False) -> dict[str
         _check_int_match(contract_errors, rel_skill, skill_text, r"las\s+(\d+)\s+herramientas", tool_count, "frontmatter tool_count")
         _check_int_match(contract_errors, rel_skill, skill_text, r"expone\s+\*\*(\d+)\s+herramientas\*\*", tool_count, "intro tool_count")
         _check_int_match(contract_errors, rel_skill, skill_text, r"of\s+(\d+)\s+tools\b", tool_count, "search example tool_count")
+        _check_int_match(contract_errors, rel_skill, skill_text, r"`tool_count=(\d+)`", tool_count, "health check tool_count")
         _check_int_match(contract_errors, rel_skill, skill_text, r"solo\s+las\s+(\d+)\s+herramientas\s+del\s+bridge", tool_count, "sandbox note tool_count")
         _check_int_match(contract_errors, rel_skill, skill_text, r'get_bridge_health\(\)\["tool_count"\]`\s*\(\*\*(\d+)\*\*\)', tool_count, "maintenance canonical tool_count")
         _check_int_match(contract_errors, rel_skill, skill_text, r"Recursos MCP de solo lectura\s+\((\d+)\):", resource_count, "SKILL resource_count")
+        _check_pair_match(
+            contract_errors,
+            rel_skill,
+            skill_text,
+            r"Ejecución Rápida\s+`(\d+)/(\d+)`",
+            facts["skill_count"],
+            facts["skill_count"],
+            "SKILL quick execution skill_count",
+        )
+        _check_pair_match(
+            contract_errors,
+            rel_skill,
+            skill_text,
+            r"cubre las\s+`(\d+)/(\d+)`\s+skills",
+            facts["skill_count"],
+            facts["skill_count"],
+            "SKILL run_skill_dod skill_count",
+        )
 
         tags_line_m = re.search(r"`list_tool_tags\(\)` da los grupos semánticos \(([^\n)]+)\)", skill_text)
         if not tags_line_m:
@@ -487,9 +510,11 @@ def sync_codemode_docs(repo_root: Path, dry_run: bool = False) -> dict[str, Any]
                 path.write_text(new, encoding="utf-8", newline="\n")
 
     def sync_skill(text: str) -> str:
+        skill_count = facts["skill_count"]
         text = _sub_n(text, r"las\s+\d+\s+herramientas", f"las {tool_count} herramientas")
         text = _sub_n(text, r"expone\s+\*\*\d+\s+herramientas\*\*", f"expone **{tool_count} herramientas**")
         text = _sub_n(text, r"Recursos MCP de solo lectura\s+\(\d+\):", f"Recursos MCP de solo lectura ({resource_count}):")
+        text = _sub_n(text, r"`tool_count=\d+`", f"`tool_count={tool_count}`")
         text = _sub_n(text, r"of\s+\d+\s+tools\b", f"of {tool_count} tools")
         text = _sub_n(text, r"solo\s+las\s+\d+\s+herramientas\s+del\s+bridge", f"solo las {tool_count} herramientas del bridge")
         text = _sub_n(
@@ -497,6 +522,8 @@ def sync_codemode_docs(repo_root: Path, dry_run: bool = False) -> dict[str, Any]
             r'get_bridge_health\(\)\["tool_count"\]`\s*\(\*\*\d+\*\*\)',
             f'get_bridge_health()["tool_count"]` (**{tool_count}**)',
         )
+        text = _sub_n(text, r"Ejecución Rápida\s+`\d+/\d+`", f"Ejecución Rápida `{skill_count}/{skill_count}`")
+        text = _sub_n(text, r"cubre las\s+`\d+/\d+`\s+skills", f"cubre las `{skill_count}/{skill_count}` skills")
         text = _sub_n(text, r"matriz de\s+\d+\s+JUnit\s*/\s*\d+\s+GameTests", f"matriz de {junit_count} JUnit / {gt_count} GameTests")
         text = _sub_n(
             text,

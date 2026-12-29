@@ -17,7 +17,7 @@ description: >-
 - **Montaje activo:** `.mcp.json` en la raíz declara `mycelial-mind-dev` (`scripts/mcp/.venv/Scripts/python.exe` → `scripts/mcp/server.py`), y cada cliente activo (Antigravity `~/.gemini/config/mcp_config.json`, Codex `~/.codex/config.toml`) lanza su propio subproceso `stdio` identificado por `instance_id`/`instance_pid`.
 - **Instalación y coexistencia:** el setup del `.venv` y la tabla de registro viven en [scripts/mcp/README.md](../../../scripts/mcp/README.md); con varios clientes abiertos a la vez, `run_gradle_task` y `run_verify_mod` coordinan `artifacts/diagnostics/.tmp/gradle.lock` (`lock_wait_secs=30` + limpieza automática de locks huérfanos) y aplican fallbacks automáticos entre wrapper global / `.gradle-user-home`, TLS `JKS` con `--no-daemon` y caché global ante fallos offline (`gradle_home="auto|global|local"` en `run_gradle_task` y `start_smoke_server`).
 - **Recursos MCP de solo lectura (10):** `mycelial://bridge/{health,tools,tags}`, `mycelial://repo/status`, `mycelial://mixins/overview`, `mycelial://memory/summary`, `mycelial://memory/tail`, `mycelial://skills`, `mycelial://skills/{skill_name}` y `mycelial://skills/{skill_name}/{document*}`.
-- **Autocomprobación:** `get_bridge_health()` devuelve en `<1 ms` `ok=true`, `tool_count=78`, `server="MycelialMindDev"`, `fastmcp_version`, `python_executable`, `java_home_detected`, `jcmd_available`, `temp_dir`, `repo_root`, `gradle_user_home`, `local_gradle_home_available`, `gradle_lock`, `server_file_modified`/`restart_recommended` e identidad de instancia (`instance_id`, `instance_pid`, `instance_started_utc`, `instance_uptime_secs`). Es el primer `call_tool` de cualquier pasada.
+- **Autocomprobación:** `get_bridge_health()` devuelve en `<1 ms` `ok=true`, `tool_count=88`, `server="MycelialMindDev"`, `fastmcp_version`, `python_executable`, `java_home_detected`, `jcmd_available`, `temp_dir`, `repo_root`, `gradle_user_home`, `local_gradle_home_available`, `gradle_lock`, `server_file_modified`/`restart_recommended` e identidad de instancia (`instance_id`, `instance_pid`, `instance_started_utc`, `instance_uptime_secs`). Es el primer `call_tool` de cualquier pasada.
 - **Caché aislada:** `start_smoke_server` y `run_gradle_task` aceptan `gradle_home="local", gradle_user_home="artifacts/diagnostics/<directorio-existente>"` para seleccionar una caché de Gradle dentro de diagnósticos; se rechazan rutas externas y modos distintos de `local`. La caché se conserva en el reintento TLS. Reinicia la instancia MCP después de cambiar el código del puente para cargar el contrato actualizado.
 
 ## 2. Descubrimiento y ejecución
@@ -127,7 +127,7 @@ return {"status": status.get("threat_pct"), "verify_ok": verify.get("ok"), "stop
 - El conteo canónico vive en `get_bridge_health()["tool_count"]` (**88**); `list_tool_tags()` da los grupos semánticos (`meta` 18, `code` 15, `gradle` 13, `lifecycle` 16, `rcon` 13, `mcpilot` 9, `jfr` 3, `diagnostics` 38, `studios` 10, `assets` 3, `structures` 4, `visual` 5, `reports` 8, `skills` 13, `registry` 2, `hive` 4, `observability` 6).
 - Fallback por consola **solo** si el servidor no está conectado o al depurar el propio `server.py` (ver `AGENTS.md` §5).
 
-## CodeMode (Ejecución Rápida `15/15`)
+## CodeMode (Ejecución Rápida `16/16`)
 
-- **Despachador universal:** `await call_tool("run_skill_dod", {"skill_name": "<skill>", "dry_run": False})` cubre las `15/15` skills del workspace.
+- **Despachador universal:** `await call_tool("run_skill_dod", {"skill_name": "<skill>", "dry_run": False})` cubre las `16/16` skills del workspace.
 - **Recursos MCP:** `mycelial://skills`, `mycelial://skills/{skill_name}`, `mycelial://skills/{skill_name}/{document*}`.
