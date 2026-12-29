@@ -112,9 +112,9 @@ class SkillsCodeModeIntegrationTests(unittest.IsolatedAsyncioTestCase):
     def test_validate_agent_skills_passes_with_hooks_and_router_checks(self) -> None:
         self.assertEqual(validate_agent_skills.validate_all(), 0)
 
-    async def test_run_skill_dod_supports_all_fifteen_skills_in_dry_run(self) -> None:
+    async def test_run_skill_dod_supports_all_skills_in_dry_run(self) -> None:
         skills_list = [s["name"] for s in server.list_skills()["skills"]]
-        self.assertGreaterEqual(len(skills_list), 15)
+        self.assertEqual(len(skills_list), 16)
         for name in skills_list:
             with self.subTest(skill=name):
                 res = await server.run_skill_dod(skill_name=name, dry_run=True)
@@ -125,6 +125,24 @@ class SkillsCodeModeIntegrationTests(unittest.IsolatedAsyncioTestCase):
         unknown = await server.run_skill_dod(skill_name="nonexistent-skill", dry_run=True)
         self.assertFalse(unknown["ok"])
         self.assertIn("available_skills", unknown)
+
+    async def test_run_skill_dod_neoforge_gametest_passes_gametest_filter(self) -> None:
+        with (
+            patch.object(server, "list_gametests", return_value={"ok": True, "count": 1}),
+            patch.object(server, "run_gradle_task", new=AsyncMock(return_value={"ok": True})) as mock_gradle,
+        ):
+            res = await server.run_skill_dod(
+                skill_name="neoforge-gametest",
+                dry_run=False,
+                include_gametests=True,
+                test_filter="blockbench_3d_shapes",
+            )
+        self.assertTrue(res["ok"], res)
+        mock_gradle.assert_awaited_once_with(
+            tasks=["runGameTestServer"],
+            isolated_gametests=True,
+            gametest_filter="blockbench_3d_shapes",
+        )
 
     def test_get_skill_guide_includes_codemode_tools_and_dod_example(self) -> None:
         guide = server.get_skill_guide("mycelial-ai-hive")

@@ -1290,6 +1290,82 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
             rc = git_hook_runner.run_pre_commit(staged_files=["scripts/deslop_check.py"])
         self.assertEqual(rc, 0)
 
+    async def test_run_gradle_task_custom_gradle_user_home_confinement_and_tls_retry(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            outside = Path(tmp_dir).resolve()
+            diag_root = server.REPO_ROOT / "artifacts" / "diagnostics"
+            diag_root.mkdir(parents=True, exist_ok=True)
+            custom_home = diag_root / "_unit_custom_gradle_home"
+            custom_home.mkdir(exist_ok=True)
+            try:
+                bad_ext = await server.run_gradle_task(
+                    tasks=["classes"],
+                    gradle_home="local",
+                    gradle_user_home=str(outside),
+                )
+                self.assertFalse(bad_ext["ok"])
+                self.assertEqual(bad_ext["stage"], "validation")
+
+                bad_mode = await server.run_gradle_task(
+                    tasks=["classes"],
+                    gradle_home="auto",
+                    gradle_user_home=str(custom_home),
+                )
+                self.assertFalse(bad_mode["ok"])
+                self.assertEqual(bad_mode["stage"], "validation")
+
+                seen_envs: list[dict[str, str]] = []
+
+                async def fake_subproc(cmd: list[str], env: dict[str, str] | None = None, **kwargs: object) -> dict[str, object]:
+                    seen_envs.append(dict(env or {}))
+                    if len(seen_envs) == 1:
+                        return {
+                            "ok": False,
+                            "exit_code": 1,
+                            "stdout_tail": "",
+                            "stderr_tail": "java.security.KeyStoreException: WINDOWS-ROOT not found",
+                        }
+                    return {"ok": True, "exit_code": 0, "stdout_tail": "BUILD SUCCESSFUL", "stderr_tail": ""}
+
+                with patch.object(server, "_run_subprocess_async", side_effect=fake_subproc):
+                    ok_res = await server.run_gradle_task(
+                        tasks=["classes"],
+                        gradle_home="local",
+                        gradle_user_home=str(custom_home),
+                    )
+                self.assertTrue(ok_res["ok"], ok_res)
+                self.assertTrue(ok_res["gradle_tls_fallback"])
+                self.assertEqual(ok_res["gradle_user_home"], str(custom_home.resolve()))
+                self.assertEqual(len(seen_envs), 2)
+                self.assertEqual(seen_envs[0].get("GRADLE_USER_HOME"), str(custom_home.resolve()))
+                self.assertEqual(seen_envs[1].get("GRADLE_USER_HOME"), str(custom_home.resolve()))
+            finally:
+                try:
+                    custom_home.rmdir()
+                except OSError:
+                    pass
+
+    def test_preflight_routing_covers_blockbench_outbreak_and_jade_top(self) -> None:
+        import tools.meta as meta_tools
+
+        j_bb, gt_bb = meta_tools._infer_java_test_filters(
+            ["src/main/resources/assets/mycelialmind/models/block/sovereign_nexus.json"]
+        )
+        self.assertEqual(j_bb, "Blockbench3dBlockModelsTest")
+        self.assertEqual(gt_bb, "blockbench_3d_shapes")
+
+        j_ob, gt_ob = meta_tools._infer_java_test_filters(
+            ["src/main/java/com/alex/mycelialmind/event/MycelialOutbreakEvent.java"]
+        )
+        self.assertEqual(j_ob, "OutbreakNeoForgeApiTest")
+        self.assertEqual(gt_ob, "worldgen")
+
+        j_jade, gt_jade = meta_tools._infer_java_test_filters(
+            ["src/main/java/com/alex/mycelialmind/compat/jade/MycelialJadePlugin.java"]
+        )
+        self.assertEqual(j_jade, "ModCompatTest")
+        self.assertEqual(gt_jade, "")
+
 
 if __name__ == "__main__":
     unittest.main()
