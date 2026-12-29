@@ -1681,77 +1681,78 @@ public final class MycelialGameTests {
                     net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
                     18);
         }
-        level.getLightEngine().runLightUpdates();
+        helper.runAfterDelay(2, () -> {
+            boolean daySpawnAt0 = com.alex.mycelialmind.entity.MycelialMob.checkMycelialSpawnRules(
+                    ModEntities.SPORELING.get(),
+                    level,
+                    net.minecraft.world.entity.MobSpawnType.NATURAL,
+                    spawnAbs,
+                    level.getRandom());
+            boolean incAt0 = com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity.canIncubatorOperate(
+                    level, spawnAbs, hive, false);
 
-        boolean daySpawnAt0 = com.alex.mycelialmind.entity.MycelialMob.checkMycelialSpawnRules(
-                ModEntities.SPORELING.get(),
-                level,
-                net.minecraft.world.entity.MobSpawnType.NATURAL,
-                spawnAbs,
-                level.getRandom());
-        boolean incAt0 = com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity.canIncubatorOperate(
-                level, spawnAbs, hive, false);
+            var nightMob = helper.spawnWithNoFreeWill(
+                    ModEntities.SPORELING.get(), spawnRel.getX(), spawnRel.getY(), spawnRel.getZ());
+            nightMob.setNaturalSpawn(true);
+            var nearbyNodesAtRetreat =
+                    PurificationZoneTracker.get(level).getNodesWithin(nightMob.blockPosition(), 24, 10);
+            boolean skyAtRetreat = level.canSeeSky(nightMob.blockPosition());
+            int heightAtRetreat = level.getHeight(
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                    nightMob.blockPosition().getX(),
+                    nightMob.blockPosition().getZ());
+            BlockPos mobPosAtRetreat = nightMob.blockPosition();
+            boolean retreatedAt0 = nightMob.tryDawnSurfaceRetreat(level);
 
-        var nightMob = helper.spawnWithNoFreeWill(
-                ModEntities.SPORELING.get(), spawnRel.getX(), spawnRel.getY(), spawnRel.getZ());
-        nightMob.setNaturalSpawn(true);
-        var nearbyNodesAtRetreat = PurificationZoneTracker.get(level).getNodesWithin(nightMob.blockPosition(), 24, 10);
-        boolean skyAtRetreat = level.canSeeSky(nightMob.blockPosition());
-        int heightAtRetreat = level.getHeight(
-                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
-                nightMob.blockPosition().getX(),
-                nightMob.blockPosition().getZ());
-        BlockPos mobPosAtRetreat = nightMob.blockPosition();
-        boolean retreatedAt0 = nightMob.tryDawnSurfaceRetreat(level);
+            hive.recordStimulus(StimulusType.MELEE, 300.0); // threat = 30.0 (>= 25%, < 50%)
+            boolean incAt30 = com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity.canIncubatorOperate(
+                    level, spawnAbs, hive, false);
+            boolean daySpawnAt30 = com.alex.mycelialmind.entity.MycelialMob.checkMycelialSpawnRules(
+                    ModEntities.SPORELING.get(),
+                    level,
+                    net.minecraft.world.entity.MobSpawnType.NATURAL,
+                    spawnAbs,
+                    level.getRandom());
 
-        hive.recordStimulus(StimulusType.MELEE, 300.0); // threat = 30.0 (>= 25%, < 50%)
-        boolean incAt30 = com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity.canIncubatorOperate(
-                level, spawnAbs, hive, false);
-        boolean daySpawnAt30 = com.alex.mycelialmind.entity.MycelialMob.checkMycelialSpawnRules(
-                ModEntities.SPORELING.get(),
-                level,
-                net.minecraft.world.entity.MobSpawnType.NATURAL,
-                spawnAbs,
-                level.getRandom());
+            hive.recordStimulus(StimulusType.MELEE, 250.0); // threat = 55.0 (>= 50%)
+            boolean daySpawnAt55 = com.alex.mycelialmind.entity.MycelialMob.checkMycelialSpawnRules(
+                    ModEntities.SPORELING.get(),
+                    level,
+                    net.minecraft.world.entity.MobSpawnType.NATURAL,
+                    spawnAbs,
+                    level.getRandom());
+            var highThreatMob = helper.spawnWithNoFreeWill(
+                    ModEntities.SPORELING.get(), spawnRel.getX(), spawnRel.getY(), spawnRel.getZ());
+            highThreatMob.setNaturalSpawn(true);
+            boolean retreatedAt55 = highThreatMob.tryDawnSurfaceRetreat(level);
 
-        hive.recordStimulus(StimulusType.MELEE, 250.0); // threat = 55.0 (>= 50%)
-        boolean daySpawnAt55 = com.alex.mycelialmind.entity.MycelialMob.checkMycelialSpawnRules(
-                ModEntities.SPORELING.get(),
-                level,
-                net.minecraft.world.entity.MobSpawnType.NATURAL,
-                spawnAbs,
-                level.getRandom());
-        var highThreatMob = helper.spawnWithNoFreeWill(
-                ModEntities.SPORELING.get(), spawnRel.getX(), spawnRel.getY(), spawnRel.getZ());
-        highThreatMob.setNaturalSpawn(true);
-        boolean retreatedAt55 = highThreatMob.tryDawnSurfaceRetreat(level);
+            hive.resetAll();
+            level.setDayTime(prevDayTime);
 
-        hive.resetAll();
-        level.setDayTime(prevDayTime);
-
-        if (daySpawnAt0
-                || incAt0
-                || !retreatedAt0
-                || !nightMob.isRemoved()
-                || !incAt30
-                || daySpawnAt30
-                || !daySpawnAt55
-                || retreatedAt55) {
-            helper.fail(String.format(
-                            "Daytime surface spawn rules mismatch: day0=%s inc0=%s ret0=%s rem=%s inc30=%s day30=%s day55=%s ret55=%s",
-                            daySpawnAt0,
-                            incAt0,
-                            retreatedAt0,
-                            nightMob.isRemoved(),
-                            incAt30,
-                            daySpawnAt30,
-                            daySpawnAt55,
-                            retreatedAt55)
-                    + " sky=" + skyAtRetreat + " nodes=" + nearbyNodesAtRetreat
-                    + " spawn=" + spawnAbs + " mob=" + mobPosAtRetreat + " height=" + heightAtRetreat);
-            return;
-        }
-        helper.succeed();
+            if (daySpawnAt0
+                    || incAt0
+                    || !retreatedAt0
+                    || !nightMob.isRemoved()
+                    || !incAt30
+                    || daySpawnAt30
+                    || !daySpawnAt55
+                    || retreatedAt55) {
+                helper.fail(String.format(
+                                "Daytime surface spawn rules mismatch: day0=%s inc0=%s ret0=%s rem=%s inc30=%s day30=%s day55=%s ret55=%s",
+                                daySpawnAt0,
+                                incAt0,
+                                retreatedAt0,
+                                nightMob.isRemoved(),
+                                incAt30,
+                                daySpawnAt30,
+                                daySpawnAt55,
+                                retreatedAt55)
+                        + " sky=" + skyAtRetreat + " nodes=" + nearbyNodesAtRetreat
+                        + " spawn=" + spawnAbs + " mob=" + mobPosAtRetreat + " height=" + heightAtRetreat);
+                return;
+            }
+            helper.succeed();
+        });
     }
 
     @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "defaultBatch")
