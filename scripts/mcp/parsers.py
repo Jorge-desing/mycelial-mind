@@ -276,3 +276,47 @@ def _parse_ai_perf_output(raw: str) -> dict[str, Any]:
         "htn_cache_hit_pct": float(hit_m.group(1).replace(",", ".")) if hit_m else None,
         "raw": raw,
     }
+
+
+def _parse_epigenetics_status_output(raw: str) -> dict[str, Any]:
+    """Parse '/mycelial epigenetics status' output from MycelialCommands.java into structured fields."""
+    chunk_m = re.search(r"chunk=\((-?\d+),\s*(-?\d+)\)", raw)
+    state_m = re.search(r"state=([A-Za-z0-9_]+)", raw)
+    spore_m = re.search(r"spore=([0-9]+(?:[.,][0-9]+)?)", raw)
+    trauma_m = re.search(r"trauma=([0-9]+(?:[.,][0-9]+)?)", raw)
+    spread_m = re.search(r"spread=([0-9]+(?:[.,][0-9]+)?)x", raw)
+    turret_m = re.search(r"turret=([0-9]+(?:[.,][0-9]+)?)x", raw)
+    return {
+        "chunk_x": int(chunk_m.group(1)) if chunk_m else None,
+        "chunk_z": int(chunk_m.group(2)) if chunk_m else None,
+        "state": state_m.group(1) if state_m else None,
+        "spore_saturation": float(spore_m.group(1).replace(",", ".")) if spore_m else None,
+        "purification_trauma": float(trauma_m.group(1).replace(",", ".")) if trauma_m else None,
+        "spread_multiplier": float(spread_m.group(1).replace(",", ".")) if spread_m else None,
+        "turret_cadence_multiplier": float(turret_m.group(1).replace(",", ".")) if turret_m else None,
+        "raw": raw,
+    }
+
+
+def _parse_assimilation_status_output(raw: str) -> dict[str, Any]:
+    """Parse '/mycelial assimilation status' output from MycelialCommands.java into structured fields."""
+    chunk_m = re.search(r"chunk=\((-?\d+),\s*(-?\d+)\)", raw)
+    arch_m = re.search(r"archetype=([A-Za-z0-9_]+)", raw)
+    det_m = re.search(r"detected=([A-Za-z0-9_]+)", raw)
+    stage_m = re.search(r"stage=([A-Za-z0-9_]+)", raw)
+    prog_m = re.search(r"progress=([0-9]+(?:[.,][0-9]+)?)%", raw)
+    caut_m = re.search(r"cauterized=(true|false)", raw, re.IGNORECASE)
+    comp_m = re.search(r"comparator=(\d+)", raw)
+    mult_m = re.search(r"threatMult=([0-9]+(?:[.,][0-9]+)?)x", raw)
+    return {
+        "chunk_x": int(chunk_m.group(1)) if chunk_m else None,
+        "chunk_z": int(chunk_m.group(2)) if chunk_m else None,
+        "archetype": arch_m.group(1) if arch_m else None,
+        "detected": det_m.group(1) if det_m else None,
+        "stage": stage_m.group(1) if stage_m else None,
+        "progress_pct": float(prog_m.group(1).replace(",", ".")) if prog_m else None,
+        "cauterized": (caut_m.group(1).lower() == "true") if caut_m else None,
+        "comparator": int(comp_m.group(1)) if comp_m else None,
+        "threat_multiplier": float(mult_m.group(1).replace(",", ".")) if mult_m else None,
+        "raw": raw,
+    }

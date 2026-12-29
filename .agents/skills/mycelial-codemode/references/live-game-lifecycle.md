@@ -31,11 +31,13 @@ return {"status": status, "verify": verify, "stopped": stopped["ok"]}
 - `mycelial diplomacy <strain> <-100..100>` | `mycelial schism <strain>` | `mycelial habits` | `mycelial routes`
 - `mycelial homeostasis <status|stress <0..100>|sedate>`
 - `mycelial audio [status|test <sound_id>]` | `mycelial ai [radio|htn|squad|perf]` (HTN 2.0 y telemetría de presupuesto parseada por `get_live_mind_status(include_ai_perf=True)`) | `mycelial mind [status|predict|campaign]` (banda cognitiva HiveMind 5.0 parseada automáticamente por `get_live_mind_status`) | `mycelial filament <anchorA> <anchorB>`
+- `mycelial epigenetics <status|set|reset>` | `mycelial assimilation <status|set|purify|decay|scan>` (parseados automáticamente por `get_live_epigenetics_status`: `state`, `spore_saturation`, `purification_trauma`, `spread_multiplier`, `turret_cadence_multiplier`, `archetype`, `stage`, `progress_pct`, `cauterized`, `comparator`, `threat_multiplier`)
+- `mycelial expedition <status|directive|siege|anchors>` | `mycelial query <threat|spore|trauma|assimilation|comparator>`
 - `mycelial worldgen audit [radiusChunks] [sanctumGridChunks]`
-- `mycelial verify <projectile_adaptation|pylon_containment|boss_encounter|tier2_synergy|synaptic_network|symbiosis|units|expansion|tide|counteroffensive|arsenal|mycorrhizal|hive_ai|chimera|memory|tactical_ai|field_ai|hyphal_siege|loot|homeostasis|polish|dimension_progression|cycles|colony|sinkhole|worldgen|all>`
+- `mycelial verify <projectile_adaptation|pylon_containment|boss_encounter|tier2_synergy|synaptic_network|symbiosis|units|expansion|tide|counteroffensive|arsenal|mycorrhizal|hive_ai|chimera|memory|tactical_ai|field_ai|hyphal_siege|loot|homeostasis|polish|dimension_progression|cycles|colony|sinkhole|epigenetics|assimilation|worldgen|all>`
 
 ## 3. Escenarios Parametrizables y Reportes Persistentes (`run_live_scenario`)
-Presets integrados: `progression_ramp`, `swarm_load`, `diplomacy_and_memory`, `homeostasis_and_dimension`, `colony_and_dialects`, `cycles_and_endgame`, `sinkhole_and_worldgen`, `audio_and_ai`, `hive_cognitive_and_htn`, `full_smoke_matrix`, o `custom` (`custom_commands=[...]`).
+Presets integrados: `progression_ramp`, `swarm_load`, `diplomacy_and_memory`, `homeostasis_and_dimension`, `colony_and_dialects`, `cycles_and_endgame`, `sinkhole_and_worldgen`, `audio_and_ai`, `hive_cognitive_and_htn`, `epigenetics_and_assimilation`, `expedition_and_anchors`, `full_smoke_matrix`, o `custom` (`custom_commands=[...]`).
 - Pasa `enable_diagnostics=True` en `start_smoke_server` / `start_live_session` / `run_live_scenario` para cargar `-Pdiagnostics` (`spark` + `Observable`).
 - Con `capture_perf=True`, recolecta TPS/MSPT/CPU vía `collect_spark_tps` (si hay cliente MC Pilot) o graba automáticamente JFR (`Start` → escenario RCON → `Stop` → `summarize_jfr`, configurable con `jfr_duration_secs >= 10`) filtrando `GradleDaemon`/`jcmd` sobre el PID real de Minecraft.
 - Con `capture_screenshot=True`, guarda la captura vía `capture_mcpilot_screenshot`.

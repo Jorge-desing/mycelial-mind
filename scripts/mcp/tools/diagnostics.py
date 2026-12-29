@@ -127,6 +127,18 @@ _DIAGNOSTIC_SYMPTOM_MATRIX: dict[str, dict[str, Any]] = {
         "tools": ["run_deslop_check", "run_clean_slop_check", "get_latest_quality_report", "run_gradle_task", "get_skill_guide"],
         "first_step": "Run run_deslop_check() (per .agents/skills/deslop/SKILL.md) or run_clean_slop_check() and inspect reports via get_latest_quality_report().",
     },
+    "epigenetics_assimilation": {
+        "label": "Epigenética de chunk o asimilación estructural",
+        "keywords": ("epigenetics", "epigenetica", "assimilation", "asimilacion", "trauma", "cauterized", "comparator", "spore_saturation"),
+        "tools": ["get_live_epigenetics_status", "run_live_scenario", "run_live_verify_scenario", "run_gradle_task"],
+        "first_step": "Inspect '/mycelial epigenetics status' and '/mycelial assimilation status' via get_live_epigenetics_status() or run_live_scenario(preset='epigenetics_and_assimilation').",
+    },
+    "blockbench_outbreak": {
+        "label": "Modelos 3D Blockbench, DataMaps Outbreak o telemetría Jade/TOP",
+        "keywords": ("blockbench", "bbmodel", "outbreak", "brote", "datamap", "outbreak_substrate", "jade", "top", "amber_vein"),
+        "tools": ["audit_mod_assets", "run_model_studio", "run_gradle_task", "run_skill_dod"],
+        "first_step": "Verify .bbmodel export parity via audit_mod_assets() (missing_blockbench_exports) and run Blockbench3dBlockModelsTest, OutbreakNeoForgeApiTest, or ModCompatTest.",
+    },
 }
 
 

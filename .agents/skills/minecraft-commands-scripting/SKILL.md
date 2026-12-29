@@ -34,7 +34,7 @@ Usa esta skill para ampliar el árbol Brigadier `/mycelial ...`, añadir nuevas 
   - `audio <status|test>`, `worldgen audit`, `symbiosis <status|clear|grant>`
   - `diplomacy`, `schism`, `habits`, `routes`
   - `ai <trace|profile|pause|signal|cortex|plan|perf|squad|htn>`, `mind <status|predict>`
-  - `campaign`, `colony <status|spawn|upgrade|biomass|raid|reset>`, `expedition <status|directive>`, `siege`, `anchors`
+  - `campaign`, `colony <status|spawn|upgrade|biomass|raid|reset>`, `expedition <status|directive|siege|anchors>`
 
 ## 3. Automatización RCON y Sesiones Live vía `CodeMode`
 

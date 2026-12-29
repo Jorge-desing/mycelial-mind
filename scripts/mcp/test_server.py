@@ -100,6 +100,14 @@ def _start_mock_rcon_server() -> tuple[socket.socket, int, threading.Thread]:
                                 "AI PERF: dim=minecraft:overworld | pressure=ELEVATED | steps=42 skips=2 cpu=312.5us | "
                                 "htnBudget=18/24(denied=1) cacheHit=87.5%"
                             )
+                        elif payload == "mycelial epigenetics status":
+                            resp_str = (
+                                "[Mycelial Epigenetics] chunk=(3,-2) state=CAUTERIZED_SCAR spore=12.5 trauma=88.0 spread=0.45x turret=1.35x"
+                            )
+                        elif payload == "mycelial assimilation status":
+                            resp_str = (
+                                "[Mycelial Assimilation] chunk=(3,-2) archetype=village detected=village stage=INFESTED progress=64.2% cauterized=false comparator=9 threatMult=1.40x"
+                            )
                         elif payload.startswith("mycelial verify "):
                             resp_str = "[Verify:HiveAI] PASSED"
                         else:
@@ -324,7 +332,7 @@ async def verify_code_mode(ci_mode: bool = False) -> None:
             res_tools_raw = await client.read_resource("mycelial://bridge/tools")
             first_item = res_tools_raw[0] if isinstance(res_tools_raw, list) else res_tools_raw.contents[0]
             res_tools = json.loads(first_item.text)
-            assert res_tools.get("count") == 88, res_tools
+            assert res_tools.get("count") == 89, res_tools
             res_mem_raw = await client.read_resource("mycelial://memory/summary")
             mem_item = res_mem_raw[0] if isinstance(res_mem_raw, list) else res_mem_raw.contents[0]
             assert "Estado Vigente" in mem_item.text, mem_item.text
@@ -573,7 +581,7 @@ import asyncio
     call_tool("get_bridge_health", {{}}) if {ci_mode!r} else call_tool("run_sound_studio", {{"check_only": True, "run_tests": True}}),
     call_tool("run_codex_studio", {{"check_only": True, "run_tests": True}}),
 )
-latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, live_mind, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin, qual_rpt, diag_qual, deslop_chk = await asyncio.gather(
+latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_colony, live_mind, live_epi, diag_colony, unit_efx, jmh_list, sync_audit, cleanup_res, diag_audio, ref_matrix, ai_ref_brain, ai_ref_combat, ai_ref_colony, ai_ref_eco, ai_ref_recipes, mixin_ov, repo_stat, diag_mixin, qual_rpt, diag_qual, deslop_chk = await asyncio.gather(
     call_tool("get_latest_live_report", {{}}),
     call_tool("collect_diagnostic_bundle", {{"log_tail_lines": 20, "max_artifacts": 5}}),
     call_tool("list_diagnostic_artifacts", {{"subdir": "nonexistent_subdir_12345"}}),
@@ -581,6 +589,7 @@ latest_live, diag_bundle, missing_artifacts, sound_inspect, sound_masking, live_
     call_tool("audit_sound_masking", {{"top_n": 8}}),
     call_tool("get_live_colony_status", {{"port": {rcon_port}, "password": "secret"}}),
     call_tool("get_live_mind_status", {{"port": {rcon_port}, "password": "secret"}}),
+    call_tool("get_live_epigenetics_status", {{"port": {rcon_port}, "password": "secret"}}),
     call_tool("diagnose_symptom", {{"symptom": "dialecto", "include_live_state": False}}),
     call_tool("list_unit_tests", {{"suite_filter": "OpenAlEfxLoopbackTest"}}),
     call_tool("list_jmh_benchmarks", {{}}),
@@ -646,6 +655,11 @@ return {{
         live_mind.get("ok") is True
         and (live_mind.get("mind") or {{}}).get("cognitive_tier") == "DEEP"
         and (live_mind.get("ai_perf") or {{}}).get("htn_granted") == 18
+    ),
+    "live_epi_ok": (
+        live_epi.get("ok") is True
+        and (live_epi.get("epigenetics") or {{}}).get("state") == "CAUTERIZED_SCAR"
+        and (live_epi.get("assimilation") or {{}}).get("comparator") == 9
     ),
     "diag_colony_ok": diag_colony.get("ok") is True and diag_colony.get("symptom") == "colony_dialects",
     "unit_efx_ok": unit_efx.get("ok") is True and unit_efx.get("count", 0) >= 10,
@@ -840,6 +854,7 @@ return {{
             assert payload["diag_qual_ok"] is True
             assert payload["deslop_ok"] is True
             assert payload["live_mind_ok"] is True
+            assert payload["live_epi_ok"] is True
             assert payload["bad_regex_ok"] is False
             assert payload["bad_log_regex_ok"] is False
             assert payload["missing_file_ok"] is False
