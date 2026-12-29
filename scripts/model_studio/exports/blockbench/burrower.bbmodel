@@ -4150,7 +4150,53 @@
       "loop": "loop",
       "length": 2.0,
       "snapping": 24,
-      "animators": {}
+      "animators": {
+        "98884b47-b3ad-549e-b0fe-164fd603597e": {
+          "name": "body",
+          "type": "bone",
+          "keyframes": [
+            {
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.0,
+              "interpolation": "smooth",
+              "uuid": "ab96258d-1674-5318-ba37-76fe1a9f556b"
+            },
+            {
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "1.5",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 1.0,
+              "interpolation": "smooth",
+              "uuid": "1595d12a-ef4a-5920-a458-61a5818d452c"
+            },
+            {
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 2.0,
+              "interpolation": "smooth",
+              "uuid": "f69124d7-295f-5e13-82fe-2713db147e2b"
+            }
+          ]
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,1110 @@
+{
+  "format_version": "4.10",
+  "counts": {
+    "entities": 20,
+    "blocks": 32,
+    "items": 42,
+    "total": 94
+  },
+  "entities": [
+    {
+      "id": "sporeling",
+      "class_name": "SporelingModel",
+      "format": "modded_entity",
+      "file": "sporeling.bbmodel",
+      "geo_file": "sporeling.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 39,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "leech_parasite",
+      "class_name": "LeechParasiteModel",
+      "format": "modded_entity",
+      "file": "leech_parasite.bbmodel",
+      "geo_file": "leech_parasite.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 38,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "acid_spitter",
+      "class_name": "AcidSpitterModel",
+      "format": "modded_entity",
+      "file": "acid_spitter.bbmodel",
+      "geo_file": "acid_spitter.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 52,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "burrower",
+      "class_name": "BurrowerModel",
+      "format": "modded_entity",
+      "file": "burrower.bbmodel",
+      "geo_file": "burrower.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 45,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "pyro_shroom",
+      "class_name": "PyroShroomModel",
+      "format": "modded_entity",
+      "file": "pyro_shroom.bbmodel",
+      "geo_file": "pyro_shroom.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 38,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "chitin_brute",
+      "class_name": "ChitinBruteModel",
+      "format": "modded_entity",
+      "file": "chitin_brute.bbmodel",
+      "geo_file": "chitin_brute.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 53,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "mycelial_stalker",
+      "class_name": "MycelialStalkerModel",
+      "format": "modded_entity",
+      "file": "mycelial_stalker.bbmodel",
+      "geo_file": "mycelial_stalker.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 55,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "synapse_weaver",
+      "class_name": "SynapseWeaverModel",
+      "format": "modded_entity",
+      "file": "synapse_weaver.bbmodel",
+      "geo_file": "synapse_weaver.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 46,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "goliath_carrier",
+      "class_name": "GoliathCarrierModel",
+      "format": "modded_entity",
+      "file": "goliath_carrier.bbmodel",
+      "geo_file": "goliath_carrier.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 71,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "rally"
+      ]
+    },
+    {
+      "id": "colony_warden",
+      "class_name": "ColonyWardenModel",
+      "format": "modded_entity",
+      "file": "colony_warden.bbmodel",
+      "geo_file": "colony_warden.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 67,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "rally"
+      ]
+    },
+    {
+      "id": "spore_architect",
+      "class_name": "SporeArchitectModel",
+      "format": "modded_entity",
+      "file": "spore_architect.bbmodel",
+      "geo_file": "spore_architect.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 45,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "purifier_drone",
+      "class_name": "PurifierDroneModel",
+      "format": "modded_entity",
+      "file": "purifier_drone.bbmodel",
+      "geo_file": "purifier_drone.geo.json",
+      "tex_size": [
+        128,
+        64
+      ],
+      "elements": 24,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "spore_behemoth",
+      "class_name": "SporeBehemothModel",
+      "format": "modded_entity",
+      "file": "spore_behemoth.bbmodel",
+      "geo_file": "spore_behemoth.geo.json",
+      "tex_size": [
+        512,
+        512
+      ],
+      "elements": 136,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "phase_shift"
+      ]
+    },
+    {
+      "id": "hive_core",
+      "class_name": "HiveCoreModel",
+      "format": "modded_entity",
+      "file": "hive_core.bbmodel",
+      "geo_file": "hive_core.geo.json",
+      "tex_size": [
+        512,
+        512
+      ],
+      "elements": 121,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "phase_shift"
+      ]
+    },
+    {
+      "id": "apex_matriarch",
+      "class_name": "ApexMatriarchModel",
+      "format": "modded_entity",
+      "file": "apex_matriarch.bbmodel",
+      "geo_file": "apex_matriarch.geo.json",
+      "tex_size": [
+        512,
+        512
+      ],
+      "elements": 167,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle",
+        "walk",
+        "attack",
+        "phase_shift"
+      ]
+    },
+    {
+      "id": "synaptic_mimic",
+      "class_name": "SynapticMimicModel",
+      "format": "modded_entity",
+      "file": "synaptic_mimic.bbmodel",
+      "geo_file": "synaptic_mimic.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 42,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "mycelial_chimera",
+      "class_name": "MycelialChimeraModel",
+      "format": "modded_entity",
+      "file": "mycelial_chimera.bbmodel",
+      "geo_file": "mycelial_chimera.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 60,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "colony_symbiont",
+      "class_name": "ColonySymbiontModel",
+      "format": "modded_entity",
+      "file": "colony_symbiont.bbmodel",
+      "geo_file": "colony_symbiont.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 29,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "spore_glider",
+      "class_name": "SporeGliderModel",
+      "format": "modded_entity",
+      "file": "spore_glider.bbmodel",
+      "geo_file": "spore_glider.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 28,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    },
+    {
+      "id": "root_keeper",
+      "class_name": "RootKeeperModel",
+      "format": "modded_entity",
+      "file": "root_keeper.bbmodel",
+      "geo_file": "root_keeper.geo.json",
+      "tex_size": [
+        256,
+        256
+      ],
+      "elements": 41,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [
+        "idle"
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "antibody_cyst",
+      "format": "java_block",
+      "file": "blocks/antibody_cyst.bbmodel",
+      "elements": 7,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/antibody_cyst.json"
+    },
+    {
+      "id": "antibody_cyst_withered",
+      "format": "java_block",
+      "file": "blocks/antibody_cyst_withered.bbmodel",
+      "elements": 7,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/antibody_cyst_withered.json"
+    },
+    {
+      "id": "bio_chitin_lattice",
+      "format": "java_block",
+      "file": "blocks/bio_chitin_lattice.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/bio_chitin_lattice.json"
+    },
+    {
+      "id": "bioluminescent_mycelial_cap",
+      "format": "java_block",
+      "file": "blocks/bioluminescent_mycelial_cap.bbmodel",
+      "elements": 10,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/bioluminescent_mycelial_cap.json"
+    },
+    {
+      "id": "chitin_pillar",
+      "format": "java_block",
+      "file": "blocks/chitin_pillar.bbmodel",
+      "elements": 11,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/chitin_pillar.json"
+    },
+    {
+      "id": "hive_altar",
+      "format": "java_block",
+      "file": "blocks/hive_altar.bbmodel",
+      "elements": 16,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/hive_altar.json"
+    },
+    {
+      "id": "incubator_node",
+      "format": "java_block",
+      "file": "blocks/incubator_node.bbmodel",
+      "elements": 13,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/incubator_node.json"
+    },
+    {
+      "id": "luminescent_amber_vein",
+      "format": "java_block",
+      "file": "blocks/luminescent_amber_vein.bbmodel",
+      "elements": 7,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/luminescent_amber_vein.json"
+    },
+    {
+      "id": "matriarch_altar",
+      "format": "java_block",
+      "file": "blocks/matriarch_altar.bbmodel",
+      "elements": 17,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/matriarch_altar.json"
+    },
+    {
+      "id": "mycelial_node",
+      "format": "java_block",
+      "file": "blocks/mycelial_node.bbmodel",
+      "elements": 14,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/mycelial_node.json"
+    },
+    {
+      "id": "mycelial_rift",
+      "format": "java_block",
+      "file": "blocks/mycelial_rift.bbmodel",
+      "elements": 12,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/mycelial_rift.json"
+    },
+    {
+      "id": "mycelial_tendrils",
+      "format": "java_block",
+      "file": "blocks/mycelial_tendrils.bbmodel",
+      "elements": 23,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/mycelial_tendrils.json"
+    },
+    {
+      "id": "purification_pylon",
+      "format": "java_block",
+      "file": "blocks/purification_pylon.bbmodel",
+      "elements": 16,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/purification_pylon.json"
+    },
+    {
+      "id": "purification_turret",
+      "format": "java_block",
+      "file": "blocks/purification_turret.bbmodel",
+      "elements": 17,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/purification_turret.json"
+    },
+    {
+      "id": "reclaimed_bloom",
+      "format": "java_block",
+      "file": "blocks/reclaimed_bloom.bbmodel",
+      "elements": 42,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/reclaimed_bloom.json"
+    },
+    {
+      "id": "reclaimed_bloom_explosion",
+      "format": "java_block",
+      "file": "blocks/reclaimed_bloom_explosion.bbmodel",
+      "elements": 24,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/reclaimed_bloom_explosion.json"
+    },
+    {
+      "id": "reclaimed_bloom_fire",
+      "format": "java_block",
+      "file": "blocks/reclaimed_bloom_fire.bbmodel",
+      "elements": 30,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/reclaimed_bloom_fire.json"
+    },
+    {
+      "id": "reclaimed_bloom_magic",
+      "format": "java_block",
+      "file": "blocks/reclaimed_bloom_magic.bbmodel",
+      "elements": 26,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/reclaimed_bloom_magic.json"
+    },
+    {
+      "id": "reclaimed_bloom_melee",
+      "format": "java_block",
+      "file": "blocks/reclaimed_bloom_melee.bbmodel",
+      "elements": 30,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/reclaimed_bloom_melee.json"
+    },
+    {
+      "id": "reclaimed_bloom_projectile",
+      "format": "java_block",
+      "file": "blocks/reclaimed_bloom_projectile.bbmodel",
+      "elements": 25,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/reclaimed_bloom_projectile.json"
+    },
+    {
+      "id": "reinforced_bio_barrier",
+      "format": "java_block",
+      "file": "blocks/reinforced_bio_barrier.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/reinforced_bio_barrier.json"
+    },
+    {
+      "id": "root_cap_shelf",
+      "format": "java_block",
+      "file": "blocks/root_cap_shelf.bbmodel",
+      "elements": 8,
+      "textures": 1,
+      "embedded_textures": 1,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/root_cap_shelf.json"
+    },
+    {
+      "id": "root_sap_moss",
+      "format": "java_block",
+      "file": "blocks/root_sap_moss.bbmodel",
+      "elements": 6,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/root_sap_moss.json"
+    },
+    {
+      "id": "root_sap_moss_depleted",
+      "format": "java_block",
+      "file": "blocks/root_sap_moss_depleted.bbmodel",
+      "elements": 4,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/root_sap_moss_depleted.json"
+    },
+    {
+      "id": "sentinel_node",
+      "format": "java_block",
+      "file": "blocks/sentinel_node.bbmodel",
+      "elements": 14,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/sentinel_node.json"
+    },
+    {
+      "id": "sovereign_nexus",
+      "format": "java_block",
+      "file": "blocks/sovereign_nexus.bbmodel",
+      "elements": 10,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/sovereign_nexus.json"
+    },
+    {
+      "id": "spore_bulb",
+      "format": "java_block",
+      "file": "blocks/spore_bulb.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/spore_bulb.json"
+    },
+    {
+      "id": "spore_updraft_vent",
+      "format": "java_block",
+      "file": "blocks/spore_updraft_vent.bbmodel",
+      "elements": 11,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/spore_updraft_vent.json"
+    },
+    {
+      "id": "spore_updraft_vent_inactive",
+      "format": "java_block",
+      "file": "blocks/spore_updraft_vent_inactive.bbmodel",
+      "elements": 11,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/spore_updraft_vent_inactive.json"
+    },
+    {
+      "id": "spore_vent",
+      "format": "java_block",
+      "file": "blocks/spore_vent.bbmodel",
+      "elements": 10,
+      "textures": 4,
+      "embedded_textures": 4,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/spore_vent.json"
+    },
+    {
+      "id": "symbiotic_node",
+      "format": "java_block",
+      "file": "blocks/symbiotic_node.bbmodel",
+      "elements": 14,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/symbiotic_node.json"
+    },
+    {
+      "id": "synaptic_research_bench",
+      "format": "java_block",
+      "file": "blocks/synaptic_research_bench.bbmodel",
+      "elements": 20,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/block/synaptic_research_bench.json"
+    }
+  ],
+  "items": [
+    {
+      "id": "bio_extractor",
+      "format": "java_block",
+      "file": "items/bio_extractor.bbmodel",
+      "elements": 10,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/bio_extractor.json"
+    },
+    {
+      "id": "bio_scanner",
+      "format": "java_block",
+      "file": "items/bio_scanner.bbmodel",
+      "elements": 12,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/bio_scanner.json"
+    },
+    {
+      "id": "canopy_membrane",
+      "format": "java_block",
+      "file": "items/canopy_membrane.bbmodel",
+      "elements": 6,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/canopy_membrane.json"
+    },
+    {
+      "id": "chimera_ovum",
+      "format": "java_block",
+      "file": "items/chimera_ovum.bbmodel",
+      "elements": 8,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/chimera_ovum.json"
+    },
+    {
+      "id": "chitin_boots",
+      "format": "java_block",
+      "file": "items/chitin_boots.bbmodel",
+      "elements": 9,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/chitin_boots.json"
+    },
+    {
+      "id": "chitin_chestplate",
+      "format": "java_block",
+      "file": "items/chitin_chestplate.bbmodel",
+      "elements": 8,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/chitin_chestplate.json"
+    },
+    {
+      "id": "chitin_helmet",
+      "format": "java_block",
+      "file": "items/chitin_helmet.bbmodel",
+      "elements": 8,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/chitin_helmet.json"
+    },
+    {
+      "id": "chitin_leggings",
+      "format": "java_block",
+      "file": "items/chitin_leggings.bbmodel",
+      "elements": 10,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/chitin_leggings.json"
+    },
+    {
+      "id": "chitin_plate",
+      "format": "java_block",
+      "file": "items/chitin_plate.bbmodel",
+      "elements": 7,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/chitin_plate.json"
+    },
+    {
+      "id": "concentrated_antidote",
+      "format": "java_block",
+      "file": "items/concentrated_antidote.bbmodel",
+      "elements": 8,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/concentrated_antidote.json"
+    },
+    {
+      "id": "counter_serum",
+      "format": "java_block",
+      "file": "items/counter_serum.bbmodel",
+      "elements": 10,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/counter_serum.json"
+    },
+    {
+      "id": "enzyme_lance",
+      "format": "java_block",
+      "file": "items/enzyme_lance.bbmodel",
+      "elements": 14,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/enzyme_lance.json"
+    },
+    {
+      "id": "false_engram_injector",
+      "format": "java_block",
+      "file": "items/false_engram_injector.bbmodel",
+      "elements": 12,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/false_engram_injector.json"
+    },
+    {
+      "id": "field_engram",
+      "format": "java_block",
+      "file": "items/field_engram.bbmodel",
+      "elements": 5,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/field_engram.json"
+    },
+    {
+      "id": "genetic_sample",
+      "format": "java_block",
+      "file": "items/genetic_sample.bbmodel",
+      "elements": 9,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/genetic_sample.json"
+    },
+    {
+      "id": "hive_heart",
+      "format": "java_block",
+      "file": "items/hive_heart.bbmodel",
+      "elements": 10,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/hive_heart.json"
+    },
+    {
+      "id": "latent_spore",
+      "format": "java_block",
+      "file": "items/latent_spore.bbmodel",
+      "elements": 7,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/latent_spore.json"
+    },
+    {
+      "id": "mycelial_biomass",
+      "format": "java_block",
+      "file": "items/mycelial_biomass.bbmodel",
+      "elements": 8,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/mycelial_biomass.json"
+    },
+    {
+      "id": "mycelial_codex",
+      "format": "java_block",
+      "file": "items/mycelial_codex.bbmodel",
+      "elements": 6,
+      "textures": 4,
+      "embedded_textures": 4,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/mycelial_codex.json"
+    },
+    {
+      "id": "neural_echo_core",
+      "format": "java_block",
+      "file": "items/neural_echo_core.bbmodel",
+      "elements": 14,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/neural_echo_core.json"
+    },
+    {
+      "id": "neural_echo_decoy",
+      "format": "java_block",
+      "file": "items/neural_echo_decoy.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/neural_echo_decoy.json"
+    },
+    {
+      "id": "neutralizing_spore_launcher",
+      "format": "java_block",
+      "file": "items/neutralizing_spore_launcher.bbmodel",
+      "elements": 15,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/neutralizing_spore_launcher.json"
+    },
+    {
+      "id": "overmind_crown",
+      "format": "java_block",
+      "file": "items/overmind_crown.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/overmind_crown.json"
+    },
+    {
+      "id": "overmind_essence",
+      "format": "java_block",
+      "file": "items/overmind_essence.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/overmind_essence.json"
+    },
+    {
+      "id": "purifier_drone_core",
+      "format": "java_block",
+      "file": "items/purifier_drone_core.bbmodel",
+      "elements": 16,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/purifier_drone_core.json"
+    },
+    {
+      "id": "purifier_grenade",
+      "format": "java_block",
+      "file": "items/purifier_grenade.bbmodel",
+      "elements": 13,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/purifier_grenade.json"
+    },
+    {
+      "id": "quorum_seal",
+      "format": "java_block",
+      "file": "items/quorum_seal.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/quorum_seal.json"
+    },
+    {
+      "id": "resonant_sap_elixir",
+      "format": "java_block",
+      "file": "items/resonant_sap_elixir.bbmodel",
+      "elements": 6,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/resonant_sap_elixir.json"
+    },
+    {
+      "id": "rift_catalyst",
+      "format": "java_block",
+      "file": "items/rift_catalyst.bbmodel",
+      "elements": 12,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/rift_catalyst.json"
+    },
+    {
+      "id": "root_heart_resin",
+      "format": "java_block",
+      "file": "items/root_heart_resin.bbmodel",
+      "elements": 5,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/root_heart_resin.json"
+    },
+    {
+      "id": "root_sap_vial",
+      "format": "java_block",
+      "file": "items/root_sap_vial.bbmodel",
+      "elements": 5,
+      "textures": 3,
+      "embedded_textures": 3,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/root_sap_vial.json"
+    },
+    {
+      "id": "schism_injector",
+      "format": "java_block",
+      "file": "items/schism_injector.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/schism_injector.json"
+    },
+    {
+      "id": "sovereign_command_staff",
+      "format": "java_block",
+      "file": "items/sovereign_command_staff.bbmodel",
+      "elements": 7,
+      "textures": 4,
+      "embedded_textures": 4,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/sovereign_command_staff.json"
+    },
+    {
+      "id": "spore_antidote",
+      "format": "java_block",
+      "file": "items/spore_antidote.bbmodel",
+      "elements": 8,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/spore_antidote.json"
+    },
+    {
+      "id": "symbiotic_blade",
+      "format": "java_block",
+      "file": "items/symbiotic_blade.bbmodel",
+      "elements": 23,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/symbiotic_blade.json"
+    },
+    {
+      "id": "symbiotic_mutagen",
+      "format": "java_block",
+      "file": "items/symbiotic_mutagen.bbmodel",
+      "elements": 9,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/symbiotic_mutagen.json"
+    },
+    {
+      "id": "synaptic_core",
+      "format": "java_block",
+      "file": "items/synaptic_core.bbmodel",
+      "elements": 8,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/synaptic_core.json"
+    },
+    {
+      "id": "synaptic_graft",
+      "format": "java_block",
+      "file": "items/synaptic_graft.bbmodel",
+      "elements": 9,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/synaptic_graft.json"
+    },
+    {
+      "id": "synaptic_suppressor",
+      "format": "java_block",
+      "file": "items/synaptic_suppressor.bbmodel",
+      "elements": 8,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/synaptic_suppressor.json"
+    },
+    {
+      "id": "tide_beacon",
+      "format": "java_block",
+      "file": "items/tide_beacon.bbmodel",
+      "elements": 11,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/tide_beacon.json"
+    },
+    {
+      "id": "truce_pheromone",
+      "format": "java_block",
+      "file": "items/truce_pheromone.bbmodel",
+      "elements": 10,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/truce_pheromone.json"
+    },
+    {
+      "id": "volatile_engram",
+      "format": "java_block",
+      "file": "items/volatile_engram.bbmodel",
+      "elements": 13,
+      "textures": 2,
+      "embedded_textures": 2,
+      "animations": [],
+      "source_json": "src/main/resources/assets/mycelialmind/models/item/volatile_engram.json"
+    }
+  ]
+}

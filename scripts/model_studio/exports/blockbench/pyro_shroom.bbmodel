@@ -3517,7 +3517,53 @@
       "loop": "loop",
       "length": 2.0,
       "snapping": 24,
-      "animators": {}
+      "animators": {
+        "5075bd0e-5a9f-5f8f-89e9-e2c0a5331c48": {
+          "name": "head_seg",
+          "type": "bone",
+          "keyframes": [
+            {
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 0.0,
+              "interpolation": "smooth",
+              "uuid": "e89dde6a-3509-50e3-9a91-074d9107aba2"
+            },
+            {
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "1.5",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 1.0,
+              "interpolation": "smooth",
+              "uuid": "0f86c596-8ccf-5f55-8833-3baae15c9b17"
+            },
+            {
+              "channel": "rotation",
+              "data_points": [
+                {
+                  "x": "0",
+                  "y": "0",
+                  "z": "0"
+                }
+              ],
+              "time": 2.0,
+              "interpolation": "smooth",
+              "uuid": "6364d19a-cdf3-5701-9220-e605e1ff3b37"
+            }
+          ]
+        }
+      }
     }
   ]
 }
