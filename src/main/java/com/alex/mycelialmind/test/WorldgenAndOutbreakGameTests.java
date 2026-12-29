@@ -3399,4 +3399,50 @@ public final class WorldgenAndOutbreakGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "worldgen_surface_emergence_epigenetics")
+    public static void surfaceOutbreakFissureBlocksCauterizedScarAndSelectsDoctrineMarkers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(
+                com.alex.mycelialmind.world.SurfaceOutbreakFissure.selectSurfaceMarkerState(
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT)
+                        .is(ModBlocks.SPORE_VENT.get()),
+                "SIEGE_ASSAULT surface marker must select SPORE_VENT.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.SurfaceOutbreakFissure.selectSurfaceMarkerState(
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY)
+                        .is(ModBlocks.ROOT_SAP_MOSS.get()),
+                "RECOVERY surface marker must select ROOT_SAP_MOSS.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.SurfaceOutbreakFissure.selectSurfaceMarkerState(
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT)
+                        .is(ModBlocks.SPORE_BULB.get()),
+                "ADAPTIVE_HUNT surface marker must select SPORE_BULB.");
+        helper.assertTrue(
+                com.alex.mycelialmind.world.SurfaceOutbreakFissure.selectSurfaceMarkerState(
+                                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode
+                                        .HYPER_SATURATED,
+                                com.alex.mycelialmind.hive.HiveDoctrine.DORMANT)
+                        .is(ModBlocks.LUMINESCENT_AMBER_VEIN.get()),
+                "HYPER_SATURATED surface marker must select LUMINESCENT_AMBER_VEIN.");
+
+        BlockPos surface = helper.absolutePos(new BlockPos(4, 2, 4));
+        var epi = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, surface);
+        epi.reset();
+        epi.recordPurificationTrauma(80.0F, level.getGameTime());
+        try {
+            boolean generated = com.alex.mycelialmind.world.SurfaceOutbreakFissure.generate(
+                    level, surface, level.getRandom(), com.alex.mycelialmind.hive.HiveProgressionTier.OVERMIND);
+            helper.assertTrue(!generated, "SurfaceOutbreakFissure.generate must be blocked in CAUTERIZED_SCAR chunks.");
+        } finally {
+            epi.reset();
+        }
+        helper.succeed();
+    }
 }

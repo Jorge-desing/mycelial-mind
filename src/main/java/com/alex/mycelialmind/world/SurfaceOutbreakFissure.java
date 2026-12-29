@@ -1,8 +1,13 @@
 package com.alex.mycelialmind.world;
 
+import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.hive.HiveProgressionTier;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.util.perf.MycelialDirections;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode;
 import com.alex.mycelialmind.world.structure.StructureProgressionPolicy;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +29,40 @@ public final class SurfaceOutbreakFissure {
 
     private SurfaceOutbreakFissure() {}
 
+    public static boolean isBlockedByEpigenetics(StratumMode stratumMode) {
+        return stratumMode == StratumMode.CAUTERIZED_SCAR;
+    }
+
+    public static String selectSurfaceMarkerBlockId(StratumMode stratumMode, HiveDoctrine doctrine) {
+        if (stratumMode == StratumMode.HYPER_SATURATED) {
+            return "mycelialmind:luminescent_amber_vein";
+        }
+        if (doctrine != null) {
+            switch (doctrine) {
+                case SIEGE_ASSAULT -> {
+                    return "mycelialmind:spore_vent";
+                }
+                case RECOVERY -> {
+                    return "mycelialmind:root_sap_moss";
+                }
+                case ADAPTIVE_HUNT -> {
+                    return "mycelialmind:spore_bulb";
+                }
+                default -> {}
+            }
+        }
+        return "mycelialmind:luminescent_amber_vein";
+    }
+
+    public static BlockState selectSurfaceMarkerState(StratumMode stratumMode, HiveDoctrine doctrine) {
+        return switch (selectSurfaceMarkerBlockId(stratumMode, doctrine)) {
+            case "mycelialmind:spore_vent" -> ModBlocks.SPORE_VENT.get().defaultBlockState();
+            case "mycelialmind:root_sap_moss" -> ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState();
+            case "mycelialmind:spore_bulb" -> ModBlocks.SPORE_BULB.get().defaultBlockState();
+            default -> ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState();
+        };
+    }
+
     public static boolean generate(
             WorldGenLevel level, BlockPos surface, RandomSource random, HiveProgressionTier tier) {
         if (!canGenerateSurfaceFissure(level, surface, tier) || !(level.getLevel() instanceof ServerLevel server)) {
@@ -44,13 +83,22 @@ public final class SurfaceOutbreakFissure {
                 || !TerrainPlacementPolicy.hasSuitableTwoRingSurfaceTerrain(level, surface.above(), 2, 4, 3, 3)) {
             return false;
         }
-        return level.getLevel() instanceof ServerLevel server
-                && !TerrainPlacementPolicy.isWithinSpawnSafeZone(
-                        surface.getX(),
-                        surface.getZ(),
-                        server.getSharedSpawnPos().getX(),
-                        server.getSharedSpawnPos().getZ(),
-                        StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tier));
+        if (!(level.getLevel() instanceof ServerLevel server)) {
+            return false;
+        }
+        if (MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED) && server.hasChunkAt(surface)) {
+            StratumMode stratumMode = EpigeneticStratumProcessor.resolveStratumMode(
+                    ChunkEpigeneticsData.get(server, surface), server.getGameTime());
+            if (isBlockedByEpigenetics(stratumMode)) {
+                return false;
+            }
+        }
+        return !TerrainPlacementPolicy.isWithinSpawnSafeZone(
+                surface.getX(),
+                surface.getZ(),
+                server.getSharedSpawnPos().getX(),
+                server.getSharedSpawnPos().getZ(),
+                StructureProgressionPolicy.surfaceOutbreakMinSpawnDistance(tier));
     }
 
     private static boolean hasProtectedAreaNear(PurificationZoneTracker tracker, BlockPos surface) {
@@ -143,7 +191,17 @@ public final class SurfaceOutbreakFissure {
                 && !level.getBlockState(rim).is(ModBlocks.HIVE_PROTECTED_BLOCKS)
                 && natural(level.getBlockState(rim))
                 && level.getFluidState(rim).isEmpty()) {
-            level.setBlock(rim, ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState(), 2);
+            StratumMode stratumMode = StratumMode.BALANCED;
+            HiveDoctrine doctrine = HiveDoctrine.DORMANT;
+            if (level.getLevel() instanceof ServerLevel serverLevel) {
+                doctrine = HiveBlackboard.getDoctrine(serverLevel);
+                if (MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED)
+                        && serverLevel.hasChunkAt(surface)) {
+                    stratumMode = EpigeneticStratumProcessor.resolveStratumMode(
+                            ChunkEpigeneticsData.get(serverLevel, surface), serverLevel.getGameTime());
+                }
+            }
+            level.setBlock(rim, selectSurfaceMarkerState(stratumMode, doctrine), 2);
         }
     }
 

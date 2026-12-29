@@ -1243,4 +1243,79 @@ class HiveWorldgenAndTerrainUnitTest {
                         com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
                         com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
     }
+
+    @Test
+    void outbreakEmergenceAndSurfaceFissureScaleByEpigeneticsAndDoctrine() {
+        assertEquals(
+                250,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeEmergenceRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                50,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeEmergenceRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                60,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeEmergenceRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+        assertEquals(
+                80,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeEmergenceRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT));
+        assertEquals(
+                100,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeEmergenceRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+
+        assertEquals(
+                0,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeSinkholeRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+        assertEquals(
+                2,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeSinkholeRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                2,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeSinkholeRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+        assertEquals(
+                3,
+                com.alex.mycelialmind.world.OutbreakSurfaceEmergence.computeSinkholeRollBound(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+
+        assertTrue(com.alex.mycelialmind.world.SurfaceOutbreakFissure.isBlockedByEpigenetics(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR));
+        assertFalse(com.alex.mycelialmind.world.SurfaceOutbreakFissure.isBlockedByEpigenetics(
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED));
+        assertEquals(
+                "mycelialmind:spore_vent",
+                com.alex.mycelialmind.world.SurfaceOutbreakFissure.selectSurfaceMarkerBlockId(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+        assertEquals(
+                "mycelialmind:root_sap_moss",
+                com.alex.mycelialmind.world.SurfaceOutbreakFissure.selectSurfaceMarkerBlockId(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY));
+        assertEquals(
+                "mycelialmind:spore_bulb",
+                com.alex.mycelialmind.world.SurfaceOutbreakFissure.selectSurfaceMarkerBlockId(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.ADAPTIVE_HUNT));
+        assertEquals(
+                "mycelialmind:luminescent_amber_vein",
+                com.alex.mycelialmind.world.SurfaceOutbreakFissure.selectSurfaceMarkerBlockId(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+    }
 }

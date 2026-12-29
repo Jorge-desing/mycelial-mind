@@ -1,6 +1,11 @@
 package com.alex.mycelialmind.world;
 
+import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -16,18 +21,54 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class OutbreakSurfaceEmergence {
     private OutbreakSurfaceEmergence() {}
 
+    public static int computeEmergenceRollBound(StratumMode stratumMode, HiveDoctrine doctrine) {
+        if (stratumMode == StratumMode.CAUTERIZED_SCAR) {
+            return 250;
+        }
+        if (stratumMode == StratumMode.HYPER_SATURATED) {
+            return 50;
+        }
+        if (doctrine == HiveDoctrine.SIEGE_ASSAULT) {
+            return 60;
+        }
+        if (doctrine == HiveDoctrine.ADAPTIVE_HUNT) {
+            return 80;
+        }
+        return 100;
+    }
+
+    public static int computeSinkholeRollBound(StratumMode stratumMode, HiveDoctrine doctrine) {
+        if (stratumMode == StratumMode.CAUTERIZED_SCAR) {
+            return 0;
+        }
+        if (stratumMode == StratumMode.HYPER_SATURATED || doctrine == HiveDoctrine.SIEGE_ASSAULT) {
+            return 2;
+        }
+        return 3;
+    }
+
     public static boolean tryEmerge(ServerLevel level, BlockPos source, BlockPos grown, RandomSource random) {
         if (!level.dimension().equals(Level.OVERWORLD)
                 || !level.hasChunkAt(grown)
                 || !level.getBlockState(grown).is(ModBlocks.CREEPING_MYCELIUM.get())
                 || grown.getY()
                         < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, grown.getX(), grown.getZ()) - 1
-                || grown.getY() - source.getY() < 8
-                || random.nextInt(100) != 0) {
+                || grown.getY() - source.getY() < 8) {
+            return false;
+        }
+        StratumMode stratumMode = StratumMode.BALANCED;
+        if (MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED) && level.hasChunkAt(grown)) {
+            stratumMode = EpigeneticStratumProcessor.resolveStratumMode(
+                    ChunkEpigeneticsData.get(level, grown), level.getGameTime());
+        }
+        HiveDoctrine doctrine = HiveBlackboard.getDoctrine(level);
+        if (random.nextInt(computeEmergenceRollBound(stratumMode, doctrine)) != 0) {
             return false;
         }
         BlockPos origin = grown.above();
-        boolean sinkhole = origin.getY() - source.getY() >= 40 && random.nextInt(3) == 0;
+        int sinkholeBound = computeSinkholeRollBound(stratumMode, doctrine);
+        boolean sinkhole =
+                origin.getY() - source.getY() >= 40 && sinkholeBound > 0 && random.nextInt(sinkholeBound) == 0;
         if (!isNaturalVolume(level, origin, sinkhole)) {
             return false;
         }
@@ -50,6 +91,7 @@ public final class OutbreakSurfaceEmergence {
                             floor, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
                 }
             }
+            ChunkEpigeneticsData.recordSporeActivity(level, origin, sinkhole ? 16.0F : 10.0F);
         }
         return built;
     }
