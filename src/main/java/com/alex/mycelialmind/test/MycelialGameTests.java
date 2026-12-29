@@ -1681,6 +1681,7 @@ public final class MycelialGameTests {
                     net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),
                     18);
         }
+        level.getLightEngine().runLightUpdates();
 
         boolean daySpawnAt0 = com.alex.mycelialmind.entity.MycelialMob.checkMycelialSpawnRules(
                 ModEntities.SPORELING.get(),
