@@ -2294,4 +2294,132 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.succeed();
                 });
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "hyphal_verlet_filament",
+            timeoutTicks = 120)
+    public static void hyphalVerletV5MorphologyPhysicsAndStrainLimitWorkInWorld(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 90, 106);
+        BlockPos base = helper.absolutePos(new BlockPos(4, 10, 94));
+        BlockPos sporangialBase = base.south(4);
+        BlockPos whipBase = base.south(8);
+        AABB cleanupBox = AABB.encapsulatingFullBlocks(base.offset(-2, -3, -2), base.offset(8, 3, 10));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, base.east(2), 10),
+                        "Expected entity-ticking chunks for Verlet v5 test."))
+                .thenExecute(() -> {
+                    for (int dx = -2; dx <= 7; dx++) {
+                        for (int dz = -2; dz <= 9; dz++) {
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, -1, dz), false);
+                            level.removeBlock(base.offset(dx, -2, dz), false);
+                        }
+                    }
+
+                    // 1. TENDON vs mature SPORANGIAL suspended catenary sag comparison
+                    level.setBlockAndUpdate(
+                            base, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    level.setBlockAndUpdate(base.east(4), Blocks.STONE.defaultBlockState());
+                    var tendon = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, base, base.east(4), 9, true, 0.75F);
+                    tendon.configureStrand(
+                            com.alex.mycelialmind.hive.HyphalVerletRope.initCatenary(
+                                    Vec3.atCenterOf(base), Vec3.atCenterOf(base.east(4)), 9, 4.6D),
+                            base,
+                            base.east(4),
+                            true,
+                            true,
+                            true,
+                            15,
+                            0.75F,
+                            4.6D);
+                    tendon.setMorphology(com.alex.mycelialmind.hive.HyphalMorphology.TENDON);
+                    level.addFreshEntity(tendon);
+
+                    level.setBlockAndUpdate(
+                            sporangialBase, ModBlocks.SPORE_VENT.get().defaultBlockState());
+                    level.setBlockAndUpdate(sporangialBase.east(4), Blocks.STONE.defaultBlockState());
+                    var sporangial = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, sporangialBase, sporangialBase.east(4), 9, true, 0.75F);
+                    sporangial.configureStrand(
+                            com.alex.mycelialmind.hive.HyphalVerletRope.initCatenary(
+                                    Vec3.atCenterOf(sporangialBase), Vec3.atCenterOf(sporangialBase.east(4)), 9, 4.6D),
+                            sporangialBase,
+                            sporangialBase.east(4),
+                            true,
+                            true,
+                            true,
+                            15,
+                            0.75F,
+                            4.6D);
+                    sporangial.setMorphology(com.alex.mycelialmind.hive.HyphalMorphology.SPORANGIAL);
+                    sporangial.setSporangialCharge(1.0F);
+                    level.addFreshEntity(sporangial);
+
+                    // 2. Unpinned EXPLORATORY tip under downward impulse remains strain-bounded
+                    level.setBlockAndUpdate(
+                            whipBase, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                    var freeTip = new com.alex.mycelialmind.entity.HyphalVeinEntity(
+                            level, whipBase, whipBase.east(3), 7, true, 0.70F);
+                    freeTip.configureStrand(
+                            com.alex.mycelialmind.hive.HyphalVerletRope.initLine(
+                                    Vec3.atCenterOf(whipBase), Vec3.atCenterOf(whipBase.east(3)), 7),
+                            whipBase,
+                            whipBase.east(3),
+                            true,
+                            false,
+                            false,
+                            12,
+                            0.70F,
+                            3.0D);
+                    freeTip.setMorphology(com.alex.mycelialmind.hive.HyphalMorphology.EXPLORATORY);
+                    level.addFreshEntity(freeTip);
+
+                    for (int t = 1; t <= 25; t++) {
+                        tendon.tickCount = t;
+                        tendon.tick();
+                        sporangial.tickCount = t;
+                        sporangial.tick();
+                        freeTip.tickCount = t;
+                        freeTip.tick();
+                    }
+
+                    double tendonMidY = tendon.getMidpointNode().y;
+                    double sporangialMidY = sporangial.getMidpointNode().y;
+                    double freeTipSegRest = freeTip.getRestLength() / 6.0D;
+                    double freeTipLen =
+                            com.alex.mycelialmind.hive.HyphalVerletRope.computeTotalLength(freeTip.getNodePositions());
+                    boolean strainBounded = freeTip.isAlive() && freeTipLen <= freeTipSegRest * 6.0D * 1.50D;
+
+                    for (var v :
+                            level.getEntitiesOfClass(com.alex.mycelialmind.entity.HyphalVeinEntity.class, cleanupBox)) {
+                        v.discard();
+                    }
+                    for (int dx = -2; dx <= 7; dx++) {
+                        for (int dz = -2; dz <= 9; dz++) {
+                            level.removeBlock(base.offset(dx, 0, dz), false);
+                            level.removeBlock(base.offset(dx, -1, dz), false);
+                            level.removeBlock(base.offset(dx, -2, dz), false);
+                        }
+                    }
+                    releaseArenaChunks(level, forcedChunks);
+
+                    helper.assertTrue(
+                            sporangialMidY < tendonMidY - 0.02D,
+                            String.format(
+                                    "Mature SPORANGIAL must sag deeper than TENDON: sporangial=%.3f tendon=%.3f",
+                                    sporangialMidY, tendonMidY));
+                    helper.assertTrue(
+                            strainBounded,
+                            String.format(
+                                    "Free-tip EXPLORATORY must stay alive and strain-bounded: len=%.3f rest=%.3f",
+                                    freeTipLen, freeTip.getRestLength()));
+                    helper.succeed();
+                });
+    }
 }

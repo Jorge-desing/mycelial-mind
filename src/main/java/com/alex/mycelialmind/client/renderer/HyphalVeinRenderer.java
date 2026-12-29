@@ -37,6 +37,35 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
     private static final float[] HEX_SIN = new float[6];
     private static final float[] QUAD_COS = new float[4];
     private static final float[] QUAD_SIN = new float[4];
+    private static final ThreadLocal<RenderScratch> RENDER_SCRATCH = ThreadLocal.withInitial(RenderScratch::new);
+
+    private static final class RenderScratch {
+        Vec3[] unitA = new Vec3[0];
+        Vec3[] unitB = new Vec3[0];
+        Vec3[] renderPos = new Vec3[0];
+        float[] halfWidths = new float[0];
+        float[] nodeEmissive = new float[0];
+        int[] nodeR = new int[0];
+        int[] nodeG = new int[0];
+        int[] nodeB = new int[0];
+        int[] nodeA = new int[0];
+        int[] nodeLight = new int[0];
+
+        void ensureCapacity(int n) {
+            if (unitA.length < n) {
+                unitA = new Vec3[n];
+                unitB = new Vec3[n];
+                renderPos = new Vec3[n];
+                halfWidths = new float[n];
+                nodeEmissive = new float[n];
+                nodeR = new int[n];
+                nodeG = new int[n];
+                nodeB = new int[n];
+                nodeA = new int[n];
+                nodeLight = new int[n];
+            }
+        }
+    }
 
     static {
         for (int i = 0; i < 6; i++) {
@@ -109,16 +138,25 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
         float wavePos = entity.getWavePos();
         float waveAmp = entity.getWaveAmp();
 
-        Vec3[] unitA = new Vec3[n];
-        Vec3[] unitB = new Vec3[n];
-        float[] halfWidths = new float[n];
-        int[] nodeR = new int[n];
-        int[] nodeG = new int[n];
-        int[] nodeB = new int[n];
-        int[] nodeA = new int[n];
-        int[] nodeLight = new int[n];
-        float[] nodeEmissive = new float[n];
+        boolean reducedMotion = MycelialClientConfig.isReducedUiMotion();
+        float renderTime = entity.tickCount + partialTick;
+        float scaleA = HyphalVerletRope.crossSectionAxisScaleA(morphology);
+        float scaleB = HyphalVerletRope.crossSectionAxisScaleB(morphology);
+
+        RenderScratch scratch = RENDER_SCRATCH.get();
+        scratch.ensureCapacity(n);
+        Vec3[] unitA = scratch.unitA;
+        Vec3[] unitB = scratch.unitB;
+        Vec3[] renderPos = scratch.renderPos;
+        float[] halfWidths = scratch.halfWidths;
+        int[] nodeR = scratch.nodeR;
+        int[] nodeG = scratch.nodeG;
+        int[] nodeB = scratch.nodeB;
+        int[] nodeA = scratch.nodeA;
+        int[] nodeLight = scratch.nodeLight;
+        float[] nodeEmissive = scratch.nodeEmissive;
         Vec3 prevTangent = new Vec3(1.0D, 0.0D, 0.0D);
+        Vec3 prevBaseA = new Vec3(0.0D, 1.0D, 0.0D);
 
         for (int i = 0; i < n; i++) {
             Vec3 tan;
@@ -145,7 +183,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 }
                 sA = sA.normalize();
             } else {
-                Vec3 proj = unitA[i - 1].subtract(tan.scale(unitA[i - 1].dot(tan)));
+                Vec3 proj = prevBaseA.subtract(tan.scale(prevBaseA.dot(tan)));
                 if (proj.lengthSqr() > 1.0E-6D) {
                     sA = proj.normalize();
                 } else {
@@ -153,10 +191,23 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                     sA = tan.cross(refUp).normalize();
                 }
             }
-            unitA[i] = sA;
-            unitB[i] = tan.cross(sA).normalize();
+            prevBaseA = sA;
+            Vec3 sB = tan.cross(sA).normalize();
 
             float nodeProgress = i / (float) Math.max(1, n - 1);
+            float twist = HyphalVerletRope.helicalTwistAngle(nodeProgress, morphology);
+            if (twist != 0.0F) {
+                float ct = (float) Math.cos(twist);
+                float st = (float) Math.sin(twist);
+                unitA[i] = sA.scale(ct).add(sB.scale(st));
+                unitB[i] = sB.scale(ct).subtract(sA.scale(st));
+            } else {
+                unitA[i] = sA;
+                unitB[i] = sB;
+            }
+            float vib = HyphalVerletRope.tendonVibrationOffset(
+                    morphology, primed, tensionRatio, nodeProgress, renderTime, reducedMotion);
+            renderPos[i] = vib != 0.0F ? nodes[i].add(unitA[i].scale(vib)) : nodes[i];
             halfWidths[i] = isMorphing
                     ? HyphalVerletRope.visualHalfWidthBlended(
                             nutrient,
@@ -232,16 +283,14 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
         }
 
         PoseStack.Pose pose = poseStack.last();
-        float uvScroll = (entity.hasActiveBolus() && !MycelialClientConfig.isReducedUiMotion())
-                ? -((entity.tickCount + partialTick) * 0.035F)
-                : 0.0F;
+        float uvScroll = (entity.hasActiveBolus() && !reducedMotion) ? -(renderTime * 0.035F) : 0.0F;
         float[] cosTable = sides >= 6 ? HEX_COS : QUAD_COS;
         float[] sinTable = sides >= 6 ? HEX_SIN : QUAD_SIN;
 
         float accV = uvScroll;
         for (int i = 0; i < n - 1; i++) {
-            Vec3 p0 = nodes[i].subtract(origin);
-            Vec3 p1 = nodes[i + 1].subtract(origin);
+            Vec3 p0 = renderPos[i].subtract(origin);
+            Vec3 p1 = renderPos[i + 1].subtract(origin);
             Vec3 dir = p1.subtract(p0);
             double segLenSq = dir.lengthSqr();
             if (segLenSq < 1.0E-6D) {
@@ -267,6 +316,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                         unitB[i + 1],
                         halfWidths[i],
                         halfWidths[i + 1],
+                        scaleA,
+                        scaleB,
                         cosTable,
                         sinTable,
                         v0,
@@ -329,7 +380,7 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             }
 
             float maxEmissive = Math.max(nodeEmissive[i], nodeEmissive[i + 1]);
-            if (maxEmissive > 0.12F) {
+            if (sides >= 4 && maxEmissive > 0.12F) {
                 VertexConsumer glowVc = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(VEIN_TEXTURE));
                 int ga0 = Math.round(nodeEmissive[i] * 165.0F);
                 int ga1 = Math.round(nodeEmissive[i + 1] * 165.0F);
@@ -342,115 +393,156 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 int gr = symbiotic ? 90 : (stressedTendon ? 255 : (sensoryTip ? 175 : 210));
                 int gg = symbiotic ? 245 : (stressedTendon ? 175 : (sensoryTip ? 225 : 135));
                 int gb = symbiotic ? 215 : (stressedTendon ? 55 : (sensoryTip ? 255 : 255));
-                if (sides >= 4) {
-                    emitVolumetricSegment(
-                            glowVc,
-                            pose,
-                            p0,
-                            p1,
-                            unitA[i],
-                            unitB[i],
-                            unitA[i + 1],
-                            unitB[i + 1],
-                            halfWidths[i] * 1.14F,
-                            halfWidths[i + 1] * 1.14F,
-                            QUAD_COS,
-                            QUAD_SIN,
-                            v0,
-                            v1,
-                            gr,
-                            gg,
-                            gb,
-                            ga0,
-                            LightTexture.FULL_BRIGHT,
-                            gr,
-                            gg,
-                            gb,
-                            ga1,
-                            LightTexture.FULL_BRIGHT);
-                } else {
-                    Vec3 off0 = unitA[i].scale(halfWidths[i] * 1.14F);
-                    Vec3 off1 = unitA[i + 1].scale(halfWidths[i + 1] * 1.14F);
-                    emitRibbonQuad(
-                            glowVc,
-                            pose,
-                            p0,
-                            p1,
-                            off0,
-                            off1,
-                            unitB[i],
-                            v0,
-                            v1,
-                            gr,
-                            gg,
-                            gb,
-                            ga0,
-                            LightTexture.FULL_BRIGHT,
-                            gr,
-                            gg,
-                            gb,
-                            ga1,
-                            LightTexture.FULL_BRIGHT);
-                }
+                emitVolumetricSegment(
+                        glowVc,
+                        pose,
+                        p0,
+                        p1,
+                        unitA[i],
+                        unitB[i],
+                        unitA[i + 1],
+                        unitB[i + 1],
+                        halfWidths[i] * 1.14F,
+                        halfWidths[i + 1] * 1.14F,
+                        scaleA,
+                        scaleB,
+                        QUAD_COS,
+                        QUAD_SIN,
+                        v0,
+                        v1,
+                        gr,
+                        gg,
+                        gb,
+                        ga0,
+                        LightTexture.FULL_BRIGHT,
+                        gr,
+                        gg,
+                        gb,
+                        ga1,
+                        LightTexture.FULL_BRIGHT);
             }
         }
 
-        // 3D organic octahedral bulb at root node 0
-        if (entity.hasRoot() && witherProgress < 0.85F) {
-            emitEndpointBulb(
-                    bufferSource,
-                    pose,
-                    nodes[0].subtract(origin),
-                    nodes[1].subtract(nodes[0]),
-                    unitA[0],
-                    unitB[0],
-                    halfWidths[0] * 1.45F,
-                    tintedBase,
-                    nutrientOpacity,
-                    nodeLight[0]);
-        }
-        // 3D organic octahedral bulb at distal anastomosis knot or exploratory sensory tip
-        if ((entity.isAnastomosed() || (morphology == HyphalMorphology.EXPLORATORY && !entity.isPinEnd()))
-                && witherProgress < 0.85F) {
-            float tipScale = entity.isAnastomosed() ? 1.35F : 1.25F;
-            int tipLight = morphology == HyphalMorphology.EXPLORATORY && !cauterized
-                    ? LightTexture.FULL_BRIGHT
-                    : nodeLight[n - 1];
-            emitEndpointBulb(
-                    bufferSource,
-                    pose,
-                    nodes[n - 1].subtract(origin),
-                    nodes[n - 1].subtract(nodes[n - 2]),
-                    unitA[n - 1],
-                    unitB[n - 1],
-                    halfWidths[n - 1] * tipScale,
-                    tintedBase,
-                    nutrientOpacity,
-                    tipLight);
+        // 3D organic octahedral bulbs or closed conical end-caps (culled beyond 48m)
+        if (sides >= 4 && witherProgress < 0.85F) {
+            if (entity.hasRoot()) {
+                emitEndpointBulb(
+                        bufferSource,
+                        pose,
+                        renderPos[0].subtract(origin),
+                        renderPos[1].subtract(renderPos[0]),
+                        unitA[0],
+                        unitB[0],
+                        halfWidths[0] * 1.45F,
+                        tintedBase,
+                        nutrientOpacity,
+                        nodeLight[0]);
+            } else {
+                emitEndCap(
+                        bufferSource,
+                        pose,
+                        renderPos[0].subtract(origin),
+                        renderPos[0].subtract(renderPos[1]),
+                        unitA[0],
+                        unitB[0],
+                        halfWidths[0],
+                        scaleA,
+                        scaleB,
+                        nodeR[0],
+                        nodeG[0],
+                        nodeB[0],
+                        nodeA[0],
+                        nodeLight[0]);
+            }
+
+            boolean hasDistalBulb =
+                    entity.isAnastomosed() || (morphology == HyphalMorphology.EXPLORATORY && !entity.isPinEnd());
+            if (hasDistalBulb) {
+                float tipScale = entity.isAnastomosed() ? 1.35F : 1.25F;
+                int tipLight = morphology == HyphalMorphology.EXPLORATORY && !cauterized
+                        ? LightTexture.FULL_BRIGHT
+                        : nodeLight[n - 1];
+                emitEndpointBulb(
+                        bufferSource,
+                        pose,
+                        renderPos[n - 1].subtract(origin),
+                        renderPos[n - 1].subtract(renderPos[n - 2]),
+                        unitA[n - 1],
+                        unitB[n - 1],
+                        halfWidths[n - 1] * tipScale,
+                        tintedBase,
+                        nutrientOpacity,
+                        tipLight);
+            } else if (!entity.isPinEnd()) {
+                emitEndCap(
+                        bufferSource,
+                        pose,
+                        renderPos[n - 1].subtract(origin),
+                        renderPos[n - 1].subtract(renderPos[n - 2]),
+                        unitA[n - 1],
+                        unitB[n - 1],
+                        halfWidths[n - 1],
+                        scaleA,
+                        scaleB,
+                        nodeR[n - 1],
+                        nodeG[n - 1],
+                        nodeB[n - 1],
+                        nodeA[n - 1],
+                        nodeLight[n - 1]);
+            }
         }
 
-        // 3D mature spore sacs along SPORANGIAL organ strands
+        // 3D mature spore sacs along SPORANGIAL organ strands with breathing & bioluminescence
         if (morphology == HyphalMorphology.SPORANGIAL && !cauterized && witherProgress < 0.85F) {
             float charge = entity.getSporangialCharge();
             if (charge >= 0.20F) {
                 int sacLight = charge >= 0.70F ? LightTexture.FULL_BRIGHT : nodeLight[n / 2];
+                HyphalVerletRope.StrandRgba sacTint = symbiotic
+                        ? new HyphalVerletRope.StrandRgba(75, 225, 195, tintedBase.a())
+                        : (charge >= 0.70F
+                                ? new HyphalVerletRope.StrandRgba(
+                                        Math.min(255, tintedBase.r() + 55),
+                                        Math.min(255, tintedBase.g() + 35),
+                                        Math.min(255, tintedBase.b() + 10),
+                                        tintedBase.a())
+                                : tintedBase);
                 float[] sacFractions = {0.30F, 0.55F, 0.80F};
                 for (float frac : sacFractions) {
                     int idx = Math.max(1, Math.min(n - 2, Math.round((n - 1) * frac)));
-                    float sacR = HyphalVerletRope.sporangialSacRadius(halfWidths[idx], charge);
+                    float breathing =
+                            HyphalVerletRope.sporangialBreathingScale(charge, renderTime + frac * 17.0F, reducedMotion);
+                    float sacR = HyphalVerletRope.sporangialSacRadius(halfWidths[idx], charge) * breathing;
                     if (sacR > 0.0F) {
-                        Vec3 dirVec = nodes[Math.min(n - 1, idx + 1)].subtract(nodes[Math.max(0, idx - 1)]);
+                        Vec3 sacCenter = renderPos[idx].subtract(origin);
+                        Vec3 dirVec = renderPos[Math.min(n - 1, idx + 1)].subtract(renderPos[Math.max(0, idx - 1)]);
                         emitEndpointBulb(
                                 bufferSource,
                                 pose,
-                                nodes[idx].subtract(origin),
+                                sacCenter,
                                 dirVec,
                                 unitA[idx],
                                 unitB[idx],
                                 sacR,
-                                tintedBase,
+                                sacTint,
                                 nutrientOpacity,
                                 sacLight);
+                        if (sides >= 4 && charge >= 0.50F) {
+                            int haloAlpha = Math.round(charge * 155.0F);
+                            HyphalVerletRope.StrandRgba haloTint = symbiotic
+                                    ? new HyphalVerletRope.StrandRgba(90, 245, 215, haloAlpha)
+                                    : new HyphalVerletRope.StrandRgba(245, 185, 255, haloAlpha);
+                            emitBulbWithRenderType(
+                                    bufferSource.getBuffer(RenderType.entityTranslucentEmissive(ROOT_DOT_TEXTURE)),
+                                    pose,
+                                    sacCenter,
+                                    dirVec,
+                                    unitA[idx],
+                                    unitB[idx],
+                                    sacR * 1.18F,
+                                    haloTint,
+                                    1.0F,
+                                    LightTexture.FULL_BRIGHT);
+                        }
                     }
                 }
             }
@@ -470,6 +562,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             Vec3 b1,
             float r0,
             float r1,
+            float scaleA,
+            float scaleB,
             float[] cosTable,
             float[] sinTable,
             float v0,
@@ -490,10 +584,15 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             float u0 = k / (float) sides;
             float u1 = (k + 1) / (float) sides;
 
-            Vec3 n0A = a0.scale(cosTable[k]).add(b0.scale(sinTable[k]));
-            Vec3 n0B = a0.scale(cosTable[next]).add(b0.scale(sinTable[next]));
-            Vec3 n1A = a1.scale(cosTable[k]).add(b1.scale(sinTable[k]));
-            Vec3 n1B = a1.scale(cosTable[next]).add(b1.scale(sinTable[next]));
+            float caK = cosTable[k] * scaleA;
+            float sbK = sinTable[k] * scaleB;
+            float caN = cosTable[next] * scaleA;
+            float sbN = sinTable[next] * scaleB;
+
+            Vec3 n0A = a0.scale(caK).add(b0.scale(sbK));
+            Vec3 n0B = a0.scale(caN).add(b0.scale(sbN));
+            Vec3 n1A = a1.scale(caK).add(b1.scale(sbK));
+            Vec3 n1B = a1.scale(caN).add(b1.scale(sbN));
 
             vc.addVertex(pose, (float) (p0.x + n0A.x * r0), (float) (p0.y + n0A.y * r0), (float) (p0.z + n0A.z * r0))
                     .setColor(cr0, cg0, cb0, ca0)
@@ -533,6 +632,30 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
             HyphalVerletRope.StrandRgba tintedBase,
             float nutrientOpacity,
             int packedLight) {
+        emitBulbWithRenderType(
+                bufferSource.getBuffer(RenderType.entityTranslucent(ROOT_DOT_TEXTURE)),
+                pose,
+                center,
+                dirVec,
+                axisA,
+                axisB,
+                radius,
+                tintedBase,
+                nutrientOpacity,
+                packedLight);
+    }
+
+    private static void emitBulbWithRenderType(
+            VertexConsumer vc,
+            PoseStack.Pose pose,
+            Vec3 center,
+            Vec3 dirVec,
+            Vec3 axisA,
+            Vec3 axisB,
+            float radius,
+            HyphalVerletRope.StrandRgba tintedBase,
+            float nutrientOpacity,
+            int packedLight) {
         int ka = Math.round(tintedBase.a() * nutrientOpacity * 0.94F);
         int kr = Math.min(255, tintedBase.r() + 45);
         int kg = Math.min(255, tintedBase.g() + 18);
@@ -542,7 +665,6 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
         Vec3 apexPos = center.add(tan.scale(radius * 1.15D));
         Vec3 apexNeg = center.subtract(tan.scale(radius * 1.15D));
 
-        VertexConsumer vc = bufferSource.getBuffer(RenderType.entityTranslucent(ROOT_DOT_TEXTURE));
         for (int k = 0; k < 4; k++) {
             int next = (k + 1) % 4;
             Vec3 rA = axisA.scale(QUAD_COS[k]).add(axisB.scale(QUAD_SIN[k])).scale(radius);
@@ -555,6 +677,37 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
 
             emitTriAsQuad(vc, pose, pA, pB, apexPos, nPos, kr, kg, kb, ka, packedLight);
             emitTriAsQuad(vc, pose, pB, pA, apexNeg, nNeg, kr, kg, kb, ka, packedLight);
+        }
+    }
+
+    private static void emitEndCap(
+            MultiBufferSource bufferSource,
+            PoseStack.Pose pose,
+            Vec3 center,
+            Vec3 outwardDir,
+            Vec3 axisA,
+            Vec3 axisB,
+            float radius,
+            float scaleA,
+            float scaleB,
+            int r,
+            int g,
+            int b,
+            int a,
+            int packedLight) {
+        Vec3 tan = outwardDir.lengthSqr() > 1.0E-6D ? outwardDir.normalize() : new Vec3(0.0D, -1.0D, 0.0D);
+        Vec3 apex = center.add(tan.scale(radius * 1.35D));
+        VertexConsumer vc = bufferSource.getBuffer(RenderType.entityTranslucent(VEIN_TEXTURE));
+        for (int k = 0; k < 4; k++) {
+            int next = (k + 1) % 4;
+            Vec3 rA = axisA.scale(QUAD_COS[k] * scaleA)
+                    .add(axisB.scale(QUAD_SIN[k] * scaleB))
+                    .scale(radius);
+            Vec3 rB = axisA.scale(QUAD_COS[next] * scaleA)
+                    .add(axisB.scale(QUAD_SIN[next] * scaleB))
+                    .scale(radius);
+            Vec3 normal = rA.add(rB).add(tan.scale(radius)).normalize();
+            emitTriAsQuad(vc, pose, center.add(rA), center.add(rB), apex, normal, r, g, b, a, packedLight);
         }
     }
 

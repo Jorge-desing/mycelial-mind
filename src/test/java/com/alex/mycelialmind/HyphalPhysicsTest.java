@@ -887,4 +887,152 @@ class HyphalPhysicsTest {
         assertEquals(3, HyphalMorphology.SPORANGIAL.id());
         assertEquals(HyphalMorphology.SPORANGIAL, HyphalMorphology.fromId(3));
     }
+
+    @Test
+    void morphologyDifferentiatedVerletParametersScaleByOrganRole() {
+        float turgor = 0.75F;
+        double gravTendon = HyphalVerletRope.effectiveGravityForMorphology(turgor, HyphalMorphology.TENDON);
+        double gravExp = HyphalVerletRope.effectiveGravityForMorphology(turgor, HyphalMorphology.EXPLORATORY);
+        double gravSpor = HyphalVerletRope.effectiveGravityForMorphology(turgor, HyphalMorphology.SPORANGIAL);
+        assertTrue(gravTendon < gravExp && gravExp < gravSpor);
+
+        double bendTendon = HyphalVerletRope.bendingStiffnessForMorphology(turgor, HyphalMorphology.TENDON);
+        double bendExp = HyphalVerletRope.bendingStiffnessForMorphology(turgor, HyphalMorphology.EXPLORATORY);
+        assertTrue(bendTendon > bendExp);
+
+        assertTrue(HyphalVerletRope.windScaleForMorphology(HyphalMorphology.EXPLORATORY)
+                > HyphalVerletRope.windScaleForMorphology(HyphalMorphology.TENDON));
+        assertTrue(HyphalVerletRope.stretchDampingForMorphology(HyphalMorphology.TENDON)
+                > HyphalVerletRope.stretchDampingForMorphology(HyphalMorphology.EXPLORATORY));
+    }
+
+    @Test
+    void alternatingGaussSeidelAndStrainLimitKeepSymmetricRopeBounded() {
+        Vec3 a = new Vec3(0.0D, 10.0D, 0.0D);
+        Vec3 b = new Vec3(4.0D, 10.0D, 0.0D);
+        Vec3[] pos = HyphalVerletRope.initLine(a, b, 9);
+        Vec3[] prev = pos.clone();
+        // Inject downward impulse on middle node
+        prev[4] = pos[4].add(0.0D, 1.5D, 0.0D);
+        var ws = new HyphalVerletRope.SolverWorkspace();
+        HyphalVerletRope.StepOutcome outcome = HyphalVerletRope.stepVerletAdvanced(
+                pos,
+                prev,
+                a,
+                b,
+                true,
+                true,
+                0.55D,
+                0.035D,
+                0.94D,
+                0.25D,
+                Vec3.ZERO,
+                0.0D,
+                0.0D,
+                6,
+                2,
+                0.15D,
+                null,
+                null,
+                -1.0F,
+                0.0F,
+                ws,
+                0.0F,
+                HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH);
+        assertTrue(
+                outcome.maxSegmentStrain() <= HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH + 0.05D,
+                "Strain limit must bound segment stretch under strong impulse");
+        assertEquals(pos[1].y, pos[7].y, 0.05D, "Alternating Gauss-Seidel must keep symmetric rope balanced");
+    }
+
+    @Test
+    void sporangialSacChargeAddsLocalizedGravitySag() {
+        Vec3 a = new Vec3(0.0D, 10.0D, 0.0D);
+        Vec3 b = new Vec3(4.0D, 10.0D, 0.0D);
+        double restSeg = 4.6D / 8.0D;
+        Vec3[] dryPos = HyphalVerletRope.initCatenary(a, b, 9, 4.6D);
+        Vec3[] dryPrev = dryPos.clone();
+        Vec3[] sacPos = HyphalVerletRope.initCatenary(a, b, 9, 4.6D);
+        Vec3[] sacPrev = sacPos.clone();
+        var ws = new HyphalVerletRope.SolverWorkspace();
+
+        for (int t = 0; t < 20; t++) {
+            HyphalVerletRope.stepVerletAdvanced(
+                    dryPos,
+                    dryPrev,
+                    a,
+                    b,
+                    true,
+                    true,
+                    restSeg,
+                    0.035D,
+                    0.94D,
+                    0.20D,
+                    Vec3.ZERO,
+                    0.0D,
+                    0.0D,
+                    5,
+                    1,
+                    0.12D,
+                    null,
+                    null,
+                    -1.0F,
+                    0.0F,
+                    ws,
+                    0.0F,
+                    HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH);
+            HyphalVerletRope.stepVerletAdvanced(
+                    sacPos,
+                    sacPrev,
+                    a,
+                    b,
+                    true,
+                    true,
+                    restSeg,
+                    0.035D,
+                    0.94D,
+                    0.20D,
+                    Vec3.ZERO,
+                    0.0D,
+                    0.0D,
+                    5,
+                    1,
+                    0.12D,
+                    null,
+                    null,
+                    -1.0F,
+                    0.0F,
+                    ws,
+                    1.0F,
+                    HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH);
+        }
+        assertTrue(sacPos[4].y < dryPos[4].y - 0.01D, "Mature sporangial sacs must add localized downward sag");
+    }
+
+    @Test
+    void rendererV5HelicalTwistBreathingAndTendonVibrationRespectReducedMotion() {
+        assertEquals(0.0F, HyphalVerletRope.helicalTwistAngle(0.5F, HyphalMorphology.ARTERIAL), 1.0E-5F);
+        assertEquals(
+                (float) (Math.PI * 2.0D), HyphalVerletRope.helicalTwistAngle(0.5F, HyphalMorphology.TENDON), 1.0E-4F);
+        assertTrue(HyphalVerletRope.crossSectionAxisScaleA(HyphalMorphology.TENDON)
+                > HyphalVerletRope.crossSectionAxisScaleB(HyphalMorphology.TENDON));
+
+        float breath = HyphalVerletRope.sporangialBreathingScale(1.0F, 10.0F, false);
+        float breathReduced = HyphalVerletRope.sporangialBreathingScale(1.0F, 10.0F, true);
+        assertTrue(breath >= 1.04F && breath <= 1.13F);
+        assertEquals(1.06F, breathReduced, 1.0E-5F);
+
+        assertEquals(
+                0.0F,
+                HyphalVerletRope.tendonVibrationOffset(HyphalMorphology.TENDON, true, 1.5F, 0.5F, 10.0F, true),
+                1.0E-5F);
+        assertEquals(
+                0.0F,
+                HyphalVerletRope.tendonVibrationOffset(HyphalMorphology.TENDON, true, 1.5F, 0.0F, 10.0F, false),
+                1.0E-5F);
+        assertNotEquals(
+                0.0F,
+                HyphalVerletRope.tendonVibrationOffset(HyphalMorphology.TENDON, true, 1.5F, 0.5F, 1.0F, false),
+                1.0E-5F);
+    }
 }

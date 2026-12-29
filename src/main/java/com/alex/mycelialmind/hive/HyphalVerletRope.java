@@ -24,6 +24,7 @@ public final class HyphalVerletRope {
     public static final double DEFAULT_MAX_TENSION_RATIO = 1.65D;
     public static final double MAX_NODE_SPEED = 0.65D;
     public static final double DEFAULT_STRETCH_DAMPING = 0.12D;
+    public static final double DEFAULT_MAX_SEGMENT_STRETCH = 1.45D;
 
     /** Reusable zero-GC primitive workspace for {@link #stepVerletAdvanced}. */
     public static final class SolverWorkspace {
@@ -509,6 +510,62 @@ public final class HyphalVerletRope {
             float bolusPhase,
             float bolusStrength,
             @Nullable SolverWorkspace workspace) {
+        return stepVerletAdvanced(
+                pos,
+                prevPos,
+                anchorA,
+                anchorB,
+                pinStart,
+                pinEnd,
+                restSegmentLen,
+                gravity,
+                damping,
+                bendingStiffness,
+                windAccel,
+                windPhase,
+                windAmplitude,
+                constraintIterations,
+                substeps,
+                stretchDamping,
+                surfaceCollider,
+                fluidSampler,
+                bolusPhase,
+                bolusStrength,
+                workspace,
+                0.0F,
+                DEFAULT_MAX_SEGMENT_STRETCH);
+    }
+
+    /**
+     * Advances a Verlet strand using a zero-GC {@link SolverWorkspace}, alternating Gauss-Seidel
+     * constraint passes, strain limiting, localized sporangial sac mass loading, adaptive
+     * sub-stepping, velocity clamping, Rayleigh longitudinal stretch damping, spatial wind gusts,
+     * mid-segment corner protection, peristaltic mass waves, and fluid buoyancy/viscosity/current.
+     */
+    public static StepOutcome stepVerletAdvanced(
+            Vec3[] pos,
+            Vec3[] prevPos,
+            Vec3 anchorA,
+            Vec3 anchorB,
+            boolean pinStart,
+            boolean pinEnd,
+            double restSegmentLen,
+            double gravity,
+            double damping,
+            double bendingStiffness,
+            @Nullable Vec3 windAccel,
+            double windPhase,
+            double windAmplitude,
+            int constraintIterations,
+            int substeps,
+            double stretchDamping,
+            @Nullable SurfaceCollider surfaceCollider,
+            @Nullable FluidSampler fluidSampler,
+            float bolusPhase,
+            float bolusStrength,
+            @Nullable SolverWorkspace workspace,
+            float sporangialCharge,
+            double maxSegmentStretch) {
         int n = pos.length;
         if (n < MIN_NODE_COUNT || prevPos.length != n) {
             return new StepOutcome(false, false, false, 1.0D, 0, 0.0D, false);
@@ -524,6 +581,8 @@ public final class HyphalVerletRope {
                 && Float.isFinite(bolusStrength)
                 && bolusStrength > 1.0E-4F;
         double bolusNode = hasBolus ? Mth.clamp(bolusPhase, 0.0F, 1.0F) * (n - 1) : -10.0D;
+        boolean hasSacLoad = Float.isFinite(sporangialCharge) && sporangialCharge >= 0.20F;
+        double safeSacCharge = hasSacLoad ? Mth.clamp(sporangialCharge, 0.0F, 1.0F) : 0.0D;
 
         SolverWorkspace ws = workspace != null ? workspace : new SolverWorkspace();
         ws.ensureCapacity(n);
@@ -567,6 +626,12 @@ public final class HyphalVerletRope {
                     if (d < 1.8D) {
                         double w = 1.0D - d / 1.8D;
                         mass *= 1.0D + 0.45D * w * bolusStrength;
+                    }
+                }
+                if (hasSacLoad) {
+                    double sacW = sporangialSacNodeLoad(i, n);
+                    if (sacW > 0.0D) {
+                        mass *= 1.0D + 0.55D * sacW * safeSacCharge;
                     }
                 }
                 invMass[i] = 1.0D / mass;
@@ -616,6 +681,12 @@ public final class HyphalVerletRope {
                             localGravity *= 1.0D + 0.35D * w * bolusStrength;
                         }
                     }
+                    if (hasSacLoad) {
+                        double sacW = sporangialSacNodeLoad(i, n);
+                        if (sacW > 0.0D) {
+                            localGravity *= 1.0D + 0.45D * sacW * safeSacCharge;
+                        }
+                    }
 
                     double ax = safeWind.x;
                     double ay = safeWind.y - localGravity;
@@ -663,7 +734,9 @@ public final class HyphalVerletRope {
                     pz[n - 1] = anchorB.z;
                 }
 
-                for (int i = 0; i < n - 1; i++) {
+                boolean reversePass = (iter & 1) == 1;
+                for (int stepIdx = 0; stepIdx < n - 1; stepIdx++) {
+                    int i = reversePass ? (n - 2 - stepIdx) : stepIdx;
                     double wSum = invMass[i] + invMass[i + 1];
                     if (wSum <= 0.0D) {
                         continue;
@@ -687,7 +760,8 @@ public final class HyphalVerletRope {
                 }
 
                 if (safeBend > 1.0E-4D && n >= 3) {
-                    for (int i = 0; i < n - 2; i++) {
+                    for (int stepIdx = 0; stepIdx < n - 2; stepIdx++) {
+                        int i = reversePass ? (n - 3 - stepIdx) : stepIdx;
                         double dx = px[i + 2] - px[i];
                         double dy = py[i + 2] - py[i];
                         double dz = pz[i + 2] - pz[i];
@@ -776,6 +850,46 @@ public final class HyphalVerletRope {
                 px[n - 1] = anchorB.x;
                 py[n - 1] = anchorB.y;
                 pz[n - 1] = anchorB.z;
+            }
+
+            // Anti-bungee strain limiting: cap individual segment stretch via alternating clamp passes
+            if (Double.isFinite(maxSegmentStretch) && maxSegmentStretch > 1.05D) {
+                double maxSegLen = safeSeg * maxSegmentStretch;
+                for (int pass = 0; pass < 2; pass++) {
+                    boolean rev = (pass & 1) == 1;
+                    for (int stepIdx = 0; stepIdx < n - 1; stepIdx++) {
+                        int i = rev ? (n - 2 - stepIdx) : stepIdx;
+                        double wSum = invMass[i] + invMass[i + 1];
+                        if (wSum <= 0.0D) {
+                            continue;
+                        }
+                        double dx = px[i + 1] - px[i];
+                        double dy = py[i + 1] - py[i];
+                        double dz = pz[i + 1] - pz[i];
+                        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                        if (dist > maxSegLen && dist > 1.0E-6D) {
+                            double diff = (dist - maxSegLen) / dist;
+                            double wA = invMass[i] / wSum;
+                            double wB = invMass[i + 1] / wSum;
+                            px[i] += dx * diff * wA;
+                            py[i] += dy * diff * wA;
+                            pz[i] += dz * diff * wA;
+                            px[i + 1] -= dx * diff * wB;
+                            py[i + 1] -= dy * diff * wB;
+                            pz[i + 1] -= dz * diff * wB;
+                        }
+                    }
+                    if (pinStart) {
+                        px[0] = anchorA.x;
+                        py[0] = anchorA.y;
+                        pz[0] = anchorA.z;
+                    }
+                    if (pinEnd) {
+                        px[n - 1] = anchorB.x;
+                        py[n - 1] = anchorB.y;
+                        pz[n - 1] = anchorB.z;
+                    }
+                }
             }
 
             // Rayleigh longitudinal stretch damping along segments
@@ -1330,6 +1444,120 @@ public final class HyphalVerletRope {
     public static double bendingStiffnessForTurgor(float turgor) {
         float t = Float.isFinite(turgor) ? Mth.clamp(turgor, 0.0F, 1.0F) : 0.5F;
         return Mth.lerp(t, 0.08F, 0.38F);
+    }
+
+    /** Morphology-differentiated effective gravity: tendons resist sag, sporangial/arterial weigh more. */
+    public static double effectiveGravityForMorphology(float turgor, @Nullable HyphalMorphology morphology) {
+        double base = effectiveGravityForTurgor(turgor);
+        HyphalMorphology safe = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
+        return switch (safe) {
+            case EXPLORATORY -> base * 0.85D;
+            case TENDON -> base * 0.78D;
+            case ARTERIAL -> base * 1.05D;
+            case SPORANGIAL -> base * 1.08D;
+        };
+    }
+
+    /** Morphology-differentiated flexural bending stiffness. */
+    public static double bendingStiffnessForMorphology(float turgor, @Nullable HyphalMorphology morphology) {
+        double base = bendingStiffnessForTurgor(turgor);
+        HyphalMorphology safe = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
+        return switch (safe) {
+            case TENDON -> Math.min(0.80D, base * 1.35D);
+            case ARTERIAL -> Math.min(0.80D, base * 1.12D);
+            case SPORANGIAL -> base * 0.92D;
+            case EXPLORATORY -> base * 0.85D;
+        };
+    }
+
+    /** Morphology-differentiated wind sway sensitivity. */
+    public static double windScaleForMorphology(@Nullable HyphalMorphology morphology) {
+        HyphalMorphology safe = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
+        return switch (safe) {
+            case EXPLORATORY -> 1.35D;
+            case TENDON -> 0.65D;
+            case ARTERIAL -> 0.90D;
+            case SPORANGIAL -> 0.85D;
+        };
+    }
+
+    /** Morphology-differentiated longitudinal Rayleigh stretch damping. */
+    public static double stretchDampingForMorphology(@Nullable HyphalMorphology morphology) {
+        HyphalMorphology safe = morphology != null ? morphology : HyphalMorphology.EXPLORATORY;
+        return switch (safe) {
+            case TENDON -> DEFAULT_STRETCH_DAMPING * 1.35D;
+            case ARTERIAL -> DEFAULT_STRETCH_DAMPING * 1.15D;
+            case SPORANGIAL -> DEFAULT_STRETCH_DAMPING * 1.05D;
+            case EXPLORATORY -> DEFAULT_STRETCH_DAMPING * 0.85D;
+        };
+    }
+
+    /** Helical frame twist angle (radians) along braided TENDON strands. */
+    public static float helicalTwistAngle(float nodeProgress, @Nullable HyphalMorphology morphology) {
+        if (morphology != HyphalMorphology.TENDON) {
+            return 0.0F;
+        }
+        float p = Float.isFinite(nodeProgress) ? Mth.clamp(nodeProgress, 0.0F, 1.0F) : 0.0F;
+        return p * (float) (Math.PI * 4.0D);
+    }
+
+    /** Elliptical cross-section major axis scale (braided profile on TENDON). */
+    public static float crossSectionAxisScaleA(@Nullable HyphalMorphology morphology) {
+        return morphology == HyphalMorphology.TENDON ? 1.18F : 1.0F;
+    }
+
+    /** Elliptical cross-section minor axis scale (braided profile on TENDON). */
+    public static float crossSectionAxisScaleB(@Nullable HyphalMorphology morphology) {
+        return morphology == HyphalMorphology.TENDON ? 0.84F : 1.0F;
+    }
+
+    /** Smooth breathing scale multiplier for maturing SPORANGIAL spore sacs. */
+    public static float sporangialBreathingScale(float charge, float timeTicks, boolean reducedMotion) {
+        if (!Float.isFinite(charge) || charge < 0.20F) {
+            return 1.0F;
+        }
+        float c = Mth.clamp(charge, 0.0F, 1.0F);
+        if (reducedMotion) {
+            return 1.0F + 0.06F * c;
+        }
+        float safeTime = Float.isFinite(timeTicks) ? timeTicks : 0.0F;
+        return 1.0F + (0.04F + 0.08F * c) * (0.5F + 0.5F * Mth.sin(safeTime * 0.14F));
+    }
+
+    /** High-frequency transverse micro-vibration for primed or stressed TENDON strands. */
+    public static float tendonVibrationOffset(
+            @Nullable HyphalMorphology morphology,
+            boolean primed,
+            float tensionRatio,
+            float nodeProgress,
+            float timeTicks,
+            boolean reducedMotion) {
+        if (reducedMotion
+                || morphology != HyphalMorphology.TENDON
+                || (!primed && (!Float.isFinite(tensionRatio) || tensionRatio <= 1.25F))) {
+            return 0.0F;
+        }
+        float p = Float.isFinite(nodeProgress) ? Mth.clamp(nodeProgress, 0.0F, 1.0F) : 0.5F;
+        float envelope = Mth.sin(p * Mth.PI);
+        if (envelope <= 1.0E-4F) {
+            return 0.0F;
+        }
+        float amp = primed ? 0.012F : Mth.clamp((tensionRatio - 1.25F) * 0.025F, 0.0F, 0.010F);
+        float safeTime = Float.isFinite(timeTicks) ? timeTicks : 0.0F;
+        return envelope * amp * Mth.sin(safeTime * 1.85F + p * 12.0F);
+    }
+
+    private static double sporangialSacNodeLoad(int nodeIndex, int nodeCount) {
+        double t = nodeIndex / (double) Math.max(1, nodeCount - 1);
+        double[] fracs = {0.30D, 0.55D, 0.80D};
+        double wSum = 0.0D;
+        for (double frac : fracs) {
+            double d = Math.abs(t - frac);
+            if (d < 0.12D) {
+                wSum += 1.0D - d / 0.12D;
+            }
+        }
+        return Math.min(1.0D, wSum);
     }
 
     public static float visualNutrientOpacity(int nutrient) {

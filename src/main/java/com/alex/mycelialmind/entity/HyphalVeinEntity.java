@@ -1128,6 +1128,8 @@ public class HyphalVeinEntity extends Entity {
                         || lavaHazardTicks > 0)
                 ? 2
                 : 1;
+        HyphalMorphology morph = getMorphology();
+        float sacCharge = (morph.isSporangial() && !isCauterized()) ? getSporangialCharge() : 0.0F;
         return HyphalVerletRope.stepVerletAdvanced(
                 verletPos,
                 verletPrevPos,
@@ -1136,20 +1138,22 @@ public class HyphalVeinEntity extends Entity {
                 pinA,
                 pinB,
                 segLen,
-                HyphalVerletRope.effectiveGravityForTurgor(currentTurgor),
+                HyphalVerletRope.effectiveGravityForMorphology(currentTurgor, morph),
                 HyphalVerletRope.DEFAULT_DAMPING,
-                HyphalVerletRope.bendingStiffnessForTurgor(currentTurgor),
+                HyphalVerletRope.bendingStiffnessForMorphology(currentTurgor, morph),
                 Vec3.ZERO,
                 phase,
-                cachedWindAmplitude,
+                cachedWindAmplitude * HyphalVerletRope.windScaleForMorphology(morph),
                 HyphalVerletRope.constraintIterationsForTurgor(currentTurgor),
                 substeps,
-                HyphalVerletRope.DEFAULT_STRETCH_DAMPING,
+                HyphalVerletRope.stretchDampingForMorphology(morph),
                 (x, y, z, out) -> resolveVoxelCollision(rootA, tipB, pinA, pinB, x, y, z, out),
                 this::sampleFluidAt,
                 getEffectiveBolusPhase(0.0F),
                 getBolusStrength(),
-                solverWorkspace);
+                solverWorkspace,
+                sacCharge,
+                HyphalVerletRope.DEFAULT_MAX_SEGMENT_STRETCH);
     }
 
     private boolean resolveVoxelCollision(
