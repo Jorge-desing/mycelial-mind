@@ -1450,7 +1450,7 @@ public final class HomeostasisAndHyphalGameTests {
         BlockPos slabBase = helper.absolutePos(new BlockPos(12, 10, 2));
         BlockPos waterBase = slabBase.south(5);
         BlockPos snapBase = slabBase.east(5);
-        AABB cleanupBox = new AABB(slabBase).inflate(12.0D, 6.0D, 12.0D);
+        AABB cleanupBox = AABB.encapsulatingFullBlocks(slabBase.offset(-2, -2, -2), slabBase.offset(11, 3, 7));
 
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
