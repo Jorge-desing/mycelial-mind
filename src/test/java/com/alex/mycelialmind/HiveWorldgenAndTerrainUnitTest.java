@@ -1200,4 +1200,47 @@ class HiveWorldgenAndTerrainUnitTest {
                         com.alex.mycelialmind.hive.HiveDoctrine.DORMANT,
                         4));
     }
+
+    @Test
+    void outbreakNaturalGrowthScalesAdvanceChanceAndStepsByEpigeneticsAndDoctrine() {
+        assertEquals(
+                0.25F,
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.computeGrowthAdvanceChance(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT),
+                1.0E-6F);
+        assertEquals(
+                1.0F,
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.computeGrowthAdvanceChance(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT),
+                1.0E-6F);
+        assertEquals(
+                1.0F,
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.computeGrowthAdvanceChance(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT),
+                1.0E-6F);
+
+        assertEquals(
+                1,
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.computeMaxGrowthSteps(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.CAUTERIZED_SCAR,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+        assertEquals(
+                2,
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.computeMaxGrowthSteps(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+        assertEquals(
+                2,
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.computeMaxGrowthSteps(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
+        assertEquals(
+                1,
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.computeMaxGrowthSteps(
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED,
+                        com.alex.mycelialmind.hive.HiveDoctrine.DORMANT));
+    }
 }

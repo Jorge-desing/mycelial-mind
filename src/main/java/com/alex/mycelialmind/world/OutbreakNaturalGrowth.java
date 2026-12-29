@@ -1,6 +1,11 @@
 package com.alex.mycelialmind.world;
 
+import com.alex.mycelialmind.config.MycelialConfig;
+import com.alex.mycelialmind.hive.HiveBlackboard;
+import com.alex.mycelialmind.hive.HiveDoctrine;
 import com.alex.mycelialmind.registry.ModBlocks;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor;
+import com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
@@ -19,8 +24,42 @@ public final class OutbreakNaturalGrowth {
 
     private OutbreakNaturalGrowth() {}
 
+    public static float computeGrowthAdvanceChance(StratumMode stratumMode, HiveDoctrine doctrine) {
+        if (stratumMode == StratumMode.CAUTERIZED_SCAR) {
+            return 0.25F;
+        }
+        return 1.0F;
+    }
+
+    public static int computeMaxGrowthSteps(StratumMode stratumMode, HiveDoctrine doctrine) {
+        if (stratumMode == StratumMode.CAUTERIZED_SCAR) {
+            return 1;
+        }
+        if (stratumMode == StratumMode.HYPER_SATURATED || doctrine == HiveDoctrine.SIEGE_ASSAULT) {
+            return 2;
+        }
+        return 1;
+    }
+
     public static boolean pulse(ServerLevel level, BlockPos source, RandomSource random) {
-        return grow(level, source, random) != null;
+        StratumMode stratumMode = StratumMode.BALANCED;
+        if (MycelialConfig.readBooleanSafe(MycelialConfig.CHUNK_EPIGENETICS_ENABLED) && level.hasChunkAt(source)) {
+            stratumMode = EpigeneticStratumProcessor.resolveStratumMode(
+                    ChunkEpigeneticsData.get(level, source), level.getGameTime());
+        }
+        HiveDoctrine doctrine = HiveBlackboard.getDoctrine(level);
+        float chance = computeGrowthAdvanceChance(stratumMode, doctrine);
+        if (chance < 1.0F && random.nextFloat() >= chance) {
+            return false;
+        }
+        int steps = computeMaxGrowthSteps(stratumMode, doctrine);
+        boolean grew = false;
+        for (int i = 0; i < steps; i++) {
+            if (grow(level, source, random) != null) {
+                grew = true;
+            }
+        }
+        return grew;
     }
 
     public static BlockPos grow(ServerLevel level, BlockPos source, RandomSource random) {
@@ -39,10 +78,11 @@ public final class OutbreakNaturalGrowth {
                             || original.is(ModBlocks.MYCELIAL_STONE.get()))) {
                 return null;
             }
-            return level.setBlockAndUpdate(
-                            seed, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())
-                    ? seed
-                    : null;
+            if (level.setBlockAndUpdate(seed, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())) {
+                ChunkEpigeneticsData.recordSporeActivity(level, seed, 1.5F);
+                return seed;
+            }
+            return null;
         }
 
         ArrayDeque<BlockPos> pending = new ArrayDeque<>();
@@ -92,10 +132,12 @@ public final class OutbreakNaturalGrowth {
                 }
             }
         }
-        return chosen != null
-                        && level.setBlockAndUpdate(
-                                chosen, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())
-                ? chosen
-                : null;
+        if (chosen != null
+                && level.setBlockAndUpdate(
+                        chosen, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState())) {
+            ChunkEpigeneticsData.recordSporeActivity(level, chosen, 1.5F);
+            return chosen;
+        }
+        return null;
     }
 }

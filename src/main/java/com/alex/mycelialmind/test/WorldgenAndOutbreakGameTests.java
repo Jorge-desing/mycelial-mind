@@ -3366,4 +3366,37 @@ public final class WorldgenAndOutbreakGameTests {
                 "RECOVERY outbreak flora must select ROOT_SAP_MOSS.");
         helper.succeed();
     }
+
+    @GameTest(
+            templateNamespace = MycelialMind.MODID,
+            template = "empty",
+            batch = "worldgen_outbreak_growth_epigenetics")
+    public static void outbreakNaturalGrowthRecordsSporeActivityInChunkEpigenetics(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PurificationZoneTracker.get(level).clearAll();
+        BlockPos seed = helper.absolutePos(new BlockPos(4, 2, 4));
+        BlockPos source = seed.above();
+        level.setBlock(seed, Blocks.STONE.defaultBlockState(), 18);
+        level.setBlock(source, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
+        level.setBlock(source.above(), Blocks.AIR.defaultBlockState(), 18);
+        var epi = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, seed);
+        epi.reset();
+        try {
+            BlockPos grown = com.alex.mycelialmind.world.OutbreakNaturalGrowth.grow(level, source, level.getRandom());
+            helper.assertTrue(grown != null, "Expected OutbreakNaturalGrowth.grow to place creeping_mycelium.");
+            helper.assertTrue(
+                    level.getBlockState(grown).is(ModBlocks.CREEPING_MYCELIUM.get()),
+                    "Placed growth block must be creeping_mycelium.");
+            helper.assertTrue(
+                    com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, grown)
+                                    .getSporeSaturation()
+                            > 0.0F,
+                    "OutbreakNaturalGrowth.grow must record spore saturation in ChunkEpigeneticsData.");
+        } finally {
+            level.setBlock(source, Blocks.AIR.defaultBlockState(), 18);
+            level.setBlock(seed, Blocks.STONE.defaultBlockState(), 18);
+            epi.reset();
+        }
+        helper.succeed();
+    }
 }
