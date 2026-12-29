@@ -38,6 +38,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -45,6 +46,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Living immune tissue grown around foreign player-placed blocks in deep_mycelium.
@@ -53,10 +57,19 @@ import net.minecraft.world.phys.AABB;
  */
 public class AntibodyCystBlock extends Block {
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
+    private static final VoxelShape ACTIVE_SHAPE = Shapes.or(
+            Block.box(1.0D, 0.0D, 1.0D, 15.0D, 3.0D, 15.0D), Block.box(2.0D, 3.0D, 2.0D, 14.0D, 15.0D, 14.0D));
+    private static final VoxelShape WITHERED_SHAPE = Shapes.or(
+            Block.box(1.0D, 0.0D, 1.0D, 15.0D, 2.0D, 15.0D), Block.box(3.0D, 2.0D, 3.0D, 13.0D, 10.0D, 13.0D));
 
     public AntibodyCystBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(ACTIVE, true));
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(ACTIVE) ? ACTIVE_SHAPE : WITHERED_SHAPE;
     }
 
     @Override

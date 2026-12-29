@@ -2176,4 +2176,59 @@ public final class ColonyAndDialectsGameTests {
             }
         }
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "blockbench_3d_shapes")
+    public static void blockbenchUpgradedBlocksHaveExpectedShapesAndNexusSync(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var harness = beginColonyHarness(level, false);
+        BlockPos basePos = helper.absolutePos(new BlockPos(3, 2, 3));
+        BlockPos ventPos = basePos.east(2);
+        BlockPos cystPos = basePos.east(4);
+        BlockPos mossPos = basePos.east(6);
+        BlockPos amberPos = basePos.east(8);
+        try {
+            var nexus = harness.placeNexus(basePos);
+            level.setBlockAndUpdate(ventPos, ModBlocks.SPORE_UPDRAFT_VENT.get().defaultBlockState());
+            var activeCystState = ModBlocks.ANTIBODY_CYST.get().defaultBlockState();
+            var witheredCystState =
+                    activeCystState.setValue(com.alex.mycelialmind.block.AntibodyCystBlock.ACTIVE, false);
+            level.setBlockAndUpdate(cystPos, activeCystState);
+            level.setBlockAndUpdate(mossPos, ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState());
+            level.setBlockAndUpdate(
+                    amberPos, ModBlocks.LUMINESCENT_AMBER_VEIN.get().defaultBlockState());
+
+            var fullCube = net.minecraft.world.phys.shapes.Shapes.block();
+            var nexusShape = level.getBlockState(basePos).getShape(level, basePos);
+            var ventShape = level.getBlockState(ventPos).getShape(level, ventPos);
+            var cystActiveShape = activeCystState.getShape(level, cystPos);
+            var cystWitheredShape = witheredCystState.getShape(level, cystPos);
+            var mossShape = level.getBlockState(mossPos).getShape(level, mossPos);
+            var amberShape = level.getBlockState(amberPos).getShape(level, amberPos);
+
+            helper.assertTrue(!nexusShape.equals(fullCube), "SovereignNexus must use sculpted VoxelShape.");
+            helper.assertTrue(!ventShape.equals(fullCube), "SporeUpdraftVent must use sculpted VoxelShape.");
+            helper.assertTrue(!cystActiveShape.equals(fullCube), "AntibodyCyst must use sculpted VoxelShape.");
+            helper.assertTrue(!amberShape.equals(fullCube), "LuminescentAmberVein must use sculpted VoxelShape.");
+            helper.assertTrue(
+                    cystActiveShape.bounds().maxY > cystWitheredShape.bounds().maxY,
+                    "Active AntibodyCyst shape must be taller than withered shape.");
+            helper.assertTrue(
+                    mossShape.bounds().equals(fullCube.bounds()),
+                    "RootSapMoss must retain full-cube 16x16x16 collision.");
+
+            helper.assertTrue(!nexus.isSyncedActive(), "Locked nexus must start visually inactive.");
+            nexus.enableAdministrativeOverride(level);
+            helper.assertTrue(
+                    nexus.isSyncedActive() && nexus.getSyncedTier() == 1,
+                    "Administrative override must sync active visual state at tier 1.");
+            nexus.upgradeTier(level, null, true);
+            helper.assertTrue(
+                    nexus.getSyncedTier() == 2, "Tier upgrade must sync tier 2 to SovereignNexusBlockEntity.");
+
+            helper.succeed();
+        } finally {
+            removeBlocks(level, List.of(basePos, ventPos, cystPos, mossPos, amberPos));
+            harness.restore();
+        }
+    }
 }

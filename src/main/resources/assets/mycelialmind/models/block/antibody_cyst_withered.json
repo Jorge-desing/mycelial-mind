@@ -1,6 +1,493 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "mycelialmind:block/antibody_cyst_withered"
-  }
+    "0": "mycelialmind:block/antibody_cyst_withered",
+    "particle": "mycelialmind:block/antibody_cyst_withered"
+  },
+  "elements": [
+    {
+      "name": "base",
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        2,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            14,
+            15,
+            16
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            1,
+            14,
+            15,
+            16
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1,
+            14,
+            15,
+            16
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            1,
+            14,
+            15,
+            16
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "sac",
+      "from": [
+        3,
+        2,
+        3
+      ],
+      "to": [
+        13,
+        8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            8,
+            13,
+            14
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3,
+            8,
+            13,
+            14
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            3,
+            8,
+            13,
+            14
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            3,
+            8,
+            13,
+            14
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3,
+            3,
+            13,
+            13
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "ridge",
+      "from": [
+        5,
+        8,
+        5
+      ],
+      "to": [
+        11,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            6,
+            11,
+            8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            5,
+            6,
+            11,
+            8
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5,
+            6,
+            11,
+            8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5,
+            6,
+            11,
+            8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "nodule_w",
+      "from": [
+        2,
+        2,
+        5
+      ],
+      "to": [
+        3,
+        6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            10,
+            3,
+            14
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            5,
+            10,
+            10,
+            14
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2,
+            10,
+            3,
+            14
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5,
+            10,
+            10,
+            14
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            5,
+            2,
+            10,
+            3
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5,
+            2,
+            10,
+            3
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "nodule_e",
+      "from": [
+        13,
+        2,
+        6
+      ],
+      "to": [
+        14,
+        6,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            10,
+            14,
+            14
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6,
+            10,
+            11,
+            14
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13,
+            10,
+            14,
+            14
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6,
+            10,
+            11,
+            14
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6,
+            13,
+            11,
+            14
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6,
+            13,
+            11,
+            14
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "nodule_n",
+      "from": [
+        6,
+        2,
+        2
+      ],
+      "to": [
+        11,
+        6,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            10,
+            11,
+            14
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            2,
+            10,
+            3,
+            14
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6,
+            10,
+            11,
+            14
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2,
+            10,
+            3,
+            14
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6,
+            2,
+            11,
+            3
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6,
+            2,
+            11,
+            3
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "nodule_s",
+      "from": [
+        5,
+        2,
+        13
+      ],
+      "to": [
+        10,
+        6,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            10,
+            10,
+            14
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13,
+            10,
+            14,
+            14
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5,
+            10,
+            10,
+            14
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13,
+            10,
+            14,
+            14
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            5,
+            13,
+            10,
+            14
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5,
+            13,
+            10,
+            14
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
 }

@@ -30,6 +30,7 @@ import com.alex.mycelialmind.client.renderer.HyphalVeinRenderer;
 import com.alex.mycelialmind.client.renderer.block.MonumentFocusRenderer;
 import com.alex.mycelialmind.client.renderer.block.MonumentRenderParts;
 import com.alex.mycelialmind.client.renderer.block.PurificationTurretRenderer;
+import com.alex.mycelialmind.client.renderer.block.SovereignNexusRenderer;
 import com.alex.mycelialmind.client.renderer.block.SynapticBenchRenderer;
 import com.alex.mycelialmind.client.renderer.block.SynapticNodeRenderer;
 import com.alex.mycelialmind.client.screen.ClientCodexOpener;
@@ -435,6 +436,7 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.PURIFICATION_TURRET.get(), PurificationTurretRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.SYNAPTIC_BENCH.get(), SynapticBenchRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MONUMENT_FOCUS.get(), MonumentFocusRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SOVEREIGN_NEXUS.get(), SovereignNexusRenderer::new);
     }
 
     private static <T extends Mob, M extends EntityModel<T>> MobRenderer<T, M> buildMobRenderer(

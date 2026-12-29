@@ -195,6 +195,7 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_ORANGE)
                     .strength(3.0F, 14.0F)
                     .sound(ModSounds.SYNAPTIC_NODE_SOUNDS)
+                    .noOcclusion()
                     .randomTicks()
                     .lightLevel(s -> 13)
                     .requiresCorrectToolForDrops()));
@@ -224,6 +225,7 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_MAGENTA)
                     .strength(2.2F, 8.0F)
                     .sound(ModSounds.ANTIBODY_CYST_SOUNDS)
+                    .noOcclusion()
                     .randomTicks()
                     .lightLevel(s -> s.getValue(AntibodyCystBlock.ACTIVE) ? 5 : 2)));
 
@@ -233,6 +235,7 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_CYAN)
                     .strength(2.8F, 10.0F)
                     .sound(ModSounds.MYCELIAL_STONE_SOUNDS)
+                    .noOcclusion()
                     .lightLevel(s -> s.getValue(SporeUpdraftVentBlock.ACTIVE) ? 8 : 3)
                     .requiresCorrectToolForDrops()));
 
@@ -242,6 +245,7 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_LIGHT_GREEN)
                     .strength(1.0F, 3.0F)
                     .sound(ModSounds.MYCELIAL_FLORA_SOUNDS)
+                    .noOcclusion()
                     .randomTicks()
                     .lightLevel(s -> s.getValue(RootSapMossBlock.SAP_READY) ? 7 : 2)));
 

@@ -16,9 +16,13 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Bio-energetic amber conduit crystallized from purified mycelium.
@@ -26,8 +30,18 @@ import net.minecraft.world.level.block.state.BlockState;
  * (+4m radius) and Synaptic Research Benches (+1 effective lab tier), and emits comparator telemetry.
  */
 public class LuminescentAmberVeinBlock extends Block {
+    private static final VoxelShape SHAPE = Shapes.or(
+            Block.box(1.0D, 0.0D, 1.0D, 15.0D, 3.0D, 15.0D),
+            Block.box(2.0D, 3.0D, 2.0D, 14.0D, 13.0D, 14.0D),
+            Block.box(5.0D, 13.0D, 5.0D, 11.0D, 16.0D, 11.0D));
+
     public LuminescentAmberVeinBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     public static boolean hasAdjacentConduit(Level level, BlockPos pos) {

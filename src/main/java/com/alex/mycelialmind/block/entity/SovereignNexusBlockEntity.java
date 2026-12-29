@@ -35,7 +35,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -46,9 +45,11 @@ import net.neoforged.neoforge.items.IItemHandler;
  * Manages biomass storage, Symbiotic Node outpost links, ColonyOrderBoard scans,
  * worker incubation, tier upgrades, and hopper biomass intake.
  */
-public class SovereignNexusBlockEntity extends BlockEntity {
+public class SovereignNexusBlockEntity extends SyncingBlockEntity {
     private static final String TAG_OWNER_UUID = "OwnerUUID";
     private static final String TAG_OWNER_NAME = "OwnerName";
+    private static final String TAG_SYNCED_TIER = "SyncedTier";
+    private static final String TAG_SYNCED_ACTIVE = "SyncedActive";
     private static final int OUTPOST_SCAN_RADIUS = 64;
 
     @Nullable
@@ -56,6 +57,8 @@ public class SovereignNexusBlockEntity extends BlockEntity {
 
     private String ownerName = "Sovereign";
     private int tickCounter = 0;
+    private int syncedTier = 1;
+    private boolean syncedActive = false;
 
     public SovereignNexusBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SOVEREIGN_NEXUS.get(), pos, state);
@@ -71,6 +74,7 @@ public class SovereignNexusBlockEntity extends BlockEntity {
             data.setOwnerId(this.ownerUuid);
             data.setOwnerName(this.ownerName);
             SovereignColonySavedData.get(serverLevel).setDirty();
+            updateSyncedVisualState(serverLevel, isColonyActive(serverLevel, worldPosition), data.getTier());
         }
     }
 
@@ -101,9 +105,30 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         return colony != null && colony.hasAdministrativeOverride();
     }
 
+    public int getSyncedTier() {
+        return syncedTier;
+    }
+
+    public boolean isSyncedActive() {
+        return syncedActive;
+    }
+
+    private void updateSyncedVisualState(ServerLevel level, boolean active, int tier) {
+        int clampedTier = Math.max(1, tier);
+        if (this.syncedActive == active && this.syncedTier == clampedTier) {
+            return;
+        }
+        this.syncedActive = active;
+        this.syncedTier = clampedTier;
+        setChanged();
+        syncToClients();
+    }
+
     public void enableAdministrativeOverride(ServerLevel level) {
-        getOrCreateColony(level).enableAdministrativeOverride();
+        SovereignColonyData data = getOrCreateColony(level);
+        data.enableAdministrativeOverride();
         SovereignColonySavedData.get(level).setDirty();
+        updateSyncedVisualState(level, true, data.getTier());
     }
 
     public ItemStack insertBiomassFromAutomation(ItemStack stack, boolean simulate) {
@@ -238,6 +263,7 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         colony.setTier(current + 1);
         colony.recalculateMorale();
         SovereignColonySavedData.get(level).setDirty();
+        updateSyncedVisualState(level, true, colony.getTier());
         level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
         level.playSound(null, worldPosition, ModSounds.COLONY_SYMBIONT_PROMOTE.get(), SoundSource.BLOCKS, 1.2F, 1.0F);
         level.sendParticles(
@@ -319,12 +345,18 @@ public class SovereignNexusBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, SovereignNexusBlockEntity be) {
-        if (!(level instanceof ServerLevel serverLevel) || !isColonyActive(serverLevel, pos)) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        boolean active = isColonyActive(serverLevel, pos);
+        if (!active) {
+            be.updateSyncedVisualState(serverLevel, false, 1);
             return;
         }
         be.tickCounter++;
         if (be.tickCounter % 40 == 1) {
             SovereignColonyData colony = be.getOrCreateColony(serverLevel);
+            be.updateSyncedVisualState(serverLevel, true, colony.getTier());
             List<BlockPos> outposts =
                     PurificationZoneTracker.get(serverLevel).getNearbySymbioticOutposts(pos, OUTPOST_SCAN_RADIUS);
             for (BlockPos knownOutpost : colony.getLinkedOutposts()) {
@@ -478,6 +510,8 @@ public class SovereignNexusBlockEntity extends BlockEntity {
             tag.putUUID(TAG_OWNER_UUID, ownerUuid);
         }
         tag.putString(TAG_OWNER_NAME, ownerName);
+        tag.putInt(TAG_SYNCED_TIER, syncedTier);
+        tag.putBoolean(TAG_SYNCED_ACTIVE, syncedActive);
     }
 
     @Override
@@ -486,6 +520,12 @@ public class SovereignNexusBlockEntity extends BlockEntity {
         this.ownerUuid = tag.hasUUID(TAG_OWNER_UUID) ? tag.getUUID(TAG_OWNER_UUID) : null;
         if (tag.contains(TAG_OWNER_NAME)) {
             this.ownerName = tag.getString(TAG_OWNER_NAME);
+        }
+        if (tag.contains(TAG_SYNCED_TIER)) {
+            this.syncedTier = Math.max(1, tag.getInt(TAG_SYNCED_TIER));
+        }
+        if (tag.contains(TAG_SYNCED_ACTIVE)) {
+            this.syncedActive = tag.getBoolean(TAG_SYNCED_ACTIVE);
         }
     }
 }

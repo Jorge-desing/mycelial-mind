@@ -1,8 +1,426 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "mycelialmind:block/root_sap_moss_ready",
-    "side": "mycelialmind:block/creeping_mycelium_side",
-    "bottom": "mycelialmind:block/creeping_mycelium_bottom"
-  }
+    "0": "mycelialmind:block/root_sap_moss_ready",
+    "1": "mycelialmind:block/creeping_mycelium_side",
+    "2": "mycelialmind:block/creeping_mycelium_bottom",
+    "particle": "mycelialmind:block/root_sap_moss_ready"
+  },
+  "elements": [
+    {
+      "name": "substrate",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0,
+            2,
+            16,
+            16
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "moss_cap",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            1,
+            16,
+            2
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            0,
+            1,
+            16,
+            2
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            1,
+            16,
+            2
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            0,
+            1,
+            16,
+            2
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#2"
+        }
+      }
+    },
+    {
+      "name": "bulb_nw",
+      "from": [
+        2,
+        15,
+        2
+      ],
+      "to": [
+        6,
+        16,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            6,
+            3
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            6,
+            3
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2,
+            5,
+            6,
+            6
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2,
+            2,
+            3,
+            6
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2,
+            2,
+            6,
+            6
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2,
+            2,
+            6,
+            6
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "bulb_ne",
+      "from": [
+        10,
+        15,
+        3
+      ],
+      "to": [
+        14,
+        16,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            3,
+            14,
+            4
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13,
+            3,
+            14,
+            7
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10,
+            6,
+            14,
+            7
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            10,
+            3,
+            11,
+            7
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10,
+            3,
+            14,
+            7
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10,
+            3,
+            14,
+            7
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "bulb_sw",
+      "from": [
+        3,
+        15,
+        10
+      ],
+      "to": [
+        7,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            10,
+            7,
+            11
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6,
+            10,
+            7,
+            14
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            3,
+            13,
+            7,
+            14
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            3,
+            10,
+            4,
+            14
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3,
+            10,
+            7,
+            14
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3,
+            10,
+            7,
+            14
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "bulb_se",
+      "from": [
+        9,
+        15,
+        9
+      ],
+      "to": [
+        13,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9,
+            9,
+            13,
+            10
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            12,
+            9,
+            13,
+            13
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9,
+            12,
+            13,
+            13
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9,
+            9,
+            10,
+            13
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            9,
+            9,
+            13,
+            13
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            9,
+            9,
+            13,
+            13
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
 }
