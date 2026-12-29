@@ -84,10 +84,12 @@ from parsers import (  # noqa: E402
     _MINECRAFT_JVM_MARKERS,
     _annotate_gradle_result,
     _parse_ai_perf_output,
+    _parse_assimilation_status_output,
     _parse_bool_field,
     _parse_colony_status_output,
     _parse_csv_tags,
     _parse_cycle_status_output,
+    _parse_epigenetics_status_output,
     _parse_hive_status_output,
     _parse_java_enum_constants,
     _parse_mind_status_output,
@@ -269,8 +271,8 @@ mcp = FastMCP(
         "get_latest_junit_report, get_latest_pitest_report, get_latest_quality_report, get_latest_gametest_timings, get_latest_worldgen_audit; "
         "(5) Unified Live Game Control (Server + RCON + MC Pilot + JFR): start_smoke_server, "
         "smoke_server_status, stop_smoke_server, start_live_session, stop_live_session, "
-        "run_live_scenario (incl. hive_cognitive_and_htn), collect_spark_tps, capture_mcpilot_screenshot, get_latest_live_report, "
-        "compare_live_reports, get_live_hive_status, get_live_mind_status, get_live_colony_status, run_live_verify_scenario, rcon_command, "
+        "run_live_scenario (incl. hive_cognitive_and_htn, epigenetics_and_assimilation, expedition_and_anchors), collect_spark_tps, capture_mcpilot_screenshot, get_latest_live_report, "
+        "compare_live_reports, get_live_hive_status, get_live_mind_status, get_live_epigenetics_status, get_live_colony_status, run_live_verify_scenario, rcon_command, "
         "run_rcon_batch, run_rcon_verify_suite, prepare_mcpilot_client, mcpilot_command, "
         "stop_mcpilot_client, list_java_processes, run_jfr, summarize_jfr, get_diagnostics_guide, "
         "diagnose_symptom, collect_diagnostic_bundle, read_diagnostic_logs, list_diagnostic_artifacts, cleanup_diagnostics. "

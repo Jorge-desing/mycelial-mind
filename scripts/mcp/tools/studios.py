@@ -693,6 +693,24 @@ def audit_mod_assets() -> dict[str, Any]:
         except (OSError, json.JSONDecodeError):
             audio_quality_ok = False
 
+    bb_root = _s.REPO_ROOT / "scripts" / "model_studio" / "exports" / "blockbench"
+    bb_entities = sorted(p for p in bb_root.glob("*.bbmodel")) if bb_root.is_dir() else []
+    bb_blocks = sorted(p for p in (bb_root / "blocks").glob("*.bbmodel")) if (bb_root / "blocks").is_dir() else []
+    bb_items = sorted(p for p in (bb_root / "items").glob("*.bbmodel")) if (bb_root / "items").is_dir() else []
+    missing_blockbench_exports: list[str] = []
+    for bb_file in bb_blocks:
+        if not any((root / "models" / "block" / f"{bb_file.stem}.json").is_file() for root in asset_roots):
+            missing_blockbench_exports.append(f"block:{bb_file.stem}")
+    for bb_file in bb_items:
+        if not any((root / "models" / "item" / f"{bb_file.stem}.json").is_file() for root in asset_roots):
+            missing_blockbench_exports.append(f"item:{bb_file.stem}")
+    blockbench_bbmodel_counts = {
+        "entities": len(bb_entities),
+        "blocks": len(bb_blocks),
+        "items": len(bb_items),
+        "total": len(bb_entities) + len(bb_blocks) + len(bb_items),
+    }
+
     return _s._cache_set(
         "audit_mod_assets",
         {
@@ -707,11 +725,14 @@ def audit_mod_assets() -> dict[str, Any]:
                 and vanilla_particle_hits == 0
                 and particle_json_count >= 30
                 and len(registered_particles) >= 30
+                and not missing_blockbench_exports
             ),
             "lang": lang_report,
             "texture_counts": tex_counts,
             "pbr_counts": pbr_counts,
             "model_json_counts": model_json_counts,
+            "blockbench_bbmodel_counts": blockbench_bbmodel_counts,
+            "missing_blockbench_exports": missing_blockbench_exports,
             "blockstates_count": blockstates_count,
             "sounds_json_count": sounds_json_count,
             "ogg_files_count": ogg_files_count,

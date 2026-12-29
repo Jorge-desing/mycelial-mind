@@ -30,10 +30,10 @@ class BridgeUpgradeTests(unittest.TestCase):
     def tearDown(self) -> None:
         server._GRADLE_LOCK_PATH.unlink(missing_ok=True)
 
-    def test_bridge_health_reports_88_tools_gradle_lock_and_reload_flags(self) -> None:
+    def test_bridge_health_reports_89_tools_gradle_lock_and_reload_flags(self) -> None:
         health = server.get_bridge_health()
         self.assertTrue(health["ok"])
-        self.assertEqual(health["tool_count"], 88)
+        self.assertEqual(health["tool_count"], 89)
         self.assertIn("gradle_user_home", health)
         self.assertIn("local_gradle_home_available", health)
         self.assertIn("gradle_lock", health)
@@ -819,11 +819,11 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 )
             self.assertEqual(posix_cmd, ["/usr/bin/python3", "-m", "unittest", "t1.py"])
 
-    def test_modular_tools_package_reexports_all_88_tools_and_facts(self) -> None:
+    def test_modular_tools_package_reexports_all_89_tools_and_facts(self) -> None:
         facts = codemode_sync.collect_codemode_facts(server.REPO_ROOT)
-        self.assertEqual(facts["tool_count"], 88)
+        self.assertEqual(facts["tool_count"], 89)
         self.assertEqual(facts["resource_count"], 10)
-        self.assertEqual(len(server._TOOL_TAGS), 88)
+        self.assertEqual(len(server._TOOL_TAGS), 89)
         self.assertEqual(set(facts["tools"]), set(server._TOOL_TAGS))
         for tool_name in server._TOOL_TAGS:
             self.assertTrue(hasattr(server, tool_name), f"Missing server.{tool_name}")
@@ -1365,6 +1365,54 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(j_jade, "ModCompatTest")
         self.assertEqual(gt_jade, "")
+
+    async def test_epigenetics_assimilation_tool_presets_blockbench_audit_and_symptoms(self) -> None:
+        import tools.live_sessions as live_sessions_mod
+
+        epi_raw = "[Mycelial Epigenetics] chunk=(3,-2) state=CAUTERIZED_SCAR spore=12.5 trauma=88.0 spread=0.45x turret=1.35x"
+        assim_raw = "[Mycelial Assimilation] chunk=(3,-2) archetype=village detected=village stage=INFESTED progress=64.2% cauterized=false comparator=9 threatMult=1.40x"
+        epi = server._parse_epigenetics_status_output(epi_raw)
+        self.assertEqual((epi["chunk_x"], epi["chunk_z"]), (3, -2))
+        self.assertEqual(epi["state"], "CAUTERIZED_SCAR")
+        self.assertAlmostEqual(epi["spore_saturation"], 12.5)
+        self.assertAlmostEqual(epi["purification_trauma"], 88.0)
+        self.assertAlmostEqual(epi["spread_multiplier"], 0.45)
+        self.assertAlmostEqual(epi["turret_cadence_multiplier"], 1.35)
+
+        assim = server._parse_assimilation_status_output(assim_raw)
+        self.assertEqual(assim["archetype"], "village")
+        self.assertEqual(assim["stage"], "INFESTED")
+        self.assertAlmostEqual(assim["progress_pct"], 64.2)
+        self.assertFalse(assim["cauterized"])
+        self.assertEqual(assim["comparator"], 9)
+        self.assertAlmostEqual(assim["threat_multiplier"], 1.40)
+
+        async def fake_rcon(cmd: str, **kwargs: object) -> dict[str, object]:
+            if cmd == "mycelial epigenetics status":
+                return {"ok": True, "response": epi_raw}
+            if cmd == "mycelial assimilation status":
+                return {"ok": True, "response": assim_raw}
+            raise AssertionError(f"Unexpected command: {cmd}")
+
+        with patch.object(server, "rcon_command", side_effect=fake_rcon):
+            res = await server.get_live_epigenetics_status(port=25575, password="secret")
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["epigenetics"]["state"], "CAUTERIZED_SCAR")
+        self.assertEqual(res["assimilation"]["comparator"], 9)
+
+        self.assertIn("epigenetics_and_assimilation", live_sessions_mod._LIVE_SCENARIO_PRESETS)
+        self.assertIn("expedition_and_anchors", live_sessions_mod._LIVE_SCENARIO_PRESETS)
+
+        assets = server.audit_mod_assets()
+        self.assertIn("blockbench_bbmodel_counts", assets)
+        self.assertEqual(assets["missing_blockbench_exports"], [])
+        self.assertGreaterEqual(assets["blockbench_bbmodel_counts"]["blocks"], 8)
+        self.assertGreaterEqual(assets["blockbench_bbmodel_counts"]["items"], 7)
+
+        d_epi = server.diagnose_symptom("epigenetica", include_live_state=False)
+        self.assertEqual(d_epi["symptom"], "epigenetics_assimilation")
+        d_bb = server.diagnose_symptom("bbmodel", include_live_state=False)
+        self.assertEqual(d_bb["symptom"], "blockbench_outbreak")
 
 
 if __name__ == "__main__":

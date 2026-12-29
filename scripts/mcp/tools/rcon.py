@@ -18,6 +18,7 @@ __all__ = [
     "run_rcon_verify_suite",
     "get_live_hive_status",
     "get_live_mind_status",
+    "get_live_epigenetics_status",
     "get_live_colony_status",
     "run_live_verify_scenario",
 ]
@@ -163,6 +164,43 @@ async def get_live_mind_status(
             out["ai_perf"] = _s._parse_ai_perf_output(str(perf_res.get("response", "")))
         else:
             out["ai_perf"] = {"ok": False, "error": perf_res.get("error", "RCON ai perf failed")}
+    return out
+
+
+@_s._tool(tags={"rcon", "hive", "lifecycle", "diagnostics"})
+async def get_live_epigenetics_status(
+    host: str = "127.0.0.1",
+    port: int = 25575,
+    password: str = "mycelialtest",
+    include_assimilation: bool = True,
+    timeout_secs: float = 10.0,
+) -> dict[str, Any]:
+    """Run '/mycelial epigenetics status' (and optional '/mycelial assimilation status') via RCON."""
+    epi_res = await _s.rcon_command(
+        "mycelial epigenetics status",
+        host=host,
+        port=port,
+        password=password,
+        timeout_secs=timeout_secs,
+    )
+    if not epi_res.get("ok"):
+        return epi_res
+    out: dict[str, Any] = {
+        "ok": True,
+        "epigenetics": _s._parse_epigenetics_status_output(str(epi_res.get("response", ""))),
+    }
+    if include_assimilation:
+        assim_res = await _s.rcon_command(
+            "mycelial assimilation status",
+            host=host,
+            port=port,
+            password=password,
+            timeout_secs=timeout_secs,
+        )
+        if assim_res.get("ok"):
+            out["assimilation"] = _s._parse_assimilation_status_output(str(assim_res.get("response", "")))
+        else:
+            out["assimilation"] = {"ok": False, "error": assim_res.get("error", "RCON assimilation status failed")}
     return out
 
 

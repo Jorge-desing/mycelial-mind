@@ -534,6 +534,19 @@ _LIVE_SCENARIO_PRESETS: dict[str, list[str]] = {
         "mycelial ai squad",
         "mycelial status",
     ],
+    "epigenetics_and_assimilation": [
+        "mycelial epigenetics status",
+        "mycelial assimilation status",
+        "mycelial verify epigenetics",
+        "mycelial verify assimilation",
+        "mycelial status",
+    ],
+    "expedition_and_anchors": [
+        "mycelial expedition status",
+        "mycelial expedition anchors",
+        "mycelial query threat",
+        "mycelial status",
+    ],
 }
 
 
