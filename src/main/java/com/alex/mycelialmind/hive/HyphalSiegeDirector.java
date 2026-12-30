@@ -293,11 +293,34 @@ public final class HyphalSiegeDirector {
 
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel) {
-            LAST_ROUTE_SAMPLE_TICK.clear();
-            LAST_PLAYER_CHUNK.clear();
-            LAST_PLAYER_GROUND_BLOCK.clear();
+        if (event.getLevel() instanceof ServerLevel serverLevel
+                && serverLevel.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
+            clearPlayerRouteCaches();
         }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        clearPlayerRouteCaches();
+    }
+
+    public static void clearPlayer(UUID playerId) {
+        if (playerId == null) {
+            return;
+        }
+        LAST_ROUTE_SAMPLE_TICK.remove(playerId);
+        LAST_PLAYER_CHUNK.remove(playerId);
+        LAST_PLAYER_GROUND_BLOCK.remove(playerId);
+    }
+
+    public static boolean hasTrackedPlayer(UUID playerId) {
+        return playerId != null && LAST_PLAYER_CHUNK.containsKey(playerId);
+    }
+
+    private static void clearPlayerRouteCaches() {
+        LAST_ROUTE_SAMPLE_TICK.clear();
+        LAST_PLAYER_CHUNK.clear();
+        LAST_PLAYER_GROUND_BLOCK.clear();
     }
 
     public static double recordPlayerRouteFootstep(ServerLevel level, Player player) {

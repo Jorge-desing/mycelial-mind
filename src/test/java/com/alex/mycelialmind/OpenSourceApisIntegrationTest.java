@@ -132,6 +132,45 @@ class OpenSourceApisIntegrationTest {
     }
 
     @Test
+    void clientColonyCacheResetClearsStateCleanly() {
+        var payload = new com.alex.mycelialmind.network.SovereignColonySyncPayload(
+                true,
+                true,
+                new BlockPos(10, 64, 10),
+                2,
+                32,
+                150,
+                40,
+                80,
+                10,
+                1,
+                120,
+                0,
+                0,
+                0,
+                0,
+                0,
+                List.of(),
+                List.of(),
+                false,
+                BlockPos.ZERO,
+                BlockPos.ZERO,
+                0,
+                false,
+                List.of(),
+                false);
+        com.alex.mycelialmind.network.ClientColonyCache.update(payload);
+        assertTrue(com.alex.mycelialmind.network.ClientColonyCache.hasColony());
+        assertEquals(new BlockPos(10, 64, 10), com.alex.mycelialmind.network.ClientColonyCache.getNexusPos());
+        assertEquals(2, com.alex.mycelialmind.network.ClientColonyCache.getTier());
+
+        com.alex.mycelialmind.network.ClientColonyCache.reset();
+        assertFalse(com.alex.mycelialmind.network.ClientColonyCache.hasColony());
+        assertNull(com.alex.mycelialmind.network.ClientColonyCache.getNexusPos());
+        assertEquals(1, com.alex.mycelialmind.network.ClientColonyCache.getTier());
+    }
+
+    @Test
     void kubeJsBindingsValidateNullsAndEnumsSafely() {
         assertEquals(StimulusType.FIRE, MycelialKubeJSBindings.parseStimulusType(" fire "));
         assertEquals(StimulusType.MAGIC, MycelialKubeJSBindings.parseStimulusType("MAGIC"));

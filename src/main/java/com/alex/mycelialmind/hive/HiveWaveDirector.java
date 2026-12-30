@@ -88,6 +88,8 @@ public final class HiveWaveDirector {
             HIVE_SYNC_DEDUPLICATOR.invalidate(playerId);
             SYMBIOSIS_SYNC_DEDUPLICATOR.invalidate(playerId);
             DISCOVERY_SYNC_DEDUPLICATOR.invalidate(playerId);
+            HabitTelemetryTracker.clearPlayer(playerId);
+            HyphalSiegeDirector.clearPlayer(playerId);
         }
     }
 
