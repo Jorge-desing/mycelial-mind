@@ -90,6 +90,8 @@ _OFFLINE_CACHE_MISS_MARKERS = (
     "no cached version of",
     "available for offline mode",
     "not cached for offline",
+    "was not found in any of the following sources",
+    "could not resolve plugin artifact",
 )
 
 _GRADLE_LOOP_LOCKS: dict[int, asyncio.Lock] = {}
