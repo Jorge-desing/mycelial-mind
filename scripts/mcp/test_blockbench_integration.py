@@ -212,7 +212,7 @@ class BlockbenchIntegrationTest(unittest.TestCase):
             self.assertNotIn("format_version", exported)
             self.assertEqual(exported["textures"]["particle"], "mycelialmind:item/mycelial_codex")
             self.assertIn("display", exported)
-            self.assertEqual(len(exported["elements"]), 6)
+            self.assertEqual(len(exported["elements"]), 16)
 
     def test_tools_registered_under_blockbench_tag(self) -> None:
         bb_tools = [name for name, tags in server._TOOL_TAGS.items() if "blockbench" in tags]
