@@ -806,3 +806,15 @@
   - Documentado el ciclo de vida obligatorio de **Blockbench Desktop** (`localhost:3000/bb-mcp`): abrirlo únicamente para inspección visual, capturas o edición en vivo (`auto_launch=True` o `blockbench_launch`) y cerrarlo siempre al finalizar cuando ya no se necesite (`Stop-Process -Name Blockbench`, confirmando `0` procesos y puerto `3000` libre) para liberar RAM/GPU.
 - **Archivos / Símbolos:** `.agents/rules/codemode-first.md`, `.agents/skills/blockbench-mcp/SKILL.md`.
 - **Verificación / Skills / Estado:** Skill actualizada: `blockbench-mcp`. Verificación con `codemode_sync.py --check --strict` y `run_deslop_check`.
+
+## [2026-12-29 17:56] - Rediseño orgánico monstruoso y bioluminiscente de los 3 jefes
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Rediseñados los **3 jefes principales** en dirección monstruosa/orgánica (sin losas planas ni chimeneas/tubos rectos) manteniendo intactos `renderScale`, `shadow`, `hitbox` y `aoe_inflate`:
+    - `spore_behemoth` (`143` cubos / `113` base): cuernos fúngicos gemelos asimétricos, sacos dorsales y repisas fúngicas; paleta `abyssal_obsidian` + `venom_emerald` + `acid_lime` + `ember_orange` (`moss_strength=0.30`).
+    - `hive_core` (`135` cubos / `118` base): alas/arbotantes fúngicos escalonados con cápsulas bioluminiscentes (reemplazando `outer_rib_w/e` planos) y corona florecida con astas; paleta `abyssal_indigo` + `mycelial_violet` + `spectral_bone` + `biolum_cyan` + `royal_gold` (`moss_strength=0.18`).
+    - `apex_matriarch` (`177` cubos / `146` base): corona imperial en media luna con astas y aletas de cría esculpidas sobre `royal_outrider`; paleta `abyssal_obsidian` + `predator_amethyst` + `warm_ivory` + `histamine_rose` + `mutant_amber` (`moss_strength=0.22`, `lift=0.09`).
+  - Regenerados los 3 `*Model.java` (formateados con `spotlessApply`), atlas `512x512` + mapas LabPBR/emisivos, `.bbmodel`/`.geo.json` y contact sheets de entidades.
+  - Verificados visualmente en **Blockbench Desktop** (3 vistas por jefe, luego cerrado con `BB_PROCS=0`, `PORT_3000=0` según regla de ciclo de vida) y en **Minecraft NeoForge `1.21.1`** vía `runVisualSmoke` (`visual_smoke_bosses.png`, `visual_smoke_mobs.png`); baselines actualizados.
+- **Archivos / Símbolos:** `scripts/model_studio/legendary_upgrades.py`, `scripts/texture_studio/generators/entity_skins.py`, `src/main/java/com/alex/mycelialmind/client/model/{SporeBehemoth,HiveCore,ApexMatriarch}Model.java`, `src/main/resources/assets/mycelialmind/textures/entity/{spore_behemoth,hive_core,apex_matriarch}*`, `scripts/model_studio/exports/baseline_visual_smoke*.png`.
+- **Verificación / Skills / Estado:** `model_studio` `61/61` OK; `texture_studio` `42/42` OK; `bbmodel_validate_animations` `0/0` en los 3 jefes; `spotlessApply compileJava` (`16s`) y `runVisualSmoke` (`36s`) OK. Skills actualizadas: `mycelial-model-studio`, `mycelial-texture-studio`. Revisadas `blockbench-mcp`, `neoforge-modding`, `minecraft-commands-scripting`: sin cambios necesarios.
