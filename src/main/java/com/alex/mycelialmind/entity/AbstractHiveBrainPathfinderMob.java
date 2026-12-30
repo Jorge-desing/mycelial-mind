@@ -98,4 +98,31 @@ public abstract class AbstractHiveBrainPathfinderMob<E extends AbstractHiveBrain
                             false);
         }
     }
+
+    protected boolean isFallDamageImmune() {
+        return false;
+    }
+
+    @Override
+    public boolean causeFallDamage(
+            float fallDistance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+        return !isFallDamageImmune() && super.causeFallDamage(fallDistance, multiplier, source);
+    }
+
+    @Override
+    protected void checkFallDamage(
+            double y,
+            boolean onGround,
+            net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.core.BlockPos pos) {
+        if (!isFallDamageImmune()) {
+            super.checkFallDamage(y, onGround, state, pos);
+        }
+    }
+
+    @Override
+    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+        return (isFallDamageImmune() && source.is(net.minecraft.tags.DamageTypeTags.IS_FALL))
+                || super.isInvulnerableTo(source);
+    }
 }

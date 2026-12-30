@@ -512,9 +512,16 @@ public final class ClientAcousticController {
         BlockPos[] bestVentRef = new BlockPos[1];
 
         var updraftVent = ModBlocks.SPORE_UPDRAFT_VENT.get();
-        var rootSapMoss = ModBlocks.ROOT_SAP_MOSS.get();
-        var rootCapShelf = ModBlocks.ROOT_CAP_SHELF.get();
-        var amberVein = ModBlocks.LUMINESCENT_AMBER_VEIN.get();
+        SinkholeScanContext scanCtx = new SinkholeScanContext(
+                origin,
+                cursor,
+                updraftVent,
+                ModBlocks.ROOT_SAP_MOSS.get(),
+                ModBlocks.ROOT_CAP_SHELF.get(),
+                ModBlocks.LUMINESCENT_AMBER_VEIN.get(),
+                accum,
+                bestDist,
+                bestVentRef);
 
         int ox = origin.getX();
         int oy = origin.getY();
@@ -530,22 +537,7 @@ public final class ClientAcousticController {
                 if (chunk == null) {
                     continue;
                 }
-                scanSinkholeChunk(
-                        level,
-                        chunk,
-                        origin,
-                        minY,
-                        maxY,
-                        minSecIdx,
-                        maxSecIdx,
-                        cursor,
-                        updraftVent,
-                        rootSapMoss,
-                        rootCapShelf,
-                        amberVein,
-                        accum,
-                        bestDist,
-                        bestVentRef);
+                scanSinkholeChunk(level, chunk, minY, maxY, minSecIdx, maxSecIdx, scanCtx);
             }
         }
 
@@ -574,14 +566,8 @@ public final class ClientAcousticController {
         playerNearSinkhole = (bestVent != null) || (accum[0] >= 4);
     }
 
-    private static void scanSinkholeChunk(
-            Level level,
-            LevelChunk chunk,
+    private record SinkholeScanContext(
             BlockPos origin,
-            int minY,
-            int maxY,
-            int minSecIdx,
-            int maxSecIdx,
             BlockPos.MutableBlockPos cursor,
             net.minecraft.world.level.block.Block updraftVent,
             net.minecraft.world.level.block.Block rootSapMoss,
@@ -589,13 +575,16 @@ public final class ClientAcousticController {
             net.minecraft.world.level.block.Block amberVein,
             int[] accum,
             double[] bestDist,
-            BlockPos[] bestVentRef) {
+            BlockPos[] bestVentRef) {}
+
+    private static void scanSinkholeChunk(
+            Level level, LevelChunk chunk, int minY, int maxY, int minSecIdx, int maxSecIdx, SinkholeScanContext ctx) {
         LevelChunkSection[] sections = chunk.getSections();
         int baseX = chunk.getPos().getMinBlockX();
         int baseZ = chunk.getPos().getMinBlockZ();
-        int ox = origin.getX();
-        int oy = origin.getY();
-        int oz = origin.getZ();
+        int ox = ctx.origin().getX();
+        int oy = ctx.origin().getY();
+        int oz = ctx.origin().getZ();
         int xStart = alignStepStart(Math.max(0, (ox - 16) - baseX), baseX, ox);
         int xEnd = Math.min(15, (ox + 16) - baseX);
         int zStart = alignStepStart(Math.max(0, (oz - 16) - baseZ), baseZ, oz);
@@ -611,32 +600,12 @@ public final class ClientAcousticController {
             int baseY = level.getSectionYFromSectionIndex(secIdx) << 4;
             int yStart = alignStepStart(Math.max(0, minY - baseY), baseY, oy);
             int yEnd = Math.min(15, maxY - baseY);
-            scanSinkholeSection(
-                    section,
-                    origin,
-                    baseX,
-                    baseY,
-                    baseZ,
-                    xStart,
-                    xEnd,
-                    yStart,
-                    yEnd,
-                    zStart,
-                    zEnd,
-                    cursor,
-                    updraftVent,
-                    rootSapMoss,
-                    rootCapShelf,
-                    amberVein,
-                    accum,
-                    bestDist,
-                    bestVentRef);
+            scanSinkholeSection(section, baseX, baseY, baseZ, xStart, xEnd, yStart, yEnd, zStart, zEnd, ctx);
         }
     }
 
     private static void scanSinkholeSection(
             LevelChunkSection section,
-            BlockPos origin,
             int baseX,
             int baseY,
             int baseZ,
@@ -646,14 +615,7 @@ public final class ClientAcousticController {
             int yEnd,
             int zStart,
             int zEnd,
-            BlockPos.MutableBlockPos cursor,
-            net.minecraft.world.level.block.Block updraftVent,
-            net.minecraft.world.level.block.Block rootSapMoss,
-            net.minecraft.world.level.block.Block rootCapShelf,
-            net.minecraft.world.level.block.Block amberVein,
-            int[] accum,
-            double[] bestDist,
-            BlockPos[] bestVentRef) {
+            SinkholeScanContext ctx) {
         for (int ly = yStart; ly <= yEnd; ly += 2) {
             int wy = baseY + ly;
             for (int lz = zStart; lz <= zEnd; lz += 2) {
@@ -661,50 +623,24 @@ public final class ClientAcousticController {
                 for (int lx = xStart; lx <= xEnd; lx += 2) {
                     BlockState state = section.getBlockState(lx, ly, lz);
                     if (!state.isAir()) {
-                        recordSinkholeBlock(
-                                state,
-                                origin,
-                                baseX + lx,
-                                wy,
-                                wz,
-                                cursor,
-                                updraftVent,
-                                rootSapMoss,
-                                rootCapShelf,
-                                amberVein,
-                                accum,
-                                bestDist,
-                                bestVentRef);
+                        recordSinkholeBlock(state, baseX + lx, wy, wz, ctx);
                     }
                 }
             }
         }
     }
 
-    private static void recordSinkholeBlock(
-            BlockState state,
-            BlockPos origin,
-            int wx,
-            int wy,
-            int wz,
-            BlockPos.MutableBlockPos cursor,
-            net.minecraft.world.level.block.Block updraftVent,
-            net.minecraft.world.level.block.Block rootSapMoss,
-            net.minecraft.world.level.block.Block rootCapShelf,
-            net.minecraft.world.level.block.Block amberVein,
-            int[] accum,
-            double[] bestDist,
-            BlockPos[] bestVentRef) {
-        if (state.is(updraftVent)) {
-            accum[0] += 3;
-            cursor.set(wx, wy, wz);
-            double dSq = cursor.distSqr(origin);
-            if (dSq < bestDist[0]) {
-                bestDist[0] = dSq;
-                bestVentRef[0] = cursor.immutable();
+    private static void recordSinkholeBlock(BlockState state, int wx, int wy, int wz, SinkholeScanContext ctx) {
+        if (state.is(ctx.updraftVent())) {
+            ctx.accum()[0] += 3;
+            ctx.cursor().set(wx, wy, wz);
+            double dSq = ctx.cursor().distSqr(ctx.origin());
+            if (dSq < ctx.bestDist()[0]) {
+                ctx.bestDist()[0] = dSq;
+                ctx.bestVentRef()[0] = ctx.cursor().immutable();
             }
-        } else if (state.is(rootSapMoss) || state.is(rootCapShelf) || state.is(amberVein)) {
-            accum[0]++;
+        } else if (state.is(ctx.rootSapMoss()) || state.is(ctx.rootCapShelf()) || state.is(ctx.amberVein())) {
+            ctx.accum()[0]++;
         }
     }
 

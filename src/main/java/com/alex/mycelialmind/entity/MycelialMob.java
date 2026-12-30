@@ -1989,4 +1989,26 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
+
+    protected boolean isFallDamageImmune() {
+        return false;
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        return !isFallDamageImmune() && super.causeFallDamage(fallDistance, multiplier, source);
+    }
+
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+        if (!isFallDamageImmune()) {
+            super.checkFallDamage(y, onGround, state, pos);
+        }
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return (isFallDamageImmune() && source.is(net.minecraft.tags.DamageTypeTags.IS_FALL))
+                || super.isInvulnerableTo(source);
+    }
 }

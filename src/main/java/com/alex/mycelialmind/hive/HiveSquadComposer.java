@@ -217,19 +217,17 @@ public final class HiveSquadComposer {
             return false;
         }
         HiveBrain<MycelialMob> brain = mob.getHiveBrain();
-        if (brain == null) {
-            return false;
-        }
-        return primeSynapticAndHtnWeights(
-                brain.getSynapticWeights(),
-                brain.getHtnMethodWeights(),
-                networkConnected,
-                operation,
-                predictedStimulus,
-                predictionOrder,
-                dominantHabit,
-                habitProfile,
-                poisonedByDeception);
+        return brain != null
+                && primeSynapticAndHtnWeights(
+                        brain.getSynapticWeights(),
+                        brain.getHtnMethodWeights(),
+                        networkConnected,
+                        operation,
+                        predictedStimulus,
+                        predictionOrder,
+                        dominantHabit,
+                        habitProfile,
+                        poisonedByDeception);
     }
 
     /**

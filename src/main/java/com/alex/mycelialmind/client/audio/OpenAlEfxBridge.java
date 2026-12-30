@@ -32,7 +32,6 @@ public final class OpenAlEfxBridge {
     private static final AtomicLong RESET_SOURCES = new AtomicLong(0L);
     private static final AtomicLong REVERB_GAIN_UPDATES = new AtomicLong(0L);
 
-    private static volatile boolean externalModConflict = false;
     private static volatile boolean efxSupported = false;
     private static volatile boolean initialized = false;
     private static volatile String statusReason = "pending_first_source";
@@ -447,13 +446,11 @@ public final class OpenAlEfxBridge {
 
     private static boolean ensureInitializedOnAudioThread() {
         if (isExternalAudioModLoaded()) {
-            externalModConflict = true;
             efxSupported = false;
             initialized = false;
             statusReason = "yielded_to_sound_physics_remastered";
             return false;
         }
-        externalModConflict = false;
 
         long ctx;
         try {

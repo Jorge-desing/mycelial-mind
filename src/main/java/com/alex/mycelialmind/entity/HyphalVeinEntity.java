@@ -1159,13 +1159,8 @@ public class HyphalVeinEntity extends Entity {
     private boolean resolveVoxelCollision(
             BlockPos rootA, BlockPos tipB, boolean pinA, boolean pinB, double x, double y, double z, double[] out) {
         BlockPos bp = BlockPos.containing(x, y, z);
-        if (resolveVoxelBoxAt(bp, rootA, tipB, pinA, pinB, x, y, z, out)) {
-            return true;
-        }
-        if ((y - bp.getY()) <= 0.06D) {
-            return resolveVoxelBoxAt(bp.below(), rootA, tipB, pinA, pinB, x, y, z, out);
-        }
-        return false;
+        return resolveVoxelBoxAt(bp, rootA, tipB, pinA, pinB, x, y, z, out)
+                || ((y - bp.getY()) <= 0.06D && resolveVoxelBoxAt(bp.below(), rootA, tipB, pinA, pinB, x, y, z, out));
     }
 
     private boolean resolveVoxelBoxAt(
@@ -2277,24 +2272,24 @@ public class HyphalVeinEntity extends Entity {
             }
             return InteractionResult.sidedSuccess(level().isClientSide());
         }
-        if (held.is(ModItems.ROOT_SAP_VIAL.get()) || held.is(ModItems.TRUCE_PHEROMONE.get())) {
-            if (!isSymbioticGraft() && hasRoot()) {
-                if (level() instanceof ServerLevel serverLevel) {
-                    setSymbioticGraft(true);
-                    setCauterized(false);
-                    setHasRoot(true);
-                    refreshMorphology(serverLevel);
-                    if (!player.isCreative() && !player.getAbilities().instabuild) {
-                        held.shrink(1);
-                    }
-                    Vec3 hp = hit.hitPoint();
-                    serverLevel.playSound(
-                            null, hp.x, hp.y, hp.z, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.25F);
-                    serverLevel.sendParticles(
-                            ModParticles.SYNAPSE_SPARK.get(), hp.x, hp.y + 0.06D, hp.z, 6, 0.14D, 0.08D, 0.14D, 0.02D);
+        if ((held.is(ModItems.ROOT_SAP_VIAL.get()) || held.is(ModItems.TRUCE_PHEROMONE.get()))
+                && !isSymbioticGraft()
+                && hasRoot()) {
+            if (level() instanceof ServerLevel serverLevel) {
+                setSymbioticGraft(true);
+                setCauterized(false);
+                setHasRoot(true);
+                refreshMorphology(serverLevel);
+                if (!player.isCreative() && !player.getAbilities().instabuild) {
+                    held.shrink(1);
                 }
-                return InteractionResult.sidedSuccess(level().isClientSide());
+                Vec3 hp = hit.hitPoint();
+                serverLevel.playSound(
+                        null, hp.x, hp.y, hp.z, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.25F);
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(), hp.x, hp.y + 0.06D, hp.z, 6, 0.14D, 0.08D, 0.14D, 0.02D);
             }
+            return InteractionResult.sidedSuccess(level().isClientSide());
         }
         if (held.is(Items.SHEARS) || HyphalSiegeDirector.isRightClickSeveringTool(held)) {
             if (level() instanceof ServerLevel serverLevel) {
