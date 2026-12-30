@@ -7,9 +7,10 @@ import math
 import os
 
 import numpy as np
+from PIL import Image
 
 from ..compositor import apply_emissive_bloom, channels_to_labpbr_s, normals_to_labpbr
-from ..labpbr_tools import pack_labpbr_from_albedo
+from ..labpbr_tools import blend_baked_ao, pack_labpbr_from_albedo
 from ..palette_oklab import PALETTES, hex_to_rgb01, oklab_to_rgb, rgb_to_oklab
 from ..sdf_engine import (
     bayer_quantize,
@@ -105,6 +106,17 @@ def _save_entity_pbr(
     alpha_mask = (base[..., 3] > 0).astype(np.float32)
     nx, ny, nz = compute_height_normals(np.clip(height, 0.0, 1.0), strength=2.0)
     ao = np.clip(0.50 + (height - 0.5) * 0.55 + metal_mask * 0.10, 0.25, 1.0).astype(np.float32)
+    base_species = name
+    for suffix in ("_mutated", "_elite"):
+        if base_species.endswith(suffix):
+            base_species = base_species[: -len(suffix)]
+            break
+    baked_ao_path = os.path.join(os.path.dirname(__file__), "..", "baked_ao", f"{base_species}_ao.png")
+    if os.path.isfile(baked_ao_path):
+        with Image.open(baked_ao_path) as ao_im:
+            baked_arr = np.asarray(ao_im.convert("L"), dtype=np.float32)
+        if baked_arr.shape == ao.shape:
+            ao = blend_baked_ao(ao, baked_arr, weight=0.65)
     pom = np.clip(0.22 + height * 0.78, 0.15, 1.0).astype(np.float32)
     save_rgba(normals_to_labpbr(nx, ny, nz, ao=ao, height_map=pom), os.path.join(pbr_dir, f"{name}_n.png"))
 

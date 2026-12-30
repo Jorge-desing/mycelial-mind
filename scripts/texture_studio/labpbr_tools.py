@@ -322,3 +322,11 @@ def convert_standard_pbr_directory(
     Image.fromarray(spec_rgba, mode="RGBA").save(s_out)
     validation = validate_labpbr_files(n_out, s_out)
     return {"normal": str(n_out), "specular": str(s_out), "validation": validation}
+
+
+def blend_baked_ao(procedural_ao: np.ndarray, baked_ao: np.ndarray, weight: float = 0.65) -> np.ndarray:
+    """Multiply 2D procedural AO with 3D raytraced Blender AO while preserving LabPBR shadow floor."""
+    proc = np.clip(np.asarray(procedural_ao, dtype=np.float32), 0.0, 1.0)
+    baked = _to_gray01(baked_ao)
+    w = float(np.clip(weight, 0.0, 1.0))
+    return np.clip(proc * ((1.0 - w) + w * baked), 0.15, 1.0).astype(np.float32)

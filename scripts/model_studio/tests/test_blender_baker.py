@@ -6,8 +6,11 @@ import ast
 import unittest
 from pathlib import Path
 
+from PIL import Image
+
 from scripts.model_studio.blender_baker import (
     build_blender_ao_script,
+    build_blender_uv_ao_script,
     find_blender_executable,
     load_bbmodel_cubes,
 )
@@ -37,6 +40,17 @@ class BlenderBakerTests(unittest.TestCase):
         exe = find_blender_executable()
         if exe is not None:
             self.assertTrue(exe.is_file())
+
+    def test_build_blender_uv_ao_script_and_contact_sheet(self) -> None:
+        script = build_blender_uv_ao_script(Path("cubes.json"), Path("ao.png"), samples=12)
+        self.assertIsNotNone(ast.parse(script))
+        self.assertIn('bake(type="AO"', script)
+
+        sheet_path = REPO_ROOT / "scripts" / "model_studio" / "exports" / "boss_ao_contact_sheet.png"
+        self.assertTrue(sheet_path.is_file(), f"Missing boss AO contact sheet: {sheet_path}")
+        with Image.open(sheet_path) as im:
+            self.assertGreater(im.width, 800)
+            self.assertGreater(im.height, 400)
 
 
 if __name__ == "__main__":

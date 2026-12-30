@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, PngImagePlugin
 
 from scripts.texture_studio.labpbr_tools import (
+    blend_baked_ao,
     classify_pixels_to_materials,
     compute_crisp_pixel_normals,
     convert_standard_pbr_directory,
@@ -222,6 +223,23 @@ class ReferenceAnalyzerAndLabPbrTests(unittest.TestCase):
             self.assertTrue(Path(res["specular"]).is_file())
             with Image.open(res["normal"]) as im:
                 self.assertEqual(im.size, (16, 16))
+
+    def test_blend_baked_ao_and_boss_ao_caches(self) -> None:
+        proc = np.full((8, 8), 0.8, dtype=np.float32)
+        baked = np.full((8, 8), 128, dtype=np.uint8)
+        blended = blend_baked_ao(proc, baked, weight=0.65)
+        self.assertEqual(blended.shape, (8, 8))
+        self.assertTrue(np.all(blended < proc))
+        self.assertTrue(np.all(blended >= 0.15))
+
+        baked_dir = REPO_ROOT / "scripts" / "texture_studio" / "baked_ao"
+        for boss in ("spore_behemoth", "hive_core", "apex_matriarch"):
+            ao_path = baked_dir / f"{boss}_ao.png"
+            self.assertTrue(ao_path.is_file(), f"Missing baked AO cache: {ao_path}")
+            with Image.open(ao_path) as im:
+                self.assertEqual(im.size, (512, 512))
+                arr = np.asarray(im.convert("L"))
+                self.assertLess(int(arr.min()), int(arr.max()))
 
 
 if __name__ == "__main__":
