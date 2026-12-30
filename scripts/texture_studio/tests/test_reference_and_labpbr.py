@@ -14,6 +14,7 @@ from scripts.texture_studio.labpbr_tools import (
     classify_pixels_to_materials,
     compute_crisp_pixel_normals,
     pack_labpbr_from_albedo,
+    validate_labpbr_directory,
     validate_labpbr_files,
     validate_labpbr_pair,
 )
@@ -50,6 +51,10 @@ class ReferenceAnalyzerAndLabPbrTests(unittest.TestCase):
         self.assertEqual(pal_mc.shape, (4, 4))
         self.assertTrue(np.all(pal_mc[:, 3] == 255))
 
+        pal_oct = extract_oklab_palette(rgba, k=4, method="octree")
+        self.assertEqual(pal_oct.shape, (4, 4))
+        self.assertTrue(np.all(pal_oct[:, 3] == 255))
+
     def test_suggest_oklab_ramp_and_quantize_preserve_alpha(self) -> None:
         rgba = self._sample_rgba()
         ramp = suggest_oklab_ramp(rgba, steps=8, chroma_boost=1.08, seed=7)
@@ -57,11 +62,15 @@ class ReferenceAnalyzerAndLabPbrTests(unittest.TestCase):
 
         q_none = quantize_to_palette(rgba, ramp, dither="none")
         q_bayer = quantize_to_palette(rgba, ramp, dither="bayer4")
+        q_floyd = quantize_to_palette(rgba, ramp, dither="floyd")
         self.assertEqual(int(q_none[0, 0, 3]), 0)
         self.assertEqual(int(q_bayer[0, 0, 3]), 0)
+        self.assertEqual(int(q_floyd[0, 0, 3]), 0)
 
         allowed = {tuple(int(v) for v in c[:3]) for c in ramp}
         for px in q_none.reshape(-1, 4):
+            self.assertIn(tuple(int(v) for v in px[:3]), allowed)
+        for px in q_floyd.reshape(-1, 4):
             self.assertIn(tuple(int(v) for v in px[:3]), allowed)
 
     def test_compute_luminance_edges_detects_step(self) -> None:
@@ -120,6 +129,26 @@ class ReferenceAnalyzerAndLabPbrTests(unittest.TestCase):
             report = validate_labpbr_files(n_path, s_path)
             self.assertTrue(report["ok"])
             self.assertTrue(any("sRGB" in w for w in report["warnings"]))
+
+    def test_validate_labpbr_directory_reports_pairs_and_errors(self) -> None:
+        rgba = self._sample_rgba()
+        normal_rgba, spec_rgba, _ = pack_labpbr_from_albedo(rgba)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            Image.fromarray(normal_rgba, mode="RGBA").save(root / "ok_n.png")
+            Image.fromarray(spec_rgba, mode="RGBA").save(root / "ok_s.png")
+            res_ok = validate_labpbr_directory(root)
+            self.assertTrue(res_ok["ok"])
+            self.assertEqual(res_ok["pairs_checked"], 1)
+
+            bad_spec = spec_rgba.copy()
+            bad_spec[0, 0, 1] = 255
+            Image.fromarray(normal_rgba, mode="RGBA").save(root / "bad_n.png")
+            Image.fromarray(bad_spec, mode="RGBA").save(root / "bad_s.png")
+            res_bad = validate_labpbr_directory(root)
+            self.assertFalse(res_bad["ok"])
+            self.assertEqual(res_bad["pairs_checked"], 2)
+            self.assertTrue(res_bad["errors"])
 
 
 if __name__ == "__main__":

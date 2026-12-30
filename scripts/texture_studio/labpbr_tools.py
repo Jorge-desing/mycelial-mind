@@ -177,3 +177,33 @@ def validate_labpbr_files(normal_path: Path, specular_path: Path) -> Dict[str, A
     report = validate_labpbr_pair(normal_rgba, specular_rgba)
     report["warnings"].extend(metadata_warnings)
     return report
+
+
+def validate_labpbr_directory(root_dir: Path) -> Dict[str, Any]:
+    """Recursively validate all LabPBR 1.3 (_n.png / _s.png) pairs under root_dir."""
+    root = Path(root_dir)
+    errors: List[str] = []
+    warnings: List[str] = []
+    pairs_checked = 0
+
+    normal_files = {p for p in root.rglob("*_n.png") if p.is_file()}
+    spec_files = {p for p in root.rglob("*_s.png") if p.is_file()}
+
+    for n_path in sorted(normal_files):
+        s_path = n_path.with_name(n_path.name[:-6] + "_s.png")
+        rel = n_path.relative_to(root).as_posix()
+        if s_path not in spec_files:
+            warnings.append(f"Orphan normal map without _s.png sibling: {rel}")
+            continue
+        res = validate_labpbr_files(n_path, s_path)
+        pairs_checked += 1
+        errors.extend(f"{rel}: {err}" for err in res["errors"])
+        warnings.extend(f"{rel}: {warn}" for warn in res["warnings"])
+
+    for s_path in sorted(spec_files):
+        n_path = s_path.with_name(s_path.name[:-6] + "_n.png")
+        if n_path not in normal_files:
+            rel = s_path.relative_to(root).as_posix()
+            warnings.append(f"Orphan specular map without _n.png sibling: {rel}")
+
+    return {"ok": len(errors) == 0, "pairs_checked": pairs_checked, "errors": errors, "warnings": warnings}

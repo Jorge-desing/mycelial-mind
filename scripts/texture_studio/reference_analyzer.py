@@ -121,6 +121,40 @@ def _median_cut_oklab(points: np.ndarray, k: int) -> np.ndarray:
     return np.stack(centers[:k], axis=0).astype(np.float32)
 
 
+def _octree_oklab(points: np.ndarray, k: int) -> np.ndarray:
+    if points.shape[0] == 0:
+        return np.zeros((k, 3), dtype=np.float32)
+    leaves = [points]
+    while len(leaves) < k:
+        split_idx = -1
+        best_size = 1
+        for idx, leaf in enumerate(leaves):
+            if leaf.shape[0] > best_size and not np.allclose(leaf, leaf[0], atol=1e-5):
+                best_size = leaf.shape[0]
+                split_idx = idx
+        if split_idx == -1:
+            break
+        leaf = leaves.pop(split_idx)
+        center = leaf.mean(axis=0)
+        octant_ids = (
+            ((leaf[:, 0] >= center[0]).astype(np.int32) << 2)
+            | ((leaf[:, 1] >= center[1]).astype(np.int32) << 1)
+            | (leaf[:, 2] >= center[2]).astype(np.int32)
+        )
+        new_leaves = [leaf[octant_ids == oid] for oid in range(8)]
+        new_leaves = [nl for nl in new_leaves if nl.shape[0] > 0]
+        if len(new_leaves) <= 1:
+            leaves.append(leaf)
+            break
+        leaves.extend(new_leaves)
+
+    leaves.sort(key=lambda arr: arr.shape[0], reverse=True)
+    centers = [leaf.mean(axis=0) for leaf in leaves[:k]]
+    while len(centers) < k:
+        centers.append(centers[-1].copy())
+    return np.stack(centers, axis=0).astype(np.float32)
+
+
 def extract_oklab_palette(
     source: Union[str, Path, Image.Image, np.ndarray],
     k: int = 8,
@@ -144,8 +178,10 @@ def extract_oklab_palette(
         centers_lab = _kmeans_oklab(lab, k=k, seed=seed, max_iter=max_iter)
     elif method == "median_cut":
         centers_lab = _median_cut_oklab(lab, k=k)
+    elif method == "octree":
+        centers_lab = _octree_oklab(lab, k=k)
     else:
-        raise ValueError(f"Unsupported method '{method}'; expected 'kmeans' or 'median_cut'")
+        raise ValueError(f"Unsupported method '{method}'; expected 'kmeans', 'median_cut', or 'octree'")
 
     centers_lab = centers_lab[np.argsort(centers_lab[:, 0])]
     rgb_u8 = np.clip(oklab_to_rgb(centers_lab) * 255.0, 0, 255).astype(np.uint8)
@@ -194,18 +230,37 @@ def quantize_to_palette(
     rgba = _load_rgba(source)
     h, w, _ = rgba.shape
     lab = rgb_to_oklab(rgba[..., :3].astype(np.float32) / 255.0)
-    if dither == "bayer4":
-        tiled = np.tile(_BAYER4, ((h + 3) // 4, (w + 3) // 4))[:h, :w]
-        lab = lab.copy()
-        lab[..., 0] = np.clip(lab[..., 0] + tiled * dither_strength, 0.0, 1.0)
-    elif dither != "none":
-        raise ValueError(f"Unsupported dither mode '{dither}'; expected 'none' or 'bayer4'")
-
     pal_u8 = np.asarray(palette_rgba, dtype=np.uint8)
     pal_lab = rgb_to_oklab(pal_u8[:, :3].astype(np.float32) / 255.0)
-    flat_lab = lab.reshape(-1, 3)
-    dists = np.sum((flat_lab[:, None, :] - pal_lab[None, :, :]) ** 2, axis=-1)
-    idx = np.argmin(dists, axis=1).reshape(h, w)
+
+    if dither == "floyd":
+        work = lab.copy()
+        idx = np.empty((h, w), dtype=np.int32)
+        for y in range(h):
+            for x in range(w):
+                old = work[y, x]
+                ci = int(np.argmin(np.sum((pal_lab - old) ** 2, axis=-1)))
+                idx[y, x] = ci
+                err = old - pal_lab[ci]
+                if x + 1 < w:
+                    work[y, x + 1] += err * (7.0 / 16.0)
+                if y + 1 < h:
+                    if x > 0:
+                        work[y + 1, x - 1] += err * (3.0 / 16.0)
+                    work[y + 1, x] += err * (5.0 / 16.0)
+                    if x + 1 < w:
+                        work[y + 1, x + 1] += err * (1.0 / 16.0)
+    else:
+        if dither == "bayer4":
+            tiled = np.tile(_BAYER4, ((h + 3) // 4, (w + 3) // 4))[:h, :w]
+            lab = lab.copy()
+            lab[..., 0] = np.clip(lab[..., 0] + tiled * dither_strength, 0.0, 1.0)
+        elif dither != "none":
+            raise ValueError(f"Unsupported dither mode '{dither}'; expected 'none', 'bayer4', or 'floyd'")
+        flat_lab = lab.reshape(-1, 3)
+        dists = np.sum((flat_lab[:, None, :] - pal_lab[None, :, :]) ** 2, axis=-1)
+        idx = np.argmin(dists, axis=1).reshape(h, w)
+
     out = np.empty_like(rgba)
     out[..., :3] = pal_u8[idx, :3]
     out[..., 3] = rgba[..., 3]
@@ -281,7 +336,7 @@ def _main() -> int:
     parser.add_argument("image", help="Path to reference PNG/JPG image.")
     parser.add_argument("--k", type=int, default=8, help="Palette color count.")
     parser.add_argument("--steps", type=int, default=8, help="Suggested Oklab ramp steps.")
-    parser.add_argument("--method", choices=("kmeans", "median_cut"), default="kmeans")
+    parser.add_argument("--method", choices=("kmeans", "median_cut", "octree"), default="kmeans")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
     report = analyze_reference(args.image, k=args.k, steps=args.steps, method=args.method, seed=args.seed)

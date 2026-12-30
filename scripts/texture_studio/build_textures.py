@@ -7,6 +7,7 @@ import hashlib
 import itertools
 import json
 import os
+from pathlib import Path
 import sys
 
 import numpy as np
@@ -27,7 +28,13 @@ from scripts.texture_studio.generators.entities import (
 from scripts.texture_studio.generators.entity_skins import COLONY_SYMBIONT_CASTE_SKINS, ENTITY_SKINS, NO_RANK_ENTITIES, box_face_rects
 from scripts.texture_studio.generators.gui import generate_gui_textures
 from scripts.texture_studio.generators.items import generate_items, generate_mob_effects
+from scripts.texture_studio.labpbr_tools import (
+    pack_labpbr_from_albedo,
+    validate_labpbr_directory,
+    validate_labpbr_pair,
+)
 from scripts.texture_studio.palette_oklab import export_gpl, export_hex
+from scripts.texture_studio.reference_analyzer import analyze_reference
 
 TEX_ROOT = os.path.join(REPO_ROOT, "src", "main", "resources", "assets", "mycelialmind", "textures")
 EXPORTS_DIR = os.path.join(os.path.dirname(__file__), "exports")
@@ -702,6 +709,10 @@ def run_checks(check_pbr: bool = False) -> None:
     assert len(gui_hashes) == len(codex_gui_variants), "Codex GUI evolution atlases must be visually distinct"
     check_block_textures(check_pbr=check_pbr)
     check_item_icon_language(check_pbr=check_pbr)
+    if check_pbr:
+        labpbr_report = validate_labpbr_directory(Path(TEX_ROOT))
+        assert labpbr_report["ok"], f"LabPBR directory validation failed: {labpbr_report['errors'][:5]}"
+        print(f"LabPBR 1.3 directory audit PASSED ({labpbr_report['pairs_checked']} pairs).")
     print("All texture dimension, .mcmeta, and emissive pair checks PASSED.")
 
 
@@ -714,6 +725,8 @@ def main() -> None:
     parser.add_argument("--export-extras", action="store_true", help="Export .gpl/.hex palettes, UV guides, and contact sheet")
     parser.add_argument("--pbr", action="store_true", help="Export LabPBR _n.png normal+POM maps into mod block textures")
     parser.add_argument("--check", action="store_true", help="Validate dimensions, .mcmeta, and emissives")
+    parser.add_argument("--analyze-ref", metavar="IMAGE", help="Analyze a reference image into Oklab palettes and edge metrics (JSON)")
+    parser.add_argument("--pack-pbr", metavar="ALBEDO_PNG", help="Pack sibling _n.png/_s.png LabPBR 1.3 maps from an RGBA albedo texture")
     args = parser.parse_args()
 
     block_dir = os.path.join(TEX_ROOT, "block")
@@ -746,6 +759,32 @@ def main() -> None:
         print("Exported extras & contact sheets:", sheet, entity_sheet, face_sheet, icon_sheet, block_sheet)
     if args.check:
         run_checks(check_pbr=args.pbr)
+    if args.analyze_ref:
+        print(json.dumps(analyze_reference(args.analyze_ref), indent=2))
+    if args.pack_pbr:
+        albedo_path = Path(args.pack_pbr)
+        with Image.open(albedo_path) as im:
+            rgba = np.array(im.convert("RGBA"), dtype=np.uint8)
+        normal_rgba, spec_rgba, meta = pack_labpbr_from_albedo(rgba)
+        n_path = albedo_path.with_name(f"{albedo_path.stem}_n.png")
+        s_path = albedo_path.with_name(f"{albedo_path.stem}_s.png")
+        Image.fromarray(normal_rgba, mode="RGBA").save(n_path)
+        Image.fromarray(spec_rgba, mode="RGBA").save(s_path)
+        validation = validate_labpbr_pair(normal_rgba, spec_rgba)
+        print(
+            json.dumps(
+                {
+                    "albedo": str(albedo_path),
+                    "normal": str(n_path),
+                    "specular": str(s_path),
+                    "material_counts": meta["material_counts"],
+                    "validation": validation,
+                },
+                indent=2,
+            )
+        )
+        if not validation["ok"]:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
