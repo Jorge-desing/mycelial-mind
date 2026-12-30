@@ -3699,106 +3699,116 @@ public final class EntityAiAndCombatGameTests {
             timeoutTicks = 120)
     public static void hiveMindOrder2CascadeShockNewHabitsAndHtnCampaignFeedbackWorkEndToEnd(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 14, 0, 14);
         HiveMindSavedData hive = resetHive(level);
         var tracker = PurificationZoneTracker.get(level);
         BlockPos origin = helper.absolutePos(new BlockPos(4, 2, 4));
         BlockPos nodeA = origin.offset(2, 0, 2);
         BlockPos nodeB = origin.offset(6, 0, 2);
         BlockPos nodeC = origin.offset(4, 0, 6);
-        var player = helper.makeMockPlayer(GameType.SURVIVAL);
-        var brute = ModEntities.CHITIN_BRUTE.get().create(level);
-        var stalker = ModEntities.MYCELIAL_STALKER.get().create(level);
-        var arrow = new Arrow(level, player, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
-        if (brute == null || stalker == null) {
-            helper.fail("Failed to create HiveMind 5.5 test entities.");
-            return;
-        }
-        try {
-            MycelialGameTestSupport.resetHive(level);
-            long now = level.getGameTime();
-            tracker.addNode(nodeA, SynapticNodeType.RELAY);
-            tracker.addNode(nodeB, SynapticNodeType.RELAY);
-            tracker.addNode(nodeC, SynapticNodeType.INCUBATOR);
-            HiveBlackboard.updateStrategicState(level, hive);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        entityChunksReady(level, origin, 6),
+                        "Order-2 Cognitive Shock arena chunks must be entity-ticking"))
+                .thenExecute(() -> {
+                    var player = helper.makeMockPlayer(GameType.SURVIVAL);
+                    var brute = ModEntities.CHITIN_BRUTE.get().create(level);
+                    var stalker = ModEntities.MYCELIAL_STALKER.get().create(level);
+                    var arrow = new Arrow(level, player, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+                    if (brute == null || stalker == null) {
+                        releaseArenaChunks(level, forcedChunks);
+                        helper.fail("Failed to create HiveMind 5.5 test entities.");
+                        return;
+                    }
+                    try {
+                        MycelialGameTestSupport.resetHive(level);
+                        long now = level.getGameTime();
+                        tracker.addNode(nodeA, SynapticNodeType.RELAY);
+                        tracker.addNode(nodeB, SynapticNodeType.RELAY);
+                        tracker.addNode(nodeC, SynapticNodeType.INCUBATOR);
+                        HiveBlackboard.updateStrategicState(level, hive);
 
-            // Train order-2 combo FIRE -> MELEE -> PROJECTILE, leaving FIRE -> MELEE active
-            for (int i = 0; i < 4; i++) {
-                hive.recordStimulus(StimulusType.FIRE, 3.0D, now + i * 30L);
-                hive.recordStimulus(StimulusType.MELEE, 3.0D, now + i * 30L + 5L);
-                hive.recordStimulus(StimulusType.PROJECTILE, 3.0D, now + i * 30L + 10L);
-            }
-            hive.recordStimulus(StimulusType.FIRE, 3.0D, now + 130L);
-            hive.recordStimulus(StimulusType.MELEE, 3.0D, now + 135L);
+                        // Train order-2 combo FIRE -> MELEE -> PROJECTILE, leaving FIRE -> MELEE active
+                        for (int i = 0; i < 4; i++) {
+                            hive.recordStimulus(StimulusType.FIRE, 3.0D, now + i * 30L);
+                            hive.recordStimulus(StimulusType.MELEE, 3.0D, now + i * 30L + 5L);
+                            hive.recordStimulus(StimulusType.PROJECTILE, 3.0D, now + i * 30L + 10L);
+                        }
+                        hive.recordStimulus(StimulusType.FIRE, 3.0D, now + 130L);
+                        hive.recordStimulus(StimulusType.MELEE, 3.0D, now + 135L);
 
-            brute.setPos(origin.getX() + 2.5D, origin.getY(), origin.getZ() + 2.5D);
-            stalker.setPos(origin.getX() + 5.5D, origin.getY(), origin.getZ() + 2.5D);
-            level.addFreshEntity(brute);
-            level.addFreshEntity(stalker);
+                        brute.setPos(origin.getX() + 2.5D, origin.getY(), origin.getZ() + 2.5D);
+                        stalker.setPos(origin.getX() + 5.5D, origin.getY(), origin.getZ() + 2.5D);
+                        level.addFreshEntity(brute);
+                        level.addFreshEntity(stalker);
 
-            stalker.setTarget(player);
-            HiveBrainUtils.setMemory(stalker, ModMemoryTypes.SHARED_TARGET_POS.get(), origin);
-            stalker.getHiveBrain().tick(level, stalker);
-            helper.assertTrue(
-                    stalker.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) != null,
-                    "Stalker must hold an active HTN plan before order-2 shock.");
+                        stalker.setTarget(player);
+                        HiveBrainUtils.setMemory(stalker, ModMemoryTypes.SHARED_TARGET_POS.get(), origin);
+                        stalker.getHiveBrain().tick(level, stalker);
+                        helper.assertTrue(
+                                stalker.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) != null,
+                                "Stalker must hold an active HTN plan before order-2 shock.");
 
-            // Break FIRE->MELEE=>PROJECTILE with player MAGIC -> triggers order-2 Cognitive Shock + HTN cascade
-            float beforeHp = brute.getHealth();
-            brute.hurt(level.damageSources().indirectMagic(player, player), 10.0F);
-            float dealt = beforeHp - brute.getHealth();
-            helper.assertTrue(
-                    dealt > 10.0F && hive.getPredictiveCortex().getOrder2Shocks() >= 1,
-                    "Breaking order-2 combo must deal amplified shock damage and record order2Shock.");
-            helper.assertTrue(
-                    stalker.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null,
-                    "Order-2 Cognitive Shock cascade must invalidate nearby mob HTN queue.");
-            helper.assertTrue(
-                    stalker.getHiveBrain().getTrace().recentEntries().stream()
-                            .anyMatch(e -> e.detail().contains("cognitive_shock_cascade")),
-                    "Cascade must record cognitive_shock_cascade in nearby mob HiveBrainTrace.");
+                        // Break FIRE->MELEE=>PROJECTILE with player MAGIC -> triggers order-2 Cognitive Shock + HTN
+                        // cascade
+                        float beforeHp = brute.getHealth();
+                        brute.hurt(level.damageSources().indirectMagic(player, player), 10.0F);
+                        float dealt = beforeHp - brute.getHealth();
+                        helper.assertTrue(
+                                dealt > 10.0F && hive.getPredictiveCortex().getOrder2Shocks() >= 1,
+                                "Breaking order-2 combo must deal amplified shock damage and record order2Shock.");
+                        helper.assertTrue(
+                                stalker.getHiveBrain().getBlackboard().get(HiveHtnPlanner.HTN_QUEUE_KEY) == null,
+                                "Order-2 Cognitive Shock cascade must invalidate nearby mob HTN queue.");
+                        helper.assertTrue(
+                                stalker.getHiveBrain().getTrace().recentEntries().stream()
+                                        .anyMatch(e -> e.detail().contains("cognitive_shock_cascade")),
+                                "Cascade must record cognitive_shock_cascade in nearby mob HiveBrainTrace.");
 
-            // Verify 3 new PlayerHabits, Campaign feedback, and /mycelial habits + /mycelial mind predict
-            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE, 65.0D);
-            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.AERIAL_KITER, 25.0D);
-            hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.TRAP_ENGINEER, 30.0D);
-            helper.assertTrue(
-                    hive.hasHabitAdaptation(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE),
-                    "SHIELD_TURTLE must unlock above threshold.");
-            HiveBlackboard.updateStrategicState(level, hive);
-            helper.assertTrue(
-                    HiveBlackboard.getPredictiveSnapshot(level).dominantHabit()
-                            == com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE,
-                    "HiveBlackboard PredictiveSnapshot must expose SHIELD_TURTLE dominant habit.");
-            helper.assertTrue(
-                    hive.getCampaignDirector()
-                            .recordHtnFieldFeedback(HiveBlackboard.getActiveCampaignOperation(level), true, now + 150L),
-                    "CampaignDirector must accept HTN field feedback outside cooldown.");
+                        // Verify 3 new PlayerHabits, Campaign feedback, and /mycelial habits + /mycelial mind predict
+                        hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE, 65.0D);
+                        hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.AERIAL_KITER, 25.0D);
+                        hive.recordHabit(com.alex.mycelialmind.hive.PlayerHabit.TRAP_ENGINEER, 30.0D);
+                        helper.assertTrue(
+                                hive.hasHabitAdaptation(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE),
+                                "SHIELD_TURTLE must unlock above threshold.");
+                        HiveBlackboard.updateStrategicState(level, hive);
+                        helper.assertTrue(
+                                HiveBlackboard.getPredictiveSnapshot(level).dominantHabit()
+                                        == com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE,
+                                "HiveBlackboard PredictiveSnapshot must expose SHIELD_TURTLE dominant habit.");
+                        helper.assertTrue(
+                                hive.getCampaignDirector()
+                                        .recordHtnFieldFeedback(
+                                                HiveBlackboard.getActiveCampaignOperation(level), true, now + 150L),
+                                "CampaignDirector must accept HTN field feedback outside cooldown.");
 
-            var server = level.getServer();
-            var src = server.createCommandSourceStack()
-                    .withLevel(level)
-                    .withPosition(origin.getCenter())
-                    .withPermission(2);
-            helper.assertTrue(
-                    server.getCommands().getDispatcher().execute("mycelial habits", src) > 0,
-                    "/mycelial habits must succeed with 7 habits.");
-            helper.assertTrue(
-                    server.getCommands().getDispatcher().execute("mycelial mind predict", src) > 0,
-                    "/mycelial mind predict must succeed with order-2 telemetry.");
-
-            helper.succeed();
-        } catch (Exception ex) {
-            helper.fail(
-                    "hiveMindOrder2CascadeShockNewHabitsAndHtnCampaignFeedbackWorkEndToEnd threw: " + ex.getMessage());
-        } finally {
-            tracker.removeNode(nodeA);
-            tracker.removeNode(nodeB);
-            tracker.removeNode(nodeC);
-            arrow.discard();
-            brute.discard();
-            stalker.discard();
-            hive.resetAll();
-        }
+                        var server = level.getServer();
+                        var src = server.createCommandSourceStack()
+                                .withLevel(level)
+                                .withPosition(origin.getCenter())
+                                .withPermission(2);
+                        helper.assertTrue(
+                                server.getCommands().getDispatcher().execute("mycelial habits", src) > 0,
+                                "/mycelial habits must succeed with 7 habits.");
+                        helper.assertTrue(
+                                server.getCommands().getDispatcher().execute("mycelial mind predict", src) > 0,
+                                "/mycelial mind predict must succeed with order-2 telemetry.");
+                    } catch (Exception ex) {
+                        helper.fail("hiveMindOrder2CascadeShockNewHabitsAndHtnCampaignFeedbackWorkEndToEnd threw: "
+                                + ex.getMessage());
+                    } finally {
+                        tracker.removeNode(nodeA);
+                        tracker.removeNode(nodeB);
+                        tracker.removeNode(nodeC);
+                        arrow.discard();
+                        brute.discard();
+                        stalker.discard();
+                        hive.resetAll();
+                        releaseArenaChunks(level, forcedChunks);
+                    }
+                })
+                .thenSucceed();
     }
 
     @GameTest(

@@ -43,7 +43,6 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Triggers escalating Mycelial raid waves when Hive threat crosses 25%, 50%, 75%, and 100%
@@ -264,10 +263,10 @@ public final class HiveWaveDirector {
         }
         long gameTime = serverLevel.getGameTime();
         if (force) {
-            PacketDistributor.sendToPlayer(player, payload);
+            com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(player, () -> payload);
             deduplicator.recordSent(player.getUUID(), payload, gameTime);
         } else if (deduplicator.shouldSend(player.getUUID(), payload, gameTime)) {
-            PacketDistributor.sendToPlayer(player, payload);
+            com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(player, () -> payload);
         }
     }
 

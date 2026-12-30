@@ -62,18 +62,7 @@ class Blockbench3dBlockModelsTest {
                         name + " texture " + entry.getKey() + " must use mycelialmind:block/");
             }
 
-            JsonArray elements = json.getAsJsonArray("elements");
-            assertTrue(elements.size() >= 4, name + " should have sculpted multi-element 3D geometry");
-            for (JsonElement elemEl : elements) {
-                JsonObject elem = elemEl.getAsJsonObject();
-                JsonArray from = elem.getAsJsonArray("from");
-                JsonArray to = elem.getAsJsonArray("to");
-                for (int axis = 0; axis < 3; axis++) {
-                    double min = from.get(axis).getAsDouble();
-                    double max = to.get(axis).getAsDouble();
-                    assertTrue(min >= 0.0 && max <= 16.0 && min < max, name + " invalid bounds on axis " + axis);
-                }
-            }
+            assertElementBounds(name, json.getAsJsonArray("elements"), 4);
         }
     }
 
@@ -122,22 +111,25 @@ class Blockbench3dBlockModelsTest {
                         name + " texture " + entry.getKey() + " must be namespaced");
             }
 
-            JsonArray elements = json.getAsJsonArray("elements");
-            assertTrue(elements.size() >= 5, name + " should have multi-element 3D geometry");
-            for (JsonElement elemEl : elements) {
-                JsonObject elem = elemEl.getAsJsonObject();
-                JsonArray from = elem.getAsJsonArray("from");
-                JsonArray to = elem.getAsJsonArray("to");
-                for (int axis = 0; axis < 3; axis++) {
-                    double min = from.get(axis).getAsDouble();
-                    double max = to.get(axis).getAsDouble();
-                    assertTrue(min >= 0.0 && max <= 16.0 && min < max, name + " invalid bounds on axis " + axis);
-                }
-            }
+            assertElementBounds(name, json.getAsJsonArray("elements"), 5);
 
             JsonObject display = json.getAsJsonObject("display");
             for (String slot : List.of("thirdperson_righthand", "firstperson_righthand", "gui", "ground", "fixed")) {
                 assertTrue(display.has(slot), name + " missing display transform: " + slot);
+            }
+        }
+    }
+
+    private static void assertElementBounds(String name, JsonArray elements, int minCount) {
+        assertTrue(elements.size() >= minCount, name + " should have multi-element 3D geometry");
+        for (JsonElement elemEl : elements) {
+            JsonObject elem = elemEl.getAsJsonObject();
+            JsonArray from = elem.getAsJsonArray("from");
+            JsonArray to = elem.getAsJsonArray("to");
+            for (int axis = 0; axis < 3; axis++) {
+                double min = from.get(axis).getAsDouble();
+                double max = to.get(axis).getAsDouble();
+                assertTrue(min >= 0.0 && max <= 16.0 && min < max, name + " invalid bounds on axis " + axis);
             }
         }
     }

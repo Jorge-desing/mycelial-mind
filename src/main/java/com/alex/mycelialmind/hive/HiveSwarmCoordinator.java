@@ -276,8 +276,5 @@ public final class HiveSwarmCoordinator {
         private final double[] nz = new double[MAX_STEERING_NEIGHBORS];
         private final double[] nvx = new double[MAX_STEERING_NEIGHBORS];
         private final double[] nvz = new double[MAX_STEERING_NEIGHBORS];
-        private final double[] hx = new double[4];
-        private final double[] hz = new double[4];
-        private final double[] hr = new double[4];
     }
 }

@@ -20,7 +20,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -53,7 +52,8 @@ public class MycelialCodexItem extends Item {
      */
     public static void syncAndOpenBookCodex(Level level, Player player) {
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
-            PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
+            com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                    serverPlayer, () -> HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
             DiscoverySyncPayload.syncToPlayer(serverPlayer);
             PostMatriarchExpeditionSyncPayload.syncToPlayer(serverPlayer);
             serverLevel.playSound(

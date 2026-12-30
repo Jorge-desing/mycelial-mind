@@ -333,50 +333,8 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                         nodeA[i + 1],
                         nodeLight[i + 1]);
             } else {
-                Vec3 off0A = unitA[i].scale(halfWidths[i]);
-                Vec3 off1A = unitA[i + 1].scale(halfWidths[i + 1]);
-                Vec3 off0B = unitB[i].scale(halfWidths[i]);
-                Vec3 off1B = unitB[i + 1].scale(halfWidths[i + 1]);
-                emitRibbonQuad(
-                        vc,
-                        pose,
-                        p0,
-                        p1,
-                        off0A,
-                        off1A,
-                        unitB[i],
-                        v0,
-                        v1,
-                        nodeR[i],
-                        nodeG[i],
-                        nodeB[i],
-                        nodeA[i],
-                        nodeLight[i],
-                        nodeR[i + 1],
-                        nodeG[i + 1],
-                        nodeB[i + 1],
-                        nodeA[i + 1],
-                        nodeLight[i + 1]);
-                emitRibbonQuad(
-                        vc,
-                        pose,
-                        p0,
-                        p1,
-                        off0B,
-                        off1B,
-                        unitA[i],
-                        v0,
-                        v1,
-                        nodeR[i],
-                        nodeG[i],
-                        nodeB[i],
-                        nodeA[i],
-                        nodeLight[i],
-                        nodeR[i + 1],
-                        nodeG[i + 1],
-                        nodeB[i + 1],
-                        nodeA[i + 1],
-                        nodeLight[i + 1]);
+                emitCrossedRibbonPair(
+                        vc, pose, p0, p1, unitA, unitB, halfWidths, v0, v1, nodeR, nodeG, nodeB, nodeA, nodeLight, i);
             }
 
             float maxEmissive = Math.max(nodeEmissive[i], nodeEmissive[i + 1]);
@@ -800,5 +758,58 @@ public class HyphalVeinRenderer extends EntityRenderer<HyphalVeinEntity> {
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light1)
                 .setNormal(pose, nx, ny, nz);
+    }
+
+    private static void emitCrossedRibbonPair(
+            VertexConsumer vc,
+            PoseStack.Pose pose,
+            Vec3 p0,
+            Vec3 p1,
+            Vec3[] unitA,
+            Vec3[] unitB,
+            float[] halfWidths,
+            float v0,
+            float v1,
+            int[] nodeR,
+            int[] nodeG,
+            int[] nodeB,
+            int[] nodeA,
+            int[] nodeLight,
+            int i) {
+        Vec3[] off0 = {unitA[i].scale(halfWidths[i]), unitB[i].scale(halfWidths[i])};
+        Vec3[] off1 = {unitA[i + 1].scale(halfWidths[i + 1]), unitB[i + 1].scale(halfWidths[i + 1])};
+        Vec3[] normals = {unitB[i], unitA[i]};
+        int r0 = nodeR[i];
+        int g0 = nodeG[i];
+        int b0 = nodeB[i];
+        int a0 = nodeA[i];
+        int l0 = nodeLight[i];
+        int r1 = nodeR[i + 1];
+        int g1 = nodeG[i + 1];
+        int b1 = nodeB[i + 1];
+        int a1 = nodeA[i + 1];
+        int l1 = nodeLight[i + 1];
+        for (int plane = 0; plane < 2; plane++) {
+            emitRibbonQuad(
+                    vc,
+                    pose,
+                    p0,
+                    p1,
+                    off0[plane],
+                    off1[plane],
+                    normals[plane],
+                    v0,
+                    v1,
+                    r0,
+                    g0,
+                    b0,
+                    a0,
+                    l0,
+                    r1,
+                    g1,
+                    b1,
+                    a1,
+                    l1);
+        }
     }
 }

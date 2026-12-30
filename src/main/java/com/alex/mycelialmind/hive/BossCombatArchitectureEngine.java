@@ -491,20 +491,18 @@ public final class BossCombatArchitectureEngine {
                         || candidate == BossAttackId.MATRIARCH_SYNAPTIC_STORM)) {
             return true;
         }
-        if (activeHabits.contains(PlayerHabit.AERIAL_KITER)
-                && (candidate == BossAttackId.BEHEMOTH_SPORE_RAIN
-                        || candidate == BossAttackId.HIVE_CORE_ACID_FAN
-                        || candidate == BossAttackId.HIVE_CORE_ANCHOR_RAY
-                        || candidate == BossAttackId.MATRIARCH_SPORE_BARRAGE
-                        || candidate == BossAttackId.MATRIARCH_ECHO_TELEPORT)) {
-            return true;
-        }
-        return activeHabits.contains(PlayerHabit.TRAP_ENGINEER)
-                && (candidate == BossAttackId.BEHEMOTH_SPORE_RAIN
-                        || candidate == BossAttackId.BEHEMOTH_MYCELIAL_SHIELD
-                        || candidate == BossAttackId.HIVE_CORE_COMMAND_PULSE
-                        || candidate == BossAttackId.MATRIARCH_HOMEOSTATIC_PULSE
-                        || candidate == BossAttackId.MATRIARCH_ECHO_TELEPORT);
+        return (activeHabits.contains(PlayerHabit.AERIAL_KITER)
+                        && (candidate == BossAttackId.BEHEMOTH_SPORE_RAIN
+                                || candidate == BossAttackId.HIVE_CORE_ACID_FAN
+                                || candidate == BossAttackId.HIVE_CORE_ANCHOR_RAY
+                                || candidate == BossAttackId.MATRIARCH_SPORE_BARRAGE
+                                || candidate == BossAttackId.MATRIARCH_ECHO_TELEPORT))
+                || (activeHabits.contains(PlayerHabit.TRAP_ENGINEER)
+                        && (candidate == BossAttackId.BEHEMOTH_SPORE_RAIN
+                                || candidate == BossAttackId.BEHEMOTH_MYCELIAL_SHIELD
+                                || candidate == BossAttackId.HIVE_CORE_COMMAND_PULSE
+                                || candidate == BossAttackId.MATRIARCH_HOMEOSTATIC_PULSE
+                                || candidate == BossAttackId.MATRIARCH_ECHO_TELEPORT));
     }
 
     public static boolean isAntiPillarAttack(BossAttackId attack) {

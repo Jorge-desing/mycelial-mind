@@ -1002,7 +1002,7 @@ public final class ColonyAndDialectsGameTests {
             timeoutTicks = 1200)
     public static void fullEndgameSymbiontImmunityGrenadeAndHiveBrainTest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forced = forceArenaChunks(helper, -2, 10, -2, 10);
+        List<ChunkPos> forced = forceArenaChunks(helper, -4, 12, -4, 12);
         BlockPos floorPos = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(

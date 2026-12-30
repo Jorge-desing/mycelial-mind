@@ -18,7 +18,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -31,7 +30,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Pavlovian disinformation injector: Shift+Right-click air to select a false StimulusType,
@@ -112,9 +110,8 @@ public class FalseEngramInjectorItem extends Item {
             be.purgeVolatileBuffer(serverLevel, pos, false);
         }
 
-        for (ServerPlayer sp : serverLevel.players()) {
-            PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(serverLevel, sp));
-        }
+        com.alex.mycelialmind.network.ModNetworking.sendToPlayersInLevelReady(
+                serverLevel, sp -> HiveSyncPayload.forPlayer(serverLevel, sp));
 
         serverLevel.sendParticles(
                 ModParticles.ENGRAM.get(),

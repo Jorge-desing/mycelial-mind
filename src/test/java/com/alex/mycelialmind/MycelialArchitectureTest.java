@@ -530,6 +530,24 @@ class MycelialArchitectureTest {
                     .because("all BlockEntity implementations must reside in com.alex.mycelialmind.block.entity..")
                     .check(modClasses);
         }
+
+        @Test
+        void packetDistributorSendToPlayerMustRouteThroughModNetworking() {
+            noClasses()
+                    .that()
+                    .doNotHaveFullyQualifiedName("com.alex.mycelialmind.network.ModNetworking")
+                    .should()
+                    .callMethodWhere(com.tngtech.archunit.core.domain.JavaCall.Predicates.target(
+                                    com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner(
+                                            JavaClass.Predicates.equivalentTo(
+                                                    net.neoforged.neoforge.network.PacketDistributor.class)))
+                            .and(com.tngtech.archunit.core.domain.JavaCall.Predicates.target(
+                                    com.tngtech.archunit.core.domain.properties.HasName.Predicates.name(
+                                            "sendToPlayer"))))
+                    .because(
+                            "all server-to-player sends must route through ModNetworking.sendToPlayerIfReady/sendToAllReady/sendToPlayersInLevelReady to guard FakePlayer null connections")
+                    .check(modClasses);
+        }
     }
 
     @Nested

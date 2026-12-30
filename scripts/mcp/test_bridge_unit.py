@@ -1291,7 +1291,7 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(rc, 0)
 
     async def test_run_gradle_task_custom_gradle_user_home_confinement_and_tls_retry(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp_dir:
+        with tempfile.TemporaryDirectory(dir=server.REPO_ROOT) as tmp_dir:
             outside = Path(tmp_dir).resolve()
             diag_root = server.REPO_ROOT / "artifacts" / "diagnostics"
             diag_root.mkdir(parents=True, exist_ok=True)
@@ -1339,6 +1339,19 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(seen_envs), 2)
                 self.assertEqual(seen_envs[0].get("GRADLE_USER_HOME"), str(custom_home.resolve()))
                 self.assertEqual(seen_envs[1].get("GRADLE_USER_HOME"), str(custom_home.resolve()))
+
+                self.assertTrue(
+                    server._is_gradle_offline_cache_miss(
+                        {
+                            "ok": False,
+                            "stderr_tail": (
+                                "Plugin [id: 'com.diffplug.spotless', version: '8.12.0'] "
+                                "was not found in any of the following sources:\n"
+                                "- Plugin Repositories (could not resolve plugin artifact)"
+                            ),
+                        }
+                    )
+                )
             finally:
                 try:
                     custom_home.rmdir()

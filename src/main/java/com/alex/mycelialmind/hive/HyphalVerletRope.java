@@ -139,37 +139,7 @@ public final class HyphalVerletRope {
         if (physical.length < MIN_NODE_COUNT) {
             return physical.clone();
         }
-        Vec3[] smooth = smoothVisualNodes(physical);
-        double limitSq = maxDeviation * maxDeviation;
-        for (int sample = 0; sample < smooth.length; sample++) {
-            Vec3 point = smooth[sample];
-            boolean withinRange = false;
-            // Nearby segments usually contain the source of this sample. Check them first,
-            // then the rest for self-crossing strands so the result remains exact.
-            int segmentCount = physical.length - 1;
-            int first = Math.min(segmentCount - 1, sample / 4);
-            for (int offset = 0; offset < segmentCount; offset++) {
-                int i = (first + offset) % segmentCount;
-                Vec3 delta = physical[i + 1].subtract(physical[i]);
-                double lengthSq = delta.lengthSqr();
-                double t = lengthSq < 1.0E-12D
-                        ? 0.0D
-                        : Mth.clamp(point.subtract(physical[i]).dot(delta) / lengthSq, 0.0D, 1.0D);
-                if (point.distanceToSqr(physical[i].add(delta.scale(t))) <= limitSq) {
-                    withinRange = true;
-                    break;
-                }
-            }
-            if (!withinRange) {
-                return physical.clone();
-            }
-        }
-        for (int i = 0; i < smooth.length - 1; i++) {
-            if (!clearSegment.test(smooth[i], smooth[i + 1])) {
-                return physical.clone();
-            }
-        }
-        return smooth;
+        return validateVisualNodes(physical, smoothVisualNodes(physical), 4, maxDeviation, clearSegment);
     }
 
     /** Computes a Catmull-Rom visual spline passing smoothly through every physical node. */
@@ -222,13 +192,26 @@ public final class HyphalVerletRope {
         if (physical.length < 3 || subdivisions <= 1) {
             return physical.clone();
         }
-        Vec3[] smooth = catmullRomVisualNodes(physical, subdivisions);
+        return validateVisualNodes(
+                physical,
+                catmullRomVisualNodes(physical, subdivisions),
+                Math.max(1, subdivisions),
+                maxDeviation,
+                clearSegment);
+    }
+
+    private static Vec3[] validateVisualNodes(
+            Vec3[] physical,
+            Vec3[] smooth,
+            int sampleStride,
+            double maxDeviation,
+            BiPredicate<Vec3, Vec3> clearSegment) {
         double limitSq = maxDeviation * maxDeviation;
         int segmentCount = physical.length - 1;
         for (int sample = 0; sample < smooth.length; sample++) {
             Vec3 point = smooth[sample];
             boolean withinRange = false;
-            int first = Math.min(segmentCount - 1, sample / Math.max(1, subdivisions));
+            int first = Math.min(segmentCount - 1, sample / sampleStride);
             for (int offset = 0; offset < segmentCount; offset++) {
                 int i = (first + offset) % segmentCount;
                 Vec3 delta = physical[i + 1].subtract(physical[i]);
@@ -489,49 +472,49 @@ public final class HyphalVerletRope {
      * mid-segment corner protection, peristaltic mass waves, and fluid buoyancy/viscosity/current.
      */
     public static StepOutcome stepVerletAdvanced(
-            Vec3[] pos,
-            Vec3[] prevPos,
-            Vec3 anchorA,
-            Vec3 anchorB,
-            boolean pinStart,
-            boolean pinEnd,
-            double restSegmentLen,
-            double gravity,
-            double damping,
-            double bendingStiffness,
-            @Nullable Vec3 windAccel,
-            double windPhase,
-            double windAmplitude,
-            int constraintIterations,
-            int substeps,
-            double stretchDamping,
-            @Nullable SurfaceCollider surfaceCollider,
-            @Nullable FluidSampler fluidSampler,
-            float bolusPhase,
-            float bolusStrength,
-            @Nullable SolverWorkspace workspace) {
+            Vec3[] positions,
+            Vec3[] prevPositions,
+            Vec3 startAnchor,
+            Vec3 endAnchor,
+            boolean lockStart,
+            boolean lockEnd,
+            double segmentLen,
+            double gravityAccel,
+            double velDamping,
+            double bendStiffness,
+            @Nullable Vec3 windVector,
+            double windClock,
+            double windStrength,
+            int solverIterations,
+            int substepCount,
+            double longitudinalDamping,
+            @Nullable SurfaceCollider collider,
+            @Nullable FluidSampler fluid,
+            float wavePhase,
+            float waveStrength,
+            @Nullable SolverWorkspace scratch) {
         return stepVerletAdvanced(
-                pos,
-                prevPos,
-                anchorA,
-                anchorB,
-                pinStart,
-                pinEnd,
-                restSegmentLen,
-                gravity,
-                damping,
-                bendingStiffness,
-                windAccel,
-                windPhase,
-                windAmplitude,
-                constraintIterations,
-                substeps,
-                stretchDamping,
-                surfaceCollider,
-                fluidSampler,
-                bolusPhase,
-                bolusStrength,
-                workspace,
+                positions,
+                prevPositions,
+                startAnchor,
+                endAnchor,
+                lockStart,
+                lockEnd,
+                segmentLen,
+                gravityAccel,
+                velDamping,
+                bendStiffness,
+                windVector,
+                windClock,
+                windStrength,
+                solverIterations,
+                substepCount,
+                longitudinalDamping,
+                collider,
+                fluid,
+                wavePhase,
+                waveStrength,
+                scratch,
                 0.0F,
                 DEFAULT_MAX_SEGMENT_STRETCH);
     }
@@ -723,41 +706,10 @@ public final class HyphalVerletRope {
             }
 
             for (int iter = 0; iter < subIters; iter++) {
-                if (pinStart) {
-                    px[0] = anchorA.x;
-                    py[0] = anchorA.y;
-                    pz[0] = anchorA.z;
-                }
-                if (pinEnd) {
-                    px[n - 1] = anchorB.x;
-                    py[n - 1] = anchorB.y;
-                    pz[n - 1] = anchorB.z;
-                }
+                pinEndpoints(px, py, pz, n, anchorA, anchorB, pinStart, pinEnd);
 
                 boolean reversePass = (iter & 1) == 1;
-                for (int stepIdx = 0; stepIdx < n - 1; stepIdx++) {
-                    int i = reversePass ? (n - 2 - stepIdx) : stepIdx;
-                    double wSum = invMass[i] + invMass[i + 1];
-                    if (wSum <= 0.0D) {
-                        continue;
-                    }
-                    double dx = px[i + 1] - px[i];
-                    double dy = py[i + 1] - py[i];
-                    double dz = pz[i + 1] - pz[i];
-                    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    if (dist < 1.0E-6D) {
-                        continue;
-                    }
-                    double diff = (dist - safeSeg) / dist;
-                    double wA = invMass[i] / wSum;
-                    double wB = invMass[i + 1] / wSum;
-                    px[i] += dx * diff * wA;
-                    py[i] += dy * diff * wA;
-                    pz[i] += dz * diff * wA;
-                    px[i + 1] -= dx * diff * wB;
-                    py[i + 1] -= dy * diff * wB;
-                    pz[i + 1] -= dz * diff * wB;
-                }
+                relaxSegmentPass(px, py, pz, invMass, n, safeSeg, reversePass, false);
 
                 if (safeBend > 1.0E-4D && n >= 3) {
                     for (int stepIdx = 0; stepIdx < n - 2; stepIdx++) {
@@ -841,54 +793,15 @@ public final class HyphalVerletRope {
                 }
             }
 
-            if (pinStart) {
-                px[0] = anchorA.x;
-                py[0] = anchorA.y;
-                pz[0] = anchorA.z;
-            }
-            if (pinEnd) {
-                px[n - 1] = anchorB.x;
-                py[n - 1] = anchorB.y;
-                pz[n - 1] = anchorB.z;
-            }
+            pinEndpoints(px, py, pz, n, anchorA, anchorB, pinStart, pinEnd);
 
             // Anti-bungee strain limiting: cap individual segment stretch via alternating clamp passes
             if (Double.isFinite(maxSegmentStretch) && maxSegmentStretch > 1.05D) {
                 double maxSegLen = safeSeg * maxSegmentStretch;
                 for (int pass = 0; pass < 2; pass++) {
                     boolean rev = (pass & 1) == 1;
-                    for (int stepIdx = 0; stepIdx < n - 1; stepIdx++) {
-                        int i = rev ? (n - 2 - stepIdx) : stepIdx;
-                        double wSum = invMass[i] + invMass[i + 1];
-                        if (wSum <= 0.0D) {
-                            continue;
-                        }
-                        double dx = px[i + 1] - px[i];
-                        double dy = py[i + 1] - py[i];
-                        double dz = pz[i + 1] - pz[i];
-                        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                        if (dist > maxSegLen && dist > 1.0E-6D) {
-                            double diff = (dist - maxSegLen) / dist;
-                            double wA = invMass[i] / wSum;
-                            double wB = invMass[i + 1] / wSum;
-                            px[i] += dx * diff * wA;
-                            py[i] += dy * diff * wA;
-                            pz[i] += dz * diff * wA;
-                            px[i + 1] -= dx * diff * wB;
-                            py[i + 1] -= dy * diff * wB;
-                            pz[i + 1] -= dz * diff * wB;
-                        }
-                    }
-                    if (pinStart) {
-                        px[0] = anchorA.x;
-                        py[0] = anchorA.y;
-                        pz[0] = anchorA.z;
-                    }
-                    if (pinEnd) {
-                        px[n - 1] = anchorB.x;
-                        py[n - 1] = anchorB.y;
-                        pz[n - 1] = anchorB.z;
-                    }
+                    relaxSegmentPass(px, py, pz, invMass, n, maxSegLen, rev, true);
+                    pinEndpoints(px, py, pz, n, anchorA, anchorB, pinStart, pinEnd);
                 }
             }
 
@@ -899,9 +812,10 @@ public final class HyphalVerletRope {
                     if (wSum <= 0.0D) {
                         continue;
                     }
-                    double dx = px[i + 1] - px[i];
-                    double dy = py[i + 1] - py[i];
-                    double dz = pz[i + 1] - pz[i];
+                    int next = i + 1;
+                    double dx = px[next] - px[i];
+                    double dy = py[next] - py[i];
+                    double dz = pz[next] - pz[i];
                     double lenSq = dx * dx + dy * dy + dz * dz;
                     if (lenSq < 1.0E-8D) {
                         continue;
@@ -1733,5 +1647,60 @@ public final class HyphalVerletRope {
             }
         }
         return new double[] {s, t};
+    }
+
+    private static void pinEndpoints(
+            double[] px,
+            double[] py,
+            double[] pz,
+            int n,
+            Vec3 anchorA,
+            Vec3 anchorB,
+            boolean pinStart,
+            boolean pinEnd) {
+        if (pinStart) {
+            px[0] = anchorA.x;
+            py[0] = anchorA.y;
+            pz[0] = anchorA.z;
+        }
+        if (pinEnd) {
+            px[n - 1] = anchorB.x;
+            py[n - 1] = anchorB.y;
+            pz[n - 1] = anchorB.z;
+        }
+    }
+
+    private static void relaxSegmentPass(
+            double[] px,
+            double[] py,
+            double[] pz,
+            double[] invMass,
+            int n,
+            double targetDist,
+            boolean reversePass,
+            boolean onlyWhenStretched) {
+        for (int stepIdx = 0; stepIdx < n - 1; stepIdx++) {
+            int i = reversePass ? (n - 2 - stepIdx) : stepIdx;
+            double wSum = invMass[i] + invMass[i + 1];
+            if (wSum <= 0.0D) {
+                continue;
+            }
+            double dx = px[i + 1] - px[i];
+            double dy = py[i + 1] - py[i];
+            double dz = pz[i + 1] - pz[i];
+            double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (dist < 1.0E-6D || (onlyWhenStretched && dist <= targetDist)) {
+                continue;
+            }
+            double diff = (dist - targetDist) / dist;
+            double wA = invMass[i] / wSum;
+            double wB = invMass[i + 1] / wSum;
+            px[i] += dx * diff * wA;
+            py[i] += dy * diff * wA;
+            pz[i] += dz * diff * wA;
+            px[i + 1] -= dx * diff * wB;
+            py[i + 1] -= dy * diff * wB;
+            pz[i + 1] -= dz * diff * wB;
+        }
     }
 }

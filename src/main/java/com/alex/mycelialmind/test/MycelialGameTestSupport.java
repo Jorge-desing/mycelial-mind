@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.InteractionHand;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,7 +45,9 @@ import net.minecraft.world.phys.Vec3;
  */
 final class MycelialGameTestSupport {
 
-    private static final Map<Long, Integer> ARENA_CHUNK_REFS = new HashMap<>();
+    private record ChunkTicketKey(ResourceKey<Level> dimension, long chunkLong) {}
+
+    private static final Map<ChunkTicketKey, Integer> ARENA_CHUNK_REFS = new HashMap<>();
     private static final TicketType<ChunkPos> ARENA_ENTITY_TICKET =
             TicketType.create("mycelial_gametest_arena", Comparator.comparingLong(ChunkPos::toLong));
 
@@ -76,10 +80,11 @@ final class MycelialGameTestSupport {
         int minCz = Math.min(minPos.getZ(), maxPos.getZ()) >> 4;
         int maxCz = Math.max(minPos.getZ(), maxPos.getZ()) >> 4;
         List<ChunkPos> tracked = new ArrayList<>();
+        ResourceKey<Level> dimension = level.dimension();
         for (int cx = minCx; cx <= maxCx; cx++) {
             for (int cz = minCz; cz <= maxCz; cz++) {
                 ChunkPos cp = new ChunkPos(cx, cz);
-                long key = cp.toLong();
+                ChunkTicketKey key = new ChunkTicketKey(dimension, cp.toLong());
                 int refs = ARENA_CHUNK_REFS.getOrDefault(key, 0);
                 if (refs > 0) {
                     ARENA_CHUNK_REFS.put(key, refs + 1);
@@ -110,8 +115,12 @@ final class MycelialGameTestSupport {
     }
 
     static void releaseArenaChunks(ServerLevel level, List<ChunkPos> forcedChunks) {
+        if (forcedChunks.isEmpty()) {
+            return;
+        }
+        ResourceKey<Level> dimension = level.dimension();
         for (ChunkPos cp : forcedChunks) {
-            long key = cp.toLong();
+            ChunkTicketKey key = new ChunkTicketKey(dimension, cp.toLong());
             int refs = ARENA_CHUNK_REFS.getOrDefault(key, 0);
             if (refs <= 1) {
                 ARENA_CHUNK_REFS.remove(key);
@@ -120,6 +129,7 @@ final class MycelialGameTestSupport {
                 ARENA_CHUNK_REFS.put(key, refs - 1);
             }
         }
+        forcedChunks.clear();
     }
 
     static boolean hasAcidShot(GameTestHelper helper, MycelialMob owner) {

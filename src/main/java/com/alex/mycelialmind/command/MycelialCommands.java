@@ -3227,12 +3227,28 @@ public final class MycelialCommands {
                         "[Mycelial Epigenetics] chunk=(%d,%d) reset to balanced.", chunk.getPos().x, chunk.getPos().z));
     }
 
-    private static int verifyEpigenetics(CommandSourceStack source) {
+    private record ChunkEpigeneticsContext(
+            ServerLevel level,
+            BlockPos pos,
+            net.minecraft.world.level.chunk.LevelChunk chunk,
+            com.alex.mycelialmind.world.ChunkEpigeneticsData data,
+            CompoundTag snapshot) {}
+
+    private static ChunkEpigeneticsContext captureChunkEpigenetics(CommandSourceStack source) {
         ServerLevel level = source.getLevel();
         BlockPos pos = BlockPos.containing(source.getPosition());
         var chunk = level.getChunkAt(pos);
         var data = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
         CompoundTag snapshot = data.serializeNBT(level.registryAccess());
+        return new ChunkEpigeneticsContext(level, pos, chunk, data, snapshot);
+    }
+
+    private static int verifyEpigenetics(CommandSourceStack source) {
+        var ctx = captureChunkEpigenetics(source);
+        ServerLevel level = ctx.level();
+        var chunk = ctx.chunk();
+        var data = ctx.data();
+        CompoundTag snapshot = ctx.snapshot();
         long tick = level.getGameTime();
         try {
             data.reset();
@@ -3405,11 +3421,12 @@ public final class MycelialCommands {
     }
 
     private static int verifyAssimilation(CommandSourceStack source) {
-        ServerLevel level = source.getLevel();
-        BlockPos pos = BlockPos.containing(source.getPosition());
-        var chunk = level.getChunkAt(pos);
-        var data = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, pos);
-        CompoundTag snapshot = data.serializeNBT(level.registryAccess());
+        var ctx = captureChunkEpigenetics(source);
+        ServerLevel level = ctx.level();
+        BlockPos pos = ctx.pos();
+        var chunk = ctx.chunk();
+        var data = ctx.data();
+        CompoundTag snapshot = ctx.snapshot();
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         double threatBefore = hive.getThreatLevel();
         double magicBefore = hive.getStimulusScore(StimulusType.MAGIC);

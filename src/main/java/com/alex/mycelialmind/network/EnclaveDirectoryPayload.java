@@ -15,7 +15,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** One bounded page of shared recovered enclaves. */
@@ -65,9 +64,9 @@ public record EnclaveDirectoryPayload(int page, int total, List<Entry> entries, 
         List<Entry> entries = all.subList(start, Math.min(all.size(), start + PAGE_SIZE)).stream()
                 .map(e -> new Entry(e.pos(), e.outcome().id(), e.palette(), e.name()))
                 .toList();
-        PacketDistributor.sendToPlayer(
+        ModNetworking.sendToPlayerIfReady(
                 player,
-                new EnclaveDirectoryPayload(
+                () -> new EnclaveDirectoryPayload(
                         page,
                         all.size(),
                         entries,

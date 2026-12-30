@@ -73,7 +73,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Diagnostic scanner that reports Hive Mind threat level, active mutations,
@@ -762,9 +761,8 @@ public class BioScannerItem extends Item {
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         }
         DiscoverySyncPayload.syncToPlayer(serverPlayer);
-        if (serverPlayer.connection != null) {
-            PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
-        }
+        com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                serverPlayer, () -> HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
     }
 
     private static void inspectChimera(ServerLevel serverLevel, Player player, MycelialChimeraEntity chimera) {
@@ -878,7 +876,8 @@ public class BioScannerItem extends Item {
         }
         if (!player.isShiftKeyDown()) {
             if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
-                PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
+                com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                        serverPlayer, () -> HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
                 PostMatriarchExpeditionSyncPayload.syncToPlayer(serverPlayer);
             } else if (level.isClientSide()) {
                 ClientCodexOpener.openBioCodex();
@@ -900,7 +899,8 @@ public class BioScannerItem extends Item {
         HiveMindSavedData hive = HiveMindSavedData.get(serverLevel);
         PurificationZoneTracker tracker = PurificationZoneTracker.get(serverLevel);
         if (player instanceof ServerPlayer serverPlayer) {
-            PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
+            com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                    serverPlayer, () -> HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
         }
         player.sendSystemMessage(Component.translatable(
                         "message.mycelialmind.scanner_summary",

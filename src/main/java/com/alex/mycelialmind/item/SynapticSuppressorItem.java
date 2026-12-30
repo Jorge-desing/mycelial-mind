@@ -33,7 +33,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Endgame relic forged from the Hive Heart.
@@ -128,9 +127,8 @@ public class SynapticSuppressorItem extends Item {
                     1.2F,
                     1.0F);
 
-            for (ServerPlayer sp : serverLevel.players()) {
-                PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(serverLevel, sp));
-            }
+            com.alex.mycelialmind.network.ModNetworking.sendToPlayersInLevelReady(
+                    serverLevel, sp -> HiveSyncPayload.forPlayer(serverLevel, sp));
             if (player instanceof ServerPlayer activator) {
                 JuiceCuePayload.sendToPlayer(
                         activator, UxJuiceEngine.JuiceCueType.RELIC_PULSE, 1.0F, activator.position());
