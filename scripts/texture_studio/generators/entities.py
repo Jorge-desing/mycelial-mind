@@ -177,12 +177,12 @@ def _save_entity_pbr(
         tny = np.tile(mbny, (rep_y, rep_x))[:H, :W]
         tnz = np.tile(mbnz, (rep_y, rep_x))[:H, :W]
         tsm = np.tile(mbsm, (rep_y, rep_x))[:H, :W]
-        nx = np.where(alpha_mask > 0.5, nx * 0.78 + tnx * 0.22, nx)
-        ny = np.where(alpha_mask > 0.5, ny * 0.78 + tny * 0.22, ny)
-        nz = np.where(alpha_mask > 0.5, nz * 0.78 + tnz * 0.22, nz)
+        nx = np.where(alpha_mask > 0.5, nx * 0.70 + tnx * 0.30, nx)
+        ny = np.where(alpha_mask > 0.5, ny * 0.70 + tny * 0.30, ny)
+        nz = np.where(alpha_mask > 0.5, nz * 0.70 + tnz * 0.30, nz)
         inv_l = 1.0 / np.sqrt(np.maximum(1e-6, nx * nx + ny * ny + nz * nz))
         nx, ny, nz = nx * inv_l, ny * inv_l, nz * inv_l
-        smoothness = np.clip(smoothness * 0.82 + tsm * 0.18, 0.0, 0.96).astype(np.float32) * alpha_mask
+        smoothness = np.clip(smoothness * 0.76 + tsm * 0.24, 0.0, 0.96).astype(np.float32) * alpha_mask
 
     baked_curv_path = os.path.join(os.path.dirname(__file__), "..", "baked_ao", f"{base_species}_curv.png")
     if os.path.isfile(baked_curv_path):

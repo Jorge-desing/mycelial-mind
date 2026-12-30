@@ -86,9 +86,9 @@ BUDGETS: Dict[str, Dict[str, float]] = {
 STANDARD_RANK_BUDGET = {"mutated_min": 5, "elite_min": 8}
 
 PHASE_BUDGETS: Dict[str, Dict[str, int]] = {
-    "spore_behemoth": {"phase2": 14},
-    "hive_core": {"phase2": 17, "phase3": 18},
-    "apex_matriarch": {"phase2": 20, "phase3": 26},
+    "spore_behemoth": {"phase2": 22},
+    "hive_core": {"phase2": 17, "phase3": 26},
+    "apex_matriarch": {"phase2": 22, "phase3": 40},
 }
 
 # Signature parts that must exist after the legendary upgrade (guards the design contract).

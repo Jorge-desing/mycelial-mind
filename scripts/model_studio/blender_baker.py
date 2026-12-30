@@ -822,11 +822,13 @@ def build_blender_pbr_lookdev_script(
     material_slots: List[Dict[str, str]],
     size: int = 256,
     samples: int = 20,
+    fixed_bounds: Optional[tuple[List[float], List[float]]] = None,
 ) -> str:
     """Generate a headless Blender 4.x Cycles Principled BSDF look-dev render script."""
     payload_lit = json.dumps(str(Path(cubes_payload_path).resolve()))
     out_lit = json.dumps(str(Path(out_png).resolve()))
     slots_lit = json.dumps(material_slots)
+    fixed_lit = json.dumps(list(fixed_bounds) if fixed_bounds is not None else None)
     return f"""import json
 import math
 import bpy
@@ -836,6 +838,7 @@ from mathutils import Euler, Vector
 PAYLOAD_PATH = {payload_lit}
 OUT_PNG = {out_lit}
 MATERIAL_SLOTS = json.loads({json.dumps(slots_lit)})
+FIXED_BOUNDS = json.loads({json.dumps(fixed_lit)})
 RENDER_SIZE = {int(size)}
 SAMPLES = {int(samples)}
 
@@ -978,8 +981,12 @@ def add_pbr_cube(cube):
 for c in payload["cubes"]:
     add_pbr_cube(c)
 
-bmin = bb_to_bl(payload["bounds_min"])
-bmax = bb_to_bl(payload["bounds_max"])
+if FIXED_BOUNDS is not None:
+    bmin = bb_to_bl(FIXED_BOUNDS[0])
+    bmax = bb_to_bl(FIXED_BOUNDS[1])
+else:
+    bmin = bb_to_bl(payload["bounds_min"])
+    bmax = bb_to_bl(payload["bounds_max"])
 center = (bmin + bmax) * 0.5
 span = max(abs(bmax.x - bmin.x), abs(bmax.y - bmin.y), abs(bmax.z - bmin.z), 0.5)
 
@@ -1067,6 +1074,7 @@ def render_bbmodel_pbr_lookdev(
     samples: int = 20,
     phase: Optional[int] = None,
     rank: Optional[str] = None,
+    fixed_bounds: Optional[tuple[List[float], List[float]]] = None,
     timeout: int = 180,
 ) -> Dict[str, Any]:
     """Render a real Cycles Principled BSDF look-dev frame from unpacked LabPBR 1.3 maps."""
@@ -1084,7 +1092,9 @@ def render_bbmodel_pbr_lookdev(
         script_path = tmp_dir / "render_pbr_lookdev.py"
         payload_path.write_text(json.dumps(payload), encoding="utf-8")
         script_path.write_text(
-            build_blender_pbr_lookdev_script(payload_path, out_path, slots, size=size, samples=samples),
+            build_blender_pbr_lookdev_script(
+                payload_path, out_path, slots, size=size, samples=samples, fixed_bounds=fixed_bounds
+            ),
             encoding="utf-8",
         )
         proc = subprocess.run(
@@ -1272,16 +1282,19 @@ def build_boss_phases_pbr_lookdev_sheet(
     samples: int = 20,
 ) -> Dict[str, Any]:
     """Render a 3x3 Cycles PBR look-dev progression sheet across all boss stages."""
-    stages = [
-        ("behemoth F1 Base", Path(bb_root) / "spore_behemoth.bbmodel", 1, "BASE"),
-        ("behemoth F2 Base", Path(bb_root) / "spore_behemoth.bbmodel", 2, "BASE"),
-        ("behemoth F2 Elite", Path(bb_root) / "spore_behemoth.bbmodel", 2, "ELITE"),
-        ("hive_core F1", Path(bb_root) / "hive_core.bbmodel", 1, "BASE"),
-        ("hive_core F2 Shield", Path(bb_root) / "hive_core.bbmodel", 2, "BASE"),
-        ("hive_core F3 Ascended", Path(bb_root) / "hive_core.bbmodel", 3, "BASE"),
-        ("matriarch F1", Path(bb_root) / "apex_matriarch.bbmodel", 1, "BASE"),
-        ("matriarch F2", Path(bb_root) / "apex_matriarch.bbmodel", 2, "BASE"),
-        ("matriarch F3 Ascension", Path(bb_root) / "apex_matriarch.bbmodel", 3, "BASE"),
+    rows_def = [
+        (
+            Path(bb_root) / "spore_behemoth.bbmodel",
+            [("behemoth F1 Base", 1, "BASE"), ("behemoth F2 Base", 2, "BASE"), ("behemoth F2 Elite", 2, "ELITE")],
+        ),
+        (
+            Path(bb_root) / "hive_core.bbmodel",
+            [("hive_core F1", 1, "BASE"), ("hive_core F2 Shield", 2, "BASE"), ("hive_core F3 Ascended", 3, "BASE")],
+        ),
+        (
+            Path(bb_root) / "apex_matriarch.bbmodel",
+            [("matriarch F1", 1, "BASE"), ("matriarch F2", 2, "BASE"), ("matriarch F3 Ascension", 3, "BASE")],
+        ),
     ]
     cols = 3
     rows = 3
@@ -1294,17 +1307,29 @@ def build_boss_phases_pbr_lookdev_sheet(
     rendered: List[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        for idx, (label, bb_path, phase, rank) in enumerate(stages):
-            cell_png = tmp_dir / f"stage_{idx}.png"
-            render_bbmodel_pbr_lookdev(bb_path, cell_png, size=size, samples=samples, phase=phase, rank=rank)
-            col = idx % cols
-            row = idx // cols
-            x0 = pad + col * (cell_w + pad)
-            y0 = pad + row * (cell_h + pad)
-            with Image.open(cell_png) as im:
-                sheet.alpha_composite(im.convert("RGBA"), (x0, y0))
-            draw.text((x0 + 4, y0 + size + 4), label, fill=(235, 232, 224, 255))
-            rendered.append(label)
+        for row, (bb_path, stage_list) in enumerate(rows_def):
+            # Lock camera scale across each boss row to its final monumental stage.
+            max_label, max_phase, max_rank = stage_list[-1]
+            _ = max_label
+            max_payload = load_bbmodel_cubes(bb_path, include_hidden=False, phase=max_phase, rank=max_rank)
+            fixed_bounds = (max_payload["bounds_min"], max_payload["bounds_max"])
+            for col, (label, phase, rank) in enumerate(stage_list):
+                cell_png = tmp_dir / f"stage_{row}_{col}.png"
+                render_bbmodel_pbr_lookdev(
+                    bb_path,
+                    cell_png,
+                    size=size,
+                    samples=samples,
+                    phase=phase,
+                    rank=rank,
+                    fixed_bounds=fixed_bounds,
+                )
+                x0 = pad + col * (cell_w + pad)
+                y0 = pad + row * (cell_h + pad)
+                with Image.open(cell_png) as im:
+                    sheet.alpha_composite(im.convert("RGBA"), (x0, y0))
+                draw.text((x0 + 4, y0 + size + 4), label, fill=(235, 232, 224, 255))
+                rendered.append(label)
     out_path = Path(out_png).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path)

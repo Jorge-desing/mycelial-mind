@@ -67,7 +67,7 @@
     {
       "name": "normal_map_gen",
       "node_position": { "x": -30, "y": 220 },
-      "parameters": { "param0": 6, "param1": 1.25, "param2": 0, "param4": 1 },
+      "parameters": { "param0": 6, "param1": 1.95, "param2": 0, "param4": 1 },
       "type": "normal_map"
     },
     {
@@ -76,7 +76,7 @@
       "node_position": { "x": 280, "y": 0 },
       "parameters": {
         "albedo_color": { "a": 1, "b": 1, "g": 1, "r": 1, "type": "Color" },
-        "ao": 1, "depth_scale": 0.26, "emission_energy": 0, "flags_transparent": false,
+        "ao": 1, "depth_scale": 0.34, "emission_energy": 0, "flags_transparent": false,
         "metallic": 0, "normal": 1, "roughness": 1, "size": 6, "sss": 0
       },
       "type": "material"

@@ -348,6 +348,24 @@ class TestModelStudio(unittest.TestCase):
         self.assertIn("this.phase3PrismWingsR.visible = bossPhase >= 3;", java)
         self.assertIn("bossPhase >= 3 ? 0.24F", java)
 
+    def test_bosses_grow_monumentally_across_phases(self):
+        from scripts.model_studio.metrics import model_metrics
+
+        models = {m.registry_id: m for m in build_all_models()}
+        for boss_id in ("spore_behemoth", "hive_core", "apex_matriarch"):
+            metrics = model_metrics(models[boss_id])
+            self.assertGreater(
+                metrics["full_height_px"],
+                metrics["base_height_px"],
+                f"{boss_id} should grow taller in its later phases",
+            )
+            if boss_id in ("hive_core", "apex_matriarch"):
+                self.assertGreater(
+                    metrics["phase3_cube_count"],
+                    metrics["phase2_cube_count"],
+                    f"{boss_id} phase 3 should have strictly more cubes than phase 2",
+                )
+
     def test_symbiont_rank_crests_follow_head_and_progression(self):
         model = next(m for m in build_all_models() if m.registry_id == "colony_symbiont")
         body = next(p for p in model.parts if p.name == "body")
