@@ -114,7 +114,7 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
 
             elif clip == "walk":
                 if role in ("biped_leg_r", "quad_leg_a", "arachnid_coxa_r"):
-                    amp = 10 if "leg" in role else 8
+                    amp = 8 if "leg" in role else 8
                     kfs = [
                         _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
                         _kf(model_id, clip, p.name, 1, "rotation", 0.25, amp, 0, 0),
@@ -122,8 +122,16 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                         _kf(model_id, clip, p.name, 3, "rotation", 0.75, -amp, 0, 0),
                         _kf(model_id, clip, p.name, 4, "rotation", 1.0, 0, 0, 0),
                     ]
+                    if role == "biped_leg_r":
+                        kfs.extend([
+                            _kf(model_id, clip, p.name, 0, "position", 0.0, 0, 0, 0),
+                            _kf(model_id, clip, p.name, 1, "position", 0.25, 0, 1.0, 0),
+                            _kf(model_id, clip, p.name, 2, "position", 0.5, 0, 0, 0),
+                            _kf(model_id, clip, p.name, 3, "position", 0.75, 0, 1.0, 0),
+                            _kf(model_id, clip, p.name, 4, "position", 1.0, 0, 0, 0),
+                        ])
                 elif role in ("biped_leg_l", "quad_leg_b", "arachnid_coxa_l"):
-                    amp = 10 if "leg" in role else 8
+                    amp = 8 if "leg" in role else 8
                     kfs = [
                         _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
                         _kf(model_id, clip, p.name, 1, "rotation", 0.25, -amp, 0, 0),
@@ -131,6 +139,14 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                         _kf(model_id, clip, p.name, 3, "rotation", 0.75, amp, 0, 0),
                         _kf(model_id, clip, p.name, 4, "rotation", 1.0, 0, 0, 0),
                     ]
+                    if role == "biped_leg_l":
+                        kfs.extend([
+                            _kf(model_id, clip, p.name, 0, "position", 0.0, 0, 0, 0),
+                            _kf(model_id, clip, p.name, 1, "position", 0.25, 0, 1.0, 0),
+                            _kf(model_id, clip, p.name, 2, "position", 0.5, 0, 0, 0),
+                            _kf(model_id, clip, p.name, 3, "position", 0.75, 0, 1.0, 0),
+                            _kf(model_id, clip, p.name, 4, "position", 1.0, 0, 0, 0),
+                        ])
                 elif role == "arachnid_tibia":
                     kfs = [
                         _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),

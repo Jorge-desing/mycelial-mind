@@ -7678,7 +7678,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "10",
+                  "x": "8",
                   "y": "0",
                   "z": "0"
                 }
@@ -7704,7 +7704,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-10",
+                  "x": "-8",
                   "y": "0",
                   "z": "0"
                 }
@@ -7749,7 +7749,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-10",
+                  "x": "-8",
                   "y": "0",
                   "z": "0"
                 }
@@ -7775,7 +7775,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "10",
+                  "x": "8",
                   "y": "0",
                   "z": "0"
                 }
@@ -7820,7 +7820,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-10",
+                  "x": "-8",
                   "y": "0",
                   "z": "0"
                 }
@@ -7846,7 +7846,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "10",
+                  "x": "8",
                   "y": "0",
                   "z": "0"
                 }
@@ -7891,7 +7891,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "10",
+                  "x": "8",
                   "y": "0",
                   "z": "0"
                 }
@@ -7917,7 +7917,7 @@
               "channel": "rotation",
               "data_points": [
                 {
-                  "x": "-10",
+                  "x": "-8",
                   "y": "0",
                   "z": "0"
                 }
