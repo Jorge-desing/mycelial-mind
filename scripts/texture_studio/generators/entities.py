@@ -103,6 +103,37 @@ def _resolve_baked_ao_species(name: str) -> str:
     return base_species
 
 
+_BOSS_MICRO_PBR: dict[str, str] = {
+    "spore_behemoth": "boss_behemoth_volcanic_chitin",
+    "hive_core": "boss_hive_core_astral_gold",
+    "apex_matriarch": "boss_matriarch_imperial_filigree",
+}
+_BOSS_MICRO_PBR_CACHE: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None] = {}
+
+
+def _load_boss_micro_pbr(base_species: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
+    mat_name = _BOSS_MICRO_PBR.get(base_species)
+    if not mat_name:
+        return None
+    if mat_name in _BOSS_MICRO_PBR_CACHE:
+        return _BOSS_MICRO_PBR_CACHE[mat_name]
+    bdir = os.path.join(os.path.dirname(__file__), "..", "baked_materials")
+    n_path = os.path.join(bdir, f"{mat_name}_n.png")
+    s_path = os.path.join(bdir, f"{mat_name}_s.png")
+    if not (os.path.isfile(n_path) and os.path.isfile(s_path)):
+        _BOSS_MICRO_PBR_CACHE[mat_name] = None
+        return None
+    with Image.open(n_path) as im_n, Image.open(s_path) as im_s:
+        n_arr = np.asarray(im_n.convert("RGBA"), dtype=np.float32)
+        s_arr = np.asarray(im_s.convert("RGBA"), dtype=np.float32)
+    bnx = (n_arr[..., 0] / 255.0) * 2.0 - 1.0
+    bny = (n_arr[..., 1] / 255.0) * 2.0 - 1.0
+    bnz = np.sqrt(np.clip(1.0 - bnx * bnx - bny * bny, 0.01, 1.0))
+    bsm = s_arr[..., 0] / 255.0
+    _BOSS_MICRO_PBR_CACHE[mat_name] = (bnx, bny, bnz, bsm)
+    return _BOSS_MICRO_PBR_CACHE[mat_name]
+
+
 def _save_entity_pbr(
     pbr_dir: str | None,
     name: str,
@@ -134,6 +165,24 @@ def _save_entity_pbr(
         0.0,
         0.96,
     ).astype(np.float32) * alpha_mask
+
+    boss_micro = _load_boss_micro_pbr(base_species)
+    if boss_micro is not None:
+        mbnx, mbny, mbnz, mbsm = boss_micro
+        th, tw = mbnx.shape
+        H, W = nx.shape
+        rep_y = (H + th - 1) // th
+        rep_x = (W + tw - 1) // tw
+        tnx = np.tile(mbnx, (rep_y, rep_x))[:H, :W]
+        tny = np.tile(mbny, (rep_y, rep_x))[:H, :W]
+        tnz = np.tile(mbnz, (rep_y, rep_x))[:H, :W]
+        tsm = np.tile(mbsm, (rep_y, rep_x))[:H, :W]
+        nx = np.where(alpha_mask > 0.5, nx * 0.78 + tnx * 0.22, nx)
+        ny = np.where(alpha_mask > 0.5, ny * 0.78 + tny * 0.22, ny)
+        nz = np.where(alpha_mask > 0.5, nz * 0.78 + tnz * 0.22, nz)
+        inv_l = 1.0 / np.sqrt(np.maximum(1e-6, nx * nx + ny * ny + nz * nz))
+        nx, ny, nz = nx * inv_l, ny * inv_l, nz * inv_l
+        smoothness = np.clip(smoothness * 0.82 + tsm * 0.18, 0.0, 0.96).astype(np.float32) * alpha_mask
 
     baked_curv_path = os.path.join(os.path.dirname(__file__), "..", "baked_ao", f"{base_species}_curv.png")
     if os.path.isfile(baked_curv_path):

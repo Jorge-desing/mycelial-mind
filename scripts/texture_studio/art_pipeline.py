@@ -44,6 +44,7 @@ CONTACT_SHEETS: tuple[str, ...] = (
     "pbr_lookdev_contact_sheet.png",
     "entity_pbr_lookdev_sheet.png",
     "arsenal_pbr_lookdev_sheet.png",
+    "boss_phases_pbr_lookdev_sheet.png",
 )
 
 

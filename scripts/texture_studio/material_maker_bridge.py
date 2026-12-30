@@ -75,6 +75,25 @@ MATERIAL_LIBRARY: Dict[str, Dict[str, Any]] = {
         "is_subsurface": False,
         "metal_id": 236,
     },
+    "boss_behemoth_volcanic_chitin": {
+        "ptex": "boss_behemoth_volcanic_chitin.ptex",
+        "palettes": ("abyssal_obsidian", "volcanic_ember", "venom_emerald"),
+        "dither": "bayer4",
+        "is_subsurface": False,
+    },
+    "boss_hive_core_astral_gold": {
+        "ptex": "boss_hive_core_astral_gold.ptex",
+        "palettes": ("abyssal_indigo", "royal_gold", "biolum_cyan"),
+        "dither": "bayer4",
+        "is_subsurface": False,
+        "metal_id": 231,
+    },
+    "boss_matriarch_imperial_filigree": {
+        "ptex": "boss_matriarch_imperial_filigree.ptex",
+        "palettes": ("abyssal_obsidian", "predator_amethyst", "royal_gold"),
+        "dither": "bayer4",
+        "is_subsurface": False,
+    },
 }
 
 

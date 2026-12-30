@@ -344,6 +344,8 @@ class TestModelStudio(unittest.TestCase):
         self.assertNotIn("hiveBoss.isShieldedPhaseTwo()", java)
         self.assertIn("bossPhase == 2 && hiveShield.getSyncedRemainingAnchors() > 0;", java)
         self.assertIn("this.phase2BastionRing.visible = bossPhase >= 2;", java)
+        self.assertIn("this.phase3OvermindCrown.visible = bossPhase >= 3;", java)
+        self.assertIn("this.phase3PrismWingsR.visible = bossPhase >= 3;", java)
         self.assertIn("bossPhase >= 3 ? 0.24F", java)
 
     def test_symbiont_rank_crests_follow_head_and_progression(self):

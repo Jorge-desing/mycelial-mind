@@ -36,22 +36,62 @@ def find_blender_executable() -> Optional[Path]:
     return None
 
 
-def _collect_visible_uuids(nodes: List[Any], parent_visible: bool, out: set[str]) -> None:
+def _is_group_visible_for_stage(
+    group_name: str,
+    default_vis: bool,
+    model_id: str,
+    phase: Optional[int],
+    rank: Optional[str],
+) -> bool:
+    low = group_name.lower()
+    if phase is None and rank is None:
+        return default_vis
+    eff_phase = phase if phase is not None else 1
+    eff_rank = (rank or "BASE").upper()
+    if low == "phase2_armor_shell" and model_id == "hive_core":
+        return eff_phase == 2
+    if low.startswith(("phase3_", "p3_")):
+        return eff_phase >= 3
+    if low.startswith(("phase2_", "p2_")):
+        return eff_phase >= 2
+    if low.startswith("elite_"):
+        return eff_rank == "ELITE"
+    if low.startswith("mutated_"):
+        return eff_rank in ("MUTATED", "ELITE")
+    return True
+
+
+def _collect_visible_uuids(
+    nodes: List[Any],
+    parent_visible: bool,
+    out: set[str],
+    model_id: str = "",
+    phase: Optional[int] = None,
+    rank: Optional[str] = None,
+) -> None:
     for node in nodes:
         if isinstance(node, str):
             if parent_visible:
                 out.add(node)
         elif isinstance(node, dict):
-            vis = parent_visible and bool(node.get("visibility", True))
-            _collect_visible_uuids(node.get("children", []), vis, out)
+            gname = str(node.get("name", ""))
+            gvis = _is_group_visible_for_stage(gname, bool(node.get("visibility", True)), model_id, phase, rank)
+            vis = parent_visible and gvis
+            _collect_visible_uuids(node.get("children", []), vis, out, model_id=model_id, phase=phase, rank=rank)
 
 
-def load_bbmodel_cubes(bbmodel_path: Path, include_hidden: bool = False) -> Dict[str, Any]:
+def load_bbmodel_cubes(
+    bbmodel_path: Path,
+    include_hidden: bool = False,
+    phase: Optional[int] = None,
+    rank: Optional[str] = None,
+) -> Dict[str, Any]:
     """Parse a .bbmodel JSON file into normalized cube descriptors and model bounds."""
     data = json.loads(Path(bbmodel_path).read_text(encoding="utf-8"))
+    model_id = str(data.get("name", Path(bbmodel_path).stem))
     visible_uuids: set[str] = set()
     if not include_hidden and data.get("outliner"):
-        _collect_visible_uuids(data["outliner"], True, visible_uuids)
+        _collect_visible_uuids(data["outliner"], True, visible_uuids, model_id=model_id, phase=phase, rank=rank)
 
     cubes: List[Dict[str, Any]] = []
     min_pt = [float("inf"), float("inf"), float("inf")]
@@ -61,7 +101,7 @@ def load_bbmodel_cubes(bbmodel_path: Path, include_hidden: bool = False) -> Dict
         if elem.get("type", "cube") != "cube":
             continue
         if not include_hidden:
-            if not elem.get("visibility", True):
+            if phase is None and rank is None and not elem.get("visibility", True):
                 continue
             if visible_uuids and elem.get("uuid") not in visible_uuids:
                 continue
@@ -985,6 +1025,7 @@ def _resolve_bbmodel_material_slots(
     bbmodel_path: Path,
     payload: Dict[str, Any],
     work_dir: Path,
+    rank: Optional[str] = None,
 ) -> List[Dict[str, str]]:
     """Resolve .bbmodel texture entries to albedo PNGs plus unpacked LabPBR 1.3 maps."""
     import sys as _sys
@@ -994,11 +1035,16 @@ def _resolve_bbmodel_material_slots(
         _sys.path.insert(0, str(repo_root))
     from scripts.texture_studio.labpbr_tools import unpack_labpbr_files
 
+    rank_suffix = f"_{rank.lower()}" if rank and rank.upper() in ("MUTATED", "ELITE") else ""
     slots: List[Dict[str, str]] = []
     bb_dir = Path(bbmodel_path).resolve().parent
     for idx, tex in enumerate(payload.get("textures") or []):
         rel = tex.get("relative_path", "")
         albedo_path = (bb_dir / rel).resolve() if rel else None
+        if albedo_path and rank_suffix:
+            ranked_candidate = albedo_path.with_name(f"{albedo_path.stem}{rank_suffix}.png")
+            if ranked_candidate.is_file():
+                albedo_path = ranked_candidate
         slot: Dict[str, str] = {}
         if albedo_path and albedo_path.is_file():
             slot["albedo"] = str(albedo_path)
@@ -1019,19 +1065,21 @@ def render_bbmodel_pbr_lookdev(
     out_png: Path,
     size: int = 256,
     samples: int = 20,
+    phase: Optional[int] = None,
+    rank: Optional[str] = None,
     timeout: int = 180,
 ) -> Dict[str, Any]:
     """Render a real Cycles Principled BSDF look-dev frame from unpacked LabPBR 1.3 maps."""
     blender = find_blender_executable()
     if blender is None:
         raise FileNotFoundError("Blender executable not found (set BLENDER_EXE or install Blender 4.x).")
-    payload = load_bbmodel_cubes(bbmodel_path, include_hidden=False)
+    payload = load_bbmodel_cubes(bbmodel_path, include_hidden=False, phase=phase, rank=rank)
     out_path = Path(out_png).resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
-        slots = _resolve_bbmodel_material_slots(bbmodel_path, payload, tmp_dir)
+        slots = _resolve_bbmodel_material_slots(bbmodel_path, payload, tmp_dir, rank=rank)
         payload_path = tmp_dir / "cubes.json"
         script_path = tmp_dir / "render_pbr_lookdev.py"
         payload_path.write_text(json.dumps(payload), encoding="utf-8")
@@ -1217,6 +1265,52 @@ def build_arsenal_pbr_lookdev_sheet(
     return _build_pbr_grid_sheet(targets, out_png, cols=4, size=size, samples=samples)
 
 
+def build_boss_phases_pbr_lookdev_sheet(
+    bb_root: Path,
+    out_png: Path,
+    size: int = 256,
+    samples: int = 20,
+) -> Dict[str, Any]:
+    """Render a 3x3 Cycles PBR look-dev progression sheet across all boss stages."""
+    stages = [
+        ("behemoth F1 Base", Path(bb_root) / "spore_behemoth.bbmodel", 1, "BASE"),
+        ("behemoth F2 Base", Path(bb_root) / "spore_behemoth.bbmodel", 2, "BASE"),
+        ("behemoth F2 Elite", Path(bb_root) / "spore_behemoth.bbmodel", 2, "ELITE"),
+        ("hive_core F1", Path(bb_root) / "hive_core.bbmodel", 1, "BASE"),
+        ("hive_core F2 Shield", Path(bb_root) / "hive_core.bbmodel", 2, "BASE"),
+        ("hive_core F3 Ascended", Path(bb_root) / "hive_core.bbmodel", 3, "BASE"),
+        ("matriarch F1", Path(bb_root) / "apex_matriarch.bbmodel", 1, "BASE"),
+        ("matriarch F2", Path(bb_root) / "apex_matriarch.bbmodel", 2, "BASE"),
+        ("matriarch F3 Ascension", Path(bb_root) / "apex_matriarch.bbmodel", 3, "BASE"),
+    ]
+    cols = 3
+    rows = 3
+    pad = 16
+    label_h = 22
+    cell_w = size
+    cell_h = size + label_h
+    sheet = Image.new("RGBA", (pad + cols * (cell_w + pad), pad + rows * (cell_h + pad)), (22, 20, 28, 255))
+    draw = ImageDraw.Draw(sheet)
+    rendered: List[str] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        for idx, (label, bb_path, phase, rank) in enumerate(stages):
+            cell_png = tmp_dir / f"stage_{idx}.png"
+            render_bbmodel_pbr_lookdev(bb_path, cell_png, size=size, samples=samples, phase=phase, rank=rank)
+            col = idx % cols
+            row = idx // cols
+            x0 = pad + col * (cell_w + pad)
+            y0 = pad + row * (cell_h + pad)
+            with Image.open(cell_png) as im:
+                sheet.alpha_composite(im.convert("RGBA"), (x0, y0))
+            draw.text((x0 + 4, y0 + size + 4), label, fill=(235, 232, 224, 255))
+            rendered.append(label)
+    out_path = Path(out_png).resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    return {"ok": True, "out_png": str(out_path), "rendered": rendered, "size": list(sheet.size)}
+
+
 def _main() -> int:
     parser = argparse.ArgumentParser(description="Headless Blender 4.x AO/curvature/look-dev baker for .bbmodel files.")
     parser.add_argument("bbmodel", nargs="?", help="Path to .bbmodel file.")
@@ -1265,6 +1359,11 @@ def _main() -> int:
         "--arsenal-pbr-lookdev-sheet",
         metavar="OUT_PNG",
         help="Render a 4x3 Cycles Principled BSDF look-dev sheet for relics, weapons, and armor.",
+    )
+    parser.add_argument(
+        "--boss-phases-pbr-sheet",
+        metavar="OUT_PNG",
+        help="Render a 3x3 Cycles PBR look-dev progression sheet across all boss phases.",
     )
     parser.add_argument("--check-blender", action="store_true", help="Print detected Blender path and exit.")
     args = parser.parse_args()
@@ -1331,6 +1430,15 @@ def _main() -> int:
         result = build_arsenal_pbr_lookdev_sheet(
             bb_root,
             Path(args.arsenal_pbr_lookdev_sheet),
+            size=args.size,
+            samples=args.samples,
+        )
+        print(json.dumps(result, indent=2))
+        return 0
+    if args.boss_phases_pbr_sheet:
+        result = build_boss_phases_pbr_lookdev_sheet(
+            bb_root,
+            Path(args.boss_phases_pbr_sheet),
             size=args.size,
             samples=args.samples,
         )

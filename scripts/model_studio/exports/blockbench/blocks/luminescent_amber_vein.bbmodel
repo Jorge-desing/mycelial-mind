@@ -1406,7 +1406,7 @@
       "uv_width": 16,
       "uv_height": 16,
       "relative_path": "../../../../../src/main/resources/assets/mycelialmind/textures/block/mycelial_stone.png",
-      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABqUlEQVR4nG1TPUsDQRTcDQe5XASjxkqJHETQQhQVLaKk8ANtFBTsLKzEX+AvsLUV/4Gk08IiYiUpFbFQCy3EQsRoIiSXS3UyL5llow4c7+7tvtl5s+90fnY6Wl9bUMBFsaSIIAyV57rm+7P6bd77Ut3m3UHx0XFBPrL+gFlI96RU0AiVl3AlosgmZT7Ggr3dLTkFm4BypaqWlnMSkaMCvON5fXuXqDdXFiMwsRAngP3u/tkQl66ujbLc/JQoRh4tO5Rjy0omPWWD311eZx779Wp+LoJUsLFHRuaB/nSvqtcDo4J5DQL2ZpjbJLahVAIStox9jp8ZVLUgMAuQhRNubx4kR/kTk6OGEJ5AHRDLjgzJIopFSSOUYvtESud1k+Tp8UXp4YwvLcDV07PLP/eMiKvksAHcBxX68GBfCGAKN//nRSNstmIzVIl46xAMl8M7hssE2+mYyDZZwo0LGSLgUOZH+csosK/SeGNdre1DDAscV4wngLHFKdhsjzEijKSZqNMz42Pigd0bUKnUJMLck8K5rAM72xsdZjr8y37/bSQA0C975wRy/H8Atmof99IzDPIAAAAASUVORK5CYII=",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABr0lEQVR4nF1TTU/CQBCdNoWugrRCSiEmEBPD2ZNe9Ob//wFcDCSGlgZsAWUXY2redKdpnaSUnZ335s1Hnbfn11IbQ/piKLwZEEwpRUm2JdX12W8uhv1Bf8BnGHzxKCIPwSAQ8G0Y0mee1+cwCCgvClK+z8Raa8qPh4rMGPIQNI1jOmtNV0oxaDqZMImc8cY9yEEAAxikHhx4AKrAfTp9n2kwGlL547DvePjl7GIAw6DEw88kGrNj/jCk/bZgABRwsNYMFjWbNOV3carKcF4en0opQ7JskqQlUzL+7wn3QNnmiL2vVvxO9xlnEJOMUIJewKDSWyzuqGn38zmTCFgyyRkgZUnweNn2q6WARxgELVK5lxEq7I1tvNesWeYsteM8m40ISc7i7/qtWE+6ne4y8u2l1IxNWy4/GIgNBFiI0Yto3CNX5l/XbElk0xAMEDZT1hi1A+x0SnJrOTZDUwEM34QsDX8bxnCf1usd9TrX5OLAc7UfDhqI/yhHMjaXjc9FwSVskpNVgFFZBbgUElEE+fAjBvshG4nkriwFgkCEjUR3ZZQMPlblgDAeRrUyxP0BiDwSBnYz0AgAAAAASUVORK5CYII=",
       "internal": true,
       "saved": false
     },

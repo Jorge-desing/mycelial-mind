@@ -86,8 +86,9 @@ BUDGETS: Dict[str, Dict[str, float]] = {
 STANDARD_RANK_BUDGET = {"mutated_min": 5, "elite_min": 8}
 
 PHASE_BUDGETS: Dict[str, Dict[str, int]] = {
-    "hive_core": {"phase2": 17},
-    "apex_matriarch": {"phase2": 14, "phase3": 15},
+    "spore_behemoth": {"phase2": 14},
+    "hive_core": {"phase2": 17, "phase3": 18},
+    "apex_matriarch": {"phase2": 20, "phase3": 26},
 }
 
 # Signature parts that must exist after the legendary upgrade (guards the design contract).
@@ -106,8 +107,8 @@ SIGNATURE_PARTS: Dict[str, Tuple[str, ...]] = {
     "goliath_carrier": ("howdah_deck", "mutated_howdah", "elite_brood_beacon"),
     "colony_warden": ("colony_standard", "mutated_banner_strips", "elite_shield_gem"),
     "spore_behemoth": ("sternum_maw", "mutated_mortar_pods", "elite_siege_crown"),
-    "hive_core": ("crown_chandelier", "phase2_crystal_wing_r", "phase2_bastion_ring"),
-    "apex_matriarch": ("sternum_reliquary", "p2_bastion_ring", "p3_halo"),
+    "hive_core": ("crown_chandelier", "phase2_crystal_wing_r", "phase2_bastion_ring", "phase3_overmind_crown"),
+    "apex_matriarch": ("sternum_reliquary", "p2_bastion_ring", "p3_halo", "p3_imperial_aureole"),
     "purifier_drone": ("sensor_mast", "landing_skid_r"),
     "colony_symbiont": ("caste_courier_pack", "caste_sentinel_shield", "antenna_crest"),
     "spore_glider": ("glider_crest", "fore_membrane_r", "pollen_tail_r"),

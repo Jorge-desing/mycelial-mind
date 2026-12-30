@@ -1,0 +1,88 @@
+{
+  "connections": [
+    { "from": "bricks_astral", "from_port": 0, "to": "blend_veins", "to_port": 0 },
+    { "from": "voronoi_astral", "from_port": 0, "to": "blend_veins", "to_port": 1 },
+    { "from": "blend_veins", "from_port": 0, "to": "colorize_albedo", "to_port": 0 },
+    { "from": "colorize_albedo", "from_port": 0, "to": "Material", "to_port": 0 },
+    { "from": "blend_veins", "from_port": 0, "to": "colorize_roughness", "to_port": 0 },
+    { "from": "colorize_roughness", "from_port": 0, "to": "Material", "to_port": 2 },
+    { "from": "blend_veins", "from_port": 0, "to": "normal_map_gen", "to_port": 0 },
+    { "from": "normal_map_gen", "from_port": 0, "to": "Material", "to_port": 4 },
+    { "from": "blend_veins", "from_port": 0, "to": "Material", "to_port": 6 }
+  ],
+  "label": "Graph",
+  "name": "boss_hive_core_astral_gold",
+  "node_position": { "x": 0, "y": 0 },
+  "nodes": [
+    {
+      "name": "bricks_astral",
+      "node_position": { "x": -500, "y": -80 },
+      "parameters": { "bevel": 0.16, "columns": 2, "corner": 0.06, "mortar": 0.12, "pattern": 0, "repeat": 1, "round": 0.0, "row_offset": 0.5, "rows": 2 },
+      "type": "bricks"
+    },
+    {
+      "name": "voronoi_astral",
+      "node_position": { "x": -500, "y": 160 },
+      "parameters": { "intensity": 1.0, "randomness": 0.55, "scale_x": 3, "scale_y": 3, "stretch_x": 1.0, "stretch_y": 1.0 },
+      "type": "voronoi"
+    },
+    {
+      "name": "blend_veins",
+      "node_position": { "x": -260, "y": 0 },
+      "parameters": { "amount": 0.40, "blend_type": 0 },
+      "type": "blend"
+    },
+    {
+      "name": "colorize_albedo",
+      "node_position": { "x": -30, "y": -140 },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.24, "g": 0.12, "pos": 0.0, "r": 0.10 },
+            { "a": 1, "b": 0.86, "g": 0.78, "pos": 0.42, "r": 0.22 },
+            { "a": 1, "b": 0.24, "g": 0.76, "pos": 0.78, "r": 0.94 },
+            { "a": 1, "b": 0.55, "g": 0.92, "pos": 1.0, "r": 0.98 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "colorize_roughness",
+      "node_position": { "x": -30, "y": 60 },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.16, "g": 0.16, "pos": 0.0, "r": 0.16 },
+            { "a": 1, "b": 0.44, "g": 0.44, "pos": 1.0, "r": 0.44 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "normal_map_gen",
+      "node_position": { "x": -30, "y": 220 },
+      "parameters": { "param0": 6, "param1": 1.15, "param2": 0, "param4": 1 },
+      "type": "normal_map"
+    },
+    {
+      "export_paths": {},
+      "name": "Material",
+      "node_position": { "x": 280, "y": 0 },
+      "parameters": {
+        "albedo_color": { "a": 1, "b": 1, "g": 1, "r": 1, "type": "Color" },
+        "ao": 1, "depth_scale": 0.22, "emission_energy": 0, "flags_transparent": false,
+        "metallic": 1, "normal": 1, "roughness": 1, "size": 6, "sss": 0
+      },
+      "type": "material"
+    }
+  ],
+  "parameters": {},
+  "shortdesc": "Astral gold filigree and indigo crystal plating for Hive Core micro-PBR",
+  "type": "graph"
+}
