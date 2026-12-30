@@ -110,7 +110,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 | Estudio / Puente | Herramienta / Comando | Tests | Alcance |
 | --- | --- | --- | --- |
 | Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 64 | `test_entity_specs.py`, `test_models.py`, `test_visual_regression.py`, `test_bbmodel_exports.py` (`64` pruebas en conjunto; `20` EntityModels, `94` `.bbmodel`, UV manifests, geometría 3D) |
-| Texture Studio | `run_texture_studio(check_only=True, pbr=True, run_tests=True)` | 42 | Oklab/SDF/LabPBR `_n`/`_s`, dual-root `ReclaimedBloom`, atlas GUI I–IV |
+| Texture Studio | `run_texture_studio(check_only=True, pbr=True, run_tests=True)` | 48 | Oklab/SDF/LabPBR `_n`/`_s`, `reference_analyzer.py` (`kmeans`/`median_cut`/`bayer4`), `labpbr_tools.py` (`Non-Color`), dual-root `ReclaimedBloom`, atlas GUI I–IV |
 | Particle Studio | `run_particle_studio(check_only=True, run_tests=True)` | 6 | `34` partículas procedurales y `particles/*.json` |
 | Sound Studio v9 | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking` + `inspect_sound_event` | 25 | `226` eventos / `596` `.ogg`, `95` stems RTX, True-Peak 4x, costuras `11` loops, matriz Bark `11×20` (`220` pares) GPU/CPU |
 | Codex Studio | `run_codex_studio(check_only=True, run_tests=True)` | 5 | `12` capítulos / `62` entradas / `271` páginas, paridad EN/ES + Modonomicon |

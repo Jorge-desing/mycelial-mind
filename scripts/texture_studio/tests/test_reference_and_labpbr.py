@@ -1,0 +1,126 @@
+"""Unit tests for reference_analyzer.py (P1) and labpbr_tools.py (P2)."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, PngImagePlugin
+
+from scripts.texture_studio.labpbr_tools import (
+    classify_pixels_to_materials,
+    compute_crisp_pixel_normals,
+    pack_labpbr_from_albedo,
+    validate_labpbr_files,
+    validate_labpbr_pair,
+)
+from scripts.texture_studio.reference_analyzer import (
+    analyze_reference,
+    compute_luminance_edges,
+    extract_oklab_palette,
+    quantize_to_palette,
+    suggest_oklab_ramp,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class ReferenceAnalyzerAndLabPbrTests(unittest.TestCase):
+    def _sample_rgba(self) -> np.ndarray:
+        img = np.zeros((16, 16, 4), dtype=np.uint8)
+        img[:8, :8] = (40, 26, 42, 255)
+        img[:8, 8:] = (160, 120, 60, 255)
+        img[8:, :8] = (74, 142, 136, 255)
+        img[8:, 8:] = (210, 200, 185, 255)
+        img[0, 0, 3] = 0
+        return img
+
+    def test_extract_oklab_palette_kmeans_and_median_cut(self) -> None:
+        rgba = self._sample_rgba()
+        pal_km1 = extract_oklab_palette(rgba, k=4, method="kmeans", seed=42)
+        pal_km2 = extract_oklab_palette(rgba, k=4, method="kmeans", seed=42)
+        np.testing.assert_array_equal(pal_km1, pal_km2)
+        self.assertEqual(pal_km1.shape, (4, 4))
+        self.assertTrue(np.all(pal_km1[:, 3] == 255))
+
+        pal_mc = extract_oklab_palette(rgba, k=4, method="median_cut")
+        self.assertEqual(pal_mc.shape, (4, 4))
+        self.assertTrue(np.all(pal_mc[:, 3] == 255))
+
+    def test_suggest_oklab_ramp_and_quantize_preserve_alpha(self) -> None:
+        rgba = self._sample_rgba()
+        ramp = suggest_oklab_ramp(rgba, steps=8, chroma_boost=1.08, seed=7)
+        self.assertEqual(ramp.shape, (8, 4))
+
+        q_none = quantize_to_palette(rgba, ramp, dither="none")
+        q_bayer = quantize_to_palette(rgba, ramp, dither="bayer4")
+        self.assertEqual(int(q_none[0, 0, 3]), 0)
+        self.assertEqual(int(q_bayer[0, 0, 3]), 0)
+
+        allowed = {tuple(int(v) for v in c[:3]) for c in ramp}
+        for px in q_none.reshape(-1, 4):
+            self.assertIn(tuple(int(v) for v in px[:3]), allowed)
+
+    def test_compute_luminance_edges_detects_step(self) -> None:
+        flat = np.full((8, 8, 4), (100, 100, 100, 255), dtype=np.uint8)
+        self.assertEqual(float(compute_luminance_edges(flat).max()), 0.0)
+
+        step = flat.copy()
+        step[:, 4:] = (240, 240, 240, 255)
+        edges = compute_luminance_edges(step)
+        self.assertGreater(float(edges[:, 3:5].mean()), 0.5)
+
+    def test_analyze_reference_on_real_media_banner(self) -> None:
+        ref = REPO_ROOT / "docs" / "media" / "v2.5.0" / "spotlight-hive-mind.png"
+        self.assertTrue(ref.is_file())
+        report = analyze_reference(ref, k=6, steps=8, seed=1)
+        encoded = json.dumps(report)
+        self.assertIn("nearest_palette", encoded)
+        self.assertEqual(len(report["palette_hex"]), 6)
+        self.assertEqual(len(report["suggested_ramp_hex"]), 8)
+
+    def test_labpbr_classification_packing_and_validation(self) -> None:
+        rgba = self._sample_rgba()
+        labels, keys = classify_pixels_to_materials(rgba)
+        self.assertEqual(labels.shape, (16, 16))
+        self.assertIn("PURIFICATION_GOLD", keys)
+
+        height = np.linspace(0.0, 1.0, 16 * 16, dtype=np.float32).reshape(16, 16)
+        nx, ny, nz, ao = compute_crisp_pixel_normals(height, strength=1.5, wrap=False)
+        lengths = np.sqrt(nx * nx + ny * ny + nz * nz)
+        self.assertTrue(np.allclose(lengths, 1.0, atol=1e-4))
+        self.assertTrue(np.all((ao >= 0.25) & (ao <= 1.0)))
+
+        normal_rgba, spec_rgba, meta = pack_labpbr_from_albedo(rgba)
+        self.assertTrue(meta["material_counts"])
+        check = validate_labpbr_pair(normal_rgba, spec_rgba)
+        self.assertTrue(check["ok"], f"Unexpected LabPBR errors: {check['errors']}")
+
+        bad_spec = spec_rgba.copy()
+        bad_spec[2, 2, 1] = 255
+        bad_norm = normal_rgba.copy()
+        bad_norm[2, 2, 3] = 0
+        bad_check = validate_labpbr_pair(bad_norm, bad_spec)
+        self.assertFalse(bad_check["ok"])
+        self.assertEqual(len(bad_check["errors"]), 2)
+
+    def test_validate_labpbr_files_warns_on_srgb_metadata(self) -> None:
+        rgba = self._sample_rgba()
+        normal_rgba, spec_rgba, _ = pack_labpbr_from_albedo(rgba)
+        with tempfile.TemporaryDirectory() as tmp:
+            n_path = Path(tmp) / "test_n.png"
+            s_path = Path(tmp) / "test_s.png"
+            info = PngImagePlugin.PngInfo()
+            info.add(b"sRGB", b"\x00")
+            Image.fromarray(normal_rgba, mode="RGBA").save(n_path, pnginfo=info)
+            Image.fromarray(spec_rgba, mode="RGBA").save(s_path)
+            report = validate_labpbr_files(n_path, s_path)
+            self.assertTrue(report["ok"])
+            self.assertTrue(any("sRGB" in w for w in report["warnings"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
