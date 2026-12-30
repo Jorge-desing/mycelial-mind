@@ -312,3 +312,13 @@
   - Pruebas de regresion: ampliado `hiveMindSavedDataLoadSanitizesNonFiniteNbtValues` en `MigratedGameTestLogicTest` y añadido `@GameTest` `colonyBasicActionsRejectNonOwnerSurvivalPlayers` en `ColonyAndDialectsGameTests`.
 - **Archivos / Símbolos:** `SovereignColonyActionPayload.java`, `HiveMindSavedData.java`, `SynapticNodeBlockEntity.java`, `test_block_textures.py`, `MigratedGameTestLogicTest.java`, `ColonyAndDialectsGameTests.java`.
 - **Verificación / Skills / Estado:** `spotlessCheck`, `compileJava`, `test` (378 JUnit), `archTest`, `pmdTest`, `cpdProductionCheck`, `cpdTestCheck` en verde (`15s`); `runGameTestServer -PisolatedGameTests=true` `261/261` (`11.16s`); `runHiveLifecycleSmoke --no-daemon` `HiveLifecycleSmoke PASSED` (`28s`); studios Python en verde (`texture=42`, `model=63`, `particle=6`, `sound=25`, `mcp=83`; `test_block_textures.py` 0 warnings). Skills revisadas (`neoforge-modding`, `neoforge-gametest`, `mycelial-texture-studio`): sin cambios requeridos. Pendiente: PR #86, CI y merge a `main`.
+
+## [2026-12-29 21:55] - Auditoria de modelos 3D: Z-fighting en `canopy_membrane.json` y guardia de caras coplanares
+- **Tipo:** `CORRECCIÓN`
+- **Resumen:**
+  - Auditados los 20 `EntityModel`, 24 bloques 3D generados, 35 items 3D generados, 78 JSONs de bloque/item (`0` texturas faltantes, `0` rotaciones ilegales, `0` UVs fuera de `[0,16]`, `0` elementos desconectados) y cobertura `.noOcclusion()` en `ModBlocks.java` (`0` faltantes).
+  - Detectado y corregido Z-fighting coplanar en `src/main/resources/assets/mycelialmind/models/item/canopy_membrane.json`: `crest` (`elem 5`) compartia planos `north` (`Z=7`) y `south` (`Z=9`) con `spine` (`elem 0`); ajustado a `Z: [6.75, 9.25]` y regenerado `scripts/model_studio/exports/blockbench/items/canopy_membrane.bbmodel`.
+  - Añadido test de regresion `test_all_3d_block_and_item_jsons_have_no_coplanar_z_fighting` en `scripts/model_studio/tests/test_models.py` (`63` -> `64` tests).
+  - Restaurados los 20 `*Model.java` tocados solo por formato por `build_models.py --all --check` (sin cambios geometricos ni de UV).
+- **Archivos / Símbolos:** `canopy_membrane.json`, `canopy_membrane.bbmodel`, `test_models.py`, `test-matrix.md`.
+- **Verificación / Skills / Estado:** `build_models.py --all --check` PASS (`0` solapamientos UV, presupuestos OK), `model_studio` `64/64` OK, `validate_agent_skills.py` OK (`0` warnings), `deslop_check.py --strict` `0` findings. Skill `mycelial-model-studio` revisada sin cambios; `test-matrix.md` actualizado (`63` -> `64`). Pendiente: `spotlessCheck test archTest`, PR #87, CI y merge a `main`.

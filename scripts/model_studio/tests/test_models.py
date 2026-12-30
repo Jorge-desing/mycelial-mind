@@ -1081,6 +1081,45 @@ class TestModelStudio(unittest.TestCase):
         )
         self.assertLessEqual(lance_shaft["to"][0] - lance_shaft["from"][0], 1.2)
 
+    def test_all_3d_block_and_item_jsons_have_no_coplanar_z_fighting(self):
+        import json
+        from pathlib import Path
+
+        def overlap_1d(a1, a2, b1, b2, eps=1e-4):
+            return min(a2, b2) - max(a1, b1) > eps
+
+        models_root = Path("src/main/resources/assets/mycelialmind/models")
+        hits = []
+        for kind in ("block", "item"):
+            for path in sorted((models_root / kind).glob("*.json")):
+                data = json.loads(path.read_text(encoding="utf-8"))
+                aa = [(i, el) for i, el in enumerate(data.get("elements", [])) if "rotation" not in el]
+                for idx in range(len(aa)):
+                    i, e1 = aa[idx]
+                    f1, t1 = e1["from"], e1["to"]
+                    faces1 = e1.get("faces", {})
+                    for jdx in range(idx + 1, len(aa)):
+                        j, e2 = aa[jdx]
+                        f2, t2 = e2["from"], e2["to"]
+                        faces2 = e2.get("faces", {})
+                        for fn, c1, c2, u, v in (
+                            ("west", f1[0], f2[0], 1, 2),
+                            ("east", t1[0], t2[0], 1, 2),
+                            ("down", f1[1], f2[1], 0, 2),
+                            ("up", t1[1], t2[1], 0, 2),
+                            ("north", f1[2], f2[2], 0, 1),
+                            ("south", t1[2], t2[2], 0, 1),
+                        ):
+                            if (
+                                fn in faces1
+                                and fn in faces2
+                                and abs(c1 - c2) < 1e-4
+                                and overlap_1d(f1[u], t1[u], f2[u], t2[u])
+                                and overlap_1d(f1[v], t1[v], f2[v], t2[v])
+                            ):
+                                hits.append(f"{kind}/{path.name} elem {i}&{j} {fn}@{c1}")
+        self.assertEqual(hits, [], f"Coplanar Z-fighting faces found: {hits}")
+
 
 if __name__ == "__main__":
     unittest.main()
