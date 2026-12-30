@@ -1121,8 +1121,8 @@
       "glow_core": "spore_chartreuse"
     },
     "metrics": {
-      "cube_count": 52,
-      "base_cube_count": 37,
+      "cube_count": 76,
+      "base_cube_count": 61,
       "mutated_cube_count": 6,
       "elite_cube_count": 9,
       "phase2_cube_count": 0,
@@ -1138,9 +1138,9 @@
       ],
       "atlas_usage": {
         "used_width": 256.0,
-        "used_height": 31.0,
-        "height_fraction": 0.1211,
-        "area_fraction": 0.0678
+        "used_height": 32.0,
+        "height_fraction": 0.125,
+        "area_fraction": 0.0814
       }
     },
     "cubes": [
@@ -1202,8 +1202,8 @@
       },
       {
         "name": "leg_spur_r",
-        "u": 173,
-        "v": 24,
+        "u": 55,
+        "v": 29,
         "w": 2,
         "h": 1,
         "d": 2,
@@ -1215,8 +1215,8 @@
       },
       {
         "name": "leg_spur_l",
-        "u": 164,
-        "v": 24,
+        "u": 46,
+        "v": 29,
         "w": 2,
         "h": 1,
         "d": 2,
@@ -1241,8 +1241,8 @@
       },
       {
         "name": "brow_ridge",
-        "u": 121,
-        "v": 17,
+        "u": 0,
+        "v": 24,
         "w": 7,
         "h": 1,
         "d": 3,
@@ -1254,8 +1254,8 @@
       },
       {
         "name": "venom_tooth_r",
-        "u": 247,
-        "v": 24,
+        "u": 129,
+        "v": 29,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -1267,8 +1267,8 @@
       },
       {
         "name": "venom_tooth_l",
-        "u": 242,
-        "v": 24,
+        "u": 124,
+        "v": 29,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -1280,7 +1280,7 @@
       },
       {
         "name": "chelicera_r",
-        "u": 37,
+        "u": 169,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -1293,7 +1293,7 @@
       },
       {
         "name": "chelicera_l",
-        "u": 26,
+        "u": 158,
         "v": 17,
         "w": 2,
         "h": 2,
@@ -1319,7 +1319,7 @@
       },
       {
         "name": "elite_crest_2",
-        "u": 99,
+        "u": 222,
         "v": 24,
         "w": 1,
         "h": 2,
@@ -1334,7 +1334,7 @@
       },
       {
         "name": "elite_crest_3",
-        "u": 106,
+        "u": 229,
         "v": 24,
         "w": 1,
         "h": 2,
@@ -1349,7 +1349,7 @@
       },
       {
         "name": "elite_crest_4",
-        "u": 90,
+        "u": 213,
         "v": 24,
         "w": 2,
         "h": 2,
@@ -1403,7 +1403,7 @@
       },
       {
         "name": "spinneret",
-        "u": 13,
+        "u": 145,
         "v": 17,
         "w": 3,
         "h": 2,
@@ -1416,7 +1416,7 @@
       },
       {
         "name": "spinneret_ring",
-        "u": 0,
+        "u": 134,
         "v": 29,
         "w": 4,
         "h": 1,
@@ -1429,8 +1429,8 @@
       },
       {
         "name": "abdomen_ridge_1",
-        "u": 118,
-        "v": 24,
+        "u": 0,
+        "v": 29,
         "w": 9,
         "h": 1,
         "d": 2,
@@ -1442,8 +1442,8 @@
       },
       {
         "name": "abdomen_ridge_2",
-        "u": 141,
-        "v": 24,
+        "u": 23,
+        "v": 29,
         "w": 9,
         "h": 1,
         "d": 2,
@@ -1468,7 +1468,7 @@
       },
       {
         "name": "stinger_tip",
-        "u": 113,
+        "u": 236,
         "v": 24,
         "w": 1,
         "h": 3,
@@ -1507,8 +1507,8 @@
       },
       {
         "name": "mutated_leg_spur_r",
-        "u": 191,
-        "v": 24,
+        "u": 73,
+        "v": 29,
         "w": 2,
         "h": 1,
         "d": 2,
@@ -1520,8 +1520,8 @@
       },
       {
         "name": "mutated_leg_spur_l",
-        "u": 182,
-        "v": 24,
+        "u": 64,
+        "v": 29,
         "w": 2,
         "h": 1,
         "d": 2,
@@ -1533,7 +1533,7 @@
       },
       {
         "name": "abdomen_plate_1",
-        "u": 48,
+        "u": 180,
         "v": 17,
         "w": 9,
         "h": 1,
@@ -1548,7 +1548,7 @@
       },
       {
         "name": "abdomen_plate_2",
-        "u": 73,
+        "u": 205,
         "v": 17,
         "w": 9,
         "h": 1,
@@ -1563,7 +1563,7 @@
       },
       {
         "name": "abdomen_plate_3",
-        "u": 98,
+        "u": 230,
         "v": 17,
         "w": 9,
         "h": 2,
@@ -1578,7 +1578,7 @@
       },
       {
         "name": "elite_gem_orb_r",
-        "u": 16,
+        "u": 246,
         "v": 29,
         "w": 1,
         "h": 1,
@@ -1591,7 +1591,7 @@
       },
       {
         "name": "elite_gem_orb_l",
-        "u": 11,
+        "u": 241,
         "v": 29,
         "w": 1,
         "h": 1,
@@ -1603,8 +1603,21 @@
         "detail_tags": []
       },
       {
+        "name": "leg_r1_trochanter",
+        "u": 90,
+        "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "leg_r1_coxa",
-        "u": 45,
+        "u": 168,
         "v": 24,
         "w": 5,
         "h": 2,
@@ -1613,16 +1626,59 @@
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_r1_femur_crest",
+        "u": 172,
+        "v": 29,
+        "w": 3,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
-        "name": "leg_r1_tibia",
-        "u": 193,
+        "name": "leg_r1_patella",
+        "u": 79,
         "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_r1_tibia",
+        "u": 72,
+        "v": 24,
         "w": 6,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "leg_r1_tibia_spur",
+        "u": 220,
+        "v": 29,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -1630,8 +1686,8 @@
       },
       {
         "name": "leg_r1_claw",
-        "u": 221,
-        "v": 24,
+        "u": 103,
+        "v": 29,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -1642,8 +1698,21 @@
         "detail_tags": []
       },
       {
+        "name": "leg_r2_trochanter",
+        "u": 112,
+        "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "leg_r2_coxa",
-        "u": 60,
+        "u": 183,
         "v": 24,
         "w": 5,
         "h": 2,
@@ -1652,16 +1721,59 @@
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_r2_femur_crest",
+        "u": 181,
+        "v": 29,
+        "w": 3,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
-        "name": "leg_r2_tibia",
-        "u": 210,
+        "name": "leg_r2_patella",
+        "u": 101,
         "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_r2_tibia",
+        "u": 89,
+        "v": 24,
         "w": 6,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "leg_r2_tibia_spur",
+        "u": 227,
+        "v": 29,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -1669,8 +1781,8 @@
       },
       {
         "name": "leg_r2_claw",
-        "u": 228,
-        "v": 24,
+        "u": 110,
+        "v": 29,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -1681,8 +1793,21 @@
         "detail_tags": []
       },
       {
+        "name": "leg_r3_trochanter",
+        "u": 134,
+        "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "leg_r3_coxa",
-        "u": 75,
+        "u": 198,
         "v": 24,
         "w": 5,
         "h": 2,
@@ -1691,16 +1816,59 @@
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_r3_femur_crest",
+        "u": 190,
+        "v": 29,
+        "w": 3,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
-        "name": "leg_r3_tibia",
-        "u": 227,
+        "name": "leg_r3_patella",
+        "u": 123,
         "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_r3_tibia",
+        "u": 106,
+        "v": 24,
         "w": 6,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "leg_r3_tibia_spur",
+        "u": 234,
+        "v": 29,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -1708,8 +1876,8 @@
       },
       {
         "name": "leg_r3_claw",
-        "u": 235,
-        "v": 24,
+        "u": 117,
+        "v": 29,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -1720,8 +1888,21 @@
         "detail_tags": []
       },
       {
+        "name": "leg_l1_trochanter",
+        "u": 24,
+        "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "leg_l1_coxa",
-        "u": 0,
+        "u": 123,
         "v": 24,
         "w": 5,
         "h": 2,
@@ -1730,16 +1911,59 @@
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_l1_femur_crest",
+        "u": 145,
+        "v": 29,
+        "w": 3,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
-        "name": "leg_l1_tibia",
-        "u": 142,
+        "name": "leg_l1_patella",
+        "u": 13,
         "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_l1_tibia",
+        "u": 21,
+        "v": 24,
         "w": 6,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "leg_l1_tibia_spur",
+        "u": 199,
+        "v": 29,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
@@ -1747,8 +1971,8 @@
       },
       {
         "name": "leg_l1_claw",
-        "u": 200,
-        "v": 24,
+        "u": 82,
+        "v": 29,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -1759,8 +1983,21 @@
         "detail_tags": []
       },
       {
+        "name": "leg_l2_trochanter",
+        "u": 46,
+        "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "leg_l2_coxa",
-        "u": 15,
+        "u": 138,
         "v": 24,
         "w": 5,
         "h": 2,
@@ -1769,16 +2006,59 @@
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_l2_femur_crest",
+        "u": 154,
+        "v": 29,
+        "w": 3,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
-        "name": "leg_l2_tibia",
-        "u": 159,
+        "name": "leg_l2_patella",
+        "u": 35,
         "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_l2_tibia",
+        "u": 38,
+        "v": 24,
         "w": 6,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "leg_l2_tibia_spur",
+        "u": 206,
+        "v": 29,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
@@ -1786,8 +2066,8 @@
       },
       {
         "name": "leg_l2_claw",
-        "u": 207,
-        "v": 24,
+        "u": 89,
+        "v": 29,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -1798,8 +2078,21 @@
         "detail_tags": []
       },
       {
+        "name": "leg_l3_trochanter",
+        "u": 68,
+        "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "leg_l3_coxa",
-        "u": 30,
+        "u": 153,
         "v": 24,
         "w": 5,
         "h": 2,
@@ -1808,12 +2101,42 @@
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_l3_femur_crest",
+        "u": 163,
+        "v": 29,
+        "w": 3,
+        "h": 1,
+        "d": 1,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
-        "name": "leg_l3_tibia",
-        "u": 176,
+        "name": "leg_l3_patella",
+        "u": 57,
         "v": 17,
+        "w": 2,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "leg_l3_tibia",
+        "u": 55,
+        "v": 24,
         "w": 6,
         "h": 2,
         "d": 2,
@@ -1824,9 +2147,22 @@
         "detail_tags": []
       },
       {
+        "name": "leg_l3_tibia_spur",
+        "u": 213,
+        "v": 29,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "leg_l3_claw",
-        "u": 214,
-        "v": 24,
+        "u": 96,
+        "v": 29,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -12129,8 +12465,8 @@
       "glow_core": "royal_gold"
     },
     "metrics": {
-      "cube_count": 177,
-      "base_cube_count": 146,
+      "cube_count": 209,
+      "base_cube_count": 178,
       "mutated_cube_count": 0,
       "elite_cube_count": 0,
       "phase2_cube_count": 14,
@@ -12146,9 +12482,9 @@
       ],
       "atlas_usage": {
         "used_width": 511.0,
-        "used_height": 97.0,
-        "height_fraction": 0.1895,
-        "area_fraction": 0.1392
+        "used_height": 104.0,
+        "height_fraction": 0.2031,
+        "area_fraction": 0.1472
       }
     },
     "cubes": [
@@ -12365,8 +12701,8 @@
       },
       {
         "name": "mutant_sternum_growth",
-        "u": 393,
-        "v": 86,
+        "u": 100,
+        "v": 94,
         "w": 3,
         "h": 4,
         "d": 2,
@@ -12410,8 +12746,8 @@
       },
       {
         "name": "sternum_reliquary_gem",
-        "u": 380,
-        "v": 86,
+        "u": 87,
+        "v": 94,
         "w": 5,
         "h": 5,
         "d": 1,
@@ -12630,8 +12966,8 @@
       },
       {
         "name": "crown_gem_c",
-        "u": 189,
-        "v": 93,
+        "u": 389,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12643,8 +12979,8 @@
       },
       {
         "name": "crown_gem_r",
-        "u": 207,
-        "v": 93,
+        "u": 407,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12656,8 +12992,8 @@
       },
       {
         "name": "crown_gem_l",
-        "u": 198,
-        "v": 93,
+        "u": 398,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -12669,8 +13005,8 @@
       },
       {
         "name": "horn_ir",
-        "u": 495,
-        "v": 76,
+        "u": 193,
+        "v": 86,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -12682,8 +13018,8 @@
       },
       {
         "name": "horn_il",
-        "u": 486,
-        "v": 76,
+        "u": 184,
+        "v": 86,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -12695,8 +13031,8 @@
       },
       {
         "name": "horn_crown_rear",
-        "u": 477,
-        "v": 76,
+        "u": 175,
+        "v": 86,
         "w": 2,
         "h": 5,
         "d": 2,
@@ -12708,7 +13044,7 @@
       },
       {
         "name": "crown_wing_tier2_r",
-        "u": 291,
+        "u": 499,
         "v": 76,
         "w": 2,
         "h": 5,
@@ -12723,7 +13059,7 @@
       },
       {
         "name": "crown_wing_tier2_l",
-        "u": 280,
+        "u": 488,
         "v": 76,
         "w": 2,
         "h": 5,
@@ -12738,8 +13074,8 @@
       },
       {
         "name": "crown_veil",
-        "u": 406,
-        "v": 76,
+        "u": 104,
+        "v": 86,
         "w": 6,
         "h": 6,
         "d": 1,
@@ -12826,8 +13162,8 @@
       },
       {
         "name": "crown_antler_r_tip",
-        "u": 457,
-        "v": 86,
+        "u": 164,
+        "v": 94,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -12841,8 +13177,8 @@
       },
       {
         "name": "crown_antler_l_tip",
-        "u": 448,
-        "v": 86,
+        "u": 155,
+        "v": 94,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -12886,8 +13222,8 @@
       },
       {
         "name": "m_mand_r",
-        "u": 436,
-        "v": 76,
+        "u": 134,
+        "v": 86,
         "w": 3,
         "h": 3,
         "d": 4,
@@ -12899,8 +13235,8 @@
       },
       {
         "name": "m_mand_l",
-        "u": 421,
-        "v": 76,
+        "u": 119,
+        "v": 86,
         "w": 3,
         "h": 3,
         "d": 4,
@@ -12983,7 +13319,7 @@
       },
       {
         "name": "scythe_fan_blade_1",
-        "u": 254,
+        "u": 462,
         "v": 76,
         "w": 1,
         "h": 3,
@@ -12998,8 +13334,8 @@
       },
       {
         "name": "scythe_fan_blade_2",
-        "u": 404,
-        "v": 86,
+        "u": 111,
+        "v": 94,
         "w": 1,
         "h": 2,
         "d": 4,
@@ -13011,8 +13347,8 @@
       },
       {
         "name": "scythe_fan_blade_3",
-        "u": 426,
-        "v": 86,
+        "u": 133,
+        "v": 94,
         "w": 1,
         "h": 2,
         "d": 4,
@@ -13095,7 +13431,7 @@
       },
       {
         "name": "scythe_fan_blade_1_l",
-        "u": 267,
+        "u": 475,
         "v": 76,
         "w": 1,
         "h": 3,
@@ -13110,8 +13446,8 @@
       },
       {
         "name": "scythe_fan_blade_2_l",
-        "u": 415,
-        "v": 86,
+        "u": 122,
+        "v": 94,
         "w": 1,
         "h": 2,
         "d": 4,
@@ -13123,8 +13459,8 @@
       },
       {
         "name": "scythe_fan_blade_3_l",
-        "u": 437,
-        "v": 86,
+        "u": 144,
+        "v": 94,
         "w": 1,
         "h": 2,
         "d": 4,
@@ -13164,8 +13500,8 @@
       },
       {
         "name": "lower_claw_finger_r",
-        "u": 367,
-        "v": 86,
+        "u": 74,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 4,
@@ -13177,8 +13513,8 @@
       },
       {
         "name": "lower_arm_joint_r",
-        "u": 335,
-        "v": 86,
+        "u": 42,
+        "v": 94,
         "w": 5,
         "h": 2,
         "d": 4,
@@ -13218,8 +13554,8 @@
       },
       {
         "name": "lower_claw_finger_l",
-        "u": 354,
-        "v": 86,
+        "u": 61,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 4,
@@ -13231,8 +13567,8 @@
       },
       {
         "name": "lower_arm_joint_l",
-        "u": 316,
-        "v": 86,
+        "u": 23,
+        "v": 94,
         "w": 5,
         "h": 2,
         "d": 4,
@@ -13347,8 +13683,8 @@
       },
       {
         "name": "egg_sac_1",
-        "u": 216,
-        "v": 93,
+        "u": 416,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -13362,8 +13698,8 @@
       },
       {
         "name": "egg_sac_2",
-        "u": 225,
-        "v": 93,
+        "u": 425,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -13377,8 +13713,8 @@
       },
       {
         "name": "egg_sac_3",
-        "u": 234,
-        "v": 93,
+        "u": 434,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -13392,8 +13728,8 @@
       },
       {
         "name": "egg_sac_4",
-        "u": 243,
-        "v": 93,
+        "u": 443,
+        "v": 94,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -13437,7 +13773,7 @@
       },
       {
         "name": "royal_outrider_rail_r",
-        "u": 243,
+        "u": 445,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -13452,8 +13788,8 @@
       },
       {
         "name": "royal_outrider_fin_r1",
-        "u": 385,
-        "v": 76,
+        "u": 83,
+        "v": 86,
         "w": 8,
         "h": 5,
         "d": 2,
@@ -13467,8 +13803,8 @@
       },
       {
         "name": "royal_outrider_rail_r2",
-        "u": 333,
-        "v": 76,
+        "u": 31,
+        "v": 86,
         "w": 12,
         "h": 4,
         "d": 3,
@@ -13482,8 +13818,8 @@
       },
       {
         "name": "royal_outrider_fin_r2",
-        "u": 293,
-        "v": 86,
+        "u": 0,
+        "v": 94,
         "w": 9,
         "h": 4,
         "d": 2,
@@ -13512,7 +13848,7 @@
       },
       {
         "name": "royal_outrider_rail_l",
-        "u": 216,
+        "u": 418,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -13527,8 +13863,8 @@
       },
       {
         "name": "royal_outrider_fin_l1",
-        "u": 364,
-        "v": 76,
+        "u": 62,
+        "v": 86,
         "w": 8,
         "h": 5,
         "d": 2,
@@ -13542,8 +13878,8 @@
       },
       {
         "name": "royal_outrider_rail_l2",
-        "u": 302,
-        "v": 76,
+        "u": 0,
+        "v": 86,
         "w": 12,
         "h": 4,
         "d": 3,
@@ -13557,7 +13893,7 @@
       },
       {
         "name": "royal_outrider_fin_l2",
-        "u": 270,
+        "u": 472,
         "v": 86,
         "w": 9,
         "h": 4,
@@ -13815,8 +14151,8 @@
       },
       {
         "name": "p3_wing_r",
-        "u": 464,
-        "v": 76,
+        "u": 162,
+        "v": 86,
         "w": 4,
         "h": 5,
         "d": 2,
@@ -13828,8 +14164,8 @@
       },
       {
         "name": "p3_wing_l",
-        "u": 451,
-        "v": 76,
+        "u": 149,
+        "v": 86,
         "w": 4,
         "h": 5,
         "d": 2,
@@ -13854,8 +14190,8 @@
       },
       {
         "name": "ovipositor_tip",
-        "u": 252,
-        "v": 93,
+        "u": 452,
+        "v": 94,
         "w": 1,
         "h": 1,
         "d": 3,
@@ -14061,8 +14397,8 @@
       },
       {
         "name": "p2_bastion_gem_n",
-        "u": 326,
-        "v": 93,
+        "u": 191,
+        "v": 101,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -14074,8 +14410,8 @@
       },
       {
         "name": "p2_bastion_gem_s",
-        "u": 331,
-        "v": 93,
+        "u": 196,
+        "v": 101,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -14199,8 +14535,8 @@
       },
       {
         "name": "p3_halo_gem_n",
-        "u": 336,
-        "v": 93,
+        "u": 201,
+        "v": 101,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -14212,8 +14548,8 @@
       },
       {
         "name": "p3_halo_gem_s",
-        "u": 341,
-        "v": 93,
+        "u": 206,
+        "v": 101,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -14238,8 +14574,8 @@
       },
       {
         "name": "p3_crown_rear_gem",
-        "u": 261,
-        "v": 93,
+        "u": 126,
+        "v": 101,
         "w": 3,
         "h": 2,
         "d": 1,
@@ -14308,8 +14644,21 @@
         ]
       },
       {
+        "name": "m_leg_r1_trochanter",
+        "u": 371,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_r1_coxa",
-        "u": 108,
+        "u": 310,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -14318,16 +14667,59 @@
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "m_leg_r1_femur_crest",
+        "u": 42,
+        "v": 101,
+        "w": 8,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
+        "name": "m_leg_r1_patella",
+        "u": 358,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "m_leg_r1_tibia",
-        "u": 81,
-        "v": 93,
+        "u": 281,
+        "v": 94,
         "w": 11,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_leg_r1_tibia_spur",
+        "u": 239,
+        "v": 101,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -14335,8 +14727,8 @@
       },
       {
         "name": "m_leg_r1_claw",
-        "u": 298,
-        "v": 93,
+        "u": 163,
+        "v": 101,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14347,8 +14739,21 @@
         "detail_tags": []
       },
       {
+        "name": "m_leg_r2_trochanter",
+        "u": 397,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_r2_coxa",
-        "u": 135,
+        "u": 337,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -14357,16 +14762,59 @@
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "m_leg_r2_femur_crest",
+        "u": 63,
+        "v": 101,
+        "w": 8,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
+        "name": "m_leg_r2_patella",
+        "u": 384,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "m_leg_r2_tibia",
-        "u": 108,
-        "v": 93,
+        "u": 308,
+        "v": 94,
         "w": 11,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_leg_r2_tibia_spur",
+        "u": 246,
+        "v": 101,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -14374,8 +14822,8 @@
       },
       {
         "name": "m_leg_r2_claw",
-        "u": 305,
-        "v": 93,
+        "u": 170,
+        "v": 101,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14386,8 +14834,21 @@
         "detail_tags": []
       },
       {
+        "name": "m_leg_r3_trochanter",
+        "u": 423,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_r3_coxa",
-        "u": 162,
+        "u": 364,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -14396,16 +14857,59 @@
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "m_leg_r3_femur_crest",
+        "u": 84,
+        "v": 101,
+        "w": 8,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
+        "name": "m_leg_r3_patella",
+        "u": 410,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "m_leg_r3_tibia",
-        "u": 135,
-        "v": 93,
+        "u": 335,
+        "v": 94,
         "w": 11,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_leg_r3_tibia_spur",
+        "u": 253,
+        "v": 101,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -14413,8 +14917,8 @@
       },
       {
         "name": "m_leg_r3_claw",
-        "u": 312,
-        "v": 93,
+        "u": 177,
+        "v": 101,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14425,8 +14929,21 @@
         "detail_tags": []
       },
       {
+        "name": "m_leg_l1_trochanter",
+        "u": 267,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_l1_coxa",
-        "u": 0,
+        "u": 202,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -14435,16 +14952,59 @@
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "m_leg_l1_femur_crest",
+        "u": 461,
+        "v": 94,
+        "w": 8,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
+        "name": "m_leg_l1_patella",
+        "u": 254,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "m_leg_l1_tibia",
-        "u": 466,
-        "v": 86,
+        "u": 173,
+        "v": 94,
         "w": 11,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_leg_l1_tibia_spur",
+        "u": 211,
+        "v": 101,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
@@ -14452,8 +15012,8 @@
       },
       {
         "name": "m_leg_l1_claw",
-        "u": 270,
-        "v": 93,
+        "u": 135,
+        "v": 101,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14464,8 +15024,21 @@
         "detail_tags": []
       },
       {
+        "name": "m_leg_l2_trochanter",
+        "u": 293,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_l2_coxa",
-        "u": 27,
+        "u": 229,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -14474,16 +15047,59 @@
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "m_leg_l2_femur_crest",
+        "u": 482,
+        "v": 94,
+        "w": 8,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
+        "name": "m_leg_l2_patella",
+        "u": 280,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "m_leg_l2_tibia",
-        "u": 0,
-        "v": 93,
+        "u": 200,
+        "v": 94,
         "w": 11,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_leg_l2_tibia_spur",
+        "u": 218,
+        "v": 101,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
@@ -14491,8 +15107,8 @@
       },
       {
         "name": "m_leg_l2_claw",
-        "u": 277,
-        "v": 93,
+        "u": 142,
+        "v": 101,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14503,8 +15119,21 @@
         "detail_tags": []
       },
       {
+        "name": "m_leg_l3_trochanter",
+        "u": 319,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_l3_coxa",
-        "u": 54,
+        "u": 256,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -14513,16 +15142,59 @@
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "m_leg_l3_femur_crest",
+        "u": 0,
+        "v": 101,
+        "w": 8,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
+        "name": "m_leg_l3_patella",
+        "u": 306,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "m_leg_l3_tibia",
-        "u": 27,
-        "v": 93,
+        "u": 227,
+        "v": 94,
         "w": 11,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_leg_l3_tibia_spur",
+        "u": 225,
+        "v": 101,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
@@ -14530,8 +15202,8 @@
       },
       {
         "name": "m_leg_l3_claw",
-        "u": 284,
-        "v": 93,
+        "u": 149,
+        "v": 101,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14542,8 +15214,21 @@
         "detail_tags": []
       },
       {
+        "name": "m_leg_r4_trochanter",
+        "u": 449,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_r4_coxa",
-        "u": 189,
+        "u": 391,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -14552,16 +15237,59 @@
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "m_leg_r4_femur_crest",
+        "u": 105,
+        "v": 101,
+        "w": 8,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
+        "name": "m_leg_r4_patella",
+        "u": 436,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "m_leg_r4_tibia",
-        "u": 162,
-        "v": 93,
+        "u": 362,
+        "v": 94,
         "w": 11,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "m_leg_r4_tibia_spur",
+        "u": 260,
+        "v": 101,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -14569,8 +15297,8 @@
       },
       {
         "name": "m_leg_r4_claw",
-        "u": 319,
-        "v": 93,
+        "u": 184,
+        "v": 101,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -14581,8 +15309,21 @@
         "detail_tags": []
       },
       {
+        "name": "m_leg_l4_trochanter",
+        "u": 345,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_l4_coxa",
-        "u": 81,
+        "u": 283,
         "v": 86,
         "w": 10,
         "h": 3,
@@ -14591,12 +15332,42 @@
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "m_leg_l4_femur_crest",
+        "u": 21,
+        "v": 101,
+        "w": 8,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
         "detail_tags": []
       },
       {
+        "name": "m_leg_l4_patella",
+        "u": 332,
+        "v": 76,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "m_leg_l4_tibia",
-        "u": 54,
-        "v": 93,
+        "u": 254,
+        "v": 94,
         "w": 11,
         "h": 2,
         "d": 2,
@@ -14607,9 +15378,22 @@
         "detail_tags": []
       },
       {
+        "name": "m_leg_l4_tibia_spur",
+        "u": 232,
+        "v": 101,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "m_leg_l4_claw",
-        "u": 291,
-        "v": 93,
+        "u": 156,
+        "v": 101,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -15232,15 +16016,15 @@
       "glow_core": "spore_chartreuse"
     },
     "metrics": {
-      "cube_count": 60,
-      "base_cube_count": 38,
+      "cube_count": 76,
+      "base_cube_count": 54,
       "mutated_cube_count": 10,
       "elite_cube_count": 12,
       "phase2_cube_count": 0,
       "phase3_cube_count": 0,
       "emissive_count": 24,
       "base_height_px": 29.0,
-      "base_width_px": 36.0,
+      "base_width_px": 40.0,
       "base_depth_px": 28.5,
       "full_height_px": 29.0,
       "atlas": [
@@ -15249,9 +16033,9 @@
       ],
       "atlas_usage": {
         "used_width": 256.0,
-        "used_height": 43.0,
-        "height_fraction": 0.168,
-        "area_fraction": 0.0899
+        "used_height": 48.0,
+        "height_fraction": 0.1875,
+        "area_fraction": 0.1054
       }
     },
     "cubes": [
@@ -15285,8 +16069,8 @@
       },
       {
         "name": "hip_socket_fr",
-        "u": 13,
-        "v": 33,
+        "u": 115,
+        "v": 34,
         "w": 3,
         "h": 2,
         "d": 3,
@@ -15298,8 +16082,8 @@
       },
       {
         "name": "hip_socket_fl",
-        "u": 0,
-        "v": 33,
+        "u": 102,
+        "v": 34,
         "w": 3,
         "h": 2,
         "d": 3,
@@ -15311,8 +16095,8 @@
       },
       {
         "name": "hip_socket_br",
-        "u": 234,
-        "v": 25,
+        "u": 89,
+        "v": 34,
         "w": 3,
         "h": 2,
         "d": 3,
@@ -15324,8 +16108,8 @@
       },
       {
         "name": "hip_socket_bl",
-        "u": 221,
-        "v": 25,
+        "u": 76,
+        "v": 34,
         "w": 3,
         "h": 2,
         "d": 3,
@@ -15350,8 +16134,8 @@
       },
       {
         "name": "chest_core",
-        "u": 208,
-        "v": 25,
+        "u": 63,
+        "v": 34,
         "w": 5,
         "h": 4,
         "d": 1,
@@ -15365,8 +16149,8 @@
       },
       {
         "name": "saddle_stirrup_r",
-        "u": 119,
-        "v": 33,
+        "u": 221,
+        "v": 34,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -15378,8 +16162,8 @@
       },
       {
         "name": "saddle_stirrup_l",
-        "u": 112,
-        "v": 33,
+        "u": 214,
+        "v": 34,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -15391,8 +16175,8 @@
       },
       {
         "name": "tail_fan",
-        "u": 162,
-        "v": 25,
+        "u": 17,
+        "v": 34,
         "w": 3,
         "h": 2,
         "d": 4,
@@ -15404,8 +16188,8 @@
       },
       {
         "name": "mane_ring",
-        "u": 14,
-        "v": 39,
+        "u": 128,
+        "v": 41,
         "w": 9,
         "h": 1,
         "d": 2,
@@ -15417,8 +16201,8 @@
       },
       {
         "name": "saddle_horn",
-        "u": 75,
-        "v": 33,
+        "u": 177,
+        "v": 34,
         "w": 2,
         "h": 3,
         "d": 2,
@@ -15445,7 +16229,7 @@
       },
       {
         "name": "jaw_plate",
-        "u": 81,
+        "u": 172,
         "v": 25,
         "w": 6,
         "h": 2,
@@ -15458,8 +16242,8 @@
       },
       {
         "name": "c_mand_r",
-        "u": 37,
-        "v": 33,
+        "u": 139,
+        "v": 34,
         "w": 2,
         "h": 2,
         "d": 3,
@@ -15471,8 +16255,8 @@
       },
       {
         "name": "c_mand_l",
-        "u": 26,
-        "v": 33,
+        "u": 128,
+        "v": 34,
         "w": 2,
         "h": 2,
         "d": 3,
@@ -15497,7 +16281,7 @@
       },
       {
         "name": "stinger_tip",
-        "u": 70,
+        "u": 161,
         "v": 25,
         "w": 2,
         "h": 4,
@@ -15536,8 +16320,8 @@
       },
       {
         "name": "vent_r",
-        "u": 199,
-        "v": 25,
+        "u": 54,
+        "v": 34,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -15549,8 +16333,8 @@
       },
       {
         "name": "vent_l",
-        "u": 190,
-        "v": 25,
+        "u": 45,
+        "v": 34,
         "w": 2,
         "h": 4,
         "d": 2,
@@ -15577,7 +16361,7 @@
       },
       {
         "name": "arcane_crest",
-        "u": 25,
+        "u": 116,
         "v": 25,
         "w": 4,
         "h": 4,
@@ -15592,8 +16376,8 @@
       },
       {
         "name": "arcane_crest_root",
-        "u": 218,
-        "v": 33,
+        "u": 75,
+        "v": 41,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -15605,8 +16389,8 @@
       },
       {
         "name": "c_horn_r",
-        "u": 98,
-        "v": 33,
+        "u": 200,
+        "v": 34,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -15618,8 +16402,8 @@
       },
       {
         "name": "c_horn_l",
-        "u": 84,
-        "v": 33,
+        "u": 186,
+        "v": 34,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -15631,8 +16415,8 @@
       },
       {
         "name": "c_horn_root_r",
-        "u": 7,
-        "v": 39,
+        "u": 121,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 2,
@@ -15644,8 +16428,8 @@
       },
       {
         "name": "c_horn_root_l",
-        "u": 0,
-        "v": 39,
+        "u": 114,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 2,
@@ -15657,8 +16441,8 @@
       },
       {
         "name": "c_horn_r_2",
-        "u": 105,
-        "v": 33,
+        "u": 207,
+        "v": 34,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -15670,8 +16454,8 @@
       },
       {
         "name": "c_horn_l_2",
-        "u": 91,
-        "v": 33,
+        "u": 193,
+        "v": 34,
         "w": 1,
         "h": 3,
         "d": 2,
@@ -15683,8 +16467,8 @@
       },
       {
         "name": "c_crown_strut_r",
-        "u": 250,
-        "v": 33,
+        "u": 107,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 2,
@@ -15696,8 +16480,8 @@
       },
       {
         "name": "c_crown_strut_l",
-        "u": 243,
-        "v": 33,
+        "u": 100,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 2,
@@ -15709,7 +16493,7 @@
       },
       {
         "name": "c_elite_halo",
-        "u": 0,
+        "u": 91,
         "v": 25,
         "w": 6,
         "h": 1,
@@ -15722,8 +16506,8 @@
       },
       {
         "name": "c_crown_spike_1",
-        "u": 48,
-        "v": 33,
+        "u": 150,
+        "v": 34,
         "w": 2,
         "h": 3,
         "d": 2,
@@ -15737,8 +16521,8 @@
       },
       {
         "name": "c_crown_spike_2",
-        "u": 236,
-        "v": 33,
+        "u": 93,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 2,
@@ -15750,8 +16534,8 @@
       },
       {
         "name": "mutated_saddle_spike_r",
-        "u": 66,
-        "v": 33,
+        "u": 168,
+        "v": 34,
         "w": 1,
         "h": 2,
         "d": 3,
@@ -15763,8 +16547,8 @@
       },
       {
         "name": "mutated_saddle_spike_l",
-        "u": 57,
-        "v": 33,
+        "u": 159,
+        "v": 34,
         "w": 1,
         "h": 2,
         "d": 3,
@@ -15776,8 +16560,8 @@
       },
       {
         "name": "mutated_tail_barb_1",
-        "u": 177,
-        "v": 25,
+        "u": 32,
+        "v": 34,
         "w": 2,
         "h": 2,
         "d": 4,
@@ -15789,8 +16573,8 @@
       },
       {
         "name": "mutated_tail_barb_2",
-        "u": 227,
-        "v": 33,
+        "u": 84,
+        "v": 41,
         "w": 2,
         "h": 2,
         "d": 2,
@@ -15802,8 +16586,8 @@
       },
       {
         "name": "gene_socket_r1",
-        "u": 75,
-        "v": 39,
+        "u": 233,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -15815,8 +16599,8 @@
       },
       {
         "name": "gene_socket_r2",
-        "u": 80,
-        "v": 39,
+        "u": 238,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -15828,8 +16612,8 @@
       },
       {
         "name": "gene_socket_l1",
-        "u": 65,
-        "v": 39,
+        "u": 223,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -15841,8 +16625,8 @@
       },
       {
         "name": "gene_socket_l2",
-        "u": 70,
-        "v": 39,
+        "u": 228,
+        "v": 41,
         "w": 1,
         "h": 2,
         "d": 1,
@@ -15854,7 +16638,7 @@
       },
       {
         "name": "chimera_halo_n",
-        "u": 40,
+        "u": 131,
         "v": 25,
         "w": 2,
         "h": 2,
@@ -15867,7 +16651,7 @@
       },
       {
         "name": "chimera_halo_s",
-        "u": 55,
+        "u": 146,
         "v": 25,
         "w": 2,
         "h": 2,
@@ -15880,8 +16664,8 @@
       },
       {
         "name": "chimera_halo_gem",
-        "u": 85,
-        "v": 39,
+        "u": 14,
+        "v": 46,
         "w": 2,
         "h": 1,
         "d": 1,
@@ -15892,12 +16676,12 @@
         "detail_tags": []
       },
       {
-        "name": "c_leg_fr_coxa",
-        "u": 147,
+        "name": "c_leg_fr_trochanter",
+        "u": 78,
         "v": 25,
-        "w": 4,
-        "h": 3,
-        "d": 3,
+        "w": 2,
+        "h": 4,
+        "d": 4,
         "role": "armor",
         "emissive": false,
         "mirror": false,
@@ -15905,13 +16689,69 @@
         "detail_tags": []
       },
       {
+        "name": "c_leg_fr_coxa",
+        "u": 0,
+        "v": 34,
+        "w": 5,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "c_leg_fr_femur_crest",
+        "u": 184,
+        "v": 41,
+        "w": 3,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "c_leg_fr_patella",
+        "u": 65,
+        "v": 25,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "c_leg_fr_tibia",
-        "u": 195,
-        "v": 33,
-        "w": 9,
+        "u": 50,
+        "v": 41,
+        "w": 10,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "c_leg_fr_tibia_spur",
+        "u": 7,
+        "v": 46,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -15919,8 +16759,8 @@
       },
       {
         "name": "c_leg_fr_claw",
-        "u": 58,
-        "v": 39,
+        "u": 216,
+        "v": 41,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -15931,12 +16771,12 @@
         "detail_tags": []
       },
       {
-        "name": "c_leg_fl_coxa",
-        "u": 132,
+        "name": "c_leg_fl_trochanter",
+        "u": 52,
         "v": 25,
-        "w": 4,
-        "h": 3,
-        "d": 3,
+        "w": 2,
+        "h": 4,
+        "d": 4,
         "role": "armor",
         "emissive": false,
         "mirror": true,
@@ -15944,13 +16784,69 @@
         "detail_tags": []
       },
       {
+        "name": "c_leg_fl_coxa",
+        "u": 227,
+        "v": 25,
+        "w": 5,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "c_leg_fl_femur_crest",
+        "u": 173,
+        "v": 41,
+        "w": 3,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "c_leg_fl_patella",
+        "u": 39,
+        "v": 25,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "c_leg_fl_tibia",
-        "u": 172,
-        "v": 33,
-        "w": 9,
+        "u": 25,
+        "v": 41,
+        "w": 10,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "c_leg_fl_tibia_spur",
+        "u": 0,
+        "v": 46,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": true,
         "eye_pattern": null,
@@ -15958,8 +16854,8 @@
       },
       {
         "name": "c_leg_fl_claw",
-        "u": 51,
-        "v": 39,
+        "u": 209,
+        "v": 41,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -15970,12 +16866,12 @@
         "detail_tags": []
       },
       {
-        "name": "c_leg_br_coxa",
-        "u": 117,
+        "name": "c_leg_br_trochanter",
+        "u": 26,
         "v": 25,
-        "w": 4,
-        "h": 3,
-        "d": 3,
+        "w": 2,
+        "h": 4,
+        "d": 4,
         "role": "armor",
         "emissive": false,
         "mirror": false,
@@ -15983,13 +16879,69 @@
         "detail_tags": []
       },
       {
+        "name": "c_leg_br_coxa",
+        "u": 210,
+        "v": 25,
+        "w": 5,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "c_leg_br_femur_crest",
+        "u": 162,
+        "v": 41,
+        "w": 3,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "c_leg_br_patella",
+        "u": 13,
+        "v": 25,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "c_leg_br_tibia",
-        "u": 149,
-        "v": 33,
-        "w": 9,
+        "u": 0,
+        "v": 41,
+        "w": 10,
         "h": 2,
         "d": 2,
         "role": "bone",
+        "emissive": false,
+        "mirror": false,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "c_leg_br_tibia_spur",
+        "u": 250,
+        "v": 41,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
         "emissive": false,
         "mirror": false,
         "eye_pattern": null,
@@ -15997,8 +16949,8 @@
       },
       {
         "name": "c_leg_br_claw",
-        "u": 44,
-        "v": 39,
+        "u": 202,
+        "v": 41,
         "w": 2,
         "h": 2,
         "d": 1,
@@ -16009,12 +16961,12 @@
         "detail_tags": []
       },
       {
-        "name": "c_leg_bl_coxa",
-        "u": 102,
+        "name": "c_leg_bl_trochanter",
+        "u": 0,
         "v": 25,
-        "w": 4,
-        "h": 3,
-        "d": 3,
+        "w": 2,
+        "h": 4,
+        "d": 4,
         "role": "armor",
         "emissive": false,
         "mirror": true,
@@ -16022,10 +16974,53 @@
         "detail_tags": []
       },
       {
+        "name": "c_leg_bl_coxa",
+        "u": 193,
+        "v": 25,
+        "w": 5,
+        "h": 3,
+        "d": 3,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
+        "name": "c_leg_bl_femur_crest",
+        "u": 151,
+        "v": 41,
+        "w": 3,
+        "h": 1,
+        "d": 2,
+        "role": "bone",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
+        "name": "c_leg_bl_patella",
+        "u": 234,
+        "v": 0,
+        "w": 2,
+        "h": 4,
+        "d": 4,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": [
+          "chitin_plates"
+        ]
+      },
+      {
         "name": "c_leg_bl_tibia",
-        "u": 126,
-        "v": 33,
-        "w": 9,
+        "u": 228,
+        "v": 34,
+        "w": 10,
         "h": 2,
         "d": 2,
         "role": "bone",
@@ -16035,9 +17030,22 @@
         "detail_tags": []
       },
       {
+        "name": "c_leg_bl_tibia_spur",
+        "u": 243,
+        "v": 41,
+        "w": 2,
+        "h": 1,
+        "d": 1,
+        "role": "armor",
+        "emissive": false,
+        "mirror": true,
+        "eye_pattern": null,
+        "detail_tags": []
+      },
+      {
         "name": "c_leg_bl_claw",
-        "u": 37,
-        "v": 39,
+        "u": 195,
+        "v": 41,
         "w": 2,
         "h": 2,
         "d": 1,

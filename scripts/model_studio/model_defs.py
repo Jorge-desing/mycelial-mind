@@ -37,12 +37,17 @@ def _arachnid_leg(
     role: str = "armor",
     thick: int = 2,
     bend: float = 0.72,
+    claw_oy: float = 0.5,
 ) -> PartNode:
     sign = -1.0 if side == "r" else 1.0
     coxa_ox = -coxa_len if side == "r" else 0
     tibia_px = sign * coxa_len
     tibia_ox = -tibia_len if side == "r" else 0
     mir = side == "l"
+    crest_len = max(2, coxa_len - 2)
+    crest_ox = coxa_ox + (coxa_len - crest_len) / 2.0
+    crest_d = max(1, thick - 1)
+    spur_ox = tibia_ox + tibia_len // 2 - 1
     return PartNode(
         name,
         pivot=pivot,
@@ -50,7 +55,9 @@ def _arachnid_leg(
         anim_role=f"arachnid_coxa_{side}",
         anim_phase=phase,
         cubes=(
-            CubeSpec(f"{name}_coxa", (coxa_ox, -thick / 2, -thick / 2), (coxa_len, thick, thick), role=role, mirror=mir),
+            CubeSpec(f"{name}_trochanter", (-1.0, -thick / 2 - 0.5, -thick / 2 - 0.5), (2, thick + 1, thick + 1), role="armor", mirror=mir),
+            CubeSpec(f"{name}_coxa", (coxa_ox, -thick / 2, -thick / 2), (coxa_len, thick, thick), role=role, mirror=mir, detail_tags=("chitin_plates",)),
+            CubeSpec(f"{name}_femur_crest", (crest_ox, -thick / 2 - 1.0, -crest_d / 2.0), (crest_len, 1, crest_d), role="bone", mirror=mir),
         ),
         children=(
             PartNode(
@@ -60,8 +67,10 @@ def _arachnid_leg(
                 anim_role="arachnid_tibia",
                 anim_phase=phase,
                 cubes=(
+                    CubeSpec(f"{name}_patella", (-1.0, -thick / 2 - 0.5, -thick / 2 - 0.5), (2, thick + 1, thick + 1), role="armor", mirror=mir, detail_tags=("chitin_plates",)),
                     CubeSpec(f"{name}_tibia", (tibia_ox, -1, -1), (tibia_len, 2, 2), role="bone", mirror=mir),
-                    CubeSpec(f"{name}_claw", (tibia_ox + (0 if side == "r" else tibia_len - 2), 0.5, -0.5), (2, 2, 1), role="glow_eye", emissive=True, mirror=mir),
+                    CubeSpec(f"{name}_tibia_spur", (spur_ox, -2.0, -0.5), (2, 1, 1), role="armor", mirror=mir),
+                    CubeSpec(f"{name}_claw", (tibia_ox + (0 if side == "r" else tibia_len - 2), claw_oy, -0.5), (2, 2, 1), role="glow_eye", emissive=True, mirror=mir),
                 ),
             ),
         ),
@@ -199,12 +208,12 @@ def build_all_models() -> List[ModelDef]:
                     )),
                 )),
             )),
-            _arachnid_leg("leg_r1", (-3.5, 18.0, -3.0), 0.45, "r", 0.0, bend=1.35),
-            _arachnid_leg("leg_r2", (-3.5, 18.0, 0.0), 0.0, "r", 1.5, bend=1.35),
-            _arachnid_leg("leg_r3", (-3.5, 18.0, 3.0), -0.45, "r", 3.0, bend=1.35),
-            _arachnid_leg("leg_l1", (3.5, 18.0, -3.0), -0.45, "l", 1.5, bend=1.35),
-            _arachnid_leg("leg_l2", (3.5, 18.0, 0.0), 0.0, "l", 3.0, bend=1.35),
-            _arachnid_leg("leg_l3", (3.5, 18.0, 3.0), 0.45, "l", 0.0, bend=1.35),
+            _arachnid_leg("leg_r1", (-3.5, 18.5, -3.0), -0.46, "r", 0.0, bend=1.35, claw_oy=0.6),
+            _arachnid_leg("leg_r2", (-3.5, 18.5, 0.0), 0.0, "r", 3.14, bend=1.35, claw_oy=0.6),
+            _arachnid_leg("leg_r3", (-3.5, 18.5, 3.0), 0.46, "r", 0.0, bend=1.35, claw_oy=0.6),
+            _arachnid_leg("leg_l1", (3.5, 18.5, -3.0), 0.46, "l", 3.14, bend=1.35, claw_oy=0.6),
+            _arachnid_leg("leg_l2", (3.5, 18.5, 0.0), 0.0, "l", 0.0, bend=1.35, claw_oy=0.6),
+            _arachnid_leg("leg_l3", (3.5, 18.5, 3.0), -0.46, "l", 3.14, bend=1.35, claw_oy=0.6),
         ),
     ))
 
@@ -1036,12 +1045,12 @@ def build_all_models() -> List[ModelDef]:
                     )),
                 )),
             )),
-            _arachnid_leg("m_leg_r1", (-7.0, 15.0, -4.0), 0.48, "r", 0.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_r2", (-7.0, 15.0, 1.0), 0.0, "r", 1.5, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_r3", (-7.0, 15.0, 6.0), -0.48, "r", 3.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_l1", (7.0, 15.0, -4.0), -0.48, "l", 1.5, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_l2", (7.0, 15.0, 1.0), 0.0, "l", 3.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
-            _arachnid_leg("m_leg_l3", (7.0, 15.0, 6.0), 0.48, "l", 0.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_r1", (-7.0, 15.15, -4.0), -0.52, "r", 0.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_r2", (-7.0, 15.15, 1.0), -0.16, "r", 1.57, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_r3", (-7.0, 15.15, 6.0), 0.20, "r", 3.14, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l1", (7.0, 15.15, -4.0), 0.52, "l", 3.14, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l2", (7.0, 15.15, 1.0), 0.16, "l", 4.71, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
+            _arachnid_leg("m_leg_l3", (7.0, 15.15, 6.0), -0.20, "l", 0.0, coxa_len=10, tibia_len=11, thick=3, bend=1.35),
         ),
     ))
 
@@ -1169,10 +1178,10 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("c_elite_halo", (-3, -2, -3), (6, 1, 6), role="glow_eye", emissive=True),
                 )),
             )),
-            _arachnid_leg("c_leg_fr", (-5.0, 15.0, -5.0), 0.35, "r", 0.0, coxa_len=4, tibia_len=9, thick=3, bend=1.35),
-            _arachnid_leg("c_leg_fl", (5.0, 15.0, -5.0), -0.35, "l", 1.5, coxa_len=4, tibia_len=9, thick=3, bend=1.35),
-            _arachnid_leg("c_leg_br", (-5.0, 15.0, 5.0), -0.35, "r", 1.5, coxa_len=4, tibia_len=9, thick=3, bend=1.35),
-            _arachnid_leg("c_leg_bl", (5.0, 15.0, 5.0), 0.35, "l", 0.0, coxa_len=4, tibia_len=9, thick=3, bend=1.35),
+            _arachnid_leg("c_leg_fr", (-5.0, 14.8, -5.0), -0.38, "r", 0.0, coxa_len=5, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("c_leg_fl", (5.0, 14.8, -5.0), 0.38, "l", 3.14, coxa_len=5, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("c_leg_br", (-5.0, 14.8, 5.0), 0.38, "r", 3.14, coxa_len=5, tibia_len=10, thick=3, bend=1.35),
+            _arachnid_leg("c_leg_bl", (5.0, 14.8, 5.0), -0.38, "l", 0.0, coxa_len=5, tibia_len=10, thick=3, bend=1.35),
         ),
     ))
 

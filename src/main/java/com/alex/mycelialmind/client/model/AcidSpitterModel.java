@@ -95,10 +95,10 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                         .texOffs(97, 0)
                         .addBox(2.8F, -1.5F, -4.0F, 1.0F, 2.0F, 9.0F)
                         .mirror(false)
-                        .texOffs(173, 24)
+                        .texOffs(55, 29)
                         .addBox(-4.0F, -1.0F, -3.0F, 2.0F, 1.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(164, 24)
+                        .texOffs(46, 29)
                         .addBox(2.0F, -1.0F, -3.0F, 2.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 17.5F, -1.0F));
         PartDefinition part_head_8_0 = part_thorax_8_0.addOrReplaceChild(
@@ -106,34 +106,34 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(139, 0)
                         .addBox(-3.0F, -2.5F, -5.0F, 6.0F, 5.0F, 5.0F)
-                        .texOffs(121, 17)
+                        .texOffs(0, 24)
                         .addBox(-3.5F, -3.0F, -5.2F, 7.0F, 1.0F, 3.0F)
-                        .texOffs(247, 24)
+                        .texOffs(129, 29)
                         .addBox(-2.0F, 1.5F, -5.5F, 1.0F, 2.0F, 1.0F)
                         .mirror(true)
-                        .texOffs(242, 24)
+                        .texOffs(124, 29)
                         .addBox(1.0F, 1.5F, -5.5F, 1.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -0.5F, -4.0F));
         part_head_8_0.addOrReplaceChild(
                 "chelicera_r",
-                CubeListBuilder.create().texOffs(37, 17).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 2.0F, 3.0F),
+                CubeListBuilder.create().texOffs(169, 17).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 2.0F, 3.0F),
                 PartPose.offset(-2.0F, 1.5F, -5.0F));
         part_head_8_0.addOrReplaceChild(
                 "chelicera_l",
-                CubeListBuilder.create().mirror(true).texOffs(26, 17).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 2.0F, 3.0F),
+                CubeListBuilder.create().mirror(true).texOffs(158, 17).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 2.0F, 3.0F),
                 PartPose.offset(2.0F, 1.5F, -5.0F));
         part_head_8_0.addOrReplaceChild(
                 "elite_crest",
                 CubeListBuilder.create()
                         .texOffs(240, 0)
                         .addBox(-2.0F, -2.0F, -2.0F, 4.0F, 2.0F, 4.0F)
-                        .texOffs(99, 24)
+                        .texOffs(222, 24)
                         .addBox(-3.0F, -3.0F, -1.0F, 1.0F, 2.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(106, 24)
+                        .texOffs(229, 24)
                         .addBox(2.0F, -3.0F, -1.0F, 1.0F, 2.0F, 2.0F)
                         .mirror(false)
-                        .texOffs(90, 24)
+                        .texOffs(213, 24)
                         .addBox(-1.0F, -4.0F, -1.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -3.0F, -2.0F));
         PartDefinition part_abdomen_8_1 = part_thorax_8_0.addOrReplaceChild(
@@ -145,13 +145,13 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                         .addBox(-3.5F, -5.0F, 1.0F, 7.0F, 6.0F, 7.0F, new CubeDeformation(0.15F))
                         .texOffs(162, 0)
                         .addBox(-2.5F, -6.5F, 3.0F, 5.0F, 3.0F, 5.0F)
-                        .texOffs(13, 17)
+                        .texOffs(145, 17)
                         .addBox(-1.5F, -2.0F, 8.5F, 3.0F, 2.0F, 3.0F)
-                        .texOffs(0, 29)
+                        .texOffs(134, 29)
                         .addBox(-2.0F, -1.0F, 10.0F, 4.0F, 1.0F, 1.0F)
-                        .texOffs(118, 24)
+                        .texOffs(0, 29)
                         .addBox(-4.5F, -4.5F, 2.0F, 9.0F, 1.0F, 2.0F)
-                        .texOffs(141, 24)
+                        .texOffs(23, 29)
                         .addBox(-4.5F, -4.5F, 5.0F, 9.0F, 1.0F, 2.0F),
                 PartPose.offsetAndRotation(0.0F, -1.5F, 4.0F, 0.18F, 0.0F, 0.0F));
         part_abdomen_8_1.addOrReplaceChild(
@@ -159,7 +159,7 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(227, 0)
                         .addBox(-1.5F, -4.0F, -1.5F, 3.0F, 4.0F, 3.0F)
-                        .texOffs(113, 24)
+                        .texOffs(236, 24)
                         .addBox(-0.5F, -7.0F, -0.5F, 1.0F, 3.0F, 1.0F)
                         .texOffs(0, 17)
                         .addBox(-1.5F, -5.0F, -1.5F, 3.0F, 3.0F, 3.0F),
@@ -171,105 +171,168 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
         part_abdomen_8_1.addOrReplaceChild(
                 "mutated_leg_spurs",
                 CubeListBuilder.create()
-                        .texOffs(191, 24)
+                        .texOffs(73, 29)
                         .addBox(-4.5F, -1.0F, 3.0F, 2.0F, 1.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(182, 24)
+                        .texOffs(64, 29)
                         .addBox(2.5F, -1.0F, 3.0F, 2.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_abdomen_8_1.addOrReplaceChild(
                 "elite_abdomen_plates",
                 CubeListBuilder.create()
-                        .texOffs(48, 17)
+                        .texOffs(180, 17)
                         .addBox(-4.5F, -1.0F, 0.0F, 9.0F, 1.0F, 3.0F)
-                        .texOffs(73, 17)
+                        .texOffs(205, 17)
                         .addBox(-4.5F, -1.0F, 3.0F, 9.0F, 1.0F, 3.0F)
-                        .texOffs(98, 17)
+                        .texOffs(230, 17)
                         .addBox(-4.5F, -3.0F, 1.5F, 9.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, -4.5F, 4.0F));
         part_abdomen_8_1.addOrReplaceChild(
                 "elite_gem_orbs",
                 CubeListBuilder.create()
-                        .texOffs(16, 29)
+                        .texOffs(246, 29)
                         .addBox(-4.0F, -1.0F, -1.0F, 1.0F, 1.0F, 1.0F)
                         .mirror(true)
-                        .texOffs(11, 29)
+                        .texOffs(241, 29)
                         .addBox(3.0F, -1.0F, -1.0F, 1.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -5.0F, 3.0F));
         PartDefinition part_legR1_8_1 = root.addOrReplaceChild(
                 "leg_r1",
-                CubeListBuilder.create().texOffs(45, 24).addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
-                PartPose.offsetAndRotation(-3.5F, 18.0F, -3.0F, 0.0F, 0.45F, 0.22F));
+                CubeListBuilder.create()
+                        .texOffs(90, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(168, 24)
+                        .addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F)
+                        .texOffs(172, 29)
+                        .addBox(-4.0F, -2.0F, -0.5F, 3.0F, 1.0F, 1.0F),
+                PartPose.offsetAndRotation(-3.5F, 18.5F, -3.0F, 0.0F, -0.46F, 0.22F));
         part_legR1_8_1.addOrReplaceChild(
                 "leg_r1_tibia",
                 CubeListBuilder.create()
-                        .texOffs(193, 17)
+                        .texOffs(79, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(72, 24)
                         .addBox(-6.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
-                        .texOffs(221, 24)
-                        .addBox(-6.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                        .texOffs(220, 29)
+                        .addBox(-4.0F, -2.0F, -0.5F, 2.0F, 1.0F, 1.0F)
+                        .texOffs(103, 29)
+                        .addBox(-6.0F, 0.6F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_legR2_8_2 = root.addOrReplaceChild(
                 "leg_r2",
-                CubeListBuilder.create().texOffs(60, 24).addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
-                PartPose.offsetAndRotation(-3.5F, 18.0F, 0.0F, 0.0F, 0.0F, 0.22F));
+                CubeListBuilder.create()
+                        .texOffs(112, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(183, 24)
+                        .addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F)
+                        .texOffs(181, 29)
+                        .addBox(-4.0F, -2.0F, -0.5F, 3.0F, 1.0F, 1.0F),
+                PartPose.offsetAndRotation(-3.5F, 18.5F, 0.0F, 0.0F, 0.0F, 0.22F));
         part_legR2_8_2.addOrReplaceChild(
                 "leg_r2_tibia",
                 CubeListBuilder.create()
-                        .texOffs(210, 17)
+                        .texOffs(101, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(89, 24)
                         .addBox(-6.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
-                        .texOffs(228, 24)
-                        .addBox(-6.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                        .texOffs(227, 29)
+                        .addBox(-4.0F, -2.0F, -0.5F, 2.0F, 1.0F, 1.0F)
+                        .texOffs(110, 29)
+                        .addBox(-6.0F, 0.6F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_legR3_8_3 = root.addOrReplaceChild(
                 "leg_r3",
-                CubeListBuilder.create().texOffs(75, 24).addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
-                PartPose.offsetAndRotation(-3.5F, 18.0F, 3.0F, 0.0F, -0.45F, 0.22F));
+                CubeListBuilder.create()
+                        .texOffs(134, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(198, 24)
+                        .addBox(-5.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F)
+                        .texOffs(190, 29)
+                        .addBox(-4.0F, -2.0F, -0.5F, 3.0F, 1.0F, 1.0F),
+                PartPose.offsetAndRotation(-3.5F, 18.5F, 3.0F, 0.0F, 0.46F, 0.22F));
         part_legR3_8_3.addOrReplaceChild(
                 "leg_r3_tibia",
                 CubeListBuilder.create()
-                        .texOffs(227, 17)
+                        .texOffs(123, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(106, 24)
                         .addBox(-6.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
-                        .texOffs(235, 24)
-                        .addBox(-6.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                        .texOffs(234, 29)
+                        .addBox(-4.0F, -2.0F, -0.5F, 2.0F, 1.0F, 1.0F)
+                        .texOffs(117, 29)
+                        .addBox(-6.0F, 0.6F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.35F));
         PartDefinition part_legL1_8_4 = root.addOrReplaceChild(
                 "leg_l1",
-                CubeListBuilder.create().mirror(true).texOffs(0, 24).addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
-                PartPose.offsetAndRotation(3.5F, 18.0F, -3.0F, 0.0F, -0.45F, -0.22F));
+                CubeListBuilder.create()
+                        .mirror(true)
+                        .texOffs(24, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(123, 24)
+                        .addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F)
+                        .texOffs(145, 29)
+                        .addBox(1.0F, -2.0F, -0.5F, 3.0F, 1.0F, 1.0F),
+                PartPose.offsetAndRotation(3.5F, 18.5F, -3.0F, 0.0F, 0.46F, -0.22F));
         part_legL1_8_4.addOrReplaceChild(
                 "leg_l1_tibia",
                 CubeListBuilder.create()
                         .mirror(true)
-                        .texOffs(142, 17)
+                        .texOffs(13, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(21, 24)
                         .addBox(0.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
-                        .texOffs(200, 24)
-                        .addBox(4.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                        .texOffs(199, 29)
+                        .addBox(2.0F, -2.0F, -0.5F, 2.0F, 1.0F, 1.0F)
+                        .texOffs(82, 29)
+                        .addBox(4.0F, 0.6F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
         PartDefinition part_legL2_8_5 = root.addOrReplaceChild(
                 "leg_l2",
-                CubeListBuilder.create().mirror(true).texOffs(15, 24).addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
-                PartPose.offsetAndRotation(3.5F, 18.0F, 0.0F, 0.0F, 0.0F, -0.22F));
+                CubeListBuilder.create()
+                        .mirror(true)
+                        .texOffs(46, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(138, 24)
+                        .addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F)
+                        .texOffs(154, 29)
+                        .addBox(1.0F, -2.0F, -0.5F, 3.0F, 1.0F, 1.0F),
+                PartPose.offsetAndRotation(3.5F, 18.5F, 0.0F, 0.0F, 0.0F, -0.22F));
         part_legL2_8_5.addOrReplaceChild(
                 "leg_l2_tibia",
                 CubeListBuilder.create()
                         .mirror(true)
-                        .texOffs(159, 17)
+                        .texOffs(35, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(38, 24)
                         .addBox(0.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
-                        .texOffs(207, 24)
-                        .addBox(4.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                        .texOffs(206, 29)
+                        .addBox(2.0F, -2.0F, -0.5F, 2.0F, 1.0F, 1.0F)
+                        .texOffs(89, 29)
+                        .addBox(4.0F, 0.6F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
         PartDefinition part_legL3_8_6 = root.addOrReplaceChild(
                 "leg_l3",
-                CubeListBuilder.create().mirror(true).texOffs(30, 24).addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F),
-                PartPose.offsetAndRotation(3.5F, 18.0F, 3.0F, 0.0F, 0.45F, -0.22F));
+                CubeListBuilder.create()
+                        .mirror(true)
+                        .texOffs(68, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(153, 24)
+                        .addBox(0.0F, -1.0F, -1.0F, 5.0F, 2.0F, 2.0F)
+                        .texOffs(163, 29)
+                        .addBox(1.0F, -2.0F, -0.5F, 3.0F, 1.0F, 1.0F),
+                PartPose.offsetAndRotation(3.5F, 18.5F, 3.0F, 0.0F, -0.46F, -0.22F));
         part_legL3_8_6.addOrReplaceChild(
                 "leg_l3_tibia",
                 CubeListBuilder.create()
                         .mirror(true)
-                        .texOffs(176, 17)
+                        .texOffs(57, 17)
+                        .addBox(-1.0F, -1.5F, -1.5F, 2.0F, 3.0F, 3.0F)
+                        .texOffs(55, 24)
                         .addBox(0.0F, -1.0F, -1.0F, 6.0F, 2.0F, 2.0F)
-                        .texOffs(214, 24)
-                        .addBox(4.0F, 0.5F, -0.5F, 2.0F, 2.0F, 1.0F),
+                        .texOffs(213, 29)
+                        .addBox(2.0F, -2.0F, -0.5F, 2.0F, 1.0F, 1.0F)
+                        .texOffs(96, 29)
+                        .addBox(4.0F, 0.6F, -0.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 1.35F));
 
         return LayerDefinition.create(mesh, 256, 256);
@@ -329,50 +392,50 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
         this.eliteAbdomenPlates.visible = isEliteRank;
         this.eliteGemOrbs.visible = isEliteRank;
         float gait_legR1 = Mth.cos(limbSwing * 0.85F + 0.0F);
-        this.legR1.yRot = 0.45F + gait_legR1 * 0.38F * limbSwingAmount;
+        this.legR1.yRot = -0.46F + gait_legR1 * 0.38F * limbSwingAmount;
         this.legR1.zRot = 0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
         float stepLift_legR1Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
         float ikReach_legR1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_legR1Tibia = ModelAnimationMath.solveFabrikChainAngles(
                 ikReach_legR1Tibia, -1.5F + stepLift_legR1Tibia, new float[] {4.5F, 5.5F}, 4);
         this.legR1Tibia.zRot = -1.35F - (fabrik_legR1Tibia[1] - IK_REST_BEND) * 0.38F;
-        float gait_legR2 = Mth.cos(limbSwing * 0.85F + 1.5F);
+        float gait_legR2 = Mth.cos(limbSwing * 0.85F + 3.14F);
         this.legR2.yRot = 0.0F + gait_legR2 * 0.38F * limbSwingAmount;
-        this.legR2.zRot = 0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
-        float stepLift_legR2Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float ikReach_legR2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
+        this.legR2.zRot = 0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.14F)) * 0.24F * limbSwingAmount;
+        float stepLift_legR2Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.14F)) * 1.45F * limbSwingAmount;
+        float ikReach_legR2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.14F) * 1.10F * limbSwingAmount;
         float[] fabrik_legR2Tibia = ModelAnimationMath.solveFabrikChainAngles(
                 ikReach_legR2Tibia, -1.5F + stepLift_legR2Tibia, new float[] {4.5F, 5.5F}, 4);
         this.legR2Tibia.zRot = -1.35F - (fabrik_legR2Tibia[1] - IK_REST_BEND) * 0.38F;
-        float gait_legR3 = Mth.cos(limbSwing * 0.85F + 3.0F);
-        this.legR3.yRot = -0.45F + gait_legR3 * 0.38F * limbSwingAmount;
-        this.legR3.zRot = 0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 0.24F * limbSwingAmount;
-        float stepLift_legR3Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 1.45F * limbSwingAmount;
-        float ikReach_legR3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount;
+        float gait_legR3 = Mth.cos(limbSwing * 0.85F + 0.0F);
+        this.legR3.yRot = 0.46F + gait_legR3 * 0.38F * limbSwingAmount;
+        this.legR3.zRot = 0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
+        float stepLift_legR3Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
+        float ikReach_legR3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_legR3Tibia = ModelAnimationMath.solveFabrikChainAngles(
                 ikReach_legR3Tibia, -1.5F + stepLift_legR3Tibia, new float[] {4.5F, 5.5F}, 4);
         this.legR3Tibia.zRot = -1.35F - (fabrik_legR3Tibia[1] - IK_REST_BEND) * 0.38F;
-        float gait_legL1 = Mth.cos(limbSwing * 0.85F + 1.5F);
-        this.legL1.yRot = -0.45F - gait_legL1 * 0.38F * limbSwingAmount;
-        this.legL1.zRot = -0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 0.24F * limbSwingAmount;
-        float stepLift_legL1Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 1.5F)) * 1.45F * limbSwingAmount;
-        float ikReach_legL1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 1.5F) * 1.10F * limbSwingAmount;
+        float gait_legL1 = Mth.cos(limbSwing * 0.85F + 3.14F);
+        this.legL1.yRot = 0.46F - gait_legL1 * 0.38F * limbSwingAmount;
+        this.legL1.zRot = -0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.14F)) * 0.24F * limbSwingAmount;
+        float stepLift_legL1Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.14F)) * 1.45F * limbSwingAmount;
+        float ikReach_legL1Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.14F) * 1.10F * limbSwingAmount;
         float[] fabrik_legL1Tibia = ModelAnimationMath.solveFabrikChainAngles(
                 ikReach_legL1Tibia, -1.5F + stepLift_legL1Tibia, new float[] {4.5F, 5.5F}, 4);
         this.legL1Tibia.zRot = 1.35F + (fabrik_legL1Tibia[1] - IK_REST_BEND) * 0.38F;
-        float gait_legL2 = Mth.cos(limbSwing * 0.85F + 3.0F);
+        float gait_legL2 = Mth.cos(limbSwing * 0.85F + 0.0F);
         this.legL2.yRot = 0.0F - gait_legL2 * 0.38F * limbSwingAmount;
-        this.legL2.zRot = -0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 0.24F * limbSwingAmount;
-        float stepLift_legL2Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.0F)) * 1.45F * limbSwingAmount;
-        float ikReach_legL2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.0F) * 1.10F * limbSwingAmount;
+        this.legL2.zRot = -0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
+        float stepLift_legL2Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
+        float ikReach_legL2Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
         float[] fabrik_legL2Tibia = ModelAnimationMath.solveFabrikChainAngles(
                 ikReach_legL2Tibia, -1.5F + stepLift_legL2Tibia, new float[] {4.5F, 5.5F}, 4);
         this.legL2Tibia.zRot = 1.35F + (fabrik_legL2Tibia[1] - IK_REST_BEND) * 0.38F;
-        float gait_legL3 = Mth.cos(limbSwing * 0.85F + 0.0F);
-        this.legL3.yRot = 0.45F - gait_legL3 * 0.38F * limbSwingAmount;
-        this.legL3.zRot = -0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;
-        float stepLift_legL3Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 1.45F * limbSwingAmount;
-        float ikReach_legL3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 0.0F) * 1.10F * limbSwingAmount;
+        float gait_legL3 = Mth.cos(limbSwing * 0.85F + 3.14F);
+        this.legL3.yRot = -0.46F - gait_legL3 * 0.38F * limbSwingAmount;
+        this.legL3.zRot = -0.22F - Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.14F)) * 0.24F * limbSwingAmount;
+        float stepLift_legL3Tibia = Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 3.14F)) * 1.45F * limbSwingAmount;
+        float ikReach_legL3Tibia = 6.2F + Mth.cos(limbSwing * 0.85F + 3.14F) * 1.10F * limbSwingAmount;
         float[] fabrik_legL3Tibia = ModelAnimationMath.solveFabrikChainAngles(
                 ikReach_legL3Tibia, -1.5F + stepLift_legL3Tibia, new float[] {4.5F, 5.5F}, 4);
         this.legL3Tibia.zRot = 1.35F + (fabrik_legL3Tibia[1] - IK_REST_BEND) * 0.38F;

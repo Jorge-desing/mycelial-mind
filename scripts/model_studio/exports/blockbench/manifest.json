@@ -51,7 +51,7 @@
         256,
         256
       ],
-      "elements": 52,
+      "elements": 76,
       "textures": 1,
       "embedded_textures": 1,
       "animations": [
@@ -267,7 +267,7 @@
         512,
         512
       ],
-      "elements": 177,
+      "elements": 209,
       "textures": 1,
       "embedded_textures": 1,
       "animations": [
@@ -304,7 +304,7 @@
         256,
         256
       ],
-      "elements": 60,
+      "elements": 76,
       "textures": 1,
       "embedded_textures": 1,
       "animations": [
