@@ -50,6 +50,31 @@ MATERIAL_LIBRARY: Dict[str, Dict[str, Any]] = {
         "dither": "bayer4",
         "is_subsurface": False,
     },
+    "reinforced_bio_barrier": {
+        "ptex": "reinforced_bio_barrier.ptex",
+        "palettes": ("basalt_slate", "chitin_bone", "mycelial_violet"),
+        "dither": "bayer4",
+        "is_subsurface": False,
+    },
+    "chitin_pillar_side": {
+        "ptex": "chitin_pillar_side.ptex",
+        "palettes": ("basalt_slate", "chitin_bone"),
+        "dither": "bayer4",
+        "is_subsurface": False,
+    },
+    "beveled_obsidian_plate": {
+        "ptex": "beveled_obsidian_plate.ptex",
+        "palettes": ("abyssal_obsidian", "basalt_slate", "chitin_bone"),
+        "dither": "bayer4",
+        "is_subsurface": False,
+    },
+    "brushed_purifier_metal": {
+        "ptex": "brushed_purifier_metal.ptex",
+        "palettes": ("platinum_tech", "basalt_slate"),
+        "dither": "bayer4",
+        "is_subsurface": False,
+        "metal_id": 236,
+    },
 }
 
 
@@ -222,6 +247,7 @@ def bake_material_library(
             src_root / str(spec["ptex"]),
             dst_root / name,
             size=size,
+            metal_id=int(spec.get("metal_id", 231)),
             is_subsurface=bool(spec.get("is_subsurface", False)),
             palettes=tuple(spec["palettes"]),
             dither=str(spec.get("dither", "bayer4")),

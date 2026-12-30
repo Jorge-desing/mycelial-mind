@@ -42,6 +42,8 @@ CONTACT_SHEETS: tuple[str, ...] = (
     "boss_ao_contact_sheet.png",
     "entity_ao_contact_sheet.png",
     "pbr_lookdev_contact_sheet.png",
+    "entity_pbr_lookdev_sheet.png",
+    "arsenal_pbr_lookdev_sheet.png",
 )
 
 
@@ -51,7 +53,8 @@ def get_art_pipeline_status() -> Dict[str, Any]:
     blender_exe = find_blender_executable()
     entities = list_entity_bbmodels(BB_ROOT)
     ao_present = [p.stem for p in entities if (BAKED_AO_DIR / f"{p.stem}_ao.png").is_file()]
-    curv_present = [b for b in BOSS_IDS if (BAKED_AO_DIR / f"{b}_curv.png").is_file()]
+    curv_present = [p.stem for p in entities if (BAKED_AO_DIR / f"{p.stem}_curv.png").is_file()]
+    boss_curv_present = [b for b in BOSS_IDS if (BAKED_AO_DIR / f"{b}_curv.png").is_file()]
     mats_present = [
         name
         for name in MATERIAL_LIBRARY
@@ -64,7 +67,8 @@ def get_art_pipeline_status() -> Dict[str, Any]:
         "material_maker": str(mm_exe) if mm_exe else None,
         "blender": str(blender_exe) if blender_exe else None,
         "entity_ao": {"present": len(ao_present), "expected": len(entities)},
-        "boss_curvatures": {"present": len(curv_present), "expected": len(BOSS_IDS)},
+        "entity_curvatures": {"present": len(curv_present), "expected": len(entities)},
+        "boss_curvatures": {"present": len(boss_curv_present), "expected": len(BOSS_IDS)},
         "material_library": {"present": len(mats_present), "expected": len(MATERIAL_LIBRARY)},
         "contact_sheets": {"present": sheets_present, "expected": list(CONTACT_SHEETS)},
     }
@@ -101,6 +105,9 @@ def check_art_pipeline() -> Dict[str, Any]:
         ao_path = BAKED_AO_DIR / f"{bb_path.stem}_ao.png"
         if not ao_path.is_file():
             errors.append(f"Missing entity AO cache: {ao_path.name}")
+        curv_path = BAKED_AO_DIR / f"{bb_path.stem}_curv.png"
+        if not curv_path.is_file():
+            errors.append(f"Missing entity curvature cache: {curv_path.name}")
 
     for boss_id in BOSS_IDS:
         curv_path = BAKED_AO_DIR / f"{boss_id}_curv.png"

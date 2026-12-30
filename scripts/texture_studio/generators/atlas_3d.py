@@ -21,29 +21,34 @@ from ..sdf_engine import (
 ATLAS_SIZE = 64
 TILE_SIZE = 16
 BAKED_MATERIALS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "baked_materials"))
-_BAKED_CHITIN_PBR_CACHE: Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None | bool = False
+_BAKED_MICRO_PBR_CACHE: Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None] = {}
+_PATTERN_MICRO_PBR: Dict[str, Tuple[str, float, float]] = {
+    "chitin_scale": ("mycelial_chitin_plate", 0.35, 0.50),
+    "beveled_plate": ("beveled_obsidian_plate", 0.30, 0.40),
+    "brushed_metal": ("brushed_purifier_metal", 0.25, 0.35),
+}
 
 
-def _load_baked_chitin_pbr() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
-    """Load micro-normal (nx, ny, nz) and height from Material Maker mycelial_chitin_plate cache."""
-    global _BAKED_CHITIN_PBR_CACHE
-    if _BAKED_CHITIN_PBR_CACHE is not False:
-        return _BAKED_CHITIN_PBR_CACHE
-    n_path = os.path.join(BAKED_MATERIALS_DIR, "mycelial_chitin_plate_n.png")
+def _load_baked_micro_pbr(material_name: str) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
+    """Load micro-normal (nx, ny, nz) and AO from a cached Material Maker LabPBR normal map."""
+    if material_name in _BAKED_MICRO_PBR_CACHE:
+        return _BAKED_MICRO_PBR_CACHE[material_name]
+    n_path = os.path.join(BAKED_MATERIALS_DIR, f"{material_name}_n.png")
     if not os.path.isfile(n_path):
-        _BAKED_CHITIN_PBR_CACHE = None
+        _BAKED_MICRO_PBR_CACHE[material_name] = None
         return None
     with Image.open(n_path) as im:
         arr = np.asarray(im.convert("RGBA"), dtype=np.float32)
     if arr.shape[:2] != (TILE_SIZE, TILE_SIZE):
-        _BAKED_CHITIN_PBR_CACHE = None
+        _BAKED_MICRO_PBR_CACHE[material_name] = None
         return None
     nx = (arr[..., 0] / 255.0) * 2.0 - 1.0
     ny = (arr[..., 1] / 255.0) * 2.0 - 1.0
     nz = np.sqrt(np.clip(1.0 - nx * nx - ny * ny, 0.01, 1.0))
     ao = arr[..., 2] / 255.0
-    _BAKED_CHITIN_PBR_CACHE = (nx, ny, nz, ao)
-    return _BAKED_CHITIN_PBR_CACHE
+    loaded = (nx, ny, nz, ao)
+    _BAKED_MICRO_PBR_CACHE[material_name] = loaded
+    return loaded
 PALETTES = dict(SHARED_PALETTES)
 PALETTES["grenade_coral"] = build_oklab_ramp("#993f38", "#e77c69", "#ffc1a5", 8)
 PALETTES["corrupted_diamond"] = build_oklab_ramp("#218b8a", "#62d9ca", "#c2fff0", 8)
@@ -368,18 +373,21 @@ def _make_tile(
     albedo = np.concatenate([rgb, albedo[..., 3:4]], axis=-1)
 
     nx_pbr, ny_pbr, nz_pbr = compute_height_normals(h, strength=2.2)
-    if pattern == "chitin_scale":
-        baked = _load_baked_chitin_pbr()
+    micro_spec = _PATTERN_MICRO_PBR.get(pattern)
+    if micro_spec is not None:
+        mat_name, n_weight, ao_weight = micro_spec
+        baked = _load_baked_micro_pbr(mat_name)
         if baked is not None:
             bnx, bny, bnz, bao = baked
-            nx_pbr = nx_pbr * 0.65 + bnx * 0.35
-            ny_pbr = ny_pbr * 0.65 + bny * 0.35
-            nz_pbr = nz_pbr * 0.65 + bnz * 0.35
+            keep_n = 1.0 - n_weight
+            nx_pbr = nx_pbr * keep_n + bnx * n_weight
+            ny_pbr = ny_pbr * keep_n + bny * n_weight
+            nz_pbr = nz_pbr * keep_n + bnz * n_weight
             inv_len = 1.0 / np.sqrt(np.maximum(1e-6, nx_pbr * nx_pbr + ny_pbr * ny_pbr + nz_pbr * nz_pbr))
             nx_pbr *= inv_len
             ny_pbr *= inv_len
             nz_pbr *= inv_len
-            h = np.clip(h * 0.50 + bao * 0.50, 0.08, 0.94)
+            h = np.clip(h * (1.0 - ao_weight) + bao * ao_weight, 0.08, 0.94)
     sm_arr = np.full((TILE_SIZE, TILE_SIZE), smooth, dtype=np.float32)
     f0_arr = np.full((TILE_SIZE, TILE_SIZE), f0, dtype=np.float32)
     ps_arr = np.full((TILE_SIZE, TILE_SIZE), porosity_sss, dtype=np.float32)

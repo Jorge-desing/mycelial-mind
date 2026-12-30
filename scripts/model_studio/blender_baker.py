@@ -1103,6 +1103,120 @@ def build_pbr_lookdev_contact_sheet(
     return {"ok": True, "out_png": str(out_path), "rendered": rendered, "size": list(sheet.size)}
 
 
+ARSENAL_LOOKDEV_IDS: tuple[str, ...] = (
+    "synaptic_suppressor",
+    "tide_beacon",
+    "overmind_crown",
+    "quorum_seal",
+    "rift_catalyst",
+    "hive_heart",
+    "overmind_essence",
+    "symbiotic_blade",
+    "enzyme_lance",
+    "neutralizing_spore_launcher",
+    "sovereign_command_staff",
+    "chitin_chestplate",
+)
+
+
+def bake_all_entity_uv_curvatures(
+    bb_root: Path,
+    out_dir: Path,
+    samples: int = 16,
+    skip_existing: bool = False,
+) -> Dict[str, Any]:
+    """Bake 3D Cycles UV edge curvature masks for all root entity .bbmodel files."""
+    targets = list_entity_bbmodels(bb_root)
+    dst = Path(out_dir).resolve()
+    dst.mkdir(parents=True, exist_ok=True)
+    baked: List[str] = []
+    skipped: List[str] = []
+    results: Dict[str, Any] = {}
+    for bb_path in targets:
+        entity_id = bb_path.stem
+        out_curv = dst / f"{entity_id}_curv.png"
+        if skip_existing and out_curv.is_file():
+            with Image.open(out_curv) as im:
+                results[entity_id] = {"skipped": True, "width": im.width, "height": im.height}
+            skipped.append(entity_id)
+            continue
+        res = bake_bbmodel_uv_curvature(bb_path, out_curv, samples=samples, include_hidden=True)
+        results[entity_id] = {
+            "skipped": False,
+            "width": res["width"],
+            "height": res["height"],
+            "cubes_count": res["cubes_count"],
+        }
+        baked.append(entity_id)
+    return {
+        "ok": True,
+        "total": len(targets),
+        "baked": baked,
+        "skipped": skipped,
+        "out_dir": str(dst),
+        "results": results,
+    }
+
+
+def _build_pbr_grid_sheet(
+    targets: List[tuple[str, Path]],
+    out_png: Path,
+    cols: int,
+    size: int,
+    samples: int,
+) -> Dict[str, Any]:
+    rows = max(1, (len(targets) + cols - 1) // cols)
+    pad = 14
+    label_h = 20
+    cell_w = size
+    cell_h = size + label_h
+    sheet = Image.new("RGBA", (pad + cols * (cell_w + pad), pad + rows * (cell_h + pad)), (22, 20, 28, 255))
+    draw = ImageDraw.Draw(sheet)
+    rendered: List[str] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        for idx, (label, bb_path) in enumerate(targets):
+            if not bb_path.is_file():
+                continue
+            cell_png = tmp_dir / f"{label}.png"
+            render_bbmodel_pbr_lookdev(bb_path, cell_png, size=size, samples=samples)
+            col = idx % cols
+            row = idx // cols
+            x0 = pad + col * (cell_w + pad)
+            y0 = pad + row * (cell_h + pad)
+            with Image.open(cell_png) as im:
+                sheet.alpha_composite(im.convert("RGBA"), (x0, y0))
+            draw.text((x0 + 4, y0 + size + 3), label, fill=(235, 232, 224, 255))
+            rendered.append(label)
+    out_path = Path(out_png).resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    return {"ok": True, "out_png": str(out_path), "rendered": rendered, "size": list(sheet.size)}
+
+
+def build_entity_pbr_lookdev_sheet(
+    bb_root: Path,
+    out_png: Path,
+    size: int = 192,
+    samples: int = 16,
+) -> Dict[str, Any]:
+    """Render a 5x4 Cycles Principled BSDF look-dev sheet for all 20 entities."""
+    targets = [(p.stem, p) for p in list_entity_bbmodels(bb_root)]
+    return _build_pbr_grid_sheet(targets, out_png, cols=5, size=size, samples=samples)
+
+
+def build_arsenal_pbr_lookdev_sheet(
+    bb_root: Path,
+    out_png: Path,
+    size: int = 224,
+    samples: int = 20,
+) -> Dict[str, Any]:
+    """Render a 4x3 Cycles Principled BSDF look-dev sheet for 7 relics, 4 weapons, and chitin chestplate."""
+    items_dir = Path(bb_root) / "items"
+    targets = [(item_id, items_dir / f"{item_id}.bbmodel") for item_id in ARSENAL_LOOKDEV_IDS]
+    return _build_pbr_grid_sheet(targets, out_png, cols=4, size=size, samples=samples)
+
+
 def _main() -> int:
     parser = argparse.ArgumentParser(description="Headless Blender 4.x AO/curvature/look-dev baker for .bbmodel files.")
     parser.add_argument("bbmodel", nargs="?", help="Path to .bbmodel file.")
@@ -1111,11 +1225,16 @@ def _main() -> int:
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--include-hidden", action="store_true")
     parser.add_argument("--bake-uv-ao", action="store_true", help="Bake 3D AO onto the .bbmodel UV atlas.")
-    parser.add_argument("--skip-existing", action="store_true", help="Skip already baked entity AO PNGs.")
+    parser.add_argument("--skip-existing", action="store_true", help="Skip already baked entity AO/curvature PNGs.")
     parser.add_argument(
         "--bake-all-entity-ao",
         metavar="OUT_DIR",
         help="Bake Cycles UV AO for all root entity .bbmodel files into OUT_DIR.",
+    )
+    parser.add_argument(
+        "--bake-all-entity-curvatures",
+        metavar="OUT_DIR",
+        help="Bake Cycles UV curvature masks for all root entity .bbmodel files into OUT_DIR.",
     )
     parser.add_argument(
         "--bake-boss-curvatures",
@@ -1137,6 +1256,16 @@ def _main() -> int:
         metavar="OUT_PNG",
         help="Render a 3x3 Cycles Principled BSDF look-dev sheet from unpacked LabPBR 1.3 maps.",
     )
+    parser.add_argument(
+        "--entity-pbr-lookdev-sheet",
+        metavar="OUT_PNG",
+        help="Render a 5x4 Cycles Principled BSDF look-dev sheet for all 20 entities.",
+    )
+    parser.add_argument(
+        "--arsenal-pbr-lookdev-sheet",
+        metavar="OUT_PNG",
+        help="Render a 4x3 Cycles Principled BSDF look-dev sheet for relics, weapons, and armor.",
+    )
     parser.add_argument("--check-blender", action="store_true", help="Print detected Blender path and exit.")
     args = parser.parse_args()
 
@@ -1149,6 +1278,15 @@ def _main() -> int:
         result = bake_all_entity_uv_ao(
             bb_root,
             Path(args.bake_all_entity_ao),
+            samples=args.samples,
+            skip_existing=args.skip_existing,
+        )
+        print(json.dumps(result, indent=2))
+        return 0
+    if args.bake_all_entity_curvatures:
+        result = bake_all_entity_uv_curvatures(
+            bb_root,
+            Path(args.bake_all_entity_curvatures),
             samples=args.samples,
             skip_existing=args.skip_existing,
         )
@@ -1175,6 +1313,24 @@ def _main() -> int:
         result = build_pbr_lookdev_contact_sheet(
             bb_root,
             Path(args.pbr_lookdev_sheet),
+            size=args.size,
+            samples=args.samples,
+        )
+        print(json.dumps(result, indent=2))
+        return 0
+    if args.entity_pbr_lookdev_sheet:
+        result = build_entity_pbr_lookdev_sheet(
+            bb_root,
+            Path(args.entity_pbr_lookdev_sheet),
+            size=args.size,
+            samples=args.samples,
+        )
+        print(json.dumps(result, indent=2))
+        return 0
+    if args.arsenal_pbr_lookdev_sheet:
+        result = build_arsenal_pbr_lookdev_sheet(
+            bb_root,
+            Path(args.arsenal_pbr_lookdev_sheet),
             size=args.size,
             samples=args.samples,
         )

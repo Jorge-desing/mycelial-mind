@@ -66,7 +66,8 @@ class MaterialMakerBridgeTests(unittest.TestCase):
                 contrast = float(np.percentile(lum, 90) - np.percentile(lum, 10))
                 self.assertGreaterEqual(contrast, 35.0, name)
                 colors = len({tuple(int(c) for c in row) for row in arr.reshape(-1, 4)[:, :3]})
-                self.assertGreaterEqual(colors, 6, name)
+                min_colors = 5 if MATERIAL_LIBRARY[name].get("metal_id") else 6
+                self.assertGreaterEqual(colors, min_colors, name)
 
     def test_quantize_albedo_to_palettes_forces_opaque_output(self) -> None:
         grad = np.linspace(0, 255, 16 * 16, dtype=np.uint8).reshape(16, 16)

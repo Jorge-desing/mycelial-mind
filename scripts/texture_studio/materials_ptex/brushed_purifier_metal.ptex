@@ -1,0 +1,88 @@
+{
+  "connections": [
+    { "from": "fbm_brush", "from_port": 0, "to": "colorize_albedo", "to_port": 0 },
+    { "from": "colorize_albedo", "from_port": 0, "to": "Material", "to_port": 0 },
+    { "from": "fbm_brush", "from_port": 0, "to": "colorize_roughness", "to_port": 0 },
+    { "from": "colorize_roughness", "from_port": 0, "to": "Material", "to_port": 2 },
+    { "from": "fbm_brush", "from_port": 0, "to": "normal_map_gen", "to_port": 0 },
+    { "from": "normal_map_gen", "from_port": 0, "to": "Material", "to_port": 4 },
+    { "from": "fbm_brush", "from_port": 0, "to": "Material", "to_port": 6 }
+  ],
+  "label": "Graph",
+  "name": "brushed_purifier_metal",
+  "node_position": { "x": 0, "y": 0 },
+  "nodes": [
+    {
+      "name": "fbm_brush",
+      "node_position": { "x": -340, "y": 0 },
+      "parameters": {
+        "folds": 0,
+        "iterations": 4,
+        "noise": 0,
+        "offset": 0,
+        "persistence": 0.60,
+        "scale_x": 2,
+        "scale_y": 14
+      },
+      "type": "fbm2"
+    },
+    {
+      "name": "colorize_albedo",
+      "node_position": { "x": -30, "y": -140 },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.36, "g": 0.33, "pos": 0.0, "r": 0.31 },
+            { "a": 1, "b": 0.68, "g": 0.64, "pos": 0.52, "r": 0.60 },
+            { "a": 1, "b": 0.94, "g": 0.90, "pos": 1.0, "r": 0.86 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "colorize_roughness",
+      "node_position": { "x": -30, "y": 60 },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.18, "g": 0.18, "pos": 0.0, "r": 0.18 },
+            { "a": 1, "b": 0.38, "g": 0.38, "pos": 1.0, "r": 0.38 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "normal_map_gen",
+      "node_position": { "x": -30, "y": 220 },
+      "parameters": { "param0": 6, "param1": 0.65, "param2": 0, "param4": 1 },
+      "type": "normal_map"
+    },
+    {
+      "export_paths": {},
+      "name": "Material",
+      "node_position": { "x": 280, "y": 0 },
+      "parameters": {
+        "albedo_color": { "a": 1, "b": 1, "g": 1, "r": 1, "type": "Color" },
+        "ao": 1,
+        "depth_scale": 0.14,
+        "emission_energy": 0,
+        "flags_transparent": false,
+        "metallic": 1,
+        "normal": 1,
+        "roughness": 1,
+        "size": 6,
+        "sss": 0
+      },
+      "type": "material"
+    }
+  ],
+  "parameters": {},
+  "shortdesc": "Anisotropic brushed purifier platinum/steel micro-PBR layer for atlas_3d brushed_metal",
+  "type": "graph"
+}

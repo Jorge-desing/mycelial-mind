@@ -62,6 +62,37 @@ def _apply_baked_material(name: str, block_dir: str, pbr_dir: str | None) -> boo
     return True
 
 
+def _apply_baked_pbr_only(
+    name: str,
+    pbr_dir: str | None,
+    height_map: np.ndarray | None = None,
+    emissive_mask: np.ndarray | None = None,
+    emissive_level: int = 190,
+) -> bool:
+    """Apply pre-baked Material Maker LabPBR 1.3 (_n/_s) while keeping the pixel-art albedo intact."""
+    if pbr_dir is None:
+        return True
+    from PIL import Image
+
+    normal_path = os.path.join(BAKED_MATERIALS_DIR, f"{name}_n.png")
+    spec_path = os.path.join(BAKED_MATERIALS_DIR, f"{name}_s.png")
+    if not (os.path.isfile(normal_path) and os.path.isfile(spec_path)):
+        return False
+    os.makedirs(pbr_dir, exist_ok=True)
+    with Image.open(normal_path) as im_n:
+        norm_arr = np.asarray(im_n.convert("RGBA"), dtype=np.uint8).copy()
+    if height_map is not None and height_map.shape == norm_arr.shape[:2] and int(norm_arr[..., 3].min()) == int(norm_arr[..., 3].max()):
+        norm_arr[..., 3] = np.clip(np.round(np.clip(height_map, 0.15, 1.0) * 255.0), 16, 255).astype(np.uint8)
+    save_rgba(norm_arr, os.path.join(pbr_dir, f"{name}_n.png"))
+    with Image.open(spec_path) as im_s:
+        spec_arr = np.asarray(im_s.convert("RGBA"), dtype=np.uint8).copy()
+    if emissive_mask is not None and emissive_mask.shape == spec_arr.shape[:2]:
+        # Per LabPBR 1.3 spec, alpha=255 means zero emission; 0..254 encodes emissive strength.
+        spec_arr[..., 3] = np.where(emissive_mask, np.uint8(emissive_level), spec_arr[..., 3])
+    save_rgba(spec_arr, os.path.join(pbr_dir, f"{name}_s.png"))
+    return True
+
+
 def _save_pbr_pair(
     pbr_dir: str | None,
     name: str,
@@ -351,8 +382,10 @@ def generate_blocks(block_dir: str, pbr_dir: str | None = None) -> None:
                     rbb = np.where((sdf_circle(xx, yy, sx * 0.49 + rx, sy * 0.49 + ry, 0.045) <= 0.0)[..., None], PALETTES["chitin_bone"][6], rbb)
             plate_height = np.maximum(plate_height, np.clip(0.62 - plate * 0.30, 0.0, 1.0))
     save_rgba(rbb, os.path.join(block_dir, "reinforced_bio_barrier.png"))
-    _save_pbr_pair(pbr_dir, "reinforced_bio_barrier", np.where(rbb_energy, -0.35, 0.30 - plate_height * 0.5), MATERIALS["CHITIN_BONE"],
-                   height_map=np.clip(plate_height + np.where(rbb_energy, 0.10, 0.0), 0.2, 1.0), emissive_mask=rbb_energy)
+    rbb_pom = np.clip(plate_height + np.where(rbb_energy, 0.10, 0.0), 0.2, 1.0)
+    if not _apply_baked_pbr_only("reinforced_bio_barrier", pbr_dir, height_map=rbb_pom, emissive_mask=rbb_energy):
+        _save_pbr_pair(pbr_dir, "reinforced_bio_barrier", np.where(rbb_energy, -0.35, 0.30 - plate_height * 0.5), MATERIALS["CHITIN_BONE"],
+                       height_map=rbb_pom, emissive_mask=rbb_energy)
 
     # 6) bioluminescent_mycelial_cap (16x16 cutout cross: lavender mushroom cap + Poisson spore spots + ivory stem)
     d_stem = sdf_box(xx, yy, 0.0, 0.35, 0.16, 0.45)
@@ -605,8 +638,10 @@ def generate_blocks(block_dir: str, pbr_dir: str | None = None) -> None:
         for sx in (-0.52, 0.52):
             pillar_side = np.where((sdf_circle(xx, yy, sx, sy + 0.14, 0.045) <= 0.0)[..., None], PALETTES["mutant_amber"][5], pillar_side)
     save_rgba(pillar_side, os.path.join(block_dir, "chitin_pillar_side.png"))
-    _save_pbr_pair(pbr_dir, "chitin_pillar_side", 0.25 - pillar_side_l * 0.34, MATERIALS["CHITIN_BONE"],
-                   height_map=np.clip(0.38 + 0.42 * flute, 0.2, 1.0))
+    pillar_pom = np.clip(0.38 + 0.42 * flute, 0.2, 1.0)
+    if not _apply_baked_pbr_only("chitin_pillar_side", pbr_dir, height_map=pillar_pom):
+        _save_pbr_pair(pbr_dir, "chitin_pillar_side", 0.25 - pillar_side_l * 0.34, MATERIALS["CHITIN_BONE"],
+                       height_map=pillar_pom)
 
     if not _apply_baked_material("chitin_pillar_top", block_dir, pbr_dir):
         d_ptop = sdf_onion(sdf_circle(xx, yy, 0.0, 0.0, 0.62), 0.14)

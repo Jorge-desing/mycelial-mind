@@ -77,8 +77,10 @@ class ArtPipelineIntegrationTests(unittest.TestCase):
     def test_check_art_pipeline_passes_ci_safe_audit(self) -> None:
         status = get_art_pipeline_status()
         self.assertEqual(status["entity_ao"], {"present": 20, "expected": 20})
+        self.assertEqual(status["entity_curvatures"], {"present": 20, "expected": 20})
         self.assertEqual(status["boss_curvatures"], {"present": 3, "expected": 3})
-        self.assertEqual(status["material_library"], {"present": 4, "expected": 4})
+        self.assertEqual(status["material_library"], {"present": 8, "expected": 8})
+        self.assertEqual(len(status["contact_sheets"]["present"]), 5)
         report = check_art_pipeline()
         self.assertTrue(report["ok"], report["errors"])
         self.assertEqual(report["errors"], [])
