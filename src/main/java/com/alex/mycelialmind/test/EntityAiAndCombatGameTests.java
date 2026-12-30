@@ -3699,7 +3699,7 @@ public final class EntityAiAndCombatGameTests {
             timeoutTicks = 120)
     public static void hiveMindOrder2CascadeShockNewHabitsAndHtnCampaignFeedbackWorkEndToEnd(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 14, 0, 14);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -2, 14, -2, 14);
         HiveMindSavedData hive = resetHive(level);
         var tracker = PurificationZoneTracker.get(level);
         BlockPos origin = helper.absolutePos(new BlockPos(4, 2, 4));

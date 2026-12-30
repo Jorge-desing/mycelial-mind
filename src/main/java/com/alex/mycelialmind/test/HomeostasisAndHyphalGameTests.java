@@ -764,7 +764,7 @@ public final class HomeostasisAndHyphalGameTests {
             templateNamespace = MycelialMind.MODID,
             template = "empty",
             batch = "hyphal_route_veins",
-            timeoutTicks = 200)
+            timeoutTicks = 400)
     public static void hyphalEcosystemPurificationAcousticsRemissionAndCodexWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 24, -10, 14);
@@ -778,7 +778,8 @@ public final class HomeostasisAndHyphalGameTests {
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
                         entityChunksReady(level, base.east(9), 10),
-                        "Hyphal ecosystem arena chunks must be entity-ticking"))
+                        "Hyphal ecosystem arena chunks must be entity-ticking: "
+                                + describeUnreadyEntityChunks(level, base.east(9), 10)))
                 .thenExecute(() -> {
                     HiveMindSavedData hive = resetHive(level);
                     PurificationZoneTracker.get(level).clearAll();
@@ -1446,7 +1447,7 @@ public final class HomeostasisAndHyphalGameTests {
             timeoutTicks = 240)
     public static void hyphalVoxelShapeSlabWaterCurrentAndLocalizedTensionSnapWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 8, 22, -2, 12);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 8, 22, -4, 12);
         BlockPos slabBase = helper.absolutePos(new BlockPos(12, 10, 2));
         BlockPos waterBase = slabBase.south(5);
         BlockPos snapBase = slabBase.east(5);
@@ -1554,7 +1555,7 @@ public final class HomeostasisAndHyphalGameTests {
             timeoutTicks = 240)
     public static void hyphalRootedLooseTipThigmotropicReanchorsOutsideProtectedZone(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 24, 38, -2, 12);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 24, 38, -4, 12);
         PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
         BlockPos freeBase = helper.absolutePos(new BlockPos(28, 10, 2));
         BlockPos protectedBase = freeBase.south(6);
@@ -1618,7 +1619,7 @@ public final class HomeostasisAndHyphalGameTests {
             timeoutTicks = 240)
     public static void hyphalAnastomosisLoopSurvivesSingleCutWhileOrphanBranchWithers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 14, 10, 26);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 14, 8, 26);
         BlockPos base = helper.absolutePos(new BlockPos(2, 10, 14));
         BlockPos trunkAStart = base;
         BlockPos trunkAEnd = base.east(3);
@@ -1697,7 +1698,7 @@ public final class HomeostasisAndHyphalGameTests {
     public static void hyphalTendonResistsBareHandCauterizesWithLightOrFireAndAcceptsSymbioticGraft(
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 10, 26, 12, 26);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 10, 26, 10, 26);
         BlockPos base = helper.absolutePos(new BlockPos(14, 10, 16));
         BlockPos tendonEnd = base.east(5);
         BlockPos expBase = base.south(4);
@@ -1858,7 +1859,7 @@ public final class HomeostasisAndHyphalGameTests {
     public static void hyphalDynamicMorphologyHysteresisSnareArterialHealAndCauterizedTendonWork(
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 36, 52);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 16, 30, 52);
         BlockPos base = helper.absolutePos(new BlockPos(4, 10, 40));
         BlockPos tendonEnd = base.east(5);
         BlockPos artBase = base.south(4);
@@ -2016,7 +2017,7 @@ public final class HomeostasisAndHyphalGameTests {
     public static void hyphalMorphologyNetworkSynergiesPrimedTendonArterialRelayAndDualPurgeWork(
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 54, 70);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 16, 48, 70);
         BlockPos base = helper.absolutePos(new BlockPos(4, 10, 58));
         BlockPos artBase = base.south(4);
         BlockPos purgeBase = base.south(8);
@@ -2148,7 +2149,7 @@ public final class HomeostasisAndHyphalGameTests {
             timeoutTicks = 260)
     public static void hyphalSporangialHarvestBurstTendonWhiplashAndNbtPersistenceWork(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 72, 88);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 16, 66, 88);
         BlockPos base = helper.absolutePos(new BlockPos(4, 10, 76));
         BlockPos whipBase = base.south(4);
         BlockPos nbtBase = base.south(8);
@@ -2302,7 +2303,7 @@ public final class HomeostasisAndHyphalGameTests {
             timeoutTicks = 120)
     public static void hyphalVerletV5MorphologyPhysicsAndStrainLimitWorkInWorld(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> forcedChunks = forceArenaChunks(helper, 0, 16, 90, 106);
+        List<ChunkPos> forcedChunks = forceArenaChunks(helper, -4, 16, 84, 106);
         BlockPos base = helper.absolutePos(new BlockPos(4, 10, 94));
         BlockPos sporangialBase = base.south(4);
         BlockPos whipBase = base.south(8);
