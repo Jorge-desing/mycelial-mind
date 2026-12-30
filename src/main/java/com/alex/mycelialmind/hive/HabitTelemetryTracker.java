@@ -316,20 +316,54 @@ public final class HabitTelemetryTracker {
 
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ServerLevel) {
-            LAST_MOVEMENT_CHECK.clear();
-            LAST_ADHESIVE_TICK.clear();
-            LAST_MEDIC_TICK.clear();
-            LAST_BASTION_HIT.clear();
-            LAST_SIEGE_ABSORPTION.clear();
-            LAST_SHADOW_HIT.clear();
-            LAST_SHIELD_TICK.clear();
-            LAST_SHIELD_BREAK.clear();
-            LAST_AERIAL_TICK.clear();
-            LAST_TRAP_HIT.clear();
-            LAST_TRAP_FIRE_RES.clear();
-            lastCachePruneTick = Long.MIN_VALUE;
+        if (event.getLevel() instanceof ServerLevel serverLevel
+                && serverLevel.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
+            clearAllThrottleCaches();
         }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        clearAllThrottleCaches();
+    }
+
+    public static void clearPlayer(UUID playerId) {
+        if (playerId == null) {
+            return;
+        }
+        LAST_MOVEMENT_CHECK.remove(playerId);
+        LAST_ADHESIVE_TICK.remove(playerId);
+        LAST_MEDIC_TICK.remove(playerId);
+        LAST_BASTION_HIT.remove(playerId);
+        LAST_SIEGE_ABSORPTION.remove(playerId);
+        LAST_SHADOW_HIT.remove(playerId);
+        LAST_SHIELD_TICK.remove(playerId);
+        LAST_SHIELD_BREAK.remove(playerId);
+        LAST_AERIAL_TICK.remove(playerId);
+        LAST_TRAP_HIT.remove(playerId);
+        LAST_TRAP_FIRE_RES.remove(playerId);
+    }
+
+    public static boolean hasTrackedPlayer(UUID playerId) {
+        return playerId != null
+                && (LAST_MOVEMENT_CHECK.containsKey(playerId)
+                        || LAST_ADHESIVE_TICK.containsKey(playerId)
+                        || LAST_SHIELD_TICK.containsKey(playerId));
+    }
+
+    private static void clearAllThrottleCaches() {
+        LAST_MOVEMENT_CHECK.clear();
+        LAST_ADHESIVE_TICK.clear();
+        LAST_MEDIC_TICK.clear();
+        LAST_BASTION_HIT.clear();
+        LAST_SIEGE_ABSORPTION.clear();
+        LAST_SHADOW_HIT.clear();
+        LAST_SHIELD_TICK.clear();
+        LAST_SHIELD_BREAK.clear();
+        LAST_AERIAL_TICK.clear();
+        LAST_TRAP_HIT.clear();
+        LAST_TRAP_FIRE_RES.clear();
+        lastCachePruneTick = Long.MIN_VALUE;
     }
 
     private static long globalGameTime(ServerLevel level) {

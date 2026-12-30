@@ -2422,4 +2422,41 @@ public final class HomeostasisAndHyphalGameTests {
                     helper.succeed();
                 });
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "lifecycle_cache_isolation")
+    public static void dimensionUnloadPreservesOverworldPlayerThrottleCachesTest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos floorPos = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(floorPos, Blocks.STONE.defaultBlockState());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(floorPos.getX() + 0.5D, floorPos.getY() + 1.0D, floorPos.getZ() + 0.5D);
+        try {
+            com.alex.mycelialmind.hive.HyphalSiegeDirector.recordPlayerRouteFootstep(level, player);
+            helper.assertTrue(
+                    com.alex.mycelialmind.hive.HyphalSiegeDirector.hasTrackedPlayer(player.getUUID()),
+                    "Player footstep must populate HyphalSiegeDirector route cache.");
+
+            ServerLevel nether = level.getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+            if (nether != null) {
+                com.alex.mycelialmind.hive.HyphalSiegeDirector.onLevelUnload(
+                        new net.neoforged.neoforge.event.level.LevelEvent.Unload(nether));
+                com.alex.mycelialmind.hive.HabitTelemetryTracker.onLevelUnload(
+                        new net.neoforged.neoforge.event.level.LevelEvent.Unload(nether));
+                helper.assertTrue(
+                        com.alex.mycelialmind.hive.HyphalSiegeDirector.hasTrackedPlayer(player.getUUID()),
+                        "Unloading Nether must not wipe Overworld player route caches.");
+            }
+
+            com.alex.mycelialmind.hive.HyphalSiegeDirector.clearPlayer(player.getUUID());
+            com.alex.mycelialmind.hive.HabitTelemetryTracker.clearPlayer(player.getUUID());
+            helper.assertTrue(
+                    !com.alex.mycelialmind.hive.HyphalSiegeDirector.hasTrackedPlayer(player.getUUID()),
+                    "clearPlayer must evict player from HyphalSiegeDirector.");
+            helper.succeed();
+        } finally {
+            com.alex.mycelialmind.hive.HyphalSiegeDirector.clearPlayer(player.getUUID());
+            com.alex.mycelialmind.hive.HabitTelemetryTracker.clearPlayer(player.getUUID());
+            level.removeBlock(floorPos, false);
+        }
+    }
 }

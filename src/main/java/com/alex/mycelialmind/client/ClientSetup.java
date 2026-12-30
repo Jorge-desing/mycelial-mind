@@ -786,12 +786,19 @@ public final class ClientSetup {
             }
         }
 
+        @SubscribeEvent
+        public static void onClientLoggingOut(
+                net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+            resetClientSessionState();
+        }
+
         private static void resetClientSessionState() {
             ClientHiveCache.clear();
             ClientSymbiosisCache.clear();
             ClientDiplomacyCache.clear();
             ClientDiscoveryCache.clear();
             ClientExpeditionCache.clear();
+            com.alex.mycelialmind.network.ClientColonyCache.reset();
             com.alex.mycelialmind.network.ClientCycleCache.clear();
             com.alex.mycelialmind.client.hud.DiegeticToastManager.clear();
             com.alex.mycelialmind.client.screen.ClientUnreadCodexTracker.clear();
@@ -801,10 +808,13 @@ public final class ClientSetup {
             com.alex.mycelialmind.client.hud.BioScannerHudOverlay.resetAnimationState();
             CACHED_THERMAL_CYSTS.clear();
             CACHED_THERMAL_TURRETS.clear();
+            CACHED_THERMAL_NEXUSES.clear();
             CACHED_THERMAL_VAULTS.clear();
             CACHED_THERMAL_VEINS.clear();
             CACHED_THERMAL_BLIND_SPOTS.clear();
             CACHED_THERMAL_UPDRAFTS.clear();
+            CACHED_GARDEN_FLORA.clear();
+            gardenScanTick = 0;
             cystScanTick = 0;
             clientSessionActive = false;
         }
@@ -1087,6 +1097,7 @@ public final class ClientSetup {
         private static void clearSynapticVisionCachesIfNeeded() {
             if (CACHED_THERMAL_CYSTS.isEmpty()
                     && CACHED_THERMAL_TURRETS.isEmpty()
+                    && CACHED_THERMAL_NEXUSES.isEmpty()
                     && CACHED_THERMAL_VAULTS.isEmpty()
                     && CACHED_THERMAL_VEINS.isEmpty()
                     && CACHED_THERMAL_BLIND_SPOTS.isEmpty()
@@ -1096,11 +1107,13 @@ public final class ClientSetup {
             }
             CACHED_THERMAL_CYSTS.clear();
             CACHED_THERMAL_TURRETS.clear();
+            CACHED_THERMAL_NEXUSES.clear();
             CACHED_THERMAL_VAULTS.clear();
             CACHED_THERMAL_VEINS.clear();
             CACHED_THERMAL_BLIND_SPOTS.clear();
             CACHED_THERMAL_UPDRAFTS.clear();
             CACHED_GARDEN_FLORA.clear();
+            gardenScanTick = 0;
             cystScanTick = 0;
         }
 

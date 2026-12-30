@@ -76,15 +76,14 @@ public final class HiveCycleDirector {
         HiveCampaignProgressData campaign = HiveCampaignProgressData.get(level);
         campaign.migrateWorld(level);
         if (actor != null
+                && !actor.isCreative()
                 && !actor.getAbilities().instabuild
                 && !campaign.isOpen(HiveCampaignProgressData.Gate.CYCLE)
                 && !campaign.has(HiveCampaignProgressData.Evidence.EXPEDITION_COMPLETED)) {
-            if (actor != null) {
-                actor.displayClientMessage(
-                        Component.translatable("message.mycelialmind.campaign_cycle_locked")
-                                .withStyle(ChatFormatting.YELLOW),
-                        true);
-            }
+            actor.displayClientMessage(
+                    Component.translatable("message.mycelialmind.campaign_cycle_locked")
+                            .withStyle(ChatFormatting.YELLOW),
+                    true);
             return false;
         }
         if (cycles.isCycleActive()) {

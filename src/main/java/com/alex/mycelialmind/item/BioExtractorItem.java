@@ -40,7 +40,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -314,7 +313,7 @@ public class BioExtractorItem extends Item {
         return level.registryAccess()
                 .lookup(Registries.ENCHANTMENT)
                 .flatMap(lookup -> lookup.get(ModEnchantments.SYNAPTIC_HARVEST))
-                .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, stack))
+                .map(stack::getEnchantmentLevel)
                 .orElse(0);
     }
 
@@ -341,7 +340,7 @@ public class BioExtractorItem extends Item {
             int harvestLevel = context.registries()
                     .lookup(Registries.ENCHANTMENT)
                     .flatMap(lookup -> lookup.get(ModEnchantments.SYNAPTIC_HARVEST))
-                    .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, stack))
+                    .map(stack::getEnchantmentLevel)
                     .orElse(0);
             if (harvestLevel > 0) {
                 int maxHpPct = Math.round(ModEnchantments.computeSynapticHarvestMaxHealthRatio(

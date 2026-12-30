@@ -22,8 +22,9 @@ public record EnclaveDirectoryRequestPayload(int page) implements CustomPacketPa
 
     public static void handleOnServer(EnclaveDirectoryRequestPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player)
-                EnclaveDirectoryPayload.sendPage(player, payload.page());
+            if (context.player() instanceof ServerPlayer player) {
+                EnclaveDirectoryPayload.sendPage(player, Math.max(0, payload.page()));
+            }
         });
     }
 
