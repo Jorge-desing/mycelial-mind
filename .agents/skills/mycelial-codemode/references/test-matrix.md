@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`375` JUnit, `259` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`376` JUnit, `259` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -20,7 +20,7 @@ Mapa canónico de las suites actuales del repositorio (`375` JUnit, `259` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**375** tests en **28** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**376** tests en **28** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 

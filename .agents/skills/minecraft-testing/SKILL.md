@@ -9,7 +9,7 @@ description: >-
 
 # Minecraft Testing & Headless QA Strategy (Mycelial Mind)
 
-Usa esta skill para elegir la capa de prueba adecuada en **futuras funciones y cambios existentes**, diseñar y mantener pruebas unitarias headless (`src/test/java`, `28` archivos / `305` tests en `32` suites XML), reglas `ArchUnit`, integridad DataGen/compatibilidad, mutación `pitest`, microbenchmarks JMH (`src/jmh/java`, `20` `@Benchmark`) y suites Python de los studios.
+Usa esta skill para elegir la capa de prueba adecuada en **futuras funciones y cambios existentes**, diseñar y mantener pruebas unitarias headless (`src/test/java`, `28` archivos / `376` tests en `28` suites XML), reglas `ArchUnit`, integridad DataGen/compatibilidad, mutación `pitest`, microbenchmarks JMH (`src/jmh/java`, `20` `@Benchmark`) y suites Python de los studios.
 
 ## 1. Routing Boundaries
 
@@ -47,7 +47,7 @@ Consultar [references/test-layouts.md](references/test-layouts.md) para el mapa 
 
 ## 4. ArchUnit, DataGen Integrity, Pitest & JMH
 
-- **`MycelialArchitectureTest`:** usa `importModClasses()` (`build/classes/java/main`) y listas prefiltradas en `@BeforeAll` (`compatClasses`, `nonCompatClasses`, `nonMixinClasses`, `nonDatagenClasses`, `nonGameTestClasses`). Mantén este patrón si añades reglas.
+- **`MycelialArchitectureTest`:** usa `importModClasses()` (`build/classes/java/main`) y listas prefiltradas en `@BeforeAll` (`compatClasses`, `nonCompatClasses`, `nonMixinClasses`, `nonDatagenClasses`, `nonGameTestClasses`), además de exigir que todo `PacketDistributor.sendToPlayer(...)` pase por `ModNetworking.sendToPlayerIfReady`/`sendToAllReady`/`sendToPlayersInLevelReady`. Mantén este patrón si añades reglas.
 - **`DataGenIntegrityTest`:** verifica cobertura `100%` bloques -> blockstate/loot e ítems -> item_model, validez JSON y `0` duplicados entre `src/generated/resources/` y `src/main/resources/`. Ejecuta `runData` antes si modificaste providers.
 - **JMH (`src/jmh/java`):** ejecuta con filtro (`jmh_include="HomeostasisMap"`) para evitar suites largas innecesarias.
 - **Pitest:** se carga perezosamente solo al invocar la tarea `pitest`; inspecciona el reporte con `get_latest_pitest_report()`.
