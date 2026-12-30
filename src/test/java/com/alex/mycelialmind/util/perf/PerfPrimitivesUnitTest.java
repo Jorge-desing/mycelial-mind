@@ -115,22 +115,6 @@ class PerfPrimitivesUnitTest {
     }
 
     @Test
-    void packedSectionIndexRoundTripsAll4096LocalCoordinates() {
-        assertEquals(4096, PackedSectionIndex.SECTION_VOLUME);
-        for (int y = 0; y < 16; y++) {
-            for (int z = 0; z < 16; z++) {
-                for (int x = 0; x < 16; x++) {
-                    int packed = PackedSectionIndex.pack(x, y, z);
-                    assertTrue(packed >= 0 && packed < PackedSectionIndex.SECTION_VOLUME);
-                    assertEquals(x, PackedSectionIndex.unpackX(packed));
-                    assertEquals(y, PackedSectionIndex.unpackY(packed));
-                    assertEquals(z, PackedSectionIndex.unpackZ(packed));
-                }
-            }
-        }
-    }
-
-    @Test
     void packedColorArgbRoundTripsChannelsAndNormalizedFloats() {
         int color = PackedColorArgb.pack(0xAB, 0x12, 0x34, 0x56);
         assertEquals(0xAB123456, color);

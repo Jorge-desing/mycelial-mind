@@ -213,12 +213,6 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
                 .orElseGet(() -> new SynthesisResult(ItemStack.EMPTY, -1, null));
     }
 
-    public void consumeInputsForSynthesis() {
-        consumeInputIngredientsOnly();
-        outputInputsConsumed = false;
-        refreshOutputSlot();
-    }
-
     public void finishManualOutputTake() {
         if (!outputInputsConsumed) consumeInputIngredientsOnly();
         outputInputsConsumed = !inventory.getStackInSlot(SLOT_OUTPUT).isEmpty();
@@ -279,10 +273,6 @@ public class SynapticBenchBlockEntity extends TieredStationBlockEntity implement
             refreshOutputSlot();
         }
         return extracted;
-    }
-
-    public boolean isOutputInputsConsumed() {
-        return outputInputsConsumed;
     }
 
     public void dropContents() {

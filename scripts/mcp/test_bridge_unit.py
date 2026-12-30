@@ -1128,13 +1128,13 @@ class BridgeAsyncAndLockTests(unittest.IsolatedAsyncioTestCase):
     def test_hive_ai_overview_snapshot_and_routing_cover_perf_primitives_and_jmh(self) -> None:
         ai_ov = server.get_hive_ai_overview()
         self.assertTrue(ai_ov["ok"])
-        self.assertGreaterEqual(ai_ov["perf_primitives_count"], 9)
+        self.assertGreaterEqual(ai_ov["perf_primitives_count"], 8)
         self.assertIn("BitMaskedList", ai_ov["perf_primitives"])
         snap1_res = server.capture_audit_snapshot("b1")
         snap2_res = server.capture_audit_snapshot("b2")
         self.assertTrue(snap1_res["ok"] and snap2_res["ok"])
         snap1 = snap1_res["snapshot"]
-        self.assertGreaterEqual(snap1["perf_primitives_count"], 9)
+        self.assertGreaterEqual(snap1["perf_primitives_count"], 8)
         self.assertGreaterEqual(snap1["jmh_benchmarks_count"], 20)
         server._AUDIT_SNAPSHOTS["b2"]["perf_primitives_count"] += 2
         server._AUDIT_SNAPSHOTS["b2"]["jmh_benchmarks_count"] += 1

@@ -134,15 +134,6 @@ public class PlayerDiplomacyData implements INBTSerializable<CompoundTag> {
         this.betrayalCooldownTicks = Math.max(0, ticks);
     }
 
-    public void tickTimers() {
-        if (truceTicks > 0) {
-            truceTicks--;
-        }
-        if (betrayalCooldownTicks > 0) {
-            betrayalCooldownTicks--;
-        }
-    }
-
     /**
      * Triggered when a player attacks an allied/pact strain mob or breaks Cryptic Truce.
      */
