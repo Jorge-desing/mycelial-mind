@@ -65,13 +65,13 @@ Estas técnicas aparecieron repetidamente en la literatura y repositorios de *ag
 
 ## 4. Plan Priorizado de Adopción (100% Gratuito / Local)
 
-| Prioridad | Acción concreta | Esfuerzo | Beneficio |
-| --- | --- | --- | --- |
-| **P1 (Inmediato)** | Añadir módulo puro `reference_analyzer.py` en `scripts/texture_studio/` (inspirado en `pixel-mcp`): extracción de paleta **Oklab** (*k-means* / *median-cut*), mapa de bordes y sugerencia de rampas desde `docs/media/v2.5.0/` con pruebas unitarias. | Bajo | Acelera iteraciones de nuevos mobs/bloques/armaduras alineando `minecraft-imagegen` con `texture_studio`. |
-| **P2 (Corto plazo)** | Incorporar un modo de *cuantización y etiquetado semántico LabPBR* para texturas exportadas manualmente desde **Blockbench Desktop** hacia `texture_studio` (preservando `_n`/`_s` nítidos y verificando `Non-Color`). | Bajo–Medio | Permite alternar entre pintura interactiva en Blockbench y validación/PBR automático sin perder calidad. |
-| **P3 (Corto plazo)** | Revisar e integrar selectivamente reglas de `minecraft-resource-pack` (`Jahrome907/minecraft-agent-skills`) directamente desde GitHub verificado si el mod amplía fuentes (`font/`), shaders core o overlays de *resource pack*. | Bajo | Cierra el único hueco de *skills* de assets no cubierto por nuestros 4 Studios. |
-| **P4 (Opcional)** | Evaluar **Material Maker + `Tool-MaterialMaker-MCP`** (solo si se busca autoría nodal interactiva de nuevos biomas/bloques de `deep_mycelium`), exportando a `16×16`/`64×64` con un conversor LabPBR 1.3. | Medio | Grafos procedurales reutilizables (`.ptex`) editables por agentes sin depender de scripts raster desde cero. |
-| **P5 (Opcional)** | Evaluar **Blender headless (`blender-agent-kit`)** exclusivamente para *baking* de AO/silueta en futuros jefes o bloques monumentales antes de trasladar la geometría optimizada a `model_studio`. | Medio–Alto | Útil solo cuando la complejidad orgánica supere la comodidad de `model_defs.py` + Blockbench. |
+| Prioridad | Estado | Acción concreta | Esfuerzo | Beneficio |
+| --- | --- | --- | --- | --- |
+| **P1** | **COMPLETADO** (`bd747ccf` / `813c1a65` / `17f2d76b`) | `scripts/texture_studio/reference_analyzer.py` (`kmeans`/`median_cut`/`octree` en Oklab, `bayer4`/`floyd`, Scharr 3×3, CLI `--analyze-ref`, `reference_palette_audit.json` + `reference_swatch_sheet.png`). | Bajo | Alinea `docs/media/v2.5.0/` con `PALETTES` de `texture_studio`. |
+| **P2** | **COMPLETADO** (`bd747ccf` / `813c1a65` / `17f2d76b`) | `scripts/texture_studio/labpbr_tools.py` (`pack_labpbr_from_albedo`, `validate_labpbr_directory`, `Non-Color` `sRGB`/`gAMA`, CLI `--pack-pbr`, guardia de **cobertura 100% difusa** con `171` pares en `--check --pbr`). | Bajo–Medio | Validación y empaquetado LabPBR 1.3 automático sin pérdida de nitidez. |
+| **P3** | **COMPLETADO** | Reglas `1.21.1` de `minecraft-resource-pack` (`Jahrome907/minecraft-agent-skills`) auditadas directamente desde GitHub e integradas en `.agents/skills/mycelial-texture-studio/SKILL.md` (§4: `pack_format: 34`, `atlases/`, `font/`, frontera Iris/OptiFine, `.png.mcmeta`) sin crear una skill redundante. | Bajo | Cierra el único hueco de contrato de resource pack sin duplicar skills. |
+| **P4** | **OPCIONAL / DIFERIDO** | Evaluar **Material Maker + `Tool-MaterialMaker-MCP`** (no instalado en este equipo) solo si se requiere autoría nodal interactiva de nuevos biomas/bloques de `deep_mycelium`. | Medio | Grafos procedurales `.ptex` reutilizables convertibles a LabPBR 1.3. |
+| **P5** | **OPCIONAL / DIFERIDO** | Evaluar **Blender headless (`blender-agent-kit`)** (no instalado en este equipo) exclusivamente para *baking* de AO/silueta en futuros jefes o bloques monumentales. | Medio–Alto | Útil solo cuando la complejidad orgánica supere `model_defs.py` + Blockbench. |
 
 ---
 

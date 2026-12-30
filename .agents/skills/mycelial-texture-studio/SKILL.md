@@ -48,6 +48,16 @@ Fallback por consola en Windows (JDK 21 obligatorio):
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"; .\gradlew.bat build
 ```
 
+## 4. Contrato de Resource Pack (1.21.1 / NeoForge)
+
+Reglas consolidadas de `minecraft-resource-pack` (`Jahrome907/minecraft-agent-skills`) adaptadas a **Mycelial Mind**:
+
+- **`pack.mcmeta` (`pack_format: 34`):** usar exclusivamente `pack_format: 34` en Minecraft `1.21.1` (no `min_format`/`max_format`, reservados a formatos `>= 65`); los packs integrados opcionales se registran vía `AddPackFindersEvent`.
+- **Atlas (`assets/minecraft/atlases/blocks.json`):** propiedad exclusiva de DataGen (`MycelialSpriteSourceProvider` en `src/generated/resources/`); prohibido duplicar un `blocks.json` estático en `src/main/resources/`.
+- **Fuentes (`assets/mycelialmind/font/`):** proveedores `bitmap`/`space` con codepoints privados (`\uE000..\uF8FF`) y `ascent`/`height` explícitos para glifos diegéticos de HUD/Códice; verificar que las rutas de textura omitan `.png`.
+- **Shaders y compatibilidad (`Iris` / `OptiFine`):** mantener los mapas **LabPBR 1.3** (`_n.png`/`_s.png`) en espacio *Non-Color* (sin chunks `sRGB`/`gAMA`) y agnósticos al shaderpack; nunca asumir formatos exclusivos de OptiFine CIT o Iris como contrato vanilla.
+- **Emparejamiento `.png.mcmeta`:** todo archivo `*.png.mcmeta` debe tener su `*.png` homónimo en el mismo directorio (`build_textures.py --check --pbr`).
+
 ## CodeMode (Ejecución Rápida)
 
 - **Recurso MCP:** `mycelial://skills/mycelial-texture-studio`
