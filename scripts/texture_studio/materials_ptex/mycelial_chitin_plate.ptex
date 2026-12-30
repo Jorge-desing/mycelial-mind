@@ -1,0 +1,145 @@
+{
+  "connections": [
+    {
+      "from": "voronoi_base",
+      "from_port": 0,
+      "to": "colorize_albedo",
+      "to_port": 0
+    },
+    {
+      "from": "colorize_albedo",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 0
+    },
+    {
+      "from": "voronoi_base",
+      "from_port": 0,
+      "to": "colorize_roughness",
+      "to_port": 0
+    },
+    {
+      "from": "colorize_roughness",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 2
+    },
+    {
+      "from": "voronoi_base",
+      "from_port": 0,
+      "to": "normal_map_gen",
+      "to_port": 0
+    },
+    {
+      "from": "normal_map_gen",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 4
+    },
+    {
+      "from": "voronoi_base",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 6
+    }
+  ],
+  "label": "Graph",
+  "name": "mycelial_chitin_plate",
+  "node_position": {
+    "x": 0,
+    "y": 0
+  },
+  "nodes": [
+    {
+      "name": "voronoi_base",
+      "node_position": {
+        "x": -320,
+        "y": 0
+      },
+      "parameters": {
+        "intensity": 1.0,
+        "randomness": 0.65,
+        "scale_x": 4,
+        "scale_y": 4,
+        "stretch_x": 1.0,
+        "stretch_y": 1.0
+      },
+      "type": "voronoi"
+    },
+    {
+      "name": "colorize_albedo",
+      "node_position": {
+        "x": -40,
+        "y": -140
+      },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.133, "g": 0.118, "pos": 0.0, "r": 0.149 },
+            { "a": 1, "b": 0.227, "g": 0.204, "pos": 0.55, "r": 0.251 },
+            { "a": 1, "b": 0.627, "g": 0.557, "pos": 1.0, "r": 0.643 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "colorize_roughness",
+      "node_position": {
+        "x": -40,
+        "y": 60
+      },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.38, "g": 0.38, "pos": 0.0, "r": 0.38 },
+            { "a": 1, "b": 0.68, "g": 0.68, "pos": 1.0, "r": 0.68 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "normal_map_gen",
+      "node_position": {
+        "x": -40,
+        "y": 220
+      },
+      "parameters": {
+        "param0": 6,
+        "param1": 1.0,
+        "param2": 0,
+        "param4": 1
+      },
+      "type": "normal_map"
+    },
+    {
+      "export_paths": {},
+      "name": "Material",
+      "node_position": {
+        "x": 300,
+        "y": 0
+      },
+      "parameters": {
+        "albedo_color": { "a": 1, "b": 1, "g": 1, "r": 1, "type": "Color" },
+        "ao": 1,
+        "depth_scale": 0.2,
+        "emission_energy": 0,
+        "flags_transparent": false,
+        "metallic": 0,
+        "normal": 1,
+        "roughness": 1,
+        "size": 6,
+        "sss": 0
+      },
+      "type": "material"
+    }
+  ],
+  "parameters": {},
+  "shortdesc": "Procedural mycelial chitin plate starter graph for LabPBR 1.3 export",
+  "type": "graph"
+}

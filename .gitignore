@@ -35,6 +35,7 @@ logs/
 dist/
 artifacts/
 .tools/
+material_maker_*_windows/
 .mct/
 repo/
 

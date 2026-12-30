@@ -300,7 +300,7 @@ def convert_standard_pbr_directory(
     roughness = _load_optional_png(_find_pbr_map(src, ("roughness", "rough", "r")), size, "L")
     metallic = _load_optional_png(_find_pbr_map(src, ("metallic", "metal", "metalness", "m")), size, "L")
     ao = _load_optional_png(_find_pbr_map(src, ("ao", "ambient_occlusion", "occlusion")), size, "L")
-    height = _load_optional_png(_find_pbr_map(src, ("height", "disp", "displacement", "bump")), size, "L")
+    height = _load_optional_png(_find_pbr_map(src, ("height", "depth", "disp", "displacement", "bump")), size, "L")
     emissive = _load_optional_png(_find_pbr_map(src, ("emissive", "emission", "glow")), size, "L")
 
     normal_rgba, spec_rgba, _ = convert_standard_pbr_to_labpbr(
