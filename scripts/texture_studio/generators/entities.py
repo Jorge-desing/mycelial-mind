@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 from ..compositor import apply_emissive_bloom, channels_to_labpbr_s, normals_to_labpbr
-from ..labpbr_tools import blend_baked_ao, pack_labpbr_from_albedo
+from ..labpbr_tools import blend_baked_ao, blend_baked_curvature, pack_labpbr_from_albedo
 from ..palette_oklab import PALETTES, hex_to_rgb01, oklab_to_rgb, rgb_to_oklab
 from ..sdf_engine import (
     bayer_quantize,
@@ -126,7 +126,6 @@ def _save_entity_pbr(
         if baked_arr.shape == ao.shape:
             ao = blend_baked_ao(ao, baked_arr, weight=0.65)
     pom = np.clip(0.22 + height * 0.78, 0.15, 1.0).astype(np.float32)
-    save_rgba(normals_to_labpbr(nx, ny, nz, ao=ao, height_map=pom), os.path.join(pbr_dir, f"{name}_n.png"))
 
     emis_alpha = emis[..., 3].astype(np.float32) / 255.0
     smoothness = np.clip(
@@ -135,6 +134,16 @@ def _save_entity_pbr(
         0.0,
         0.96,
     ).astype(np.float32) * alpha_mask
+
+    baked_curv_path = os.path.join(os.path.dirname(__file__), "..", "baked_ao", f"{base_species}_curv.png")
+    if os.path.isfile(baked_curv_path):
+        with Image.open(baked_curv_path) as curv_im:
+            curv_arr = np.asarray(curv_im.convert("L"), dtype=np.float32)
+        if curv_arr.shape == smoothness.shape:
+            smoothness, pom = blend_baked_curvature(smoothness, pom, curv_arr)
+            smoothness = smoothness * alpha_mask
+
+    save_rgba(normals_to_labpbr(nx, ny, nz, ao=ao, height_map=pom), os.path.join(pbr_dir, f"{name}_n.png"))
     f0 = np.where(metal_mask > 0.5, 0.92, 0.05).astype(np.float32)
     porosity_sss = np.where(sss_mask > 0.5, 0.55 + 0.20 * height, 0.10).astype(np.float32) * alpha_mask
     emissive = np.clip(emis_alpha * 0.95, 0.0, 1.0).astype(np.float32)

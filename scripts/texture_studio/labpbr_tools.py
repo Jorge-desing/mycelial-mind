@@ -330,3 +330,80 @@ def blend_baked_ao(procedural_ao: np.ndarray, baked_ao: np.ndarray, weight: floa
     baked = _to_gray01(baked_ao)
     w = float(np.clip(weight, 0.0, 1.0))
     return np.clip(proc * ((1.0 - w) + w * baked), 0.15, 1.0).astype(np.float32)
+
+
+def blend_baked_curvature(
+    smoothness: np.ndarray,
+    height: np.ndarray,
+    baked_curv_l: np.ndarray,
+    edge_smooth_boost: float = 0.14,
+    edge_height_boost: float = 0.10,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Modulate LabPBR smoothness and POM height from a 3D Blender curvature mask (128 = neutral)."""
+    sm = np.clip(np.asarray(smoothness, dtype=np.float32), 0.0, 1.0)
+    ht = np.clip(np.asarray(height, dtype=np.float32), 0.0, 1.0)
+    curv_signed = (_to_gray01(baked_curv_l) - 0.5) * 2.0  # -1 cavity .. +1 exposed edge
+    out_sm = np.clip(sm + curv_signed * float(edge_smooth_boost), 0.05, 0.98).astype(np.float32)
+    out_ht = np.clip(ht + curv_signed * float(edge_height_boost), 0.05, 0.98).astype(np.float32)
+    return out_sm, out_ht
+
+
+def unpack_labpbr_to_standard_pbr(
+    normal_rgba: np.ndarray,
+    specular_rgba: np.ndarray,
+) -> Dict[str, np.ndarray]:
+    """Unpack LabPBR 1.3 (_n, _s) maps into standard PBR images for Blender Cycles Principled BSDF."""
+    n = np.asarray(normal_rgba, dtype=np.uint8)
+    s = np.asarray(specular_rgba, dtype=np.uint8)
+    if n.ndim != 3 or n.shape[2] < 4 or s.ndim != 3 or s.shape[2] < 4:
+        raise ValueError(f"Expected HxWx4 LabPBR arrays, got {n.shape} and {s.shape}")
+    if n.shape[:2] != s.shape[:2]:
+        raise ValueError(f"LabPBR size mismatch: normal={n.shape[:2]} vs specular={s.shape[:2]}")
+
+    nx = (n[..., 0].astype(np.float32) / 255.0) * 2.0 - 1.0
+    ny = (n[..., 1].astype(np.float32) / 255.0) * 2.0 - 1.0
+    nz = np.sqrt(np.clip(1.0 - nx * nx - ny * ny, 0.0, 1.0))
+    normal_rgb = np.stack(
+        [
+            n[..., 0],
+            n[..., 1],
+            np.clip(np.round((nz * 0.5 + 0.5) * 255.0), 0, 255).astype(np.uint8),
+        ],
+        axis=-1,
+    )
+    ao = n[..., 2].copy()
+    height = n[..., 3].copy()
+    roughness = (255 - s[..., 0]).astype(np.uint8)
+    metallic = np.where((s[..., 1] >= 230) & (s[..., 1] <= 254), 255, 0).astype(np.uint8)
+    # Per LabPBR 1.3 spec, alpha=255 encodes zero emission (sentinel value).
+    emissive = np.where(s[..., 3] == 255, 0, s[..., 3]).astype(np.uint8)
+    return {
+        "normal": normal_rgb,
+        "ao": ao,
+        "height": height,
+        "roughness": roughness,
+        "metallic": metallic,
+        "emissive": emissive,
+    }
+
+
+def unpack_labpbr_files(
+    normal_path: Path,
+    spec_path: Path,
+    out_dir: Path,
+    prefix: str,
+) -> Dict[str, str]:
+    """Read LabPBR 1.3 _n.png / _s.png files and write Cycles-ready standard PBR PNGs."""
+    with Image.open(normal_path) as im_n, Image.open(spec_path) as im_s:
+        n_arr = np.asarray(im_n.convert("RGBA"), dtype=np.uint8)
+        s_arr = np.asarray(im_s.convert("RGBA"), dtype=np.uint8)
+    maps = unpack_labpbr_to_standard_pbr(n_arr, s_arr)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    paths: Dict[str, str] = {}
+    for key, arr in maps.items():
+        dest = out / f"{prefix}_{key}.png"
+        mode = "RGB" if arr.ndim == 3 else "L"
+        Image.fromarray(arr, mode=mode).save(dest)
+        paths[key] = str(dest)
+    return paths

@@ -264,7 +264,7 @@ mcp = FastMCP(
         "get_registered_content, get_hive_ai_overview, get_mixin_overview, list_gametests, list_unit_tests, list_jmh_benchmarks, "
         "list_datapack_content, get_gradle_config, list_skills, get_skill_guide('mycelial-codemode'), "
         "validate_skills, audit_codemode_sync; "
-        "(3) Studios & Visual QA: run_model_studio, run_texture_studio, run_particle_studio, run_sound_studio, "
+        "(3) Studios & Visual QA: run_model_studio, run_texture_studio, run_art_pipeline, run_particle_studio, run_sound_studio, "
         "inspect_sound_event, audit_sound_masking, run_codex_studio, run_structure_studio, get_uv_manifest, audit_mod_assets, check_visual_regression, "
         "check_structure_visual_regression, get_latest_structure_visual_smoke; "
         "(4) Build/Suites/Quality/Cache/Reports: manage_verify_cache, package_dist, run_gradle_task (incl. check/jar/spotlessApply/spotlessCheck/pmdMain/pmdTest/cpdCheck/cpdTestCheck/cpdProductionCheck/rewriteDryRun/rewriteRun/archTest/jmhClasses/runJmh/runVoxelJmh/runPerfJmh + jmh_include + gradle_home='auto|global|local' + lock, TLS JKS --no-daemon, and offline global cache fallbacks), run_clean_slop_check, run_verify_mod, "

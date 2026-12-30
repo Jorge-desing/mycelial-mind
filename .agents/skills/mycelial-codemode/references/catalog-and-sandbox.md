@@ -2,8 +2,8 @@
 
 ## 0. Identidad y nombres
 
-- El bridge registra **98 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
-- `get_schema` resuelve las 98 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
+- El bridge registra **99 herramientas** (`get_bridge_health()["tool_count"]`) y las expone con CodeMode detrás de **3 meta-herramientas**: `search`, `get_schema`, `execute`.
+- `get_schema` resuelve las 99 del catálogo **y** las 3 meta-herramientas (un `get_schema` propio, `MycelialCodeMode`, fusiona ambas listas); solo responde `Tools not found` para nombres inexistentes. Dentro de `execute` solo existe `call_tool`, no los meta-tools.
 - `list_tool_tags()` devuelve `{"ok", "tags", "tagged_tools"}`; un tool puede pertenecer a varias etiquetas.
 
 ## 1. Etiquetas semánticas (miembros reales)
@@ -16,7 +16,7 @@
 | `registry` | 2 | `get_registered_content`, `list_datapack_content` |
 | `hive` | 5 | `get_hive_ai_overview`, `get_live_hive_status`, `get_live_colony_status`, `get_live_mind_status`, `get_live_epigenetics_status` |
 | `skills` | 13 | `list_skills`, `get_skill_guide`, `validate_skills`, `audit_codemode_sync`, `diagnose_symptom`, `get_diagnostics_guide`, `route_skills`, `run_modding_dod`, `run_worldgen_dod`, `run_testing_dod`, `run_commands_dod`, `run_imagegen_dod`, `run_skill_dod` |
-| `studios` | 10 | `run_model_studio`, `run_texture_studio`, `run_particle_studio`, `run_sound_studio`, `inspect_sound_event`, `audit_sound_masking`, `run_codex_studio`, `run_structure_studio`, `get_uv_manifest`, `audit_mod_assets` |
+| `studios` | 11 | `run_model_studio`, `run_texture_studio`, `run_particle_studio`, `run_sound_studio`, `inspect_sound_event`, `audit_sound_masking`, `run_codex_studio`, `run_structure_studio`, `get_uv_manifest`, `audit_mod_assets`, `run_art_pipeline` |
 | `assets` | 3 | `inspect_sound_event`, `audit_sound_masking`, `run_imagegen_dod` |
 | `blockbench` | 9 | `call_blockbench_tool`, `capture_blockbench_screenshot`, `export_blockbench_java_block`, `get_blockbench_status`, `inspect_blockbench_contact_sheet`, `list_blockbench_models`, `list_blockbench_tools`, `open_blockbench_model`, `validate_blockbench_model` |
 | `structures` | 4 | `run_structure_studio`, `check_structure_visual_regression`, `get_latest_structure_visual_smoke`, `run_worldgen_dod` |
@@ -108,7 +108,7 @@ return await call_tool("diff_audit_snapshots", {"before_label": "before", "after
 | Recurso | Tipo | Contenido |
 | --- | --- | --- |
 | `mycelial://bridge/health` | JSON | `get_bridge_health()` (incluye `instance_id`/`pid`/uptime, `gradle_lock` y aviso de reinicio) |
-| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 98 herramientas |
+| `mycelial://bridge/tools` | JSON | `{count, tools:[{name, tags}]}` de las 99 herramientas |
 | `mycelial://bridge/tags` | JSON | `list_tool_tags()` |
 | `mycelial://repo/status` | JSON | `await get_repo_status(include_worktrees=False)` (rama, HEAD, dirty) |
 | `mycelial://mixins/overview` | JSON | `get_mixin_overview()` (paridad JSON ↔ `mixin/**/*.java` y `neoforge.mods.toml`) |

@@ -18,6 +18,7 @@ __all__ = [
     "_build_studio_cli_args",
     "run_model_studio",
     "run_texture_studio",
+    "run_art_pipeline",
     "run_particle_studio",
     "run_sound_studio",
     "inspect_sound_event",
@@ -129,6 +130,30 @@ async def run_texture_studio(
         "scripts/texture_studio/tests",
         check_only=check_only,
         run_tests=run_tests,
+    )
+
+
+@_s._tool(tags={"studios"})
+async def run_art_pipeline(mode: str = "check") -> dict[str, Any]:
+    """Run or audit the bidirectional P4 (Material Maker) <-> P5 (Blender Cycles) art pipeline.
+
+    Args:
+        mode: One of 'check' (CI-safe audit), 'status', 'bake_p4', 'bake_p5', or 'full'.
+    """
+    flag_map = {
+        "check": "--check",
+        "status": "--status",
+        "bake_p4": "--bake-p4",
+        "bake_p5": "--bake-p5",
+        "full": "--full",
+    }
+    flag = flag_map.get(mode)
+    if flag is None:
+        return {"ok": False, "error": f"Invalid mode '{mode}'. Expected one of {sorted(flag_map)}."}
+    return await _s._run_subprocess_async(
+        [sys.executable, "scripts/texture_studio/art_pipeline.py", flag],
+        cwd=_s.REPO_ROOT,
+        timeout_secs=300,
     )
 
 

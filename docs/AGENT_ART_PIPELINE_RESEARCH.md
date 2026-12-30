@@ -75,7 +75,15 @@ Estas técnicas aparecieron repetidamente en la literatura y repositorios de *ag
 
 ---
 
-## 5. Referencias Verificadas en Esta Sesión
+## 5. Integración Bidireccional P4 ↔ P5 ↔ CodeMode (Completada)
+
+- **P5 → P4 (Máscaras 3D Cycles → LabPBR 1.3):** `scripts/model_studio/blender_baker.py` hornea **AO 3D UV (`20/20` entidades)** y **Curvatura 3D UV** (`ShaderNodeBevel` + `AO` para los 3 jefes: `spore_behemoth_curv.png`, `hive_core_curv.png`, `apex_matriarch_curv.png` en `scripts/texture_studio/baked_ao/`). `entities.py` fusiona AO en `_n.png` (`blend_baked_ao`, incluidas las 5 castas de `colony_symbiont`) y curvatura en suavidad/POM (`blend_baked_curvature`), dejando intacto el albedo vanilla.
+- **P4 → P5 (LabPBR 1.3 → Cycles `Principled BSDF` Look-Dev):** `labpbr_tools.py` incorpora `unpack_labpbr_to_standard_pbr` / `unpack_labpbr_files` (normal Z, AO, altura, rugosidad invertida, metal `230..254`, centinela emisivo `255 → 0`) para renderizar en `blender_baker.py` la hoja `3×3` `scripts/model_studio/exports/pbr_lookdev_contact_sheet.png` (3 jefes, 2 mayores y 4 bloques monumentales) con iluminación de estudio de 3 puntos y filtrado `Closest`.
+- **Orquestador y CodeMode:** `scripts/texture_studio/art_pipeline.py` (`--status`, `--check`, `--bake-p4`, `--bake-p5`, `--full`) y la herramienta FastMCP `run_art_pipeline(mode="check"|"status"|"bake_p4"|"bake_p5"|"full")` unifican auditoría CI-safe y ejecución local completa.
+
+---
+
+## 6. Referencias Verificadas en Esta Sesión
 
 - Blockbench MCP: `github.com/sosadly/blockbench-mcp`, `github.com/enfpdev/blockbench-mcp` (y nuestro plugin activo `jasonjgardner/blockbench-mcp-plugin v1.11.0`).
 - Pixel Art / Aseprite MCP: `github.com/willibrandon/pixel-mcp`, `github.com/diivi/aseprite-mcp`, `github.com/letsagents/aseprite-mcp`, `github.com/SpriteRelay/aseprite-mcp`.
