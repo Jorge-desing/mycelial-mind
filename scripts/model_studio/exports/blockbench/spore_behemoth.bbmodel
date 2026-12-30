@@ -14463,6 +14463,141 @@
               "uuid": "24b1c7dc-222e-5fc1-9ab8-46e3d2c0cd38"
             }
           ]
+        },
+        "08cc1541-0c58-588b-8f32-618c5cc583a9": {
+          "name": "phase2_volcanic_pauldrons",
+          "type": "bone",
+          "keyframes": [
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.0,
+              "interpolation": "smooth",
+              "uuid": "a9d6224b-4288-5f5f-abf1-ed745eae4e44"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.05",
+                  "y": "1.03",
+                  "z": "1.05"
+                }
+              ],
+              "time": 1.0,
+              "interpolation": "smooth",
+              "uuid": "1e99b513-c885-57e6-8a12-14759293ad18"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 2.0,
+              "interpolation": "smooth",
+              "uuid": "b7c59ff8-bf5e-581e-8392-c5ea34bbd0f2"
+            }
+          ]
+        },
+        "d04ed323-6540-5463-b379-5baf678569c4": {
+          "name": "phase2_sternum_reactor",
+          "type": "bone",
+          "keyframes": [
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.0,
+              "interpolation": "smooth",
+              "uuid": "da5c6161-be6f-5774-aa5c-bc0da9b17728"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.05",
+                  "y": "1.03",
+                  "z": "1.05"
+                }
+              ],
+              "time": 1.0,
+              "interpolation": "smooth",
+              "uuid": "6b1382a2-e241-58e7-a984-e6441a41b2fe"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 2.0,
+              "interpolation": "smooth",
+              "uuid": "3b5f44c7-b1ee-5689-b693-4b3cc4a724fa"
+            }
+          ]
+        },
+        "7c719b7a-59aa-5ca9-93a7-b879016dba06": {
+          "name": "phase2_dorsal_vent_crown",
+          "type": "bone",
+          "keyframes": [
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.0,
+              "interpolation": "smooth",
+              "uuid": "940e66b4-f597-5935-a7da-06c57222554a"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.05",
+                  "y": "1.03",
+                  "z": "1.05"
+                }
+              ],
+              "time": 1.0,
+              "interpolation": "smooth",
+              "uuid": "73b5f396-33b5-5db9-b50a-f45a8d1e7cb5"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 2.0,
+              "interpolation": "smooth",
+              "uuid": "11397c8f-34fe-5cf1-a78e-2dd33eb2fe38"
+            }
+          ]
         }
       }
     },
@@ -15557,6 +15692,180 @@
               "time": 0.9,
               "interpolation": "smooth",
               "uuid": "3b55aef3-8277-5b48-98db-870e5d9b63bc"
+            }
+          ]
+        },
+        "08cc1541-0c58-588b-8f32-618c5cc583a9": {
+          "name": "phase2_volcanic_pauldrons",
+          "type": "bone",
+          "keyframes": [
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.0,
+              "interpolation": "smooth",
+              "uuid": "b4cabfaf-af37-57a6-b7e3-9cc01dec05b5"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.14",
+                  "y": "1.08",
+                  "z": "1.14"
+                }
+              ],
+              "time": 0.25,
+              "interpolation": "smooth",
+              "uuid": "27037a40-3f42-566f-871b-cfe58f12d20b"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.08",
+                  "y": "1.18",
+                  "z": "1.08"
+                }
+              ],
+              "time": 0.45,
+              "interpolation": "smooth",
+              "uuid": "d2727ff1-c47f-5bb0-b49a-6ec80e988be9"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.9,
+              "interpolation": "smooth",
+              "uuid": "62c152ce-c7f8-5519-b946-284f24e74dc4"
+            }
+          ]
+        },
+        "d04ed323-6540-5463-b379-5baf678569c4": {
+          "name": "phase2_sternum_reactor",
+          "type": "bone",
+          "keyframes": [
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.0,
+              "interpolation": "smooth",
+              "uuid": "20d05e1e-382e-57e8-b4e6-cdf5410d4ee6"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.14",
+                  "y": "1.08",
+                  "z": "1.14"
+                }
+              ],
+              "time": 0.25,
+              "interpolation": "smooth",
+              "uuid": "a559b6e8-916f-5583-b1a8-1d5c2866c7f0"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.08",
+                  "y": "1.18",
+                  "z": "1.08"
+                }
+              ],
+              "time": 0.45,
+              "interpolation": "smooth",
+              "uuid": "cf8fa74e-225e-5fd3-a4b1-dd807209d0c1"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.9,
+              "interpolation": "smooth",
+              "uuid": "fdfe9545-9675-5701-b61b-3a13ba273031"
+            }
+          ]
+        },
+        "7c719b7a-59aa-5ca9-93a7-b879016dba06": {
+          "name": "phase2_dorsal_vent_crown",
+          "type": "bone",
+          "keyframes": [
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.0,
+              "interpolation": "smooth",
+              "uuid": "819ba9c6-c1b3-5b7b-a965-1cc5b94db580"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.14",
+                  "y": "1.08",
+                  "z": "1.14"
+                }
+              ],
+              "time": 0.25,
+              "interpolation": "smooth",
+              "uuid": "b7cfcf02-14ba-5d17-af4e-524ce6c6a684"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.08",
+                  "y": "1.18",
+                  "z": "1.08"
+                }
+              ],
+              "time": 0.45,
+              "interpolation": "smooth",
+              "uuid": "bf537f94-8a7a-5982-81cb-fa6eb284fe42"
+            },
+            {
+              "channel": "scale",
+              "data_points": [
+                {
+                  "x": "1.0",
+                  "y": "1.0",
+                  "z": "1.0"
+                }
+              ],
+              "time": 0.9,
+              "interpolation": "smooth",
+              "uuid": "174d87a4-2d6a-51a5-854c-13a6e7553fda"
             }
           ]
         }

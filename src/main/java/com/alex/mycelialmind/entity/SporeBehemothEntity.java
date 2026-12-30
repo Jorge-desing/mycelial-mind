@@ -12,6 +12,7 @@ import com.alex.mycelialmind.entity.projectile.AcidSpitProjectile;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCarapaceProfile;
+import com.alex.mycelialmind.hive.BossPhaseOrganPolicy;
 import com.alex.mycelialmind.hive.EcosystemSynergyEngine;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.network.HiveSyncPayload;
@@ -255,7 +256,45 @@ public class SporeBehemothEntity extends MycelialBossMob {
             }
         }
 
+        // Phase 2 volcanic vent crown & sternum reactor telemetry
+        if (getBehemothPhase() >= 2 && this.tickCount % 6 == 0) {
+            if (BossPhaseOrganPolicy.isBehemothThermalOrganActive(
+                    getBehemothPhase(), isCarapaceBroken(), isBossStaggered())) {
+                serverLevel.sendParticles(
+                        ModParticles.HIVE_EMBER.get(),
+                        this.getX(),
+                        this.getY() + 2.9D,
+                        this.getZ(),
+                        3,
+                        0.45D,
+                        0.25D,
+                        0.45D,
+                        0.03D);
+            } else if (isCarapaceBroken()) {
+                serverLevel.sendParticles(
+                        ModParticles.CHITIN_SHARD.get(),
+                        this.getX(),
+                        this.getY() + 1.8D,
+                        this.getZ(),
+                        2,
+                        0.55D,
+                        0.3D,
+                        0.55D,
+                        0.05D);
+            }
+        }
+
         tickBossCombatStateMachine(serverLevel, this.getTarget(), getBehemothPhase());
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        float scaledAmount = amount;
+        if (!this.level().isClientSide() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            scaledAmount *= BossPhaseOrganPolicy.behemothIncomingDamageScale(
+                    getBehemothPhase(), isCarapaceBroken(), isBossStaggered());
+        }
+        return super.hurt(source, scaledAmount);
     }
 
     private void enterPhaseTwo(ServerLevel level) {

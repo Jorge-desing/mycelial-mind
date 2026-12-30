@@ -13,6 +13,7 @@ import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCarapaceProfile;
+import com.alex.mycelialmind.hive.BossPhaseOrganPolicy;
 import com.alex.mycelialmind.hive.DamageTelemetryTracker;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveSynergy;
@@ -280,6 +281,49 @@ public class HiveCoreBossEntity extends MycelialBossMob {
             rotateOverloadSynergy();
             serverLevel.playSound(
                     null, this.blockPosition(), ModSounds.HIVE_MUTATE_TIER2.get(), SoundSource.HOSTILE, 1.0F, 1.15F);
+        }
+
+        // Phase 3 Overmind Crown & Nadir Spear synaptic resonance
+        int extraCooldownDecay = BossPhaseOrganPolicy.hiveCoreExtraCooldownDecay(
+                getBossPhase(), isCarapaceBroken(), isBossStaggered(), this.tickCount);
+        if (extraCooldownDecay > 0) {
+            advanceAttackCooldowns(extraCooldownDecay);
+        }
+        if (getBossPhase() >= 3 && this.tickCount % 6 == 0) {
+            if (BossPhaseOrganPolicy.isHiveCoreResonanceOrganActive(
+                    getBossPhase(), isCarapaceBroken(), isBossStaggered())) {
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        this.getX(),
+                        this.getY() + 3.4D,
+                        this.getZ(),
+                        2,
+                        0.4D,
+                        0.2D,
+                        0.4D,
+                        0.02D);
+                serverLevel.sendParticles(
+                        ModParticles.SYNAPSE_SPARK.get(),
+                        this.getX(),
+                        this.getY() + 0.4D,
+                        this.getZ(),
+                        1,
+                        0.2D,
+                        0.15D,
+                        0.2D,
+                        0.02D);
+            } else if (isCarapaceBroken()) {
+                serverLevel.sendParticles(
+                        ModParticles.CHITIN_SHARD.get(),
+                        this.getX(),
+                        this.getY() + 2.2D,
+                        this.getZ(),
+                        2,
+                        0.45D,
+                        0.3D,
+                        0.45D,
+                        0.04D);
+            }
         }
 
         // Symbiotic node healing (Phase 1 & 3)

@@ -13,6 +13,7 @@ import com.alex.mycelialmind.entity.projectile.AcidSpitProjectile;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossAttackId;
 import com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCarapaceProfile;
+import com.alex.mycelialmind.hive.BossPhaseOrganPolicy;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
 import com.alex.mycelialmind.hive.HiveSynergy;
 import com.alex.mycelialmind.network.HiveSyncPayload;
@@ -261,6 +262,23 @@ public class ApexMatriarchEntity extends MycelialBossMob {
             enterPhaseThree(serverLevel);
         }
 
+        // Phase 3 Imperial Aureole & Reliquary Bloom choir telemetry
+        if (getMatriarchPhase() >= 3
+                && this.tickCount % 6 == 0
+                && BossPhaseOrganPolicy.isMatriarchChoirOrganActive(
+                        getMatriarchPhase(), isCarapaceBroken(), isBossStaggered())) {
+            serverLevel.sendParticles(
+                    ModParticles.TIDE_MOTE.get(),
+                    this.getX(),
+                    this.getY() + 3.2D,
+                    this.getZ(),
+                    2,
+                    0.55D,
+                    0.25D,
+                    0.55D,
+                    0.02D);
+        }
+
         tickBossCombatStateMachine(serverLevel, this.getTarget(), getMatriarchPhase());
     }
 
@@ -488,9 +506,12 @@ public class ApexMatriarchEntity extends MycelialBossMob {
                 null, BlockPos.containing(center), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.40F, 0.72F);
         AABB box = new AABB(
                 center.x - 5.5D, center.y - 2.0D, center.z - 5.5D, center.x + 5.5D, center.y + 3.0D, center.z + 5.5D);
+        float choirScale = BossPhaseOrganPolicy.matriarchPsychicDamageScale(
+                getMatriarchPhase(), isCarapaceBroken(), isBossStaggered());
         for (LivingEntity victim : serverLevel.getEntitiesOfClass(
                 LivingEntity.class, box, e -> !(e instanceof MycelialMob) && e.isAlive())) {
-            victim.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.PSYCHIC_SURGE, this, this), 7.5F);
+            victim.hurt(
+                    ModDamageTypes.source(serverLevel, ModDamageTypes.PSYCHIC_SURGE, this, this), 7.5F * choirScale);
             victim.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 140, 1));
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
         }
@@ -503,11 +524,14 @@ public class ApexMatriarchEntity extends MycelialBossMob {
                 null, this.blockPosition(), ModSounds.APEX_MATRIARCH_WAIL.get(), SoundSource.HOSTILE, 1.55F, 0.88F);
         serverLevel.playSound(
                 null, this.blockPosition(), ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 1.35F, 0.62F);
+        float choirScale = BossPhaseOrganPolicy.matriarchPsychicDamageScale(
+                getMatriarchPhase(), isCarapaceBroken(), isBossStaggered());
         for (LivingEntity victim : serverLevel.getEntitiesOfClass(
                 LivingEntity.class,
                 this.getBoundingBox().inflate(7.6D),
                 e -> !(e instanceof MycelialMob) && e.isAlive())) {
-            victim.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.PSYCHIC_SURGE, this, this), 8.5F);
+            victim.hurt(
+                    ModDamageTypes.source(serverLevel, ModDamageTypes.PSYCHIC_SURGE, this, this), 8.5F * choirScale);
             victim.addEffect(new MobEffectInstance(ModEffects.MYCELIAL_INFECTION, 160, 1));
         }
     }

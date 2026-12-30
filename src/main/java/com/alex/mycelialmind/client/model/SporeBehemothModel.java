@@ -576,6 +576,14 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
             bossPhase = behemoth.getBehemothPhase();
         }
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
+        var bossOrganState = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.IDLE;
+        float bossOrganProg = 0.0F;
+        boolean bossOrganDisabled = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialBossMob organBoss) {
+            bossOrganState = organBoss.getCombatState();
+            bossOrganProg = organBoss.getStateProgress();
+            bossOrganDisabled = organBoss.isCarapaceBroken() || organBoss.isBossStaggered();
+        }
         float br_torso = 1.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.025F * 1.0F;
         this.torso.xScale = br_torso;
         this.torso.zScale = br_torso;
@@ -602,8 +610,78 @@ public class SporeBehemothModel<T extends Entity> extends EntityModel<T> {
         this.clawForearm.xRot = 0.0F - 0.35F + Mth.sin(ageInTicks * 0.10F + 1.2F) * 0.12F + attackSwing * 0.55F;
         this.phase2ThoraxRidges.visible = bossPhase >= 2;
         this.phase2VolcanicPauldrons.visible = bossPhase >= 2;
+        if (bossOrganDisabled) {
+            this.phase2VolcanicPauldrons.xRot = 0.0F + 0.34F;
+            this.phase2VolcanicPauldrons.xScale = 1.0F;
+            this.phase2VolcanicPauldrons.yScale = 0.88F;
+            this.phase2VolcanicPauldrons.zScale = 1.0F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            float vSwell_phase2VolcanicPauldrons = 1.0F + 0.14F * bossOrganProg;
+            this.phase2VolcanicPauldrons.xScale = vSwell_phase2VolcanicPauldrons;
+            this.phase2VolcanicPauldrons.yScale = 1.0F + 0.08F * bossOrganProg;
+            this.phase2VolcanicPauldrons.zScale = vSwell_phase2VolcanicPauldrons;
+            this.phase2VolcanicPauldrons.xRot =
+                    0.0F - 0.12F * bossOrganProg + Mth.sin(ageInTicks * 0.9F + 1.6F) * 0.04F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.phase2VolcanicPauldrons.xScale = 1.08F;
+            this.phase2VolcanicPauldrons.yScale = 1.18F;
+            this.phase2VolcanicPauldrons.zScale = 1.08F;
+            this.phase2VolcanicPauldrons.xRot = 0.0F - 0.20F;
+        } else {
+            float vBreath_phase2VolcanicPauldrons = 1.0F + Mth.sin(ageInTicks * 0.14F + 1.6F) * 0.05F * 1.0F;
+            this.phase2VolcanicPauldrons.xScale = vBreath_phase2VolcanicPauldrons;
+            this.phase2VolcanicPauldrons.yScale = 1.0F + Mth.sin(ageInTicks * 0.14F + 1.6F) * 0.03F * 1.0F;
+            this.phase2VolcanicPauldrons.zScale = vBreath_phase2VolcanicPauldrons;
+            this.phase2VolcanicPauldrons.xRot = 0.0F;
+        }
         this.phase2SternumReactor.visible = bossPhase >= 2;
+        if (bossOrganDisabled) {
+            this.phase2SternumReactor.xRot = 0.0F + 0.34F;
+            this.phase2SternumReactor.xScale = 1.0F;
+            this.phase2SternumReactor.yScale = 0.88F;
+            this.phase2SternumReactor.zScale = 1.0F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            float vSwell_phase2SternumReactor = 1.0F + 0.14F * bossOrganProg;
+            this.phase2SternumReactor.xScale = vSwell_phase2SternumReactor;
+            this.phase2SternumReactor.yScale = 1.0F + 0.08F * bossOrganProg;
+            this.phase2SternumReactor.zScale = vSwell_phase2SternumReactor;
+            this.phase2SternumReactor.xRot = 0.0F - 0.12F * bossOrganProg + Mth.sin(ageInTicks * 0.9F + 0.9F) * 0.04F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.phase2SternumReactor.xScale = 1.08F;
+            this.phase2SternumReactor.yScale = 1.18F;
+            this.phase2SternumReactor.zScale = 1.08F;
+            this.phase2SternumReactor.xRot = 0.0F - 0.20F;
+        } else {
+            float vBreath_phase2SternumReactor = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.9F) * 0.05F * 1.0F;
+            this.phase2SternumReactor.xScale = vBreath_phase2SternumReactor;
+            this.phase2SternumReactor.yScale = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.9F) * 0.03F * 1.0F;
+            this.phase2SternumReactor.zScale = vBreath_phase2SternumReactor;
+            this.phase2SternumReactor.xRot = 0.0F;
+        }
         this.phase2DorsalVentCrown.visible = bossPhase >= 2;
+        if (bossOrganDisabled) {
+            this.phase2DorsalVentCrown.xRot = 0.0F + 0.34F;
+            this.phase2DorsalVentCrown.xScale = 1.0F;
+            this.phase2DorsalVentCrown.yScale = 0.88F;
+            this.phase2DorsalVentCrown.zScale = 1.0F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            float vSwell_phase2DorsalVentCrown = 1.0F + 0.14F * bossOrganProg;
+            this.phase2DorsalVentCrown.xScale = vSwell_phase2DorsalVentCrown;
+            this.phase2DorsalVentCrown.yScale = 1.0F + 0.08F * bossOrganProg;
+            this.phase2DorsalVentCrown.zScale = vSwell_phase2DorsalVentCrown;
+            this.phase2DorsalVentCrown.xRot = 0.0F - 0.12F * bossOrganProg + Mth.sin(ageInTicks * 0.9F + 0.2F) * 0.04F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.phase2DorsalVentCrown.xScale = 1.08F;
+            this.phase2DorsalVentCrown.yScale = 1.18F;
+            this.phase2DorsalVentCrown.zScale = 1.08F;
+            this.phase2DorsalVentCrown.xRot = 0.0F - 0.20F;
+        } else {
+            float vBreath_phase2DorsalVentCrown = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.2F) * 0.05F * 1.0F;
+            this.phase2DorsalVentCrown.xScale = vBreath_phase2DorsalVentCrown;
+            this.phase2DorsalVentCrown.yScale = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.2F) * 0.03F * 1.0F;
+            this.phase2DorsalVentCrown.zScale = vBreath_phase2DorsalVentCrown;
+            this.phase2DorsalVentCrown.xRot = 0.0F;
+        }
         this.eliteSiegeCrown.visible = isEliteRank;
         this.rightLeg.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F) * 1.1F * limbSwingAmount * 1.0F;
         this.leftLeg.xRot = 0.0F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.1F * limbSwingAmount * 1.0F;

@@ -16,6 +16,7 @@ ANIM_ROLES = frozenset({
     "petal_flare", "shield_plate", "rotor_spin", "drill_spin",
     "tendril_sway", "tail_chain", "mantle_wing_r", "mantle_wing_l",
     "float_bob", "leech_wave",
+    "boss_organ_vent", "boss_organ_spire", "boss_organ_wing_r", "boss_organ_wing_l",
 })
 
 
@@ -118,6 +119,7 @@ def emit_java_model(model: ModelDef) -> str:
         "piston_pump"
     })
     uses_aggro = bool(roles_present & {"combat_arm_r", "combat_arm_l", "mantis_arm_r", "mantis_arm_l"})
+    uses_boss_organ = bool(roles_present & {"boss_organ_vent", "boss_organ_spire", "boss_organ_wing_r", "boss_organ_wing_l"})
 
     anim_lines: List[str] = []
     if uses_rank:
@@ -158,6 +160,15 @@ def emit_java_model(model: ModelDef) -> str:
     if uses_aggro:
         anim_lines.append("        boolean aggressive = entity instanceof net.minecraft.world.entity.Mob mobEntity && mobEntity.isAggressive();")
         anim_lines.append("        float aggro = this.combatPose.sample(entity, aggressive, ageInTicks);")
+    if uses_boss_organ:
+        anim_lines.append("        var bossOrganState = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.IDLE;")
+        anim_lines.append("        float bossOrganProg = 0.0F;")
+        anim_lines.append("        boolean bossOrganDisabled = false;")
+        anim_lines.append("        if (entity instanceof com.alex.mycelialmind.entity.MycelialBossMob organBoss) {")
+        anim_lines.append("            bossOrganState = organBoss.getCombatState();")
+        anim_lines.append("            bossOrganProg = organBoss.getStateProgress();")
+        anim_lines.append("            bossOrganDisabled = organBoss.isCarapaceBroken() || organBoss.isBossStaggered();")
+        anim_lines.append("        }")
     if uses_spring:
         anim_lines.append("        float[] sp = this.springState.computeIfAbsent(entity, e -> new float[]{0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});")
         anim_lines.append("        float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);")
@@ -290,6 +301,84 @@ def emit_java_model(model: ModelDef) -> str:
             anim_lines.append(f"        this.{var}.y = {_fmt_f(p.pivot[1])} + Mth.sin(ageInTicks * 0.10F + {ph}) * 1.2F * {amp} + jiggle * 1.4F;")
         elif role == "leech_wave":
             anim_lines.append(f"        this.{var}.yRot = Mth.sin(ageInTicks * 0.18F + limbSwing * 0.7F + {ph}) * 0.22F * {amp};")
+        elif role == "boss_organ_vent":
+            anim_lines.append(f"        if (bossOrganDisabled) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} + 0.34F;")
+            anim_lines.append(f"            this.{var}.xScale = 1.0F;")
+            anim_lines.append(f"            this.{var}.yScale = 0.88F;")
+            anim_lines.append(f"            this.{var}.zScale = 1.0F;")
+            anim_lines.append(f"        }} else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {{")
+            anim_lines.append(f"            float vSwell_{var} = 1.0F + 0.14F * bossOrganProg;")
+            anim_lines.append(f"            this.{var}.xScale = vSwell_{var};")
+            anim_lines.append(f"            this.{var}.yScale = 1.0F + 0.08F * bossOrganProg;")
+            anim_lines.append(f"            this.{var}.zScale = vSwell_{var};")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} - 0.12F * bossOrganProg + Mth.sin(ageInTicks * 0.9F + {ph}) * 0.04F;")
+            anim_lines.append(f"        }} else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {{")
+            anim_lines.append(f"            this.{var}.xScale = 1.08F;")
+            anim_lines.append(f"            this.{var}.yScale = 1.18F;")
+            anim_lines.append(f"            this.{var}.zScale = 1.08F;")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} - 0.20F;")
+            anim_lines.append(f"        }} else {{")
+            anim_lines.append(f"            float vBreath_{var} = 1.0F + Mth.sin(ageInTicks * 0.14F + {ph}) * 0.05F * {amp};")
+            anim_lines.append(f"            this.{var}.xScale = vBreath_{var};")
+            anim_lines.append(f"            this.{var}.yScale = 1.0F + Mth.sin(ageInTicks * 0.14F + {ph}) * 0.03F * {amp};")
+            anim_lines.append(f"            this.{var}.zScale = vBreath_{var};")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"        }}")
+        elif role == "boss_organ_spire":
+            anim_lines.append(f"        if (bossOrganDisabled) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} - 0.32F;")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
+            anim_lines.append(f"            this.{var}.y = {_fmt_f(p.pivot[1])} + 1.8F;")
+            anim_lines.append(f"        }} else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])} + Mth.sin(ageInTicks * 0.55F + {ph}) * 0.12F;")
+            anim_lines.append(f"            this.{var}.y = {_fmt_f(p.pivot[1])} - 1.6F * bossOrganProg;")
+            anim_lines.append(f"        }} else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} + 0.10F;")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
+            anim_lines.append(f"            this.{var}.y = {_fmt_f(p.pivot[1])} - 2.0F;")
+            anim_lines.append(f"        }} else {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])} + Mth.sin(ageInTicks * 0.07F + {ph}) * 0.05F;")
+            anim_lines.append(f"            this.{var}.y = {_fmt_f(p.pivot[1])} + Mth.sin(ageInTicks * 0.11F + {ph}) * 0.65F * {amp};")
+            anim_lines.append(f"        }}")
+        elif role == "boss_organ_wing_r":
+            anim_lines.append(f"        if (bossOrganDisabled) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} + 0.22F;")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
+            anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} + 0.42F;")
+            anim_lines.append(f"        }} else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
+            anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} - 0.36F * bossOrganProg;")
+            anim_lines.append(f"        }} else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])} + 0.18F;")
+            anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} - 0.52F;")
+            anim_lines.append(f"        }} else {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
+            anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} + Mth.sin(ageInTicks * 0.09F + {ph}) * 0.14F * {amp};")
+            anim_lines.append(f"        }}")
+        elif role == "boss_organ_wing_l":
+            anim_lines.append(f"        if (bossOrganDisabled) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} + 0.22F;")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
+            anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} - 0.42F;")
+            anim_lines.append(f"        }} else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
+            anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} + 0.36F * bossOrganProg;")
+            anim_lines.append(f"        }} else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])} - 0.18F;")
+            anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} + 0.52F;")
+            anim_lines.append(f"        }} else {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
+            anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
+            anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} - Mth.sin(ageInTicks * 0.09F + {ph}) * 0.14F * {amp};")
+            anim_lines.append(f"        }}")
 
     if model.registry_id == "spore_behemoth":
         anim_lines.append("        if (entity instanceof com.alex.mycelialmind.entity.MycelialBossMob boss) {")

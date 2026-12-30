@@ -942,6 +942,14 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
         boolean aggressive = entity instanceof net.minecraft.world.entity.Mob mobEntity && mobEntity.isAggressive();
         float aggro = this.combatPose.sample(entity, aggressive, ageInTicks);
+        var bossOrganState = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.IDLE;
+        float bossOrganProg = 0.0F;
+        boolean bossOrganDisabled = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialBossMob organBoss) {
+            bossOrganState = organBoss.getCombatState();
+            bossOrganProg = organBoss.getStateProgress();
+            bossOrganDisabled = organBoss.isCarapaceBroken() || organBoss.isBossStaggered();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -1020,11 +1028,77 @@ public class ApexMatriarchModel<T extends Entity> extends EntityModel<T> {
         this.p3Core.zScale = pulse_p3Core;
         this.p3Core.zRot = 0.0F + jiggle * 0.18F;
         this.p3SeraphPlumesR.visible = bossPhase >= 3;
-        this.p3SeraphPlumesR.zRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.15F) * 0.16F * 1.0F + jiggle * 0.15F;
+        if (bossOrganDisabled) {
+            this.p3SeraphPlumesR.xRot = 0.0F + 0.22F;
+            this.p3SeraphPlumesR.yRot = 0.0F;
+            this.p3SeraphPlumesR.zRot = 0.0F + 0.42F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            this.p3SeraphPlumesR.xRot = 0.0F;
+            this.p3SeraphPlumesR.yRot = 0.0F;
+            this.p3SeraphPlumesR.zRot = 0.0F - 0.36F * bossOrganProg;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.p3SeraphPlumesR.xRot = 0.0F;
+            this.p3SeraphPlumesR.yRot = 0.0F + 0.18F;
+            this.p3SeraphPlumesR.zRot = 0.0F - 0.52F;
+        } else {
+            this.p3SeraphPlumesR.xRot = 0.0F;
+            this.p3SeraphPlumesR.yRot = 0.0F;
+            this.p3SeraphPlumesR.zRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.15F) * 0.14F * 1.0F;
+        }
         this.p3SeraphPlumesL.visible = bossPhase >= 3;
-        this.p3SeraphPlumesL.zRot = 0.0F - Mth.sin(ageInTicks * 0.09F + 0.15F) * 0.16F * 1.0F - jiggle * 0.15F;
+        if (bossOrganDisabled) {
+            this.p3SeraphPlumesL.xRot = 0.0F + 0.22F;
+            this.p3SeraphPlumesL.yRot = 0.0F;
+            this.p3SeraphPlumesL.zRot = 0.0F - 0.42F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            this.p3SeraphPlumesL.xRot = 0.0F;
+            this.p3SeraphPlumesL.yRot = 0.0F;
+            this.p3SeraphPlumesL.zRot = 0.0F + 0.36F * bossOrganProg;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.p3SeraphPlumesL.xRot = 0.0F;
+            this.p3SeraphPlumesL.yRot = 0.0F - 0.18F;
+            this.p3SeraphPlumesL.zRot = 0.0F + 0.52F;
+        } else {
+            this.p3SeraphPlumesL.xRot = 0.0F;
+            this.p3SeraphPlumesL.yRot = 0.0F;
+            this.p3SeraphPlumesL.zRot = 0.0F - Mth.sin(ageInTicks * 0.09F + 0.15F) * 0.14F * 1.0F;
+        }
         this.p3ImperialAureole.visible = bossPhase >= 3;
+        if (bossOrganDisabled) {
+            this.p3ImperialAureole.xRot = 0.0F - 0.32F;
+            this.p3ImperialAureole.yRot = 0.0F;
+            this.p3ImperialAureole.y = -9.0F + 1.8F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            this.p3ImperialAureole.xRot = 0.0F;
+            this.p3ImperialAureole.yRot = 0.0F + Mth.sin(ageInTicks * 0.55F + 0.3F) * 0.12F;
+            this.p3ImperialAureole.y = -9.0F - 1.6F * bossOrganProg;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.p3ImperialAureole.xRot = 0.0F + 0.10F;
+            this.p3ImperialAureole.yRot = 0.0F;
+            this.p3ImperialAureole.y = -9.0F - 2.0F;
+        } else {
+            this.p3ImperialAureole.xRot = 0.0F;
+            this.p3ImperialAureole.yRot = 0.0F + Mth.sin(ageInTicks * 0.07F + 0.3F) * 0.05F;
+            this.p3ImperialAureole.y = -9.0F + Mth.sin(ageInTicks * 0.11F + 0.3F) * 0.65F * 1.0F;
+        }
         this.p3ReliquaryBloom.visible = bossPhase >= 3;
+        if (bossOrganDisabled) {
+            this.p3ReliquaryBloom.xRot = 0.0F - 0.32F;
+            this.p3ReliquaryBloom.yRot = 0.0F;
+            this.p3ReliquaryBloom.y = -10.0F + 1.8F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            this.p3ReliquaryBloom.xRot = 0.0F;
+            this.p3ReliquaryBloom.yRot = 0.0F + Mth.sin(ageInTicks * 0.55F + 1.1F) * 0.12F;
+            this.p3ReliquaryBloom.y = -10.0F - 1.6F * bossOrganProg;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.p3ReliquaryBloom.xRot = 0.0F + 0.10F;
+            this.p3ReliquaryBloom.yRot = 0.0F;
+            this.p3ReliquaryBloom.y = -10.0F - 2.0F;
+        } else {
+            this.p3ReliquaryBloom.xRot = 0.0F;
+            this.p3ReliquaryBloom.yRot = 0.0F + Mth.sin(ageInTicks * 0.07F + 1.1F) * 0.05F;
+            this.p3ReliquaryBloom.y = -10.0F + Mth.sin(ageInTicks * 0.11F + 1.1F) * 0.65F * 1.0F;
+        }
         this.royalCloakR.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.4F) * 0.25F * 1.0F + jiggle * 0.25F;
         this.royalCloakR.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 0.4F) * 0.15F * 1.0F - jiggle * 0.20F;
         this.royalCloakL.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 1.4F) * 0.25F * 1.0F + jiggle * 0.25F;

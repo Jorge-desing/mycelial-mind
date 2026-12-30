@@ -119,6 +119,25 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                             _kf(model_id, clip, p.name, 2, "rotation", 1.35, -5, -4, 0),
                             _kf(model_id, clip, p.name, 3, "rotation", 2.0, 0, 0, 0),
                         ]
+                    elif role == "boss_organ_vent":
+                        kfs = [
+                            _kf(model_id, clip, p.name, 0, "scale", 0.0, 1.0, 1.0, 1.0),
+                            _kf(model_id, clip, p.name, 1, "scale", 1.0, 1.05, 1.03, 1.05),
+                            _kf(model_id, clip, p.name, 2, "scale", 2.0, 1.0, 1.0, 1.0),
+                        ]
+                    elif role == "boss_organ_spire":
+                        kfs = [
+                            _kf(model_id, clip, p.name, 0, "position", 0.0, 0, 0, 0),
+                            _kf(model_id, clip, p.name, 1, "position", 1.0, 0, 0.7, 0),
+                            _kf(model_id, clip, p.name, 2, "position", 2.0, 0, 0, 0),
+                        ]
+                    elif role in ("boss_organ_wing_r", "boss_organ_wing_l"):
+                        sign = 1 if role == "boss_organ_wing_r" else -1
+                        kfs = [
+                            _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
+                            _kf(model_id, clip, p.name, 1, "rotation", 1.0, 0, 0, 8 * sign),
+                            _kf(model_id, clip, p.name, 2, "rotation", 2.0, 0, 0, 0),
+                        ]
 
             elif clip == "walk":
                 if role in ("biped_leg_r", "quad_leg_a", "arachnid_coxa_r"):
@@ -280,6 +299,28 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                         _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
                         _kf(model_id, clip, p.name, 1, "rotation", 0.25, 22, 0, 0),
                         _kf(model_id, clip, p.name, 2, "rotation", 0.5, -28, 0, 0),
+                        _kf(model_id, clip, p.name, 3, "rotation", 0.9, 0, 0, 0),
+                    ]
+                elif role == "boss_organ_vent":
+                    kfs = [
+                        _kf(model_id, clip, p.name, 0, "scale", 0.0, 1.0, 1.0, 1.0),
+                        _kf(model_id, clip, p.name, 1, "scale", 0.25, 1.14, 1.08, 1.14),
+                        _kf(model_id, clip, p.name, 2, "scale", 0.45, 1.08, 1.18, 1.08),
+                        _kf(model_id, clip, p.name, 3, "scale", 0.9, 1.0, 1.0, 1.0),
+                    ]
+                elif role == "boss_organ_spire":
+                    kfs = [
+                        _kf(model_id, clip, p.name, 0, "position", 0.0, 0, 0, 0),
+                        _kf(model_id, clip, p.name, 1, "position", 0.25, 0, 1.6, 0),
+                        _kf(model_id, clip, p.name, 2, "position", 0.45, 0, 2.0, 0),
+                        _kf(model_id, clip, p.name, 3, "position", 0.9, 0, 0, 0),
+                    ]
+                elif role in ("boss_organ_wing_r", "boss_organ_wing_l"):
+                    sign = -1 if role == "boss_organ_wing_r" else 1
+                    kfs = [
+                        _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
+                        _kf(model_id, clip, p.name, 1, "rotation", 0.25, 0, 0, 20 * sign),
+                        _kf(model_id, clip, p.name, 2, "rotation", 0.45, 0, -10 * sign, 30 * sign),
                         _kf(model_id, clip, p.name, 3, "rotation", 0.9, 0, 0, 0),
                     ]
 

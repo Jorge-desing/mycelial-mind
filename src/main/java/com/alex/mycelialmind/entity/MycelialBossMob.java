@@ -326,6 +326,22 @@ public abstract class MycelialBossMob extends MycelialMob {
         return getCombatState() == BossCombatState.STAGGERED;
     }
 
+    protected void advanceAttackCooldowns(int extraTicks) {
+        if (extraTicks <= 0 || this.attackCooldowns.isEmpty()) {
+            return;
+        }
+        var iterator = this.attackCooldowns.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<BossAttackId, Integer> entry = iterator.next();
+            int next = entry.getValue() - extraTicks;
+            if (next <= 0) {
+                iterator.remove();
+            } else {
+                entry.setValue(next);
+            }
+        }
+    }
+
     // --- State machine tick ---
 
     protected void tickBossCombatStateMachine(ServerLevel level, @Nullable LivingEntity target, int currentPhase) {

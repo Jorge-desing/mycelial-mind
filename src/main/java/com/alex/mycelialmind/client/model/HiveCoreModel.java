@@ -625,6 +625,14 @@ public class HiveCoreModel<T extends Entity> extends EntityModel<T> {
         if (entity instanceof com.alex.mycelialmind.entity.HiveCoreBossEntity hiveBoss) {
             bossPhase = hiveBoss.getBossPhase();
         }
+        var bossOrganState = com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.IDLE;
+        float bossOrganProg = 0.0F;
+        boolean bossOrganDisabled = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialBossMob organBoss) {
+            bossOrganState = organBoss.getCombatState();
+            bossOrganProg = organBoss.getStateProgress();
+            bossOrganDisabled = organBoss.isCarapaceBroken() || organBoss.isBossStaggered();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -716,16 +724,78 @@ public class HiveCoreModel<T extends Entity> extends EntityModel<T> {
         this.phase2BastionRing.visible = bossPhase >= 2;
         this.phase2CoreLance.visible = bossPhase >= 2;
         this.phase3OvermindCrown.visible = bossPhase >= 3;
+        if (bossOrganDisabled) {
+            this.phase3OvermindCrown.xRot = 0.0F - 0.32F;
+            this.phase3OvermindCrown.yRot = 0.0F;
+            this.phase3OvermindCrown.y = 0.0F + 1.8F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            this.phase3OvermindCrown.xRot = 0.0F;
+            this.phase3OvermindCrown.yRot = 0.0F + Mth.sin(ageInTicks * 0.55F + 0.2F) * 0.12F;
+            this.phase3OvermindCrown.y = 0.0F - 1.6F * bossOrganProg;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.phase3OvermindCrown.xRot = 0.0F + 0.10F;
+            this.phase3OvermindCrown.yRot = 0.0F;
+            this.phase3OvermindCrown.y = 0.0F - 2.0F;
+        } else {
+            this.phase3OvermindCrown.xRot = 0.0F;
+            this.phase3OvermindCrown.yRot = 0.0F + Mth.sin(ageInTicks * 0.07F + 0.2F) * 0.05F;
+            this.phase3OvermindCrown.y = 0.0F + Mth.sin(ageInTicks * 0.11F + 0.2F) * 0.65F * 1.0F;
+        }
         this.phase3PrismWingsR.visible = bossPhase >= 3;
-        float flare_phase3PrismWingsR = (bossPhase >= 2 ? 0.42F : 0.0F) + (bossPhase >= 3 ? 0.24F : 0.0F);
-        this.phase3PrismWingsR.xRot =
-                0.0F - flare_phase3PrismWingsR + Mth.sin(ageInTicks * 0.10F + 0.8F) * 0.08F * 1.0F;
+        if (bossOrganDisabled) {
+            this.phase3PrismWingsR.xRot = 0.0F + 0.22F;
+            this.phase3PrismWingsR.yRot = 0.0F;
+            this.phase3PrismWingsR.zRot = 0.0F + 0.42F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            this.phase3PrismWingsR.xRot = 0.0F;
+            this.phase3PrismWingsR.yRot = 0.0F;
+            this.phase3PrismWingsR.zRot = 0.0F - 0.36F * bossOrganProg;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.phase3PrismWingsR.xRot = 0.0F;
+            this.phase3PrismWingsR.yRot = 0.0F + 0.18F;
+            this.phase3PrismWingsR.zRot = 0.0F - 0.52F;
+        } else {
+            this.phase3PrismWingsR.xRot = 0.0F;
+            this.phase3PrismWingsR.yRot = 0.0F;
+            this.phase3PrismWingsR.zRot = 0.0F + Mth.sin(ageInTicks * 0.09F + 0.8F) * 0.14F * 1.0F;
+        }
         this.phase3PrismWingsL.visible = bossPhase >= 3;
-        float flare_phase3PrismWingsL = (bossPhase >= 2 ? 0.42F : 0.0F) + (bossPhase >= 3 ? 0.24F : 0.0F);
-        this.phase3PrismWingsL.xRot =
-                0.0F - flare_phase3PrismWingsL + Mth.sin(ageInTicks * 0.10F + 1.6F) * 0.08F * 1.0F;
+        if (bossOrganDisabled) {
+            this.phase3PrismWingsL.xRot = 0.0F + 0.22F;
+            this.phase3PrismWingsL.yRot = 0.0F;
+            this.phase3PrismWingsL.zRot = 0.0F - 0.42F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            this.phase3PrismWingsL.xRot = 0.0F;
+            this.phase3PrismWingsL.yRot = 0.0F;
+            this.phase3PrismWingsL.zRot = 0.0F + 0.36F * bossOrganProg;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.phase3PrismWingsL.xRot = 0.0F;
+            this.phase3PrismWingsL.yRot = 0.0F - 0.18F;
+            this.phase3PrismWingsL.zRot = 0.0F + 0.52F;
+        } else {
+            this.phase3PrismWingsL.xRot = 0.0F;
+            this.phase3PrismWingsL.yRot = 0.0F;
+            this.phase3PrismWingsL.zRot = 0.0F - Mth.sin(ageInTicks * 0.09F + 1.6F) * 0.14F * 1.0F;
+        }
         this.phase3NeuralButtress.visible = bossPhase >= 3;
         this.phase3NadirSpear.visible = bossPhase >= 3;
+        if (bossOrganDisabled) {
+            this.phase3NadirSpear.xRot = 0.0F - 0.32F;
+            this.phase3NadirSpear.yRot = 0.0F;
+            this.phase3NadirSpear.y = 9.0F + 1.8F;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.WINDUP) {
+            this.phase3NadirSpear.xRot = 0.0F;
+            this.phase3NadirSpear.yRot = 0.0F + Mth.sin(ageInTicks * 0.55F + 1.4F) * 0.12F;
+            this.phase3NadirSpear.y = 9.0F - 1.6F * bossOrganProg;
+        } else if (bossOrganState == com.alex.mycelialmind.hive.BossCombatArchitectureEngine.BossCombatState.ACTIVE) {
+            this.phase3NadirSpear.xRot = 0.0F + 0.10F;
+            this.phase3NadirSpear.yRot = 0.0F;
+            this.phase3NadirSpear.y = 9.0F - 2.0F;
+        } else {
+            this.phase3NadirSpear.xRot = 0.0F;
+            this.phase3NadirSpear.yRot = 0.0F + Mth.sin(ageInTicks * 0.07F + 1.4F) * 0.05F;
+            this.phase3NadirSpear.y = 9.0F + Mth.sin(ageInTicks * 0.11F + 1.4F) * 0.65F * 1.0F;
+        }
         if (entity instanceof com.alex.mycelialmind.entity.MycelialBossMob boss) {
             float bossProg = boss.getStateProgress();
             switch (boss.getCombatState()) {

@@ -101,7 +101,7 @@ def _upgrade_spore_behemoth(model: ModelDef) -> None:
             _c("p2_pauldron_ember_l", 4.5, -24, -1, 2, 4, 3, role="glow_core", emissive=True, mirror=True),
             _c("p2_pauldron_spur_r", -7.2, -28, 0, 2, 5, 3, role="bone", tags=TAG_CHITIN),
             _c("p2_pauldron_spur_l", 5.2, -28, 0, 2, 5, 3, role="bone", mirror=True, tags=TAG_CHITIN),
-        ), phase_min=2),
+        ), phase_min=2, anim_role="boss_organ_vent", anim_phase=1.6),
         _n("phase2_sternum_reactor", (0, 0, 0), (
             _c("p2_reactor_frame", -4.5, -8, -9.2, 9, 7, 2, role="armor", tags=TAG_CHITIN),
             _c("p2_reactor_rib_r", -5.0, -7, -10.0, 1, 6, 1, role="bone"),
@@ -110,7 +110,7 @@ def _upgrade_spore_behemoth(model: ModelDef) -> None:
             _c("p2_reactor_core", -2.5, -6.5, -10.4, 5, 5, 1, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
             _c("p2_reactor_gem", -1.5, -5.5, -11.2, 3, 3, 1, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
             _c("p2_reactor_fang_c", -1.0, -9, -10.2, 2, 2, 1, role="bone"),
-        ), phase_min=2),
+        ), phase_min=2, anim_role="boss_organ_vent", anim_phase=0.9),
         _n("phase2_dorsal_vent_crown", (0, 0, 0), (
             _c("p2_vent_collar", -5.5, -20, 3.0, 11, 3, 5, role="armor", tags=TAG_CHITIN),
             _c("p2_vent_tower_r", -5.0, -34, 3.5, 3, 14, 4, role="bone", tags=TAG_CHITIN),
@@ -120,7 +120,7 @@ def _upgrade_spore_behemoth(model: ModelDef) -> None:
             _c("p2_vent_crown_bar", -5.0, -37, 4.0, 10, 3, 3, role="armor", tags=TAG_CHITIN),
             _c("p2_vent_stack", -2.0, -45, 4.2, 4, 8, 3, role="bone", tags=TAG_CHITIN),
             _c("p2_vent_plume", -1.5, -49, 4.7, 3, 4, 2, role="glow_core", emissive=True),
-        ), phase_min=2),
+        ), phase_min=2, anim_role="boss_organ_vent", anim_phase=0.2),
     ))
     _add_cubes(model, "torso", (
         _c("behemoth_spine_plate_a", -8, -19, 6.5, 16, 3, 4, role="bone", tags=TAG_CHITIN),
@@ -385,21 +385,21 @@ def _upgrade_hive_core(model: ModelDef) -> None:
             _c("p3_crown_needle", -1.5, -40, -1.5, 3, 10, 3, role="bone", tags=TAG_RUNE),
             _c("p3_crown_star", -2.5, -45, -2.5, 5, 5, 5, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
             _c("p3_crown_halo_base", -4.0, -36, -4.0, 8, 1, 8, role="glow_core", emissive=True, tags=TAG_RUNE),
-        ), phase_min=3),
+        ), phase_min=3, anim_role="boss_organ_spire", anim_phase=0.2),
         _n("phase3_prism_wings_r", (8, -6, 4), (
             _c("p3_wing_r_plate", 0, -14, 0, 2, 20, 8, role="armor", tags=TAG_CRYSTAL),
             _c("p3_wing_r_vein", 2, -11, 2, 1, 16, 4, role="glow_core", emissive=True),
             _c("p3_wing_r_outer", 3, -18, 2, 11, 4, 5, role="armor", tags=TAG_CRYSTAL),
             _c("p3_wing_r_tip", 11, -22, 3, 3, 8, 3, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
             _c("p3_wing_r_lower", 3, -2, 3, 8, 3, 4, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
-        ), phase_min=3, anim_role="petal_flare", anim_phase=0.8),
+        ), phase_min=3, anim_role="boss_organ_wing_r", anim_phase=0.8),
         _n("phase3_prism_wings_l", (-8, -6, 4), (
             _c("p3_wing_l_plate", -2, -14, 0, 2, 20, 8, role="armor", mirror=True, tags=TAG_CRYSTAL),
             _c("p3_wing_l_vein", -3, -11, 2, 1, 16, 4, role="glow_core", emissive=True, mirror=True),
             _c("p3_wing_l_outer", -14, -18, 2, 11, 4, 5, role="armor", mirror=True, tags=TAG_CRYSTAL),
             _c("p3_wing_l_tip", -14, -22, 3, 3, 8, 3, role="glow_eye", emissive=True, mirror=True, tags=TAG_CRYSTAL),
             _c("p3_wing_l_lower", -11, -2, 3, 8, 3, 4, role="glow_core", emissive=True, mirror=True, tags=TAG_CRYSTAL),
-        ), phase_min=3, anim_role="petal_flare", anim_phase=1.6),
+        ), phase_min=3, anim_role="boss_organ_wing_l", anim_phase=1.6),
         _n("phase3_neural_buttress", (0, 0, 0), (
             _c("p3_buttress_ne", 6.5, -8, -7.0, 2, 14, 2, role="bone", tags=TAG_RUNE),
             _c("p3_buttress_nw", -8.5, -8, -7.0, 2, 14, 2, role="bone", mirror=True, tags=TAG_RUNE),
@@ -412,7 +412,7 @@ def _upgrade_hive_core(model: ModelDef) -> None:
             _c("p3_nadir_fin_r", 1.5, 4, -1.0, 4, 4, 2, role="armor", tags=TAG_RUNE),
             _c("p3_nadir_fin_l", -5.5, 4, -1.0, 4, 4, 2, role="armor", mirror=True, tags=TAG_RUNE),
             _c("p3_nadir_tip", -1.0, 12, -1.0, 2, 6, 2, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
-        ), phase_min=3),
+        ), phase_min=3, anim_role="boss_organ_spire", anim_phase=1.4),
     ))
 
 
@@ -595,14 +595,14 @@ def _upgrade_apex_matriarch(model: ModelDef) -> None:
             _c("p3_plume_r_outer", -13, -18, -1, 12, 4, 4, role="armor", tags=TAG_CRYSTAL),
             _c("p3_plume_r_span", -15, -24, 0, 4, 8, 3, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
             _c("p3_plume_r_tip", -16, -28, -1, 3, 5, 2, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
-        ), phase_min=3, anim_role="mantle_wing_r", anim_phase=0.15),
+        ), phase_min=3, anim_role="boss_organ_wing_r", anim_phase=0.15),
         _n("p3_seraph_plumes_l", (10, -12, 11), (
             _c("p3_plume_l_1", -1, -14, -2, 2, 16, 4, role="glow_core", emissive=True, mirror=True, tags=TAG_CRYSTAL),
             _c("p3_plume_l_2", 1, -11, 2, 1, 13, 3, role="bone", mirror=True, tags=TAG_RUNE),
             _c("p3_plume_l_outer", 1, -18, -1, 12, 4, 4, role="armor", mirror=True, tags=TAG_CRYSTAL),
             _c("p3_plume_l_span", 11, -24, 0, 4, 8, 3, role="glow_core", emissive=True, mirror=True, tags=TAG_CRYSTAL),
             _c("p3_plume_l_tip", 13, -28, -1, 3, 5, 2, role="glow_eye", emissive=True, mirror=True, tags=TAG_CRYSTAL),
-        ), phase_min=3, anim_role="mantle_wing_l", anim_phase=0.15),
+        ), phase_min=3, anim_role="boss_organ_wing_l", anim_phase=0.15),
         _n("p3_imperial_aureole", (0, -9, 12), (
             _c("p3_aureole_root", -3.0, -2, -2, 6, 5, 3, role="bone", tags=TAG_RUNE),
             _c("p3_aureole_bar", -10.0, -4, -1, 20, 2, 2, role="bone", tags=TAG_RUNE),
@@ -616,14 +616,14 @@ def _upgrade_apex_matriarch(model: ModelDef) -> None:
             _c("p3_aureole_gem_r", -10.5, -18, -2, 2, 2, 1, role="glow_eye", emissive=True),
             _c("p3_aureole_gem_l", 8.5, -18, -2, 2, 2, 1, role="glow_eye", emissive=True, mirror=True),
             _c("p3_aureole_gem_c", -1.5, -31, -2, 3, 3, 1, role="glow_core", emissive=True),
-        ), phase_min=3),
+        ), phase_min=3, anim_role="boss_organ_spire", anim_phase=0.3),
         _n("p3_reliquary_bloom", (0, -10, 12), (
             _c("p3_bloom_base", -3.5, 0, -2, 7, 2, 4, role="armor", tags=TAG_RUNE),
             _c("p3_bloom_petal_r", -5.5, -5, -1, 2, 6, 2, role="glow_core", emissive=True),
             _c("p3_bloom_petal_l", 3.5, -5, -1, 2, 6, 2, role="glow_core", emissive=True, mirror=True),
             _c("p3_bloom_spire_r", -6.5, -10, -1, 2, 5, 2, role="glow_eye", emissive=True),
             _c("p3_bloom_spire_l", 4.5, -10, -1, 2, 5, 2, role="glow_eye", emissive=True, mirror=True),
-        ), phase_min=3),
+        ), phase_min=3, anim_role="boss_organ_spire", anim_phase=1.1),
     ))
     for idx, (px, py) in enumerate(((-7, -14), (7, -14), (0, -18)), start=1):
         _add_children(model, "abdomen", (

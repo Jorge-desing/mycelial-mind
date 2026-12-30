@@ -1140,6 +1140,26 @@ class TestModelStudio(unittest.TestCase):
                                 hits.append(f"{kind}/{path.name} elem {i}&{j} {fn}@{c1}")
         self.assertEqual(hits, [], f"Coplanar Z-fighting faces found: {hits}")
 
+    def test_boss_phase_organs_emit_reactive_state_machine_animations(self):
+        from scripts.model_studio.java_emitter import ANIM_ROLES
+
+        for role in ("boss_organ_vent", "boss_organ_spire", "boss_organ_wing_r", "boss_organ_wing_l"):
+            self.assertIn(role, ANIM_ROLES)
+
+        models = {m.registry_id: m for m in build_all_models()}
+        for boss_id, required_token in (
+            ("spore_behemoth", "vSwell_phase2DorsalVentCrown"),
+            ("hive_core", "this.phase3OvermindCrown.y"),
+            ("apex_matriarch", "this.p3ImperialAureole.y"),
+        ):
+            model = models[boss_id]
+            pack_model_uvs(model)
+            java = emit_java_model(model)
+            self.assertIn("organBoss.getCombatState()", java, boss_id)
+            self.assertIn("organBoss.getStateProgress()", java, boss_id)
+            self.assertIn("organBoss.isCarapaceBroken() || organBoss.isBossStaggered()", java, boss_id)
+            self.assertIn(required_token, java, boss_id)
+
 
 if __name__ == "__main__":
     unittest.main()
