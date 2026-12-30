@@ -31,7 +31,6 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Registers the Deep Mycelium dimension keys and safe portal teleportation helpers.
@@ -159,7 +158,8 @@ public final class ModDimensions {
                             .withStyle(ChatFormatting.AQUA));
         }
 
-        PacketDistributor.sendToPlayer(player, HiveSyncPayload.forPlayer(targetLevel, player));
+        com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                player, () -> HiveSyncPayload.forPlayer(targetLevel, player));
         SymbiosisSyncPayload.syncToPlayer(player);
         DiplomacySyncPayload.syncToPlayer(player);
     }

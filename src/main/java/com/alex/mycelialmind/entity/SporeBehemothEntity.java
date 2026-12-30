@@ -58,7 +58,6 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Roaming Fungal Tide Mini-Boss (200 HP, 2 Phases).
@@ -496,7 +495,8 @@ public class SporeBehemothEntity extends MycelialBossMob {
                 hive.endFungalTide(gameTime);
                 hive.reduceThreat(12.0);
                 for (ServerPlayer player : serverLevel.players()) {
-                    PacketDistributor.sendToPlayer(player, HiveSyncPayload.forPlayer(serverLevel, player));
+                    com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                            player, () -> HiveSyncPayload.forPlayer(serverLevel, player));
                     player.sendSystemMessage(Component.translatable("message.mycelialmind.fungal_tide_cleared")
                             .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
                 }

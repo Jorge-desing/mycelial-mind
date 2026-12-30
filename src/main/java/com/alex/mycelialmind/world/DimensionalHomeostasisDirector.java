@@ -65,7 +65,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Coordinates Dimensional Homeostasis inside deep_mycelium:
@@ -201,7 +200,8 @@ public final class DimensionalHomeostasisDirector {
             for (ServerPlayer player : serverLevel.players()) {
                 ChunkPos cp = new ChunkPos(player.blockPosition());
                 if (data.getEffectiveNeighborhoodStress(cp) > 0.0) {
-                    PacketDistributor.sendToPlayer(player, HiveSyncPayload.forPlayer(serverLevel, player));
+                    com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                            player, () -> HiveSyncPayload.forPlayer(serverLevel, player));
                 }
             }
         }
@@ -935,9 +935,8 @@ public final class DimensionalHomeostasisDirector {
                             "message.mycelialmind.homeostasis_sedated", String.format("%.0f", data.getStress(center)))
                     .withStyle(ChatFormatting.AQUA));
         }
-        for (ServerPlayer sp : level.players()) {
-            PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(level, sp));
-        }
+        com.alex.mycelialmind.network.ModNetworking.sendToPlayersInLevelReady(
+                level, sp -> HiveSyncPayload.forPlayer(level, sp));
         return calmedFromImmune;
     }
 

@@ -29,7 +29,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Relic dropped by the Spore Behemoth.
@@ -104,7 +103,8 @@ public class TideBeaconItem extends Item {
                     1.0F);
 
             for (ServerPlayer sp : serverLevel.players()) {
-                PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(serverLevel, sp));
+                com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                        sp, () -> HiveSyncPayload.forPlayer(serverLevel, sp));
                 if (abortedTide) {
                     sp.sendSystemMessage(Component.translatable("message.mycelialmind.fungal_tide_cleared")
                             .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));

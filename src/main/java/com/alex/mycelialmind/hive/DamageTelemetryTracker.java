@@ -86,7 +86,6 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Observes combat against MycelialMob organisms, feeds HiveMindSavedData,
@@ -989,9 +988,8 @@ public final class DamageTelemetryTracker {
                             .withStyle(ChatFormatting.AQUA));
                 }
                 DiscoverySyncPayload.syncToPlayer(serverPlayer);
-                if (serverPlayer.connection != null) {
-                    PacketDistributor.sendToPlayer(serverPlayer, HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
-                }
+                com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                        serverPlayer, () -> HiveSyncPayload.forPlayer(serverLevel, serverPlayer));
             }
             serverLevel.playSound(null, pos, ModSounds.SYNAPTIC_PULSE.get(), SoundSource.HOSTILE, 0.9F, 0.65F);
             serverLevel.sendParticles(

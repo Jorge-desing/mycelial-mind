@@ -29,7 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Server coordinator for Post-Matriarch Hive Cycles and Mutators.
@@ -126,7 +125,8 @@ public final class HiveCycleDirector {
                             SoundSource.HOSTILE,
                             0.9F,
                             1.15F);
-            PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(sp.serverLevel(), sp));
+            com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                    sp, () -> HiveSyncPayload.forPlayer(sp.serverLevel(), sp));
         }
         CycleProtocolSyncPayload.syncToAll(level);
         return true;

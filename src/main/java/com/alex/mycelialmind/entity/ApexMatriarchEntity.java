@@ -63,7 +63,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Dimensional Apex Boss of the Deep Mycelium: The Apex Matriarch (600 HP, 3 Phases).
@@ -562,7 +561,8 @@ public class ApexMatriarchEntity extends MycelialBossMob {
         if (notifyPlayers) {
             for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
                 if (sp.level() instanceof ServerLevel spLevel) {
-                    PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(spLevel, sp));
+                    com.alex.mycelialmind.network.ModNetworking.sendToPlayerIfReady(
+                            sp, () -> HiveSyncPayload.forPlayer(spLevel, sp));
                     com.alex.mycelialmind.network.DiscoverySyncPayload.syncToPlayer(sp);
                     com.alex.mycelialmind.network.PostMatriarchExpeditionSyncPayload.syncToPlayer(sp);
                 }

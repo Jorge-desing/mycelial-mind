@@ -23,10 +23,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Shared command messaging, block/hive snapshot restoration, and verification suite helpers for {@link MycelialCommands}.
@@ -130,9 +128,8 @@ public final class MycelialCommandSupport {
     }
 
     static void syncAllPlayers(ServerLevel level) {
-        for (ServerPlayer player : level.players()) {
-            PacketDistributor.sendToPlayer(player, HiveSyncPayload.forPlayer(level, player));
-        }
+        com.alex.mycelialmind.network.ModNetworking.sendToPlayersInLevelReady(
+                level, player -> HiveSyncPayload.forPlayer(level, player));
     }
 
     static Map<BlockPos, SavedBlock> snapshotBlocks(ServerLevel level, Set<BlockPos> positions) {

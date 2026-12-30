@@ -29,7 +29,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Mythic endgame relic forged from Overmind Essence.
@@ -115,9 +114,8 @@ public class OvermindCrownItem extends Item {
                                                 .RELIC_BACKLASH_FOOD_COST));
             }
 
-            for (ServerPlayer sp : serverLevel.players()) {
-                PacketDistributor.sendToPlayer(sp, HiveSyncPayload.forPlayer(serverLevel, sp));
-            }
+            com.alex.mycelialmind.network.ModNetworking.sendToPlayersInLevelReady(
+                    serverLevel, sp -> HiveSyncPayload.forPlayer(serverLevel, sp));
             serverLevel.sendParticles(
                     ModParticles.PURIFIER_CROSS.get(),
                     player.getX(),
