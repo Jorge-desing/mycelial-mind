@@ -12,6 +12,7 @@ from scripts.model_studio.blender_baker import (
     build_blender_ao_script,
     build_blender_uv_ao_script,
     find_blender_executable,
+    list_entity_bbmodels,
     load_bbmodel_cubes,
 )
 
@@ -51,6 +52,40 @@ class BlenderBakerTests(unittest.TestCase):
         with Image.open(sheet_path) as im:
             self.assertGreater(im.width, 800)
             self.assertGreater(im.height, 400)
+
+    def test_all_twenty_entity_uv_ao_caches_and_contact_sheet(self) -> None:
+        import json
+
+        bb_root = REPO_ROOT / "scripts" / "model_studio" / "exports" / "blockbench"
+        ao_dir = REPO_ROOT / "scripts" / "texture_studio" / "baked_ao"
+        manifest_path = REPO_ROOT / "scripts" / "model_studio" / "exports" / "uv_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest_models = manifest.get("models", manifest)
+
+        entities = list_entity_bbmodels(bb_root)
+        self.assertEqual(len(entities), 20)
+        for bb_path in entities:
+            entity_id = bb_path.stem
+            ao_path = ao_dir / f"{entity_id}_ao.png"
+            self.assertTrue(ao_path.is_file(), f"Missing baked AO cache: {ao_path}")
+            spec = manifest_models.get(entity_id)
+            if isinstance(spec, dict) and "atlas_size" in spec:
+                expected = tuple(spec["atlas_size"])
+            elif isinstance(spec, dict) and "texture_width" in spec and "texture_height" in spec:
+                expected = (int(spec["texture_width"]), int(spec["texture_height"]))
+            else:
+                expected = None
+            with Image.open(ao_path) as im:
+                if expected is not None:
+                    self.assertEqual(im.size, expected, entity_id)
+                else:
+                    self.assertGreaterEqual(im.width, 64, entity_id)
+
+        sheet_path = REPO_ROOT / "scripts" / "model_studio" / "exports" / "entity_ao_contact_sheet.png"
+        self.assertTrue(sheet_path.is_file(), f"Missing entity AO contact sheet: {sheet_path}")
+        with Image.open(sheet_path) as im:
+            self.assertGreater(im.width, 900)
+            self.assertGreater(im.height, 800)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,148 @@
+{
+  "connections": [
+    {
+      "from": "voronoi_cap",
+      "from_port": 0,
+      "to": "colorize_albedo",
+      "to_port": 0
+    },
+    {
+      "from": "colorize_albedo",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 0
+    },
+    {
+      "from": "voronoi_cap",
+      "from_port": 0,
+      "to": "colorize_roughness",
+      "to_port": 0
+    },
+    {
+      "from": "colorize_roughness",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 2
+    },
+    {
+      "from": "voronoi_cap",
+      "from_port": 0,
+      "to": "normal_map_gen",
+      "to_port": 0
+    },
+    {
+      "from": "normal_map_gen",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 4
+    },
+    {
+      "from": "voronoi_cap",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 6
+    }
+  ],
+  "label": "Graph",
+  "name": "chitin_pillar_cap",
+  "node_position": {
+    "x": 0,
+    "y": 0
+  },
+  "nodes": [
+    {
+      "name": "voronoi_cap",
+      "node_position": {
+        "x": -340,
+        "y": 0
+      },
+      "parameters": {
+        "intensity": 1.0,
+        "randomness": 0.2,
+        "scale_x": 1,
+        "scale_y": 1,
+        "stretch_x": 1.0,
+        "stretch_y": 1.0
+      },
+      "type": "voronoi"
+    },
+    {
+      "name": "colorize_albedo",
+      "node_position": {
+        "x": -40,
+        "y": -140
+      },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.24, "g": 0.62, "pos": 0.0, "r": 0.94 },
+            { "a": 1, "b": 0.14, "g": 0.12, "pos": 0.28, "r": 0.18 },
+            { "a": 1, "b": 0.66, "g": 0.61, "pos": 0.56, "r": 0.72 },
+            { "a": 1, "b": 0.20, "g": 0.18, "pos": 0.85, "r": 0.22 },
+            { "a": 1, "b": 0.10, "g": 0.09, "pos": 1.0, "r": 0.11 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "colorize_roughness",
+      "node_position": {
+        "x": -40,
+        "y": 60
+      },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.22, "g": 0.22, "pos": 0.0, "r": 0.22 },
+            { "a": 1, "b": 0.58, "g": 0.58, "pos": 0.56, "r": 0.58 },
+            { "a": 1, "b": 0.76, "g": 0.76, "pos": 1.0, "r": 0.76 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "normal_map_gen",
+      "node_position": {
+        "x": -40,
+        "y": 220
+      },
+      "parameters": {
+        "param0": 6,
+        "param1": 1.15,
+        "param2": 0,
+        "param4": 1
+      },
+      "type": "normal_map"
+    },
+    {
+      "export_paths": {},
+      "name": "Material",
+      "node_position": {
+        "x": 280,
+        "y": 0
+      },
+      "parameters": {
+        "albedo_color": { "a": 1, "b": 1, "g": 1, "r": 1, "type": "Color" },
+        "ao": 1,
+        "depth_scale": 0.24,
+        "emission_energy": 0,
+        "flags_transparent": false,
+        "metallic": 0,
+        "normal": 1,
+        "roughness": 1,
+        "size": 6,
+        "sss": 0
+      },
+      "type": "material"
+    }
+  ],
+  "parameters": {},
+  "shortdesc": "Concentric chitin pillar cap with amber core for LabPBR 1.3 export",
+  "type": "graph"
+}

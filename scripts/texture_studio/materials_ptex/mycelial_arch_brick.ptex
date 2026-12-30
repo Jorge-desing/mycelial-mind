@@ -1,0 +1,191 @@
+{
+  "connections": [
+    {
+      "from": "bricks_base",
+      "from_port": 0,
+      "to": "blend_grain",
+      "to_port": 0
+    },
+    {
+      "from": "fbm_grain",
+      "from_port": 0,
+      "to": "blend_grain",
+      "to_port": 1
+    },
+    {
+      "from": "blend_grain",
+      "from_port": 0,
+      "to": "colorize_albedo",
+      "to_port": 0
+    },
+    {
+      "from": "colorize_albedo",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 0
+    },
+    {
+      "from": "blend_grain",
+      "from_port": 0,
+      "to": "colorize_roughness",
+      "to_port": 0
+    },
+    {
+      "from": "colorize_roughness",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 2
+    },
+    {
+      "from": "blend_grain",
+      "from_port": 0,
+      "to": "normal_map_gen",
+      "to_port": 0
+    },
+    {
+      "from": "normal_map_gen",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 4
+    },
+    {
+      "from": "blend_grain",
+      "from_port": 0,
+      "to": "Material",
+      "to_port": 6
+    }
+  ],
+  "label": "Graph",
+  "name": "mycelial_arch_brick",
+  "node_position": {
+    "x": 0,
+    "y": 0
+  },
+  "nodes": [
+    {
+      "name": "bricks_base",
+      "node_position": {
+        "x": -500,
+        "y": -80
+      },
+      "parameters": {
+        "bevel": 0.16,
+        "columns": 2,
+        "corner": 0.06,
+        "mortar": 0.14,
+        "pattern": 0,
+        "repeat": 1,
+        "round": 0.0,
+        "row_offset": 0.5,
+        "rows": 4
+      },
+      "type": "bricks"
+    },
+    {
+      "name": "fbm_grain",
+      "node_position": {
+        "x": -500,
+        "y": 160
+      },
+      "parameters": {
+        "folds": 0,
+        "iterations": 3,
+        "noise": 0,
+        "offset": 0,
+        "persistence": 0.55,
+        "scale_x": 6,
+        "scale_y": 6
+      },
+      "type": "fbm2"
+    },
+    {
+      "name": "blend_grain",
+      "node_position": {
+        "x": -260,
+        "y": 0
+      },
+      "parameters": {
+        "amount": 0.30,
+        "blend_type": 0
+      },
+      "type": "blend"
+    },
+    {
+      "name": "colorize_albedo",
+      "node_position": {
+        "x": -30,
+        "y": -140
+      },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.88, "g": 0.44, "pos": 0.0, "r": 0.72 },
+            { "a": 1, "b": 0.52, "g": 0.28, "pos": 0.20, "r": 0.40 },
+            { "a": 1, "b": 0.14, "g": 0.09, "pos": 0.38, "r": 0.12 },
+            { "a": 1, "b": 0.34, "g": 0.26, "pos": 0.78, "r": 0.28 },
+            { "a": 1, "b": 0.46, "g": 0.38, "pos": 1.0, "r": 0.42 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "colorize_roughness",
+      "node_position": {
+        "x": -30,
+        "y": 60
+      },
+      "parameters": {
+        "gradient": {
+          "interpolation": 1,
+          "points": [
+            { "a": 1, "b": 0.30, "g": 0.30, "pos": 0.0, "r": 0.30 },
+            { "a": 1, "b": 0.78, "g": 0.78, "pos": 1.0, "r": 0.78 }
+          ],
+          "type": "Gradient"
+        }
+      },
+      "type": "colorize"
+    },
+    {
+      "name": "normal_map_gen",
+      "node_position": {
+        "x": -30,
+        "y": 220
+      },
+      "parameters": {
+        "param0": 6,
+        "param1": 1.35,
+        "param2": 0,
+        "param4": 1
+      },
+      "type": "normal_map"
+    },
+    {
+      "export_paths": {},
+      "name": "Material",
+      "node_position": {
+        "x": 280,
+        "y": 0
+      },
+      "parameters": {
+        "albedo_color": { "a": 1, "b": 1, "g": 1, "r": 1, "type": "Color" },
+        "ao": 1,
+        "depth_scale": 0.28,
+        "emission_energy": 0,
+        "flags_transparent": false,
+        "metallic": 0,
+        "normal": 1,
+        "roughness": 1,
+        "size": 6,
+        "sss": 0
+      },
+      "type": "material"
+    }
+  ],
+  "parameters": {},
+  "shortdesc": "Dark carved mycelial arch bricks with violet mortar and stone grain for LabPBR 1.3 export",
+  "type": "graph"
+}

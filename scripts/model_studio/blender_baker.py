@@ -447,6 +447,92 @@ def build_boss_ao_contact_sheet(
     return {"ok": True, "out_png": str(out_path), "rendered": rendered, "size": list(sheet.size)}
 
 
+def list_entity_bbmodels(bb_root: Path) -> List[Path]:
+    """Return sorted root-level entity .bbmodel files inside exports/blockbench/."""
+    root = Path(bb_root)
+    return sorted(p for p in root.glob("*.bbmodel") if p.is_file())
+
+
+def bake_all_entity_uv_ao(
+    bb_root: Path,
+    out_dir: Path,
+    samples: int = 20,
+    skip_existing: bool = False,
+) -> Dict[str, Any]:
+    """Bake 3D raytraced Cycles UV Ambient Occlusion for all root entity .bbmodel files."""
+    targets = list_entity_bbmodels(bb_root)
+    out_path = Path(out_dir).resolve()
+    out_path.mkdir(parents=True, exist_ok=True)
+
+    baked: List[str] = []
+    skipped: List[str] = []
+    results: Dict[str, Any] = {}
+    for bb_path in targets:
+        entity_id = bb_path.stem
+        dest = out_path / f"{entity_id}_ao.png"
+        if skip_existing and dest.is_file():
+            with Image.open(dest) as im:
+                results[entity_id] = {"skipped": True, "width": im.width, "height": im.height}
+            skipped.append(entity_id)
+            continue
+        res = bake_bbmodel_uv_ao(bb_path, dest, samples=samples, include_hidden=True)
+        results[entity_id] = {
+            "skipped": False,
+            "cubes_count": res["cubes_count"],
+            "width": res["width"],
+            "height": res["height"],
+        }
+        baked.append(entity_id)
+
+    return {
+        "ok": True,
+        "total": len(targets),
+        "baked": baked,
+        "skipped": skipped,
+        "out_dir": str(out_path),
+        "results": results,
+    }
+
+
+def build_entity_ao_contact_sheet(
+    bb_root: Path,
+    out_png: Path,
+    size: int = 192,
+    samples: int = 10,
+) -> Dict[str, Any]:
+    """Render a 5x4 orthographic Blender AO/silhouette contact sheet for all 20 entities."""
+    targets = list_entity_bbmodels(bb_root)
+    cols = 5
+    rows = max(1, (len(targets) + cols - 1) // cols)
+    pad = 14
+    label_h = 20
+    cell_w = size
+    cell_h = size + label_h
+    sheet = Image.new("RGBA", (pad + cols * (cell_w + pad), pad + rows * (cell_h + pad)), (22, 20, 28, 255))
+    draw = ImageDraw.Draw(sheet)
+
+    rendered: List[str] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = Path(tmp)
+        for idx, bb_path in enumerate(targets):
+            label = bb_path.stem
+            cell_png = tmp_dir / f"{label}.png"
+            bake_bbmodel_ao(bb_path, cell_png, size=size, samples=samples, include_hidden=False)
+            col = idx % cols
+            row = idx // cols
+            x0 = pad + col * (cell_w + pad)
+            y0 = pad + row * (cell_h + pad)
+            with Image.open(cell_png) as im:
+                sheet.alpha_composite(im.convert("RGBA"), (x0, y0))
+            draw.text((x0 + 4, y0 + size + 3), label, fill=(235, 232, 224, 255))
+            rendered.append(label)
+
+    out_path = Path(out_png).resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path)
+    return {"ok": True, "out_png": str(out_path), "rendered": rendered, "size": list(sheet.size)}
+
+
 def _main() -> int:
     parser = argparse.ArgumentParser(description="Headless Blender 4.x AO/silhouette baker for .bbmodel files.")
     parser.add_argument("bbmodel", nargs="?", help="Path to .bbmodel file.")
@@ -455,6 +541,17 @@ def _main() -> int:
     parser.add_argument("--samples", type=int, default=16)
     parser.add_argument("--include-hidden", action="store_true")
     parser.add_argument("--bake-uv-ao", action="store_true", help="Bake 3D AO onto the .bbmodel UV atlas.")
+    parser.add_argument("--skip-existing", action="store_true", help="Skip already baked entity AO PNGs.")
+    parser.add_argument(
+        "--bake-all-entity-ao",
+        metavar="OUT_DIR",
+        help="Bake Cycles UV AO for all root entity .bbmodel files into OUT_DIR.",
+    )
+    parser.add_argument(
+        "--entity-contact-sheet",
+        metavar="OUT_PNG",
+        help="Render a 5x4 AO/silhouette contact sheet for all root entity .bbmodel files.",
+    )
     parser.add_argument(
         "--boss-contact-sheet",
         metavar="OUT_PNG",
@@ -463,12 +560,30 @@ def _main() -> int:
     parser.add_argument("--check-blender", action="store_true", help="Print detected Blender path and exit.")
     args = parser.parse_args()
 
+    bb_root = Path(__file__).resolve().parent / "exports" / "blockbench"
     if args.check_blender:
         found = find_blender_executable()
         print(json.dumps({"found": found is not None, "blender": str(found) if found else None}, indent=2))
         return 0 if found is not None else 1
+    if args.bake_all_entity_ao:
+        result = bake_all_entity_uv_ao(
+            bb_root,
+            Path(args.bake_all_entity_ao),
+            samples=args.samples,
+            skip_existing=args.skip_existing,
+        )
+        print(json.dumps(result, indent=2))
+        return 0
+    if args.entity_contact_sheet:
+        result = build_entity_ao_contact_sheet(
+            bb_root,
+            Path(args.entity_contact_sheet),
+            size=args.size,
+            samples=args.samples,
+        )
+        print(json.dumps(result, indent=2))
+        return 0
     if args.boss_contact_sheet:
-        bb_root = Path(__file__).resolve().parent / "exports" / "blockbench"
         result = build_boss_ao_contact_sheet(bb_root, Path(args.boss_contact_sheet), size=args.size, samples=args.samples)
         print(json.dumps(result, indent=2))
         return 0

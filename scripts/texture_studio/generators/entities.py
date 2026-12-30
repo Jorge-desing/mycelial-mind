@@ -91,6 +91,18 @@ def _oklab_shift_rgba(rgba: np.ndarray, hue_deg: float = 0.0, chroma_scale: floa
     return out
 
 
+def _resolve_baked_ao_species(name: str) -> str:
+    """Resolve rank/caste texture names to their base species baked AO filename stem."""
+    base_species = name
+    for suffix in ("_mutated", "_elite"):
+        if base_species.endswith(suffix):
+            base_species = base_species[: -len(suffix)]
+            break
+    if base_species.startswith("colony_symbiont_") and base_species.removeprefix("colony_symbiont_") in COLONY_SYMBIONT_CASTE_SKINS:
+        return "colony_symbiont"
+    return base_species
+
+
 def _save_entity_pbr(
     pbr_dir: str | None,
     name: str,
@@ -106,11 +118,7 @@ def _save_entity_pbr(
     alpha_mask = (base[..., 3] > 0).astype(np.float32)
     nx, ny, nz = compute_height_normals(np.clip(height, 0.0, 1.0), strength=2.0)
     ao = np.clip(0.50 + (height - 0.5) * 0.55 + metal_mask * 0.10, 0.25, 1.0).astype(np.float32)
-    base_species = name
-    for suffix in ("_mutated", "_elite"):
-        if base_species.endswith(suffix):
-            base_species = base_species[: -len(suffix)]
-            break
+    base_species = _resolve_baked_ao_species(name)
     baked_ao_path = os.path.join(os.path.dirname(__file__), "..", "baked_ao", f"{base_species}_ao.png")
     if os.path.isfile(baked_ao_path):
         with Image.open(baked_ao_path) as ao_im:

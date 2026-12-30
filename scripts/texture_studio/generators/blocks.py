@@ -38,6 +38,28 @@ from ..sdf_engine import (
 
 BLOCK_RES = 16
 PULSE_LEVELS = (0.0, 0.45, 1.0, 0.45)
+BAKED_MATERIALS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "baked_materials"))
+
+
+def _apply_baked_material(name: str, block_dir: str, pbr_dir: str | None) -> bool:
+    """Copy a pre-baked Material Maker Oklab albedo + LabPBR 1.3 pair if present."""
+    from PIL import Image
+
+    albedo_path = os.path.join(BAKED_MATERIALS_DIR, f"{name}.png")
+    normal_path = os.path.join(BAKED_MATERIALS_DIR, f"{name}_n.png")
+    spec_path = os.path.join(BAKED_MATERIALS_DIR, f"{name}_s.png")
+    if not (os.path.isfile(albedo_path) and os.path.isfile(normal_path) and os.path.isfile(spec_path)):
+        return False
+    with Image.open(albedo_path) as im:
+        albedo = np.asarray(im.convert("RGBA"), dtype=np.uint8)
+    save_rgba(albedo, os.path.join(block_dir, f"{name}.png"))
+    if pbr_dir is not None:
+        os.makedirs(pbr_dir, exist_ok=True)
+        with Image.open(normal_path) as im_n:
+            save_rgba(np.asarray(im_n.convert("RGBA"), dtype=np.uint8), os.path.join(pbr_dir, f"{name}_n.png"))
+        with Image.open(spec_path) as im_s:
+            save_rgba(np.asarray(im_s.convert("RGBA"), dtype=np.uint8), os.path.join(pbr_dir, f"{name}_s.png"))
+    return True
 
 
 def _save_pbr_pair(
@@ -462,27 +484,28 @@ def generate_blocks(block_dir: str, pbr_dir: str | None = None) -> None:
     save_flipbook(rift_frames, os.path.join(block_dir, "mycelial_rift.png"), frametime=4)
     _save_pbr_pair(pbr_dir, "mycelial_rift", d_rift, MATERIALS["BIOLUM_MYCELIUM"], emissive_mask=(rad < 0.75))
 
-    # 13) mycelial_stone: layered organic stone with subtle quartz seams, hairline cracks and pores
-    ms_fbm = toroidal_value_fbm(n, n, seed=113, base_cells=3, octaves=3)
-    ms_grit = toroidal_value_noise(n, n, 6, 6, seed=1130)
-    ms_strata = 0.11 * np.sin(yy * np.pi * 4.0 + ms_fbm * 2.6)
-    ms_field = np.clip(0.56 * ms_fbm + 0.28 * ms_grit + ms_strata + 0.06, 0.0, 1.0)
-    ms_img = bayer_quantize(ms_field, PALETTES["basalt_slate"], 0.15, matrix=4)
-    ms_wx, ms_wy = domain_warp(xx, yy, seed=1131, strength=0.10, freq=2.0)
-    ms_vein_a = sdf_bezier(ms_wx, ms_wy, (-0.98, -0.30), (-0.10, 0.28), (0.98, -0.02), 0.026)
-    ms_vein = ms_vein_a
-    ms_vein_col = bayer_quantize(np.clip(0.32 + 0.14 * ms_fbm, 0.0, 1.0), PALETTES["chitin_bone"], 0.10, matrix=4)
-    ms_img = np.where((ms_vein <= 0.0)[..., None], ms_vein_col, ms_img)
-    ms_crack = sdf_bezier(xx, yy, (-0.95, 0.55), (-0.20, 0.10), (0.55, 0.72), 0.020)
-    ms_img = np.where((ms_crack <= 0.0)[..., None], PALETTES["abyssal_obsidian"][1], ms_img)
-    _, ms_pores = poisson_disc_toroidal(n, n, min_dist=4.6, seed=1132)
-    ms_pore_mask = ms_pores < 0.20
-    ms_rim = (ms_pores >= 0.20) & (ms_pores < 0.34)
-    ms_img = np.where(ms_rim[..., None], PALETTES["chitin_bone"][3], ms_img)
-    ms_img = np.where(ms_pore_mask[..., None], PALETTES["abyssal_obsidian"][0], ms_img)
-    save_rgba(ms_img, os.path.join(block_dir, "mycelial_stone.png"))
-    ms_height = np.clip(0.42 + 0.34 * ms_field + np.where(ms_vein <= 0.0, 0.12, 0.0) - np.where(ms_pore_mask, 0.28, 0.0), 0.15, 1.0)
-    _save_pbr_pair(pbr_dir, "mycelial_stone", 0.28 - ms_field * 0.40, MATERIALS["OBSIDIAN_CHITIN"], height_map=ms_height)
+    # 13) mycelial_stone: Material Maker Oklab-quantized cache with procedural fallback
+    if not _apply_baked_material("mycelial_stone", block_dir, pbr_dir):
+        ms_fbm = toroidal_value_fbm(n, n, seed=113, base_cells=3, octaves=3)
+        ms_grit = toroidal_value_noise(n, n, 6, 6, seed=1130)
+        ms_strata = 0.11 * np.sin(yy * np.pi * 4.0 + ms_fbm * 2.6)
+        ms_field = np.clip(0.56 * ms_fbm + 0.28 * ms_grit + ms_strata + 0.06, 0.0, 1.0)
+        ms_img = bayer_quantize(ms_field, PALETTES["basalt_slate"], 0.15, matrix=4)
+        ms_wx, ms_wy = domain_warp(xx, yy, seed=1131, strength=0.10, freq=2.0)
+        ms_vein_a = sdf_bezier(ms_wx, ms_wy, (-0.98, -0.30), (-0.10, 0.28), (0.98, -0.02), 0.026)
+        ms_vein = ms_vein_a
+        ms_vein_col = bayer_quantize(np.clip(0.32 + 0.14 * ms_fbm, 0.0, 1.0), PALETTES["chitin_bone"], 0.10, matrix=4)
+        ms_img = np.where((ms_vein <= 0.0)[..., None], ms_vein_col, ms_img)
+        ms_crack = sdf_bezier(xx, yy, (-0.95, 0.55), (-0.20, 0.10), (0.55, 0.72), 0.020)
+        ms_img = np.where((ms_crack <= 0.0)[..., None], PALETTES["abyssal_obsidian"][1], ms_img)
+        _, ms_pores = poisson_disc_toroidal(n, n, min_dist=4.6, seed=1132)
+        ms_pore_mask = ms_pores < 0.20
+        ms_rim = (ms_pores >= 0.20) & (ms_pores < 0.34)
+        ms_img = np.where(ms_rim[..., None], PALETTES["chitin_bone"][3], ms_img)
+        ms_img = np.where(ms_pore_mask[..., None], PALETTES["abyssal_obsidian"][0], ms_img)
+        save_rgba(ms_img, os.path.join(block_dir, "mycelial_stone.png"))
+        ms_height = np.clip(0.42 + 0.34 * ms_field + np.where(ms_vein <= 0.0, 0.12, 0.0) - np.where(ms_pore_mask, 0.28, 0.0), 0.15, 1.0)
+        _save_pbr_pair(pbr_dir, "mycelial_stone", 0.28 - ms_field * 0.40, MATERIALS["OBSIDIAN_CHITIN"], height_map=ms_height)
 
     # 14) purification_turret: armored housing, vented barrel and amethyst targeting lens
     tur_bg = bayer_quantize(np.clip(0.40 + 0.28 * toroidal_value_fbm(n, n, seed=114, base_cells=4, octaves=3), 0.0, 1.0), PALETTES["platinum_tech"], 0.14, matrix=4)
@@ -585,29 +608,31 @@ def generate_blocks(block_dir: str, pbr_dir: str | None = None) -> None:
     _save_pbr_pair(pbr_dir, "chitin_pillar_side", 0.25 - pillar_side_l * 0.34, MATERIALS["CHITIN_BONE"],
                    height_map=np.clip(0.38 + 0.42 * flute, 0.2, 1.0))
 
-    d_ptop = sdf_onion(sdf_circle(xx, yy, 0.0, 0.0, 0.62), 0.14)
-    d_pcore = sdf_circle(xx, yy, 0.0, 0.0, 0.24)
-    ptop_bg = bayer_quantize(toroidal_value_fbm(n, n, seed=118, base_cells=4, octaves=3) * 0.7, PALETTES["basalt_slate"], 0.16)
-    ptop_ring = bayer_quantize(compute_sdf_lighting_v2(d_ptop), PALETTES["chitin_bone"], 0.18)
-    ptop_core = bayer_quantize(compute_sdf_lighting_v2(d_pcore, sss_strength=0.3), PALETTES["mutant_amber"], 0.18)
-    ptop = np.where((d_ptop <= 0.0)[..., None], ptop_ring, ptop_bg)
-    ptop = np.where((d_pcore <= 0.0)[..., None], ptop_core, ptop)
-    save_rgba(ptop, os.path.join(block_dir, "chitin_pillar_top.png"))
-    _save_pbr_pair(pbr_dir, "chitin_pillar_top", np.minimum(d_ptop, d_pcore), MATERIALS["OBSIDIAN_CHITIN"], emissive_mask=(d_pcore <= 0.0))
+    if not _apply_baked_material("chitin_pillar_top", block_dir, pbr_dir):
+        d_ptop = sdf_onion(sdf_circle(xx, yy, 0.0, 0.0, 0.62), 0.14)
+        d_pcore = sdf_circle(xx, yy, 0.0, 0.0, 0.24)
+        ptop_bg = bayer_quantize(toroidal_value_fbm(n, n, seed=118, base_cells=4, octaves=3) * 0.7, PALETTES["basalt_slate"], 0.16)
+        ptop_ring = bayer_quantize(compute_sdf_lighting_v2(d_ptop), PALETTES["chitin_bone"], 0.18)
+        ptop_core = bayer_quantize(compute_sdf_lighting_v2(d_pcore, sss_strength=0.3), PALETTES["mutant_amber"], 0.18)
+        ptop = np.where((d_ptop <= 0.0)[..., None], ptop_ring, ptop_bg)
+        ptop = np.where((d_pcore <= 0.0)[..., None], ptop_core, ptop)
+        save_rgba(ptop, os.path.join(block_dir, "chitin_pillar_top.png"))
+        _save_pbr_pair(pbr_dir, "chitin_pillar_top", np.minimum(d_ptop, d_pcore), MATERIALS["OBSIDIAN_CHITIN"], emissive_mask=(d_pcore <= 0.0))
 
-    # 18) mycelial_arch_brick (16x16 dark carved bricks with glowing violet mortar)
-    brick_row = ((yy + 1.0) * 2.0).astype(np.int32)
-    x_shift = np.where((brick_row % 2) == 1, 0.5, 0.0)
-    ux = ((xx + x_shift + 1.0) % 1.0) - 0.5
-    uy = ((yy + 1.0) % 0.5) - 0.25
-    mortar_mask = (np.abs(ux) > 0.43) | (np.abs(uy) > 0.19)
-    brick_noise = toroidal_value_fbm(n, n, seed=119, base_cells=4, octaves=3) * 0.65 + 0.16
-    brick_col = bayer_quantize(np.clip(brick_noise, 0.0, 1.0), PALETTES["abyssal_obsidian"], 0.14)
-    mortar_noise = toroidal_value_fbm(n, n, seed=1191, base_cells=4, octaves=2)
-    mortar_col = bayer_quantize(np.clip(0.45 + 0.35 * mortar_noise, 0.0, 1.0), PALETTES["mycelial_violet"], 0.14)
-    arch_brick = np.where(mortar_mask[..., None], mortar_col, brick_col)
-    save_rgba(arch_brick, os.path.join(block_dir, "mycelial_arch_brick.png"))
-    _save_pbr_pair(pbr_dir, "mycelial_arch_brick", np.where(mortar_mask, 0.18, -0.25).astype(np.float32), MATERIALS["OBSIDIAN_CHITIN"], emissive_mask=mortar_mask)
+    # 18) mycelial_arch_brick: Material Maker Oklab-quantized cache with procedural fallback
+    if not _apply_baked_material("mycelial_arch_brick", block_dir, pbr_dir):
+        brick_row = ((yy + 1.0) * 2.0).astype(np.int32)
+        x_shift = np.where((brick_row % 2) == 1, 0.5, 0.0)
+        ux = ((xx + x_shift + 1.0) % 1.0) - 0.5
+        uy = ((yy + 1.0) % 0.5) - 0.25
+        mortar_mask = (np.abs(ux) > 0.43) | (np.abs(uy) > 0.19)
+        brick_noise = toroidal_value_fbm(n, n, seed=119, base_cells=4, octaves=3) * 0.65 + 0.16
+        brick_col = bayer_quantize(np.clip(brick_noise, 0.0, 1.0), PALETTES["abyssal_obsidian"], 0.14)
+        mortar_noise = toroidal_value_fbm(n, n, seed=1191, base_cells=4, octaves=2)
+        mortar_col = bayer_quantize(np.clip(0.45 + 0.35 * mortar_noise, 0.0, 1.0), PALETTES["mycelial_violet"], 0.14)
+        arch_brick = np.where(mortar_mask[..., None], mortar_col, brick_col)
+        save_rgba(arch_brick, os.path.join(block_dir, "mycelial_arch_brick.png"))
+        _save_pbr_pair(pbr_dir, "mycelial_arch_brick", np.where(mortar_mask, 0.18, -0.25).astype(np.float32), MATERIALS["OBSIDIAN_CHITIN"], emissive_mask=mortar_mask)
 
     # 19) bio_chitin_lattice (16x16 cutout abyssal obsidian + amethyst-violet filigree)
     border_lat = (np.abs(xx) > 0.80) | (np.abs(yy) > 0.80)
