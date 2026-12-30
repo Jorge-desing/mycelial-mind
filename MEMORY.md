@@ -799,3 +799,10 @@
   - Auditoría estructural de los `74` `.bbmodel` de bloques e ítems: `0` problemas de límites, volumen cero, referencias de textura o PNG embebido.
 - **Archivos / Símbolos:** `scripts/model_studio/bbmodel_exporter.py`, `scripts/model_studio/exports/blockbench/spore_behemoth.bbmodel`, `scripts/model_studio/exports/blockbench/colony_warden.bbmodel`.
 - **Verificación / Skills / Estado:** `bbmodel_validate_animations` **`0` errores / `0` warnings** en los **5/5** jefes y mayores (`apex_matriarch`, `hive_core`, `spore_behemoth`, `goliath_carrier`, `colony_warden`); `model_studio` `61/61` OK. Skills revisadas (`blockbench-mcp`, `mycelial-model-studio`): sin cambios necesarios.
+
+## [2026-12-29 17:08] - Regla y ciclo de vida de cierre automático de Blockbench Desktop
+- **Tipo:** `DECISIÓN`
+- **Resumen:**
+  - Documentado el ciclo de vida obligatorio de **Blockbench Desktop** (`localhost:3000/bb-mcp`): abrirlo únicamente para inspección visual, capturas o edición en vivo (`auto_launch=True` o `blockbench_launch`) y cerrarlo siempre al finalizar cuando ya no se necesite (`Stop-Process -Name Blockbench`, confirmando `0` procesos y puerto `3000` libre) para liberar RAM/GPU.
+- **Archivos / Símbolos:** `.agents/rules/codemode-first.md`, `.agents/skills/blockbench-mcp/SKILL.md`.
+- **Verificación / Skills / Estado:** Skill actualizada: `blockbench-mcp`. Verificación con `codemode_sync.py --check --strict` y `run_deslop_check`.

@@ -16,6 +16,7 @@ Skill consolidada y adaptada desde `jasonjgardner/blockbench-mcp-project` para o
 - **Por defecto (`blockbench`, HTTP `http://localhost:3000/bb-mcp`):** conecta con la instancia abierta de **Blockbench Desktop (`5.2.4`)** con `MCP Server` (`v1.11.0`, `%APPDATA%\Blockbench\plugins\mcp.js`) activo. Úsalo siempre primero para inspección visual real (`capture_app_screenshot`, `Preview.selected.canvas.toDataURL`), edición interactiva y verificación de siluetas/animaciones en vivo.
   - **Nota HTTP Windows (`v1.11.0`):** si necesitas consultar `http://127.0.0.1:3000/bb-mcp` desde Python fuera del cliente MCP, usa socket TCP crudo (no `urllib`/`http.client`), ya que la respuesta puede incluir cabecera `Transfer-Encoding: chunked` sobre cuerpo JSON sin prefijos de tamaño.
 - **Fallback / batch (`blockbench-headless`, stdio vía `npx -y https://github.com/jasonjgardner/blockbench-mcp-plugin/archive/refs/tags/v1.11.0.tar.gz`):** úsalo únicamente cuando Blockbench Desktop no esté abierto o para validaciones/renders por lotes (`bbmodel_validate`, `bbmodel_validate_animations`, `render_bbmodel_sheets.py`).
+- **Ciclo de vida obligatorio de Blockbench Desktop:** ábrelo solo para inspección visual, capturas o edición en vivo (`auto_launch=True` o `blockbench_launch`) y ciérralo siempre al terminar la sesión cuando ya no se necesite (`Stop-Process -Name Blockbench` en Windows), verificando `0` procesos y el puerto `3000` libre para liberar RAM/GPU.
 
 ## 1.5 Exportación Completa del Mod (`94` `.bbmodel`)
 
