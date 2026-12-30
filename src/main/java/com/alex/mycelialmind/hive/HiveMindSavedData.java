@@ -235,8 +235,8 @@ public class HiveMindSavedData extends SavedData {
 
         static HyphalChunkData fromTag(CompoundTag ct) {
             HyphalChunkData data = new HyphalChunkData();
-            data.density =
-                    Mth.clamp(ct.getDouble("Density"), 0.0, HyphalAdaptiveArchitectureEngine.MAX_NETWORK_DENSITY);
+            data.density = finiteClamp(
+                    ct.getDouble("Density"), 0.0, HyphalAdaptiveArchitectureEngine.MAX_NETWORK_DENSITY, 0.0);
             data.traversalCount = Math.max(0, ct.getInt("Traversals"));
             data.lastVisitTick = Math.max(0L, ct.getLong("LastVisit"));
             data.lastAmbushTick = ct.contains("LastAmbush") ? ct.getLong("LastAmbush") : -1L;
@@ -428,9 +428,9 @@ public class HiveMindSavedData extends SavedData {
                     tag.getString("PrimaryBlock"),
                     tag.getString("PillarBlock"),
                     HyphalAdaptiveArchitectureEngine.ArchitecturalProportion.fromId(tag.getString("Proportion")),
-                    tag.contains("RoomSpan") ? tag.getDouble("RoomSpan") : 5.0,
-                    tag.contains("HWRatio") ? tag.getDouble("HWRatio") : 1.0,
-                    tag.contains("LightDensity") ? tag.getDouble("LightDensity") : 0.5,
+                    tag.contains("RoomSpan") ? finiteClamp(tag.getDouble("RoomSpan"), 2.0, 16.0, 5.0) : 5.0,
+                    tag.contains("HWRatio") ? finiteClamp(tag.getDouble("HWRatio"), 0.4, 3.0, 1.0) : 1.0,
+                    tag.contains("LightDensity") ? finiteClamp(tag.getDouble("LightDensity"), 0.0, 1.0, 0.5) : 0.5,
                     Math.max(1, tag.getInt("TotalSteps")),
                     tag.getLong("LastStepTick"));
             site.placedSteps = Math.max(0, tag.getInt("PlacedSteps"));
@@ -1999,7 +1999,11 @@ public class HiveMindSavedData extends SavedData {
     }
 
     private static double finiteClamp(double value, double min, double max) {
-        return Double.isFinite(value) ? Mth.clamp(value, min, max) : min;
+        return finiteClamp(value, min, max, min);
+    }
+
+    private static double finiteClamp(double value, double min, double max, double fallback) {
+        return Double.isFinite(value) ? Mth.clamp(value, min, max) : fallback;
     }
 
     private static double finiteNonNegative(double value) {
@@ -2171,10 +2175,12 @@ public class HiveMindSavedData extends SavedData {
     private static void loadArchitecturalAccentTag(CompoundTag archTag, HiveMindSavedData data) {
         data.primaryArchitecturalBlockId = archTag.getString("PrimaryBlock");
         data.pillarArchitecturalBlockId = archTag.getString("PillarBlock");
-        data.typicalRoomSpan = archTag.contains("RoomSpan") ? Mth.clamp(archTag.getDouble("RoomSpan"), 2.0, 16.0) : 5.0;
-        data.heightToWidthRatio = archTag.contains("HWRatio") ? Mth.clamp(archTag.getDouble("HWRatio"), 0.4, 3.0) : 1.0;
+        data.typicalRoomSpan =
+                archTag.contains("RoomSpan") ? finiteClamp(archTag.getDouble("RoomSpan"), 2.0, 16.0, 5.0) : 5.0;
+        data.heightToWidthRatio =
+                archTag.contains("HWRatio") ? finiteClamp(archTag.getDouble("HWRatio"), 0.4, 3.0, 1.0) : 1.0;
         data.architecturalLightDensity =
-                archTag.contains("LightDensity") ? Mth.clamp(archTag.getDouble("LightDensity"), 0.0, 1.0) : 0.5;
+                archTag.contains("LightDensity") ? finiteClamp(archTag.getDouble("LightDensity"), 0.0, 1.0, 0.5) : 0.5;
         data.architecturalSampleCount = Math.max(0, archTag.getInt("SampleCount"));
         data.architecturalLightBlockCount = Math.max(0, archTag.getInt("LightBlocks"));
         data.architecturalStructuralBlockCount = Math.max(0, archTag.getInt("StructuralBlocks"));

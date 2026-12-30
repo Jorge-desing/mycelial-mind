@@ -2233,4 +2233,48 @@ public final class ColonyAndDialectsGameTests {
             harness.restore();
         }
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "colony_ownership_auth")
+    public static void colonyBasicActionsRejectNonOwnerSurvivalPlayers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var harness = beginColonyHarness(level, true);
+        BlockPos nexusPos = helper.absolutePos(new BlockPos(4, 2, 4));
+        var owner = FakePlayerFactory.get(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "colony_owner_test"));
+        var intruder = FakePlayerFactory.get(
+                level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "colony_intruder_test"));
+        var ownerPrevPos = owner.position();
+        var intruderPrevPos = intruder.position();
+        try {
+            var nexusBe = harness.placeNexus(nexusPos);
+            var colony = nexusBe.getOrCreateColony(level);
+            colony.setOwnerId(owner.getUUID());
+            colony.addBiomass(200);
+            colony.addDomainXp(500);
+            owner.setGameMode(GameType.SURVIVAL);
+            intruder.setGameMode(GameType.SURVIVAL);
+            owner.moveTo(nexusPos.getX() + 0.5D, nexusPos.getY(), nexusPos.getZ() + 0.5D);
+            intruder.moveTo(nexusPos.getX() + 0.5D, nexusPos.getY(), nexusPos.getZ() + 0.5D);
+
+            var upgrade = new com.alex.mycelialmind.network.SovereignColonyActionPayload(
+                    com.alex.mycelialmind.network.SovereignColonyActionPayload.ACTION_UPGRADE_TIER,
+                    nexusPos,
+                    0,
+                    intruder.getUUID(),
+                    BlockPos.ZERO,
+                    BlockPos.ZERO);
+            com.alex.mycelialmind.network.SovereignColonyActionPayload.applyOnServer(upgrade, intruder);
+            helper.assertTrue(
+                    colony.getTier() == 1, "Non-owner survival player must not upgrade an owned Sovereign Nexus.");
+
+            com.alex.mycelialmind.network.SovereignColonyActionPayload.applyOnServer(upgrade, owner);
+            helper.assertTrue(colony.getTier() == 2, "Colony owner must be able to upgrade their Sovereign Nexus.");
+            helper.succeed();
+        } finally {
+            owner.setPos(ownerPrevPos);
+            intruder.setPos(intruderPrevPos);
+            level.removeBlock(nexusPos, false);
+            harness.restore();
+        }
+    }
 }
