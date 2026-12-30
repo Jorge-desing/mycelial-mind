@@ -789,3 +789,13 @@
   - Integrado en `server.py`, `run_skill_dod("blockbench-mcp")` (`tools/meta.py`), `diagnose_symptom` (`blockbench_outbreak` en `tools/diagnostics.py`), `codemode_sync.py`, `blockbench-mcp/SKILL.md` y `mycelial-codemode` (`SKILL.md`, `catalog-and-sandbox.md`, `test-matrix.md`, `scripts/mcp/README.md`).
 - **Archivos / Símbolos:** `scripts/mcp/tools/blockbench.py`, `scripts/mcp/test_blockbench_integration.py`, `scripts/mcp/server.py`, `scripts/mcp/tools/meta.py`, `scripts/mcp/tools/diagnostics.py`, skills y README de `scripts/mcp/`.
 - **Verificación / Skills / Estado:** Smoke en vivo real contra Blockbench Desktop `5.2.4` / MCP `1.11.0` (`PORT 3000` en 1 s, `tool_count=17`, apertura real de `spore_behemoth` con `136` elem. / `walk`, captura real `1236×908` `smoke_spore_behemoth.png` inspeccionada y cierre limpio del PID); `test_blockbench_integration.py` **`5/5` PASS**; `codemode_sync.py --check --strict`, `validate_agent_skills.py` y `deslop_check.py`. Actualizadas `blockbench-mcp` y `mycelial-codemode`. Listo para PR y merge en `main`.
+
+## [2026-12-29 17:04] - Auditoría visual completa 94/94 en Blockbench Desktop y 0/0 warnings en jefes
+- **Tipo:** `VERIFICACIÓN` / `CORRECCIÓN`
+- **Resumen:**
+  - Relanzado **Blockbench Desktop** (`PID 15956`, `http://localhost:3000/bb-mcp` operativo en `511 ms`).
+  - Barrido visual completo en vivo dentro de **Blockbench Desktop** (`Preview.selected.canvas.toDataURL`) de los **94 modelos** en 6 hojas de revisión: las `15` entidades estándar restantes en silueta BASE, los `5` jefes/mayores con todas las capas `MUTATED`/`ELITE`/`phase2`/`phase3` activadas, los `32` bloques 3D y los `42` ítems 3D. Sin texturas rotas, sin caras flotantes inesperadas y con siluetas limpias y diferenciadas.
+  - Eliminados los últimos 2 avisos de `ground_sink` en `scripts/model_studio/bbmodel_exporter.py` (`walk` `biped_leg_r/l` con `amp = 8` y elevación vertical `+1.0` en `0.25s`/`0.75s`).
+  - Auditoría estructural de los `74` `.bbmodel` de bloques e ítems: `0` problemas de límites, volumen cero, referencias de textura o PNG embebido.
+- **Archivos / Símbolos:** `scripts/model_studio/bbmodel_exporter.py`, `scripts/model_studio/exports/blockbench/spore_behemoth.bbmodel`, `scripts/model_studio/exports/blockbench/colony_warden.bbmodel`.
+- **Verificación / Skills / Estado:** `bbmodel_validate_animations` **`0` errores / `0` warnings** en los **5/5** jefes y mayores (`apex_matriarch`, `hive_core`, `spore_behemoth`, `goliath_carrier`, `colony_warden`); `model_studio` `61/61` OK. Skills revisadas (`blockbench-mcp`, `mycelial-model-studio`): sin cambios necesarios.
