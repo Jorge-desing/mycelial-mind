@@ -47,6 +47,7 @@ final class MycelialGameTestSupport {
 
     private record ChunkTicketKey(ResourceKey<Level> dimension, long chunkLong) {}
 
+    private static final int ARENA_TICKET_DISTANCE = 2;
     private static final Map<ChunkTicketKey, Integer> ARENA_CHUNK_REFS = new HashMap<>();
     private static final TicketType<ChunkPos> ARENA_ENTITY_TICKET =
             TicketType.create("mycelial_gametest_arena", Comparator.comparingLong(ChunkPos::toLong));
@@ -81,6 +82,7 @@ final class MycelialGameTestSupport {
         int maxCz = Math.max(minPos.getZ(), maxPos.getZ()) >> 4;
         List<ChunkPos> tracked = new ArrayList<>();
         ResourceKey<Level> dimension = level.dimension();
+        boolean addedNewTicket = false;
         for (int cx = minCx; cx <= maxCx; cx++) {
             for (int cz = minCz; cz <= maxCz; cz++) {
                 ChunkPos cp = new ChunkPos(cx, cz);
@@ -89,11 +91,22 @@ final class MycelialGameTestSupport {
                 if (refs > 0) {
                     ARENA_CHUNK_REFS.put(key, refs + 1);
                 } else {
-                    level.getChunkSource().addRegionTicket(ARENA_ENTITY_TICKET, cp, 3, cp, true);
-                    level.getChunk(cx, cz);
+                    level.getChunkSource().addRegionTicket(ARENA_ENTITY_TICKET, cp, ARENA_TICKET_DISTANCE, cp, true);
                     ARENA_CHUNK_REFS.put(key, 1);
+                    addedNewTicket = true;
                 }
                 tracked.add(cp);
+            }
+        }
+        if (addedNewTicket) {
+            for (int cx = minCx - ARENA_TICKET_DISTANCE; cx <= maxCx + ARENA_TICKET_DISTANCE; cx++) {
+                for (int cz = minCz - ARENA_TICKET_DISTANCE; cz <= maxCz + ARENA_TICKET_DISTANCE; cz++) {
+                    level.getChunk(cx, cz);
+                }
+            }
+            int polls = 0;
+            while (polls < 1024 && level.getChunkSource().pollTask()) {
+                polls++;
             }
         }
         return tracked;
@@ -114,6 +127,27 @@ final class MycelialGameTestSupport {
         return true;
     }
 
+    static String describeUnreadyEntityChunks(ServerLevel level, BlockPos center, int radius) {
+        ChunkPos min = new ChunkPos(center.offset(-radius, 0, -radius));
+        ChunkPos max = new ChunkPos(center.offset(radius, 0, radius));
+        ResourceKey<Level> dimension = level.dimension();
+        for (int chunkX = min.x; chunkX <= max.x; chunkX++) {
+            for (int chunkZ = min.z; chunkZ <= max.z; chunkZ++) {
+                ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
+                boolean ticking = level.isPositionEntityTicking(chunk.getWorldPosition());
+                boolean entitiesLoaded = level.areEntitiesLoaded(chunk.toLong());
+                if (!ticking || !entitiesLoaded) {
+                    int refs = ARENA_CHUNK_REFS.getOrDefault(new ChunkTicketKey(dimension, chunk.toLong()), 0);
+                    boolean chunkLoaded = level.getChunkSource().hasChunk(chunkX, chunkZ);
+                    return String.format(
+                            "chunk=(%d,%d) entityTicking=%s entitiesLoaded=%s forcedRefs=%d chunkLoaded=%s",
+                            chunkX, chunkZ, ticking, entitiesLoaded, refs, chunkLoaded);
+                }
+            }
+        }
+        return "all_ready";
+    }
+
     static void releaseArenaChunks(ServerLevel level, List<ChunkPos> forcedChunks) {
         if (forcedChunks.isEmpty()) {
             return;
@@ -124,7 +158,7 @@ final class MycelialGameTestSupport {
             int refs = ARENA_CHUNK_REFS.getOrDefault(key, 0);
             if (refs <= 1) {
                 ARENA_CHUNK_REFS.remove(key);
-                level.getChunkSource().removeRegionTicket(ARENA_ENTITY_TICKET, cp, 3, cp, true);
+                level.getChunkSource().removeRegionTicket(ARENA_ENTITY_TICKET, cp, ARENA_TICKET_DISTANCE, cp, true);
             } else {
                 ARENA_CHUNK_REFS.put(key, refs - 1);
             }

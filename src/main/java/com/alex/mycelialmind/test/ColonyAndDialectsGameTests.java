@@ -1006,7 +1006,9 @@ public final class ColonyAndDialectsGameTests {
         BlockPos floorPos = helper.absolutePos(new BlockPos(4, 1, 4));
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(
-                        entityChunksReady(level, floorPos, 5), "Grenade arena chunks must be entity-ticking"))
+                        entityChunksReady(level, floorPos, 5),
+                        "Grenade arena chunks must be entity-ticking: "
+                                + describeUnreadyEntityChunks(level, floorPos, 5)))
                 .thenExecute(() -> {
                     HiveMindSavedData hive = HiveMindSavedData.get(level);
                     CompoundTag hiveSnapshot = hive.save(new CompoundTag(), level.registryAccess());
