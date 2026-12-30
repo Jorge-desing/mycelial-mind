@@ -195,12 +195,48 @@ class MigratedGameTestLogicTest {
         habits.putDouble(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE.id(), Double.NaN);
         corrupted.put("Habits", habits);
 
+        net.minecraft.nbt.ListTag hyphalChunks = new net.minecraft.nbt.ListTag();
+        CompoundTag badChunk = new CompoundTag();
+        badChunk.putLong("Key", net.minecraft.world.level.ChunkPos.asLong(1, 2));
+        badChunk.putDouble("Density", Double.NaN);
+        badChunk.putInt("Traversals", 1);
+        hyphalChunks.add(badChunk);
+        corrupted.put("HyphalChunks", hyphalChunks);
+
+        net.minecraft.nbt.ListTag blindSites = new net.minecraft.nbt.ListTag();
+        CompoundTag badSite = new CompoundTag();
+        badSite.putLong("CorePos", 0L);
+        badSite.putString("PrimaryBlock", "minecraft:stone");
+        badSite.putString("PillarBlock", "minecraft:deepslate");
+        badSite.putString("Proportion", "standard");
+        badSite.putDouble("RoomSpan", Double.NaN);
+        badSite.putDouble("HWRatio", Double.POSITIVE_INFINITY);
+        badSite.putDouble("LightDensity", Double.NEGATIVE_INFINITY);
+        badSite.putInt("TotalSteps", 3);
+        blindSites.add(badSite);
+        corrupted.put("BlindSpotSites", blindSites);
+
+        CompoundTag badArch = new CompoundTag();
+        badArch.putDouble("RoomSpan", Double.NaN);
+        badArch.putDouble("HWRatio", Double.POSITIVE_INFINITY);
+        badArch.putDouble("LightDensity", Double.NEGATIVE_INFINITY);
+        corrupted.put("ArchitecturalAccent", badArch);
+
         HiveMindSavedData loaded = HiveMindSavedData.load(corrupted, null);
         assertEquals(0.0, loaded.getThreatLevel(), 0.0);
         assertEquals(0.0, loaded.getStimulusScore(StimulusType.FIRE), 0.0);
         assertEquals(0.0, loaded.getStimulusScore(StimulusType.MAGIC), 0.0);
         assertEquals(0.0, loaded.getTraitMastery(AdaptationTrait.FIRE_RESISTANT), 0.0);
         assertEquals(0.0, loaded.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE), 0.0);
+        assertEquals(0.0, loaded.getHyphalDensity(new net.minecraft.world.level.ChunkPos(1, 2)), 0.0);
+        var site = loaded.getBlindSpotSites().iterator().next();
+        assertEquals(5.0, site.getRoomSpan(), 0.0);
+        assertEquals(1.0, site.getHeightToWidthRatio(), 0.0);
+        assertEquals(0.5, site.getLightDensity(), 0.0);
+        var arch = loaded.getArchitecturalAccent();
+        assertEquals(5.0, arch.typicalRoomSpan(), 0.0);
+        assertEquals(1.0, arch.heightToWidthRatio(), 0.0);
+        assertEquals(0.5, arch.lightDensity(), 0.0);
     }
 
     @Test

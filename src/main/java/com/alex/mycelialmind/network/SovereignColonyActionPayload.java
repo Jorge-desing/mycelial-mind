@@ -158,33 +158,59 @@ public record SovereignColonyActionPayload(
         if (!(level.getBlockEntity(nexusPos) instanceof SovereignNexusBlockEntity nexus)) {
             return;
         }
-        if (!SovereignNexusBlockEntity.isColonyActive(level, nexusPos) && !player.isCreative()) {
+        if (!SovereignNexusBlockEntity.isColonyActive(level, nexusPos) && !creativeBypass(player)) {
             return;
         }
-        if (player.isCreative()) {
+        boolean creativeBypass = creativeBypass(player);
+        if (creativeBypass) {
             nexus.enableAdministrativeOverride(level);
         }
         SovereignColonyData colony = nexus.getOrCreateColony(level);
         boolean isOwner = player.getUUID().equals(colony.getOwnerId());
-        if (!dispatchBasicColonyAction(payload, level, player, nexus) && isOwner) {
+        boolean canManageBasic = colony.getOwnerId() == null || isOwner || creativeBypass;
+        if (!dispatchBasicColonyAction(payload, level, player, nexus, canManageBasic) && isOwner) {
             dispatchOwnerColonyAction(payload, level, player, colony);
         }
         nexus.syncLiveWorkers(level, colony);
         SovereignColonySyncPayload.syncToPlayer(player, nexusPos, false);
     }
 
+    private static boolean creativeBypass(ServerPlayer player) {
+        return player.isCreative() || player.getAbilities().instabuild;
+    }
+
     private static boolean dispatchBasicColonyAction(
             SovereignColonyActionPayload payload,
             ServerLevel level,
             ServerPlayer player,
-            SovereignNexusBlockEntity nexus) {
+            SovereignNexusBlockEntity nexus,
+            boolean canManageBasic) {
         switch (payload.action()) {
-            case ACTION_INCUBATE -> nexus.incubateSymbiont(
-                    level, player, SymbiontCaste.fromIndex(payload.param()), false);
-            case ACTION_UPGRADE_TIER -> nexus.upgradeTier(level, player, false);
-            case ACTION_RECALL_ALL -> nexus.recallAllWorkers(level);
-            case ACTION_CYCLE_WORKER_CASTE -> cycleWorkerCaste(payload, level, nexus);
-            case ACTION_TOGGLE_WORKER_STANDBY -> nexus.toggleWorkerStandby(level, payload.targetWorkerId());
+            case ACTION_INCUBATE -> {
+                if (canManageBasic) {
+                    nexus.incubateSymbiont(level, player, SymbiontCaste.fromIndex(payload.param()), false);
+                }
+            }
+            case ACTION_UPGRADE_TIER -> {
+                if (canManageBasic) {
+                    nexus.upgradeTier(level, player, false);
+                }
+            }
+            case ACTION_RECALL_ALL -> {
+                if (canManageBasic) {
+                    nexus.recallAllWorkers(level);
+                }
+            }
+            case ACTION_CYCLE_WORKER_CASTE -> {
+                if (canManageBasic) {
+                    cycleWorkerCaste(payload, level, nexus);
+                }
+            }
+            case ACTION_TOGGLE_WORKER_STANDBY -> {
+                if (canManageBasic) {
+                    nexus.toggleWorkerStandby(level, payload.targetWorkerId());
+                }
+            }
             case ACTION_REQUEST_SYNC -> {}
             default -> {
                 return false;

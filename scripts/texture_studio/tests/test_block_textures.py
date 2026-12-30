@@ -83,7 +83,8 @@ class TestBlockTextures(unittest.TestCase):
     def test_animated_metadata(self):
         for name in ANIMATED:
             path = os.path.join(BLOCK_DIR, f"{name}.png")
-            self.assertEqual(Image.open(path).size, (16, 64), name)
+            with Image.open(path) as img:
+                self.assertEqual(img.size, (16, 64), name)
             with open(path + ".mcmeta", encoding="utf-8") as handle:
                 meta = json.load(handle)
             self.assertIn("animation", meta, name)

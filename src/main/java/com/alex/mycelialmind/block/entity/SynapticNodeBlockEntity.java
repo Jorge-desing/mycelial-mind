@@ -809,19 +809,20 @@ public class SynapticNodeBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.outbreakOrigin = tag.getBoolean(TAG_OUTBREAK_ORIGIN);
-        this.alertTicksRemaining = tag.getInt(TAG_ALERT_TICKS);
-        this.biomassCharge = tag.getInt(TAG_BIOMASS);
-        this.symbioticStability = tag.contains(TAG_STABILITY) ? tag.getInt(TAG_STABILITY) : 100;
+        this.alertTicksRemaining = Math.max(0, tag.getInt(TAG_ALERT_TICKS));
+        this.biomassCharge = Math.max(0, tag.getInt(TAG_BIOMASS));
+        this.symbioticStability = tag.contains(TAG_STABILITY) ? Math.clamp(tag.getInt(TAG_STABILITY), 0, 100) : 100;
         this.schismStrainId = tag.getInt(TAG_SCHISM_STRAIN);
-        this.schismTicksRemaining = tag.getInt(TAG_SCHISM_TICKS);
-        this.bufferAgeTicks = tag.getInt(TAG_BUFFER_AGE);
+        this.schismTicksRemaining = Math.max(0, tag.getInt(TAG_SCHISM_TICKS));
+        this.bufferAgeTicks = Math.max(0, tag.getInt(TAG_BUFFER_AGE));
         this.bossAnchorOwner = tag.hasUUID(TAG_BOSS_ANCHOR_OWNER) ? tag.getUUID(TAG_BOSS_ANCHOR_OWNER) : null;
         this.volatileStimuli.clear();
         if (tag.contains(TAG_VOLATILE_STIM)) {
             CompoundTag vStim = tag.getCompound(TAG_VOLATILE_STIM);
             for (StimulusType st : StimulusType.values()) {
                 if (vStim.contains(st.id())) {
-                    this.volatileStimuli.put(st, Math.max(0.0, vStim.getDouble(st.id())));
+                    double v = vStim.getDouble(st.id());
+                    this.volatileStimuli.put(st, Double.isFinite(v) && v >= 0.0 ? v : 0.0);
                 }
             }
         }
@@ -830,7 +831,8 @@ public class SynapticNodeBlockEntity extends BlockEntity {
             CompoundTag vHabit = tag.getCompound(TAG_VOLATILE_HABIT);
             for (PlayerHabit ph : PlayerHabit.values()) {
                 if (vHabit.contains(ph.id())) {
-                    this.volatileHabits.put(ph, Math.max(0.0, vHabit.getDouble(ph.id())));
+                    double v = vHabit.getDouble(ph.id());
+                    this.volatileHabits.put(ph, Double.isFinite(v) && v >= 0.0 ? v : 0.0);
                 }
             }
         }
