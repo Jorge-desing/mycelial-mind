@@ -9,7 +9,7 @@ description: >-
 
 # Minecraft Testing & Headless QA Strategy (Mycelial Mind)
 
-Usa esta skill para elegir la capa de prueba adecuada en **futuras funciones y cambios existentes**, diseñar y mantener pruebas unitarias headless (`src/test/java`, `28` archivos / `376` tests en `28` suites XML), reglas `ArchUnit`, integridad DataGen/compatibilidad, mutación `pitest`, microbenchmarks JMH (`src/jmh/java`, `20` `@Benchmark`) y suites Python de los studios.
+Usa esta skill para elegir la capa de prueba adecuada en **futuras funciones y cambios existentes**, diseñar y mantener pruebas unitarias headless (`src/test/java`, `28` archivos / `378` tests en `28` suites XML), reglas `ArchUnit`, integridad DataGen/compatibilidad, mutación `pitest`, microbenchmarks JMH (`src/jmh/java`, `20` `@Benchmark`) y suites Python de los studios.
 
 ## 1. Routing Boundaries
 
