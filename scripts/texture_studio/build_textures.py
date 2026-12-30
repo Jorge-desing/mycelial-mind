@@ -29,6 +29,7 @@ from scripts.texture_studio.generators.entity_skins import COLONY_SYMBIONT_CASTE
 from scripts.texture_studio.generators.gui import generate_gui_textures
 from scripts.texture_studio.generators.items import generate_items, generate_mob_effects
 from scripts.texture_studio.labpbr_tools import (
+    convert_standard_pbr_directory,
     pack_labpbr_from_albedo,
     validate_labpbr_directory,
     validate_labpbr_pair,
@@ -782,6 +783,10 @@ def main() -> None:
     parser.add_argument("--check", action="store_true", help="Validate dimensions, .mcmeta, and emissives")
     parser.add_argument("--analyze-ref", metavar="IMAGE", help="Analyze a reference image into Oklab palettes and edge metrics (JSON)")
     parser.add_argument("--pack-pbr", metavar="ALBEDO_PNG", help="Pack sibling _n.png/_s.png LabPBR 1.3 maps from an RGBA albedo texture")
+    parser.add_argument("--convert-pbr", metavar="INPUT_DIR", help="Convert standard PBR maps (Material Maker/Blender) into LabPBR 1.3")
+    parser.add_argument("--out-prefix", metavar="PATH_PREFIX", help="Output path prefix for --convert-pbr (writes <prefix>_n.png/_s.png)")
+    parser.add_argument("--pbr-size", type=int, help="Optional square resize (NEAREST) for --convert-pbr")
+    parser.add_argument("--flip-green", action="store_true", help="Flip DirectX normal green channel to OpenGL for --convert-pbr")
     args = parser.parse_args()
 
     block_dir = os.path.join(TEX_ROOT, "block")
@@ -852,6 +857,18 @@ def main() -> None:
             )
         )
         if not validation["ok"]:
+            raise SystemExit(1)
+    if args.convert_pbr:
+        if not args.out_prefix:
+            raise SystemExit("--convert-pbr requires --out-prefix")
+        res = convert_standard_pbr_directory(
+            Path(args.convert_pbr),
+            Path(args.out_prefix),
+            size=args.pbr_size,
+            flip_green=args.flip_green,
+        )
+        print(json.dumps(res, indent=2))
+        if not res["validation"]["ok"]:
             raise SystemExit(1)
 
 

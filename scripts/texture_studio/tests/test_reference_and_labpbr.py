@@ -13,6 +13,8 @@ from PIL import Image, PngImagePlugin
 from scripts.texture_studio.labpbr_tools import (
     classify_pixels_to_materials,
     compute_crisp_pixel_normals,
+    convert_standard_pbr_directory,
+    convert_standard_pbr_to_labpbr,
     pack_labpbr_from_albedo,
     validate_labpbr_directory,
     validate_labpbr_files,
@@ -178,6 +180,48 @@ class ReferenceAnalyzerAndLabPbrTests(unittest.TestCase):
             with Image.open(sheet_path) as im:
                 self.assertGreater(im.width, 200)
                 self.assertGreater(im.height, 80)
+
+    def test_convert_standard_pbr_to_labpbr_and_directory(self) -> None:
+        normal_rgb = np.full((8, 8, 3), (128, 200, 255), dtype=np.uint8)
+        roughness = np.full((8, 8), 51, dtype=np.uint8)  # ~0.2 rough -> ~0.8 smooth
+        metallic = np.zeros((8, 8), dtype=np.uint8)
+        metallic[:, 4:] = 255
+        ao = np.full((8, 8), 200, dtype=np.uint8)
+        height = np.full((8, 8), 180, dtype=np.uint8)
+        emissive = np.zeros((8, 8), dtype=np.uint8)
+        emissive[0, 0] = 200
+
+        norm_rgba, spec_rgba, check = convert_standard_pbr_to_labpbr(
+            normal_rgb,
+            roughness=roughness,
+            metallic=metallic,
+            ao=ao,
+            height=height,
+            emissive=emissive,
+            metal_id=231,
+            flip_green=True,
+        )
+        self.assertTrue(check["ok"], check["errors"])
+        self.assertEqual(int(spec_rgba[0, 6, 1]), 231)
+        self.assertGreater(int(spec_rgba[0, 0, 0]), 180)
+        self.assertLess(int(spec_rgba[0, 0, 3]), 255)
+        self.assertEqual(int(spec_rgba[2, 2, 3]), 255)
+        # Flip green inverts ny before LabPBR encoding (-ny * 0.5 + 0.5)
+        self.assertGreater(int(norm_rgba[0, 0, 1]), 128)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            in_dir = Path(tmp) / "in"
+            out_dir = Path(tmp) / "out"
+            in_dir.mkdir()
+            Image.fromarray(normal_rgb, mode="RGB").save(in_dir / "chitin_normal.png")
+            Image.fromarray(roughness, mode="L").save(in_dir / "chitin_roughness.png")
+            Image.fromarray(metallic, mode="L").save(in_dir / "chitin_metallic.png")
+            res = convert_standard_pbr_directory(in_dir, out_dir / "chitin", size=16)
+            self.assertTrue(res["validation"]["ok"])
+            self.assertTrue(Path(res["normal"]).is_file())
+            self.assertTrue(Path(res["specular"]).is_file())
+            with Image.open(res["normal"]) as im:
+                self.assertEqual(im.size, (16, 16))
 
 
 if __name__ == "__main__":

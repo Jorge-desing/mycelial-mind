@@ -207,3 +207,118 @@ def validate_labpbr_directory(root_dir: Path) -> Dict[str, Any]:
             warnings.append(f"Orphan specular map without _n.png sibling: {rel}")
 
     return {"ok": len(errors) == 0, "pairs_checked": pairs_checked, "errors": errors, "warnings": warnings}
+
+
+def _to_gray01(arr: np.ndarray) -> np.ndarray:
+    a = np.asarray(arr, dtype=np.float32)
+    if a.ndim == 3:
+        a = a[..., 0]
+    if a.max() > 1.0:
+        a = a / 255.0
+    return np.clip(a, 0.0, 1.0)
+
+
+def convert_standard_pbr_to_labpbr(
+    normal_rgb: np.ndarray,
+    roughness: Optional[np.ndarray] = None,
+    metallic: Optional[np.ndarray] = None,
+    ao: Optional[np.ndarray] = None,
+    height: Optional[np.ndarray] = None,
+    emissive: Optional[np.ndarray] = None,
+    metal_id: int = 231,
+    is_subsurface: bool = False,
+    flip_green: bool = False,
+) -> Tuple[np.ndarray, np.ndarray, Dict[str, Any]]:
+    """Convert standard PBR maps (Material Maker / Blender) into LabPBR 1.3 (_n, _s) RGBA arrays."""
+    n_arr = np.asarray(normal_rgb, dtype=np.float32)
+    if n_arr.ndim != 3 or n_arr.shape[2] < 3:
+        raise ValueError(f"Expected HxWx3+ normal map, got shape {n_arr.shape}")
+    if n_arr.max() > 1.0:
+        n_arr = n_arr / 255.0
+    h, w, _ = n_arr.shape
+
+    nx = n_arr[..., 0] * 2.0 - 1.0
+    ny = n_arr[..., 1] * 2.0 - 1.0
+    if flip_green:
+        ny = -ny
+    nz = np.sqrt(np.clip(1.0 - nx * nx - ny * ny, 0.0, 1.0))
+    ao_map = _to_gray01(ao) if ao is not None else np.ones((h, w), dtype=np.float32)
+    height_map = _to_gray01(height) if height is not None else np.ones((h, w), dtype=np.float32)
+    normal_rgba = normals_to_labpbr(nx, ny, nz, ao=ao_map, height_map=height_map)
+
+    rough_map = _to_gray01(roughness) if roughness is not None else np.full((h, w), 0.5, dtype=np.float32)
+    smooth_map = 1.0 - rough_map
+    metal_map = _to_gray01(metallic) if metallic is not None else np.zeros((h, w), dtype=np.float32)
+    f0_map = np.where(metal_map >= 0.5, 0.95, 0.04).astype(np.float32)
+    emis_map = _to_gray01(emissive) if emissive is not None else np.zeros((h, w), dtype=np.float32)
+    porosity_map = np.zeros((h, w), dtype=np.float32)
+    specular_rgba = channels_to_labpbr_s(
+        smooth_map,
+        f0_map,
+        porosity_map,
+        emis_map,
+        is_subsurface=is_subsurface,
+        metal_id=metal_id,
+    )
+    return normal_rgba, specular_rgba, validate_labpbr_pair(normal_rgba, specular_rgba)
+
+
+def _find_pbr_map(input_dir: Path, tokens: Iterable[str]) -> Optional[Path]:
+    for token in tokens:
+        for path in sorted(input_dir.glob("*.png")):
+            stem = path.stem.lower()
+            if stem == token or stem.endswith(f"_{token}") or stem.endswith(f"-{token}"):
+                return path
+    return None
+
+
+def _load_optional_png(path: Optional[Path], size: Optional[int], mode: str) -> Optional[np.ndarray]:
+    if path is None:
+        return None
+    with Image.open(path) as im:
+        conv = im.convert(mode)
+        if size is not None:
+            conv = conv.resize((size, size), Image.Resampling.NEAREST)
+        return np.array(conv, dtype=np.uint8)
+
+
+def convert_standard_pbr_directory(
+    input_dir: Path,
+    output_prefix: Path,
+    size: Optional[int] = None,
+    flip_green: bool = False,
+    metal_id: int = 231,
+    is_subsurface: bool = False,
+) -> Dict[str, Any]:
+    """Discover standard PBR maps in input_dir and export validated LabPBR 1.3 _n.png / _s.png."""
+    src = Path(input_dir)
+    normal_path = _find_pbr_map(src, ("normal", "norm", "nrm", "n"))
+    if normal_path is None:
+        raise FileNotFoundError(f"No normal map found in {src}")
+    normal_rgb = _load_optional_png(normal_path, size, "RGB")
+    assert normal_rgb is not None
+    roughness = _load_optional_png(_find_pbr_map(src, ("roughness", "rough", "r")), size, "L")
+    metallic = _load_optional_png(_find_pbr_map(src, ("metallic", "metal", "metalness", "m")), size, "L")
+    ao = _load_optional_png(_find_pbr_map(src, ("ao", "ambient_occlusion", "occlusion")), size, "L")
+    height = _load_optional_png(_find_pbr_map(src, ("height", "disp", "displacement", "bump")), size, "L")
+    emissive = _load_optional_png(_find_pbr_map(src, ("emissive", "emission", "glow")), size, "L")
+
+    normal_rgba, spec_rgba, _ = convert_standard_pbr_to_labpbr(
+        normal_rgb,
+        roughness=roughness,
+        metallic=metallic,
+        ao=ao,
+        height=height,
+        emissive=emissive,
+        metal_id=metal_id,
+        is_subsurface=is_subsurface,
+        flip_green=flip_green,
+    )
+    out_prefix = Path(output_prefix)
+    out_prefix.parent.mkdir(parents=True, exist_ok=True)
+    n_out = out_prefix.with_name(f"{out_prefix.name}_n.png")
+    s_out = out_prefix.with_name(f"{out_prefix.name}_s.png")
+    Image.fromarray(normal_rgba, mode="RGBA").save(n_out)
+    Image.fromarray(spec_rgba, mode="RGBA").save(s_out)
+    validation = validate_labpbr_files(n_out, s_out)
+    return {"normal": str(n_out), "specular": str(s_out), "validation": validation}
