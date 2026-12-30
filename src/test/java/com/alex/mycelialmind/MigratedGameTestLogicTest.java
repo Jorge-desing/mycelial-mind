@@ -177,6 +177,33 @@ class MigratedGameTestLogicTest {
     }
 
     @Test
+    void hiveMindSavedDataLoadSanitizesNonFiniteNbtValues() {
+        CompoundTag corrupted = new CompoundTag();
+        corrupted.putDouble("ThreatLevel", Double.NaN);
+        corrupted.putDouble("DeceptionAppliedBoost", Double.POSITIVE_INFINITY);
+
+        CompoundTag stimuli = new CompoundTag();
+        stimuli.putDouble(StimulusType.FIRE.id(), Double.NaN);
+        stimuli.putDouble(StimulusType.MAGIC.id(), Double.NEGATIVE_INFINITY);
+        corrupted.put("Stimuli", stimuli);
+
+        CompoundTag mastery = new CompoundTag();
+        mastery.putDouble(AdaptationTrait.FIRE_RESISTANT.id(), Double.NaN);
+        corrupted.put("TraitMastery", mastery);
+
+        CompoundTag habits = new CompoundTag();
+        habits.putDouble(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE.id(), Double.NaN);
+        corrupted.put("Habits", habits);
+
+        HiveMindSavedData loaded = HiveMindSavedData.load(corrupted, null);
+        assertEquals(0.0, loaded.getThreatLevel(), 0.0);
+        assertEquals(0.0, loaded.getStimulusScore(StimulusType.FIRE), 0.0);
+        assertEquals(0.0, loaded.getStimulusScore(StimulusType.MAGIC), 0.0);
+        assertEquals(0.0, loaded.getTraitMastery(AdaptationTrait.FIRE_RESISTANT), 0.0);
+        assertEquals(0.0, loaded.getHabitScore(com.alex.mycelialmind.hive.PlayerHabit.SHIELD_TURTLE), 0.0);
+    }
+
+    @Test
     void symbiosisSyncPayloadRoundTrip() {
         int mask = (1 << SymbioticMutagen.CHITIN_THORNS.ordinal()) | (1 << SymbioticMutagen.ARCANE_SYNAPSE.ordinal());
         SymbiosisSyncPayload original = new SymbiosisSyncPayload(mask, 2);

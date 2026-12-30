@@ -73,7 +73,6 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -519,7 +518,7 @@ public final class DamageTelemetryTracker {
                 .registryAccess()
                 .lookup(Registries.ENCHANTMENT)
                 .flatMap(lookup -> lookup.get(ModEnchantments.ANTIMYCOTIC))
-                .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, weapon))
+                .map(weapon::getEnchantmentLevel)
                 .orElse(0);
         if (antimycoticLevel > 0) {
             spawnSparkBurst(serverLevel, mob, 4 + antimycoticLevel * 2, 0.25D, 0.04D);

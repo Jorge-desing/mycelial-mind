@@ -1998,9 +1998,17 @@ public class HiveMindSavedData extends SavedData {
         return tag;
     }
 
+    private static double finiteClamp(double value, double min, double max) {
+        return Double.isFinite(value) ? Mth.clamp(value, min, max) : min;
+    }
+
+    private static double finiteNonNegative(double value) {
+        return Double.isFinite(value) ? Math.max(0.0, value) : 0.0;
+    }
+
     public static HiveMindSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         HiveMindSavedData data = new HiveMindSavedData();
-        data.threatLevel = Mth.clamp(tag.getDouble(TAG_THREAT), 0.0, 100.0);
+        data.threatLevel = finiteClamp(tag.getDouble(TAG_THREAT), 0.0, 100.0);
         data.lastWaveMilestone = tag.getInt(TAG_LAST_MILESTONE);
         data.lastWaveGameTime = tag.getLong(TAG_LAST_WAVE_TICK);
         data.suppressedUntilGameTime = tag.getLong(TAG_SUPPRESSED_UNTIL);
@@ -2010,7 +2018,7 @@ public class HiveMindSavedData extends SavedData {
         data.lastStimulusGameTime = tag.getLong(TAG_LAST_STIMULUS_TICK);
         data.deceptionUntilGameTime = tag.getLong(TAG_DECEPTION_UNTIL);
         data.deceptionCooldownUntilGameTime = tag.getLong(TAG_DECEPTION_CD_UNTIL);
-        data.deceptionAppliedBoost = Math.max(0.0, tag.getDouble(TAG_DECEPTION_BOOST));
+        data.deceptionAppliedBoost = finiteNonNegative(tag.getDouble(TAG_DECEPTION_BOOST));
         data.highestTierReached = Mth.clamp(tag.getInt(TAG_HIGHEST_TIER), 0, HiveProgressionTier.OVERMIND.level());
         data.deepMyceliumBreached = tag.getBoolean(TAG_DEEP_BREACHED);
         data.matriarchDefeated = tag.getBoolean(TAG_MATRIARCH_DEFEATED);
@@ -2052,7 +2060,7 @@ public class HiveMindSavedData extends SavedData {
         CompoundTag stimuliTag = tag.getCompound(key);
         for (StimulusType type : StimulusType.VALUES) {
             if (stimuliTag.contains(type.id())) {
-                target.put(type, Math.max(0.0, stimuliTag.getDouble(type.id())));
+                target.put(type, finiteNonNegative(stimuliTag.getDouble(type.id())));
             }
         }
     }
@@ -2076,7 +2084,7 @@ public class HiveMindSavedData extends SavedData {
         CompoundTag mastTag = tag.getCompound(TAG_MASTERY);
         for (AdaptationTrait trait : AdaptationTrait.VALUES) {
             if (mastTag.contains(trait.id())) {
-                data.traitMastery.put(trait, Mth.clamp(mastTag.getDouble(trait.id()), 0.0, 1.0));
+                data.traitMastery.put(trait, finiteClamp(mastTag.getDouble(trait.id()), 0.0, 1.0));
             }
         }
     }
@@ -2088,7 +2096,7 @@ public class HiveMindSavedData extends SavedData {
         CompoundTag habitsTag = tag.getCompound(TAG_HABITS);
         for (PlayerHabit habit : PlayerHabit.VALUES) {
             if (habitsTag.contains(habit.id())) {
-                data.habitScores.put(habit, Mth.clamp(habitsTag.getDouble(habit.id()), 0.0, HABIT_MAX_SCORE));
+                data.habitScores.put(habit, finiteClamp(habitsTag.getDouble(habit.id()), 0.0, HABIT_MAX_SCORE));
             }
         }
     }

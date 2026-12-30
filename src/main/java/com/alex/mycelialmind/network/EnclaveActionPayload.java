@@ -72,20 +72,38 @@ public record EnclaveActionPayload(int action, BlockPos pos, String name, int pa
                 return;
             }
             if (!data.hasCompletedEnclave(payload.pos())) return;
+            int safePage = Math.max(0, payload.page());
             if (payload.action() == PIN) {
                 var discovery = player.getData(ModAttachments.DISCOVERY);
                 discovery.setPinnedEnclave(payload.pos().equals(discovery.getPinnedEnclave()) ? null : payload.pos());
-                EnclaveDirectoryPayload.sendPage(player, payload.page());
-            } else if (payload.action() == RENAME && data.renameEnclave(payload.pos(), payload.name())) {
-                for (ServerPlayer viewer : player.server.getPlayerList().getPlayers()) {
-                    if (viewer == player) EnclaveDirectoryPayload.sendPage(viewer, payload.page());
-                    else EnclaveDirectoryPayload.refreshPage(viewer);
+                EnclaveDirectoryPayload.sendPage(player, safePage);
+            } else if (payload.action() == RENAME) {
+                String cleanName = sanitizeEnclaveName(payload.name());
+                if (!cleanName.isEmpty() && data.renameEnclave(payload.pos(), cleanName)) {
+                    for (ServerPlayer viewer : player.server.getPlayerList().getPlayers()) {
+                        if (viewer == player) EnclaveDirectoryPayload.sendPage(viewer, safePage);
+                        else EnclaveDirectoryPayload.refreshPage(viewer);
+                    }
                 }
             } else if (payload.action() == DISPATCH_COLONY
                     && PostMatriarchExpeditionDirector.dispatchColonyToEnclave(player, level, payload.pos())) {
-                EnclaveDirectoryPayload.sendPage(player, payload.page());
+                EnclaveDirectoryPayload.sendPage(player, safePage);
             }
         });
+    }
+
+    private static String sanitizeEnclaveName(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(Math.min(32, raw.length()));
+        for (int i = 0; i < raw.length() && sb.length() < 32; i++) {
+            char c = raw.charAt(i);
+            if (!Character.isISOControl(c)) {
+                sb.append(c);
+            }
+        }
+        return sb.toString().trim();
     }
 
     public Type<? extends CustomPacketPayload> type() {
