@@ -9,6 +9,7 @@ import os
 import numpy as np
 
 from ..compositor import apply_emissive_bloom, channels_to_labpbr_s, normals_to_labpbr
+from ..labpbr_tools import pack_labpbr_from_albedo
 from ..palette_oklab import PALETTES, hex_to_rgb01, oklab_to_rgb, rgb_to_oklab
 from ..sdf_engine import (
     bayer_quantize,
@@ -237,6 +238,10 @@ def generate_entities(entity_dir: str, pbr_dir: str | None = None, names: set[st
             np.zeros((32, 32, 4), dtype=np.uint8),
         )
         save_rgba(spit_rgba, os.path.join(entity_dir, "acid_spit.png"))
+        if pbr_dir:
+            spit_n, spit_s, _ = pack_labpbr_from_albedo(spit_rgba, candidate_keys=("TOXIC_SPORE", "BIOLUM_CYAN"))
+            save_rgba(spit_n, os.path.join(pbr_dir, "acid_spit_n.png"))
+            save_rgba(spit_s, os.path.join(pbr_dir, "acid_spit_s.png"))
 
 
 def generate_armor_layers(armor_dir: str) -> None:

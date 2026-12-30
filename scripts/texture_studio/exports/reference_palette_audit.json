@@ -1,0 +1,132 @@
+{
+  "references": [
+    {
+      "width": 1344,
+      "height": 756,
+      "method": "kmeans",
+      "palette_hex": [
+        "#100f0d",
+        "#231e19",
+        "#393129",
+        "#5d4e47",
+        "#927b77",
+        "#dbe4b2"
+      ],
+      "suggested_ramp_hex": [
+        "#1c1a15",
+        "#2a251f",
+        "#39302a",
+        "#483c34",
+        "#5e5246",
+        "#7d7261",
+        "#9d937d",
+        "#bfb69b"
+      ],
+      "nearest_palette": "elite_carapace",
+      "nearest_palette_delta_oklab": 0.0853,
+      "edge_density": 0.0172,
+      "luminance_percentiles": {
+        "p10": 0.1688,
+        "p50": 0.2518,
+        "p90": 0.4375
+      },
+      "file": "release-banner-v2-5-0.png"
+    },
+    {
+      "width": 1344,
+      "height": 756,
+      "method": "kmeans",
+      "palette_hex": [
+        "#211d16",
+        "#373227",
+        "#4d4738",
+        "#685e4c",
+        "#8e855f",
+        "#c1c786"
+      ],
+      "suggested_ramp_hex": [
+        "#2f2920",
+        "#3a3529",
+        "#474032",
+        "#544c3b",
+        "#655f47",
+        "#7d7855",
+        "#959264",
+        "#aeac74"
+      ],
+      "nearest_palette": "imperial_brass",
+      "nearest_palette_delta_oklab": 0.0559,
+      "edge_density": 0.0204,
+      "luminance_percentiles": {
+        "p10": 0.2441,
+        "p50": 0.3791,
+        "p90": 0.5591
+      },
+      "file": "spotlight-hive-mind.png"
+    },
+    {
+      "width": 1344,
+      "height": 756,
+      "method": "kmeans",
+      "palette_hex": [
+        "#22181a",
+        "#33262a",
+        "#443539",
+        "#5d4747",
+        "#86625d",
+        "#c49482"
+      ],
+      "suggested_ramp_hex": [
+        "#2d2023",
+        "#36282b",
+        "#402f33",
+        "#49373a",
+        "#584243",
+        "#6c504e",
+        "#7f5e59",
+        "#936e64"
+      ],
+      "nearest_palette": "elite_carapace",
+      "nearest_palette_delta_oklab": 0.0404,
+      "edge_density": 0.0303,
+      "luminance_percentiles": {
+        "p10": 0.2314,
+        "p50": 0.332,
+        "p90": 0.5034
+      },
+      "file": "spotlight-homeostasis.png"
+    },
+    {
+      "width": 1344,
+      "height": 756,
+      "method": "kmeans",
+      "palette_hex": [
+        "#1e1c1b",
+        "#302d2c",
+        "#423f3e",
+        "#5b5651",
+        "#7b7567",
+        "#a6a48b"
+      ],
+      "suggested_ramp_hex": [
+        "#2c2828",
+        "#373332",
+        "#423e3b",
+        "#4e4a45",
+        "#5c5850",
+        "#6d685d",
+        "#7e7a6a",
+        "#908b77"
+      ],
+      "nearest_palette": "elite_carapace",
+      "nearest_palette_delta_oklab": 0.0483,
+      "edge_density": 0.0374,
+      "luminance_percentiles": {
+        "p10": 0.2454,
+        "p50": 0.3659,
+        "p90": 0.5658
+      },
+      "file": "spotlight-sovereign-colony.png"
+    }
+  ]
+}

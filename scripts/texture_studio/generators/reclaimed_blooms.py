@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from ..compositor import channels_to_labpbr_s, normals_to_labpbr
+from ..labpbr_tools import pack_labpbr_from_albedo
 from ..sdf_engine import compute_height_normals
 
 PALETTES = {
@@ -93,3 +94,7 @@ def generate_reclaimed_blooms(directory, emit_pbr: bool = False):
             )
             Image.fromarray(norm_img, "RGBA").save(Path(directory) / f"reclaimed_bloom_{name}_n.png")
             Image.fromarray(spec_img, "RGBA").save(Path(directory) / f"reclaimed_bloom_{name}_s.png")
+            part_rgba = np.asarray(particle.convert("RGBA"), dtype=np.uint8)
+            part_n, part_s, _ = pack_labpbr_from_albedo(part_rgba)
+            Image.fromarray(part_n, "RGBA").save(Path(directory) / f"reclaimed_bloom_{name}_particle_n.png")
+            Image.fromarray(part_s, "RGBA").save(Path(directory) / f"reclaimed_bloom_{name}_particle_s.png")

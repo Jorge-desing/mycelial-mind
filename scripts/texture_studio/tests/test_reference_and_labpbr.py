@@ -150,6 +150,35 @@ class ReferenceAnalyzerAndLabPbrTests(unittest.TestCase):
             self.assertEqual(res_bad["pairs_checked"], 2)
             self.assertTrue(res_bad["errors"])
 
+    def test_reference_palette_audit_and_full_labpbr_coverage(self) -> None:
+        from scripts.texture_studio.build_textures import TEX_ROOT, export_reference_palette_audit
+
+        tex_root = Path(TEX_ROOT)
+        missing = []
+        for sub in ("block", "item", "entity", "model_atlas"):
+            subdir = tex_root / sub
+            if not subdir.is_dir():
+                continue
+            for png in sorted(subdir.glob("*.png")):
+                if png.name.endswith(("_n.png", "_s.png", "_emissive.png")):
+                    continue
+                if not (png.with_name(f"{png.stem}_n.png").is_file() and png.with_name(f"{png.stem}_s.png").is_file()):
+                    missing.append(f"{sub}/{png.name}")
+        self.assertEqual(missing, [], f"Diffuse textures missing LabPBR pairs: {missing}")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            json_path, sheet_path = export_reference_palette_audit(
+                REPO_ROOT / "docs" / "media" / "v2.5.0",
+                Path(tmp),
+            )
+            self.assertTrue(json_path.is_file())
+            self.assertTrue(sheet_path.is_file())
+            data = json.loads(json_path.read_text(encoding="utf-8"))
+            self.assertGreaterEqual(len(data["references"]), 4)
+            with Image.open(sheet_path) as im:
+                self.assertGreater(im.width, 200)
+                self.assertGreater(im.height, 80)
+
 
 if __name__ == "__main__":
     unittest.main()

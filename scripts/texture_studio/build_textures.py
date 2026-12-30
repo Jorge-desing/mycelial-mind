@@ -33,7 +33,7 @@ from scripts.texture_studio.labpbr_tools import (
     validate_labpbr_directory,
     validate_labpbr_pair,
 )
-from scripts.texture_studio.palette_oklab import export_gpl, export_hex
+from scripts.texture_studio.palette_oklab import PALETTES, export_gpl, export_hex
 from scripts.texture_studio.reference_analyzer import analyze_reference
 
 TEX_ROOT = os.path.join(REPO_ROOT, "src", "main", "resources", "assets", "mycelialmind", "textures")
@@ -713,7 +713,62 @@ def run_checks(check_pbr: bool = False) -> None:
         labpbr_report = validate_labpbr_directory(Path(TEX_ROOT))
         assert labpbr_report["ok"], f"LabPBR directory validation failed: {labpbr_report['errors'][:5]}"
         print(f"LabPBR 1.3 directory audit PASSED ({labpbr_report['pairs_checked']} pairs).")
+        missing_pbr = []
+        for sub in ("block", "item", "entity", "model_atlas"):
+            subdir = Path(TEX_ROOT) / sub
+            if not subdir.is_dir():
+                continue
+            for png in sorted(subdir.glob("*.png")):
+                if png.name.endswith(("_n.png", "_s.png", "_emissive.png")):
+                    continue
+                if not (png.with_name(f"{png.stem}_n.png").is_file() and png.with_name(f"{png.stem}_s.png").is_file()):
+                    missing_pbr.append(f"{sub}/{png.name}")
+        assert not missing_pbr, f"Diffuse textures missing LabPBR 1.3 pairs: {missing_pbr[:10]}"
+        print(f"100% diffuse LabPBR coverage PASSED ({labpbr_report['pairs_checked']} pairs).")
     print("All texture dimension, .mcmeta, and emissive pair checks PASSED.")
+
+
+def export_reference_palette_audit(media_dir: Path, exports_dir: Path) -> tuple[Path, Path]:
+    """Analyze docs/media reference images into reference_palette_audit.json and reference_swatch_sheet.png."""
+    exports_dir.mkdir(parents=True, exist_ok=True)
+    reports = []
+    for img_path in sorted(media_dir.glob("*.png")):
+        entry = analyze_reference(img_path, k=6, steps=8)
+        entry["file"] = img_path.name
+        reports.append(entry)
+
+    json_path = exports_dir / "reference_palette_audit.json"
+    json_path.write_text(json.dumps({"references": reports}, indent=2), encoding="utf-8")
+
+    swatch_w, swatch_h = 44, 28
+    row_h = 72
+    pad = 16
+    canvas_w = max(560, pad * 2 + 8 * (swatch_w + 4))
+    canvas_h = max(80, pad * 2 + len(reports) * row_h)
+    sheet = Image.new("RGBA", (canvas_w, canvas_h), (20, 18, 24, 255))
+    draw = ImageDraw.Draw(sheet)
+
+    for r_idx, entry in enumerate(reports):
+        y0 = pad + r_idx * row_h
+        draw.text(
+            (pad, y0),
+            f"{entry['file']} -> {entry['nearest_palette']} (dE={entry['nearest_palette_delta_oklab']})",
+            fill=(235, 232, 226, 255),
+        )
+        for c_idx, hex_col in enumerate(entry["palette_hex"]):
+            x0 = pad + c_idx * (swatch_w + 4)
+            col = tuple(int(hex_col.lstrip("#")[i : i + 2], 16) for i in (0, 2, 4)) + (255,)
+            draw.rectangle((x0, y0 + 16, x0 + swatch_w, y0 + 16 + swatch_h), fill=col)
+        ref_ramp = PALETTES.get(entry["nearest_palette"])
+        if ref_ramp is not None:
+            for c_idx, rgba in enumerate(ref_ramp):
+                x0 = pad + c_idx * (swatch_w + 4)
+                col = (int(rgba[0]), int(rgba[1]), int(rgba[2]), 255)
+                draw.rectangle((x0, y0 + 48, x0 + swatch_w, y0 + 60), fill=col)
+
+    sheet_path = exports_dir / "reference_swatch_sheet.png"
+    sheet.save(sheet_path)
+    return json_path, sheet_path
 
 
 def main() -> None:
@@ -756,7 +811,20 @@ def main() -> None:
         face_sheet = build_entity_face_contact_sheet()
         icon_sheet = build_item_contact_sheet()
         block_sheet = build_block_contact_sheet()
-        print("Exported extras & contact sheets:", sheet, entity_sheet, face_sheet, icon_sheet, block_sheet)
+        ref_json, ref_sheet = export_reference_palette_audit(
+            Path(REPO_ROOT) / "docs" / "media" / "v2.5.0",
+            Path(EXPORTS_DIR),
+        )
+        print(
+            "Exported extras & contact sheets:",
+            sheet,
+            entity_sheet,
+            face_sheet,
+            icon_sheet,
+            block_sheet,
+            ref_json,
+            ref_sheet,
+        )
     if args.check:
         run_checks(check_pbr=args.pbr)
     if args.analyze_ref:

@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 from ..compositor import channels_to_labpbr_s, normals_to_labpbr
+from ..labpbr_tools import pack_labpbr_from_albedo
 from ..palette_oklab import PALETTES as SHARED_PALETTES, build_oklab_ramp
 from ..sdf_engine import (
     bayer_quantize,
@@ -708,5 +709,20 @@ def generate_3d_atlases(out_dir: str, emit_pbr: bool = True) -> List[str]:
     flow_path = os.path.join(out_dir, "crystal_pulse_flow.png")
     save_flipbook(frames, flow_path, frametime=4, interpolate=True)
     generated.append(flow_path)
+    if emit_pbr:
+        n_frames = []
+        s_frames = []
+        for frame in frames:
+            n_rgba, s_rgba, _ = pack_labpbr_from_albedo(
+                frame,
+                candidate_keys=("PURIFICATION_CRYSTAL", "BIOLUM_CYAN", "LIVING_AMETHYST"),
+            )
+            n_frames.append(n_rgba)
+            s_frames.append(s_rgba)
+        flow_n_path = os.path.join(out_dir, "crystal_pulse_flow_n.png")
+        flow_s_path = os.path.join(out_dir, "crystal_pulse_flow_s.png")
+        save_flipbook(n_frames, flow_n_path, frametime=4, interpolate=True)
+        save_flipbook(s_frames, flow_s_path, frametime=4, interpolate=True)
+        generated.extend([flow_n_path, flow_s_path])
 
     return generated

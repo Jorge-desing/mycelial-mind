@@ -293,7 +293,7 @@ class TestTextureStudioV2(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             out = generate_3d_atlases(tmp, emit_pbr=True)
-            self.assertEqual(len(out), len(ATLAS_SPECS) + 1)
+            self.assertEqual(len(out), len(ATLAS_SPECS) + 3)
             for name in ATLAS_SPECS:
                 with Image.open(os.path.join(tmp, f"{name}.png")) as im_base:
                     self.assertEqual(im_base.size, (64, 64))
