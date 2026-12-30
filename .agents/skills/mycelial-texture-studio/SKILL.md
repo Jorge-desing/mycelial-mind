@@ -19,7 +19,7 @@ Incluye `tests/test_entity_skins.py` (cobertura de perfiles, islas/alfa, caras n
 
 ## 2. Regeneración y Validación de Activos
 
-La Matriarca usa obsidiana y pizarra oscuras con acentos de micelio verde, violeta y ámbar localizado; revisar el efecto emisivo y la iluminación en cliente al modificar su paleta.
+La Matriarca usa quitina obsidiana y amatista real con hueso marfil cálido, acentos bioluminiscentes rosa/histamina y ojos ámbar (`moss_strength=0.22`, `lift=0.09`). El `hive_core` usa índigo abisal, micelio violeta, hueso espectral, cian bioluminiscente y oro real (`moss_strength=0.18`). El `spore_behemoth` usa obsidiana abisal, esmeralda venenoso, hueso de quitina y sacos lima ácido / brasa naranja (`moss_strength=0.30`). Revisar el efecto emisivo y la iluminación en cliente al modificar sus paletas.
 
 Las castas de `colony_symbiont` comparten quitina y tonos miceliales oscuros, con acentos verdes, ámbar, aguamarina, violeta y carmesí que conservan su identidad visual.
 
