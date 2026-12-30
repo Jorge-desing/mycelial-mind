@@ -322,3 +322,13 @@
   - Restaurados los 20 `*Model.java` tocados solo por formato por `build_models.py --all --check` (sin cambios geometricos ni de UV).
 - **Archivos / Símbolos:** `canopy_membrane.json`, `canopy_membrane.bbmodel`, `test_models.py`, `test-matrix.md`.
 - **Verificación / Skills / Estado:** `build_models.py --all --check` PASS (`0` solapamientos UV, presupuestos OK), `model_studio` `64/64` OK, `validate_agent_skills.py` OK (`0` warnings), `deslop_check.py --strict` `0` findings. Skill `mycelial-model-studio` revisada sin cambios; `test-matrix.md` actualizado (`63` -> `64`). Pendiente: `spotlessCheck test archTest`, PR #87, CI y merge a `main`.
+
+## [2026-12-29 23:00] - Limpieza de archivos, clases, metodos y claves de idioma obsoletos
+- **Tipo:** `LIMPIEZA`
+- **Resumen:**
+  - Eliminado `src/main/resources/data/mycelialmind/structures/empty.nbt` (duplicado legado 1.20.x de `structure/empty.nbt`, que es la ruta singular leida por `StructureTemplateManager` en 1.21.1) y el directorio vacio `structures/`.
+  - Eliminada `src/main/java/com/alex/mycelialmind/util/perf/PackedSectionIndex.java` (unica clase sin uso en produccion) junto con su test unitario en `PerfPrimitivesUnitTest.java` (`378` -> `377` JUnit).
+  - Eliminadas las `6` claves huerfanas en `en_us.json` y `es_es.json` (`2630` -> `2624` en paridad exacta): `codex.mycelialmind.expedition.idle`, `message.mycelialmind.hyphal_route_ambush`, `message.mycelialmind.mycorrhizal_travel_success`, `item.mycelialmind.root_cap_shelf`, `item.mycelialmind.root_sap_moss`, `item.mycelialmind.spore_updraft_vent`.
+  - Limpiados metodos publicos muertos: `51` de `55` en `MycelialParticles.java` (conservando `antidote`, `counterSerum`, `thermalPulse`, `promotion`), `consumeInputsForSynthesis`/`isOutputInputsConsumed` en `SynapticBenchBlockEntity.java` y `tickTimers` en `PlayerDiplomacyData.java`.
+- **Archivos / Símbolos:** `PackedSectionIndex.java`, `PerfPrimitivesUnitTest.java`, `structures/empty.nbt`, `en_us.json`, `es_es.json`, `MycelialParticles.java`, `SynapticBenchBlockEntity.java`, `PlayerDiplomacyData.java`, `03-inventario.md`, `PERFORMANCE_OPTIMIZATION_SPEC.md`, `neoforge-gametest/SKILL.md`, `mycelial-codemode/{SKILL.md,references/*}`, `scripts/mcp/README.md`.
+- **Verificación / Skills / Estado:** `spotlessCheck`, `compileJava`, `test` (`377` JUnit), `archTest`, `pmdTest`, `cpdProductionCheck`, `cpdTestCheck` en verde (`34s`); `runGameTestServer -PisolatedGameTests=true` `261/261` (`11.00s`, tras un timeout transitorio previo en `globalhiveadaptationspropagateexpireandresetforlivingmobs`); `audit_mod_assets` OK (`2624/2624`, `0` claves faltantes); `validate_skills` OK (`0` warnings); `deslop` `0` findings. Pendiente: PR #88, CI y merge a `main`.
