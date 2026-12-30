@@ -33,14 +33,22 @@ BOSS_PHASE_MODELS = frozenset({
 })
 
 
-def _box_uv_faces(u: int, v: int, w: int, h: int, d: int) -> Dict[str, Any]:
+def _box_uv_faces(u: int, v: int, w: int, h: int, d: int, mirror: bool = False) -> Dict[str, Any]:
+    raw: Dict[str, Tuple[int, int, int, int]] = {
+        "east": (u, v + d, d, h),
+        "west": (u + d + w, v + d, d, h),
+        "up": (u + d + w, v + d, -w, -d),
+        "down": (u + d + 2 * w, v, -w, d),
+        "south": (u + 2 * d + w, v + d, w, h),
+        "north": (u + d, v + d, w, h),
+    }
+    if mirror:
+        flipped = {f: (fu + fw, fv, -fw, fh) for f, (fu, fv, fw, fh) in raw.items()}
+        flipped["east"], flipped["west"] = flipped["west"], flipped["east"]
+        raw = flipped
     return {
-        "north": {"uv": [u + d, v + d, u + d + w, v + d + h], "texture": 0},
-        "east": {"uv": [u, v + d, u + d, v + d + h], "texture": 0},
-        "south": {"uv": [u + d + w + d, v + d, u + d + w + d + w, v + d + h], "texture": 0},
-        "west": {"uv": [u + d + w, v + d, u + d + w + d, v + d + h], "texture": 0},
-        "up": {"uv": [u + d, v, u + d + w, v + d], "texture": 0},
-        "down": {"uv": [u + d + w, v + d, u + d + w + w, v], "texture": 0},
+        face: {"uv": [fu, fv, fu + fw, fv + fh], "texture": 0}
+        for face, (fu, fv, fw, fh) in raw.items()
     }
 
 
@@ -411,7 +419,7 @@ def export_bbmodel_dict(model: ModelDef) -> Dict[str, Any]:
         nodes: List[Dict[str, Any]] = []
         for p in parts:
             abs_pivot = (
-                parent_pivot[0] + p.pivot[0],
+                -(parent_pivot[0] + p.pivot[0]),
                 24.0 - (parent_pivot[1] + p.pivot[1]),
                 parent_pivot[2] + p.pivot[2],
             )
@@ -421,7 +429,7 @@ def export_bbmodel_dict(model: ModelDef) -> Dict[str, Any]:
                 ox, oy, oz = c.origin
                 w, h, d = c.size
                 u, v = c.uv
-                x0 = abs_pivot[0] + ox
+                x0 = abs_pivot[0] - ox - w
                 y0 = abs_pivot[1] - oy - h
                 z0 = abs_pivot[2] + oz
                 elements.append({
@@ -434,7 +442,7 @@ def export_bbmodel_dict(model: ModelDef) -> Dict[str, Any]:
                     "inflate": c.inflation,
                     "mirror_uv": bool(c.mirror),
                     "uv_offset": [int(u), int(v)],
-                    "faces": _box_uv_faces(int(u), int(v), int(w), int(h), int(d)),
+                    "faces": _box_uv_faces(int(u), int(v), int(w), int(h), int(d), mirror=bool(c.mirror)),
                     "origin": [round(abs_pivot[0], 3), round(abs_pivot[1], 3), round(abs_pivot[2], 3)],
                     "uuid": elem_id,
                 })
@@ -522,7 +530,7 @@ def export_bedrock_geo_dict(model: ModelDef) -> Dict[str, Any]:
             bone: Dict[str, Any] = {
                 "name": p.name,
                 "pivot": [round(abs_pivot[0], 3), round(abs_pivot[1], 3), round(abs_pivot[2], 3)],
-                "rotation": [_rad_to_deg(-p.rotation[0]), _rad_to_deg(-p.rotation[1]), _rad_to_deg(p.rotation[2])],
+                "rotation": [_rad_to_deg(p.rotation[0]), _rad_to_deg(p.rotation[1]), _rad_to_deg(-p.rotation[2])],
                 "cubes": cubes,
             }
             if parent_name is not None:

@@ -138,6 +138,47 @@ class TestModelStudio(unittest.TestCase):
             self.assertGreaterEqual(ground_y, 23.0, leg.name)
             self.assertLessEqual(ground_y, 25.0, leg.name)
 
+    def test_arachnid_legs_fan_monotonically_without_crossing_and_touch_ground(self):
+        models = {m.registry_id: m for m in build_all_models()}
+        specs = (
+            ("acid_spitter", ("leg_r1", "leg_r2", "leg_r3"), ("leg_l1", "leg_l2", "leg_l3")),
+            ("mycelial_chimera", ("c_leg_fr", "c_leg_br"), ("c_leg_fl", "c_leg_bl")),
+            ("apex_matriarch", ("m_leg_r1", "m_leg_r2", "m_leg_r3", "m_leg_r4"), ("m_leg_l1", "m_leg_l2", "m_leg_l3", "m_leg_l4")),
+        )
+        for species, right_names, left_names in specs:
+            by_name = {p.name: p for p in models[species].parts}
+            for side_names in (right_names, left_names):
+                tip_zs = []
+                for lname in side_names:
+                    leg = by_name[lname]
+                    tibia = leg.children[0]
+                    coxa_cubes = {c.name for c in leg.cubes}
+                    tibia_cubes = {c.name for c in tibia.cubes}
+                    self.assertIn(f"{lname}_trochanter", coxa_cubes)
+                    self.assertIn(f"{lname}_femur_crest", coxa_cubes)
+                    self.assertIn(f"{lname}_patella", tibia_cubes)
+                    self.assertIn(f"{lname}_tibia_spur", tibia_cubes)
+                    claw = next(c for c in tibia.cubes if c.name == f"{lname}_claw")
+                    outer_x = claw.origin[0] if leg.pivot[0] < 0 else claw.origin[0] + claw.size[0]
+                    tz = leg.rotation[2] + tibia.rotation[2]
+                    r_horiz = (
+                        tibia.pivot[0] * math.cos(leg.rotation[2])
+                        + outer_x * math.cos(tz)
+                        - (claw.origin[1] + claw.size[1]) * math.sin(tz)
+                    )
+                    y_mc = (
+                        leg.pivot[1]
+                        + tibia.pivot[0] * math.sin(leg.rotation[2])
+                        + outer_x * math.sin(tz)
+                        + (claw.origin[1] + claw.size[1]) * math.cos(tz)
+                    )
+                    tip_z = leg.pivot[2] - r_horiz * math.sin(leg.rotation[1])
+                    self.assertGreaterEqual(y_mc, 23.7, f"{species}.{lname} y={y_mc}")
+                    self.assertLessEqual(y_mc, 24.2, f"{species}.{lname} y={y_mc}")
+                    tip_zs.append(tip_z)
+                for earlier, later in zip(tip_zs, tip_zs[1:]):
+                    self.assertLess(earlier, later, f"{species} legs crossed or bunched: {tip_zs}")
+
     def test_burrower_drill_clears_stationary_side_drills(self):
         burrower = next(m for m in build_all_models() if m.registry_id == "burrower")
         body = next(p for p in burrower.parts if p.name == "body")

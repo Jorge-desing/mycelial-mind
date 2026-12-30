@@ -89,6 +89,42 @@ class BbmodelExportTest(unittest.TestCase):
                         self.assertGreaterEqual(tidx, 0)
                         self.assertLess(tidx, tex_count)
 
+    def test_arachnid_legs_point_downward_in_bbmodel(self) -> None:
+        import math
+
+        def walk_groups(nodes):
+            for n in nodes:
+                if isinstance(n, dict):
+                    yield n
+                    yield from walk_groups(n.get("children", []))
+
+        for species in ("acid_spitter", "mycelial_chimera", "apex_matriarch"):
+            bb = json.loads((BBMODEL_DIR / f"{species}.bbmodel").read_text(encoding="utf-8"))
+            groups = {g["name"]: g for g in walk_groups(bb["outliner"])}
+            elems = {e["name"]: e for e in bb["elements"]}
+            for gname, coxa in groups.items():
+                tibia = groups.get(f"{gname}_tibia")
+                claw = elems.get(f"{gname}_claw")
+                if not tibia or not claw:
+                    continue
+                rz1 = math.radians(coxa["rotation"][2])
+                rz2 = math.radians(tibia["rotation"][2])
+                tz = rz1 + rz2
+                cx0, cy0 = coxa["origin"][0], coxa["origin"][1]
+                tx0, ty0 = tibia["origin"][0], tibia["origin"][1]
+                dx1 = tx0 - cx0
+                dy1 = ty0 - cy0
+                # Posed knee position in XY plane
+                kx = cx0 + dx1 * math.cos(rz1) - dy1 * math.sin(rz1)
+                ky = cy0 + dx1 * math.sin(rz1) + dy1 * math.cos(rz1)
+                # Claw bottom outer corner relative to tibia pivot (in Blockbench +X is right side of model)
+                cl_x = (claw["to"][0] if cx0 > 0 else claw["from"][0]) - tx0
+                cl_y = claw["from"][1] - ty0
+                tip_y = ky + cl_x * math.sin(tz) + cl_y * math.cos(tz)
+                self.assertLess(tip_y, cy0 - 3.0, f"{species}.{gname} claw bent upward: tip_y={tip_y:.2f} vs hip={cy0:.2f}")
+                self.assertGreaterEqual(tip_y, -0.5, f"{species}.{gname} sank below floor: tip_y={tip_y:.2f}")
+                self.assertLessEqual(tip_y, 1.0, f"{species}.{gname} floating above floor: tip_y={tip_y:.2f}")
+
 
 if __name__ == "__main__":
     unittest.main()
