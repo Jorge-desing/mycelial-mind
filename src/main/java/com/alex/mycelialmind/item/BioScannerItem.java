@@ -192,6 +192,13 @@ public class BioScannerItem extends Item {
                         String.format("%.1f", nodeBe.getVolatileTotal()),
                         nodeBe.getSymbioticStability())
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (nodeBe.isOutbreakOrigin()) {
+            player.sendSystemMessage(Component.translatable(
+                            "message.mycelialmind.scanner_edaphic_node",
+                            nodeBe.getEdaphicFrontierSize(),
+                            String.format(java.util.Locale.ROOT, "%.1f", nodeBe.getEdaphicNutrientPool()))
+                    .withStyle(ChatFormatting.DARK_AQUA));
+        }
         if (serverLevel.getBlockState(pos).is(ModBlocks.SYMBIOTIC_NODE.get())) {
             inspectSymbioticColonyMemory(serverLevel, pos, player);
         }
@@ -508,6 +515,22 @@ public class BioScannerItem extends Item {
                         Component.translatable(
                                 hive.isTrackedHyphalVein(pos) ? "message.mycelialmind.yes" : "message.mycelialmind.no"))
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
+        var state = serverLevel.getBlockState(pos);
+        var profile = com.alex.mycelialmind.world.OutbreakNaturalGrowth.resolveProfile(state);
+        var env = com.alex.mycelialmind.world.OutbreakNaturalGrowth.sampleEnvironment(
+                serverLevel,
+                pos,
+                pos,
+                com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED);
+        float moisture = com.alex.mycelialmind.world.EdaphicPropagationEngine.computeEffectiveMoisture(profile, env);
+        player.sendSystemMessage(Component.translatable(
+                        "message.mycelialmind.scanner_edaphic_soil",
+                        Math.round(profile.porosity() * 100.0F),
+                        Math.round(moisture * 100.0F),
+                        String.format(java.util.Locale.ROOT, "%.1f", profile.nutrientYield()),
+                        com.alex.mycelialmind.world.EdaphicPropagationEngine.computeLocalEdaphicPotentialPercent(
+                                profile, env))
+                .withStyle(ChatFormatting.DARK_AQUA));
         serverLevel.playSound(null, pos, ModSounds.BIO_SCANNER_PING.get(), SoundSource.PLAYERS, 0.7F, 1.45F);
     }
 

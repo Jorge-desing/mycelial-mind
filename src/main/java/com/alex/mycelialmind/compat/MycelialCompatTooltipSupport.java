@@ -128,4 +128,16 @@ public final class MycelialCompatTooltipSupport {
         }
         return lines;
     }
+
+    public static Component formatEdaphicProfileLine(
+            com.alex.mycelialmind.world.EdaphicPropagationEngine.EdaphicProfile profile, float effectiveMoisture) {
+        if (!profile.replaceable() || profile.growthMultiplier() <= 0.0F) {
+            return Component.translatable("jade.mycelialmind.edaphic_barrier");
+        }
+        return Component.translatable(
+                "jade.mycelialmind.edaphic_profile",
+                Math.round(profile.porosity() * 100.0F),
+                Math.round(effectiveMoisture * 100.0F),
+                String.format(java.util.Locale.ROOT, "%.1f", profile.nutrientYield()));
+    }
 }

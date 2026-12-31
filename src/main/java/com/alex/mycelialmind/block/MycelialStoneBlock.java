@@ -55,6 +55,27 @@ public class MycelialStoneBlock extends Block {
                     0.2D,
                     0.25D,
                     0.02D);
+            return;
+        }
+        if (above.is(net.minecraft.tags.BlockTags.DIRT)
+                && random.nextFloat() < 0.14F
+                && com.alex.mycelialmind.config.MycelialConfig.MYCELIUM_SPREAD_ENABLED.get()
+                && !com.alex.mycelialmind.world.PurificationZoneTracker.get(level)
+                        .isProtected(abovePos)
+                && level.getBlockEntity(abovePos) == null
+                && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, abovePos) < 9) {
+            var profile = com.alex.mycelialmind.world.OutbreakNaturalGrowth.resolveProfile(above);
+            var env = com.alex.mycelialmind.world.OutbreakNaturalGrowth.sampleEnvironment(
+                    level,
+                    abovePos,
+                    pos,
+                    com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED);
+            if (!env.cauterizedScar()
+                    && com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(profile, env)) {
+                level.setBlockAndUpdate(
+                        abovePos, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+                com.alex.mycelialmind.world.ChunkEpigeneticsData.recordSporeActivity(level, abovePos, 1.5F);
+            }
         }
     }
 

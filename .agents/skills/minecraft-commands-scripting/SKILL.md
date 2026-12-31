@@ -28,7 +28,7 @@ Usa esta skill para ampliar el árbol Brigadier `/mycelial ...`, añadir nuevas 
   - `mycelialmind.command.admin` (`COMMAND_ADMIN`)
   - `mycelialmind.command.debug` (`COMMAND_DEBUG`)
 - **Familias principales de `/mycelial`:**
-  - `status`, `query <threat|spore|trauma|assimilation|comparator> [pos]` (retorno entero para `/execute store result`), `reset`, `stimulus`, `verify <26 suites|all>` (incl. `epigenetics` y `assimilation`, con `SuggestionProvider` en `MycelialCommandSupport`)
+  - `status`, `query <threat|spore|trauma|assimilation|comparator|edaphic> [pos]` (retorno entero para `/execute store result`), `reset`, `stimulus`, `verify <27 suites|all>` (incl. `epigenetics`, `assimilation` y `edaphic_propagation`, con `SuggestionProvider` en `MycelialCommandSupport`)
   - `epigenetics <status|set|reset>`, `assimilation <status|set|purify|decay|scan>`
   - `filament`, `cycle <status|abort|reset|start>`, `homeostasis <status|stress|sedate>`
   - `audio <status|test>`, `worldgen audit`, `symbiosis <status|clear|grant>`

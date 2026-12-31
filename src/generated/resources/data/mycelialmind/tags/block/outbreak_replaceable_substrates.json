@@ -7,9 +7,14 @@
     "minecraft:grass_block",
     "minecraft:gravel",
     "minecraft:mud",
+    "minecraft:muddy_mangrove_roots",
+    "minecraft:rooted_dirt",
     "minecraft:clay",
     "minecraft:snow_block",
+    "minecraft:dripstone_block",
+    "minecraft:calcite",
     "mycelialmind:mycelial_stone",
+    "mycelialmind:root_sap_moss",
     "mycelialmind:creeping_mycelium"
   ]
 }

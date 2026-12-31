@@ -143,22 +143,42 @@ public class CreepingMyceliumBlock extends Block {
             return;
         }
 
-        for (int attempt = 0; attempt < 3; attempt++) {
+        var doctrine = com.alex.mycelialmind.hive.HiveBlackboard.getDoctrine(level);
+        BlockPos below = pos.below();
+        if (level.hasChunkAt(below) && !tracker.isProtected(below) && level.getBlockEntity(below) == null) {
+            BlockState belowState = level.getBlockState(below);
+            var belowProfile = com.alex.mycelialmind.world.OutbreakNaturalGrowth.resolveProfile(belowState);
+            var belowEnv = com.alex.mycelialmind.world.OutbreakNaturalGrowth.sampleEnvironment(
+                    level,
+                    below,
+                    pos,
+                    com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED);
+            if (com.alex.mycelialmind.world.EdaphicPropagationEngine.canWeatherDownwardToMycelialStone(
+                            belowProfile, belowEnv, false)
+                    && random.nextFloat() < 0.18F) {
+                level.setBlockAndUpdate(below, ModBlocks.MYCELIAL_STONE.get().defaultBlockState());
+                com.alex.mycelialmind.world.ChunkEpigeneticsData.recordSporeActivity(level, below, 1.2F);
+                return;
+            }
+        }
+
+        for (int attempt = 0; attempt < 4; attempt++) {
             BlockPos target = pos.offset(random.nextInt(3) - 1, random.nextInt(3) - 1, random.nextInt(3) - 1);
-            // Keep spreading attached to the existing colony, including one-block slopes.
             int horizontalDistance = Math.abs(target.getX() - pos.getX()) + Math.abs(target.getZ() - pos.getZ());
             if (target.equals(pos)
                     || (level.dimension().equals(Level.OVERWORLD) && horizontalDistance > 1)
                     || !level.hasChunkAt(target)
-                    || tracker.isProtected(target)) {
+                    || tracker.isProtected(target)
+                    || level.getBlockEntity(target) != null
+                    || !level.getFluidState(target).isEmpty()) {
                 continue;
             }
             BlockState targetState = level.getBlockState(target);
+            if (targetState.is(ModBlocks.CREEPING_MYCELIUM.get()) || targetState.is(ModBlocks.MYCELIAL_STONE.get())) {
+                continue;
+            }
             boolean caveFloor = level.dimension().equals(Level.OVERWORLD)
-                    && (targetState.is(BlockTags.BASE_STONE_OVERWORLD)
-                            || targetState.is(ModBlocks.MYCELIAL_STONE.get()))
-                    && level.getBlockEntity(target) == null
-                    && level.getFluidState(target).isEmpty()
+                    && targetState.is(BlockTags.BASE_STONE_OVERWORLD)
                     && level.getBlockState(target.above()).isAir()
                     && level.getBlockState(target.above(2)).isAir()
                     && target.getY()
@@ -168,12 +188,39 @@ public class CreepingMyceliumBlock extends Block {
                                             target.getX(),
                                             target.getZ())
                                     - 6;
-            if (canInfect(level, target, targetState) || caveFloor) {
-                level.setBlockAndUpdate(
-                        target, ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
-                com.alex.mycelialmind.world.ChunkEpigeneticsData.recordSporeActivity(level, target, 2.5F);
-                return;
+            if (!canInfect(level, target, targetState) && !caveFloor) {
+                continue;
             }
+            var profile = com.alex.mycelialmind.world.OutbreakNaturalGrowth.resolveProfile(targetState);
+            var env = com.alex.mycelialmind.world.OutbreakNaturalGrowth.sampleEnvironment(
+                    level,
+                    target,
+                    pos,
+                    com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED);
+            if (!caveFloor && !com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(profile, env)) {
+                continue;
+            }
+            float moisture =
+                    com.alex.mycelialmind.world.EdaphicPropagationEngine.computeEffectiveMoisture(profile, env);
+            if (profile.growthMultiplier() < 1.0F
+                    && random.nextFloat() >= profile.growthMultiplier() + moisture * 0.25F) {
+                continue;
+            }
+            var outcome = com.alex.mycelialmind.world.EdaphicPropagationEngine.resolvePedogenesisOutcome(
+                    profile, env, doctrine);
+            BlockState nextState = outcome
+                            == com.alex.mycelialmind.world.EdaphicPropagationEngine.PedogenesisOutcome.MYCELIAL_STONE
+                    ? ModBlocks.MYCELIAL_STONE.get().defaultBlockState()
+                    : (outcome == com.alex.mycelialmind.world.EdaphicPropagationEngine.PedogenesisOutcome.ROOT_SAP_MOSS
+                            ? ModBlocks.ROOT_SAP_MOSS.get().defaultBlockState()
+                            : ModBlocks.CREEPING_MYCELIUM.get().defaultBlockState());
+            level.setBlockAndUpdate(target, nextState);
+            com.alex.mycelialmind.world.ChunkEpigeneticsData.recordSporeActivity(
+                    level,
+                    target,
+                    com.alex.mycelialmind.world.EdaphicPropagationEngine.computeSporeSaturationDelta(
+                            profile, moisture));
+            return;
         }
     }
 

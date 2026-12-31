@@ -67,9 +67,14 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
                         Blocks.GRASS_BLOCK,
                         Blocks.GRAVEL,
                         Blocks.MUD,
+                        Blocks.MUDDY_MANGROVE_ROOTS,
+                        Blocks.ROOTED_DIRT,
                         Blocks.CLAY,
                         Blocks.SNOW_BLOCK,
+                        Blocks.DRIPSTONE_BLOCK,
+                        Blocks.CALCITE,
                         ModBlocks.MYCELIAL_STONE.get(),
+                        ModBlocks.ROOT_SAP_MOSS.get(),
                         ModBlocks.CREEPING_MYCELIUM.get());
 
         tag(BlockTags.NEEDS_IRON_TOOL)

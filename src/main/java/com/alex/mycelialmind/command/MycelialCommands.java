@@ -179,6 +179,8 @@ public final class MycelialCommands {
                         .then(Commands.literal("sinkhole").executes(ctx -> verifySinkhole(ctx.getSource())))
                         .then(Commands.literal("epigenetics").executes(ctx -> verifyEpigenetics(ctx.getSource())))
                         .then(Commands.literal("assimilation").executes(ctx -> verifyAssimilation(ctx.getSource())))
+                        .then(Commands.literal("edaphic_propagation")
+                                .executes(ctx -> verifyEdaphicPropagation(ctx.getSource())))
                         .then(Commands.literal("worldgen").executes(ctx -> runWorldgenAudit(ctx.getSource(), 6, 64)))
                         .then(Commands.literal("all").executes(ctx -> verifyAll(ctx.getSource()))))
                 .then(Commands.literal("epigenetics")
@@ -624,7 +626,8 @@ public final class MycelialCommands {
                         new VerifyCheck("colony", MycelialCommands::verifyColony),
                         new VerifyCheck("sinkhole", MycelialCommands::verifySinkhole),
                         new VerifyCheck("epigenetics", MycelialCommands::verifyEpigenetics),
-                        new VerifyCheck("assimilation", MycelialCommands::verifyAssimilation)));
+                        new VerifyCheck("assimilation", MycelialCommands::verifyAssimilation),
+                        new VerifyCheck("edaphic_propagation", MycelialCommands::verifyEdaphicPropagation)));
     }
 
     private static int verifyProjectileAdaptation(CommandSourceStack source) {
@@ -3291,6 +3294,17 @@ public final class MycelialCommands {
             case "assimilation" -> value = Math.round(data.getAssimilationProgress());
             case "comparator" -> value = com.alex.mycelialmind.hive.StructureAssimilationEngine.computeComparatorSignal(
                     data.getAssimilatedArchetype(), data.getAssimilationProgress(), data.isAssimilationCauterized(now));
+            case "edaphic" -> {
+                BlockState state = level.getBlockState(pos);
+                var profile = com.alex.mycelialmind.world.OutbreakNaturalGrowth.resolveProfile(state);
+                var env = com.alex.mycelialmind.world.OutbreakNaturalGrowth.sampleEnvironment(
+                        level,
+                        pos,
+                        pos,
+                        com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.BALANCED);
+                value = com.alex.mycelialmind.world.EdaphicPropagationEngine.computeLocalEdaphicPotentialPercent(
+                        profile, env);
+            }
             default -> {
                 return fail(source, "[Mycelial Query] Unknown metric: " + metricRaw);
             }
@@ -3493,6 +3507,78 @@ public final class MycelialCommands {
             if (magicDelta < 0.0D) {
                 hive.recordStimulus(StimulusType.MAGIC, -magicDelta, tick);
             }
+        }
+    }
+
+    private static int verifyEdaphicPropagation(CommandSourceStack source) {
+        ServerLevel level = source.getLevel();
+        BlockPos base = BlockPos.containing(source.getPosition()).offset(0, 12, 0);
+        BlockPos nodePos = base.above();
+        Set<BlockPos> touched = new LinkedHashSet<>();
+        for (int dx = -2; dx <= 3; dx++) {
+            for (int dy = -1; dy <= 2; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    touched.add(base.offset(dx, dy, dz));
+                }
+            }
+        }
+        if (!ensureScenarioPositionsLoaded(source, "Edaphic", touched)) {
+            return 0;
+        }
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        CompoundTag trackerSnap = tracker.save(new CompoundTag(), level.registryAccess());
+        var chunk = level.getChunkAt(base);
+        var epi = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, base);
+        CompoundTag epiSnap = epi.serializeNBT(level.registryAccess());
+        Map<BlockPos, SavedBlock> blockSnap = snapshotBlocks(level, touched);
+        try {
+            tracker.clearAll();
+            epi.reset();
+            for (BlockPos p : touched) {
+                level.setBlock(p, Blocks.STONE.defaultBlockState(), 18);
+            }
+            level.setBlock(nodePos, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
+            level.setBlock(nodePos.above(), Blocks.AIR.defaultBlockState(), 18);
+            level.setBlock(base, Blocks.MUD.defaultBlockState(), 18);
+            level.setBlock(base.east(), Blocks.MUD.defaultBlockState(), 18);
+            level.setBlock(base.west(), Blocks.SAND.defaultBlockState(), 18);
+            level.setBlock(base.west(2), Blocks.MAGMA_BLOCK.defaultBlockState(), 18);
+            level.setBlock(base.north(), Blocks.WATER.defaultBlockState(), 18);
+            var nodeBe = level.getBlockEntity(nodePos)
+                            instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be
+                    ? be
+                    : null;
+            if (nodeBe != null) {
+                nodeBe.markOutbreakOrigin();
+            }
+            RandomSource rng = RandomSource.create(202612L);
+            for (int i = 0; i < 8; i++) {
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.pulse(level, nodePos, nodeBe, rng);
+            }
+            boolean penetratedMud = level.getBlockState(base).is(ModBlocks.CREEPING_MYCELIUM.get())
+                    || level.getBlockState(base).is(ModBlocks.ROOT_SAP_MOSS.get());
+            boolean blockedSandThermal = level.getBlockState(base.west()).is(Blocks.SAND);
+            boolean gainedBiomass = nodeBe != null && nodeBe.getBiomassCharge() > 0;
+            if (!penetratedMud || !blockedSandThermal || !gainedBiomass) {
+                return fail(
+                        source,
+                        String.format(
+                                "[Verify:Edaphic] FAIL: mud=%s thermalBlock=%s biomass=%s",
+                                penetratedMud, blockedSandThermal, gainedBiomass));
+            }
+            return pass(
+                    source,
+                    String.format(
+                            "[Verify:Edaphic] PASS: frontier=%d biomass=%d mud=%s thermalBlock=%s.",
+                            nodeBe.getEdaphicFrontierSize(),
+                            nodeBe.getBiomassCharge(),
+                            penetratedMud,
+                            blockedSandThermal));
+        } finally {
+            restoreBlocks(level, blockSnap);
+            tracker.restoreFromSnapshot(trackerSnap, level.registryAccess());
+            epi.deserializeNBT(level.registryAccess(), epiSnap);
+            chunk.setUnsaved(true);
         }
     }
 }

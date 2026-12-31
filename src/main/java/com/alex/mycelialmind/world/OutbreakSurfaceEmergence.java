@@ -50,9 +50,10 @@ public final class OutbreakSurfaceEmergence {
     }
 
     public static boolean tryEmerge(ServerLevel level, BlockPos source, BlockPos grown, RandomSource random) {
+        BlockState grownState = level.getBlockState(grown);
         if (!level.dimension().equals(Level.OVERWORLD)
                 || !level.hasChunkAt(grown)
-                || !level.getBlockState(grown).is(ModBlocks.CREEPING_MYCELIUM.get())
+                || !(grownState.is(ModBlocks.CREEPING_MYCELIUM.get()) || grownState.is(ModBlocks.ROOT_SAP_MOSS.get()))
                 || grown.getY()
                         < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, grown.getX(), grown.getZ()) - 1
                 || grown.getY() - source.getY() < 8) {
@@ -64,7 +65,12 @@ public final class OutbreakSurfaceEmergence {
                     ChunkEpigeneticsData.get(level, grown), level.getGameTime());
         }
         HiveDoctrine doctrine = HiveBlackboard.getDoctrine(level);
-        if (random.nextInt(computeEmergenceRollBound(stratumMode, doctrine)) != 0) {
+        var profile = OutbreakNaturalGrowth.resolveProfile(grownState);
+        var env = OutbreakNaturalGrowth.sampleEnvironment(level, grown, source, stratumMode);
+        float moisture = EdaphicPropagationEngine.computeEffectiveMoisture(profile, env);
+        int emergenceBound = EdaphicPropagationEngine.computeEmergenceRollBound(
+                computeEmergenceRollBound(stratumMode, doctrine), moisture, profile.nutrientYield());
+        if (random.nextInt(emergenceBound) != 0) {
             return false;
         }
         BlockPos origin = grown.above();

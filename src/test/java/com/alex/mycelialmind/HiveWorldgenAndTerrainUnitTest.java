@@ -1318,4 +1318,74 @@ class HiveWorldgenAndTerrainUnitTest {
                         com.alex.mycelialmind.world.structure.EpigeneticStratumProcessor.StratumMode.HYPER_SATURATED,
                         com.alex.mycelialmind.hive.HiveDoctrine.SIEGE_ASSAULT));
     }
+
+    @Test
+    void edaphicPropagationEngineModelsHydrologyPorosityThermalTrenchesAndPedogenesis() {
+        var mud = new com.alex.mycelialmind.world.EdaphicPropagationEngine.EdaphicProfile(
+                true,
+                1.65F,
+                0.92F,
+                0.95F,
+                1.75F,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.CREEPING_MYCELIUM);
+        var sand = new com.alex.mycelialmind.world.EdaphicPropagationEngine.EdaphicProfile(
+                true,
+                0.30F,
+                0.22F,
+                0.08F,
+                0.15F,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.AUTO);
+        var stone = new com.alex.mycelialmind.world.EdaphicPropagationEngine.EdaphicProfile(
+                true,
+                0.85F,
+                0.36F,
+                0.35F,
+                0.35F,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.MYCELIAL_STONE);
+        var deepslate = new com.alex.mycelialmind.world.EdaphicPropagationEngine.EdaphicProfile(
+                true,
+                0.65F,
+                0.22F,
+                0.30F,
+                0.30F,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.MYCELIAL_STONE);
+
+        var buriedWet = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                false, false, 2, 0, false, 16, 2, 60.0F, 0.0F, false);
+        var buriedDryHot = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                false, false, 0, 2, false, 12, 0, 0.0F, 0.0F, false);
+        var buriedDry = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                false, false, 0, 0, false, 12, 0, 0.0F, 0.0F, false);
+        var scarEnv = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                true, true, 0, 0, false, 12, 0, 10.0F, 80.0F, true);
+
+        assertTrue(com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(mud, buriedWet));
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(sand, buriedDryHot));
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(deepslate, buriedDry));
+        assertTrue(com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(deepslate, buriedWet));
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(stone, scarEnv));
+
+        float mudScore = com.alex.mycelialmind.world.EdaphicPropagationEngine.scoreEdaphicCandidate(
+                mud, buriedWet, com.alex.mycelialmind.hive.HiveDoctrine.FORAGING);
+        float stoneScore = com.alex.mycelialmind.world.EdaphicPropagationEngine.scoreEdaphicCandidate(
+                stone, buriedDry, com.alex.mycelialmind.hive.HiveDoctrine.FORAGING);
+        assertTrue(mudScore > stoneScore && stoneScore > 0.0F);
+
+        assertEquals(
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.PedogenesisOutcome.ROOT_SAP_MOSS,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.resolvePedogenesisOutcome(
+                        mud, buriedWet, com.alex.mycelialmind.hive.HiveDoctrine.RECOVERY));
+        assertEquals(
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.PedogenesisOutcome.MYCELIAL_STONE,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.resolvePedogenesisOutcome(
+                        stone, buriedDry, com.alex.mycelialmind.hive.HiveDoctrine.FORAGING));
+        assertTrue(com.alex.mycelialmind.world.EdaphicPropagationEngine.computeNodeNutrientGain(mud, 1.0F)
+                > com.alex.mycelialmind.world.EdaphicPropagationEngine.computeNodeNutrientGain(stone, 0.3F));
+        assertTrue(com.alex.mycelialmind.world.EdaphicPropagationEngine.computeEmergenceRollBound(100, 0.9F, 1.5F)
+                < com.alex.mycelialmind.world.EdaphicPropagationEngine.computeEmergenceRollBound(100, 0.0F, 0.0F));
+        assertTrue(com.alex.mycelialmind.world.EdaphicPropagationEngine.canWeatherDownwardToMycelialStone(
+                stone, buriedWet, false));
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canWeatherDownwardToMycelialStone(
+                stone, buriedWet, true));
+    }
 }

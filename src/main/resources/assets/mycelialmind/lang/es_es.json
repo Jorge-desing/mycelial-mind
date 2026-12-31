@@ -2622,5 +2622,12 @@
   "status.mycelialmind.hyphal_state_anastomosed": "Anastomosada",
   "status.mycelialmind.hyphal_state_cauterized": "Cauterizada",
   "status.mycelialmind.hyphal_state_primed": "Lazo Armado",
-  "status.mycelialmind.hyphal_state_sporangial_ready": "Sacos Maduros (Cosechables)"
+  "status.mycelialmind.hyphal_state_sporangial_ready": "Sacos Maduros (Cosechables)",
+  "tooltip.mycelialmind.datamap.substrate_barrier": "Barrera edáfica: impermeable al micelio subterráneo",
+  "tooltip.mycelialmind.datamap.substrate_profile": "Sustrato: Porosidad %d%% | Humedad %d%% | Nutriente %s",
+  "jade.mycelialmind.edaphic_barrier": "Barrera edáfica (impermeable)",
+  "jade.mycelialmind.edaphic_profile": "Porosidad: %d%% | Humedad: %d%% | Nutriente: %s",
+  "jade.mycelialmind.edaphic_node_frontier": "Frontera edáfica activa: %d celdas",
+  "message.mycelialmind.scanner_edaphic_node": "Frontera edáfica: %d celdas | Reserva de nutrientes: %s",
+  "message.mycelialmind.scanner_edaphic_soil": "Suelo: Porosidad %d%% | Humedad %d%% | Nutriente %s | Conductancia %d%%"
 }

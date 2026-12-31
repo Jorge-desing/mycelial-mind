@@ -89,7 +89,7 @@ public final class MycelialCommandSupport {
     }
 
     public static List<String> queryMetricIds() {
-        return List.of("threat", "spore", "trauma", "assimilation", "comparator");
+        return List.of("threat", "spore", "trauma", "assimilation", "comparator", "edaphic");
     }
 
     static SuggestionProvider<CommandSourceStack> suggestFrom(List<String> candidates) {

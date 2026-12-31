@@ -125,19 +125,95 @@ public final class MycelialDataMapProvider extends DataMapProvider {
 
     private void addOutbreakSubstrates() {
         var substrates = builder(ModDataMaps.OUTBREAK_SUBSTRATE);
-        addSubstrateBatch(
-                substrates, List.of(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.REINFORCED_DEEPSLATE), false, 0.0F);
-        addSubstrateBatch(
-                substrates, List.of(Blocks.MOSS_BLOCK, Blocks.MUD, ModBlocks.MYCELIAL_STONE.get()), true, 1.5F);
-        addSubstrateBatch(substrates, List.of(Blocks.DEEPSLATE, Blocks.TUFF), true, 0.75F);
+        var kindAuto = com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.AUTO;
+        var kindNone = com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.NONE;
+        var kindMycelium = com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.CREEPING_MYCELIUM;
+        var kindStone = com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.MYCELIAL_STONE;
+
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.REINFORCED_DEEPSLATE),
+                false,
+                0.0F,
+                0.0F,
+                0.0F,
+                0.0F,
+                kindNone);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MOSS_BLOCK),
+                true,
+                1.65F,
+                0.92F,
+                0.95F,
+                1.75F,
+                kindMycelium);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(Blocks.CLAY, Blocks.ROOTED_DIRT, Blocks.PODZOL, Blocks.MYCELIUM),
+                true,
+                1.40F,
+                0.85F,
+                0.85F,
+                1.40F,
+                kindMycelium);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.COARSE_DIRT, Blocks.FARMLAND),
+                true,
+                1.15F,
+                0.70F,
+                0.55F,
+                1.00F,
+                kindMycelium);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(Blocks.SAND, Blocks.RED_SAND, Blocks.GRAVEL, Blocks.SANDSTONE, Blocks.TERRACOTTA),
+                true,
+                0.30F,
+                0.22F,
+                0.08F,
+                0.15F,
+                kindAuto);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(
+                        Blocks.STONE,
+                        Blocks.ANDESITE,
+                        Blocks.DIORITE,
+                        Blocks.GRANITE,
+                        Blocks.DRIPSTONE_BLOCK,
+                        Blocks.CALCITE),
+                true,
+                0.85F,
+                0.36F,
+                0.35F,
+                0.35F,
+                kindStone);
+        addEdaphicProfileBatch(
+                substrates, List.of(Blocks.DEEPSLATE, Blocks.TUFF), true, 0.65F, 0.22F, 0.30F, 0.30F, kindStone);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(ModBlocks.MYCELIAL_STONE.get(), ModBlocks.ROOT_SAP_MOSS.get()),
+                true,
+                1.50F,
+                0.90F,
+                0.80F,
+                0.25F,
+                kindAuto);
     }
 
-    private static void addSubstrateBatch(
+    private static void addEdaphicProfileBatch(
             Builder<ModDataMaps.OutbreakSubstrateData, Block> builder,
             List<Block> blocks,
             boolean replaceable,
-            float growthMultiplier) {
-        ModDataMaps.OutbreakSubstrateData data = new ModDataMaps.OutbreakSubstrateData(replaceable, growthMultiplier);
+            float growthMultiplier,
+            float porosity,
+            float moistureRetention,
+            float nutrientYield,
+            com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind weatheringTarget) {
+        ModDataMaps.OutbreakSubstrateData data = new ModDataMaps.OutbreakSubstrateData(
+                replaceable, growthMultiplier, porosity, moistureRetention, nutrientYield, weatheringTarget);
         for (Block block : blocks) {
             builder.add(BuiltInRegistries.BLOCK.getKey(block), data, false);
         }

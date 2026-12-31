@@ -2,6 +2,9 @@ package com.alex.mycelialmind.registry;
 
 import com.alex.mycelialmind.MycelialMind;
 import com.alex.mycelialmind.hive.StimulusType;
+import com.alex.mycelialmind.world.EdaphicPropagationEngine;
+import com.alex.mycelialmind.world.EdaphicPropagationEngine.EdaphicProfile;
+import com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -107,13 +110,59 @@ public final class ModDataMaps {
                 .apply(instance, TurretAmmoData::new));
     }
 
-    public record OutbreakSubstrateData(boolean replaceable, float growthMultiplier) {
+    public record OutbreakSubstrateData(
+            boolean replaceable,
+            float growthMultiplier,
+            float porosity,
+            float moistureRetention,
+            float nutrientYield,
+            WeatheringKind weatheringTarget) {
+        public static final Codec<WeatheringKind> WEATHERING_KIND_CODEC = Codec.STRING.comapFlatMap(
+                rawId -> {
+                    String normalized = rawId.trim().toLowerCase(Locale.ROOT);
+                    for (WeatheringKind value : WeatheringKind.values()) {
+                        if (value.id().equals(normalized)) {
+                            return DataResult.success(value);
+                        }
+                    }
+                    return DataResult.error(() -> "Unknown Mycelial WeatheringKind: " + rawId);
+                },
+                WeatheringKind::id);
+
         public static final Codec<OutbreakSubstrateData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                         Codec.BOOL.optionalFieldOf("replaceable", true).forGetter(OutbreakSubstrateData::replaceable),
                         Codec.floatRange(0.0F, 4.0F)
                                 .optionalFieldOf("growth_multiplier", 1.0F)
-                                .forGetter(OutbreakSubstrateData::growthMultiplier))
+                                .forGetter(OutbreakSubstrateData::growthMultiplier),
+                        Codec.floatRange(0.0F, 1.0F)
+                                .optionalFieldOf("porosity", EdaphicPropagationEngine.DEFAULT_POROSITY)
+                                .forGetter(OutbreakSubstrateData::porosity),
+                        Codec.floatRange(0.0F, 1.0F)
+                                .optionalFieldOf(
+                                        "moisture_retention", EdaphicPropagationEngine.DEFAULT_MOISTURE_RETENTION)
+                                .forGetter(OutbreakSubstrateData::moistureRetention),
+                        Codec.floatRange(0.0F, 4.0F)
+                                .optionalFieldOf("nutrient_yield", EdaphicPropagationEngine.DEFAULT_NUTRIENT_YIELD)
+                                .forGetter(OutbreakSubstrateData::nutrientYield),
+                        WEATHERING_KIND_CODEC
+                                .optionalFieldOf("weathering_target", WeatheringKind.AUTO)
+                                .forGetter(OutbreakSubstrateData::weatheringTarget))
                 .apply(instance, OutbreakSubstrateData::new));
+
+        public OutbreakSubstrateData(boolean replaceable, float growthMultiplier) {
+            this(
+                    replaceable,
+                    growthMultiplier,
+                    replaceable ? EdaphicPropagationEngine.DEFAULT_POROSITY : 0.0F,
+                    replaceable ? EdaphicPropagationEngine.DEFAULT_MOISTURE_RETENTION : 0.0F,
+                    replaceable ? EdaphicPropagationEngine.DEFAULT_NUTRIENT_YIELD : 0.0F,
+                    replaceable ? WeatheringKind.AUTO : WeatheringKind.NONE);
+        }
+
+        public EdaphicProfile toEdaphicProfile() {
+            return new EdaphicProfile(
+                    replaceable, growthMultiplier, porosity, moistureRetention, nutrientYield, weatheringTarget);
+        }
 
         public static boolean resolveReplaceable(OutbreakSubstrateData data, boolean defaultReplaceable) {
             return data != null ? data.replaceable() : defaultReplaceable;
@@ -121,6 +170,13 @@ public final class ModDataMaps {
 
         public static float resolveGrowthMultiplier(OutbreakSubstrateData data) {
             return data != null ? data.growthMultiplier() : 1.0F;
+        }
+
+        public static EdaphicProfile resolveProfile(OutbreakSubstrateData data, boolean defaultReplaceable) {
+            if (data != null) {
+                return data.toEdaphicProfile();
+            }
+            return defaultReplaceable ? EdaphicProfile.DEFAULT_SUBSTRATE : EdaphicProfile.IMPERMEABLE;
         }
     }
 }

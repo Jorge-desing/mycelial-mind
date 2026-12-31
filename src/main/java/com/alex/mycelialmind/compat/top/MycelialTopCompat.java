@@ -292,6 +292,10 @@ public final class MycelialTopCompat {
                             MycelialText.nodeType(node.getNodeType()),
                             node.getBiomassCharge(),
                             MycelialText.strain(node.getSchismStrain())));
+                    if (node.isOutbreakOrigin()) {
+                        probeInfo.mcText(Component.translatable(
+                                "jade.mycelialmind.edaphic_node_frontier", node.getEdaphicFrontierSize()));
+                    }
                     if (node.getNodeType() == SynapticNodeType.SYMBIOTIC) {
                         probeInfo.mcText(Component.translatable(
                                 "jade.mycelialmind.node_stability", node.getSymbioticStability()));

@@ -20,6 +20,8 @@ import com.alex.mycelialmind.registry.ModParticles;
 import com.alex.mycelialmind.registry.ModSounds;
 import com.alex.mycelialmind.world.PurificationZoneTracker;
 import com.alex.mycelialmind.world.SynapticNodeType;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayDeque;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -56,9 +58,15 @@ public class SynapticNodeBlockEntity extends BlockEntity {
     private static final String TAG_VOLATILE_HABIT = "VolatileHabits";
     private static final String TAG_BUFFER_AGE = "BufferAgeTicks";
     private static final String TAG_BOSS_ANCHOR_OWNER = "BossAnchorOwner";
+    private static final String TAG_EDAPHIC_FRONTIER = "EdaphicFrontier";
+    private static final String TAG_EDAPHIC_NUTRIENTS = "EdaphicNutrients";
+    public static final int MAX_EDAPHIC_FRONTIER = 64;
     public static final int BUFFER_CONSOLIDATION_TICKS = 600; // 30s
 
     private boolean outbreakOrigin;
+    private final ArrayDeque<BlockPos> edaphicFrontier = new ArrayDeque<>();
+    private final LongOpenHashSet edaphicFrontierSet = new LongOpenHashSet();
+    private float edaphicNutrientPool = 0.0F;
     private int alertTicksRemaining = 0;
     private int biomassCharge = 0;
     private int symbioticStability = 100;
@@ -76,6 +84,60 @@ public class SynapticNodeBlockEntity extends BlockEntity {
 
     public void markOutbreakOrigin() {
         this.outbreakOrigin = true;
+        setChanged();
+    }
+
+    public boolean isOutbreakOrigin() {
+        return this.outbreakOrigin;
+    }
+
+    public int getEdaphicFrontierSize() {
+        return this.edaphicFrontier.size();
+    }
+
+    public float getEdaphicNutrientPool() {
+        return this.edaphicNutrientPool;
+    }
+
+    public void enqueueEdaphicFrontier(BlockPos pos) {
+        if (pos == null) {
+            return;
+        }
+        long key = pos.asLong();
+        if (this.edaphicFrontierSet.contains(key)) {
+            return;
+        }
+        while (this.edaphicFrontier.size() >= MAX_EDAPHIC_FRONTIER) {
+            BlockPos evicted = this.edaphicFrontier.pollFirst();
+            if (evicted != null) {
+                this.edaphicFrontierSet.remove(evicted.asLong());
+            }
+        }
+        BlockPos immutable = pos.immutable();
+        this.edaphicFrontier.addLast(immutable);
+        this.edaphicFrontierSet.add(key);
+        setChanged();
+    }
+
+    public BlockPos pollEdaphicFrontier() {
+        BlockPos next = this.edaphicFrontier.pollFirst();
+        if (next != null) {
+            this.edaphicFrontierSet.remove(next.asLong());
+            setChanged();
+        }
+        return next;
+    }
+
+    public void addEdaphicNutrients(float amount) {
+        if (amount <= 0.0F || Float.isNaN(amount)) {
+            return;
+        }
+        this.edaphicNutrientPool += amount;
+        int whole = (int) Math.floor(this.edaphicNutrientPool);
+        if (whole >= 1) {
+            this.edaphicNutrientPool -= whole;
+            addBiomassCharge(whole);
+        }
         setChanged();
     }
 
@@ -373,7 +435,8 @@ public class SynapticNodeBlockEntity extends BlockEntity {
                 || serverLevel.random.nextDouble() >= MycelialConfig.MYCELIUM_SPREAD_CHANCE.get()) {
             return;
         }
-        BlockPos growth = com.alex.mycelialmind.world.OutbreakNaturalGrowth.grow(serverLevel, pos, serverLevel.random);
+        BlockPos growth =
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.grow(serverLevel, pos, be, serverLevel.random);
         if (growth != null) {
             com.alex.mycelialmind.world.OutbreakSurfaceEmergence.tryEmerge(
                     serverLevel, pos, growth, serverLevel.random);
@@ -784,6 +847,17 @@ public class SynapticNodeBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean(TAG_OUTBREAK_ORIGIN, outbreakOrigin);
+        if (this.edaphicNutrientPool > 0.0F) {
+            tag.putFloat(TAG_EDAPHIC_NUTRIENTS, this.edaphicNutrientPool);
+        }
+        if (!this.edaphicFrontier.isEmpty()) {
+            long[] packed = new long[this.edaphicFrontier.size()];
+            int idx = 0;
+            for (BlockPos p : this.edaphicFrontier) {
+                packed[idx++] = p.asLong();
+            }
+            tag.putLongArray(TAG_EDAPHIC_FRONTIER, packed);
+        }
         tag.putInt(TAG_ALERT_TICKS, alertTicksRemaining);
         tag.putInt(TAG_BIOMASS, biomassCharge);
         tag.putInt(TAG_STABILITY, symbioticStability);
@@ -809,6 +883,19 @@ public class SynapticNodeBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.outbreakOrigin = tag.getBoolean(TAG_OUTBREAK_ORIGIN);
+        this.edaphicNutrientPool = Math.max(0.0F, tag.getFloat(TAG_EDAPHIC_NUTRIENTS));
+        this.edaphicFrontier.clear();
+        this.edaphicFrontierSet.clear();
+        if (tag.contains(TAG_EDAPHIC_FRONTIER)) {
+            long[] packed = tag.getLongArray(TAG_EDAPHIC_FRONTIER);
+            int limit = Math.min(packed.length, MAX_EDAPHIC_FRONTIER);
+            for (int i = 0; i < limit; i++) {
+                long key = packed[i];
+                if (this.edaphicFrontierSet.add(key)) {
+                    this.edaphicFrontier.addLast(BlockPos.of(key));
+                }
+            }
+        }
         this.alertTicksRemaining = Math.max(0, tag.getInt(TAG_ALERT_TICKS));
         this.biomassCharge = Math.max(0, tag.getInt(TAG_BIOMASS));
         this.symbioticStability = tag.contains(TAG_STABILITY) ? Math.clamp(tag.getInt(TAG_STABILITY), 0, 100) : 100;

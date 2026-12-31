@@ -340,6 +340,10 @@ public final class MycelialJadePlugin implements IWailaPlugin {
                     node.getBiomassCharge(),
                     MycelialText.strain(node.getSchismStrain())));
             var serverData = accessor.getServerData();
+            if (node.isOutbreakOrigin() && serverData.contains("EdaphicFrontier")) {
+                tooltip.add(Component.translatable(
+                        "jade.mycelialmind.edaphic_node_frontier", serverData.getInt("EdaphicFrontier")));
+            }
             if (serverData.getBoolean("AssimilationCauterized")) {
                 tooltip.add(Component.translatable(
                         "jade.mycelialmind.structure_cauterized",
@@ -739,6 +743,9 @@ public final class MycelialJadePlugin implements IWailaPlugin {
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
             if (!(accessor.getLevel() instanceof ServerLevel serverLevel)) {
                 return;
+            }
+            if (accessor.getBlockEntity() instanceof SynapticNodeBlockEntity node && node.isOutbreakOrigin()) {
+                data.putInt("EdaphicFrontier", node.getEdaphicFrontierSize());
             }
             appendChunkEpigeneticsTag(data, serverLevel, accessor.getPosition());
         }

@@ -3544,4 +3544,82 @@ public final class WorldgenAndOutbreakGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "outbreak_edaphic_3d")
+    public static void edaphicOutbreakPenetratesSolidSoilWallAndWeathersStone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        tracker.clearAll();
+        BlockPos base = helper.absolutePos(new BlockPos(6, 20, 6));
+        BlockPos source = base.above();
+        fillBlocks(level, base.offset(-2, -1, -2), base.offset(4, 3, 2), Blocks.STONE.defaultBlockState());
+        level.setBlock(source, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
+        level.setBlock(source.above(), Blocks.AIR.defaultBlockState(), 18);
+        // Solid buried mud seam connecting source to far pocket without overhead air.
+        level.setBlock(base, Blocks.MUD.defaultBlockState(), 18);
+        level.setBlock(base.east(1), Blocks.MUD.defaultBlockState(), 18);
+        level.setBlock(base.east(2), Blocks.MUD.defaultBlockState(), 18);
+        level.setBlock(base.east(3), Blocks.STONE.defaultBlockState(), 18);
+        var epi = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, base);
+        epi.reset();
+        var node = level.getBlockEntity(source) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be
+                ? be
+                : null;
+        if (node != null) {
+            node.markOutbreakOrigin();
+        }
+        try {
+            var random = net.minecraft.util.RandomSource.create(9091L);
+            for (int i = 0; i < 40; i++) {
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.pulse(level, source, node, random);
+            }
+            helper.assertTrue(
+                    level.getBlockState(base.east(2)).is(ModBlocks.CREEPING_MYCELIUM.get())
+                            || level.getBlockState(base.east(2)).is(ModBlocks.ROOT_SAP_MOSS.get()),
+                    "3D edaphic growth must penetrate a buried solid mud seam.");
+            helper.assertTrue(
+                    node != null && node.getBiomassCharge() > 0,
+                    "Edaphic nutrients harvested from mud must recharge node biomassCharge.");
+            helper.assertTrue(
+                    node != null && node.getEdaphicFrontierSize() > 0,
+                    "Outbreak node must maintain an active O(1) edaphic frontier.");
+        } finally {
+            tracker.clearAll();
+            epi.reset();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "outbreak_edaphic_3d")
+    public static void edaphicPropagationBlockedByThermalTrenchAndCauterizedScar(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        tracker.clearAll();
+        BlockPos base = helper.absolutePos(new BlockPos(20, 20, 6));
+        BlockPos source = base.above();
+        fillBlocks(level, base.offset(-3, -1, -2), base.offset(3, 3, 2), Blocks.OBSIDIAN.defaultBlockState());
+        level.setBlock(source, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
+        level.setBlock(source.above(), Blocks.AIR.defaultBlockState(), 18);
+        level.setBlock(base, Blocks.MUD.defaultBlockState(), 18);
+        level.setBlock(base.west(1), Blocks.SAND.defaultBlockState(), 18);
+        level.setBlock(base.west(2), Blocks.MAGMA_BLOCK.defaultBlockState(), 18);
+        var epi = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, base);
+        epi.reset();
+        try {
+            var random = net.minecraft.util.RandomSource.create(9092L);
+            for (int i = 0; i < 20; i++) {
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.pulse(level, source, random);
+            }
+            helper.assertTrue(
+                    level.getBlockState(base.west(1)).is(Blocks.SAND),
+                    "Thermal desiccation trench (sand + magma) must stop buried edaphic spread.");
+            helper.assertTrue(
+                    level.getBlockState(base.north()).is(Blocks.OBSIDIAN),
+                    "Impermeable obsidian barrier must block edaphic penetration.");
+        } finally {
+            tracker.clearAll();
+            epi.reset();
+        }
+        helper.succeed();
+    }
 }

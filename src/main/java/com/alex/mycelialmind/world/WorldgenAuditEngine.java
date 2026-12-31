@@ -247,6 +247,25 @@ public final class WorldgenAuditEngine {
         }
     }
 
+    public record EdaphicAuditStats(
+            int buriedMycelialStoneBlocks,
+            int aquiferSapMossBlocks,
+            int activeOutbreakFrontiers,
+            int totalFrontierCells) {
+        public static EdaphicAuditStats empty() {
+            return new EdaphicAuditStats(0, 0, 0, 0);
+        }
+
+        public JsonObject toJson() {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("buried_mycelial_stone_blocks", buriedMycelialStoneBlocks);
+            obj.addProperty("aquifer_sap_moss_blocks", aquiferSapMossBlocks);
+            obj.addProperty("active_outbreak_frontiers", activeOutbreakFrontiers);
+            obj.addProperty("total_frontier_cells", totalFrontierCells);
+            return obj;
+        }
+    }
+
     public record WorldgenAuditReport(
             String dimension,
             long seed,
@@ -276,6 +295,7 @@ public final class WorldgenAuditEngine {
             DeepMyceliumStats deepMyceliumStats,
             EpigeneticAuditStats epigeneticStats,
             SinkholeAuditStats sinkholeStats,
+            EdaphicAuditStats edaphicStats,
             List<String> failures,
             boolean passed) {
         public String toCompactAgentLine() {
@@ -284,7 +304,7 @@ public final class WorldgenAuditEngine {
                     .count();
             StringBuilder sb = new StringBuilder(String.format(
                     Locale.ROOT,
-                    "[Mycelial WorldgenAudit] %s | dim=%s | chunks=%d ms=%d | outbreaks=%d(cave=%d,surf=%d) hives=%d(valid=%d/%d) nodes=%d(R=%d,I=%d,S=%d) | nn_xz(outbreak=%.1f/%.1f/%.1f,hive=%.1f,o2h=%.1f) | net(links=%d,clusters=%d,max=%d,iso=%.2f) | sanctum(cand=%d,min_chk=%.1f,sep=%d) | terrain(sites=%d,float=%d,fluid=%d,spawn=%d,biome=%d) | epi(scar=%d,hyper=%d,hijack=%d) | sinkhole(vents=%d[act=%d,pur=%d],sap=%d)",
+                    "[Mycelial WorldgenAudit] %s | dim=%s | chunks=%d ms=%d | outbreaks=%d(cave=%d,surf=%d) hives=%d(valid=%d/%d) nodes=%d(R=%d,I=%d,S=%d) | nn_xz(outbreak=%.1f/%.1f/%.1f,hive=%.1f,o2h=%.1f) | net(links=%d,clusters=%d,max=%d,iso=%.2f) | sanctum(cand=%d,min_chk=%.1f,sep=%d) | terrain(sites=%d,float=%d,fluid=%d,spawn=%d,biome=%d) | epi(scar=%d,hyper=%d,hijack=%d) | sinkhole(vents=%d[act=%d,pur=%d],sap=%d) | edaphic(stone=%d,frontiers=%d,cells=%d)",
                     passed ? "PASS" : "FAIL",
                     dimension,
                     chunksScanned,
@@ -322,7 +342,10 @@ public final class WorldgenAuditEngine {
                     sinkholeStats.updraftVentsTotal(),
                     sinkholeStats.activeUpdraftVents(),
                     sinkholeStats.purifiedUpdraftVents(),
-                    sinkholeStats.rootSapMossBlocks()));
+                    sinkholeStats.rootSapMossBlocks(),
+                    edaphicStats.buriedMycelialStoneBlocks(),
+                    edaphicStats.activeOutbreakFrontiers(),
+                    edaphicStats.totalFrontierCells()));
             if (deepMyceliumStats.isDeepMycelium()) {
                 sb.append(String.format(
                         Locale.ROOT,
@@ -396,6 +419,7 @@ public final class WorldgenAuditEngine {
             root.add("deep_mycelium", deepMyceliumStats.toJson());
             root.add("epigenetics", epigeneticStats.toJson());
             root.add("sinkhole_ecosystem", sinkholeStats.toJson());
+            root.add("edaphic_substrates", edaphicStats.toJson());
 
             JsonObject invariants = new JsonObject();
             invariants.addProperty("passed", passed);
@@ -534,6 +558,7 @@ public final class WorldgenAuditEngine {
                 buildDeepMyceliumStats(level, centerChunk, sanctumGridChunks, isDeepMycelium, acc);
         EpigeneticAuditStats epigeneticStats = buildEpigeneticStats(acc);
         SinkholeAuditStats sinkholeStats = buildSinkholeStats(acc, tracker);
+        EdaphicAuditStats edaphicStats = buildEdaphicStats(level, acc);
         List<String> failures = collectAuditFailures(
                 level,
                 isNether,
@@ -577,6 +602,7 @@ public final class WorldgenAuditEngine {
                 deepMyceliumStats,
                 epigeneticStats,
                 sinkholeStats,
+                edaphicStats,
                 failures,
                 failures.isEmpty());
     }
@@ -669,6 +695,22 @@ public final class WorldgenAuditEngine {
         }
         int total = acc.updraftVentPositions.size();
         return new SinkholeAuditStats(total, total - purified, purified, acc.rootSapMossBlocks);
+    }
+
+    private static EdaphicAuditStats buildEdaphicStats(ServerLevel level, AuditAccumulator acc) {
+        int activeFrontiers = 0;
+        int totalCells = 0;
+        for (BlockPos nodePos : acc.detectedNodes.keySet()) {
+            if (level.isLoaded(nodePos)
+                    && level.getBlockEntity(nodePos)
+                            instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be
+                    && be.isOutbreakOrigin()
+                    && be.getEdaphicFrontierSize() > 0) {
+                activeFrontiers++;
+                totalCells += be.getEdaphicFrontierSize();
+            }
+        }
+        return new EdaphicAuditStats(acc.stoneCount, acc.rootSapMossBlocks, activeFrontiers, totalCells);
     }
 
     private static void scanSectionBlocks(

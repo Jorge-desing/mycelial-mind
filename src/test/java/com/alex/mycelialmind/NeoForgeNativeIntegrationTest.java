@@ -795,13 +795,47 @@ class NeoForgeNativeIntegrationTest {
             }
         }
         assertEquals(
-                5,
+                6,
                 com.alex.mycelialmind.command.MycelialCommandSupport.queryMetricIds()
                         .size());
         assertEquals(
                 com.alex.mycelialmind.hive.StimulusType.VALUES.size(),
                 com.alex.mycelialmind.command.MycelialCommandSupport.stimulusIds()
                         .size());
+    }
+
+    @Test
+    void outbreakSubstrateDataMapCodecSupportsLegacyAndEdaphicProfiles() {
+        JsonObject legacy = new JsonObject();
+        legacy.addProperty("replaceable", true);
+        legacy.addProperty("growth_multiplier", 1.5F);
+        var legacyDecoded = com.alex.mycelialmind.registry.ModDataMaps.OutbreakSubstrateData.CODEC
+                .parse(JsonOps.INSTANCE, legacy)
+                .getOrThrow();
+        assertTrue(legacyDecoded.replaceable());
+        assertEquals(1.5F, legacyDecoded.growthMultiplier(), 1.0e-5F);
+        assertEquals(
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.DEFAULT_POROSITY,
+                legacyDecoded.porosity(),
+                1.0e-5F);
+        assertEquals(
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.AUTO,
+                legacyDecoded.weatheringTarget());
+
+        var full = new com.alex.mycelialmind.registry.ModDataMaps.OutbreakSubstrateData(
+                true,
+                1.65F,
+                0.92F,
+                0.95F,
+                1.75F,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.CREEPING_MYCELIUM);
+        JsonElement encoded = com.alex.mycelialmind.registry.ModDataMaps.OutbreakSubstrateData.CODEC
+                .encodeStart(JsonOps.INSTANCE, full)
+                .getOrThrow();
+        var roundTrip = com.alex.mycelialmind.registry.ModDataMaps.OutbreakSubstrateData.CODEC
+                .parse(JsonOps.INSTANCE, encoded)
+                .getOrThrow();
+        assertEquals(full, roundTrip);
     }
 
     @Test

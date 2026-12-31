@@ -2622,5 +2622,12 @@
   "status.mycelialmind.hyphal_state_anastomosed": "Anastomosed",
   "status.mycelialmind.hyphal_state_cauterized": "Cauterized",
   "status.mycelialmind.hyphal_state_primed": "Primed Snare",
-  "status.mycelialmind.hyphal_state_sporangial_ready": "Mature Sacs (Shearable)"
+  "status.mycelialmind.hyphal_state_sporangial_ready": "Mature Sacs (Shearable)",
+  "tooltip.mycelialmind.datamap.substrate_barrier": "Edaphic barrier: impermeable to subterranean mycelium",
+  "tooltip.mycelialmind.datamap.substrate_profile": "Substrate: Porosity %d%% | Moisture %d%% | Nutrient %s",
+  "jade.mycelialmind.edaphic_barrier": "Edaphic barrier (impermeable)",
+  "jade.mycelialmind.edaphic_profile": "Porosity: %d%% | Moisture: %d%% | Nutrient: %s",
+  "jade.mycelialmind.edaphic_node_frontier": "Active edaphic frontier: %d cells",
+  "message.mycelialmind.scanner_edaphic_node": "Edaphic frontier: %d cells | Soil nutrient pool: %s",
+  "message.mycelialmind.scanner_edaphic_soil": "Soil: Porosity %d%% | Moisture %d%% | Nutrient %s | Conductance %d%%"
 }

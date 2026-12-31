@@ -1,6 +1,6 @@
 # Matriz Completa de Tests de Mycelial Mind (`CodeMode` `mycelial-mind-dev`)
 
-Mapa canónico de las suites actuales del repositorio (`384` JUnit, `261` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
+Mapa canónico de las suites actuales del repositorio (`386` JUnit, `263` `@GameTest`, `3` suites JMH, `5` modos de `runVisualSmoke`, `runAnimationVisualSmoke`, `runStructureVisualSmoke`, `runHiveLifecycleSmoke`, `24` escenarios RCON y `6` estudios Python) y su ejecución directa desde `execute()`.
 
 ---
 
@@ -20,7 +20,7 @@ Mapa canónico de las suites actuales del repositorio (`384` JUnit, `261` `@Game
 
 ---
 
-## 1. Pruebas Headless JUnit 6 (**384** tests en **30** suites, ~2–4 s)
+## 1. Pruebas Headless JUnit 6 (**386** tests en **30** suites, ~2–4 s)
 
 Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind/*.java`).
 
@@ -60,13 +60,13 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 ---
 
-## 2. `@GameTest` NeoForge (**261** tests en **83** batches, ~6–12 s)
+## 2. `@GameTest` NeoForge (**263** tests en **84** batches, ~6–12 s)
 
 - **Ejecución aislada canónica:** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "no_daemon": True, "max_workers": 1})` (usa `artifacts/diagnostics/isolated-gametest-server` sin contaminar mundos del usuario).
 - **Ejecución filtrada (`gametest_filter`) y tiempos por batch (`get_latest_gametest_timings`):** `await call_tool("run_gradle_task", {"tasks": ["runGameTestServer"], "isolated_gametests": True, "gametest_filter": "homeostasis,entity_ai_*"})` y `await call_tool("get_latest_gametest_timings", {"isolated": True})`.
 - **Inspección por batch:** `await call_tool("list_gametests", {"batch_filter": "hive_brain"})`.
 
-| Categoría | Batches registrados (`83` totales) | Cobertura / Tests destacados |
+| Categoría | Batches registrados (`84` totales) | Cobertura / Tests destacados |
 | --- | --- | --- |
 | Núcleo e IA `HiveBrain` / `HiveMind 5.0` | `hive_brain_clean_room` (9), `hive_brain_clean_room_core` (1), `hive_htn_v2` (3), `hive_mind_cognitive` (1), `hive_mind_order2_loop` (3), `chimera_evolution` (1), `entity_ai_weaver` (4), `entity_ai_stalker_combat` (1), `entity_ai_local` (2), `entity_ai_spitter_brain` (1), `swarm_coordinator_isolated` (1), `spitter_regroup_utility` (1), `stalker_flank` (1), `rally_squad_movement` (1), `hive_state_sync` (1), `algorithm_integration` (9) | Motor `HiveBrain` 2.0–4.5 (Utility/HTN 2.0 puntuado + barreras + reparación + gates Colonia/Quimera + Squad Blackboard/Quórum/DeferredPathfinder, Cortex, herencia/contrajuego sináptico, Context Steering 3D, Governor, `/mycelial ai htn`), `HiveMind 5.0` (`hive_mind_cognitive`, `hive_mind_order2_loop`: `HivePredictiveCortex` orden 2 + Choque en Cascada + `7` hábitos + feedback HTN-Campaña + `/mycelial mind`), evolución/mutación de quimera aislada, 20/20 entidades `HiveBrainOwner` |
 | Hifas Verlet 3D y Acústica | `hyphal_route_veins` (7), `hyphal_route_ambush` (1), `hyphal_verlet_filament` (10) | Física Verlet (sub-stepping, catenaria, `SolverWorkspace`, Catmull-Rom cache), `VoxelShape`/aristas/fluidos, red vascular causal + anastomosis, 4 morfologías en red con histéresis + sesgo doctrinal/epigenético + morph-lerp 3D + persistencia NBT (`EXPLORATORY` antena que arma `TENDON`es / `ARTERIAL` relevo metabólico + purga dual / `TENDON` lazo armado + latigazo físico / `SPORANGIAL` sacos 3D cosechables + nube táctica), cauterización, injerto simbiótico, ruptura localizada, tigmotropismo vivo, crecimiento trópico y emboscada táctica aislada |
