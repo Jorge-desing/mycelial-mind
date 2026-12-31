@@ -334,6 +334,15 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
             isMutatedOrHigher = rank != com.alex.mycelialmind.hive.EvolutionRank.BASE;
             isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;
         }
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -374,6 +383,24 @@ public class GoliathCarrierModel<T extends Entity> extends EntityModel<T> {
         this.incubatorTendril4.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 3.2F) * 0.15F * 1.0F - jiggle * 0.20F;
         this.mutatedHowdah.visible = isMutatedOrHigher;
         this.eliteCrown.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteCrown.xRot = 0.0F + 0.24F;
+            this.eliteCrown.xScale = 1.0F;
+            this.eliteCrown.yScale = 0.85F;
+            this.eliteCrown.zScale = 1.0F;
+        } else if (eliteOrganCharged) {
+            float eRes_eliteCrown = 1.08F + Mth.sin(ageInTicks * 0.35F + 0.4F) * 0.06F;
+            this.eliteCrown.xScale = eRes_eliteCrown;
+            this.eliteCrown.yScale = eRes_eliteCrown;
+            this.eliteCrown.zScale = eRes_eliteCrown;
+            this.eliteCrown.xRot = 0.0F - 0.08F;
+        } else {
+            float eIdle_eliteCrown = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.4F) * 0.04F * 1.0F;
+            this.eliteCrown.xScale = eIdle_eliteCrown;
+            this.eliteCrown.yScale = eIdle_eliteCrown;
+            this.eliteCrown.zScale = eIdle_eliteCrown;
+            this.eliteCrown.xRot = 0.0F;
+        }
         this.eliteBroodBeacon.visible = isEliteRank;
         float pulse_eliteBroodBeacon = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.0F) * 0.08F * 1.0F + jiggle * 0.10F;
         this.eliteBroodBeacon.xScale = pulse_eliteBroodBeacon;

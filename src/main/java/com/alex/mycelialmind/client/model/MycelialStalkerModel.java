@@ -305,6 +305,15 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
         boolean aggressive = entity instanceof net.minecraft.world.entity.Mob mobEntity && mobEntity.isAggressive();
         float aggro = this.combatPose.sample(entity, aggressive, ageInTicks);
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -326,6 +335,13 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
         this.stalkerJaw.xRot = 0.0F + 0.08F + Mth.sin(ageInTicks * 0.16F + 0.0F) * 0.12F + attackSwing * 0.42F;
         this.mutatedAntlers.visible = isMutatedOrHigher;
         this.eliteHoodCrown.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteHoodCrown.xRot = 0.0F + 0.28F;
+        } else if (eliteOrganCharged) {
+            this.eliteHoodCrown.xRot = 0.0F - 0.14F + Mth.sin(ageInTicks * 0.45F + 0.5F) * 0.04F - attackSwing * 0.22F;
+        } else {
+            this.eliteHoodCrown.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.5F) * 0.04F * 1.0F;
+        }
         this.eliteDorsalBlades.visible = isEliteRank;
         this.tailBase.xRot = 0.0F + Mth.sin(ageInTicks * 0.14F + 0.0F) * 0.18F * 1.0F + jiggle * 0.20F;
         this.tailBase.yRot = 0.0F + Mth.cos(ageInTicks * 0.11F + limbSwing * 0.5F + 0.0F) * 0.22F * 1.0F;
@@ -344,6 +360,24 @@ public class MycelialStalkerModel<T extends Entity> extends EntityModel<T> {
         this.mutatedClawSpurL.visible = isMutatedOrHigher;
         this.mutatedNeckFrill.visible = isMutatedOrHigher;
         this.eliteAura.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteAura.xRot = 0.0F + 0.24F;
+            this.eliteAura.xScale = 1.0F;
+            this.eliteAura.yScale = 0.85F;
+            this.eliteAura.zScale = 1.0F;
+        } else if (eliteOrganCharged) {
+            float eRes_eliteAura = 1.08F + Mth.sin(ageInTicks * 0.35F + 0.8F) * 0.06F;
+            this.eliteAura.xScale = eRes_eliteAura;
+            this.eliteAura.yScale = eRes_eliteAura;
+            this.eliteAura.zScale = eRes_eliteAura;
+            this.eliteAura.xRot = 0.0F - 0.08F;
+        } else {
+            float eIdle_eliteAura = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.8F) * 0.04F * 1.0F;
+            this.eliteAura.xScale = eIdle_eliteAura;
+            this.eliteAura.yScale = eIdle_eliteAura;
+            this.eliteAura.zScale = eIdle_eliteAura;
+            this.eliteAura.xRot = 0.0F;
+        }
         this.rightLeg.xRot = -0.22F + Mth.cos(limbSwing * 0.6662F) * 1.1F * limbSwingAmount * 1.0F;
         this.rShin.xRot = 0.3F + Math.max(0.0F, Mth.sin(limbSwing * 0.6662F + 0.0F)) * 0.35F * limbSwingAmount;
         this.leftLeg.xRot = -0.22F + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.1F * limbSwingAmount * 1.0F;

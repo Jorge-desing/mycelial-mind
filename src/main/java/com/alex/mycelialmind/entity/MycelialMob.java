@@ -32,6 +32,7 @@ import com.alex.mycelialmind.entity.ai.brain.hive.HiveMindSensor;
 import com.alex.mycelialmind.entity.ai.brain.sensor.HiveSensor;
 import com.alex.mycelialmind.hive.AdaptationCounterWindow;
 import com.alex.mycelialmind.hive.AdaptationTrait;
+import com.alex.mycelialmind.hive.EliteOrganPolicy;
 import com.alex.mycelialmind.hive.EvolutionRank;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveMindSavedData;
@@ -143,6 +144,8 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "primordial_variant_health");
     private static final ResourceLocation EPIGENETIC_SCAR_SPEED_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "epigenetic_scar_speed");
+    private static final ResourceLocation ELITE_PREDATOR_SAIL_DAMAGE_MODIFIER_ID =
+            ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "elite_predator_sail_damage");
 
     private static final ResourceLocation FRENZY_SPEED_MODIFIER_ID =
             ResourceLocation.fromNamespaceAndPath(MycelialMind.MODID, "swarm_frenzy_speed");
@@ -565,9 +568,26 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         return super.canAttack(target);
     }
 
+    public EliteOrganPolicy.EliteOrganArchetype getEliteOrganArchetype() {
+        if (isBossMob()) {
+            return EliteOrganPolicy.EliteOrganArchetype.NONE;
+        }
+        String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getKey(this.getType())
+                .getPath();
+        return EliteOrganPolicy.resolveArchetype(path);
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        boolean hurt = super.hurt(source, amount);
+        float effectiveAmount = amount;
+        if (!this.level().isClientSide()
+                && !isBossMob()
+                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            effectiveAmount *= EliteOrganPolicy.incomingDamageScale(
+                    getEvolutionRank(), getEliteOrganArchetype(), isDesynced(), getAdaptationExposureTicks() > 0);
+        }
+        boolean hurt = super.hurt(source, effectiveAmount);
         if (hurt && this.level() instanceof ServerLevel serverLevel) {
             LivingEntity attacker = source.getEntity() instanceof LivingEntity living ? living : null;
             if (attacker != null
@@ -586,6 +606,93 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
                     serverLevel, this, HiveBrainSignal.damageTaken(attacker, amount, serverLevel.getGameTime()));
         }
         return hurt;
+    }
+
+    private void tickEliteOrganMechanics(ServerLevel serverLevel) {
+        EliteOrganPolicy.EliteOrganArchetype archetype = getEliteOrganArchetype();
+        if (archetype == EliteOrganPolicy.EliteOrganArchetype.NONE) {
+            return;
+        }
+        EvolutionRank rank = getEvolutionRank();
+        boolean desynced = isDesynced();
+        boolean exposed = getAdaptationExposureTicks() > 0;
+
+        if (archetype == EliteOrganPolicy.EliteOrganArchetype.PREDATOR_SAIL) {
+            AttributeInstance dmgAttr = this.getAttribute(Attributes.ATTACK_DAMAGE);
+            if (dmgAttr != null) {
+                double delta = EliteOrganPolicy.meleeDamageMultiplier(rank, archetype, desynced, exposed) - 1.0D;
+                AttributeModifier existing = dmgAttr.getModifier(ELITE_PREDATOR_SAIL_DAMAGE_MODIFIER_ID);
+                if (Math.abs(delta) < 1e-4D) {
+                    if (existing != null) {
+                        dmgAttr.removeModifier(ELITE_PREDATOR_SAIL_DAMAGE_MODIFIER_ID);
+                    }
+                } else if (existing == null || Math.abs(existing.amount() - delta) > 1e-4D) {
+                    dmgAttr.removeModifier(ELITE_PREDATOR_SAIL_DAMAGE_MODIFIER_ID);
+                    dmgAttr.addTransientModifier(new AttributeModifier(
+                            ELITE_PREDATOR_SAIL_DAMAGE_MODIFIER_ID,
+                            delta,
+                            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                }
+            }
+        }
+
+        if (EliteOrganPolicy.shouldEmitSynapticRelayPulse(rank, archetype, desynced, exposed, this.tickCount)) {
+            serverLevel.sendParticles(
+                    ModParticles.SYNAPSE_SPARK.get(),
+                    this.getX(),
+                    this.getY() + this.getBbHeight() + 0.15D,
+                    this.getZ(),
+                    2,
+                    0.3D,
+                    0.2D,
+                    0.3D,
+                    0.02D);
+            List<MycelialMob> allies = serverLevel.getEntitiesOfClass(
+                    MycelialMob.class,
+                    this.getBoundingBox().inflate(6.0D),
+                    ally -> ally != this && ally.isAlive() && !ally.isDesynced());
+            MycelialMob nearest = null;
+            double bestDistSq = Double.MAX_VALUE;
+            for (MycelialMob ally : allies) {
+                double distSq = this.distanceToSqr(ally);
+                if (distSq < bestDistSq) {
+                    bestDistSq = distSq;
+                    nearest = ally;
+                }
+            }
+            if (nearest != null) {
+                nearest.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 25, 0, true, false));
+            }
+        }
+
+        float healAmount = EliteOrganPolicy.broodVentHealAmount(rank, archetype, desynced, exposed, this.tickCount);
+        if (healAmount > 0.0F && this.getHealth() < this.getMaxHealth()) {
+            this.heal(healAmount);
+            serverLevel.sendParticles(
+                    ModParticles.HIVE_EMBER.get(),
+                    this.getX(),
+                    this.getY() + this.getBbHeight() + 0.1D,
+                    this.getZ(),
+                    2,
+                    0.25D,
+                    0.15D,
+                    0.25D,
+                    0.02D);
+        }
+
+        if (EliteOrganPolicy.isOrganDisrupted(rank, archetype, desynced, exposed) && this.tickCount % 10 == 0) {
+            serverLevel.sendParticles(
+                    ModParticles.CHITIN_SHARD.get(),
+                    this.getX(),
+                    this.getY() + this.getBbHeight() + 0.05D,
+                    this.getZ(),
+                    2,
+                    0.25D,
+                    0.15D,
+                    0.25D,
+                    0.03D);
+        }
     }
 
     public EvolutionRank getEvolutionRank() {
@@ -1500,6 +1607,9 @@ public abstract class MycelialMob extends Monster implements HiveBrainOwner<Myce
         }
         if (this.level() instanceof ServerLevel serverLevel) {
             tickTacticalCommandState(serverLevel);
+            if (!isBossMob() && this.isAlive()) {
+                tickEliteOrganMechanics(serverLevel);
+            }
             int currentDesync = getDesyncTicks();
             if (this.lastDesyncTicks > 0 && currentDesync == 0) {
                 this.episodicMemory.remember(MobEpisodicMemory.KEY_SURVIVED_DESYNC, serverLevel.getGameTime());

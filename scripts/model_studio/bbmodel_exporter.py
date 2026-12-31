@@ -138,6 +138,18 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                             _kf(model_id, clip, p.name, 1, "rotation", 1.0, 0, 0, 8 * sign),
                             _kf(model_id, clip, p.name, 2, "rotation", 2.0, 0, 0, 0),
                         ]
+                    elif role == "elite_organ_crest":
+                        kfs = [
+                            _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
+                            _kf(model_id, clip, p.name, 1, "rotation", 1.0, 2.5, 0, 0),
+                            _kf(model_id, clip, p.name, 2, "rotation", 2.0, 0, 0, 0),
+                        ]
+                    elif role == "elite_organ_resonance":
+                        kfs = [
+                            _kf(model_id, clip, p.name, 0, "scale", 0.0, 1.0, 1.0, 1.0),
+                            _kf(model_id, clip, p.name, 1, "scale", 1.0, 1.04, 1.04, 1.04),
+                            _kf(model_id, clip, p.name, 2, "scale", 2.0, 1.0, 1.0, 1.0),
+                        ]
 
             elif clip == "walk":
                 if role in ("biped_leg_r", "quad_leg_a", "arachnid_coxa_r"):
@@ -322,6 +334,20 @@ def _clip_animators(model_id: str, clip: str, parts: Tuple[PartNode, ...]) -> Di
                         _kf(model_id, clip, p.name, 1, "rotation", 0.25, 0, 0, 20 * sign),
                         _kf(model_id, clip, p.name, 2, "rotation", 0.45, 0, -10 * sign, 30 * sign),
                         _kf(model_id, clip, p.name, 3, "rotation", 0.9, 0, 0, 0),
+                    ]
+                elif role == "elite_organ_crest":
+                    kfs = [
+                        _kf(model_id, clip, p.name, 0, "rotation", 0.0, 0, 0, 0),
+                        _kf(model_id, clip, p.name, 1, "rotation", 0.25, -8, 0, 0),
+                        _kf(model_id, clip, p.name, 2, "rotation", 0.45, -14, 0, 0),
+                        _kf(model_id, clip, p.name, 3, "rotation", 0.9, 0, 0, 0),
+                    ]
+                elif role == "elite_organ_resonance":
+                    kfs = [
+                        _kf(model_id, clip, p.name, 0, "scale", 0.0, 1.0, 1.0, 1.0),
+                        _kf(model_id, clip, p.name, 1, "scale", 0.25, 1.12, 1.12, 1.12),
+                        _kf(model_id, clip, p.name, 2, "scale", 0.45, 1.08, 1.08, 1.08),
+                        _kf(model_id, clip, p.name, 3, "scale", 0.9, 1.0, 1.0, 1.0),
                     ]
 
             elif clip == "phase_shift":

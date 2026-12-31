@@ -1197,6 +1197,21 @@ class TestModelStudio(unittest.TestCase):
             for cube in removed:
                 self.assertNotIn(cube, names, f"{mob_id} still has legacy {cube}")
 
+    def test_elite_organs_emit_reactive_mycelial_mob_state_reads(self):
+        from scripts.model_studio.java_emitter import ANIM_ROLES
+
+        self.assertIn("elite_organ_crest", ANIM_ROLES)
+        self.assertIn("elite_organ_resonance", ANIM_ROLES)
+
+        models = {m.registry_id: m for m in build_all_models()}
+        for mob_id in ("chitin_brute", "synapse_weaver", "mycelial_stalker", "goliath_carrier", "colony_warden"):
+            model = models[mob_id]
+            pack_model_uvs(model)
+            java = emit_java_model(model)
+            self.assertIn("organMob.isDesynced()", java, mob_id)
+            self.assertIn("organMob.getAdaptationExposureTicks()", java, mob_id)
+            self.assertIn("organMob.isFrenzyActive()", java, mob_id)
+
 
 if __name__ == "__main__":
     unittest.main()

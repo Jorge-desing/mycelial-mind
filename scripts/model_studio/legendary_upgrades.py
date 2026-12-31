@@ -683,7 +683,7 @@ def _upgrade_goliath_carrier(model: ModelDef) -> None:
             _c("carrier_siphon_l", 3, -5, -1, 2, 4, 2, role="bone", mirror=True),
             _c("carrier_chimney_lip", -2.5, -8, -2.5, 5, 1, 5, role="armor"),
             _c("carrier_chimney_plume", -1.5, -10, -1.5, 3, 2, 3, role="glow_core", emissive=True, tags=TAG_BROOD),
-        ), rank_min="ELITE"),
+        ), rank_min="ELITE", anim_role="elite_organ_resonance", anim_phase=0.4),
         _n("elite_brood_beacon", (0, -11, 0), (
             _c("elite_brood_beacon", -2, -2, -6, 4, 4, 1, role="glow_eye", emissive=True, tags=TAG_BROOD),
         ), rank_min="ELITE", anim_role="sac_pulse"),
@@ -769,7 +769,7 @@ def _upgrade_colony_warden(model: ModelDef) -> None:
             _c("warden_crest_wing_r", -5, -4, -1, 1, 4, 4, role="bone", tags=TAG_RUNE),
             _c("warden_crest_wing_l", 4, -4, -1, 1, 4, 4, role="bone", mirror=True, tags=TAG_RUNE),
             _c("warden_crest_sigil", -1, -3, -5, 2, 2, 1, role="glow_eye", emissive=True),
-        ), rank_min="ELITE"),
+        ), rank_min="ELITE", anim_role="elite_organ_crest", anim_phase=0.2),
     ))
     _add_children(model, "arm_l", (
         _n("elite_shield_gem", (0, 0, 0), (
@@ -956,7 +956,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("elite_halo_n", -4, -1, -5, 8, 1, 1, role="glow_core", emissive=True, tags=TAG_RUNE),
                 _c("elite_halo_s", -4, -1, 4, 8, 1, 1, role="glow_core", emissive=True, tags=TAG_RUNE),
                 _c("elite_halo_gem", -1, -2, -5, 2, 1, 1, role="glow_eye", emissive=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_resonance", anim_phase=0.3),
         ))
         _add_cubes(model, "elite_crown", (
             _c("crown_shard_r", 2, -4, 0, 1, 3, 1, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
@@ -1024,7 +1024,7 @@ def _rank_layers(model: ModelDef) -> None:
             _n("elite_gem_orbs", (0, -5, 3), (
                 _c("elite_gem_orb_r", -4, -1, -1, 1, 1, 1, role="glow_eye", emissive=True),
                 _c("elite_gem_orb_l", 3, -1, -1, 1, 1, 1, role="glow_eye", emissive=True, mirror=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_resonance", anim_phase=0.7),
         ))
     elif reg == "burrower":
         _add_cubes(model, "mutated_side_drills", (
@@ -1088,13 +1088,13 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("pyro_crown_1", -1, -3, -3, 2, 3, 2, role="bone"),
                 _c("pyro_crown_2", -4, -2, -1, 1, 2, 2, role="bone"),
                 _c("pyro_crown_3", 3, -2, -1, 1, 2, 2, role="bone", mirror=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_crest", anim_phase=0.6),
         ))
         _add_children(model, "mid_seg", (
             _n("elite_flame_halo", (0, -3, 0), (
                 _c("flame_halo_n", -3, -2, -3, 2, 2, 5, role="glow_core", emissive=True),
                 _c("flame_halo_s", 1, -2, -3, 2, 2, 5, role="glow_core", emissive=True, mirror=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_resonance", anim_phase=1.3),
         ))
     elif reg == "chitin_brute":
         _add_cubes(model, "mutated_horns", (
@@ -1126,7 +1126,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("brute_ram_guard_r", -5, -4, -3, 2, 3, 4, role="armor"),
                 _c("brute_ram_guard_l", 3, -4, -3, 2, 3, 4, role="armor", mirror=True),
                 _c("brute_ram_core", -1, -4.5, -6.8, 2, 2, 1, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_crest", anim_phase=0.1),
         ))
         _add_children(model, "arm_r", (
             _n("elite_shoulder_blade_r", (0, 0, 0), (
@@ -1173,7 +1173,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("stalker_crest_tip_r", -5, -5.5, 2, 1, 3, 2, role="glow_eye", emissive=True),
                 _c("stalker_crest_tip_l", 4, -5.5, 2, 1, 3, 2, role="glow_eye", emissive=True, mirror=True),
                 _c("stalker_crest_sensor", -1, -5, -3.5, 2, 2, 1, role="glow_core", emissive=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_crest", anim_phase=0.5),
         ))
         _add_children(model, "tail_tip_s", (
             _n("elite_tail_fan", (0, 0, 3), (
@@ -1189,7 +1189,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("stalker_sail_rib_l", 2, -4, 0.5, 2, 5, 1, role="skin", mirror=True, tags=TAG_VEINS),
                 _c("stalker_sail_gland", -1.5, -3, 1.2, 3, 3, 1, role="glow_core", emissive=True, tags=TAG_BROOD),
                 _c("stalker_sail_apex", -1, -6.5, 0.5, 2, 2, 1, role="glow_eye", emissive=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_resonance", anim_phase=0.8),
         ))
     elif reg == "synapse_weaver":
         _add_cubes(model, "mutated_ring", (
@@ -1217,7 +1217,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("weaver_fork_coil_r", -5.5, -6, 1.5, 2, 3, 2, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
                 _c("weaver_fork_coil_l", 3.5, -6, 1.5, 2, 3, 2, role="glow_core", emissive=True, mirror=True, tags=TAG_CRYSTAL),
                 _c("weaver_fork_focus", -1, -4, 2.5, 2, 3, 1, role="glow_eye", emissive=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_resonance", anim_phase=0.2),
         ))
         _add_children(model, "body", (
             _n("elite_orbs", (0, -6, 0), (
@@ -1227,7 +1227,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("weaver_cap_cell_l", 5, -3, -1.5, 2, 4, 3, role="glow_core", emissive=True, mirror=True, tags=TAG_CRYSTAL),
                 _c("weaver_cap_tip_r", -6.5, -5, -1, 1, 2, 2, role="glow_eye", emissive=True),
                 _c("weaver_cap_tip_l", 5.5, -5, -1, 1, 2, 2, role="glow_eye", emissive=True, mirror=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_resonance", anim_phase=1.1),
         ))
         _add_children(model, "body", (
             _n("elite_shoulder_runes", (0, 0, 0), (_c("elite_shoulder_rune", -2, -7, -3, 4, 1, 1, role="glow_core", emissive=True, tags=TAG_RUNE),), rank_min="ELITE"),
@@ -1255,7 +1255,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("architect_crown_1", -1, -3, -2, 2, 3, 2, role="bone"),
                 _c("architect_crown_2", -3.5, -2, 0, 1, 2, 2, role="bone"),
                 _c("architect_crown_3", 2.5, -2, 0, 1, 2, 2, role="bone", mirror=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_crest", anim_phase=0.9),
         ))
         _add_children(model, "torso", (
             _n("elite_drone_orb", (0, -6, -2.5), (
@@ -1288,7 +1288,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("mask_crown_1", -1, -4, -2, 2, 3, 2, role="bone"),
                 _c("mask_crown_2", -4, -4, 0, 1, 3, 2, role="bone"),
                 _c("mask_crown_3", 3, -4, 0, 1, 3, 2, role="bone", mirror=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_crest", anim_phase=0.4),
         ))
         _add_children(model, "arm_r", (
             _n("elite_blade_fan", (0, 0, 0), (
@@ -1329,7 +1329,7 @@ def _rank_layers(model: ModelDef) -> None:
                 _c("chimera_halo_n", -5, -2, -7, 2, 2, 5, role="bone"),
                 _c("chimera_halo_s", 3, -2, -7, 2, 2, 5, role="bone", mirror=True),
                 _c("chimera_halo_gem", -1, -1, -7, 2, 1, 1, role="glow_eye", emissive=True),
-            ), rank_min="ELITE"),
+            ), rank_min="ELITE", anim_role="elite_organ_resonance", anim_phase=0.6),
         ))
     elif reg == "goliath_carrier":
         _add_cubes(model, "elite_dorsal_crest", (_c("crest_top", -2, -8, -1, 4, 2, 3, role="bone", tags=TAG_CHITIN),))

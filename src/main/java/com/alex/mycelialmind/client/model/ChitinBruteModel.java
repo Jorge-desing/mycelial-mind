@@ -270,6 +270,15 @@ public class ChitinBruteModel<T extends Entity> extends EntityModel<T> {
             isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;
         }
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         float br_torso = 1.0F + Mth.sin(ageInTicks * 0.09F + 0.0F) * 0.025F * 1.0F;
         this.torso.xScale = br_torso;
         this.torso.zScale = br_torso;
@@ -279,6 +288,13 @@ public class ChitinBruteModel<T extends Entity> extends EntityModel<T> {
         this.bruteJaw.xRot = 0.0F + 0.08F + Mth.sin(ageInTicks * 0.16F + 0.0F) * 0.12F + attackSwing * 0.42F;
         this.mutatedHorns.visible = isMutatedOrHigher;
         this.eliteCrown.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteCrown.xRot = 0.0F + 0.28F;
+        } else if (eliteOrganCharged) {
+            this.eliteCrown.xRot = 0.0F - 0.14F + Mth.sin(ageInTicks * 0.45F + 0.1F) * 0.04F - attackSwing * 0.22F;
+        } else {
+            this.eliteCrown.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.1F) * 0.04F * 1.0F;
+        }
         this.eliteSpines.visible = isEliteRank;
         this.armR.xRot = 0.0F
                 + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.05F * limbSwingAmount

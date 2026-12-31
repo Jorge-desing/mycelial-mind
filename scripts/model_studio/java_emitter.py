@@ -17,6 +17,7 @@ ANIM_ROLES = frozenset({
     "tendril_sway", "tail_chain", "mantle_wing_r", "mantle_wing_l",
     "float_bob", "leech_wave",
     "boss_organ_vent", "boss_organ_spire", "boss_organ_wing_r", "boss_organ_wing_l",
+    "elite_organ_crest", "elite_organ_resonance",
 })
 
 
@@ -116,10 +117,11 @@ def emit_java_model(model: ModelDef) -> str:
     uses_combat = bool(roles_present & {
         "jaw", "mandible_r", "mandible_l", "biped_arm_r", "biped_arm_l",
         "smash_arm", "combat_arm_r", "combat_arm_l", "mantis_arm_r", "mantis_arm_l", "forearm",
-        "piston_pump"
+        "piston_pump", "elite_organ_crest"
     })
     uses_aggro = bool(roles_present & {"combat_arm_r", "combat_arm_l", "mantis_arm_r", "mantis_arm_l"})
     uses_boss_organ = bool(roles_present & {"boss_organ_vent", "boss_organ_spire", "boss_organ_wing_r", "boss_organ_wing_l"})
+    uses_elite_organ = bool(roles_present & {"elite_organ_crest", "elite_organ_resonance"})
 
     anim_lines: List[str] = []
     if uses_rank:
@@ -168,6 +170,16 @@ def emit_java_model(model: ModelDef) -> str:
         anim_lines.append("            bossOrganState = organBoss.getCombatState();")
         anim_lines.append("            bossOrganProg = organBoss.getStateProgress();")
         anim_lines.append("            bossOrganDisabled = organBoss.isCarapaceBroken() || organBoss.isBossStaggered();")
+        anim_lines.append("        }")
+    if uses_elite_organ:
+        anim_lines.append("        boolean eliteOrganDisrupted = false;")
+        anim_lines.append("        boolean eliteOrganCharged = false;")
+        anim_lines.append("        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {")
+        anim_lines.append("            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;")
+        anim_lines.append("            eliteOrganCharged = !eliteOrganDisrupted")
+        anim_lines.append("                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());")
+        anim_lines.append("        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {")
+        anim_lines.append("            eliteOrganCharged = genericMob.isAggressive();")
         anim_lines.append("        }")
     if uses_spring:
         anim_lines.append("        float[] sp = this.springState.computeIfAbsent(entity, e -> new float[]{0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});")
@@ -378,6 +390,33 @@ def emit_java_model(model: ModelDef) -> str:
             anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
             anim_lines.append(f"            this.{var}.yRot = {_fmt_f(p.rotation[1])};")
             anim_lines.append(f"            this.{var}.zRot = {_fmt_f(p.rotation[2])} - Mth.sin(ageInTicks * 0.09F + {ph}) * 0.14F * {amp};")
+            anim_lines.append(f"        }}")
+        elif role == "elite_organ_crest":
+            anim_lines.append(f"        if (eliteOrganDisrupted) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} + 0.28F;")
+            anim_lines.append(f"        }} else if (eliteOrganCharged) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} - 0.14F + Mth.sin(ageInTicks * 0.45F + {ph}) * 0.04F - attackSwing * 0.22F;")
+            anim_lines.append(f"        }} else {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} + Mth.sin(ageInTicks * 0.12F + {ph}) * 0.04F * {amp};")
+            anim_lines.append(f"        }}")
+        elif role == "elite_organ_resonance":
+            anim_lines.append(f"        if (eliteOrganDisrupted) {{")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} + 0.24F;")
+            anim_lines.append(f"            this.{var}.xScale = 1.0F;")
+            anim_lines.append(f"            this.{var}.yScale = 0.85F;")
+            anim_lines.append(f"            this.{var}.zScale = 1.0F;")
+            anim_lines.append(f"        }} else if (eliteOrganCharged) {{")
+            anim_lines.append(f"            float eRes_{var} = 1.08F + Mth.sin(ageInTicks * 0.35F + {ph}) * 0.06F;")
+            anim_lines.append(f"            this.{var}.xScale = eRes_{var};")
+            anim_lines.append(f"            this.{var}.yScale = eRes_{var};")
+            anim_lines.append(f"            this.{var}.zScale = eRes_{var};")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])} - 0.08F;")
+            anim_lines.append(f"        }} else {{")
+            anim_lines.append(f"            float eIdle_{var} = 1.0F + Mth.sin(ageInTicks * 0.14F + {ph}) * 0.04F * {amp};")
+            anim_lines.append(f"            this.{var}.xScale = eIdle_{var};")
+            anim_lines.append(f"            this.{var}.yScale = eIdle_{var};")
+            anim_lines.append(f"            this.{var}.zScale = eIdle_{var};")
+            anim_lines.append(f"            this.{var}.xRot = {_fmt_f(p.rotation[0])};")
             anim_lines.append(f"        }}")
 
     if model.registry_id == "spore_behemoth":

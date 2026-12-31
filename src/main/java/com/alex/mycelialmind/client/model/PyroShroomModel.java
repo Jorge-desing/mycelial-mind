@@ -204,12 +204,47 @@ public class PyroShroomModel<T extends Entity> extends EntityModel<T> {
             isMutatedOrHigher = rank != com.alex.mycelialmind.hive.EvolutionRank.BASE;
             isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;
         }
+        float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         this.headSeg.yRot = netHeadYaw * ((float) Math.PI / 180F);
         this.headSeg.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
         this.mutatedEmberHorns.visible = isMutatedOrHigher;
         this.eliteCrown.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteCrown.xRot = 0.0F + 0.28F;
+        } else if (eliteOrganCharged) {
+            this.eliteCrown.xRot = 0.0F - 0.14F + Mth.sin(ageInTicks * 0.45F + 0.6F) * 0.04F - attackSwing * 0.22F;
+        } else {
+            this.eliteCrown.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.6F) * 0.04F * 1.0F;
+        }
         this.mutatedVents.visible = isMutatedOrHigher;
         this.eliteFlameHalo.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteFlameHalo.xRot = 0.0F + 0.24F;
+            this.eliteFlameHalo.xScale = 1.0F;
+            this.eliteFlameHalo.yScale = 0.85F;
+            this.eliteFlameHalo.zScale = 1.0F;
+        } else if (eliteOrganCharged) {
+            float eRes_eliteFlameHalo = 1.08F + Mth.sin(ageInTicks * 0.35F + 1.3F) * 0.06F;
+            this.eliteFlameHalo.xScale = eRes_eliteFlameHalo;
+            this.eliteFlameHalo.yScale = eRes_eliteFlameHalo;
+            this.eliteFlameHalo.zScale = eRes_eliteFlameHalo;
+            this.eliteFlameHalo.xRot = 0.0F - 0.08F;
+        } else {
+            float eIdle_eliteFlameHalo = 1.0F + Mth.sin(ageInTicks * 0.14F + 1.3F) * 0.04F * 1.0F;
+            this.eliteFlameHalo.xScale = eIdle_eliteFlameHalo;
+            this.eliteFlameHalo.yScale = eIdle_eliteFlameHalo;
+            this.eliteFlameHalo.zScale = eIdle_eliteFlameHalo;
+            this.eliteFlameHalo.xRot = 0.0F;
+        }
         this.tailSeg.yRot = Mth.sin(ageInTicks * 0.18F + limbSwing * 0.7F + 1.2F) * 0.22F * 1.0F;
         this.elitePlates.visible = isEliteRank;
         this.mutatedAshStack.visible = isMutatedOrHigher;

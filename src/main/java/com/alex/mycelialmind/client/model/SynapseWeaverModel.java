@@ -271,6 +271,15 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
         boolean aggressive = entity instanceof net.minecraft.world.entity.Mob mobEntity && mobEntity.isAggressive();
         float aggro = this.combatPose.sample(entity, aggressive, ageInTicks);
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -288,6 +297,24 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
         this.eliteCrown.visible = isEliteRank;
         this.eliteHaloTier2.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteHaloTier2.xRot = 0.0F + 0.24F;
+            this.eliteHaloTier2.xScale = 1.0F;
+            this.eliteHaloTier2.yScale = 0.85F;
+            this.eliteHaloTier2.zScale = 1.0F;
+        } else if (eliteOrganCharged) {
+            float eRes_eliteHaloTier2 = 1.08F + Mth.sin(ageInTicks * 0.35F + 0.2F) * 0.06F;
+            this.eliteHaloTier2.xScale = eRes_eliteHaloTier2;
+            this.eliteHaloTier2.yScale = eRes_eliteHaloTier2;
+            this.eliteHaloTier2.zScale = eRes_eliteHaloTier2;
+            this.eliteHaloTier2.xRot = 0.0F - 0.08F;
+        } else {
+            float eIdle_eliteHaloTier2 = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.2F) * 0.04F * 1.0F;
+            this.eliteHaloTier2.xScale = eIdle_eliteHaloTier2;
+            this.eliteHaloTier2.yScale = eIdle_eliteHaloTier2;
+            this.eliteHaloTier2.zScale = eIdle_eliteHaloTier2;
+            this.eliteHaloTier2.xRot = 0.0F;
+        }
         this.robeF.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.0F) * 0.25F * 1.0F + jiggle * 0.25F;
         this.robeF.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 0.0F) * 0.15F * 1.0F - jiggle * 0.20F;
         this.mutatedRobeTendril1.visible = isMutatedOrHigher;
@@ -315,6 +342,24 @@ public class SynapseWeaverModel<T extends Entity> extends EntityModel<T> {
         this.mutatedRing.visible = isMutatedOrHigher;
         this.mutatedOrb.visible = isMutatedOrHigher;
         this.eliteOrbs.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteOrbs.xRot = 0.0F + 0.24F;
+            this.eliteOrbs.xScale = 1.0F;
+            this.eliteOrbs.yScale = 0.85F;
+            this.eliteOrbs.zScale = 1.0F;
+        } else if (eliteOrganCharged) {
+            float eRes_eliteOrbs = 1.08F + Mth.sin(ageInTicks * 0.35F + 1.1F) * 0.06F;
+            this.eliteOrbs.xScale = eRes_eliteOrbs;
+            this.eliteOrbs.yScale = eRes_eliteOrbs;
+            this.eliteOrbs.zScale = eRes_eliteOrbs;
+            this.eliteOrbs.xRot = 0.0F - 0.08F;
+        } else {
+            float eIdle_eliteOrbs = 1.0F + Mth.sin(ageInTicks * 0.14F + 1.1F) * 0.04F * 1.0F;
+            this.eliteOrbs.xScale = eIdle_eliteOrbs;
+            this.eliteOrbs.yScale = eIdle_eliteOrbs;
+            this.eliteOrbs.zScale = eIdle_eliteOrbs;
+            this.eliteOrbs.xRot = 0.0F;
+        }
         this.eliteShoulderRunes.visible = isEliteRank;
     }
 

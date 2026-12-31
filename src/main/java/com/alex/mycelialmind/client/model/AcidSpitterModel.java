@@ -353,6 +353,15 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
             isEliteRank = rank == com.alex.mycelialmind.hive.EvolutionRank.ELITE;
         }
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -391,6 +400,24 @@ public class AcidSpitterModel<T extends Entity> extends EntityModel<T> {
         this.mutatedLegSpurs.visible = isMutatedOrHigher;
         this.eliteAbdomenPlates.visible = isEliteRank;
         this.eliteGemOrbs.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteGemOrbs.xRot = 0.0F + 0.24F;
+            this.eliteGemOrbs.xScale = 1.0F;
+            this.eliteGemOrbs.yScale = 0.85F;
+            this.eliteGemOrbs.zScale = 1.0F;
+        } else if (eliteOrganCharged) {
+            float eRes_eliteGemOrbs = 1.08F + Mth.sin(ageInTicks * 0.35F + 0.7F) * 0.06F;
+            this.eliteGemOrbs.xScale = eRes_eliteGemOrbs;
+            this.eliteGemOrbs.yScale = eRes_eliteGemOrbs;
+            this.eliteGemOrbs.zScale = eRes_eliteGemOrbs;
+            this.eliteGemOrbs.xRot = 0.0F - 0.08F;
+        } else {
+            float eIdle_eliteGemOrbs = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.7F) * 0.04F * 1.0F;
+            this.eliteGemOrbs.xScale = eIdle_eliteGemOrbs;
+            this.eliteGemOrbs.yScale = eIdle_eliteGemOrbs;
+            this.eliteGemOrbs.zScale = eIdle_eliteGemOrbs;
+            this.eliteGemOrbs.xRot = 0.0F;
+        }
         float gait_legR1 = Mth.cos(limbSwing * 0.85F + 0.0F);
         this.legR1.yRot = -0.46F + gait_legR1 * 0.38F * limbSwingAmount;
         this.legR1.zRot = 0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;

@@ -365,6 +365,15 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
         com.alex.mycelialmind.entity.MycelialChimeraEntity chimera =
                 entity instanceof com.alex.mycelialmind.entity.MycelialChimeraEntity c ? c : null;
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -410,6 +419,24 @@ public class MycelialChimeraModel<T extends Entity> extends EntityModel<T> {
         this.mutatedTailBarbs.yRot = 0.0F + Mth.cos(ageInTicks * 0.11F + limbSwing * 0.5F + 0.0F) * 0.22F * 1.0F;
         this.eliteGeneSockets.visible = isEliteRank;
         this.eliteHalo.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteHalo.xRot = 0.0F + 0.24F;
+            this.eliteHalo.xScale = 1.0F;
+            this.eliteHalo.yScale = 0.85F;
+            this.eliteHalo.zScale = 1.0F;
+        } else if (eliteOrganCharged) {
+            float eRes_eliteHalo = 1.08F + Mth.sin(ageInTicks * 0.35F + 0.6F) * 0.06F;
+            this.eliteHalo.xScale = eRes_eliteHalo;
+            this.eliteHalo.yScale = eRes_eliteHalo;
+            this.eliteHalo.zScale = eRes_eliteHalo;
+            this.eliteHalo.xRot = 0.0F - 0.08F;
+        } else {
+            float eIdle_eliteHalo = 1.0F + Mth.sin(ageInTicks * 0.14F + 0.6F) * 0.04F * 1.0F;
+            this.eliteHalo.xScale = eIdle_eliteHalo;
+            this.eliteHalo.yScale = eIdle_eliteHalo;
+            this.eliteHalo.zScale = eIdle_eliteHalo;
+            this.eliteHalo.xRot = 0.0F;
+        }
         float gait_cLegFr = Mth.cos(limbSwing * 0.85F + 0.0F);
         this.cLegFr.yRot = -0.38F + gait_cLegFr * 0.38F * limbSwingAmount;
         this.cLegFr.zRot = 0.22F + Math.max(0.0F, Mth.sin(limbSwing * 0.85F + 0.0F)) * 0.24F * limbSwingAmount;

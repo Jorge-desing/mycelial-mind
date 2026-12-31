@@ -231,6 +231,15 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
         boolean aggressive = entity instanceof net.minecraft.world.entity.Mob mobEntity && mobEntity.isAggressive();
         float aggro = this.combatPose.sample(entity, aggressive, ageInTicks);
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -252,6 +261,13 @@ public class SynapticMimicModel<T extends Entity> extends EntityModel<T> {
         this.eliteEchoHalo.visible = isEliteRank;
         this.mutatedMaskSpikes.visible = isMutatedOrHigher;
         this.eliteMaskCrown.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteMaskCrown.xRot = 0.0F + 0.28F;
+        } else if (eliteOrganCharged) {
+            this.eliteMaskCrown.xRot = 0.0F - 0.14F + Mth.sin(ageInTicks * 0.45F + 0.4F) * 0.04F - attackSwing * 0.22F;
+        } else {
+            this.eliteMaskCrown.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.4F) * 0.04F * 1.0F;
+        }
         this.armR.xRot = 0.0F
                 - aggro * 0.35F
                 + Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 0.65F * limbSwingAmount

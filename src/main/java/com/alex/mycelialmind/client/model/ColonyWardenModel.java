@@ -320,6 +320,15 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
         float attackSwing = Mth.sin(this.attackTime * (float) Math.PI);
         boolean aggressive = entity instanceof net.minecraft.world.entity.Mob mobEntity && mobEntity.isAggressive();
         float aggro = this.combatPose.sample(entity, aggressive, ageInTicks);
+        boolean eliteOrganDisrupted = false;
+        boolean eliteOrganCharged = false;
+        if (entity instanceof com.alex.mycelialmind.entity.MycelialMob organMob) {
+            eliteOrganDisrupted = organMob.isDesynced() || organMob.getAdaptationExposureTicks() > 0;
+            eliteOrganCharged = !eliteOrganDisrupted
+                    && (organMob.isFrenzyActive() || organMob.isPhalanxActive() || organMob.isAggressive());
+        } else if (entity instanceof net.minecraft.world.entity.Mob genericMob) {
+            eliteOrganCharged = genericMob.isAggressive();
+        }
         float[] sp = this.springState.computeIfAbsent(
                 entity, e -> new float[] {0.0F, 0.0F, e.getYRot(), 0.0F, 0.0F, ageInTicks});
         float dt = Mth.clamp((ageInTicks - sp[5]) * 0.05F, 0.0F, 0.10F);
@@ -340,6 +349,13 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
         this.head.xRot = 0.0F + headPitch * ((float) Math.PI / 180F);
         this.mutatedHelmSpikes.visible = isMutatedOrHigher;
         this.eliteCrown.visible = isEliteRank;
+        if (eliteOrganDisrupted) {
+            this.eliteCrown.xRot = 0.0F + 0.28F;
+        } else if (eliteOrganCharged) {
+            this.eliteCrown.xRot = 0.0F - 0.14F + Mth.sin(ageInTicks * 0.45F + 0.2F) * 0.04F - attackSwing * 0.22F;
+        } else {
+            this.eliteCrown.xRot = 0.0F + Mth.sin(ageInTicks * 0.12F + 0.2F) * 0.04F * 1.0F;
+        }
         this.cloak.xRot = 0.12F + Mth.sin(ageInTicks * 0.12F + 0.5F) * 0.25F * 0.5F + jiggle * 0.25F;
         this.cloak.zRot = 0.0F + Mth.cos(ageInTicks * 0.10F + 0.5F) * 0.15F * 0.5F - jiggle * 0.20F;
         this.mutatedBannerStrips.visible = isMutatedOrHigher;
