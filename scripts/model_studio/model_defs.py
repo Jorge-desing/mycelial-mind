@@ -584,11 +584,13 @@ def build_all_models() -> List[ModelDef]:
                     CubeSpec("mantle_banner_r", (-5.5, 2, 0.5), (2, 14, 1), role="glow_core", emissive=True),
                     CubeSpec("mantle_banner_l", (3.5, 2, 0.5), (2, 14, 1), role="glow_core", emissive=True, mirror=True),
                 )),
-                # The elite mantle remains below the helmet instead of orbiting through it.
+                # The elite phalanx aegis mantle stays below the helmet instead of orbiting through it.
                 PartNode("elite_halo", pivot=(0.0, 2.0, 3.0), rank_min="ELITE", cubes=(
-                    CubeSpec("halo_top", (-6, 0, 0), (12, 2, 1), role="glow_core", emissive=True),
-                    CubeSpec("halo_l", (-6, 2, 0), (2, 6, 1), role="glow_core", emissive=True),
-                    CubeSpec("halo_r", (4, 2, 0), (2, 6, 1), role="glow_core", emissive=True, mirror=True),
+                    CubeSpec("aegis_yoke", (-7, 0, 0), (14, 2, 2), role="armor", detail_tags=("chitin_seams",)),
+                    CubeSpec("aegis_wing_l", (-8, 1, 0), (3, 7, 2), role="bone", detail_tags=("runic_inlay",)),
+                    CubeSpec("aegis_wing_r", (5, 1, 0), (3, 7, 2), role="bone", mirror=True, detail_tags=("runic_inlay",)),
+                    CubeSpec("aegis_keel", (-2, 2, 0.5), (4, 5, 2), role="armor"),
+                    CubeSpec("aegis_core", (-1.5, 3, 2), (3, 3, 1), role="glow_core", emissive=True, detail_tags=("crystal_facets",)),
                 )),
                 PartNode("arm_r", pivot=(-6.5, -10.0, 0.0), anim_role="combat_arm_r", cubes=(
                     CubeSpec("pauldron_r", (-3.55, -2, -3), (5, 5, 6), role="bone"),

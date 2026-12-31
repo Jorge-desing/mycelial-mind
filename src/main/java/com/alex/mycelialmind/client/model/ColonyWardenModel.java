@@ -74,40 +74,40 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(64, 0)
                         .addBox(-4.5F, -12.0F, -2.5F, 9.0F, 12.0F, 5.0F)
-                        .texOffs(159, 21)
+                        .texOffs(180, 21)
                         .addBox(-5.0F, -13.0F, -3.5F, 10.0F, 2.0F, 7.0F)
-                        .texOffs(0, 34)
+                        .texOffs(33, 34)
                         .addBox(-5.0F, -1.5F, -3.1F, 10.0F, 2.0F, 6.0F)
-                        .texOffs(166, 34)
+                        .texOffs(226, 34)
                         .addBox(-3.0F, -10.0F, -3.0F, 6.0F, 5.0F, 1.0F)
-                        .texOffs(78, 21)
+                        .texOffs(99, 21)
                         .addBox(-5.5F, -1.0F, -3.0F, 3.0F, 5.0F, 6.0F)
                         .mirror(true)
-                        .texOffs(59, 21)
+                        .texOffs(80, 21)
                         .addBox(2.5F, -1.0F, -3.0F, 3.0F, 5.0F, 6.0F)
                         .mirror(false)
-                        .texOffs(128, 21)
+                        .texOffs(149, 21)
                         .addBox(-0.5F, -18.0F, 3.0F, 1.0F, 10.0F, 1.0F)
-                        .texOffs(194, 21)
+                        .texOffs(237, 21)
                         .addBox(-5.0F, -26.0F, 3.2F, 4.0F, 8.0F, 1.0F)
                         .mirror(true)
-                        .texOffs(205, 21)
+                        .texOffs(0, 34)
                         .addBox(1.0F, -26.0F, 3.2F, 4.0F, 8.0F, 1.0F)
                         .mirror(false)
-                        .texOffs(69, 43)
+                        .texOffs(169, 44)
                         .addBox(-1.0F, -19.0F, 3.0F, 2.0F, 2.0F, 2.0F)
-                        .texOffs(46, 43)
+                        .texOffs(114, 44)
                         .addBox(-5.0F, -1.0F, -3.5F, 10.0F, 3.0F, 1.0F)
-                        .texOffs(23, 43)
+                        .texOffs(91, 44)
                         .addBox(-5.0F, -1.0F, 2.5F, 10.0F, 3.0F, 1.0F)
                         .texOffs(150, 0)
                         .addBox(-0.5F, -29.0F, 3.0F, 1.0F, 16.0F, 1.0F)
-                        .texOffs(154, 43)
+                        .texOffs(0, 51)
                         .addBox(-8.0F, -27.0F, 3.0F, 16.0F, 1.0F, 1.0F)
-                        .texOffs(141, 43)
+                        .texOffs(228, 44)
                         .addBox(8.0F, -26.0F, 3.0F, 5.0F, 2.0F, 1.0F)
                         .mirror(true)
-                        .texOffs(128, 43)
+                        .texOffs(215, 44)
                         .addBox(-13.0F, -26.0F, 3.0F, 5.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, 11.0F, 0.0F));
         PartDefinition part_head_8_0 = part_torso_8_0.addOrReplaceChild(
@@ -117,40 +117,47 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
                         .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                         .texOffs(236, 0)
                         .addBox(-1.0F, -12.0F, -3.0F, 2.0F, 4.0F, 8.0F)
-                        .texOffs(146, 21)
+                        .texOffs(167, 21)
                         .addBox(-5.0F, -11.0F, -1.0F, 1.0F, 5.0F, 5.0F)
                         .mirror(true)
-                        .texOffs(133, 21)
+                        .texOffs(154, 21)
                         .addBox(4.0F, -11.0F, -1.0F, 1.0F, 5.0F, 5.0F)
                         .mirror(false)
-                        .texOffs(86, 34)
+                        .texOffs(134, 34)
                         .addBox(-4.5F, -7.5F, -4.5F, 1.0F, 4.0F, 4.0F)
                         .mirror(true)
-                        .texOffs(75, 34)
+                        .texOffs(123, 34)
                         .addBox(3.5F, -7.5F, -4.5F, 1.0F, 4.0F, 4.0F)
                         .mirror(false)
-                        .texOffs(189, 43)
+                        .texOffs(35, 51)
                         .addBox(-2.5F, -3.0F, -4.6F, 5.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, -12.0F, 0.0F));
         part_head_8_0.addOrReplaceChild(
                 "mutated_helm_spikes",
                 CubeListBuilder.create()
-                        .texOffs(16, 43)
+                        .texOffs(51, 44)
                         .addBox(-4.0F, -11.0F, -1.0F, 1.0F, 3.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(9, 43)
+                        .texOffs(44, 44)
                         .addBox(3.0F, -11.0F, -1.0F, 1.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_head_8_0.addOrReplaceChild(
                 "elite_crown",
                 CubeListBuilder.create()
-                        .texOffs(143, 34)
-                        .addBox(-1.0F, -5.0F, -3.0F, 2.0F, 5.0F, 2.0F)
-                        .texOffs(240, 34)
-                        .addBox(-4.0F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F)
+                        .texOffs(0, 21)
+                        .addBox(-1.0F, -5.0F, -4.0F, 2.0F, 4.0F, 8.0F)
+                        .texOffs(108, 34)
+                        .addBox(-0.5F, -7.0F, -3.0F, 1.0F, 2.0F, 6.0F)
+                        .texOffs(137, 44)
+                        .addBox(-4.5F, -1.0F, -4.5F, 9.0F, 2.0F, 2.0F)
+                        .texOffs(189, 34)
+                        .addBox(-5.0F, -4.0F, -1.0F, 1.0F, 4.0F, 4.0F)
                         .mirror(true)
-                        .texOffs(0, 43)
-                        .addBox(2.0F, -4.0F, 0.0F, 2.0F, 4.0F, 2.0F),
+                        .texOffs(178, 34)
+                        .addBox(4.0F, -4.0F, -1.0F, 1.0F, 4.0F, 4.0F)
+                        .mirror(false)
+                        .texOffs(241, 44)
+                        .addBox(-1.0F, -3.0F, -5.0F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -8.0F, 0.0F));
         PartDefinition part_cloak_8_1 = part_torso_8_0.addOrReplaceChild(
                 "cloak",
@@ -166,115 +173,119 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
         part_cloak_8_1.addOrReplaceChild(
                 "mutated_banner_strips",
                 CubeListBuilder.create()
-                        .texOffs(114, 21)
+                        .texOffs(135, 21)
                         .addBox(-4.5F, 4.0F, 1.2F, 2.0F, 10.0F, 1.0F)
                         .mirror(true)
-                        .texOffs(121, 21)
+                        .texOffs(142, 21)
                         .addBox(2.5F, 4.0F, 1.2F, 2.0F, 10.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_cloak_8_1.addOrReplaceChild(
                 "elite_cloak_runes",
                 CubeListBuilder.create()
-                        .texOffs(202, 43)
+                        .texOffs(48, 51)
                         .addBox(-4.0F, 6.5F, 1.2F, 1.0F, 1.0F, 1.0F)
                         .mirror(true)
-                        .texOffs(207, 43)
+                        .texOffs(53, 51)
                         .addBox(3.0F, 6.5F, 1.2F, 1.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild(
                 "elite_halo",
                 CubeListBuilder.create()
-                        .texOffs(101, 43)
-                        .addBox(-6.0F, 0.0F, 0.0F, 12.0F, 2.0F, 1.0F)
-                        .texOffs(152, 34)
-                        .addBox(-6.0F, 2.0F, 0.0F, 2.0F, 6.0F, 1.0F)
+                        .texOffs(58, 44)
+                        .addBox(-7.0F, 0.0F, 0.0F, 14.0F, 2.0F, 2.0F)
+                        .texOffs(215, 21)
+                        .addBox(-8.0F, 1.0F, 0.0F, 3.0F, 7.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(159, 34)
-                        .addBox(4.0F, 2.0F, 0.0F, 2.0F, 6.0F, 1.0F)
+                        .texOffs(226, 21)
+                        .addBox(5.0F, 1.0F, 0.0F, 3.0F, 7.0F, 2.0F)
                         .mirror(false)
-                        .texOffs(217, 43)
-                        .addBox(-2.0F, 1.0F, -0.5F, 1.0F, 1.0F, 1.0F)
+                        .texOffs(200, 34)
+                        .addBox(-2.0F, 2.0F, 0.5F, 4.0F, 5.0F, 2.0F)
+                        .texOffs(160, 44)
+                        .addBox(-1.5F, 3.0F, 2.0F, 3.0F, 3.0F, 1.0F)
+                        .texOffs(187, 44)
+                        .addBox(-7.0F, 3.0F, -0.5F, 2.0F, 3.0F, 1.0F)
                         .mirror(true)
-                        .texOffs(222, 43)
-                        .addBox(1.0F, 1.0F, -0.5F, 1.0F, 1.0F, 1.0F),
+                        .texOffs(194, 44)
+                        .addBox(5.0F, 3.0F, -0.5F, 2.0F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 2.0F, 3.0F));
         PartDefinition part_armR_8_3 = part_torso_8_0.addOrReplaceChild(
                 "arm_r",
                 CubeListBuilder.create()
-                        .texOffs(36, 21)
+                        .texOffs(57, 21)
                         .addBox(-3.55F, -2.0F, -3.0F, 5.0F, 5.0F, 6.0F)
                         .texOffs(219, 0)
                         .addBox(-2.05F, 2.0F, -2.0F, 4.0F, 10.0F, 4.0F)
                         .texOffs(0, 0)
                         .addBox(-1.0F, 12.05F, -10.0F, 2.0F, 2.0F, 18.0F)
-                        .texOffs(97, 21)
+                        .texOffs(118, 21)
                         .addBox(-1.5F, 6.0F, -13.0F, 3.0F, 6.0F, 5.0F)
-                        .texOffs(130, 34)
+                        .texOffs(213, 34)
                         .addBox(-1.0F, 8.0F, -16.0F, 2.0F, 3.0F, 4.0F)
-                        .texOffs(211, 34)
+                        .texOffs(15, 44)
                         .addBox(-1.0F, 9.0F, 6.0F, 2.0F, 3.0F, 3.0F)
-                        .texOffs(108, 34)
+                        .texOffs(156, 34)
                         .addBox(-3.5F, -4.0F, -3.0F, 1.0F, 4.0F, 4.0F),
                 PartPose.offset(-6.5F, -10.0F, 0.0F));
         part_armR_8_3.addOrReplaceChild(
                 "mutated_spike_r",
-                CubeListBuilder.create().texOffs(231, 34).addBox(-2.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                CubeListBuilder.create().texOffs(35, 44).addBox(-2.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(-3.0F, -2.0F, 0.0F));
         part_armR_8_3.addOrReplaceChild(
                 "mutated_warden_ridge_r",
                 CubeListBuilder.create()
-                        .texOffs(227, 21)
+                        .texOffs(22, 34)
                         .addBox(-4.3F, -3.0F, -2.0F, 1.0F, 5.0F, 4.0F)
-                        .texOffs(94, 43)
+                        .texOffs(208, 44)
                         .addBox(-4.3F, -5.0F, -1.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition part_armL_8_4 = part_torso_8_0.addOrReplaceChild(
                 "arm_l",
                 CubeListBuilder.create()
                         .mirror(true)
-                        .texOffs(13, 21)
+                        .texOffs(34, 21)
                         .addBox(-1.45F, -2.0F, -3.0F, 5.0F, 5.0F, 6.0F)
                         .texOffs(202, 0)
                         .addBox(-1.95F, 2.0F, -2.0F, 4.0F, 10.0F, 4.0F)
                         .mirror(false)
                         .texOffs(41, 0)
                         .addBox(2.0F, 2.0F, -5.0F, 2.0F, 11.0F, 9.0F)
-                        .texOffs(0, 21)
+                        .texOffs(21, 21)
                         .addBox(3.5F, 4.0F, -3.0F, 1.0F, 7.0F, 5.0F)
-                        .texOffs(78, 43)
+                        .texOffs(178, 44)
                         .addBox(4.5F, 6.5F, -1.5F, 2.0F, 2.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(97, 34)
+                        .texOffs(145, 34)
                         .addBox(2.5F, -4.0F, -3.0F, 1.0F, 4.0F, 4.0F)
                         .mirror(false)
-                        .texOffs(119, 34)
+                        .texOffs(167, 34)
                         .addBox(3.5F, 5.0F, -5.5F, 1.0F, 4.0F, 4.0F),
                 PartPose.offset(6.5F, -10.0F, 0.0F));
         part_armL_8_4.addOrReplaceChild(
                 "mutated_spike_l",
-                CubeListBuilder.create().mirror(true).texOffs(222, 34).addBox(0.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
+                CubeListBuilder.create().mirror(true).texOffs(26, 44).addBox(0.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(3.0F, -2.0F, 0.0F));
         part_armL_8_4.addOrReplaceChild(
                 "mutated_warden_ridge_l",
                 CubeListBuilder.create()
                         .mirror(true)
-                        .texOffs(216, 21)
+                        .texOffs(11, 34)
                         .addBox(3.3F, -3.0F, -2.0F, 1.0F, 5.0F, 4.0F)
-                        .texOffs(87, 43)
+                        .texOffs(201, 44)
                         .addBox(3.3F, -5.0F, -1.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_armL_8_4.addOrReplaceChild(
                 "elite_shield_gem",
-                CubeListBuilder.create().texOffs(212, 43).addBox(4.0F, 6.0F, -3.0F, 1.0F, 1.0F, 1.0F),
+                CubeListBuilder.create().texOffs(58, 51).addBox(4.0F, 6.0F, -3.0F, 1.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         root.addOrReplaceChild(
                 "right_leg",
                 CubeListBuilder.create()
                         .texOffs(133, 0)
                         .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 13.0F, 4.0F)
-                        .texOffs(54, 34)
+                        .texOffs(87, 34)
                         .addBox(-2.5F, 4.55F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(0.1F))
-                        .texOffs(196, 34)
+                        .texOffs(0, 44)
                         .addBox(-2.0F, 10.0F, 2.0F, 4.0F, 3.0F, 3.0F),
                 PartPose.offset(-2.5F, 11.0F, 0.0F));
         root.addOrReplaceChild(
@@ -283,9 +294,9 @@ public class ColonyWardenModel<T extends Entity> extends EntityModel<T> {
                         .mirror(true)
                         .texOffs(116, 0)
                         .addBox(-2.0F, 0.0F, -2.0F, 4.0F, 13.0F, 4.0F)
-                        .texOffs(33, 34)
+                        .texOffs(66, 34)
                         .addBox(-2.5F, 4.55F, -2.5F, 5.0F, 3.0F, 5.0F, new CubeDeformation(0.1F))
-                        .texOffs(181, 34)
+                        .texOffs(241, 34)
                         .addBox(-2.0F, 10.0F, 2.0F, 4.0F, 3.0F, 3.0F),
                 PartPose.offset(2.5F, 11.0F, 0.0F));
 

@@ -1160,6 +1160,43 @@ class TestModelStudio(unittest.TestCase):
             self.assertIn("organBoss.isCarapaceBroken() || organBoss.isBossStaggered()", java, boss_id)
             self.assertIn(required_token, java, boss_id)
 
+    def test_five_combat_mobs_use_redesigned_species_elite_organs(self):
+        def walk_cubes(parts):
+            for p in parts:
+                for c in p.cubes:
+                    yield c.name
+                yield from walk_cubes(p.children)
+
+        models = {m.registry_id: m for m in build_all_models()}
+        expected = {
+            "chitin_brute": (
+                ("brute_ram_brow", "brute_ram_horn_c", "brute_ram_core"),
+                ("brute_crown_1", "brute_crown_2", "brute_crown_3"),
+            ),
+            "mycelial_stalker": (
+                ("stalker_crest_keel", "stalker_sail_root", "stalker_sail_gland"),
+                ("hood_crown_1", "stalker_aura_n"),
+            ),
+            "colony_warden": (
+                ("warden_crest_ridge", "warden_crest_plume", "aegis_yoke", "aegis_core"),
+                ("warden_crown_1", "halo_top"),
+            ),
+            "goliath_carrier": (
+                ("carrier_chimney_stack", "carrier_chimney_plume", "howdah_bulwark_f", "howdah_regulator_gem"),
+                ("carrier_crown_1", "carrier_halo_n"),
+            ),
+            "synapse_weaver": (
+                ("weaver_fork_bridge", "weaver_fork_prong_r", "weaver_cap_cell_r", "weaver_cap_tip_l"),
+                ("halo_t2_n", "elite_orb_1"),
+            ),
+        }
+        for mob_id, (required, removed) in expected.items():
+            names = set(walk_cubes(models[mob_id].parts))
+            for cube in required:
+                self.assertIn(cube, names, f"{mob_id} missing {cube}")
+            for cube in removed:
+                self.assertNotIn(cube, names, f"{mob_id} still has legacy {cube}")
+
 
 if __name__ == "__main__":
     unittest.main()

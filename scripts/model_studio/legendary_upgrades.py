@@ -677,17 +677,24 @@ def _upgrade_goliath_carrier(model: ModelDef) -> None:
             _c("mut_howdah_spike_l", 4, -3, -5, 2, 3, 10, role="bone", mirror=True),
         ), rank_min="MUTATED"),
         _n("elite_crown", (0, -15, 0), (
-            _c("carrier_crown_1", -1, -6, -4, 2, 5, 2, role="bone"),
-            _c("carrier_crown_2", -4, -5, 0, 2, 4, 2, role="bone"),
-            _c("carrier_crown_3", 2, -5, 0, 2, 4, 2, role="bone", mirror=True),
+            _c("carrier_chimney_base", -3, -2, -3, 6, 3, 6, role="armor", tags=TAG_CHITIN),
+            _c("carrier_chimney_stack", -2, -7, -2, 4, 5, 4, role="bone", tags=TAG_CHITIN),
+            _c("carrier_siphon_r", -5, -5, -1, 2, 4, 2, role="bone"),
+            _c("carrier_siphon_l", 3, -5, -1, 2, 4, 2, role="bone", mirror=True),
+            _c("carrier_chimney_lip", -2.5, -8, -2.5, 5, 1, 5, role="armor"),
+            _c("carrier_chimney_plume", -1.5, -10, -1.5, 3, 2, 3, role="glow_core", emissive=True, tags=TAG_BROOD),
         ), rank_min="ELITE"),
         _n("elite_brood_beacon", (0, -11, 0), (
             _c("elite_brood_beacon", -2, -2, -6, 4, 4, 1, role="glow_eye", emissive=True, tags=TAG_BROOD),
         ), rank_min="ELITE", anim_role="sac_pulse"),
         _n("elite_halo", (0, -12, 0), (
-            _c("carrier_halo_n", -7, -2, -5, 14, 2, 2, role="bone", tags=TAG_CHITIN),
-            _c("carrier_halo_s", -7, -2, 0, 14, 2, 2, role="bone", tags=TAG_CHITIN),
-            _c("carrier_halo_gem", -1, -3, -4, 2, 1, 1, role="glow_eye", emissive=True),
+            _c("howdah_bulwark_f", -7, -2, -6, 14, 3, 2, role="armor", tags=TAG_CHITIN),
+            _c("howdah_bulwark_b", -7, -2, 1, 14, 3, 2, role="armor", tags=TAG_CHITIN),
+            _c("howdah_merlon_fr", -7.5, -4, -6.5, 2, 3, 2, role="bone"),
+            _c("howdah_merlon_fl", 5.5, -4, -6.5, 2, 3, 2, role="bone", mirror=True),
+            _c("howdah_merlon_br", -7.5, -4, 1.5, 2, 3, 2, role="bone"),
+            _c("howdah_merlon_bl", 5.5, -4, 1.5, 2, 3, 2, role="bone", mirror=True),
+            _c("howdah_regulator_gem", -1.5, -3.5, -6.5, 3, 2, 1, role="glow_eye", emissive=True),
         ), rank_min="ELITE"),
     ))
     for side in ("r", "l"):
@@ -751,14 +758,17 @@ def _upgrade_colony_warden(model: ModelDef) -> None:
             ), rank_min="MUTATED"),
         ))
     _add_cubes(model, "elite_halo", (
-        _c("halo_gem_l", -2, 1, -0.5, 1, 1, 1, role="glow_eye", emissive=True),
-        _c("halo_gem_r", 1, 1, -0.5, 1, 1, 1, role="glow_eye", emissive=True, mirror=True),
+        _c("aegis_lens_l", -7, 3, -0.5, 2, 3, 1, role="glow_eye", emissive=True),
+        _c("aegis_lens_r", 5, 3, -0.5, 2, 3, 1, role="glow_eye", emissive=True, mirror=True),
     ))
     _add_children(model, "head", (
         _n("elite_crown", (0, -8, 0), (
-            _c("warden_crown_1", -1, -5, -3, 2, 5, 2, role="bone"),
-            _c("warden_crown_2", -4, -4, 0, 2, 4, 2, role="bone"),
-            _c("warden_crown_3", 2, -4, 0, 2, 4, 2, role="bone", mirror=True),
+            _c("warden_crest_ridge", -1, -5, -4, 2, 4, 8, role="bone", tags=TAG_RUNE),
+            _c("warden_crest_plume", -0.5, -7, -3, 1, 2, 6, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
+            _c("warden_crest_brow", -4.5, -1, -4.5, 9, 2, 2, role="armor", tags=TAG_CHITIN),
+            _c("warden_crest_wing_r", -5, -4, -1, 1, 4, 4, role="bone", tags=TAG_RUNE),
+            _c("warden_crest_wing_l", 4, -4, -1, 1, 4, 4, role="bone", mirror=True, tags=TAG_RUNE),
+            _c("warden_crest_sigil", -1, -3, -5, 2, 2, 1, role="glow_eye", emissive=True),
         ), rank_min="ELITE"),
     ))
     _add_children(model, "arm_l", (
@@ -1110,10 +1120,12 @@ def _rank_layers(model: ModelDef) -> None:
         ))
         _add_children(model, "head", (
             _n("elite_crown", (0, -5, 0), (
-                _c("brute_crown_1", -1, -3, -3, 2, 3, 2, role="bone"),
-                _c("brute_crown_2", -4, -2, 0, 2, 2, 2, role="bone"),
-                _c("brute_crown_3", 2, -2, 0, 2, 2, 2, role="bone", mirror=True),
-                _c("brute_crown_gem", -1, -3, -2, 2, 1, 1, role="glow_eye", emissive=True),
+                _c("brute_ram_brow", -4, -2, -5.5, 8, 2, 3, role="armor", tags=TAG_CHITIN),
+                _c("brute_ram_horn_c", -1.5, -6, -6.5, 3, 5, 3, role="bone", tags=TAG_CHITIN),
+                _c("brute_ram_keel", -1, -4, -3.5, 2, 3, 6, role="bone", tags=TAG_CHITIN),
+                _c("brute_ram_guard_r", -5, -4, -3, 2, 3, 4, role="armor"),
+                _c("brute_ram_guard_l", 3, -4, -3, 2, 3, 4, role="armor", mirror=True),
+                _c("brute_ram_core", -1, -4.5, -6.8, 2, 2, 1, role="glow_eye", emissive=True, tags=TAG_CRYSTAL),
             ), rank_min="ELITE"),
         ))
         _add_children(model, "arm_r", (
@@ -1155,9 +1167,12 @@ def _rank_layers(model: ModelDef) -> None:
         ))
         _add_children(model, "head", (
             _n("elite_hood_crown", (0, -7, 0), (
-                _c("hood_crown_1", -1, -5, -3, 2, 4, 2, role="bone"),
-                _c("hood_crown_2", -4, -4, -1, 1, 3, 2, role="bone"),
-                _c("hood_crown_3", 3, -4, -1, 1, 3, 2, role="bone", mirror=True),
+                _c("stalker_crest_keel", -1, -4, -3, 2, 3, 7, role="bone", tags=TAG_CHITIN),
+                _c("stalker_crest_fin_r", -4.5, -3.5, -1, 2, 3, 5, role="skin", tags=TAG_VEINS),
+                _c("stalker_crest_fin_l", 2.5, -3.5, -1, 2, 3, 5, role="skin", mirror=True, tags=TAG_VEINS),
+                _c("stalker_crest_tip_r", -5, -5.5, 2, 1, 3, 2, role="glow_eye", emissive=True),
+                _c("stalker_crest_tip_l", 4, -5.5, 2, 1, 3, 2, role="glow_eye", emissive=True, mirror=True),
+                _c("stalker_crest_sensor", -1, -5, -3.5, 2, 2, 1, role="glow_core", emissive=True),
             ), rank_min="ELITE"),
         ))
         _add_children(model, "tail_tip_s", (
@@ -1168,9 +1183,12 @@ def _rank_layers(model: ModelDef) -> None:
         ))
         _add_children(model, "torso", (
             _n("elite_aura", (0, -7, 2), (
-                _c("stalker_aura_n", -3, -2, 0, 2, 5, 1, role="bone"),
-                _c("stalker_aura_s", 1, -2, 0, 2, 5, 1, role="bone", mirror=True),
-                _c("stalker_aura_gem", -1, -1, 0, 2, 2, 1, role="glow_eye", emissive=True),
+                _c("stalker_sail_root", -3, 0, -0.5, 6, 2, 2, role="armor", tags=TAG_CHITIN),
+                _c("stalker_sail_spine", -1, -5, 0, 2, 6, 2, role="bone"),
+                _c("stalker_sail_rib_r", -4, -4, 0.5, 2, 5, 1, role="skin", tags=TAG_VEINS),
+                _c("stalker_sail_rib_l", 2, -4, 0.5, 2, 5, 1, role="skin", mirror=True, tags=TAG_VEINS),
+                _c("stalker_sail_gland", -1.5, -3, 1.2, 3, 3, 1, role="glow_core", emissive=True, tags=TAG_BROOD),
+                _c("stalker_sail_apex", -1, -6.5, 0.5, 2, 2, 1, role="glow_eye", emissive=True),
             ), rank_min="ELITE"),
         ))
     elif reg == "synapse_weaver":
@@ -1193,16 +1211,22 @@ def _rank_layers(model: ModelDef) -> None:
         ))
         _add_children(model, "head", (
             _n("elite_halo_tier2", (0, -7, 0), (
-                _c("halo_t2_n", -4, -1, -3, 8, 1, 1, role="glow_core", emissive=True, tags=TAG_RUNE),
-                _c("halo_t2_s", -4, -1, 2, 8, 1, 1, role="glow_core", emissive=True, tags=TAG_RUNE),
-                _c("halo_t2_w", -4, -1, -2, 1, 1, 4, role="glow_eye", emissive=True),
-                _c("halo_t2_gem", -1, -2, -3, 2, 1, 1, role="glow_eye", emissive=True),
+                _c("weaver_fork_bridge", -4, -1, 1.5, 8, 2, 2, role="bone", tags=TAG_RUNE),
+                _c("weaver_fork_prong_r", -5, -7, 1.5, 1, 7, 2, role="bone", tags=TAG_RUNE),
+                _c("weaver_fork_prong_l", 4, -7, 1.5, 1, 7, 2, role="bone", mirror=True, tags=TAG_RUNE),
+                _c("weaver_fork_coil_r", -5.5, -6, 1.5, 2, 3, 2, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
+                _c("weaver_fork_coil_l", 3.5, -6, 1.5, 2, 3, 2, role="glow_core", emissive=True, mirror=True, tags=TAG_CRYSTAL),
+                _c("weaver_fork_focus", -1, -4, 2.5, 2, 3, 1, role="glow_eye", emissive=True),
             ), rank_min="ELITE"),
         ))
         _add_children(model, "body", (
             _n("elite_orbs", (0, -6, 0), (
-                _c("elite_orb_1", -6, -1, -1, 2, 2, 2, role="glow_eye", emissive=True),
-                _c("elite_orb_2", 4, -1, -1, 2, 2, 2, role="glow_eye", emissive=True, mirror=True),
+                _c("weaver_cap_mount_r", -6, -1, -1, 3, 2, 2, role="armor", tags=TAG_RUNE),
+                _c("weaver_cap_mount_l", 3, -1, -1, 3, 2, 2, role="armor", mirror=True, tags=TAG_RUNE),
+                _c("weaver_cap_cell_r", -7, -3, -1.5, 2, 4, 3, role="glow_core", emissive=True, tags=TAG_CRYSTAL),
+                _c("weaver_cap_cell_l", 5, -3, -1.5, 2, 4, 3, role="glow_core", emissive=True, mirror=True, tags=TAG_CRYSTAL),
+                _c("weaver_cap_tip_r", -6.5, -5, -1, 1, 2, 2, role="glow_eye", emissive=True),
+                _c("weaver_cap_tip_l", 5.5, -5, -1, 1, 2, 2, role="glow_eye", emissive=True, mirror=True),
             ), rank_min="ELITE"),
         ))
         _add_children(model, "body", (

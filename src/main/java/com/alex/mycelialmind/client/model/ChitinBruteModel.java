@@ -72,13 +72,13 @@ public class ChitinBruteModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(0, 0)
                         .addBox(-6.0F, -7.0F, -4.5F, 12.0F, 13.0F, 9.0F)
-                        .texOffs(36, 36)
+                        .texOffs(64, 36)
                         .addBox(-3.0F, -4.0F, -5.0F, 6.0F, 6.0F, 2.0F)
                         .texOffs(135, 0)
                         .addBox(-5.0F, -8.0F, 1.0F, 10.0F, 8.0F, 5.0F)
                         .texOffs(177, 23)
                         .addBox(-2.0F, -11.0F, 2.0F, 4.0F, 6.0F, 4.0F)
-                        .texOffs(62, 36)
+                        .texOffs(103, 36)
                         .addBox(-4.0F, -7.0F, -5.0F, 8.0F, 3.0F, 4.0F)
                         .texOffs(84, 23)
                         .addBox(-5.0F, 5.0F, -3.5F, 10.0F, 3.0F, 7.0F)
@@ -88,15 +88,15 @@ public class ChitinBruteModel<T extends Entity> extends EntityModel<T> {
                         .texOffs(0, 23)
                         .addBox(3.5F, 3.0F, -3.5F, 3.0F, 5.0F, 7.0F)
                         .mirror(false)
-                        .texOffs(163, 36)
+                        .texOffs(230, 36)
                         .addBox(-8.1F, -5.5F, -1.5F, 3.0F, 3.0F, 3.0F)
                         .mirror(true)
-                        .texOffs(150, 36)
+                        .texOffs(217, 36)
                         .addBox(5.1F, -5.5F, -1.5F, 3.0F, 3.0F, 3.0F)
                         .mirror(false)
-                        .texOffs(57, 46)
+                        .texOffs(141, 46)
                         .addBox(-4.0F, 1.0F, -5.0F, 8.0F, 3.0F, 1.0F)
-                        .texOffs(0, 46)
+                        .texOffs(70, 46)
                         .addBox(-5.0F, -10.0F, 4.0F, 10.0F, 2.0F, 3.0F),
                 PartPose.offsetAndRotation(0.0F, 9.5F, 0.0F, 0.14F, 0.0F, 0.0F));
         PartDefinition part_head_8_0 = part_torso_8_0.addOrReplaceChild(
@@ -104,62 +104,66 @@ public class ChitinBruteModel<T extends Entity> extends EntityModel<T> {
                 CubeListBuilder.create()
                         .texOffs(220, 0)
                         .addBox(-4.0F, -5.0F, -5.0F, 8.0F, 6.0F, 6.0F)
-                        .texOffs(123, 36)
+                        .texOffs(190, 36)
                         .addBox(-4.5F, -6.0F, -5.5F, 9.0F, 2.0F, 4.0F)
-                        .texOffs(234, 36)
+                        .texOffs(47, 46)
                         .addBox(-4.5F, -1.0F, -7.0F, 2.0F, 4.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(225, 36)
+                        .texOffs(38, 46)
                         .addBox(2.5F, -1.0F, -7.0F, 2.0F, 4.0F, 2.0F)
                         .mirror(false)
-                        .texOffs(198, 36)
+                        .texOffs(11, 46)
                         .addBox(-0.5F, -8.0F, -1.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -5.0F, -4.5F));
         part_head_8_0.addOrReplaceChild(
                 "brute_jaw",
-                CubeListBuilder.create().texOffs(11, 36).addBox(-3.5F, 0.0F, -4.0F, 7.0F, 3.0F, 5.0F),
+                CubeListBuilder.create().texOffs(39, 36).addBox(-3.5F, 0.0F, -4.0F, 7.0F, 3.0F, 5.0F),
                 PartPose.offset(0.0F, 1.0F, -2.0F));
         part_head_8_0.addOrReplaceChild(
                 "mutated_horns",
                 CubeListBuilder.create()
-                        .texOffs(96, 36)
+                        .texOffs(163, 36)
                         .addBox(-5.0F, -5.0F, -1.0F, 2.0F, 5.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(87, 36)
+                        .texOffs(154, 36)
                         .addBox(3.0F, -5.0F, -1.0F, 2.0F, 5.0F, 2.0F)
                         .mirror(false)
-                        .texOffs(250, 36)
+                        .texOffs(63, 46)
                         .addBox(-6.0F, -6.0F, -1.0F, 1.0F, 4.0F, 2.0F)
                         .mirror(true)
-                        .texOffs(243, 36)
+                        .texOffs(56, 46)
                         .addBox(5.0F, -6.0F, -1.0F, 1.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -5.5F, -2.0F));
         part_head_8_0.addOrReplaceChild(
                 "elite_crown",
                 CubeListBuilder.create()
-                        .texOffs(27, 46)
-                        .addBox(-1.0F, -3.0F, -3.0F, 2.0F, 3.0F, 2.0F)
-                        .texOffs(76, 46)
-                        .addBox(-4.0F, -2.0F, 0.0F, 2.0F, 2.0F, 2.0F)
+                        .texOffs(97, 46)
+                        .addBox(-4.0F, -2.0F, -5.5F, 8.0F, 2.0F, 3.0F)
+                        .texOffs(81, 36)
+                        .addBox(-1.5F, -6.0F, -6.5F, 3.0F, 5.0F, 3.0F)
+                        .texOffs(0, 36)
+                        .addBox(-1.0F, -4.0F, -3.5F, 2.0F, 3.0F, 6.0F)
+                        .texOffs(141, 36)
+                        .addBox(-5.0F, -4.0F, -3.0F, 2.0F, 3.0F, 4.0F)
                         .mirror(true)
-                        .texOffs(85, 46)
-                        .addBox(2.0F, -2.0F, 0.0F, 2.0F, 2.0F, 2.0F)
+                        .texOffs(128, 36)
+                        .addBox(3.0F, -4.0F, -3.0F, 2.0F, 3.0F, 4.0F)
                         .mirror(false)
-                        .texOffs(140, 46)
-                        .addBox(-1.0F, -3.0F, -2.0F, 2.0F, 1.0F, 1.0F),
+                        .texOffs(199, 46)
+                        .addBox(-1.0F, -4.5F, -6.8F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, -5.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild(
                 "elite_spines",
                 CubeListBuilder.create()
-                        .texOffs(105, 36)
+                        .texOffs(172, 36)
                         .addBox(-1.0F, -5.0F, -2.0F, 2.0F, 5.0F, 2.0F)
-                        .texOffs(53, 36)
+                        .texOffs(94, 36)
                         .addBox(-1.0F, -6.0F, 1.0F, 2.0F, 6.0F, 2.0F)
-                        .texOffs(207, 36)
+                        .texOffs(20, 46)
                         .addBox(-1.0F, -4.0F, 4.0F, 2.0F, 4.0F, 2.0F)
-                        .texOffs(114, 36)
+                        .texOffs(181, 36)
                         .addBox(-1.0F, -5.0F, 6.0F, 2.0F, 5.0F, 2.0F)
-                        .texOffs(216, 36)
+                        .texOffs(29, 46)
                         .addBox(-1.0F, -4.0F, -4.0F, 2.0F, 4.0F, 2.0F),
                 PartPose.offset(0.0F, -8.0F, 2.0F));
         PartDefinition part_armR_8_2 = part_torso_8_0.addOrReplaceChild(
@@ -177,20 +181,20 @@ public class ChitinBruteModel<T extends Entity> extends EntityModel<T> {
                         .addBox(-3.0F, 0.0F, -3.0F, 6.0F, 8.0F, 6.0F)
                         .texOffs(119, 23)
                         .addBox(-3.5F, 6.0F, -3.5F, 7.0F, 3.0F, 7.0F)
-                        .texOffs(187, 36)
+                        .texOffs(0, 46)
                         .addBox(-4.0F, 3.0F, 1.0F, 2.0F, 3.0F, 3.0F),
                 PartPose.offset(0.0F, 8.5F, 0.0F));
         part_forearmR_8_0.addOrReplaceChild(
                 "mutated_knuckle_r",
-                CubeListBuilder.create().texOffs(103, 46).addBox(-3.0F, 8.0F, -4.0F, 2.0F, 2.0F, 2.0F),
+                CubeListBuilder.create().texOffs(169, 46).addBox(-3.0F, 8.0F, -4.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_forearmR_8_0.addOrReplaceChild(
                 "elite_gauntlet_gem",
-                CubeListBuilder.create().texOffs(147, 46).addBox(-2.0F, 7.0F, -4.5F, 1.0F, 1.0F, 1.0F),
+                CubeListBuilder.create().texOffs(213, 46).addBox(-2.0F, 7.0F, -4.5F, 1.0F, 1.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_armR_8_2.addOrReplaceChild(
                 "elite_shoulder_blade_r",
-                CubeListBuilder.create().texOffs(0, 36).addBox(-4.0F, -6.0F, -2.0F, 1.0F, 5.0F, 4.0F),
+                CubeListBuilder.create().texOffs(28, 36).addBox(-4.0F, -6.0F, -2.0F, 1.0F, 5.0F, 4.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition part_armL_8_3 = part_torso_8_0.addOrReplaceChild(
                 "arm_l",
@@ -209,25 +213,25 @@ public class ChitinBruteModel<T extends Entity> extends EntityModel<T> {
                         .addBox(-3.0F, 0.0F, -3.0F, 6.0F, 8.0F, 6.0F)
                         .texOffs(148, 23)
                         .addBox(-3.5F, 6.0F, -3.5F, 7.0F, 3.0F, 7.0F)
-                        .texOffs(176, 36)
+                        .texOffs(243, 36)
                         .addBox(2.0F, 3.0F, 1.0F, 2.0F, 3.0F, 3.0F),
                 PartPose.offset(0.0F, 8.5F, 0.0F));
         part_forearmL_8_0.addOrReplaceChild(
                 "mutated_knuckle_l",
-                CubeListBuilder.create().mirror(true).texOffs(94, 46).addBox(1.0F, 8.0F, -4.0F, 2.0F, 2.0F, 2.0F),
+                CubeListBuilder.create().mirror(true).texOffs(160, 46).addBox(1.0F, 8.0F, -4.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_armL_8_3.addOrReplaceChild(
                 "elite_shoulder_blade_l",
-                CubeListBuilder.create().mirror(true).texOffs(244, 23).addBox(3.0F, -6.0F, -2.0F, 1.0F, 5.0F, 4.0F),
+                CubeListBuilder.create().mirror(true).texOffs(17, 36).addBox(3.0F, -6.0F, -2.0F, 1.0F, 5.0F, 4.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         part_torso_8_0.addOrReplaceChild(
                 "mutated_chest_plate",
                 CubeListBuilder.create()
-                        .texOffs(36, 46)
+                        .texOffs(120, 46)
                         .addBox(-4.5F, -6.0F, -6.0F, 9.0F, 3.0F, 1.0F)
-                        .texOffs(112, 46)
+                        .texOffs(178, 46)
                         .addBox(-4.5F, -2.0F, -6.0F, 9.0F, 2.0F, 1.0F)
-                        .texOffs(133, 46)
+                        .texOffs(206, 46)
                         .addBox(-1.0F, -5.0F, -6.5F, 2.0F, 2.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         root.addOrReplaceChild(

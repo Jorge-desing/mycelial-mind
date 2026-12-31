@@ -109,7 +109,7 @@ Se ejecutan sin bootstrap de FML/Minecraft (`src/test/java/com/alex/mycelialmind
 
 | Estudio / Puente | Herramienta / Comando | Tests | Alcance |
 | --- | --- | --- | --- |
-| Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 71 | `test_entity_specs.py`, `test_models.py`, `test_visual_regression.py`, `test_bbmodel_exports.py`, `test_blender_baker.py` (`71` pruebas en conjunto; `20` EntityModels, `94` `.bbmodel`, `blender_baker.py` AO UV **20/20** + `entity_ao_contact_sheet.png`, UV manifests, geometría 3D) |
+| Model Studio | `run_model_studio(check_only=True, run_tests=True)` | 72 | `test_entity_specs.py`, `test_models.py`, `test_visual_regression.py`, `test_bbmodel_exports.py`, `test_blender_baker.py` (`72` pruebas en conjunto; `20` EntityModels, `94` `.bbmodel`, `blender_baker.py` AO UV **20/20** + `entity_ao_contact_sheet.png`, UV manifests, geometría 3D) |
 | Texture Studio | `run_texture_studio(check_only=True, pbr=True, run_tests=True)` / `run_art_pipeline(mode="check")` | 63 | Oklab/SDF/LabPBR `_n`/`_s` (100% cobertura, `171` pares, AO 3D + Curvatura 3D Blender **20/20** entidades + 5 castas), `art_pipeline.py` (bidireccional P4↔P5, **6** hojas Cycles incl. `boss_phases_pbr_lookdev_sheet.png`), `material_maker_bridge.py` (**11/11** `.ptex` en `baked_materials/`), dual-root `ReclaimedBloom`, atlas GUI I–IV |
 | Particle Studio | `run_particle_studio(check_only=True, run_tests=True)` | 6 | `34` partículas procedurales y `particles/*.json` |
 | Sound Studio v9 | `run_sound_studio(check_only=True, run_tests=True)` + `audit_sound_masking` + `inspect_sound_event` | 25 | `226` eventos / `596` `.ogg`, `95` stems RTX, True-Peak 4x, costuras `11` loops, matriz Bark `11×20` (`220` pares) GPU/CPU |
