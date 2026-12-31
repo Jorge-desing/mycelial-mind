@@ -3622,4 +3622,48 @@ public final class WorldgenAndOutbreakGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MycelialMind.MODID, template = "empty", batch = "outbreak_edaphic_3d")
+    public static void edaphicBreakthroughSproutsExploratoryHyphalVein(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        tracker.clearAll();
+        BlockPos base = helper.absolutePos(new BlockPos(34, 20, 6));
+        BlockPos source = base.above();
+        BlockPos target = base.east(1);
+        fillBlocks(level, base.offset(-2, -1, -2), base.offset(3, 4, 2), Blocks.AIR.defaultBlockState());
+        fillBlocks(level, base.offset(-2, -1, -2), base.offset(3, -1, 2), Blocks.STONE.defaultBlockState());
+        level.setBlock(base, Blocks.MUD.defaultBlockState(), 18);
+        level.setBlock(target, Blocks.MUD.defaultBlockState(), 18);
+        level.setBlock(target.south(), Blocks.WATER.defaultBlockState(), 18);
+        level.setBlock(source, ModBlocks.MYCELIAL_NODE.get().defaultBlockState(), 18);
+        var epi = com.alex.mycelialmind.world.ChunkEpigeneticsData.get(level, base);
+        epi.reset();
+        var node = level.getBlockEntity(source) instanceof com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity be
+                ? be
+                : null;
+        if (node != null) {
+            node.markOutbreakOrigin();
+        }
+        try {
+            var random = net.minecraft.util.RandomSource.create(9093L);
+            for (int i = 0; i < 16; i++) {
+                com.alex.mycelialmind.world.OutbreakNaturalGrowth.pulse(level, source, node, random);
+            }
+            var strands =
+                    com.alex.mycelialmind.hive.HyphalSiegeDirector.getChunkHyphalStrands(level, new ChunkPos(target));
+            helper.assertTrue(
+                    !strands.isEmpty(),
+                    "Dark humid high-nutrient edaphic breakthrough must sprout an exploratory HyphalVeinEntity.");
+            helper.assertTrue(strands.size() <= 8, "Exploratory edaphic veins must respect MAX_STRANDS_PER_CHUNK=8.");
+        } finally {
+            for (var strand :
+                    com.alex.mycelialmind.hive.HyphalSiegeDirector.getChunkHyphalStrands(level, new ChunkPos(target))) {
+                strand.discard();
+            }
+            tracker.clearAll();
+            epi.reset();
+        }
+        helper.succeed();
+    }
 }

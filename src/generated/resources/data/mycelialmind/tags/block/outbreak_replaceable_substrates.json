@@ -1,6 +1,7 @@
 {
   "values": [
     "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
     "#minecraft:dirt",
     "#minecraft:sand",
     "#minecraft:terracotta",
@@ -13,6 +14,16 @@
     "minecraft:snow_block",
     "minecraft:dripstone_block",
     "minecraft:calcite",
+    "minecraft:soul_soil",
+    "minecraft:soul_sand",
+    "minecraft:crimson_nylium",
+    "minecraft:warped_nylium",
+    "minecraft:nether_wart_block",
+    "minecraft:warped_wart_block",
+    "minecraft:basalt",
+    "minecraft:smooth_basalt",
+    "minecraft:blackstone",
+    "minecraft:end_stone",
     "mycelialmind:mycelial_stone",
     "mycelialmind:root_sap_moss",
     "mycelialmind:creeping_mycelium"

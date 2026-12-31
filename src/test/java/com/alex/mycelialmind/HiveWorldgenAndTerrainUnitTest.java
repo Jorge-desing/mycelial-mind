@@ -1388,4 +1388,51 @@ class HiveWorldgenAndTerrainUnitTest {
         assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canWeatherDownwardToMycelialStone(
                 stone, buriedWet, true));
     }
+
+    @Test
+    void edaphicEngineSupportsThermotoleranceAndExploratoryHyphalSprouting() {
+        var crimson = new com.alex.mycelialmind.world.EdaphicPropagationEngine.EdaphicProfile(
+                true,
+                1.25F,
+                0.78F,
+                0.38F,
+                1.10F,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.CREEPING_MYCELIUM);
+        var mud = new com.alex.mycelialmind.world.EdaphicPropagationEngine.EdaphicProfile(
+                true,
+                1.65F,
+                0.92F,
+                0.95F,
+                1.75F,
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.WeatheringKind.CREEPING_MYCELIUM);
+
+        var hotNoTrait = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                false, false, 0, 1, false, 10, 0, 0.0F, 0.0F, false, false);
+        var hotThermo = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                false, false, 0, 1, false, 10, 0, 0.0F, 0.0F, false, true);
+        var extremeHeatThermo = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                false, false, 0, 3, false, 10, 0, 0.0F, 0.0F, false, true);
+
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(crimson, hotNoTrait));
+        assertTrue(com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(crimson, hotThermo));
+        assertFalse(
+                com.alex.mycelialmind.world.EdaphicPropagationEngine.canPenetrateSubsoil(crimson, extremeHeatThermo));
+        assertTrue(com.alex.mycelialmind.world.EdaphicPropagationEngine.computeEffectiveMoisture(crimson, hotThermo)
+                > com.alex.mycelialmind.world.EdaphicPropagationEngine.computeEffectiveMoisture(crimson, hotNoTrait));
+
+        var humidDarkAir = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                true, true, 1, 0, false, 14, 0, 30.0F, 0.0F, false, false);
+        var humidScar = new com.alex.mycelialmind.world.EdaphicPropagationEngine.LocalEnvironment(
+                true, true, 1, 0, false, 14, 0, 30.0F, 70.0F, true, false);
+        assertTrue(com.alex.mycelialmind.world.EdaphicPropagationEngine.canSproutExploratoryHyphalVein(
+                mud, humidDarkAir, 4, false));
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canSproutExploratoryHyphalVein(
+                mud, humidDarkAir, 10, false));
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canSproutExploratoryHyphalVein(
+                mud, humidDarkAir, 4, true));
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canSproutExploratoryHyphalVein(
+                mud, humidScar, 4, false));
+        assertFalse(com.alex.mycelialmind.world.EdaphicPropagationEngine.canSproutExploratoryHyphalVein(
+                crimson, hotThermo, 4, false));
+    }
 }

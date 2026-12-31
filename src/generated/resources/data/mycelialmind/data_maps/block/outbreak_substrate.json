@@ -7,6 +7,20 @@
       "porosity": 0.36,
       "weathering_target": "mycelial_stone"
     },
+    "minecraft:basalt": {
+      "growth_multiplier": 0.65,
+      "moisture_retention": 0.18,
+      "nutrient_yield": 0.3,
+      "porosity": 0.26,
+      "weathering_target": "mycelial_stone"
+    },
+    "minecraft:blackstone": {
+      "growth_multiplier": 0.65,
+      "moisture_retention": 0.18,
+      "nutrient_yield": 0.3,
+      "porosity": 0.26,
+      "weathering_target": "mycelial_stone"
+    },
     "minecraft:calcite": {
       "growth_multiplier": 0.85,
       "moisture_retention": 0.35,
@@ -26,6 +40,13 @@
       "moisture_retention": 0.55,
       "nutrient_yield": 1.0,
       "porosity": 0.7,
+      "weathering_target": "creeping_mycelium"
+    },
+    "minecraft:crimson_nylium": {
+      "growth_multiplier": 1.25,
+      "moisture_retention": 0.38,
+      "nutrient_yield": 1.1,
+      "porosity": 0.78,
       "weathering_target": "creeping_mycelium"
     },
     "minecraft:crying_obsidian": {
@@ -62,6 +83,13 @@
       "moisture_retention": 0.35,
       "nutrient_yield": 0.35,
       "porosity": 0.36,
+      "weathering_target": "mycelial_stone"
+    },
+    "minecraft:end_stone": {
+      "growth_multiplier": 0.75,
+      "moisture_retention": 0.24,
+      "nutrient_yield": 0.55,
+      "porosity": 0.34,
       "weathering_target": "mycelial_stone"
     },
     "minecraft:farmland": {
@@ -119,6 +147,20 @@
       "porosity": 0.85,
       "weathering_target": "creeping_mycelium"
     },
+    "minecraft:nether_wart_block": {
+      "growth_multiplier": 0.85,
+      "moisture_retention": 0.2,
+      "nutrient_yield": 0.45,
+      "porosity": 0.52,
+      "weathering_target": "mycelial_stone"
+    },
+    "minecraft:netherrack": {
+      "growth_multiplier": 0.85,
+      "moisture_retention": 0.2,
+      "nutrient_yield": 0.45,
+      "porosity": 0.52,
+      "weathering_target": "mycelial_stone"
+    },
     "minecraft:obsidian": {
       "growth_multiplier": 0.0,
       "moisture_retention": 0.0,
@@ -167,6 +209,27 @@
       "nutrient_yield": 0.15,
       "porosity": 0.22
     },
+    "minecraft:smooth_basalt": {
+      "growth_multiplier": 0.65,
+      "moisture_retention": 0.18,
+      "nutrient_yield": 0.3,
+      "porosity": 0.26,
+      "weathering_target": "mycelial_stone"
+    },
+    "minecraft:soul_sand": {
+      "growth_multiplier": 0.95,
+      "moisture_retention": 0.28,
+      "nutrient_yield": 0.8,
+      "porosity": 0.72,
+      "weathering_target": "creeping_mycelium"
+    },
+    "minecraft:soul_soil": {
+      "growth_multiplier": 0.95,
+      "moisture_retention": 0.28,
+      "nutrient_yield": 0.8,
+      "porosity": 0.72,
+      "weathering_target": "creeping_mycelium"
+    },
     "minecraft:stone": {
       "growth_multiplier": 0.85,
       "moisture_retention": 0.35,
@@ -185,6 +248,20 @@
       "moisture_retention": 0.3,
       "nutrient_yield": 0.3,
       "porosity": 0.22,
+      "weathering_target": "mycelial_stone"
+    },
+    "minecraft:warped_nylium": {
+      "growth_multiplier": 1.25,
+      "moisture_retention": 0.38,
+      "nutrient_yield": 1.1,
+      "porosity": 0.78,
+      "weathering_target": "creeping_mycelium"
+    },
+    "minecraft:warped_wart_block": {
+      "growth_multiplier": 0.85,
+      "moisture_retention": 0.2,
+      "nutrient_yield": 0.45,
+      "porosity": 0.52,
       "weathering_target": "mycelial_stone"
     },
     "mycelialmind:mycelial_stone": {

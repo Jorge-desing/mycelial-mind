@@ -194,6 +194,43 @@ public final class MycelialDataMapProvider extends DataMapProvider {
                 substrates, List.of(Blocks.DEEPSLATE, Blocks.TUFF), true, 0.65F, 0.22F, 0.30F, 0.30F, kindStone);
         addEdaphicProfileBatch(
                 substrates,
+                List.of(Blocks.CRIMSON_NYLIUM, Blocks.WARPED_NYLIUM),
+                true,
+                1.25F,
+                0.78F,
+                0.38F,
+                1.10F,
+                kindMycelium);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(Blocks.SOUL_SOIL, Blocks.SOUL_SAND),
+                true,
+                0.95F,
+                0.72F,
+                0.28F,
+                0.80F,
+                kindMycelium);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(Blocks.NETHERRACK, Blocks.NETHER_WART_BLOCK, Blocks.WARPED_WART_BLOCK),
+                true,
+                0.85F,
+                0.52F,
+                0.20F,
+                0.45F,
+                kindStone);
+        addEdaphicProfileBatch(
+                substrates,
+                List.of(Blocks.BASALT, Blocks.SMOOTH_BASALT, Blocks.BLACKSTONE),
+                true,
+                0.65F,
+                0.26F,
+                0.18F,
+                0.30F,
+                kindStone);
+        addEdaphicProfileBatch(substrates, List.of(Blocks.END_STONE), true, 0.75F, 0.34F, 0.24F, 0.55F, kindStone);
+        addEdaphicProfileBatch(
+                substrates,
                 List.of(ModBlocks.MYCELIAL_STONE.get(), ModBlocks.ROOT_SAP_MOSS.get()),
                 true,
                 1.50F,

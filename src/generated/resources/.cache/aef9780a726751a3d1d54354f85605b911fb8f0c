@@ -1,4 +1,4 @@
-// 1.21.1	2026-12-31T15:12:07.2079088	Tags for minecraft:block mod id mycelialmind
+// 1.21.1	2026-12-31T15:35:14.6645573	Tags for minecraft:block mod id mycelialmind
 853ce5558a102423a9fcb5c1d165f87af2933bb9 data/ae2/tags/block/growth_acceleratable.json
 c59930297c5efdc490d1a8b6d5683b251229b6bb data/ae2/tags/block/spatial_blacklist.json
 c59930297c5efdc490d1a8b6d5683b251229b6bb data/buildinggadgets2/tags/block/deny.json
@@ -19,7 +19,7 @@ c738a2711793889dbe18e671a634076fc22886cc data/minecraft/tags/block/needs_diamond
 5874134ec682e79fc618d8f07cd7ec0b8c704a1e data/minecraft/tags/block/needs_iron_tool.json
 c738a2711793889dbe18e671a634076fc22886cc data/minecraft/tags/block/wither_immune.json
 5a4aef3b849b8f1e40b6c1fc9c5d6d6f2975c5e3 data/mycelialmind/tags/block/hive_protected_blocks.json
-7d600252e12b0364ca462e1674c6f9ff17437d92 data/mycelialmind/tags/block/outbreak_replaceable_substrates.json
+efc07f1470fb2f0355d8869128bbad2c186699fa data/mycelialmind/tags/block/outbreak_replaceable_substrates.json
 c59930297c5efdc490d1a8b6d5683b251229b6bb data/quark/tags/block/non_moveable.json
 853ce5558a102423a9fcb5c1d165f87af2933bb9 data/sereneseasons/tags/block/autumn_crops.json
 853ce5558a102423a9fcb5c1d165f87af2933bb9 data/sereneseasons/tags/block/spring_crops.json

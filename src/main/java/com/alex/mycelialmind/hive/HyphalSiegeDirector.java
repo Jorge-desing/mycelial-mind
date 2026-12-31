@@ -412,6 +412,44 @@ public final class HyphalSiegeDirector {
         return level.getEntitiesOfClass(HyphalVeinEntity.class, chunkBox);
     }
 
+    public static boolean trySproutExploratoryEdaphicVein(
+            ServerLevel level, BlockPos supportPos, BlockPos airAnchorPos) {
+        if (!level.isLoaded(airAnchorPos) || !level.getBlockState(airAnchorPos).isAir()) {
+            return false;
+        }
+        PurificationZoneTracker tracker = PurificationZoneTracker.get(level);
+        if (tracker.isProtected(supportPos) || tracker.isProtected(airAnchorPos)) {
+            return false;
+        }
+        ChunkPos chunkPos = new ChunkPos(airAnchorPos);
+        List<HyphalVeinEntity> existingStrands = new ArrayList<>(getChunkHyphalStrands(level, chunkPos));
+        if (existingStrands.size() >= MAX_STRANDS_PER_CHUNK) {
+            return false;
+        }
+        for (HyphalVeinEntity strand : existingStrands) {
+            if (!strand.isRemoved()
+                    && (strand.getRootAnchor().equals(airAnchorPos) || strand.touchesBlockPos(airAnchorPos, 1.35D))) {
+                return false;
+            }
+        }
+        BlockPos tipPos = airAnchorPos.east();
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            BlockPos candidate = airAnchorPos.relative(dir);
+            if (level.isLoaded(candidate)
+                    && level.getBlockState(candidate).isAir()
+                    && !tracker.isProtected(candidate)) {
+                tipPos = candidate;
+                break;
+            }
+        }
+        HyphalVeinEntity strand = new HyphalVeinEntity(level, airAnchorPos, tipPos, 3, true, 0.75F);
+        strand.setStrengthFloor(1);
+        strand.recomputeTurgor(level);
+        level.addFreshEntity(strand);
+        HiveMindSavedData.get(level).registerHyphalVein(airAnchorPos);
+        return true;
+    }
+
     public static int sproutRouteVeinsInChunk(ServerLevel level, HiveMindSavedData hive, ChunkPos chunkPos) {
         double density = hive.getHyphalDensity(chunkPos);
         int rootThreshold = HyphalPhysics.getRootTraversalThreshold();

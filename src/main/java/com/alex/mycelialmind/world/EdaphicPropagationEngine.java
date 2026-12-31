@@ -17,6 +17,10 @@ public final class EdaphicPropagationEngine {
     public static final float AQUIFER_MOSS_MOISTURE = 0.80F;
     public static final float AQUIFER_MOSS_SPORE_SATURATION = 50.0F;
     public static final int AQUIFER_MIN_DEPTH = 6;
+    public static final float THERMOTOLERANT_HEAT_FACTOR = 0.35F;
+    public static final float HYPHAL_SPROUT_MIN_MOISTURE = 0.70F;
+    public static final float HYPHAL_SPROUT_MIN_NUTRIENT = 0.80F;
+    public static final int HYPHAL_SPROUT_MAX_BLOCK_LIGHT = 9;
 
     public enum WeatheringKind {
         AUTO("auto"),
@@ -87,7 +91,33 @@ public final class EdaphicPropagationEngine {
             int dyFromSource,
             float sporeSaturation,
             float purificationTrauma,
-            boolean cauterizedScar) {}
+            boolean cauterizedScar,
+            boolean thermotolerant) {
+        public LocalEnvironment(
+                boolean exposedToAir,
+                boolean walkableCaveHeadroom,
+                int adjacentWaterCount,
+                int adjacentHeatCount,
+                boolean rainingAbove,
+                int depthBelowSurface,
+                int dyFromSource,
+                float sporeSaturation,
+                float purificationTrauma,
+                boolean cauterizedScar) {
+            this(
+                    exposedToAir,
+                    walkableCaveHeadroom,
+                    adjacentWaterCount,
+                    adjacentHeatCount,
+                    rainingAbove,
+                    depthBelowSurface,
+                    dyFromSource,
+                    sporeSaturation,
+                    purificationTrauma,
+                    cauterizedScar,
+                    false);
+        }
+    }
 
     private EdaphicPropagationEngine() {}
 
@@ -100,7 +130,8 @@ public final class EdaphicPropagationEngine {
         if (env.rainingAbove()) {
             moisture += 0.20F;
         }
-        moisture -= Math.max(0, env.adjacentHeatCount()) * 0.45F;
+        float heatPenalty = env.thermotolerant() ? 0.45F * THERMOTOLERANT_HEAT_FACTOR : 0.45F;
+        moisture -= Math.max(0, env.adjacentHeatCount()) * heatPenalty;
         return clamp(moisture, 0.0F, 1.0F);
     }
 
@@ -246,6 +277,18 @@ public final class EdaphicPropagationEngine {
         }
         float moisture = computeEffectiveMoisture(belowProfile, env);
         return moisture >= 0.45F && env.adjacentHeatCount() == 0;
+    }
+
+    public static boolean canSproutExploratoryHyphalVein(
+            EdaphicProfile profile, LocalEnvironment env, int blockLight, boolean alreadyCapped) {
+        if (alreadyCapped || profile == null || env == null || !env.exposedToAir() || env.cauterizedScar()) {
+            return false;
+        }
+        if (blockLight >= HYPHAL_SPROUT_MAX_BLOCK_LIGHT) {
+            return false;
+        }
+        float moisture = computeEffectiveMoisture(profile, env);
+        return moisture >= HYPHAL_SPROUT_MIN_MOISTURE && profile.nutrientYield() >= HYPHAL_SPROUT_MIN_NUTRIENT;
     }
 
     private static float clamp(float value, float min, float max) {

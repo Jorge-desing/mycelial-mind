@@ -60,6 +60,7 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
 
         tag(ModBlocks.OUTBREAK_REPLACEABLE_SUBSTRATES)
                 .addTag(BlockTags.BASE_STONE_OVERWORLD)
+                .addTag(BlockTags.BASE_STONE_NETHER)
                 .addTag(BlockTags.DIRT)
                 .addTag(BlockTags.SAND)
                 .addTag(BlockTags.TERRACOTTA)
@@ -73,6 +74,16 @@ public final class MycelialBlockTagsProvider extends BlockTagsProvider {
                         Blocks.SNOW_BLOCK,
                         Blocks.DRIPSTONE_BLOCK,
                         Blocks.CALCITE,
+                        Blocks.SOUL_SOIL,
+                        Blocks.SOUL_SAND,
+                        Blocks.CRIMSON_NYLIUM,
+                        Blocks.WARPED_NYLIUM,
+                        Blocks.NETHER_WART_BLOCK,
+                        Blocks.WARPED_WART_BLOCK,
+                        Blocks.BASALT,
+                        Blocks.SMOOTH_BASALT,
+                        Blocks.BLACKSTONE,
+                        Blocks.END_STONE,
                         ModBlocks.MYCELIAL_STONE.get(),
                         ModBlocks.ROOT_SAP_MOSS.get(),
                         ModBlocks.CREEPING_MYCELIUM.get());

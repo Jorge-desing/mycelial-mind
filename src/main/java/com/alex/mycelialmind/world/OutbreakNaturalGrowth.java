@@ -3,8 +3,11 @@ package com.alex.mycelialmind.world;
 import com.alex.mycelialmind.block.entity.SynapticNodeBlockEntity;
 import com.alex.mycelialmind.config.MycelialConfig;
 import com.alex.mycelialmind.event.MycelialOutbreakEvent;
+import com.alex.mycelialmind.hive.AdaptationTrait;
 import com.alex.mycelialmind.hive.HiveBlackboard;
 import com.alex.mycelialmind.hive.HiveDoctrine;
+import com.alex.mycelialmind.hive.HiveMindSavedData;
+import com.alex.mycelialmind.hive.HyphalSiegeDirector;
 import com.alex.mycelialmind.registry.ModBlocks;
 import com.alex.mycelialmind.registry.ModDataMaps;
 import com.alex.mycelialmind.registry.ModParticles;
@@ -27,6 +30,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -421,8 +425,19 @@ public final class OutbreakNaturalGrowth {
             trauma = epi.getPurificationTrauma();
             scar = epi.isCauterizedScar();
         }
+        boolean thermotolerant = HiveMindSavedData.get(level).hasTrait(AdaptationTrait.FIRE_RESISTANT);
         return new LocalEnvironment(
-                exposed, walkable, water, heat, raining, depth, pos.getY() - source.getY(), spore, trauma, scar);
+                exposed,
+                walkable,
+                water,
+                heat,
+                raining,
+                depth,
+                pos.getY() - source.getY(),
+                spore,
+                trauma,
+                scar,
+                thermotolerant);
     }
 
     @Nullable
@@ -484,6 +499,15 @@ public final class OutbreakNaturalGrowth {
                     0.25D,
                     0.02D);
             level.playSound(null, target, ModSounds.BLOCK_MYCELIUM_PLACE.get(), SoundSource.BLOCKS, 0.35F, 0.9F);
+            BlockPos airAnchor = target.above();
+            if (!isDirectSeed
+                    && level.hasChunkAt(airAnchor)
+                    && level.getBlockState(airAnchor).isAir()) {
+                int blockLight = level.getBrightness(LightLayer.BLOCK, airAnchor);
+                if (EdaphicPropagationEngine.canSproutExploratoryHyphalVein(profile, env, blockLight, false)) {
+                    HyphalSiegeDirector.trySproutExploratoryEdaphicVein(level, target, airAnchor);
+                }
+            }
         }
         return target;
     }
