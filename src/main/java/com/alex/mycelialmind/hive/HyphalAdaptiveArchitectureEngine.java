@@ -16,10 +16,10 @@ import net.minecraft.util.Mth;
  */
 public final class HyphalAdaptiveArchitectureEngine {
     public static final double MAX_NETWORK_DENSITY = 100.0;
-    public static final double VANILLA_CALM_THRESHOLD = 20.0;
-    public static final double VEIN_GROWTH_THRESHOLD = 35.0;
-    public static final double HIGH_DENSITY_VEIN_THRESHOLD = 70.0;
-    public static final double AMBUSH_DENSITY_THRESHOLD = 60.0;
+    public static final double VANILLA_CALM_THRESHOLD = 30.0;
+    public static final double VEIN_GROWTH_THRESHOLD = 55.0;
+    public static final double HIGH_DENSITY_VEIN_THRESHOLD = 85.0;
+    public static final double AMBUSH_DENSITY_THRESHOLD = 75.0;
     public static final int MAX_TRACKED_ROUTE_CHUNKS = 128;
     public static final int MAX_WAYPOINTS_PER_CHUNK = 16;
     public static final int MAX_VEINS_PER_CHUNK = 32;
@@ -121,7 +121,7 @@ public final class HyphalAdaptiveArchitectureEngine {
         }
         double safeCurrent =
                 Double.isFinite(currentDensity) ? Mth.clamp(currentDensity, 0.0, MAX_NETWORK_DENSITY) : 0.0;
-        double baseGain = isCrouching ? 1.0 : 2.5;
+        double baseGain = isCrouching ? 0.5 : 1.5;
         double repetitionMult = 1.0 + Math.min(1.5, Math.max(0, routeTraversalCount) * 0.25);
         double delta = baseGain * repetitionMult;
         if (safeCurrent >= 85.0) {
@@ -154,13 +154,13 @@ public final class HyphalAdaptiveArchitectureEngine {
     }
 
     public static int computeVeinStrength(double chunkDensity) {
-        if (!Double.isFinite(chunkDensity) || chunkDensity < 50.0) {
+        if (!Double.isFinite(chunkDensity) || chunkDensity < VEIN_GROWTH_THRESHOLD) {
             return 0;
         }
-        if (chunkDensity < 65.0) {
+        if (chunkDensity < 72.0) {
             return 1;
         }
-        if (chunkDensity < 85.0) {
+        if (chunkDensity < HIGH_DENSITY_VEIN_THRESHOLD) {
             return 2;
         }
         return 3;

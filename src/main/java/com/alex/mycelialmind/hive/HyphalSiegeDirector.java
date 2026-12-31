@@ -349,6 +349,9 @@ public final class HyphalSiegeDirector {
                 chunkPos, groundPos, changedChunk, inProtected, nearSymbiotic, crouching, level.getGameTime(), false);
 
         HiveBlackboard.getInfluenceMap(level).addInfluence(groundPos, 0.08F, 0.0F, 0.12F);
+        if (!inProtected && !nearSymbiotic && !inRemission) {
+            feedNearbyStrandsFromTraffic(level, groundPos, crouching);
+        }
 
         if (HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(density, inProtected)
                 || (!inProtected
@@ -443,11 +446,22 @@ public final class HyphalSiegeDirector {
             }
         }
         HyphalVeinEntity strand = new HyphalVeinEntity(level, airAnchorPos, tipPos, 3, true, 0.75F);
+        strand.setNutrient(HyphalPhysics.INITIAL_SPROUT_NUTRIENT);
         strand.setStrengthFloor(1);
+        strand.setLastFedTick(level.getGameTime());
         strand.recomputeTurgor(level);
         level.addFreshEntity(strand);
         HiveMindSavedData.get(level).registerHyphalVein(airAnchorPos);
         return true;
+    }
+
+    private static void feedNearbyStrandsFromTraffic(ServerLevel level, BlockPos groundPos, boolean isCrouching) {
+        AABB box = new AABB(groundPos).inflate(HyphalPhysics.TRAFFIC_FEED_RADIUS);
+        for (HyphalVeinEntity strand : level.getEntitiesOfClass(HyphalVeinEntity.class, box)) {
+            if (!strand.isRemoved() && strand.hasRoot() && !strand.isCauterized() && !strand.isSymbioticGraft()) {
+                strand.feedFromTraffic(level, isCrouching);
+            }
+        }
     }
 
     public static int sproutRouteVeinsInChunk(ServerLevel level, HiveMindSavedData hive, ChunkPos chunkPos) {
@@ -516,6 +530,7 @@ public final class HyphalSiegeDirector {
         HyphalVeinEntity covering = findCoveringStrand(existingStrands, veinPos);
         if (covering != null) {
             covering.setHasRoot(true);
+            covering.feedFromTraffic(level, false);
             covering.setStrengthFloor(Math.max(covering.getStrengthFloor(), strength));
             if (trailIndex >= 0 && covering.getTrailIndex() < 0) {
                 covering.setTrailIndex(trailIndex);
@@ -588,8 +603,10 @@ public final class HyphalSiegeDirector {
             initialTip = veinPos.east();
         }
         HyphalVeinEntity strand = new HyphalVeinEntity(level, veinPos, initialTip, 3, true, 0.65F);
+        strand.setNutrient(HyphalPhysics.INITIAL_SPROUT_NUTRIENT);
         strand.setStrengthFloor(strength);
         strand.setTrailIndex(initialTrailIndex);
+        strand.setLastFedTick(level.getGameTime());
         strand.recomputeTurgor(level);
         level.addFreshEntity(strand);
         existingStrands.add(strand);

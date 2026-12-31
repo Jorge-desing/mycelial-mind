@@ -16,10 +16,19 @@ import net.minecraft.util.Mth;
  * 0-15 nutrient attenuation, traffic-based thickening, and bitmask encoding for diagonals/faces.
  */
 public final class HyphalPhysics {
-    public static final int DEFAULT_ROOT_TRAVERSAL_THRESHOLD = 5;
-    public static final int DEFAULT_GROWTH_INTERVAL_TICKS = 10;
+    public static final int DEFAULT_ROOT_TRAVERSAL_THRESHOLD = 10;
+    public static final int DEFAULT_GROWTH_INTERVAL_TICKS = 20;
     public static final int WITHER_INTERVAL_TICKS = 20;
     public static final int MAX_NUTRIENT = 15;
+    public static final int INITIAL_SPROUT_NUTRIENT = 3;
+    public static final int MIN_ACTIVE_GROWTH_NUTRIENT = 5;
+    public static final int DORMANT_NUTRIENT_FLOOR = 1;
+    public static final int TRAFFIC_FEED_NORMAL = 2;
+    public static final int TRAFFIC_FEED_CROUCH = 1;
+    public static final double TRAFFIC_FEED_RADIUS = 3.5D;
+    public static final long NUTRIENT_STALE_TICKS = 600L;
+    public static final long NUTRIENT_DECAY_INTERVAL_TICKS = 200L;
+    public static final long ABANDONMENT_WITHER_TICKS = 6000L;
     public static final int CHARGED_NUTRIENT_THRESHOLD = 8;
     public static final int DEFAULT_MAX_TRAIL_POINTS_PER_CHUNK = 64;
     public static final int MAX_TRAVERSAL_ENTRIES_PER_CHUNK = 256;
@@ -194,16 +203,38 @@ public final class HyphalPhysics {
     }
 
     public static int strengthForTraversals(int count) {
-        if (count < 5) {
+        if (count < 10) {
             return 0;
         }
-        if (count < 10) {
+        if (count < 18) {
             return 1;
         }
-        if (count < 20) {
+        if (count < 30) {
             return 2;
         }
         return 3;
+    }
+
+    public static int computeTrafficFedNutrient(int currentNutrient, boolean isCrouching) {
+        int clamped = Mth.clamp(currentNutrient, 0, MAX_NUTRIENT);
+        int gain = isCrouching ? TRAFFIC_FEED_CROUCH : TRAFFIC_FEED_NORMAL;
+        return Math.min(MAX_NUTRIENT, clamped + gain);
+    }
+
+    public static int computeDecayedTrafficNutrient(int currentNutrient, long ticksSinceLastFed) {
+        int clamped = Mth.clamp(currentNutrient, 0, MAX_NUTRIENT);
+        if (clamped <= DORMANT_NUTRIENT_FLOOR || ticksSinceLastFed < NUTRIENT_STALE_TICKS) {
+            return clamped;
+        }
+        return Math.max(DORMANT_NUTRIENT_FLOOR, clamped - 1);
+    }
+
+    public static boolean shouldWitherFromAbandonment(
+            long ticksSinceLastFed, boolean symbioticGraft, boolean anastomosed) {
+        if (symbioticGraft || ticksSinceLastFed < ABANDONMENT_WITHER_TICKS) {
+            return false;
+        }
+        return !anastomosed || ticksSinceLastFed >= ABANDONMENT_WITHER_TICKS * 2L;
     }
 
     public static boolean chargedForNutrient(int nutrient) {
@@ -564,11 +595,28 @@ public final class HyphalPhysics {
      */
     public static int[] computeVascularNutrients(
             int strandCount, boolean[] directPrimarySource, boolean[] cauterized, int[][] adjacency) {
+        int[] defaultSources = new int[Math.max(0, strandCount)];
+        java.util.Arrays.fill(defaultSources, MAX_NUTRIENT);
+        return computeVascularNutrients(strandCount, directPrimarySource, defaultSources, cauterized, adjacency);
+    }
+
+    /**
+     * Propagates vascular nutrients across a local strand graph via BFS from primary sources,
+     * seeding each primary source with its current traffic-fed nutrient level.
+     */
+    public static int[] computeVascularNutrients(
+            int strandCount,
+            boolean[] directPrimarySource,
+            int[] sourceNutrients,
+            boolean[] cauterized,
+            int[][] adjacency) {
         if (strandCount <= 0
                 || directPrimarySource == null
+                || sourceNutrients == null
                 || cauterized == null
                 || adjacency == null
                 || directPrimarySource.length < strandCount
+                || sourceNutrients.length < strandCount
                 || cauterized.length < strandCount
                 || adjacency.length < strandCount) {
             return new int[0];
@@ -577,8 +625,8 @@ public final class HyphalPhysics {
         Queue<Integer> queue = new ArrayDeque<>();
         for (int i = 0; i < strandCount; i++) {
             if (directPrimarySource[i]) {
-                nutrients[i] = MAX_NUTRIENT;
-                if (!cauterized[i]) {
+                nutrients[i] = Mth.clamp(sourceNutrients[i], 0, MAX_NUTRIENT);
+                if (!cauterized[i] && nutrients[i] > 0) {
                     queue.add(i);
                 }
             }

@@ -63,7 +63,7 @@ public final class HyphalVascularNetwork {
             if (epi.isCauterizedScar()) {
                 return false;
             }
-            if (epi.getSporeSaturation() >= 35.0F
+            if (epi.getSporeSaturation() >= 55.0F
                     && level.getBrightness(LightLayer.BLOCK, anchor) < HyphalPhysics.PHOTOPHOBIC_CAUTERIZE_LIGHT) {
                 return true;
             }
@@ -191,6 +191,7 @@ public final class HyphalVascularNetwork {
 
         HiveMindSavedData hive = HiveMindSavedData.get(level);
         boolean[] directPrimary = new boolean[m];
+        int[] sourceNutrients = new int[m];
         boolean[] cauterized = new boolean[m];
         Vec3[][] allNodes = new Vec3[m][];
 
@@ -205,22 +206,26 @@ public final class HyphalVascularNetwork {
 
             if (sym) {
                 directPrimary[i] = s.hasRoot() && (rootPinned || tipPinned);
+                sourceNutrients[i] = HyphalPhysics.MAX_NUTRIENT;
             } else if (!s.isSecondaryBranch()) {
                 directPrimary[i] = s.hasRoot()
                         && (rootPinned
                                 || (s.isAnastomosed()
                                         && tipPinned
                                         && hasAdjacentFungalOrNodeEndpoint(level, hive, s.getTipAnchor(), false)));
+                sourceNutrients[i] = s.getNutrient();
             } else {
                 boolean rootFungal =
                         rootPinned && hasAdjacentFungalOrNodeEndpoint(level, hive, s.getRootAnchor(), false);
                 boolean tipFungal = tipPinned && hasAdjacentFungalOrNodeEndpoint(level, hive, s.getTipAnchor(), false);
                 directPrimary[i] = s.hasRoot() && (rootFungal || tipFungal);
+                sourceNutrients[i] = s.getNutrient();
             }
         }
 
         int[][] adjacency = buildLocalAdjacency(strands, allNodes);
-        int[] resolved = HyphalPhysics.computeVascularNutrients(m, directPrimary, cauterized, adjacency);
+        int[] resolved =
+                HyphalPhysics.computeVascularNutrients(m, directPrimary, sourceNutrients, cauterized, adjacency);
         for (int i = 0; i < m; i++) {
             HyphalVeinEntity s = strands.get(i);
             if (!s.hasRoot()) {

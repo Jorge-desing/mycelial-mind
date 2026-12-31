@@ -233,11 +233,11 @@ public final class MycelialConfig {
         builder.push("hyphal_network");
         ROOT_TRAVERSAL_THRESHOLD = builder.comment(
                         "Number of distinct player traversals on a block required to turn it into a Hyphal root node.")
-                .defineInRange("rootTraversalThreshold", 5, 2, 32);
+                .defineInRange("rootTraversalThreshold", 10, 2, 32);
 
         GROWTH_INTERVAL_TICKS = builder.comment(
-                        "Ticks between finite-speed Hyphal Vein growth and nutrient propagation steps (10 = 2 blocks/sec).")
-                .defineInRange("growthIntervalTicks", 10, 1, 100);
+                        "Ticks between finite-speed Hyphal Vein growth and nutrient propagation steps (20 = 1 block/sec).")
+                .defineInRange("growthIntervalTicks", 20, 1, 100);
 
         MAX_TRAIL_POINTS_PER_CHUNK = builder.comment(
                         "Maximum ordered literal player trail positions retained per chunk for Hyphal Vein growth.")

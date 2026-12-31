@@ -638,7 +638,7 @@ public final class HomeostasisAndHyphalGameTests {
                         // Repeatedly walking along flat pathStart -> raised 1-block step pathEnd accumulates density
                         // and sprouts HYPHAL_VEIN overlays
                         double maxDensity = 0.0;
-                        for (int cycle = 0; cycle < 18; cycle++) {
+                        for (int cycle = 0; cycle < 26; cycle++) {
                             for (BlockPos stop :
                                     new BlockPos[] {pathStart, pathMid, pathBeforeStep, pathStep, pathEnd}) {
                                 player.moveTo(stop.getX() + 0.5, stop.getY(), stop.getZ() + 0.5);
@@ -701,7 +701,7 @@ public final class HomeostasisAndHyphalGameTests {
                                 level.getBlockState(pathStart.below()).is(Blocks.DIRT);
 
                         if (protectedDensity != 0.0
-                                || maxDensity < 35.0
+                                || maxDensity < 55.0
                                 || sproutedVeins <= 0
                                 || !hasVeinOverlay
                                 || !underlyingDirtIntact

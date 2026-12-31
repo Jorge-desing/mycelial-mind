@@ -138,6 +138,7 @@ public class HyphalVeinEntity extends Entity {
     private static final String TAG_ARTERIAL_BOOST_UNTIL = "ArterialBoostUntil";
     private static final String TAG_CAUTERIZE_PURGE_INFUSIONS = "CauterizePurgeInfusions";
     private static final String TAG_SPORANGIAL_CHARGE = "SporangialCharge";
+    private static final String TAG_LAST_FED_TICK = "LastFedTick";
 
     public static final double PICK_TOLERANCE = 0.45D;
     public static final int DIALECT_STRAND_IMMUNITY_TICKS = 200;
@@ -156,6 +157,7 @@ public class HyphalVeinEntity extends Entity {
     private long lastStepWaveTick = -100L;
     private long lastCreakTick = -100L;
     private long nextGrowthTick = 0L;
+    private long lastFedTick = -1L;
     private int settleTicks = 0;
     private boolean physicsSleeping = false;
     private int tipContactTicks = 0;
@@ -599,6 +601,35 @@ public class HyphalVeinEntity extends Entity {
 
     public void setNutrient(int nutrient) {
         entityData.set(DATA_NUTRIENT, Math.max(0, Math.min(HyphalPhysics.MAX_NUTRIENT, nutrient)));
+    }
+
+    public long getLastFedTick() {
+        return lastFedTick;
+    }
+
+    public void setLastFedTick(long tick) {
+        this.lastFedTick = Math.max(0L, tick);
+    }
+
+    public int feedFromTraffic(ServerLevel level, boolean isCrouching) {
+        if (isRemoved() || !hasRoot() || isCauterized() || isSymbioticGraft()) {
+            return getNutrient();
+        }
+        lastFedTick = level.getGameTime();
+        int current = getNutrient();
+        int next = HyphalPhysics.computeTrafficFedNutrient(current, isCrouching);
+        if (next != current) {
+            setNutrient(next);
+            recomputeTurgor(level);
+            refreshMorphology(level);
+            if (current < HyphalPhysics.MIN_ACTIVE_GROWTH_NUTRIENT
+                    && next >= HyphalPhysics.MIN_ACTIVE_GROWTH_NUTRIENT) {
+                Vec3 mid = getMidpointNode();
+                level.sendParticles(
+                        ModParticles.SPORE_MOTE.get(), mid.x, mid.y + 0.08D, mid.z, 2, 0.18D, 0.06D, 0.18D, 0.01D);
+            }
+        }
+        return next;
     }
 
     public int getStrengthFloor() {
@@ -1992,21 +2023,41 @@ public class HyphalVeinEntity extends Entity {
             }
             return;
         }
+        long now = serverLevel.getGameTime();
+        if (!isSymbioticGraft()) {
+            if (lastFedTick < 0L) {
+                lastFedTick = now;
+            }
+            long ticksSinceFed = Math.max(0L, now - lastFedTick);
+            if (HyphalPhysics.shouldWitherFromAbandonment(ticksSinceFed, false, isAnastomosed())) {
+                setHasRoot(false);
+                return;
+            }
+            if (tickCount % HyphalPhysics.NUTRIENT_DECAY_INTERVAL_TICKS == 0L) {
+                int current = getNutrient();
+                int decayed = HyphalPhysics.computeDecayedTrafficNutrient(current, ticksSinceFed);
+                if (decayed != current) {
+                    setNutrient(decayed);
+                    recomputeTurgor(serverLevel);
+                    refreshMorphology(serverLevel);
+                }
+            }
+        }
         if (verletPos.length < HyphalVerletRope.MAX_NODE_COUNT
                 && !isCauterized()
                 && !isSymbioticGraft()
                 && trailIndex >= 0
-                && serverLevel.getGameTime() >= nextGrowthTick) {
+                && getNutrient() >= HyphalPhysics.MIN_ACTIVE_GROWTH_NUTRIENT
+                && now >= nextGrowthTick) {
             boolean grew = HyphalSiegeDirector.growStrandOneStep(serverLevel, this);
             long interval = Math.max(
                     4L,
                     Math.round(HyphalPhysics.getGrowthIntervalTicks()
                             * getMorphology().growthIntervalFactor()
-                            * HyphalPhysics.computeArterialGrowthIntervalFactor(
-                                    isArterialGrowthBoosted(serverLevel.getGameTime()))));
-            nextGrowthTick = serverLevel.getGameTime() + interval;
+                            * HyphalPhysics.computeArterialGrowthIntervalFactor(isArterialGrowthBoosted(now))));
+            nextGrowthTick = now + interval;
             if (!grew) {
-                nextGrowthTick = serverLevel.getGameTime() + interval * 2L;
+                nextGrowthTick = now + interval * 2L;
             }
         }
     }
@@ -2441,6 +2492,7 @@ public class HyphalVeinEntity extends Entity {
         if (tag.contains(TAG_SPORANGIAL_CHARGE)) {
             setSporangialCharge(tag.getFloat(TAG_SPORANGIAL_CHARGE));
         }
+        this.lastFedTick = tag.contains(TAG_LAST_FED_TICK) ? Math.max(0L, tag.getLong(TAG_LAST_FED_TICK)) : -1L;
     }
 
     @Override
@@ -2468,6 +2520,9 @@ public class HyphalVeinEntity extends Entity {
         tag.putLong(TAG_ARTERIAL_BOOST_UNTIL, arterialBoostUntilTick);
         tag.putInt(TAG_CAUTERIZE_PURGE_INFUSIONS, cauterizePurgeInfusions);
         tag.putFloat(TAG_SPORANGIAL_CHARGE, sporangialCharge);
+        if (lastFedTick >= 0L) {
+            tag.putLong(TAG_LAST_FED_TICK, lastFedTick);
+        }
     }
 
     private static float clamp01(float v) {

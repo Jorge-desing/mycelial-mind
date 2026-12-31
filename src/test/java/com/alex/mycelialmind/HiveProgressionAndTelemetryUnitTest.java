@@ -1279,13 +1279,13 @@ class HiveProgressionAndTelemetryUnitTest {
                 50.0, 4, true, false, false);
         double symbioticPenalty = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeRouteDensityDelta(
                 50.0, 4, false, true, false);
-        assertEquals(5.0, gainNormal, 1.0E-6);
-        assertEquals(1.0, gainCrouch, 1.0E-6);
-        assertEquals(6.25, gainUncappedRep, 1.0E-6);
-        assertEquals(2.5, gainBeforeDamp, 1.0E-6);
-        assertEquals(1.25, gainAtDamp, 1.0E-6);
-        assertEquals(1.0, gainNearCap, 1.0E-6);
-        assertEquals(2.5, gainNan, 1.0E-6);
+        assertEquals(3.0, gainNormal, 1.0E-6);
+        assertEquals(0.5, gainCrouch, 1.0E-6);
+        assertEquals(3.75, gainUncappedRep, 1.0E-6);
+        assertEquals(1.5, gainBeforeDamp, 1.0E-6);
+        assertEquals(0.75, gainAtDamp, 1.0E-6);
+        assertEquals(0.75, gainNearCap, 1.0E-6);
+        assertEquals(1.5, gainNan, 1.0E-6);
         assertEquals(-4.0, protectedPenalty, 1.0E-6);
         assertEquals(-4.0, symbioticPenalty, 1.0E-6);
 
@@ -1335,25 +1335,25 @@ class HiveProgressionAndTelemetryUnitTest {
                 1.0E-6);
 
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.isOutsideHyphalNetwork(Double.NaN));
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.isOutsideHyphalNetwork(19.99));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.isOutsideHyphalNetwork(20.0));
-        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(35.0, false));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(34.99, false));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.isOutsideHyphalNetwork(29.99));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.isOutsideHyphalNetwork(30.0));
+        assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(55.0, false));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(54.99, false));
         assertFalse(
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(Double.NaN, false));
-        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(35.0, true));
+        assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldSproutRouteVein(55.0, true));
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                60.0, true, false, 1200L));
+                75.0, true, false, 1200L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                59.99, true, false, 1200L));
+                74.99, true, false, 1200L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
                 Double.NaN, true, false, 1200L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                60.0, false, false, 1200L));
+                75.0, false, false, 1200L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                60.0, true, true, 1200L));
+                75.0, true, true, 1200L));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldTriggerTacticalAmbush(
-                60.0, true, false, 1199L));
+                75.0, true, false, 1199L));
 
         assertEquals(
                 22.5,
@@ -1496,11 +1496,22 @@ class HiveProgressionAndTelemetryUnitTest {
         assertEquals(0, com.alex.mycelialmind.hive.HyphalPhysics.nextNutrient(1, false));
         assertEquals(0, com.alex.mycelialmind.hive.HyphalPhysics.nextNutrient(0, false));
 
-        // Traversal thickening & charge threshold
-        assertEquals(0, com.alex.mycelialmind.hive.HyphalPhysics.strengthForTraversals(4));
-        assertEquals(1, com.alex.mycelialmind.hive.HyphalPhysics.strengthForTraversals(5));
-        assertEquals(2, com.alex.mycelialmind.hive.HyphalPhysics.strengthForTraversals(10));
-        assertEquals(3, com.alex.mycelialmind.hive.HyphalPhysics.strengthForTraversals(20));
+        // Traversal thickening, charge threshold & traffic-fed nourishment
+        assertEquals(0, com.alex.mycelialmind.hive.HyphalPhysics.strengthForTraversals(9));
+        assertEquals(1, com.alex.mycelialmind.hive.HyphalPhysics.strengthForTraversals(10));
+        assertEquals(2, com.alex.mycelialmind.hive.HyphalPhysics.strengthForTraversals(18));
+        assertEquals(3, com.alex.mycelialmind.hive.HyphalPhysics.strengthForTraversals(30));
+        assertEquals(5, com.alex.mycelialmind.hive.HyphalPhysics.computeTrafficFedNutrient(3, false));
+        assertEquals(4, com.alex.mycelialmind.hive.HyphalPhysics.computeTrafficFedNutrient(3, true));
+        assertEquals(15, com.alex.mycelialmind.hive.HyphalPhysics.computeTrafficFedNutrient(14, false));
+        assertEquals(6, com.alex.mycelialmind.hive.HyphalPhysics.computeDecayedTrafficNutrient(6, 599L));
+        assertEquals(5, com.alex.mycelialmind.hive.HyphalPhysics.computeDecayedTrafficNutrient(6, 600L));
+        assertEquals(1, com.alex.mycelialmind.hive.HyphalPhysics.computeDecayedTrafficNutrient(1, 2000L));
+        assertFalse(com.alex.mycelialmind.hive.HyphalPhysics.shouldWitherFromAbandonment(5999L, false, false));
+        assertTrue(com.alex.mycelialmind.hive.HyphalPhysics.shouldWitherFromAbandonment(6000L, false, false));
+        assertFalse(com.alex.mycelialmind.hive.HyphalPhysics.shouldWitherFromAbandonment(6000L, true, false));
+        assertFalse(com.alex.mycelialmind.hive.HyphalPhysics.shouldWitherFromAbandonment(6000L, false, true));
+        assertTrue(com.alex.mycelialmind.hive.HyphalPhysics.shouldWitherFromAbandonment(12000L, false, true));
         assertFalse(com.alex.mycelialmind.hive.HyphalPhysics.chargedForNutrient(7));
         assertTrue(com.alex.mycelialmind.hive.HyphalPhysics.chargedForNutrient(8));
 

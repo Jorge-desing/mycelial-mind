@@ -529,7 +529,7 @@ class HiveWorldgenAndTerrainUnitTest {
         assertEquals(
                 0.08,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
-                        19.99, false, false),
+                        29.99, false, false),
                 1.0E-6);
         assertEquals(
                 0.08,
@@ -539,17 +539,17 @@ class HiveWorldgenAndTerrainUnitTest {
         assertEquals(
                 0.45,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
-                        20.0, false, false),
+                        30.0, false, false),
                 1.0E-6);
         assertEquals(
                 1.0,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
-                        35.0, false, false),
+                        55.0, false, false),
                 1.0E-6);
         assertEquals(
                 1.35,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeOverworldActivityMultiplier(
-                        60.0, false, false),
+                        75.0, false, false),
                 1.0E-6);
         assertEquals(
                 1.0,
@@ -569,7 +569,7 @@ class HiveWorldgenAndTerrainUnitTest {
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
                 0.0, false, false, true, 0.99));
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
-                35.0, false, false, false, 0.99));
+                55.0, false, false, false, 0.99));
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
                 0.0, false, false, false, 0.079));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldAllowOverworldNaturalSpawn(
@@ -582,7 +582,7 @@ class HiveWorldgenAndTerrainUnitTest {
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
                 0.0, false, false, true));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
-                20.0, false, false, true));
+                30.0, false, false, true));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
                 0.0, true, false, true));
         assertFalse(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.shouldDeferOverworldRaidOutsideNetwork(
@@ -618,10 +618,10 @@ class HiveWorldgenAndTerrainUnitTest {
 
         assertEquals(0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(Double.NaN));
         assertEquals(0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(0.0));
-        assertEquals(0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(49.99));
-        assertEquals(1, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(50.0));
-        assertEquals(1, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(64.99));
-        assertEquals(2, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(65.0));
+        assertEquals(0, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(54.99));
+        assertEquals(1, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(55.0));
+        assertEquals(1, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(71.99));
+        assertEquals(2, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(72.0));
         assertEquals(2, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(84.99));
         assertEquals(3, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(85.0));
         assertEquals(3, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.computeVeinStrength(100.0));

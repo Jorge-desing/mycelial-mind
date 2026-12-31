@@ -18,8 +18,8 @@ public final class EdaphicPropagationEngine {
     public static final float AQUIFER_MOSS_SPORE_SATURATION = 50.0F;
     public static final int AQUIFER_MIN_DEPTH = 6;
     public static final float THERMOTOLERANT_HEAT_FACTOR = 0.35F;
-    public static final float HYPHAL_SPROUT_MIN_MOISTURE = 0.70F;
-    public static final float HYPHAL_SPROUT_MIN_NUTRIENT = 0.80F;
+    public static final float HYPHAL_SPROUT_MIN_MOISTURE = 0.80F;
+    public static final float HYPHAL_SPROUT_MIN_NUTRIENT = 0.90F;
     public static final int HYPHAL_SPROUT_MAX_BLOCK_LIGHT = 9;
 
     public enum WeatheringKind {
