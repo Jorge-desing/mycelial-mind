@@ -921,8 +921,9 @@ public final class HomeostasisAndHyphalGameTests {
                 }
             }
 
-            // Walk diagonally origin -> diagEnd 5 times so supercover trail reaches root threshold
-            for (int pass = 0; pass < 5; pass++) {
+            // Walk diagonally origin -> diagEnd 10 times so supercover trail reaches root threshold,
+            // then continue walking to nourish the newly sprouted strand up to MAX_NUTRIENT.
+            for (int pass = 0; pass < 16; pass++) {
                 player.moveTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
                 com.alex.mycelialmind.hive.HyphalSiegeDirector.recordPlayerRouteFootstep(level, player);
                 player.moveTo(diagEnd.getX() + 0.5, diagEnd.getY(), diagEnd.getZ() + 0.5);
