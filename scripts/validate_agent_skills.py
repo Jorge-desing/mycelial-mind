@@ -176,6 +176,17 @@ def validate_hooks_router_and_rules(entries: list[str], known_tools: set[str]) -
                 f"agy_skill_router: skill '{rule.name}' references unknown CodeMode tool '{tool_name}'"
             )
 
+    for skill_name in entries:
+        skill_md_path = Path(SKILLS_DIR) / skill_name / "SKILL.md"
+        skill_text = skill_md_path.read_text(encoding="utf-8")
+        expected_uri = f"mycelial://skills/{skill_name}"
+        assert expected_uri in skill_text, (
+            f"{skill_md_path}: missing CodeMode resource URI '{expected_uri}'"
+        )
+        assert "run_skill_dod" in skill_text, (
+            f"{skill_md_path}: missing unified DoD reference 'run_skill_dod'"
+        )
+
     rules_dir = agents_dir / "rules"
     referenced_skills: set[str] = set()
     if rules_dir.is_dir():

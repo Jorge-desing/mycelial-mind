@@ -69,3 +69,8 @@ return await main()
 ```
 
 Para cambios visuales de estructuras, añade `run_gradle_task(["runStructureVisualSmoke"])` + `check_structure_visual_regression`, o valida en vivo con `run_live_scenario(preset="sinkhole_and_worldgen")`.
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/minecraft-world-generation`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "minecraft-world-generation"})` (alias retrocompatible: `run_worldgen_dod`).

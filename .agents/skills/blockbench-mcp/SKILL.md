@@ -61,3 +61,4 @@ Tras exportar o modificar modelos/texturas desde Blockbench hacia `src/main/reso
 
 - Ejecuta `await call_tool("run_skill_dod", {"skill_name": "blockbench-mcp"})` (verifica `get_blockbench_status`, `audit_mod_assets` y `get_uv_manifest`).
 - Si tocaste modelos de entidades o bloques/ítems visibles, valida con `run_model_studio(check_only=True)` y `run_texture_studio(check_only=True)`.
+- **Recurso MCP:** `mycelial://skills/blockbench-mcp`

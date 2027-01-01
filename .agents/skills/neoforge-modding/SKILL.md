@@ -84,3 +84,8 @@ Para evitar duplicar en local lo que ya valida GitHub Actions (`.github/workflow
    - Ejecuta solo los checks que **no** corren en CI cuando toquen esa área: `runData` (si cambiaste registros/DataGen), `run_codex_studio` / `run_sound_studio` / `run_structure_studio` y `runVisualSmoke` / `runStructureVisualSmoke` / `runHiveLifecycleSmoke` (si cambiaste render, UI, entidades o estructuras).
 2. **Delegado a GitHub Actions (`verify.yml` tras push):**
    - `build` completo (compilación + todos los JUnit + `archTest` + `spotlessCheck` + `publishMods` dry-run), los `237` `@GameTest` sin filtrar, `Verify-Assets.ps1` y la batería completa del puente MCP/skills (`run_modding_dod(include_gradle=True, include_gametests=True)` queda reservado para auditorías completas explícitas).
+
+## CodeMode (Ejecución Rápida)
+
+- **Recurso MCP:** `mycelial://skills/neoforge-modding`
+- **DoD unificado:** `await call_tool("run_skill_dod", {"skill_name": "neoforge-modding"})` (alias retrocompatible: `run_modding_dod`).

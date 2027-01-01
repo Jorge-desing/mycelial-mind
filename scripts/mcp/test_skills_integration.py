@@ -148,8 +148,48 @@ class SkillsCodeModeIntegrationTests(unittest.IsolatedAsyncioTestCase):
         guide = server.get_skill_guide("mycelial-ai-hive")
         self.assertTrue(guide["ok"])
         self.assertEqual(guide["resource_uri"], "mycelial://skills/mycelial-ai-hive")
+        self.assertTrue(guide["dod_supported"])
+        self.assertEqual(guide["dod_tool"], "run_skill_dod")
+        self.assertIsNone(guide["legacy_dod_tool"])
+        self.assertIsInstance(guide["reference_docs"], list)
         self.assertTrue(guide["codemode_tools"])
+        self.assertIn("get_live_mind_status", guide["codemode_tools"])
+        self.assertIn("get_live_epigenetics_status", guide["codemode_tools"])
         self.assertIn("run_skill_dod", guide["dod_example"])
+
+        modding = server.get_skill_guide("neoforge-modding")
+        self.assertEqual(modding["legacy_dod_tool"], "run_modding_dod")
+
+    def test_all_16_skills_have_additive_codemode_metadata_and_updated_tools(self) -> None:
+        from scripts.agy_skill_router import LEGACY_SKILL_DOD_TOOLS
+
+        res = server.list_skills()
+        self.assertEqual(res["count"], 16)
+        by_name = {item["name"]: item for item in res["skills"]}
+        for name, item in by_name.items():
+            self.assertEqual(item["resource_uri"], f"mycelial://skills/{name}")
+            self.assertTrue(item["dod_supported"])
+            self.assertEqual(item["dod_tool"], "run_skill_dod")
+            self.assertEqual(item["legacy_dod_tool"], LEGACY_SKILL_DOD_TOOLS.get(name))
+            self.assertEqual(item["reference_docs"], item["references"])
+            self.assertTrue(item["codemode_tools"])
+
+        bb_tools = set(by_name["blockbench-mcp"]["codemode_tools"])
+        self.assertTrue(
+            {
+                "get_blockbench_status",
+                "open_blockbench_model",
+                "validate_blockbench_model",
+                "export_blockbench_java_block",
+                "capture_blockbench_screenshot",
+            }.issubset(bb_tools)
+        )
+        routed = server.route_skills(prompt="Abrir modelo .bbmodel en Blockbench Desktop")
+        self.assertTrue(routed["ok"])
+        top = routed["skills"][0]
+        self.assertEqual(top["name"], "blockbench-mcp")
+        self.assertEqual(top["resource_uri"], "mycelial://skills/blockbench-mcp")
+        self.assertEqual(top["dod_tool"], "run_skill_dod")
 
 
 if __name__ == "__main__":
