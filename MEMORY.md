@@ -588,3 +588,12 @@
   - Ajustado LOD de `HyphalVerletRope.selectTubeSidesForDistanceSq` de `20m / 48m` (`400 / 2304`) a `16m / 36m` (`256 / 1296`) sin alterar fisica ni clima.
 - **Archivos / Símbolos:** `HyphalSiegeDirector.java`, `HyphalVeinEntity.java`, `HyphalVerletRope.java`, `HyphalPhysicsTest.java`, `.agents/skills/mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
 - **Verificación / Skills / Estado:** Local: `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `@GameTest` aislado `hyphal_route_ambush`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
+
+## [2027-01-01 15:40] - Skill mycelial-hyphal-physics, guia XPBD/Cosserat y laboratorio PyElastica 1.0.0
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Investigadas referencias open-source gratuitas (`Extended Position Based Dynamics` / Müller, `InteractiveComputerGraphics/PositionBasedDynamics`, `GazzolaLab/PyElastica`, `Azmisov/corde_simulation`, `awesome-gamedev-agent-skills`).
+  - Instalado `pyelastica==1.0.0` en Python 3.12.10 local (`uv pip install --system-certs`).
+  - Creada la skill `.agents/skills/mycelial-hyphal-physics/SKILL.md` (`24/24` skills registradas en `AGENTS.md`, `scripts/agy_skill_router.py` y `mycelial-codemode/SKILL.md`), su referencia `references/xpbd-cosserat-guide.md` y el laboratorio ejecutable `scripts/hyphal_physics_lab.py` (bench Verlet/XPBD para las 4 morfologías + comparativa real `PyElastica CosseratRod`).
+- **Archivos / Símbolos:** `.agents/skills/mycelial-hyphal-physics/{SKILL.md,references/xpbd-cosserat-guide.md,scripts/hyphal_physics_lab.py}`, `AGENTS.md`, `scripts/agy_skill_router.py`, `.agents/skills/mycelial-codemode/SKILL.md`.
+- **Verificación / Skills / Estado:** `hyphal_physics_lab.py` (`all_stable: true`, `PyElastica CosseratRod` `16` elementos `tip_y_after_80ms = -0.0314`, `max_sag_after_80ms = 0.0336`, `finite: true`), `validate_agent_skills.py` (`24` skills, `97` links), `run_deslop_check` (`0` hallazgos).

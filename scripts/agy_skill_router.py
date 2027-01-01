@@ -289,6 +289,30 @@ SKILL_RULES: tuple[SkillRule, ...] = (
         path_prefixes=("src/main/java/com/alex/mycelialmind/hive/", "src/main/java/com/alex/mycelialmind/colony/"),
     ),
     SkillRule(
+        name="mycelial-hyphal-physics",
+        strong_patterns=_compile((
+            r"\bhyphalverletrope\b",
+            r"\bhyphalphysics\b",
+            r"\bhyphalveinentity\b",
+            r"\bhyphalveinrenderer\b",
+            r"\bhyphalvascularnetwork\b",
+            r"\bhyphal_physics_lab\b",
+            r"\bpyelastica\b",
+            r"\bcosserat\b",
+            r"\bxpbd\b",
+        )),
+        weak_patterns=_compile((
+            r"\b(hifa(s)?|hinfa(s)?|verlet|catenaria|turgencia|morfolog[ií]a\s+hifal)\b",
+        )),
+        priority=10,
+        codemode_tools=("run_skill_dod",),
+        path_prefixes=(
+            "src/main/java/com/alex/mycelialmind/hive/Hyphal",
+            "src/main/java/com/alex/mycelialmind/entity/HyphalVeinEntity.java",
+            "src/main/java/com/alex/mycelialmind/client/renderer/HyphalVeinRenderer.java",
+        ),
+    ),
+    SkillRule(
         name="mycelial-diagnostics",
         strong_patterns=_compile((
             r"\bspark\b",

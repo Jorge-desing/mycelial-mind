@@ -1,0 +1,174 @@
+"""Offline hyphal physics verification lab: Verlet/XPBD morphology bench + PyElastica Cosserat rod check."""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class MorphologySpec:
+    name: str
+    gravity: float
+    damping: float
+    compliance: float
+    max_tension_ratio: float
+
+
+MORPHOLOGIES: tuple[MorphologySpec, ...] = (
+    MorphologySpec("EXPLORATORY", gravity=0.035, damping=0.94, compliance=0.0040, max_tension_ratio=1.45),
+    MorphologySpec("ARTERIAL", gravity=0.040, damping=0.92, compliance=0.0018, max_tension_ratio=1.75),
+    MorphologySpec("TENDON", gravity=0.030, damping=0.95, compliance=0.0003, max_tension_ratio=2.05),
+    MorphologySpec("SPORANGIAL", gravity=0.045, damping=0.93, compliance=0.0025, max_tension_ratio=1.55),
+)
+
+
+def _dist(a: list[float], b: list[float]) -> float:
+    dx = b[0] - a[0]
+    dy = b[1] - a[1]
+    dz = b[2] - a[2]
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+
+
+def simulate_xpbd_strand(
+    spec: MorphologySpec,
+    node_count: int = 9,
+    span: float = 4.0,
+    slack: float = 1.08,
+    iterations: int = 5,
+    steps: int = 120,
+    dt: float = 1.0,
+) -> dict[str, Any]:
+    """Run a pinned-ends 3D Verlet + XPBD distance-constraint simulation."""
+    n = max(2, node_count)
+    rest_total = span * slack
+    seg_len = rest_total / (n - 1)
+    pos = [[span * (i / (n - 1)), 0.0, 0.0] for i in range(n)]
+    prev = [p[:] for p in pos]
+    inv_mass = [0.0 if (i == 0 or i == n - 1) else (1.0 / (1.35 - 0.70 * (i / (n - 1)))) for i in range(n)]
+    alpha_tilde = spec.compliance / max(1.0e-6, dt * dt)
+    max_speed = 0.65
+
+    max_strain = 1.0
+    final_ke = 0.0
+    for _ in range(steps):
+        for i in range(1, n - 1):
+            vx = (pos[i][0] - prev[i][0]) * spec.damping
+            vy = (pos[i][1] - prev[i][1]) * spec.damping
+            vz = (pos[i][2] - prev[i][2]) * spec.damping
+            speed = math.sqrt(vx * vx + vy * vy + vz * vz)
+            if speed > max_speed:
+                scale = max_speed / speed
+                vx *= scale
+                vy *= scale
+                vz *= scale
+            prev[i][0], prev[i][1], prev[i][2] = pos[i][0], pos[i][1], pos[i][2]
+            pos[i][0] += vx
+            pos[i][1] += vy - spec.gravity * dt * dt
+            pos[i][2] += vz
+
+        lambdas = [0.0] * (n - 1)
+        for it in range(iterations):
+            indices = range(n - 1) if (it % 2 == 0) else range(n - 2, -1, -1)
+            for i in indices:
+                w1 = inv_mass[i]
+                w2 = inv_mass[i + 1]
+                w_sum = w1 + w2
+                if w_sum <= 0.0:
+                    continue
+                d = _dist(pos[i], pos[i + 1])
+                if d < 1.0e-6:
+                    continue
+                c = d - seg_len
+                dl = (-c - alpha_tilde * lambdas[i]) / (w_sum + alpha_tilde)
+                lambdas[i] += dl
+                nx = (pos[i + 1][0] - pos[i][0]) / d
+                ny = (pos[i + 1][1] - pos[i][1]) / d
+                nz = (pos[i + 1][2] - pos[i][2]) / d
+                pos[i][0] -= w1 * dl * nx
+                pos[i][1] -= w1 * dl * ny
+                pos[i][2] -= w1 * dl * nz
+                pos[i + 1][0] += w2 * dl * nx
+                pos[i + 1][1] += w2 * dl * ny
+                pos[i + 1][2] += w2 * dl * nz
+
+        final_ke = 0.0
+        for i in range(1, n - 1):
+            vx = pos[i][0] - prev[i][0]
+            vy = pos[i][1] - prev[i][1]
+            vz = pos[i][2] - prev[i][2]
+            final_ke += 0.5 * (vx * vx + vy * vy + vz * vz)
+        for i in range(n - 1):
+            max_strain = max(max_strain, _dist(pos[i], pos[i + 1]) / seg_len)
+
+    sag = -min(p[1] for p in pos)
+    stable = math.isfinite(sag) and math.isfinite(final_ke) and max_strain <= spec.max_tension_ratio
+    return {
+        "morphology": spec.name,
+        "sag_blocks": round(sag, 4),
+        "max_strain_ratio": round(max_strain, 4),
+        "final_kinetic_energy": round(final_ke, 6),
+        "stable": stable,
+    }
+
+
+def run_pyelastica_reference(span: float = 4.0) -> dict[str, Any]:
+    """Compare a pinned-free hanging Cosserat rod in PyElastica when installed."""
+    try:
+        import numpy as np
+        import elastica as ea
+    except ImportError as exc:
+        return {"available": False, "reason": str(exc)}
+
+    class HangingHyphaSim(ea.BaseSystemCollection, ea.Constraints, ea.Forcing):
+        pass
+
+    sim = HangingHyphaSim()
+    rod = ea.CosseratRod.straight_rod(
+        n_elements=16,
+        start=np.array([0.0, 0.0, 0.0]),
+        direction=np.array([1.0, 0.0, 0.0]),
+        normal=np.array([0.0, 0.0, 1.0]),
+        base_length=span,
+        base_radius=0.06,
+        density=1200.0,
+        youngs_modulus=5.0e6,
+        shear_modulus=1.72e6,
+    )
+    sim.append(rod)
+    sim.constrain(rod).using(ea.OneEndFixedBC, constrained_position_idx=(0,), constrained_director_idx=(0,))
+    sim.add_forcing_to(rod).using(ea.GravityForces, acc_gravity=np.array([0.0, -9.81, 0.0]))
+    sim.finalize()
+
+    timestepper = ea.PositionVerlet()
+    ea.integrate(timestepper, sim, final_time=0.08, n_steps=800, progress_bar=False)
+
+    tip_y = float(rod.position_collection[1, -1])
+    min_y = float(np.min(rod.position_collection[1, :]))
+    return {
+        "available": True,
+        "engine": "PyElastica CosseratRod",
+        "elements": 16,
+        "base_length": span,
+        "tip_y_after_80ms": round(tip_y, 4),
+        "max_sag_after_80ms": round(-min_y, 4),
+        "finite": bool(np.all(np.isfinite(rod.position_collection))),
+    }
+
+
+def main() -> int:
+    results = [simulate_xpbd_strand(spec) for spec in MORPHOLOGIES]
+    cosserat = run_pyelastica_reference()
+    report = {
+        "xpbd_morphologies": results,
+        "pyelastica_reference": cosserat,
+        "all_stable": all(r["stable"] for r in results) and cosserat.get("finite", True),
+    }
+    print(json.dumps(report, indent=2))
+    return 0 if report["all_stable"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

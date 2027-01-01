@@ -127,7 +127,7 @@ return {"status": status.get("threat_pct"), "verify_ok": verify.get("ok"), "stop
 - El conteo canónico vive en `get_bridge_health()["tool_count"]` (**99**); `list_tool_tags()` da los grupos semánticos (`meta` 18, `code` 15, `gradle` 13, `lifecycle` 17, `rcon` 14, `mcpilot` 9, `jfr` 3, `diagnostics` 39, `studios` 11, `assets` 3, `structures` 4, `visual` 5, `reports` 8, `skills` 13, `registry` 2, `hive` 5, `observability` 6, `blockbench` 9).
 - Fallback por consola **solo** si el servidor no está conectado o al depurar el propio `server.py` (ver `AGENTS.md` §5).
 
-## CodeMode (Ejecución Rápida `23/23`)
+## CodeMode (Ejecución Rápida `24/24`)
 
-- **Despachador universal:** `await call_tool("run_skill_dod", {"skill_name": "<skill>", "dry_run": False})` cubre las `23/23` skills del workspace.
+- **Despachador universal:** `await call_tool("run_skill_dod", {"skill_name": "<skill>", "dry_run": False})` cubre las `24/24` skills del workspace.
 - **Recursos MCP:** `mycelial://skills/mycelial-codemode`, `mycelial://skills`, `mycelial://skills/{skill_name}`, `mycelial://skills/{skill_name}/{document*}`.

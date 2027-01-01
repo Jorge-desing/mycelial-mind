@@ -23,7 +23,7 @@ Toda auditoría de suites, exploración de registros/IA/activos y control automa
 - **Mixins, DataGen y NeoForge Anti-Slop:** [.agents/rules/mixins-and-datagen.md](.agents/rules/mixins-and-datagen.md) y [.agents/rules/neoforge-anti-slop.md](.agents/rules/neoforge-anti-slop.md).
 - **Antislop (`during`) para UI, copy y comentarios:** [.agents/rules/antislop-during.md](.agents/rules/antislop-during.md), [.antislop/settings.json](.antislop/settings.json) y [DESIGN.md](DESIGN.md).
 
-## 6. Enrutamiento Automático de Skills (`23/23`)
+## 6. Enrutamiento Automático de Skills (`24/24`)
 
 | Skill | Dominio / Rutas clave | Herramienta CodeMode principal |
 | --- | --- | --- |
@@ -38,6 +38,7 @@ Toda auditoría de suites, exploración de registros/IA/activos y control automa
 | `mycelial-particle-studio` | `scripts/particle_studio/**`, `client/particle/**`, `assets/.../particles/**` | `run_particle_studio` |
 | `mycelial-sound-studio` | `scripts/sound_studio/**`, `assets/.../sounds/**`, `sounds.json` | `run_sound_studio` |
 | `mycelial-ai-hive` | `hive/**`, `colony/**`, `entity/ai/**` (`HiveBrain`) | `get_hive_ai_overview` |
+| `mycelial-hyphal-physics` | `HyphalVerletRope`, `HyphalPhysics`, `HyphalMorphology`, `HyphalVeinEntity` | `run_skill_dod` |
 | `mycelial-diagnostics` | `artifacts/diagnostics/**`, `Invoke-Jfr.ps1`, `Invoke-McPilot.ps1` | `diagnose_symptom` |
 | `mycelial-codemode` | `scripts/mcp/**`, `.agents/skills/mycelial-codemode/**` | `audit_codemode_sync` |
 | `clean-slop` | `config/pmd/**`, `rewrite.yml`, `/clean-slop` | `run_clean_slop_check` |
