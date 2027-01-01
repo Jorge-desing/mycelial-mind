@@ -243,24 +243,28 @@ public final class HyphalVascularNetwork {
     private static int[][] buildLocalAdjacency(List<HyphalVeinEntity> strands, Vec3[][] allNodes) {
         int m = strands.size();
         List<List<Integer>> adjList = new ArrayList<>(m);
+        AABB[] broadBoxes = new AABB[m];
         for (int i = 0; i < m; i++) {
             adjList.add(new ArrayList<>());
+            if (strands.get(i).hasRoot() && allNodes[i].length > 0) {
+                broadBoxes[i] = computeExpandedBounds(allNodes[i]);
+            }
         }
         for (int i = 0; i < m; i++) {
-            HyphalVeinEntity a = strands.get(i);
-            Vec3[] nodesA = allNodes[i];
-            if (!a.hasRoot() || nodesA.length == 0) {
+            AABB boxA = broadBoxes[i];
+            if (boxA == null) {
                 continue;
             }
+            HyphalVeinEntity a = strands.get(i);
+            Vec3[] nodesA = allNodes[i];
             for (int j = i + 1; j < m; j++) {
-                HyphalVeinEntity b = strands.get(j);
-                if (!b.hasRoot() || a.isSymbioticGraft() != b.isSymbioticGraft()) {
+                AABB boxB = broadBoxes[j];
+                if (boxB == null
+                        || !boxA.intersects(boxB)
+                        || a.isSymbioticGraft() != strands.get(j).isSymbioticGraft()) {
                     continue;
                 }
                 Vec3[] nodesB = allNodes[j];
-                if (nodesB.length == 0) {
-                    continue;
-                }
                 if (endpointsTouchNodes(nodesA, nodesB) || endpointsTouchNodes(nodesB, nodesA)) {
                     adjList.get(i).add(j);
                     adjList.get(j).add(i);
@@ -276,6 +280,31 @@ public final class HyphalVascularNetwork {
             }
         }
         return adjacency;
+    }
+
+    private static AABB computeExpandedBounds(Vec3[] nodes) {
+        double minX = nodes[0].x;
+        double minY = nodes[0].y;
+        double minZ = nodes[0].z;
+        double maxX = minX;
+        double maxY = minY;
+        double maxZ = minZ;
+        for (int i = 1; i < nodes.length; i++) {
+            Vec3 p = nodes[i];
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.z < minZ) minZ = p.z;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+            if (p.z > maxZ) maxZ = p.z;
+        }
+        return new AABB(
+                minX - ANASTOMOSIS_LINK_RADIUS,
+                minY - ANASTOMOSIS_LINK_RADIUS,
+                minZ - ANASTOMOSIS_LINK_RADIUS,
+                maxX + ANASTOMOSIS_LINK_RADIUS,
+                maxY + ANASTOMOSIS_LINK_RADIUS,
+                maxZ + ANASTOMOSIS_LINK_RADIUS);
     }
 
     private static boolean endpointsTouchNodes(Vec3[] sourceNodes, Vec3[] targetNodes) {

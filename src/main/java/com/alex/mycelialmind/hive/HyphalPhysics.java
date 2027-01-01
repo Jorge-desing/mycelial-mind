@@ -51,8 +51,8 @@ public final class HyphalPhysics {
     public static final int MORPHOLOGY_HYSTERESIS_STEPS = 2;
     public static final int TENDON_PRIMED_TICKS = 80;
     public static final int DUAL_ARTERY_PURGE_INFUSIONS = 3;
-    public static final float SPORANGIAL_HARVEST_THRESHOLD = 0.70F;
-    public static final float SPORANGIAL_MATURATION_STEP = 0.01F;
+    public static final float SPORANGIAL_HARVEST_THRESHOLD = 0.65F;
+    public static final float SPORANGIAL_MATURATION_STEP = 0.005F;
     public static final double TENDON_WHIPLASH_RADIUS = 1.8D;
     public static final float TENDON_WHIPLASH_DAMAGE = 3.0F;
     public static final float CHITIN_BOOTS_RESIDUAL_DRAG = 0.50F;

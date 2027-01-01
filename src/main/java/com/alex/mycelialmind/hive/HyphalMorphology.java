@@ -80,7 +80,7 @@ public enum HyphalMorphology {
     }
 
     public double sensoryRadius() {
-        return this == EXPLORATORY ? 2.2D : 0.0D;
+        return this == EXPLORATORY ? 2.6D : 0.0D;
     }
 
     public boolean snaresSprintingIntruders() {

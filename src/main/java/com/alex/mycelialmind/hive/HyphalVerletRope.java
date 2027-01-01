@@ -16,6 +16,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class HyphalVerletRope {
     public static final int DEFAULT_NODE_COUNT = 9;
+    private static final Vec3 UNIT_X = new Vec3(1.0D, 0.0D, 0.0D);
+    private static final Vec3 UNIT_Y = new Vec3(0.0D, 1.0D, 0.0D);
     public static final int MIN_NODE_COUNT = 2;
     public static final int MAX_NODE_COUNT = 32;
     public static final double DEFAULT_GRAVITY = 0.035D;
@@ -1045,15 +1047,13 @@ public final class HyphalVerletRope {
             tan = pos[centerIdx + 1].subtract(pos[centerIdx - 1]);
         }
         if (tan.lengthSqr() < 1.0E-6D) {
-            tan = new Vec3(1.0D, 0.0D, 0.0D);
+            tan = UNIT_X;
         } else {
             tan = tan.normalize();
         }
-        Vec3 up = new Vec3(0.0D, 1.0D, 0.0D);
-        Vec3 perp = up.subtract(tan.scale(up.dot(tan)));
+        Vec3 perp = UNIT_Y.subtract(tan.scale(UNIT_Y.dot(tan)));
         if (perp.lengthSqr() < 1.0E-4D) {
-            Vec3 side = new Vec3(1.0D, 0.0D, 0.0D);
-            perp = side.subtract(tan.scale(side.dot(tan)));
+            perp = UNIT_X.subtract(tan.scale(UNIT_X.dot(tan)));
         }
         perp = perp.normalize();
         if (waveDirection < 0) {
@@ -1527,7 +1527,7 @@ public final class HyphalVerletRope {
             dir = pos[tipIdx].subtract(pos[neighborRef]);
         }
         if (dir.lengthSqr() < 1.0E-6D) {
-            dir = new Vec3(0.0D, 1.0D, 0.0D);
+            dir = UNIT_Y;
         } else {
             dir = dir.normalize().add(0.0D, 0.15D, 0.0D).normalize();
         }

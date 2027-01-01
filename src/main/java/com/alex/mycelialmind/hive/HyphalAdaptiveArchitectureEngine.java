@@ -25,10 +25,10 @@ public final class HyphalAdaptiveArchitectureEngine {
     public static final int MAX_VEINS_PER_CHUNK = 32;
     public static final long AMBUSH_COOLDOWN_TICKS = 900L;
 
-    public static final int BLIND_SPOT_MAX_BLOCK_LIGHT = 4;
+    public static final int BLIND_SPOT_MAX_BLOCK_LIGHT = 3;
     public static final int PHOTOPHOBIC_STALL_LIGHT = 9;
     public static final int PHOTOPHOBIC_WITHER_STRIKES = 4;
-    public static final int MAX_ACTIVE_BLIND_SPOTS = 6;
+    public static final int MAX_ACTIVE_BLIND_SPOTS = 4;
 
     public enum ArchitecturalProportion {
         TOWER_SPIRE("tower_spire"),

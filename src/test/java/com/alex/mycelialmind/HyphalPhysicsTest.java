@@ -857,8 +857,8 @@ class HyphalPhysicsTest {
 
     @Test
     void sporangialHarvestAndBurstThresholdsRequireUncauterizedRootedCharge() {
-        assertFalse(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, false, 0.65F, true));
-        assertTrue(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, false, 0.70F, true));
+        assertFalse(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, false, 0.64F, true));
+        assertTrue(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, false, 0.65F, true));
         assertFalse(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, true, 0.90F, true));
         assertFalse(HyphalPhysics.canHarvestSporangialSac(HyphalMorphology.SPORANGIAL, true, false, 0.90F, false));
 
@@ -881,6 +881,11 @@ class HyphalPhysicsTest {
                 1.0E-5F);
 
         assertEquals(0.0F, HyphalVerletRope.sporangialSacRadius(0.06F, 0.15F), 1.0E-5F);
+        assertEquals(0.005F, HyphalPhysics.SPORANGIAL_MATURATION_STEP, 1.0E-5F);
+        assertEquals(0.65F, HyphalPhysics.SPORANGIAL_HARVEST_THRESHOLD, 1.0E-5F);
+        assertEquals(2.6D, HyphalMorphology.EXPLORATORY.sensoryRadius(), 1.0E-5D);
+        assertEquals(4, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.MAX_ACTIVE_BLIND_SPOTS);
+        assertEquals(3, com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.BLIND_SPOT_MAX_BLOCK_LIGHT);
         assertTrue(
                 HyphalVerletRope.sporangialSacRadius(0.06F, 1.0F) > HyphalVerletRope.sporangialSacRadius(0.06F, 0.50F));
     }

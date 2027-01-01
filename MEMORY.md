@@ -571,3 +571,11 @@
   - Rendimiento servidor y render: cache `WeakHashMap<ServerLevel, Long2ObjectOpenHashMap>` (TTL `10t`, invalidacion al brotar) en `HyphalSiegeDirector.getChunkHyphalStrands` con limpieza en `onLevelUnload`/`clearPlayerRouteCaches`, ticks periodicos escalonados por `(tickCount + getId())` en `HyphalVeinEntity` y constantes `UNIT_X/UNIT_Y/UNIT_Z` zero-GC en `HyphalVeinRenderer`.
 - **Archivos / Símbolos:** `HyphalPhysics.java`, `HyphalMorphology.java`, `HyphalAdaptiveArchitectureEngine.java`, `HyphalVascularNetwork.java`, `HyphalSiegeDirector.java`, `HyphalVeinEntity.java`, `HyphalVeinRenderer.java`, `HyphalPhysicsTest.java`, `HiveProgressionAndTelemetryUnitTest.java`, `.agents/skills/mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
 - **Verificación / Skills / Estado:** Local: `spotlessApply`, `pmdTest`, `HyphalPhysicsTest` (`44/44`), `HiveProgressionAndTelemetryUnitTest`, `@GameTest` aislados `hyphal_diagonal_trail` y `hyphal_route_ambush`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
+
+## [2027-01-01 14:52] - Segunda pasada de optimizacion y balance de hifas (SPORANGIAL, EXPLORATORY, Blind Spots y red vascular)
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Balance tactico secundario: `SPORANGIAL_MATURATION_STEP` `0.01F -> 0.005F` (~10s), `SPORANGIAL_HARVEST_THRESHOLD` `0.70F -> 0.65F`, `EXPLORATORY.sensoryRadius()` `2.2D -> 2.6D`, `MAX_ACTIVE_BLIND_SPOTS` `6 -> 4` y `BLIND_SPOT_MAX_BLOCK_LIGHT` `4 -> 3`.
+  - Rendimiento: broad-phase `AABB` expandido por hebra (`computeExpandedBounds`) en `HyphalVascularNetwork.buildLocalAdjacency` antes de evaluar `endpointsTouchNodes`, y constantes estaticas `UNIT_X/UNIT_Y` zero-GC en `HyphalVerletRope`.
+- **Archivos / Símbolos:** `HyphalPhysics.java`, `HyphalMorphology.java`, `HyphalAdaptiveArchitectureEngine.java`, `HyphalVascularNetwork.java`, `HyphalVerletRope.java`, `HyphalPhysicsTest.java`, `.agents/skills/mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
+- **Verificación / Skills / Estado:** Local: `spotlessApply`, `pmdTest`, `HyphalPhysicsTest`, `HiveProgressionAndTelemetryUnitTest`, `@GameTest` aislado `hyphal_verlet_filament`, `run_deslop_check` (`0` hallazgos). Skills revisadas/actualizadas: `mycelial-ai-hive/references/world-ecosystems-and-integration.md`.
