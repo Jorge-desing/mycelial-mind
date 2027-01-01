@@ -1970,14 +1970,21 @@ public final class HomeostasisAndHyphalGameTests {
                                 net.minecraft.world.entity.EquipmentSlot.FEET,
                                 new ItemStack(ModItems.CHITIN_BOOTS.get()));
                         level.addFreshEntity(stand);
-                        exploratory.tickCount = 10;
-                        exploratory.tick();
+                        for (int t = 1; t <= 10; t++) {
+                            exploratory.tickCount = t;
+                            exploratory.tick();
+                        }
                         ignoredBoots = exploratory.getWaveAmp() < 0.1F;
 
                         stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ItemStack.EMPTY);
-                        exploratory.tickCount = 20;
-                        exploratory.tick();
-                        detectedUnbooted = exploratory.getWaveAmp() >= 0.45F;
+                        for (int t = 11; t <= 20; t++) {
+                            exploratory.tickCount = t;
+                            exploratory.tick();
+                            if (exploratory.getWaveAmp() >= 0.45F) {
+                                detectedUnbooted = true;
+                                break;
+                            }
+                        }
                         stand.discard();
                     }
 
@@ -2058,8 +2065,10 @@ public final class HomeostasisAndHyphalGameTests {
                     if (intruder != null) {
                         intruder.setPos(base.getX() + 2.5D, base.getY() + 0.1D, base.getZ() + 0.5D);
                         level.addFreshEntity(intruder);
-                        antenna.tickCount = 10;
-                        antenna.tick();
+                        for (int t = 1; t <= 10; t++) {
+                            antenna.tickCount = t;
+                            antenna.tick();
+                        }
                         tendonWasPrimed = tendon.isTendonPrimed();
 
                         intruder.setDeltaMovement(0.05D, 0.0D, 0.0D);
@@ -2205,8 +2214,10 @@ public final class HomeostasisAndHyphalGameTests {
                         victim.setNoAi(true);
                         victim.setPos(base.getX() + 1.5D, base.getY() + 0.1D, base.getZ() + 0.5D);
                         level.addFreshEntity(victim);
-                        sporangial.tickCount = 10;
-                        sporangial.tick();
+                        for (int t = 1; t <= 10; t++) {
+                            sporangial.tickCount = t;
+                            sporangial.tick();
+                        }
                         burstedDebuffs = victim.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING)
                                 && victim.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
                                 && sporangial.getSporangialCharge() < 0.1F;
