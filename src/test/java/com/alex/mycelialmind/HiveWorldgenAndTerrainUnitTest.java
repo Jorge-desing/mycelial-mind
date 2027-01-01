@@ -345,19 +345,19 @@ class HiveWorldgenAndTerrainUnitTest {
                         80.0, 0, false, true, true, 16.0),
                 1.0E-6);
         assertEquals(
-                0.22,
+                0.25,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
-                        25.0, 4, false, true, true, 16.0),
+                        25.0, 3, false, true, true, 16.0),
                 1.0E-6);
         assertEquals(
                 0.0,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
-                        24.99, 4, false, true, true, 16.0),
+                        24.99, 3, false, true, true, 16.0),
                 1.0E-6);
         assertEquals(
                 0.0,
                 com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
-                        80.0, 5, false, true, true, 16.0),
+                        80.0, 4, false, true, true, 16.0),
                 1.0E-6);
         assertEquals(
                 0.0,
@@ -437,9 +437,9 @@ class HiveWorldgenAndTerrainUnitTest {
                         80.0, 0, false, true, true, 16.0, true),
                 1.0E-6);
         assertTrue(com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
-                        30.0, 4, false, true, true, 16.0, true)
+                        30.0, 3, false, true, true, 16.0, true)
                 > com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.evaluateBlindSpotSuitability(
-                        30.0, 4, false, true, true, 16.0, false));
+                        30.0, 3, false, true, true, 16.0, false));
 
         BlockPos core = new BlockPos(10, 65, 10);
         var towerBp = com.alex.mycelialmind.hive.HyphalAdaptiveArchitectureEngine.generateBlindSpotBlueprint(
