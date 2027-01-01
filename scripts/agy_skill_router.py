@@ -379,6 +379,99 @@ SKILL_RULES: tuple[SkillRule, ...] = (
         ),
         path_prefixes=(".mcp.json", ".agents/skills/blockbench-mcp/"),
     ),
+    SkillRule(
+        name="antislop",
+        strong_patterns=_compile((
+            r"\bantislop\b",
+            r"\banti-?slop\b",
+            r"\bdesign\.md\b",
+            r"\.antislop/settings\.json",
+        )),
+        weak_patterns=_compile((
+            r"\b(ui|hud|pantalla|screen|interfaz|accesibilidad|copywriting)\b",
+        )),
+        priority=8,
+        codemode_tools=("run_skill_dod", "run_deslop_check", "validate_skills"),
+        path_prefixes=(".antislop/", "DESIGN.md"),
+    ),
+    SkillRule(
+        name="antislop-ui",
+        strong_patterns=_compile((
+            r"\bantislop-ui\b",
+            r"\bclient/screen/\b",
+            r"\bclient/hud/\b",
+        )),
+        weak_patterns=_compile((
+            r"\b(ui|hud|pantalla|screen|interfaz|paleta|css)\b",
+        )),
+        priority=7,
+        codemode_tools=("run_skill_dod", "validate_skills"),
+        path_prefixes=("src/main/java/com/alex/mycelialmind/client/screen/", "src/main/java/com/alex/mycelialmind/client/hud/"),
+    ),
+    SkillRule(
+        name="antislop-copywriting",
+        strong_patterns=_compile((
+            r"\bantislop-copywriting\b",
+            r"\bcopywriting\b",
+            r"\bem-?dash\b",
+            r"\br-02\b",
+        )),
+        weak_patterns=_compile((
+            r"\b(copy|prosa|redacci[oó]n|lang/|traducci[oó]n)\b",
+        )),
+        priority=7,
+        codemode_tools=("run_skill_dod", "run_deslop_check"),
+        path_prefixes=("src/main/resources/assets/mycelialmind/lang/", "docs/", "README.md"),
+    ),
+    SkillRule(
+        name="antislop-code",
+        strong_patterns=_compile((
+            r"\bantislop-code\b",
+            r"\bcomentarios?\s+de\s+c[oó]digo\b",
+        )),
+        weak_patterns=(),
+        priority=6,
+        codemode_tools=("run_skill_dod", "run_deslop_check"),
+        path_prefixes=(),
+    ),
+    SkillRule(
+        name="antislop-human",
+        strong_patterns=_compile((
+            r"\bantislop-human\b",
+            r"\bwcag\b",
+            r"\bcontraste\b",
+            r"\ba11y\b",
+            r"\baccesibilidad\b",
+        )),
+        weak_patterns=(),
+        priority=7,
+        codemode_tools=("run_skill_dod", "validate_skills"),
+        path_prefixes=(),
+    ),
+    SkillRule(
+        name="antislop-layoutmobile",
+        strong_patterns=_compile((
+            r"\bantislop-layoutmobile\b",
+            r"\bresponsive\b",
+            r"\breflow\b",
+            r"\btap\s+target\b",
+        )),
+        weak_patterns=(),
+        priority=6,
+        codemode_tools=("run_skill_dod", "validate_skills"),
+        path_prefixes=(),
+    ),
+    SkillRule(
+        name="antislop-pixel",
+        strong_patterns=_compile((
+            r"\bantislop-pixel\b",
+            r"\bpixel\s+1:1\b",
+        )),
+        weak_patterns=(),
+        priority=6,
+        codemode_tools=("run_skill_dod", "validate_skills"),
+        path_prefixes=(),
+    ),
 )
 
 LEGACY_SKILL_DOD_TOOLS: dict[str, str] = {

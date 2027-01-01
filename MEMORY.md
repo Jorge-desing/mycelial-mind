@@ -542,3 +542,13 @@
   - Endurecido `scripts/validate_agent_skills.py` para exigir `mycelial://skills/<name>` y `run_skill_dod` en las `16/16` skills; ampliado `scripts/mcp/test_skills_integration.py`.
 - **Archivos / Símbolos:** `scripts/agy_skill_router.py`, `scripts/mcp/tools/meta.py`, `scripts/validate_agent_skills.py`, `scripts/mcp/test_skills_integration.py` y 7 `SKILL.md`.
 - **Verificación / Skills / Estado:** `validate_agent_skills.py` (`16/16`, `61` links); `codemode_sync.py --check --strict` (`99 tools, 18 tags, 10 resources`); `deslop_check.py --base origin/main --strict` (`0 findings`); `unittest` (`77/77` OK: `test_skills_integration`, `test_bridge_unit`, `test_blockbench_integration`, `test_agy_skill_router`).
+
+
+## [2027-01-01 12:15] - Configuración de `antislop` en modo `during` y vendoring de 7 skills locales
+- **Tipo:** `IMPLEMENTACIÓN`
+- **Resumen:**
+  - Configurado `antislop` en modo `during` a nivel de proyecto mediante `.antislop/settings.json` (`{"mode": "during"}`), `.agents/rules/antislop-during.md` y `.agents/rules/antislop-routing.md`, enlazado en `AGENTS.md` y `GEMINI.md` junto con `DESIGN.md` (`Dial: ENERGY 2 / RHYTHM 2 / MOTION 1`).
+  - Vendoreadas las 7 skills `antislop*` (`antislop`, `antislop-code`, `antislop-copywriting`, `antislop-human`, `antislop-layoutmobile`, `antislop-pixel`, `antislop-ui`) en `.agents/skills/`; las 3 que superaban 32 KB (`antislop`, `antislop-copywriting`, `antislop-ui`) conservan el upstream completo en `references/upstream.md` con un `SKILL.md` ligero e integrado con CodeMode (`mycelial://skills/<name>` y `run_skill_dod`).
+  - Corregidos 2 enlaces relativos en `.agents/skills/antislop-ui/references/upstream.md` (`CORE-WEB-VITALS.md` y `WEB-BASELINE.md`) y actualizados `scripts/agy_skill_router.py`, `scripts/mcp/tools/meta.py`, `scripts/mcp/test_skills_integration.py` y `.agents/skills/mycelial-codemode/SKILL.md` de `16/16` a `23/23` skills.
+- **Archivos / Símbolos:** `.antislop/settings.json`, `.agents/rules/antislop-during.md`, `.agents/rules/antislop-routing.md`, `.agents/skills/antislop*/**`, `.agents/skills/mycelial-codemode/SKILL.md`, `AGENTS.md`, `GEMINI.md`, `scripts/agy_skill_router.py`, `scripts/mcp/tools/meta.py`, `scripts/mcp/test_skills_integration.py`.
+- **Verificación / Skills / Estado:** `validate_agent_skills.py` OK (`23` skills, `92` links, `99` tools / `18` tags / `10` resources); `unittest test_skills_integration.py test_server.py` (`9/9` OK); `deslop_check.py --base origin/main --strict` (`0` hallazgos). Skills actualizadas: `mycelial-codemode` y las 7 `antislop*`. Listo para commit, push, PR, CI y merge a `main`.

@@ -114,7 +114,7 @@ class SkillsCodeModeIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_run_skill_dod_supports_all_skills_in_dry_run(self) -> None:
         skills_list = [s["name"] for s in server.list_skills()["skills"]]
-        self.assertEqual(len(skills_list), 16)
+        self.assertEqual(len(skills_list), 23)
         for name in skills_list:
             with self.subTest(skill=name):
                 res = await server.run_skill_dod(skill_name=name, dry_run=True)
@@ -164,7 +164,7 @@ class SkillsCodeModeIntegrationTests(unittest.IsolatedAsyncioTestCase):
         from scripts.agy_skill_router import LEGACY_SKILL_DOD_TOOLS
 
         res = server.list_skills()
-        self.assertEqual(res["count"], 16)
+        self.assertEqual(res["count"], 23)
         by_name = {item["name"]: item for item in res["skills"]}
         for name, item in by_name.items():
             self.assertEqual(item["resource_uri"], f"mycelial://skills/{name}")
@@ -190,6 +190,14 @@ class SkillsCodeModeIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(top["name"], "blockbench-mcp")
         self.assertEqual(top["resource_uri"], "mycelial://skills/blockbench-mcp")
         self.assertEqual(top["dod_tool"], "run_skill_dod")
+        routed_ui = server.route_skills(
+            prompt="Configura antislop during con DESIGN.md",
+            paths=["DESIGN.md"],
+        )
+        self.assertTrue(routed_ui["ok"])
+        self.assertEqual(routed_ui["skills"][0]["name"], "antislop")
+        self.assertEqual(routed_ui["skills"][0]["resource_uri"], "mycelial://skills/antislop")
+        self.assertEqual(routed_ui["skills"][0]["dod_tool"], "run_skill_dod")
 
 
 if __name__ == "__main__":
