@@ -1,6 +1,7 @@
 package com.alex.mycelialmind.client.screen;
 
 import com.alex.mycelialmind.MycelialMind;
+import com.alex.mycelialmind.config.MycelialClientConfig;
 import com.alex.mycelialmind.data.CodexBookData;
 import com.alex.mycelialmind.registry.ModItems;
 import java.util.ArrayList;
@@ -284,11 +285,16 @@ public final class CodexPageWidgetRenderer {
             float pulse) {
         int boxW = 54;
         int boxH = 50;
+        boolean reducedMotion = MycelialClientConfig.isReducedUiMotion();
+        int borderColor = reducedMotion
+                ? MycelialUiPalette.ACCENT_CYAN
+                : CodexMarkdownFormatter.lerpBioColor(MycelialUiPalette.ACCENT_CYAN, 0xFFB5E48C, pulse);
         graphics.blit(atlas, contentX, y, boxW, boxH, 108, 228, 54, 28, 256, 256);
-        graphics.renderOutline(
-                contentX, y, boxW, boxH, CodexMarkdownFormatter.lerpBioColor(0xFF72EFDD, 0xFFB5E48C, pulse));
-        int scanY = y + 3 + (int) (((System.currentTimeMillis() / 35L) % Math.max(1, boxH - 8)));
-        graphics.fill(contentX + 2, scanY, contentX + boxW - 2, scanY + 1, 0x5572EFDD);
+        graphics.renderOutline(contentX, y, boxW, boxH, borderColor);
+        if (!reducedMotion) {
+            int scanY = y + 3 + (int) (((System.currentTimeMillis() / 35L) % Math.max(1, boxH - 8)));
+            graphics.fill(contentX + 2, scanY, contentX + boxW - 2, scanY + 1, 0x5572EFDD);
+        }
 
         LivingEntity living = getOrCreatePreviewEntity(page.entityId());
         if (living != null) {
@@ -299,7 +305,7 @@ public final class CodexPageWidgetRenderer {
                 boolean hoverBox = mouseX >= contentX && mouseX < contentX + boxW && mouseY >= y && mouseY < y + boxH;
                 float angleX = hoverBox
                         ? (float) Math.atan((contentX + boxW / 2.0F - mouseX) / 40.0F)
-                        : (float) Math.sin(System.currentTimeMillis() * 0.0012) * 0.55F;
+                        : (reducedMotion ? 0.0F : (float) Math.sin(System.currentTimeMillis() * 0.0012) * 0.55F);
                 float angleY = hoverBox ? (float) Math.atan((y + boxH / 2.0F - mouseY) / 40.0F) : -0.08F;
                 InventoryScreen.renderEntityInInventoryFollowsAngle(
                         graphics,
